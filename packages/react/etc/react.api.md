@@ -3360,8 +3360,15 @@ export interface SelectContentProps extends Omit<ComponentPropsWithoutRef<'div'>
     // (undocumented)
     fieldSize?: 'sm' | 'md' | 'lg';
     // (undocumented)
+    offset?: string;
+    // (undocumented)
+    placement?: AnchorPlacement;
+    // (undocumented)
     popupWidth?: 'trigger' | 'content';
 }
+
+// @public (undocumented)
+export type SelectEntry<TOption extends SelectOptionData> = TOption | SelectOptionGroup<TOption>;
 
 // @public (undocumented)
 export function SelectFormControl(input: SelectFormControlProps): ReactElement<    {
@@ -3459,7 +3466,12 @@ export type SelectProps<TOption extends SelectOptionData = SelectOptionData> = O
     renderValue?(option: TOption): ReactNode;
     emptyContent?: ReactNode;
     popupWidth?: 'trigger' | 'content';
+    placement?: AnchorPlacement;
+    offset?: string;
+    minPopupWidth?: string;
+    maxPopupWidth?: string;
     maxPopupHeight?: string;
+    dir?: 'ltr' | 'rtl' | 'auto';
     style?: CSSProperties;
     className?: string;
     'aria-describedby'?: string;
@@ -3467,9 +3479,11 @@ export type SelectProps<TOption extends SelectOptionData = SelectOptionData> = O
 } & ({
     clearable: true;
     clearLabel: string;
+    clearIndicator?: ReactNode;
 } | {
     clearable?: false;
     clearLabel?: never;
+    clearIndicator?: never;
 });
 
 // @public (undocumented)
