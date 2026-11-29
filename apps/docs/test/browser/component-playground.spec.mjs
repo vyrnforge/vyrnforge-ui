@@ -740,7 +740,8 @@ test('NativeSelect and Select guides use public controls and matching generated 
   await page.evaluate(() => { document.documentElement.dataset.vfTheme = 'dark'; });
   await trigger.click();
   await expect(popup).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath('select-dark-open.png') });
+  await expect(popup).toHaveAttribute('data-vf-placement', 'bottom-start');
+  await page.screenshot({ path: testInfo.outputPath('select-dark-open.png'), animations: 'disabled' });
   await page.keyboard.press('Escape');
   await preview.getByRole('button', { name: 'Clear country' }).click();
   await expect(trigger).toHaveAccessibleName('Country Choose a country');
