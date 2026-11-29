@@ -17,6 +17,8 @@ import {
 } from 'react';
 import { resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 import { findTypeaheadMatch } from '@vyrnforge/core/typeahead-matching';
+import type { AnchorPlacement } from '@vyrnforge/web';
+import { SvgIcon } from '../icon/index.js';
 
 const optionSelector = '[data-vf-select-option]';
 function optionsFor(root: HTMLElement): HTMLButtonElement[] {
@@ -232,12 +234,14 @@ export const SelectTrigger = forwardRef<
 });
 
 export interface SelectContentProps extends Omit<ComponentPropsWithoutRef<'div'>, 'id'> {
+  placement?: AnchorPlacement;
+  offset?: string;
   popupWidth?: 'trigger' | 'content';
   fieldSize?: 'sm' | 'md' | 'lg';
 }
 
 export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(function SelectContent(
-  { onKeyDown, onBeforeToggle, onToggle, popupWidth, fieldSize, ...props },
+  { onKeyDown, onBeforeToggle, onToggle, popupWidth, fieldSize, placement, offset, ...props },
   forwardedRef,
 ) {
   const select = useSelect();
@@ -480,7 +484,7 @@ export interface SelectOptionGroup<TOption extends SelectOptionData = SelectOpti
   options: readonly TOption[];
 }
 
-type SelectEntry<TOption extends SelectOptionData> = TOption | SelectOptionGroup<TOption>;
+export type SelectEntry<TOption extends SelectOptionData> = TOption | SelectOptionGroup<TOption>;
 function isGroup<TOption extends SelectOptionData>(entry: SelectEntry<TOption>): entry is SelectOptionGroup<TOption> {
   return 'options' in entry;
 }
@@ -512,12 +516,17 @@ export type SelectProps<TOption extends SelectOptionData = SelectOptionData> = O
   renderValue?(option: TOption): ReactNode;
   emptyContent?: ReactNode;
   popupWidth?: 'trigger' | 'content';
+  placement?: AnchorPlacement;
+  offset?: string;
+  minPopupWidth?: string;
+  maxPopupWidth?: string;
   maxPopupHeight?: string;
+  dir?: 'ltr' | 'rtl' | 'auto';
   style?: CSSProperties;
   className?: string;
   'aria-describedby'?: string;
   'aria-invalid'?: boolean;
-} & ({ clearable: true; clearLabel: string } | { clearable?: false; clearLabel?: never });
+} & ({ clearable: true; clearLabel: string; clearIndicator?: ReactNode } | { clearable?: false; clearLabel?: never; clearIndicator?: never });
 
 /** Named group with an authored visible label, no extra focus target. */
 export function SelectGroup({ label, children }: { label: string; children?: ReactNode }) {
@@ -535,7 +544,7 @@ export function SelectIndicator({ children }: { children?: ReactNode }) {
   return createElement(
     'span',
     { 'aria-hidden': true, 'data-vf-select-indicator': '' },
-    children ?? createElement('span', { 'data-vf-select-chevron': '' }),
+    children ?? createElement(SvgIcon, { size: 'sm', 'data-vf-select-chevron': '' } as ComponentPropsWithoutRef<typeof SvgIcon>, createElement('path', { d: 'm6 9 6 6 6-6', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' })),
   );
 }
 
@@ -559,6 +568,11 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
   const descriptionId = id + '-description';
   const errorId = id + '-error';
   const all = props.options.flatMap((entry) => (isGroup<TOption>(entry) ? [...entry.options] : [entry]));
+  const keys = new Set<string>();
+  for (const option of all) {
+    if (!option.value || keys.has(option.value)) throw new Error('Select options require unique nonempty values.');
+    keys.add(option.value);
+  }
   const selected = all.find((option) => option.value === select.value);
   const describedBy =
     [
@@ -595,7 +609,7 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
       createElement(
         'span',
         { 'aria-hidden': true, 'data-vf-select-option-mark': '' },
-        props.selectedIndicator ?? createElement('span', { 'data-vf-select-check': '' }),
+        props.selectedIndicator ?? createElement(SvgIcon, { size: 'sm' }, createElement('path', { d: 'm5 12 4 4L19 6', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' })),
       ),
     );
   const options = props.options.map((entry, index) =>
@@ -609,7 +623,8 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
       'data-vf-select-field': '',
       'data-vf-editor-full-width': props.fullWidth ? '' : undefined,
       className: props.className,
-      style: props.style,
+      dir: props.dir,
+      style: { ...props.style, '--_vf-select-anchor': '--vf-select-' + id.replace(/[^a-zA-Z0-9_-]/g, '-') } as CSSProperties,
     },
     createElement('label', { id: labelId, htmlFor: select.triggerId, 'data-vf-select-label': '' }, props.label),
     createElement(
@@ -655,7 +670,7 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
               select.anchorRef.current?.focus();
             },
           },
-          createElement('span', { 'aria-hidden': true }, '×'),
+          createElement('span', { 'aria-hidden': true }, props.clearIndicator ?? createElement(SvgIcon, { size: 'sm' }, createElement('path', { d: 'm6 6 12 12M18 6 6 18', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' }))),
         ),
     ),
     createElement(
@@ -663,10 +678,14 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
       {
         'aria-labelledby': labelId,
         popupWidth: props.popupWidth ?? 'trigger',
+        placement: props.placement ?? 'bottom-start',
+        ...(props.offset !== undefined ? { offset: props.offset } : {}),
         ...(fieldSize !== undefined ? { fieldSize } : {}),
-        style: props.maxPopupHeight
-          ? { maxBlockSize: 'min(' + props.maxPopupHeight + ', calc(100dvh - 1rem))' }
-          : undefined,
+        style: {
+          ...(props.minPopupWidth ? { '--_vf-select-min-width': props.minPopupWidth } : {}),
+          ...(props.maxPopupWidth ? { '--_vf-select-max-width': props.maxPopupWidth } : {}),
+          ...(props.maxPopupHeight ? { '--_vf-select-max-height': props.maxPopupHeight } : {}),
+        } as CSSProperties,
       },
       all.length > 0
         ? options
