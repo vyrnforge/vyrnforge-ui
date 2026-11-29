@@ -47,6 +47,7 @@ export const browserFixture = {
 
 export async function createReactStory() {
   const { createElement: h, Fragment, useEffect, useState } = await import('react');
+  const { tokenStyle } = await import('@vyrnforge/react');
   const { Select, SelectRoot, SelectTrigger, SelectContent, SelectOption, SelectFormControl } =
     await import('@vyrnforge/react/select');
   function App() {
@@ -109,6 +110,7 @@ export async function createReactStory() {
         h(Select, {
           id: 'simple',
           label: 'Country',
+          style: tokenStyle({ editor: { radius: '12px' } }),
           name: 'country',
           placeholder: 'Choose country',
           defaultValue: 'id',
