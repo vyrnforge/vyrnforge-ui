@@ -9,10 +9,13 @@ export interface NativeSelectProps extends SelectHTMLAttributes<HTMLSelectElemen
 }
 
 export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(function NativeSelect(
-  { fieldSize, fullWidth, variant, ...props }, ref
+  { fieldSize, fullWidth, variant, ...props },
+  ref,
 ) {
   return createElement('select', {
-    ...props, ref, 'data-vf-native-select': '',
+    ...props,
+    ref,
+    'data-vf-native-select': '',
     'data-vf-editor-size': fieldSize,
     'data-vf-editor-full-width': fullWidth ? '' : undefined,
     'data-vf-editor-variant': variant,
