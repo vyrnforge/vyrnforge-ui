@@ -1,12 +1,9 @@
-import { SelectContent, SelectOption, SelectRoot, SelectTrigger } from '@vyrnforge/react/select';
+import { Select } from '@vyrnforge/react/select';
+
 export function Example() {
-  return (
-    <SelectRoot defaultValue="one">
-      <SelectTrigger>Choose</SelectTrigger>
-      <SelectContent aria-label="Choose an option">
-        <SelectOption value="one">One</SelectOption>
-        <SelectOption value="two">Two</SelectOption>
-      </SelectContent>
-    </SelectRoot>
-  );
+  return <Select label="Country" name="country" placeholder="Choose a country" options={[
+    { value: 'id', label: 'Indonesia' },
+    { value: 'sg', label: 'Singapore' },
+    { value: 'my', label: 'Malaysia' },
+  ]} clearable clearLabel="Clear country" />;
 }
