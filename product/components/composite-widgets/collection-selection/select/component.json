@@ -1,3 +1,10 @@
 {
-  "documentation": { "group": "selection-choice" }
+  "documentation": {
+    "group": "selection-choice"
+  },
+  "styling": {
+    "dependencies": [
+      "icon"
+    ]
+  }
 }
