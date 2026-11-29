@@ -1,5 +1,7 @@
 import { colors, tokens, ThemeScope } from '@vyrnforge/react';
 import { Input } from '@vyrnforge/react/input';
+import { Select } from '@vyrnforge/react/select';
+import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Textarea } from '@vyrnforge/react/textarea';
 import { TextField } from '@vyrnforge/react/text-field';
 import { NumberField } from '@vyrnforge/react/number-field';
@@ -969,5 +971,76 @@ export const ratingPlayground = {
       flag('readOnly', config.readOnly), flag('disabled', !config.readOnly && config.disabled),
       flag('clearable', !config.readOnly && config.clearable),
     ]), { setup: controlled ? ['const [value, setValue] = useState(' + value + ');'] : [] });
+  },
+};
+
+const collectionOptions = [
+  { value: 'id', label: 'Indonesia' },
+  { value: 'sg', label: 'Singapore' },
+  { value: 'my', label: 'Malaysia' },
+];
+const collectionFields = [
+  text('label', 'Label', 'Country'),
+  text('placeholder', 'Placeholder', 'Choose a country'),
+  choice('initial', 'Initial value', '', ['', 'id', 'sg', 'my']),
+  choice('fieldSize', 'Field size', 'inherit', ['inherit', 'sm', 'md', 'lg']),
+  choice('variant', 'Variant', 'outlined', ['outlined', 'filled', 'underlined']),
+  bool('fullWidth', 'Full width'), bool('required', 'Required'), bool('disabled', 'Disabled'),
+  bool('invalid', 'Invalid'),
+];
+const selectionAppearance = config => ({
+  fieldSize: config.fieldSize === 'inherit' ? undefined : config.fieldSize,
+  variant: config.variant === 'outlined' ? undefined : config.variant,
+  fullWidth: config.fullWidth, required: config.required, disabled: config.disabled,
+  'aria-invalid': config.invalid || undefined,
+});
+const selectionAttributes = config => [
+  attribute('fieldSize', config.fieldSize, 'inherit'), attribute('variant', config.variant, 'outlined'),
+  flag('fullWidth', config.fullWidth), flag('required', config.required), flag('disabled', config.disabled),
+  config.invalid ? 'aria-invalid={true}' : '',
+  attribute('defaultValue', config.initial, ''),
+];
+export const nativeSelectPlayground = {
+  fields: collectionFields,
+  Preview({ config }) {
+    const id = useId();
+    return h(Flow, { gap: 'xs' }, h('label', { htmlFor: id }, label(config, 'Country')),
+      h(NativeSelect, { ...selectionAppearance(config), id, key: config.initial, defaultValue: config.initial },
+        h('option', { value: '' }, config.placeholder),
+        ...collectionOptions.map(option => h('option', { key: option.value, value: option.value }, option.label))));
+  },
+  source(config) {
+    const children = [markup('option', ['value=""'], content(config.placeholder)),
+      ...collectionOptions.map(option => markup('option', [attribute('value', option.value, '')], option.label))].join('\n');
+    return snippet([importLine('NativeSelect', 'native-select')], '<>\n  <label htmlFor="country">' +
+      content(label(config, 'Country')) + '</label>\n' + indent(markup('NativeSelect',
+      ['id="country"', ...selectionAttributes(config), config.initial ? '' : 'defaultValue=""'], children), 2) + '\n</>');
+  },
+};
+export const selectPlayground = {
+  fields: [...collectionFields, bool('clearable', 'Clearable'), bool('readOnly', 'Read-only'),
+    bool('leadingIcon', 'Leading icon'), bool('rich', 'Rich options'), bool('grouped', 'Group options'),
+    text('description', 'Helper text', ''), text('error', 'Error message', ''),
+    choice('popupWidth', 'Popup width', 'trigger', ['trigger', 'content'])],
+  Preview({ config }) {
+    const rows = collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
+    const options = config.grouped ? [{ label: 'Southeast Asia', options: rows }] : rows;
+    return h(Select, { ...selectionAppearance(config), key: config.initial, defaultValue: config.initial,
+      label: label(config, 'Country'), placeholder: config.placeholder, options,
+      description: config.description || undefined, error: config.error || undefined,
+      popupWidth: config.popupWidth, readOnly: config.readOnly,
+      ...(config.clearable ? { clearable: true, clearLabel: 'Clear country' } : {}),
+      ...(config.leadingIcon ? { leading: h(Icon, { icon: userIcon }) } : {}) });
+  },
+  source(config) {
+    const rows = collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
+    const options = config.grouped ? [{ label: 'Southeast Asia', options: rows }] : rows;
+    return snippet([importLine('Select', 'select'), ...(config.leadingIcon ? iconImports('userIcon', 'user') : [])],
+      markup('Select', [attribute('label', label(config, 'Country'), ''), attribute('placeholder', config.placeholder, ''),
+        'options={' + JSON.stringify(options, null, 2) + '}', ...selectionAttributes(config),
+        flag('readOnly', config.readOnly), flag('clearable', config.clearable),
+        config.clearable ? 'clearLabel="Clear country"' : '', attribute('description', config.description, ''),
+        attribute('error', config.error, ''), attribute('popupWidth', config.popupWidth, 'trigger'),
+        config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : '']));
   },
 };
