@@ -763,5 +763,9 @@ test('FAB playground renders the real preset and generates independent placement
   await expect(fab).not.toHaveAttribute('data-vf-icon-only', '');
   await expect(code).toContainText('extended');
   await page.setViewportSize({ width: 320, height: 800 });
+  await expect(fab).toBeVisible();
+  await expect.poll(async () => (await fab.boundingBox())?.height ?? 0).toBe(56);
+  await expect.poll(async () => (await fab.boundingBox())?.width ?? 0).toBeGreaterThan(120);
+  expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await playground.screenshot({ path: testInfo.outputPath('fab-playground-mobile.png') });
 });

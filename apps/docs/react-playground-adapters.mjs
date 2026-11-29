@@ -93,7 +93,7 @@ function ButtonPreview({ config }) {
       onClick: () => setCount(n => n + 1) },
       config.trailing && config.extended ? name : null, h(Icon, { icon: bookmarkIcon }),
       !config.trailing && config.extended ? name : null);
-    return h(Flow, { gap: 'sm', align: 'center' },
+    return h(Flow, { gap: 'sm', align: 'center', style: { inlineSize: '100%', minInlineSize: 0 } },
       config.placement === 'inline' ? action : h('div', { style: { position: 'relative', minBlockSize: '12rem', inlineSize: '100%', border: '1px solid currentColor' } },
         h(Float, { placement: config.placement, blockOffset: config.offset, inlineOffset: config.offset }, action)),
       h(Text, { role: 'status', variant: 'body-sm' }, count ? 'Activations: ' + count : ''));
