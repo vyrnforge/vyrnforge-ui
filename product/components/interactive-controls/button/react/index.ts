@@ -39,3 +39,28 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     children
   );
 });
+
+/** Elevated Button presentation; placement is independent. */
+export type FabShape = 'rounded' | 'round' | 'square';
+export type FabTone = 'accent' | 'neutral' | 'success' | 'danger' | 'warning' | 'info';
+export interface FabProps extends Omit<ButtonProps, 'variant' | 'iconOnly'> {
+  variant?: 'primary' | 'secondary';
+  shape?: FabShape;
+  tone?: FabTone;
+  extended?: boolean;
+}
+
+export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
+  { shape = 'rounded', tone = 'accent', extended = false, type = 'button', ...props },
+  ref
+) {
+  return createElement(Button, {
+    ...props,
+    ref,
+    type,
+    iconOnly: !extended,
+    'data-vf-fab': '',
+    'data-vf-fab-shape': shape,
+    'data-vf-fab-tone': tone,
+  } as ButtonProps & Record<string, unknown>);
+});

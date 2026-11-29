@@ -49,7 +49,7 @@ export const browserFixture = {
 
 export async function createReactStory({ client }) {
   const { createElement } = await import('react');
-  const { Button } = await import('@vyrnforge/react/button');
+  const { Button, Fab } = await import('@vyrnforge/react/button');
   return createElement(
     'div',
     null,
@@ -93,12 +93,14 @@ export async function createReactStory({ client }) {
       createElement(Button, { id: 'react-reset', type: 'reset' }, 'Reset'),
       createElement(Button, { id: 'react-plain', type: 'button' }, 'Plain'),
     ),
+    createElement(Fab, { id: 'react-fab', size: 'lg', shape: 'round', loading: true, 'aria-label': 'Floating bookmark' }, createElement('svg', { 'aria-hidden': true })),
+    createElement(Fab, { id: 'react-fab-extended', extended: true, variant: 'secondary' }, 'Create project'),
   );
 }
 
 export async function createVueStory({ client }) {
   const { createSSRApp, h } = await import('vue');
-  const { Button } = await import('@vyrnforge/vue/button');
+  const { Button, Fab } = await import('@vyrnforge/vue/button');
   return createSSRApp({
     render: () => h('div', null, [
       h(
@@ -139,6 +141,8 @@ export async function createVueStory({ client }) {
         h(Button, { id: 'vue-reset', type: 'reset' }, () => 'Reset'),
         h(Button, { id: 'vue-plain', type: 'button' }, () => 'Plain'),
       ]),
+      h(Fab, { id: 'vue-fab', size: 'lg', shape: 'round', loading: true, 'aria-label': 'Floating bookmark' }, () => h('svg', { 'aria-hidden': true })),
+      h(Fab, { id: 'vue-fab-extended', extended: true, variant: 'secondary' }, () => 'Create project'),
     ]),
   });
 }
@@ -171,7 +175,7 @@ export async function createAngularStory({ client }) {
     selector: 'vf-button-test',
     standalone: true,
     imports: [VfButtonDirective],
-    template: '<button vfButton loading aria-busy="false" id="angular-button" (click)="activated()">Angular action</button><button vfButton aria-busy="false" id="angular-consumer-busy">Angular status</button><button vfButton disabled id="angular-disabled" (click)="disabledActivated()">Angular disabled</button><button vfButton iconOnly variant="ghost" type="button" id="angular-icon-only" aria-label="Search" (click)="iconActivated()"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"></svg></button><form id="angular-form" (submit)="formSubmitted($event)"><label for="angular-field">Field</label><input id="angular-field" name="field" value="changed"><button vfButton id="angular-submit">Submit</button><button vfButton type="reset" id="angular-reset">Reset</button><button vfButton type="button" id="angular-plain">Plain</button></form>',
+    template: '<button vfButton loading aria-busy="false" id="angular-button" (click)="activated()">Angular action</button><button vfButton aria-busy="false" id="angular-consumer-busy">Angular status</button><button vfButton disabled id="angular-disabled" (click)="disabledActivated()">Angular disabled</button><button vfButton iconOnly variant="ghost" type="button" id="angular-icon-only" aria-label="Search" (click)="iconActivated()"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"></svg></button><form id="angular-form" (submit)="formSubmitted($event)"><label for="angular-field">Field</label><input id="angular-field" name="field" value="changed"><button vfButton id="angular-submit">Submit</button><button vfButton type="reset" id="angular-reset">Reset</button><button vfButton type="button" id="angular-plain">Plain</button></form><button vfButton fab size="lg" shape="round" loading type="button" id="angular-fab" aria-label="Floating bookmark"><svg aria-hidden="true"></svg></button><button vfButton fab extended variant="secondary" type="button" id="angular-fab-extended">Create project</button>',
   })(ButtonTestApp);
 
   return ButtonTestApp;

@@ -6,7 +6,7 @@ import { Textarea } from '@vyrnforge/react/textarea';
 import { TextField } from '@vyrnforge/react/text-field';
 import { NumberField } from '@vyrnforge/react/number-field';
 import { createElement as h, useId, useState, useEffect, useRef } from 'react';
-import { Button } from '@vyrnforge/react/button';
+import { Button, Fab } from '@vyrnforge/react/button';
 import { Checkbox } from '@vyrnforge/react/checkbox';
 import { Radio } from '@vyrnforge/react/radio';
 import { Rating } from '@vyrnforge/react/rating';
@@ -37,7 +37,7 @@ import { chevronRightIcon } from '@vyrnforge/icons/chevron-right';
 import { Icon } from '@vyrnforge/react/icon';
 import { userIcon } from '@vyrnforge/icons/user';
 import { infoIcon } from '@vyrnforge/icons/info';
-import { Flow } from '@vyrnforge/react/layout';
+import { Flow, Float } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { jsxText } from './playground-config.mjs';
 
@@ -85,6 +85,19 @@ function buttonProps(config) {
 }
 function ButtonPreview({ config }) {
   const [count, setCount] = useState(0);
+  if (config.presentation === 'fab') {
+    const name = label(config, 'Save bookmark');
+    const action = h(Fab, { size: config.size, variant: config.fabVariant,
+      shape: config.shape, tone: config.tone, extended: config.extended, loading: config.loading,
+      disabled: config.disabled, 'aria-label': config.extended ? undefined : name,
+      onClick: () => setCount(n => n + 1) },
+      config.trailing && config.extended ? name : null, h(Icon, { icon: bookmarkIcon }),
+      !config.trailing && config.extended ? name : null);
+    return h(Flow, { gap: 'sm', align: 'center', style: { inlineSize: '100%', minInlineSize: 0 } },
+      config.placement === 'inline' ? action : h('div', { style: { position: 'relative', minBlockSize: '12rem', inlineSize: '100%', border: '1px solid currentColor' } },
+        h(Float, { placement: config.placement, blockOffset: config.offset, inlineOffset: config.offset }, action)),
+      h(Text, { role: 'status', variant: 'body-sm' }, count ? 'Activations: ' + count : ''));
+  }
   return h(Flow, { align: 'center', gap: 'sm' },
     h(Button, { ...buttonProps(config), onClick: () => setCount(n => n + 1) },
       config.artwork !== 'none' ? h(Icon, { icon: bookmarkIcon }) : null,
@@ -93,13 +106,37 @@ function ButtonPreview({ config }) {
 }
 export const buttonPlayground = {
   fields: [text('label', 'Label', 'Save changes'),
-    choice('variant', 'Variant', 'primary', ['primary', 'secondary', 'ghost']),
+    choice('presentation', 'Presentation', 'button', ['button', 'fab']),
+    { ...choice('shape', 'FAB shape', 'rounded', ['rounded','round','square']), hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
+    { ...choice('tone', 'FAB tone', 'accent', ['accent','neutral','success','danger','warning','info']), hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
+    { ...bool('extended', 'Extended FAB'), hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
+    { ...bool('trailing', 'Trailing icon'), hideWhenUnavailable: true, available: c => c.presentation === 'fab' && c.extended },
+    { ...choice('placement', 'Placement', 'inline', ['inline','top-start','top-end','bottom-start','bottom-end']), hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
+    { ...text('offset', 'Placement offset', '1rem'), hideWhenUnavailable: true, available: c => c.presentation === 'fab' && c.placement !== 'inline' },
+    { ...choice('variant', 'Variant', 'primary', ['primary', 'secondary', 'ghost']), hideWhenUnavailable: true, available: c => c.presentation === 'button' },
+    { ...choice('fabVariant', 'FAB variant', 'primary', ['primary', 'secondary']), hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
     bool('disabled', 'Disabled'), bool('loading', 'Loading'),
-    choice('artwork', 'Artwork', 'none', ['none', 'icon', 'icon only'])],
-  presets: [{ label: 'Busy and disabled', values: { loading: true, disabled: true } }],
+    { ...choice('artwork', 'Artwork', 'none', ['none', 'icon', 'icon only']), hideWhenUnavailable: true, available: c => c.presentation === 'button' }],
+  presets: [{ label: 'Busy and disabled', values: { loading: true, disabled: true } }, { label: 'Floating action', values: { presentation: 'fab', placement: 'bottom-end', label: 'Save bookmark' } }],
   Preview: ButtonPreview,
   source(config) {
+    if (config.presentation === 'fab') {
+      const name = label(config, 'Save bookmark');
+      const artwork = '<Icon icon={bookmarkIcon} />';
+      const children = config.extended ? (config.trailing ? content(name) + '\n' + artwork : artwork + '\n' + content(name)) : artwork;
+      const action = markup('Fab', [attribute('size', config.size, 'md'),
+        attribute('variant', config.fabVariant, 'primary'),
+        attribute('shape', config.shape, 'rounded'), attribute('tone', config.tone, 'accent'),
+        flag('extended', config.extended), flag('disabled', config.disabled), flag('loading', config.loading),
+        config.extended ? '' : attribute('aria-label', name)], children);
+      const imports = [importLine('Fab', 'button'), ...iconImports('bookmarkIcon', 'bookmark')];
+      if (config.placement === 'inline') return snippet(imports, action);
+      return snippet([...imports, importLine('Float', 'layout')],
+        markup('div', ['style={{ position: "relative", minHeight: "12rem" }}'],
+          markup('Float', [attribute('placement', config.placement, 'bottom-end'),
+            attribute('blockOffset', config.offset, '1rem'), attribute('inlineOffset', config.offset, '1rem')], action)));
+    }
     const props = buttonProps(config);
     return snippet([importLine('Button', 'button'),
       ...(config.artwork !== 'none' ? iconImports('bookmarkIcon', 'bookmark') : [])],

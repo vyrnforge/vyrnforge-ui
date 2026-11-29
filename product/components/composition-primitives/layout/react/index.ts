@@ -88,3 +88,35 @@ const AutoGridImpl = forwardRef<HTMLElement, AutoGridProps<LayoutElement>>(funct
 export const AutoGrid = AutoGridImpl as <Element extends LayoutElement = 'div'>(
   props: AutoGridProps<Element> & { ref?: ComponentPropsWithRef<Element>['ref'] }
 ) => ReactElement | null;
+
+export type FloatPlacement = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
+export type FloatStrategy = 'absolute' | 'fixed';
+
+export interface FloatProps extends ComponentPropsWithoutRef<'div'> {
+  placement?: FloatPlacement;
+  strategy?: FloatStrategy;
+  blockOffset?: string;
+  inlineOffset?: string;
+  safeArea?: boolean;
+}
+
+/** CSS-only placement; the application owns the containing block and stacking. */
+export const Float = forwardRef<HTMLDivElement, FloatProps>(function Float(
+  { placement = 'bottom-end', strategy = 'absolute', blockOffset, inlineOffset, safeArea = true, style, ...props },
+  ref
+) {
+  const resolvedStyle = {
+    ...style,
+    ...(blockOffset === undefined ? {} : { '--vf-float-block-offset': blockOffset }),
+    ...(inlineOffset === undefined ? {} : { '--vf-float-inline-offset': inlineOffset })
+  } as CSSProperties;
+  return createElement('div', {
+    ...props,
+    ref,
+    style: resolvedStyle,
+    'data-vf-float': '',
+    'data-vf-float-placement': placement,
+    'data-vf-float-strategy': strategy,
+    'data-vf-float-safe-area': safeArea ? '' : undefined
+  });
+});

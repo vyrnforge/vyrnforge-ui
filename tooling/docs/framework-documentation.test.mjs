@@ -50,7 +50,7 @@ describe('React documentation compiler preflight', () => {
     expect(button.frameworkSourcePath).toBe('product/components/interactive-controls/button/react/docs/index.md');
     expect(button.frameworkContent?.title).toBe('React Button');
     expect(button.frameworkContent?.sections.map((section) => section.heading))
-      .toEqual(['React setup', 'Icon actions']);
+      .toEqual(['React setup', 'Icon actions', 'Floating Action Button']);
     expect(JSON.stringify(button.frameworkContent)).toContain("@vyrnforge/react/button");
     expect(nativeButton.frameworkSourcePath).not.toBe(button.frameworkSourcePath);
   });
@@ -75,6 +75,7 @@ describe('React documentation compiler preflight', () => {
       ['button/sizes', 'Sizes'],
       ['button/states', 'States and async work'],
       ['button/icons', 'Accessible icon actions'],
+      ['button/fab', 'Floating Action Button'],
       ['button/forms', 'Forms'],
       ['button/density', 'Density and target sizing'],
     ]);

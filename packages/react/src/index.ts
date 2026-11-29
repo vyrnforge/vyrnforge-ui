@@ -13,10 +13,10 @@ export type { AvatarProps, AvatarSize, AvatarAppearance, AvatarShape,
   AvatarGroupProps, AvatarGroupSpacing } from './components/avatar/index.js';
 export { Divider } from './components/divider/index.js';
 export type { DividerProps, DividerOrientation, DividerTextAlign, DividerTextDirection } from './components/divider/index.js';
-export { Flow, AutoGrid } from './components/layout/index.js';
-export type { FlowProps, AutoGridProps, LayoutElement, LayoutGap, FlowDirection, FlowWrap, FlowAlign, FlowJustify } from './components/layout/index.js';
-export { Button } from './components/button/index.js';
-export type { ButtonProps, ButtonSize, ButtonVariant } from './components/button/index.js';
+export { Flow, AutoGrid, Float } from './components/layout/index.js';
+export type { FlowProps, AutoGridProps, LayoutElement, LayoutGap, FlowDirection, FlowWrap, FlowAlign, FlowJustify, FloatProps, FloatPlacement, FloatStrategy } from './components/layout/index.js';
+export { Button, Fab } from './components/button/index.js';
+export type { ButtonProps, ButtonSize, ButtonVariant, FabProps, FabShape, FabTone } from './components/button/index.js';
 export { Checkbox } from './components/checkbox/index.js';
 export type { CheckboxProps } from './components/checkbox/index.js';
 export { DialogBody, DialogHeader, DialogFooter, DialogClose, DialogDescription, DialogRoot, DialogTitle } from './components/dialog/index.js';

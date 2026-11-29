@@ -115,8 +115,9 @@ export function ComponentPlayground({ adapter, title }) {
       } else setFeedback('Clipboard unavailable. Select and copy the source manually.');
     }
   }
-  const properties = adapter.fields.filter(field => field.kind !== 'boolean');
-  const options = adapter.fields.filter(field => field.kind === 'boolean');
+  const visibleFields = adapter.fields.filter(field => !field.hideWhenUnavailable || !field.available || field.available(config));
+  const properties = visibleFields.filter(field => field.kind !== 'boolean');
+  const options = visibleFields.filter(field => field.kind === 'boolean');
   const field = definition => h(ConfigurationField, {
     key: definition.key, field: definition, config, update, disabled: !ready,
   });

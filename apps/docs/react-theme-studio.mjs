@@ -15,7 +15,9 @@ import { NumberField } from '@vyrnforge/react/number-field';
 import { TextField } from '@vyrnforge/react/text-field';
 import { ToggleButton } from '@vyrnforge/react/toggle-button';
 import { Skeleton } from '@vyrnforge/react/skeleton';
-import { Button } from '@vyrnforge/react/button';
+import { Button, Fab } from '@vyrnforge/react/button';
+import { Icon } from '@vyrnforge/react/icon';
+import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import { ColorPickerRoot, ColorPickerInput, ColorPickerTextInput, ColorPickerSwatch } from '@vyrnforge/react/color-picker';
 import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/segmented-control';
 import { Checkbox } from '@vyrnforge/react/checkbox';
@@ -135,6 +137,17 @@ function SampleTooltip() {
 function ComponentSamples({ component }) {
   const id = useId();
   const variants = ['outlined','filled','underlined'];
+  if (component === 'FAB') return h(Flow, { gap: 'md' },
+    h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', gap: 'sm' },
+      ...['sm','md','lg'].map(size => h(Fab, { key: size, size, 'aria-label': size + ' bookmark' }, h(Icon, { icon: bookmarkIcon })))),
+    h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'sm' },
+      ...['rounded','round','square'].map(shape => h(Fab, { key: shape, shape, 'aria-label': shape + ' bookmark' }, h(Icon, { icon: bookmarkIcon })))),
+    h(Fab, { extended: true, variant: 'secondary' }, h(Icon, { icon: bookmarkIcon }), 'Save bookmark'),
+    h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'sm' },
+      ...['neutral','success','danger','warning','info'].map(tone => h(Fab, { key: tone, tone, 'aria-label': tone + ' action' }, h(Icon, { icon: bookmarkIcon })))),
+    h(Flow, { direction: 'inline', gap: 'sm' },
+      h(Fab, { loading: true, 'aria-label': 'Saving' }, h(Icon, { icon: bookmarkIcon })),
+      h(Fab, { disabled: true, 'aria-label': 'Unavailable' }, h(Icon, { icon: bookmarkIcon }))));
   if (component === 'Button') return h(Flow, { gap: 'md' }, h(SampleButtons),
     h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', gap: 'sm' }, ...['sm','md','lg'].map(size => h(Button, { key: size, type: 'button', size }, size))));
   if (component === 'Select' || component === 'NativeSelect') {
