@@ -1018,7 +1018,7 @@ export const nativeSelectPlayground = {
   },
 };
 export const selectPlayground = {
-  fields: [...collectionFields, bool('clearable', 'Clearable'), bool('readOnly', 'Read-only'),
+  fields: [...collectionFields, choice('labelPlacement', 'Label placement', 'outside', ['outside', 'floating']), bool('clearable', 'Clearable'), bool('readOnly', 'Read-only'),
     bool('leadingIcon', 'Leading icon'), bool('rich', 'Rich options'), bool('grouped', 'Group options'),
     text('description', 'Helper text', ''), text('error', 'Error message', ''),
     choice('popupWidth', 'Popup width', 'trigger', ['trigger', 'content']),
@@ -1027,7 +1027,7 @@ export const selectPlayground = {
     const rows = collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
     const options = config.grouped ? [{ label: 'Southeast Asia', options: rows }] : rows;
     return h(Select, { ...selectionAppearance(config), key: config.initial, defaultValue: config.initial,
-      label: label(config, 'Country'), placeholder: config.placeholder, options,
+      label: label(config, 'Country'), placeholder: config.placeholder, options, labelPlacement: config.labelPlacement,
       description: config.description || undefined, error: config.error || undefined,
       popupWidth: config.popupWidth, placement: config.placement, readOnly: config.readOnly,
       ...(config.clearable ? { clearable: true, clearLabel: 'Clear country' } : {}),
@@ -1039,7 +1039,7 @@ export const selectPlayground = {
     return snippet([importLine('Select', 'select'), ...(config.leadingIcon ? iconImports('userIcon', 'user') : [])],
       markup('Select', [attribute('label', label(config, 'Country'), ''), attribute('placeholder', config.placeholder, ''),
         'options={' + JSON.stringify(options, null, 2) + '}', ...selectionAttributes(config),
-        flag('readOnly', config.readOnly), flag('clearable', config.clearable),
+        attribute('labelPlacement', config.labelPlacement, 'outside'), flag('readOnly', config.readOnly), flag('clearable', config.clearable),
         config.clearable ? 'clearLabel="Clear country"' : '', attribute('description', config.description, ''),
         attribute('error', config.error, ''), attribute('popupWidth', config.popupWidth, 'trigger'), attribute('placement', config.placement, 'bottom-start'),
         config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : '']));

@@ -1,6 +1,7 @@
 @import '../../styles/tokens.css';
 @import '../input/input.css';
 @import '../textarea/textarea.css';
+@import '../../styles/internal/floating-label.css';
 
 @layer vyrnforge.components {
   :where([data-vf-text-field]) {
@@ -248,30 +249,11 @@
     padding-block-start: max(var(--vf-space-sm), 0.5lh);
   }
   :where([data-vf-text-field-outline]) {
-    position: absolute;
-    inset: -1px;
-    inset-block-start: calc(-0.5lh - 1px);
-    min-inline-size: 0;
-    padding: 0;
-    margin: 0;
-    pointer-events: none;
-    border: 1px solid var(--_vf-field-border);
-    border-radius: inherit;
-    font: var(--_vf-floating-label-font);
-    letter-spacing: var(--vf-text-field-label-letter-spacing, normal);
+    --_vf-floating-outline-padding: var(--_vf-text-field-inline-padding);
+    --_vf-floating-outline-border: var(--_vf-field-border);
   }
   :where([data-vf-text-field-control]:has(> [data-vf-text-field-value]:focus) > [data-vf-text-field-outline]) {
     border-width: 2px;
-  }
-  :where([data-vf-text-field-outline] > legend) {
-    margin-inline-start: calc(var(--_vf-text-field-inline-padding) - var(--vf-space-2xs));
-    padding-inline: var(--vf-space-2xs);
-    max-inline-size: calc(100% - 2 * var(--_vf-text-field-inline-padding) + 2 * var(--vf-space-2xs));
-    overflow: hidden;
-    white-space: nowrap;
-  }
-  :where([data-vf-text-field-outline] > legend > span) {
-    visibility: hidden;
   }
   :where(
     [data-vf-text-field-label-placement='floating']:is(
