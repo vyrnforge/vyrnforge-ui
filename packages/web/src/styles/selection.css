@@ -29,14 +29,17 @@
     [data-vf-combobox-option],
     [data-vf-multi-select-option]
   ) {
-    min-block-size: 2.25rem;
+    min-block-size: var(--vf-control-height-sm);
     padding-block: var(--vf-space-sm);
     padding-inline: var(--vf-space-md);
     border: 0;
     border-radius: var(--vf-control-radius);
     background: transparent;
     color: inherit;
+    font: var(--vf-editor-value-font, var(--vf-font-weight-regular) var(--vf-control-font-size)/var(--vf-line-height-normal) var(--vf-control-font-family));
     text-align: start;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   :where(
@@ -78,6 +81,14 @@
     letter-spacing: var(--vf-editor-placeholder-letter-spacing, inherit);
   }
 
+  :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):hover:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]) { background: var(--vf-color-surface-hover); }
+  :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):active:not(:disabled):not([aria-disabled="true"]) { background: var(--vf-color-surface-pressed); }
+  :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):is(:disabled,[aria-disabled="true"]) { color: var(--vf-color-disabled-foreground); cursor: not-allowed; }
+  @media (forced-colors: active) {
+    :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option])[aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+    :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):focus-visible { outline-color: Highlight; }
+    :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):is(:disabled,[aria-disabled="true"]) { color: GrayText; }
+  }
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     :where([data-vf-select-content]:popover-open:not([data-vf-motion]),
       [data-vf-combobox-content]:popover-open:not([data-vf-motion]),
