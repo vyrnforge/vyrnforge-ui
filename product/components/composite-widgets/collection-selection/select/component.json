@@ -3,8 +3,6 @@
     "group": "selection-choice"
   },
   "styling": {
-    "dependencies": [
-      "icon"
-    ]
+    "dependencies": ["icon"]
   }
 }
