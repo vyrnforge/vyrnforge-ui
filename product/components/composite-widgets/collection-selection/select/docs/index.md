@@ -1,39 +1,7 @@
 # Select
 
-Select chooses one value from a custom floating listbox. Use NativeSelect when browser presentation is sufficient, Combobox for editable filtering, and MultiSelect for multiple values. Use stable nonempty string values; the empty string represents no selection. Labels are separate from submitted values.
+Select owns single-value non-editable selection from a floating listbox. NativeSelect is the default when native presentation is sufficient; Combobox owns editable filtering and MultiSelect owns multiple values. The selection key is a stable nonempty string; empty string denotes no selection. Committed value is distinct from focus and popup state. Controlled requests never override the consumer's committed value.
 
-## Basic usage
+Use a button trigger, named listbox, eligible options, and native Popover/CSS Anchor Positioning. Retain native top-layer placement, collision fallback and scoped CSS inheritance. Navigation and typeahead reuse existing Core capabilities. Escape and outside dismissal do not change value; activation commits and closes, Tab continues traversal. Focus and selected indication are distinct. Options may have noninteractive artwork and descriptions, with semantic labels and text for matching. Group labels name role=group. No nested interactive controls.
 
-```tsx
-import { Select } from '@vyrnforge/react/select';
-
-<Select label="Country" name="country" placeholder="Choose a country" options={[
-  { value: 'id', label: 'Indonesia' },
-  { value: 'sg', label: 'Singapore' },
-]} />
-```
-
-Select composes SelectRoot, SelectTrigger, SelectContent, SelectOption and SelectFormControl. Supply value/onValueChange for controlled selection, defaultValue for uncontrolled selection. Clearable selections require a localized clearLabel. Required, disabled and read-only selections omit clearing. The native form control mirrors committed keys and handles submission, constraint validation and reset. Read-only preserves form participation; disabled does not. Controlled reset retains owner state and never fabricates selection intent.
-
-## Presentation and rich options
-
-Use fieldSize, variant, fullWidth, description, error, leading and trailing. Options may supply a description, textValue, disabled state, or a group with label and options. renderOption and renderValue accept authored noninteractive content; retain the option label for accessible naming and typeahead. Use existing Icon artwork through indicator, selectedIndicator or content slots. The popup defaults to trigger width in the convenience API; use popupWidth="content" for intrinsic width. maxPopupHeight constrains scrolling. Native Popover and CSS Anchor Positioning own top-layer placement and collision fallback.
-
-## Theme customization
-
-```tsx
-import { Select } from '@vyrnforge/react/select';
-import { ThemeScope } from '@vyrnforge/react';
-
-<ThemeScope tokens={{ editor: { radius: '12px' } }}>
-  <Select label="Region" options={[{ value: 'id', label: 'Indonesia' }]} />
-</ThemeScope>
-```
-
-The shared editor and collection CSS use canonical tokens. createTheme, ThemeScope and tokenStyle use the same catalog. No separate CSS import is needed in supported browser-conditioned React entrypoints.
-
-## Advanced composition and migration
-
-Existing SelectRoot, SelectTrigger, SelectContent, SelectOption and SelectFormControl imports remain available. Use these for authored composition; provide accessible names and matching native form options when composing manually. SelectGroup provides a named group, SelectValue can render a supplied committed value, SelectIndicator provides decorative artwork. The convenience API avoids repeating options and internal state wiring.
-
-Arrow keys and typeahead move focus without changing selection; Enter/Space commit, Escape dismisses without selection, Tab continues traversal. Rich options must not contain independently interactive descendants. Test assistive technology, forced colors, directionality, high zoom and browser positioning before claiming acceptance.
+Optional clear is independent of the trigger; required, disabled and read-only omit it. Disabled controls do not submit; read-only preserves submission. A native form-control part mirrors committed option keys and owns reset, validation and submission. No new form or overlay runtime. Shared editor/collection tokens and CSS govern sizes, variants, spacing and state. The React convenience API composes existing parts and derives the native options; other port APIs remain evidence-scoped. See React guide for implementation mapping. Candidate evidence is pending.
