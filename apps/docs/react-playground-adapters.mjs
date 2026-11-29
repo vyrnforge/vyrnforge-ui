@@ -982,7 +982,7 @@ const collectionOptions = [
 const collectionFields = [
   text('label', 'Label', 'Country'),
   text('placeholder', 'Placeholder', 'Choose a country'),
-  choice('initial', 'Initial value', '', ['', 'id', 'sg', 'my']),
+  { kind: 'choice', key: 'initial', label: 'Initial value', default: '', options: [{ value: '', label: 'Unselected' }, ...collectionOptions.map(option => ({ value: option.value, label: option.label }))] },
   choice('fieldSize', 'Field size', 'inherit', ['inherit', 'sm', 'md', 'lg']),
   choice('variant', 'Variant', 'outlined', ['outlined', 'filled', 'underlined']),
   bool('fullWidth', 'Full width'), bool('required', 'Required'), bool('disabled', 'Disabled'),
@@ -1021,14 +1021,15 @@ export const selectPlayground = {
   fields: [...collectionFields, bool('clearable', 'Clearable'), bool('readOnly', 'Read-only'),
     bool('leadingIcon', 'Leading icon'), bool('rich', 'Rich options'), bool('grouped', 'Group options'),
     text('description', 'Helper text', ''), text('error', 'Error message', ''),
-    choice('popupWidth', 'Popup width', 'trigger', ['trigger', 'content'])],
+    choice('popupWidth', 'Popup width', 'trigger', ['trigger', 'content']),
+    choice('placement', 'Placement', 'bottom-start', ['bottom-start', 'bottom-end', 'top-start', 'top-end'])],
   Preview({ config }) {
     const rows = collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
     const options = config.grouped ? [{ label: 'Southeast Asia', options: rows }] : rows;
     return h(Select, { ...selectionAppearance(config), key: config.initial, defaultValue: config.initial,
       label: label(config, 'Country'), placeholder: config.placeholder, options,
       description: config.description || undefined, error: config.error || undefined,
-      popupWidth: config.popupWidth, readOnly: config.readOnly,
+      popupWidth: config.popupWidth, placement: config.placement, readOnly: config.readOnly,
       ...(config.clearable ? { clearable: true, clearLabel: 'Clear country' } : {}),
       ...(config.leadingIcon ? { leading: h(Icon, { icon: userIcon }) } : {}) });
   },
@@ -1040,7 +1041,7 @@ export const selectPlayground = {
         'options={' + JSON.stringify(options, null, 2) + '}', ...selectionAttributes(config),
         flag('readOnly', config.readOnly), flag('clearable', config.clearable),
         config.clearable ? 'clearLabel="Clear country"' : '', attribute('description', config.description, ''),
-        attribute('error', config.error, ''), attribute('popupWidth', config.popupWidth, 'trigger'),
+        attribute('error', config.error, ''), attribute('popupWidth', config.popupWidth, 'trigger'), attribute('placement', config.placement, 'bottom-start'),
         config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : '']));
   },
 };
