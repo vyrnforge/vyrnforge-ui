@@ -334,9 +334,14 @@
     --_vf-floating-outline-border: var(--_vf-select-outline-border);
   }
   :where([data-vf-select-outline] > legend) {
-    max-inline-size: calc(100% - 2 * var(--_vf-select-padding) - var(--_vf-select-indicator-width) + 2 * var(--vf-space-2xs));
+    max-inline-size: calc(
+      100% - 2 * var(--_vf-select-padding) - var(--_vf-select-indicator-width) + 2 * var(--vf-space-2xs)
+    );
   }
-  :where([data-vf-select-label-placement='floating'] > [data-vf-select-control]:is(:focus-within, :has([aria-expanded='true']))) {
+  :where(
+    [data-vf-select-label-placement='floating']
+      > [data-vf-select-control]:is(:focus-within, :has([aria-expanded='true']))
+  ) {
     --_vf-select-label-color: var(--vf-color-accent-background);
     --_vf-select-outline-border: var(--vf-color-accent-background);
   }
@@ -352,28 +357,24 @@
     --_vf-select-outline-border: var(--vf-color-disabled-border);
   }
   :where(
-    [data-vf-select-label-placement='floating'] > [data-vf-select-control]:is(
-        [data-vf-editor-variant='filled'],
-        [data-vf-editor-variant='underlined']
-      )
+    [data-vf-select-label-placement='floating']
+      > [data-vf-select-control]:is([data-vf-editor-variant='filled'], [data-vf-editor-variant='underlined'])
   ) {
     --_vf-select-label-space: calc(var(--vf-font-size-xs) * 1.5 + var(--vf-space-2xs));
     padding-block-start: var(--_vf-select-label-space);
   }
   :where(
-    [data-vf-select-label-placement='floating'] > [data-vf-select-control]:is(
-        [data-vf-editor-variant='filled'],
-        [data-vf-editor-variant='underlined']
-      ) > [data-vf-select-label]
+    [data-vf-select-label-placement='floating']
+      > [data-vf-select-control]:is([data-vf-editor-variant='filled'], [data-vf-editor-variant='underlined'])
+      > [data-vf-select-label]
   ) {
     inset-block-start: var(--vf-space-2xs);
     transform: none;
   }
   :where(
-    [data-vf-select-label-placement='floating'] > [data-vf-select-control]:is(
-        [data-vf-editor-variant='filled'],
-        [data-vf-editor-variant='underlined']
-      ) > [data-vf-select-trigger]
+    [data-vf-select-label-placement='floating']
+      > [data-vf-select-control]:is([data-vf-editor-variant='filled'], [data-vf-editor-variant='underlined'])
+      > [data-vf-select-trigger]
   ) {
     min-block-size: 0;
   }
@@ -381,9 +382,11 @@
     inset-block-start: calc(50% + var(--_vf-select-label-space, 0px) / 2);
   }
   :where(
-    [data-vf-select-label-placement='floating'] > [data-vf-select-control]:not([data-vf-select-always-raised]):has(
-        [data-vf-select-placeholder]
-      ):not(:focus-within):not(:has([aria-expanded='true'])) > [data-vf-select-label]
+    [data-vf-select-label-placement='floating']
+      > [data-vf-select-control]:not([data-vf-select-always-raised]):has([data-vf-select-placeholder]):not(
+        :focus-within
+      ):not(:has([aria-expanded='true']))
+      > [data-vf-select-label]
   ) {
     inset-block-start: 50%;
     font: var(
@@ -394,17 +397,22 @@
     transform: translateY(-50%);
   }
   :where(
-    [data-vf-select-label-placement='floating'] > [data-vf-select-control]:not([data-vf-select-always-raised]):has(
-        [data-vf-select-placeholder]
-      ):not(:focus-within):not(:has([aria-expanded='true'])) > [data-vf-select-outline] > legend
+    [data-vf-select-label-placement='floating']
+      > [data-vf-select-control]:not([data-vf-select-always-raised]):has([data-vf-select-placeholder]):not(
+        :focus-within
+      ):not(:has([aria-expanded='true']))
+      > [data-vf-select-outline]
+      > legend
   ) {
     max-inline-size: 0;
     padding-inline: 0;
   }
   :where(
-    [data-vf-select-label-placement='floating'] > [data-vf-select-control]:not([data-vf-select-always-raised]):not(
-        :focus-within
-      ):not(:has([aria-expanded='true'])) [data-vf-select-placeholder]
+    [data-vf-select-label-placement='floating']
+      > [data-vf-select-control]:not([data-vf-select-always-raised]):not(:focus-within):not(
+        :has([aria-expanded='true'])
+      )
+      [data-vf-select-placeholder]
   ) {
     opacity: 0;
   }
@@ -420,7 +428,10 @@
       --_vf-select-outline-border: FieldText;
       --_vf-select-label-color: FieldText;
     }
-    :where([data-vf-select-label-placement='floating'] > [data-vf-select-control]:is(:focus-within, :has([aria-expanded='true']))) {
+    :where(
+      [data-vf-select-label-placement='floating']
+        > [data-vf-select-control]:is(:focus-within, :has([aria-expanded='true']))
+    ) {
       --_vf-select-outline-border: Highlight;
       --_vf-select-label-color: Highlight;
     }

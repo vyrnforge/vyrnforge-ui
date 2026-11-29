@@ -395,7 +395,9 @@ test('React Select popup matches the whole field and escapes clipped parents', a
   await expect(trigger).toBeFocused();
 });
 
-test('React Select floating label follows focus, open, committed value, clear and reset', async ({ page }, testInfo) => {
+test('React Select floating label follows focus, open, committed value, clear and reset', async ({
+  page,
+}, testInfo) => {
   test.skip(port !== 'react', 'React convenience API floating-label evidence');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/components/select/react.html');
