@@ -1,0 +1,20 @@
+name: FAB Baseline Cross-Engine QA
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/fab-baseline-qa.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  baseline-cross:
+    uses: ./.github/workflows/_browser-validation.yml
+    with:
+      scopes_json: '[{"port":"web","components":"button,layout"},{"port":"react","components":"button,layout"}]'
+      revision: ${{ github.sha }}
+      browser_profile: cross
+      browsers: chromium firefox webkit
+      artifact_suffix: fab-baseline-qa
+      retention_days: 7
