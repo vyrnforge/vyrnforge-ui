@@ -357,3 +357,31 @@ test('React convenience Select renders labels, keeps form value, clears and rese
   expect(await submitted()).toBe('id');
   await expectAxeClean(page);
 });
+
+test('React Select popup matches the whole field and escapes clipped parents', async ({ page }, testInfo) => {
+  test.skip(port !== 'react', 'React convenience API geometry evidence');
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/components/select/react.html');
+  await page.waitForFunction(() => document.body.dataset.selectReady === 'true');
+  const form = page.locator('#simple-select-form');
+  await form.evaluate(node => { node.style.width = '240px'; node.style.overflow = 'hidden'; });
+  const frame = form.locator('[data-vf-select-control]');
+  const trigger = page.locator('#simple-trigger');
+  await expect(frame).toHaveCSS('border-radius', '12px');
+  await trigger.click();
+  const popup = page.getByRole('listbox', { name: 'Country' });
+  await expect(popup).toBeVisible();
+  await expect.poll(async () => {
+    const a = await frame.boundingBox(), b = await popup.boundingBox();
+    return a && b ? Math.abs(a.width - b.width) : 100;
+  }).toBeLessThan(3);
+  await expect.poll(async () => {
+    const b = await popup.boundingBox();
+    return !!b && b.x >= -1 && b.x + b.width <= 376 && b.y >= -1 && b.y + b.height <= 801;
+  }).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath('select-viewport-light.png') });
+  await page.locator('html').evaluate(node => node.setAttribute('data-vf-theme', 'dark'));
+  await page.screenshot({ path: testInfo.outputPath('select-viewport-dark.png') });
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});
