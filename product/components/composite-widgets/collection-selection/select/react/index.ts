@@ -231,8 +231,13 @@ export const SelectTrigger = forwardRef<
   );
 });
 
-export const SelectContent = forwardRef<HTMLDivElement, Omit<ComponentPropsWithoutRef<'div'>, 'id'>>(
-  function SelectContent({ onKeyDown, onBeforeToggle, onToggle, ...props }, forwardedRef) {
+export interface SelectContentProps extends Omit<ComponentPropsWithoutRef<'div'>, 'id'> {
+  popupWidth?: 'trigger' | 'content';
+  fieldSize?: 'sm' | 'md' | 'lg';
+}
+
+export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(
+  function SelectContent({ onKeyDown, onBeforeToggle, onToggle, popupWidth, fieldSize, ...props }, forwardedRef) {
     const select = useSelect();
     const query = useRef('');
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -273,6 +278,8 @@ export const SelectContent = forwardRef<HTMLDivElement, Omit<ComponentPropsWitho
       tabIndex: -1,
       popover: 'auto',
       'data-vf-select-content': '',
+      'data-vf-select-popup-width': popupWidth,
+      'data-vf-editor-size': fieldSize,
       'data-vf-open': select.open ? '' : undefined,
       onBeforeToggle(event) {
         onBeforeToggle?.(event);
@@ -531,7 +538,7 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
   const valueId = id + '-value';
   const descriptionId = id + '-description';
   const errorId = id + '-error';
-  const all = props.options.flatMap(entry => isGroup(entry) ? [...entry.options] : [entry]);
+  const all = props.options.flatMap(entry => isGroup<TOption>(entry) ? [...entry.options] : [entry]);
   const selected = all.find(option => option.value === select.value);
   const describedBy = [
     props['aria-describedby'], props.description != null ? descriptionId : undefined, props.error ? errorId : undefined,
@@ -549,7 +556,7 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
       option.description && createElement('span', { 'data-vf-select-option-description': '' }, option.description))),
     createElement('span', { 'aria-hidden': true, 'data-vf-select-option-mark': '' },
       props.selectedIndicator ?? createElement('span', { 'data-vf-select-check': '' })));
-  const options = props.options.map((entry, index) => isGroup(entry)
+  const options = props.options.map((entry, index) => isGroup<TOption>(entry)
     ? createElement(SelectGroup, { key: 'group-' + index, label: entry.label }, entry.options.map(renderOption))
     : renderOption(entry));
   return createElement('div', {
@@ -584,12 +591,10 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
         }, createElement('span', { 'aria-hidden': true }, '×'))),
     createElement(SelectContent, {
       'aria-labelledby': labelId,
-      'data-vf-select-popup-width': props.popupWidth ?? 'trigger',
-      'data-vf-editor-size': fieldSize,
+      popupWidth: props.popupWidth ?? 'trigger',
+      fieldSize,
       style: props.maxPopupHeight ? { maxBlockSize: 'min(' + props.maxPopupHeight + ', calc(100dvh - 1rem))' } : undefined,
-    }, options),
-    all.length === 0 && props.emptyContent != null &&
-      createElement('div', { 'data-vf-select-message': '', role: 'status' }, props.emptyContent),
+    }, all.length > 0 ? options : createElement('div', { role: 'presentation', 'data-vf-select-empty': '' }, props.emptyContent)),
     createElement(SelectFormControl, {
       name: props.name, form: props.form, required: props.required,
       options: [{ value: '', label: props.placeholder ?? '' }, ...all.map(option => ({
