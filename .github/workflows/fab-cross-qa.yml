@@ -1,0 +1,20 @@
+name: FAB Cross-Engine QA
+
+on:
+  pull_request:
+    branches: [feat/button-family-fab]
+    paths: ['.github/workflows/fab-cross-qa.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  fab-cross:
+    uses: ./.github/workflows/_browser-validation.yml
+    with:
+      scopes_json: '[{"port":"web","components":"button,layout"},{"port":"react","components":"button,layout"},{"port":"angular","components":"button,layout"},{"port":"vue","components":"button,layout"},{"port":"elements","components":"layout"}]'
+      revision: ${{ github.sha }}
+      browser_profile: cross
+      browsers: chromium firefox webkit
+      artifact_suffix: fab-cross-qa
+      retention_days: 7
