@@ -102,6 +102,102 @@
     visibility: hidden;
   }
 
+  /* FAB is a presentation of the native Button, not a positioning or state owner. */
+  :where([data-vf-button][data-vf-fab]) {
+    --_vf-button-block-size: max(2.75rem, var(--vf-fab-height-md, 3.5rem));
+    --_vf-button-padding-inline: var(--vf-fab-padding-inline, 1.25rem);
+    --_vf-button-gap: var(--vf-fab-gap, var(--vf-space-sm));
+    --_vf-button-font-size: var(--vf-fab-font-size, var(--vf-control-font-size));
+    --_vf-button-fab-radius: var(--vf-fab-radius, 1rem);
+    --_vf-button-fab-icon-size: var(--vf-fab-icon-size, 1.5rem);
+    border-radius: var(--_vf-button-fab-radius);
+    box-shadow: var(--vf-fab-shadow, var(--vf-shadow-md));
+    font-family: var(--vf-fab-font-family, var(--vf-control-font-family));
+    font-weight: var(--vf-fab-font-weight, var(--vf-control-font-weight));
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  :where([data-vf-button][data-vf-fab][data-vf-size="sm"]) {
+    --_vf-button-block-size: max(2.75rem, var(--vf-fab-height-sm, 2.75rem));
+    --_vf-button-padding-inline: var(--vf-fab-padding-inline, var(--vf-space-md));
+    --_vf-button-font-size: var(--vf-fab-font-size, var(--vf-font-size-sm));
+    --_vf-button-fab-radius: var(--vf-fab-radius, 0.75rem);
+    --_vf-button-fab-icon-size: var(--vf-fab-icon-size, 1.25rem);
+  }
+
+  :where([data-vf-button][data-vf-fab][data-vf-size="lg"]) {
+    --_vf-button-block-size: max(2.75rem, var(--vf-fab-height-lg, 4rem));
+    --_vf-button-padding-inline: var(--vf-fab-padding-inline, var(--vf-space-lg));
+    --_vf-button-font-size: var(--vf-fab-font-size, var(--vf-font-size-md));
+    --_vf-button-fab-radius: var(--vf-fab-radius, 1.25rem);
+    --_vf-button-fab-icon-size: var(--vf-fab-icon-size, 1.75rem);
+  }
+
+  :where([data-vf-button][data-vf-fab][data-vf-icon-only]) {
+    --_vf-button-padding-block: 0;
+    --_vf-button-padding-inline: 0;
+    --_vf-button-gap: 0;
+    min-inline-size: var(--_vf-button-block-size);
+  }
+
+  :where([data-vf-button][data-vf-fab][data-vf-fab-shape="round"]) {
+    border-radius: 9999px;
+  }
+
+  :where([data-vf-button][data-vf-fab][data-vf-fab-shape="square"]) {
+    border-radius: var(--vf-control-radius);
+  }
+
+  :where([data-vf-button][data-vf-fab] > svg) {
+    block-size: var(--_vf-button-fab-icon-size);
+    inline-size: var(--_vf-button-fab-icon-size);
+    flex: none;
+  }
+
+  /* Feedback tones use their established paired foreground/background and
+     border roles. Interaction mixes preserve the pair instead of inventing
+     a second palette. Neutral is the ordinary surface action. */
+  :where([data-vf-button][data-vf-fab][data-vf-fab-tone="success"]) {
+    --_vf-button-background: var(--vf-color-success-background);
+    --_vf-button-background-hover: color-mix(in srgb, var(--vf-color-success-background), var(--vf-color-success-foreground) 8%);
+    --_vf-button-background-pressed: color-mix(in srgb, var(--vf-color-success-background), var(--vf-color-success-foreground) 15%);
+    --_vf-button-foreground: var(--vf-color-success-foreground);
+    --_vf-button-border: var(--vf-color-success-border);
+  }
+
+  :where([data-vf-button][data-vf-fab][data-vf-fab-tone="danger"]) {
+    --_vf-button-background: var(--vf-color-danger-background);
+    --_vf-button-background-hover: color-mix(in srgb, var(--vf-color-danger-background), var(--vf-color-danger-foreground) 8%);
+    --_vf-button-background-pressed: color-mix(in srgb, var(--vf-color-danger-background), var(--vf-color-danger-foreground) 15%);
+    --_vf-button-foreground: var(--vf-color-danger-foreground);
+    --_vf-button-border: var(--vf-color-danger-border);
+  }
+
+  :where([data-vf-button][data-vf-fab][data-vf-fab-tone="warning"]) {
+    --_vf-button-background: var(--vf-color-warning-background);
+    --_vf-button-background-hover: color-mix(in srgb, var(--vf-color-warning-background), var(--vf-color-warning-foreground) 8%);
+    --_vf-button-background-pressed: color-mix(in srgb, var(--vf-color-warning-background), var(--vf-color-warning-foreground) 15%);
+    --_vf-button-foreground: var(--vf-color-warning-foreground);
+    --_vf-button-border: var(--vf-color-warning-border);
+  }
+
+  :where([data-vf-button][data-vf-fab][data-vf-fab-tone="info"]) {
+    --_vf-button-background: var(--vf-color-info-background);
+    --_vf-button-background-hover: color-mix(in srgb, var(--vf-color-info-background), var(--vf-color-info-foreground) 8%);
+    --_vf-button-background-pressed: color-mix(in srgb, var(--vf-color-info-background), var(--vf-color-info-foreground) 15%);
+    --_vf-button-foreground: var(--vf-color-info-foreground);
+    --_vf-button-border: var(--vf-color-info-border);
+  }
+
+  :where([data-vf-button][data-vf-fab][data-vf-fab-tone="neutral"]) {
+    --_vf-button-background: var(--vf-color-surface);
+    --_vf-button-background-hover: var(--vf-color-surface-hover);
+    --_vf-button-background-pressed: var(--vf-color-surface-pressed);
+    --_vf-button-foreground: var(--vf-color-text);
+    --_vf-button-border: var(--vf-color-border-required);
+  }
+
   :where([data-vf-button]:hover:not(:disabled)) {
     background: var(--_vf-button-background-hover);
     border-color: var(--_vf-button-background-hover);

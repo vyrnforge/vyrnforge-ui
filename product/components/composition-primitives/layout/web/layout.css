@@ -56,3 +56,59 @@
   :where([data-vf-flow][data-vf-flow-gap="2xl"], [data-vf-auto-grid][data-vf-auto-grid-gap="2xl"]) { gap: var(--vf-space-2xl); }
   :where([data-vf-flow][data-vf-flow-gap="3xl"], [data-vf-auto-grid][data-vf-auto-grid-gap="3xl"]) { gap: var(--vf-space-3xl); }
 }
+
+/* Floating placement is a CSS layout recipe. No event listeners or portal. */
+@layer vyrnforge.components {
+  :where([data-vf-float]) {
+    --_vf-float-block-offset: var(--vf-float-block-offset, var(--vf-space-md));
+    --_vf-float-inline-offset: var(--vf-float-inline-offset, var(--vf-space-md));
+    position: absolute;
+    max-inline-size: calc(100% - 2 * var(--_vf-float-inline-offset));
+  }
+
+  :where([data-vf-float][data-vf-float-strategy="fixed"]) {
+    position: fixed;
+  }
+
+  :where([data-vf-float][data-vf-float-placement^="top"]) {
+    inset-block-start: var(--_vf-float-block-offset);
+  }
+
+  :where([data-vf-float]:not([data-vf-float-placement^="top"])) {
+    inset-block-end: var(--_vf-float-block-offset);
+  }
+
+  :where([data-vf-float][data-vf-float-placement$="start"]) {
+    inset-inline-start: var(--_vf-float-inline-offset);
+  }
+
+  :where([data-vf-float]:not([data-vf-float-placement$="start"])) {
+    inset-inline-end: var(--_vf-float-inline-offset);
+  }
+
+  :where([data-vf-float][data-vf-float-strategy="fixed"][data-vf-float-safe-area]) {
+    --_vf-float-safe-left: env(safe-area-inset-left, 0px);
+    --_vf-float-safe-right: env(safe-area-inset-right, 0px);
+  }
+
+  :where([data-vf-float][data-vf-float-safe-area][data-vf-float-strategy="fixed"][data-vf-float-placement^="top"]) {
+    inset-block-start: calc(var(--_vf-float-block-offset) + env(safe-area-inset-top, 0px));
+  }
+
+  :where([data-vf-float][data-vf-float-safe-area][data-vf-float-strategy="fixed"]:not([data-vf-float-placement^="top"])) {
+    inset-block-end: calc(var(--_vf-float-block-offset) + env(safe-area-inset-bottom, 0px));
+  }
+
+  :where([data-vf-float][data-vf-float-safe-area][data-vf-float-strategy="fixed"][data-vf-float-placement$="start"]) {
+    inset-inline-start: calc(var(--_vf-float-inline-offset) + var(--_vf-float-safe-left));
+  }
+
+  :where([data-vf-float][data-vf-float-safe-area][data-vf-float-strategy="fixed"]:not([data-vf-float-placement$="start"])) {
+    inset-inline-end: calc(var(--_vf-float-inline-offset) + var(--_vf-float-safe-right));
+  }
+
+  :where([data-vf-float][data-vf-float-safe-area][data-vf-float-strategy="fixed"]:dir(rtl)) {
+    --_vf-float-safe-left: env(safe-area-inset-right, 0px);
+    --_vf-float-safe-right: env(safe-area-inset-left, 0px);
+  }
+}
