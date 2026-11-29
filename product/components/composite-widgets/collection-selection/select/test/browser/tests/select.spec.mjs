@@ -394,3 +394,50 @@ test('React Select popup matches the whole field and escapes clipped parents', a
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
 });
+
+test('React Select floating label follows focus, open, committed value, clear and reset', async ({ page }, testInfo) => {
+  test.skip(port !== 'react', 'React convenience API floating-label evidence');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/components/select/react.html');
+  await page.waitForFunction(() => document.body.dataset.selectReady === 'true');
+  const form = page.locator('#floating-select-form');
+  const trigger = page.locator('#floating-trigger');
+  const control = form.locator('[data-vf-select-control]');
+  const label = form.locator('[data-vf-select-label]');
+  const legend = form.locator('[data-vf-select-outline] > legend');
+  const placeholder = form.locator('[data-vf-select-placeholder]');
+  const popup = page.getByRole('listbox', { name: 'Region' });
+  const raised = () =>
+    label.evaluate((node) => {
+      const frame = node.parentElement.getBoundingClientRect();
+      return node.getBoundingClientRect().top < frame.top + 4;
+    });
+  await expect(trigger).toHaveAccessibleName(/Region/);
+  await expect(placeholder).toHaveCSS('opacity', '0');
+  await expect(legend).toHaveCSS('max-inline-size', '0px');
+  await expect.poll(raised).toBe(false);
+  await control.screenshot({ path: testInfo.outputPath('select-floating-empty.png'), animations: 'disabled' });
+  await trigger.focus();
+  await expect.poll(raised).toBe(true);
+  await expect(placeholder).toHaveCSS('opacity', '1');
+  await trigger.press('Enter');
+  await expect(popup).toBeVisible();
+  await expect.poll(raised).toBe(true);
+  await popup.getByRole('option', { name: 'Indonesia' }).click();
+  await expect(trigger).toHaveAccessibleName('Region Indonesia');
+  await page.locator('#after').focus();
+  await expect.poll(raised).toBe(true);
+  expect(await form.evaluate((node) => new FormData(node).get('region'))).toBe('id');
+  await control.screenshot({ path: testInfo.outputPath('select-floating-selected.png'), animations: 'disabled' });
+  await form.getByRole('button', { name: 'Clear region' }).click();
+  await expect(trigger).toBeFocused();
+  await expect.poll(raised).toBe(true);
+  await page.locator('#after').focus();
+  await expect.poll(raised).toBe(false);
+  await trigger.press('Enter');
+  await popup.getByRole('option', { name: 'Singapore' }).click();
+  await form.getByRole('button', { name: 'Reset region' }).click();
+  await expect.poll(raised).toBe(false);
+  expect(await form.evaluate((node) => new FormData(node).get('region'))).toBe('');
+  await expectAxeClean(page);
+});

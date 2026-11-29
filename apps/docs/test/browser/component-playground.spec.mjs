@@ -746,3 +746,29 @@ test('NativeSelect and Select guides use public controls and matching generated 
   await preview.getByRole('button', { name: 'Clear country' }).click();
   await expect(trigger).toHaveAccessibleName('Country Choose a country');
 });
+
+test('Select floating label playground uses the public placement API in each variant', async ({ page }, testInfo) => {
+  await page.goto('/next/react/components/select/');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const playground = page.locator('[data-vf-docs-react-select] [data-vf-docs-component-playground]');
+  const preview = playground.getByRole('region', { name: /preview/i });
+  const field = preview.locator('[data-vf-select-field]');
+  const trigger = preview.locator('[data-vf-select-trigger]');
+  await playground.getByRole('radio', { name: 'floating', exact: true }).check();
+  await expect(field).toHaveAttribute('data-vf-select-label-placement', 'floating');
+  await expect(playground.getByRole('region', { name: 'Generated React usage' })).toContainText('labelPlacement="floating"');
+  await expect(field.locator('[data-vf-select-outline]')).toHaveCount(1);
+  for (const variant of ['outlined', 'filled', 'underlined']) {
+    await playground.getByRole('radio', { name: variant, exact: true }).check();
+    await expect(field.locator('[data-vf-select-control]')).toHaveAttribute('data-vf-editor-variant', variant);
+    await trigger.click();
+    await page.getByRole('listbox', { name: 'Country' }).getByRole('option', { name: 'Indonesia' }).click();
+    await expect(trigger).toHaveAccessibleName('Country Indonesia');
+    await preview.screenshot({ path: testInfo.outputPath('select-floating-' + variant + '.png'), animations: 'disabled' });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('html').evaluate(node => node.setAttribute('dir', 'rtl'));
+  await page.emulateMedia({ forcedColors: 'active' });
+  await playground.getByRole('radio', { name: 'outlined', exact: true }).check();
+  await preview.screenshot({ path: testInfo.outputPath('select-floating-rtl-forced-colors.png'), animations: 'disabled' });
+});

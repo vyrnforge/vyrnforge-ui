@@ -131,6 +131,25 @@ export async function createReactStory() {
         h('button', { type: 'reset' }, 'Reset country'),
       ),
       h(
+        'form',
+        { id: 'floating-select-form' },
+        h(Select, {
+          id: 'floating',
+          label: 'Region',
+          labelPlacement: 'floating',
+          name: 'region',
+          placeholder: 'Choose region',
+          clearable: true,
+          clearLabel: 'Clear region',
+          fullWidth: true,
+          options: [
+            { value: 'id', label: 'Indonesia' },
+            { value: 'sg', label: 'Singapore' },
+          ],
+        }),
+        h('button', { type: 'reset' }, 'Reset region'),
+      ),
+      h(
         'div',
         { id: 'form-example' },
         h(

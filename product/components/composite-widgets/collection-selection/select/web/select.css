@@ -321,7 +321,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     transform: translateY(-50%);
-    pointer-events: none;
+    cursor: pointer;
     transition:
       inset-block-start var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
       font-size var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
@@ -332,6 +332,9 @@
   :where([data-vf-select-outline]) {
     --_vf-floating-outline-padding: var(--_vf-select-padding);
     --_vf-floating-outline-border: var(--_vf-select-outline-border);
+  }
+  :where([data-vf-select-outline] > legend) {
+    max-inline-size: calc(100% - 2 * var(--_vf-select-padding) - var(--_vf-select-indicator-width) + 2 * var(--vf-space-2xs));
   }
   :where([data-vf-select-label-placement='floating'] > [data-vf-select-control]:is(:focus-within, :has([aria-expanded='true']))) {
     --_vf-select-label-color: var(--vf-color-accent-background);
