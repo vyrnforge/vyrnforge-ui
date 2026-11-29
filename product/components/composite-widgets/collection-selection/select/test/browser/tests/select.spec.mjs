@@ -417,6 +417,8 @@ test('React Select floating label follows focus, open, committed value, clear an
   await expect(trigger).toHaveAccessibleName(/Region/);
   await expect(placeholder).toHaveCSS('opacity', '0');
   await expect(legend).toHaveCSS('max-inline-size', '0px');
+  await expect(legend.locator('span')).toHaveCSS('visibility', 'hidden');
+  await expect(label).toHaveCSS('visibility', 'visible');
   await expect.poll(raised).toBe(false);
   await control.screenshot({ path: testInfo.outputPath('select-floating-empty.png'), animations: 'disabled' });
   await trigger.focus();
@@ -427,6 +429,8 @@ test('React Select floating label follows focus, open, committed value, clear an
   await expect.poll(raised).toBe(true);
   await popup.getByRole('option', { name: 'Indonesia' }).click();
   await expect(trigger).toHaveAccessibleName('Region Indonesia');
+  await expect(legend.locator('span')).toHaveCSS('visibility', 'hidden');
+  await expect(label).toHaveCSS('visibility', 'visible');
   await page.locator('#after').focus();
   await expect.poll(raised).toBe(true);
   expect(await form.evaluate((node) => new FormData(node).get('region'))).toBe('id');
