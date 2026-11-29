@@ -236,126 +236,133 @@ export interface SelectContentProps extends Omit<ComponentPropsWithoutRef<'div'>
   fieldSize?: 'sm' | 'md' | 'lg';
 }
 
-export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(
-  function SelectContent({ onKeyDown, onBeforeToggle, onToggle, popupWidth, fieldSize, ...props }, forwardedRef) {
-    const select = useSelect();
-    const query = useRef('');
-    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const [nativeRevision, setNativeRevision] = useState(0);
-    const restoreFocus = useRef(false);
-    useEffect(
-      () => () => {
-        if (timer.current !== null) clearTimeout(timer.current);
-      },
-      [],
-    );
-    useEffect(() => {
-      const surface = select.surfaceRef.current;
-      const trigger = select.anchorRef.current;
-      if (!surface || !trigger) return;
-      if (!select.open) {
-        select.focusRequest.current = null;
-        if (timer.current !== null) clearTimeout(timer.current);
-        timer.current = null;
-        query.current = '';
-        if (surface.matches(':popover-open')) surface.hidePopover();
+export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(function SelectContent(
+  { onKeyDown, onBeforeToggle, onToggle, popupWidth, fieldSize, ...props },
+  forwardedRef,
+) {
+  const select = useSelect();
+  const query = useRef('');
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [nativeRevision, setNativeRevision] = useState(0);
+  const restoreFocus = useRef(false);
+  useEffect(
+    () => () => {
+      if (timer.current !== null) clearTimeout(timer.current);
+    },
+    [],
+  );
+  useEffect(() => {
+    const surface = select.surfaceRef.current;
+    const trigger = select.anchorRef.current;
+    if (!surface || !trigger) return;
+    if (!select.open) {
+      select.focusRequest.current = null;
+      if (timer.current !== null) clearTimeout(timer.current);
+      timer.current = null;
+      query.current = '';
+      if (surface.matches(':popover-open')) surface.hidePopover();
+      return;
+    }
+    if (!surface.matches(':popover-open')) surface.showPopover({ source: trigger });
+    const edge = select.focusRequest.current;
+    select.focusRequest.current = null;
+    if (edge && surface.matches(':popover-open')) focusOption(surface, edge);
+  }, [select.open, select.focusRevision, select.focusRequest, select.anchorRef, select.surfaceRef, nativeRevision]);
+  const content = createElement('div', {
+    ...props,
+    ref(node: HTMLDivElement | null) {
+      select.surfaceRef.current = node;
+      if (typeof forwardedRef === 'function') forwardedRef(node);
+      else if (forwardedRef) forwardedRef.current = node;
+    },
+    id: select.listboxId,
+    role: 'listbox',
+    tabIndex: -1,
+    popover: 'auto',
+    'data-vf-select-content': '',
+    'data-vf-select-popup-width': popupWidth,
+    'data-vf-editor-size': fieldSize,
+    'data-vf-open': select.open ? '' : undefined,
+    onBeforeToggle(event) {
+      onBeforeToggle?.(event);
+      if (event.target !== event.currentTarget) return;
+      const surface = event.currentTarget;
+      restoreFocus.current = surface.matches(':popover-open') && surface.contains(surface.ownerDocument.activeElement);
+    },
+    onToggle(event) {
+      onToggle?.(event);
+      if (event.target !== event.currentTarget) return;
+      const surface = event.currentTarget;
+      const actual = surface.matches(':popover-open');
+      if (!actual && restoreFocus.current) {
+        restoreFocus.current = false;
+        const active = surface.ownerDocument.activeElement;
+        if (!active || active === surface.ownerDocument.body || surface.contains(active))
+          select.anchorRef.current?.focus();
+      }
+      if (actual === select.open) return;
+      select.setOpen(actual);
+      setNativeRevision((revision) => revision + 1);
+    },
+    onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+      onKeyDown?.(event);
+      if (
+        event.defaultPrevented ||
+        !(event.target instanceof Element) ||
+        event.target.closest('[data-vf-select-content]') !== event.currentTarget
+      )
+        return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        select.setOpen(false);
         return;
       }
-      if (!surface.matches(':popover-open')) surface.showPopover({ source: trigger });
-      const edge = select.focusRequest.current;
-      select.focusRequest.current = null;
-      if (edge && surface.matches(':popover-open')) focusOption(surface, edge);
-    }, [select.open, select.focusRevision, select.focusRequest, select.anchorRef, select.surfaceRef, nativeRevision]);
-    const content = createElement('div', {
-      ...props,
-      ref(node: HTMLDivElement | null) {
-        select.surfaceRef.current = node;
-        if (typeof forwardedRef === 'function') forwardedRef(node);
-        else if (forwardedRef) forwardedRef.current = node;
-      },
-      id: select.listboxId,
-      role: 'listbox',
-      tabIndex: -1,
-      popover: 'auto',
-      'data-vf-select-content': '',
-      'data-vf-select-popup-width': popupWidth,
-      'data-vf-editor-size': fieldSize,
-      'data-vf-open': select.open ? '' : undefined,
-      onBeforeToggle(event) {
-        onBeforeToggle?.(event);
-        if (event.target !== event.currentTarget) return;
-        const surface = event.currentTarget;
-        restoreFocus.current =
-          surface.matches(':popover-open') && surface.contains(surface.ownerDocument.activeElement);
-      },
-      onToggle(event) {
-        onToggle?.(event);
-        if (event.target !== event.currentTarget) return;
-        const surface = event.currentTarget;
-        const actual = surface.matches(':popover-open');
-        if (!actual && restoreFocus.current) {
-          restoreFocus.current = false;
-          const active = surface.ownerDocument.activeElement;
-          if (!active || active === surface.ownerDocument.body || surface.contains(active))
-            select.anchorRef.current?.focus();
-        }
-        if (actual === select.open) return;
-        select.setOpen(actual);
-        setNativeRevision((revision) => revision + 1);
-      },
-      onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-        onKeyDown?.(event);
-        if (
-          event.defaultPrevented ||
-          !(event.target instanceof Element) ||
-          event.target.closest('[data-vf-select-content]') !== event.currentTarget
-        )
-          return;
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          select.setOpen(false);
-          return;
-        }
-        if (event.key === 'Tab') {
-          select.setOpen(false);
-          select.anchorRef.current?.focus();
-          return;
-        }
-        const root = event.currentTarget;
-        const options = optionsFor(root);
-        const currentOption = optionFromTarget(root, event.target);
-        const current = currentOption ? options.indexOf(currentOption) : -1;
-        const states = options.map((option) => ({ eligible: !optionDisabled(option) }));
-        let intent: 'next' | 'previous' | 'first' | 'last' | null = null;
-        if (event.key === 'ArrowDown') intent = 'next';
-        else if (event.key === 'ArrowUp') intent = 'previous';
-        else if (event.key === 'Home') intent = 'first';
-        else if (event.key === 'End') intent = 'last';
-        let next: number | null = null;
-        if (intent) next = resolveNavigationIndex(states, current, intent);
-        else if (event.key.length === 1 && event.key !== ' ' && !event.nativeEvent.isComposing && !event.ctrlKey && !event.metaKey && !event.altKey) {
-          query.current += event.key;
-          if (timer.current) clearTimeout(timer.current);
-          timer.current = setTimeout(() => {
-            query.current = '';
-          }, 500);
-          next = findTypeaheadMatch(
-            options.map((option) => ({
-              textValue: option.dataset.vfTextValue ?? option.textContent ?? '',
-              eligible: !optionDisabled(option),
-            })),
-            query.current,
-            { startIndex: current },
-          );
-        }
-        if (next == null) return;
-        event.preventDefault();
-        options[next]?.focus();
-      },
-    });
-    return content;
-  },
-);
+      if (event.key === 'Tab') {
+        select.setOpen(false);
+        select.anchorRef.current?.focus();
+        return;
+      }
+      const root = event.currentTarget;
+      const options = optionsFor(root);
+      const currentOption = optionFromTarget(root, event.target);
+      const current = currentOption ? options.indexOf(currentOption) : -1;
+      const states = options.map((option) => ({ eligible: !optionDisabled(option) }));
+      let intent: 'next' | 'previous' | 'first' | 'last' | null = null;
+      if (event.key === 'ArrowDown') intent = 'next';
+      else if (event.key === 'ArrowUp') intent = 'previous';
+      else if (event.key === 'Home') intent = 'first';
+      else if (event.key === 'End') intent = 'last';
+      let next: number | null = null;
+      if (intent) next = resolveNavigationIndex(states, current, intent);
+      else if (
+        event.key.length === 1 &&
+        event.key !== ' ' &&
+        !event.nativeEvent.isComposing &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        query.current += event.key;
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = setTimeout(() => {
+          query.current = '';
+        }, 500);
+        next = findTypeaheadMatch(
+          options.map((option) => ({
+            textValue: option.dataset.vfTextValue ?? option.textContent ?? '',
+            eligible: !optionDisabled(option),
+          })),
+          query.current,
+          { startIndex: current },
+        );
+      }
+      if (next == null) return;
+      event.preventDefault();
+      options[next]?.focus();
+    },
+  });
+  return content;
+});
 
 export interface SelectOptionProps extends Omit<ComponentPropsWithoutRef<'button'>, 'value'> {
   value: string;
@@ -479,56 +486,69 @@ function isGroup<TOption extends SelectOptionData>(entry: SelectEntry<TOption>):
 }
 
 /** Ordinary Select composes the same root, trigger, options and native form control as advanced usage. */
-export type SelectProps<TOption extends SelectOptionData = SelectOptionData> =
-  Omit<SelectRootProps, 'children' | 'value' | 'defaultValue' | 'onValueChange'> & {
-    options: readonly SelectEntry<TOption>[];
-    value?: TOption['value'] | '';
-    defaultValue?: TOption['value'] | '';
-    onValueChange?(value: TOption['value'] | ''): void;
-    label: string;
-    placeholder?: string;
-    description?: ReactNode;
-    error?: string;
-    name?: string;
-    form?: string;
-    required?: boolean;
-    fieldSize?: 'sm' | 'md' | 'lg';
-    variant?: 'outlined' | 'filled' | 'underlined';
-    fullWidth?: boolean;
-    leading?: ReactNode;
-    trailing?: ReactNode;
-    indicator?: ReactNode;
-    selectedIndicator?: ReactNode;
-    renderOption?(option: TOption): ReactNode;
-    renderValue?(option: TOption): ReactNode;
-    emptyContent?: ReactNode;
-    popupWidth?: 'trigger' | 'content';
-    maxPopupHeight?: string;
-    style?: CSSProperties;
-    className?: string;
-    'aria-describedby'?: string;
-    'aria-invalid'?: boolean;
-  } & ({ clearable: true; clearLabel: string } | { clearable?: false; clearLabel?: never });
+export type SelectProps<TOption extends SelectOptionData = SelectOptionData> = Omit<
+  SelectRootProps,
+  'children' | 'value' | 'defaultValue' | 'onValueChange'
+> & {
+  options: readonly SelectEntry<TOption>[];
+  value?: TOption['value'] | '';
+  defaultValue?: TOption['value'] | '';
+  onValueChange?(value: TOption['value'] | ''): void;
+  label: string;
+  placeholder?: string;
+  description?: ReactNode;
+  error?: string;
+  name?: string;
+  form?: string;
+  required?: boolean;
+  fieldSize?: 'sm' | 'md' | 'lg';
+  variant?: 'outlined' | 'filled' | 'underlined';
+  fullWidth?: boolean;
+  leading?: ReactNode;
+  trailing?: ReactNode;
+  indicator?: ReactNode;
+  selectedIndicator?: ReactNode;
+  renderOption?(option: TOption): ReactNode;
+  renderValue?(option: TOption): ReactNode;
+  emptyContent?: ReactNode;
+  popupWidth?: 'trigger' | 'content';
+  maxPopupHeight?: string;
+  style?: CSSProperties;
+  className?: string;
+  'aria-describedby'?: string;
+  'aria-invalid'?: boolean;
+} & ({ clearable: true; clearLabel: string } | { clearable?: false; clearLabel?: never });
 
 /** Named group with an authored visible label, no extra focus target. */
 export function SelectGroup({ label, children }: { label: string; children?: ReactNode }) {
   const id = useId();
-  return createElement('div', { role: 'group', 'aria-labelledby': id, 'data-vf-select-group': '' },
-    createElement('div', { id, 'data-vf-select-group-label': '' }, label), children);
+  return createElement(
+    'div',
+    { role: 'group', 'aria-labelledby': id, 'data-vf-select-group': '' },
+    createElement('div', { id, 'data-vf-select-group-label': '' }, label),
+    children,
+  );
 }
 
 /** Decorative indicator; custom artwork can use the existing Icon or SvgIcon. */
 export function SelectIndicator({ children }: { children?: ReactNode }) {
-  return createElement('span', { 'aria-hidden': true, 'data-vf-select-indicator': '' },
-    children ?? createElement('span', { 'data-vf-select-chevron': '' }));
+  return createElement(
+    'span',
+    { 'aria-hidden': true, 'data-vf-select-indicator': '' },
+    children ?? createElement('span', { 'data-vf-select-chevron': '' }),
+  );
 }
 
 export function SelectValue({ placeholder, children }: { placeholder?: string; children?: ReactNode }) {
   const select = useSelect();
-  return createElement('span', {
-    'data-vf-select-value': '',
-    'data-vf-select-placeholder': !select.value ? '' : undefined,
-  }, select.value ? (children ?? select.value) : placeholder);
+  return createElement(
+    'span',
+    {
+      'data-vf-select-value': '',
+      'data-vf-select-placeholder': !select.value ? '' : undefined,
+    },
+    select.value ? (children ?? select.value) : placeholder,
+  );
 }
 
 function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOption>) {
@@ -538,85 +558,156 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
   const valueId = id + '-value';
   const descriptionId = id + '-description';
   const errorId = id + '-error';
-  const all = props.options.flatMap(entry => isGroup<TOption>(entry) ? [...entry.options] : [entry]);
-  const selected = all.find(option => option.value === select.value);
-  const describedBy = [
-    props['aria-describedby'], props.description != null ? descriptionId : undefined, props.error ? errorId : undefined,
-  ].filter(Boolean).join(' ') || undefined;
+  const all = props.options.flatMap((entry) => (isGroup<TOption>(entry) ? [...entry.options] : [entry]));
+  const selected = all.find((option) => option.value === select.value);
+  const describedBy =
+    [
+      props['aria-describedby'],
+      props.description != null ? descriptionId : undefined,
+      props.error ? errorId : undefined,
+    ]
+      .filter(Boolean)
+      .join(' ') || undefined;
   const fieldSize = props.fieldSize;
-  const renderOption = (option: TOption) => createElement(SelectOption, {
-    key: option.value,
-    value: option.value,
-    disabled: option.disabled,
-    textValue: option.textValue ?? option.label,
-    'aria-label': option.description ? option.label + ', ' + option.description : option.label,
-  }, createElement('span', { 'data-vf-select-option-body': '' },
-    props.renderOption ? props.renderOption(option) : createElement('span', null,
-      createElement('span', { 'data-vf-select-option-label': '' }, option.label),
-      option.description && createElement('span', { 'data-vf-select-option-description': '' }, option.description))),
-    createElement('span', { 'aria-hidden': true, 'data-vf-select-option-mark': '' },
-      props.selectedIndicator ?? createElement('span', { 'data-vf-select-check': '' })));
-  const options = props.options.map((entry, index) => isGroup<TOption>(entry)
-    ? createElement(SelectGroup, { key: 'group-' + index, label: entry.label }, entry.options.map(renderOption))
-    : renderOption(entry));
-  return createElement('div', {
-    'data-vf-select-field': '',
-    'data-vf-editor-full-width': props.fullWidth ? '' : undefined,
-    className: props.className, style: props.style,
-  },
-    createElement('label', { id: labelId, htmlFor: select.triggerId, 'data-vf-select-label': '' }, props.label),
-    createElement('div', {
-      'data-vf-select-control': '',
-      'data-vf-editor-variant': props.variant ?? 'outlined',
-      'data-vf-editor-size': fieldSize,
-      'data-vf-select-invalid': props.error || props['aria-invalid'] || select.error ? '' : undefined,
-      'data-vf-select-disabled': select.disabled ? '' : undefined,
-      'data-vf-select-readonly': select.readOnly ? '' : undefined,
-    },
-      createElement(SelectTrigger, {
-        'aria-labelledby': labelId + ' ' + valueId,
-        'aria-describedby': describedBy,
-        'aria-invalid': props.error ? true : props['aria-invalid'],
+  const renderOption = (option: TOption) =>
+    createElement(
+      SelectOption,
+      {
+        key: option.value,
+        value: option.value,
+        disabled: option.disabled,
+        textValue: option.textValue ?? option.label,
+        'aria-label': option.description ? option.label + ', ' + option.description : option.label,
       },
+      createElement(
+        'span',
+        { 'data-vf-select-option-body': '' },
+        props.renderOption
+          ? props.renderOption(option)
+          : createElement(
+              'span',
+              null,
+              createElement('span', { 'data-vf-select-option-label': '' }, option.label),
+              option.description &&
+                createElement('span', { 'data-vf-select-option-description': '' }, option.description),
+            ),
+      ),
+      createElement(
+        'span',
+        { 'aria-hidden': true, 'data-vf-select-option-mark': '' },
+        props.selectedIndicator ?? createElement('span', { 'data-vf-select-check': '' }),
+      ),
+    );
+  const options = props.options.map((entry, index) =>
+    isGroup<TOption>(entry)
+      ? createElement(SelectGroup, { key: 'group-' + index, label: entry.label }, entry.options.map(renderOption))
+      : renderOption(entry),
+  );
+  return createElement(
+    'div',
+    {
+      'data-vf-select-field': '',
+      'data-vf-editor-full-width': props.fullWidth ? '' : undefined,
+      className: props.className,
+      style: props.style,
+    },
+    createElement('label', { id: labelId, htmlFor: select.triggerId, 'data-vf-select-label': '' }, props.label),
+    createElement(
+      'div',
+      {
+        'data-vf-select-control': '',
+        'data-vf-editor-variant': props.variant ?? 'outlined',
+        'data-vf-editor-size': fieldSize,
+        'data-vf-select-invalid': props.error || props['aria-invalid'] || select.error ? '' : undefined,
+        'data-vf-select-disabled': select.disabled ? '' : undefined,
+        'data-vf-select-readonly': select.readOnly ? '' : undefined,
+      },
+      createElement(
+        SelectTrigger,
+        {
+          'aria-labelledby': labelId + ' ' + valueId,
+          'aria-describedby': describedBy,
+          'aria-invalid': props.error ? true : props['aria-invalid'],
+        },
         props.leading && createElement('span', { 'aria-hidden': true, 'data-vf-select-adornment': '' }, props.leading),
-        createElement('span', { id: valueId, 'data-vf-select-value': '',
-          'data-vf-select-placeholder': !selected ? '' : undefined },
-          selected ? (props.renderValue?.(selected) ?? selected.label) : (props.placeholder ?? '')),
-        props.trailing && createElement('span', { 'aria-hidden': true, 'data-vf-select-adornment': '' }, props.trailing),
-        createElement(SelectIndicator, null, props.indicator)),
-      props.clearable && selected && !props.required && !select.disabled && !select.readOnly &&
-        createElement('button', {
-          type: 'button', 'data-vf-select-clear': '', 'aria-label': props.clearLabel,
-          onClick: () => { select.setValue(''); select.anchorRef.current?.focus(); },
-        }, createElement('span', { 'aria-hidden': true }, '×'))),
-    createElement(SelectContent, {
-      'aria-labelledby': labelId,
-      popupWidth: props.popupWidth ?? 'trigger',
-      ...(fieldSize !== undefined ? { fieldSize } : {}),
-      style: props.maxPopupHeight ? { maxBlockSize: 'min(' + props.maxPopupHeight + ', calc(100dvh - 1rem))' } : undefined,
-    }, all.length > 0 ? options : createElement('div', { role: 'presentation', 'data-vf-select-empty': '' }, props.emptyContent)),
+        createElement(
+          'span',
+          { id: valueId, 'data-vf-select-value': '', 'data-vf-select-placeholder': !selected ? '' : undefined },
+          selected ? (props.renderValue?.(selected) ?? selected.label) : (props.placeholder ?? ''),
+        ),
+        props.trailing &&
+          createElement('span', { 'aria-hidden': true, 'data-vf-select-adornment': '' }, props.trailing),
+        createElement(SelectIndicator, null, props.indicator),
+      ),
+      props.clearable &&
+        selected &&
+        !props.required &&
+        !select.disabled &&
+        !select.readOnly &&
+        createElement(
+          'button',
+          {
+            type: 'button',
+            'data-vf-select-clear': '',
+            'aria-label': props.clearLabel,
+            onClick: () => {
+              select.setValue('');
+              select.anchorRef.current?.focus();
+            },
+          },
+          createElement('span', { 'aria-hidden': true }, '×'),
+        ),
+    ),
+    createElement(
+      SelectContent,
+      {
+        'aria-labelledby': labelId,
+        popupWidth: props.popupWidth ?? 'trigger',
+        ...(fieldSize !== undefined ? { fieldSize } : {}),
+        style: props.maxPopupHeight
+          ? { maxBlockSize: 'min(' + props.maxPopupHeight + ', calc(100dvh - 1rem))' }
+          : undefined,
+      },
+      all.length > 0
+        ? options
+        : createElement('div', { role: 'presentation', 'data-vf-select-empty': '' }, props.emptyContent),
+    ),
     createElement(SelectFormControl, {
       ...(props.name !== undefined ? { name: props.name } : {}),
       ...(props.form !== undefined ? { form: props.form } : {}),
       ...(props.required !== undefined ? { required: props.required } : {}),
-      options: [{ value: '', label: props.placeholder ?? '' }, ...all.map(option => ({
-        value: option.value, label: option.label, ...(option.disabled !== undefined ? { disabled: option.disabled } : {}),
-      }))],
+      options: [
+        { value: '', label: props.placeholder ?? '' },
+        ...all.map((option) => ({
+          value: option.value,
+          label: option.label,
+          ...(option.disabled !== undefined ? { disabled: option.disabled } : {}),
+        })),
+      ],
     }),
-    props.description != null && createElement('div', { id: descriptionId, 'data-vf-select-message': '' }, props.description),
-    props.error && createElement('div', { id: errorId, 'data-vf-select-message': '', 'data-vf-select-error': '' }, props.error));
+    props.description != null &&
+      createElement('div', { id: descriptionId, 'data-vf-select-message': '' }, props.description),
+    props.error &&
+      createElement('div', { id: errorId, 'data-vf-select-message': '', 'data-vf-select-error': '' }, props.error),
+  );
 }
 
 export function Select<TOption extends SelectOptionData>(props: SelectProps<TOption>) {
-  return createElement(SelectRoot, {
-    ...(props.id !== undefined ? { id: props.id } : {}),
-    ...(props.value !== undefined ? { value: props.value } : {}),
-    ...(props.defaultValue !== undefined ? { defaultValue: props.defaultValue } : {}),
-    ...(props.onValueChange ? { onValueChange: (value: string) => props.onValueChange?.(value as TOption['value'] | '') } : {}),
-    ...(props.open !== undefined ? { open: props.open } : {}),
-    ...(props.defaultOpen !== undefined ? { defaultOpen: props.defaultOpen } : {}),
-    ...(props.onOpenChange ? { onOpenChange: props.onOpenChange } : {}),
-    ...(props.disabled !== undefined ? { disabled: props.disabled } : {}),
-    ...(props.readOnly !== undefined ? { readOnly: props.readOnly } : {}),
-  }, createElement(SelectField<TOption>, props));
+  return createElement(
+    SelectRoot,
+    {
+      ...(props.id !== undefined ? { id: props.id } : {}),
+      ...(props.value !== undefined ? { value: props.value } : {}),
+      ...(props.defaultValue !== undefined ? { defaultValue: props.defaultValue } : {}),
+      ...(props.onValueChange
+        ? { onValueChange: (value: string) => props.onValueChange?.(value as TOption['value'] | '') }
+        : {}),
+      ...(props.open !== undefined ? { open: props.open } : {}),
+      ...(props.defaultOpen !== undefined ? { defaultOpen: props.defaultOpen } : {}),
+      ...(props.onOpenChange ? { onOpenChange: props.onOpenChange } : {}),
+      ...(props.disabled !== undefined ? { disabled: props.disabled } : {}),
+      ...(props.readOnly !== undefined ? { readOnly: props.readOnly } : {}),
+    },
+    createElement(SelectField<TOption>, props),
+  );
 }
