@@ -526,7 +526,10 @@ export type SelectProps<TOption extends SelectOptionData = SelectOptionData> = O
   className?: string;
   'aria-describedby'?: string;
   'aria-invalid'?: boolean;
-} & ({ clearable: true; clearLabel: string; clearIndicator?: ReactNode } | { clearable?: false; clearLabel?: never; clearIndicator?: never });
+} & (
+    | { clearable: true; clearLabel: string; clearIndicator?: ReactNode }
+    | { clearable?: false; clearLabel?: never; clearIndicator?: never }
+  );
 
 /** Named group with an authored visible label, no extra focus target. */
 export function SelectGroup({ label, children }: { label: string; children?: ReactNode }) {
@@ -544,7 +547,19 @@ export function SelectIndicator({ children }: { children?: ReactNode }) {
   return createElement(
     'span',
     { 'aria-hidden': true, 'data-vf-select-indicator': '' },
-    children ?? createElement(SvgIcon, { size: 'sm', 'data-vf-select-chevron': '' } as ComponentPropsWithoutRef<typeof SvgIcon>, createElement('path', { d: 'm6 9 6 6 6-6', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' })),
+    children ??
+      createElement(
+        SvgIcon,
+        { size: 'sm', 'data-vf-select-chevron': '' } as ComponentPropsWithoutRef<typeof SvgIcon>,
+        createElement('path', {
+          d: 'm6 9 6 6 6-6',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 2,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+        }),
+      ),
   );
 }
 
@@ -609,7 +624,19 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
       createElement(
         'span',
         { 'aria-hidden': true, 'data-vf-select-option-mark': '' },
-        props.selectedIndicator ?? createElement(SvgIcon, { size: 'sm' }, createElement('path', { d: 'm5 12 4 4L19 6', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' })),
+        props.selectedIndicator ??
+          createElement(
+            SvgIcon,
+            { size: 'sm' },
+            createElement('path', {
+              d: 'm5 12 4 4L19 6',
+              fill: 'none',
+              stroke: 'currentColor',
+              strokeWidth: 2,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+            }),
+          ),
       ),
     );
   const options = props.options.map((entry, index) =>
@@ -624,7 +651,10 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
       'data-vf-editor-full-width': props.fullWidth ? '' : undefined,
       className: props.className,
       dir: props.dir,
-      style: { ...props.style, '--_vf-select-anchor': '--vf-select-' + id.replace(/[^a-zA-Z0-9_-]/g, '-') } as CSSProperties,
+      style: {
+        ...props.style,
+        '--_vf-select-anchor': '--vf-select-' + id.replace(/[^a-zA-Z0-9_-]/g, '-'),
+      } as CSSProperties,
     },
     createElement('label', { id: labelId, htmlFor: select.triggerId, 'data-vf-select-label': '' }, props.label),
     createElement(
@@ -670,7 +700,22 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
               select.anchorRef.current?.focus();
             },
           },
-          createElement('span', { 'aria-hidden': true }, props.clearIndicator ?? createElement(SvgIcon, { size: 'sm' }, createElement('path', { d: 'm6 6 12 12M18 6 6 18', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' }))),
+          createElement(
+            'span',
+            { 'aria-hidden': true },
+            props.clearIndicator ??
+              createElement(
+                SvgIcon,
+                { size: 'sm' },
+                createElement('path', {
+                  d: 'm6 6 12 12M18 6 6 18',
+                  fill: 'none',
+                  stroke: 'currentColor',
+                  strokeWidth: 2,
+                  strokeLinecap: 'round',
+                }),
+              ),
+          ),
         ),
     ),
     createElement(
