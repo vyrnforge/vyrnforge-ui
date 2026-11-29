@@ -592,13 +592,15 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
     createElement(SelectContent, {
       'aria-labelledby': labelId,
       popupWidth: props.popupWidth ?? 'trigger',
-      fieldSize,
+      ...(fieldSize !== undefined ? { fieldSize } : {}),
       style: props.maxPopupHeight ? { maxBlockSize: 'min(' + props.maxPopupHeight + ', calc(100dvh - 1rem))' } : undefined,
     }, all.length > 0 ? options : createElement('div', { role: 'presentation', 'data-vf-select-empty': '' }, props.emptyContent)),
     createElement(SelectFormControl, {
-      name: props.name, form: props.form, required: props.required,
+      ...(props.name !== undefined ? { name: props.name } : {}),
+      ...(props.form !== undefined ? { form: props.form } : {}),
+      ...(props.required !== undefined ? { required: props.required } : {}),
       options: [{ value: '', label: props.placeholder ?? '' }, ...all.map(option => ({
-        value: option.value, label: option.label, disabled: option.disabled,
+        value: option.value, label: option.label, ...(option.disabled !== undefined ? { disabled: option.disabled } : {}),
       }))],
     }),
     props.description != null && createElement('div', { id: descriptionId, 'data-vf-select-message': '' }, props.description),
@@ -607,9 +609,14 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
 
 export function Select<TOption extends SelectOptionData>(props: SelectProps<TOption>) {
   return createElement(SelectRoot, {
-    id: props.id, value: props.value, defaultValue: props.defaultValue,
-    onValueChange: props.onValueChange ? (value: string) => props.onValueChange?.(value as TOption['value'] | '') : undefined,
-    open: props.open, defaultOpen: props.defaultOpen, onOpenChange: props.onOpenChange,
-    disabled: props.disabled, readOnly: props.readOnly,
+    ...(props.id !== undefined ? { id: props.id } : {}),
+    ...(props.value !== undefined ? { value: props.value } : {}),
+    ...(props.defaultValue !== undefined ? { defaultValue: props.defaultValue } : {}),
+    ...(props.onValueChange ? { onValueChange: (value: string) => props.onValueChange?.(value as TOption['value'] | '') } : {}),
+    ...(props.open !== undefined ? { open: props.open } : {}),
+    ...(props.defaultOpen !== undefined ? { defaultOpen: props.defaultOpen } : {}),
+    ...(props.onOpenChange ? { onOpenChange: props.onOpenChange } : {}),
+    ...(props.disabled !== undefined ? { disabled: props.disabled } : {}),
+    ...(props.readOnly !== undefined ? { readOnly: props.readOnly } : {}),
   }, createElement(SelectField<TOption>, props));
 }
