@@ -6,7 +6,7 @@
  *   kind: 'text' | 'boolean' | 'number' | 'choice',
  *   options?: readonly {value: string, label: string}[],
  *   min?: number, max?: number, step?: number,
- *   available?: (config: Configuration) => boolean}} Field
+ *   available?: (config: Configuration) => boolean, hideWhenUnavailable?: boolean}} Field
  * @typedef {{label: string, values: Configuration}} Preset
  */
 

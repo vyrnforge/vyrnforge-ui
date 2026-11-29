@@ -3345,6 +3345,17 @@ test('Studio contextual categories show inherited values, relevant specimens and
   await studio.getByLabel('Medium control height').selectOption('3rem');
   await expect.poll(() => preview.evaluate(node => getComputedStyle(node).getPropertyValue('--vf-control-height-md').trim())).toBe('3rem');
   await nav.getByRole('button', { name: 'Components', exact: true }).click();
+  await studio.getByLabel('Component', { exact: true }).selectOption('FAB');
+  await expect(preview.getByRole('heading', { name: 'FAB showcase' })).toBeVisible();
+  const mediumFab = preview.getByRole('button', { name: 'md bookmark', exact: true });
+  await expect(mediumFab).toHaveCSS('height', '56px');
+  await studio.getByLabel('Component theme property').selectOption('fab-height-md');
+  await studio.getByLabel('Component property value').fill('4.5rem');
+  await studio.getByRole('button', { name: 'Apply property' }).click();
+  await expect(mediumFab).toHaveCSS('height', '72px');
+  await preview.screenshot({ path: testInfo.outputPath('fab-theme-studio.png') });
+  await studio.getByRole('button', { name: 'Restore property' }).click();
+  await expect(mediumFab).toHaveCSS('height', '56px');
   await studio.getByLabel('Component', { exact: true }).selectOption('Slider');
   await expect(preview.getByRole('heading', { name: 'Slider showcase' })).toBeVisible();
   await studio.getByLabel('Component theme property').selectOption('slider-track-size');

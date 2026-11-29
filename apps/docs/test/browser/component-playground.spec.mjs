@@ -750,11 +750,16 @@ test('NativeSelect and Select guides use public controls and matching generated 
 test('FAB playground renders the real preset and generates independent placement composition', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/button/');
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
+  await expect(playground.getByRole('radiogroup', { name: 'FAB variant' })).toHaveCount(0);
   await playground.getByRole('button', { name: 'Floating action', exact: true }).click();
+  await expect(playground.getByRole('radiogroup', { name: 'Variant', exact: true })).toHaveCount(0);
+  await playground.getByRole('radiogroup', { name: 'FAB variant' }).getByRole('radio', { name: 'secondary' }).check();
   const preview = playground.getByRole('region', { name: 'Button preview' });
   const fab = preview.getByRole('button', { name: 'Save bookmark' });
   const code = playground.getByRole('region', { name: 'Generated React usage' });
   await expect(fab).toHaveAttribute('data-vf-fab', '');
+  await expect(fab).toHaveAttribute('data-vf-variant', 'secondary');
+  await expect(code).toContainText('variant="secondary"');
   await expect(fab).toHaveCSS('height', '56px');
   await expect(preview.locator('[data-vf-float]')).toHaveAttribute('data-vf-float-placement', 'bottom-end');
   await expect(code).toContainText("import { Fab } from '@vyrnforge/react/button'");
