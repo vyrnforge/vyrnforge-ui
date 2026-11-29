@@ -33,7 +33,8 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
   expect(manifest.button.sharedSourcePath).toBe(button.sharedSourcePath);
   expect(manifest.button.frameworkSourcePath).toBe(button.frameworkSourcePath);
   expect(manifest.button.publicEntrypoints).toContain('@vyrnforge/react/button');
-  expect(manifest.button.examples).toHaveLength(7);
+  expect(manifest.button.examples).toHaveLength(8);
+  expect(manifest.button.examples.some(example => example.id === 'button/fab')).toBe(true);
   expect(manifest.buttonGroup).toMatchObject({ guideRoute: 'patterns/button-group/', apiRoute: null, guideOnly: true, publicEntrypoints: [] });
   expect(manifest.buttonGroup.examples.map(example => example.id).sort()).toEqual([
     'button-group/horizontal', 'button-group/icons', 'button-group/mixed', 'button-group/separate', 'button-group/toggles', 'button-group/vertical',

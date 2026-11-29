@@ -333,6 +333,7 @@ test.describe('Icon-only Button visual and native behavior', () => {
 });
 
 test('FAB preserves native button semantics and independent busy state with token-sized geometry', async ({ page }) => {
+  test.skip(port !== 'web', 'Canonical native Web CSS evidence');
   await page.goto('/components/button/web.html');
   await page.evaluate(() => {
     const host = document.createElement('section');
@@ -359,3 +360,27 @@ test('FAB preserves native button semantics and independent busy state with toke
   await fab.evaluate(el => { el.disabled = true; });
   await expect(fab).toBeDisabled();
 });
+
+for (const framework of ['react', 'angular', 'vue']) {
+  test(`${framework} FAB uses a native button and shared CSS after hydration`, async ({ page }) => {
+    test.skip(port !== framework, 'Applicable adapter evidence');
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(`/components/button/${framework}.html`);
+    const fab = page.getByRole('button', { name: 'Floating bookmark' });
+    await expect(fab).toHaveAttribute('data-vf-fab', '');
+    await expect(fab).toHaveAttribute('data-vf-icon-only', '');
+    await expect(fab).toHaveAttribute('type', 'button');
+    await expect(fab).toHaveAttribute('aria-busy', 'true');
+    await expect(fab).toBeEnabled();
+    await expect(fab).toHaveCSS('width', '64px');
+    await expect(fab).toHaveCSS('height', '64px');
+    const extended = page.getByRole('button', { name: 'Create project' });
+    await expect(extended).toHaveAttribute('data-vf-fab', '');
+    await expect(extended).not.toHaveAttribute('data-vf-icon-only', '');
+    await expect(extended).toHaveCSS('height', '56px');
+    await extended.focus();
+    await expect(extended).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+}

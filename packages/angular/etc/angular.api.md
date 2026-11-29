@@ -79,6 +79,12 @@ export interface DrawerDismissRequest {
 // @public (undocumented)
 export type DrawerPlacement = 'start' | 'end' | 'top' | 'bottom';
 
+// @public (undocumented)
+export type FabShape = 'rounded' | 'round' | 'square';
+
+// @public (undocumented)
+export type FabTone = 'accent' | 'neutral' | 'success' | 'danger' | 'warning' | 'info';
+
 export { IconDefinition }
 
 export { IconShape }
@@ -438,11 +444,19 @@ export class VfButtonDirective {
     // (undocumented)
     readonly disabled: InputSignalWithTransform<boolean, unknown>;
     // (undocumented)
+    readonly extended: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    readonly fab: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
     readonly iconOnly: InputSignalWithTransform<boolean, unknown>;
     // (undocumented)
     readonly loading: InputSignalWithTransform<boolean, unknown>;
     // (undocumented)
+    readonly shape: InputSignal<FabShape>;
+    // (undocumented)
     readonly size: InputSignal<ButtonSize>;
+    // (undocumented)
+    readonly tone: InputSignal<FabTone>;
     // (undocumented)
     readonly variant: InputSignal<ButtonVariant>;
     // (undocumented)
@@ -464,6 +478,26 @@ export class VfButtonDirective {
         };
         "iconOnly": {
             "alias": "iconOnly";
+            "required": false;
+            "isSignal": true;
+        };
+        "fab": {
+            "alias": "fab";
+            "required": false;
+            "isSignal": true;
+        };
+        "extended": {
+            "alias": "extended";
+            "required": false;
+            "isSignal": true;
+        };
+        "shape": {
+            "alias": "shape";
+            "required": false;
+            "isSignal": true;
+        };
+        "tone": {
+            "alias": "tone";
             "required": false;
             "isSignal": true;
         };

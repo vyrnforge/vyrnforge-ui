@@ -1,6 +1,6 @@
 # Layout: Flow & AutoGrid
 
-Build responsive arrangements with two shared CSS recipes on the semantic HTML you already need. Flow covers vertical rhythm, one-line rows, and wrapped peers; AutoGrid distributes repeated items in equal intrinsic tracks. These are styling recipes at the shared foundation. React additionally provides simple `Flow` and `AutoGrid` components mapping typed props to those same CSS hooks; Angular, Vue and Elements do not require a framework layout runtime.
+Build responsive arrangements with shared CSS recipes on the semantic HTML you already need. Flow covers vertical rhythm, one-line rows, and wrapped peers; AutoGrid distributes repeated items in equal intrinsic tracks. These are styling recipes at the shared foundation. React additionally provides simple `Flow` and `AutoGrid` components mapping typed props to those same CSS hooks; Angular, Vue and Elements do not require a framework layout runtime.
 
 ## Choose a layout
 
@@ -65,7 +65,7 @@ Page-specific `max-inline-size`, logical inline margins and gutters remain appli
 
 ## Framework integration
 
-Import `@vyrnforge/web/styles/layout.css` in the consuming app. Native Web and Elements-using apps author semantic HTML with the same data attributes. React apps can use `Flow` and `AutoGrid` from `@vyrnforge/react/layout` with typed props and semantic `as` hosts; Angular and Vue apps use the canonical CSS attributes on authored native elements. The checked-in Page layout example includes Native Web, React, Angular, Vue, and Elements-app source variants. `@vyrnforge/react/layout` provides only the two React authoring components; `@vyrnforge/web/layout`, `@vyrnforge/angular/layout`, `@vyrnforge/vue/layout`, and Elements layout runtime do not exist. The React documentation app also has a dedicated Layout guide at `/next/react/components/layout/` using product-owned TSX examples. Other framework documentation renderers remain separate delivery scopes; example sources do not imply full Angular, Vue, or Elements documentation sites.
+Import `@vyrnforge/web/styles/layout.css` in the consuming app. Native Web and Elements-using apps author semantic HTML with the same data attributes. React apps can use `Flow` and `AutoGrid` from `@vyrnforge/react/layout` with typed props and semantic `as` hosts; Angular and Vue apps use the canonical CSS attributes on authored native elements. The checked-in Page layout example includes Native Web, React, Angular, Vue, and Elements-app source variants. `@vyrnforge/react/layout` provides Flow, AutoGrid and Float authoring components; `@vyrnforge/web/layout`, `@vyrnforge/angular/layout`, `@vyrnforge/vue/layout`, and Elements layout runtime do not exist. The React documentation app also has a dedicated Layout guide at `/next/react/components/layout/` using product-owned TSX examples. Other framework documentation renderers remain separate delivery scopes; example sources do not imply full Angular, Vue, or Elements documentation sites.
 
 ## Migration from older layout names
 

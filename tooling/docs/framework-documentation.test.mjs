@@ -75,6 +75,7 @@ describe('React documentation compiler preflight', () => {
       ['button/sizes', 'Sizes'],
       ['button/states', 'States and async work'],
       ['button/icons', 'Accessible icon actions'],
+      ['button/fab', 'Floating Action Button'],
       ['button/forms', 'Forms'],
       ['button/density', 'Density and target sizing'],
     ]);

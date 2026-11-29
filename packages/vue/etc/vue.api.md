@@ -721,6 +721,74 @@ export const DrawerTitle: DefineComponent<    {}, () => VNode<RendererNode, Rend
 [key: string]: any;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
+// @public
+export const Fab: DefineComponent<ExtractPropTypes<    {
+variant: {
+type: PropType<"primary" | "secondary">;
+default: string;
+};
+size: {
+type: PropType<ButtonSize>;
+default: string;
+};
+loading: {
+type: BooleanConstructor;
+default: boolean;
+};
+extended: {
+type: BooleanConstructor;
+default: boolean;
+};
+shape: {
+type: PropType<FabShape>;
+default: string;
+};
+tone: {
+type: PropType<FabTone>;
+default: string;
+};
+}>, () => VNode<RendererNode, RendererElement, {
+[key: string]: any;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+variant: {
+type: PropType<"primary" | "secondary">;
+default: string;
+};
+size: {
+type: PropType<ButtonSize>;
+default: string;
+};
+loading: {
+type: BooleanConstructor;
+default: boolean;
+};
+extended: {
+type: BooleanConstructor;
+default: boolean;
+};
+shape: {
+type: PropType<FabShape>;
+default: string;
+};
+tone: {
+type: PropType<FabTone>;
+default: string;
+};
+}>> & Readonly<{}>, {
+variant: "primary" | "secondary";
+size: ButtonSize;
+loading: boolean;
+extended: boolean;
+shape: FabShape;
+tone: FabTone;
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+
+// @public (undocumented)
+export type FabShape = 'rounded' | 'round' | 'square';
+
+// @public (undocumented)
+export type FabTone = 'accent' | 'neutral' | 'success' | 'danger' | 'warning' | 'info';
+
 // @public (undocumented)
 export const FileInput: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;

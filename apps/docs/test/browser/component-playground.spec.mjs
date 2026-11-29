@@ -746,3 +746,22 @@ test('NativeSelect and Select guides use public controls and matching generated 
   await preview.getByRole('button', { name: 'Clear country' }).click();
   await expect(trigger).toHaveAccessibleName('Country Choose a country');
 });
+
+test('FAB playground renders the real preset and generates independent placement composition', async ({ page }, testInfo) => {
+  await page.goto('/next/react/components/button/');
+  const playground = page.locator('[data-vf-docs-component-playground="Button"]');
+  await playground.getByRole('button', { name: 'Floating action', exact: true }).click();
+  const preview = playground.getByRole('region', { name: 'Button preview' });
+  const fab = preview.getByRole('button', { name: 'Save bookmark' });
+  const code = playground.getByRole('region', { name: 'Generated React usage' });
+  await expect(fab).toHaveAttribute('data-vf-fab', '');
+  await expect(fab).toHaveCSS('height', '56px');
+  await expect(preview.locator('[data-vf-float]')).toHaveAttribute('data-vf-float-placement', 'bottom-end');
+  await expect(code).toContainText("import { Fab } from '@vyrnforge/react/button'");
+  await expect(code).toContainText("import { Float } from '@vyrnforge/react/layout'");
+  await playground.getByRole('checkbox', { name: 'Extended FAB' }).check();
+  await expect(fab).not.toHaveAttribute('data-vf-icon-only', '');
+  await expect(code).toContainText('extended');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await playground.screenshot({ path: testInfo.outputPath('fab-playground-mobile.png') });
+});
