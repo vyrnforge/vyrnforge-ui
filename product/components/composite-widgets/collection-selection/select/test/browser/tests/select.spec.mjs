@@ -329,3 +329,31 @@ test('Select controlled rejection and reset preserve submitted owner values', as
   await expect(page.locator('#controlled-one')).toHaveAttribute('aria-selected', 'true');
   await expect.poll(data).toEqual(['one']);
 });
+
+test('React convenience Select renders labels, keeps form value, clears and resets', async ({ page }) => {
+  test.skip(port !== 'react', 'React convenience API evidence');
+  await page.goto('/components/select/react.html');
+  await page.waitForFunction(() => document.body.dataset.selectReady === 'true');
+  const trigger = page.locator('#simple-trigger');
+  const form = page.locator('#simple-select-form');
+  await expect(trigger).toHaveAccessibleName('Country Indonesia');
+  const submitted = () => form.evaluate(element => new FormData(element).get('country'));
+  expect(await submitted()).toBe('id');
+  await trigger.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('listbox', { name: 'Country' })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Indonesia, Jakarta' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('option', { name: 'Singapore' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(trigger).toHaveAccessibleName('Country Singapore');
+  expect(await submitted()).toBe('sg');
+  await form.getByRole('button', { name: 'Clear country' }).click();
+  await expect(trigger).toHaveAccessibleName('Country Choose country');
+  await expect(trigger).toBeFocused();
+  expect(await submitted()).toBe('');
+  await form.getByRole('button', { name: 'Reset country' }).click();
+  await expect(trigger).toHaveAccessibleName('Country Indonesia');
+  expect(await submitted()).toBe('id');
+  await expectAxeClean(page);
+});
