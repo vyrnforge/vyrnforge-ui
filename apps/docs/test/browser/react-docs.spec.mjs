@@ -66,6 +66,8 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
     'components/textarea/', 'api/components/textarea/',
     'components/text-field/', 'api/components/text-field/',
     'components/number-field/', 'api/components/number-field/',
+    'components/native-select/', 'api/components/native-select/',
+    'components/select/', 'api/components/select/',
     'patterns/banner/',
     'patterns/empty-state/',
     'patterns/inline-feedback/',

@@ -1,0 +1,15 @@
+# Select
+
+## When to use
+
+Select owns single-value non-editable selection from a floating listbox. NativeSelect is the default when native presentation is sufficient; Combobox owns editable filtering and MultiSelect owns multiple values. The selection key is a stable nonempty string; empty string denotes no selection. Committed value is distinct from focus and popup state. Controlled requests never override the consumer's committed value.
+
+## When to use
+
+## Interaction and accessibility
+
+Use a button trigger, named listbox, eligible options, and native Popover/CSS Anchor Positioning. Retain native top-layer placement, collision fallback and scoped CSS inheritance. Navigation and typeahead reuse existing Core capabilities. Escape and outside dismissal do not change value; activation commits and closes, Tab continues traversal. Focus and selected indication are distinct. Options may have noninteractive artwork and descriptions, with semantic labels and text for matching. Group labels name role=group. No nested interactive controls.
+
+## Forms and state
+
+Optional clear is independent of the trigger; required, disabled and read-only omit it. Disabled controls do not submit; read-only preserves submission. A native form-control part mirrors committed option keys and owns reset, validation and submission. No new form or overlay runtime. Shared editor/collection tokens and CSS govern sizes, variants, spacing and state. The React convenience API composes existing parts and derives the native options; other port APIs remain evidence-scoped. See React guide for implementation mapping. Candidate evidence is pending.

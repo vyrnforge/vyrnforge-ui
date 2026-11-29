@@ -329,3 +329,68 @@ test('Select controlled rejection and reset preserve submitted owner values', as
   await expect(page.locator('#controlled-one')).toHaveAttribute('aria-selected', 'true');
   await expect.poll(data).toEqual(['one']);
 });
+
+test('React convenience Select renders labels, keeps form value, clears and resets', async ({ page }) => {
+  test.skip(port !== 'react', 'React convenience API evidence');
+  await page.goto('/components/select/react.html');
+  await page.waitForFunction(() => document.body.dataset.selectReady === 'true');
+  const trigger = page.locator('#simple-trigger');
+  const form = page.locator('#simple-select-form');
+  await expect(trigger).toHaveAccessibleName('Country Indonesia');
+  const submitted = () => form.evaluate((element) => new FormData(element).get('country'));
+  expect(await submitted()).toBe('id');
+  await trigger.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('listbox', { name: 'Country' })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Indonesia, Jakarta' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('option', { name: 'Singapore' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(trigger).toHaveAccessibleName('Country Singapore');
+  expect(await submitted()).toBe('sg');
+  await form.getByRole('button', { name: 'Clear country' }).click();
+  await expect(trigger).toHaveAccessibleName('Country Choose country');
+  await expect(trigger).toBeFocused();
+  expect(await submitted()).toBe('');
+  await form.getByRole('button', { name: 'Reset country' }).click();
+  await expect(trigger).toHaveAccessibleName('Country Indonesia');
+  expect(await submitted()).toBe('id');
+  await expectAxeClean(page);
+});
+
+test('React Select popup matches the whole field and escapes clipped parents', async ({ page }, testInfo) => {
+  test.skip(port !== 'react', 'React convenience API geometry evidence');
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/components/select/react.html');
+  await page.waitForFunction(() => document.body.dataset.selectReady === 'true');
+  const form = page.locator('#simple-select-form');
+  await form.evaluate((node) => {
+    node.style.width = '240px';
+    node.style.overflow = 'hidden';
+  });
+  const frame = form.locator('[data-vf-select-control]');
+  const trigger = page.locator('#simple-trigger');
+  await expect(frame).toHaveCSS('border-radius', '12px');
+  await trigger.click();
+  const popup = page.getByRole('listbox', { name: 'Country' });
+  await expect(popup).toBeVisible();
+  await expect
+    .poll(async () => {
+      const a = await frame.boundingBox(),
+        b = await popup.boundingBox();
+      return a && b ? Math.abs(a.width - b.width) : 100;
+    })
+    .toBeLessThan(3);
+  await expect
+    .poll(async () => {
+      const b = await popup.boundingBox();
+      return !!b && b.x >= -1 && b.x + b.width <= 376 && b.y >= -1 && b.y + b.height <= 801;
+    })
+    .toBe(true);
+  await expect(popup).toHaveAttribute('data-vf-placement', 'bottom-start');
+  await page.screenshot({ path: testInfo.outputPath('select-viewport-light.png'), animations: 'disabled' });
+  await page.locator('html').evaluate((node) => node.setAttribute('data-vf-theme', 'dark'));
+  await page.screenshot({ path: testInfo.outputPath('select-viewport-dark.png'), animations: 'disabled' });
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});

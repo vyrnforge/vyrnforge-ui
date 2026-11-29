@@ -5,6 +5,8 @@ import { Progress } from '@vyrnforge/react/progress';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
 import { ThemeScope, tokens } from '@vyrnforge/react';
 import { Input } from '@vyrnforge/react/input';
+import { Select } from '@vyrnforge/react/select';
+import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Textarea } from '@vyrnforge/react/textarea';
 import { Loading, LoadingIndicator } from '@vyrnforge/react/loading';
 import { previewCss } from './react-theme-authoring.mjs';
@@ -135,6 +137,13 @@ function ComponentSamples({ component }) {
   const variants = ['outlined','filled','underlined'];
   if (component === 'Button') return h(Flow, { gap: 'md' }, h(SampleButtons),
     h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', gap: 'sm' }, ...['sm','md','lg'].map(size => h(Button, { key: size, type: 'button', size }, size))));
+  if (component === 'Select' || component === 'NativeSelect') {
+    const options = [{ value: 'id', label: 'Indonesia' }, { value: 'sg', label: 'Singapore' }];
+    return h(Flow, { gap: 'md' }, ...variants.map(variant => component === 'Select'
+      ? h(Select, { key: variant, label: variant + ' selection', options, variant, defaultValue: 'id', clearable: true, clearLabel: 'Clear country', fullWidth: true })
+      : h('label', { key: variant, className: 'vf-docs-studio-field' }, h(Text, { as: 'span' }, variant + ' native selection'),
+          h(NativeSelect, { variant, defaultValue: 'id', fullWidth: true }, ...options.map(option => h('option', { key: option.value, value: option.value }, option.label))))));
+  }
   if (component === 'Input' || component === 'Textarea') {
     const Field = component === 'Input' ? Input : Textarea;
     return h(Flow, { gap: 'sm' }, ...variants.map(variant => h(Flow, { key: variant, gap: 'xs' },

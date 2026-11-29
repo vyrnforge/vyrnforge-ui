@@ -712,3 +712,37 @@ test('Rating playground renders native choices, synchronized source and read-onl
   await page.emulateMedia({ forcedColors: 'active' });
   await playground.screenshot({ path: testInfo.outputPath('rating-playground-mobile-rtl-forced-colors.png') });
 });
+
+test('NativeSelect and Select guides use public controls and matching generated source', async ({ page }, testInfo) => {
+  await page.goto('/next/react/components/native-select/');
+  const native = page.locator('[data-vf-docs-react-native-select] [data-vf-docs-component-playground]');
+  const nativePreview = native.getByRole('region', { name: /preview/i });
+  const nativeControl = nativePreview.getByRole('combobox', { name: 'Country' });
+  await native.getByRole('radio', { name: 'lg', exact: true }).check();
+  await expect(nativeControl).toHaveAttribute('data-vf-editor-size', 'lg');
+  await nativeControl.selectOption('sg');
+  await expect(nativeControl).toHaveValue('sg');
+  await expect(native.getByRole('region', { name: 'Generated React usage' })).toContainText('fieldSize="lg"');
+
+  await page.goto('/next/react/components/select/');
+  const custom = page.locator('[data-vf-docs-react-select] [data-vf-docs-component-playground]');
+  const preview = custom.getByRole('region', { name: /preview/i });
+  await custom.getByRole('checkbox', { name: 'Full width' }).check();
+  await custom.getByRole('checkbox', { name: 'Clearable' }).check();
+  const trigger = preview.locator('[data-vf-select-trigger]');
+  await trigger.click();
+  const popup = page.getByRole('listbox', { name: 'Country' });
+  await expect(popup).toBeVisible();
+  await popup.getByRole('option', { name: 'Indonesia' }).click();
+  await expect(trigger).toHaveAccessibleName('Country Indonesia');
+  await expect(custom.getByRole('region', { name: 'Generated React usage' })).toContainText('clearable');
+  await custom.screenshot({ path: testInfo.outputPath('select-light.png') });
+  await page.evaluate(() => { document.documentElement.dataset.vfTheme = 'dark'; });
+  await trigger.click();
+  await expect(popup).toBeVisible();
+  await expect(popup).toHaveAttribute('data-vf-placement', 'bottom-start');
+  await page.screenshot({ path: testInfo.outputPath('select-dark-open.png'), animations: 'disabled' });
+  await page.keyboard.press('Escape');
+  await preview.getByRole('button', { name: 'Clear country' }).click();
+  await expect(trigger).toHaveAccessibleName('Country Choose a country');
+});
