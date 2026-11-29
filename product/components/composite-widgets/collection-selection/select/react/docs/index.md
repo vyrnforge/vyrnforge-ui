@@ -7,10 +7,15 @@ Select chooses one value from a custom floating listbox. Use NativeSelect when b
 ```tsx
 import { Select } from '@vyrnforge/react/select';
 
-<Select label="Country" name="country" placeholder="Choose a country" options={[
-  { value: 'id', label: 'Indonesia' },
-  { value: 'sg', label: 'Singapore' },
-]} />
+<Select
+  label="Country"
+  name="country"
+  placeholder="Choose a country"
+  options={[
+    { value: 'id', label: 'Indonesia' },
+    { value: 'sg', label: 'Singapore' },
+  ]}
+/>;
 ```
 
 Select composes SelectRoot, SelectTrigger, SelectContent, SelectOption and SelectFormControl. Supply value/onValueChange for controlled selection, defaultValue for uncontrolled selection. Clearable selections require a localized clearLabel. Required, disabled and read-only selections omit clearing. The native form control mirrors committed keys and handles submission, constraint validation and reset. Read-only preserves form participation; disabled does not. Controlled reset retains owner state and never fabricates selection intent.
@@ -27,7 +32,7 @@ import { ThemeScope } from '@vyrnforge/react';
 
 <ThemeScope tokens={{ editor: { radius: '12px' } }}>
   <Select label="Region" options={[{ value: 'id', label: 'Indonesia' }]} />
-</ThemeScope>
+</ThemeScope>;
 ```
 
 The shared editor and collection CSS use canonical tokens. createTheme, ThemeScope and tokenStyle use the same catalog. No separate CSS import is needed in supported browser-conditioned React entrypoints.
