@@ -337,7 +337,7 @@ test('React convenience Select renders labels, keeps form value, clears and rese
   const trigger = page.locator('#simple-trigger');
   const form = page.locator('#simple-select-form');
   await expect(trigger).toHaveAccessibleName('Country Indonesia');
-  const submitted = () => form.evaluate(element => new FormData(element).get('country'));
+  const submitted = () => form.evaluate((element) => new FormData(element).get('country'));
   expect(await submitted()).toBe('id');
   await trigger.focus();
   await page.keyboard.press('ArrowDown');
