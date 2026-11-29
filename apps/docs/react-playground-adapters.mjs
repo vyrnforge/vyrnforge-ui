@@ -87,7 +87,7 @@ function ButtonPreview({ config }) {
   const [count, setCount] = useState(0);
   if (config.presentation === 'fab') {
     const name = label(config, 'Save bookmark');
-    const action = h(Fab, { size: config.size, variant: config.variant === 'secondary' ? 'secondary' : 'primary',
+    const action = h(Fab, { size: config.size, variant: config.fabVariant,
       shape: config.shape, tone: config.tone, extended: config.extended, loading: config.loading,
       disabled: config.disabled, 'aria-label': config.extended ? undefined : name,
       onClick: () => setCount(n => n + 1) },
@@ -113,10 +113,11 @@ export const buttonPlayground = {
     { ...bool('trailing', 'Trailing icon'), available: c => c.presentation === 'fab' && c.extended },
     { ...choice('placement', 'Placement', 'inline', ['inline','top-start','top-end','bottom-start','bottom-end']), available: c => c.presentation === 'fab' },
     { ...text('offset', 'Placement offset', '1rem'), available: c => c.presentation === 'fab' && c.placement !== 'inline' },
-    choice('variant', 'Variant', 'primary', ['primary', 'secondary', 'ghost']),
+    { ...choice('variant', 'Variant', 'primary', ['primary', 'secondary', 'ghost']), available: c => c.presentation === 'button' },
+    { ...choice('fabVariant', 'FAB variant', 'primary', ['primary', 'secondary']), available: c => c.presentation === 'fab' },
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
     bool('disabled', 'Disabled'), bool('loading', 'Loading'),
-    choice('artwork', 'Artwork', 'none', ['none', 'icon', 'icon only'])],
+    { ...choice('artwork', 'Artwork', 'none', ['none', 'icon', 'icon only']), available: c => c.presentation === 'button' }],
   presets: [{ label: 'Busy and disabled', values: { loading: true, disabled: true } }, { label: 'Floating action', values: { presentation: 'fab', placement: 'bottom-end', label: 'Save bookmark' } }],
   Preview: ButtonPreview,
   source(config) {
@@ -125,7 +126,7 @@ export const buttonPlayground = {
       const artwork = '<Icon icon={bookmarkIcon} />';
       const children = config.extended ? (config.trailing ? content(name) + '\n' + artwork : artwork + '\n' + content(name)) : artwork;
       const action = markup('Fab', [attribute('size', config.size, 'md'),
-        attribute('variant', config.variant === 'secondary' ? 'secondary' : 'primary', 'primary'),
+        attribute('variant', config.fabVariant, 'primary'),
         attribute('shape', config.shape, 'rounded'), attribute('tone', config.tone, 'accent'),
         flag('extended', config.extended), flag('disabled', config.disabled), flag('loading', config.loading),
         config.extended ? '' : attribute('aria-label', name)], children);

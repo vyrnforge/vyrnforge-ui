@@ -119,6 +119,7 @@ export function ThemeBuilder({ links }) {
   const componentEntries = foundationEntries.filter(([id, entry]) => {
     if (!componentGroups[component].includes(entry.group)) return false;
     if (component === 'Checkbox' || component === 'Radio') return ['space-xs','space-lg','control-motion-duration','motion-easing-standard'].includes(id);
+    if (component === 'FAB' && entry.group === 'control') return !id.startsWith('control-height-');
     if (component === 'Tooltip' && entry.group === 'shadow') return id === 'shadow-sm';
     if (component === 'Slider' && entry.group === 'control') return ['control-height-sm','control-height-md','control-height-lg','control-font-family'].includes(id);
     return true;
