@@ -302,3 +302,38 @@ test('default-first React form retains accessible relationships across actual-si
   expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client);
   await page.screenshot({ path: testInfo.outputPath('react-default-form-rtl-320-200pct-forced-colors.png'), fullPage: true });
 });
+
+test('Float supports logical corners within a positioned region and viewport', async ({ page }) => {
+  await page.goto(`/components/layout/${port}.html`);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.evaluate(() => {
+    const region = document.createElement('section');
+    region.id = 'float-region';
+    region.style.cssText = 'position:relative;width:240px;height:180px';
+    region.innerHTML = '<div id="floating" data-vf-float><button type="button">Add</button></div>';
+    document.body.append(region);
+  });
+  const floating = page.locator('#floating');
+  for (const direction of ['ltr', 'rtl']) {
+    for (const placement of ['top-start', 'top-end', 'bottom-start', 'bottom-end']) {
+      const geometry = await floating.evaluate((el, { direction, placement }) => {
+        const parent = el.parentElement;
+        parent.dir = direction;
+        el.setAttribute('data-vf-float-placement', placement);
+        const a = el.getBoundingClientRect(), b = parent.getBoundingClientRect();
+        return { left: a.left - b.left, right: b.right - a.right, top: a.top - b.top, bottom: b.bottom - a.bottom };
+      }, { direction, placement });
+      expect(geometry[placement.startsWith('top') ? 'top' : 'bottom']).toBeCloseTo(16, 0);
+      const left = direction === 'ltr' ? placement.endsWith('start') : placement.endsWith('end');
+      expect(geometry[left ? 'left' : 'right']).toBeCloseTo(16, 0);
+    }
+  }
+  await floating.evaluate(el => {
+    el.setAttribute('data-vf-float-strategy', 'fixed');
+    el.setAttribute('data-vf-float-placement', 'bottom-end');
+    el.setAttribute('data-vf-float-safe-area', '');
+    el.style.setProperty('--vf-float-block-offset', '24px');
+  });
+  await expect(floating).toHaveCSS('position', 'fixed');
+  await expect(floating).toHaveCSS('bottom', '24px');
+});

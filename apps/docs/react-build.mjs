@@ -49,10 +49,10 @@ if (!button?.showcaseAvailable || !button.apiAvailable || !button.frameworkConte
 }
 const buttonExamples = button.examples.slice().sort((a, b) => a.id.localeCompare(b.id));
 const basicExample = buttonExamples.find((entry) => entry.id === 'button/basic');
-if (buttonExamples.length !== 7 ||
+if (buttonExamples.length !== 8 ||
     !buttonExamples.every((entry) => entry.sourcePath.endsWith('/react.tsx') &&
       entry.source.includes("'@vyrnforge/react/button'"))) {
-  throw new Error('React Button guide needs seven standalone product-owned runnable examples');
+  throw new Error('React Button guide needs eight standalone product-owned runnable examples');
 }
 if (!basicExample?.sourcePath.endsWith('/react.tsx')) {
   throw new Error('React documentation requires the checked-in executable Button example');
@@ -159,7 +159,11 @@ if (layoutTypesStart < 0 || layoutTypesEnd < 0 ||
     !layoutPublicSource.includes('export const AutoGrid = AutoGridImpl')) {
   throw new Error('React Layout type contract changed; review the generated reference');
 }
-const publicLayoutTypes = layoutPublicSource.slice(layoutTypesStart, layoutTypesEnd).trim();
+const floatTypesStart = layoutPublicSource.indexOf('export type FloatPlacement');
+const floatTypesEnd = layoutPublicSource.indexOf('/** CSS-only placement', floatTypesStart);
+if (floatTypesStart < 0 || floatTypesEnd < 0) throw new Error('React Float public types are missing');
+const publicLayoutTypes = layoutPublicSource.slice(layoutTypesStart, layoutTypesEnd).trim() + '\n\n' +
+  layoutPublicSource.slice(floatTypesStart, floatTypesEnd).trim();
 const layoutExamples = layout.examples.sort((a, b) => a.id.localeCompare(b.id));
 const layoutSlugs = layoutExamples.map((example) => example.id.split('/')[1]);
 if (new Set(layoutSlugs).size !== 7 || !layoutSlugs.includes('basic')) {
@@ -176,7 +180,10 @@ if (publicTypesStart < 0 || publicTypesEnd < 0 ||
   !reactButtonSource.includes('forwardRef<HTMLButtonElement, ButtonProps>')) {
   throw new Error('React Button type contract changed; review the public documentation reference');
 }
-const publicButtonTypes = reactButtonSource.slice(publicTypesStart, publicTypesEnd).trim();
+const fabTypesStart = reactButtonSource.indexOf('export type FabShape');
+const fabTypesEnd = reactButtonSource.indexOf('export const Fab =', fabTypesStart);
+if (fabTypesStart < 0 || fabTypesEnd < 0) throw new Error('React FAB public contract changed');
+const publicButtonTypes = reactButtonSource.slice(publicTypesStart, publicTypesEnd).trim() + '\n\n' + reactButtonSource.slice(fabTypesStart, fabTypesEnd).trim();
 // Product Graph-derived Icon surface: no second catalog or parallel semantic contract.
 const icon = reactModel.componentCatalog.find((entry) => entry.id === 'icon');
 const iconExamples = icon?.examples.slice().sort((a, b) => a.id.localeCompare(b.id)) ?? [];

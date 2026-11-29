@@ -33,7 +33,8 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
   expect(manifest.button.sharedSourcePath).toBe(button.sharedSourcePath);
   expect(manifest.button.frameworkSourcePath).toBe(button.frameworkSourcePath);
   expect(manifest.button.publicEntrypoints).toContain('@vyrnforge/react/button');
-  expect(manifest.button.examples).toHaveLength(7);
+  expect(manifest.button.examples).toHaveLength(8);
+  expect(manifest.button.examples.some(example => example.id === 'button/fab')).toBe(true);
   expect(manifest.buttonGroup).toMatchObject({ guideRoute: 'patterns/button-group/', apiRoute: null, guideOnly: true, publicEntrypoints: [] });
   expect(manifest.buttonGroup.examples.map(example => example.id).sort()).toEqual([
     'button-group/horizontal', 'button-group/icons', 'button-group/mixed', 'button-group/separate', 'button-group/toggles', 'button-group/vertical',
@@ -480,7 +481,7 @@ test('All React guide pages compose with canonical Flow and AutoGrid, not local 
     await expect(guide).toHaveAttribute('data-vf-flow-gap', '2xl');
     const sections = guide.locator(':scope > section[data-vf-flow][data-vf-flow-gap="md"]');
     await expect(sections, id + ' must preserve authored concept sections')
-      .toHaveCount(id === 'button' ? 10 : ['avatar', 'divider'].includes(id) ? 5 : 4);
+      .toHaveCount(id === 'button' ? 11 : ['avatar', 'divider'].includes(id) ? 5 : 4);
     const toc = page.locator('nav.vf-docs-toc ol[data-vf-flow]');
     await expect(toc).toHaveCount(1);
     const jumpLinks = page.locator('aside.vf-docs-toc-region nav.vf-docs-toc-examples ol[data-vf-flow]');
@@ -608,7 +609,7 @@ test('React Button guide SSR hydrates and uses public Button, AppShell, SideNav 
 test('React Button, Button Group and ToggleButton keep demonstrations on their respective guides', async ({ page }) => {
   await page.goto('/next/react/components/button/');
   const button = page.locator('[data-vf-docs-react-component="button"]');
-  await expect(button.locator('[data-vf-docs-react-button-example]')).toHaveCount(7);
+  await expect(button.locator('[data-vf-docs-react-button-example]')).toHaveCount(8);
   await expect(button.locator('iframe[src*="button-group"], iframe[src*="toggle-button"]')).toHaveCount(0);
   await expect(button.getByRole('link', { name: 'Button Group', exact: true })).toHaveAttribute('href', /patterns\/button-group\//);
   await expect(button.getByRole('link', { name: 'ToggleButton', exact: true })).toHaveAttribute('href', '../toggle-button/');
@@ -730,7 +731,7 @@ test('React Button guide keeps all demos visible, source optional and navigation
   await page.goto('/next/react/components/button/');
   const guide = page.locator('[data-vf-docs-react-component="button"]');
   const examples = guide.locator('[data-vf-docs-react-button-example]');
-  await expect(examples).toHaveCount(7);
+  await expect(examples).toHaveCount(8);
   await expect(guide.locator('.vf-docs-example-collapsible, .vf-docs-example-index')).toHaveCount(0);
   await expect(guide.locator('[data-vf-docs-guide-detail]')).toHaveCount(0);
   for (const example of await examples.all()) {
@@ -741,7 +742,7 @@ test('React Button guide keeps all demos visible, source optional and navigation
   }
 
   const navigation = page.getByRole('navigation', { name: 'On this page' });
-  await expect(navigation.getByRole('link')).toHaveCount(10);
+  await expect(navigation.getByRole('link')).toHaveCount(11);
   await expect(navigation.getByRole('link', { name: 'Accessible icon actions' }))
     .toHaveAttribute('href', '#react-button-accessible-icon-actions');
   const source = examples.first().locator('.vf-docs-source-disclosure');
@@ -762,6 +763,7 @@ test('React Button guide keeps all demos visible, source optional and navigation
     ['Accessible icon actions', 'icons', 'Icon buttons'],
     ['Forms', 'forms', 'Form actions'],
     ['Density and target sizing', 'density', 'Density'],
+    ['Floating Action Button', 'fab', 'Floating Action Button'],
   ];
   for (const [topic, exampleId, exampleTitle] of placement) {
     const section = guide.locator('[data-vf-docs-button-topic="' + topic + '"]');
@@ -1551,7 +1553,7 @@ test('Button, Layout, Code and Kbd use one task-first guide hierarchy and separa
     await expect(guide).toHaveCount(1);
     const topics = id === 'button' ? [
       'Get started', 'Playground', 'Basic buttons', 'Variants', 'Sizes', 'States and async work',
-      'Accessible icon actions', 'Forms', 'Density and target sizing',
+      'Accessible icon actions', 'Forms', 'Density and target sizing', 'Floating Action Button',
       'Related components and API',
     ] : expected;
     expect(await guide.locator(':scope > section > h2').allTextContents()).toEqual(topics);
@@ -1942,8 +1944,8 @@ test('React Button guide renders all five source-backed variants and links the i
   await page.goto('/next/react/components/button/');
   const guide = page.locator('[data-vf-docs-react-component="button"]');
   const cards = guide.locator('[data-vf-docs-react-button-example]');
-  await expect(cards).toHaveCount(7);
-  await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(10);
+  await expect(cards).toHaveCount(8);
+  await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(11);
   for (const id of ['basic', 'variants', 'sizes', 'states', 'forms']) {
     const card = guide.locator('[data-vf-docs-react-button-example="button/' + id + '"]');
     await expect(card).toHaveCount(1);
@@ -3343,6 +3345,17 @@ test('Studio contextual categories show inherited values, relevant specimens and
   await studio.getByLabel('Medium control height').selectOption('3rem');
   await expect.poll(() => preview.evaluate(node => getComputedStyle(node).getPropertyValue('--vf-control-height-md').trim())).toBe('3rem');
   await nav.getByRole('button', { name: 'Components', exact: true }).click();
+  await studio.getByLabel('Component', { exact: true }).selectOption('FAB');
+  await expect(preview.getByRole('heading', { name: 'FAB showcase' })).toBeVisible();
+  const mediumFab = preview.getByRole('button', { name: 'md bookmark', exact: true });
+  await expect(mediumFab).toHaveCSS('height', '56px');
+  await studio.getByLabel('Component theme property').selectOption('fab-height-md');
+  await studio.getByLabel('Component property value').fill('4.5rem');
+  await studio.getByRole('button', { name: 'Apply property' }).click();
+  await expect(mediumFab).toHaveCSS('height', '72px');
+  await preview.screenshot({ path: testInfo.outputPath('fab-theme-studio.png') });
+  await studio.getByRole('button', { name: 'Restore property' }).click();
+  await expect(mediumFab).toHaveCSS('height', '56px');
   await studio.getByLabel('Component', { exact: true }).selectOption('Slider');
   await expect(preview.getByRole('heading', { name: 'Slider showcase' })).toBeVisible();
   await studio.getByLabel('Component theme property').selectOption('slider-track-size');

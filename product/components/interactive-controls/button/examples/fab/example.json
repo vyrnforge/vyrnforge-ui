@@ -1,0 +1,14 @@
+{
+  "id": "button/fab",
+  "title": "Floating Action Button",
+  "description": "Standard and extended FAB use native Button semantics and independent floating placement.",
+  "defaultFramework": "react",
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "tsx",
+      "source": "react.tsx"
+    }
+  },
+  "documentationSection": "Floating Action Button"
+}

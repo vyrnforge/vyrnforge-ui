@@ -1,5 +1,5 @@
-export { Button } from './components/button/index.js';
-export type { ButtonSize, ButtonVariant } from './components/button/index.js';
+export { Button, Fab } from './components/button/index.js';
+export type { ButtonSize, ButtonVariant, FabShape, FabTone } from './components/button/index.js';
 export { Checkbox } from './components/checkbox/index.js';
 export { DialogBody, DialogClose, DialogDescription, DialogRoot, DialogTitle } from './components/dialog/index.js';
 export type { DialogDismissReason, DialogDismissRequest, DialogRootProps } from './components/dialog/index.js';

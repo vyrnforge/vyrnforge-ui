@@ -1937,6 +1937,27 @@ export const DrawerTitle: typeof DialogTitle;
 // @public (undocumented)
 export type DrawerTitleProps = ComponentProps<typeof DrawerTitle>;
 
+// @public (undocumented)
+export const Fab: ForwardRefExoticComponent<FabProps & RefAttributes<HTMLButtonElement>>;
+
+// @public (undocumented)
+export interface FabProps extends Omit<ButtonProps, 'variant' | 'iconOnly'> {
+    // (undocumented)
+    extended?: boolean;
+    // (undocumented)
+    shape?: FabShape;
+    // (undocumented)
+    tone?: FabTone;
+    // (undocumented)
+    variant?: 'primary' | 'secondary';
+}
+
+// @public
+export type FabShape = 'rounded' | 'round' | 'square';
+
+// @public (undocumented)
+export type FabTone = 'accent' | 'neutral' | 'success' | 'danger' | 'warning' | 'info';
+
 // @public
 export type FeedbackSeverity = 'informational' | 'success' | 'warning' | 'error' | 'critical';
 
@@ -2254,6 +2275,29 @@ export interface FileUploaderRootProps extends ComponentPropsWithoutRef<'div'> {
     // (undocumented)
     onFilesChange?(files: File[]): void;
 }
+
+// @public
+export const Float: ForwardRefExoticComponent<FloatProps & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export type FloatPlacement = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
+
+// @public (undocumented)
+export interface FloatProps extends ComponentPropsWithoutRef<'div'> {
+    // (undocumented)
+    blockOffset?: string;
+    // (undocumented)
+    inlineOffset?: string;
+    // (undocumented)
+    placement?: FloatPlacement;
+    // (undocumented)
+    safeArea?: boolean;
+    // (undocumented)
+    strategy?: FloatStrategy;
+}
+
+// @public (undocumented)
+export type FloatStrategy = 'absolute' | 'fixed';
 
 // @public (undocumented)
 export const Flow: <Element extends LayoutElement = "div">(props: FlowProps<Element> & {
@@ -5492,6 +5536,19 @@ export const tokens: Readonly<{
         emptyColor: `var(--vf-${string})`;
         hoverColor: `var(--vf-${string})`;
         gap: `var(--vf-${string})`;
+    }>;
+    fab: Readonly<{
+        heightSm: `var(--vf-${string})`;
+        heightMd: `var(--vf-${string})`;
+        heightLg: `var(--vf-${string})`;
+        radius: `var(--vf-${string})`;
+        fontFamily: `var(--vf-${string})`;
+        fontSize: `var(--vf-${string})`;
+        fontWeight: `var(--vf-${string})`;
+        iconSize: `var(--vf-${string})`;
+        paddingInline: `var(--vf-${string})`;
+        gap: `var(--vf-${string})`;
+        shadow: `var(--vf-${string})`;
     }>;
     slider: Readonly<{
         trackSize: `var(--vf-${string})`;
