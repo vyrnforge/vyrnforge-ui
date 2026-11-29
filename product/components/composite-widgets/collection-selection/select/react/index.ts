@@ -285,6 +285,8 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(func
     popover: 'auto',
     'data-vf-select-content': '',
     'data-vf-select-popup-width': popupWidth,
+    'data-vf-placement': placement,
+    style: { ...props.style, ...(offset !== undefined ? { '--_vf-select-offset': offset } : {}) } as CSSProperties,
     'data-vf-editor-size': fieldSize,
     'data-vf-open': select.open ? '' : undefined,
     onBeforeToggle(event) {
