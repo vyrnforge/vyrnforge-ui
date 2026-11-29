@@ -422,6 +422,8 @@ const themeStudioStyles = [
   '@vyrnforge/web/styles/textarea.css',
   '@vyrnforge/web/styles/text-field.css',
   '@vyrnforge/web/styles/number-field.css',
+  '@vyrnforge/web/styles/select.css',
+  '@vyrnforge/web/styles/native-select.css',
   '@vyrnforge/web/styles/skeleton.css',
   '@vyrnforge/web/styles/loading.css',
   '@vyrnforge/web/styles/radio.css',
