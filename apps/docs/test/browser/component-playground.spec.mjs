@@ -792,6 +792,10 @@ test('Select floating label playground uses the public placement API in each var
     await trigger.click();
     await page.getByRole('listbox', { name: 'Country' }).getByRole('option', { name: 'Indonesia' }).click();
     await expect(trigger).toHaveAccessibleName('Country Indonesia');
+    await expect(field.locator('[data-vf-select-label]')).toHaveCSS('visibility', 'visible');
+    if (variant === 'outlined') {
+      await expect(field.locator('[data-vf-select-outline] > legend > span')).toHaveCSS('visibility', 'hidden');
+    }
     await preview.screenshot({ path: testInfo.outputPath('select-floating-' + variant + '.png'), animations: 'disabled' });
   }
   await page.setViewportSize({ width: 390, height: 844 });

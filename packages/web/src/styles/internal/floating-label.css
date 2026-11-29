@@ -20,7 +20,7 @@
     overflow: hidden;
     white-space: nowrap;
   }
-  :where([data-vf-text-field-outline], [data-vf-select-outline]) > :where(legend > span) {
+  :where([data-vf-text-field-outline] > legend > span, [data-vf-select-outline] > legend > span) {
     visibility: hidden;
   }
 }
