@@ -387,9 +387,10 @@ test('React Select popup matches the whole field and escapes clipped parents', a
       return !!b && b.x >= -1 && b.x + b.width <= 376 && b.y >= -1 && b.y + b.height <= 801;
     })
     .toBe(true);
-  await page.screenshot({ path: testInfo.outputPath('select-viewport-light.png') });
+  await expect(popup).toHaveAttribute('data-vf-placement', 'bottom-start');
+  await page.screenshot({ path: testInfo.outputPath('select-viewport-light.png'), animations: 'disabled' });
   await page.locator('html').evaluate((node) => node.setAttribute('data-vf-theme', 'dark'));
-  await page.screenshot({ path: testInfo.outputPath('select-viewport-dark.png') });
+  await page.screenshot({ path: testInfo.outputPath('select-viewport-dark.png'), animations: 'disabled' });
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
 });
