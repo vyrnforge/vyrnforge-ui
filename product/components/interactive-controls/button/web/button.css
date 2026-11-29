@@ -149,7 +149,9 @@
     border-radius: var(--vf-control-radius);
   }
 
-  :where([data-vf-button][data-vf-fab] > svg) {
+  :where([data-vf-button][data-vf-fab]) > :where(svg) {
+    /* Sizing must be independent of Icon stylesheet import order. */
+    --_vf-icon-size: var(--_vf-button-fab-icon-size);
     block-size: var(--_vf-button-fab-icon-size);
     inline-size: var(--_vf-button-fab-icon-size);
     flex: none;
@@ -196,6 +198,16 @@
     --_vf-button-background-pressed: var(--vf-color-surface-pressed);
     --_vf-button-foreground: var(--vf-color-text);
     --_vf-button-border: var(--vf-color-border-required);
+  }
+
+  :where([data-vf-button][data-vf-fab][data-vf-variant="secondary"][data-vf-fab-tone]:not([data-vf-fab-tone="accent"])) {
+    --_vf-button-background: var(--vf-color-surface);
+    --_vf-button-background-hover: var(--vf-color-surface-hover);
+    --_vf-button-background-pressed: var(--vf-color-surface-pressed);
+  }
+
+  :where([data-vf-button][data-vf-fab]:disabled) {
+    box-shadow: none;
   }
 
   :where([data-vf-button]:hover:not(:disabled)) {
@@ -311,6 +323,7 @@
       forced-color-adjust: auto;
     }
 
+    :where([data-vf-button][data-vf-fab]) { box-shadow: none; }
     :where([data-vf-button]:focus-visible) { outline-color: Highlight; }
     :where([data-vf-button]:disabled) { border-color: GrayText; color: GrayText; }
   }

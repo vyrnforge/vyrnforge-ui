@@ -331,3 +331,31 @@ test.describe('Icon-only Button visual and native behavior', () => {
     });
   });
 });
+
+test('FAB preserves native button semantics and independent busy state with token-sized geometry', async ({ page }) => {
+  await page.goto('/components/button/web.html');
+  await page.evaluate(() => {
+    const host = document.createElement('section');
+    host.innerHTML = '<button type="button" data-vf-button data-vf-fab data-vf-icon-only data-vf-size="sm" aria-label="Create" id="fab-test"><svg aria-hidden="true" viewBox="0 0 24 24"></svg></button>';
+    document.body.append(host);
+    host.querySelector('button').addEventListener('click', () => host.setAttribute('data-clicked', 'true'));
+  });
+  const fab = page.getByRole('button', { name: 'Create', exact: true });
+  await expect(fab).toHaveCSS('height', '44px');
+  await expect(fab).toHaveCSS('width', '44px');
+  await fab.focus();
+  await fab.press('Enter');
+  await expect(page.locator('section[data-clicked]')).toHaveCount(1);
+  await fab.evaluate(el => {
+    el.setAttribute('data-vf-loading', '');
+    el.setAttribute('aria-busy', 'true');
+    el.style.setProperty('--vf-fab-height-sm', '3rem');
+  });
+  await expect(fab).toBeEnabled();
+  await expect(fab).toHaveAttribute('aria-busy', 'true');
+  await expect(fab).toHaveCSS('height', '48px');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await fab.evaluate(el => getComputedStyle(el, '::before').animationName)).toBe('none');
+  await fab.evaluate(el => { el.disabled = true; });
+  await expect(fab).toBeDisabled();
+});

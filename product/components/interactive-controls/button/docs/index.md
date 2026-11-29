@@ -77,3 +77,15 @@ Documentation completeness and rollout may differ across frameworks. An implemen
 ## Contract and evidence boundaries
 
 Button has no built-in asynchronous operation, busy-state controller, form submission handler, or programmatic focus manager. Consumer code owns these concerns. The component's keyboard, form, accessibility, visual, and runtime expectations are defined by the canonical Button Contract; automated browser checks and component evidence prove only their tested revision and surfaces, not universal assistive-technology or production readiness.
+
+## Floating Action Button
+
+Use FAB for a prominent, spatially separated immediate command. It is an elevated Button presentation, not another interaction model. A standard FAB is icon-only; give it a localized accessible name. Extended FAB has visible text and optional decorative artwork. Use small (44px), medium (56px), or large (64px), rounded, round (circle or pill), or square shape. The shared CSS enforces a minimum 44px target even under compact density.
+
+Primary and secondary indicate emphasis. Accent is the default tone; neutral, success, danger, warning and info reuse semantic color pairs. Reserve semantic status tones for actions whose meaning warrants them. Loading remains independent of disabled; explicitly disable or guard an async action if repeated activation must be prevented.
+
+Placement is optional. Use Layout's Float recipe for viewport or positioned-container corners. Never cover a focused control or critical content: the application owns scroll clearance, sticky navigation and stacking. For a persistent action in a scrolling region, place Float outside the scrolling content within its positioned container. For inline sticky behavior use native CSS.
+
+Native Web uses `button[data-vf-button][data-vf-fab]`, with `data-vf-icon-only` for an icon-only action, `data-vf-fab-shape`, `data-vf-fab-tone` and existing size/variant hooks. Use explicit native type and busy attributes. React and Vue expose `Fab` from their Button entrypoints. Angular uses `button[vfButton]` with `fab`, `extended`, `shape` and `tone` inputs. Elements uses the same native button with shared CSS, not a custom activation element.
+
+Use the existing Tooltip for optional descriptions; it does not replace the accessible name. SpeedDial is outside this presentation contract.

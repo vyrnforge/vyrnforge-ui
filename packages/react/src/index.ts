@@ -13,8 +13,8 @@ export type { AvatarProps, AvatarSize, AvatarAppearance, AvatarShape,
   AvatarGroupProps, AvatarGroupSpacing } from './components/avatar/index.js';
 export { Divider } from './components/divider/index.js';
 export type { DividerProps, DividerOrientation, DividerTextAlign, DividerTextDirection } from './components/divider/index.js';
-export { Flow, AutoGrid } from './components/layout/index.js';
-export type { FlowProps, AutoGridProps, LayoutElement, LayoutGap, FlowDirection, FlowWrap, FlowAlign, FlowJustify } from './components/layout/index.js';
+export { Flow, AutoGrid, Float } from './components/layout/index.js';
+export type { FlowProps, AutoGridProps, LayoutElement, LayoutGap, FlowDirection, FlowWrap, FlowAlign, FlowJustify, FloatProps, FloatPlacement, FloatStrategy } from './components/layout/index.js';
 export { Button, Fab } from './components/button/index.js';
 export type { ButtonProps, ButtonSize, ButtonVariant, FabProps, FabShape, FabTone } from './components/button/index.js';
 export { Checkbox } from './components/checkbox/index.js';

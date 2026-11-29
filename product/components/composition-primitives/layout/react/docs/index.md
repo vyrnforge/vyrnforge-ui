@@ -23,3 +23,16 @@ Use `as="nav"` with an accessible name for navigation groups, or `as="ul"` with 
 ## React tokens
 
 Use `AutoGrid minItemSize` for an individual layout. To change the default for multiple grids, use `createTheme({ name: 'brand', tokens: { autoGrid: { minItemSize: '18rem' } } })` from `@vyrnforge/react`, or the same group in `ThemeScope tokens`. Explicit instance props remain authoritative.
+
+## Floating placement
+
+```tsx
+import { Float } from '@vyrnforge/react/layout';
+import { Fab } from '@vyrnforge/react/button';
+
+<Float placement="bottom-end" strategy="fixed" blockOffset="2rem">
+  <Fab extended>Create project</Fab>
+</Float>
+```
+
+For a local region use the default absolute strategy and a positioned ancestor. Float exposes logical corners, block/inline offsets and fixed safe-area compensation; it does not change the FAB's semantics or add a portal.
