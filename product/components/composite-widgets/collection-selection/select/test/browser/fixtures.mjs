@@ -103,10 +103,31 @@ export async function createReactStory() {
       ),
       h('form', { id: 'selection-form' }, h('button', { type: 'submit' }, 'Submit choice')),
       h('form', { id: 'controlled-form' }),
-      h('form', { id: 'simple-select-form' },
-        h(Select, { id: 'simple', label: 'Country', name: 'country', placeholder: 'Choose country', defaultValue: 'id', clearable: true, clearLabel: 'Clear country', fullWidth: true,
-          options: [{ label: 'Asia', options: [{ value: 'id', label: 'Indonesia', description: 'Jakarta' }, { value: 'sg', label: 'Singapore' }, { value: 'my', label: 'Malaysia', disabled: true }] }] }),
-        h('button', { type: 'reset' }, 'Reset country')),
+      h(
+        'form',
+        { id: 'simple-select-form' },
+        h(Select, {
+          id: 'simple',
+          label: 'Country',
+          name: 'country',
+          placeholder: 'Choose country',
+          defaultValue: 'id',
+          clearable: true,
+          clearLabel: 'Clear country',
+          fullWidth: true,
+          options: [
+            {
+              label: 'Asia',
+              options: [
+                { value: 'id', label: 'Indonesia', description: 'Jakarta' },
+                { value: 'sg', label: 'Singapore' },
+                { value: 'my', label: 'Malaysia', disabled: true },
+              ],
+            },
+          ],
+        }),
+        h('button', { type: 'reset' }, 'Reset country'),
+      ),
       h(
         'div',
         { id: 'form-example' },
