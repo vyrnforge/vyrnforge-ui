@@ -20,6 +20,10 @@ import { Select } from '@vyrnforge/react/select';
 
 Select composes SelectRoot, SelectTrigger, SelectContent, SelectOption and SelectFormControl. Supply value/onValueChange for controlled selection, defaultValue for uncontrolled selection. Clearable selections require a localized clearLabel. Required, disabled and read-only selections omit clearing. The native form control mirrors committed keys and handles submission, constraint validation and reset. Read-only preserves form participation; disabled does not. Controlled reset retains owner state and never fabricates selection intent.
 
+## Floating labels
+
+Use `labelPlacement="floating"` to match TextField. The label rests inside an empty, unfocused field and raises when focused, opened, or selected. Outlined fields use a true notched border; filled and underlined fields raise the label within the field. Adornments keep the label raised to avoid overlap. Clearing or resetting to empty restores the resting label after focus leaves. The default is `labelPlacement="outside"`. The same real label and selection semantics are retained.
+
 ## Presentation and rich options
 
 Use fieldSize, variant, fullWidth, description, error, leading and trailing. Options may supply a description, textValue, disabled state, or a group with label and options. renderOption and renderValue accept authored noninteractive content; retain the option label for accessible naming and typeahead. Use existing Icon artwork through indicator, selectedIndicator or content slots. The popup defaults to trigger width in the convenience API; use popupWidth="content" for intrinsic width. maxPopupHeight constrains scrolling. Native Popover and CSS Anchor Positioning own top-layer placement and collision fallback.

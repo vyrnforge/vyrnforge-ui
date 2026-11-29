@@ -153,7 +153,7 @@ function ComponentSamples({ component }) {
   if (component === 'Select' || component === 'NativeSelect') {
     const options = [{ value: 'id', label: 'Indonesia' }, { value: 'sg', label: 'Singapore' }];
     return h(Flow, { gap: 'md' }, ...variants.map(variant => component === 'Select'
-      ? h(Select, { key: variant, label: variant + ' selection', options, variant, defaultValue: 'id', clearable: true, clearLabel: 'Clear country', fullWidth: true })
+      ? h(Select, { key: variant, label: variant + ' selection', options, variant, labelPlacement: 'floating', defaultValue: 'id', clearable: true, clearLabel: 'Clear country', fullWidth: true })
       : h('label', { key: variant, className: 'vf-docs-studio-field' }, h(Text, { as: 'span' }, variant + ' native selection'),
           h(NativeSelect, { variant, defaultValue: 'id', fullWidth: true }, ...options.map(option => h('option', { key: option.value, value: option.value }, option.label))))));
   }

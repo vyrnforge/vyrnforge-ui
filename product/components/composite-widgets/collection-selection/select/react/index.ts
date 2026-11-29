@@ -509,6 +509,7 @@ export type SelectProps<TOption extends SelectOptionData = SelectOptionData> = O
   required?: boolean;
   fieldSize?: 'sm' | 'md' | 'lg';
   variant?: 'outlined' | 'filled' | 'underlined';
+  labelPlacement?: 'outside' | 'floating';
   fullWidth?: boolean;
   leading?: ReactNode;
   trailing?: ReactNode;
@@ -600,6 +601,12 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
       .filter(Boolean)
       .join(' ') || undefined;
   const fieldSize = props.fieldSize;
+  const floating = props.labelPlacement === 'floating';
+  const fieldLabel = createElement(
+    'label',
+    { id: labelId, htmlFor: select.triggerId, 'data-vf-select-label': '' },
+    props.label,
+  );
   const renderOption = (option: TOption) =>
     createElement(
       SelectOption,
@@ -650,6 +657,7 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
     'div',
     {
       'data-vf-select-field': '',
+      'data-vf-select-label-placement': props.labelPlacement ?? 'outside',
       'data-vf-editor-full-width': props.fullWidth ? '' : undefined,
       className: props.className,
       dir: props.dir,
@@ -658,17 +666,26 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
         '--_vf-select-anchor': '--vf-select-' + id.replace(/[^a-zA-Z0-9_-]/g, '-'),
       } as CSSProperties,
     },
-    createElement('label', { id: labelId, htmlFor: select.triggerId, 'data-vf-select-label': '' }, props.label),
+    floating ? null : fieldLabel,
     createElement(
       'div',
       {
         'data-vf-select-control': '',
+        'data-vf-select-always-raised': floating && (props.leading || props.trailing) ? '' : undefined,
         'data-vf-editor-variant': props.variant ?? 'outlined',
         'data-vf-editor-size': fieldSize,
         'data-vf-select-invalid': props.error || props['aria-invalid'] || select.error ? '' : undefined,
         'data-vf-select-disabled': select.disabled ? '' : undefined,
         'data-vf-select-readonly': select.readOnly ? '' : undefined,
       },
+      floating ? fieldLabel : null,
+      floating && (props.variant ?? 'outlined') === 'outlined'
+        ? createElement(
+            'fieldset',
+            { 'data-vf-select-outline': '', 'aria-hidden': true },
+            createElement('legend', null, createElement('span', null, props.label)),
+          )
+        : null,
       createElement(
         SelectTrigger,
         {
