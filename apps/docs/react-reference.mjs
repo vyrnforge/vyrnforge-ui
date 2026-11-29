@@ -309,10 +309,10 @@ function layoutGuide(layout, links) {
           'Semantic groups and forms', 'Dividers and thematic breaks',
           'Density and centralized defaults',
           'Width, surfaces, and other non-layout responsibilities',
-          'Migration from older layout names',
+          'Migration from older layout names', 'Floating placement',
         ], 'react-layout'),
         ...guideSubsections(layout.frameworkContent,
-          ['React tokens', 'Native separators in JSX'], 'react-layout-native'),
+          ['React tokens', 'Native separators in JSX', 'Floating placement'], 'react-layout-native'),
       ]),
       guidePart(sections[3], [
         h(Flow, { as: 'ul', gap: 'sm', key: 'related', className: 'vf-docs-related-links' },
@@ -483,7 +483,7 @@ function buttonExample(example, links) {
       title: id === 'basic' ? 'Checked-in React Button example' : 'React ' + example.title + ' example',
       src: links.buttonExamples[id], sandbox: 'allow-scripts',
       loading: id === 'basic' ? 'eager' : 'lazy',
-      style: { minBlockSize: id === 'icons' ? '28rem' : id === 'density' ? '14rem' : '10rem' } }),
+      style: { minBlockSize: id === 'icons' ? '28rem' : id === 'density' ? '14rem' : id === 'fab' ? '32rem' : '10rem' } }),
     h('details', { className: 'vf-docs-source-disclosure' },
       h('summary', null, id === 'basic' ? 'View checked-in React source' : 'View React TSX source'),
       h(CodeBlock, { tabIndex: 0 }, example.source)));
@@ -523,6 +523,7 @@ function buttonUsageGuide(button, links) {
           examples.filter((example) => example.documentationSection === heading);
         return guidePart(section, [
           ...guideBlocks(button.sharedContent, heading),
+          ...(heading === 'Floating Action Button' ? guideBlocks(button.frameworkContent, heading) : []),
           ...(heading === 'When to use' ? [
             h(Text, { as: 'h3', variant: 'heading-sm', id: 'react-button-native-baseline' }, 'Native baseline'),
             ...guideBlocks(button.sharedContent, 'Native baseline'),
@@ -1625,6 +1626,8 @@ export function ReactReferencePage({ view, links, button, toggle, buttonGroup, t
     { title: 'Motion utility', href: links.motion,
       keywords: 'utilities motion transitions animation duration easing keyframes reduced-motion reduced motion accessibility loading spinner shimmer css tokens' },
     { title: 'Button', href: links.guide, keywords: 'button usage accessibility examples state' },
+    { title: 'Floating Action Button', href: links.guide + '#react-button-floating-action-button', keywords: 'FAB floating action extended icon button' },
+    { title: 'Floating placement', href: links.layout, keywords: 'Float fixed absolute logical safe area FAB' },
     { title: 'Button Group', href: links.buttonGroup.guide, keywords: 'joined horizontal vertical icon separate commands composition' },
     { title: 'Button API', href: links.api, keywords: 'button props reference public' },
     { title: 'ToggleButton', href: links.toggle.guide, keywords: 'toggle button pressed state independent' },

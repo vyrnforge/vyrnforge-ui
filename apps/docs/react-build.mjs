@@ -159,7 +159,11 @@ if (layoutTypesStart < 0 || layoutTypesEnd < 0 ||
     !layoutPublicSource.includes('export const AutoGrid = AutoGridImpl')) {
   throw new Error('React Layout type contract changed; review the generated reference');
 }
-const publicLayoutTypes = layoutPublicSource.slice(layoutTypesStart, layoutTypesEnd).trim();
+const floatTypesStart = layoutPublicSource.indexOf('export type FloatPlacement');
+const floatTypesEnd = layoutPublicSource.indexOf('/** CSS-only placement', floatTypesStart);
+if (floatTypesStart < 0 || floatTypesEnd < 0) throw new Error('React Float public types are missing');
+const publicLayoutTypes = layoutPublicSource.slice(layoutTypesStart, layoutTypesEnd).trim() + '\n\n' +
+  layoutPublicSource.slice(floatTypesStart, floatTypesEnd).trim();
 const layoutExamples = layout.examples.sort((a, b) => a.id.localeCompare(b.id));
 const layoutSlugs = layoutExamples.map((example) => example.id.split('/')[1]);
 if (new Set(layoutSlugs).size !== 7 || !layoutSlugs.includes('basic')) {
