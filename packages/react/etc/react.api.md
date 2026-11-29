@@ -2964,7 +2964,13 @@ export const MultiSelectTrigger: ForwardRefExoticComponent<Omit<Omit<DetailedHTM
 export const NativeSelect: ForwardRefExoticComponent<NativeSelectProps & RefAttributes<HTMLSelectElement>>;
 
 // @public (undocumented)
-export type NativeSelectProps = SelectHTMLAttributes<HTMLSelectElement>;
+export interface NativeSelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
+    fieldSize?: 'sm' | 'md' | 'lg';
+    // (undocumented)
+    fullWidth?: boolean;
+    // (undocumented)
+    variant?: 'outlined' | 'filled' | 'underlined';
+}
 
 // @public
 export const NumberField: ForwardRefExoticComponent<NumberFieldProps & RefAttributes<HTMLInputElement>>;
@@ -3344,7 +3350,18 @@ export interface SegmentedControlRootProps extends Omit<ComponentPropsWithoutRef
 }
 
 // @public (undocumented)
-export const SelectContent: ForwardRefExoticComponent<Omit<Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "id"> & RefAttributes<HTMLDivElement>>;
+export function Select<TOption extends SelectOptionData>(props: SelectProps<TOption>): FunctionComponentElement<SelectRootProps>;
+
+// @public (undocumented)
+export const SelectContent: ForwardRefExoticComponent<SelectContentProps & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export interface SelectContentProps extends Omit<ComponentPropsWithoutRef<'div'>, 'id'> {
+    // (undocumented)
+    fieldSize?: 'sm' | 'md' | 'lg';
+    // (undocumented)
+    popupWidth?: 'trigger' | 'content';
+}
 
 // @public (undocumented)
 export function SelectFormControl(input: SelectFormControlProps): ReactElement<    {
@@ -3367,14 +3384,93 @@ export interface SelectFormControlProps {
     required?: boolean;
 }
 
+// @public
+export function SelectGroup(input: {
+    label: string;
+    children?: ReactNode;
+}): DetailedReactHTMLElement<    {
+role: "group";
+'aria-labelledby': string;
+'data-vf-select-group': string;
+}, HTMLElement>;
+
+// @public
+export function SelectIndicator(input: {
+    children?: ReactNode;
+}): DetailedReactHTMLElement<    {
+'aria-hidden': true;
+'data-vf-select-indicator': string;
+}, HTMLElement>;
+
 // @public (undocumented)
 export const SelectOption: ForwardRefExoticComponent<SelectOptionProps & RefAttributes<HTMLButtonElement>>;
+
+// @public
+export interface SelectOptionData<TValue extends string = string> {
+    // (undocumented)
+    description?: string;
+    // (undocumented)
+    disabled?: boolean;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    textValue?: string;
+    // (undocumented)
+    value: TValue;
+}
+
+// @public (undocumented)
+export interface SelectOptionGroup<TOption extends SelectOptionData = SelectOptionData> {
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    options: readonly TOption[];
+}
 
 // @public (undocumented)
 export interface SelectOptionProps extends Omit<ComponentPropsWithoutRef<'button'>, 'value'> {
     // (undocumented)
+    textValue?: string;
+    // (undocumented)
     value: string;
 }
+
+// @public
+export type SelectProps<TOption extends SelectOptionData = SelectOptionData> = Omit<SelectRootProps, 'children' | 'value' | 'defaultValue' | 'onValueChange'> & {
+    options: readonly SelectEntry<TOption>[];
+    value?: TOption['value'] | '';
+    defaultValue?: TOption['value'] | '';
+    onValueChange?(value: TOption['value'] | ''): void;
+    label: string;
+    placeholder?: string;
+    description?: ReactNode;
+    error?: string;
+    name?: string;
+    form?: string;
+    required?: boolean;
+    fieldSize?: 'sm' | 'md' | 'lg';
+    variant?: 'outlined' | 'filled' | 'underlined';
+    fullWidth?: boolean;
+    leading?: ReactNode;
+    trailing?: ReactNode;
+    indicator?: ReactNode;
+    selectedIndicator?: ReactNode;
+    renderOption?(option: TOption): ReactNode;
+    renderValue?(option: TOption): ReactNode;
+    emptyContent?: ReactNode;
+    popupWidth?: 'trigger' | 'content';
+    maxPopupHeight?: string;
+    style?: CSSProperties;
+    className?: string;
+    'aria-describedby'?: string;
+    'aria-invalid'?: boolean;
+} & ({
+    clearable: true;
+    clearLabel: string;
+} | {
+    clearable?: false;
+    clearLabel?: never;
+});
 
 // @public (undocumented)
 export function SelectRoot(input: SelectRootProps): FunctionComponentElement<ProviderProps<Ctx | null>>;
@@ -3398,11 +3494,22 @@ export interface SelectRootProps {
     // (undocumented)
     open?: boolean;
     // (undocumented)
+    readOnly?: boolean;
+    // (undocumented)
     value?: string;
 }
 
 // @public (undocumented)
 export const SelectTrigger: ForwardRefExoticComponent<Omit<Omit<DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref">, "id" | "aria-controls" | "type"> & RefAttributes<HTMLButtonElement>>;
+
+// @public (undocumented)
+export function SelectValue(input: {
+    placeholder?: string;
+    children?: ReactNode;
+}): ReactElement<    {
+'data-vf-select-value': string;
+'data-vf-select-placeholder': string | undefined;
+}, string | JSXElementConstructor<any>>;
 
 // @public (undocumented)
 export const SideNav: ForwardRefExoticComponent<Omit<DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>, "ref"> & RefAttributes<HTMLElement>>;
