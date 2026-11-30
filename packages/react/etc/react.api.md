@@ -3701,7 +3701,7 @@ export function SelectValue(input: {
 }, string | JSXElementConstructor<any>>;
 
 // @public (undocumented)
-export const SideNav: ForwardRefExoticComponent<Omit<DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>, "ref"> & RefAttributes<HTMLElement>>;
+export const SideNav: ForwardRefExoticComponent<SideNavProps & RefAttributes<HTMLElement>>;
 
 // @public (undocumented)
 export const SideNavGroup: ForwardRefExoticComponent<Omit<DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>, "ref"> & RefAttributes<HTMLElement>>;
@@ -3728,6 +3728,10 @@ export const SideNavLink: ForwardRefExoticComponent<SideNavLinkProps & RefAttrib
 export interface SideNavLinkProps extends ComponentPropsWithoutRef<'a'> {
     // (undocumented)
     current?: boolean;
+    // (undocumented)
+    leading?: ReactNode;
+    // (undocumented)
+    trailing?: ReactNode;
 }
 
 // @public (undocumented)
@@ -3737,7 +3741,16 @@ export const SideNavList: ForwardRefExoticComponent<Omit<DetailedHTMLProps<HTMLA
 export type SideNavListProps = ComponentPropsWithoutRef<'ul'>;
 
 // @public (undocumented)
-export type SideNavProps = ComponentPropsWithoutRef<'nav'>;
+export interface SideNavProps extends ComponentPropsWithoutRef<'nav'> {
+    // (undocumented)
+    collapsed?: boolean;
+    // (undocumented)
+    orientation?: 'vertical' | 'horizontal';
+    // (undocumented)
+    size?: 'sm' | 'md' | 'lg';
+    // (undocumented)
+    variant?: 'subtle' | 'filled' | 'outlined' | 'minimal';
+}
 
 // @public
 export const Skeleton: ForwardRefExoticComponent<SkeletonProps & RefAttributes<HTMLDivElement>>;
