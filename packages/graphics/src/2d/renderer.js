@@ -1,9 +1,12 @@
 import { Affine2D, collect2D, pick2D } from './scene.js';
 import { ViewportBase } from '../shared/viewport.js';
+import { tracePath2D } from './path.js';
+import { resolvePaint2D } from './paint.js';
 
 function trace(ctx,g){
     ctx.beginPath();
-    if(g.type==='rect')ctx.rect(-g.width/2,-g.height/2,g.width,g.height);
+    if(g.type==='path')tracePath2D(ctx,g);
+    else if(g.type==='rect'||g.type==='text')ctx.rect(-g.width/2,-g.height/2,g.width,g.height);
     else if(g.type==='circle')ctx.arc(0,0,g.radius,0,Math.PI*2);
     else{
         ctx.moveTo(...g.points[0]);
@@ -31,13 +34,28 @@ export class CanvasRenderer2D {
         if(scene.background!=null){ctx.fillStyle=scene.background;ctx.fillRect(0,0,w,h);}
         const view=Affine2D.multiply([w/this.width,0,0,h/this.height,0,0],camera.matrix(this.width,this.height));
         let drawCalls=0,shapes=0;
-        for(const {node,matrix,opacity} of collect2D(scene)){
+        for(const {node,matrix,opacity,clips} of collect2D(scene)){
             ctx.save();
             try{
+                for(const clip of clips){
+                    ctx.setTransform(...Affine2D.multiply(view,clip.matrix));
+                    trace(ctx,clip.path);ctx.clip(clip.path.fillRule);
+                }
                 ctx.setTransform(...Affine2D.multiply(view,matrix));ctx.globalAlpha=opacity;
-                trace(ctx,node.geometry);
-                if(node.fill!=null&&node.geometry.type!=='line'){ctx.fillStyle=node.fill;ctx.fill();drawCalls++;}
-                if(node.stroke&&node.lineWidth>0){ctx.strokeStyle=node.stroke;ctx.lineWidth=node.lineWidth;ctx.stroke();drawCalls++;}
+                const g=node.geometry, text=g.type==='text';
+                trace(ctx,g);
+                if(text){ctx.font=g.font;ctx.textAlign='center';ctx.textBaseline='middle';}
+                if(node.fill!=null&&g.type!=='line'){
+                    ctx.fillStyle=resolvePaint2D(ctx,node.fill);
+                    if(text)ctx.fillText(g.text,0,0,g.width);
+                    else ctx.fill(g.type==='path'?g.fillRule:g.type==='polygon'?'evenodd':'nonzero');
+                    drawCalls++;
+                }
+                if(node.stroke&&node.lineWidth>0){
+                    ctx.strokeStyle=resolvePaint2D(ctx,node.stroke);ctx.lineWidth=node.lineWidth;
+                    if(text)ctx.strokeText(g.text,0,0,g.width);else ctx.stroke();
+                    drawCalls++;
+                }
                 if(node===selected){ctx.strokeStyle='#f6ce77';ctx.lineWidth=3/camera.zoom;ctx.stroke();drawCalls++;}
                 shapes++;
             }finally{ctx.restore();}

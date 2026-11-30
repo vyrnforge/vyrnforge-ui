@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GraphicsViewport, SceneNode, Camera3D, Mesh, Geometry } from '../src/index.js';
-import { createUseGraphicsViewport } from '../src/react.js';
-import { defineGraphicsElement } from '../src/web-component.js';
+import { GraphicsViewport, SceneNode, Camera3D, Mesh, Geometry } from '../dist/index.js';
+import { createUseGraphicsViewport } from '../dist/react.js';
+import { defineGraphicsElement } from '../dist/web-component.js';
 
 function harness() {
     let id=0, time=0, created=0, disposed=0, drawn=0, resized=0;

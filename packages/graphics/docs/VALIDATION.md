@@ -22,3 +22,7 @@ Repository import: original Node tests and strict consumer compilation were re-r
 
 ## 0.5 validation
 Four new 2D test cases and the React lifecycle contract were executed in an isolated JavaScript harness using authored module bodies and mocked DOM/React hooks. This is not a browser or installed React runtime test. Node ESM, strict TypeScript, React SSR, real browser lifecycle, hardware WebGL and monorepo CI need to be run on the new commit. The prior 0.4 validation remains historical, not evidence of full 0.5 compatibility.
+
+
+## 0.6 validation
+The seven native 2D test cases (four 0.5 regressions plus three vector feature tests) passed in the isolated JavaScript harness using authored module bodies and mocked Canvas/DOM. Tests cover immutable path snapshots, curve sampling, even-odd/nonzero fill, nested transformed clip picking, text layout bounds and native draw commands. The new React source uses strict TypeScript with declaration emission and no handwritten adapter declarations. TypeScript compiler and React packages were not available together in the connected execution environment; the npm registry was unreachable from the local environment. Build, real typecheck against React types, SSR, browser rendering, full 3D regression and monorepo CI remain pending. No GPU or React runtime certification is claimed.

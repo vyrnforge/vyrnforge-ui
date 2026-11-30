@@ -1,71 +1,73 @@
 {
   "name": "@vyrnforge/graphics",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Experimental native 2D and 3D graphics SDK",
   "type": "module",
   "private": true,
   "sideEffects": false,
-  "main": "./src/index.js",
-  "types": "./src/index.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.d.ts",
-      "import": "./src/index.js"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
     "./core": {
-      "types": "./src/core.d.ts",
-      "import": "./src/core.js"
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
     },
     "./rendering": {
-      "types": "./src/rendering.d.ts",
-      "import": "./src/rendering.js"
+      "types": "./dist/rendering.d.ts",
+      "import": "./dist/rendering.js"
     },
     "./spatial": {
-      "types": "./src/spatial.d.ts",
-      "import": "./src/spatial.js"
+      "types": "./dist/spatial.d.ts",
+      "import": "./dist/spatial.js"
     },
     "./advanced": {
-      "types": "./src/advanced.d.ts",
-      "import": "./src/advanced.js"
+      "types": "./dist/advanced.d.ts",
+      "import": "./dist/advanced.js"
     },
     "./viewport": {
-      "types": "./src/viewport.d.ts",
-      "import": "./src/viewport.js"
+      "types": "./dist/viewport.d.ts",
+      "import": "./dist/viewport.js"
     },
     "./web-component": {
-      "types": "./src/web-component.d.ts",
-      "import": "./src/web-component.js"
+      "types": "./dist/web-component.d.ts",
+      "import": "./dist/web-component.js"
     },
     "./react": {
-      "types": "./src/react.d.ts",
-      "import": "./src/react.js"
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
     },
     "./2d": {
-      "types": "./src/2d/index.d.ts",
-      "import": "./src/2d/index.js"
+      "types": "./dist/2d/index.d.ts",
+      "import": "./dist/2d/index.js"
     },
     "./3d": {
-      "types": "./src/3d/index.d.ts",
-      "import": "./src/3d/index.js"
+      "types": "./dist/3d/index.d.ts",
+      "import": "./dist/3d/index.js"
     },
     "./react/2d": {
-      "types": "./src/react/2d.d.ts",
-      "import": "./src/react/2d.js"
+      "types": "./dist/react/2d.d.ts",
+      "import": "./dist/react/2d.js"
     },
     "./react/3d": {
-      "types": "./src/react/3d.d.ts",
-      "import": "./src/react/3d.js"
+      "types": "./dist/react/3d.d.ts",
+      "import": "./dist/react/3d.js"
     }
   },
   "files": [
-    "src",
+    "dist",
     "README.md",
     "docs"
   ],
   "scripts": {
-    "test": "node --test tests/*.test.js",
-    "typecheck": "tsc --noEmit -p tests/tsconfig.json",
-    "test:react": "node --test tests/react-view.test.js tests/react-ssr.test.js"
+    "build": "node build.mjs",
+    "test": "npm run build && node --test tests/*.test.js",
+    "typecheck": "npm run build && tsc --noEmit -p tests/tsconfig.json",
+    "test:react": "npm run build && node --test tests/react-view.test.js tests/react-ssr.test.js",
+    "prepack": "npm run build"
   },
   "devDependencies": {
     "typescript": "^5.8.0",

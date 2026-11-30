@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
-import { SceneNode, Mesh, Geometry, Camera3D, Picker, SpatialPicker, PBRMaterial, SurfaceTexture, Frustum, worldBounds, batches, lightMatrix } from '../src/index.js';
+import { SceneNode, Mesh, Geometry, Camera3D, Picker, SpatialPicker, PBRMaterial, SurfaceTexture, Frustum, worldBounds, batches, lightMatrix } from '../dist/index.js';
 const camera = new Camera3D({ eye: [0, 0, 5], target: [0, 0, 0] });
 const scene = new SceneNode('root');
 const geometry = Geometry.sphere(48, 64), material = new PBRMaterial({ metallic: 1, roughness: .3 });

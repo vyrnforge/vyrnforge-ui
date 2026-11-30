@@ -10,10 +10,15 @@
       "DOM"
     ],
     "skipLibCheck": false,
-    "types": []
+    "types": [],
+    "jsx": "react-jsx"
   },
   "include": [
     "types.ts",
-    "types-2d.ts"
+    "types-2d.ts",
+    "vector-types.ts",
+    "../examples/react-topology.tsx",
+    "../examples/react-3d.tsx",
+    "../examples/react-vector.tsx"
   ]
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { Mat4, SceneNode, Material } from '../src/index.js';
-import { Geometry, Mesh, Camera3D, Picker, ResourceCache, rayTriangle } from '../src/index.js';
+import { Mat4, SceneNode, Material } from '../dist/index.js';
+import { Geometry, Mesh, Camera3D, Picker, ResourceCache, rayTriangle } from '../dist/index.js';
 const near = (a, b) => assert(Math.abs(a - b) < 1e-8, a + ' vs ' + b);
 const root = new SceneNode('root').setPosition(10, 0, 0).setRotation(0, 0, Math.PI / 2).setScale(2, 3, 4);
 const child = root.add(new SceneNode('child')).setPosition(1, 0, 0);

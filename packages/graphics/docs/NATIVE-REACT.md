@@ -1,4 +1,4 @@
-# Native-first graphics — 0.5.0 candidate
+# Native-first graphics — 0.6.0 candidate
 
 Native 2D and 3D plus React are the current implementation scope. Angular, Vue and further Elements integration are deferred; the original experimental custom element remains compatible.
 
@@ -17,10 +17,10 @@ React is an optional peer. React owns the host div; the native engine owns the c
 
 ## Run
 
-From packages/graphics, use the repository's supported Node version. Install dev dependencies before running npm test and npm run typecheck. Run python -m http.server 8000, then open /examples/network2d.html or /examples/index.html. python build.py rebuilds the original offline 3D playground. The React TSX files are examples to import into an existing React application, not standalone bundled demos.
+From packages/graphics, use the repository's supported Node version. Install dev dependencies, run npm run build, npm test and npm run typecheck. Public exports point to dist; React source uses strict TypeScript and the compiler generates its declarations. Native JS and its declarations are copied into dist. Run python -m http.server 8000, then open /examples/network2d.html, /examples/vector2d.html or /examples/index.html. python build.py rebuilds the original offline 3D playground. The React TSX files are examples to import into an existing React application, not standalone bundled demos.
 
 ## Scope and limits
 
-2D supports rectangle, circle, polygon, polyline, hierarchy, affine transforms, opacity, fill/stroke, pan/zoom, picking and Canvas 2D. It is not yet a complete vector or game engine: text rendering, sprites, paths/curves, clipping, tilemaps, spatial acceleration and SVG/GPU 2D backends remain future work. Hit tests are geometric approximations; stroke joins and CSS alpha are not fully represented. The 3D renderer algorithms are unchanged.
+2D supports rectangle, circle, polygon, polyline, hierarchy, affine transforms, opacity, fill/stroke, pan/zoom, picking, quadratic and cubic Bézier paths, linear and radial gradients, inherited path clipping, and basic Canvas text with caller-provided layout bounds. Canvas draws the exact curves; CPU hit tests sample curves, and text selection uses layout bounds rather than glyph outlines. Text is single-line; caller provides font and dimensions. It is not yet a complete vector or game engine: sprites, rich text, tilemaps, spatial acceleration and SVG/GPU 2D backends remain future work. Hit tests are geometric approximations; stroke joins and CSS alpha are not fully represented. The 3D renderer algorithms are unchanged.
 
 This is a private evaluation candidate outside the seven-package workspace. The React subpaths are provisional until the approved architecture determines whether to project them into the existing React port. No workspace registration or release is authorized by this change. Full browser and React runtime/Strict Mode validation, hardware GPU, accessibility, TypeScript and repository CI are required before promotion.

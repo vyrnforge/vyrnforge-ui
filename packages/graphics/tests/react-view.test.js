@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGraphicsView } from '../src/react/view.js';
+import { createGraphicsView } from '../dist/react/view.js';
 
 test('React adapter contract: mount, callback replacement, native mode change, unmount and remount',()=>{
     let cursor=0,created=0,disposed=0,picked=0,updated=0;
@@ -19,7 +19,7 @@ test('React adapter contract: mount, callback replacement, native mode change, u
         setMode(mode){this.mode=mode;}setBackend(backend){this.backend=backend;}
         pick(){return {id:'shape'};}dispose(){disposed++;}
     }
-    const View=createGraphicsView(Viewport,hooks);
+    const View=createGraphicsView(Viewport,'auto',hooks);
     function render(props){cursor=0;View(props);while(queue.length)queue.shift()();}
     const scene={},camera={};let v;
     const props={scene,camera,onReady:value=>v=value,onPick:()=>picked++};

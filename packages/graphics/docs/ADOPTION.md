@@ -21,3 +21,7 @@ Run the candidate locally from packages/graphics, using the repository's Node ve
 
 ## 0.5 scope amendment
 Native 2D and 3D have separate consumption entrypoints; React is the first framework priority. See NATIVE-REACT.md. The approved seven-package workspace remains unchanged. Angular and Vue are deferred. The eventual React port dependency/projection and built export contracts must be approved before public adoption.
+
+
+## 0.6 scope amendment
+React adapters and compatibility hook are TypeScript source, with generated ESM and declarations. All entrypoints now target built dist artifacts and native code remains dependency-free JS. Native 2D adds curves, gradient paint, inherited path clipping and single-line text. The package still sits outside the seven-package workspace; review and promotion are pending.

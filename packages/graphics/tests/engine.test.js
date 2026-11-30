@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { SceneNode, OrbitCamera, Material, ParticleBuffer, EffectPipeline } from '../src/index.js';
+import { SceneNode, OrbitCamera, Material, ParticleBuffer, EffectPipeline } from '../dist/index.js';
 const root = new SceneNode('root').setPosition(10, 2, 3);
 const planet = root.add(new SceneNode('planet')).setPosition(4, 0, 0);
 const moon = planet.add(new SceneNode('moon')).setPosition(0, 5, 0);

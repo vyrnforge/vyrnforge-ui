@@ -1,4 +1,4 @@
-import { GraphicsViewport2D } from '../src/2d/index.js';
+import { GraphicsViewport2D } from '../dist/2d/index.js';
 import { createTopology } from './topology-scene.js';
 const {scene,camera,nodes}=createTopology();
 const host=document.querySelector('#stage'),status=document.querySelector('#status'),container=document.querySelector('#nodes');

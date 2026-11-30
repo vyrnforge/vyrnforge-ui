@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Affine2D, Scene2D, Node2D, Shape2D, Camera2D, pick2D, CanvasRenderer2D, GraphicsViewport2D } from '../src/2d/index.js';
+import { Affine2D, Scene2D, Node2D, Shape2D, Camera2D, pick2D, CanvasRenderer2D, GraphicsViewport2D } from '../dist/2d/index.js';
 
 test('hierarchical transforms and topmost picking',()=>{
     const scene=new Scene2D(),g=scene.add(new Node2D('g')).setPosition(20,10).setRotation(Math.PI/2).setScale(2);

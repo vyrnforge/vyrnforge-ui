@@ -1,4 +1,4 @@
-import { Scene2D,Shape2D,Camera2D } from '../src/2d/index.js';
+import { Scene2D,Shape2D,Camera2D } from '../dist/2d/index.js';
 
 export function createTopology(){
     const scene=new Scene2D('network',{background:'#101c29'});
