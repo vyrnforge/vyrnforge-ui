@@ -5,9 +5,7 @@ import { AppShell, AppShellBody, AppShellHeader, AppShellMain, AppShellNavigatio
 import { Button } from '@vyrnforge/react/button';
 import { DrawerBody, DrawerClose, DrawerRoot, DrawerTitle } from '@vyrnforge/react/drawer';
 import { Input } from '@vyrnforge/react/input';
-import { Icon } from '@vyrnforge/react/icon';
-import { userIcon } from '@vyrnforge/icons/user';
-import { settingsIcon } from '@vyrnforge/icons/settings';
+import { SvgIcon } from '@vyrnforge/react/icon';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
 import { Link } from '@vyrnforge/react/link';
 import { SideNav, SideNavGroup, SideNavGroupLabel, SideNavItem, SideNavLink, SideNavList } from '@vyrnforge/react/side-nav';
@@ -78,7 +76,9 @@ function SettingsNavigation({ route, profileTab, onNavigate, collapsed = false }
             const label = destinations[destination].label;
             const link = (
               <SideNavLink href={hrefFor(destination, profileTab)} current={current === destination}
-                leading={<Icon icon={destination === '/settings/profile' ? userIcon : settingsIcon} />}
+                leading={<SvgIcon viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
+                  {destination === '/settings/profile' ? <><circle cx="12" cy="8" r="3" /><path d="M5 21v-3a7 7 0 0 1 14 0v3" /></> : <><rect x="5" y="9" width="14" height="12" rx="2" /><path d="M8 9V6a4 4 0 0 1 8 0v3" /></>}
+                </SvgIcon>}
                 onClick={onNavigate(destination)}>{label}</SideNavLink>
             );
             return (
