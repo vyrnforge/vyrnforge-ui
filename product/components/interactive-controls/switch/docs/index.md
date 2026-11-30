@@ -14,7 +14,7 @@ Set data-vf-size to sm, md or lg on the presentation host. The default visual tr
 
 ## Artwork
 
-Use noninteractive state-specific elements marked data-vf-switch-checked and data-vf-switch-unchecked inside the thumb, or inside data-vf-switch-track-artwork for decoration on the unoccupied side of the track. Use simple compact artwork and keep the accessible name independent of the art. For short state labels, use data-vf-switch-labels on the presentation host and data-vf-switch-track-label on the checked and unchecked track content. Long state text belongs outside the track. The example uses text symbols; consuming applications may supply decorative SVG. Forced colors suppress decorative artwork and retain the visible state through thumb position and system colors.
+Use noninteractive state-specific elements marked data-vf-switch-checked and data-vf-switch-unchecked inside the thumb, or inside data-vf-switch-track-artwork for decoration on the unoccupied side of the track. The shared stylesheet centers state artwork in both axes of the thumb or unoccupied track slot, removes inline SVG baseline spacing, and constrains SVG dimensions to the available slot. Use simple compact artwork with a well-centered viewBox and keep the accessible name independent of the art. For short state labels, use data-vf-switch-labels on the presentation host and data-vf-switch-track-label on the checked and unchecked track content. Long state text belongs outside the track. The example uses text symbols; consuming applications may supply decorative SVG. Forced colors suppress decorative artwork and retain the visible state through thumb position and system colors.
 
 ## Forms and states
 
