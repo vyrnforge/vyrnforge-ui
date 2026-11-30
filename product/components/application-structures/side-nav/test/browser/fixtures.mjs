@@ -11,12 +11,14 @@ const nativeLinks = nativeCases.map(({ id, value }) =>
 const nativePrimary = '<section data-vf-side-nav-group><h2 data-vf-side-nav-group-label>Workspace</h2><ul data-vf-side-nav-list><li data-vf-side-nav-item><a data-vf-side-nav-link aria-current="page" href="./">Home</a></li><li data-vf-side-nav-item><a data-vf-side-nav-link href="./projects">Projects</a></li></ul></section>';
 const nativeMatrix = `<section aria-label="Independent link cases">${nativeLinks}</section><div id="peer-destination">Destination</div>`;
 
+const nativeModern = "<nav data-vf-side-nav aria-label=\"Workspace example\" data-vf-variant=\"subtle\" style=\"max-inline-size: 15rem\">\n  <section data-vf-side-nav-group>\n    <h2 data-vf-side-nav-group-label>Workspace</h2>\n    <ul data-vf-side-nav-list>\n      <li data-vf-side-nav-item>\n        <a data-vf-side-nav-link href=\"#workspace-overview\" aria-current=\"page\">\n          <span data-vf-side-nav-leading aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg></span>\n          <span data-vf-side-nav-label>Overview</span>\n        </a>\n      </li>\n      <li data-vf-side-nav-item>\n        <details data-vf-side-nav-branch>\n          <summary>Projects</summary>\n          <ul data-vf-side-nav-list>\n            <li data-vf-side-nav-item><a data-vf-side-nav-link href=\"#workspace-projects\">All projects</a></li>\n            <li data-vf-side-nav-item><a data-vf-side-nav-link href=\"#workspace-mine\">My projects</a></li>\n          </ul>\n        </details>\n      </li>\n      <li data-vf-side-nav-item>\n        <a data-vf-side-nav-link href=\"#workspace-inbox\">\n          <span data-vf-side-nav-leading aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3 6 9 7 9-7\"/></svg></span>\n          <span data-vf-side-nav-label>Inbox</span>\n          <span data-vf-side-nav-trailing aria-label=\"4 unread\">4</span>\n        </a>\n      </li>\n    </ul>\n  </section>\n</nav>\n<div id=\"workspace-overview\">Overview destination</div>\n<div id=\"workspace-projects\">Projects destination</div>\n<div id=\"workspace-mine\">My projects destination</div>\n<div id=\"workspace-inbox\">Inbox destination</div>\n";
+
 export const browserFixture = {
   component: 'side-nav',
   title: 'Side nav browser fixture',
   heading: 'Side nav browser fixture',
   ports: {
-    web: { body: `<nav data-vf-side-nav aria-label="Primary">${nativePrimary}</nav>${nativeMatrix}` },
+    web: { body: `<nav data-vf-side-nav aria-label="Primary">${nativePrimary}</nav>${nativeMatrix}${nativeModern}` },
     react: { story: 'createReactStory' },
     vue: { story: 'createVueStory' },
     angular: { story: 'createAngularStory', selector: 'vf-side-nav-test' },
