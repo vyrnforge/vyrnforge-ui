@@ -378,7 +378,7 @@ const ComboboxEditor = forwardRef<HTMLInputElement, EditorInputProps & { appeara
     },
   };
   if (appearance) {
-    const { type: _type, ...native } = inputProps;
+    const { type: _type, prefix: _prefix, ...native } = inputProps;
     return createElement(TextField, {
       ...native,
       ...appearance,
@@ -611,12 +611,14 @@ function AutocompleteField<TOption>(props: AutocompleteProps<TOption>) {
       }, context.choices.map(item => {
         const option = item.kind === 'option' ? all.find(candidate => optionValue(candidate, props) === item.key) : undefined;
         const label = option !== undefined ? optionLabel(option, props) : item.label;
+        const chipProps = {
+          children: label, size: 'sm' as const, wrap: true, disabled: props.disabled ?? false,
+          ...(option !== undefined && props.renderValue ? { leading: props.renderValue(option) } : {}),
+        };
         return createElement(TagGroupItem, { key: choiceIdentity(item) },
-          createElement(Chip, {
-            children: label, size: 'sm', wrap: true, disabled: props.disabled ?? false,
-            ...(option !== undefined && props.renderValue ? { leading: props.renderValue(option) } : {}),
-            ...(!unavailable && removeLabel ? { onRemove: () => context.remove(item), removeLabel: removeLabel(label) } : {}),
-          }));
+          !unavailable && removeLabel
+            ? createElement(Chip, { ...chipProps, onRemove: () => context.remove(item), removeLabel: removeLabel(label) })
+            : createElement(Chip, chipProps));
       }))
     : null;
   const selectedOption = !props.multiple && context.choices[0]?.kind === 'option'
@@ -628,7 +630,7 @@ function AutocompleteField<TOption>(props: AutocompleteProps<TOption>) {
   const renderOption = (option: TOption) => {
     const key = optionValue(option, props);
     const label = optionLabel(option, props);
-    const data = typeof option === 'object' && option != null ? option as AutocompleteOptionData : undefined;
+    const data = typeof option === 'object' && option != null ? option as unknown as Partial<AutocompleteOptionData> : undefined;
     return createElement(ComboboxOption, {
       key, value: key, textValue: label, hidden: !filteredKeys.has(key),
       disabled: props.getOptionDisabled?.(option) ?? data?.disabled ?? false,
