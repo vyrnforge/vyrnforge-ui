@@ -16,8 +16,14 @@
     color: inherit;
     display: inline-flex;
     justify-content: center;
-    min-block-size: var(--vf-navigation-item-height, calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + .25rem));
-    min-inline-size: var(--vf-navigation-item-height, calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + .25rem));
+    min-block-size: var(
+      --vf-navigation-item-height,
+      calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + 0.25rem)
+    );
+    min-inline-size: var(
+      --vf-navigation-item-height,
+      calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + 0.25rem)
+    );
     max-inline-size: 100%;
     padding-inline: var(--vf-navigation-item-padding-inline, var(--vf-space-sm));
     font-family: var(--vf-control-font-family);
@@ -27,12 +33,20 @@
     text-decoration: none;
   }
 
-  :where(a[href][data-vf-pagination-item]:hover, a[href][data-vf-pagination-previous]:hover, a[href][data-vf-pagination-next]:hover) {
+  :where(
+    a[href][data-vf-pagination-item]:hover,
+    a[href][data-vf-pagination-previous]:hover,
+    a[href][data-vf-pagination-next]:hover
+  ) {
     background: var(--vf-color-surface-hover);
     border-color: var(--vf-color-border-strong);
   }
 
-  :where([data-vf-pagination-item]:not([href]):not([aria-current='page']), [data-vf-pagination-previous]:not([href]), [data-vf-pagination-next]:not([href])) {
+  :where(
+    [data-vf-pagination-item]:not([href]):not([aria-current='page']),
+    [data-vf-pagination-previous]:not([href]),
+    [data-vf-pagination-next]:not([href])
+  ) {
     color: var(--vf-color-text-muted);
     border-color: transparent;
   }
