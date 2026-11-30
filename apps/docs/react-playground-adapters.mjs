@@ -8,6 +8,11 @@ import { NumberField } from '@vyrnforge/react/number-field';
 import { createElement as h, useId, useState, useEffect, useRef } from 'react';
 import { Button, Fab } from '@vyrnforge/react/button';
 import { Checkbox } from '@vyrnforge/react/checkbox';
+import { Switch } from '@vyrnforge/react/switch';
+import { checkIcon } from '@vyrnforge/icons/check';
+import { closeIcon } from '@vyrnforge/icons/close';
+import { moonIcon } from '@vyrnforge/icons/moon';
+import { sunIcon } from '@vyrnforge/icons/sun';
 import { Radio } from '@vyrnforge/react/radio';
 import { Rating } from '@vyrnforge/react/rating';
 import { heartIcon } from '@vyrnforge/icons/heart';
@@ -1080,5 +1085,83 @@ export const selectPlayground = {
         config.clearable ? 'clearLabel="Clear country"' : '', attribute('description', config.description, ''),
         attribute('error', config.error, ''), attribute('popupWidth', config.popupWidth, 'trigger'), attribute('placement', config.placement, 'bottom-start'),
         config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : '']));
+  },
+};
+
+
+const switchGeometry = config => ({
+  trackWidth: config.trackWidth + 'px',
+  trackHeight: config.trackHeight + 'px',
+  thumbSize: config.thumbSize + 'px',
+  trackRadius: config.trackRadius + 'px',
+  thumbRadius: config.thumbRadius + 'px',
+});
+const switchArtwork = config => config.artwork === 'check / close'
+  ? { checked: h(Icon, { icon: checkIcon }), unchecked: h(Icon, { icon: closeIcon }) }
+  : config.artwork === 'moon / sun'
+    ? { checked: h(Icon, { icon: moonIcon }), unchecked: h(Icon, { icon: sunIcon }) } : undefined;
+function SwitchPreview({ config, update }) {
+  const name = label(config, 'Notifications');
+  const artwork = switchArtwork(config);
+  const control = h(Switch, {
+    ...(config.visibleLabel ? { label: name, labelPlacement: config.labelPlacement } : { 'aria-label': name }),
+    checked: config.checked, onCheckedChange: next => update('checked', next),
+    size: config.size, shape: config.shape === 'theme' ? undefined : config.shape,
+    variant: config.variant, color: config.color,
+    disabled: config.disabled, readOnly: config.readOnly, loading: config.loading, required: config.required,
+    ...(artwork && config.artworkPlacement === 'thumb' ? { thumbArtwork: artwork } : {}),
+    ...(artwork && config.artworkPlacement === 'track' ? { trackArtwork: artwork } : {}),
+    ...(config.artwork === 'state labels' ? { trackLabels: { checked: config.checkedLabel, unchecked: config.uncheckedLabel } } : {}),
+  });
+  return config.customGeometry ? h(ThemeScope, { tokens: { switch: switchGeometry(config) } }, control) : control;
+}
+const switchLength = (key, title, value, min, max) => ({
+  kind: 'number', key, label: title, default: value, min, max, step: 1,
+  available: c => c.customGeometry, hideWhenUnavailable: true,
+});
+export const switchPlayground = {
+  fields: [text('label', 'Label', 'Notifications'),
+    { ...bool('visibleLabel', 'Visible label'), default: true },
+    { ...choice('labelPlacement', 'Label placement', 'end', ['start', 'end']), available: c => c.visibleLabel, hideWhenUnavailable: true },
+    choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
+    choice('shape', 'Shape', 'theme', ['theme', 'pill', 'rounded', 'square']),
+    choice('variant', 'Variant', 'filled', ['filled', 'outlined']),
+    choice('color', 'Color', 'accent', ['accent', 'success', 'warning', 'info', 'danger']),
+    { ...bool('checked', 'Checked'), default: true },
+    bool('disabled', 'Disabled'), bool('readOnly', 'Read-only'), bool('loading', 'Loading'), bool('required', 'Required'),
+    choice('artwork', 'Artwork', 'none', ['none', 'check / close', 'moon / sun', 'state labels']),
+    { ...choice('artworkPlacement', 'Artwork placement', 'thumb', ['thumb', 'track']), available: c => c.artwork === 'check / close' || c.artwork === 'moon / sun', hideWhenUnavailable: true },
+    { ...text('checkedLabel', 'Checked label', 'On'), available: c => c.artwork === 'state labels', hideWhenUnavailable: true },
+    { ...text('uncheckedLabel', 'Unchecked label', 'Off'), available: c => c.artwork === 'state labels', hideWhenUnavailable: true },
+    bool('customGeometry', 'Custom theme geometry'),
+    switchLength('trackWidth', 'Medium track width (px)', 44, 24, 120),
+    switchLength('trackHeight', 'Medium track height (px)', 24, 16, 64),
+    switchLength('thumbSize', 'Medium thumb size (px)', 18, 8, 56),
+    switchLength('trackRadius', 'Track radius (px)', 24, 0, 64),
+    switchLength('thumbRadius', 'Thumb radius (px)', 24, 0, 64)],
+  Preview: SwitchPreview,
+  source(config) {
+    const name = label(config, 'Notifications');
+    const imports = [importLine('Switch', 'switch')];
+    const props = [attribute(config.visibleLabel ? 'label' : 'aria-label', name),
+      config.visibleLabel ? attribute('labelPlacement', config.labelPlacement, 'end') : '',
+      attribute('size', config.size, 'md'), config.shape === 'theme' ? '' : attribute('shape', config.shape),
+      attribute('variant', config.variant, 'filled'), attribute('color', config.color, 'accent'),
+      flag('defaultChecked', config.checked), flag('disabled', config.disabled), flag('readOnly', config.readOnly),
+      flag('loading', config.loading), flag('required', config.required)];
+    if (config.artwork === 'state labels') {
+      props.push('trackLabels={{ checked: ' + JSON.stringify(config.checkedLabel) + ', unchecked: ' + JSON.stringify(config.uncheckedLabel) + ' }}');
+    } else if (config.artwork !== 'none') {
+      const checked = config.artwork === 'check / close' ? 'check' : 'moon';
+      const unchecked = config.artwork === 'check / close' ? 'close' : 'sun';
+      imports.push(...iconImports(checked + 'Icon', checked), ...iconImports(unchecked + 'Icon', unchecked));
+      props.push(config.artworkPlacement + 'Artwork={{ checked: <Icon icon={' + checked + 'Icon} />, unchecked: <Icon icon={' + unchecked + 'Icon} /> }}');
+    }
+    let jsx = markup('Switch', props);
+    if (config.customGeometry) {
+      imports.push("import { ThemeScope } from '@vyrnforge/react';");
+      jsx = markup('ThemeScope', ['tokens={{ switch: ' + JSON.stringify(switchGeometry(config)) + ' }}'], jsx);
+    }
+    return snippet(imports, jsx);
   },
 };
