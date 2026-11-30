@@ -19,6 +19,9 @@ import { Skeleton } from '@vyrnforge/react/skeleton';
 import { Button, Fab } from '@vyrnforge/react/button';
 import { Icon } from '@vyrnforge/react/icon';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
+import { homeIcon } from '@vyrnforge/icons/home';
+import { folderIcon } from '@vyrnforge/icons/folder';
+import { settingsIcon } from '@vyrnforge/icons/settings';
 import { ColorPickerRoot, ColorPickerInput, ColorPickerTextInput, ColorPickerSwatch } from '@vyrnforge/react/color-picker';
 import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/segmented-control';
 import { Checkbox } from '@vyrnforge/react/checkbox';
@@ -151,7 +154,7 @@ function WorkspaceNavigation({ selected, onSelect, destination, variant = 'subtl
             event.preventDefault();
             onSelect(area);
           } },
-          h('span', { 'data-vf-side-nav-leading': '', 'aria-hidden': true }, h(Icon, { icon: [bookmarkIcon, checkIcon, closeIcon][index] })),
+          h('span', { 'data-vf-side-nav-leading': '', 'aria-hidden': true }, h(Icon, { icon: [homeIcon, folderIcon, settingsIcon][index] })),
           h('span', { 'data-vf-side-nav-label': '' }, area))))));
 }
 
