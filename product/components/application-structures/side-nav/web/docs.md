@@ -7,3 +7,5 @@ The application determines the current destination and updates or removes the na
 Use `data-vf-side-nav-group-label` on an authored heading appropriate to the surrounding outline. The default React/Vue group-label heading remains h2; the native hook does not require a new heading API.
 
 In Angular, an anchor using only this Web hook can bind `[attr.aria-current]` directly. An anchor carrying the Angular `vfSideNavLink` directive instead uses its `[aria-current]` input alias when supplying a dynamic authored value; see the Angular adaptation.
+
+The logical current-page indicator reserves equal inline-start space on all links, so changes in current state do not shift the leading artwork or the start of the label. Current state changes paint and emphasis, not border width. Native direction and forced-color behavior remain supported.
