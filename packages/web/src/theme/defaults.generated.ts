@@ -221,6 +221,8 @@ export const publicRuntimeTokens = [
   "--vf-navigation-item-padding-inline",
   "--vf-navigation-item-gap",
   "--vf-navigation-font-size",
+  "--vf-navigation-font-weight",
+  "--vf-navigation-current-font-weight",
   "--vf-navigation-icon-size",
   "--vf-navigation-nested-indent",
   "--vf-navigation-current-indicator-width",
