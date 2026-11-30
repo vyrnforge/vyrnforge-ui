@@ -1,0 +1,19 @@
+# Graphics SDK adoption candidate
+
+Status: experimental 0.4.0, private, not a published workspace package.
+
+The approved VyrnForge architecture currently defines seven packages and the workspace verifier enforces the exact list. This candidate deliberately does not change pnpm-workspace.yaml, the lockfile, package model, product graph, existing package exports or release configuration. Do not add dependencies from existing ports to this candidate until the architecture change is approved.
+
+Proposed boundary: an optional graphics engine with an independent rendering/resource lifecycle, not a universal UI component runtime. Math and rendering do not import any VyrnForge UI packages. Keep astronomy, terrain and simulation applications outside the engine. Framework adapters are experimental; decide whether to keep them as SDK subpaths or project them through the existing sibling ports before promotion.
+
+The package exposes readable ESM source for evaluation only. Production adoption must meet the repository's dist-only export, TypeScript, dependency, API reporting, compatibility, licensing, release and test conventions. No registry publication is authorized by this import.
+
+## Acceptance gates
+
+1. Approve the independent package boundary and update the canonical Package Architecture & Dependency Graph and Product Unit & Package Projection Architecture as needed.
+2. Register the package with pnpm, Nx, package model, Product Graph/release/verification tooling and lockfile, and conform to the dist-only artifact contract.
+3. Test hardware WebGL 2 across supported browsers, React runtime and Strict Mode, accessibility, resource limits, package artifact consumption and performance.
+4. Migrate the retained V9 demonstrations to the SDK without losing features.
+5. Review licensing under the repository's existing license; do not publish or label stable before approval.
+
+Run the candidate locally from packages/graphics, using the repository's Node version. It is intentionally not included in the root workspace's build/test targets yet.

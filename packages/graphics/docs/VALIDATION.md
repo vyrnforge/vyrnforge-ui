@@ -1,0 +1,20 @@
+# Validation — V10
+
+## Executed checks
+
+- Node 22: eight test entries passed, including three migrated V9 regression files and five lifecycle/adapter tests. BVH matched all 49 reference rays; 903,168 baseline triangle checks vs 378 BVH checks after construction. One warm-cache run: 240.51 ms vs 1.26 ms. Not a universal benchmark.
+- TypeScript strict consumer fixture: passed, including expected compile errors for invalid modes, material values and mesh geometry. Declarations are hand-maintained.
+- Chromium (headless): in-page harness rendered standalone import-map demo, validated object selection via DOM, animation start/stop, idle frame count stability, unmount/remount, backend fallback and real custom element connect/disconnect/reconnect. No JS page errors. Direct file navigation blocked by environment policy, so file:// launch not independently tested.
+- Fault injection: failed initialization, synthetic context-loss event, runtime render failure, pixel budget, visibility pause, frame coalescing and idempotent disposal. React adapter tested with injected fake hooks only.
+- WebGL 2 browser probe returned false even with software-renderer flags. Full advanced GPU rendering, visual shadow/bloom correctness, GPU context recovery on actual hardware and hardware performance remain unverified. V9's previous native GLES shader compile/link result is inherited evidence, not a new browser test.
+
+## Required before production
+
+1. Real GPU matrix: Chromium, Firefox, Safari on representative Windows, macOS, mobile hardware; verify HDR and RGBA8 fallback, instanced draws, shadows/bloom, repeated resize, context loss, memory trends.
+2. Real React integration including Strict Mode and app navigation; evaluate Vue/Angular/Svelte wrappers only as needed.
+3. Bundler and installed-package consumer tests across supported app build tools, API declaration audit and tree-shaking size budgets.
+4. Long-run benchmark for frame time p50/p95/p99, resource growth, scene loading and culling on defined workloads. Avoid treating warm-cache BVH speedup as GPU FPS.
+5. Accessibility and responsive interaction audit; motion preferences and accessible data alternatives.
+6. Migrate existing V9 examples and confirm astronomy renderer parity; publish only after code review, license decision and API versioning policy.
+
+Repository import: original Node tests and strict consumer compilation were re-run before import. Full repository CI and physical GPU validation are pending.

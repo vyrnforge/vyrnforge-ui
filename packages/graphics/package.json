@@ -1,0 +1,60 @@
+{
+  "name": "@vyrnforge/graphics",
+  "version": "0.4.0",
+  "description": "Experimental native browser graphics SDK",
+  "type": "module",
+  "private": true,
+  "sideEffects": false,
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    },
+    "./core": {
+      "types": "./src/core.d.ts",
+      "import": "./src/core.js"
+    },
+    "./rendering": {
+      "types": "./src/rendering.d.ts",
+      "import": "./src/rendering.js"
+    },
+    "./spatial": {
+      "types": "./src/spatial.d.ts",
+      "import": "./src/spatial.js"
+    },
+    "./advanced": {
+      "types": "./src/advanced.d.ts",
+      "import": "./src/advanced.js"
+    },
+    "./viewport": {
+      "types": "./src/viewport.d.ts",
+      "import": "./src/viewport.js"
+    },
+    "./web-component": {
+      "types": "./src/web-component.d.ts",
+      "import": "./src/web-component.js"
+    },
+    "./react": {
+      "types": "./src/react.d.ts",
+      "import": "./src/react.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "docs"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "typecheck": "tsc --noEmit -p tests/tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "SEE LICENSE IN ../../LICENSE"
+}
