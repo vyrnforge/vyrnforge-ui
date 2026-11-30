@@ -15,6 +15,7 @@ test('Angular SideNav preserves authored state through hydration and convenience
     if (expected === null) await soft.poll(() => link.getAttribute('aria-current')).toBeNull();
     else await soft(link).toHaveAttribute('aria-current', expected);
     await soft.poll(() => link.evaluate(node => getComputedStyle(node).borderInlineStartWidth)).toBe('3px');
+    await soft.poll(() => link.evaluate(node => getComputedStyle(node).backgroundColor !== 'rgba(0, 0, 0, 0)')).toBe(expected === 'page');
     await soft(link).toHaveAttribute('href', '#destination');
   };
   const press = name => page.getByRole('button', { name, exact: true }).click();
@@ -119,6 +120,7 @@ test('SideNav sibling and native ports agree on effective current semantics', as
       if (expected === null) await expect.poll(() => link.getAttribute('aria-current')).toBeNull();
       else await expect(link).toHaveAttribute('aria-current', expected);
       await expect.poll(() => link.evaluate(node => getComputedStyle(node).borderInlineStartWidth)).toBe('3px');
+      await expect.poll(() => link.evaluate(node => getComputedStyle(node).backgroundColor !== 'rgba(0, 0, 0, 0)')).toBe(expected === 'page');
     }
   }
 });
@@ -170,4 +172,48 @@ test('current page changes paint without moving navigation artwork or text', asy
   expect(result.current).toEqual(result.ordinary);
   // In RTL a heavier label may grow toward the inline end; artwork must stay fixed.
   expect(result.rtlCurrent.artwork).toBe(result.rtlOrdinary.artwork);
+});
+
+test('native navigation supports keyboard disclosure, variants and theme geometry', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Native-first visual and interaction evidence');
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/components/side-nav/web.html');
+  const nav = page.getByRole('navigation', { name: 'Workspace example' });
+  const branch = nav.locator('summary');
+  const all = nav.getByRole('link', { name: 'All projects' });
+  await expect(all).toBeHidden();
+  await branch.focus();
+  await page.keyboard.press('Space');
+  await expect(all).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(all).toBeFocused();
+  await branch.focus();
+  await page.keyboard.press('Enter');
+  await expect(all).toBeHidden();
+  await expect(branch).toBeFocused();
+  const current = nav.getByRole('link', { name: 'Overview' });
+  await expect(current).toHaveAttribute('aria-current', 'page');
+  await nav.evaluate(node => {
+    node.style.setProperty('--vf-navigation-item-height', '52px');
+    node.style.setProperty('--vf-navigation-icon-size', '24px');
+  });
+  await expect.poll(() => current.evaluate(node => node.getBoundingClientRect().height)).toBeGreaterThanOrEqual(52);
+  await expect.poll(() => current.locator('[data-vf-side-nav-leading]').evaluate(node => node.getBoundingClientRect().width)).toBe(24);
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(mode => document.documentElement.setAttribute('data-vf-theme', mode), theme);
+    for (const variant of ['subtle', 'outlined', 'minimal', 'filled']) {
+      await nav.evaluate((node, value) => node.setAttribute('data-vf-variant', value), variant);
+      await expect(current).toHaveAttribute('aria-current', 'page');
+      const path = testInfo.outputPath('native-' + theme + '-' + variant + '.png');
+      await nav.screenshot({ path, animations: 'disabled' });
+      await testInfo.attach('native-' + theme + '-' + variant, { path, contentType: 'image/png' });
+    }
+  }
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+  await current.focus();
+  await expect(current).toBeFocused();
+  const path = testInfo.outputPath('native-rtl-forced-colors.png');
+  await nav.screenshot({ path });
+  await testInfo.attach('native-rtl-forced-colors', { path, contentType: 'image/png' });
 });
