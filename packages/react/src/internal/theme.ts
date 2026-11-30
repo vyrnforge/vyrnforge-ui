@@ -149,6 +149,8 @@ export const tokens = Object.freeze({
     itemPaddingInline: reference('--vf-navigation-item-padding-inline'),
     itemGap: reference('--vf-navigation-item-gap'),
     fontSize: reference('--vf-navigation-font-size'),
+    fontWeight: reference('--vf-navigation-font-weight'),
+    currentFontWeight: reference('--vf-navigation-current-font-weight'),
     iconSize: reference('--vf-navigation-icon-size'),
     nestedIndent: reference('--vf-navigation-nested-indent'),
     currentIndicatorWidth: reference('--vf-navigation-current-indicator-width'),
