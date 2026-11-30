@@ -46,8 +46,11 @@ test.describe('STD-02 inherited density foundation', () => {
     await save.focus();
     await expect(save).toHaveCSS('outline-width', '2px');
     await updates.focus();
-    await expect(updates).toHaveCSS('outline-width', '2px');
-    await expect(updates).toHaveCSS('height', '24px');
+    await expect(updates).toBeFocused();
+    const track = updates.locator('xpath=following-sibling::*[@data-vf-switch-track]');
+    await expect(track).toHaveCSS('outline-width', '2px');
+    await expect(track).toHaveCSS('height', '24px');
+    await expect(updates).toHaveCSS('height', '32px');
   });
 
   test('preserves reduced-motion duration inside explicit light and dark theme scopes', async ({ page }) => {
@@ -62,14 +65,14 @@ test.describe('STD-02 inherited density foundation', () => {
 
     expect(await form.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-control-motion-duration').trim())).toBe('0ms');
     await expect(appearance).toHaveCSS('transition-duration', '0s');
-    await expect(updates).toHaveCSS('transition-duration', '0s');
+    await expect(updates.locator('xpath=following-sibling::*[@data-vf-switch-track]')).toHaveCSS('transition-duration', '0s');
     await expect(save).toHaveCSS('transition-duration', '0s');
 
     await appearance.selectOption('dark');
     await expect(form).toHaveAttribute('data-vf-theme', 'dark');
     expect(await form.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-control-motion-duration').trim())).toBe('0ms');
     await expect(appearance).toHaveCSS('transition-duration', '0s');
-    await expect(updates).toHaveCSS('transition-duration', '0s');
+    await expect(updates.locator('xpath=following-sibling::*[@data-vf-switch-track]')).toHaveCSS('transition-duration', '0s');
     await expect(save).toHaveCSS('transition-duration', '0s');
   });
 

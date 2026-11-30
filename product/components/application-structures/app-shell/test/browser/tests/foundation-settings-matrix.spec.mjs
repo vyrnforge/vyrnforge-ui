@@ -44,7 +44,7 @@ async function requiredBoundaryPairs(page) {
     }
 
     const formStyle = getComputedStyle(form);
-    const switchStyle = getComputedStyle(switchControl);
+    const switchStyle = getComputedStyle(switchControl.nextElementSibling);
     return {
       surface: [formStyle.borderTopColor, formStyle.backgroundColor],
       nativeSelect: [getComputedStyle(appearance).borderTopColor, formStyle.backgroundColor],
@@ -119,7 +119,8 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
         await expect(save).toHaveCSS('min-height', densityValue === 'comfortable' ? '40px' : '32px');
         await expect(large).toHaveCSS('min-height', densityValue === 'comfortable' ? '48px' : '40px');
         await expect(nested).toHaveCSS('min-height', '40px');
-        await expect(updates).toHaveCSS('height', '24px');
+        await expect(updates.locator('xpath=following-sibling::*[@data-vf-switch-track]')).toHaveCSS('height', '24px');
+        await expect(updates).toHaveCSS('height', densityValue === 'comfortable' ? '40px' : '32px');
 
         const image = await form.screenshot({ path: testInfo.outputPath(`settings-${theme}-${densityValue}-wide.png`), animations: 'disabled' });
         expect(image.byteLength).toBeGreaterThan(8_000);
@@ -186,7 +187,7 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
     await expect(density).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(updates).toBeFocused();
-    await expect(updates).toHaveCSS('outline-width', '2px');
+    await expect(updates.locator('xpath=following-sibling::*[@data-vf-switch-track]')).toHaveCSS('outline-width', '2px');
     await page.keyboard.press('Tab');
     await expect(save).toBeFocused();
     await expect(save).toHaveCSS('outline-width', '2px');
@@ -206,7 +207,7 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
 
     await expect(form).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
     await expect(appearance).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
-    await expect(updates).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
+    await expect(updates.locator('xpath=following-sibling::*[@data-vf-switch-track]')).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
     await expect(cancel).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
     await cancel.focus();
     await expect(cancel).not.toHaveCSS('outline-style', 'none');
@@ -227,7 +228,7 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
     const save = page.getByRole('button', { name: 'Save settings' });
 
     await expect(appearance).toHaveCSS('transition-duration', '0s');
-    await expect(updates).toHaveCSS('transition-duration', '0s');
+    await expect(updates.locator('xpath=following-sibling::*[@data-vf-switch-track]')).toHaveCSS('transition-duration', '0s');
     await expect(save).toHaveCSS('transition-duration', '0s');
 
     await appearance.selectOption('dark');

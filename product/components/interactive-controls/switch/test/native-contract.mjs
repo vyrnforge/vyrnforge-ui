@@ -1,23 +1,86 @@
 export default {
   id: 'switch', exportName: 'Switch', angularName: 'VfSwitchDirective',
   markup: '<label for="control">Enabled</label><input id="control" name="enabled" type="checkbox" role="switch" data-vf-switch>',
-  angular: '<label for="control">Enabled</label><input id="control" name="enabled" vfSwitch>', props: { name: 'enabled' }, reducedMotion: true,
+  angular: '<label for="control">Enabled</label><input id="control" name="enabled" vfSwitch>', props: { name: 'enabled' }, hydrate: true, webConnector: 'connectSwitch', reducedMotion: true,
   semantics: { tag: 'INPUT', type: 'checkbox', role: 'switch' },
   async assertBrowser({ page, control, expect }) {
+    // Exercise the CSS-only enhanced native presentation through the same
+    // canonical Web stylesheet loaded by every existing native-control port.
+    await page.locator('#form').evaluate((form) => {
+      const host = document.createElement('span');
+      host.setAttribute('data-vf-switch-presentation', '');
+      host.setAttribute('data-vf-size', 'sm');
+      host.setAttribute('data-vf-shape', 'rounded');
+      host.setAttribute('data-vf-variant', 'outlined');
+      host.innerHTML = '<input id="enhanced-switch" name="enhanced" type="checkbox" role="switch" data-vf-switch aria-label="Enhanced setting"><span data-vf-switch-track aria-hidden="true"><span data-vf-switch-thumb><span data-vf-switch-checked>✓</span><span data-vf-switch-unchecked>×</span></span></span>';
+      form.append(host);
+    });
+    const enhanced = page.locator('#enhanced-switch');
+    const track = enhanced.locator('xpath=following-sibling::*');
+    const thumb = track.locator('[data-vf-switch-thumb]');
+    // Geometry follows shared density independently of the painted track.
+    const targetBox = await enhanced.boundingBox();
+    const trackBox = await track.boundingBox();
+    expect(targetBox?.height ?? 0).toBeGreaterThanOrEqual(24);
+    expect(targetBox?.height ?? 0).toBeGreaterThan(trackBox?.height ?? 0);
+    expect(await enhanced.isChecked()).toBe(false);
+    await enhanced.focus();
+    await enhanced.press('Space');
+    expect(await enhanced.isChecked()).toBe(true);
+    expect(await page.locator('#form').evaluate(form => new FormData(form).get('enhanced'))).toBe('on');
+    await expect.poll(() => thumb.evaluate(element => new DOMMatrix(getComputedStyle(element).transform).m41)).toBeGreaterThan(0);
+    await page.locator('html').evaluate(html => { html.dir = 'rtl'; });
+    await expect.poll(() => thumb.evaluate(element => new DOMMatrix(getComputedStyle(element).transform).m41)).toBeLessThan(0);
+    await page.locator('#form').evaluate(form => form.reset());
+    expect(await enhanced.isChecked()).toBe(false);
+    await page.locator('html').evaluate(html => { html.dir = 'ltr'; });
+    // Thumb is vertically centered even when a theme makes the track taller.
+    await enhanced.evaluate(input => {
+      const host = input.parentElement;
+      host.style.setProperty('--vf-switch-track-height', '40px');
+      host.style.setProperty('--vf-switch-thumb-size', '16px');
+    });
+    const tall = await track.boundingBox();
+    const dot = await thumb.boundingBox();
+    expect(Math.abs((tall.y + tall.height / 2) - (dot.y + dot.height / 2))).toBeLessThanOrEqual(1);
+    await enhanced.evaluate(input => input.parentElement.remove());
+
     const box = await control.boundingBox();
+    // Test lock without relying on aria-disabled's automation restrictions.
+    await control.evaluate(element => {
+      element.setAttribute('aria-readonly', 'true');
+      element.dataset.changeCount = '0';
+      element.addEventListener('change', () => { element.dataset.changeCount = String(Number(element.dataset.changeCount) + 1); });
+    });
+    await control.focus();
+    await control.press('Space');
+    expect(await control.isChecked()).toBe(false);
+    await control.evaluate(element => element.click());
+    expect(await control.isChecked()).toBe(false);
+    expect(await control.getAttribute('data-change-count')).toBe('0');
+    await expect(control).toBeFocused();
+    await control.evaluate(element => { element.removeAttribute('aria-readonly'); element.setAttribute('aria-busy', 'true'); });
+    await control.press('Space');
+    expect(await control.isChecked()).toBe(false);
+    expect(await control.getAttribute('data-change-count')).toBe('0');
+    await control.evaluate(element => element.removeAttribute('aria-busy'));
     expect(box?.width ?? 0).toBeGreaterThanOrEqual(24);
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(24);
     await control.click();
     expect(await control.isChecked()).toBe(true);
     expect(await page.locator('#form').evaluate((form) => new FormData(form).get('enabled'))).not.toBeNull();
     await page.locator('html').evaluate((html) => { html.dir = 'rtl'; });
-    await expect.poll(() => control.evaluate((element) => new DOMMatrix(getComputedStyle(element, '::before').transform).m41)).toBeLessThan(0);
+    const painted = await control.evaluate(element => element.nextElementSibling?.hasAttribute('data-vf-switch-track') ?? false);
+    const paintTarget = painted ? control.locator('xpath=following-sibling::*') : control;
+    const paintThumb = painted ? paintTarget.locator('[data-vf-switch-thumb]') : control;
+    await expect.poll(() => paintThumb.evaluate((element) => new DOMMatrix(getComputedStyle(element, element.hasAttribute('data-vf-switch-thumb') ? null : '::before').transform).m41)).toBeLessThan(0);
 
     await page.emulateMedia({ forcedColors: 'active' });
     expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
-    const enabledChecked = await control.evaluate((element) => {
+    const enabledChecked = await paintTarget.evaluate((element) => {
       const style = getComputedStyle(element);
-      const thumbStyle = getComputedStyle(element, '::before');
+      const thumb = element.querySelector('[data-vf-switch-thumb]');
+      const thumbStyle = thumb ? getComputedStyle(thumb) : getComputedStyle(element, '::before');
       // WebKit may match forced-colors without exposing forced-color-adjust.
       // Compare actual rendered system colors rather than making a CSSOM
       // property binding a requirement for native Switch accessibility.
@@ -43,19 +106,19 @@ export default {
     // Switching on forced colors also transitions the checked track from
     // its previous color. Wait for the actual system-color presentation rather
     // than sampling an intermediate animation frame.
-    await expect.poll(() => control.evaluate((element) => getComputedStyle(element).backgroundColor))
+    await expect.poll(() => paintTarget.evaluate((element) => getComputedStyle(element).backgroundColor))
       .toBe(enabledChecked.systemHighlight);
-    await expect.poll(() => control.evaluate((element) => getComputedStyle(element, '::before').backgroundColor))
+    await expect.poll(() => paintThumb.evaluate((element) => getComputedStyle(element, element.hasAttribute('data-vf-switch-thumb') ? null : '::before').backgroundColor))
       .toBe(enabledChecked.systemHighlightText);
     await control.evaluate((element) => { element.disabled = true; });
     await expect(control).toBeDisabled();
     expect(await control.isChecked()).toBe(true);
-    await expect.poll(() => control.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(enabledChecked.background);
-    const disabledChecked = await control.evaluate((element) => ({
+    await expect.poll(() => paintTarget.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(enabledChecked.background);
+    const disabledChecked = await paintTarget.evaluate((element) => ({
       background: getComputedStyle(element).backgroundColor,
       border: getComputedStyle(element).borderTopColor,
       borderWidth: parseFloat(getComputedStyle(element).borderTopWidth),
-      thumb: getComputedStyle(element, '::before').backgroundColor,
+      thumb: element.querySelector('[data-vf-switch-thumb]') ? getComputedStyle(element.querySelector('[data-vf-switch-thumb]')).backgroundColor : getComputedStyle(element, '::before').backgroundColor,
     }));
     expect(disabledChecked.background).not.toBe(enabledChecked.background);
     expect(disabledChecked.borderWidth).toBeGreaterThan(0);

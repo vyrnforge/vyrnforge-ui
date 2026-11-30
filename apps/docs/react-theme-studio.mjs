@@ -24,6 +24,9 @@ import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/seg
 import { Checkbox } from '@vyrnforge/react/checkbox';
 import { Rating } from '@vyrnforge/react/rating';
 import { Slider } from '@vyrnforge/react/slider';
+import { Switch } from '@vyrnforge/react/switch';
+import { checkIcon } from '@vyrnforge/icons/check';
+import { closeIcon } from '@vyrnforge/icons/close';
 import { Text } from '@vyrnforge/react/text';
 
 export function Segment({ label, value, onChange, items, testId }) {
@@ -191,6 +194,15 @@ function ComponentSamples({ component }) {
     h(Rating, { defaultValue: 3.5, precision: 0.5, 'aria-label': 'Half-star rating' }),
     h(Rating, { value: 4.7, readOnly: true, 'aria-label': 'Average 4.7 out of 5' }),
     h(Rating, { value: 2, disabled: true, 'aria-label': 'Disabled rating' }));
+  if (component === 'Switch') return h(Flow, { gap: 'sm', align: 'start' },
+    ...['sm','md','lg'].map(size => h(Switch, { key: size, size, label: size + ' switch', defaultChecked: size !== 'sm' })),
+    h(Switch, { label: 'Rounded outline', shape: 'rounded', variant: 'outlined', defaultChecked: true }),
+    h(Switch, { label: 'Square', shape: 'square', defaultChecked: true }),
+    h(Switch, { label: 'Artwork', thumbArtwork: { checked: h(Icon, { icon: checkIcon }), unchecked: h(Icon, { icon: closeIcon }) } }),
+    h(Switch, { label: 'State labels', trackLabels: { checked: 'On', unchecked: 'Off' }, defaultChecked: true }),
+    h(Switch, { label: 'Read-only', readOnly: true, defaultChecked: true }),
+    h(Switch, { label: 'Loading', loading: true, defaultChecked: true }),
+    h(Switch, { label: 'Disabled', disabled: true, defaultChecked: true }));
   if (component === 'Slider') return h(Flow, { gap: 'md' }, ...['sm','md','lg'].map(size => h('label', { key: size, className: 'vf-docs-studio-field' },
     h(Text, { as: 'span' }, size + ' slider'), h(Slider, { size, min: 0, max: 100, defaultValue: 45 }))));
   if (component === 'Tooltip') return h(Flow, { gap: 'sm' }, h(SampleTooltip), h(Text, { as: 'p', variant: 'body-sm' }, 'Use the pointer or keyboard to show the overlay.'));
@@ -220,7 +232,7 @@ function ContextPreview({ view, component }) {
     h(SampleButtons), h(SampleTooltip), h(ComponentSamples, { component: 'Loading' }));
   else content = h(Flow, { gap: 'md' }, h(SampleButtons),
     ...['success','warning','info','error'].map(severity => h(Alert, { key: severity, severity, heading: severity }, 'Semantic feedback')),
-    h(ComponentSamples, { component: 'Checkbox' }), h(ComponentSamples, { component: 'Slider' }));
+    h(ComponentSamples, { component: 'Checkbox' }), h(ComponentSamples, { component: 'Switch' }), h(ComponentSamples, { component: 'Slider' }));
   const label = view === 'components' ? component + ' showcase' : ({
     colors: 'Semantic colors', typography: 'Type hierarchy', spacing: 'Form and surface spacing',
     sizing: 'Control sizes', shape: 'Surface and control shape', elevation: 'Surface elevation', motion: 'Interactive motion',

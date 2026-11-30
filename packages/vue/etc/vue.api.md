@@ -1298,8 +1298,8 @@ readOnly: BooleanConstructor;
 }>, {
 value: number | null;
 disabled: boolean;
-defaultValue: number | null;
 readOnly: boolean;
+defaultValue: number | null;
 step: number | "any";
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
@@ -1721,8 +1721,8 @@ size: IconSize;
 disabled: boolean;
 icon: IconDefinition;
 required: boolean;
-defaultValue: number;
 readOnly: boolean;
+defaultValue: number;
 max: number;
 clearable: boolean;
 precision: 1 | 0.5;
@@ -2144,9 +2144,79 @@ defaultSize: number;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
-export const Switch: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
+export const Switch: DefineComponent<ExtractPropTypes<    {
+size: {
+type: PropType<"sm" | "md" | "lg">;
+default: string;
+};
+shape: PropType<"pill" | "rounded" | "square">;
+variant: {
+type: PropType<"filled" | "outlined">;
+default: string;
+};
+color: {
+type: PropType<"accent" | "success" | "warning" | "info" | "danger">;
+default: string;
+};
+label: StringConstructor;
+labelPlacement: {
+type: PropType<"start" | "end">;
+default: string;
+};
+loading: BooleanConstructor;
+readOnly: BooleanConstructor;
+modelValue: {
+type: BooleanConstructor;
+default: undefined;
+};
+trackLabels: PropType<{
+checked?: string;
+unchecked?: string;
+}>;
+}>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:modelValue': (_value: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
+size: {
+type: PropType<"sm" | "md" | "lg">;
+default: string;
+};
+shape: PropType<"pill" | "rounded" | "square">;
+variant: {
+type: PropType<"filled" | "outlined">;
+default: string;
+};
+color: {
+type: PropType<"accent" | "success" | "warning" | "info" | "danger">;
+default: string;
+};
+label: StringConstructor;
+labelPlacement: {
+type: PropType<"start" | "end">;
+default: string;
+};
+loading: BooleanConstructor;
+readOnly: BooleanConstructor;
+modelValue: {
+type: BooleanConstructor;
+default: undefined;
+};
+trackLabels: PropType<{
+checked?: string;
+unchecked?: string;
+}>;
+}>> & Readonly<{
+"onUpdate:modelValue"?: (_value: boolean) => any;
+}>, {
+variant: "outlined" | "filled";
+size: "sm" | "md" | "lg";
+loading: boolean;
+modelValue: boolean;
+color: "accent" | "success" | "danger" | "warning" | "info";
+readOnly: boolean;
+labelPlacement: "start" | "end";
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
 export type TabsActivation = 'automatic' | 'manual';
@@ -2228,8 +2298,8 @@ default: string;
 onValueChange?: (...args: any[]) => any;
 }>, {
 orientation: TabsOrientation;
-activation: TabsActivation;
 dir: "ltr" | "rtl";
+activation: TabsActivation;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)

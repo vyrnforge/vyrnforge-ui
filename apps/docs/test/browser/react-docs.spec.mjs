@@ -55,7 +55,7 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
   expect(manifest.routes.filter((entry) => entry.view !== 'unavailable').map((entry) => entry.route)).toEqual([
     '', 'foundations/tokens/', 'foundations/themes/', 'foundations/color/', 'foundations/theme-builder/', 'foundations/dark-mode/',
     'foundations/right-to-left/', 'utilities/overlay/', 'utilities/motion/', 'foundations/styling/',  'components/button/', 'api/components/button/',
-    'patterns/button-group/', 'components/toggle-button/', 'api/components/toggle-button/', 'components/toggle-group/', 'api/components/toggle-group/', 'components/checkbox/', 'api/components/checkbox/', 'components/radio/', 'api/components/radio/', 'components/slider/', 'api/components/slider/', 'components/rating/', 'api/components/rating/', 'patterns/checkbox-group/', 'patterns/radio-group/', 'components/layout/', 'api/components/layout/',
+    'patterns/button-group/', 'components/toggle-button/', 'api/components/toggle-button/', 'components/toggle-group/', 'api/components/toggle-group/', 'components/checkbox/', 'api/components/checkbox/', 'components/radio/', 'api/components/radio/', 'components/switch/', 'api/components/switch/', 'components/slider/', 'api/components/slider/', 'components/rating/', 'api/components/rating/', 'patterns/checkbox-group/', 'patterns/radio-group/', 'components/layout/', 'api/components/layout/',
     'components/divider/', 'api/components/divider/',
     ...['text', 'code', 'kbd'].flatMap((id) => [
       'components/' + id + '/', 'api/components/' + id + '/',
@@ -89,6 +89,11 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
     'components/badge/', 'api/components/badge/',
     'components/avatar/', 'api/components/avatar/',
   ]);
+  expect(manifest.selection.switch).toMatchObject({
+    guideRoute: 'components/switch/', apiRoute: 'api/components/switch/',
+    publicEntrypoints: ['@vyrnforge/react/switch'],
+  });
+  expect(manifest.selection.switch.examples.map(example => example.id)).toEqual(['switch/basic', 'switch/presentation']);
   expect(manifest.list).toMatchObject({
     guideRoute: 'components/list/', apiRoute: 'api/components/list/',
     publicEntrypoints: ['@vyrnforge/react/list'],
@@ -2581,7 +2586,7 @@ test('Motion tokens affect multiple real controls without changing their state c
   const toggle = stage.getByRole('switch', { name: 'Option' });
   const durations = await stage.evaluate((node) => {
     const button = node.querySelector('button[data-vf-button]');
-    const toggle = node.querySelector('input[data-vf-switch]');
+    const toggle = node.querySelector('[data-vf-switch-track]');
     return [getComputedStyle(button).transitionDuration, getComputedStyle(toggle).transitionDuration];
   });
   expect(durations[0]).toContain('0.12s');
@@ -2595,7 +2600,7 @@ test('Motion tokens affect multiple real controls without changing their state c
   await expect(source.locator('pre')).not.toContainText('--vf-');
   const customized = await stage.evaluate((node) => {
     const button = node.querySelector('button[data-vf-button]');
-    const toggle = node.querySelector('input[data-vf-switch]');
+    const toggle = node.querySelector('[data-vf-switch-track]');
     return [getComputedStyle(button).transitionDuration, getComputedStyle(toggle).transitionDuration];
   });
   expect(customized[0]).toContain('0.08s');
@@ -2626,7 +2631,7 @@ test('Motion reduced preference disables visual movement but leaves state and lo
   await page.locator('#motion-duration').selectOption('fast');
   const controls = await stage.evaluate((node) => {
     const button = node.querySelector('button[data-vf-button]');
-    const toggle = node.querySelector('input[data-vf-switch]');
+    const toggle = node.querySelector('[data-vf-switch-track]');
     return [getComputedStyle(button).transitionDuration, getComputedStyle(toggle).transitionDuration];
   });
   expect(controls).toEqual(['0s', '0s']);
@@ -3357,6 +3362,18 @@ test('Studio contextual categories show inherited values, relevant specimens and
   await preview.screenshot({ path: testInfo.outputPath('fab-theme-studio.png') });
   await studio.getByRole('button', { name: 'Restore property' }).click();
   await expect(mediumFab).toHaveCSS('height', '56px');
+  await studio.getByLabel('Component', { exact: true }).selectOption('Switch');
+  await expect(preview.getByRole('heading', { name: 'Switch showcase' })).toBeVisible();
+  const mediumSwitch = preview.getByRole('switch', { name: 'md switch', exact: true });
+  const switchTrack = mediumSwitch.locator('xpath=following-sibling::*[@data-vf-switch-track]');
+  await expect(switchTrack).toHaveCSS('width', '44px');
+  await studio.getByLabel('Component theme property').selectOption('switch-track-width');
+  await studio.getByLabel('Component property value').fill('64px');
+  await studio.getByRole('button', { name: 'Apply property' }).click();
+  await expect(switchTrack).toHaveCSS('width', '64px');
+  await preview.screenshot({ path: testInfo.outputPath('switch-theme-studio.png') });
+  await studio.getByRole('button', { name: 'Restore property' }).click();
+  await expect(switchTrack).toHaveCSS('width', '44px');
   await studio.getByLabel('Component', { exact: true }).selectOption('Slider');
   await expect(preview.getByRole('heading', { name: 'Slider showcase' })).toBeVisible();
   await studio.getByLabel('Component theme property').selectOption('slider-track-size');
