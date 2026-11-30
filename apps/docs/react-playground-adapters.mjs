@@ -1257,7 +1257,7 @@ const navigationDestinations = [
   ['settings', 'Settings', settingsIcon, 'settingsIcon', 'settings'],
 ];
 
-function SideNavPreview({ config }) {
+function SideNavPreview({ config, update }) {
   const id = useId();
   return h(Flow, { gap: 'sm', style: { inlineSize: '100%' } },
     h('div', { style: { maxInlineSize: config.orientation === 'horizontal' ? '100%' : config.collapsed ? '4rem' : '15rem' } },
@@ -1268,7 +1268,7 @@ function SideNavPreview({ config }) {
             h(SideNavLink, { href: '#' + id + '-' + key, current: config.current === key,
               title: config.collapsed ? name : undefined,
               leading: config.artwork ? h(Icon, { icon }) : undefined,
-              onClick: event => { if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) event.preventDefault(); } }, name)))))),
+              onClick: event => { if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); update('current', key); } } }, name)))))),
     h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Current page is authored by the application.'));
 }
 
