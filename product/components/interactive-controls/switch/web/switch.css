@@ -5,38 +5,80 @@
   /* Keep geometry independent of the native input's interaction box. Bare
      inputs keep their existing dimensions; enhanced hosts use control heights. */
   :where(input[data-vf-switch], [data-vf-switch-presentation]) {
-    --_vf-switch-width: 2.75rem;
-    --_vf-switch-height: 1.5rem;
-    --_vf-switch-thumb: 1.125rem;
-    --_vf-switch-padding: var(--vf-space-2xs);
-    --_vf-switch-radius: 999px;
-    --_vf-switch-thumb-radius: 50%;
+    --_vf-switch-base-width: var(--vf-switch-track-width, 2.75rem);
+    --_vf-switch-base-height: var(--vf-switch-track-height, 1.5rem);
+    --_vf-switch-base-thumb: var(--vf-switch-thumb-size, 1.125rem);
+    --_vf-switch-size-offset: 0rem;
+    --_vf-switch-thumb-offset: 0rem;
+    --_vf-switch-height-offset: 0rem;
+    --_vf-switch-width: max(24px, calc(var(--_vf-switch-base-width) + var(--_vf-switch-size-offset)), calc(var(--_vf-switch-thumb) + 2 * (var(--_vf-switch-padding) + 1px) + 4px));
+    --_vf-switch-height: max(16px, calc(var(--_vf-switch-base-height) + var(--_vf-switch-height-offset)));
+    --_vf-switch-thumb: clamp(8px, calc(var(--_vf-switch-base-thumb) + var(--_vf-switch-thumb-offset)), max(8px, calc(var(--_vf-switch-height) - 2 * (var(--_vf-switch-padding) + 1px))));
+    --_vf-switch-padding: clamp(0px, var(--vf-switch-track-padding, var(--vf-space-2xs)), max(0px, calc((var(--_vf-switch-height) - 10px) / 2)));
+    --_vf-switch-radius: var(--vf-switch-track-radius, 999px);
+    --_vf-switch-thumb-radius: var(--vf-switch-thumb-radius, 50%);
+    --_vf-switch-accent: var(--vf-color-accent-background);
+    --_vf-switch-accent-foreground: var(--vf-color-accent-foreground);
+    --_vf-switch-accent-hover: var(--vf-color-accent-background-hover);
+    --_vf-switch-accent-pressed: var(--vf-color-accent-background-pressed);
     --_vf-switch-target: var(--vf-control-height-md);
     --_vf-switch-travel: calc(var(--_vf-switch-width) - var(--_vf-switch-thumb) - 2 * (var(--_vf-switch-padding) + 1px));
   }
 
   :where([data-vf-switch-presentation][data-vf-size="sm"]) {
-    --_vf-switch-width: 2.25rem;
-    --_vf-switch-height: 1.25rem;
-    --_vf-switch-thumb: 0.875rem;
+    --_vf-switch-size-offset: -0.5rem;
+    --_vf-switch-height-offset: -0.25rem;
+    --_vf-switch-thumb-offset: -0.25rem;
     --_vf-switch-target: var(--vf-control-height-sm);
   }
 
   :where([data-vf-switch-presentation][data-vf-size="lg"]) {
-    --_vf-switch-width: 3.25rem;
-    --_vf-switch-height: 1.75rem;
-    --_vf-switch-thumb: 1.375rem;
+    --_vf-switch-size-offset: 0.5rem;
+    --_vf-switch-height-offset: 0.25rem;
+    --_vf-switch-thumb-offset: 0.25rem;
     --_vf-switch-target: var(--vf-control-height-lg);
   }
 
   :where(input[data-vf-switch][data-vf-shape="rounded"], [data-vf-switch-presentation][data-vf-shape="rounded"]) {
-    --_vf-switch-radius: var(--vf-control-radius);
-    --_vf-switch-thumb-radius: calc(var(--vf-control-radius) / 2);
+    --_vf-switch-radius: var(--vf-switch-track-radius, var(--vf-control-radius));
+    --_vf-switch-thumb-radius: var(--vf-switch-thumb-radius, calc(var(--vf-control-radius) / 2));
   }
 
   :where(input[data-vf-switch][data-vf-shape="square"], [data-vf-switch-presentation][data-vf-shape="square"]) {
-    --_vf-switch-radius: 0;
-    --_vf-switch-thumb-radius: 0;
+    --_vf-switch-radius: var(--vf-switch-track-radius, 0px);
+    --_vf-switch-thumb-radius: var(--vf-switch-thumb-radius, 0px);
+  }
+
+  :where(input[data-vf-switch][data-vf-color="success"], [data-vf-switch-presentation][data-vf-color="success"]) {
+    --_vf-switch-accent: var(--vf-color-success-border);
+    --_vf-switch-accent-foreground: var(--vf-color-surface);
+    --_vf-switch-accent-hover: var(--_vf-switch-accent);
+    --_vf-switch-accent-pressed: var(--_vf-switch-accent);
+  }
+
+  :where(input[data-vf-switch][data-vf-color="warning"], [data-vf-switch-presentation][data-vf-color="warning"]) {
+    --_vf-switch-accent: var(--vf-color-warning-border);
+    --_vf-switch-accent-foreground: var(--vf-color-surface);
+    --_vf-switch-accent-hover: var(--_vf-switch-accent);
+    --_vf-switch-accent-pressed: var(--_vf-switch-accent);
+  }
+
+  :where(input[data-vf-switch][data-vf-color="info"], [data-vf-switch-presentation][data-vf-color="info"]) {
+    --_vf-switch-accent: var(--vf-color-info-border);
+    --_vf-switch-accent-foreground: var(--vf-color-surface);
+    --_vf-switch-accent-hover: var(--_vf-switch-accent);
+    --_vf-switch-accent-pressed: var(--_vf-switch-accent);
+  }
+
+  :where(input[data-vf-switch][data-vf-color="danger"], [data-vf-switch-presentation][data-vf-color="danger"]) {
+    --_vf-switch-accent: var(--vf-color-danger-border);
+    --_vf-switch-accent-foreground: var(--vf-color-surface);
+    --_vf-switch-accent-hover: var(--_vf-switch-accent);
+    --_vf-switch-accent-pressed: var(--_vf-switch-accent);
+  }
+
+  :where([data-vf-switch-presentation][data-vf-switch-labels]) {
+    --_vf-switch-width: max(calc(var(--_vf-switch-base-width) + var(--_vf-switch-size-offset)), calc(var(--_vf-switch-thumb) + 2 * (var(--_vf-switch-padding) + 1px) + 2.5rem));
   }
 
   :where([data-vf-switch-presentation]) {
@@ -61,6 +103,11 @@
     z-index: 1;
   }
 
+  :where([data-vf-switch-presentation] > input[data-vf-switch][aria-readonly="true"],
+         [data-vf-switch-presentation] > input[data-vf-switch][aria-busy="true"]) {
+    cursor: default;
+  }
+
   :where([data-vf-switch-presentation] > input[data-vf-switch]:disabled) {
     cursor: not-allowed;
   }
@@ -82,12 +129,60 @@
   }
 
   :where([data-vf-switch-presentation] > input:checked + [data-vf-switch-track] > [data-vf-switch-thumb]) {
-    color: var(--vf-color-accent-background);
+    color: var(--vf-switch-checked-track-color, var(--_vf-switch-accent));
   }
+
+  :where([data-vf-switch-label]) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--vf-switch-label-gap, var(--vf-space-xs));
+    min-inline-size: 0;
+  }
+
+  :where([data-vf-switch-label-text]) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  :where([data-vf-switch-presentation] > input[aria-busy="true"] + [data-vf-switch-track] [data-vf-switch-checked],
+         [data-vf-switch-presentation] > input[aria-busy="true"] + [data-vf-switch-track] [data-vf-switch-unchecked]) {
+    display: none;
+  }
+
+  :where([data-vf-switch-loading]) {
+    display: none;
+    inline-size: min(65%, var(--vf-loading-indicator-size, 0.75rem));
+    aspect-ratio: 1;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    box-sizing: border-box;
+    animation: vf-switch-spin var(--vf-loading-spinner-duration, var(--vf-motion-duration-loading-spin)) var(--vf-motion-easing-loading) infinite;
+  }
+
+  :where(input[aria-busy="true"] + [data-vf-switch-track] [data-vf-switch-loading]) { display: block; }
+
+  @keyframes vf-switch-spin { to { transform: rotate(360deg); } }
 
   :where([data-vf-switch-thumb] > *, [data-vf-switch-track-artwork] > *) {
     max-inline-size: 100%;
     max-block-size: 100%;
+    font-size: var(--vf-switch-artwork-size, 0.75rem);
+  }
+
+  :where([data-vf-switch-thumb] svg, [data-vf-switch-track-artwork] svg) {
+    inline-size: var(--vf-switch-artwork-size, 0.75rem);
+    block-size: var(--vf-switch-artwork-size, 0.75rem);
+    max-inline-size: 100%;
+    max-block-size: 100%;
+  }
+
+  :where([data-vf-switch-track-label]) {
+    font: var(--vf-switch-track-label-font, 600 0.625rem/1 var(--vf-control-font-family));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-inline-size: 100%;
   }
 
   :where([data-vf-switch-track-artwork]) {
@@ -104,7 +199,7 @@
   :where(input:checked + [data-vf-switch-track] > [data-vf-switch-track-artwork]) {
     inset-inline-end: auto;
     inset-inline-start: var(--_vf-switch-padding);
-    color: var(--vf-color-accent-foreground);
+    color: var(--vf-switch-checked-thumb-color, var(--_vf-switch-accent-foreground));
   }
 
   :where(input:not(:checked) + [data-vf-switch-track] [data-vf-switch-checked], input:checked + [data-vf-switch-track] [data-vf-switch-unchecked]) {
@@ -114,8 +209,8 @@
   :where(input[data-vf-switch]:not([data-vf-switch-presentation] > input)),
   :where([data-vf-switch-presentation] > input[data-vf-switch] + [data-vf-switch-track]) {
     appearance: none;
-    background: var(--vf-color-surface-pressed);
-    border: 1px solid var(--vf-color-border-required);
+    background: var(--vf-switch-unchecked-track-color, var(--vf-color-surface-pressed));
+    border: 1px solid var(--vf-switch-track-border-color, var(--vf-color-border-required));
     border-radius: var(--_vf-switch-radius);
     block-size: var(--_vf-switch-height);
     box-sizing: border-box;
@@ -130,8 +225,9 @@
 
   :where(input[data-vf-switch]:not([data-vf-switch-presentation] > input))::before,
   :where([data-vf-switch-presentation] > input[data-vf-switch] + [data-vf-switch-track] > [data-vf-switch-thumb]) {
-    background: var(--vf-color-surface);
-    border: 1px solid var(--vf-color-border-required);
+    background: var(--vf-switch-thumb-color, var(--vf-color-surface));
+    border: 1px solid var(--vf-switch-thumb-border-color, var(--vf-color-border-required));
+    box-shadow: var(--vf-switch-thumb-shadow, none);
     border-radius: var(--_vf-switch-thumb-radius);
     block-size: var(--_vf-switch-thumb);
     box-sizing: border-box;
@@ -153,13 +249,13 @@
 
   :where(input[data-vf-switch]:checked:not([data-vf-switch-presentation] > input)),
   :where([data-vf-switch-presentation] > input[data-vf-switch]:checked + [data-vf-switch-track]) {
-    background: var(--vf-color-accent-background);
-    border-color: var(--vf-color-accent-background);
+    background: var(--vf-switch-checked-track-color, var(--_vf-switch-accent));
+    border-color: var(--vf-switch-checked-track-color, var(--_vf-switch-accent));
   }
 
   :where(input[data-vf-switch]:checked:not([data-vf-switch-presentation] > input))::before,
   :where([data-vf-switch-presentation] > input[data-vf-switch]:checked + [data-vf-switch-track] > [data-vf-switch-thumb]) {
-    background: var(--vf-color-accent-foreground);
+    background: var(--vf-switch-checked-thumb-color, var(--_vf-switch-accent-foreground));
     border-color: transparent;
     transform: translateX(var(--_vf-switch-travel));
   }
@@ -171,14 +267,14 @@
 
   :where(input[data-vf-switch]:checked:hover:not(:disabled):not([data-vf-switch-presentation] > input)),
   :where([data-vf-switch-presentation] > input[data-vf-switch]:checked:hover:not(:disabled) + [data-vf-switch-track]) {
-    background: var(--vf-color-accent-background-hover);
-    border-color: var(--vf-color-accent-background-hover);
+    background: var(--vf-switch-checked-track-color, var(--_vf-switch-accent-hover));
+    border-color: var(--vf-switch-checked-track-color, var(--_vf-switch-accent-hover));
   }
 
   :where(input[data-vf-switch]:active:checked:not(:disabled):not([data-vf-switch-presentation] > input),
          [data-vf-switch-presentation] > input[data-vf-switch]:active:checked:not(:disabled) + [data-vf-switch-track]) {
-    background: var(--vf-color-accent-background-pressed);
-    border-color: var(--vf-color-accent-background-pressed);
+    background: var(--vf-switch-checked-track-color, var(--_vf-switch-accent-pressed));
+    border-color: var(--vf-switch-checked-track-color, var(--_vf-switch-accent-pressed));
   }
 
   :where(input[data-vf-switch]:focus-visible:not([data-vf-switch-presentation] > input)),
@@ -216,17 +312,17 @@
   :where(input[data-vf-switch][data-vf-variant="outlined"]:checked:not(:disabled):not([data-vf-switch-presentation] > input),
          [data-vf-switch-presentation][data-vf-variant="outlined"] > input:checked:not(:disabled) + [data-vf-switch-track]) {
     background: var(--vf-color-surface);
-    border-color: var(--vf-color-accent-background);
+    border-color: var(--vf-switch-checked-track-color, var(--_vf-switch-accent));
   }
 
   :where(input[data-vf-switch][data-vf-variant="outlined"]:checked:not(:disabled):not([data-vf-switch-presentation] > input))::before,
   :where([data-vf-switch-presentation][data-vf-variant="outlined"] > input:checked:not(:disabled) + [data-vf-switch-track] > [data-vf-switch-thumb]) {
-    background: var(--vf-color-accent-background);
-    color: var(--vf-color-accent-foreground);
+    background: var(--vf-switch-checked-track-color, var(--_vf-switch-accent));
+    color: var(--vf-switch-checked-thumb-color, var(--_vf-switch-accent-foreground));
   }
 
   :where([data-vf-switch-presentation][data-vf-variant="outlined"] > input:checked + [data-vf-switch-track] > [data-vf-switch-track-artwork]) {
-    color: var(--vf-color-accent-background);
+    color: var(--vf-switch-checked-track-color, var(--_vf-switch-accent));
   }
 
   :where(input[data-vf-switch]:user-invalid:not(:disabled):not([data-vf-switch-presentation] > input),
@@ -237,6 +333,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    :where([data-vf-switch-loading]) { animation: none; }
+
     :where(input[data-vf-switch]:not([data-vf-switch-presentation] > input)),
     :where([data-vf-switch-presentation] > input[data-vf-switch] + [data-vf-switch-track]),
     :where(input[data-vf-switch]:not([data-vf-switch-presentation] > input))::before,
@@ -245,6 +343,7 @@
 
   @media (forced-colors: active) {
     :where([data-vf-switch-thumb] > *, [data-vf-switch-track-artwork]) { display: none; }
+    :where([data-vf-switch-thumb]) { box-shadow: none; }
 
     :where(input[data-vf-switch]:not([data-vf-switch-presentation] > input)),
     :where([data-vf-switch-presentation] > input[data-vf-switch] + [data-vf-switch-track]) {
@@ -255,6 +354,7 @@
 
     :where(input[data-vf-switch]:not([data-vf-switch-presentation] > input))::before,
     :where([data-vf-switch-presentation] > input[data-vf-switch] + [data-vf-switch-track] > [data-vf-switch-thumb]) {
+      box-shadow: none;
       background: CanvasText;
       border-color: CanvasText;
     }
