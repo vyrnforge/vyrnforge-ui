@@ -808,10 +808,10 @@ test('Select floating label playground uses the public placement API in each var
 
 test('Autocomplete guide renders the actual options-based component and matching generated source', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/combobox/');
-  const playground = page.getByRole('region', { name: 'Component playground' });
+  const playground = page.locator('[data-vf-docs-react-combobox] [data-vf-docs-component-playground]');
   await expect(playground).toBeVisible();
   await playground.getByRole('checkbox', { name: 'Multiple selection' }).check();
-  const input = playground.getByRole('combobox', { name: 'Country', exact: true });
+  const input = playground.getByRole('region', { name: /preview/i }).getByRole('combobox', { name: 'Country', exact: true });
   await input.fill('Sing');
   await input.press('ArrowDown');
   await input.press('Enter');
