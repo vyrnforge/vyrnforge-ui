@@ -3704,6 +3704,24 @@ export function SelectValue(input: {
 export const SideNav: ForwardRefExoticComponent<SideNavProps & RefAttributes<HTMLElement>>;
 
 // @public (undocumented)
+export const SideNavBranch: ForwardRefExoticComponent<DisclosureRootProps & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export const SideNavBranchContent: ForwardRefExoticComponent<DisclosurePanelProps & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export type SideNavBranchContentProps = DisclosurePanelProps;
+
+// @public (undocumented)
+export type SideNavBranchProps = DisclosureRootProps;
+
+// @public (undocumented)
+export const SideNavBranchTrigger: ForwardRefExoticComponent<DisclosureTriggerProps & RefAttributes<HTMLButtonElement>>;
+
+// @public (undocumented)
+export type SideNavBranchTriggerProps = DisclosureTriggerProps;
+
+// @public (undocumented)
 export const SideNavGroup: ForwardRefExoticComponent<Omit<DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>, "ref"> & RefAttributes<HTMLElement>>;
 
 // @public (undocumented)
