@@ -217,3 +217,31 @@ test('native navigation supports keyboard disclosure, variants and theme geometr
   await nav.screenshot({ path });
   await testInfo.attach('native-rtl-forced-colors', { path, contentType: 'image/png' });
 });
+
+test('native icon rail retains accessible labels, destinations and focus when expanded', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Native-first collapsed rail evidence');
+  await page.goto('/components/side-nav/web.html');
+  const nav = page.getByRole('navigation', { name: 'Workspace example' });
+  const current = nav.getByRole('link', { name: 'Overview' });
+  const inbox = nav.getByRole('link', { name: 'Inbox, 4 unread' });
+  const label = current.locator('[data-vf-side-nav-label]');
+  await current.focus();
+  await nav.evaluate(node => node.setAttribute('data-vf-collapsed', 'true'));
+  await expect(current).toBeFocused();
+  await expect(current).toHaveAccessibleName('Overview');
+  await expect(label).toHaveCSS('clip-path', 'inset(50%)');
+  await expect(inbox.locator('[data-vf-side-nav-label]')).toHaveCSS('clip-path', 'none');
+  await expect(nav.locator('summary')).toHaveAccessibleName('Projects');
+  await nav.locator('summary').focus();
+  await page.keyboard.press('Space');
+  await expect(nav.getByRole('link', { name: 'All projects' })).toBeVisible();
+  await current.focus();
+  await nav.evaluate(node => node.removeAttribute('data-vf-collapsed'));
+  await expect(current).toBeFocused();
+  await expect(label).toHaveCSS('clip-path', 'none');
+  await expect(current).toHaveAttribute('aria-current', 'page');
+  await expectNoAxeViolations(page);
+  const path = testInfo.outputPath('native-expanded-destinations.png');
+  await nav.screenshot({ path });
+  await testInfo.attach('native-expanded-destinations', { path, contentType: 'image/png' });
+});
