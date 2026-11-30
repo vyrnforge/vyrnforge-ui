@@ -1,3 +1,4 @@
+import { tokenStyle } from '@vyrnforge/react';
 import { createRoot } from 'react-dom/client';
 import { AppShell, AppShellBody, AppShellHeader, AppShellMain, AppShellNavigation } from '@vyrnforge/react/app-shell';
 import { SideNav, SideNavGroup, SideNavGroupLabel, SideNavItem, SideNavLink, SideNavList } from '@vyrnforge/react/side-nav';
@@ -7,7 +8,7 @@ function Example() {
   return (
     <AppShell style={{ minBlockSize: '20rem' }}>
       <AppShellHeader><Text as="strong" variant="label-md">Workspace</Text></AppShellHeader>
-      <AppShellBody style={{ '--vf-app-shell-navigation-inline-size': '15rem' } as React.CSSProperties}>
+      <AppShellBody style={tokenStyle({ appShell: { navigationInlineSize: '15rem' } })}>
         <AppShellNavigation>
           <SideNav aria-label="Workspace destinations">
             <SideNavGroup>
