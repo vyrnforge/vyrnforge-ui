@@ -439,6 +439,8 @@ const ComboboxEditor = forwardRef<HTMLInputElement, EditorInputProps & { appeara
     };
     if (appearance) {
       const { type: _type, prefix: _prefix, ...native } = inputProps;
+      void _type;
+      void _prefix;
       return createElement(TextField, {
         ...native,
         ...appearance,
