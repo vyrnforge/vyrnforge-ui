@@ -3386,8 +3386,52 @@ export class VfSplitPanelRootDirective {
 
 // @public (undocumented)
 export class VfSwitchDirective {
+    constructor();
     // (undocumented)
-    static ɵdir: i0.ɵɵDirectiveDeclaration<VfSwitchDirective, "input[vfSwitch]", never, {}, {}, never, never, true, never>;
+    readonly color: InputSignal<"accent" | "success" | "warning" | "info" | "danger">;
+    // (undocumented)
+    readonly loading: InputSignal<boolean>;
+    // (undocumented)
+    readonly readOnly: InputSignal<boolean>;
+    // (undocumented)
+    readonly shape: InputSignal<"pill" | "rounded" | "square" | undefined>;
+    // (undocumented)
+    readonly size: InputSignal<"sm" | "md" | "lg">;
+    // (undocumented)
+    readonly variant: InputSignal<"filled" | "outlined">;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<VfSwitchDirective, "input[vfSwitch]", never, {
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+        "shape": {
+            "alias": "shape";
+            "required": false;
+            "isSignal": true;
+        };
+        "variant": {
+            "alias": "variant";
+            "required": false;
+            "isSignal": true;
+        };
+        "color": {
+            "alias": "color";
+            "required": false;
+            "isSignal": true;
+        };
+        "readOnly": {
+            "alias": "readOnly";
+            "required": false;
+            "isSignal": true;
+        };
+        "loading": {
+            "alias": "loading";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<VfSwitchDirective, never>;
 }

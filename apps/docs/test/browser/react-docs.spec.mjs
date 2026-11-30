@@ -3362,6 +3362,18 @@ test('Studio contextual categories show inherited values, relevant specimens and
   await preview.screenshot({ path: testInfo.outputPath('fab-theme-studio.png') });
   await studio.getByRole('button', { name: 'Restore property' }).click();
   await expect(mediumFab).toHaveCSS('height', '56px');
+  await studio.getByLabel('Component', { exact: true }).selectOption('Switch');
+  await expect(preview.getByRole('heading', { name: 'Switch showcase' })).toBeVisible();
+  const mediumSwitch = preview.getByRole('switch', { name: 'md switch', exact: true });
+  const switchTrack = mediumSwitch.locator('xpath=following-sibling::*[@data-vf-switch-track]');
+  await expect(switchTrack).toHaveCSS('width', '44px');
+  await studio.getByLabel('Component theme property').selectOption('switch-track-width');
+  await studio.getByLabel('Component property value').fill('64px');
+  await studio.getByRole('button', { name: 'Apply property' }).click();
+  await expect(switchTrack).toHaveCSS('width', '64px');
+  await preview.screenshot({ path: testInfo.outputPath('switch-theme-studio.png') });
+  await studio.getByRole('button', { name: 'Restore property' }).click();
+  await expect(switchTrack).toHaveCSS('width', '44px');
   await studio.getByLabel('Component', { exact: true }).selectOption('Slider');
   await expect(preview.getByRole('heading', { name: 'Slider showcase' })).toBeVisible();
   await studio.getByLabel('Component theme property').selectOption('slider-track-size');
