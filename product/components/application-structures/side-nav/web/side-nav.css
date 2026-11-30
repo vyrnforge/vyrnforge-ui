@@ -2,6 +2,7 @@
 
 @layer vyrnforge.components {
   :where([data-vf-side-nav], vf-side-nav) {
+    --_vf-navigation-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
     display: block;
     min-inline-size: 0;
     color: var(--vf-color-text);
@@ -31,13 +32,13 @@
 
   :where([data-vf-side-nav-item]) { min-inline-size: 0; }
 
-  :where([data-vf-side-nav-link]) {
+  :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary) {
     box-sizing: border-box;
     position: relative;
     display: flex;
     align-items: center;
     gap: var(--vf-navigation-item-gap, var(--vf-space-sm));
-    min-block-size: var(--vf-navigation-item-height, var(--_vf-navigation-size, var(--vf-control-height-md)));
+    min-block-size: var(--vf-navigation-item-height, var(--_vf-navigation-size, var(--_vf-density-control-height-md, var(--vf-control-height-md))));
     padding: var(--vf-space-xs) var(--vf-navigation-item-padding-inline, var(--vf-space-sm));
     border: 1px solid transparent;
     border-inline-start-width: var(--vf-navigation-current-indicator-width, .1875rem);
@@ -49,14 +50,14 @@
     transition: background var(--vf-control-motion-duration) var(--vf-motion-easing-standard), border-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard), color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
-  :where([data-vf-side-nav-link]:hover) {
+  :where([data-vf-side-nav-link]:hover, [data-vf-side-nav-branch] > summary:hover) {
     border-color: var(--vf-color-border);
     border-inline-start-color: transparent;
     background: var(--vf-color-surface-hover);
     color: var(--vf-color-text);
   }
 
-  :where([data-vf-side-nav-link]):focus-visible {
+  :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary):focus-visible {
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 2px;
   }
@@ -72,11 +73,11 @@
 
   /* Explicit native composition: no additional focus model or router. */
   :where([data-vf-side-nav][data-vf-size="sm"], vf-side-nav[data-vf-size="sm"]) {
-    --_vf-navigation-size: var(--vf-control-height-sm);
+    --_vf-navigation-size: var(--_vf-density-control-height-sm, var(--vf-control-height-sm));
   }
 
   :where([data-vf-side-nav][data-vf-size="lg"], vf-side-nav[data-vf-size="lg"]) {
-    --_vf-navigation-size: var(--vf-control-height-lg);
+    --_vf-navigation-size: var(--_vf-density-control-height-lg, var(--vf-control-height-lg));
   }
 
   :where([data-vf-side-nav][data-vf-variant="outlined"], vf-side-nav[data-vf-variant="outlined"]) :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
@@ -126,19 +127,30 @@
 
   :where([data-vf-side-nav-branch] > summary) {
     cursor: pointer;
-    min-block-size: var(--vf-navigation-item-height, var(--_vf-navigation-size, var(--vf-control-height-md)));
-    align-content: center;
-    padding-inline: var(--vf-navigation-item-padding-inline, var(--vf-space-sm));
-    border-radius: var(--vf-navigation-item-radius, var(--vf-control-radius));
+    list-style: none;
   }
 
-  :where([data-vf-side-nav-branch] > summary):hover {
-    background: var(--vf-color-surface-hover);
+  :where([data-vf-side-nav-branch] > summary)::-webkit-details-marker {
+    display: none;
   }
 
-  :where([data-vf-side-nav-branch] > summary):focus-visible {
-    outline: 2px solid var(--vf-color-focus-ring);
-    outline-offset: 2px;
+  :where([data-vf-side-nav-branch] > summary)::after {
+    content: "";
+    flex: none;
+    inline-size: .45em;
+    block-size: .45em;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    margin-inline: auto .25em;
+  }
+
+  :where([data-vf-side-nav-branch] > summary:dir(rtl))::after {
+    transform: rotate(135deg);
+  }
+
+  :where([data-vf-side-nav-branch][open] > summary)::after {
+    transform: rotate(45deg);
   }
 
   :where([data-vf-side-nav][data-vf-orientation="horizontal"] > [data-vf-side-nav-list], vf-side-nav[data-vf-orientation="horizontal"] > [data-vf-side-nav-list]) {
@@ -153,13 +165,13 @@
       outline: 1px solid CanvasText;
     }
 
-    :where([data-vf-side-nav-link]):focus-visible {
+    :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary):focus-visible {
       outline: 2px solid Highlight;
       outline-offset: 2px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :where([data-vf-side-nav-link]) { transition: none; }
+    :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary) { transition: none; }
   }
 }
