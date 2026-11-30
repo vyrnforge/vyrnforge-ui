@@ -9,9 +9,11 @@ import { PaginationRoot, PaginationPrevious, PaginationItem, PaginationNext } fr
 
 <PaginationRoot aria-label="Results pages">
   <PaginationPrevious href="?page=1">Previous</PaginationPrevious>
-  <PaginationItem href="?page=2" current>2</PaginationItem>
+  <PaginationItem href="?page=2" current>
+    2
+  </PaginationItem>
   <PaginationNext href="?page=3">Next</PaginationNext>
-</PaginationRoot>
+</PaginationRoot>;
 ```
 
 The current convenience prop sets aria-current="page"; false or omitted preserves authored aria-current. Omit href for an unavailable destination or omit that item entirely. Use CSS-aware browser imports or deliver canonical Web CSS to SSR clients.
