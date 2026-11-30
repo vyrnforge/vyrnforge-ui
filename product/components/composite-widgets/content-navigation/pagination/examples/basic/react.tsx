@@ -34,4 +34,5 @@ export function Example() {
     </>
   );
 }
-createRoot(document.getElementById('root')!).render(<Example />);
+const root = document.getElementById('root');
+if (root) createRoot(root).render(<Example />);
