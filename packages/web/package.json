@@ -43,6 +43,11 @@
       "import": "./dist/components/rating/index.js",
       "default": "./dist/components/rating/index.js"
     },
+    "./switch": {
+      "types": "./dist/components/switch/index.d.ts",
+      "import": "./dist/components/switch/index.js",
+      "default": "./dist/components/switch/index.js"
+    },
     "./slider": {
       "types": "./dist/components/slider/index.d.ts",
       "import": "./dist/components/slider/index.js",
