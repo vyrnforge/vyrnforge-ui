@@ -24,7 +24,7 @@ import { Chip } from '../chip/index.js';
 import { TagGroupRoot, TagGroupItem } from '../tag-group/index.js';
 import { Loading, LoadingIndicator } from '../loading/index.js';
 
-type Choice = { kind: 'option' | 'custom'; key: string; label: string };
+type Choice = { kind: 'option' | 'custom'; key: string; label: string; resolved?: boolean };
 
 function choiceIdentity(item: Choice): string {
   return JSON.stringify([item.kind, item.key]);
@@ -36,7 +36,7 @@ function sameChoices(left: readonly Choice[], right: readonly Choice[]): boolean
   });
 }
 function singleChoice(value: string | undefined, label = value ?? ''): readonly Choice[] {
-  return value ? [{ kind: 'option', key: value, label }] : [];
+  return value ? [{ kind: 'option', key: value, label, resolved: false }] : [];
 }
 
 interface Ctx {
@@ -157,13 +157,13 @@ function ComboboxStateRoot({
   const [internalSelection, setInternalSelection] = useState(initialSelection.current);
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const [internalQuery, setInternalQuery] = useState(initialQuery.current);
-  const [acceptedLabels, setAcceptedLabels] = useState<readonly Choice[]>(initialSelection.current);
+  const [acceptedLabels, setAcceptedLabels] = useState<readonly Choice[]>(selection ?? initialSelection.current);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [formError, setFormError] = useState('');
   const query = controlledQuery ?? internalQuery;
   const rawSelection = selection ?? internalSelection;
   // Keep the labels of accepted values when remote results temporarily omit them.
-  const choices = rawSelection.map(item => item.label !== item.key ? item :
+  const choices = rawSelection.map(item => item.resolved !== false ? item :
     acceptedLabels.find(accepted => choiceIdentity(accepted) === choiceIdentity(item)) ?? item);
   const open = !disabled && !readOnly && (controlledOpen ?? internalOpen);
   const pending = useRef<{ previous: readonly Choice[]; next: readonly Choice[]; query: string | undefined } | null>(null);
@@ -181,15 +181,22 @@ function ComboboxStateRoot({
   }, [controlledQuery, onQueryChange, query]);
   const requestOpen = useCallback((next: boolean) => {
     if (next && (disabled || readOnly || inputUnavailable(anchorRef.current))) return;
-    if (next === open) return;
     if (controlledOpen === undefined) setInternalOpen(next);
-    onOpenChange?.(next);
+    if (next !== open) onOpenChange?.(next);
     if (!next) setActiveId(null);
   }, [controlledOpen, disabled, onOpenChange, open, readOnly]);
   useEffect(() => {
     if ((disabled || readOnly) && controlledOpen === undefined) setInternalOpen(false);
     if (!open) setActiveId(null);
   }, [controlledOpen, disabled, open, readOnly]);
+  useEffect(() => {
+    setAcceptedLabels(previous => {
+      const next = rawSelection.map(item => item.resolved !== false ? item :
+        previous.find(accepted => choiceIdentity(accepted) === choiceIdentity(item)) ?? item);
+      if (sameChoices(previous, next) && previous.every((item, index) => item.label === next[index]?.label && item.resolved === next[index]?.resolved)) return previous;
+      return next;
+    });
+  }, [rawSelection]);
   useEffect(() => {
     if (sameChoices(previousSelection.current, rawSelection)) return;
     previousSelection.current = rawSelection;
@@ -590,6 +597,7 @@ function AutocompleteField<TOption>(props: AutocompleteProps<TOption>) {
         normalizeFilterText(optionLabel(option, props), props.locale).includes(normalizeFilterText(filterQuery, props.locale)))
     : [];
   const filteredKeys = new Set(filtered.map(option => optionValue(option, props)));
+  if (filteredKeys.size !== filtered.length || [...filteredKeys].some(key => !keys.includes(key))) throw new Error('Autocomplete filterOptions must return a unique subset of the supplied options.');
   const resultText = props.loading ? props.loadingText : props.loadError ? props.loadError : available && filtered.length === 0 ? props.emptyText : null;
   const unavailable = props.disabled || props.readOnly;
   const removeLabel = props.multiple ? props.removeLabel : undefined;
@@ -616,7 +624,7 @@ function AutocompleteField<TOption>(props: AutocompleteProps<TOption>) {
   const selectedDecoration = selectedOption !== undefined && context.query === selectedLabel && props.renderValue
     ? createElement('span', { 'aria-hidden': true }, props.renderValue(selectedOption)) : null;
   const leading = props.leading || tags || selectedDecoration
-    ? createElement('span', { 'data-vf-combobox-leading': '' }, props.leading, tags, selectedDecoration) : undefined;
+    ? createElement('div', { 'data-vf-combobox-leading': '' }, props.leading, tags, selectedDecoration) : undefined;
   const renderOption = (option: TOption) => {
     const key = optionValue(option, props);
     const label = optionLabel(option, props);
@@ -788,7 +796,8 @@ function choicesFor<TOption>(value: AutocompleteProps<TOption>['value'], props: 
     if (typeof entry !== 'string' && entry.kind === 'custom') return { kind: 'custom', key: entry.text, label: entry.text };
     const key = typeof entry === 'string' ? entry : entry.value;
     const option = all.find(candidate => optionValue(candidate, props) === key);
-    return { kind: 'option', key, label: option !== undefined ? optionLabel(option, props) : props.getSelectedLabel?.(key as AutocompleteKey<TOption>) ?? key };
+    const knownLabel = option !== undefined ? optionLabel(option, props) : props.getSelectedLabel?.(key as AutocompleteKey<TOption>);
+    return { kind: 'option', key, label: knownLabel ?? key, resolved: knownLabel !== undefined };
   });
 }
 function notifySelection<TOption>(props: AutocompleteProps<TOption>, choices: readonly Choice[]) {
