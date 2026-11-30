@@ -1,0 +1,20 @@
+name: Switch Cross-Engine QA
+
+on:
+  pull_request:
+    branches: [feat/switch-modernization-native]
+    paths: ['.github/workflows/switch-cross-qa.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  switch-cross:
+    uses: ./.github/workflows/_browser-validation.yml
+    with:
+      scopes_json: '[{"port":"web","components":"switch"},{"port":"react","components":"switch"},{"port":"angular","components":"switch"},{"port":"vue","components":"switch"}]'
+      revision: ${{ github.sha }}
+      browser_profile: cross
+      browsers: chromium firefox webkit
+      artifact_suffix: switch-cross-qa
+      retention_days: 7
