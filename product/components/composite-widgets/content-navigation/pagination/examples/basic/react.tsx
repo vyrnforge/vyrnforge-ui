@@ -12,7 +12,10 @@ export function Example() {
   return (
     <>
       <PaginationRoot aria-label="Pagination">
-        <PaginationPrevious href={page > 1 ? '?page=' + (page - 1) : undefined} onClick={page > 1 ? navigate(page - 1) : undefined}>
+        <PaginationPrevious
+          href={page > 1 ? '?page=' + (page - 1) : undefined}
+          onClick={page > 1 ? navigate(page - 1) : undefined}
+        >
           Previous
         </PaginationPrevious>
         {[1, 2, 3, 4, 5].map((number) => (
@@ -20,7 +23,10 @@ export function Example() {
             {number}
           </PaginationItem>
         ))}
-        <PaginationNext href={page < 5 ? '?page=' + (page + 1) : undefined} onClick={page < 5 ? navigate(page + 1) : undefined}>
+        <PaginationNext
+          href={page < 5 ? '?page=' + (page + 1) : undefined}
+          onClick={page < 5 ? navigate(page + 1) : undefined}
+        >
           Next
         </PaginationNext>
       </PaginationRoot>
