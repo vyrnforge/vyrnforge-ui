@@ -8,21 +8,21 @@
     --_vf-switch-width: 2.75rem;
     --_vf-switch-height: 1.5rem;
     --_vf-switch-thumb: 1.125rem;
-    --_vf-switch-padding: 2px;
+    --_vf-switch-padding: var(--vf-space-2xs);
     --_vf-switch-radius: 999px;
     --_vf-switch-thumb-radius: 50%;
     --_vf-switch-target: var(--vf-control-height-md);
     --_vf-switch-travel: calc(var(--_vf-switch-width) - var(--_vf-switch-thumb) - 2 * (var(--_vf-switch-padding) + 1px));
   }
 
-  :where(input[data-vf-switch][data-vf-size="sm"], [data-vf-switch-presentation][data-vf-size="sm"]) {
+  :where([data-vf-switch-presentation][data-vf-size="sm"]) {
     --_vf-switch-width: 2.25rem;
     --_vf-switch-height: 1.25rem;
     --_vf-switch-thumb: 0.875rem;
     --_vf-switch-target: var(--vf-control-height-sm);
   }
 
-  :where(input[data-vf-switch][data-vf-size="lg"], [data-vf-switch-presentation][data-vf-size="lg"]) {
+  :where([data-vf-switch-presentation][data-vf-size="lg"]) {
     --_vf-switch-width: 3.25rem;
     --_vf-switch-height: 1.75rem;
     --_vf-switch-thumb: 1.375rem;
@@ -175,6 +175,12 @@
     border-color: var(--vf-color-accent-background-hover);
   }
 
+  :where(input[data-vf-switch]:active:checked:not(:disabled):not([data-vf-switch-presentation] > input),
+         [data-vf-switch-presentation] > input[data-vf-switch]:active:checked:not(:disabled) + [data-vf-switch-track]) {
+    background: var(--vf-color-accent-background-pressed);
+    border-color: var(--vf-color-accent-background-pressed);
+  }
+
   :where(input[data-vf-switch]:focus-visible:not([data-vf-switch-presentation] > input)),
   :where([data-vf-switch-presentation] > input[data-vf-switch]:focus-visible + [data-vf-switch-track]) {
     outline: 2px solid var(--vf-color-focus-ring);
@@ -232,54 +238,54 @@
 
   @media (prefers-reduced-motion: reduce) {
     :where(input[data-vf-switch]:not([data-vf-switch-presentation] > input)),
-  :where([data-vf-switch-presentation] > input[data-vf-switch] + [data-vf-switch-track]),
+    :where([data-vf-switch-presentation] > input[data-vf-switch] + [data-vf-switch-track]),
     :where(input[data-vf-switch]:not([data-vf-switch-presentation] > input))::before,
-  :where([data-vf-switch-presentation] > input[data-vf-switch] + [data-vf-switch-track] > [data-vf-switch-thumb]) { transition: none; }
+    :where([data-vf-switch-presentation] > input[data-vf-switch] + [data-vf-switch-track] > [data-vf-switch-thumb]) { transition: none; }
   }
 
   @media (forced-colors: active) {
     :where([data-vf-switch-thumb] > *, [data-vf-switch-track-artwork]) { display: none; }
 
     :where(input[data-vf-switch]:not([data-vf-switch-presentation] > input)),
-  :where([data-vf-switch-presentation] > input[data-vf-switch] + [data-vf-switch-track]) {
+    :where([data-vf-switch-presentation] > input[data-vf-switch] + [data-vf-switch-track]) {
       background: Canvas;
       border-color: CanvasText;
       forced-color-adjust: none;
     }
 
     :where(input[data-vf-switch]:not([data-vf-switch-presentation] > input))::before,
-  :where([data-vf-switch-presentation] > input[data-vf-switch] + [data-vf-switch-track] > [data-vf-switch-thumb]) {
+    :where([data-vf-switch-presentation] > input[data-vf-switch] + [data-vf-switch-track] > [data-vf-switch-thumb]) {
       background: CanvasText;
       border-color: CanvasText;
     }
 
     :where(input[data-vf-switch]:checked:not([data-vf-switch-presentation] > input)),
-  :where([data-vf-switch-presentation] > input[data-vf-switch]:checked + [data-vf-switch-track]) {
+    :where([data-vf-switch-presentation] > input[data-vf-switch]:checked + [data-vf-switch-track]) {
       background: Highlight;
       border-color: Highlight;
     }
 
     :where(input[data-vf-switch]:checked:not([data-vf-switch-presentation] > input))::before,
-  :where([data-vf-switch-presentation] > input[data-vf-switch]:checked + [data-vf-switch-track] > [data-vf-switch-thumb]) {
+    :where([data-vf-switch-presentation] > input[data-vf-switch]:checked + [data-vf-switch-track] > [data-vf-switch-thumb]) {
       background: HighlightText;
       border-color: HighlightText;
     }
 
     :where(input[data-vf-switch]:focus-visible:not([data-vf-switch-presentation] > input)),
-  :where([data-vf-switch-presentation] > input[data-vf-switch]:focus-visible + [data-vf-switch-track]) { outline-color: Highlight; }
+    :where([data-vf-switch-presentation] > input[data-vf-switch]:focus-visible + [data-vf-switch-track]) { outline-color: Highlight; }
 
     :where(input[data-vf-switch]:disabled:not([data-vf-switch-presentation] > input)),
-  :where([data-vf-switch-presentation] > input[data-vf-switch]:disabled + [data-vf-switch-track]),
+    :where([data-vf-switch-presentation] > input[data-vf-switch]:disabled + [data-vf-switch-track]),
     :where(input[data-vf-switch]:disabled:checked:not([data-vf-switch-presentation] > input)),
-  :where([data-vf-switch-presentation] > input[data-vf-switch]:disabled:checked + [data-vf-switch-track]) {
+    :where([data-vf-switch-presentation] > input[data-vf-switch]:disabled:checked + [data-vf-switch-track]) {
       background: GrayText;
       border-color: GrayText;
     }
 
     :where(input[data-vf-switch]:disabled:not([data-vf-switch-presentation] > input))::before,
-  :where([data-vf-switch-presentation] > input[data-vf-switch]:disabled + [data-vf-switch-track] > [data-vf-switch-thumb]),
+    :where([data-vf-switch-presentation] > input[data-vf-switch]:disabled + [data-vf-switch-track] > [data-vf-switch-thumb]),
     :where(input[data-vf-switch]:disabled:checked:not([data-vf-switch-presentation] > input))::before,
-  :where([data-vf-switch-presentation] > input[data-vf-switch]:disabled:checked + [data-vf-switch-track] > [data-vf-switch-thumb]) {
+    :where([data-vf-switch-presentation] > input[data-vf-switch]:disabled:checked + [data-vf-switch-track] > [data-vf-switch-thumb]) {
       background: Canvas;
       border-color: Canvas;
     }
