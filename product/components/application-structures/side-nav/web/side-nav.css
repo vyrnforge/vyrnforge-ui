@@ -17,6 +17,7 @@
     margin: 0 0 var(--vf-space-xs);
     padding-inline: var(--vf-space-sm);
     color: var(--vf-color-text-subtle);
+    font-family: var(--vf-control-font-family);
     font-size: var(--vf-font-size-xs);
     font-weight: var(--vf-font-weight-bold);
     letter-spacing: var(--vf-letter-spacing-wider);
