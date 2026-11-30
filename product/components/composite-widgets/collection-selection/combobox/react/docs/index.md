@@ -29,8 +29,8 @@ Single selection uses nonempty string keys; the empty string means no selection.
   label="Technologies"
   options={['React', 'Angular', 'Vue']}
   defaultValue={['React', 'Vue']}
-  removeLabel={label => 'Remove ' + label}
-/>;
+  removeLabel={(label) => 'Remove ' + label}
+/>
 ```
 
 The multiple listbox uses aria-multiselectable, committed selection marks and a separate active suggestion. Removals use the established Chip/TagGroup focus policy. Multiple selection keeps the popup open by default. For freeSolo, values are tagged objects: { kind: 'option', value: key } or { kind: 'custom', text: enteredText }. Empty single free selection is null; multiple free selection is an array of tagged objects. Enter with no active suggestion commits nonblank custom text; blur does not. Inline predictive completion and automatic blur commitment are not supported.
@@ -48,12 +48,12 @@ Use variant, fieldSize, labelPlacement, fullWidth, textAlign, description, error
   query={query}
   onQueryChange={setQuery}
   minSearchLength={2}
-  filterOptions={options => options}
+  filterOptions={(options) => options}
   loading={loading}
   loadingText="Searching"
   emptyText="No matching users"
   loadError={error}
-/>;
+/>
 ```
 
 The consumer owns request cancellation (AbortController), debounce, result ordering and recovery. filterOptions returns a unique subset of the supplied options. The default is locale-aware case-insensitive substring matching. Rich/grouped options retain group order. For remote selected keys not available in the current result page, supply getSelectedLabel when an accepted label is not already known. Loading and error content must be localized and noninteractive. Large-collection virtualization requires a separate accessibility-aware integration; no virtualization or data-fetching runtime is included.
