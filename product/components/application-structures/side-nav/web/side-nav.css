@@ -1,5 +1,4 @@
 @import "../../styles/tokens.css";
-@import "../disclosure/disclosure.css";
 
 @layer vyrnforge.components {
   :where([data-vf-side-nav], vf-side-nav) {

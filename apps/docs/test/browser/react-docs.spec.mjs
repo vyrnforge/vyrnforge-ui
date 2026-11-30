@@ -70,6 +70,8 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
     'components/native-select/', 'api/components/native-select/',
     'components/select/', 'api/components/select/',
     'components/combobox/', 'api/components/combobox/',
+    'components/side-nav/', 'api/components/side-nav/',
+    'components/pagination/', 'api/components/pagination/',
     'patterns/banner/',
     'patterns/empty-state/',
     'patterns/inline-feedback/',
