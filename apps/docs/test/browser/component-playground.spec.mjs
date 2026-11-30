@@ -935,6 +935,40 @@ test('Switch playground centers real check, close, moon and sun artwork in each 
   await expect(track.locator('svg:visible')).toHaveCount(0);
 });
 
+
+test('Autocomplete advanced playground uses real renderers, bounded results and approval Dialog', async ({ page }, testInfo) => {
+  await page.goto('/next/react/components/combobox/');
+  const playground = page.locator('[data-vf-docs-react-combobox] [data-vf-docs-component-playground]');
+  const preview = playground.getByRole('region', { name: /preview/i });
+  await playground.getByRole('button', { name: 'Advanced list', exact: true }).click();
+  const input = preview.getByRole('combobox', { name: 'Country', exact: true });
+  await input.click();
+  const listbox = page.getByRole('listbox', { name: 'Country', exact: true });
+  await expect(listbox.getByRole('option')).toHaveCount(2);
+  await expect(listbox.getByRole('option').first()).toContainText('Indonesia');
+  await expect(preview.getByRole('status').filter({ hasText: 'Showing 2 of 3' })).toBeVisible();
+  const source = playground.getByRole('region', { name: 'Generated React usage' });
+  await expect(source).toContainText('renderOption');
+  await expect(source).toContainText('limit={2}');
+  await input.press('Escape');
+  await playground.getByRole('button', { name: 'Managed creation', exact: true }).click();
+  await input.fill('Nova');
+  await page.getByRole('option', { name: 'Create "Nova"' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Create country' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toBeHidden();
+  await input.fill('Nova');
+  await page.getByRole('option', { name: 'Create "Nova"' }).click();
+  await expect(dialog).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('autocomplete-create-dialog.png') });
+  await dialog.getByRole('button', { name: 'Approve and create' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(input).toHaveValue('Nova');
+  await expect(source).toContainText('onCreateRequest');
+  await expect(source).toContainText('DialogRoot');
+});
+
 test('SideNav playground uses the actual public destination and geometry props', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/side-nav/');
   const playground = page.locator('[data-vf-docs-component-playground="SideNav"]');

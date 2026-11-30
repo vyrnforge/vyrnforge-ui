@@ -289,6 +289,20 @@ export interface AutocompleteOptionGroup<TOption> {
 }
 
 // @public (undocumented)
+export interface AutocompleteOptionState {
+    // (undocumented)
+    disabled: boolean;
+    // (undocumented)
+    highlighted: boolean;
+    // (undocumented)
+    index: number;
+    // (undocumented)
+    query: string;
+    // (undocumented)
+    selected: boolean;
+}
+
+// @public (undocumented)
 export type AutocompleteProps<TOption> = TextFieldAppearanceProps & {
     options: readonly (TOption | AutocompleteOptionGroup<TOption>)[];
     id?: string;
@@ -299,7 +313,22 @@ export type AutocompleteProps<TOption> = TextFieldAppearanceProps & {
     getOptionLabel?(option: TOption): string;
     getOptionDisabled?(option: TOption): boolean;
     filterOptions?(options: readonly TOption[], query: string): readonly TOption[];
-    renderOption?(option: TOption): ReactNode;
+    renderOption?(option: TOption, state: AutocompleteOptionState): ReactNode;
+    sortOptions?(left: TOption, right: TOption, query: string): number;
+    groupBy?(option: TOption): string;
+    renderGroupLabel?(label: string): ReactNode;
+    limit?: number;
+    hideSelectedOptions?: boolean;
+    slotStyles?: AutocompleteSlotStyles;
+    renderFooter?(state: AutocompleteResultState): ReactNode;
+    hasMore?: boolean;
+    onLoadMore?(query: string): void;
+    loadMoreLabel?: string;
+    loadingMore?: boolean;
+    creatable?: boolean;
+    canCreate?(query: string): boolean;
+    createLabel?(query: string): string;
+    onCreateRequest?(query: string): void;
     getSelectedLabel?(value: AutocompleteKey<TOption>): string;
     renderValue?(option: TOption): ReactNode;
     locale?: string;
@@ -343,6 +372,20 @@ export type AutocompleteProps<TOption> = TextFieldAppearanceProps & {
 });
 
 // @public (undocumented)
+export interface AutocompleteResultState {
+    // (undocumented)
+    hasMore: boolean;
+    // (undocumented)
+    matched: number;
+    // (undocumented)
+    query: string;
+    // (undocumented)
+    shown: number;
+    // (undocumented)
+    total: number;
+}
+
+// @public (undocumented)
 export type AutocompleteSelectionProps<TKey extends string = string> = ({
     multiple?: false;
     freeSolo?: false;
@@ -360,6 +403,20 @@ export type AutocompleteSelectionProps<TKey extends string = string> = ({
     freeSolo: true;
     removeLabel(label: string): string;
 } & AutocompleteControlledSelection<readonly AutocompleteFreeValue<TKey>[]>);
+
+// @public (undocumented)
+export type AutocompleteSlot = 'popup' | 'listbox' | 'option' | 'group' | 'groupLabel' | 'empty' | 'loading' | 'footer' | 'createAction';
+
+// @public (undocumented)
+export interface AutocompleteSlotStyle {
+    // (undocumented)
+    className?: string;
+    // (undocumented)
+    style?: CSSProperties;
+}
+
+// @public (undocumented)
+export type AutocompleteSlotStyles = Partial<Record<AutocompleteSlot, AutocompleteSlotStyle>>;
 
 // @public (undocumented)
 export const AutoGrid: <Element extends LayoutElement = "div">(props: AutoGridProps<Element> & {

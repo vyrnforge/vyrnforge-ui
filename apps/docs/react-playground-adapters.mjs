@@ -1093,9 +1093,9 @@ export const selectPlayground = {
   },
 };
 
+const extraAutocompleteOptions = [{ value: 'th', label: 'Thailand' }, { value: 'vn', label: 'Vietnam' }, { value: 'ph', label: 'Philippines' }];
 function autocompleteOptions(config) {
-  const rows = collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
-  return config.grouped ? [{ label: 'Southeast Asia', options: rows }] : rows;
+  return collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
 }
 function autocompleteInitial(config) {
   if (config.freeSolo) {
@@ -1110,65 +1110,159 @@ function autocompleteTokens(config) {
     ...(config.labelFont !== 'inherit' ? { textField: { labelFont: '500 ' + config.labelFont + 'px/1.4 sans-serif' } } : {}),
   };
 }
+function autocompleteSlots(config) {
+  return {
+    ...(config.popupRadius !== 'inherit' ? { popup: { style: { borderRadius: config.popupRadius } } } : {}),
+    ...(config.optionPadding !== 'inherit' ? { option: { style: { paddingBlock: config.optionPadding } } } : {}),
+    ...(config.listGap !== 'inherit' ? { listbox: { style: { gap: config.listGap } } } : {}),
+  };
+}
+function AutocompletePreview({ config }) {
+  const [value, setValue] = useState(() => autocompleteInitial(config));
+  const [added, setAdded] = useState([]);
+  const [more, setMore] = useState(false);
+  const [draft, setDraft] = useState(null);
+  const options = [...(config.results === 'empty' ? [] : autocompleteOptions(config)), ...(more && config.paginate ? extraAutocompleteOptions : []), ...added];
+  const approve = () => {
+    const name = draft.trim();
+    if (!name || options.some(option => option.label.toLowerCase() === name.toLowerCase())) return;
+    const value = 'custom:' + name;
+    setAdded(old => [...old, { value, label: name }]);
+    const selected = config.freeSolo ? { kind: 'option', value } : value;
+    setValue(old => config.multiple ? [...old, selected] : selected);
+    setDraft(null);
+  };
+  const field = h(Autocomplete, { ...selectionAppearance(config), value, onValueChange: setValue,
+    label: label(config, 'Country'), placeholder: config.placeholder,
+    options, multiple: config.multiple, freeSolo: config.freeSolo,
+    labelPlacement: config.labelPlacement, description: config.description || undefined, error: config.error || undefined,
+    readOnly: config.readOnly, autoHighlight: config.autoHighlight, minSearchLength: Number(config.minSearchLength),
+    ...(config.multiple ? { removeLabel: label => 'Remove ' + label } : {}),
+    ...(config.clearable ? { clearable: true, clearLabel: 'Clear selection' } : {}),
+    ...(config.leadingIcon ? { leading: h(Icon, { icon: userIcon }) } : {}),
+    ...(config.filter === 'all' ? { filterOptions: options => options } : {}),
+    ...(config.sort === 'ascending' ? { sortOptions: (a,b) => a.label.localeCompare(b.label) } : {}),
+    ...(config.sort === 'descending' ? { sortOptions: (a,b) => b.label.localeCompare(a.label) } : {}),
+    ...(config.grouped ? { groupBy: option => option.label[0], renderGroupLabel: group => h('strong', null, group) } : {}),
+    ...(config.customRow ? { renderOption: (option, state) => h(Flow, { direction: 'inline', gap: 'sm', align: 'center' },
+      h(Avatar, { name: option.label, decorative: true, size: 'sm' }),
+      h('span', null, option.label, h('small', { style: { display: 'block' } }, option.value.toUpperCase())),
+      state.selected ? h(Icon, { icon: checkIcon }) : null) } : {}),
+    ...(config.limit !== 'all' ? { limit: Number(config.limit) } : {}),
+    hideSelectedOptions: config.hideSelectedOptions, slotStyles: autocompleteSlots(config),
+    ...(config.showCount ? { renderFooter: state => 'Showing ' + state.shown + ' of ' + state.matched } : {}),
+    ...(config.paginate ? { hasMore: !more, loadMoreLabel: 'Load more countries', onLoadMore: () => setMore(true) } : {}),
+    ...(config.creatable ? { creatable: true, createLabel: query => 'Create "' + query + '"', onCreateRequest: setDraft } : {}),
+    loading: config.results === 'loading', loadingText: 'Loading suggestions', emptyText: 'No matching countries',
+    loadError: config.results === 'error' ? 'Unable to load suggestions' : undefined,
+    popupWidth: config.popupWidth, placement: config.placement, dir: config.direction,
+    ...(config.popupMinWidth !== 'inherit' ? { minPopupWidth: config.popupMinWidth } : {}),
+    maxPopupHeight: config.maxPopupHeight === 'inherit' ? undefined : config.maxPopupHeight });
+  const overrides = autocompleteTokens(config);
+  const preview = Object.keys(overrides).length ? h(ThemeScope, { tokens: overrides }, field) : field;
+  return h(Flow, { gap: 'sm', style: { inlineSize: '100%' } }, preview,
+    config.creatable ? h(DialogRoot, { open: draft !== null, onOpenChange: open => { if (!open) setDraft(null); } },
+      h(DialogHeader, null, h(DialogTitle, null, 'Create country')),
+      h(DialogBody, null, h(TextField, { label: 'New country name', value: draft ?? '', onChange: e => setDraft(e.currentTarget.value) })),
+      h(DialogFooter, null, h(Button, { type: 'button', variant: 'secondary', onClick: () => setDraft(null) }, 'Cancel'),
+        h(Button, { type: 'button', onClick: approve, disabled: !draft?.trim() || options.some(option => option.label.toLowerCase() === draft?.trim().toLowerCase()) }, 'Approve and create'))) : null);
+}
 export const autocompletePlayground = {
+  sections: [
+    { label: 'Field', keys: ['label','placeholder','initial','fieldSize','variant','fullWidth','required','disabled','labelPlacement','multiple','freeSolo','clearable','readOnly','leadingIcon','description','error'] },
+    { label: 'Options', keys: ['rich','customRow','grouped','hideSelectedOptions','optionPadding','listGap'] },
+    { label: 'Popup', keys: ['popupWidth','placement','direction','popupMinWidth','maxPopupHeight','popupRadius'] },
+    { label: 'Data', keys: ['autoHighlight','minSearchLength','filter','sort','limit','results','showCount','paginate'] },
+    { label: 'Creation', keys: ['creatable'] },
+    { label: 'Theme', keys: ['valueFont','labelFont'] },
+  ],
   fields: [...collectionFields.filter(field => field.key !== 'invalid'),
     choice('labelPlacement', 'Label placement', 'outside', ['outside', 'floating']),
     choice('valueFont', 'Value font (px)', 'inherit', ['inherit','12','14','16','18']),
     choice('labelFont', 'Label font (px)', 'inherit', ['inherit','12','14','16']),
     bool('multiple', 'Multiple selection'), bool('freeSolo', 'Free text'), bool('clearable', 'Clearable'),
     bool('readOnly', 'Read-only'), bool('leadingIcon', 'Leading icon'), bool('rich', 'Rich options'), bool('grouped', 'Group options'),
+    bool('customRow', 'Custom option component'), bool('hideSelectedOptions', 'Hide selected options'),
+    choice('optionPadding', 'Option padding', 'inherit', ['inherit','4px','12px','20px']),
+    choice('listGap', 'List spacing', 'inherit', ['inherit','0px','8px','16px']),
+    choice('popupRadius', 'Popup radius', 'inherit', ['inherit','4px','12px','20px']),
     bool('autoHighlight', 'Automatic highlight'), choice('minSearchLength', 'Minimum search length', '0', ['0','1','2','3']),
     choice('filter', 'Filtering', 'local', ['local','all']),
+    choice('sort', 'Sort order', 'original', ['original','ascending','descending']),
+    choice('limit', 'Result limit', 'all', ['all','1','2','5']),
+    bool('showCount', 'Result count'), bool('paginate', 'Load more results'), bool('creatable', 'Create with approval'),
     choice('results', 'Results state', 'ready', ['ready','loading','empty','error']),
     text('description', 'Helper text', ''), text('error', 'Error message', ''),
     choice('popupWidth', 'Popup width', 'trigger', ['trigger','content']),
     choice('placement', 'Placement', 'bottom-start', ['bottom-start','bottom-end','top-start','top-end']),
+    choice('direction', 'Direction', 'ltr', ['ltr','rtl']),
+    choice('popupMinWidth', 'Minimum popup width', 'inherit', ['inherit','240px','320px']),
     choice('maxPopupHeight', 'Maximum popup height', 'inherit', ['inherit','160px','240px','320px'])],
   presets: [
     { label: 'Multiple rich options', values: { multiple: true, grouped: true, rich: true, initial: 'id', labelPlacement: 'floating' } },
     { label: 'Custom text', values: { freeSolo: true, clearable: true, labelPlacement: 'floating' } },
+    { label: 'Advanced list', values: { customRow: true, sort: 'ascending', limit: '2', showCount: true, popupWidth: 'content', popupMinWidth: '320px' } },
+    { label: 'Managed creation', values: { creatable: true, showCount: true } },
     { label: 'Loading', values: { results: 'loading' } },
   ],
   Preview({ config }) {
-    const field = h(Autocomplete, { ...selectionAppearance(config), key: JSON.stringify([config.initial, config.multiple, config.freeSolo]),
-      defaultValue: autocompleteInitial(config), label: label(config, 'Country'), placeholder: config.placeholder,
-      options: config.results === 'empty' ? [] : autocompleteOptions(config), multiple: config.multiple, freeSolo: config.freeSolo,
-      labelPlacement: config.labelPlacement, description: config.description || undefined, error: config.error || undefined,
-      readOnly: config.readOnly, autoHighlight: config.autoHighlight, minSearchLength: Number(config.minSearchLength),
-      ...(config.multiple ? { removeLabel: label => 'Remove ' + label } : {}),
-      ...(config.clearable ? { clearable: true, clearLabel: 'Clear selection' } : {}),
-      ...(config.leadingIcon ? { leading: h(Icon, { icon: userIcon }) } : {}),
-      ...(config.filter === 'all' ? { filterOptions: options => options } : {}),
-      loading: config.results === 'loading', loadingText: 'Loading suggestions', emptyText: 'No matching countries',
-      loadError: config.results === 'error' ? 'Unable to load suggestions' : undefined,
-      popupWidth: config.popupWidth, placement: config.placement,
-      maxPopupHeight: config.maxPopupHeight === 'inherit' ? undefined : config.maxPopupHeight });
-    const overrides = autocompleteTokens(config);
-    return Object.keys(overrides).length ? h(ThemeScope, { tokens: overrides }, field) : field;
+    return h(AutocompletePreview, { key: JSON.stringify([config.initial, config.multiple, config.freeSolo]), config });
   },
   source(config) {
     const options = config.results === 'empty' ? [] : autocompleteOptions(config);
     const initial = autocompleteInitial(config);
+    const managed = config.creatable || config.paginate;
+    const valueType = config.freeSolo ? (config.multiple ? 'readonly AutocompleteFreeValue[]' : 'AutocompleteFreeValue | null') : (config.multiple ? 'readonly string[]' : 'string');
     const props = [attribute('label', label(config, 'Country'), ''), attribute('placeholder', config.placeholder, ''),
-      'options={' + JSON.stringify(options, null, 2) + '}',
+      managed ? 'options={options}' : 'options={' + JSON.stringify(options, null, 2) + '}',
       ...(selectionAttributes(config).filter(prop => !prop.startsWith('defaultValue') && !prop.startsWith('aria-invalid'))),
       attribute('labelPlacement', config.labelPlacement, 'outside'), flag('multiple', config.multiple), flag('freeSolo', config.freeSolo),
       config.multiple ? "removeLabel={label => 'Remove ' + label}" : '',
-      config.initial ? 'defaultValue={' + JSON.stringify(initial) + '}' : '',
+      managed ? 'value={value} onValueChange={setValue}' : config.initial ? 'defaultValue={' + JSON.stringify(initial) + '}' : '',
       flag('readOnly', config.readOnly), flag('clearable', config.clearable), config.clearable ? 'clearLabel="Clear selection"' : '',
       flag('autoHighlight', config.autoHighlight), config.minSearchLength !== '0' ? 'minSearchLength={' + config.minSearchLength + '}' : '',
       config.filter === 'all' ? 'filterOptions={options => options}' : '',
+      config.sort === 'ascending' ? 'sortOptions={(a, b) => a.label.localeCompare(b.label)}' : config.sort === 'descending' ? 'sortOptions={(a, b) => b.label.localeCompare(a.label)}' : '',
+      config.grouped ? 'groupBy={option => option.label[0] ?? ""} renderGroupLabel={group => <strong>{group}</strong>}' : '',
+      config.customRow ? 'renderOption={(option, state) => <Flow direction="inline" gap="sm" align="center"><Avatar name={option.label} decorative size="sm" /><span>{option.label}<small style={{ display: "block" }}>{option.value.toUpperCase()}</small></span>{state.selected && <Icon icon={checkIcon} />}</Flow>}' : '',
+      config.limit !== 'all' ? 'limit={' + config.limit + '}' : '', flag('hideSelectedOptions', config.hideSelectedOptions),
+      Object.keys(autocompleteSlots(config)).length ? 'slotStyles={' + JSON.stringify(autocompleteSlots(config), null, 2) + '}' : '',
+      config.showCount ? 'renderFooter={state => "Showing " + state.shown + " of " + state.matched}' : '',
+      config.paginate ? 'hasMore={!more} loadMoreLabel="Load more countries" onLoadMore={() => setMore(true)}' : '',
+      config.creatable ? 'creatable createLabel={query => \'Create "\' + query + \'"\'} onCreateRequest={setDraft}' : '',
       config.results === 'loading' ? 'loading' : '', config.results === 'loading' ? 'loadingText="Loading suggestions"' : '',
       'emptyText="No matching countries"', config.results === 'error' ? 'loadError="Unable to load suggestions"' : '',
       attribute('description', config.description, ''), attribute('error', config.error, ''),
       attribute('popupWidth', config.popupWidth, 'trigger'), attribute('placement', config.placement, 'bottom-start'),
+      attribute('dir', config.direction, 'ltr'), attribute('minPopupWidth', config.popupMinWidth, 'inherit'),
       attribute('maxPopupHeight', config.maxPopupHeight, 'inherit'), config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : ''];
     const overrides = autocompleteTokens(config);
     const themed = Object.keys(overrides).length > 0;
     const jsx = markup('Autocomplete', props);
-    return snippet([importLine('Autocomplete', 'combobox'), ...(config.leadingIcon ? iconImports('userIcon', 'user') : []),
-      ...(themed ? ["import { ThemeScope } from '@vyrnforge/react';"] : [])],
-      themed ? markup('ThemeScope', ['tokens={' + JSON.stringify(overrides, null, 2) + '}'], jsx) : jsx);
+    const imports = [importLine('Autocomplete' + (managed && config.freeSolo ? ', type AutocompleteFreeValue' : ''), 'combobox'),
+      ...(config.leadingIcon ? iconImports('userIcon', 'user') : []),
+      ...(config.customRow ? [importLine('Flow', 'layout'), importLine('Avatar', 'avatar'), ...iconImports('checkIcon', 'check')] : []),
+      ...(themed ? ["import { ThemeScope } from '@vyrnforge/react';"] : [])];
+    const field = themed ? markup('ThemeScope', ['tokens={' + JSON.stringify(overrides, null, 2) + '}'], jsx) : jsx;
+    if (!managed) return snippet(imports, field);
+    imports.push("import { useState } from 'react';");
+    const setup = [
+      'const [value, setValue] = useState<' + valueType + '>(' + JSON.stringify(initial) + ');',
+      ...(config.paginate ? ['const [more, setMore] = useState(false);'] : []),
+      ...(config.creatable ? ['const [added, setAdded] = useState<{ value: string; label: string }[]>([]);', 'const [draft, setDraft] = useState<string | null>(null);'] : []),
+      'const options = [...' + JSON.stringify(options) + (config.paginate ? ', ...(more ? ' + JSON.stringify(extraAutocompleteOptions) + ' : [])' : '') + (config.creatable ? ', ...added' : '') + '];',
+    ];
+    if (!config.creatable) return snippet(imports, field, { setup });
+    imports.push(importLine('DialogRoot, DialogHeader, DialogTitle, DialogBody, DialogFooter', 'dialog'), importLine('TextField', 'text-field'), importLine('Button', 'button'));
+    setup.push('function approve() {', '  const name = draft?.trim();', '  if (!name || options.some(option => option.label.toLowerCase() === name.toLowerCase())) return;',
+      '  const value = "custom:" + name;', '  setAdded(old => [...old, { value, label: name }]);',
+      '  const selected = ' + (config.freeSolo ? '{ kind: "option" as const, value }' : 'value') + ';',
+      '  setValue(' + (config.multiple ? 'old => [...old, selected]' : 'selected') + ');', '  setDraft(null);', '}');
+    const dialog = '<DialogRoot open={draft !== null} onOpenChange={open => { if (!open) setDraft(null); }}>\n' +
+      '  <DialogHeader><DialogTitle>Create country</DialogTitle></DialogHeader>\n' +
+      '  <DialogBody><TextField label="New country name" value={draft ?? ""} onChange={e => setDraft(e.currentTarget.value)} /></DialogBody>\n' +
+      '  <DialogFooter><Button type="button" variant="secondary" onClick={() => setDraft(null)}>Cancel</Button><Button type="button" onClick={approve} disabled={!draft?.trim() || options.some(option => option.label.toLowerCase() === draft?.trim().toLowerCase())}>Approve and create</Button></DialogFooter>\n</DialogRoot>';
+    return snippet(imports, '<>\n' + indent(field, 2) + '\n' + indent(dialog, 2) + '\n</>', { setup });
   },
 };
 
