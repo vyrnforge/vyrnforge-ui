@@ -1,0 +1,14 @@
+{
+  "id": "switch/presentation",
+  "title": "Sizes, shape and artwork",
+  "description": "Native checkbox-backed Switch with an independent interaction target and decorative parts.",
+  "defaultFramework": "native-web",
+  "frameworks": {
+    "native-web": {
+      "label": "Native Web",
+      "language": "html",
+      "source": "native-web.html"
+    }
+  },
+  "documentationSection": "Enhanced presentation"
+}
