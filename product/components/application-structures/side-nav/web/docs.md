@@ -9,3 +9,15 @@ Use `data-vf-side-nav-group-label` on an authored heading appropriate to the sur
 In Angular, an anchor using only this Web hook can bind `[attr.aria-current]` directly. An anchor carrying the Angular `vfSideNavLink` directive instead uses its `[aria-current]` input alias when supplying a dynamic authored value; see the Angular adaptation.
 
 The logical current-page indicator reserves equal inline-start space on all links, so changes in current state do not shift the leading artwork or the start of the label. Current state changes paint and emphasis, not border width. Native direction and forced-color behavior remain supported.
+
+## Native presentation and composition
+
+Use `data-vf-size="sm|lg"` on the navigation root for compact or larger items (omitting it retains the standard control-height default). Use `data-vf-variant="subtle|outlined|minimal|filled"` to choose current-page presentation. The default is subtle. These attributes affect appearance, not semantics.
+
+Place decorative artwork in `data-vf-side-nav-leading` (hide it from assistive technology when the label already names the destination), text in `data-vf-side-nav-label`, and supplementary information in `data-vf-side-nav-trailing`. Keep interactive actions outside anchors. Use an authored `details[data-vf-side-nav-branch]` with a native `summary` and nested list for independent expansion. A parent destination and its disclosure must be separate controls. No additional keyboard model is imposed on ordinary links.
+
+For a flat horizontal list, put `data-vf-orientation="horizontal"` on the root and a direct `data-vf-side-nav-list` child. Links remain native tab stops and wrap. This is not an ARIA menubar. A complete responsive drawer or overflow disclosure is a separate composition.
+
+Theme overrides use the shared theme catalog. The admitted navigation roles are item height (minimum), radius, inline padding, gap, font size, icon size, nested indent, current indicator width/color and current background/foreground. Native CSS authoring uses the corresponding `--vf-navigation-*` variables. Existing React theme authoring maps them through the `navigation` token group; this is not a new React component API. Supply contrasting paint values for each appearance. The library falls back to existing system tokens when overrides are absent.
+
+The native example demonstrates grouped destinations and disclosure. Collapsed-rail interaction, controlled branch APIs, overflow and full shell integration are subsequent evidence-gated work.
