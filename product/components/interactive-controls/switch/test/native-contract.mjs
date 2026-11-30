@@ -4,6 +4,37 @@ export default {
   angular: '<label for="control">Enabled</label><input id="control" name="enabled" vfSwitch>', props: { name: 'enabled' }, reducedMotion: true,
   semantics: { tag: 'INPUT', type: 'checkbox', role: 'switch' },
   async assertBrowser({ page, control, expect }) {
+    // Exercise the CSS-only enhanced native presentation through the same
+    // canonical Web stylesheet loaded by every existing native-control port.
+    await page.locator('#form').evaluate((form) => {
+      const host = document.createElement('span');
+      host.setAttribute('data-vf-switch-presentation', '');
+      host.setAttribute('data-vf-size', 'sm');
+      host.setAttribute('data-vf-shape', 'rounded');
+      host.setAttribute('data-vf-variant', 'outlined');
+      host.innerHTML = '<input id="enhanced-switch" name="enhanced" type="checkbox" role="switch" data-vf-switch aria-label="Enhanced setting"><span data-vf-switch-track aria-hidden="true"><span data-vf-switch-thumb><span data-vf-switch-checked>✓</span><span data-vf-switch-unchecked>×</span></span></span>';
+      form.append(host);
+    });
+    const enhanced = page.locator('#enhanced-switch');
+    const track = page.locator('[data-vf-switch-track]');
+    const thumb = page.locator('[data-vf-switch-thumb]');
+    const targetBox = await enhanced.boundingBox();
+    const trackBox = await track.boundingBox();
+    expect(targetBox?.height ?? 0).toBeGreaterThanOrEqual(24);
+    expect(targetBox?.height ?? 0).toBeGreaterThan(trackBox?.height ?? 0);
+    expect(await enhanced.isChecked()).toBe(false);
+    await enhanced.focus();
+    await enhanced.press('Space');
+    expect(await enhanced.isChecked()).toBe(true);
+    expect(await page.locator('#form').evaluate(form => new FormData(form).get('enhanced'))).toBe('on');
+    await expect.poll(() => thumb.evaluate(element => new DOMMatrix(getComputedStyle(element).transform).m41)).toBeGreaterThan(0);
+    await page.locator('html').evaluate(html => { html.dir = 'rtl'; });
+    await expect.poll(() => thumb.evaluate(element => new DOMMatrix(getComputedStyle(element).transform).m41)).toBeLessThan(0);
+    await page.locator('#form').evaluate(form => form.reset());
+    expect(await enhanced.isChecked()).toBe(false);
+    await page.locator('html').evaluate(html => { html.dir = 'ltr'; });
+    await enhanced.evaluate(input => input.parentElement.remove());
+
     const box = await control.boundingBox();
     expect(box?.width ?? 0).toBeGreaterThanOrEqual(24);
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(24);
