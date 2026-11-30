@@ -350,6 +350,7 @@ test('options-based React autocomplete keeps editable focus, real label, committ
   page,
 }, testInfo) => {
   test.skip(port !== 'react', 'React convenience API.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await load(page);
   const input = page.getByRole('combobox', { name: 'Country autocomplete', exact: true });
   const form = page.locator('#autocomplete-form');
@@ -373,6 +374,7 @@ test('options-based React autocomplete keeps editable focus, real label, committ
   await page.getByRole('button', { name: 'Show countries' }).click();
   const popup = page.locator('#country-auto-listbox');
   await expect(popup).toBeVisible();
+  await expect(popup).toHaveCSS('opacity', '1');
   const width = await popup.evaluate((element) => element.getBoundingClientRect().width);
   const editorWidth = await input.evaluate(
     (element) => element.closest('[data-vf-text-field-control]').getBoundingClientRect().width,
@@ -390,6 +392,7 @@ test('options-based React autocomplete keeps editable focus, real label, committ
 
 test('multiple React autocomplete commits independent tags and submits repeated values', async ({ page }, testInfo) => {
   test.skip(port !== 'react', 'React convenience API.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await load(page);
   const input = page.getByRole('combobox', { name: 'Technology autocomplete', exact: true });
   await input.fill('Vue');
