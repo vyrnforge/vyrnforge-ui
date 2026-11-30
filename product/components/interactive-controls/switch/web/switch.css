@@ -155,11 +155,6 @@
     overflow-wrap: anywhere;
   }
 
-  :where([data-vf-switch-presentation] > input[aria-busy="true"] + [data-vf-switch-track] [data-vf-switch-checked],
-         [data-vf-switch-presentation] > input[aria-busy="true"] + [data-vf-switch-track] [data-vf-switch-unchecked]) {
-    display: none;
-  }
-
   :where([data-vf-switch-loading]) {
     display: none;
     inline-size: min(65%, var(--vf-loading-indicator-size, 0.75rem));
@@ -173,17 +168,37 @@
 
   :where(input[aria-busy="true"]:not(:disabled) + [data-vf-switch-track] [data-vf-switch-loading]) { display: block; }
 
+  /* Artwork is decoration, not inline text: remove the SVG baseline offset
+     and keep intrinsic artwork dimensions from expanding the painted slot. */
+  :where([data-vf-switch-thumb], [data-vf-switch-track-artwork]) {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
   :where([data-vf-switch-thumb] > *, [data-vf-switch-track-artwork] > *) {
     max-inline-size: 100%;
     max-block-size: 100%;
     font-size: var(--vf-switch-artwork-size, 0.75rem);
   }
 
+  :where([data-vf-switch-thumb], [data-vf-switch-track-artwork])
+    > :where([data-vf-switch-checked], [data-vf-switch-unchecked]):not(:where([data-vf-switch-track-label])) {
+    display: grid;
+    place-items: center;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+    line-height: 1;
+  }
+
   :where([data-vf-switch-thumb] svg, [data-vf-switch-track-artwork] svg) {
-    inline-size: var(--vf-switch-artwork-size, 0.75rem);
-    block-size: var(--vf-switch-artwork-size, 0.75rem);
+    display: block;
+    inline-size: min(100%, var(--vf-switch-artwork-size, 0.75rem));
+    block-size: min(100%, var(--vf-switch-artwork-size, 0.75rem));
     max-inline-size: 100%;
     max-block-size: 100%;
+    vertical-align: middle;
   }
 
   :where([data-vf-switch-track-label]) {
@@ -211,7 +226,9 @@
     color: var(--vf-switch-checked-thumb-color, var(--_vf-switch-accent-foreground));
   }
 
-  :where(input:not(:checked) + [data-vf-switch-track] [data-vf-switch-checked], input:checked + [data-vf-switch-track] [data-vf-switch-unchecked]) {
+  :where(input:not(:checked) + [data-vf-switch-track] [data-vf-switch-checked], input:checked + [data-vf-switch-track] [data-vf-switch-unchecked],
+         input[aria-busy="true"] + [data-vf-switch-track] [data-vf-switch-checked],
+         input[aria-busy="true"] + [data-vf-switch-track] [data-vf-switch-unchecked]) {
     display: none;
   }
 

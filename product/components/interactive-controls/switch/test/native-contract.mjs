@@ -12,7 +12,7 @@ export default {
       host.setAttribute('data-vf-size', 'sm');
       host.setAttribute('data-vf-shape', 'rounded');
       host.setAttribute('data-vf-variant', 'outlined');
-      host.innerHTML = '<input id="enhanced-switch" name="enhanced" type="checkbox" role="switch" data-vf-switch aria-label="Enhanced setting"><span data-vf-switch-track aria-hidden="true"><span data-vf-switch-thumb><span data-vf-switch-checked>✓</span><span data-vf-switch-unchecked>×</span></span></span>';
+      host.innerHTML = '<input id="enhanced-switch" name="enhanced" type="checkbox" role="switch" data-vf-switch aria-label="Enhanced setting"><span data-vf-switch-track aria-hidden="true"><span data-vf-switch-thumb><span data-vf-switch-checked><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor"/></svg></span><span data-vf-switch-unchecked><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor"/></svg></span></span><span data-vf-switch-track-artwork><span data-vf-switch-checked><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></span><span data-vf-switch-unchecked><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></span></span></span>';
       form.append(host);
     });
     const enhanced = page.locator('#enhanced-switch');
@@ -23,7 +23,20 @@ export default {
     const trackBox = await track.boundingBox();
     expect(targetBox?.height ?? 0).toBeGreaterThanOrEqual(24);
     expect(targetBox?.height ?? 0).toBeGreaterThan(trackBox?.height ?? 0);
+    const assertArtworkCentered = async () => {
+      for (const slot of [thumb, track.locator('[data-vf-switch-track-artwork]')]) {
+        const icon = slot.locator('svg:visible');
+        await expect(icon).toHaveCount(1);
+        await expect.poll(async () => {
+          const b = await slot.boundingBox();
+          const i = await icon.boundingBox();
+          if (!b || !i) return Infinity;
+          return Math.max(Math.abs(b.x + b.width / 2 - i.x - i.width / 2), Math.abs(b.y + b.height / 2 - i.y - i.height / 2));
+        }).toBeLessThanOrEqual(0.5);
+      }
+    };
     expect(await enhanced.isChecked()).toBe(false);
+    await assertArtworkCentered();
     await enhanced.focus();
     await enhanced.press('Space');
     expect(await enhanced.isChecked()).toBe(true);
@@ -31,6 +44,7 @@ export default {
     await expect.poll(() => thumb.evaluate(element => new DOMMatrix(getComputedStyle(element).transform).m41)).toBeGreaterThan(0);
     await page.locator('html').evaluate(html => { html.dir = 'rtl'; });
     await expect.poll(() => thumb.evaluate(element => new DOMMatrix(getComputedStyle(element).transform).m41)).toBeLessThan(0);
+    await assertArtworkCentered();
     await page.locator('#form').evaluate(form => form.reset());
     expect(await enhanced.isChecked()).toBe(false);
     await page.locator('html').evaluate(html => { html.dir = 'ltr'; });
@@ -43,6 +57,7 @@ export default {
     const tall = await track.boundingBox();
     const dot = await thumb.boundingBox();
     expect(Math.abs((tall.y + tall.height / 2) - (dot.y + dot.height / 2))).toBeLessThanOrEqual(1);
+    await assertArtworkCentered();
     await enhanced.evaluate(input => input.parentElement.remove());
 
     const box = await control.boundingBox();
