@@ -40,11 +40,14 @@ export type SideNavBranchProps = DisclosureRootProps;
 export type SideNavBranchTriggerProps = DisclosureTriggerProps;
 export type SideNavBranchContentProps = DisclosurePanelProps;
 export const SideNavBranch = forwardRef<HTMLDivElement, SideNavBranchProps>(function SideNavBranch(props, ref) {
-  return createElement(DisclosureRoot, { ...props, ref, 'data-vf-side-nav-branch': '' });
+  const partProps = { ...props, ref, 'data-vf-side-nav-branch': '' };
+  return createElement(DisclosureRoot, partProps);
 });
 export const SideNavBranchTrigger = forwardRef<HTMLButtonElement, SideNavBranchTriggerProps>(function SideNavBranchTrigger(props, ref) {
-  return createElement(DisclosureTrigger, { ...props, ref, 'data-vf-side-nav-branch-trigger': '' });
+  const partProps = { ...props, ref, 'data-vf-side-nav-branch-trigger': '' };
+  return createElement(DisclosureTrigger, partProps);
 });
 export const SideNavBranchContent = forwardRef<HTMLDivElement, SideNavBranchContentProps>(function SideNavBranchContent(props, ref) {
-  return createElement(DisclosurePanel, { ...props, ref, 'data-vf-side-nav-branch-content': '' });
+  const partProps = { ...props, ref, 'data-vf-side-nav-branch-content': '' };
+  return createElement(DisclosurePanel, partProps);
 });
