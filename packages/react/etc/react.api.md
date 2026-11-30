@@ -5681,6 +5681,19 @@ export const tokens: Readonly<{
         loadingEasing: `var(--vf-${string})`;
         standardEasing: `var(--vf-${string})`;
     }>;
+    navigation: Readonly<{
+        itemHeight: `var(--vf-${string})`;
+        itemRadius: `var(--vf-${string})`;
+        itemPaddingInline: `var(--vf-${string})`;
+        itemGap: `var(--vf-${string})`;
+        fontSize: `var(--vf-${string})`;
+        iconSize: `var(--vf-${string})`;
+        nestedIndent: `var(--vf-${string})`;
+        currentIndicatorWidth: `var(--vf-${string})`;
+        currentIndicatorColor: `var(--vf-${string})`;
+        currentBackground: `var(--vf-${string})`;
+        currentForeground: `var(--vf-${string})`;
+    }>;
     appShell: Readonly<{
         maxInlineSize: `var(--vf-${string})`;
         navigationInlineSize: `var(--vf-${string})`;
