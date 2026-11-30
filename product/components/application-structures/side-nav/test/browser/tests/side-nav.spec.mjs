@@ -245,3 +245,28 @@ test('native icon rail retains accessible labels, destinations and focus when ex
   await nav.screenshot({ path });
   await testInfo.attach('native-expanded-destinations', { path, contentType: 'image/png' });
 });
+
+test('React branch convenience delegates open state and rejected intent to Disclosure', async ({ page }) => {
+  test.skip(port !== 'react', 'React-specific public convenience surface');
+  await page.goto('/components/side-nav/react.html');
+  const nav = page.getByRole('navigation', { name: 'Disclosure navigation' });
+  const trigger = nav.getByRole('button', { name: 'Expand workspaces' });
+  const controlled = nav.getByRole('button', { name: 'Controlled closed branch' });
+  const destination = nav.getByRole('link', { name: 'Workspace destination' });
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(destination).toBeHidden();
+  await trigger.focus();
+  await page.keyboard.press('Space');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Tab');
+  await expect(destination).toBeFocused();
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(destination).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await controlled.click();
+  await expect(controlled).toHaveAttribute('aria-expanded', 'false');
+  await expect(nav.getByRole('link', { name: 'Rejected destination' })).toBeHidden();
+  await expect(controlled).toBeFocused();
+  await expectNoAxeViolations(page);
+});
