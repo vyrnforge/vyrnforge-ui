@@ -761,11 +761,10 @@ function AutocompleteGroup({ label, children, visual, groupStyle, labelStyle }: 
   label: string; children?: ReactNode; visual?: ReactNode;
   groupStyle?: AutocompleteSlotStyle | undefined; labelStyle?: AutocompleteSlotStyle | undefined;
 }) {
-  const id = useId();
   return createElement(
     'div',
-    { role: 'group', 'aria-labelledby': id, 'aria-label': label, 'data-vf-combobox-group': '', ...groupStyle },
-    createElement('div', { id, 'data-vf-combobox-group-label': '', ...labelStyle }, visual ?? label),
+    { role: 'group', 'aria-label': label, 'data-vf-combobox-group': '', ...groupStyle },
+    createElement('div', { 'data-vf-combobox-group-label': '', ...labelStyle }, visual ?? label),
     children,
   );
 }
@@ -798,7 +797,7 @@ function AutocompleteField<TOption>(props: AutocompleteProps<TOption>) {
   const eligible = filtered.filter(option => !props.hideSelectedOptions || !selectedKeys.has(optionValue(option, props)));
   const sortOptions = props.sortOptions;
   const sorted = sortOptions ? [...eligible].sort((left, right) => sortOptions(left, right, filterQuery)) : eligible;
-  const max = props.limit === undefined ? sorted.length : Math.max(0, Math.floor(props.limit));
+  const max = props.limit === undefined || !Number.isFinite(props.limit) ? sorted.length : Math.max(0, Math.floor(props.limit));
   const visible = sorted.slice(0, max);
   const resultState: AutocompleteResultState = {
     query: filterQuery, shown: visible.length, matched: sorted.length, total: all.length, hasMore: !!props.hasMore,
@@ -937,7 +936,11 @@ function AutocompleteField<TOption>(props: AutocompleteProps<TOption>) {
       type: 'button', ref: context.footerRef, disabled: props.loadingMore,
       'data-vf-combobox-load-more': '',
       onMouseDown(event) { if (event.button === 0) event.preventDefault(); },
-      onClick() { if (!inputUnavailable(context.anchorRef.current)) props.onLoadMore?.(filterQuery); },
+      onClick() {
+        if (inputUnavailable(context.anchorRef.current)) return;
+        context.focusInput();
+        props.onLoadMore?.(filterQuery);
+      },
     }, props.loadMoreLabel) : null) : null;
   const action = (label: string | undefined, icon: ReactNode, onClick: () => void, key: string, tabIndex?: number) =>
     createElement(
