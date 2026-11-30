@@ -299,7 +299,7 @@ export type AutocompleteProps<TOption> = TextFieldAppearanceProps & {
     getOptionLabel?(option: TOption): string;
     getOptionDisabled?(option: TOption): boolean;
     filterOptions?(options: readonly TOption[], query: string): readonly TOption[];
-    renderOption?(option: TOption): ReactNode;
+    renderOption?(option: TOption, state: AutocompleteOptionState): ReactNode;
     getSelectedLabel?(value: AutocompleteKey<TOption>): string;
     renderValue?(option: TOption): ReactNode;
     locale?: string;
