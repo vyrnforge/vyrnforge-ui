@@ -331,6 +331,12 @@
     border-color: var(--vf-color-danger-border);
   }
 
+  :where(input[data-vf-switch][aria-readonly="true"]:not(:disabled):not([data-vf-switch-presentation] > input),
+         [data-vf-switch-presentation] > input[aria-readonly="true"]:not(:disabled) + [data-vf-switch-track]) {
+    border-style: dashed;
+    cursor: default;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     :where([data-vf-switch-loading]) { animation: none; }
 
@@ -342,6 +348,12 @@
 
   @media (forced-colors: active) {
     :where([data-vf-switch-thumb] > *, [data-vf-switch-track-artwork]) { display: none; }
+    :where(input[aria-busy="true"]:not(:disabled) + [data-vf-switch-track] [data-vf-switch-loading]) {
+      display: block;
+      animation: none;
+      color: Canvas;
+    }
+    :where(input[aria-busy="true"]:checked:not(:disabled) + [data-vf-switch-track] [data-vf-switch-loading]) { color: Highlight; }
     :where([data-vf-switch-thumb]) { box-shadow: none; }
 
     :where(input[data-vf-switch]:not([data-vf-switch-presentation] > input)),
