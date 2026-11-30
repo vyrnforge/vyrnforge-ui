@@ -41,7 +41,7 @@ async function renderedBoundaryEvidence(page) {
       surfaceBorder: formStyle.borderTopColor,
       nativeSelectBorder: getComputedStyle(selectElement).borderTopColor,
       secondaryBorder: getComputedStyle(secondaryElement).borderTopColor,
-      switchBorder: getComputedStyle(switchElement).borderTopColor,
+      switchBorder: getComputedStyle(switchElement.nextElementSibling).borderTopColor,
     };
   });
 }
@@ -85,7 +85,10 @@ test.describe('STD-02 required control boundaries', () => {
     await secondary.focus();
     await expect(secondary).toHaveCSS('outline-width', '2px');
     await switchControl.focus();
-    await expect(switchControl).toHaveCSS('outline-width', '2px');
+    await expect(switchControl).toBeFocused();
+    const track = switchControl.locator('xpath=following-sibling::*[@data-vf-switch-track]');
+    await expect(track).toHaveCSS('outline-width', '2px');
+    await expect(track).toHaveCSS('outline-style', 'solid');
 
     await form.evaluate((element) => element.style.setProperty('--vf-color-border-required', '#3f3f46'));
     await expect(secondary).toHaveCSS('border-color', 'rgb(63, 63, 70)');
@@ -95,6 +98,6 @@ test.describe('STD-02 required control boundaries', () => {
     expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
     await expect(secondary).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
     await expect(nativeSelect).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
-    await expect(switchControl).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
+    await expect(track).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
   });
 });
