@@ -18,7 +18,7 @@ export const foundationEntries = Object.entries(catalog).filter(([, entry]) => !
 
 function componentValueType(id) {
   if (id === 'fab-font-family') return 'font-family';
-  if (id === 'fab-font-weight') return 'font-weight';
+  if (/(?:^|-)font-weight$/.test(id)) return 'font-weight';
   if (id === 'fab-shadow' || id === 'switch-thumb-shadow') return 'shadow';
   if (/letter-spacing$/.test(id)) return 'letter-spacing';
   if (/duration$/.test(id)) return 'duration';
