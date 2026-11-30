@@ -16,7 +16,7 @@ import { Segment, Picker, PreviewScene } from './react-theme-studio.mjs';
 import { presets, modes, defaultDraft, validSlug, validHex, permittedValue, permittedHint, historyReducer, importLegacyDraft, parseDraft, serializeDraft, draftSchema } from './theme-studio-model.mjs';
 
 const categories = [['colors','Colors'],['typography','Typography'],['spacing','Spacing'],['sizing','Sizing & density'],['shape','Shape & borders'],['elevation','Elevation'],['motion','Motion'],['components','Components']];
-const componentGroups = { FAB: ['fab','control','radius','fontSize','fontWeight','shadow','motion','space'], Button: ['control','radius','fontWeight','fontSize','motion'], Checkbox: ['space','motion'], Radio: ['space','motion'], Input: ['input','editor','control'], Textarea: ['textarea','editor','control'], TextField: ['textField','editor','control'], NumberField: ['textField','editor','control'], NativeSelect: ['editor','control'], Select: ['editor','textField','control','space'], Slider: ['slider','control'], Rating: ['rating'], Tooltip: ['tooltip','shadow'], Progress: ['progress'], Skeleton: ['skeleton'], Loading: ['loading','motion'] };
+const componentGroups = { FAB: ['fab','control','radius','fontSize','fontWeight','shadow','motion','space'], Button: ['control','radius','fontWeight','fontSize','motion'], Checkbox: ['space','motion'], Radio: ['space','motion'], Switch: ['switch','control','motion','space'], Input: ['input','editor','control'], Textarea: ['textarea','editor','control'], TextField: ['textField','editor','control'], NumberField: ['textField','editor','control'], NativeSelect: ['editor','control'], Select: ['editor','textField','control','space'], Slider: ['slider','control'], Rating: ['rating'], Tooltip: ['tooltip','shadow'], Progress: ['progress'], Skeleton: ['skeleton'], Loading: ['loading','motion'] };
 const groups = ['All', 'Accent', 'Surfaces', 'Text', 'Borders', 'Feedback', 'Danger', 'Focus', 'Disabled'];
 const groupFor = (role) => (role.startsWith('accent') || role === 'onAccent') ? 'Accent' :
   role.startsWith('surface') ? 'Surfaces' : ['text', 'muted', 'subtle'].includes(role) ? 'Text' :
@@ -121,6 +121,7 @@ export function ThemeBuilder({ links }) {
     if (component === 'Checkbox' || component === 'Radio') return ['space-xs','space-lg','control-motion-duration','motion-easing-standard'].includes(id);
     if (component === 'FAB' && entry.group === 'control') return !id.startsWith('control-height-');
     if (component === 'Tooltip' && entry.group === 'shadow') return id === 'shadow-sm';
+    if (component === 'Switch' && entry.group === 'control') return ['control-height-sm','control-height-md','control-height-lg','control-radius'].includes(id);
     if (component === 'Slider' && entry.group === 'control') return ['control-height-sm','control-height-md','control-height-lg','control-font-family'].includes(id);
     return true;
   });
