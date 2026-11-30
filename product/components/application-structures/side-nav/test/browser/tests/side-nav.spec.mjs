@@ -270,3 +270,24 @@ test('React branch convenience delegates open state and rejected intent to Discl
   await expect(controlled).toBeFocused();
   await expectNoAxeViolations(page);
 });
+
+test('native horizontal navigation wraps and exposes explicitly grouped overflow by keyboard', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Native Web horizontal and overflow composition');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/components/side-nav/web.html');
+  const nav = page.getByRole('navigation', { name: 'Website navigation' });
+  const more = nav.locator('summary');
+  const resources = nav.getByRole('link', { name: 'Resources' });
+  await expect(nav.locator(':scope > ul')).toHaveCSS('flex-wrap', 'wrap');
+  await more.focus();
+  await page.keyboard.press('Enter');
+  await expect(resources).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(resources).toBeFocused();
+  expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await resources.press('Enter');
+  await expect(page).toHaveURL(/#website-resources$/);
+  const path = testInfo.outputPath('native-horizontal-overflow.png');
+  await nav.screenshot({ path });
+  await testInfo.attach('native-horizontal-overflow', { path, contentType: 'image/png' });
+});
