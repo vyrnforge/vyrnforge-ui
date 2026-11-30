@@ -372,7 +372,7 @@ test('options-based React autocomplete keeps editable focus, real label, committ
   await page.getByRole('button', { name: 'After', exact: true }).focus();
   await expect(input).toHaveValue('Singapore');
   await page.getByRole('button', { name: 'Show countries' }).click();
-  const popup = page.locator('#country-auto-listbox');
+  const popup = page.locator('#country-auto-popup');
   await expect(popup).toBeVisible();
   await expect(popup).toHaveCSS('opacity', '1');
   const width = await popup.evaluate((element) => element.getBoundingClientRect().width);
@@ -432,7 +432,7 @@ test('React Autocomplete opens on the first editor click and reopens while focus
   await load(page);
   const input = page.getByRole('combobox', { name: 'Country autocomplete', exact: true });
   const arrow = page.getByRole('button', { name: 'Show countries', exact: true });
-  const popup = page.locator('#country-auto-listbox');
+  const popup = page.locator('#country-auto-popup');
   await input.click();
   await expect(popup).toBeVisible();
   await expect(input).toBeFocused();
@@ -466,7 +466,7 @@ test.describe('React Autocomplete touch activation', () => {
     await load(page);
     const input = page.getByRole('combobox', { name: 'Country autocomplete', exact: true });
     const arrow = page.getByRole('button', { name: 'Show countries', exact: true });
-    const popup = page.locator('#country-auto-listbox');
+    const popup = page.locator('#country-auto-popup');
     await arrow.tap();
     await expect(popup).toBeVisible();
     await arrow.tap();
@@ -479,4 +479,78 @@ test.describe('React Autocomplete touch activation', () => {
     await input.tap();
     await expect(popup).toBeVisible();
   });
+});
+
+
+test('advanced Autocomplete limits mounted custom options and exposes state, groups and footer', async ({ page }) => {
+  test.skip(port !== 'react', 'React convenience API.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await load(page);
+  const input = page.getByRole('combobox', { name: 'Advanced autocomplete' });
+  const listbox = page.locator('#advanced-auto-listbox');
+  const popup = page.locator('#advanced-auto-popup');
+  await input.click();
+  await expect(listbox.getByRole('option')).toHaveCount(2);
+  await expect(listbox.getByRole('option').first()).toHaveText('Alpha');
+  await expect(listbox.getByRole('option').last()).toHaveText('Beta');
+  await expect(listbox.locator('[data-custom-heading]')).toHaveCount(2);
+  await expect(popup).toHaveCSS('border-radius', '12px');
+  await expect(listbox.locator('.advanced-row')).toHaveCount(2);
+  await expect(popup.getByRole('status')).toHaveText('Showing 2 of 5');
+  await input.press('ArrowDown');
+  await expect(listbox.locator('[data-highlighted="true"]')).toHaveText('Alpha');
+  await input.press('Tab');
+  await expect(popup.getByRole('button', { name: 'Load additional options' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-more-requested', 'true');
+  await expect(popup.getByRole('button', { name: 'Load additional options' })).toHaveCount(0);
+});
+
+test('creation is a request; only accepted application records become selection', async ({ page }) => {
+  test.skip(port !== 'react', 'React convenience API.');
+  await load(page);
+  const input = page.getByRole('combobox', { name: 'Advanced autocomplete' });
+  await input.fill('Nova');
+  const create = page.getByRole('option', { name: 'Create "Nova"' });
+  await expect(create).toBeVisible();
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect(page.locator('#create-draft')).toHaveText('Nova');
+  await expect(input).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('button', { name: 'Reject new value' }).click();
+  await expect(input).toHaveValue('');
+  await input.fill('Nova');
+  await create.click();
+  await page.getByRole('button', { name: 'Approve new value' }).click();
+  await expect(input).toHaveValue('Nova');
+  await input.click();
+  await expect(create).toHaveCount(0);
+});
+
+test('start and end align logical edges of a wider popup in LTR and RTL', async ({ page }) => {
+  test.skip(port !== 'react', 'React convenience API.');
+  await page.setViewportSize({ width: 1440, height: 1400 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await load(page);
+  const input = page.getByRole('combobox', { name: 'Advanced autocomplete' });
+  const popup = page.locator('#advanced-auto-popup');
+  async function aligned(edge) {
+    await input.click();
+    await expect(popup).toBeVisible();
+    const surface = await input.evaluate(node => {
+      const editor = node.closest('[data-vf-text-field-control]').getBoundingClientRect();
+      const popup = document.getElementById('advanced-auto-popup').getBoundingClientRect();
+      return { left: Math.abs(editor.left - popup.left), right: Math.abs(editor.right - popup.right), wider: popup.width > editor.width };
+    });
+    expect(surface.wider).toBe(true);
+    expect(surface[edge]).toBeLessThan(3);
+    await input.press('Escape');
+  }
+  await aligned('left');
+  await page.getByRole('button', { name: 'Align end' }).click();
+  await aligned('right');
+  await page.getByRole('button', { name: 'Direction RTL' }).click();
+  await aligned('left');
+  await page.getByRole('button', { name: 'Align start' }).click();
+  await aligned('right');
 });
