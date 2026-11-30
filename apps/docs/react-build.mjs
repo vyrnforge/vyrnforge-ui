@@ -288,6 +288,13 @@ const fieldUnits = await Promise.all(fieldIds.map(async id => {
       !unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) throw new Error('Missing React field owner: ' + id);
   return { ...unit, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
 }));
+const navigationIds = ['side-nav', 'pagination'];
+const navigationUnits = await Promise.all(navigationIds.map(async id => {
+  const unit = reactModel.componentCatalog.find(entry => entry.id === id);
+  if (!unit?.apiAvailable || !unit.showcaseAvailable || !unit.frameworkContent || !unit.examples.length ||
+      !unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) throw new Error('Missing React navigation owner: ' + id);
+  return { ...unit, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
+}));
 const feedbackPatternIds = ['banner', 'empty-state', 'inline-feedback', 'feedback-composition'];
 const feedbackUnits = await Promise.all(feedbackIds.map(async id => {
   const unit = reactModel.componentCatalog.find(entry => entry.id === id);
@@ -419,7 +426,7 @@ const shellStyles = documentationShellStyleSpecifiers.map((specifier) =>
   resolvePublicWebStyleAsset(webModel.packageManifest, specifier).assetPath);
 // Playground CSS belongs to React guide pages only. Bundle relative public CSS imports
 // so an iframe or Native Web inline theme clone never resolves them against a document URL.
-const playgroundViews = new Set(['guide', 'selection-checkbox', 'selection-radio', 'selection-switch', 'selection-slider', 'selection-rating', 'avatar', 'badge', 'chip', 'toggle', 'divider', 'list', 'loading', 'backdrop', ...fieldIds, ...feedbackIds]);
+const playgroundViews = new Set(['guide', 'selection-checkbox', 'selection-radio', 'selection-switch', 'selection-slider', 'selection-rating', 'avatar', 'badge', 'chip', 'toggle', 'divider', 'list', 'loading', 'backdrop', ...fieldIds, ...feedbackIds, ...navigationIds]);
 const playgroundStyles = ['checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', ...fieldIds, ...feedbackIds];
 const playgroundStyleAsset = '/assets/react-playground.css';
 // The Color studio alone needs these public controls; other docs pages do not
@@ -537,7 +544,7 @@ function linksFor(route) {
       api: relative(dir, react + list.apiRoute, true),
       exampleBase: relative(dir, react + 'examples/list/', true),
     },
-    ...Object.fromEntries([...fieldUnits, ...feedbackUnits, ...feedbackPatterns].map(unit => [unit.id, {
+    ...Object.fromEntries([...fieldUnits, ...feedbackUnits, ...feedbackPatterns, ...navigationUnits].map(unit => [unit.id, {
       guide: relative(dir, react + unit.showcaseRoute, true),
       api: unit.apiRoute ? relative(dir, react + unit.apiRoute, true) : null,
       exampleBase: relative(dir, react + 'examples/' + unit.id + '/', true),
@@ -749,7 +756,7 @@ for (const example of listExamples) {
 }
 
 
-for (const example of [...badgeExamples, ...chipExamples, ...loading.examples, ...backdrop.examples, ...fieldUnits.flatMap(unit => unit.examples), ...feedbackUnits.flatMap(unit => unit.examples), ...feedbackPatterns.flatMap(unit => unit.examples)]) {
+for (const example of [...badgeExamples, ...chipExamples, ...loading.examples, ...backdrop.examples, ...fieldUnits.flatMap(unit => unit.examples), ...feedbackUnits.flatMap(unit => unit.examples), ...feedbackPatterns.flatMap(unit => unit.examples), ...navigationUnits.flatMap(unit => unit.examples)]) {
   const [component, slug] = example.id.split('/');
   const asset = 'react-' + component + '-' + slug;
   await build({
@@ -985,6 +992,10 @@ const pageViews = [
     { route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: 'Native-backed field usage and customization' },
     { route: unit.apiRoute, view: unit.id + '-api', title: 'React ' + unit.title + ' API', description: 'Source-backed React public API' },
   ]),
+  ...navigationUnits.flatMap(unit => [
+    { route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: 'Native destination navigation and customization' },
+    { route: unit.apiRoute, view: unit.id + '-api', title: 'React ' + unit.title + ' API', description: 'Source-backed navigation API' },
+  ]),
   ...feedbackPatterns.map(unit => ({ route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: 'Feedback composition using existing native-backed components' })),
   ...feedbackUnits.flatMap(unit => [
     { route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: 'Native-first feedback presentation' },
@@ -1111,7 +1122,7 @@ for (const page of pageViews) {
     image: page.view === 'image' || page.view === 'image-api' ? imageData : null,
     avatar: page.view === 'avatar' || page.view === 'avatar-api' ? avatarData : null,
     list: page.view === 'list' || page.view === 'list-api' ? listData : null,
-    feedback: [...fieldUnits, ...feedbackUnits, ...feedbackPatterns].find(unit => [unit.id, unit.id + '-api'].includes(page.view)) ?? null,
+    feedback: [...fieldUnits, ...feedbackUnits, ...feedbackPatterns, ...navigationUnits].find(unit => [unit.id, unit.id + '-api'].includes(page.view)) ?? null,
     backdrop: ['backdrop', 'backdrop-api'].includes(page.view) ? backdropData : null,
     loading: ['loading', 'loading-api'].includes(page.view) ? loadingData : null,
     chip: page.view === 'chip' || page.view === 'chip-api' ? chipData : null,

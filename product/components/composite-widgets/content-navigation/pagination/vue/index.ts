@@ -12,7 +12,7 @@ export const PaginationItem = defineComponent({
     return () =>
       h(
         'a',
-        { ...attrs, 'aria-current': p.current ? 'page' : undefined, 'data-vf-pagination-item': '' },
+        { ...attrs, 'aria-current': p.current ? 'page' : attrs['aria-current'], 'data-vf-pagination-item': '' },
         slots.default?.(),
       );
   },

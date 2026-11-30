@@ -44,6 +44,10 @@ import { Icon } from '@vyrnforge/react/icon';
 import { userIcon } from '@vyrnforge/icons/user';
 import { infoIcon } from '@vyrnforge/icons/info';
 import { Flow, Float } from '@vyrnforge/react/layout';
+import { SideNav, SideNavList, SideNavItem, SideNavLink } from '@vyrnforge/react/side-nav';
+import { homeIcon } from '@vyrnforge/icons/home';
+import { folderIcon } from '@vyrnforge/icons/folder';
+import { settingsIcon } from '@vyrnforge/icons/settings';
 import { Text } from '@vyrnforge/react/text';
 import { jsxText } from './playground-config.mjs';
 
@@ -1337,5 +1341,50 @@ export const switchPlayground = {
       jsx = markup('ThemeScope', ['tokens={{ switch: ' + JSON.stringify(switchGeometry(config)) + ' }}'], jsx);
     }
     return snippet(imports, jsx);
+  },
+};
+
+
+const navigationDestinations = [
+  ['overview', 'Overview', homeIcon, 'homeIcon', 'home'],
+  ['projects', 'Projects', folderIcon, 'folderIcon', 'folder'],
+  ['settings', 'Settings', settingsIcon, 'settingsIcon', 'settings'],
+];
+
+function SideNavPreview({ config, update }) {
+  const id = useId();
+  return h(Flow, { gap: 'sm', style: { inlineSize: '100%' } },
+    h('div', { style: { maxInlineSize: config.orientation === 'horizontal' ? '100%' : config.collapsed ? '4rem' : '15rem' } },
+      h(SideNav, { 'aria-label': 'Workspace', variant: config.variant, size: config.size,
+        orientation: config.orientation, collapsed: config.collapsed },
+        h(SideNavList, null, ...navigationDestinations.map(([key, name, icon]) =>
+          h(SideNavItem, { key },
+            h(SideNavLink, { href: '#' + id + '-' + key, current: config.current === key,
+              title: config.collapsed ? name : undefined,
+              leading: config.artwork ? h(Icon, { icon }) : undefined,
+              onClick: event => { if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); update('current', key); } } }, name)))))),
+    h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Current page is authored by the application.'));
+}
+
+export const sideNavPlayground = {
+  fields: [
+    choice('variant', 'Variant', 'subtle', ['subtle', 'filled', 'outlined', 'minimal']),
+    choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
+    choice('orientation', 'Orientation', 'vertical', ['vertical', 'horizontal']),
+    choice('current', 'Current destination', 'overview', ['overview', 'projects', 'settings']),
+    { ...bool('artwork', 'Leading icons'), default: true },
+    { ...bool('collapsed', 'Collapsed rail'), available: config => config.artwork && config.orientation === 'vertical', hideWhenUnavailable: true },
+  ],
+  Preview: SideNavPreview,
+  source(config) {
+    const imports = [importLine('SideNav, SideNavList, SideNavItem, SideNavLink', 'side-nav')];
+    if (config.artwork) imports.push(importLine('Icon', 'icon'), ...navigationDestinations.map(([, , , symbol, path]) =>
+      "import { " + symbol + " } from '@vyrnforge/icons/" + path + "';"));
+    const items = navigationDestinations.map(([key, name, , symbol]) => markup('SideNavItem', [],
+      markup('SideNavLink', ['href="/' + key + '"', flag('current', config.current === key),
+        config.artwork ? 'leading={<Icon icon={' + symbol + '} />}' : '', config.collapsed ? 'title="' + name + '"' : ''], name))).join('\n');
+    return snippet(imports, markup('SideNav', ['aria-label="Workspace"', attribute('variant', config.variant, 'subtle'),
+      attribute('size', config.size, 'md'), attribute('orientation', config.orientation, 'vertical'), flag('collapsed', config.collapsed)],
+      markup('SideNavList', [], items)));
   },
 };

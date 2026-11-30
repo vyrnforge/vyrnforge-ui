@@ -1,5 +1,5 @@
 import{test,expect}from'@playwright/test';
-import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';const port=process.env.VF_COMPONENT_PORT||'react';test('side nav keeps native links, shared visual states, and current-page semantics',async({page})=>{await page.goto(`/components/side-nav/${port}.html`);if(port==='angular')await expect(page.locator('html')).toHaveAttribute('data-vf-angular-hydrated','true');const home=page.getByRole('link',{name:'Home'});const projects=page.getByRole('link',{name:'Projects'});await expect(home).toHaveAttribute('aria-current','page');await expect(page.getByRole('navigation',{name:'Primary'})).toHaveCount(1);const defaultStyles=await page.evaluate(()=>{const current=document.querySelector('[data-vf-side-nav-link][aria-current="page"]');const other=document.querySelector('[data-vf-side-nav-link]:not([aria-current])');const currentStyle=getComputedStyle(current);const otherStyle=getComputedStyle(other);return{currentBackground:currentStyle.backgroundColor,otherBackground:otherStyle.backgroundColor,currentWeight:currentStyle.fontWeight,otherWeight:otherStyle.fontWeight,currentInlineStart:currentStyle.borderInlineStartWidth};});expect(defaultStyles.currentBackground).not.toBe(defaultStyles.otherBackground);expect(Number(defaultStyles.currentWeight)).toBeGreaterThan(Number(defaultStyles.otherWeight));expect(defaultStyles.currentInlineStart).toBe('3px');await projects.hover();await expect.poll(()=>projects.evaluate((node)=>getComputedStyle(node).backgroundColor)).not.toBe(defaultStyles.otherBackground);await expect.poll(()=>projects.evaluate((node)=>getComputedStyle(node).borderColor)).not.toBe('rgba(0, 0, 0, 0)');await home.focus();await expect(home).toBeFocused();const outline=await home.evaluate((node)=>getComputedStyle(node).outlineStyle);expect(outline).not.toBe('none');await page.evaluate(()=>{document.documentElement.dir='rtl';});const rtlBorders=await home.evaluate((node)=>{const style=getComputedStyle(node);return{left:style.borderLeftWidth,right:style.borderRightWidth};});expect(rtlBorders.right).toBe('3px');expect(rtlBorders.left).toBe('1px');expect((await expectNoAxeViolations(page)).violations).toEqual([]);});
+import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';const port=process.env.VF_COMPONENT_PORT||'react';test('side nav keeps native links, shared visual states, and current-page semantics',async({page})=>{await page.goto(`/components/side-nav/${port}.html`);if(port==='angular')await expect(page.locator('html')).toHaveAttribute('data-vf-angular-hydrated','true');const primary=page.getByRole('navigation',{name:'Primary'});const home=primary.getByRole('link',{name:'Home'});const projects=primary.getByRole('link',{name:'Projects'});await expect(home).toHaveAttribute('aria-current','page');await expect(page.getByRole('navigation',{name:'Primary'})).toHaveCount(1);const defaultStyles=await page.evaluate(()=>{const current=document.querySelector('[data-vf-side-nav-link][aria-current="page"]');const other=document.querySelector('[data-vf-side-nav-link]:not([aria-current])');const currentStyle=getComputedStyle(current);const otherStyle=getComputedStyle(other);return{currentBackground:currentStyle.backgroundColor,otherBackground:otherStyle.backgroundColor,currentWeight:currentStyle.fontWeight,otherWeight:otherStyle.fontWeight,currentInlineStart:currentStyle.borderInlineStartWidth,otherInlineStart:otherStyle.borderInlineStartWidth};});expect(defaultStyles.currentBackground).not.toBe(defaultStyles.otherBackground);expect(Number(defaultStyles.currentWeight)).toBeGreaterThan(Number(defaultStyles.otherWeight));expect(defaultStyles.currentInlineStart).toBe('3px');expect(defaultStyles.otherInlineStart).toBe(defaultStyles.currentInlineStart);await projects.hover();await expect.poll(()=>projects.evaluate((node)=>getComputedStyle(node).backgroundColor)).not.toBe(defaultStyles.otherBackground);await expect.poll(()=>projects.evaluate((node)=>getComputedStyle(node).borderColor)).not.toBe('rgba(0, 0, 0, 0)');await home.focus();await expect(home).toBeFocused();const outline=await home.evaluate((node)=>getComputedStyle(node).outlineStyle);expect(outline).not.toBe('none');await page.evaluate(()=>{document.documentElement.dir='rtl';});const rtlBorders=await home.evaluate((node)=>{const style=getComputedStyle(node);return{left:style.borderLeftWidth,right:style.borderRightWidth};});expect(rtlBorders.right).toBe('3px');expect(rtlBorders.left).toBe('1px');expect((await expectNoAxeViolations(page)).violations).toEqual([]);});
 
 
 test('Angular SideNav preserves authored state through hydration and convenience transitions', async ({ page }) => {
@@ -14,7 +14,8 @@ test('Angular SideNav preserves authored state through hydration and convenience
     const link = page.locator('#' + id);
     if (expected === null) await soft.poll(() => link.getAttribute('aria-current')).toBeNull();
     else await soft(link).toHaveAttribute('aria-current', expected);
-    await soft.poll(() => link.evaluate(node => getComputedStyle(node).borderInlineStartWidth)).toBe(expected === 'page' ? '3px' : '1px');
+    await soft.poll(() => link.evaluate(node => getComputedStyle(node).borderInlineStartWidth)).toBe('3px');
+    await soft.poll(() => link.evaluate(node => getComputedStyle(node).backgroundColor !== 'rgba(0, 0, 0, 0)')).toBe(expected === 'page');
     await soft(link).toHaveAttribute('href', '#destination');
   };
   const press = name => page.getByRole('button', { name, exact: true }).click();
@@ -118,7 +119,8 @@ test('SideNav sibling and native ports agree on effective current semantics', as
       expect(await link.evaluate(node => node.tagName)).toBe('A');
       if (expected === null) await expect.poll(() => link.getAttribute('aria-current')).toBeNull();
       else await expect(link).toHaveAttribute('aria-current', expected);
-      await expect.poll(() => link.evaluate(node => getComputedStyle(node).borderInlineStartWidth)).toBe(expected === 'page' ? '3px' : '1px');
+      await expect.poll(() => link.evaluate(node => getComputedStyle(node).borderInlineStartWidth)).toBe('3px');
+      await expect.poll(() => link.evaluate(node => getComputedStyle(node).backgroundColor !== 'rgba(0, 0, 0, 0)')).toBe(expected === 'page');
     }
   }
 });
@@ -138,4 +140,154 @@ test('Angular SideNav opens real browser tabs with native modifier and middle cl
     }
     await expect(page).not.toHaveURL(/#destination$/);
   }
+});
+
+
+test('current page changes paint without moving navigation artwork or text', async ({ page }) => {
+  await page.goto(`/components/side-nav/${port}.html`);
+  if (port === 'angular') await expect(page.locator('html')).toHaveAttribute('data-vf-angular-hydrated', 'true');
+  const result = await page.evaluate(() => {
+    const link = document.createElement('a');
+    link.href = '#geometry';
+    link.setAttribute('data-vf-side-nav-link', '');
+    link.style.inlineSize = '200px';
+    const artwork = document.createElement('span');
+    artwork.style.cssText = 'display:block;width:18px;height:18px;flex:none';
+    const label = document.createElement('span');
+    label.textContent = 'Projects';
+    link.append(artwork, label);
+    document.body.append(link);
+    const measure = () => ({ artwork: artwork.getBoundingClientRect().x, label: label.getBoundingClientRect().x });
+    const ordinary = measure();
+    link.setAttribute('aria-current', 'page');
+    const current = measure();
+    document.documentElement.dir = 'rtl';
+    link.removeAttribute('aria-current');
+    const rtlOrdinary = measure();
+    link.setAttribute('aria-current', 'page');
+    const rtlCurrent = measure();
+    link.remove();
+    return { ordinary, current, rtlOrdinary, rtlCurrent };
+  });
+  expect(result.current).toEqual(result.ordinary);
+  // In RTL a heavier label may grow toward the inline end; artwork must stay fixed.
+  expect(result.rtlCurrent.artwork).toBe(result.rtlOrdinary.artwork);
+});
+
+test('native navigation supports keyboard disclosure, variants and theme geometry', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Native-first visual and interaction evidence');
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/components/side-nav/web.html');
+  const nav = page.getByRole('navigation', { name: 'Workspace example' });
+  const branch = nav.locator('summary');
+  const all = nav.getByRole('link', { name: 'All projects' });
+  await expect(all).toBeHidden();
+  await branch.focus();
+  await page.keyboard.press('Space');
+  await expect(all).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(all).toBeFocused();
+  await branch.focus();
+  await page.keyboard.press('Enter');
+  await expect(all).toBeHidden();
+  await expect(branch).toBeFocused();
+  const current = nav.getByRole('link', { name: 'Overview' });
+  await expect(current).toHaveAttribute('aria-current', 'page');
+  await nav.evaluate(node => {
+    node.style.setProperty('--vf-navigation-item-height', '52px');
+    node.style.setProperty('--vf-navigation-icon-size', '24px');
+  });
+  await expect.poll(() => current.evaluate(node => node.getBoundingClientRect().height)).toBeGreaterThanOrEqual(52);
+  await expect.poll(() => current.locator('[data-vf-side-nav-leading]').evaluate(node => node.getBoundingClientRect().width)).toBe(24);
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(mode => document.documentElement.setAttribute('data-vf-theme', mode), theme);
+    for (const variant of ['subtle', 'outlined', 'minimal', 'filled']) {
+      await nav.evaluate((node, value) => node.setAttribute('data-vf-variant', value), variant);
+      await expect(current).toHaveAttribute('aria-current', 'page');
+      const path = testInfo.outputPath('native-' + theme + '-' + variant + '.png');
+      await nav.screenshot({ path, animations: 'disabled' });
+      await testInfo.attach('native-' + theme + '-' + variant, { path, contentType: 'image/png' });
+    }
+  }
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+  await current.focus();
+  await expect(current).toBeFocused();
+  const path = testInfo.outputPath('native-rtl-forced-colors.png');
+  await nav.screenshot({ path });
+  await testInfo.attach('native-rtl-forced-colors', { path, contentType: 'image/png' });
+});
+
+test('native icon rail retains accessible labels, destinations and focus when expanded', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Native-first collapsed rail evidence');
+  await page.goto('/components/side-nav/web.html');
+  const nav = page.getByRole('navigation', { name: 'Workspace example' });
+  const current = nav.getByRole('link', { name: 'Overview' });
+  const inbox = nav.getByRole('link', { name: 'Inbox, 4 unread' });
+  const label = current.locator('[data-vf-side-nav-label]');
+  await current.focus();
+  await nav.evaluate(node => node.setAttribute('data-vf-collapsed', 'true'));
+  await expect(current).toBeFocused();
+  await expect(current).toHaveAccessibleName('Overview');
+  await expect(label).toHaveCSS('clip-path', 'inset(50%)');
+  await expect(inbox.locator('[data-vf-side-nav-label]')).toHaveCSS('clip-path', 'none');
+  await expect(nav.locator('summary')).toHaveAccessibleName('Projects');
+  await nav.locator('summary').focus();
+  await page.keyboard.press('Space');
+  await expect(nav.getByRole('link', { name: 'All projects' })).toBeVisible();
+  await current.focus();
+  await nav.evaluate(node => node.removeAttribute('data-vf-collapsed'));
+  await expect(current).toBeFocused();
+  await expect(label).toHaveCSS('clip-path', 'none');
+  await expect(current).toHaveAttribute('aria-current', 'page');
+  await expectNoAxeViolations(page);
+  const path = testInfo.outputPath('native-expanded-destinations.png');
+  await nav.screenshot({ path });
+  await testInfo.attach('native-expanded-destinations', { path, contentType: 'image/png' });
+});
+
+test('React branch convenience delegates open state and rejected intent to Disclosure', async ({ page }) => {
+  test.skip(port !== 'react', 'React-specific public convenience surface');
+  await page.goto('/components/side-nav/react.html');
+  const nav = page.getByRole('navigation', { name: 'Disclosure navigation' });
+  const trigger = nav.getByRole('button', { name: 'Expand workspaces' });
+  const controlled = nav.getByRole('button', { name: 'Controlled closed branch' });
+  const destination = nav.getByRole('link', { name: 'Workspace destination' });
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(destination).toBeHidden();
+  await trigger.focus();
+  await page.keyboard.press('Space');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Tab');
+  await expect(destination).toBeFocused();
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(destination).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await controlled.click();
+  await expect(controlled).toHaveAttribute('aria-expanded', 'false');
+  await expect(nav.getByRole('link', { name: 'Rejected destination' })).toBeHidden();
+  await expect(controlled).toBeFocused();
+  await expectNoAxeViolations(page);
+});
+
+test('native horizontal navigation wraps and exposes explicitly grouped overflow by keyboard', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Native Web horizontal and overflow composition');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/components/side-nav/web.html');
+  const nav = page.getByRole('navigation', { name: 'Website navigation' });
+  const more = nav.locator('summary');
+  const resources = nav.getByRole('link', { name: 'Resources' });
+  await expect(nav.locator(':scope > ul')).toHaveCSS('flex-wrap', 'wrap');
+  await more.focus();
+  await page.keyboard.press('Enter');
+  await expect(resources).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(resources).toBeFocused();
+  expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await resources.press('Enter');
+  await expect(page).toHaveURL(/#website-resources$/);
+  const path = testInfo.outputPath('native-horizontal-overflow.png');
+  await nav.screenshot({ path });
+  await testInfo.attach('native-horizontal-overflow', { path, contentType: 'image/png' });
 });

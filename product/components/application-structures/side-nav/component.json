@@ -1,3 +1,10 @@
 {
-  "documentation": { "group": "navigation-menus" }
+  "documentation": {
+    "group": "navigation-menus"
+  },
+  "styling": {
+    "dependencies": [
+      "disclosure"
+    ]
+  }
 }

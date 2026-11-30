@@ -1,0 +1,14 @@
+{
+  "id": "side-nav/horizontal-navigation",
+  "title": "Horizontal navigation with explicit overflow",
+  "description": "Wrapped native destinations and a keyboard-operable More disclosure.",
+  "defaultFramework": "native-web",
+  "documentationSection": "Presentation",
+  "frameworks": {
+    "native-web": {
+      "label": "Native Web",
+      "language": "html",
+      "source": "native-web.html"
+    }
+  }
+}

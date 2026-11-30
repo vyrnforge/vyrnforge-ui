@@ -57,3 +57,30 @@ test('public Pagination styles retain focus, current state and reflow in a narro
   expect(forcedBackground).not.toBe('rgba(0, 0, 0, 0)');
   await expectNoAxeViolations(page);
 });
+
+test('Pagination respects authored current tokens and shared theme overrides', async ({ page }, testInfo) => {
+  await page.goto(`/components/pagination/${port}.html`);
+  if (port === 'angular') await expect(page.locator('html')).toHaveAttribute('data-vf-angular-hydrated', 'true');
+  const location = page.getByRole('navigation', { name: 'Authored current' }).getByRole('link', { name: 'Location' });
+  await expect(location).toHaveAttribute('aria-current', 'location');
+  await expect(location).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const pagination = page.getByRole('navigation', { name: 'Pagination', exact: true });
+  await pagination.evaluate((node) => {
+    node.style.setProperty('--vf-navigation-item-height', '52px');
+    node.style.setProperty('--vf-navigation-item-radius', '12px');
+    node.style.setProperty('--vf-navigation-current-background', 'rgb(23, 63, 143)');
+    node.style.setProperty('--vf-navigation-current-foreground', 'white');
+  });
+  const current = pagination.getByRole('link', { name: '2', exact: true });
+  await expect(current).toHaveCSS('min-height', '52px');
+  await expect(current).toHaveCSS('border-radius', '12px');
+  await expect(current).toHaveCSS('background-color', 'rgb(23, 63, 143)');
+  if (port === 'web') {
+    for (const mode of ['light', 'dark']) {
+      await page.evaluate((theme) => document.documentElement.setAttribute('data-vf-theme', theme), mode);
+      const path = testInfo.outputPath('pagination-' + mode + '.png');
+      await pagination.screenshot({ path, animations: 'disabled' });
+      await testInfo.attach('pagination-' + mode, { path, contentType: 'image/png' });
+    }
+  }
+});

@@ -3,5 +3,16 @@
   "title": "Basic Pagination",
   "description": "Accessible page navigation with a current item.",
   "defaultFramework": "react",
-  "frameworks": { "react": { "label": "React", "language": "tsx", "source": "react.tsx" } }
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "tsx",
+      "source": "react.tsx"
+    },
+    "native-web": {
+      "label": "Native Web",
+      "language": "html",
+      "source": "native-web.html"
+    }
+  }
 }

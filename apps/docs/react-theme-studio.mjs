@@ -14,11 +14,14 @@ import { previewCss } from './react-theme-authoring.mjs';
 import { Flow } from '@vyrnforge/react/layout';
 import { NumberField } from '@vyrnforge/react/number-field';
 import { TextField } from '@vyrnforge/react/text-field';
-import { ToggleButton } from '@vyrnforge/react/toggle-button';
+import { SideNav, SideNavList, SideNavItem, SideNavLink } from '@vyrnforge/react/side-nav';
 import { Skeleton } from '@vyrnforge/react/skeleton';
 import { Button, Fab } from '@vyrnforge/react/button';
 import { Icon } from '@vyrnforge/react/icon';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
+import { homeIcon } from '@vyrnforge/icons/home';
+import { folderIcon } from '@vyrnforge/icons/folder';
+import { settingsIcon } from '@vyrnforge/icons/settings';
 import { ColorPickerRoot, ColorPickerInput, ColorPickerTextInput, ColorPickerSwatch } from '@vyrnforge/react/color-picker';
 import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/segmented-control';
 import { Checkbox } from '@vyrnforge/react/checkbox';
@@ -61,9 +64,9 @@ export function PreviewScene({ theme, view, component = 'Button', direction = 'l
       ? h(ContextPreview, { view, component })
       : view === 'dashboard'
       ? h('div', { className: 'vf-docs-studio-scene-body' },
-          h(Flow, { as: 'nav', direction: 'inline', wrap: 'wrap', gap: 'xs', 'aria-label': 'Workspace sections' }, ...['Overview','Projects','Settings'].map(area => h(ToggleButton, { key: area, type: 'button', size: 'sm', pressed: selectedArea === area, onClick: () => setSelectedArea(area) }, area))),
+          h(WorkspaceNavigation, { selected: selectedArea, onSelect: setSelectedArea, destination: radioGroup + '-workspace' }),
           h(Text, { as: 'p', variant: 'body-sm', tone: 'secondary' }, selectedArea + ' / This month'),
-          h(Text, { as: 'h3', variant: 'heading-md' }, 'Design with confidence'),
+          h(Text, { as: 'h3', variant: 'heading-md', id: radioGroup + '-workspace' }, 'Design with confidence'),
           h(Text, { as: 'p', tone: 'secondary' },
             'The same tokens style actions, surfaces, text and focus states.'),
           h('div', { className: 'vf-docs-studio-stats' },
@@ -138,9 +141,46 @@ function SampleTooltip() {
     h(TooltipTrigger, null, h(Button, { type: 'button', variant: 'secondary' }, 'Focus or hover for help')),
     h(TooltipContent, { arrow: true }, 'Live themed tooltip'));
 }
+// Preview route state belongs to this documentation consumer, not SideNav.
+function WorkspaceNavigation({ selected, onSelect, destination, variant = 'subtle', size = 'md', horizontal = true, collapsed = false }) {
+  return h(SideNav, { 'aria-label': 'Workspace sections', variant, size,
+    orientation: horizontal ? 'horizontal' : 'vertical', collapsed },
+    h(SideNavList, null, ...['Overview', 'Projects', 'Settings'].map((area, index) => {
+      const link = h(SideNavLink, { href: '#' + destination, current: selected === area,
+        leading: h(Icon, { icon: [homeIcon, folderIcon, settingsIcon][index] }),
+        onClick: event => {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          onSelect(area);
+        } }, area);
+      return h(SideNavItem, { key: area }, collapsed
+        ? h(TooltipRoot, { placement: 'right', openDelay: 0 }, h(TooltipTrigger, null, link), h(TooltipContent, null, area))
+        : link);
+    })));
+}
+
+function NavigationSamples() {
+  const id = useId();
+  const [selected, setSelected] = useState('Overview');
+  const [variant, setVariant] = useState('subtle');
+  const [size, setSize] = useState('md');
+  const [horizontal, setHorizontal] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  return h(Flow, { gap: 'md' },
+    h(Segment, { label: 'Navigation appearance', value: variant, onChange: setVariant,
+      items: ['subtle', 'filled', 'outlined', 'minimal'].map(value => [value, value]) }),
+    h(Segment, { label: 'Navigation size', value: size, onChange: setSize, items: [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']] }),
+    h('label', null, h(Checkbox, { checked: horizontal, onChange: e => { setHorizontal(e.target.checked); if (e.target.checked) setCollapsed(false); } }), ' Horizontal'),
+    h('label', null, h(Checkbox, { checked: collapsed, disabled: horizontal, onChange: e => setCollapsed(e.target.checked) }), ' Collapsed rail'),
+    h('div', { style: { maxInlineSize: horizontal ? '100%' : collapsed ? '4rem' : '15rem' } },
+      h(WorkspaceNavigation, { selected, onSelect: setSelected, destination: id, variant, size, horizontal, collapsed })),
+    h(Text, { as: 'p', id, role: 'status', variant: 'body-sm' }, 'Current destination: ' + selected));
+}
+
 function ComponentSamples({ component }) {
   const id = useId();
   const variants = ['outlined','filled','underlined'];
+  if (component === 'SideNav') return h(NavigationSamples);
   if (component === 'FAB') return h(Flow, { gap: 'md' },
     h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', gap: 'sm' },
       ...['sm','md','lg'].map(size => h(Fab, { key: size, size, 'aria-label': size + ' bookmark' }, h(Icon, { icon: bookmarkIcon })))),

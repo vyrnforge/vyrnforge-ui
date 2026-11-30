@@ -1,0 +1,36 @@
+<nav data-vf-side-nav aria-label="Workspace example" data-vf-variant="subtle" style="max-inline-size: 15rem">
+  <section data-vf-side-nav-group>
+    <h2 data-vf-side-nav-group-label>Workspace</h2>
+    <ul data-vf-side-nav-list>
+      <li data-vf-side-nav-item>
+        <a data-vf-side-nav-link href="#workspace-overview" aria-current="page">
+          <span data-vf-side-nav-leading aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+          <span data-vf-side-nav-label>Overview</span>
+        </a>
+      </li>
+      <li data-vf-side-nav-item>
+        <details data-vf-side-nav-branch>
+          <summary>
+            <span data-vf-side-nav-leading aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7V5h6l2 3h10v11H3z"/></svg></span>
+            <span data-vf-side-nav-label>Projects</span>
+          </summary>
+          <ul data-vf-side-nav-list>
+            <li data-vf-side-nav-item><a data-vf-side-nav-link href="#workspace-projects">All projects</a></li>
+            <li data-vf-side-nav-item><a data-vf-side-nav-link href="#workspace-mine">My projects</a></li>
+          </ul>
+        </details>
+      </li>
+      <li data-vf-side-nav-item>
+        <a data-vf-side-nav-link href="#workspace-inbox" aria-label="Inbox, 4 unread">
+          <span data-vf-side-nav-leading aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg></span>
+          <span data-vf-side-nav-label>Inbox</span>
+          <span data-vf-side-nav-trailing aria-hidden="true">4</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+</nav>
+<div id="workspace-overview">Overview destination</div>
+<div id="workspace-projects">Projects destination</div>
+<div id="workspace-mine">My projects destination</div>
+<div id="workspace-inbox">Inbox destination</div>

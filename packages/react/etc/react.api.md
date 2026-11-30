@@ -3758,7 +3758,25 @@ export function SelectValue(input: {
 }, string | JSXElementConstructor<any>>;
 
 // @public (undocumented)
-export const SideNav: ForwardRefExoticComponent<Omit<DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>, "ref"> & RefAttributes<HTMLElement>>;
+export const SideNav: ForwardRefExoticComponent<SideNavProps & RefAttributes<HTMLElement>>;
+
+// @public (undocumented)
+export const SideNavBranch: ForwardRefExoticComponent<DisclosureRootProps & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export const SideNavBranchContent: ForwardRefExoticComponent<DisclosurePanelProps & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export type SideNavBranchContentProps = DisclosurePanelProps;
+
+// @public (undocumented)
+export type SideNavBranchProps = DisclosureRootProps;
+
+// @public (undocumented)
+export const SideNavBranchTrigger: ForwardRefExoticComponent<DisclosureTriggerProps & RefAttributes<HTMLButtonElement>>;
+
+// @public (undocumented)
+export type SideNavBranchTriggerProps = DisclosureTriggerProps;
 
 // @public (undocumented)
 export const SideNavGroup: ForwardRefExoticComponent<Omit<DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>, "ref"> & RefAttributes<HTMLElement>>;
@@ -3785,6 +3803,10 @@ export const SideNavLink: ForwardRefExoticComponent<SideNavLinkProps & RefAttrib
 export interface SideNavLinkProps extends ComponentPropsWithoutRef<'a'> {
     // (undocumented)
     current?: boolean;
+    // (undocumented)
+    leading?: ReactNode;
+    // (undocumented)
+    trailing?: ReactNode;
 }
 
 // @public (undocumented)
@@ -3794,7 +3816,16 @@ export const SideNavList: ForwardRefExoticComponent<Omit<DetailedHTMLProps<HTMLA
 export type SideNavListProps = ComponentPropsWithoutRef<'ul'>;
 
 // @public (undocumented)
-export type SideNavProps = ComponentPropsWithoutRef<'nav'>;
+export interface SideNavProps extends ComponentPropsWithoutRef<'nav'> {
+    // (undocumented)
+    collapsed?: boolean;
+    // (undocumented)
+    orientation?: 'vertical' | 'horizontal';
+    // (undocumented)
+    size?: 'sm' | 'md' | 'lg';
+    // (undocumented)
+    variant?: 'subtle' | 'filled' | 'outlined' | 'minimal';
+}
 
 // @public
 export const Skeleton: ForwardRefExoticComponent<SkeletonProps & RefAttributes<HTMLDivElement>>;
@@ -5737,6 +5768,21 @@ export const tokens: Readonly<{
         loadingShimmerDuration: `var(--vf-${string})`;
         loadingEasing: `var(--vf-${string})`;
         standardEasing: `var(--vf-${string})`;
+    }>;
+    navigation: Readonly<{
+        itemHeight: `var(--vf-${string})`;
+        itemRadius: `var(--vf-${string})`;
+        itemPaddingInline: `var(--vf-${string})`;
+        itemGap: `var(--vf-${string})`;
+        fontSize: `var(--vf-${string})`;
+        fontWeight: `var(--vf-${string})`;
+        currentFontWeight: `var(--vf-${string})`;
+        iconSize: `var(--vf-${string})`;
+        nestedIndent: `var(--vf-${string})`;
+        currentIndicatorWidth: `var(--vf-${string})`;
+        currentIndicatorColor: `var(--vf-${string})`;
+        currentBackground: `var(--vf-${string})`;
+        currentForeground: `var(--vf-${string})`;
     }>;
     appShell: Readonly<{
         maxInlineSize: `var(--vf-${string})`;

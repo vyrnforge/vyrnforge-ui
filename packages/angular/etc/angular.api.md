@@ -2198,9 +2198,16 @@ export class VfOtpFieldRootDirective {
 // @public (undocumented)
 export class VfPaginationItemDirective {
     // (undocumented)
+    readonly authoredCurrent: InputSignal<string | null | undefined>;
+    // (undocumented)
     readonly current: InputSignal<boolean>;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<VfPaginationItemDirective, "a[vfPaginationItem]", never, {
+        "authoredCurrent": {
+            "alias": "aria-current";
+            "required": false;
+            "isSignal": true;
+        };
         "current": {
             "alias": "current";
             "required": false;
