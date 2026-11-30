@@ -32,3 +32,7 @@ The public custom properties are `--vf-app-shell-max-inline-size` (default 100%;
 The existing React and Vue AppShell region components, Angular region directives, and explicitly registered Elements `vf-app-shell-*` map the same regions to shared CSS. Conditionally render/omit the navigation region or set its ordinary native hidden attribute; no new component property or event is required. For Elements the navigation tag is `vf-app-shell-navigation`. Keep the native/link semantics of authored content.
 
 This describes the unreleased shared layout correction tracked in #1355; verification and release acceptance are separate.
+
+## Compact and responsive navigation
+
+Compose SideNav inside the existing navigation region. For a compact rail, use application-owned collapsed presentation and the existing navigation inline-size token (4rem for compatible icon-only items, 15rem or the configured expanded width otherwise). Preserve visible access to an expand control and accessible labels. At narrow widths, the same destination list may move into the existing Drawer; preserve current state and focus across layout changes. The settings-navigation example includes the actual compact rail, responsive Drawer and hierarchy breadcrumb. No new AppShell state machine or routing API is introduced.
