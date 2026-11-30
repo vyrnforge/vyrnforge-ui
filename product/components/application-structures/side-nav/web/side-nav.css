@@ -32,7 +32,7 @@
 
   :where([data-vf-side-nav-item]) { min-inline-size: 0; }
 
-  :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary) {
+  :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary, [data-vf-side-nav-branch-trigger]) {
     box-sizing: border-box;
     position: relative;
     display: flex;
@@ -52,14 +52,14 @@
     transition: background var(--vf-control-motion-duration) var(--vf-motion-easing-standard), border-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard), color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
-  :where([data-vf-side-nav-link]:hover, [data-vf-side-nav-branch] > summary:hover) {
+  :where([data-vf-side-nav-link]:hover, [data-vf-side-nav-branch] > summary:hover, [data-vf-side-nav-branch-trigger]:hover) {
     border-color: var(--vf-color-border);
     border-inline-start-color: transparent;
     background: var(--vf-color-surface-hover);
     color: var(--vf-color-text);
   }
 
-  :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary):focus-visible {
+  :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary, [data-vf-side-nav-branch-trigger]):focus-visible {
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 2px;
   }
@@ -127,7 +127,7 @@
     padding-inline-start: var(--vf-navigation-nested-indent, var(--vf-space-md));
   }
 
-  :where([data-vf-side-nav-branch] > summary) {
+  :where([data-vf-side-nav-branch] > summary, [data-vf-side-nav-branch-trigger]) {
     cursor: pointer;
     list-style: none;
   }
@@ -136,7 +136,7 @@
     display: none;
   }
 
-  :where([data-vf-side-nav-branch] > summary)::after {
+  :where([data-vf-side-nav-branch] > summary, [data-vf-side-nav-branch-trigger])::after {
     content: "";
     flex: none;
     inline-size: .45em;
@@ -147,11 +147,11 @@
     margin-inline: auto .25em;
   }
 
-  :where([data-vf-side-nav-branch] > summary:dir(rtl))::after {
+  :where([data-vf-side-nav-branch] > summary:dir(rtl), [data-vf-side-nav-branch-trigger]:dir(rtl))::after {
     transform: rotate(135deg);
   }
 
-  :where([data-vf-side-nav-branch][open] > summary)::after {
+  :where([data-vf-side-nav-branch][open] > summary, [data-vf-side-nav-branch-trigger][aria-expanded="true"])::after {
     transform: rotate(45deg);
   }
 
@@ -159,6 +159,25 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+  }
+
+  /* The existing Disclosure primitive may provide controlled state. Its
+     navigation adaptation owns only presentation, not a second controller. */
+  :where([data-vf-side-nav-branch])[data-vf-disclosure-root] {
+    border: 0;
+    background: transparent;
+  }
+
+  :where([data-vf-side-nav-branch-trigger]) {
+    inline-size: 100%;
+    background: transparent;
+    text-align: start;
+    font-family: var(--vf-control-font-family);
+  }
+
+  :where([data-vf-side-nav-branch-content])[data-vf-disclosure-panel] {
+    border: 0;
+    padding: 0;
   }
 
   /* Explicit flat icon rail. Keep labels in the accessibility tree, and
@@ -185,13 +204,13 @@
       outline: 1px solid CanvasText;
     }
 
-    :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary):focus-visible {
+    :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary, [data-vf-side-nav-branch-trigger]):focus-visible {
       outline: 2px solid Highlight;
       outline-offset: 2px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary) { transition: none; }
+    :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary, [data-vf-side-nav-branch-trigger]) { transition: none; }
   }
 }
