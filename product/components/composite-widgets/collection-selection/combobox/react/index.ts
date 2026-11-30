@@ -49,6 +49,8 @@ interface Ctx {
   multiple: boolean;
   freeSolo: boolean;
   autoHighlight: boolean;
+  focusInput(): void;
+  suppressFocusOpen: React.MutableRefObject<boolean>;
   setValue(value: string, label: string): void;
   commitCustom(): boolean;
   clear(): void;
@@ -198,6 +200,7 @@ function ComboboxStateRoot({
   const inputId = `${rootId}-input`;
   const listboxId = `${rootId}-listbox`;
   const anchorRef = useRef<HTMLInputElement | null>(null);
+  const suppressFocusOpen = useRef(false);
   const surfaceRef = useRef<HTMLElement | null>(null);
   const requestQuery = useCallback(
     (next: string) => {
@@ -280,6 +283,15 @@ function ComboboxStateRoot({
     multiple,
     freeSolo,
     autoHighlight,
+    suppressFocusOpen,
+    focusInput() {
+      suppressFocusOpen.current = true;
+      try {
+        anchorRef.current?.focus({ preventScroll: true });
+      } finally {
+        suppressFocusOpen.current = false;
+      }
+    },
     setValue(next, label) {
       if (inputUnavailable(anchorRef.current)) {
         requestOpen(false);
@@ -383,7 +395,12 @@ const ComboboxEditor = forwardRef<HTMLInputElement, EditorInputProps & { appeara
       },
       onFocus(event) {
         props.onFocus?.(event);
-        if (!event.defaultPrevented && context.openOnFocus && context.query.length >= context.minSearchLength)
+        if (
+          !event.defaultPrevented &&
+          !context.suppressFocusOpen.current &&
+          context.openOnFocus &&
+          context.query.length >= context.minSearchLength
+        )
           context.setOpen(true);
       },
       onBlur(event) {
@@ -816,12 +833,16 @@ function AutocompleteField<TOption>(props: AutocompleteProps<TOption>) {
               'aria-expanded': context.open,
               'aria-controls': context.listboxId,
               'aria-haspopup': 'listbox' as const,
+              popoverTarget: context.listboxId,
             }
           : {}),
         onMouseDown: (event) => {
           if (event.button === 0) event.preventDefault();
         },
-        onClick,
+        onClick(event) {
+          event.preventDefault();
+          onClick();
+        },
       },
       icon,
     );
@@ -857,8 +878,8 @@ function AutocompleteField<TOption>(props: AutocompleteProps<TOption>) {
           props.clearLabel,
           props.clearIndicator ?? clear,
           () => {
+            context.focusInput();
             context.clear();
-            context.anchorRef.current?.focus();
           },
           'clear',
         )
@@ -868,8 +889,8 @@ function AutocompleteField<TOption>(props: AutocompleteProps<TOption>) {
       props.toggleLabel ?? props.label,
       props.indicator ?? chevron,
       () => {
-        const wasOpen = context.open;
-        context.anchorRef.current?.focus();
+        const wasOpen = context.surfaceRef.current?.matches(':popover-open') ?? context.open;
+        context.focusInput();
         context.setOpen(!wasOpen && available);
       },
       'toggle',
@@ -885,6 +906,28 @@ function AutocompleteField<TOption>(props: AutocompleteProps<TOption>) {
       className: props.className,
       dir: props.dir,
       style: { ...props.style, '--_vf-combobox-anchor': anchor } as CSSProperties,
+      onClick(event: React.MouseEvent<HTMLDivElement>) {
+        const target = event.target;
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          !(target instanceof Element) ||
+          !target.closest('[data-vf-text-field-control]') ||
+          target.closest('button, a, label, [contenteditable="true"]') ||
+          unavailable ||
+          !context.openOnFocus ||
+          !available
+        )
+          return;
+        const input = context.anchorRef.current;
+        if (!input || inputUnavailable(input)) return;
+        context.focusInput();
+        // The browser can light-dismiss on pointerup before the editable click.
+        // Reopen an accepted open state; otherwise ask the state owner to open.
+        const surface = context.surfaceRef.current;
+        if (context.open && surface && !surface.matches(':popover-open')) surface.showPopover({ source: input });
+        else if (!context.open) context.setOpen(true);
+      },
     },
     createElement(ComboboxEditor, {
       appearance: {
