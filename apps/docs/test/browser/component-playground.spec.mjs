@@ -5,7 +5,7 @@ import ts from 'typescript';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeConfiguration, defaultsFor } from '../../playground-config.mjs';
-import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground } from '../../react-playground-adapters.mjs';
+import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../react-playground-adapters.mjs';
 
 test('Button playground keeps configuration, interaction and generated usage synchronized', async ({ page }) => {
   await page.goto('/next/react/components/button/');
@@ -141,6 +141,7 @@ test('Generated playground examples typecheck and bundle against installed publi
   test.setTimeout(90_000);
   const root = fileURLToPath(new URL('../../../../', import.meta.url));
   const scenarios = [
+    [sideNavPlayground, {}], [sideNavPlayground, { variant: 'filled', size: 'lg', orientation: 'horizontal', current: 'settings' }], [sideNavPlayground, { collapsed: true, current: 'projects' }], [sideNavPlayground, { artwork: false }],
     [switchPlayground, {}], [switchPlayground, { size: "lg", shape: "rounded", variant: "outlined", artwork: "moon / sun", customGeometry: true, trackWidth: 60 }], [switchPlayground, { visibleLabel: false, artwork: "state labels", loading: true }],
     [ratingPlayground, {}], [ratingPlayground, { precision: '0.5', value: 3.5, artwork: 'heart', clearable: true, controlled: true }], [ratingPlayground, { readOnly: true, value: 4.5 }],
     [tooltipPlayground, {}], [tooltipPlayground, { placement: 'bottom-start', openDelay: '0' }], [sliderPlayground, {}], [sliderPlayground, { size: 'lg', orientation: 'vertical', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true, tooltipPlacement: 'bottom', tooltipSize: 'lg', percent: true, controlled: true }],
@@ -932,4 +933,32 @@ test('Switch playground centers real check, close, moon and sun artwork in each 
   await playground.getByRole('checkbox', { name: 'Loading', exact: true }).uncheck();
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(track.locator('svg:visible')).toHaveCount(0);
+});
+
+test('SideNav playground uses the actual public destination and geometry props', async ({ page }, testInfo) => {
+  await page.goto('/next/react/components/side-nav/');
+  const playground = page.locator('[data-vf-docs-component-playground="SideNav"]');
+  const preview = playground.getByRole('region', { name: 'SideNav preview' });
+  const nav = preview.getByRole('navigation', { name: 'Workspace' });
+  const code = playground.getByRole('region', { name: 'Generated React usage' });
+  await expect(nav.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
+  await playground.getByRole('radio', { name: 'filled', exact: true }).check();
+  await playground.getByRole('radio', { name: 'lg', exact: true }).check();
+  await playground.getByRole('radio', { name: 'projects', exact: true }).check();
+  await expect(nav).toHaveAttribute('data-vf-variant', 'filled');
+  await expect(nav).toHaveAttribute('data-vf-size', 'lg');
+  await expect(nav.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
+  await expect(code).toContainText('variant="filled"');
+  await expect(code).toContainText('size="lg"');
+  await playground.getByRole('checkbox', { name: 'Collapsed rail' }).check();
+  await expect(nav.getByRole('link', { name: 'Projects' })).toHaveAccessibleName('Projects');
+  await expect(nav.getByRole('link', { name: 'Projects' }).locator('[data-vf-side-nav-label]')).toHaveCSS('clip-path', 'inset(50%)');
+  await expect(code).toContainText('collapsed');
+  await playground.getByRole('radio', { name: 'horizontal', exact: true }).check();
+  await expect(nav).toHaveAttribute('data-vf-orientation', 'horizontal');
+  await expect(nav).not.toHaveAttribute('data-vf-collapsed');
+  await expect(code).not.toContainText('collapsed');
+  const path = testInfo.outputPath('side-nav-playground.png');
+  await playground.screenshot({ path, animations: 'disabled' });
+  await testInfo.attach('side-nav-playground', { path, contentType: 'image/png' });
 });
