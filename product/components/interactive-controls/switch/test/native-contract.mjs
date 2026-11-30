@@ -18,6 +18,7 @@ export default {
     const enhanced = page.locator('#enhanced-switch');
     const track = enhanced.locator('xpath=following-sibling::*');
     const thumb = track.locator('[data-vf-switch-thumb]');
+    // Geometry follows shared density independently of the painted track.
     const targetBox = await enhanced.boundingBox();
     const trackBox = await track.boundingBox();
     expect(targetBox?.height ?? 0).toBeGreaterThanOrEqual(24);
@@ -33,6 +34,15 @@ export default {
     await page.locator('#form').evaluate(form => form.reset());
     expect(await enhanced.isChecked()).toBe(false);
     await page.locator('html').evaluate(html => { html.dir = 'ltr'; });
+    // Thumb is vertically centered even when a theme makes the track taller.
+    await enhanced.evaluate(input => {
+      const host = input.parentElement;
+      host.style.setProperty('--vf-switch-track-height', '40px');
+      host.style.setProperty('--vf-switch-thumb-size', '16px');
+    });
+    const tall = await track.boundingBox();
+    const dot = await thumb.boundingBox();
+    expect(Math.abs((tall.y + tall.height / 2) - (dot.y + dot.height / 2))).toBeLessThanOrEqual(1);
     await enhanced.evaluate(input => input.parentElement.remove());
 
     const box = await control.boundingBox();

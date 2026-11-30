@@ -22,22 +22,22 @@
     --_vf-switch-accent-foreground: var(--vf-color-accent-foreground);
     --_vf-switch-accent-hover: var(--vf-color-accent-background-hover);
     --_vf-switch-accent-pressed: var(--vf-color-accent-background-pressed);
-    --_vf-switch-target: var(--vf-control-height-md);
+    --_vf-switch-target: var(--_vf-density-control-height-md, var(--vf-control-height-md));
     --_vf-switch-travel: calc(var(--_vf-switch-width) - var(--_vf-switch-thumb) - 2 * (var(--_vf-switch-padding) + 1px));
   }
 
-  :where([data-vf-switch-presentation][data-vf-size="sm"], [data-vf-switch-presentation]:has(> input[data-vf-size="sm"])) {
+  :where(input[data-vf-switch][data-vf-size="sm"], [data-vf-switch-presentation][data-vf-size="sm"], [data-vf-switch-presentation]:has(> input[data-vf-size="sm"])) {
     --_vf-switch-size-offset: -0.5rem;
     --_vf-switch-height-offset: -0.25rem;
     --_vf-switch-thumb-offset: -0.25rem;
-    --_vf-switch-target: var(--vf-control-height-sm);
+    --_vf-switch-target: var(--_vf-density-control-height-sm, var(--vf-control-height-sm));
   }
 
-  :where([data-vf-switch-presentation][data-vf-size="lg"], [data-vf-switch-presentation]:has(> input[data-vf-size="lg"])) {
+  :where(input[data-vf-switch][data-vf-size="lg"], [data-vf-switch-presentation][data-vf-size="lg"], [data-vf-switch-presentation]:has(> input[data-vf-size="lg"])) {
     --_vf-switch-size-offset: 0.5rem;
     --_vf-switch-height-offset: 0.25rem;
     --_vf-switch-thumb-offset: 0.25rem;
-    --_vf-switch-target: var(--vf-control-height-lg);
+    --_vf-switch-target: var(--_vf-density-control-height-lg, var(--vf-control-height-lg));
   }
 
   :where(input[data-vf-switch][data-vf-shape="rounded"], [data-vf-switch-presentation][data-vf-shape="rounded"], [data-vf-switch-presentation]:has(> input[data-vf-shape="rounded"])) {
@@ -82,6 +82,14 @@
     --_vf-switch-width: max(calc(var(--_vf-switch-base-width) + var(--_vf-switch-size-offset)), calc(var(--_vf-switch-thumb) + 2 * (var(--_vf-switch-padding) + 1px) + 2.5rem));
   }
 
+  :where(input[data-vf-switch]:not([data-vf-switch-presentation] > input)) {
+    --_vf-switch-height: max(24px, calc(var(--_vf-switch-base-height) + var(--_vf-switch-height-offset)));
+    display: inline-grid;
+    align-content: center;
+    justify-content: start;
+    vertical-align: middle;
+  }
+
   :where([data-vf-switch-presentation]) {
     position: relative;
     display: inline-flex;
@@ -105,7 +113,8 @@
   }
 
   :where([data-vf-switch-presentation] > input[data-vf-switch][aria-readonly="true"],
-         [data-vf-switch-presentation] > input[data-vf-switch][aria-busy="true"]) {
+         [data-vf-switch-presentation] > input[data-vf-switch][aria-busy="true"],
+         [data-vf-switch-presentation] > input[data-vf-switch][aria-disabled="true"]) {
     cursor: default;
   }
 
@@ -114,7 +123,8 @@
   }
 
   :where([data-vf-switch-track]) {
-    display: block;
+    display: flex;
+    align-items: center;
     position: relative;
     pointer-events: none;
     flex: none;
@@ -161,7 +171,7 @@
     animation: vf-loading-spin var(--vf-loading-spinner-duration, var(--vf-motion-duration-loading-spin)) var(--vf-motion-easing-loading) infinite;
   }
 
-  :where(input[aria-busy="true"] + [data-vf-switch-track] [data-vf-switch-loading]) { display: block; }
+  :where(input[aria-busy="true"]:not(:disabled) + [data-vf-switch-track] [data-vf-switch-loading]) { display: block; }
 
   :where([data-vf-switch-thumb] > *, [data-vf-switch-track-artwork] > *) {
     max-inline-size: 100%;
@@ -324,6 +334,20 @@
     color: var(--vf-switch-checked-track-color, var(--_vf-switch-accent));
   }
 
+  :where(input[data-vf-switch]:disabled + [data-vf-switch-track] > [data-vf-switch-thumb]) {
+    color: var(--vf-color-surface);
+    box-shadow: none;
+  }
+
+  :where(input[data-vf-switch]:disabled:checked + [data-vf-switch-track] > [data-vf-switch-thumb],
+         input[data-vf-switch]:disabled:not(:checked) + [data-vf-switch-track] > [data-vf-switch-track-artwork]) {
+    color: var(--vf-color-disabled-foreground);
+  }
+
+  :where(input[data-vf-switch]:disabled:checked + [data-vf-switch-track] > [data-vf-switch-track-artwork]) {
+    color: var(--vf-color-surface);
+  }
+
   :where(input[data-vf-switch]:user-invalid:not(:disabled):not([data-vf-switch-presentation] > input),
          input[data-vf-switch][aria-invalid="true"]:not(:disabled):not([data-vf-switch-presentation] > input),
          [data-vf-switch-presentation] > input:user-invalid:not(:disabled) + [data-vf-switch-track],
@@ -334,6 +358,7 @@
   :where(input[data-vf-switch][aria-readonly="true"]:not(:disabled):not([data-vf-switch-presentation] > input),
          [data-vf-switch-presentation] > input[aria-readonly="true"]:not(:disabled) + [data-vf-switch-track]) {
     border-style: dashed;
+    background-clip: padding-box;
     cursor: default;
   }
 

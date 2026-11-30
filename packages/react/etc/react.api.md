@@ -9,6 +9,7 @@ import { AnchorPlacement } from '@vyrnforge/web';
 import { AnimationEventHandler } from 'react';
 import { AriaRole } from 'react';
 import { ButtonHTMLAttributes } from 'react';
+import type { ChangeEvent } from 'react';
 import { ChangeEventHandler } from 'react';
 import { ClipboardEventHandler } from 'react';
 import { ComponentProps } from 'react';
@@ -3868,7 +3869,39 @@ export interface SvgIconProps extends Omit<SVGAttributes<SVGSVGElement>, 'role' 
 export const Switch: ForwardRefExoticComponent<SwitchProps & RefAttributes<HTMLInputElement>>;
 
 // @public (undocumented)
-export type SwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'role'>;
+export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'role' | 'size' | 'color' | 'children' | 'aria-checked'> {
+    // (undocumented)
+    color?: 'accent' | 'success' | 'warning' | 'info' | 'danger';
+    // (undocumented)
+    label?: ReactNode;
+    // (undocumented)
+    labelPlacement?: 'start' | 'end';
+    // (undocumented)
+    loading?: boolean;
+    // (undocumented)
+    onCheckedChange?: (checked: boolean, event: ChangeEvent<HTMLInputElement>) => void;
+    // (undocumented)
+    shape?: 'pill' | 'rounded' | 'square';
+    // (undocumented)
+    size?: 'sm' | 'md' | 'lg';
+    // (undocumented)
+    thumbArtwork?: {
+        checked?: ReactNode;
+        unchecked?: ReactNode;
+    };
+    // (undocumented)
+    trackArtwork?: {
+        checked?: ReactNode;
+        unchecked?: ReactNode;
+    };
+    // (undocumented)
+    trackLabels?: {
+        checked?: string;
+        unchecked?: string;
+    };
+    // (undocumented)
+    variant?: 'filled' | 'outlined';
+}
 
 // @public (undocumented)
 export type TabsActivation = 'automatic' | 'manual';
@@ -5679,6 +5712,24 @@ export const tokens: Readonly<{
         paddingInline: `var(--vf-${string})`;
         gap: `var(--vf-${string})`;
         shadow: `var(--vf-${string})`;
+    }>;
+    switch: Readonly<{
+        trackWidth: `var(--vf-${string})`;
+        trackHeight: `var(--vf-${string})`;
+        thumbSize: `var(--vf-${string})`;
+        trackRadius: `var(--vf-${string})`;
+        thumbRadius: `var(--vf-${string})`;
+        trackPadding: `var(--vf-${string})`;
+        checkedTrackColor: `var(--vf-${string})`;
+        uncheckedTrackColor: `var(--vf-${string})`;
+        checkedThumbColor: `var(--vf-${string})`;
+        thumbColor: `var(--vf-${string})`;
+        trackBorderColor: `var(--vf-${string})`;
+        thumbBorderColor: `var(--vf-${string})`;
+        thumbShadow: `var(--vf-${string})`;
+        artworkSize: `var(--vf-${string})`;
+        trackLabelFont: `var(--vf-${string})`;
+        labelGap: `var(--vf-${string})`;
     }>;
     slider: Readonly<{
         trackSize: `var(--vf-${string})`;

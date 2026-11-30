@@ -10,7 +10,7 @@ Use a native checkbox with role="switch" and data-vf-switch. The native input ow
 
 For a larger hit target or decorative content, use a span with data-vf-switch-presentation, containing the native input followed immediately by the decorative data-vf-switch-track and its data-vf-switch-thumb. Put aria-hidden="true" on the track. Keep decoration noninteractive. The native input remains the only focus target. Existing bare input markup remains supported.
 
-Set data-vf-size to sm, md or lg on the presentation host. The default visual track is 44 by 24 CSS pixels at a 16px root font size; small and large use 36 by 20 and 52 by 28. The target uses shared control heights independently of the visible track. Use data-vf-shape="rounded" or "square" for alternatives to the default pill, and data-vf-variant="outlined" for an outlined checked track. These presentation choices do not change semantics.
+Set data-vf-size to sm, md or lg on the presentation host. The default visual track is 44 by 24 CSS pixels at a 16px root font size; small and large use 36 by 20 and 52 by 28. The enhanced target uses shared density-aware control heights independently of the visible track. Bare inputs retain a minimum 24 CSS pixel height; use the enhanced host for a smaller visible track. Use data-vf-shape="rounded" or "square" for alternatives to the default pill, and data-vf-variant="outlined" for an outlined checked track. These presentation choices do not change semantics.
 
 ## Artwork
 
@@ -23,6 +23,12 @@ Use checked for the initial checked value, required for a native required checke
 ## Styling and accessibility
 
 Use the canonical Web stylesheet through the public style entrypoint. Existing semantic, control sizing, focus and motion tokens supply the presentation. The enhanced markup follows dir, honors reduced motion and preserves system colors. Keep external labels and descriptions in ordinary native or layout composition. No new theme provider is needed. Shared public --vf-switch-* custom properties control geometry and paint using the existing theme pipeline. Keep any loading operation and status message application-owned.
+
+## Angular and Vue
+
+Angular uses the native `input[vfSwitch]` directive with size, shape, variant, color, readOnly and loading inputs. For independent target geometry, state artwork or a loading indicator, author the enhanced host and decorative track/thumb markup described above. The directive connects activation protection after render; native forms and input events stay browser-owned.
+
+Vue uses `Switch` from `@vyrnforge/vue/switch` with native attributes, checked/default checked HTML ownership or controlled `v-model`. Use label or the label slot, labelPlacement, and checkedThumb/uncheckedThumb or checkedTrack/uncheckedTrack slots for decorative artwork. trackLabels accepts short state strings. The exposed input and focus method refer to the actual checkbox. No Custom Elements high-level Switch parity is claimed.
 
 ## Related controls
 
