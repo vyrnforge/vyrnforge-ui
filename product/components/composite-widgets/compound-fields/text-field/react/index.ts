@@ -134,7 +134,7 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
               createElement('legend', null, createElement('span', null, label)),
             )
           : null,
-        leading == null ? null : createElement('span', { 'data-vf-text-field-leading': '' }, leading),
+        leading == null ? null : createElement('div', { 'data-vf-text-field-leading': '' }, leading),
         prefix == null
           ? null
           : createElement('span', { 'data-vf-text-field-prefix': '' }, createElement('bdi', null, prefix)),
