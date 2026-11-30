@@ -5687,6 +5687,8 @@ export const tokens: Readonly<{
         itemPaddingInline: `var(--vf-${string})`;
         itemGap: `var(--vf-${string})`;
         fontSize: `var(--vf-${string})`;
+        fontWeight: `var(--vf-${string})`;
+        currentFontWeight: `var(--vf-${string})`;
         iconSize: `var(--vf-${string})`;
         nestedIndent: `var(--vf-${string})`;
         currentIndicatorWidth: `var(--vf-${string})`;
