@@ -1,4 +1,5 @@
 import { createElement, forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { DisclosureRoot, DisclosureTrigger, DisclosurePanel, type DisclosureRootProps, type DisclosureTriggerProps, type DisclosurePanelProps } from '../disclosure/index.js';
 export interface SideNavProps extends ComponentPropsWithoutRef<'nav'> {
   variant?: 'subtle' | 'filled' | 'outlined' | 'minimal';
   size?: 'sm' | 'md' | 'lg';
@@ -33,4 +34,17 @@ export const SideNavLink = forwardRef<HTMLAnchorElement,SideNavLinkProps>(functi
     leading != null ? createElement('span',{'data-vf-side-nav-leading':'','aria-hidden':true},leading) : null,
     decorated ? createElement('span',{'data-vf-side-nav-label':''},children) : children,
     trailing != null ? createElement('span',{'data-vf-side-nav-trailing':''},trailing) : null);
+});
+
+export type SideNavBranchProps = DisclosureRootProps;
+export type SideNavBranchTriggerProps = DisclosureTriggerProps;
+export type SideNavBranchContentProps = DisclosurePanelProps;
+export const SideNavBranch = forwardRef<HTMLDivElement, SideNavBranchProps>(function SideNavBranch(props, ref) {
+  return createElement(DisclosureRoot, { ...props, ref, 'data-vf-side-nav-branch': '' });
+});
+export const SideNavBranchTrigger = forwardRef<HTMLButtonElement, SideNavBranchTriggerProps>(function SideNavBranchTrigger(props, ref) {
+  return createElement(DisclosureTrigger, { ...props, ref, 'data-vf-side-nav-branch-trigger': '' });
+});
+export const SideNavBranchContent = forwardRef<HTMLDivElement, SideNavBranchContentProps>(function SideNavBranchContent(props, ref) {
+  return createElement(DisclosurePanel, { ...props, ref, 'data-vf-side-nav-branch-content': '' });
 });
