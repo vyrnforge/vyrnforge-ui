@@ -237,9 +237,9 @@ function App() {
           Settings navigation
         </Button>
       </AppShellHeader>
-      <AppShellBody style={{ '--vf-app-shell-navigation-inline-size': collapsed ? '4rem' : '15rem' } as React.CSSProperties}>
+      <AppShellBody className={collapsed ? 'settings-shell-compact' : 'settings-shell-expanded'}>
         <AppShellNavigation ref={railRef} hidden={narrow} className="settings-persistent-navigation">
-          <SettingsNavigation route={route} profileTab={profileTab} onNavigate={navigate} collapsed={collapsed} />
+          <SettingsNavigation route={route} profileTab={profileTab} onNavigate={navigate} collapsed={collapsed && !narrow} />
         </AppShellNavigation>
         <AppShellMain ref={mainRef} tabIndex={-1}>
           {route === '/settings/profile' ? (
