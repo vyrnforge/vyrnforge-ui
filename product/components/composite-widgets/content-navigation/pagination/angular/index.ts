@@ -4,9 +4,10 @@ export class VfPaginationRootDirective {}
 @Directive({
   selector: 'a[vfPaginationItem]',
   standalone: true,
-  host: { 'data-vf-pagination-item': '', '[attr.aria-current]': 'current()?"page":null' },
+  host: { 'data-vf-pagination-item': '', '[attr.aria-current]': 'current() ? "page" : (authoredCurrent() ?? null)' },
 })
 export class VfPaginationItemDirective {
+  readonly authoredCurrent = input<string | null | undefined>(null, { alias: 'aria-current' });
   readonly current = input(false);
 }
 @Directive({ selector: 'a[vfPaginationPrevious]', standalone: true, host: { 'data-vf-pagination-previous': '' } })
