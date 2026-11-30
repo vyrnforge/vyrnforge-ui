@@ -66,9 +66,7 @@ The consumer owns request cancellation (AbortController), debounce, result order
   options={users}
   getOptionValue={(user) => user.id}
   getOptionLabel={(user) => user.name}
-  renderOption={(user, state) => (
-    <UserSummary user={user} selected={state.selected} />
-  )}
+  renderOption={(user, state) => <UserSummary user={user} selected={state.selected} />}
   sortOptions={(a, b) => a.name.localeCompare(b.name)}
   groupBy={(user) => user.department}
   renderGroupLabel={(label) => <strong>{label}</strong>}

@@ -492,68 +492,79 @@ type SurfaceProps = Omit<ComponentPropsWithoutRef<'div'>, 'id'> & {
   footer?: ReactNode;
   split?: boolean;
 };
-const ComboboxSurface = forwardRef<HTMLDivElement, SurfaceProps>(
-  function ComboboxSurface({ listboxAppearance, footer, split, children, ...props }, ref) {
-    const context = useCombo();
-    const [nativeRevision, setNativeRevision] = useState(0);
-    useEffect(() => {
-      const surface = context.surfaceRef.current;
-      const input = context.anchorRef.current;
-      if (!surface || !input) return;
-      if (inputUnavailable(input)) {
-        if (surface.matches(':popover-open')) surface.hidePopover();
-        if (context.open) context.setOpen(false);
-        return;
+const ComboboxSurface = forwardRef<HTMLDivElement, SurfaceProps>(function ComboboxSurface(
+  { listboxAppearance, footer, split, children, ...props },
+  ref,
+) {
+  const context = useCombo();
+  const [nativeRevision, setNativeRevision] = useState(0);
+  useEffect(() => {
+    const surface = context.surfaceRef.current;
+    const input = context.anchorRef.current;
+    if (!surface || !input) return;
+    if (inputUnavailable(input)) {
+      if (surface.matches(':popover-open')) surface.hidePopover();
+      if (context.open) context.setOpen(false);
+      return;
+    }
+    if (context.open && !surface.matches(':popover-open')) surface.showPopover({ source: input });
+    if (!context.open && surface.matches(':popover-open')) surface.hidePopover();
+    if (!context.open) return;
+    const active = activeOption(context);
+    if (active) active.scrollIntoView({ block: 'nearest' });
+    else if (context.autoHighlight && visibleOptions(surface).some((option) => !disabled(option)))
+      moveActive(context, 'next');
+    else if (context.activeId) context.setActiveId(null);
+  });
+  // A rejected controlled light-dismiss still requires native reconciliation.
+  void nativeRevision;
+  const node = createElement('div', {
+    ...props,
+    id: context.popupId,
+    ref(element: HTMLDivElement | null) {
+      context.surfaceRef.current = element;
+      if (typeof ref === 'function') ref(element);
+      else if (ref) ref.current = element;
+    },
+    role: split ? undefined : 'listbox',
+    popover: 'auto',
+    'data-vf-open': context.open ? '' : undefined,
+    onToggle(event) {
+      props.onToggle?.(event);
+      if (event.target !== event.currentTarget) return;
+      const actual = event.currentTarget.matches(':popover-open');
+      if (actual !== context.open) {
+        context.setOpen(actual);
+        setNativeRevision((revision) => revision + 1);
       }
-      if (context.open && !surface.matches(':popover-open')) surface.showPopover({ source: input });
-      if (!context.open && surface.matches(':popover-open')) surface.hidePopover();
-      if (!context.open) return;
-      const active = activeOption(context);
-      if (active) active.scrollIntoView({ block: 'nearest' });
-      else if (context.autoHighlight && visibleOptions(surface).some((option) => !disabled(option)))
-        moveActive(context, 'next');
-      else if (context.activeId) context.setActiveId(null);
-    });
-    // A rejected controlled light-dismiss still requires native reconciliation.
-    void nativeRevision;
-    const node = createElement('div', {
-      ...props,
-      id: context.popupId,
-      ref(element: HTMLDivElement | null) {
-        context.surfaceRef.current = element;
-        if (typeof ref === 'function') ref(element);
-        else if (ref) ref.current = element;
-      },
-      role: split ? undefined : 'listbox',
-      popover: 'auto',
-      'data-vf-open': context.open ? '' : undefined,
-      onToggle(event) {
-        props.onToggle?.(event);
-        if (event.target !== event.currentTarget) return;
-        const actual = event.currentTarget.matches(':popover-open');
-        if (actual !== context.open) {
-          context.setOpen(actual);
-          setNativeRevision((revision) => revision + 1);
-        }
-      },
-      'aria-labelledby': split ? undefined : props['aria-labelledby'] ?? context.inputId,
-      'aria-busy': split ? undefined : props['aria-busy'],
-      'aria-multiselectable': !split && context.multiple || undefined,
-      'data-vf-combobox-content': '',
-      'data-vf-combobox-split': split ? '' : undefined,
-      children: split ? [
-        createElement('div', {
-          key: 'listbox', id: context.listboxId, role: 'listbox',
-          'aria-labelledby': props['aria-labelledby'] ?? context.inputId,
-          'aria-busy': props['aria-busy'], 'aria-multiselectable': context.multiple || undefined,
-          'data-vf-combobox-listbox': '', ...listboxAppearance,
-        }, children),
-        footer,
-      ] : children,
-    });
-    return node;
-  },
-);
+    },
+    'aria-labelledby': split ? undefined : (props['aria-labelledby'] ?? context.inputId),
+    'aria-busy': split ? undefined : props['aria-busy'],
+    'aria-multiselectable': (!split && context.multiple) || undefined,
+    'data-vf-combobox-content': '',
+    'data-vf-combobox-split': split ? '' : undefined,
+    children: split
+      ? [
+          createElement(
+            'div',
+            {
+              key: 'listbox',
+              id: context.listboxId,
+              role: 'listbox',
+              'aria-labelledby': props['aria-labelledby'] ?? context.inputId,
+              'aria-busy': props['aria-busy'],
+              'aria-multiselectable': context.multiple || undefined,
+              'data-vf-combobox-listbox': '',
+              ...listboxAppearance,
+            },
+            children,
+          ),
+          footer,
+        ]
+      : children,
+  });
+  return node;
+});
 
 export const ComboboxContent = forwardRef<HTMLDivElement, Omit<ComponentPropsWithoutRef<'div'>, 'id'>>(
   function ComboboxContent(props, ref) {
@@ -665,7 +676,8 @@ export interface AutocompleteSlotStyle {
   className?: string;
   style?: CSSProperties;
 }
-export type AutocompleteSlot = 'popup' | 'listbox' | 'option' | 'group' | 'groupLabel' | 'empty' | 'loading' | 'footer' | 'createAction';
+export type AutocompleteSlot =
+  'popup' | 'listbox' | 'option' | 'group' | 'groupLabel' | 'empty' | 'loading' | 'footer' | 'createAction';
 export type AutocompleteSlotStyles = Partial<Record<AutocompleteSlot, AutocompleteSlotStyle>>;
 export type AutocompleteProps<TOption> = TextFieldAppearanceProps & {
   options: readonly (TOption | AutocompleteOptionGroup<TOption>)[];
@@ -757,9 +769,18 @@ function optionLabel<TOption>(option: TOption, props: AutocompleteProps<TOption>
   if (typeof label !== 'string') throw new Error('Autocomplete options require a string label.');
   return label;
 }
-function AutocompleteGroup({ label, children, visual, groupStyle, labelStyle }: {
-  label: string; children?: ReactNode; visual?: ReactNode;
-  groupStyle?: AutocompleteSlotStyle | undefined; labelStyle?: AutocompleteSlotStyle | undefined;
+function AutocompleteGroup({
+  label,
+  children,
+  visual,
+  groupStyle,
+  labelStyle,
+}: {
+  label: string;
+  children?: ReactNode;
+  visual?: ReactNode;
+  groupStyle?: AutocompleteSlotStyle | undefined;
+  labelStyle?: AutocompleteSlotStyle | undefined;
 }) {
   return createElement(
     'div',
@@ -793,14 +814,21 @@ function AutocompleteField<TOption>(props: AutocompleteProps<TOption>) {
   const filteredKeys = new Set(filtered.map((option) => optionValue(option, props)));
   if (filteredKeys.size !== filtered.length || [...filteredKeys].some((key) => !keySet.has(key)))
     throw new Error('Autocomplete filterOptions must return a unique subset of the supplied options.');
-  const selectedKeys = new Set(context.choices.filter(item => item.kind === 'option').map(item => item.key));
-  const eligible = filtered.filter(option => !props.hideSelectedOptions || !selectedKeys.has(optionValue(option, props)));
+  const selectedKeys = new Set(context.choices.filter((item) => item.kind === 'option').map((item) => item.key));
+  const eligible = filtered.filter(
+    (option) => !props.hideSelectedOptions || !selectedKeys.has(optionValue(option, props)),
+  );
   const sortOptions = props.sortOptions;
   const sorted = sortOptions ? [...eligible].sort((left, right) => sortOptions(left, right, filterQuery)) : eligible;
-  const max = props.limit === undefined || !Number.isFinite(props.limit) ? sorted.length : Math.max(0, Math.floor(props.limit));
+  const max =
+    props.limit === undefined || !Number.isFinite(props.limit) ? sorted.length : Math.max(0, Math.floor(props.limit));
   const visible = sorted.slice(0, max);
   const resultState: AutocompleteResultState = {
-    query: filterQuery, shown: visible.length, matched: sorted.length, total: all.length, hasMore: !!props.hasMore,
+    query: filterQuery,
+    shown: visible.length,
+    matched: sorted.length,
+    total: all.length,
+    hasMore: !!props.hasMore,
   };
   const resultText = props.loading
     ? props.loadingText
@@ -862,23 +890,42 @@ function AutocompleteField<TOption>(props: AutocompleteProps<TOption>) {
   const renderOption = (option: TOption, index: number) => {
     const key = optionValue(option, props);
     const label = optionLabel(option, props);
-    const data = typeof option === 'object' && option != null ? (option as unknown as Partial<AutocompleteOptionData>) : undefined;
+    const data =
+      typeof option === 'object' && option != null ? (option as unknown as Partial<AutocompleteOptionData>) : undefined;
     const id = context.listboxId + '-option-' + encodeURIComponent(key);
     const state: AutocompleteOptionState = {
-      selected: selectedKeys.has(key), highlighted: context.activeId === id,
+      selected: selectedKeys.has(key),
+      highlighted: context.activeId === id,
       disabled: props.getOptionDisabled?.(option) ?? data?.disabled ?? false,
-      query: filterQuery, index,
+      query: filterQuery,
+      index,
     };
-    return createElement(ComboboxOption, {
-      ...props.slotStyles?.option, key, id, value: key, textValue: label, disabled: state.disabled,
-      'aria-label': data?.description ? label + ', ' + data.description : label,
-    }, props.renderOption?.(option, state) ?? createElement('span', null, label,
-      data?.description && createElement('span', { 'data-vf-combobox-option-description': '' }, data.description)));
+    return createElement(
+      ComboboxOption,
+      {
+        ...props.slotStyles?.option,
+        key,
+        id,
+        value: key,
+        textValue: label,
+        disabled: state.disabled,
+        'aria-label': data?.description ? label + ', ' + data.description : label,
+      },
+      props.renderOption?.(option, state) ??
+        createElement(
+          'span',
+          null,
+          label,
+          data?.description && createElement('span', { 'data-vf-combobox-option-description': '' }, data.description),
+        ),
+    );
   };
   const groupMap = new Map<string, string>();
-  if (!props.groupBy) for (const entry of entries) {
-    if (isAutocompleteGroup<TOption>(entry)) for (const option of entry.options) groupMap.set(optionValue(option, props), entry.label);
-  }
+  if (!props.groupBy)
+    for (const entry of entries) {
+      if (isAutocompleteGroup<TOption>(entry))
+        for (const option of entry.options) groupMap.set(optionValue(option, props), entry.label);
+    }
   // Group in first-result order; sorting and limiting take effect before grouping.
   const grouped = new Map<string, { option: TOption; index: number }[]>();
   const ungrouped: ReactNode[] = [];
@@ -891,57 +938,122 @@ function AutocompleteField<TOption>(props: AutocompleteProps<TOption>) {
       grouped.set(group, members);
     }
   });
-  const options = [...ungrouped, ...Array.from(grouped, ([label, members]) =>
-    createElement(AutocompleteGroup, {
-      key: 'group-' + label, label, visual: props.renderGroupLabel?.(label),
-      groupStyle: props.slotStyles?.group, labelStyle: props.slotStyles?.groupLabel,
-    }, members.map(({ option, index }) => renderOption(option, index))))];
+  const options = [
+    ...ungrouped,
+    ...Array.from(grouped, ([label, members]) =>
+      createElement(
+        AutocompleteGroup,
+        {
+          key: 'group-' + label,
+          label,
+          visual: props.renderGroupLabel?.(label),
+          groupStyle: props.slotStyles?.group,
+          labelStyle: props.slotStyles?.groupLabel,
+        },
+        members.map(({ option, index }) => renderOption(option, index)),
+      ),
+    ),
+  ];
   const candidate = filterQuery.trim();
-  const canCreate = !!props.creatable && !!props.onCreateRequest && !!props.createLabel &&
-    !unavailable && available && !props.loading && !props.loadError && !!candidate &&
-    !all.some(option => normalizeFilterText(optionLabel(option, props).trim(), props.locale) === normalizeFilterText(candidate, props.locale)) &&
+  const canCreate =
+    !!props.creatable &&
+    !!props.onCreateRequest &&
+    !!props.createLabel &&
+    !unavailable &&
+    available &&
+    !props.loading &&
+    !props.loadError &&
+    !!candidate &&
+    !all.some(
+      (option) =>
+        normalizeFilterText(optionLabel(option, props).trim(), props.locale) ===
+        normalizeFilterText(candidate, props.locale),
+    ) &&
     (props.canCreate?.(candidate) ?? true);
   const createId = context.listboxId + '-create';
-  const createAction = canCreate ? createElement('button', {
-    ...props.slotStyles?.createAction, id: createId, key: 'create', type: 'button', role: 'option', tabIndex: -1,
-    'aria-selected': !context.multiple && context.activeId === createId,
-    'data-vf-combobox-option': '', 'data-vf-combobox-create': '',
-    'data-vf-combobox-active': context.activeId === createId ? '' : undefined,
-    onMouseDown(event) { if (event.button === 0) event.preventDefault(); },
-    onClick() {
-      if (inputUnavailable(context.anchorRef.current)) return;
-      context.focusInput();
-      context.setOpen(false);
-      // Request only. The application owns creation, approval and accepted selection.
-      props.onCreateRequest?.(candidate);
-    },
-  }, props.createLabel?.(candidate)) : null;
+  const createAction = canCreate
+    ? createElement(
+        'button',
+        {
+          ...props.slotStyles?.createAction,
+          id: createId,
+          key: 'create',
+          type: 'button',
+          role: 'option',
+          tabIndex: -1,
+          'aria-selected': !context.multiple && context.activeId === createId,
+          'data-vf-combobox-option': '',
+          'data-vf-combobox-create': '',
+          'data-vf-combobox-active': context.activeId === createId ? '' : undefined,
+          onMouseDown(event) {
+            if (event.button === 0) event.preventDefault();
+          },
+          onClick() {
+            if (inputUnavailable(context.anchorRef.current)) return;
+            context.focusInput();
+            context.setOpen(false);
+            // Request only. The application owns creation, approval and accepted selection.
+            props.onCreateRequest?.(candidate);
+          },
+        },
+        props.createLabel?.(candidate),
+      )
+    : null;
   const footerContent = props.renderFooter?.(resultState);
-  const hasLoadMore = !!props.hasMore && !!props.onLoadMore && !!props.loadMoreLabel && !unavailable && available && !props.loading && !props.loadError;
-  const footer = footerContent != null || hasLoadMore ? createElement('div', {
-    key: 'footer', 'data-vf-combobox-footer': '', ...props.slotStyles?.footer,
-    onBlur(event: React.FocusEvent<HTMLDivElement>) {
-      if (!context.surfaceRef.current?.contains(event.relatedTarget) && event.relatedTarget !== context.anchorRef.current)
-        context.setOpen(false);
-    },
-    onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        context.focusInput();
-        context.setOpen(false);
-      }
-    },
-  }, footerContent != null ? createElement('div', { role: 'status' }, footerContent) : null,
-    hasLoadMore ? createElement('button', {
-      type: 'button', ref: context.footerRef, disabled: props.loadingMore,
-      'data-vf-combobox-load-more': '',
-      onMouseDown(event) { if (event.button === 0) event.preventDefault(); },
-      onClick() {
-        if (inputUnavailable(context.anchorRef.current)) return;
-        context.focusInput();
-        props.onLoadMore?.(filterQuery);
-      },
-    }, props.loadMoreLabel) : null) : null;
+  const hasLoadMore =
+    !!props.hasMore &&
+    !!props.onLoadMore &&
+    !!props.loadMoreLabel &&
+    !unavailable &&
+    available &&
+    !props.loading &&
+    !props.loadError;
+  const footer =
+    footerContent != null || hasLoadMore
+      ? createElement(
+          'div',
+          {
+            key: 'footer',
+            'data-vf-combobox-footer': '',
+            ...props.slotStyles?.footer,
+            onBlur(event: React.FocusEvent<HTMLDivElement>) {
+              if (
+                !context.surfaceRef.current?.contains(event.relatedTarget) &&
+                event.relatedTarget !== context.anchorRef.current
+              )
+                context.setOpen(false);
+            },
+            onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+              if (event.key === 'Escape') {
+                event.preventDefault();
+                context.focusInput();
+                context.setOpen(false);
+              }
+            },
+          },
+          footerContent != null ? createElement('div', { role: 'status' }, footerContent) : null,
+          hasLoadMore
+            ? createElement(
+                'button',
+                {
+                  type: 'button',
+                  ref: context.footerRef,
+                  disabled: props.loadingMore,
+                  'data-vf-combobox-load-more': '',
+                  onMouseDown(event) {
+                    if (event.button === 0) event.preventDefault();
+                  },
+                  onClick() {
+                    if (inputUnavailable(context.anchorRef.current)) return;
+                    context.focusInput();
+                    props.onLoadMore?.(filterQuery);
+                  },
+                },
+                props.loadMoreLabel,
+              )
+            : null,
+        )
+      : null;
   const action = (label: string | undefined, icon: ReactNode, onClick: () => void, key: string, tabIndex?: number) =>
     createElement(
       'button',
@@ -1113,7 +1225,12 @@ function AutocompleteField<TOption>(props: AutocompleteProps<TOption>) {
             createElement(LoadingIndicator, null),
             resultText,
           )
-        : resultText && createElement('div', { role: 'presentation', 'data-vf-combobox-empty': '', ...props.slotStyles?.empty }, resultText),
+        : resultText &&
+            createElement(
+              'div',
+              { role: 'presentation', 'data-vf-combobox-empty': '', ...props.slotStyles?.empty },
+              resultText,
+            ),
     ),
     createElement('span', { role: 'status', 'data-vf-combobox-announcement': '' }, context.open ? resultText : null),
     props.name !== undefined || props.required || props.form !== undefined

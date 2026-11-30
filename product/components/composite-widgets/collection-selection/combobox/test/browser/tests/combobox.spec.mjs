@@ -481,7 +481,6 @@ test.describe('React Autocomplete touch activation', () => {
   });
 });
 
-
 test('advanced Autocomplete limits mounted custom options and exposes state, groups and footer', async ({ page }) => {
   test.skip(port !== 'react', 'React convenience API.');
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -537,10 +536,14 @@ test('start and end align logical edges of a wider popup in LTR and RTL', async 
   async function aligned(edge) {
     await input.click();
     await expect(popup).toBeVisible();
-    const surface = await input.evaluate(node => {
+    const surface = await input.evaluate((node) => {
       const editor = node.closest('[data-vf-text-field-control]').getBoundingClientRect();
       const popup = document.getElementById('advanced-auto-popup').getBoundingClientRect();
-      return { left: Math.abs(editor.left - popup.left), right: Math.abs(editor.right - popup.right), wider: popup.width > editor.width };
+      return {
+        left: Math.abs(editor.left - popup.left),
+        right: Math.abs(editor.right - popup.right),
+        wider: popup.width > editor.width,
+      };
     });
     expect(surface.wider).toBe(true);
     expect(surface[edge]).toBeLessThan(3);
