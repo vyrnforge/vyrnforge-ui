@@ -425,3 +425,58 @@ test('free text requires explicit commitment and serializes tagged values', asyn
   await input.press('Tab');
   await expect(input).toHaveValue('custom value');
 });
+
+test('React Autocomplete opens on the first editor click and reopens while focus remains', async ({ page }) => {
+  test.skip(port !== 'react', 'React convenience API.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await load(page);
+  const input = page.getByRole('combobox', { name: 'Country autocomplete', exact: true });
+  const arrow = page.getByRole('button', { name: 'Show countries', exact: true });
+  const popup = page.locator('#country-auto-listbox');
+  await input.click();
+  await expect(popup).toBeVisible();
+  await expect(input).toBeFocused();
+  await input.press('Escape');
+  await expect(popup).toBeHidden();
+  await input.click();
+  await expect(popup).toBeVisible();
+  await input.click();
+  await expect(popup).toBeVisible();
+  await arrow.click();
+  await expect(popup).toBeHidden();
+  await arrow.click();
+  await expect(popup).toBeVisible();
+  await expect(input).toBeFocused();
+  await popup.getByRole('option', { name: 'Singapore' }).click();
+  await expect(input).toHaveValue('Singapore');
+  await expect(popup).toBeHidden();
+  await input.click();
+  await expect(popup).toBeVisible();
+  await page.getByRole('button', { name: 'After', exact: true }).click();
+  await expect(popup).toBeHidden();
+  await arrow.click();
+  await expect(popup).toBeVisible();
+});
+
+test.describe('React Autocomplete touch activation', () => {
+  test.use({ hasTouch: true });
+  test('a single tap opens either the editor or dropdown arrow', async ({ page }) => {
+    test.skip(port !== 'react', 'React convenience API.');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await load(page);
+    const input = page.getByRole('combobox', { name: 'Country autocomplete', exact: true });
+    const arrow = page.getByRole('button', { name: 'Show countries', exact: true });
+    const popup = page.locator('#country-auto-listbox');
+    await arrow.tap();
+    await expect(popup).toBeVisible();
+    await arrow.tap();
+    await expect(popup).toBeHidden();
+    await input.tap();
+    await expect(popup).toBeVisible();
+    await popup.getByRole('option', { name: 'Singapore' }).tap();
+    await expect(input).toHaveValue('Singapore');
+    await expect(popup).toBeHidden();
+    await input.tap();
+    await expect(popup).toBeVisible();
+  });
+});
