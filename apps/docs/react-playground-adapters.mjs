@@ -1,6 +1,7 @@
 import { colors, tokens, ThemeScope } from '@vyrnforge/react';
 import { Input } from '@vyrnforge/react/input';
 import { Select } from '@vyrnforge/react/select';
+import { Autocomplete } from '@vyrnforge/react/combobox';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Textarea } from '@vyrnforge/react/textarea';
 import { TextField } from '@vyrnforge/react/text-field';
@@ -1085,6 +1086,85 @@ export const selectPlayground = {
         config.clearable ? 'clearLabel="Clear country"' : '', attribute('description', config.description, ''),
         attribute('error', config.error, ''), attribute('popupWidth', config.popupWidth, 'trigger'), attribute('placement', config.placement, 'bottom-start'),
         config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : '']));
+  },
+};
+
+function autocompleteOptions(config) {
+  const rows = collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
+  return config.grouped ? [{ label: 'Southeast Asia', options: rows }] : rows;
+}
+function autocompleteInitial(config) {
+  if (config.freeSolo) {
+    const selected = config.initial ? { kind: 'option', value: config.initial } : null;
+    return config.multiple ? selected ? [selected] : [] : selected;
+  }
+  return config.multiple ? config.initial ? [config.initial] : [] : config.initial;
+}
+function autocompleteTokens(config) {
+  return {
+    ...(config.valueFont !== 'inherit' ? { editor: { valueFont: config.valueFont + 'px/1.5 sans-serif' } } : {}),
+    ...(config.labelFont !== 'inherit' ? { textField: { labelFont: '500 ' + config.labelFont + 'px/1.4 sans-serif' } } : {}),
+  };
+}
+export const autocompletePlayground = {
+  fields: [...collectionFields.filter(field => field.key !== 'invalid'),
+    choice('labelPlacement', 'Label placement', 'outside', ['outside', 'floating']),
+    choice('valueFont', 'Value font (px)', 'inherit', ['inherit','12','14','16','18']),
+    choice('labelFont', 'Label font (px)', 'inherit', ['inherit','12','14','16']),
+    bool('multiple', 'Multiple selection'), bool('freeSolo', 'Free text'), bool('clearable', 'Clearable'),
+    bool('readOnly', 'Read-only'), bool('leadingIcon', 'Leading icon'), bool('rich', 'Rich options'), bool('grouped', 'Group options'),
+    bool('autoHighlight', 'Automatic highlight'), choice('minSearchLength', 'Minimum search length', '0', ['0','1','2','3']),
+    choice('filter', 'Filtering', 'local', ['local','all']),
+    choice('results', 'Results state', 'ready', ['ready','loading','empty','error']),
+    text('description', 'Helper text', ''), text('error', 'Error message', ''),
+    choice('popupWidth', 'Popup width', 'trigger', ['trigger','content']),
+    choice('placement', 'Placement', 'bottom-start', ['bottom-start','bottom-end','top-start','top-end']),
+    choice('maxPopupHeight', 'Maximum popup height', 'inherit', ['inherit','160px','240px','320px'])],
+  presets: [
+    { label: 'Multiple rich options', values: { multiple: true, grouped: true, rich: true, initial: 'id', labelPlacement: 'floating' } },
+    { label: 'Custom text', values: { freeSolo: true, clearable: true, labelPlacement: 'floating' } },
+    { label: 'Loading', values: { results: 'loading' } },
+  ],
+  Preview({ config }) {
+    const field = h(Autocomplete, { ...selectionAppearance(config), key: JSON.stringify([config.initial, config.multiple, config.freeSolo]),
+      defaultValue: autocompleteInitial(config), label: label(config, 'Country'), placeholder: config.placeholder,
+      options: config.results === 'empty' ? [] : autocompleteOptions(config), multiple: config.multiple, freeSolo: config.freeSolo,
+      labelPlacement: config.labelPlacement, description: config.description || undefined, error: config.error || undefined,
+      readOnly: config.readOnly, autoHighlight: config.autoHighlight, minSearchLength: Number(config.minSearchLength),
+      ...(config.multiple ? { removeLabel: label => 'Remove ' + label } : {}),
+      ...(config.clearable ? { clearable: true, clearLabel: 'Clear selection' } : {}),
+      ...(config.leadingIcon ? { leading: h(Icon, { icon: userIcon }) } : {}),
+      ...(config.filter === 'all' ? { filterOptions: options => options } : {}),
+      loading: config.results === 'loading', loadingText: 'Loading suggestions', emptyText: 'No matching countries',
+      loadError: config.results === 'error' ? 'Unable to load suggestions' : undefined,
+      popupWidth: config.popupWidth, placement: config.placement,
+      maxPopupHeight: config.maxPopupHeight === 'inherit' ? undefined : config.maxPopupHeight });
+    const overrides = autocompleteTokens(config);
+    return Object.keys(overrides).length ? h(ThemeScope, { tokens: overrides }, field) : field;
+  },
+  source(config) {
+    const options = config.results === 'empty' ? [] : autocompleteOptions(config);
+    const initial = autocompleteInitial(config);
+    const props = [attribute('label', label(config, 'Country'), ''), attribute('placeholder', config.placeholder, ''),
+      'options={' + JSON.stringify(options, null, 2) + '}',
+      ...(selectionAttributes(config).filter(prop => !prop.startsWith('defaultValue') && !prop.startsWith('aria-invalid'))),
+      attribute('labelPlacement', config.labelPlacement, 'outside'), flag('multiple', config.multiple), flag('freeSolo', config.freeSolo),
+      config.multiple ? "removeLabel={label => 'Remove ' + label}" : '',
+      config.initial ? 'defaultValue={' + JSON.stringify(initial) + '}' : '',
+      flag('readOnly', config.readOnly), flag('clearable', config.clearable), config.clearable ? 'clearLabel="Clear selection"' : '',
+      flag('autoHighlight', config.autoHighlight), config.minSearchLength !== '0' ? 'minSearchLength={' + config.minSearchLength + '}' : '',
+      config.filter === 'all' ? 'filterOptions={options => options}' : '',
+      config.results === 'loading' ? 'loading' : '', config.results === 'loading' ? 'loadingText="Loading suggestions"' : '',
+      'emptyText="No matching countries"', config.results === 'error' ? 'loadError="Unable to load suggestions"' : '',
+      attribute('description', config.description, ''), attribute('error', config.error, ''),
+      attribute('popupWidth', config.popupWidth, 'trigger'), attribute('placement', config.placement, 'bottom-start'),
+      attribute('maxPopupHeight', config.maxPopupHeight, 'inherit'), config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : ''];
+    const overrides = autocompleteTokens(config);
+    const themed = Object.keys(overrides).length > 0;
+    const jsx = markup('Autocomplete', props);
+    return snippet([importLine('Autocomplete', 'combobox'), ...(config.leadingIcon ? iconImports('userIcon', 'user') : []),
+      ...(themed ? ["import { ThemeScope } from '@vyrnforge/react';"] : [])],
+      themed ? markup('ThemeScope', ['tokens={' + JSON.stringify(overrides, null, 2) + '}'], jsx) : jsx);
   },
 };
 

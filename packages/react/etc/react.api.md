@@ -243,6 +243,123 @@ export type AppShellNavigationProps = ComponentPropsWithoutRef<'aside'>;
 // @public (undocumented)
 export type AppShellRootProps = ComponentPropsWithoutRef<'div'>;
 
+// @public
+export function Autocomplete<TOption>(props: AutocompleteProps<TOption>): ReactElement;
+
+// @public (undocumented)
+export type AutocompleteControlledSelection<T> = {
+    value?: T;
+    defaultValue?: T;
+    onValueChange?(value: T): void;
+};
+
+// @public
+export type AutocompleteFreeValue<TKey extends string = string> = {
+    kind: 'option';
+    value: TKey;
+} | {
+    kind: 'custom';
+    text: string;
+};
+
+// @public (undocumented)
+export type AutocompleteKey<TOption> = TOption extends string ? TOption : TOption extends {
+    value: infer TKey extends string;
+} ? TKey : string;
+
+// @public
+export interface AutocompleteOptionData {
+    // (undocumented)
+    description?: string;
+    // (undocumented)
+    disabled?: boolean;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    value: string;
+}
+
+// @public (undocumented)
+export interface AutocompleteOptionGroup<TOption> {
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    options: readonly TOption[];
+}
+
+// @public (undocumented)
+export type AutocompleteProps<TOption> = TextFieldAppearanceProps & {
+    options: readonly (TOption | AutocompleteOptionGroup<TOption>)[];
+    id?: string;
+    query?: string;
+    defaultQuery?: string;
+    onQueryChange?(query: string): void;
+    getOptionValue?(option: TOption): AutocompleteKey<TOption>;
+    getOptionLabel?(option: TOption): string;
+    getOptionDisabled?(option: TOption): boolean;
+    filterOptions?(options: readonly TOption[], query: string): readonly TOption[];
+    renderOption?(option: TOption): ReactNode;
+    getSelectedLabel?(value: AutocompleteKey<TOption>): string;
+    renderValue?(option: TOption): ReactNode;
+    locale?: string;
+    placeholder?: string;
+    disabled?: boolean;
+    readOnly?: boolean;
+    openOnFocus?: boolean;
+    minSearchLength?: number;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?(open: boolean): void;
+    autoHighlight?: boolean;
+    closeOnSelect?: boolean;
+    name?: string;
+    form?: string;
+    required?: boolean;
+    toggleLabel?: string;
+    inputRef?: Ref<HTMLInputElement>;
+    loading?: boolean;
+    loadingText?: ReactNode;
+    emptyText?: ReactNode;
+    loadError?: ReactNode;
+    indicator?: ReactNode;
+    popupWidth?: 'trigger' | 'content';
+    placement?: AnchorPlacement;
+    offset?: string;
+    maxPopupHeight?: string;
+    minPopupWidth?: string;
+    maxPopupWidth?: string;
+    dir?: 'ltr' | 'rtl' | 'auto';
+    style?: CSSProperties;
+    className?: string;
+} & AutocompleteSelectionProps<AutocompleteKey<TOption>> & ({
+    clearable: true;
+    clearLabel: string;
+    clearIndicator?: ReactNode;
+} | {
+    clearable?: false;
+    clearLabel?: never;
+    clearIndicator?: never;
+});
+
+// @public (undocumented)
+export type AutocompleteSelectionProps<TKey extends string = string> = ({
+    multiple?: false;
+    freeSolo?: false;
+    removeLabel?: never;
+} & AutocompleteControlledSelection<TKey | ''>) | ({
+    multiple: true;
+    freeSolo?: false;
+    removeLabel(label: string): string;
+} & AutocompleteControlledSelection<readonly TKey[]>) | ({
+    multiple?: false;
+    freeSolo: true;
+    removeLabel?: never;
+} & AutocompleteControlledSelection<AutocompleteFreeValue<TKey> | null>) | ({
+    multiple: true;
+    freeSolo: true;
+    removeLabel(label: string): string;
+} & AutocompleteControlledSelection<readonly AutocompleteFreeValue<TKey>[]>);
+
 // @public (undocumented)
 export const AutoGrid: <Element extends LayoutElement = "div">(props: AutoGridProps<Element> & {
     ref?: ComponentPropsWithRef<Element>["ref"];
@@ -540,7 +657,7 @@ export const colors: Readonly<Record<ColorRole, CssReference>>;
 export const ComboboxContent: ForwardRefExoticComponent<Omit<Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "id"> & RefAttributes<HTMLDivElement>>;
 
 // @public (undocumented)
-export const ComboboxInput: ForwardRefExoticComponent<Omit<Omit<DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>, "ref">, "value" | "defaultValue" | "id" | "aria-controls"> & RefAttributes<HTMLInputElement>>;
+export const ComboboxInput: ForwardRefExoticComponent<EditorInputProps & RefAttributes<HTMLInputElement>>;
 
 // @public (undocumented)
 export const ComboboxOption: ForwardRefExoticComponent<ComboboxOptionProps & RefAttributes<HTMLButtonElement>>;
@@ -554,24 +671,36 @@ export interface ComboboxOptionProps extends Omit<ComponentPropsWithoutRef<'butt
 }
 
 // @public (undocumented)
-export function ComboboxRoot(input: ComboboxRootProps): FunctionComponentElement<ProviderProps<Ctx_2 | null>>;
+export function ComboboxRoot(input: ComboboxRootProps): ReactElement;
 
 // @public (undocumented)
 export interface ComboboxRootProps {
     // (undocumented)
     children?: ReactNode;
     // (undocumented)
+    defaultOpen?: boolean;
+    // (undocumented)
     defaultQuery?: string;
     // (undocumented)
     defaultValue?: string;
+    // (undocumented)
+    filter?: boolean;
     // (undocumented)
     id?: string;
     // (undocumented)
     locale?: string;
     // (undocumented)
+    minSearchLength?: number;
+    // (undocumented)
+    onOpenChange?(open: boolean): void;
+    // (undocumented)
     onQueryChange?(query: string): void;
     // (undocumented)
     onValueChange?(value: string): void;
+    // (undocumented)
+    open?: boolean;
+    // (undocumented)
+    openOnFocus?: boolean;
     // (undocumented)
     query?: string;
     // (undocumented)
@@ -2960,7 +3089,7 @@ export interface MultiSelectOptionProps extends Omit<ComponentPropsWithoutRef<'b
 }
 
 // @public (undocumented)
-export function MultiSelectRoot(input: MultiSelectRootProps): FunctionComponentElement<ProviderProps<Ctx_3 | null>>;
+export function MultiSelectRoot(input: MultiSelectRootProps): FunctionComponentElement<ProviderProps<Ctx_2 | null>>;
 
 // @public (undocumented)
 export interface MultiSelectRootProps {
@@ -3314,7 +3443,7 @@ export interface RatingProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
 }
 
 // @public (undocumented)
-export function RatingRoot(input: RatingRootProps): FunctionComponentElement<ProviderProps<Ctx_4 | null>>;
+export function RatingRoot(input: RatingRootProps): FunctionComponentElement<ProviderProps<Ctx_3 | null>>;
 
 // @public (undocumented)
 export interface RatingRootProps {

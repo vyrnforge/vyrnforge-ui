@@ -107,7 +107,11 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
         ref: ref as Ref<HTMLInputElement>,
       });
     }
-    const fieldLabel = createElement('label', { htmlFor: id, 'data-vf-text-field-label': '' }, label);
+    const fieldLabel = createElement(
+      'label',
+      { id: id + '-label', htmlFor: id, 'data-vf-text-field-label': '' },
+      label,
+    );
     return createElement(
       'div',
       {
@@ -134,7 +138,7 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
               createElement('legend', null, createElement('span', null, label)),
             )
           : null,
-        leading == null ? null : createElement('span', { 'data-vf-text-field-leading': '' }, leading),
+        leading == null ? null : createElement('div', { 'data-vf-text-field-leading': '' }, leading),
         prefix == null
           ? null
           : createElement('span', { 'data-vf-text-field-prefix': '' }, createElement('bdi', null, prefix)),

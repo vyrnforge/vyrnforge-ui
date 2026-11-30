@@ -807,6 +807,27 @@ test('Select floating label playground uses the public placement API in each var
 });
 
 
+test('Autocomplete guide renders the actual options-based component and matching generated source', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/next/react/components/combobox/');
+  const playground = page.locator('[data-vf-docs-react-combobox] [data-vf-docs-component-playground]');
+  await expect(playground).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Selection and customization', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Native forms', exact: true })).toBeVisible();
+  await playground.getByRole('checkbox', { name: 'Multiple selection' }).check();
+  const input = playground.getByRole('region', { name: /preview/i }).getByRole('combobox', { name: 'Country', exact: true });
+  await input.fill('Sing');
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect(playground.getByRole('button', { name: 'Remove Singapore' })).toBeVisible();
+  const source = playground.getByRole('region', { name: 'Generated React usage' });
+  await expect(source).toContainText('@vyrnforge/react/combobox');
+  await expect(source).toContainText('multiple');
+  await expect(source).toContainText('removeLabel');
+  await playground.screenshot({ path: testInfo.outputPath('autocomplete-playground.png') });
+});
+
+
 test('Switch playground preserves native state and synchronizes customization', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/switch/');
   const playground = page.locator('[data-vf-docs-component-playground="Switch"]');

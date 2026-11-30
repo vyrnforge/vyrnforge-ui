@@ -6,6 +6,7 @@ import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/to
 import { ThemeScope, tokens } from '@vyrnforge/react';
 import { Input } from '@vyrnforge/react/input';
 import { Select } from '@vyrnforge/react/select';
+import { Autocomplete } from '@vyrnforge/react/combobox';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Textarea } from '@vyrnforge/react/textarea';
 import { Loading, LoadingIndicator } from '@vyrnforge/react/loading';
@@ -153,6 +154,15 @@ function ComponentSamples({ component }) {
       h(Fab, { disabled: true, 'aria-label': 'Unavailable' }, h(Icon, { icon: bookmarkIcon }))));
   if (component === 'Button') return h(Flow, { gap: 'md' }, h(SampleButtons),
     h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', gap: 'sm' }, ...['sm','md','lg'].map(size => h(Button, { key: size, type: 'button', size }, size))));
+  if (component === 'Autocomplete') {
+    const options = [{ value: 'id', label: 'Indonesia' }, { value: 'sg', label: 'Singapore' }, { value: 'my', label: 'Malaysia' }];
+    return h(Flow, { gap: 'md' },
+      ...variants.map(variant => h(Autocomplete, { key: variant, label: variant + ' autocomplete',
+        options, variant, labelPlacement: 'floating', defaultValue: 'id', clearable: true,
+        clearLabel: 'Clear country', emptyText: 'No matching countries', fullWidth: true })),
+      h(Autocomplete, { label: 'Multiple countries', options, multiple: true, defaultValue: ['id', 'sg'],
+        removeLabel: label => 'Remove ' + label, fullWidth: true }));
+  }
   if (component === 'Select' || component === 'NativeSelect') {
     const options = [{ value: 'id', label: 'Indonesia' }, { value: 'sg', label: 'Singapore' }];
     return h(Flow, { gap: 'md' }, ...variants.map(variant => component === 'Select'
