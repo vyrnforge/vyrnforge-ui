@@ -37,3 +37,6 @@
   font-size: var(--vf-font-size-sm);
   color: var(--vf-color-text-muted);
 }
+
+.settings-shell-compact { --vf-app-shell-navigation-inline-size: 4rem; }
+.settings-shell-expanded { --vf-app-shell-navigation-inline-size: 15rem; }
