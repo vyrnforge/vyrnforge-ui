@@ -43,12 +43,12 @@ const custom: AutocompleteProps<Option> = {
 const tagged: AutocompleteFreeValue<'id' | 'sg'> = { kind: 'option', value: 'sg' };
 // @ts-expect-error arrays belong only to multiple mode
 const wrongSingle: AutocompleteProps<Option> = { label: 'Country', options, value: ['id'] };
-// @ts-expect-error multiple selection does not accept a scalar
 const wrongMultiple: AutocompleteProps<Option> = {
   label: 'Countries',
   options,
   multiple: true,
   removeLabel: (label) => label,
+  // @ts-expect-error multiple selection does not accept a scalar
   value: 'id',
 };
 // @ts-expect-error free text must use tagged identity
