@@ -281,7 +281,7 @@ if (badgeTypeStart < 0 || badgeTypeEnd < 0 ||
 const publicBadgeTypes = badgePublicSource.slice(badgeTypeStart, badgeTypeEnd).trim();
 
 const feedbackIds = ['status-indicator', 'alert', 'dialog', 'alert-dialog', 'drawer', 'toast', 'tooltip', 'skeleton', 'progress'];
-const fieldIds = ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select'];
+const fieldIds = ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'];
 const fieldUnits = await Promise.all(fieldIds.map(async id => {
   const unit = reactModel.componentCatalog.find(entry => entry.id === id);
   if (!unit?.apiAvailable || !unit.showcaseAvailable || !unit.frameworkContent || !unit.examples.length ||
@@ -430,6 +430,7 @@ const themeStudioStyles = [
   '@vyrnforge/web/styles/text-field.css',
   '@vyrnforge/web/styles/number-field.css',
   '@vyrnforge/web/styles/select.css',
+  '@vyrnforge/web/styles/combobox.css',
   '@vyrnforge/web/styles/native-select.css',
   '@vyrnforge/web/styles/skeleton.css',
   '@vyrnforge/web/styles/loading.css',
