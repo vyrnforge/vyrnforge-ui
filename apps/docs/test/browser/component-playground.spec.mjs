@@ -5,7 +5,7 @@ import ts from 'typescript';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeConfiguration, defaultsFor } from '../../playground-config.mjs';
-import { buttonPlayground, checkboxPlayground, radioPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground } from '../../react-playground-adapters.mjs';
+import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground } from '../../react-playground-adapters.mjs';
 
 test('Button playground keeps configuration, interaction and generated usage synchronized', async ({ page }) => {
   await page.goto('/next/react/components/button/');
@@ -141,6 +141,7 @@ test('Generated playground examples typecheck and bundle against installed publi
   test.setTimeout(90_000);
   const root = fileURLToPath(new URL('../../../../', import.meta.url));
   const scenarios = [
+    [switchPlayground, {}], [switchPlayground, { size: "lg", shape: "rounded", variant: "outlined", artwork: "moon / sun", customGeometry: true, trackWidth: 60 }], [switchPlayground, { visibleLabel: false, artwork: "state labels", loading: true }],
     [ratingPlayground, {}], [ratingPlayground, { precision: '0.5', value: 3.5, artwork: 'heart', clearable: true, controlled: true }], [ratingPlayground, { readOnly: true, value: 4.5 }],
     [tooltipPlayground, {}], [tooltipPlayground, { placement: 'bottom-start', openDelay: '0' }], [sliderPlayground, {}], [sliderPlayground, { size: 'lg', orientation: 'vertical', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true, tooltipPlacement: 'bottom', tooltipSize: 'lg', percent: true, controlled: true }],
     [buttonPlayground, {}], [buttonPlayground, { variant: 'secondary', size: 'lg', loading: true, disabled: true, label: '<Save>{x}' }],
@@ -803,4 +804,40 @@ test('Select floating label playground uses the public placement API in each var
   await page.emulateMedia({ forcedColors: 'active' });
   await playground.getByRole('radio', { name: 'outlined', exact: true }).check();
   await preview.screenshot({ path: testInfo.outputPath('select-floating-rtl-forced-colors.png'), animations: 'disabled' });
+});
+
+
+test('Switch playground preserves native state and synchronizes customization', async ({ page }, testInfo) => {
+  await page.goto('/next/react/components/switch/');
+  const playground = page.locator('[data-vf-docs-component-playground="Switch"]');
+  const preview = playground.getByRole('region', { name: 'Switch preview' });
+  const control = preview.getByRole('switch', { name: 'Notifications' });
+  const track = preview.locator('[data-vf-switch-track]');
+  const code = playground.getByRole('region', { name: 'Generated React usage' });
+  await expect(control).toBeChecked();
+  await control.focus();
+  await control.press('Space');
+  await expect(control).not.toBeChecked();
+  await playground.getByRole('radio', { name: 'lg', exact: true }).check();
+  await expect(track).toHaveCSS('width', '52px');
+  await expect(code).toContainText('size="lg"');
+  await playground.getByRole('checkbox', { name: 'Read-only', exact: true }).check();
+  await expect(control).toHaveAttribute('aria-readonly', 'true');
+  await control.focus();
+  await control.press('Space');
+  await expect(control).not.toBeChecked();
+  await expect(control).toBeFocused();
+  await playground.getByRole('checkbox', { name: 'Read-only', exact: true }).uncheck();
+  await playground.getByRole('checkbox', { name: 'Custom theme geometry', exact: true }).check();
+  await playground.getByRole('spinbutton', { name: 'Medium track width (px)', exact: true }).fill('60');
+  await expect(track).toHaveCSS('width', '68px');
+  await expect(code).toContainText('ThemeScope');
+  await preview.screenshot({ path: testInfo.outputPath('switch-preview-light.png') });
+  await page.evaluate(() => { document.documentElement.dataset.vfTheme = 'dark'; });
+  await preview.screenshot({ path: testInfo.outputPath('switch-preview-dark.png') });
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+  await expect(control).toBeVisible();
+  expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await preview.screenshot({ path: testInfo.outputPath('switch-preview-mobile-rtl.png') });
 });
