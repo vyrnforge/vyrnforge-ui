@@ -7,6 +7,7 @@
 }
 
 .settings-nav-trigger[hidden],
+.settings-rail-toggle[hidden],
 .settings-persistent-navigation[hidden] {
   display: none !important;
 }
@@ -24,3 +25,15 @@
   flex-wrap: wrap;
 }
 
+
+.settings-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vf-space-xs);
+  margin: 0 0 var(--vf-space-md);
+  padding: 0;
+  list-style: none;
+  font-size: var(--vf-font-size-sm);
+  color: var(--vf-color-text-muted);
+}
