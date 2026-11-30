@@ -162,13 +162,13 @@
   /* Explicit flat icon rail. Keep labels in the accessibility tree, and
      leave text-only, nested or supplementary-content links visibly named. */
   :where([data-vf-side-nav][data-vf-collapsed="true"], vf-side-nav[data-vf-collapsed="true"])
-    :where([data-vf-side-nav-link]:has(> [data-vf-side-nav-leading]):has(> [data-vf-side-nav-label]):not(:has(> [data-vf-side-nav-trailing]))) {
+    :where([data-vf-side-nav-link]:has(> [data-vf-side-nav-leading]):has(> [data-vf-side-nav-label]):not(:has(> [data-vf-side-nav-trailing])):not([data-vf-side-nav-list] [data-vf-side-nav-list] *)) {
     justify-content: center;
     padding-inline: var(--vf-space-xs);
   }
 
   :where([data-vf-side-nav][data-vf-collapsed="true"], vf-side-nav[data-vf-collapsed="true"])
-    :where([data-vf-side-nav-link]:has(> [data-vf-side-nav-leading]):has(> [data-vf-side-nav-label]):not(:has(> [data-vf-side-nav-trailing]))) > :where([data-vf-side-nav-label]) {
+    :where([data-vf-side-nav-link]:has(> [data-vf-side-nav-leading]):has(> [data-vf-side-nav-label]):not(:has(> [data-vf-side-nav-trailing])):not([data-vf-side-nav-list] [data-vf-side-nav-list] *)) > :where([data-vf-side-nav-label]) {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
