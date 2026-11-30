@@ -1,6 +1,6 @@
 export type Vec3 = readonly [number, number, number];
 export type NumericArray = ArrayLike<number>;
-export declare const version: '0.4.0';
+export declare const version: '0.5.0';
 export declare class Mat4 {
     static identity(): Float64Array;
     static multiply(a: NumericArray, b: NumericArray, out?: Float64Array): Float64Array;

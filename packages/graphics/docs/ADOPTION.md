@@ -17,3 +17,7 @@ The package exposes readable ESM source for evaluation only. Production adoption
 5. Review licensing under the repository's existing license; do not publish or label stable before approval.
 
 Run the candidate locally from packages/graphics, using the repository's Node version. It is intentionally not included in the root workspace's build/test targets yet.
+
+
+## 0.5 scope amendment
+Native 2D and 3D have separate consumption entrypoints; React is the first framework priority. See NATIVE-REACT.md. The approved seven-package workspace remains unchanged. Angular and Vue are deferred. The eventual React port dependency/projection and built export contracts must be approved before public adoption.

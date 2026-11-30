@@ -18,3 +18,7 @@
 6. Migrate existing V9 examples and confirm astronomy renderer parity; publish only after code review, license decision and API versioning policy.
 
 Repository import: original Node tests and strict consumer compilation were re-run before import. Full repository CI and physical GPU validation are pending.
+
+
+## 0.5 validation
+Four new 2D test cases and the React lifecycle contract were executed in an isolated JavaScript harness using authored module bodies and mocked DOM/React hooks. This is not a browser or installed React runtime test. Node ESM, strict TypeScript, React SSR, real browser lifecycle, hardware WebGL and monorepo CI need to be run on the new commit. The prior 0.4 validation remains historical, not evidence of full 0.5 compatibility.

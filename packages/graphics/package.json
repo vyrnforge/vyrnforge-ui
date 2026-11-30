@@ -1,7 +1,7 @@
 {
   "name": "@vyrnforge/graphics",
-  "version": "0.4.0",
-  "description": "Experimental native browser graphics SDK",
+  "version": "0.5.0",
+  "description": "Experimental native 2D and 3D graphics SDK",
   "type": "module",
   "private": true,
   "sideEffects": false,
@@ -39,6 +39,22 @@
     "./react": {
       "types": "./src/react.d.ts",
       "import": "./src/react.js"
+    },
+    "./2d": {
+      "types": "./src/2d/index.d.ts",
+      "import": "./src/2d/index.js"
+    },
+    "./3d": {
+      "types": "./src/3d/index.d.ts",
+      "import": "./src/3d/index.js"
+    },
+    "./react/2d": {
+      "types": "./src/react/2d.d.ts",
+      "import": "./src/react/2d.js"
+    },
+    "./react/3d": {
+      "types": "./src/react/3d.d.ts",
+      "import": "./src/react/3d.js"
     }
   },
   "files": [
@@ -48,13 +64,26 @@
   ],
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "typecheck": "tsc --noEmit -p tests/tsconfig.json"
+    "typecheck": "tsc --noEmit -p tests/tsconfig.json",
+    "test:react": "node --test tests/react-view.test.js tests/react-ssr.test.js"
   },
   "devDependencies": {
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0"
   },
   "engines": {
     "node": ">=20"
   },
-  "license": "SEE LICENSE IN ../../LICENSE"
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "peerDependencies": {
+    "react": ">=18 <20"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
 }
