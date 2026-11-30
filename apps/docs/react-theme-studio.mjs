@@ -143,19 +143,20 @@ function SampleTooltip() {
 }
 // Preview route state belongs to this documentation consumer, not SideNav.
 function WorkspaceNavigation({ selected, onSelect, destination, variant = 'subtle', size = 'md', horizontal = true, collapsed = false }) {
-  return h(SideNav, { 'aria-label': 'Workspace sections', 'data-vf-variant': variant,
-    'data-vf-size': size, 'data-vf-orientation': horizontal ? 'horizontal' : undefined,
-    'data-vf-collapsed': collapsed ? 'true' : undefined },
-    h(SideNavList, null, ...['Overview', 'Projects', 'Settings'].map((area, index) =>
-      h(SideNavItem, { key: area },
-        h(SideNavLink, { href: '#' + destination, current: selected === area, title: collapsed ? area : undefined,
-          onClick: event => {
-            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            onSelect(area);
-          } },
-          h('span', { 'data-vf-side-nav-leading': '', 'aria-hidden': true }, h(Icon, { icon: [homeIcon, folderIcon, settingsIcon][index] })),
-          h('span', { 'data-vf-side-nav-label': '' }, area))))));
+  return h(SideNav, { 'aria-label': 'Workspace sections', variant, size,
+    orientation: horizontal ? 'horizontal' : 'vertical', collapsed },
+    h(SideNavList, null, ...['Overview', 'Projects', 'Settings'].map((area, index) => {
+      const link = h(SideNavLink, { href: '#' + destination, current: selected === area,
+        leading: h(Icon, { icon: [homeIcon, folderIcon, settingsIcon][index] }),
+        onClick: event => {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          onSelect(area);
+        } }, area);
+      return h(SideNavItem, { key: area }, collapsed
+        ? h(TooltipRoot, { placement: 'right', openDelay: 0 }, h(TooltipTrigger, null, link), h(TooltipContent, null, area))
+        : link);
+    })));
 }
 
 function NavigationSamples() {
