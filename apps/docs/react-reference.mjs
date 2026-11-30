@@ -920,6 +920,7 @@ function feedbackUsage(unit, links, adapter) {
     ...(adapter ? [{ id: prefix + '-playground', heading: 'Playground' }] : []),
     { id: prefix + '-examples', heading: 'Examples' },
     ...(hasReactTokens ? [{ id: prefix + '-tokens', heading: 'React tokens' }] : []),
+    ...(unit.id === 'combobox' ? [{ id: prefix + '-configuration', heading: 'Selection and customization' }] : []),
     { id: prefix + '-guidelines', heading: 'Usage and accessibility' },
     ...(unit.apiAvailable ? [{ id: prefix + '-reference', heading: 'Related API' }] : []),
   ];
@@ -933,6 +934,8 @@ function feedbackUsage(unit, links, adapter) {
       adapter ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(ComponentPlayground, { adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.title })]) : null,
       guidePart(sections.find(section => section.id === prefix + '-examples'), unit.examples.map(example => compactExample(example, links, unit.id))),
       hasReactTokens ? guidePart(sections.find(section => section.id === prefix + '-tokens'), guideBlocks(unit.frameworkContent, 'React tokens')) : null,
+      unit.id === 'combobox' ? guidePart(sections.find(section => section.id === prefix + '-configuration'),
+        guideSubsections(unit.frameworkContent, unit.frameworkContent.sections.filter(section => section.heading !== 'React setup').map(section => section.heading), prefix + '-configuration')) : null,
       guidePart(sections.find(section => section.id === prefix + '-guidelines'), guideSubsections(unit.sharedContent, unit.sharedContent.sections
         .filter(section => !['Native Web', 'Framework boundary', 'React composition', ...(hasReactTokens ? ['Customization'] : [])].includes(section.heading))
         .map(section => section.heading), prefix + '-guidance')),
