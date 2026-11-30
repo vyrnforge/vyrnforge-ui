@@ -50,6 +50,7 @@
 
   :where([data-vf-side-nav-link]):hover {
     border-color: var(--vf-color-border);
+    border-inline-start-color: transparent;
     background: var(--vf-color-surface-hover);
     color: var(--vf-color-text);
   }
