@@ -876,3 +876,60 @@ test('Switch playground preserves native state and synchronizes customization', 
   expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await preview.screenshot({ path: testInfo.outputPath('switch-preview-mobile-rtl.png') });
 });
+
+
+test('Switch playground centers real check, close, moon and sun artwork in each slot', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/next/react/components/switch/');
+  const playground = page.locator('[data-vf-docs-component-playground="Switch"]');
+  const preview = playground.getByRole('region', { name: 'Switch preview' });
+  const control = preview.getByRole('switch', { name: 'Notifications' });
+  const track = preview.locator('[data-vf-switch-track]');
+  const checked = playground.getByRole('checkbox', { name: 'Checked', exact: true });
+  const pairs = [['check / close', 'check', 'close'], ['moon / sun', 'moon', 'sun']];
+  const assertCenter = async (placement, name) => {
+    const slot = track.locator(placement === 'thumb' ? '[data-vf-switch-thumb]' : '[data-vf-switch-track-artwork]');
+    const icon = slot.locator('svg:visible');
+    await expect(icon).toHaveCount(1);
+    await expect(icon).toHaveAttribute('data-vf-icon-name', name);
+    await expect.poll(async () => {
+      const b = await slot.boundingBox();
+      const i = await icon.boundingBox();
+      if (!b || !i) return Infinity;
+      return Math.max(Math.abs(b.x + b.width / 2 - i.x - i.width / 2), Math.abs(b.y + b.height / 2 - i.y - i.height / 2));
+    }).toBeLessThanOrEqual(0.5);
+    const bounds = await icon.boundingBox();
+    expect(bounds.width).toBeGreaterThan(0);
+    expect(bounds.height).toBeGreaterThan(0);
+  };
+  for (const dir of ['ltr', 'rtl']) {
+    await page.evaluate(dir => { document.documentElement.dir = dir; }, dir);
+    for (const [pair, on, off] of pairs) {
+      await playground.getByRole('radio', { name: pair, exact: true }).check();
+      for (const placement of ['thumb', 'track']) {
+        await playground.getByRole('radio', { name: placement, exact: true }).check();
+        for (const size of ['sm', 'md', 'lg']) {
+          await playground.getByRole('radio', { name: size, exact: true }).check();
+          await checked.check();
+          await expect(control).toBeChecked();
+          await assertCenter(placement, on);
+          await checked.uncheck();
+          await expect(control).not.toBeChecked();
+          await assertCenter(placement, off);
+          if (size === 'md') await preview.screenshot({ path: testInfo.outputPath('switch-artwork-' + dir + '-' + on + '-' + placement + '.png') });
+        }
+      }
+    }
+  }
+  await playground.getByRole('radio', { name: 'thumb', exact: true }).check();
+  await playground.getByRole('checkbox', { name: 'Custom theme geometry', exact: true }).check();
+  await playground.getByRole('spinbutton', { name: 'Medium thumb size (px)', exact: true }).fill('8');
+  await playground.getByRole('radio', { name: 'md', exact: true }).check();
+  await assertCenter('thumb', 'sun');
+  await playground.getByRole('checkbox', { name: 'Loading', exact: true }).check();
+  await expect(track.locator('svg:visible')).toHaveCount(0);
+  await expect(track.locator('[data-vf-switch-loading]')).toBeVisible();
+  await playground.getByRole('checkbox', { name: 'Loading', exact: true }).uncheck();
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(track.locator('svg:visible')).toHaveCount(0);
+});
