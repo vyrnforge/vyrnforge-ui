@@ -107,7 +107,7 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
         ref: ref as Ref<HTMLInputElement>,
       });
     }
-    const fieldLabel = createElement('label', { htmlFor: id, 'data-vf-text-field-label': '' }, label);
+    const fieldLabel = createElement('label', { id: id + '-label', htmlFor: id, 'data-vf-text-field-label': '' }, label);
     return createElement(
       'div',
       {
