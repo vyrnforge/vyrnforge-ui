@@ -62,6 +62,7 @@ function ConfigurationField({ field, config, update, disabled }) {
  * @typedef {import('./playground-config.mjs').Configuration} Configuration
  * @typedef {{fields: readonly import('./playground-config.mjs').Field[],
  *   presets?: readonly import('./playground-config.mjs').Preset[],
+ *   sections?: readonly { label: string, keys: readonly string[] }[],
  *   Preview: import('react').ComponentType<{config: Configuration, update: (key: string, value: string | boolean | number) => void}>,
  *   source: (config: Configuration) => string}} Adapter
  * @param {{adapter: Adapter, title: string}} props
@@ -137,11 +138,15 @@ export function ComponentPlayground({ adapter, title }) {
           h(Button, { type: 'button', size: 'sm', variant: 'secondary', disabled: !ready, onClick: reloadTheme }, 'Load Studio theme'),
           draft ? h(NativeSelect, { 'aria-label': 'Playground theme', value: themeMode, onChange: e => setThemeMode(e.target.value) }, ...[['default','Documentation theme'],['light','Saved light'],['dark','Saved dark']].map(([value, label]) => h('option', { key: value, value }, label))) : null),
         themeNotice ? h(Text, { as: 'p', variant: 'body-sm', role: 'status' }, themeNotice) : null,
-        h(AutoGrid, { minItemSize: '16rem', gap: 'md', className: 'vf-docs-playground-properties' },
-          ...properties.map(field)),
-        options.length ? h(Flow, { as: 'fieldset', gap: 'xs', className: 'vf-docs-playground-options' },
-          h('legend', null, h(Text, { as: 'span', variant: 'body-sm', tone: 'secondary' }, 'Options')),
-          h(AutoGrid, { minItemSize: '11rem', gap: 'sm' }, ...options.map(field))) : null,
+        adapter.sections?.length ? h(Flow, { gap: 'md' },
+          ...adapter.sections.map(section => h(Flow, { as: 'fieldset', key: section.label, gap: 'sm', className: 'vf-docs-playground-options' },
+            h('legend', null, h(Text, { as: 'span', variant: 'body-sm', tone: 'secondary' }, section.label)),
+            h(AutoGrid, { minItemSize: '11rem', gap: 'sm' }, ...visibleFields.filter(definition => section.keys.includes(definition.key)).map(field))))) :
+          h(Flow, { gap: 'md' },
+            h(AutoGrid, { minItemSize: '16rem', gap: 'md', className: 'vf-docs-playground-properties' }, ...properties.map(field)),
+            options.length ? h(Flow, { as: 'fieldset', gap: 'xs', className: 'vf-docs-playground-options' },
+              h('legend', null, h(Text, { as: 'span', variant: 'body-sm', tone: 'secondary' }, 'Options')),
+              h(AutoGrid, { minItemSize: '11rem', gap: 'sm' }, ...options.map(field))) : null),
         adapter.presets?.length ? h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'xs', align: 'center' },
           h(Text, { as: 'span', variant: 'body-sm', tone: 'secondary' }, 'Presets'),
           ...adapter.presets.map(preset => h(Button, { key: preset.label, type: 'button', variant: 'secondary', size: 'sm',
