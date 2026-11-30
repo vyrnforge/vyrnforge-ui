@@ -45,7 +45,8 @@ export const browserFixture = {
 
 export async function createReactStory() {
   const { createElement: h, Fragment, useEffect, useState } = await import('react');
-  const { ComboboxRoot, ComboboxInput, ComboboxContent, ComboboxOption } = await import('@vyrnforge/react/combobox');
+  const { Autocomplete, ComboboxRoot, ComboboxInput, ComboboxContent, ComboboxOption } =
+    await import('@vyrnforge/react/combobox');
   function App() {
     const [controlledValue, setControlledValue] = useState('react-key');
     const [controlledQuery, setControlledQuery] = useState('React');
@@ -92,6 +93,44 @@ export async function createReactStory() {
         'button',
         { id: 'after', type: 'button', style: { position: 'fixed', right: '16px', bottom: '16px' } },
         'After',
+      ),
+      h(
+        'form',
+        { id: 'autocomplete-form', onSubmit: (event) => event.preventDefault() },
+        h(Autocomplete, {
+          id: 'country-auto',
+          label: 'Country autocomplete',
+          options: [
+            { value: 'id', label: 'Indonesia' },
+            { value: 'sg', label: 'Singapore' },
+            { value: 'my', label: 'Malaysia', disabled: true },
+          ],
+          name: 'country',
+          required: true,
+          labelPlacement: 'floating',
+          fullWidth: true,
+          clearable: true,
+          clearLabel: 'Clear country',
+          emptyText: 'No matches',
+          toggleLabel: 'Show countries',
+        }),
+        h(Autocomplete, {
+          label: 'Technology autocomplete',
+          options: ['React', 'Angular', 'Vue'],
+          multiple: true,
+          defaultValue: ['React'],
+          name: 'technology',
+          removeLabel: (label) => 'Remove ' + label,
+        }),
+        h(Autocomplete, {
+          label: 'Custom autocomplete',
+          options: ['React', 'Vue'],
+          freeSolo: true,
+          name: 'custom',
+          emptyText: 'No suggestions',
+        }),
+        h('button', { type: 'submit' }, 'Submit autocomplete'),
+        h('button', { type: 'reset' }, 'Reset autocomplete'),
       ),
       h('button', { id: 'accept-selection', type: 'button', onClick: () => setAccept(true) }, 'Accept selection'),
       h(

@@ -5,7 +5,8 @@
     [data-vf-popover-content][popover][data-vf-placement='top'],
     [data-vf-tooltip-content][popover][data-vf-placement='top'],
     [data-vf-preview-card-content][popover][data-vf-placement='top'],
-    [data-vf-select-content][popover][data-vf-placement='top']
+    [data-vf-select-content][popover][data-vf-placement='top'],
+    [data-vf-combobox-content][popover][data-vf-placement='top']
   ) {
     position-area: top;
   }
@@ -13,7 +14,8 @@
     [data-vf-popover-content][popover][data-vf-placement='bottom'],
     [data-vf-tooltip-content][popover][data-vf-placement='bottom'],
     [data-vf-preview-card-content][popover][data-vf-placement='bottom'],
-    [data-vf-select-content][popover][data-vf-placement='bottom']
+    [data-vf-select-content][popover][data-vf-placement='bottom'],
+    [data-vf-combobox-content][popover][data-vf-placement='bottom']
   ) {
     position-area: bottom;
   }
@@ -21,7 +23,8 @@
     [data-vf-popover-content][popover][data-vf-placement='left'],
     [data-vf-tooltip-content][popover][data-vf-placement='left'],
     [data-vf-preview-card-content][popover][data-vf-placement='left'],
-    [data-vf-select-content][popover][data-vf-placement='left']
+    [data-vf-select-content][popover][data-vf-placement='left'],
+    [data-vf-combobox-content][popover][data-vf-placement='left']
   ) {
     position-area: left;
   }
@@ -29,7 +32,8 @@
     [data-vf-popover-content][popover][data-vf-placement='right'],
     [data-vf-tooltip-content][popover][data-vf-placement='right'],
     [data-vf-preview-card-content][popover][data-vf-placement='right'],
-    [data-vf-select-content][popover][data-vf-placement='right']
+    [data-vf-select-content][popover][data-vf-placement='right'],
+    [data-vf-combobox-content][popover][data-vf-placement='right']
   ) {
     position-area: right;
   }
@@ -37,7 +41,8 @@
     [data-vf-popover-content][popover][data-vf-placement='top-start'],
     [data-vf-tooltip-content][popover][data-vf-placement='top-start'],
     [data-vf-preview-card-content][popover][data-vf-placement='top-start'],
-    [data-vf-select-content][popover][data-vf-placement='top-start']
+    [data-vf-select-content][popover][data-vf-placement='top-start'],
+    [data-vf-combobox-content][popover][data-vf-placement='top-start']
   ) {
     position-area: top span-right;
   }
@@ -45,7 +50,8 @@
     [data-vf-popover-content][popover][data-vf-placement='top-end'],
     [data-vf-tooltip-content][popover][data-vf-placement='top-end'],
     [data-vf-preview-card-content][popover][data-vf-placement='top-end'],
-    [data-vf-select-content][popover][data-vf-placement='top-end']
+    [data-vf-select-content][popover][data-vf-placement='top-end'],
+    [data-vf-combobox-content][popover][data-vf-placement='top-end']
   ) {
     position-area: top span-left;
   }
@@ -53,7 +59,8 @@
     [data-vf-popover-content][popover][data-vf-placement='bottom-start'],
     [data-vf-tooltip-content][popover][data-vf-placement='bottom-start'],
     [data-vf-preview-card-content][popover][data-vf-placement='bottom-start'],
-    [data-vf-select-content][popover][data-vf-placement='bottom-start']
+    [data-vf-select-content][popover][data-vf-placement='bottom-start'],
+    [data-vf-combobox-content][popover][data-vf-placement='bottom-start']
   ) {
     position-area: bottom span-right;
   }
@@ -61,7 +68,8 @@
     [data-vf-popover-content][popover][data-vf-placement='bottom-end'],
     [data-vf-tooltip-content][popover][data-vf-placement='bottom-end'],
     [data-vf-preview-card-content][popover][data-vf-placement='bottom-end'],
-    [data-vf-select-content][popover][data-vf-placement='bottom-end']
+    [data-vf-select-content][popover][data-vf-placement='bottom-end'],
+    [data-vf-combobox-content][popover][data-vf-placement='bottom-end']
   ) {
     position-area: bottom span-left;
   }
@@ -69,7 +77,8 @@
     [data-vf-popover-content][popover][data-vf-placement='left-start'],
     [data-vf-tooltip-content][popover][data-vf-placement='left-start'],
     [data-vf-preview-card-content][popover][data-vf-placement='left-start'],
-    [data-vf-select-content][popover][data-vf-placement='left-start']
+    [data-vf-select-content][popover][data-vf-placement='left-start'],
+    [data-vf-combobox-content][popover][data-vf-placement='left-start']
   ) {
     position-area: left span-bottom;
   }
@@ -77,7 +86,8 @@
     [data-vf-popover-content][popover][data-vf-placement='left-end'],
     [data-vf-tooltip-content][popover][data-vf-placement='left-end'],
     [data-vf-preview-card-content][popover][data-vf-placement='left-end'],
-    [data-vf-select-content][popover][data-vf-placement='left-end']
+    [data-vf-select-content][popover][data-vf-placement='left-end'],
+    [data-vf-combobox-content][popover][data-vf-placement='left-end']
   ) {
     position-area: left span-top;
   }
@@ -85,7 +95,8 @@
     [data-vf-popover-content][popover][data-vf-placement='right-start'],
     [data-vf-tooltip-content][popover][data-vf-placement='right-start'],
     [data-vf-preview-card-content][popover][data-vf-placement='right-start'],
-    [data-vf-select-content][popover][data-vf-placement='right-start']
+    [data-vf-select-content][popover][data-vf-placement='right-start'],
+    [data-vf-combobox-content][popover][data-vf-placement='right-start']
   ) {
     position-area: right span-bottom;
   }
@@ -93,7 +104,8 @@
     [data-vf-popover-content][popover][data-vf-placement='right-end'],
     [data-vf-tooltip-content][popover][data-vf-placement='right-end'],
     [data-vf-preview-card-content][popover][data-vf-placement='right-end'],
-    [data-vf-select-content][popover][data-vf-placement='right-end']
+    [data-vf-select-content][popover][data-vf-placement='right-end'],
+    [data-vf-combobox-content][popover][data-vf-placement='right-end']
   ) {
     position-area: right span-top;
   }
@@ -101,7 +113,8 @@
     [data-vf-popover-content][popover][data-vf-placement='top-start']:dir(rtl),
     [data-vf-tooltip-content][popover][data-vf-placement='top-start']:dir(rtl),
     [data-vf-preview-card-content][popover][data-vf-placement='top-start']:dir(rtl),
-    [data-vf-select-content][popover][data-vf-placement='top-start']:dir(rtl)
+    [data-vf-select-content][popover][data-vf-placement='top-start']:dir(rtl),
+    [data-vf-combobox-content][popover][data-vf-placement='top-start']:dir(rtl)
   ) {
     position-area: top span-left;
   }
@@ -109,7 +122,8 @@
     [data-vf-popover-content][popover][data-vf-placement='top-end']:dir(rtl),
     [data-vf-tooltip-content][popover][data-vf-placement='top-end']:dir(rtl),
     [data-vf-preview-card-content][popover][data-vf-placement='top-end']:dir(rtl),
-    [data-vf-select-content][popover][data-vf-placement='top-end']:dir(rtl)
+    [data-vf-select-content][popover][data-vf-placement='top-end']:dir(rtl),
+    [data-vf-combobox-content][popover][data-vf-placement='top-end']:dir(rtl)
   ) {
     position-area: top span-right;
   }
@@ -117,7 +131,8 @@
     [data-vf-popover-content][popover][data-vf-placement='bottom-start']:dir(rtl),
     [data-vf-tooltip-content][popover][data-vf-placement='bottom-start']:dir(rtl),
     [data-vf-preview-card-content][popover][data-vf-placement='bottom-start']:dir(rtl),
-    [data-vf-select-content][popover][data-vf-placement='bottom-start']:dir(rtl)
+    [data-vf-select-content][popover][data-vf-placement='bottom-start']:dir(rtl),
+    [data-vf-combobox-content][popover][data-vf-placement='bottom-start']:dir(rtl)
   ) {
     position-area: bottom span-left;
   }
@@ -125,7 +140,8 @@
     [data-vf-popover-content][popover][data-vf-placement='bottom-end']:dir(rtl),
     [data-vf-tooltip-content][popover][data-vf-placement='bottom-end']:dir(rtl),
     [data-vf-preview-card-content][popover][data-vf-placement='bottom-end']:dir(rtl),
-    [data-vf-select-content][popover][data-vf-placement='bottom-end']:dir(rtl)
+    [data-vf-select-content][popover][data-vf-placement='bottom-end']:dir(rtl),
+    [data-vf-combobox-content][popover][data-vf-placement='bottom-end']:dir(rtl)
   ) {
     position-area: bottom span-right;
   }

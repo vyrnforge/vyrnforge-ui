@@ -7,7 +7,8 @@ import { TextField } from '@vyrnforge/react/text-field';
 test('TextField keeps native controls and authored relationships', () => {
   const html = renderToStaticMarkup(h(TextField, { label: 'Email', id: 'email', name: 'email', type: 'email', required: true,
     description: 'Help', error: 'Try again', 'aria-describedby': 'external external', defaultValue: 'x' }));
-  assert.match(html, /<label for="email"/);
+  assert.match(html, /<label[^>]*\bfor="email"/);
+  assert.match(html, /<label[^>]*\bid="email-label"/);
   assert.match(html, /<input[^>]*data-vf-input/);
   assert.match(html, /aria-invalid="true"/);
   const ids = html.match(/aria-describedby="([^"]+)"/)?.[1].split(' ');
@@ -28,7 +29,8 @@ test('autosize alone selects native textarea before hydration; false keeps input
   assert.match(html, /<textarea[^>]*rows="1"/);
   assert.match(html, /data-vf-textarea-autosize/);
   assert.match(html, /data-vf-text-field-always-raised/);
-  assert.match(html, /<label for="message"/);
+  assert.match(html, /<label[^>]*\bfor="message"/);
+  assert.match(html, /<label[^>]*\bid="message-label"/);
   assert.match(html, /First\nSecond<\/textarea>/);
   assert.doesNotMatch(html, /<input|\smultiline=|\sautosize=/);
   assert.match(renderToStaticMarkup(h(TextField, { label: 'Name', autosize: false })), /<input/);

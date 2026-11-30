@@ -345,3 +345,83 @@ test('Combobox controlled selection and query preserve owner rejection and disti
   await expect(vue).toBeVisible();
   await expect(react).toBeHidden();
 });
+
+test('options-based React autocomplete keeps editable focus, real label, committed form key and native popup', async ({
+  page,
+}, testInfo) => {
+  test.skip(port !== 'react', 'React convenience API.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await load(page);
+  const input = page.getByRole('combobox', { name: 'Country autocomplete', exact: true });
+  const form = page.locator('#autocomplete-form');
+  await page.getByRole('button', { name: 'Submit autocomplete' }).click();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await input.fill('sing');
+  await expect(page.getByRole('option', { name: 'Singapore', exact: true })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Indonesia', exact: true })).toBeHidden();
+  await input.press('ArrowDown');
+  await expect(input).toBeFocused();
+  await input.press('Enter');
+  await expect(input).toHaveValue('Singapore');
+  await expect(input).toHaveAttribute('aria-expanded', 'false');
+  await expect.poll(() => form.evaluate((element) => new FormData(element).get('country'))).toBe('sg');
+  await expect(input).not.toHaveAttribute('aria-invalid', 'true');
+  await input.fill('Ind');
+  await expect.poll(() => form.evaluate((element) => new FormData(element).get('country'))).toBe('sg');
+  await page.getByRole('button', { name: 'After', exact: true }).focus();
+  await expect(input).toHaveValue('Singapore');
+  await page.getByRole('button', { name: 'Show countries' }).click();
+  const popup = page.locator('#country-auto-listbox');
+  await expect(popup).toBeVisible();
+  await expect(popup).toHaveCSS('opacity', '1');
+  const width = await popup.evaluate((element) => element.getBoundingClientRect().width);
+  const editorWidth = await input.evaluate(
+    (element) => element.closest('[data-vf-text-field-control]').getBoundingClientRect().width,
+  );
+  expect(Math.abs(width - editorWidth)).toBeLessThan(3);
+  for (const theme of ['light', 'dark']) {
+    await page.locator('html').evaluate((node, value) => node.setAttribute('data-vf-theme', value), theme);
+    await page.screenshot({ path: testInfo.outputPath('autocomplete-single-' + theme + '.png') });
+  }
+  await input.press('Escape');
+  await page.getByRole('button', { name: 'Reset autocomplete' }).click();
+  await expect(input).toHaveValue('');
+  await expect.poll(() => form.evaluate((element) => new FormData(element).get('country'))).toBe('');
+});
+
+test('multiple React autocomplete commits independent tags and submits repeated values', async ({ page }, testInfo) => {
+  test.skip(port !== 'react', 'React convenience API.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await load(page);
+  const input = page.getByRole('combobox', { name: 'Technology autocomplete', exact: true });
+  await input.fill('Vue');
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect(input).toHaveValue('');
+  await expect(input).toHaveAttribute('aria-expanded', 'true');
+  const form = page.locator('#autocomplete-form');
+  await expect
+    .poll(() => form.evaluate((element) => new FormData(element).getAll('technology')))
+    .toEqual(['React', 'Vue']);
+  await expect(page.getByRole('button', { name: 'Remove Vue', exact: true })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('autocomplete-multiple.png') });
+  await page.getByRole('button', { name: 'Remove React', exact: true }).click();
+  await expect.poll(() => form.evaluate((element) => new FormData(element).getAll('technology'))).toEqual(['Vue']);
+  await expect(page.getByRole('button', { name: 'Remove React', exact: true })).toHaveCount(0);
+});
+
+test('free text requires explicit commitment and serializes tagged values', async ({ page }) => {
+  test.skip(port !== 'react', 'React convenience API.');
+  await load(page);
+  const input = page.getByRole('combobox', { name: 'Custom autocomplete', exact: true });
+  await input.fill('custom value');
+  await input.press('Enter');
+  const form = page.locator('#autocomplete-form');
+  await expect
+    .poll(() => form.evaluate((element) => new FormData(element).get('custom')))
+    .toBe(JSON.stringify({ kind: 'custom', text: 'custom value' }));
+  await input.fill('not committed');
+  await input.press('Tab');
+  await expect(input).toHaveValue('custom value');
+});

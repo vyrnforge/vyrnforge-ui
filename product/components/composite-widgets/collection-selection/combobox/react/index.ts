@@ -6,22 +6,63 @@ import {
   useContext,
   useEffect,
   useId,
-  useMemo,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
+  type CSSProperties,
+  type ReactElement,
   type ReactNode,
+  type Ref,
 } from 'react';
 import { resolveNavigationIndex, type CollectionNavigationIntent } from '@vyrnforge/core/collection-navigation';
+
+import type { AnchorPlacement } from '@vyrnforge/web';
+import { TextField, type TextFieldAppearanceProps } from '../text-field/index.js';
+import { SvgIcon } from '../icon/index.js';
+import { Chip } from '../chip/index.js';
+import { TagGroupRoot, TagGroupItem } from '../tag-group/index.js';
+import { Loading, LoadingIndicator } from '../loading/index.js';
+
+type Choice = { kind: 'option' | 'custom'; key: string; label: string; resolved?: boolean };
+
+function choiceIdentity(item: Choice): string {
+  return JSON.stringify([item.kind, item.key]);
+}
+function sameChoices(left: readonly Choice[], right: readonly Choice[]): boolean {
+  return (
+    left.length === right.length &&
+    left.every((item, index) => {
+      const other = right[index];
+      return other !== undefined && item.kind === other.kind && item.key === other.key;
+    })
+  );
+}
+function singleChoice(value: string | undefined, label = value ?? ''): readonly Choice[] {
+  return value ? [{ kind: 'option', key: value, label, resolved: false }] : [];
+}
 
 interface Ctx {
   open: boolean;
   setOpen(value: boolean): void;
-  value: string;
+  choices: readonly Choice[];
+  multiple: boolean;
+  freeSolo: boolean;
+  autoHighlight: boolean;
   setValue(value: string, label: string): void;
+  commitCustom(): boolean;
+  clear(): void;
+  remove(item: Choice): void;
+  reset(): readonly Choice[];
+  resetChoices: readonly Choice[];
+  formError: string;
+  setFormError(message: string): void;
   query: string;
   setQuery(value: string): void;
   locale: string | undefined;
+  filter: boolean;
+  openOnFocus: boolean;
+  minSearchLength: number;
   activeId: string | null;
   setActiveId(value: string | null): void;
   inputId: string;
@@ -84,33 +125,80 @@ export interface ComboboxRootProps {
   query?: string;
   defaultQuery?: string;
   locale?: string;
+  filter?: boolean;
+  openOnFocus?: boolean;
+  minSearchLength?: number;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?(open: boolean): void;
   onValueChange?(value: string): void;
   onQueryChange?(query: string): void;
 }
-export function ComboboxRoot({
+// The canonical owner has one selection/query/navigation state implementation. The
+// authored API remains string-based; the options-based API maps its typed values here.
+interface StateRootProps extends Omit<ComboboxRootProps, 'value' | 'defaultValue' | 'onValueChange'> {
+  selection?: readonly Choice[];
+  defaultSelection?: readonly Choice[];
+  onSelectionChange?(selection: readonly Choice[]): void;
+  multiple?: boolean;
+  freeSolo?: boolean;
+  autoHighlight?: boolean;
+  closeOnSelect?: boolean;
+  disabled?: boolean;
+  readOnly?: boolean;
+  syncSelectionLabel?: boolean;
+}
+function ComboboxStateRoot({
   children,
   id,
-  value,
-  defaultValue = '',
+  selection,
+  defaultSelection = [],
+  onSelectionChange,
   query: controlledQuery,
   defaultQuery = '',
   locale,
-  onValueChange,
+  filter = true,
+  openOnFocus = true,
+  minSearchLength = 0,
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
+  multiple = false,
+  freeSolo = false,
+  autoHighlight = false,
+  closeOnSelect = !multiple,
+  disabled = false,
+  readOnly = false,
+  syncSelectionLabel = false,
   onQueryChange,
-}: ComboboxRootProps) {
-  const [internalValue, setInternalValue] = useState(defaultValue);
-  const [open, setOpenState] = useState(false);
-  const [internalQuery, setInternalQuery] = useState(defaultQuery);
-  const query = controlledQuery ?? internalQuery;
-  const pending = useRef<{ previous: string; value: string; label: string } | null>(null);
+}: StateRootProps) {
+  const initialSelection = useRef(defaultSelection);
+  const initialQuery = useRef(defaultQuery);
+  const [internalSelection, setInternalSelection] = useState(initialSelection.current);
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const [internalQuery, setInternalQuery] = useState(initialQuery.current);
+  const [acceptedLabels, setAcceptedLabels] = useState<readonly Choice[]>(selection ?? initialSelection.current);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [formError, setFormError] = useState('');
+  const query = controlledQuery ?? internalQuery;
+  const rawSelection = selection ?? internalSelection;
+  // Keep the labels of accepted values when remote results temporarily omit them.
+  const choices = rawSelection.map((item) =>
+    item.resolved !== false
+      ? item
+      : (acceptedLabels.find((accepted) => choiceIdentity(accepted) === choiceIdentity(item)) ?? item),
+  );
+  const open = !disabled && !readOnly && (controlledOpen ?? internalOpen);
+  const pending = useRef<{ previous: readonly Choice[]; next: readonly Choice[]; query: string | undefined } | null>(
+    null,
+  );
+  const previousSelection = useRef(rawSelection);
   const uid = useId();
   const rootId = id ?? `vf-combobox-${uid}`;
   const inputId = `${rootId}-input`;
   const listboxId = `${rootId}-listbox`;
   const anchorRef = useRef<HTMLInputElement | null>(null);
   const surfaceRef = useRef<HTMLElement | null>(null);
-  const selected = value ?? internalValue;
   const requestQuery = useCallback(
     (next: string) => {
       if (next === query) return;
@@ -119,149 +207,279 @@ export function ComboboxRoot({
     },
     [controlledQuery, onQueryChange, query],
   );
-  useEffect(() => {
-    const request = pending.current;
-    if (!request || value === request.previous) return;
-    pending.current = null;
-    if (value === request.value) requestQuery(request.label);
-  }, [value, requestQuery]);
-  const context = useMemo<Ctx>(
-    () => ({
-      open,
-      setOpen(next) {
-        next = next && !inputUnavailable(anchorRef.current);
-        setOpenState(next);
-        if (!next) setActiveId(null);
-      },
-      value: selected,
-      setValue(next, label) {
-        if (inputUnavailable(anchorRef.current)) {
-          setActiveId(null);
-          setOpenState(false);
-          return;
-        }
-        pending.current = null;
-        if (value === undefined || value === next) {
-          if (value === undefined) setInternalValue(next);
-          requestQuery(label);
-        } else pending.current = { previous: value, value: next, label };
-        if (next !== selected) onValueChange?.(next);
-        setActiveId(null);
-        anchorRef.current?.focus();
-        setOpenState(false);
-      },
-      query,
-      setQuery(next) {
-        if (inputUnavailable(anchorRef.current)) return;
-        pending.current = null;
-        requestQuery(next);
-        setActiveId(null);
-      },
-      locale,
-      activeId,
-      setActiveId,
-      inputId,
-      listboxId,
-      anchorRef,
-      surfaceRef,
-    }),
-    [activeId, inputId, listboxId, locale, onValueChange, open, query, requestQuery, selected, value],
+  const requestOpen = useCallback(
+    (next: boolean) => {
+      if (next && (disabled || readOnly || inputUnavailable(anchorRef.current))) return;
+      if (controlledOpen === undefined) setInternalOpen(next);
+      if (next !== open) onOpenChange?.(next);
+      if (!next) setActiveId(null);
+    },
+    [controlledOpen, disabled, onOpenChange, open, readOnly],
   );
+  useEffect(() => {
+    if ((disabled || readOnly) && controlledOpen === undefined) setInternalOpen(false);
+    if (!open) setActiveId(null);
+  }, [controlledOpen, disabled, open, readOnly]);
+  useEffect(() => {
+    setAcceptedLabels((previous) => {
+      const next = rawSelection.map((item) =>
+        item.resolved !== false
+          ? item
+          : (previous.find((accepted) => choiceIdentity(accepted) === choiceIdentity(item)) ?? item),
+      );
+      if (
+        sameChoices(previous, next) &&
+        previous.every((item, index) => item.label === next[index]?.label && item.resolved === next[index]?.resolved)
+      )
+        return previous;
+      return next;
+    });
+  }, [rawSelection]);
+  useEffect(() => {
+    if (sameChoices(previousSelection.current, rawSelection)) return;
+    previousSelection.current = rawSelection;
+    const request = pending.current;
+    pending.current = null;
+    if (request && sameChoices(rawSelection, request.next)) {
+      setAcceptedLabels(request.next);
+      if (request.query !== undefined) requestQuery(request.query);
+    } else if (syncSelectionLabel && controlledQuery === undefined) {
+      // Programmatic changes synchronize display without fabricating query intent.
+      setInternalQuery(multiple ? '' : (choices[0]?.label ?? ''));
+    }
+  }, [rawSelection, requestQuery, syncSelectionLabel, controlledQuery, multiple, choices]);
+  function requestSelection(next: readonly Choice[], nextQuery?: string) {
+    if (inputUnavailable(anchorRef.current)) return;
+    pending.current = null;
+    const changed = !sameChoices(next, rawSelection);
+    if (selection === undefined || !changed) {
+      if (selection === undefined) setInternalSelection(next);
+      setAcceptedLabels(next);
+      if (nextQuery !== undefined) requestQuery(nextQuery);
+    } else {
+      pending.current = { previous: rawSelection, next, query: nextQuery };
+    }
+    if (changed) onSelectionChange?.(next);
+    setActiveId(null);
+  }
+  function choose(item: Choice) {
+    const selected = choices.some((value) => choiceIdentity(value) === choiceIdentity(item));
+    const next = multiple
+      ? selected
+        ? choices.filter((value) => choiceIdentity(value) !== choiceIdentity(item))
+        : [...choices, item]
+      : [item];
+    requestSelection(next, multiple ? '' : item.label);
+    anchorRef.current?.focus();
+    if (closeOnSelect) requestOpen(false);
+  }
+  const context: Ctx = {
+    open,
+    setOpen: requestOpen,
+    choices,
+    multiple,
+    freeSolo,
+    autoHighlight,
+    setValue(next, label) {
+      if (inputUnavailable(anchorRef.current)) {
+        requestOpen(false);
+        return;
+      }
+      if (!next) {
+        requestSelection([], '');
+        requestOpen(false);
+      } else choose({ kind: 'option', key: next, label });
+    },
+    commitCustom() {
+      if (!freeSolo || !query.trim() || inputUnavailable(anchorRef.current)) return false;
+      choose({ kind: 'custom', key: query, label: query });
+      return true;
+    },
+    clear() {
+      requestSelection([], '');
+      requestOpen(false);
+    },
+    remove(item) {
+      requestSelection(choices.filter((value) => choiceIdentity(value) !== choiceIdentity(item)));
+    },
+    reset() {
+      pending.current = null;
+      const next = selection ?? initialSelection.current;
+      if (selection === undefined) setInternalSelection(next);
+      if (controlledQuery === undefined) {
+        setInternalQuery(selection === undefined ? initialQuery.current : multiple ? '' : (choices[0]?.label ?? ''));
+      }
+      setActiveId(null);
+      setFormError('');
+      if (controlledOpen === undefined) setInternalOpen(false);
+      return next;
+    },
+    resetChoices: selection ?? initialSelection.current,
+    formError,
+    setFormError,
+    query,
+    setQuery(next) {
+      if (inputUnavailable(anchorRef.current)) return;
+      pending.current = null;
+      requestQuery(next);
+      setActiveId(null);
+    },
+    locale,
+    filter,
+    openOnFocus,
+    minSearchLength,
+    activeId,
+    setActiveId,
+    inputId,
+    listboxId,
+    anchorRef,
+    surfaceRef,
+  };
   return createElement(C.Provider, { value: context }, children);
 }
 
-export const ComboboxInput = forwardRef<
-  HTMLInputElement,
-  Omit<ComponentPropsWithoutRef<'input'>, 'id' | 'aria-controls' | 'value' | 'defaultValue'>
->(function ComboboxInput(props, ref) {
-  const context = useCombo();
-  const composingRef = useRef(false);
-  return createElement('input', {
+export function ComboboxRoot({ value, defaultValue, onValueChange, ...props }: ComboboxRootProps): ReactElement {
+  return createElement(ComboboxStateRoot, {
     ...props,
-    id: context.inputId,
-    ref(node: HTMLInputElement | null) {
-      context.anchorRef.current = node;
-      if (typeof ref === 'function') ref(node);
-      else if (ref) ref.current = node;
-    },
-    role: 'combobox',
-    'aria-autocomplete': 'list',
-    'aria-expanded': context.open,
-    'aria-controls': context.listboxId,
-    'aria-activedescendant': context.activeId ?? undefined,
-    'data-vf-combobox-input': '',
-    value: context.query,
-    onChange(event) {
-      props.onChange?.(event);
-      if (!event.defaultPrevented) {
-        context.setQuery(event.currentTarget.value);
-        context.setOpen(true);
-      }
-    },
-    onFocus(event) {
-      props.onFocus?.(event);
-      if (!event.defaultPrevented) context.setOpen(true);
-    },
-    onBlur(event) {
-      props.onBlur?.(event);
-      if (!event.defaultPrevented && !context.surfaceRef.current?.contains(event.relatedTarget)) context.setOpen(false);
-    },
-    onCompositionStart(event) {
-      props.onCompositionStart?.(event);
-      composingRef.current = true;
-      if (!event.defaultPrevented) context.setOpen(true);
-    },
-    onCompositionEnd(event) {
-      props.onCompositionEnd?.(event);
-      composingRef.current = false;
-      if (!event.defaultPrevented) {
-        context.setQuery(event.currentTarget.value);
-        context.setOpen(true);
-      }
-    },
-    onKeyDown(event) {
-      props.onKeyDown?.(event);
-      if (event.defaultPrevented) return;
-      if (inputUnavailable(event.currentTarget)) {
-        context.setOpen(false);
-        return;
-      }
-      if (composingRef.current || event.nativeEvent.isComposing) return;
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        context.setOpen(true);
-        const intent = event.key === 'ArrowDown' ? 'next' : 'previous';
-        moveActive(context, intent);
-        return;
-      }
-      if (event.key === 'Enter' && context.open) {
-        const target = activeOption(context);
-        if (target) {
-          event.preventDefault();
-          target.click();
-        }
-        return;
-      }
-      if (event.key === 'Tab' && context.open) context.setOpen(false);
-      if (event.key === 'Escape' && context.open) {
-        event.preventDefault();
-        context.setOpen(false);
-      }
-    },
+    ...(value !== undefined ? { selection: singleChoice(value) } : {}),
+    defaultSelection: singleChoice(defaultValue),
+    ...(onValueChange
+      ? { onSelectionChange: (selection: readonly Choice[]) => onValueChange(selection[0]?.key ?? '') }
+      : {}),
   });
+}
+
+type EditorInputProps = Omit<ComponentPropsWithoutRef<'input'>, 'id' | 'aria-controls' | 'value' | 'defaultValue'>;
+
+// The editable interaction is identical in the authored and options-based compositions.
+const ComboboxEditor = forwardRef<HTMLInputElement, EditorInputProps & { appearance?: TextFieldAppearanceProps }>(
+  function ComboboxEditor({ appearance, ...props }, ref) {
+    const context = useCombo();
+    const composingRef = useRef(false);
+    const inputProps: ComponentPropsWithoutRef<'input'> & {
+      ref(node: HTMLInputElement | null): void;
+      'data-vf-combobox-input': string;
+    } = {
+      ...props,
+      id: context.inputId,
+      ref(node: HTMLInputElement | null) {
+        context.anchorRef.current = node;
+        if (typeof ref === 'function') ref(node);
+        else if (ref) ref.current = node;
+      },
+      role: 'combobox',
+      'aria-autocomplete': 'list',
+      'aria-expanded': context.open,
+      'aria-controls': context.listboxId,
+      'aria-activedescendant': context.open ? (context.activeId ?? undefined) : undefined,
+      'data-vf-combobox-input': '',
+      value: context.query,
+      onChange(event) {
+        props.onChange?.(event);
+        if (!event.defaultPrevented) {
+          context.setQuery(event.currentTarget.value);
+          context.setOpen(event.currentTarget.value.length >= context.minSearchLength);
+        }
+      },
+      onFocus(event) {
+        props.onFocus?.(event);
+        if (!event.defaultPrevented && context.openOnFocus && context.query.length >= context.minSearchLength)
+          context.setOpen(true);
+      },
+      onBlur(event) {
+        props.onBlur?.(event);
+        if (!event.defaultPrevented && !context.surfaceRef.current?.contains(event.relatedTarget))
+          context.setOpen(false);
+      },
+      onCompositionStart(event) {
+        props.onCompositionStart?.(event);
+        composingRef.current = true;
+        if (!event.defaultPrevented && context.query.length >= context.minSearchLength) context.setOpen(true);
+      },
+      onCompositionEnd(event) {
+        props.onCompositionEnd?.(event);
+        composingRef.current = false;
+        if (!event.defaultPrevented) {
+          context.setQuery(event.currentTarget.value);
+          context.setOpen(event.currentTarget.value.length >= context.minSearchLength);
+        }
+      },
+      onKeyDown(event) {
+        props.onKeyDown?.(event);
+        if (event.defaultPrevented) return;
+        if (inputUnavailable(event.currentTarget)) {
+          context.setOpen(false);
+          return;
+        }
+        if (composingRef.current || event.nativeEvent.isComposing) return;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          if (context.query.length < context.minSearchLength) return;
+          event.preventDefault();
+          context.setOpen(true);
+          const intent = event.key === 'ArrowDown' ? 'next' : 'previous';
+          moveActive(context, intent);
+          return;
+        }
+        if (event.key === 'Enter') {
+          const target = context.open ? activeOption(context) : null;
+          if (target) {
+            event.preventDefault();
+            target.click();
+            return;
+          }
+          if (context.commitCustom()) event.preventDefault();
+          return;
+        }
+        if (event.key === 'Tab' && context.open) context.setOpen(false);
+        if (event.key === 'Escape' && context.open) {
+          event.preventDefault();
+          context.setOpen(false);
+        }
+      },
+    };
+    if (appearance) {
+      const { type: _type, prefix: _prefix, ...native } = inputProps;
+      void _type;
+      void _prefix;
+      return createElement(TextField, {
+        ...native,
+        ...appearance,
+        type: 'text',
+        ref: (node: HTMLInputElement | HTMLTextAreaElement | null) => inputProps.ref(node as HTMLInputElement | null),
+      });
+    }
+    return createElement('input', inputProps);
+  },
+);
+
+export const ComboboxInput = forwardRef<HTMLInputElement, EditorInputProps>(function ComboboxInput(props, ref) {
+  return createElement(ComboboxEditor, { ...props, ref });
 });
 
 export const ComboboxContent = forwardRef<HTMLDivElement, Omit<ComponentPropsWithoutRef<'div'>, 'id'>>(
   function ComboboxContent(props, ref) {
     const context = useCombo();
+    const [nativeRevision, setNativeRevision] = useState(0);
     useEffect(() => {
       const surface = context.surfaceRef.current;
       const input = context.anchorRef.current;
       if (!surface || !input) return;
+      if (inputUnavailable(input)) {
+        if (surface.matches(':popover-open')) surface.hidePopover();
+        if (context.open) context.setOpen(false);
+        return;
+      }
       if (context.open && !surface.matches(':popover-open')) surface.showPopover({ source: input });
       if (!context.open && surface.matches(':popover-open')) surface.hidePopover();
-      if (context.open) activeOption(context)?.scrollIntoView({ block: 'nearest' });
-    }, [context.open, context.activeId, context.anchorRef, context.surfaceRef]);
+      if (!context.open) return;
+      const active = activeOption(context);
+      if (active) active.scrollIntoView({ block: 'nearest' });
+      else if (context.autoHighlight && visibleOptions(surface).some((option) => !disabled(option)))
+        moveActive(context, 'next');
+      else if (context.activeId) context.setActiveId(null);
+    });
+    // A rejected controlled light-dismiss still requires native reconciliation.
+    void nativeRevision;
     const node = createElement('div', {
       ...props,
       id: context.listboxId,
@@ -277,9 +495,13 @@ export const ComboboxContent = forwardRef<HTMLDivElement, Omit<ComponentPropsWit
         props.onToggle?.(event);
         if (event.target !== event.currentTarget) return;
         const actual = event.currentTarget.matches(':popover-open');
-        if (actual !== context.open) context.setOpen(actual);
+        if (actual !== context.open) {
+          context.setOpen(actual);
+          setNativeRevision((revision) => revision + 1);
+        }
       },
       'aria-labelledby': props['aria-labelledby'] ?? context.inputId,
+      'aria-multiselectable': context.multiple || undefined,
       'data-vf-combobox-content': '',
     });
     return node;
@@ -299,8 +521,10 @@ export const ComboboxOption = forwardRef<HTMLButtonElement, ComboboxOptionProps>
   const id = props.id ?? `vf-combobox-option-${uid}`;
   const label = textValue ?? value;
   const hidden =
-    !!context.query &&
-    !normalizeFilterText(label, context.locale).includes(normalizeFilterText(context.query, context.locale));
+    props.hidden ||
+    (context.filter &&
+      !!context.query &&
+      !normalizeFilterText(label, context.locale).includes(normalizeFilterText(context.query, context.locale)));
   return createElement('button', {
     ...props,
     id,
@@ -311,9 +535,17 @@ export const ComboboxOption = forwardRef<HTMLButtonElement, ComboboxOptionProps>
     hidden,
     disabled: isDisabled,
     'aria-disabled': isDisabled || undefined,
-    'aria-selected': context.activeId ? context.activeId === id : context.value === value,
+    'aria-selected': context.multiple
+      ? context.choices.some((item) => item.kind === 'option' && item.key === value)
+      : context.activeId
+        ? context.activeId === id
+        : context.choices.some((item) => item.kind === 'option' && item.key === value),
     'data-vf-combobox-option': '',
     'data-vf-text-value': label,
+    'data-vf-combobox-active': context.activeId === id ? '' : undefined,
+    'data-vf-combobox-committed': context.choices.some((item) => item.kind === 'option' && item.key === value)
+      ? ''
+      : undefined,
     onMouseDown(event) {
       props.onMouseDown?.(event);
       if (!event.defaultPrevented && event.button === 0) event.preventDefault();
@@ -325,3 +557,557 @@ export const ComboboxOption = forwardRef<HTMLButtonElement, ComboboxOptionProps>
     },
   });
 });
+
+/** Default authored option shape. Identity is independent of displayed text. */
+export interface AutocompleteOptionData {
+  value: string;
+  label: string;
+  description?: string;
+  disabled?: boolean;
+}
+
+export interface AutocompleteOptionGroup<TOption> {
+  label: string;
+  options: readonly TOption[];
+}
+
+/** Custom text has a different semantic identity from an authored option key. */
+export type AutocompleteFreeValue<TKey extends string = string> =
+  { kind: 'option'; value: TKey } | { kind: 'custom'; text: string };
+export type AutocompleteKey<TOption> = TOption extends string
+  ? TOption
+  : TOption extends { value: infer TKey extends string }
+    ? TKey
+    : string;
+export type AutocompleteControlledSelection<T> = { value?: T; defaultValue?: T; onValueChange?(value: T): void };
+export type AutocompleteSelectionProps<TKey extends string = string> =
+  | ({ multiple?: false; freeSolo?: false; removeLabel?: never } & AutocompleteControlledSelection<TKey | ''>)
+  | ({ multiple: true; freeSolo?: false; removeLabel(label: string): string } & AutocompleteControlledSelection<
+      readonly TKey[]
+    >)
+  | ({
+      multiple?: false;
+      freeSolo: true;
+      removeLabel?: never;
+    } & AutocompleteControlledSelection<AutocompleteFreeValue<TKey> | null>)
+  | ({ multiple: true; freeSolo: true; removeLabel(label: string): string } & AutocompleteControlledSelection<
+      readonly AutocompleteFreeValue<TKey>[]
+    >);
+
+export type AutocompleteProps<TOption> = TextFieldAppearanceProps & {
+  options: readonly (TOption | AutocompleteOptionGroup<TOption>)[];
+  id?: string;
+  query?: string;
+  defaultQuery?: string;
+  onQueryChange?(query: string): void;
+  getOptionValue?(option: TOption): AutocompleteKey<TOption>;
+  getOptionLabel?(option: TOption): string;
+  getOptionDisabled?(option: TOption): boolean;
+  filterOptions?(options: readonly TOption[], query: string): readonly TOption[];
+  renderOption?(option: TOption): ReactNode;
+  /** For remote selections whose option is absent from the current result page. */
+  getSelectedLabel?(value: AutocompleteKey<TOption>): string;
+  renderValue?(option: TOption): ReactNode;
+  locale?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  readOnly?: boolean;
+  openOnFocus?: boolean;
+  minSearchLength?: number;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?(open: boolean): void;
+  autoHighlight?: boolean;
+  closeOnSelect?: boolean;
+  name?: string;
+  form?: string;
+  required?: boolean;
+  toggleLabel?: string;
+  inputRef?: Ref<HTMLInputElement>;
+  loading?: boolean;
+  loadingText?: ReactNode;
+  emptyText?: ReactNode;
+  loadError?: ReactNode;
+  indicator?: ReactNode;
+  popupWidth?: 'trigger' | 'content';
+  placement?: AnchorPlacement;
+  offset?: string;
+  maxPopupHeight?: string;
+  minPopupWidth?: string;
+  maxPopupWidth?: string;
+  dir?: 'ltr' | 'rtl' | 'auto';
+  style?: CSSProperties;
+  className?: string;
+} & AutocompleteSelectionProps<AutocompleteKey<TOption>> &
+  (
+    | { clearable: true; clearLabel: string; clearIndicator?: ReactNode }
+    | { clearable?: false; clearLabel?: never; clearIndicator?: never }
+  );
+
+function isAutocompleteGroup<TOption>(
+  entry: TOption | AutocompleteOptionGroup<TOption>,
+): entry is AutocompleteOptionGroup<TOption> {
+  return !!entry && typeof entry === 'object' && 'label' in entry && 'options' in entry && Array.isArray(entry.options);
+}
+
+function optionValue<TOption>(option: TOption, props: AutocompleteProps<TOption>): string {
+  const value = props.getOptionValue
+    ? props.getOptionValue(option)
+    : typeof option === 'string'
+      ? option
+      : (option as AutocompleteOptionData).value;
+  if (typeof value !== 'string' || !value) throw new Error('Autocomplete options require unique nonempty string keys.');
+  return value;
+}
+function optionLabel<TOption>(option: TOption, props: AutocompleteProps<TOption>): string {
+  const label = props.getOptionLabel
+    ? props.getOptionLabel(option)
+    : typeof option === 'string'
+      ? option
+      : (option as AutocompleteOptionData).label;
+  if (typeof label !== 'string') throw new Error('Autocomplete options require a string label.');
+  return label;
+}
+function AutocompleteGroup({ label, children }: { label: string; children?: ReactNode }) {
+  const id = useId();
+  return createElement(
+    'div',
+    { role: 'group', 'aria-labelledby': id, 'data-vf-combobox-group': '' },
+    createElement('div', { id, 'data-vf-combobox-group-label': '' }, label),
+    children,
+  );
+}
+
+function AutocompleteField<TOption>(props: AutocompleteProps<TOption>) {
+  const context = useCombo();
+  const uid = useId();
+  const anchor = '--vf-combobox-' + uid.replace(/[^a-zA-Z0-9_-]/g, '-');
+  const entries = props.options;
+  const all = entries.flatMap((entry) => (isAutocompleteGroup<TOption>(entry) ? [...entry.options] : [entry]));
+  const keys = all.map((option) => optionValue(option, props));
+  if (new Set(keys).size !== keys.length) throw new Error('Autocomplete options require unique nonempty string keys.');
+  const selectedLabel = context.choices[0]?.label;
+  const filterQuery = !context.multiple && context.query === selectedLabel ? '' : context.query;
+  const available = filterQuery.length >= context.minSearchLength;
+  const filtered =
+    available && !props.loading && !props.loadError
+      ? (props.filterOptions?.(all, filterQuery) ??
+        all.filter((option) =>
+          normalizeFilterText(optionLabel(option, props), props.locale).includes(
+            normalizeFilterText(filterQuery, props.locale),
+          ),
+        ))
+      : [];
+  const filteredKeys = new Set(filtered.map((option) => optionValue(option, props)));
+  if (filteredKeys.size !== filtered.length || [...filteredKeys].some((key) => !keys.includes(key)))
+    throw new Error('Autocomplete filterOptions must return a unique subset of the supplied options.');
+  const resultText = props.loading
+    ? props.loadingText
+    : props.loadError
+      ? props.loadError
+      : available && filtered.length === 0
+        ? props.emptyText
+        : null;
+  const unavailable = props.disabled || props.readOnly;
+  const removeLabel = props.multiple ? props.removeLabel : undefined;
+  const tags = props.multiple
+    ? createElement(
+        TagGroupRoot,
+        {
+          'aria-label': props.label,
+          ...{ 'data-vf-combobox-tags': '' },
+          onFocus(event) {
+            if (event.target === event.currentTarget && context.choices.length === 0)
+              context.anchorRef.current?.focus();
+          },
+        },
+        context.choices.map((item) => {
+          const option =
+            item.kind === 'option' ? all.find((candidate) => optionValue(candidate, props) === item.key) : undefined;
+          const label = option !== undefined ? optionLabel(option, props) : item.label;
+          const chipProps = {
+            children: label,
+            size: 'sm' as const,
+            wrap: true,
+            disabled: props.disabled ?? false,
+            ...(option !== undefined && props.renderValue ? { leading: props.renderValue(option) } : {}),
+          };
+          return createElement(
+            TagGroupItem,
+            { key: choiceIdentity(item) },
+            !unavailable && removeLabel
+              ? createElement(Chip, {
+                  ...chipProps,
+                  onRemove: () => context.remove(item),
+                  removeLabel: removeLabel(label),
+                })
+              : createElement(Chip, chipProps),
+          );
+        }),
+      )
+    : null;
+  const selectedOption =
+    !props.multiple && context.choices[0]?.kind === 'option'
+      ? all.find((option) => optionValue(option, props) === context.choices[0]?.key)
+      : undefined;
+  const selectedDecoration =
+    selectedOption !== undefined && context.query === selectedLabel && props.renderValue
+      ? createElement('span', { 'aria-hidden': true }, props.renderValue(selectedOption))
+      : null;
+  const leading =
+    props.leading || tags || selectedDecoration
+      ? createElement('div', { 'data-vf-combobox-leading': '' }, props.leading, tags, selectedDecoration)
+      : undefined;
+  const renderOption = (option: TOption) => {
+    const key = optionValue(option, props);
+    const label = optionLabel(option, props);
+    const data =
+      typeof option === 'object' && option != null ? (option as unknown as Partial<AutocompleteOptionData>) : undefined;
+    return createElement(
+      ComboboxOption,
+      {
+        key,
+        value: key,
+        textValue: label,
+        hidden: !filteredKeys.has(key),
+        disabled: props.getOptionDisabled?.(option) ?? data?.disabled ?? false,
+        'aria-label': data?.description ? label + ', ' + data.description : label,
+      },
+      props.renderOption?.(option) ??
+        createElement(
+          'span',
+          null,
+          label,
+          data?.description && createElement('span', { 'data-vf-combobox-option-description': '' }, data.description),
+        ),
+    );
+  };
+  const options = entries.some((entry) => isAutocompleteGroup<TOption>(entry))
+    ? entries.map((entry, index) =>
+        isAutocompleteGroup<TOption>(entry)
+          ? entry.options.some((option) => filteredKeys.has(optionValue(option, props)))
+            ? createElement(
+                AutocompleteGroup,
+                { key: 'group-' + index, label: entry.label },
+                filtered
+                  .filter((option) =>
+                    entry.options.some((member) => optionValue(member, props) === optionValue(option, props)),
+                  )
+                  .map(renderOption),
+              )
+            : null
+          : filteredKeys.has(optionValue(entry, props))
+            ? renderOption(entry)
+            : null,
+      )
+    : filtered.map(renderOption);
+  const action = (label: string | undefined, icon: ReactNode, onClick: () => void, key: string, tabIndex?: number) =>
+    createElement(
+      'button',
+      {
+        key,
+        type: 'button',
+        'aria-label': label,
+        'data-vf-combobox-action': '',
+        disabled: unavailable,
+        ...(tabIndex !== undefined
+          ? {
+              tabIndex,
+              'aria-expanded': context.open,
+              'aria-controls': context.listboxId,
+              'aria-haspopup': 'listbox' as const,
+            }
+          : {}),
+        onMouseDown: (event) => {
+          if (event.button === 0) event.preventDefault();
+        },
+        onClick,
+      },
+      icon,
+    );
+  const chevron = createElement(
+    SvgIcon,
+    { size: 'sm' },
+    createElement('path', {
+      d: context.open ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6',
+      fill: 'none',
+      stroke: 'currentColor',
+      strokeWidth: 2,
+      strokeLinecap: 'round',
+      strokeLinejoin: 'round',
+    }),
+  );
+  const clear = createElement(
+    SvgIcon,
+    { size: 'sm' },
+    createElement('path', {
+      d: 'm6 6 12 12M18 6 6 18',
+      fill: 'none',
+      stroke: 'currentColor',
+      strokeWidth: 2,
+      strokeLinecap: 'round',
+    }),
+  );
+  const trailing = createElement(
+    'span',
+    { 'data-vf-combobox-actions': '' },
+    props.trailing,
+    props.clearable && !unavailable && (context.query || context.choices.length > 0)
+      ? action(
+          props.clearLabel,
+          props.clearIndicator ?? clear,
+          () => {
+            context.clear();
+            context.anchorRef.current?.focus();
+          },
+          'clear',
+        )
+      : null,
+    // The combobox input is the keyboard entry point. The pointer affordance has a localized field name.
+    action(
+      props.toggleLabel ?? props.label,
+      props.indicator ?? chevron,
+      () => {
+        const wasOpen = context.open;
+        context.anchorRef.current?.focus();
+        context.setOpen(!wasOpen && available);
+      },
+      'toggle',
+      -1,
+    ),
+  );
+  return createElement(
+    'div',
+    {
+      'data-vf-combobox-field': '',
+      'data-vf-editor-full-width': props.fullWidth ? '' : undefined,
+      'data-vf-combobox-multiple': props.multiple ? '' : undefined,
+      className: props.className,
+      dir: props.dir,
+      style: { ...props.style, '--_vf-combobox-anchor': anchor } as CSSProperties,
+    },
+    createElement(ComboboxEditor, {
+      appearance: {
+        label: props.label,
+        trailing,
+        ...(props.variant !== undefined ? { variant: props.variant } : {}),
+        ...(props.fieldSize !== undefined ? { fieldSize: props.fieldSize } : {}),
+        ...(props.fullWidth !== undefined ? { fullWidth: props.fullWidth } : {}),
+        ...(props.labelPlacement !== undefined ? { labelPlacement: props.labelPlacement } : {}),
+        ...(props.textAlign !== undefined ? { textAlign: props.textAlign } : {}),
+        ...(props.description !== undefined ? { description: props.description } : {}),
+        ...(props.error || context.formError ? { error: props.error || context.formError } : {}),
+        ...(props.status !== undefined ? { status: props.status } : {}),
+        ...(leading !== undefined ? { leading } : {}),
+        ...(props.prefix !== undefined ? { prefix: props.prefix } : {}),
+        ...(props.suffix !== undefined ? { suffix: props.suffix } : {}),
+      },
+      ...(props.inputRef !== undefined ? { ref: props.inputRef } : {}),
+      autoComplete: 'off',
+      disabled: props.disabled,
+      readOnly: props.readOnly,
+      placeholder: props.placeholder,
+      'aria-required': props.required || undefined,
+      onBlur(event) {
+        // Abandoned restricted query never becomes an implicitly committed value.
+        if (
+          event.relatedTarget &&
+          event.currentTarget.closest('[data-vf-combobox-field]')?.contains(event.relatedTarget)
+        )
+          return;
+        context.setQuery(context.multiple ? '' : (context.choices[0]?.label ?? ''));
+      },
+    }),
+    createElement(
+      ComboboxContent,
+      {
+        'aria-labelledby': context.inputId + '-label',
+        'aria-busy': props.loading || undefined,
+        'data-vf-combobox-popup-width': props.popupWidth ?? 'trigger',
+        'data-vf-placement': props.placement ?? 'bottom-start',
+        style: {
+          ...(props.offset !== undefined ? { '--_vf-combobox-offset': props.offset } : {}),
+          ...(props.maxPopupHeight !== undefined ? { '--_vf-combobox-max-height': props.maxPopupHeight } : {}),
+          ...(props.minPopupWidth !== undefined ? { '--_vf-combobox-min-width': props.minPopupWidth } : {}),
+          ...(props.maxPopupWidth !== undefined ? { '--_vf-combobox-max-width': props.maxPopupWidth } : {}),
+        } as CSSProperties,
+      } as ComponentPropsWithoutRef<typeof ComboboxContent>,
+      options,
+      props.loading
+        ? createElement(
+            Loading,
+            { size: 'sm', role: 'presentation', ...{ 'data-vf-combobox-empty': '' } },
+            createElement(LoadingIndicator, null),
+            resultText,
+          )
+        : resultText && createElement('div', { role: 'presentation', 'data-vf-combobox-empty': '' }, resultText),
+    ),
+    createElement('span', { role: 'status', 'data-vf-combobox-announcement': '' }, context.open ? resultText : null),
+    props.name !== undefined || props.required || props.form !== undefined
+      ? createElement(AutocompleteFormControl, {
+          ...(props.name !== undefined ? { name: props.name } : {}),
+          ...(props.form !== undefined ? { form: props.form } : {}),
+          ...(props.required !== undefined ? { required: props.required && !props.readOnly } : {}),
+          ...(props.disabled !== undefined ? { disabled: props.disabled } : {}),
+        })
+      : null,
+  );
+}
+
+// Native select validation/submission uses committed values, never the search text.
+// Free-mode values are tagged on submission so custom text cannot alias an option key.
+function AutocompleteFormControl({
+  name,
+  form,
+  required,
+  disabled,
+}: {
+  name?: string;
+  form?: string;
+  required?: boolean;
+  disabled?: boolean;
+}) {
+  const context = useCombo();
+  const control = useRef<HTMLSelectElement | null>(null);
+  const reset = useRef(context.reset);
+  const message = context.formError;
+  const setMessage = context.setFormError;
+  const serialize = (item: Choice) =>
+    context.freeSolo
+      ? JSON.stringify(
+          item.kind === 'option' ? { kind: 'option', value: item.key } : { kind: 'custom', text: item.key },
+        )
+      : item.key;
+  const values = context.choices.map(serialize);
+  const defaults = context.resetChoices.map(serialize);
+  const options = [
+    ...new Map([...context.choices, ...context.resetChoices].map((item) => [serialize(item), item])).entries(),
+  ];
+  function sync(element: HTMLSelectElement, keys: readonly string[]) {
+    for (const option of element.options) option.selected = keys.includes(option.value);
+    if (!element.multiple && keys.length === 0) element.value = '';
+  }
+  useLayoutEffect(() => {
+    reset.current = context.reset;
+    const element = control.current;
+    if (!element) return;
+    for (const option of element.options) option.defaultSelected = defaults.includes(option.value);
+    sync(element, values);
+    if (message && (element.validity.valid || element.matches(':disabled'))) setMessage('');
+  });
+  useEffect(() => {
+    const element = control.current;
+    if (!element) return;
+    let active = true;
+    const onReset = (event: Event) => {
+      if (!element.form || element.form !== event.target) return;
+      setTimeout(() => {
+        if (!active || event.defaultPrevented || element.form !== event.target) return;
+        sync(element, reset.current().map(serialize));
+        setMessage('');
+      }, 0);
+    };
+    element.ownerDocument.addEventListener('reset', onReset, true);
+    return () => {
+      active = false;
+      element.ownerDocument.removeEventListener('reset', onReset, true);
+    };
+  }, []);
+  return createElement(
+    'div',
+    { 'data-vf-combobox-form-control': '' },
+    createElement(
+      'select',
+      {
+        ref: control,
+        name,
+        form,
+        required,
+        disabled,
+        multiple: context.multiple,
+        hidden: true,
+        'aria-hidden': true,
+        tabIndex: -1,
+        value: context.multiple ? values : (values[0] ?? ''),
+        onChange: (event) => sync(event.currentTarget, values),
+        onInvalid(event) {
+          event.preventDefault();
+          setMessage(event.currentTarget.validationMessage);
+          const first = Array.from(event.currentTarget.form?.elements ?? []).find(
+            (candidate) => candidate.matches(':invalid') && !candidate.matches('fieldset'),
+          );
+          if (!first || first === event.currentTarget) context.anchorRef.current?.focus();
+        },
+      },
+      !context.multiple && createElement('option', { value: '' }),
+      options.map(([key, item]) => createElement('option', { key, value: key }, item.label)),
+    ),
+    createElement('span', { role: 'status', 'data-vf-combobox-announcement': '' }, message),
+  );
+}
+
+function choicesFor<TOption>(
+  value: AutocompleteProps<TOption>['value'],
+  props: AutocompleteProps<TOption>,
+): readonly Choice[] {
+  const all = props.options.flatMap((entry) => (isAutocompleteGroup<TOption>(entry) ? [...entry.options] : [entry]));
+  const values: readonly (string | AutocompleteFreeValue)[] =
+    value == null || value === '' ? [] : typeof value === 'string' || 'kind' in value ? [value] : value;
+  return values.map((entry: string | AutocompleteFreeValue) => {
+    if (typeof entry !== 'string' && entry.kind === 'custom')
+      return { kind: 'custom', key: entry.text, label: entry.text };
+    const key = typeof entry === 'string' ? entry : entry.value;
+    const option = all.find((candidate) => optionValue(candidate, props) === key);
+    const knownLabel =
+      option !== undefined ? optionLabel(option, props) : props.getSelectedLabel?.(key as AutocompleteKey<TOption>);
+    return { kind: 'option', key, label: knownLabel ?? key, resolved: knownLabel !== undefined };
+  });
+}
+function notifySelection<TOption>(props: AutocompleteProps<TOption>, choices: readonly Choice[]) {
+  if (props.freeSolo) {
+    const values: AutocompleteFreeValue<AutocompleteKey<TOption>>[] = choices.map((item) =>
+      item.kind === 'option'
+        ? { kind: 'option', value: item.key as AutocompleteKey<TOption> }
+        : { kind: 'custom', text: item.key },
+    );
+    if (props.multiple) props.onValueChange?.(values);
+    else props.onValueChange?.(values[0] ?? null);
+  } else {
+    const values = choices.map((item) => item.key as AutocompleteKey<TOption>);
+    if (props.multiple) props.onValueChange?.(values);
+    else props.onValueChange?.(values[0] ?? '');
+  }
+}
+
+/** Options-based editable selection over the existing Combobox interaction. */
+export function Autocomplete<TOption>(props: AutocompleteProps<TOption>): ReactElement {
+  const defaults = choicesFor(props.defaultValue, props);
+  const selection = props.value !== undefined ? choicesFor(props.value, props) : undefined;
+  return createElement(
+    ComboboxStateRoot,
+    {
+      ...(props.id !== undefined ? { id: props.id } : {}),
+      ...(selection !== undefined ? { selection } : {}),
+      defaultSelection: defaults,
+      onSelectionChange: (items: readonly Choice[]) => notifySelection(props, items),
+      ...(props.query !== undefined ? { query: props.query } : {}),
+      defaultQuery: props.defaultQuery ?? (props.multiple ? '' : ((selection ?? defaults)[0]?.label ?? '')),
+      ...(props.onQueryChange !== undefined ? { onQueryChange: props.onQueryChange } : {}),
+      ...(props.locale !== undefined ? { locale: props.locale } : {}),
+      ...(props.openOnFocus !== undefined ? { openOnFocus: props.openOnFocus } : {}),
+      ...(props.minSearchLength !== undefined ? { minSearchLength: props.minSearchLength } : {}),
+      ...(props.open !== undefined ? { open: props.open } : {}),
+      ...(props.defaultOpen !== undefined ? { defaultOpen: props.defaultOpen } : {}),
+      ...(props.onOpenChange !== undefined ? { onOpenChange: props.onOpenChange } : {}),
+      ...(props.autoHighlight !== undefined ? { autoHighlight: props.autoHighlight } : {}),
+      ...(props.closeOnSelect !== undefined ? { closeOnSelect: props.closeOnSelect } : {}),
+      multiple: props.multiple ?? false,
+      freeSolo: props.freeSolo ?? false,
+      disabled: props.disabled ?? false,
+      readOnly: props.readOnly ?? false,
+      syncSelectionLabel: true,
+      filter: false,
+    },
+    createElement(AutocompleteField<TOption>, props),
+  );
+}
