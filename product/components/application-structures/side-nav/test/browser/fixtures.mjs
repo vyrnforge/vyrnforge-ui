@@ -32,7 +32,7 @@ function peerProps({ id, value, current }) {
 
 export async function createReactStory() {
   const { createElement: h } = await import('react');
-  const { SideNav, SideNavGroup, SideNavGroupLabel, SideNavList, SideNavItem, SideNavLink } = await import('@vyrnforge/react/side-nav');
+  const { SideNav, SideNavGroup, SideNavGroupLabel, SideNavList, SideNavItem, SideNavLink, SideNavBranch, SideNavBranchTrigger, SideNavBranchContent } = await import('@vyrnforge/react/side-nav');
   return h('div', null,
     h(SideNav, { 'aria-label': 'Primary' },
       h(SideNavGroup, null, h(SideNavGroupLabel, null, 'Workspace'),
@@ -42,6 +42,16 @@ export async function createReactStory() {
     h('section', { 'aria-label': 'Independent link cases' },
       ...cases.map(entry => h(SideNavLink, { ...peerProps(entry), key: entry.id }, entry.id))),
     h('div', { id: 'peer-destination' }, 'Destination'),
+    h(SideNav, { 'aria-label': 'Disclosure navigation', variant: 'outlined', size: 'lg' },
+      h(SideNavList, null,
+        h(SideNavItem, null,
+          h(SideNavBranch, { defaultOpen: false },
+            h(SideNavBranchTrigger, null, 'Expand workspaces'),
+            h(SideNavBranchContent, null, h(SideNavList, null, h(SideNavItem, null, h(SideNavLink, { href: '#peer-destination' }, 'Workspace destination')))))),
+        h(SideNavItem, null,
+          h(SideNavBranch, { open: false },
+            h(SideNavBranchTrigger, null, 'Controlled closed branch'),
+            h(SideNavBranchContent, null, h(SideNavList, null, h(SideNavItem, null, h(SideNavLink, { href: '#peer-destination' }, 'Rejected destination')))))))),
   );
 }
 
