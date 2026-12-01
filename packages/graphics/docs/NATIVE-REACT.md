@@ -1,4 +1,4 @@
-# Native-first graphics — 0.7.0 candidate
+# Native-first graphics — 0.8.0 candidate
 
 Native 2D and 3D plus React are the current implementation scope. Angular, Vue and further Elements integration are deferred; the original experimental custom element remains compatible.
 
@@ -27,3 +27,7 @@ This is a private evaluation candidate outside the seven-package workspace. The 
 
 
 The 0.7 React 2D backend type includes `svg`; the shared typed viewport contract accepts HTMLCanvasElement or SVGSVGElement. See ADVANCED-2D.md for backend limitations.
+
+
+## 0.8 performance
+Native renderers share culling, tile ranges and opaque runs. React receives the same telemetry and renderer improvements. Explicit snapshot SceneIndex2D is available independently. See PERFORMANCE-2D.md.

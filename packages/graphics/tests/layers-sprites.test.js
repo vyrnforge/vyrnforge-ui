@@ -6,7 +6,8 @@ function makeDOM(){
     class Element {
         constructor(tag,doc){this.tag=tag;this.ownerDocument=doc;this.children=[];this.attrs={};this.style={};this.clientWidth=200;this.clientHeight=100;}
         setAttribute(k,v){this.attrs[k]=String(v);}
-        appendChild(n){this.children.push(n);n.parent=this;}
+        appendChild(n){this.insertBefore(n,null);}
+        insertBefore(n,before){if(n===before)return;if(n.parent)n.remove();const index=before===null?this.children.length:this.children.indexOf(before);if(index<0)throw Error('Missing reference');this.children.splice(index,0,n);n.parent=this;}
         replaceChildren(...nodes){this.children=nodes.flatMap(n=>n.tag==='fragment'?n.children:[n]);}
         remove(){this.parent.children=this.parent.children.filter(n=>n!==this);}
         addEventListener(){} removeEventListener(){}

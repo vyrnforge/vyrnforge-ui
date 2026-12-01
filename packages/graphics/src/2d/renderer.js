@@ -1,9 +1,11 @@
-import { Affine2D, collect2D, pick2D, tiles2D } from './scene.js';
+import { Affine2D, pick2D } from './scene.js';
 import { ViewportBase } from '../shared/viewport.js';
 import { tracePath2D } from './path.js';
 import { resolvePaint2D } from './paint.js';
 import { ImageCache2D } from './images.js';
 import { SVGRenderer2D } from './svg.js';
+import { visibleEntries2D, tileRange2D } from './spatial.js';
+import { tileRuns2D } from './tile-runs.js';
 
 function trace(ctx,g){
     ctx.beginPath();
@@ -42,7 +44,9 @@ export class CanvasRenderer2D {
             used.add(source);const resource=this.images.get(source);
             if(resource){ctx.imageSmoothingEnabled=smoothing;ctx.drawImage(resource,x,y,width,height);drawCalls++;}
         };
-        for(const {node,matrix,opacity,clips} of collect2D(scene)){
+        const visible=visibleEntries2D(scene,camera,this.width,this.height,selected);
+        let tileCandidates=0;
+        for(const {node,matrix,opacity,clips} of visible.entries){
             ctx.save();
             try{
                 for(const clip of clips){
@@ -54,10 +58,12 @@ export class CanvasRenderer2D {
                 trace(ctx,g);
                 if(g.type==='sprite')image(g.source,-g.width/2,-g.height/2,g.width,g.height,g.smoothing);
                 else if(g.type==='tilemap'){
-                    for(const tile of tiles2D(g)){
+                    const range=tileRange2D(g,matrix,visible.bounds);
+                    tileCandidates+=(range.columnEnd-range.columnStart)*(range.rowEnd-range.rowStart);
+                    for(const tile of tileRuns2D(g,range)){
                         if(tile.entry.type==='color'){ctx.fillStyle=tile.entry.color;ctx.fillRect(tile.x,tile.y,tile.width,tile.height);drawCalls++;}
                         else image(tile.entry.source,tile.x,tile.y,tile.width,tile.height,tile.entry.smoothing);
-                        tiles++;
+                        tiles+=tile.count;
                     }
                 }
                 if(text){ctx.font=g.font;ctx.textAlign='center';ctx.textBaseline='middle';}
@@ -77,7 +83,7 @@ export class CanvasRenderer2D {
             }finally{ctx.restore();}
         }
         this.images.sweep(used);
-        return this.stats={drawCalls,shapes,tiles,triangles:0,resources:this.images.entries.size};
+        return this.stats={drawCalls,shapes,tiles,tileCandidates,culled:visible.culled,totalShapes:visible.total,triangles:0,resources:this.images.entries.size};
     }
     dispose(){this.disposed=true;this.images.dispose();}
 }

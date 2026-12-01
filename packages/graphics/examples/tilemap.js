@@ -30,5 +30,5 @@ edit.onclick=()=>{
     const index=(selected.index+1)%map.geometry.palette.length;
     map.setTile(selected.column,selected.row,index);select({...selected,index});
 };
-viewport.subscribe(stats=>{document.querySelector('#stats').textContent=stats.backend.toUpperCase()+' · '+stats.tiles+' occupied cells · '+stats.drawCalls+' draw operations';});
+viewport.subscribe(stats=>{document.querySelector('#stats').textContent=stats.backend.toUpperCase()+' · '+stats.tiles+' visible occupied cells · '+stats.drawCalls+' draw operations';});
 window.addEventListener('pagehide',e=>{if(!e.persisted)viewport.dispose();});

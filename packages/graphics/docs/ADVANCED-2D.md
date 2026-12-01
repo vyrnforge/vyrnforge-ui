@@ -18,3 +18,7 @@ Geometry, layering, picking and clip/gradient intent share one model. Pixel-iden
 ## Evidence and demos
 
 Run npm install, npm run build, npm test, npm run typecheck. Serve package root with python -m http.server 8000 and open /examples/tilemap.html. Native and React examples use the same tile-scene module; React TSX is an integration example, not a standalone bundled application. Optional browser smoke: python tests/browser-2d-smoke.py (requires Python Playwright and Chromium). 12 native test cases passed in an isolated JS harness with mocked DOM/Canvas. Actual browser visual parity, React compile/runtime, full 3D regression, hardware GPU and workspace CI remain unverified.
+
+
+## 0.8 superseding note
+The 0.7 full-subtree redraw and full tile iteration descriptions are historical. 0.8 retains visible shape subtrees, culls offscreen bounds and iterates conservative visible tile ranges, merging opaque color runs. See PERFORMANCE-2D.md.

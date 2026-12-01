@@ -1,4 +1,4 @@
-# Vyrnforge Graphics SDK 0.7.0 — candidate
+# Vyrnforge Graphics SDK 0.8.0 — candidate
 
 One native graphics engine family, with independent 2D and 3D entry points and thin optional React hosts. Experimental, private, outside the approved VyrnForge workspace until adoption review.
 
@@ -47,3 +47,7 @@ See [Native and React scope](docs/NATIVE-REACT.md), [Adoption gates](docs/ADOPTI
 
 ## 0.7 advanced 2D
 Use `backend: 'canvas' | 'svg' | 'auto'` for either native GraphicsViewport2D or typed React Graphics2D. Auto defaults to Canvas. Switching keeps the same scene, camera and selection. `viewport.surface` is the current drawing element; the old `canvas` property remains an alias and is now a Canvas/SVG union in 2D. See [advanced 2D design](docs/ADVANCED-2D.md).
+
+
+## 0.8 performance
+Conservative culling, visible tile ranges, opaque color run batching, explicit snapshot BVH queries, retained SVG subtrees and bounded inactive image cache. Open `/examples/performance2d.html` after building. See [performance engineering](docs/PERFORMANCE-2D.md).

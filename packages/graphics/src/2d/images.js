@@ -14,15 +14,18 @@ export function imageSource2D(source) {
 
 /** Per-renderer cache. Scene owns URLs, renderer owns image loading and subscriptions. */
 export class ImageCache2D {
-    constructor(document, invalidate = () => {}) {
+    constructor(document, invalidate = () => {}, maxInactive = 32) {
         this.document = document;
         this.invalidate = invalidate;
         this.entries = new Map();
         this.disposed = false;
+        this.maxInactive = maxInactive;
+        this.active = new Set();
     }
     get(source) {
         if (this.disposed) return null;
         source = imageSource2D(source);
+        this.active.add(source);
         let entry = this.entries.get(source);
         if (!entry) {
             const image = this.document.createElement('img');
@@ -30,22 +33,26 @@ export class ImageCache2D {
             this.entries.set(source, entry);
             image.onload = () => {
                 if (this.entries.get(source) !== entry) return;
-                entry.state = 'ready'; this.invalidate();
+                entry.state = 'ready'; if(this.active.has(source))this.invalidate();
             };
             image.onerror = () => {
                 if (this.entries.get(source) !== entry) return;
-                entry.state = 'error'; this.invalidate();
+                entry.state = 'error'; if(this.active.has(source))this.invalidate();
             };
             image.src = source;
         }
+        // Insertion order tracks recency without a separate list.
+        this.entries.delete(source);this.entries.set(source,entry);
         return entry.state === 'ready' ? entry.image : null;
     }
     sweep(used) {
-        for (const [source, entry] of this.entries) {
-            if (!used.has(source)) {
-                entry.image.onload = entry.image.onerror = null;
-                this.entries.delete(source);
-            }
+        this.active = new Set(used);
+        const inactive = [...this.entries.keys()].filter(source=>!used.has(source));
+        const excess = this.disposed ? inactive.length : Math.max(0,inactive.length-this.maxInactive);
+        for(let i=0;i<excess;i++){
+            const source=inactive[i],entry=this.entries.get(source);
+            entry.image.onload=entry.image.onerror=null;
+            this.entries.delete(source);
         }
     }
     dispose() { this.disposed = true; this.sweep(new Set()); }

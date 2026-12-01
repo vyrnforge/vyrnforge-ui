@@ -29,3 +29,7 @@ React adapters and compatibility hook are TypeScript source, with generated ESM 
 
 ## 0.7 scope amendment
 Native 2D adds a reference SVG backend, ordered layers, image sprites and rectangular tilemaps. Typed React supports SVG via the same native API. No workspace or external package boundary changes. See ADVANCED-2D.md; retained rendering optimization and browser conformance remain promotion gates.
+
+
+## 0.8 scope amendment
+Performance-focused native 2D changes only; existing React TS contract remains. No public package graph or workspace change. Browser and compiler verification remains required.

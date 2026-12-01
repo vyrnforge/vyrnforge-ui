@@ -129,8 +129,8 @@ export function tileAt2D(g,x,y){
     return index>=0&&index<g.palette.length?{column,row,index}:null;
 }
 /** Shared visible-cell iteration in row-major order, before later spatial optimization. */
-export function* tiles2D(g){
-    for(let row=0;row<g.rows;row++)for(let column=0;column<g.columns;column++){
+export function* tiles2D(g,range={columnStart:0,columnEnd:g.columns,rowStart:0,rowEnd:g.rows}){
+    for(let row=range.rowStart;row<range.rowEnd;row++)for(let column=range.columnStart;column<range.columnEnd;column++){
         const index=g.tiles[row*g.columns+column],entry=g.palette[index];
         if(!entry)continue;
         yield {column,row,index,entry,x:column*g.tileWidth-g.width/2,y:row*g.tileHeight-g.height/2,width:g.tileWidth,height:g.tileHeight};
@@ -191,7 +191,9 @@ function contains(shape,x,y){
     return inside;
 }
 export function pick2D(scene,camera,x,y,w,h){
-    const world=camera.screenToWorld(x,y,w,h),shapes=collect2D(scene);
+    return pickEntries2D(collect2D(scene),camera.screenToWorld(x,y,w,h));
+}
+export function pickEntries2D(shapes,world){
     for(let i=shapes.length-1;i>=0;i--){
         const {node,matrix,clips}=shapes[i];
         if(!node.pickable)continue;

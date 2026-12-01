@@ -1,5 +1,5 @@
-/** Vyrnforge Graphics 0.7.0 — core module. */
-const version = '0.7.0';
+/** Vyrnforge Graphics 0.8.0 — core module. */
+const version = '0.8.0';
 
 // Column-major matrices, right-handed coordinates, column vectors.
 class Mat4 {
