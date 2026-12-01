@@ -192,29 +192,18 @@
 }
 
 @layer vyrnforge.components {
+  /* Align using the popup's own direction, including an RTL field in an LTR document. */
   :where(
     [data-vf-combobox-split][data-vf-placement='bottom-start'],
     [data-vf-combobox-split][data-vf-placement='top-start']
   ) {
-    justify-self: left;
+    justify-self: self-start;
   }
   :where(
     [data-vf-combobox-split][data-vf-placement='bottom-end'],
     [data-vf-combobox-split][data-vf-placement='top-end']
   ) {
-    justify-self: right;
-  }
-  :where(
-    [data-vf-combobox-split][data-vf-placement='bottom-start']:dir(rtl),
-    [data-vf-combobox-split][data-vf-placement='top-start']:dir(rtl)
-  ) {
-    justify-self: right;
-  }
-  :where(
-    [data-vf-combobox-split][data-vf-placement='bottom-end']:dir(rtl),
-    [data-vf-combobox-split][data-vf-placement='top-end']:dir(rtl)
-  ) {
-    justify-self: left;
+    justify-self: self-end;
   }
   :where(
     [data-vf-combobox-split][data-vf-placement='left'],

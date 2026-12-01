@@ -533,32 +533,37 @@ test('start and end align logical edges of a wider popup in LTR and RTL', async 
     await expect(popup).toHaveCSS('direction', direction);
     let measured;
     try {
-      await expect.poll(async () => {
-        measured = await input.evaluate((node) => {
-          const control = node.closest('[data-vf-text-field-control]');
-          const surface = document.getElementById('advanced-auto-popup');
-          const editor = control.getBoundingClientRect();
-          const popup = surface.getBoundingClientRect();
-          const css = getComputedStyle(surface);
-          return {
-            left: Math.abs(editor.left - popup.left),
-            right: Math.abs(editor.right - popup.right),
-            wider: popup.width > editor.width,
-            editor: editor.toJSON(),
-            popup: popup.toJSON(),
-            anchorName: getComputedStyle(control).getPropertyValue('anchor-name'),
-            positionAnchor: css.getPropertyValue('position-anchor'),
-            positionArea: css.getPropertyValue('position-area'),
-            direction: css.direction,
-          };
-        });
-        return measured.wider ? measured[edge] : Infinity;
-      }).toBeLessThan(3);
+      await expect
+        .poll(async () => {
+          measured = await input.evaluate((node) => {
+            const control = node.closest('[data-vf-text-field-control]');
+            const surface = document.getElementById('advanced-auto-popup');
+            const editor = control.getBoundingClientRect();
+            const popup = surface.getBoundingClientRect();
+            const css = getComputedStyle(surface);
+            return {
+              left: Math.abs(editor.left - popup.left),
+              right: Math.abs(editor.right - popup.right),
+              wider: popup.width > editor.width,
+              editor: editor.toJSON(),
+              popup: popup.toJSON(),
+              anchorName: getComputedStyle(control).getPropertyValue('anchor-name'),
+              positionAnchor: css.getPropertyValue('position-anchor'),
+              positionArea: css.getPropertyValue('position-area'),
+              direction: css.direction,
+              justifySelf: css.justifySelf,
+              matchesRtl: surface.matches(':dir(rtl)'),
+            };
+          });
+          return measured.wider ? measured[edge] : Infinity;
+        })
+        .toBeLessThan(3);
     } catch (error) {
       await testInfo.attach('combobox-placement-diagnostic', {
         body: JSON.stringify({ edge, placement, direction, measured }, null, 2),
         contentType: 'application/json',
       });
+      console.error('Combobox placement diagnostic:', JSON.stringify({ edge, placement, direction, measured }));
       throw error;
     }
     await input.press('Escape');
