@@ -1,6 +1,9 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { nativeCatalog, nativeThemeDefinitions } from './native-theme-authoring.mjs';
+import { catalog, themeDefinitions } from './react-theme-authoring.mjs';
+import { defaultDraft, validateDraft } from './theme-studio-model.mjs';
 import { appShellStudioModel, sideNavStudioModel } from './navigation-playground-model.mjs';
 import { nativeAppShellSource, nativeSideNavSource, renderNativeNavigationStudio } from './native-navigation-studio.mjs';
 import { defaultsFor, normalizeConfiguration, changeConfiguration, jsxText, configurationGroups } from './playground-config.mjs';
@@ -70,4 +73,16 @@ test('Native AppShell generated source uses the actual shared workspace styleshe
   assert.match(studio,/data-native-navigation-studio="app-shell"/);
   assert.match(studio,/data-vf-docs-playground-canvas-size="wide"/);
   assert.match(studio,/vf-docs-studio-config/);
+});
+
+test('saved theme draft variables are identical between Native and typed React authoring', () => {
+  assert.deepEqual(Object.keys(nativeCatalog).sort(),Object.keys(catalog).sort());
+  for (const id of Object.keys(catalog)) {
+    assert.equal(Boolean(nativeCatalog[id].color),Boolean(catalog[id].color),id);
+    assert.equal(nativeCatalog[id].valueType,catalog[id].valueType,id);
+  }
+  const draft = validateDraft({...defaultDraft(),preset:'teal',radius:16,overrides:{light:{'navigation-item-height':'52px','color-accent-background':'#345678'},dark:{'navigation-item-radius':'12px'}}},catalog);
+  const native = nativeThemeDefinitions(draft);
+  const react = themeDefinitions(draft);
+  for (const mode of ['light','dark']) assert.deepEqual(native[mode],react[mode].theme);
 });
