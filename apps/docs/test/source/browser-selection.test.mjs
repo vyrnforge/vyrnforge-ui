@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { docsBrowserFilters } from '../../run-browser.mjs';
+import { docsBrowserArgs, docsBrowserFilters } from '../../run-browser.mjs';
 
 describe('documentation browser evidence selection', () => {
   const spec = 'apps/docs/test/browser/component-playground.spec.mjs';
@@ -9,6 +9,13 @@ describe('documentation browser evidence selection', () => {
     expect(matcher.test('/checkout/' + spec)).toBe(true);
     expect(matcher.test('/checkout/' + spec.replace('.spec', 'Xspec'))).toBe(false);
     expect(matcher.test('/checkout/' + spec + '.backup')).toBe(false);
+  });
+  it('separates positional filters from the variadic Playwright project option', () => {
+    const filters = docsBrowserFilters([spec], () => true);
+    expect(docsBrowserArgs(['chromium'], filters)).toEqual([
+      'playwright', 'test', '--config', 'apps/docs/playwright.config.mjs',
+      '--project', 'chromium', '--', ...filters,
+    ]);
   });
   it('keeps full-suite execution for broad plans or deleted specs', () => {
     expect(docsBrowserFilters(null)).toEqual([]);

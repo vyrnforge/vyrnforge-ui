@@ -13,6 +13,11 @@ export function docsBrowserFilters(selection, exists = existsSync) {
   return [...new Set(selection)].map((file) => file.replaceAll('.', '\\.') + '$');
 }
 
+export function docsBrowserArgs(projects, filters) {
+  return ['playwright', 'test', '--config', 'apps/docs/playwright.config.mjs',
+    ...projects.flatMap((project) => ['--project', project]), '--', ...filters];
+}
+
 if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const mode = process.argv[2] || 'chromium';
   const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
@@ -27,6 +32,5 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
   if (process.env.VF_PLAYWRIGHT_READY !== '1') {
     execFileSync(npx, ['playwright', 'install', '--with-deps', ...projects], { stdio: 'inherit' });
   }
-  const projectArgs = projects.flatMap((project) => ['--project', project]);
-  execFileSync(npx, ['playwright', 'test', '--config', 'apps/docs/playwright.config.mjs', ...projectArgs, ...filters], { stdio: 'inherit' });
+  execFileSync(npx, docsBrowserArgs(projects, filters), { stdio: 'inherit' });
 }
