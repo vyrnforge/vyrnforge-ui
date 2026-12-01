@@ -1,0 +1,23 @@
+name: Quality Audit AppShell Cross-Engine
+
+on:
+  push:
+    branches: [qa/quality-engineering-app-shell-evidence]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-audit-app-shell-cross-engine
+  cancel-in-progress: true
+
+jobs:
+  browser-matrix:
+    uses: ./.github/workflows/_browser-validation.yml
+    with:
+      scopes_json: '[{"port":"react","components":"app-shell"}]'
+      revision: ${{ github.sha }}
+      browser_profile: cross
+      browsers: chromium firefox webkit
+      artifact_suffix: quality-audit-app-shell
+      retention_days: 7
