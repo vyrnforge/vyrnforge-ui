@@ -291,12 +291,16 @@ const fieldUnits = await Promise.all(fieldIds.map(async id => {
       !unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) throw new Error('Missing React field owner: ' + id);
   return { ...unit, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
 }));
-const navigationIds = ['side-nav', 'pagination'];
+const navigationIds = ['side-nav', 'pagination', 'app-shell'];
 const navigationUnits = await Promise.all(navigationIds.map(async id => {
   const unit = reactModel.componentCatalog.find(entry => entry.id === id);
   if (!unit?.apiAvailable || !unit.showcaseAvailable || !unit.frameworkContent || !unit.examples.length ||
       !unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) throw new Error('Missing React navigation owner: ' + id);
-  return { ...unit, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
+  // Expose the bounded AppShell navigation slice; other application workflows retain their existing evidence paths.
+  const examples = id === 'app-shell' ? unit.examples.filter(example =>
+    ['app-shell/basic', 'app-shell/adaptive-workspace'].includes(example.id)) : unit.examples;
+  if (id === 'app-shell' && examples.length !== 2) throw new Error('Missing basic or adaptive AppShell example');
+  return { ...unit, examples, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
 }));
 const feedbackPatternIds = ['banner', 'empty-state', 'inline-feedback', 'feedback-composition'];
 const feedbackUnits = await Promise.all(feedbackIds.map(async id => {
