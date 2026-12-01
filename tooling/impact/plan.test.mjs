@@ -313,3 +313,17 @@ test('component, mixed, shared and unknown changes select the correct independen
   assert.equal(releaseOnly.selectors.docsRequired, false);
   assert.equal(releaseOnly.selectors.releaseRequired, true);
 });
+
+
+test('private graphics candidate changes require real package evidence without public port fanout', () => {
+  for (const path of ['packages/graphics/src/advanced.js', 'packages/graphics/package.json', 'packages/graphics/tests/verify-candidate.mjs', '.github/workflows/graphics-candidate.yml']) {
+    const plan = createSemanticImpact([path]);
+    assert.deepEqual(plan.packageArtifactPackages, ['graphics']);
+    assert.equal(plan.selectors.packageArtifactsRequired, true);
+    assert.equal(plan.repositoryWide, false);
+    assert.deepEqual(plan.unknownPaths, []);
+    assert.deepEqual(plan.browserPorts, []);
+  }
+  const mixed = createSemanticImpact(['packages/graphics/src/advanced.js', 'packages/react/package.json']);
+  assert.deepEqual(mixed.packageArtifactPackages, ['graphics', 'react']);
+});

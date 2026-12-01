@@ -22,7 +22,9 @@ test('Bottom navigation destinations keep equal row geometry when current page c
   for (const width of [1440, 480, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const mode of ['light', 'dark']) {
-      await page.locator('#vf-react-theme').selectOption(mode);
+      const appearance = playground.getByRole('combobox', { name: 'Preview appearance' });
+      if (await appearance.count()) await appearance.selectOption(mode);
+      else await page.locator('#vf-react-theme').selectOption(mode);
       for (const dir of ['ltr', 'rtl']) {
         await page.locator('html').evaluate((root, direction) => { root.dir = direction; }, dir);
         await nav.getByRole('link', { name: 'Overview' }).click();
@@ -56,7 +58,9 @@ test('Bottom navigation destinations keep equal row geometry when current page c
   await nav.screenshot({ path: testInfo.outputPath('bottom-navigation-equal-geometry-mobile.png'), animations: 'disabled' });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.locator('html').evaluate(root => { root.dir = 'ltr'; });
-  await page.locator('#vf-react-theme').selectOption('light');
+  const appearance = playground.getByRole('combobox', { name: 'Preview appearance' });
+  if (await appearance.count()) await appearance.selectOption('light');
+  else await page.locator('#vf-react-theme').selectOption('light');
   await nav.screenshot({ path: testInfo.outputPath('bottom-navigation-equal-geometry-desktop.png'), animations: 'disabled' });
 });
 
@@ -90,12 +94,14 @@ test('Theme Studio bottom navigation keeps row and icon alignment under real nav
   const studio = page.locator('[data-vf-docs-theme-builder]');
   await studio.getByRole('navigation', { name: 'Customize theme' }).getByRole('button', { name: 'Components', exact: true }).click();
   await studio.getByLabel('Component', { exact: true }).selectOption('SideNav');
-  for (const [property, value] of [['navigation-font-size', '1.25rem'], ['navigation-current-font-weight', '800'], ['navigation-icon-size', '1.5rem']]) {
-    await studio.getByLabel('Component theme property').selectOption(property);
-    await studio.getByLabel('Component property value').fill(value);
-    await studio.getByRole('button', { name: 'Apply property' }).click();
-  }
   for (const theme of ['Light', 'Dark']) {
+    // Theme Studio deliberately stores independent overrides for each appearance.
+    await studio.getByRole('radiogroup', { name: 'Builder editing appearance' }).getByRole('radio', { name: theme, exact: true }).check();
+    for (const [property, value] of [['navigation-font-size', '1.25rem'], ['navigation-current-font-weight', '800'], ['navigation-icon-size', '1.5rem']]) {
+      await studio.getByLabel('Component theme property').selectOption(property);
+      await studio.getByLabel('Component property value').fill(value);
+      await studio.getByRole('button', { name: 'Apply property' }).click();
+    }
     await studio.getByRole('radiogroup', { name: 'Preview appearance' }).getByRole('radio', { name: theme, exact: true }).check();
     const preview = studio.locator('[data-vf-docs-theme-preview="' + theme.toLowerCase() + '"]');
     const nav = preview.getByRole('navigation', { name: 'Workspace sections' });
