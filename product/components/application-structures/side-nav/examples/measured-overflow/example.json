@@ -1,0 +1,14 @@
+{
+  "id": "side-nav/measured-overflow",
+  "title": "Measured horizontal overflow",
+  "description": "A native application composition measures actual item widths and groups trailing destinations in a More disclosure.",
+  "defaultFramework": "native-web",
+  "documentationSection": "Presentation",
+  "frameworks": {
+    "native-web": {
+      "label": "Native Web",
+      "language": "html",
+      "source": "native-web.html"
+    }
+  }
+}
