@@ -19,7 +19,7 @@
       "Mutate the native shape and invalidate in demand mode."
     ],
     "code": "const path = new PathBuilder2D().moveTo(-60, 40).lineTo(0, -40).lineTo(60, 40).close().build();\nscene.add(Shape2D.path('Triangle', path, { fill: '#38bba7' }));\nviewport.invalidate();",
-    "try": "Change the shape, gradient colors and opacity, then switch SVG and Canvas."
+    "try": "Open the Material or Paint inspector section. Change the shape, gradient colors and opacity, then switch SVG and Canvas."
   },
   {
     "title": "03 — Layers and transforms",
@@ -52,7 +52,7 @@
       "Use continuous mode only for requested animation, update native nodes in the frame callback and let the React adapter dispose the viewport."
     ],
     "code": "<Graphics2D scene={scene} camera={camera}\n  mode={playing ? 'continuous' : 'demand'}\n  onPick={(hit, viewport) => viewport.select(hit?.node ?? null)}\n  style={{ height: 320 }}/>",
-    "try": "Pan and zoom, play and pause rotation, select artwork using the keyboard, and reset the studio."
+    "try": "Open the Camera inspector section. Pan and zoom, play and pause rotation, select artwork using the keyboard, and reset the studio."
   },
   {
     "title": "06 — Canvas, SVG and performance",

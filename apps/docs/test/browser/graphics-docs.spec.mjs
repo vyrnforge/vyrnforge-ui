@@ -95,6 +95,9 @@ test('Graphics guide React 3D studio configuration, generated code, reset and re
   await page.getByRole('button', {name:'React TSX',exact:true}).click();
   await expect(source).not.toHaveValue(/Companion/);
   await expect(page.getByRole('combobox', {name:'Preset'})).toHaveValue('Basic scene');
+  await page.getByRole('button',{name:'Material',exact:true}).click();
+  await expect(page.getByRole('slider',{name:'Roughness'})).toBeVisible();
+  await page.getByRole('button',{name:'Geometry',exact:true}).click();
   await page.screenshot({path:testInfo.outputPath('graphics-3d-desktop.png'),fullPage:true});
   await page.setViewportSize({width:390,height:844});
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -142,6 +145,9 @@ test('Graphics guide React 2D studio layers, tile workload, generated source and
   await page.getByRole('button',{name:'React TSX',exact:true}).click();
   await expect(source).toHaveValue(/Shape2D\.path/);
   await expect(page.getByRole('combobox',{name:'Preset'})).toHaveValue('Vector path');
+  await page.getByRole('button',{name:'Paint',exact:true}).click();
+  await expect(page.getByRole('checkbox',{name:'Gradient fill'})).toBeVisible();
+  await page.getByRole('button',{name:'Geometry',exact:true}).click();
   await page.screenshot({path:testInfo.outputPath('graphics-2d-desktop.png'),fullPage:true});
   await page.setViewportSize({width:390,height:844});
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);

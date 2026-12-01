@@ -7,7 +7,7 @@ import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Scene2D, Layer2D, Shape2D, Camera2D, PathBuilder2D, linearGradient2D, TileMap2D } from '@vyrnforge/graphics/2d';
 import type { Backend2D, GraphicsViewport2D, ViewportStats2D } from '@vyrnforge/graphics/2d';
 import { Graphics2D } from '@vyrnforge/graphics/react/2d';
-import { StudioWorkspace } from './studio-workspace';
+import { StudioInspector, StudioWorkspace } from './studio-workspace';
 import { StudioDeveloperTools } from './studio-developer-tools';
 import { appendStudioEvent, boundedNumber } from './studio-foundation';
 import type { StudioEvent } from './studio-foundation';
@@ -72,51 +72,57 @@ function VectorLab() {
     <Text as="p" variant="body-sm">Explore vector shapes, layer order and real tilemap workload in Canvas and SVG.</Text>
     <Flow direction="inline" wrap="wrap" align="center" gap="sm">
       <label>Preset <NativeSelect value={preset} onChange={e=>restore(e.currentTarget.value)}>{vectorPresets.map(item=><option key={item.label}>{item.label}</option>)}<option disabled value="Custom">Custom</option></NativeSelect></label>
-      <Button aria-pressed={config.playing} onClick={()=>{patch({playing:!config.playing});report(config.playing?'Playback paused':'Playback started');}}>{config.playing?'Pause rotation':'Play rotation'}</Button>
-      <Button onClick={()=>restore('Vector path')}>Reset studio</Button>
+    <label className="studio-field">Renderer <NativeSelect value={config.backend} onChange={e=>{const backend=e.currentTarget.value as Backend2D;patch({backend});report('Requested '+backend);}}><option value="canvas">Canvas</option><option value="svg">SVG</option><option value="auto">Auto</option></NativeSelect></label>
+      <Button size="sm" aria-pressed={config.playing} onClick={()=>{patch({playing:!config.playing});report(config.playing?'Playback paused':'Playback started');}}>{config.playing?'Pause rotation':'Play rotation'}</Button>
+      <Button size="sm" variant="secondary" onClick={()=>restore('Vector path')}>Reset studio</Button>
       <label>Appearance <NativeSelect value={appearance} onChange={e=>setAppearance(e.currentTarget.value==='dark'?'dark':'light')}><option value="light">Light</option><option value="dark">Dark</option></NativeSelect></label>
     </Flow>
   </Flow>;
   const scene=<Flow gap="sm">
     <Text as="p" variant="body-sm">Scene2D / Camera2D</Text>
-    <Button aria-pressed={selection==='Wave'} onClick={()=>select(model.shape)}>Select wave</Button>
-    {config.overlay&&<Button aria-pressed={selection==='Marker'} onClick={()=>select(model.marker)}>Select marker</Button>}
-    <Button onClick={()=>{if(selection==='Marker')select(null);patch({overlay:!config.overlay});report(config.overlay?'Removed annotation':'Added annotation');}}>{config.overlay?'Remove annotation':'Add annotation'}</Button>
-    <Button onClick={()=>select(null)}>Clear selection</Button>
+    <Button size="sm" variant={selection==='Wave'?'primary':'secondary'} aria-pressed={selection==='Wave'} onClick={()=>select(model.shape)}>Select wave</Button>
+    {config.overlay&&<Button size="sm" variant={selection==='Marker'?'primary':'secondary'} aria-pressed={selection==='Marker'} onClick={()=>select(model.marker)}>Select marker</Button>}
+    <Button size="sm" variant="secondary" onClick={()=>{if(selection==='Marker')select(null);patch({overlay:!config.overlay});report(config.overlay?'Removed annotation':'Added annotation');}}>{config.overlay?'Remove annotation':'Add annotation'}</Button>
+    <Button size="sm" variant="secondary" onClick={()=>select(null)}>Clear selection</Button>
     <Text as="p" role="status">{selection}</Text>
   </Flow>;
   const preview=<Flow gap="sm">
     <Graphics2D scene={model.scene} camera={model.camera} backend={config.backend} mode={config.playing?'continuous':'demand'}
-      label="Interactive vector wave" style={{height:320}} maxDpr={1.5} maxPixels={1000000}
+      label="Interactive vector wave" style={{height:420}} maxDpr={1.5} maxPixels={1000000}
       onReady={v=>{unsubscribe.current?.();viewport.current=v;let last=-Infinity;unsubscribe.current=v.subscribe(next=>{const now=performance.now();if(now-last>250||v.mode==='demand'){last=now;setStats(next);}});v.invalidate();}}
       onPick={(hit,v)=>{v.select(hit?.node??null);setSelection(hit?.node.id??'No selection');report(hit?.tile?'Tile '+hit.tile.column+', '+hit.tile.row+' picked':hit?hit.node.id+' picked':'No object picked');}}
       update={dt=>{model.shape.setRotation(model.shape.rotation+dt*.4);}} onError={e=>setError(String(e))}/>
     <Text as="p" data-graphics-stats>{stats?stats.backend+' · '+stats.shapes+' shapes · '+stats.drawCalls+' draw calls · '+stats.cpuMs.toFixed(2)+' ms CPU':'Initializing renderer'}</Text>
     {error&&<Text as="p" role="alert">{error}</Text>}
-    <Flow direction="inline" wrap="wrap" gap="sm"><Button onClick={()=>patch({rotation:(config.rotation+.25)%(Math.PI*2)})}>Rotate</Button><Button onClick={()=>patch({zoom:Math.min(3,config.zoom*1.2)})}>Zoom in</Button></Flow>
+    <Flow direction="inline" wrap="wrap" gap="sm"><Button size="sm" variant="secondary" onClick={()=>patch({rotation:(config.rotation+.25)%(Math.PI*2)})}>Rotate</Button><Button size="sm" variant="secondary" onClick={()=>patch({zoom:Math.min(3,config.zoom*1.2)})}>Zoom in</Button></Flow>
     <Text as="p" variant="body-sm">Requested renderer: {config.backend}; actual: {stats?.backend??'initializing'}. Inspector edits the artwork; the marker is an independent fixed annotation.</Text>
   </Flow>;
-  const inspector=<Flow gap="md">
-    <label className="studio-field">Renderer <NativeSelect value={config.backend} onChange={e=>{const backend=e.currentTarget.value as Backend2D;patch({backend});report('Requested '+backend);}}><option value="canvas">Canvas</option><option value="svg">SVG</option><option value="auto">Auto</option></NativeSelect></label>
+  const inspector=<StudioInspector sections={[
+    {label:'Geometry',content:<>
     <label className="studio-field">Geometry <NativeSelect value={config.kind} onChange={e=>patch({kind:e.currentTarget.value as ShapeKind})}><option value="wave">Vector path</option><option value="rectangle">Rectangle</option><option value="circle">Circle</option><option value="tilemap">Tilemap</option></NativeSelect></label>
-    <label className="studio-field">Fill / palette A <input type="color" value={config.color} onChange={e=>patch({color:e.currentTarget.value})}/></label>
-    <label className="studio-field">Gradient / palette B <input type="color" value={config.accent} onChange={e=>patch({accent:e.currentTarget.value})}/></label>
-    {config.kind==='tilemap'?<label className="studio-field">Map size <NativeSelect value={String(config.mapSize)} onChange={e=>patch({mapSize:Number(e.currentTarget.value) as VectorConfig['mapSize']})}><option value="16">16 × 16</option><option value="64">64 × 64</option><option value="256">256 × 256</option></NativeSelect></label>:<>
-      <label><input type="checkbox" checked={config.gradient} onChange={e=>patch({gradient:e.currentTarget.checked})}/> Gradient fill</label>
-      <label className="studio-field">Stroke <input type="color" value={config.stroke} onChange={e=>patch({stroke:e.currentTarget.value})}/></label>
-      <Range label="Stroke width" value={config.lineWidth} min={0} max={10} step={1} change={lineWidth=>patch({lineWidth})}/>
-    </>}
+{config.kind==='tilemap'?<label className="studio-field">Map size <NativeSelect value={String(config.mapSize)} onChange={e=>patch({mapSize:Number(e.currentTarget.value) as VectorConfig['mapSize']})}><option value="16">16 × 16</option><option value="64">64 × 64</option><option value="256">256 × 256</option></NativeSelect></label>:null}
     <Range label="Opacity" value={config.opacity} min={.1} max={1} step={.05} change={opacity=>patch({opacity})}/>
     <Range label="Position X" value={config.x} min={-100} max={100} step={5} change={x=>patch({x})}/>
     <Range label="Position Y" value={config.y} min={-100} max={100} step={5} change={y=>patch({y})}/>
     <Range label="Scale" value={config.scale} min={.25} max={2} step={.05} change={scale=>patch({scale})}/>
     <Range label="Rotation" value={config.rotation} min={0} max={Math.PI*2} step={.05} change={rotation=>patch({rotation})}/>
     <label><input type="checkbox" checked={config.foreground} onChange={e=>patch({foreground:e.currentTarget.checked})}/> Artwork above annotation</label>
-    <Text as="h4" variant="heading-sm">Camera</Text>
+    </>},
+    {label:'Paint',content:<>
+    <label className="studio-field">Fill / palette A <input type="color" value={config.color} onChange={e=>patch({color:e.currentTarget.value})}/></label>
+    <label className="studio-field">Gradient / palette B <input type="color" value={config.accent} onChange={e=>patch({accent:e.currentTarget.value})}/></label>
+    {config.kind==='tilemap'?null:<>
+      <label><input type="checkbox" checked={config.gradient} onChange={e=>patch({gradient:e.currentTarget.checked})}/> Gradient fill</label>
+      <label className="studio-field">Stroke <input type="color" value={config.stroke} onChange={e=>patch({stroke:e.currentTarget.value})}/></label>
+      <Range label="Stroke width" value={config.lineWidth} min={0} max={10} step={1} change={lineWidth=>patch({lineWidth})}/>
+    </>}
+    </>},
+    {label:'Camera',content:<>
     <Range label="Zoom" value={config.zoom} min={.25} max={3} step={.05} change={zoom=>patch({zoom})}/>
     <Range label="Pan X" value={config.panX} min={-200} max={200} step={10} change={panX=>patch({panX})}/>
     <Range label="Pan Y" value={config.panY} min={-200} max={200} step={10} change={panY=>patch({panY})}/>
-  </Flow>;
+    </>},
+  ]}/>;
   const metrics=stats?<dl className="studio-metrics">
     <div><dt>Actual renderer</dt><dd>{stats.backend}</dd></div>
     <div><dt>Draw calls</dt><dd>{stats.drawCalls}</dd></div>

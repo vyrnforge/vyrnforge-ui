@@ -46,8 +46,8 @@ export function sceneSource(config: SceneConfig): string {
   const setup = objects.map(([name, object], index) => {
     const mesh = 'mesh' + index;
     const geometry = object.geometry === 'sphere' ? 'Geometry.sphere(24, 32)' : 'Geometry.box()';
-    const material = JSON.stringify({ color: colorChannels(object.color), roughness: object.roughness, metallic: object.metallic });
-    const materialCode = object.texture ? material.slice(0, -1) + ', texture: SurfaceTexture.procedural(64, 42) }' : material;
+    const rgb = [1, 3, 5].map(offset => Number.parseInt(object.color.slice(offset, offset + 2), 16) + ' / 255').join(', ');
+    const materialCode = '{ color: [' + rgb + '], roughness: ' + object.roughness + ', metallic: ' + object.metallic + (object.texture ? ', texture: SurfaceTexture.procedural(64, 42)' : '') + ' }';
     return [
       '    const ' + mesh + ' = scene.add(new Mesh(' + JSON.stringify(name) + ', ' + geometry + ', new PBRMaterial(' + materialCode + ')));',
       '    ' + mesh + '.setPosition(' + object.x + ', 0, 0).setRotation(0, ' + object.rotation + ', 0).setScale(' + object.scale + ');',
@@ -70,7 +70,7 @@ export function sceneSource(config: SceneConfig): string {
     '  return <Graphics3D',
     '    scene={scene} camera={camera}',
     '    backend=' + JSON.stringify(config.backend) + ' mode=' + JSON.stringify(config.playing ? 'continuous' : 'demand'),
-    '    label="Interactive 3D model" style={{ height: 320 }} maxDpr={1.5} maxPixels={1000000}',
+    '    label="Interactive 3D model" style={{ height: 420 }} maxDpr={1.5} maxPixels={1000000}',
     '    onReady={viewport => {',
     '      if (viewport.renderer instanceof AdvancedRenderer) {',
     '        viewport.renderer.options.lightPower = ' + config.lightPower + ';',

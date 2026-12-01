@@ -45,7 +45,7 @@ export function vectorSource(c: VectorConfig): string {
     '  }, []);',
     '  return <Graphics2D scene={scene} camera={camera}',
     '    backend='+JSON.stringify(c.backend)+' mode='+JSON.stringify(c.playing?'continuous':'demand'),
-    '    label="Interactive vector wave" style={{ height: 320 }} maxDpr={1.5} maxPixels={1000000}',
+    '    label="Interactive vector wave" style={{ height: 420 }} maxDpr={1.5} maxPixels={1000000}',
     '    onPick={(hit, viewport) => viewport.select(hit?.node ?? null)}',
     '    update={dt => { shape.setRotation(shape.rotation + dt * .4); }}',
     '  />;',

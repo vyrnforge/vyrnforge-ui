@@ -7,7 +7,7 @@ import { NativeSelect } from '@vyrnforge/react/native-select';
 import { AdvancedRenderer, Camera3D, Geometry, GeometryLOD, Mesh, PBRMaterial, Scene3D, SurfaceTexture } from '@vyrnforge/graphics/3d';
 import type { BackendPreference, GraphicsViewport3D, ViewportStats } from '@vyrnforge/graphics/3d';
 import { Graphics3D } from '@vyrnforge/graphics/react/3d';
-import { StudioWorkspace } from './studio-workspace';
+import { StudioInspector, StudioWorkspace } from './studio-workspace';
 import { StudioDeveloperTools } from './studio-developer-tools';
 import { appendStudioEvent, boundedNumber } from './studio-foundation';
 import type { StudioEvent } from './studio-foundation';
@@ -110,29 +110,30 @@ function ModelLab() {
         {presets.map(item => <option key={item.label}>{item.label}</option>)}
         <option disabled value="Custom">Custom</option>
       </NativeSelect></label>
-      <Button aria-pressed={config.playing} onClick={() => { patch({ playing: !config.playing }); report(config.playing ? 'Playback paused' : 'Playback started'); }}>
+    <label className="studio-field">Renderer <NativeSelect value={config.backend} onChange={e => { const backend = e.currentTarget.value as BackendPreference; patch({ backend }); report('Requested ' + backend); }}><option value="auto">Auto</option><option value="canvas">Canvas</option><option value="webgl">WebGL 2</option></NativeSelect></label>
+      <Button size="sm" aria-pressed={config.playing} onClick={() => { patch({ playing: !config.playing }); report(config.playing ? 'Playback paused' : 'Playback started'); }}>
         {config.playing ? 'Pause rotation' : 'Play rotation'}
       </Button>
-      <Button onClick={() => restore('Basic scene')}>Reset studio</Button>
+      <Button size="sm" variant="secondary" onClick={() => restore('Basic scene')}>Reset studio</Button>
       <label>Appearance <NativeSelect value={appearance} onChange={e => setAppearance(e.currentTarget.value === 'dark' ? 'dark' : 'light')}><option value="light">Light</option><option value="dark">Dark</option></NativeSelect></label>
     </Flow>
   </Flow>;
 
   const scene = <Flow gap="sm">
     <Text as="p" variant="body-sm">Scene3D / Camera3D</Text>
-    <Button aria-pressed={selected === 'Model'} onClick={() => select('Model')}>Select model</Button>
-    {config.companion && <Button aria-pressed={selected === 'Companion'} onClick={() => select('Companion')}>Select companion</Button>}
-    <Button onClick={() => { if (selected === 'Companion') select(null); patch({ companion: !config.companion }); }}>
+    <Button size="sm" variant={selected === 'Model' ? 'primary' : 'secondary'} aria-pressed={selected === 'Model'} onClick={() => select('Model')}>Select model</Button>
+    {config.companion && <Button size="sm" variant={selected === 'Companion' ? 'primary' : 'secondary'} aria-pressed={selected === 'Companion'} onClick={() => select('Companion')}>Select companion</Button>}
+    <Button size="sm" variant="secondary" onClick={() => { if (selected === 'Companion') select(null); patch({ companion: !config.companion }); }}>
       {config.companion ? 'Remove companion' : 'Add companion'}
     </Button>
-    <Button onClick={() => select(null)}>Clear selection</Button>
+    <Button size="sm" variant="secondary" onClick={() => select(null)}>Clear selection</Button>
     <Text as="p" role="status">{selected ? selected + ' selected' : 'No selection'}</Text>
   </Flow>;
 
   const preview = <Flow gap="sm">
     <Graphics3D scene={model.scene} camera={model.camera} backend={config.backend}
       mode={config.playing ? 'continuous' : 'demand'} label="Interactive 3D model"
-      style={{ height: 320 }} maxDpr={1.5} maxPixels={1000000}
+      style={{ height: 420 }} maxDpr={1.5} maxPixels={1000000}
       onReady={v => {
         unsubscribe.current?.(); viewport.current = v; applyLighting(v);
         let last = -Infinity;
@@ -151,31 +152,38 @@ function ModelLab() {
     <Text as="p" data-graphics-stats>{stats ? stats.backend + ' · ' + stats.triangles + ' triangles · ' + stats.drawCalls + ' draw calls · ' + stats.cpuMs.toFixed(2) + ' ms CPU' : 'Initializing renderer'}</Text>
     {error && <Text as="p" role="alert">{error}</Text>}
     <Flow direction="inline" wrap="wrap" gap="sm">
-      <Button onClick={() => patch({ orbit: (config.orbit + .35) % (Math.PI * 2) })}>Orbit camera</Button>
-      <Button onClick={() => patchObject({ rotation: (object.rotation + .35) % (Math.PI * 2) })}>Rotate model</Button>
+      <Button size="sm" variant="secondary" onClick={() => patch({ orbit: (config.orbit + .35) % (Math.PI * 2) })}>Orbit camera</Button>
+      <Button size="sm" variant="secondary" onClick={() => patchObject({ rotation: (object.rotation + .35) % (Math.PI * 2) })}>Rotate model</Button>
     </Flow>
     <Text as="p" variant="body-sm">Canvas is an approximate fallback. Requested backend: {config.backend}; actual: {stats?.backend ?? 'initializing'}.</Text>
   </Flow>;
 
-  const inspector = <Flow gap="md">
-    <label className="studio-field">Renderer <NativeSelect value={config.backend} onChange={e => { const backend = e.currentTarget.value as BackendPreference; patch({ backend }); report('Requested ' + backend); }}><option value="auto">Auto</option><option value="canvas">Canvas</option><option value="webgl">WebGL 2</option></NativeSelect></label>
-    <Text as="h4" variant="heading-sm">{objectId} properties</Text>
+  const inspector = <Flow gap="sm">
+    <Text as="p" variant="body-sm">Editing {objectId}</Text>
+    <StudioInspector sections={[
+      {label:'Geometry',content:<>
     <label className="studio-field">Geometry <NativeSelect value={object.geometry} onChange={e => patchObject({ geometry: e.currentTarget.value === 'box' ? 'box' : 'sphere' })}><option value="sphere">Sphere</option><option value="box">Box</option></NativeSelect></label>
-    <label className="studio-field">Material color <input type="color" value={object.color} onChange={e => patchObject({ color: e.currentTarget.value })}/></label>
-    <Range label="Roughness" value={object.roughness} min={.05} max={1} step={.05} change={roughness => patchObject({ roughness })}/>
-    <Range label="Metallic" value={object.metallic} min={0} max={1} step={.05} change={metallic => patchObject({ metallic })}/>
-    <label><input type="checkbox" checked={object.texture} onChange={e => patchObject({ texture: e.currentTarget.checked })}/> Procedural texture</label>
     <label><input type="checkbox" checked={object.lod && object.geometry === 'sphere'} disabled={object.geometry !== 'sphere'} onChange={e => patchObject({ lod: e.currentTarget.checked })}/> Geometry LOD</label>
     <Range label="Scale" value={object.scale} min={.25} max={2} step={.05} change={scale => patchObject({ scale })}/>
     <Range label="Position X" value={object.x} min={-3} max={3} step={.1} change={x => patchObject({ x })}/>
     <Range label="Rotation Y" value={object.rotation} min={0} max={Math.PI * 2} step={.05} change={rotation => patchObject({ rotation })}/>
-    <Text as="h4" variant="heading-sm">Camera</Text>
+      </>},
+      {label:'Material',content:<>
+    <label className="studio-field">Material color <input type="color" value={object.color} onChange={e => patchObject({ color: e.currentTarget.value })}/></label>
+    <Range label="Roughness" value={object.roughness} min={.05} max={1} step={.05} change={roughness => patchObject({ roughness })}/>
+    <Range label="Metallic" value={object.metallic} min={0} max={1} step={.05} change={metallic => patchObject({ metallic })}/>
+    <label><input type="checkbox" checked={object.texture} onChange={e => patchObject({ texture: e.currentTarget.checked })}/> Procedural texture</label>
+      </>},
+      {label:'Camera',content:<>
     <Range label="Camera distance" value={config.distance} min={3} max={18} step={.25} change={distance => patch({ distance })}/>
     <Range label="Camera elevation" value={config.elevation} min={-2} max={5} step={.25} change={elevation => patch({ elevation })}/>
-    <Text as="h4" variant="heading-sm">WebGL lighting</Text>
+      </>},
+      {label:'Lighting',content:<>
     <Range label="Light power" value={config.lightPower} min={0} max={3} step={.1} change={lightPower => patch({ lightPower })}/>
     <label><input type="checkbox" checked={config.shadows} onChange={e => patch({ shadows: e.currentTarget.checked })}/> Shadows</label>
     <Text as="p" variant="body-sm">Lighting settings are retained but only applied by the advanced WebGL renderer.</Text>
+      </>},
+    ]}/>
   </Flow>;
 
   const details = <StudioDeveloperTools source={source} events={events} performance={(stats ? <dl className="studio-metrics">

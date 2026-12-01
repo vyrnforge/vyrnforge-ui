@@ -29,13 +29,13 @@ export function StudioDeveloperTools({ source, events, performance }: {
     <StudioPanel title="Developer tools">
       <Flow gap="sm">
         <Flow direction="inline" wrap="wrap" gap="xs">
-          {(['source','events','performance'] as const).map(id => <Button key={id} aria-pressed={panel === id} onClick={() => setPanel(id)}>{id === 'source' ? 'React TSX' : id === 'events' ? 'Events' : 'Performance'}</Button>)}
+          {(['source','events','performance'] as const).map(id => <Button key={id} size="sm" variant={panel === id ? 'primary' : 'secondary'} aria-pressed={panel === id} onClick={() => setPanel(id)}>{id === 'source' ? 'React TSX' : id === 'events' ? 'Events' : 'Performance'}</Button>)}
         </Flow>
         {panel === 'source' && <>
           <Text as="p" variant="body-sm">Recreates the configured starting scene. Playback time and selection are transient.</Text>
-          <Button onClick={copy}>Copy React example</Button>
+          <Flow direction="inline" justify="end"><Button size="sm" variant="secondary" onClick={copy}>Copy React example</Button></Flow>
           {feedback && <Text as="p" variant="body-sm" aria-live="polite">{feedback}</Text>}
-          <textarea ref={textarea} className="studio-code" aria-label="Generated React TypeScript" value={source} readOnly spellCheck={false}/>
+          <textarea ref={textarea} className="studio-code" aria-label="Generated React TypeScript" value={source} readOnly spellCheck={false} wrap="off"/>
         </>}
         {panel === 'events' && <ol aria-label="Studio events">{events.length ? events.map(event => <li key={event.id}>{event.message}</li>) : <li>No interaction events yet.</li>}</ol>}
         {panel === 'performance' && performance}

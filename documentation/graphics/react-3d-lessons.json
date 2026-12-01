@@ -28,7 +28,7 @@
       "Replace the immutable PBRMaterial when changing properties. Reuse procedural texture resources where appropriate.",
       "The Canvas fallback is approximate; use the actual backend reported by the studio before assessing WebGL effects."
     ],
-    "try": "Load Material study and compare the two objects. Adjust roughness and metallic. Switch to Canvas and observe the difference.",
+    "try": "Open the Material or Paint inspector section. Load Material study and compare the two objects. Adjust roughness and metallic. Switch to Canvas and observe the difference.",
     "code": "mesh.material = new PBRMaterial({\n  color: [.28, .65, .9], roughness: .15, metallic: .85,\n});\nviewport.invalidate();"
   },
   {
@@ -38,7 +38,7 @@
       "Camera3D.eye is the camera position; its target defaults to the origin. Orbit by changing eye coordinates around that point.",
       "The onPick callback returns a canonical mesh hit or null. Provide explicit object-selection controls for keyboard users."
     ],
-    "try": "Change camera distance and elevation, then use Orbit camera. Select an object through the scene explorer and inspect the Events panel.",
+    "try": "Open the Camera inspector section. Change camera distance and elevation, then use Orbit camera. Select an object through the scene explorer and inspect the Events panel.",
     "code": "<Graphics3D scene={scene} camera={camera}\n  onPick={(hit, viewport) => viewport.select(hit?.mesh ?? null)}\n  style={{ height: 320 }}/>\n"
   },
   {
@@ -60,7 +60,7 @@
       "GeometryLOD chooses a geometry by projected pixel size; canonical geometry remains the picking reference.",
       "CPU submission time is not GPU execution time or guaranteed FPS. Physical GPU certification is not yet available."
     ],
-    "try": "Load LOD and distance, switch to WebGL 2 if supported, vary camera distance, and open Performance. Check the actual backend and LOD metrics.",
+    "try": "Open Lighting for WebGL controls and Camera for distance. Load LOD and distance, switch to WebGL 2 if supported, vary camera distance, and open Performance. Check the actual backend and LOD metrics.",
     "code": "if (viewport.renderer instanceof AdvancedRenderer) {\n  viewport.renderer.options.lightPower = 1.5;\n  viewport.renderer.options.shadows = true;\n  viewport.invalidate();\n}"
   }
 ]
