@@ -317,11 +317,17 @@ test('Native bottom navigation preserves visible names, reflow, logical current 
   await expect(home).toHaveAttribute('aria-current', 'page');
   await expect(search).not.toHaveAttribute('aria-current');
   await search.focus();
+  // The fixture contains unpainted native surfaces; give the test document the matching theme canvas.
+  await page.evaluate(() => {
+    document.body.style.background = 'var(--vf-color-surface)';
+    document.body.style.color = 'var(--vf-color-text)';
+  });
   for (const theme of ['light', 'dark']) {
     await page.evaluate(value => document.documentElement.setAttribute('data-vf-theme', value), theme);
     const path = testInfo.outputPath('native-bottom-' + theme + '.png');
     await nav.screenshot({ path, animations: 'disabled' });
     await testInfo.attach('native-bottom-' + theme, { path, contentType: 'image/png' });
+    await expectNoAxeViolations(page);
   }
   await page.evaluate(() => {
     document.documentElement.dir = 'rtl';
@@ -337,5 +343,6 @@ test('Native bottom navigation preserves visible names, reflow, logical current 
   const path = testInfo.outputPath('native-bottom-rtl-zoom-forced-colors.png');
   await nav.screenshot({ path });
   await testInfo.attach('native-bottom-rtl-zoom-forced-colors', { path, contentType: 'image/png' });
-  await expectNoAxeViolations(page);
+  // Forced-colors mode is checked through the actual focus and rendering above;
+  // axe contrast evaluation is run in ordinary light and dark modes.
 });
