@@ -30,11 +30,17 @@ Compose existing PaginationItem parts for additional first/last destinations; no
 <PaginationRoot aria-label="Result pages">
   <PaginationItem href="?page=1">First</PaginationItem>
   <PaginationPrevious href="?page=4">Previous</PaginationPrevious>
-  <PaginationItem href="?page=1" aria-label="Page 1">1</PaginationItem>
+  <PaginationItem href="?page=1" aria-label="Page 1">
+    1
+  </PaginationItem>
   <span data-vf-pagination-ellipsis>…</span>
-  <PaginationItem href="?page=5" current aria-label="Page 5">5</PaginationItem>
+  <PaginationItem href="?page=5" current aria-label="Page 5">
+    5
+  </PaginationItem>
   <span data-vf-pagination-ellipsis>…</span>
-  <PaginationItem href="?page=10" aria-label="Page 10">10</PaginationItem>
+  <PaginationItem href="?page=10" aria-label="Page 10">
+    10
+  </PaginationItem>
   <PaginationNext href="?page=6">Next</PaginationNext>
   <PaginationItem href="?page=10">Last</PaginationItem>
 </PaginationRoot>
