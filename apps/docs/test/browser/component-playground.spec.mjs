@@ -1013,3 +1013,48 @@ test('SideNav Playground bottom layout uses the native presentation and generate
   await playground.screenshot({ path, animations: 'disabled' });
   await testInfo.attach('side-nav-bottom-playground', { path, contentType: 'image/png' });
 });
+
+test('React measured overflow example retains destinations and focus across width changes', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto('/next/react/examples/side-nav/measured-overflow/');
+  const nav = page.getByRole('navigation', { name: 'Adaptive website destinations' });
+  const primary = nav.locator('[data-overflow-primary]');
+  const overflow = nav.locator('[data-overflow-destinations]');
+  const more = nav.getByRole('button', { name: 'More', exact: true });
+  const account = nav.getByRole('link', { name: 'Account', exact: true });
+  const all = () => nav.locator('[data-destination]').allTextContents();
+  const order = ['Home', 'Products', 'Solutions', 'Resources', 'Support', 'Account'];
+  await expect(primary.getByRole('link')).toHaveCount(6);
+  await account.focus();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(more).toBeVisible();
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
+  await expect(account).toBeFocused();
+  expect(await all()).toEqual(order);
+  await page.keyboard.press('Escape');
+  await expect(more).toBeFocused();
+  await expect(overflow).toBeHidden();
+  await page.keyboard.press('Enter');
+  await expect(overflow).toBeVisible();
+  await account.click();
+  await expect(account).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Home', exact: true })).not.toHaveAttribute('aria-current');
+  const path = testInfo.outputPath('react-measured-navigation.png');
+  await nav.screenshot({ path, animations: 'disabled' });
+  await testInfo.attach('react-measured-navigation', { path, contentType: 'image/png' });
+  await more.focus();
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect(primary.getByRole('link')).toHaveCount(6);
+  await expect(more).toHaveCount(0);
+  await expect(account).toBeFocused();
+  await expect(account).toHaveAttribute('aria-current', 'page');
+  expect(await all()).toEqual(order);
+  await page.evaluate(() => {
+    document.documentElement.dir = 'rtl';
+    document.documentElement.style.fontSize = '200%';
+  });
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(more).toBeVisible();
+  await expect(account).toBeFocused();
+  expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+});
