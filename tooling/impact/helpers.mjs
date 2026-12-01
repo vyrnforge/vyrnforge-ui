@@ -84,7 +84,7 @@ export function tokenOrThemePath(filePath) {
 export function isRetentionTooling(filePath) {
   if (!filePath.startsWith('tooling/ci/')) return false;
   const name = filePath.slice('tooling/ci/'.length);
-  return /^(?:README(?:\.branch-retention)?\.md|(?:branch-)?retention(?:-cleanup|-policy)?\.(?:mjs|json)|retention-policy\.json)$/.test(name);
+  return /^(?:README(?:\.branch-retention)?\.md|(?:branch-)?retention(?:-cleanup|-policy)?\.(?:mjs|json)|retention-policy\.json|[\w-]*retention[\w-]*\.test\.mjs)$/.test(name);
 }
 
 export function addEvidence(state, evidence, because, filePath = null) {
