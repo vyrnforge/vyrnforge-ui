@@ -331,13 +331,19 @@ function searchMarkup(currentPageDirectory) {
   </search>`;
 }
 
-function styleLinks(currentPageDirectory, componentStyle = null) {
+function styleLinks(currentPageDirectory, componentStyle = null, studioControls = false) {
   const assets = [...model.shellStyles.map((entry) => entry.assetPath)];
   if (componentStyle && !assets.includes(componentStyle)) assets.push(componentStyle);
+  if (studioControls) {
+    const target = model.packageManifest.exports?.['./styles/checkbox.css'];
+    if (typeof target !== 'string' || !target.startsWith('./dist/')) throw new Error('Native Studio requires the public Checkbox stylesheet');
+    const checkboxStyle = '/assets/vyrnforge-web/' + target.slice('./dist/'.length);
+    if (!assets.includes(checkboxStyle)) assets.push(checkboxStyle);
+  }
   return assets.map((assetPath) => `  <link rel="stylesheet" href="${escapeHtml(artifactHref(currentPageDirectory, assetPath))}">`).join('\n');
 }
 
-function shell({ route = '', title, description, content, componentStyle = null }) {
+function shell({ route = '', title, description, content, componentStyle = null, studioControls = false }) {
   const currentPageDirectory = pageDirectory(route);
   const nativeDestination = artifactHref(currentPageDirectory, routeTarget(route));
   // A React page is generated for every Native route: supported pilot view or explicit unavailability.
@@ -351,7 +357,7 @@ function shell({ route = '', title, description, content, componentStyle = null 
   <meta name="color-scheme" content="light dark">
   <title>${escapeHtml(title)} · VyrnForge</title>
   <script>try{const value=localStorage.getItem('vf-docs-theme');if(['light','dark','system'].includes(value))document.documentElement.dataset.vfTheme=value}catch{}</script>
-${styleLinks(currentPageDirectory, componentStyle)}
+${styleLinks(currentPageDirectory, componentStyle, studioControls)}
   <link rel="stylesheet" href="${artifactHref(currentPageDirectory, 'assets/docs.css')}">
   <script src="${artifactHref(currentPageDirectory, 'assets/docs.js')}" defer></script>
 </head>
@@ -895,6 +901,7 @@ function renderComponent(page) {
     title: page.title,
     description: `${page.title} showcase for VyrnForge Native Web`,
     componentStyle: page.styleAssetPath,
+    studioControls: Boolean(studioId),
     content: `${renderBreadcrumbs(page, currentPageDirectory, page.kind === 'pattern' ? 'Patterns' : 'Components')}
     <div class="vf-docs-content-grid">
       ${renderTableOfContents(toc)}
