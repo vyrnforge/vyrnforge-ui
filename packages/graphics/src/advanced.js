@@ -2,6 +2,7 @@
 import { Mat4 } from './core.js';
 import { Renderer, WebGLRenderer, ResourceCache, Camera3D } from './rendering.js';
 import { Frustum, worldBounds, visibleMeshes } from './spatial.js';
+import { InstanceStaging, TextureBudget, projectedDiameter } from './3d/quality.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 class PBRMaterial {
@@ -43,15 +44,16 @@ class SurfaceTexture {
     }
 }
 // A single draw can represent many transforms with the same geometry and material.
-function batches(meshes, selected = null) {
+function batches(meshes, selected = null, geometryFor = mesh => mesh.geometry) {
     const grouped = new Map();
     for (const mesh of meshes) {
         if (mesh === selected) {
             continue;
         }
-        let materials = grouped.get(mesh.geometry);
+        const geometry = geometryFor(mesh);
+        let materials = grouped.get(geometry);
         if (!materials)
-            grouped.set(mesh.geometry, materials = new Map());
+            grouped.set(geometry, materials = new Map());
         let group = materials.get(mesh.material);
         if (!group)
             materials.set(mesh.material, group = []);
@@ -62,7 +64,7 @@ function batches(meshes, selected = null) {
         for (const [material, nodes] of materials)
             out.push({ geometry, material, nodes, selected: false });
     if (selected && meshes.includes(selected))
-        out.push({ geometry: selected.geometry, material: selected.material, nodes: [selected], selected: true });
+        out.push({ geometry: geometryFor(selected), material: selected.material, nodes: [selected], selected: true });
     return out;
 }
 const VS = `#version 300 es
@@ -206,6 +208,8 @@ class AdvancedRenderer extends Renderer {
         this.hdr = !!gl.getExtension('EXT_color_buffer_float');
         this.options = { exposure: 1, bloom: .38, shadows: true, lightPower: 5, lightAngle: -.7, shadowExtent: 14, shadowCenter: [0, 1, 0], shadowSize: 1024 };
         this.programs = [];
+        this.staging = new InstanceStaging();
+        this.instanceCapacity = 0;
         this.targets = [];
         try {
             this.main = this.make(VS, FS, 'vp lightVP baseColor eye lightDir metallic roughness emission lightPower textureScale selected useTexture shadows surfaceMap shadowMap');
@@ -215,9 +219,9 @@ class AdvancedRenderer extends Renderer {
             this.instance = gl.createBuffer();
             this.quad = gl.createVertexArray();
             this.meshes = new ResourceCache(g => WebGLRenderer.prototype.upload.call(this, g), r => { gl.deleteVertexArray(r.vao); r.buffers.forEach(b => gl.deleteBuffer(b)); });
-            this.textures = new ResourceCache(t => { const x = texture2D(gl, t.width, t.height, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, t.pixels); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); return x; }, t => gl.deleteTexture(t));
+            this.textures = new TextureBudget(t => { const x = texture2D(gl, t.width, t.height, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, t.pixels); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); return x; }, t => gl.deleteTexture(t));
             this.white = texture2D(gl, 1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
-            this.shadow = new RenderTarget(gl, this.options.shadowSize, this.options.shadowSize, { shadow: true });
+            this.shadow = null;
         }
         catch (e) {
             this.dispose();
@@ -250,15 +254,32 @@ class AdvancedRenderer extends Renderer {
         const gl = this.gl, r = this.meshes.get(batch.geometry);
         gl.bindVertexArray(r.vao);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.instance);
-        const matrices = new Float32Array(batch.nodes.length * 16);
-        batch.nodes.forEach((n, i) => matrices.set(n.worldMatrix, i * 16));
-        gl.bufferData(gl.ARRAY_BUFFER, matrices, gl.STREAM_DRAW);
-        for (let i = 0; i < 4; i++) {
-            gl.enableVertexAttribArray(3 + i);
-            gl.vertexAttribPointer(3 + i, 4, gl.FLOAT, false, 64, i * 16);
-            gl.vertexAttribDivisor(3 + i, 1);
+        let calls=0;
+        for(let offset=0;offset<batch.nodes.length;offset+=this.staging.maxInstances){
+            const matrices=this.staging.pack(batch.nodes,offset);
+            if(this.instanceCapacity<this.staging.data.byteLength){
+                this.instanceCapacity=this.staging.data.byteLength;
+                gl.bufferData(gl.ARRAY_BUFFER,this.instanceCapacity,gl.DYNAMIC_DRAW);
+            }
+            gl.bufferSubData(gl.ARRAY_BUFFER,0,matrices);
+            for(let i=0;i<4;i++){
+                gl.enableVertexAttribArray(3+i);
+                gl.vertexAttribPointer(3+i,4,gl.FLOAT,false,64,i*16);
+                gl.vertexAttribDivisor(3+i,1);
+            }
+            gl.drawElementsInstanced(gl.TRIANGLES,r.count,r.type,0,matrices.length/16);
+            calls++;
         }
-        gl.drawElementsInstanced(gl.TRIANGLES, r.count, r.type, 0, batch.nodes.length);
+        return calls;
+    }
+    ensureShadow(){
+        if(!this.options.shadows){this.shadow?.dispose();this.shadow=null;return;}
+        const requested=this.options.shadowSize;
+        if(!Number.isInteger(requested)||requested<1)throw new RangeError('Invalid shadow resolution');
+        const size=Math.min(requested,this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE),4096);
+        if(this.shadow?.width===size)return;
+        const next=new RenderTarget(this.gl,size,size,{shadow:true});
+        this.shadow?.dispose();this.shadow=next;
     }
     postPass(input, output, extract, horizontal) { const gl = this.gl, { p, u } = this.blur; this.bind(output); gl.useProgram(p); this.bindTexture(0, input.texture); gl.uniform1i(u.image, 0); gl.uniform2f(u.stepUV, horizontal ? 1.5 / input.width : 0, horizontal ? 0 : 1.5 / input.height); gl.uniform1i(u.extract, +extract); gl.uniform1f(u.threshold, this.hdr ? 1 : .65); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     render(root, camera, selected = null) {
@@ -269,10 +290,15 @@ class AdvancedRenderer extends Renderer {
         if (!this.targets.length)
             this.allocateTargets();
         const [scene, b1, b2] = this.targets, all = visibleMeshes(root), vp = camera.matrix(this.canvas.width / this.canvas.height), frustum = new Frustum(vp);
-        const visible = all.filter(n => frustum.intersects(worldBounds(n.geometry, n.worldMatrix))), groups = batches(visible, selected), light = [Math.sin(o.lightAngle) * .65, .85, Math.cos(o.lightAngle) * .65], len = Math.hypot(...light);
+        const bounds = new Map(all.map(n=>[n,worldBounds(n.geometry,n.worldMatrix)]));
+        const visible = all.filter(n => frustum.intersects(bounds.get(n)));
+        const geometryFor=n=>n===selected||!n.lod?n.geometry:n.lod.select(projectedDiameter(bounds.get(n),camera,this.canvas.height));
+        const groups = batches(visible, selected, geometryFor), light = [Math.sin(o.lightAngle) * .65, .85, Math.cos(o.lightAngle) * .65], len = Math.hypot(...light);
         light.forEach((v, i) => light[i] = v / len);
         const lv = lightMatrix(light, o.shadowCenter, o.shadowExtent), shadowFrustum = new Frustum(lv);
         let drawCalls = 0, shadowCalls = 0, triangles = 0;
+        this.ensureShadow();
+        const activeGeometry=new Set(groups.map(g=>g.geometry));
         gl.enable(gl.DEPTH_TEST);
         gl.disable(gl.BLEND);
         gl.disable(gl.CULL_FACE);
@@ -284,9 +310,9 @@ class AdvancedRenderer extends Renderer {
             gl.uniformMatrix4fv(this.depthProgram.u.lightVP, false, new Float32Array(lv));
             gl.enable(gl.POLYGON_OFFSET_FILL);
             gl.polygonOffset(1.5, 2);
-            for (const g of batches(all.filter(n => n.castShadow !== false && shadowFrustum.intersects(worldBounds(n.geometry, n.worldMatrix))))) {
-                this.draw(g);
-                shadowCalls++;
+            for (const g of batches(all.filter(n => n.castShadow !== false && shadowFrustum.intersects(bounds.get(n))))) {
+                activeGeometry.add(g.geometry);
+                shadowCalls+=this.draw(g);
             }
             gl.disable(gl.POLYGON_OFFSET_FILL);
         }
@@ -301,7 +327,7 @@ class AdvancedRenderer extends Renderer {
         gl.uniform3fv(u.lightDir, light);
         gl.uniform1f(u.lightPower, o.lightPower);
         gl.uniform1i(u.shadows, +o.shadows);
-        this.bindTexture(1, this.shadow.texture);
+        this.bindTexture(1, this.shadow?.texture ?? this.white);
         gl.uniform1i(u.shadowMap, 1);
         gl.uniform1i(u.surfaceMap, 0);
         const activeTextures = new Set();
@@ -318,8 +344,7 @@ class AdvancedRenderer extends Renderer {
             if (m.texture)
                 activeTextures.add(m.texture);
             this.bindTexture(0, m.texture ? this.textures.get(m.texture) : this.white);
-            this.draw(g);
-            drawCalls++;
+            drawCalls+=this.draw(g);
             triangles += g.geometry.triangleCount * g.nodes.length;
         }
         gl.bindVertexArray(this.quad);
@@ -342,9 +367,9 @@ class AdvancedRenderer extends Renderer {
         gl.uniform1f(c.bloomStrength, o.bloom);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindVertexArray(null);
-        this.meshes.sweep(new Set(all.map(n => n.geometry)));
-        this.textures.sweep(new Set(all.map(n => n.material.texture).filter(Boolean)));
-        return this.stats = { drawCalls, shadowCalls, postCalls, triangles, resources: this.meshes.size, textureResources: this.textures.size, visible: visible.length, culled: all.length - visible.length, hdr: this.hdr };
+        this.meshes.sweep(activeGeometry);
+        this.textures.sweep(activeTextures);
+        return this.stats = { drawCalls, shadowCalls, postCalls, triangles, resources: this.meshes.size, textureResources: this.textures.size, visible: visible.length, culled: all.length - visible.length, hdr: this.hdr, textureBytes:this.textures.bytes, instanceCapacityBytes:this.instanceCapacity, lodMeshes:visible.filter(n=>geometryFor(n)!==n.geometry).length };
     }
     dispose() { if (this.disposed)
         return; const gl = this.gl; this.targets?.forEach(t => t.dispose()); this.shadow?.dispose(); this.meshes?.dispose(); this.textures?.dispose(); this.programs?.forEach(p => gl.deleteProgram(p)); if (this.white)

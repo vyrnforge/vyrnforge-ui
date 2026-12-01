@@ -7,5 +7,5 @@ export declare class PBRMaterial implements MaterialLike { constructor(options?:
 export interface AdvancedSettings { exposure: number; bloom: number; shadows: boolean; lightPower: number; lightAngle: number; shadowExtent: number; shadowCenter: readonly number[]; shadowSize: number }
 export declare class AdvancedRenderer extends Renderer { gl: WebGL2RenderingContext; hdr: boolean; options: AdvancedSettings }
 export declare class RenderTarget { constructor(gl: WebGL2RenderingContext, width: number, height: number, options?: { hdr?: boolean; depth?: boolean; shadow?: boolean }); width: number; height: number; framebuffer: WebGLFramebuffer | null; texture: WebGLTexture | null; dispose(): void }
-export declare function batches(meshes: Mesh[], selected?: Mesh | null): { geometry: Geometry; material: MaterialLike; nodes: Mesh[]; selected: boolean }[];
+export declare function batches(meshes: Mesh[], selected?: Mesh | null, geometryFor?: (mesh:Mesh)=>Geometry): { geometry: Geometry; material: MaterialLike; nodes: Mesh[]; selected: boolean }[];
 export declare function lightMatrix(direction: Vec3, center: Vec3, extent: number): Float64Array;

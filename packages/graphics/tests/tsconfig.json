@@ -23,6 +23,8 @@
     "tile-types.ts",
     "../examples/react-tilemap.tsx",
     "performance-types.ts",
-    "../examples/react-performance.tsx"
+    "../examples/react-performance.tsx",
+    "quality-types.ts",
+    "browser-client.tsx"
   ]
 }

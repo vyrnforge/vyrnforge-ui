@@ -1,6 +1,6 @@
 {
   "name": "@vyrnforge/graphics",
-  "version": "0.8.0",
+  "version": "0.10.0-rc.1",
   "description": "Experimental native 2D and 3D graphics SDK",
   "type": "module",
   "private": true,
@@ -67,14 +67,18 @@
     "test": "npm run build && node --test tests/*.test.js",
     "typecheck": "npm run build && tsc --noEmit -p tests/tsconfig.json",
     "test:react": "npm run build && node --test tests/react-view.test.js tests/react-ssr.test.js",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test:browser": "node tests/browser-conformance.mjs",
+    "verify": "npm run build && node --test tests/*.test.js && tsc --noEmit -p tests/tsconfig.json"
   },
   "devDependencies": {
     "typescript": "^5.8.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0"
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.28.2",
+    "@playwright/test": "^1.64.1"
   },
   "engines": {
     "node": ">=20"

@@ -34,3 +34,7 @@ All 12 native 2D tests passed in an isolated JavaScript harness executing the au
 
 ## 0.8 validation
 18 native 2D cases passed against final authored module bodies in an isolated JavaScript harness with mocked DOM/Canvas. Six new cases cover indexed selection parity, conservative culling, visible tile ranges, run batching, retained SVG identity and inactive image cache. 81 rays over 1,601 objects returned identical picks, 45 indexed candidates total (maximum two per ray); 129,681 is the baseline population upper bound, not observed exact comparison count. Uniform 65,536-cell map produced 396 candidate cells and 18 runs in a 320×240 view. No browser FPS or decoded-memory measurements. Full installed ESM build, strict TS, actual React runtime, GPU, browser parity, 3D regressions and workspace CI remain unverified. See PERFORMANCE-2D.md.
+
+
+## 0.10.0-rc.1
+Three existing 3D regression files and four new 3D quality tests passed in the isolated JS module-body harness. Four new cases cover LOD, affine bounds, instance staging and texture-cache budget. The 18 previous 2D tests are unchanged. Actual package, TypeScript, React and browser checks are implemented as dedicated fixtures but require executed CI evidence. Prior 0.8 monorepo PR Validation failed with Unknown packed-package scope: graphics; see RELEASE-CANDIDATE.md. No v1.0 certification.

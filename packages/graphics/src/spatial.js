@@ -22,10 +22,10 @@ function geometryBounds(g) {
     return bounds.get(g);
 }
 function worldBounds(g, matrix) {
-    const { min, max } = geometryBounds(g), b = empty();
-    for (let i = 0; i < 8; i++)
-        grow(b, Mat4.point(matrix, i & 1 ? max[0] : min[0], i & 2 ? max[1] : min[1], i & 4 ? max[2] : min[2]));
-    return b;
+    const {min,max}=geometryBounds(g), center=min.map((v,i)=>(v+max[i])/2), half=min.map((v,i)=>(max[i]-v)/2);
+    const c=Mat4.point(matrix,...center);
+    const extent=[0,1,2].map(i=>Math.abs(matrix[i])*half[0]+Math.abs(matrix[4+i])*half[1]+Math.abs(matrix[8+i])*half[2]);
+    return {min:extent.map((v,i)=>c[i]-v),max:extent.map((v,i)=>c[i]+v)};
 }
 class Frustum {
     constructor(matrix) {

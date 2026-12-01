@@ -1,4 +1,4 @@
-# Vyrnforge Graphics SDK 0.8.0 — candidate
+# Vyrnforge Graphics SDK 0.10.0-rc.1 — candidate
 
 One native graphics engine family, with independent 2D and 3D entry points and thin optional React hosts. Experimental, private, outside the approved VyrnForge workspace until adoption review.
 
@@ -51,3 +51,7 @@ Use `backend: 'canvas' | 'svg' | 'auto'` for either native GraphicsViewport2D or
 
 ## 0.8 performance
 Conservative culling, visible tile ranges, opaque color run batching, explicit snapshot BVH queries, retained SVG subtrees and bounded inactive image cache. Open `/examples/performance2d.html` after building. See [performance engineering](docs/PERFORMANCE-2D.md).
+
+
+## Release candidate
+See [release candidate](docs/RELEASE-CANDIDATE.md) for advanced 3D and outstanding gates. Run `npm run verify` and `npm run test:browser` (install Playwright browser first). This remains private and not certified for production.
