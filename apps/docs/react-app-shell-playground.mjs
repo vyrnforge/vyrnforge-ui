@@ -49,7 +49,7 @@ export function makeAppShellPlayground(example) {
     if (Object.keys(declared).length !== Object.keys(defaults).length || Object.keys(defaults).some(key => defaults[key] !== declared[key])) throw new Error('AppShell Studio defaults differ from example');
   }
   return {
-    studio:true, canvas:'wide',
+    studio:true, canvas:'wide', fields:appShellFields,
     sections:[
       { label:'Layout', keys:['navigation','railSide','scroll','contentWidth'] },
       { label:'Header & footer', keys:['header','headerLabel','footer','footerLabel'] },
