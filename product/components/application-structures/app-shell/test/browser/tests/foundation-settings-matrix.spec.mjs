@@ -90,6 +90,10 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
 
     for (const theme of ['light', 'dark']) {
       await appearance.selectOption(theme);
+      // The previous theme iteration ends in compact density. Assert the
+      // comfortable spacing contract only after explicitly restoring it.
+      await density.selectOption('comfortable');
+      await expect(form).toHaveAttribute('data-vf-density', 'comfortable');
       await expect(heading).toHaveCSS('font-size', '24px');
       await expect(stack).toHaveCSS('gap', '16px');
       await expect(appearanceField).toHaveCSS('gap', '4px');
