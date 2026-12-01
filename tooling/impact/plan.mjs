@@ -31,6 +31,7 @@ function emitGithubOutputs(plan, outputPath) {
     `docs_required=${plan.selectors.docsRequired}`,
     `release_required=${plan.selectors.releaseRequired}`,
     `repository_wide=${plan.repositoryWide}`,
+    `composite_formatting_required=${plan.selectors.compositeFormattingRequired}`,
   ];
   appendFileSync(outputPath, `${lines.join('\n')}\n`);
 }
