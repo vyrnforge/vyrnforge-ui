@@ -323,7 +323,107 @@ test('private graphics candidate changes require real package evidence without p
     assert.equal(plan.repositoryWide, false);
     assert.deepEqual(plan.unknownPaths, []);
     assert.deepEqual(plan.browserPorts, []);
+    assert.equal(plan.selectors.componentsRequired, false, path);
+    assert.equal(plan.selectors.graphicsCandidateRequired, true, path);
   }
   const mixed = createSemanticImpact(['packages/graphics/src/advanced.js', 'packages/react/package.json']);
   assert.deepEqual(mixed.packageArtifactPackages, ['graphics', 'react']);
+});
+
+
+test('composite-widget formatting follows its owner, including documentation-only changes', () => {
+  for (const path of ['product/components/composite-widgets/collection-selection/combobox/docs/index.md', 'product/components/composite-widgets/collection-selection/combobox/react/index.ts', 'pnpm-lock.yaml', 'unclassified/new-path.txt']) {
+    assert.equal(createSemanticImpact([path]).selectors.compositeFormattingRequired, true, path);
+  }
+  for (const path of ['apps/docs/native.css', 'product/components/interactive-controls/button/angular/index.ts']) {
+    assert.equal(createSemanticImpact([path]).selectors.compositeFormattingRequired, false, path);
+  }
+  for (const mode of ['scheduled', 'release']) {
+    assert.equal(createSemanticImpact([], { mode }).selectors.compositeFormattingRequired, true, mode);
+  }
+});
+
+test('retention tests run only for owned maintenance changes or broad assurance', () => {
+  for (const path of ['.github/workflows/actions-retention.yml', 'tooling/ci/retention-cleanup.mjs', 'tooling/ci/run-retention-batches.test.mjs']) {
+    const plan = createSemanticImpact([path]);
+    assert.equal(plan.selectors.retentionRequired, true, path);
+    assert.equal(plan.repositoryWide, false, path);
+    assert.equal(plan.selectors.browserRequired, false, path);
+  }
+  for (const path of ['apps/docs/native.css', 'product/components/interactive-controls/button/angular/index.ts']) {
+    assert.equal(createSemanticImpact([path]).selectors.retentionRequired, false, path);
+  }
+  for (const path of ['pnpm-lock.yaml', 'unclassified/new-path.txt']) {
+    assert.equal(createSemanticImpact([path]).selectors.retentionRequired, true, path);
+  }
+  for (const mode of ['scheduled', 'release']) {
+    assert.equal(createSemanticImpact([], { mode }).selectors.retentionRequired, true, mode);
+  }
+});
+
+
+test('isolated documentation test edits select only their actual browser evidence and no deployment', () => {
+  const source = 'apps/docs/test/source/react-guide-policy.test.mjs';
+  const browser = 'apps/docs/test/browser/component-playground.spec.mjs';
+  const second = 'apps/docs/test/browser/native-docs.spec.mjs';
+  const sourceOnly = createSemanticImpact([source]);
+  assert.equal(sourceOnly.selectors.docsRequired, true);
+  assert.equal(sourceOnly.selectors.docsBrowserRequired, false);
+  assert.equal(sourceOnly.selectors.docsDeployRequired, false);
+  assert.deepEqual(sourceOnly.docsBrowserFiles, []);
+  const tests = createSemanticImpact([source, second, browser, browser]);
+  assert.equal(tests.selectors.docsBrowserRequired, true);
+  assert.equal(tests.selectors.docsDeployRequired, false);
+  assert.deepEqual(tests.docsBrowserFiles, [browser, second]);
+  for (const other of ['apps/docs/native.css', 'apps/docs/test/browser/shared-helper.mjs', 'apps/docs/playwright.config.mjs', 'product/components/interactive-controls/button/react/index.ts', 'unclassified/new.txt']) {
+    const plan = createSemanticImpact([browser, other]);
+    assert.equal(plan.docsBrowserFiles, null, other);
+    assert.equal(plan.selectors.docsBrowserRequired, true, other);
+    assert.equal(plan.selectors.docsDeployRequired, true, other);
+  }
+});
+
+test('main baseline recovery always requires broad evidence including full docs browser coverage', () => {
+  const plan = createSemanticImpact([], { mode: 'main', forceBroad: true });
+  assert.equal(plan.repositoryWide, true);
+  assert.equal(plan.selectors.componentsRequired, true);
+  assert.equal(plan.selectors.docsBrowserRequired, true);
+  assert.equal(plan.selectors.docsDeployRequired, true);
+  assert.equal(plan.docsBrowserFiles, null);
+  assert.equal(plan.selectors.packageArtifactsRequired, true);
+  assert.equal(plan.selectors.browserRequired, true);
+  assert.equal(plan.selectors.releaseRequired, true);
+  assert.throws(() => createSemanticImpact([], { mode: 'pr', forceBroad: true }));
+});
+
+
+test('graphics candidate and private documentation preview are independently selected', () => {
+  const source = createSemanticImpact(['packages/graphics/src/advanced.js']);
+  assert.equal(source.selectors.graphicsCandidateRequired, true);
+  assert.equal(source.selectors.docsRequired, true);
+  assert.equal(source.selectors.graphicsPreviewRequired, true);
+  const candidateTest = createSemanticImpact(['packages/graphics/tests/verify-candidate.mjs']);
+  assert.equal(candidateTest.selectors.graphicsCandidateRequired, true);
+  assert.equal(candidateTest.selectors.graphicsPreviewRequired, false);
+  assert.equal(candidateTest.selectors.docsRequired, false);
+  for (const path of ['documentation/graphics/guides.json', 'apps/docs/graphics-content.mjs', 'apps/docs/test/browser/graphics-docs.spec.mjs', 'apps/docs/test/browser/shared-helper.mjs', 'apps/docs/native.css', 'product/components/interactive-controls/button/react/index.ts']) {
+    const plan = createSemanticImpact([path]);
+    assert.equal(plan.selectors.graphicsCandidateRequired, false, path);
+    assert.equal(plan.selectors.graphicsPreviewRequired, true, path);
+  }
+  for (const path of ['apps/docs/test/browser/component-playground.spec.mjs', 'apps/docs/test/source/react-guide-policy.test.mjs', 'product/components/interactive-controls/button/angular/index.ts', 'documentation/README.md']) {
+    const plan = createSemanticImpact([path]);
+    assert.equal(plan.selectors.graphicsCandidateRequired, false, path);
+    assert.equal(plan.selectors.graphicsPreviewRequired, false, path);
+  }
+  const broad = createSemanticImpact(['pnpm-lock.yaml']);
+  assert.equal(broad.selectors.graphicsCandidateRequired, true);
+  assert.equal(broad.selectors.graphicsPreviewRequired, true);
+  assert.ok(broad.packageArtifactPackages.includes('graphics'));
+  for (const mode of ['scheduled', 'release']) {
+    const plan = createSemanticImpact([], { mode });
+    assert.equal(plan.selectors.graphicsCandidateRequired, false, mode);
+    assert.equal(plan.selectors.graphicsPreviewRequired, false, mode);
+    assert.ok(!plan.packageArtifactPackages.includes('graphics'), mode);
+  }
 });

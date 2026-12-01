@@ -201,3 +201,19 @@ test('required component lane failure is never mistaken for an allowed Pages-onl
   assert.equal(report.result, 'fail');
   assert.equal(report.validation.evidence.find((entry) => entry.id === 'components').disposition, 'fail');
 }));
+
+
+test('required private graphics evidence cannot be skipped or treated as public browser success', () => withTemp((directory) => {
+  const planPath = path.join(directory, 'plan.json');
+  const outputDir = path.join(directory, 'out');
+  const graphics = plan();
+  graphics.selectors.graphicsPreviewRequired = true;
+  writeFileSync(planPath, JSON.stringify(graphics));
+  const result = spawnSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], {
+    env: { ...passingEnvironment(), VF_RESULT_GRAPHICS: 'skipped' }, encoding: 'utf8',
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /graphics=skipped/);
+  const report = JSON.parse(readFileSync(path.join(outputDir, 'validation-summary.json'), 'utf8'));
+  assert.equal(report.validation.evidence.find((entry) => entry.id === 'graphics').disposition, 'fail');
+}));

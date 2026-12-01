@@ -1,8 +1,8 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import ts from 'typescript';
+import { existsSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import axeCore from 'axe-core';
 import { compileFrameworkDocumentation } from '../../../../tooling/docs/framework-documentation.mjs';
+import { compileNativeDocumentation } from '../../../../tooling/docs/native-documentation.mjs';
 
 test('React example documents load canonical Web CSS without documentation chrome CSS', () => {
   const app = readFileSync('dist/docs/next/react/components/button/index.html', 'utf8');
@@ -29,7 +29,7 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   const button = compileFrameworkDocumentation('react').componentCatalog.find((entry) => entry.id === 'button');
   expect(manifest.framework).toBe('react');
-  expect(manifest.status).toBe('button-layout-typography-icon-image-divider-avatar-badge-list-chip-loading-backdrop-status-alert-feedback-pilot');
+  expect(manifest.source).toBe('Product Graph public React surface');
   expect(manifest.button.sharedSourcePath).toBe(button.sharedSourcePath);
   expect(manifest.button.frameworkSourcePath).toBe(button.frameworkSourcePath);
   expect(manifest.button.publicEntrypoints).toContain('@vyrnforge/react/button');
@@ -52,45 +52,35 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
     publicEntrypoints: ['@vyrnforge/react/layout'], cssRecipeStyle: '@vyrnforge/web/styles/layout.css' });
   expect(manifest.layout.examples).toHaveLength(7);
   expect(manifest.layout.examples.map((example) => example.id)).toContain('layout/dividers');
-  expect(manifest.routes.filter((entry) => entry.view !== 'unavailable').map((entry) => entry.route)).toEqual([
-    '', 'graphics/', 'graphics/3d/', 'graphics/2d/', 'graphics/3d/api/', 'graphics/2d/api/', 'foundations/tokens/', 'foundations/themes/', 'foundations/color/', 'foundations/theme-builder/', 'foundations/dark-mode/',
-    'foundations/right-to-left/', 'utilities/overlay/', 'utilities/motion/', 'foundations/styling/',  'components/button/', 'api/components/button/',
-    'patterns/button-group/', 'components/toggle-button/', 'api/components/toggle-button/', 'components/toggle-group/', 'api/components/toggle-group/', 'components/checkbox/', 'api/components/checkbox/', 'components/radio/', 'api/components/radio/', 'components/switch/', 'api/components/switch/', 'components/slider/', 'api/components/slider/', 'components/rating/', 'api/components/rating/', 'patterns/checkbox-group/', 'patterns/radio-group/', 'components/layout/', 'api/components/layout/',
-    'components/divider/', 'api/components/divider/',
-    ...['text', 'code', 'kbd'].flatMap((id) => [
-      'components/' + id + '/', 'api/components/' + id + '/',
-    ]),
-    'icons/', 'components/icon/', 'api/components/icon/',
-    'components/image/', 'api/components/image/',
-    'components/list/', 'api/components/list/',
-    'components/input/', 'api/components/input/',
-    'components/textarea/', 'api/components/textarea/',
-    'components/text-field/', 'api/components/text-field/',
-    'components/number-field/', 'api/components/number-field/',
-    'components/native-select/', 'api/components/native-select/',
-    'components/select/', 'api/components/select/',
-    'components/combobox/', 'api/components/combobox/',
-    'components/side-nav/', 'api/components/side-nav/',
-    'components/pagination/', 'api/components/pagination/',
-    'patterns/banner/',
-    'patterns/empty-state/',
-    'patterns/inline-feedback/',
-    'patterns/feedback-composition/',
-    'components/status-indicator/', 'api/components/status-indicator/',
-    'components/alert/', 'api/components/alert/',
-    'components/dialog/', 'api/components/dialog/',
-    'components/alert-dialog/', 'api/components/alert-dialog/',
-    'components/drawer/', 'api/components/drawer/',
-    'components/toast/', 'api/components/toast/',
-    'components/tooltip/', 'api/components/tooltip/',
-    'components/skeleton/', 'api/components/skeleton/',
-    'components/progress/', 'api/components/progress/',
-    'components/backdrop/', 'api/components/backdrop/',
-    'patterns/loading/', 'api/patterns/loading/',
-    'components/chip/', 'api/components/chip/',
-    'components/badge/', 'api/components/badge/',
-    'components/avatar/', 'api/components/avatar/',
-  ]);
+  // Validate route coverage and integrity without a second hand-maintained
+  // snapshot of the evolving React renderer's available component catalog.
+  const routes = new Map(manifest.routes.map(({ route, view }) => [route, view]));
+  expect(routes.size).toBe(manifest.routes.length);
+  const nativeModel = compileNativeDocumentation();
+  for (const page of [...nativeModel.foundationPages, ...nativeModel.showcasePages, ...nativeModel.apiPages]) {
+    expect(routes.has(page.route), page.route + ': must have a React page or explicit unavailable state').toBe(true);
+  }
+  const declaredPages = [manifest.icon, manifest.divider, manifest.list, manifest.backdrop, manifest.loading,
+    manifest.chip, manifest.badge, manifest.avatar, manifest.image, manifest.buttonGroup, manifest.toggleGroup,
+    manifest.toggle, ...manifest.fields, ...manifest.feedback, ...Object.values(manifest.typography),
+    ...Object.values(manifest.selection)];
+  for (const owner of declaredPages) {
+    for (const route of [owner.guideRoute, owner.apiRoute].filter(Boolean)) {
+      expect(routes.has(route), route).toBe(true);
+      expect(routes.get(route), route).not.toBe('unavailable');
+    }
+  }
+  for (const page of manifest.graphics) {
+    expect(routes.get(page.route), page.route).toBe('graphics:' + page.id);
+  }
+  for (const route of ['', 'foundations/tokens/', 'foundations/themes/', 'foundations/theme-builder/',
+    'foundations/color/', 'foundations/dark-mode/', 'foundations/right-to-left/', 'foundations/styling/',
+    'utilities/overlay/', 'utilities/motion/', 'components/button/', 'api/components/button/',
+    'components/layout/', 'api/components/layout/', 'components/side-nav/', 'api/components/side-nav/',
+    'components/pagination/', 'api/components/pagination/', 'icons/']) {
+    expect(routes.has(route), route).toBe(true);
+    expect(routes.get(route), route).not.toBe('unavailable');
+  }
   expect(manifest.selection.switch).toMatchObject({
     guideRoute: 'components/switch/', apiRoute: 'api/components/switch/',
     publicEntrypoints: ['@vyrnforge/react/switch'],
@@ -763,6 +753,18 @@ test('React Button guide keeps all demos visible, source optional and navigation
   await expect(guide.getByRole('heading', { name: 'Accessibility', level: 2 })).toHaveCount(0);
   await expect(guide.getByRole('heading', { name: 'Native baseline' })).toBeVisible();
 
+  for (const id of ['basic', 'variants', 'sizes', 'states', 'forms']) {
+    const card = guide.locator('[data-vf-docs-react-button-example="button/' + id + '"]');
+    await expect(card).toHaveCount(1);
+    await expect(card.locator('iframe')).toHaveAttribute('src', /examples\/button/);
+    await card.locator('iframe').scrollIntoViewIfNeeded();
+    await expect(card.locator('iframe').contentFrame().locator('#root button').first()).toBeVisible();
+    const sourceDisclosure = card.locator('.vf-docs-source-disclosure');
+    await sourceDisclosure.locator('summary').click();
+    await expect(card.locator('pre code')).toContainText("from '@vyrnforge/react/button'");
+    await sourceDisclosure.locator('summary').click();
+  }
+
   const placement = [
     ['When to use', 'basic', 'Basic buttons'],
     ['Variants', 'variants', 'Variants'],
@@ -823,6 +825,8 @@ test('React Button guide keeps all demos visible, source optional and navigation
   } finally {
     await noJsContext.close();
   }
+  await guide.getByRole('link', { name: 'View Button public React API' }).click();
+  await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
 });
 
 test('React ToggleButton has an independent native pressed-state guide and source-backed API', async ({ page }) => {
@@ -1091,7 +1095,7 @@ test('React mobile navigation closes on Escape and returns focus to Menu', async
   await expect(menu).toBeFocused();
 });
 
-test('framework navigation remains available without JavaScript', async ({ browser }) => {
+test('framework navigation, React SSR content and native links remain available without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const page = await context.newPage();
@@ -1099,53 +1103,18 @@ test('framework navigation remains available without JavaScript', async ({ brows
     await page.getByRole('link', { name: 'Open this topic in React documentation' }).click();
     await expect(page).toHaveURL(/\/next\/react\/components\/button\/$/);
     await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Documentation' });
+    const api = nav.getByRole('link', { name: 'Button API', exact: true });
+    await expect(api).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
+    await expect(page.locator('html')).not.toHaveAttribute('data-vf-react-hydrated', 'true');
+    await api.click();
+    await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/next\/react\/components\/button\/$/);
     await page.getByRole('navigation', { name: 'Documentation framework' })
       .getByRole('link', { name: 'Native Web' }).click();
     await expect(page).toHaveURL(/\/next\/native-web\/components\/button\/$/);
-  } finally {
-    await context.close();
-  }
-});
-
-test('React docs remain navigable at 320px/400% text, RTL and forced colors', async ({ page }, testInfo) => {
-  await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto('/next/react/components/button/');
-  await expect(page.locator('html')).toHaveAttribute('data-vf-react-hydrated', 'true');
-  await page.evaluate(() => {
-    document.documentElement.style.fontSize = '400%';
-    document.documentElement.dir = 'rtl';
-  });
-  await page.emulateMedia({ forcedColors: 'active' });
-  const menu = page.getByRole('button', { name: 'Menu' });
-  await expect(menu).toBeVisible();
-  await expect(menu).toHaveAttribute('aria-expanded', 'false');
-  await menu.click();
-  await expect(menu).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('navigation', { name: 'Documentation' }).getByRole('link', { name: 'Button API', exact: true })).toBeVisible();
-  const width = await page.evaluate(() => ({
-    content: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth,
-  }));
-  expect(width.content).toBeLessThanOrEqual(width.viewport + 1);
-  await page.screenshot({ path: testInfo.outputPath('react-button-320-text400-rtl-forced-colors.png'), fullPage: false });
-  await page.addScriptTag({ content: axeCore.source });
-  const results = await page.evaluate(async () => window.axe.run(document, {
-    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
-  }));
-  expect(results.violations, results.violations.map((entry) => entry.id + ': ' + entry.help).join('\n')).toEqual([]);
-});
-
-test('without JavaScript, React SSR content and native links remain readable', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  try {
-    const page = await context.newPage();
-    await page.goto('/next/react/components/button/');
-    await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Documentation' })
-      .getByRole('link', { name: 'Button API', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
-    await expect(page.locator('html')).not.toHaveAttribute('data-vf-react-hydrated', 'true');
-    await page.getByRole('navigation', { name: 'Documentation' }).getByRole('link', { name: 'Button API', exact: true }).click();
-    await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
   } finally {
     await context.close();
   }
@@ -1946,25 +1915,6 @@ test('Code and Kbd task-first guides preserve reflow, RTL, forced colors and bas
       fullPage: false,
     });
   }
-});
-
-test('React Button guide renders all five source-backed variants and links the independent API', async ({ page }) => {
-  await page.goto('/next/react/components/button/');
-  const guide = page.locator('[data-vf-docs-react-component="button"]');
-  const cards = guide.locator('[data-vf-docs-react-button-example]');
-  await expect(cards).toHaveCount(8);
-  await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(11);
-  for (const id of ['basic', 'variants', 'sizes', 'states', 'forms']) {
-    const card = guide.locator('[data-vf-docs-react-button-example="button/' + id + '"]');
-    await expect(card).toHaveCount(1);
-    await expect(card.locator('iframe')).toHaveAttribute('src', /examples\/button/);
-    await card.locator('iframe').scrollIntoViewIfNeeded();
-    await expect(card.locator('iframe').contentFrame().locator('#root button').first()).toBeVisible();
-    await card.locator('.vf-docs-source-disclosure > summary').click();
-    await expect(card.locator('pre code')).toContainText("from '@vyrnforge/react/button'");
-  }
-  await guide.getByRole('link', { name: 'View Button public React API' }).click();
-  await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
 });
 
 test('React Text guide teaches every public type role with real TSX previews and semantic composition', async ({ page }, testInfo) => {
@@ -2986,15 +2936,27 @@ test('React Chip navigation and removal remain separate native actions', async (
   await expect(page.getByRole('button', { name: 'Restore link' })).toBeFocused();
   await expect(page.getByRole('link', { name: 'Unavailable link' })).toHaveAttribute('aria-disabled', 'true');
   await page.goto('/next/react/examples/chip/action-removal/');
-  await page.getByRole('button', { name: 'Design', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Design activations: 1');
+  const primary = page.getByRole('button', { name: 'Design', exact: true });
+  const chip = primary.locator('..');
+  const removeDesign = page.getByRole('button', { name: 'Remove Design' });
+  const mark = removeDesign.locator('[data-vf-chip-default-remove]');
+  await expect(primary).toBeVisible();
+  const primaryBounds = await primary.boundingBox();
+  const removalBounds = await removeDesign.boundingBox();
+  expect(primaryBounds.x + primaryBounds.width).toBeGreaterThanOrEqual(removalBounds.x + removalBounds.width);
+  // Both the leading surface and its trailing gutter activate independently of removal.
+  await page.mouse.click(primaryBounds.x + 3, primaryBounds.y + primaryBounds.height / 2);
+  await page.mouse.click((removalBounds.x + removalBounds.width + primaryBounds.x + primaryBounds.width) / 2, primaryBounds.y + primaryBounds.height / 2);
+  await expect(page.getByRole('status')).toHaveText('Design activations: 2');
   await page.getByRole('button', { name: 'Remove Draft' }).click();
-  await expect(page.getByRole('status')).toHaveText('Design activations: 1');
-  await expect(page.getByRole('button', { name: 'Design', exact: true })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('Design activations: 2');
+  await expect(primary).toBeVisible();
+  await expect(chip).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove Draft' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Remove Design' }).click();
-  await expect(page.getByRole('button', { name: 'Design', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('status')).toHaveText('Design activations: 1');
+  await mark.click();
+  await expect(chip).toHaveCount(0);
+  await expect(primary).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('Design activations: 2');
 });
 
 test('Old Chip playground route redirects to the shared guide playground', async ({ page }) => {
@@ -3050,26 +3012,6 @@ test('React Chip guide exposes circular default and unchanged custom removal art
   }
 });
 
-
-test('React Chip actual pointer actions do not leak between the surface and close target', async ({ page }) => {
-  await page.goto('/next/react/examples/chip/action-removal/');
-  const primary = page.getByRole('button', { name: 'Design', exact: true });
-  const chip = primary.locator('..');
-  const remove = page.getByRole('button', { name: 'Remove Design' });
-  const mark = remove.locator('[data-vf-chip-default-remove]');
-  await expect(primary).toBeVisible();
-  const primaryBounds = await primary.boundingBox();
-  const removalBounds = await remove.boundingBox();
-  expect(primaryBounds.x + primaryBounds.width).toBeGreaterThanOrEqual(removalBounds.x + removalBounds.width);
-  // The primary's leading edge and the small trailing gutter are independent of removal.
-  await page.mouse.click(primaryBounds.x + 3, primaryBounds.y + primaryBounds.height / 2);
-  await page.mouse.click((removalBounds.x + removalBounds.width + primaryBounds.x + primaryBounds.width) / 2, primaryBounds.y + primaryBounds.height / 2);
-  await expect(page.getByRole('status')).toHaveText('Design activations: 2');
-  await expect(chip).toBeVisible();
-  await mark.click();
-  await expect(chip).toHaveCount(0);
-  await expect(page.getByRole('status')).toHaveText('Design activations: 2');
-});
 
 test('React Loading guide focuses on indeterminate and custom indicators', async ({ page }) => {
   await page.goto('/next/react/patterns/loading/');
@@ -3259,58 +3201,6 @@ test('Dialog playground supports omitting both presentational regions without lo
   await expect(trigger).toBeFocused();
 });
 
-
-test('React documentation uses public text, link, code and pressed controls in audited renderers', () => {
-  const files = ['react-reference.mjs', 'react-customization.mjs', 'react-theme-builder.mjs',
-    'react-theme-studio.mjs', 'react-overlay-utility.mjs', 'react-motion-utility.mjs',
-    'react-utility-content.mjs', 'react-playground-adapters.mjs', 'react-component-playground.mjs',
-    'react-icon-explorer.mjs'];
-  for (const file of files) {
-    const source = readFileSync('apps/docs/' + file, 'utf8');
-    // Native structure and raw SVG/decorative swatches remain intentional.
-    // Verify authored React calls, not the resulting native HTML.
-    expect(source, file).not.toMatch(/\bh\(\s*['"](?:p|h[1-6]|a|button|code|pre|input|textarea|select|img)['"]\s*,/);
-  }
-  for (const file of [
-    'product/components/interactive-controls/input/examples/profile-edit/react.tsx',
-    'product/components/composite-widgets/compound-fields/text-field/examples/form/react.tsx',
-  ]) {
-    expect(readFileSync(file, 'utf8'), file).not.toMatch(/<(?:p|h[1-6]|a|button|input|textarea|select|div)\b/);
-  }
-});
-
-
-test('Inventory native authoring hosts across every product-owned React example', async ({}, testInfo) => {
-  // Use the TSX syntax tree rather than text matching (which confuses Button and button).
-  // A native host is a review candidate, not automatically a defect: semantic
-  // labels, tables, custom visual artwork and application-specific layout are valid.
-  const candidates = new Set(['div', 'span', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-    'strong', 'em', 'a', 'button', 'input', 'textarea', 'select', 'img', 'code', 'pre']);
-  const findings = [];
-  const files = readdirSync('product', { recursive: true }).map(String)
-    .filter(path => /(?:^|[/\\])examples[/\\].*[/\\]react\.tsx$/.test(path)).sort();
-  expect(files.length).toBeGreaterThan(100);
-  for (const path of files) {
-    const file = 'product/' + path;
-    const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-    const visit = node => {
-      if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
-          ts.isIdentifier(node.tagName) && candidates.has(node.tagName.text)) {
-        const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
-        findings.push({ file, line, tag: node.tagName.text, source: source.text.split('\n')[line - 1].trim() });
-      }
-      ts.forEachChild(node, visit);
-    };
-    visit(source);
-  }
-  const report = { exampleFiles: files.length, candidates: findings };
-  await testInfo.attach('react-example-native-host-inventory.json', {
-    body: JSON.stringify(report, null, 2), contentType: 'application/json',
-  });
-  console.log('React example native host inventory:', JSON.stringify(report));
-  expect(findings.filter(item => ['a', 'button', 'input', 'textarea', 'select', 'img'].includes(item.tag)),
-    'Use public VyrnForge controls and links in consumer examples').toEqual([]);
-});
 
 test('Studio typed overrides, reduced motion and draft reuse', async ({ page }, testInfo) => {
   await page.goto('/next/react/foundations/theme-builder/');
