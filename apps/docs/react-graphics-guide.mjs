@@ -99,19 +99,23 @@ const viewportMethods = [
   ['subscribe(listener)', 'Observe runtime stats and retain the returned unsubscribe function.'],
   ['dispose()', 'The React adapter owns disposal; consumers must not dispose a mounted adapter viewport directly.'],
 ];
-function ApiSummary() {
+function ApiSummary({dimension}) {
+  const is2d = dimension === '2d';
+  const name = is2d ? 'Graphics2D' : 'Graphics3D';
+  const props = is2d ? react3dProps.map(([key,type,def,usage]) => key === 'scene' ? [key,'Scene2D',def,'Stable native 2D scene identity; contains layers and shapes.'] : key === 'camera' ? [key,'Camera2D',def,'Stable pan and zoom camera.'] : key === 'backend' ? [key,"'auto' | 'canvas' | 'svg'",def,'Requested renderer; inspect the actual backend.'] : [key,type,def,usage]) : react3dProps;
+  const methods = is2d ? viewportMethods.map(([key,description]) => key === 'select(mesh | null)' ? ['select(node | null)',description] : key.startsWith('pick(') ? [key,'Resolve a shape hit, with world/local positions and optional tile coordinates.'] : [key,description]) : viewportMethods;
   return h(Flow,{gap:'lg'},
-    h(Text,{as:'h2',variant:'heading-md'},'Graphics3D props'),
-    h(Text,{as:'p'},'Import Graphics3D from @vyrnforge/graphics/react/3d; import native scene types from @vyrnforge/graphics/3d.'),
+    h(Text,{as:'h2',variant:'heading-md'},name+' props'),
+    h(Text,{as:'p'},'Import '+name+' from @vyrnforge/graphics/react/'+dimension+'; import native scene types from @vyrnforge/graphics/'+dimension+'.'),
     h('div',{style:{overflowX:'auto'}},h('table',null,
       h('caption',null,'React adapter properties and callbacks'),
       h('thead',null,h('tr',null,...['Property','Type','Default','Usage'].map(name=>h('th',{key:name,scope:'col'},name)))),
-      h('tbody',null,...react3dProps.map(([name,type,defaultValue,usage])=>h('tr',{key:name},
+      h('tbody',null,...props.map(([name,type,defaultValue,usage])=>h('tr',{key:name},
         h('th',{scope:'row'},h(Code,null,name)),h('td',null,h(Code,null,type)),h('td',null,defaultValue),h('td',null,usage)))))),
     h(Text,{as:'h2',variant:'heading-md'},'Viewport methods'),
-    h('dl',null,...viewportMethods.flatMap(([name,description])=>[h('dt',{key:name},h(Code,null,name)),h('dd',{key:name+'-description'},description)])),
+    h('dl',null,...methods.flatMap(([name,description])=>[h('dt',{key:name},h(Code,null,name)),h('dd',{key:name+'-description'},description)])),
     h(Text,{as:'h2',variant:'heading-md'},'Native types'),
-    h(Text,{as:'p'},'Scene3D and Mesh own the scene graph. GeometryLOD supplies projected-size levels; AdvancedRenderer exposes conditional WebGL lighting. The source-backed declarations below are authoritative for this candidate.'));
+    h(Text,{as:'p'},is2d?'Scene2D contains Layer2D and Shape2D nodes. TileMap2D stores palette-indexed cells; SceneIndex2D is an explicit spatial snapshot. The source-backed declarations below are authoritative for this candidate.':'Scene3D and Mesh own the scene graph. GeometryLOD supplies projected-size levels; AdvancedRenderer exposes conditional WebGL lighting. The source-backed declarations below are authoritative for this candidate.'));
 }
 
 export function GraphicsGuide({page,links}){
@@ -128,11 +132,11 @@ export function GraphicsGuide({page,links}){
       h(Text,{as:'p'},page.adaptation),
       h(Link,{href:links.graphics[0].href},'Private package installation'))]:[]),
     ...(page.source?[h(Flow,{as:'section',key:'demo',gap:'sm'},
-      h(Text,{as:'h2',variant:'heading-md'},page.id==='3d'?'Explore the 3D Playground Studio':'Interactive example'),
-      page.id==='3d'&&page.live?h(Link,{href:'./preview/',target:'_blank',rel:'noopener noreferrer'},'Open full-width studio (new tab)'):null,
-      page.live?h('iframe',{className:'vf-docs-react-example-frame',title:page.title+' React live example',src:'./preview/',sandbox:'allow-scripts',loading:'lazy',style:{minHeight:page.id==='3d'?'70rem':'32rem'}}):
+      h(Text,{as:'h2',variant:'heading-md'},'Explore the '+page.id.toUpperCase()+' Playground Studio'),
+      page.live?h(Link,{href:'./preview/',target:'_blank',rel:'noopener noreferrer'},'Open full-width studio (new tab)'):null,
+      page.live?h('iframe',{className:'vf-docs-react-example-frame',title:page.title+' React live example',src:'./preview/',sandbox:'allow-scripts',loading:'lazy',style:{minHeight:'70rem'}}):
         h(Text,{as:'p'},'Live execution is available in an authorized private-preview build. Set VYRNFORGE_PRIVATE_GRAPHICS_PREVIEW=1 before building the documentation locally. This default build does not distribute the private runtime.'),
-      h(Text,{as:'p'},page.id==='3d'?'Choose a preset, select an object, edit its geometry and material, then copy the generated starting scene from React TSX. The standalone studio gives more room to explore.':'The controls provide keyboard-accessible alternatives for camera movement, selection and animation.'),
+      h(Text,{as:'p'},page.id==='3d'?'Choose a preset, select an object, edit its geometry and material, then copy the generated starting scene from React TSX. The standalone studio gives more room to explore.':'Choose a vector, layered diagram or tilemap preset, switch Canvas and SVG, then copy the configured starting scene. The standalone studio gives more room to explore.'),
       h('details',{className:'vf-docs-source-disclosure'},h('summary',null,'View React TypeScript source'),h(Source,{source:page.source})))]:[]),
     ...(page.lessons ? page.lessons.map(lesson=>h(Flow,{as:'section',key:lesson.title,gap:'sm'},
       h(Text,{as:'h2',variant:'heading-md'},lesson.title),
@@ -140,7 +144,7 @@ export function GraphicsGuide({page,links}){
       h('ol',null,...lesson.steps.map(step=>h('li',{key:step},step))),
       lesson.code?h(CodeBlock,{tabIndex:0},lesson.code):null,
       h(Text,{as:'p'},h('strong',null,'Try in the studio: '),lesson.try))) : page.sections.map(([heading,body])=>h(Flow,{as:'section',key:heading,gap:'sm'},h(Text,{as:'h2',variant:'heading-md'},heading),h(Text,{as:'p'},body)))),
-    page.id==='3d-api'?h(ApiSummary):null,
-    ...page.references.map(ref=>page.id==='3d-api'?h('details',{key:ref.file,className:'vf-docs-source-disclosure'},h('summary',null,ref.file),h(CodeBlock,{tabIndex:0},ref.source)):h(Flow,{as:'section',key:ref.file,gap:'sm'},h(Text,{as:'h2',variant:'heading-md'},ref.file),h(CodeBlock,{tabIndex:0},ref.source))),
+    page.id.endsWith('-api')?h(ApiSummary,{dimension:page.id.split('-')[0]}):null,
+    ...page.references.map(ref=>page.id.endsWith('-api')?h('details',{key:ref.file,className:'vf-docs-source-disclosure'},h('summary',null,ref.file),h(CodeBlock,{tabIndex:0},ref.source)):h(Flow,{as:'section',key:ref.file,gap:'sm'},h(Text,{as:'h2',variant:'heading-md'},ref.file),h(CodeBlock,{tabIndex:0},ref.source))),
     h(Text,{as:'p'},h(Link,{href:links.native},'Open the equivalent Native Web guide')));
 }

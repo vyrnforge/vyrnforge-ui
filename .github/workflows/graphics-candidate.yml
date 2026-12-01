@@ -58,7 +58,7 @@ jobs:
         run: pnpm build:docs
       - name: Check typed React example sources
         run: pnpm exec tsc --noEmit -p apps/docs/graphics-examples/tsconfig.json
-      - name: Type-check generated studio consumer examples
+      - name: Type-check generated 2D and 3D studio consumer examples
         run: node apps/docs/graphics-examples/verify-generated-react-3d.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - name: Verify actual private guide previews
@@ -70,4 +70,4 @@ jobs:
         with:
           name: react-graphics-studio-screenshots
           path: test-results/docs-playwright-results/**/*.png
-          if-no-files-found: ignore
+          if-no-files-found: error

@@ -4,7 +4,7 @@ import path from 'node:path';
 export async function graphicsPages(root, framework) {
   const shared = JSON.parse(await readFile(path.join(root, 'documentation/graphics/guides.json'), 'utf8'));
   const packageRoot = path.join(root, 'packages/graphics');
-  const reactLessons = framework === 'react' ? JSON.parse(await readFile(path.join(root, 'documentation/graphics/react-3d-lessons.json'), 'utf8')) : null;
+  const reactLessons = framework === 'react' ? Object.fromEntries(await Promise.all(['2d','3d'].map(async dim => [dim, JSON.parse(await readFile(path.join(root, 'documentation/graphics/react-' + dim + '-lessons.json'), 'utf8'))]))) : null;
   const manifest = JSON.parse(await readFile(path.join(packageRoot, 'package.json'), 'utf8'));
   const live = process.env.VYRNFORGE_PRIVATE_GRAPHICS_PREVIEW === '1';
   return Promise.all(shared.map(async page => {
@@ -22,8 +22,8 @@ export async function graphicsPages(root, framework) {
       return {file,source};
     }));
     return {...page,version:manifest.version,framework,entries,live,sourcePath,
-      source:sourcePath ? await readFile(path.join(root,react && page.id === '3d' ? 'apps/docs/graphics-examples/react-3d-first.tsx' : sourcePath),'utf8') : null,
-      lessons: react && page.id === '3d' ? reactLessons : null,
+      source:sourcePath ? await readFile(path.join(root,react ? 'apps/docs/graphics-examples/react-' + dim + '-first.tsx' : sourcePath),'utf8') : null,
+      lessons: react && dim && !api ? reactLessons[dim] : null,
       references, exampleRoute:sourcePath ? 'graphics/' + dim + '/preview/' : null,
       adaptation: react ? 'Memoize scene and camera identities. Graphics2D/Graphics3D mount in effects; use onReady to access the viewport, onPick for selection, and update for native frame animation. Unmount disposes the viewport. The host needs an explicit nonzero height.' : 'Create the dimension-specific GraphicsViewport with a nonzero-size host. Mutate the scene directly, call invalidate in demand mode, and dispose when removing the host. The viewport owns its drawing surface.'
     };
