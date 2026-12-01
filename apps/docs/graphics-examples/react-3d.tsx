@@ -1,66 +1,211 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Button } from '@vyrnforge/react/button';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { NativeSelect } from '@vyrnforge/react/native-select';
-import { Camera3D, Geometry, GeometryLOD, Mesh, PBRMaterial, Scene3D, SurfaceTexture } from '@vyrnforge/graphics/3d';
+import { AdvancedRenderer, Camera3D, Geometry, GeometryLOD, Mesh, PBRMaterial, Scene3D, SurfaceTexture } from '@vyrnforge/graphics/3d';
 import type { BackendPreference, GraphicsViewport3D, ViewportStats } from '@vyrnforge/graphics/3d';
 import { Graphics3D } from '@vyrnforge/graphics/react/3d';
+import { StudioPanel, StudioWorkspace } from './studio-workspace';
+import { appendStudioEvent, boundedNumber } from './studio-foundation';
+import type { StudioEvent } from './studio-foundation';
+import { colorChannels, defaultScene, presets, sceneSource } from './react-3d-config';
+import type { ObjectConfig, ObjectId, SceneConfig } from './react-3d-config';
+
+function Range({ label, value, min, max, step, change }: {
+  label: string; value: number; min: number; max: number; step: number; change: (value: number) => void;
+}) {
+  return <label className="studio-field">
+    <span>{label}: <output>{Number(value.toFixed(2))}</output></span>
+    <input aria-label={label} type="range" value={value} min={min} max={max} step={step}
+      onChange={e => change(boundedNumber(e.currentTarget.valueAsNumber, value, min, max))}/>
+  </label>;
+}
 
 function ModelLab() {
-  const { scene, camera, mesh, sphere, box, texture, lod } = useMemo(() => {
+  const model = useMemo(() => {
     const scene = new Scene3D('model-lab');
-    const sphere = Geometry.sphere(24, 32);
-    const box = Geometry.box();
+    const sphere = Geometry.sphere(24, 32), box = Geometry.box();
     const texture = SurfaceTexture.procedural(64, 42);
-    const mesh = scene.add(new Mesh('Model', sphere, new PBRMaterial({color:[.28,.65,.9],roughness:.35})));
-    const lod = new GeometryLOD([{minPixels:120,geometry:sphere},{minPixels:0,geometry:Geometry.sphere(8,12)}]);
-    return {scene,camera:new Camera3D({eye:[0,1,5]}),mesh,sphere,box,texture,lod};
+    const lod = new GeometryLOD([{ minPixels: 120, geometry: sphere }, { minPixels: 0, geometry: Geometry.sphere(8, 12) }]);
+    const meshes = { Model: scene.add(new Mesh('Model', sphere)), Companion: scene.add(new Mesh('Companion', box)) };
+    return { scene, camera: new Camera3D({ eye: [0, 1, 5] }), sphere, box, texture, lod, meshes };
   }, []);
   const viewport = useRef<GraphicsViewport3D | null>(null);
-  const [backend,setBackend] = useState<BackendPreference>('auto');
-  const [playing,setPlaying] = useState(false);
-  const [stats,setStats] = useState<Readonly<ViewportStats> | null>(null);
-  const [selection,setSelection] = useState('No selection');
-  const [shape,setShape] = useState('sphere');
-  const [surface,setSurface] = useState('matte');
-  const [error,setError] = useState('');
-  function changeShape(value:string) {
-    setShape(value);mesh.geometry=value==='box'?box:sphere;mesh.lod=value==='box'?undefined:lod;
-    viewport.current?.invalidate();
+  const unsubscribe = useRef<(() => void) | null>(null);
+  const sourceElement = useRef<HTMLTextAreaElement | null>(null);
+  const [config, setConfig] = useState(defaultScene);
+  const [selected, setSelected] = useState<ObjectId | null>(null);
+  const [stats, setStats] = useState<Readonly<ViewportStats> | null>(null);
+  const [events, setEvents] = useState<StudioEvent[]>([]);
+  const [error, setError] = useState('');
+  const [copyFeedback, setCopyFeedback] = useState('');
+  const [panel, setPanel] = useState<'source' | 'events' | 'performance'>('source');
+  const [preset, setPreset] = useState('Basic scene');
+  const [appearance, setAppearance] = useState('light');
+  const objectId = selected ?? 'Model';
+  const object = config.objects[objectId];
+  const source = sceneSource(config);
+
+  function report(message: string) { setEvents(previous => appendStudioEvent(previous, message)); }
+  function patch(values: Partial<SceneConfig>) {
+    setConfig(previous => ({ ...previous, ...values })); setCopyFeedback(''); setPreset('Custom');
   }
-  function changeSurface(value:string) {
-    setSurface(value);mesh.material=new PBRMaterial({color:[.28,.65,.9],roughness:value==='metal'?.15:.65,metallic:value==='metal'?.85:0,texture:value==='texture'?texture:null});
-    viewport.current?.invalidate();
+  function patchObject(values: Partial<ObjectConfig>) {
+    setConfig(previous => ({ ...previous, objects: { ...previous.objects, [objectId]: { ...previous.objects[objectId], ...values } } }));
+    setCopyFeedback(''); setPreset('Custom');
   }
-  function selectModel() { viewport.current?.select(mesh);setSelection('Model selected'); }
-  function orbit() {
-    const [x,y,z]=camera.eye;camera.eye=[x*Math.cos(.35)+z*Math.sin(.35),y,z*Math.cos(.35)-x*Math.sin(.35)];
-    viewport.current?.invalidate();
+  function select(id: ObjectId | null) {
+    viewport.current?.select(id ? model.meshes[id] : null);
+    setSelected(id); report(id ? id + ' selected' : 'Selection cleared');
   }
-  return <Flow gap="md">
-    <Graphics3D scene={scene} camera={camera} backend={backend} mode={playing?'continuous':'demand'}
-      label="Interactive 3D model" style={{height:320}} maxDpr={1.5} maxPixels={1000000}
-      onReady={v=>{viewport.current=v;let last=0;v.subscribe(s=>{const now=performance.now();if(now-last>250||v.mode==='demand'){last=now;setStats(s);}});}}
-      onError={e=>setError(String(e))}
-      update={dt=>mesh.setRotation(0,mesh.rotation[1]+dt*.5,0)}
-      onPick={(hit,v)=>{v.select(hit?.mesh??null);setSelection(hit?hit.mesh.id+' selected':'No selection');}} />
-    <Flow direction="inline" wrap="wrap" gap="sm">
-      <label>Renderer <NativeSelect value={backend} onChange={e=>setBackend(e.currentTarget.value as BackendPreference)}><option value="auto">Auto</option><option value="canvas">Canvas</option><option value="webgl">WebGL 2</option></NativeSelect></label>
-      <label>Geometry <NativeSelect value={shape} onChange={e=>changeShape(e.currentTarget.value)}><option value="sphere">Sphere</option><option value="box">Box</option></NativeSelect></label>
-      <label>Material <NativeSelect value={surface} onChange={e=>changeSurface(e.currentTarget.value)}><option value="matte">Matte</option><option value="metal">Metal</option><option value="texture">Procedural texture</option></NativeSelect></label>
+  function restore(label: string) {
+    const definition = presets.find(item => item.label === label);
+    if (!definition) return;
+    setConfig(definition.create()); setPreset(label); setSelected(null);
+    viewport.current?.select(null); setError(''); setCopyFeedback('');
+    setEvents([{ id: 1, message: 'Loaded ' + label }]);
+  }
+
+  function applyLighting(v: GraphicsViewport3D) {
+    if (v.renderer instanceof AdvancedRenderer) {
+      v.renderer.options.lightPower = config.lightPower;
+      v.renderer.options.shadows = config.shadows;
+    }
+  }
+
+  useEffect(() => {
+    for (const id of ['Model', 'Companion'] as const) {
+      const mesh = model.meshes[id], item = config.objects[id];
+      mesh.visible = id === 'Model' || config.companion;
+      mesh.pickable = mesh.visible;
+      mesh.geometry = item.geometry === 'sphere' ? model.sphere : model.box;
+      mesh.lod = item.lod && item.geometry === 'sphere' ? model.lod : undefined;
+      mesh.setPosition(item.x, 0, 0).setScale(item.scale).setRotation(0, item.rotation, 0);
+      mesh.material = new PBRMaterial({ color: colorChannels(item.color), roughness: item.roughness, metallic: item.metallic, texture: item.texture ? model.texture : null });
+    }
+    model.camera.eye = [Math.sin(config.orbit) * config.distance, config.elevation, Math.cos(config.orbit) * config.distance];
+    const v = viewport.current;
+    if (v) { applyLighting(v); v.invalidate(); }
+  }, [config, model]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-vf-theme', appearance);
+  }, [appearance]);
+
+  useEffect(() => () => { unsubscribe.current?.(); unsubscribe.current = null; viewport.current = null; }, []);
+
+  async function copySource() {
+    try { await navigator.clipboard.writeText(source); setCopyFeedback('React example copied.'); }
+    catch {
+      sourceElement.current?.focus(); sourceElement.current?.select();
+      setCopyFeedback('Source selected. Use your device copy command.');
+    }
+  }
+
+  const toolbar = <Flow gap="sm" style={{ marginBlockEnd: 'var(--vf-space-sm)' }}>
+    <Text as="h2" variant="heading-md">3D Playground Studio</Text>
+    <Text as="p" variant="body-sm">Configure a real scene, inspect rendering, and copy the current starting configuration.</Text>
+    <Flow direction="inline" wrap="wrap" align="center" gap="sm">
+      <label>Preset <NativeSelect value={preset} onChange={e => restore(e.currentTarget.value)}>
+        {presets.map(item => <option key={item.label}>{item.label}</option>)}
+        <option disabled value="Custom">Custom</option>
+      </NativeSelect></label>
+      <Button aria-pressed={config.playing} onClick={() => { patch({ playing: !config.playing }); report(config.playing ? 'Playback paused' : 'Playback started'); }}>
+        {config.playing ? 'Pause rotation' : 'Play rotation'}
+      </Button>
+      <Button onClick={() => restore('Basic scene')}>Reset studio</Button>
+      <label>Appearance <NativeSelect value={appearance} onChange={e => setAppearance(e.currentTarget.value === 'dark' ? 'dark' : 'light')}><option value="light">Light</option><option value="dark">Dark</option></NativeSelect></label>
     </Flow>
-    <Flow direction="inline" wrap="wrap" gap="sm">
-      <Button onClick={orbit}>Orbit camera</Button>
-      <Button onClick={()=>{mesh.setRotation(0,mesh.rotation[1]+.35,0);viewport.current?.invalidate();}}>Rotate model</Button>
-      <Button aria-pressed={playing} onClick={()=>setPlaying(v=>!v)}>{playing?'Pause rotation':'Play rotation'}</Button>
-      <Button onClick={selectModel}>Select model</Button>
-      <Button onClick={()=>{viewport.current?.select(null);setSelection('No selection');}}>Clear selection</Button>
-    </Flow>
-    <Text as="p" role="status">{selection}</Text>
-    <Text as="p" data-graphics-stats>{stats ? stats.backend+' · '+stats.triangles+' triangles · '+stats.drawCalls+' draw calls · '+stats.cpuMs.toFixed(2)+' ms CPU' : 'Initializing renderer'}</Text>
-    {error&&<Text as="p" role="alert">{error}</Text>}
   </Flow>;
+
+  const scene = <Flow gap="sm">
+    <Text as="p" variant="body-sm">Scene3D / Camera3D</Text>
+    <Button aria-pressed={selected === 'Model'} onClick={() => select('Model')}>Select model</Button>
+    {config.companion && <Button aria-pressed={selected === 'Companion'} onClick={() => select('Companion')}>Select companion</Button>}
+    <Button onClick={() => { if (selected === 'Companion') select(null); patch({ companion: !config.companion }); }}>
+      {config.companion ? 'Remove companion' : 'Add companion'}
+    </Button>
+    <Button onClick={() => select(null)}>Clear selection</Button>
+    <Text as="p" role="status">{selected ? selected + ' selected' : 'No selection'}</Text>
+  </Flow>;
+
+  const preview = <Flow gap="sm">
+    <Graphics3D scene={model.scene} camera={model.camera} backend={config.backend}
+      mode={config.playing ? 'continuous' : 'demand'} label="Interactive 3D model"
+      style={{ height: 320 }} maxDpr={1.5} maxPixels={1000000}
+      onReady={v => {
+        unsubscribe.current?.(); viewport.current = v; applyLighting(v);
+        let last = -Infinity;
+        unsubscribe.current = v.subscribe(next => {
+          const now = performance.now();
+          if (now - last > 250 || v.mode === 'demand') { last = now; setStats(next); }
+        });
+        v.invalidate();
+      }}
+      onError={e => setError(String(e))}
+      update={dt => { const mesh = model.meshes.Model; mesh.setRotation(0, mesh.rotation[1] + dt * .5, 0); }}
+      onPick={(hit, v) => {
+        const id = hit?.mesh === model.meshes.Model ? 'Model' : hit?.mesh === model.meshes.Companion ? 'Companion' : null;
+        v.select(id ? model.meshes[id] : null); setSelected(id); report(id ? id + ' picked' : 'No object picked');
+      }}/>
+    <Text as="p" data-graphics-stats>{stats ? stats.backend + ' · ' + stats.triangles + ' triangles · ' + stats.drawCalls + ' draw calls · ' + stats.cpuMs.toFixed(2) + ' ms CPU' : 'Initializing renderer'}</Text>
+    {error && <Text as="p" role="alert">{error}</Text>}
+    <Flow direction="inline" wrap="wrap" gap="sm">
+      <Button onClick={() => patch({ orbit: (config.orbit + .35) % (Math.PI * 2) })}>Orbit camera</Button>
+      <Button onClick={() => patchObject({ rotation: (object.rotation + .35) % (Math.PI * 2) })}>Rotate model</Button>
+    </Flow>
+    <Text as="p" variant="body-sm">Canvas is an approximate fallback. Requested backend: {config.backend}; actual: {stats?.backend ?? 'initializing'}.</Text>
+  </Flow>;
+
+  const inspector = <Flow gap="md">
+    <label className="studio-field">Renderer <NativeSelect value={config.backend} onChange={e => { const backend = e.currentTarget.value as BackendPreference; patch({ backend }); report('Requested ' + backend); }}><option value="auto">Auto</option><option value="canvas">Canvas</option><option value="webgl">WebGL 2</option></NativeSelect></label>
+    <Text as="h4" variant="heading-sm">{objectId} properties</Text>
+    <label className="studio-field">Geometry <NativeSelect value={object.geometry} onChange={e => patchObject({ geometry: e.currentTarget.value === 'box' ? 'box' : 'sphere' })}><option value="sphere">Sphere</option><option value="box">Box</option></NativeSelect></label>
+    <label className="studio-field">Material color <input type="color" value={object.color} onChange={e => patchObject({ color: e.currentTarget.value })}/></label>
+    <Range label="Roughness" value={object.roughness} min={.05} max={1} step={.05} change={roughness => patchObject({ roughness })}/>
+    <Range label="Metallic" value={object.metallic} min={0} max={1} step={.05} change={metallic => patchObject({ metallic })}/>
+    <label><input type="checkbox" checked={object.texture} onChange={e => patchObject({ texture: e.currentTarget.checked })}/> Procedural texture</label>
+    <label><input type="checkbox" checked={object.lod && object.geometry === 'sphere'} disabled={object.geometry !== 'sphere'} onChange={e => patchObject({ lod: e.currentTarget.checked })}/> Geometry LOD</label>
+    <Range label="Scale" value={object.scale} min={.25} max={2} step={.05} change={scale => patchObject({ scale })}/>
+    <Range label="Position X" value={object.x} min={-3} max={3} step={.1} change={x => patchObject({ x })}/>
+    <Range label="Rotation Y" value={object.rotation} min={0} max={Math.PI * 2} step={.05} change={rotation => patchObject({ rotation })}/>
+    <Text as="h4" variant="heading-sm">Camera</Text>
+    <Range label="Camera distance" value={config.distance} min={3} max={18} step={.25} change={distance => patch({ distance })}/>
+    <Range label="Camera elevation" value={config.elevation} min={-2} max={5} step={.25} change={elevation => patch({ elevation })}/>
+    <Text as="h4" variant="heading-sm">WebGL lighting</Text>
+    <Range label="Light power" value={config.lightPower} min={0} max={3} step={.1} change={lightPower => patch({ lightPower })}/>
+    <label><input type="checkbox" checked={config.shadows} onChange={e => patch({ shadows: e.currentTarget.checked })}/> Shadows</label>
+    <Text as="p" variant="body-sm">Lighting settings are retained but only applied by the advanced WebGL renderer.</Text>
+  </Flow>;
+
+  const details = <div style={{ marginBlockStart: 'var(--vf-space-sm)' }}>
+    <StudioPanel title="Developer tools">
+      <Flow gap="sm">
+        <Flow direction="inline" wrap="wrap" gap="xs">
+          {(['source', 'events', 'performance'] as const).map(id => <Button key={id} aria-pressed={panel === id} onClick={() => setPanel(id)}>{id === 'source' ? 'React TSX' : id === 'events' ? 'Events' : 'Performance'}</Button>)}
+        </Flow>
+        {panel === 'source' && <>
+          <Text as="p" variant="body-sm">Recreates the configured starting scene. Playback time and selection are transient.</Text>
+          <Button onClick={copySource}>Copy React example</Button>
+          {copyFeedback && <Text as="p" variant="body-sm">{copyFeedback}</Text>}
+          <textarea ref={sourceElement} className="studio-code" aria-label="Generated React TypeScript" value={source} readOnly spellCheck={false}/>
+        </>}
+        {panel === 'events' && <ol aria-label="Studio events">{events.length ? events.map(event => <li key={event.id}>{event.message}</li>) : <li>No interaction events yet.</li>}</ol>}
+        {panel === 'performance' && (stats ? <dl className="studio-metrics">
+          <div><dt>Actual renderer</dt><dd>{stats.backend}</dd></div>
+          <div><dt>Triangles</dt><dd>{stats.triangles}</dd></div>
+          <div><dt>Draw calls</dt><dd>{stats.drawCalls}</dd></div>
+          <div><dt>CPU submission</dt><dd>{stats.cpuMs.toFixed(2)} ms</dd></div>
+          <div><dt>LOD meshes</dt><dd>{stats.lodMeshes ?? 'Not reported'}</dd></div>
+          <div><dt>Texture bytes (estimate)</dt><dd>{stats.textureBytes ?? 'Not reported'}</dd></div>
+          <div><dt>Viewport</dt><dd>{stats.width} × {stats.height}</dd></div>
+        </dl> : <Text as="p">Waiting for renderer telemetry.</Text>)}
+      </Flow>
+    </StudioPanel>
+  </div>;
+
+  return <StudioWorkspace toolbar={toolbar} scene={scene} viewport={preview} inspector={inspector} details={details}/>;
 }
 createRoot(document.getElementById('graphics-preview')!).render(<ModelLab/>);
