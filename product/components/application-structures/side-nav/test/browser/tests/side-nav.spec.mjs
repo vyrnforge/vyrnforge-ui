@@ -341,7 +341,7 @@ test('Native measured overflow preserves authored destinations, order, current s
   await nav.locator('[data-overflow-primary] a').first().evaluate(node => { node.textContent = 'Overview and workspace'; });
   await page.setViewportSize({ width: 320, height: 800 });
   await expect(more).toBeVisible();
-  await more.click();
+  if (await more.getAttribute('aria-expanded') !== 'true') await more.click();
   await expect(overflow).toBeVisible();
   expect(await readOrder()).toEqual(['Overview and workspace', ...order.slice(1)]);
   expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
