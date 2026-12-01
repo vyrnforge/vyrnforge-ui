@@ -27,7 +27,7 @@ Nx includes product metadata and each package’s component source directories i
 
 ## Ownership migration provenance
 
-The bounded AD-16 v2-to-v3 migration completed through [#1348](https://github.com/vyrnforge/vyrnforge-ui/issues/1348) and [PR #1354](https://github.com/vyrnforge/vyrnforge-ui/pull/1354). Its one-time comparator and CI hook are retired; the historical executable remains in Git history. Future ownership changes must prove the current Product Graph, package projections, public contracts, and observable behavior rather than rerun a v2 migration-specific comparison. The existing `format:l5` and `lint:l5` command IDs remain technical names for the composite-widget tooling scope, not product taxonomy.
+The bounded AD-16 v2-to-v3 migration completed through [#1348](https://github.com/vyrnforge/vyrnforge-ui/issues/1348) and [PR #1354](https://github.com/vyrnforge/vyrnforge-ui/pull/1354). Its one-time comparator and CI hook are retired; the historical executable remains in Git history. Future ownership changes must prove the current Product Graph, package projections, public contracts, and observable behavior rather than rerun a v2 migration-specific comparison. The existing `format:l5` command ID remains a technical name for the composite-widget formatting scope, not product taxonomy. ESLint is owned by the Nx product lint target; the duplicate `lint:l5` command has been retired.
 
 ## React browser CSS delivery
 
