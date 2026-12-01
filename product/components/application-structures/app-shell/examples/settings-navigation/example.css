@@ -56,3 +56,12 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.settings-breadcrumb > li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--vf-space-xs);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}

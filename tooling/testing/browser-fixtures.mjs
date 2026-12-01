@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import { frameworkPortNames } from '../package-model.mjs';
 
 function moduleSpecifier(root, fixturePath) {
   const relative = path.relative(root, fixturePath).replaceAll(path.sep, '/');
@@ -12,8 +13,13 @@ function page({ title, heading, stylesheet, body, script = '' }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="./${stylesheet}"><title>${title}</title></head><body><main><h1>${heading}</h1>${body}</main>${script}</body></html>`;
 }
 
-async function bundleClient({ root, outDir, component, port, contents }) {
-  await build({
+export async function bundleClient({ root, outDir, component, port, contents }) {
+  // A shared fixture module may declare stories for every port. esbuild resolves
+  // import expressions before tree shaking unused story exports; scoped CI only
+  // builds the selected public port. Defer sibling resolution until we can
+  // distinguish dead story code from an actual forbidden cross-port dependency.
+  const siblings = frameworkPortNames.filter((name) => name !== port).map((name) => '@vyrnforge/' + name);
+  const result = await build({
     stdin: {
       resolveDir: root,
       sourcefile: `${port}-${component}-fixture-client.mjs`,
@@ -22,8 +28,19 @@ async function bundleClient({ root, outDir, component, port, contents }) {
     bundle: true,
     format: 'esm',
     platform: 'browser',
+    external: siblings,
+    metafile: true,
+    write: false,
     outfile: path.join(outDir, `${port}.js`),
   });
+  for (const output of Object.values(result.metafile.outputs)) {
+    for (const dependency of output.imports) {
+      if (dependency.external && siblings.some((name) => dependency.path === name || dependency.path.startsWith(name + '/'))) {
+        throw new Error(`The ${port} browser fixture for ${component} retains an unsupported sibling import: ${dependency.path}`);
+      }
+    }
+  }
+  for (const output of result.outputFiles) await writeFile(output.path, output.contents);
 }
 
 function storyExport(module, exportName, fixturePath, port) {

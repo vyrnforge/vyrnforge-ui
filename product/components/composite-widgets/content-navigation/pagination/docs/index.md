@@ -13,3 +13,13 @@ Pagination consumes shared navigation geometry, spacing, typography and current-
 ## Usage and accessibility
 
 The application owns total pages, windowing, href construction, current page, result loading and announcements. Keep page names localizable and meaningful. Do not replace a native destination with a fake disabled link or infer the current page on click. For local non-destination actions use Button with application-owned state rather than this destination API.
+
+## First and last destinations
+
+When results span many pages, compose optional First and Last links with the existing item hook. They are ordinary destinations, not separate commands or a new component part. A link to page 1 can be labelled "First page", and a link to the final page "Last page". Omit a redundant control if the numbered link already makes that destination easy to reach. At either boundary, omit an unavailable control or use static text without an href; do not add tabindex or click handlers to make it appear interactive.
+
+## Long result sets and constrained widths
+
+The consumer decides which numbered destinations to render. A common window retains the first, current and last pages, plus a small number of neighbors. Render an ellipsis only between omitted ranges; it is never a focus target or a link. If omitted pages must be directly reachable, expose a separately labelled page-jump control or a larger window instead of making the ellipsis behave like an undisclosed menu. Keep the current page visible and preserve meaningful source order in LTR and RTL. Allow labels and links to wrap; do not hide valid destinations just to fit a narrow container.
+
+The numbered links may have descriptive localized accessible names such as "Page 2", while the visible label remains "2". If results change dynamically, keep the current destination and update the result summary through application-owned state. Keep focus on a surviving control; when a focused destination disappears, recover focus to the current page link or a meaningful results heading. Native full-page navigation remains valid without JavaScript.
