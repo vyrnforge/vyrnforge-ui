@@ -51,4 +51,9 @@ test('React Pagination example windows destinations and restores focus at result
   expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
   await expect(current).toBeFocused();
   await nav.screenshot({ path: testInfo.outputPath('react-pagination-first-mobile-rtl.png'), animations: 'disabled' });
+  await page.goto('/next/react/examples/pagination/basic/?page=7');
+  await expect(current).toHaveAccessibleName('Page 7');
+  await expect(page.getByRole('status')).toHaveText('Showing result page 7 of 10.');
+  await page.goto('/next/react/examples/pagination/basic/?page=99');
+  await expect(current).toHaveAccessibleName('Page 2');
 });
