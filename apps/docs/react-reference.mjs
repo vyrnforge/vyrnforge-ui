@@ -925,6 +925,86 @@ function compactExample(example, links, component = 'badge', topicHeading = '') 
       h('summary', null, 'View React TSX source'),
       h(CodeBlock, { tabIndex: 0 }, example.source)));
 }
+// A shell is a layout specimen, not a compact control. Resize the same sandboxed
+// iframe so state and focus behavior are real; never simulate a different shell.
+function AdaptiveShellPreview({ example, links }) {
+  const [width, setWidth] = useState('fit');
+  const frameRef = useRef(null);
+  const [actualWidth, setActualWidth] = useState(null);
+  const widths = { fit: '100%', wide: '66rem', compact: '49.5rem', mobile: '22rem' };
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const sync = () => setActualWidth(Math.round(frame.clientWidth));
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
+    observer?.observe(frame);
+    sync();
+    return () => observer?.disconnect();
+  }, []);
+  return h(Flow, { gap: 'md', 'data-vf-docs-app-shell-preview': '' },
+    h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', justify: 'space-between', gap: 'sm' },
+      h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'xs', role: 'group', 'aria-label': 'Preview width' },
+        ...[['fit', 'Fit'], ['wide', 'Wide'], ['compact', 'Compact'], ['mobile', 'Mobile']].map(([value, label]) =>
+          h(Button, { key: value, size: 'sm', variant: width === value ? 'primary' : 'secondary',
+            'aria-pressed': width === value, onClick: () => setWidth(value) }, label))),
+      h(Link, { href: links['app-shell'].exampleBase + 'adaptive-workspace/' }, 'Open full adaptive workspace')),
+    h(Text, { as: 'p', variant: 'body-sm', 'data-vf-docs-app-shell-preview-width': '' },
+      actualWidth === null ? 'Preview uses the available guide width.' :
+        'Preview viewport: ' + actualWidth + ' CSS px. Presets fit within this page; use the full workspace for larger widths.'),
+    h('div', { className: 'vf-docs-app-shell-canvas' },
+      h('iframe', { ref: frameRef, className: 'vf-docs-react-example-frame vf-docs-app-shell-frame',
+        title: 'React Adaptive workspace App-shell example',
+        src: links['app-shell'].exampleBase + 'adaptive-workspace/',
+        sandbox: 'allow-scripts', style: { inlineSize: widths[width] } })),
+    h('details', { className: 'vf-docs-source-disclosure' },
+      h('summary', null, 'View React TSX source'),
+      h(CodeBlock, { tabIndex: 0 }, example.source)),
+    h('details', { className: 'vf-docs-source-disclosure' },
+      h('summary', null, 'View companion CSS (example.css)'),
+      h(CodeBlock, { tabIndex: 0 }, example.styleSource)));
+}
+
+function appShellUsage(unit, links) {
+  const basic = unit.examples.find(example => example.id === 'app-shell/basic');
+  const adaptive = unit.examples.find(example => example.id === 'app-shell/adaptive-workspace');
+  const sections = [
+    { id: 'react-app-shell-preview', heading: 'Responsive workspace' },
+    { id: 'react-app-shell-setup', heading: 'Get started' },
+    { id: 'react-app-shell-anatomy', heading: 'Anatomy and composition' },
+    { id: 'react-app-shell-navigation', heading: 'Responsive navigation' },
+    { id: 'react-app-shell-tokens', heading: 'Customize layout' },
+    { id: 'react-app-shell-reference', heading: 'Related guidance' },
+  ];
+  return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout vf-docs-app-shell-guide-layout' },
+    guideToc(sections),
+    h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
+      'data-vf-docs-react-app-shell': '' },
+      guideHeader(unit.sharedContent, 'React · Layout & Structure', unit.standardReferences),
+      guidePart(sections[0], [
+        h(Text, { as: 'p' }, 'Switch the preview width, navigate to Reports or Settings using All destinations, or enter a draft before resizing. The same workspace stays mounted.'),
+        h(AdaptiveShellPreview, { example: adaptive, links }),
+      ]),
+      guidePart(sections[1], [
+        ...guideBlocks(unit.frameworkContent, 'React setup'),
+        compactExample(basic, links, 'app-shell'),
+      ]),
+      guidePart(sections[2], guideSubsections(unit.sharedContent,
+        ['Anatomy', 'Optional regions'], 'react-app-shell-anatomy')),
+      guidePart(sections[3], guideSubsections(unit.sharedContent,
+        ['Compact and responsive navigation', 'Adaptive workspace composition'], 'react-app-shell-navigation')),
+      guidePart(sections[4], [
+        ...guideBlocks(unit.frameworkContent, 'React tokens'),
+        ...guideBlocks(unit.frameworkContent, 'Responsive workspace'),
+      ]),
+      guidePart(sections[5], [
+        h(Flow, { as: 'ul', gap: 'sm', className: 'vf-docs-related-links' },
+          h('li', null, h(Link, { href: links['app-shell'].api }, 'AppShell public React API')),
+          h('li', null, h(Link, { href: links['side-nav'].guide }, 'SideNav destinations and collapsed presentation')),
+          h('li', null, h(Link, { href: links.drawer.guide }, 'Drawer composition and focus')),
+          h('li', null, h(Link, { href: links.themes }, 'Theme and token customization'))),
+      ])));
+}
+
 // Feedback guides share the same preview/source renderer and native-first content.
 function feedbackUsage(unit, links, adapter) {
   const prefix = 'react-' + unit.id;
@@ -1566,6 +1646,7 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   if (view === 'divider-api') return dividerApi(divider, links);
   if (view === 'list') return listUsage(list, links);
   if (view === 'list-api') return listApi(list, links);
+  if (view === 'app-shell' && feedback) return appShellUsage(feedback, links);
   if (feedback) return view.endsWith('-api') ? feedbackApi(feedback, links) : feedbackUsage(feedback, links, ({ skeleton: skeletonPlayground, progress: progressPlayground, alert: alertPlayground, 'status-indicator': statusIndicatorPlayground, dialog: dialogPlayground, 'alert-dialog': alertDialogPlayground, drawer: drawerPlayground, toast: toastPlayground, tooltip: tooltipPlayground, input: inputPlayground, textarea: textareaPlayground, 'text-field': textFieldPlayground, 'number-field': numberFieldPlayground, 'native-select': nativeSelectPlayground, select: selectPlayground, combobox: autocompletePlayground, 'side-nav': sideNavPlayground })[feedback.id]);
   if (view === 'backdrop') return feedbackUsage(backdrop, links, backdropPlayground);
   if (view === 'backdrop-api') return feedbackApi(backdrop, links);
