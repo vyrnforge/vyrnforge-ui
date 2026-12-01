@@ -9,6 +9,8 @@ import { discoverProductGraph } from '../../tooling/product/discover-product-gra
 import { compileNativeDocumentation } from '../../tooling/docs/native-documentation.mjs';
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
 import { ReactReferencePage } from './react-reference.mjs';
+import { graphicsPages } from './graphics-content.mjs';
+import { buildGraphicsPreviews } from './graphics-preview-build.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const outRoot = path.join(root, 'dist/docs');
@@ -18,6 +20,7 @@ const productGraph = discoverProductGraph(root);
 const reactModel = compileFrameworkDocumentation('react', root);
 const webModel = compileFrameworkDocumentation('native-web', root);
 const nativeModel = compileNativeDocumentation(root);
+const graphics = await graphicsPages(root,'react');
 const overlayGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/overlay.md'), 'utf8'));
 const motionGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/motion.md'), 'utf8'));
 const motionTokenNames = ['--vf-control-motion-duration', '--vf-motion-duration-enter', '--vf-motion-easing-standard',
@@ -288,12 +291,19 @@ const fieldUnits = await Promise.all(fieldIds.map(async id => {
       !unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) throw new Error('Missing React field owner: ' + id);
   return { ...unit, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
 }));
-const navigationIds = ['side-nav', 'pagination'];
+const navigationIds = ['side-nav', 'pagination', 'app-shell'];
 const navigationUnits = await Promise.all(navigationIds.map(async id => {
   const unit = reactModel.componentCatalog.find(entry => entry.id === id);
   if (!unit?.apiAvailable || !unit.showcaseAvailable || !unit.frameworkContent || !unit.examples.length ||
       !unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) throw new Error('Missing React navigation owner: ' + id);
-  return { ...unit, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
+  // Expose the bounded AppShell navigation slice; other application workflows retain their existing evidence paths.
+  const examples = id === 'app-shell' ? await Promise.all(unit.examples.filter(example =>
+    ['app-shell/basic', 'app-shell/adaptive-workspace'].includes(example.id)).map(async example =>
+      example.id === 'app-shell/adaptive-workspace' ? { ...example,
+        source: (await readFile(path.join(root, path.dirname(example.sourcePath), 'workspace.tsx'), 'utf8')) + "\n// Save the companion CSS as example.css and import it in your application.\n",
+        styleSource: await readFile(path.join(root, path.dirname(example.sourcePath), 'example.css'), 'utf8') } : example)) : unit.examples;
+  if (id === 'app-shell' && examples.length !== 2) throw new Error('Missing basic or adaptive AppShell example');
+  return { ...unit, examples, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
 }));
 const feedbackPatternIds = ['banner', 'empty-state', 'inline-feedback', 'feedback-composition'];
 const feedbackUnits = await Promise.all(feedbackIds.map(async id => {
@@ -427,7 +437,7 @@ const shellStyles = documentationShellStyleSpecifiers.map((specifier) =>
 // Playground CSS belongs to React guide pages only. Bundle relative public CSS imports
 // so an iframe or Native Web inline theme clone never resolves them against a document URL.
 const playgroundViews = new Set(['guide', 'selection-checkbox', 'selection-radio', 'selection-switch', 'selection-slider', 'selection-rating', 'avatar', 'badge', 'chip', 'toggle', 'divider', 'list', 'loading', 'backdrop', ...fieldIds, ...feedbackIds, ...navigationIds]);
-const playgroundStyles = ['checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', ...fieldIds, ...feedbackIds];
+const playgroundStyles = ['checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'tabs', ...fieldIds, ...feedbackIds];
 const playgroundStyleAsset = '/assets/react-playground.css';
 // The Color studio alone needs these public controls; other docs pages do not
 // pay for unrelated component styles or invent docs-specific component skins.
@@ -485,6 +495,7 @@ function linksFor(route) {
     styling: relative(dir, react + 'foundations/styling/', true),
     overlay: relative(dir, react + 'utilities/overlay/', true),
     motion: relative(dir, react + 'utilities/motion/', true),
+    graphics: graphics.map(page=>({id:page.id,title:page.title,href:relative(dir,react+page.route,true)})),
     motionButton: relative(dir, react + 'components/button/', true),
     overlayComponentSource: Object.fromEntries(overlayComponentIds.map((id) => {
       const documented = reactModel.componentCatalog.find((entry) => entry.id === id);
@@ -617,12 +628,14 @@ async function writePage(route, page) {
 }
 await mkdir(reactRoot, { recursive: true });
 await mkdir(path.join(outRoot, 'assets'), { recursive: true });
+await buildGraphicsPreviews({root,outRoot,channel,framework:'react',pages:graphics,styles:shellStyles});
 
 await build({
   stdin: { contents: playgroundStyles.map(id => '@import "@vyrnforge/web/styles/' + id + '.css";').join('\n'),
     resolveDir: root, loader: 'css', sourcefile: 'react-playground.css' },
   bundle: true, outfile: path.join(outRoot, 'assets/react-playground.css'), logLevel: 'silent',
 });
+await writeFile(path.join(outRoot, 'assets/react-app-shell-workspace.css'), navigationUnits.find(unit => unit.id === 'app-shell').examples.find(example => example.id === 'app-shell/adaptive-workspace').styleSource);
 await build({
   entryPoints: [path.join(root, 'apps/docs/react-hydrate.mjs')],
   bundle: true, platform: 'browser', format: 'esm', target: 'es2022',
@@ -782,7 +795,8 @@ for (const example of [...badgeExamples, ...chipExamples, ...loading.examples, .
     styles + '<link rel="stylesheet" href="' +
     escapeHtml(relative(dir, 'assets/' + asset + '.css')) + '">' +
     '<style>body{margin:0;padding:1rem;min-width:0;overflow-wrap:anywhere}' +
-    '#root{min-width:0}' + (component === 'chip' && slug !== 'playground' ? 'body{box-sizing:border-box;min-height:100vh;display:grid;align-items:center}#root{width:100%}' : '') + '</style></head><body><div id="root"></div><script src="' +
+    '#root{min-width:0}' + (component === 'chip' && slug !== 'playground' ? 'body{box-sizing:border-box;min-height:100vh;display:grid;align-items:center}#root{width:100%}' : '') +
+    (component === 'app-shell' && slug === 'adaptive-workspace' ? '@media(max-width:24rem){body{padding:0}}' : '') + '</style></head><body><div id="root"></div><script src="' +
     escapeHtml(relative(dir, 'assets/' + asset + '.js')) + '"></script></body></html>');
 }
 
@@ -929,6 +943,7 @@ for (const entry of [...toggleExamples, ...toggleGroup.examples, ...buttonGroup.
 
 const pageViews = [
   { route: '', view: 'home', title: 'React overview', description: 'VyrnForge React documentation pilot' },
+  ...graphics.map(page=>({route:page.route,view:'graphics:'+page.id,title:page.title+' — React',description:page.intro})),
   { route: 'foundations/tokens/', view: 'tokens', title: 'React design tokens',
     description: 'Shared semantic tokens, color roles and foundation scales in React' },
   { route: 'foundations/themes/', view: 'themes', title: 'React theming',
@@ -1130,6 +1145,7 @@ for (const page of pageViews) {
     divider: page.view === 'divider' || page.view === 'divider-api' ? dividerData : null,
     overlayGuide: page.view === 'overlay' ? overlayGuide : null,
     motionGuide: page.view === 'motion' ? motionGuide : null,
+    graphicsPage: graphics.find(item=>page.view==='graphics:'+item.id)??null,
     requestedTopic: page.requestedTopic ?? null };
   const initialHtml = renderToString(createElement(ReactReferencePage, props));
   const serialized = JSON.stringify(props).replaceAll('<', '\\u003c');
@@ -1137,7 +1153,8 @@ for (const page of pageViews) {
     ...(['color', 'builder'].includes(page.view) ? themeStudioStyles : []),
     ...(page.view === 'icon-library' ? iconExplorerStyles : []),
     ...(page.view === 'overlay' ? overlayStyles : []),
-    ...(page.view === 'motion' ? motionStyles : [])]
+    ...(page.view === 'motion' ? motionStyles : []),
+    ...(page.view === 'app-shell' ? ['/assets/react-app-shell-workspace.css'] : [])]
     .map((asset) => '  <link rel="stylesheet" href="' +
       escapeHtml(relative(dir, asset)) + '">').join('\n');
   const pageHtml = '<!doctype html><html lang="en" data-vf-theme="light" data-vf-density="comfortable"><head>' +
@@ -1161,6 +1178,7 @@ await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
   channel, framework: 'react', status: 'button-layout-typography-icon-image-divider-avatar-badge-list-chip-loading-backdrop-status-alert-feedback-pilot',
   source: 'Product Graph public React surface',
   routes: pageViews.map(({ route, view }) => ({ route, view })),
+  graphics: graphics.map(({id,route,title,version,live})=>({id,route,title,version,live,private:true})),
   utilities: [
     { id: 'overlay', route: 'utilities/overlay/',
       source: 'documentation/utilities/overlay.md', publicComponents: overlayComponentIds },

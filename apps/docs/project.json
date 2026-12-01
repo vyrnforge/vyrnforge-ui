@@ -13,7 +13,14 @@
       "{workspaceRoot}/tooling/docs/**/*.mjs",
       "{workspaceRoot}/product/components/**/docs/**/*",
       "{workspaceRoot}/product/components/**/examples/**/*",
-      "{workspaceRoot}/product/components/**/accessibility.json"
+      "{workspaceRoot}/product/components/**/accessibility.json",
+      "{workspaceRoot}/packages/graphics/src/**/*",
+      "{workspaceRoot}/packages/graphics/package.json",
+      "{workspaceRoot}/packages/graphics/build.mjs",
+      "{workspaceRoot}/packages/graphics/tsconfig.build.json",
+      {
+        "env": "VYRNFORGE_PRIVATE_GRAPHICS_PREVIEW"
+      }
     ]
   },
   "implicitDependencies": [

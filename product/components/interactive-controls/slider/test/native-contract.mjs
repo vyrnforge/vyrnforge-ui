@@ -5,6 +5,15 @@ export default {
   webConnector: 'connectSlider', webConnectorOptions: { marks, tooltip: { display: 'always', arrow: true } },
   angular: '<label for="control">Value</label><span data-vf-slider-presentation><input id="control" name="control" vfSlider value="50" min="0" max="100" step="5" [marks]="[{value: 0, label: \'0\'}, {value: 50, label: \'50\'}, {value: 100, label: \'100\'}]" [tooltip]="{display: \'always\', arrow: true}"></span>',
   props: { name: 'control', defaultValue: 50, min: 0, max: 100, step: 5, marks, tooltip: { display: 'always', arrow: true } }, semantics: { tag: 'INPUT', type: 'range' },
+  async assertFocusPaint({ page, control, expectOutline, expect }) {
+    // Enhanced Slider paints its ordinary focus halo on a native thumb pseudo-element.
+    // CSSOM does not expose that paint consistently across engines. Verify the actual
+    // visible native control outline in forced colors instead of a transparent outline.
+    await expect(control).toHaveAttribute('data-vf-slider-enhanced', '');
+    await page.emulateMedia({ forcedColors: 'active' });
+    await expectOutline(control, 'Highlight');
+    await page.emulateMedia({ forcedColors: 'none' });
+  },
   async assertBrowser({ page, control, expect }) {
     await expect(control).toHaveAttribute('data-vf-slider-enhanced', '');
     await control.focus();

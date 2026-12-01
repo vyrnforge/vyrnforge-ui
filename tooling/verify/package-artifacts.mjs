@@ -8,6 +8,7 @@ import { packageDefinition, publicPackageNames } from './public-package-model.mj
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const outputRoot = path.join(root, 'tmp/package-validation');
 const tarballRoot = path.join(outputRoot, 'tarballs');
+const privateCandidateVerifiers = Object.freeze({ graphics: 'packages/graphics/tests/verify-candidate.mjs' });
 const rootManifest = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
 
 function run(command, args, options = {}) {
@@ -28,7 +29,7 @@ function requestedPackageNames() {
   const raw = arg('--packages') ?? process.env.VF_PACKAGE_SCOPE ?? '';
   if (!raw.trim()) return [...publicPackageNames];
   const selected = [...new Set(raw.split(',').map((value) => value.trim()).filter(Boolean))].sort();
-  const unknown = selected.filter((name) => !publicPackageNames.includes(name));
+  const unknown = selected.filter((name) => !publicPackageNames.includes(name) && !Object.hasOwn(privateCandidateVerifiers, name));
   if (unknown.length) throw new Error(`Unknown packed-package scope: ${unknown.join(', ')}`);
   return selected;
 }
@@ -115,7 +116,16 @@ function releaseManifest(manifest) {
 }
 
 const requestedPackages = requestedPackageNames();
-const validationPackages = packageDependencyClosure(requestedPackages);
+// Private candidates have real package-owned verification, never a public release closure.
+const privateCandidates = requestedPackages.filter((name) => Object.hasOwn(privateCandidateVerifiers, name));
+for (const name of privateCandidates) {
+  run(process.execPath, [privateCandidateVerifiers[name]]);
+}
+const validationPackages = packageDependencyClosure(requestedPackages.filter((name) => publicPackageNames.includes(name)));
+if (validationPackages.length === 0) {
+  console.log(`Validated private candidate packages: ${privateCandidates.join(', ')}. Public package topology unchanged.`);
+  process.exit(0);
+}
 
 rmSync(outputRoot, { recursive: true, force: true });
 mkdirSync(tarballRoot, { recursive: true });

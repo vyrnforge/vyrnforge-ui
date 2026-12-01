@@ -50,24 +50,28 @@ if (!impact.repositoryWide || !impact.semanticEvidence.includes('package-artifac
   throw new Error('semantic impact classification must retain repository-wide package and browser evidence');
 }
 
-async function collectBrowserSpecs(directory) {
+async function collectBrowserSpecs(directory, include = (target) => /\.spec\.mjs$/.test(target) && target.includes(`${path.sep}test${path.sep}browser${path.sep}tests${path.sep}`)) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];
   for (const entry of entries) {
     const target = path.join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...await collectBrowserSpecs(target));
-    else if (entry.isFile() && /\.spec\.mjs$/.test(entry.name) && target.includes(`${path.sep}test${path.sep}browser${path.sep}tests${path.sep}`)) files.push(target);
+    if (entry.isDirectory()) files.push(...await collectBrowserSpecs(target, include));
+    else if (entry.isFile() && include(target)) files.push(target);
   }
   return files;
 }
 
 const legacyAxePatterns = [
   /axeCore\.source/,
-  /globalThis\.axe(?:\.|\b)/,
+  /(?:globalThis|window)\.axe(?:\.|\b)/,
   /page\.addScriptTag\(\{\s*content:\s*axeCore/,
 ];
 const legacyAxeFiles = [];
-for (const file of await collectBrowserSpecs('product')) {
+for (const file of [
+  ...await collectBrowserSpecs('product'),
+  ...await collectBrowserSpecs('product/_test-support', (file) => file.endsWith('.mjs')),
+  ...await collectBrowserSpecs('apps/docs/test/browser', (file) => file.endsWith('.mjs')),
+]) {
   const source = await readFile(file, 'utf8');
   if (legacyAxePatterns.some((pattern) => pattern.test(source))) legacyAxeFiles.push(file.split(path.sep).join('/'));
 }

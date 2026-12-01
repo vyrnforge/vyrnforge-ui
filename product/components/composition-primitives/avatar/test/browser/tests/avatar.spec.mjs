@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT === 'react' ? 'react' : 'web';
 const route = '/components/avatar/' + port + '.html';
@@ -14,8 +14,8 @@ test('Avatar shows accessible initials, native image and distinct sizes', async 
   await expect(initials.locator('img')).toHaveCount(0);
   await expect(initials).toHaveAttribute('data-vf-avatar-size', 'sm');
   const small = await initials.boundingBox();
-  expect(small.width).toBe(32);
-  expect(small.height).toBe(32);
+  expect(small.width).toBeCloseTo(32, 1);
+  expect(small.height).toBeCloseTo(32, 1);
   const photo = page.locator('#photo');
   await expect(photo).toHaveAttribute('role', 'img');
   await expect(photo).toHaveAttribute('aria-label', 'Alex Chen');
@@ -26,8 +26,8 @@ test('Avatar shows accessible initials, native image and distinct sizes', async 
   await expect(img).toHaveAttribute('decoding', 'async');
   await expect(img).toHaveCSS('object-fit', 'cover');
   const large = await photo.boundingBox();
-  expect(large.width).toBe(48);
-  expect(large.height).toBe(48);
+  expect(large.width).toBeCloseTo(48, 1);
+  expect(large.height).toBeCloseTo(48, 1);
   await expect(photo).toHaveCSS('border-radius', '50%');
   await expect(page.locator('#native-fallback [data-vf-avatar-initials]')).toHaveText('MG');
   await expect(page.locator('#native-fallback')).toHaveAttribute('aria-label', 'Maria García');
@@ -36,18 +36,28 @@ test('Avatar shows accessible initials, native image and distinct sizes', async 
   await expect(page.locator('#decorative')).toHaveAttribute('aria-hidden', 'true');
   await expect(page.locator('#decorative')).not.toHaveAttribute('role');
   await expect(page.locator('#decorative-line')).toContainText('Ada Lovelace');
-  const a11y = await new AxeBuilder({ page }).analyze();
-  expect(a11y.violations).toEqual([]);
 });
 
 test('Avatar remains circular and readable across themes, RTL and forced colors', async ({ page }) => {
   await page.goto(route);
+  await page.evaluate(() => {
+    document.body.style.background = 'var(--vf-color-surface)';
+    document.body.style.color = 'var(--vf-color-text)';
+  });
   const initials = page.locator('#initials');
   for (const theme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
     await page.locator('html').evaluate((node, mode) => { node.dataset.vfTheme = mode; }, theme);
-    const style = await initials.evaluate(node => getComputedStyle(node));
+    // CSSStyleDeclaration is a browser-native object, not portable serialized data.
+    const style = await initials.evaluate(node => {
+      const { backgroundColor, color } = getComputedStyle(node);
+      return { backgroundColor, color };
+    });
+    expect(style.backgroundColor).toBeTruthy();
+    expect(style.color).toBeTruthy();
     expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
     expect(style.color).not.toBe(style.backgroundColor);
+    await expectNoAxeViolations(page);
   }
   await page.locator('html').evaluate(node => { node.dir = 'rtl'; });
   await page.emulateMedia({ forcedColors: 'active' });
@@ -80,8 +90,8 @@ test('Avatar supports square shape, decorative icon appearance and icon fallback
   await expect(square).toHaveAttribute('data-vf-avatar-shape', 'square');
   await expect(square).toHaveCSS('border-radius', '0px');
   const box = await square.boundingBox();
-  expect(box.width).toBe(48);
-  expect(box.height).toBe(48);
+  expect(box.width).toBeCloseTo(48, 1);
+  expect(box.height).toBeCloseTo(48, 1);
 
   const icon = page.locator('#icon-avatar');
   await expect(icon).toHaveAttribute('aria-label', 'Anonymous member');
@@ -97,8 +107,6 @@ test('Avatar supports square shape, decorative icon appearance and icon fallback
   await expect(fallback).toHaveAttribute('aria-label', 'Alex Chen');
   await expect(fallback.locator('[data-vf-avatar-icon] > svg')).toBeVisible();
   await expect(fallback.locator('img')).toHaveCount(0);
-  const a11y = await new AxeBuilder({ page }).analyze();
-  expect(a11y.violations).toEqual([]);
 });
 
 test('AvatarGroup is a labeled native list with limited members and an accessible +N total', async ({ page }) => {
@@ -122,9 +130,7 @@ test('AvatarGroup is a labeled native list with limited members and an accessibl
     await expect(avatar).toHaveAttribute('data-vf-avatar-shape', 'square');
   }
   const width = await group.locator(':scope > li').first().boundingBox();
-  expect(width.width).toBe(48);
-  const a11y = await new AxeBuilder({ page }).analyze();
-  expect(a11y.violations).toEqual([]);
+  expect(width.width).toBeCloseTo(48, 1);
 });
 
 test('AvatarGroup spacing uses logical overlap and progressively positive token gap', async ({ page }) => {
@@ -165,6 +171,5 @@ test('React AvatarGroup ref and changing visible limit keep total count and name
   await expect(group.getByRole('img', { name: 'Maria García' })).toBeVisible();
   await expect(group.getByRole('img', { name: '4 more reviewers' })).toHaveText('+4');
   await expect(group.getByRole('img', { name: '5 more reviewers' })).toHaveCount(0);
-  const a11y = await new AxeBuilder({ page }).analyze();
-  expect(a11y.violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });

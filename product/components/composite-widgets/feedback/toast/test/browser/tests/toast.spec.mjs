@@ -28,10 +28,14 @@ test('uses polite real output with authored English and localized naming', async
   expect((await expectNoAxeViolations(page)).violations).toEqual([]);
 });
 
-test('public Toast CSS resolves the canonical surface and border in light and dark themes', async ({ page }) => {
+test('public Toast CSS preserves surface, token rhythm, elevation, close focus and forced-colors boundaries', async ({
+  page,
+}) => {
   test.skip(port !== 'web', 'Public CSS resolution evidence is owned by the Web lane.');
   await page.goto('/components/toast/web.html');
+  const viewport = page.locator('#viewport');
   const toast = page.locator('#controlled-toast');
+  const close = page.locator('#controlled-close');
   const colorsByTheme = {
     light: { surface: 'rgb(255, 255, 255)', border: 'rgb(212, 212, 216)' },
     dark: { surface: 'rgb(24, 24, 27)', border: 'rgb(63, 63, 70)' },
@@ -42,6 +46,45 @@ test('public Toast CSS resolves the canonical surface and border in light and da
     await expect(toast).toHaveCSS('background-color', colorsByTheme[theme].surface);
     await expect(toast).toHaveCSS('border-top-color', colorsByTheme[theme].border);
   }
+
+  await expect(viewport).toHaveCSS('gap', '8px');
+  await expect(viewport).toHaveCSS('right', '16px');
+  await expect(viewport).toHaveCSS('bottom', '16px');
+  await expect(viewport).toHaveCSS('z-index', 'auto');
+  await expect(toast).toHaveCSS('row-gap', '4px');
+  await expect(toast).toHaveCSS('column-gap', '16px');
+  await expect(toast).toHaveCSS('padding-left', '16px');
+  await expect(toast).not.toHaveCSS('box-shadow', 'none');
+
+  const bounds = await close.boundingBox();
+  expect(bounds?.width).toBeGreaterThanOrEqual(24);
+  expect(bounds?.height).toBeGreaterThanOrEqual(24);
+  // Reach the close button through the actual native keyboard sequence.
+  await page.locator('#teardown-toggle').focus();
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await expect(close).toHaveCSS('outline-style', 'solid');
+
+  await viewport.evaluate((element) => {
+    element.style.setProperty('--vf-space-xs', '6px');
+    element.style.setProperty('--vf-space-sm', '10px');
+    element.style.setProperty('--vf-space-md', '20px');
+    element.style.setProperty('--vf-shadow-md', '0 0 0 7px rgb(1 2 3)');
+  });
+  await expect(viewport).toHaveCSS('gap', '10px');
+  await expect(viewport).toHaveCSS('right', '20px');
+  await expect(toast).toHaveCSS('row-gap', '6px');
+  await expect(toast).toHaveCSS('column-gap', '20px');
+  await expect(toast).toHaveCSS('padding-left', '20px');
+  await expect(toast).toHaveCSS('box-shadow', 'rgb(1, 2, 3) 0px 0px 0px 7px');
+
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(toast).toBeVisible();
+  await expect(toast).toHaveCSS('border-top-width', '1px');
+  await expect(toast).toHaveCSS('padding-left', '20px');
+  await expect(toast).toHaveCSS('box-shadow', 'none');
+  await expect(close).toBeFocused();
+  await expect(close).toHaveCSS('outline-style', 'solid');
 });
 
 test('controlled close is intent until the owner commits it', async ({ page }) => {

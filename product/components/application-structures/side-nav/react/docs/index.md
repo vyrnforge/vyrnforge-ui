@@ -42,3 +42,28 @@ import { SideNavBranch, SideNavBranchTrigger, SideNavBranchContent, SideNavList,
   </SideNavBranchContent>
 </SideNavBranch>
 ```
+
+## Bottom navigation
+
+Set layout="bottom" on the existing SideNav root for a flat primary destination bar. Pass decorative leading artwork and visible labels. The native layout provides equal-width wrapping, stable block-start current indicators and safe-area padding. Bottom layout takes precedence over orientation and collapsed presentation; labels remain visible. Explicit layout="standard" clears the raw bottom hook; omitting layout preserves an authored data-vf-layout hook. Application layout owns positioning and route state. Choose bottom in the SideNav Playground or Bottom navigation in Theme Studio to preview the real public component.
+
+```tsx
+import { SideNav, SideNavList, SideNavItem, SideNavLink } from '@vyrnforge/react/side-nav';
+
+<SideNav aria-label="Primary destinations" layout="bottom">
+  <SideNavList>
+    <SideNavItem>
+      <SideNavLink href="/home" current>
+        Home
+      </SideNavLink>
+    </SideNavItem>
+    <SideNavItem>
+      <SideNavLink href="/account">Account</SideNavLink>
+    </SideNavItem>
+  </SideNavList>
+</SideNav>;
+```
+
+## Measured horizontal overflow
+
+The measured overflow example renders one authored destination data set into a visible prefix and an in-flow More disclosure. Use controlled SideNavBranch, SideNavBranchTrigger and SideNavBranchContent, with inert presentation copies for measurement and declarative destination groups. Reserve More only when needed and restore focus after a focused destination changes groups. Preserve native link behavior and consumer-owned current state. Add, remove and rename destinations through the application data set; the example measures each item's geometry again on edits. Decorative catalog icons and noninteractive supplementary text are supported; do not copy arbitrary stateful children into measurement rows. The application owns current and focus policy when a destination is deleted. The example owns resize observation and teardown; there is no new public overflow controller or router.

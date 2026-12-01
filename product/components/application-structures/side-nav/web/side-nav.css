@@ -183,13 +183,13 @@
 
   /* Explicit flat icon rail. Keep labels in the accessibility tree, and
      leave text-only, nested or supplementary-content links visibly named. */
-  :where([data-vf-side-nav][data-vf-collapsed="true"], vf-side-nav[data-vf-collapsed="true"])
+  :where([data-vf-side-nav][data-vf-collapsed="true"]:not([data-vf-layout="bottom"]), vf-side-nav[data-vf-collapsed="true"]:not([data-vf-layout="bottom"]))
     :where([data-vf-side-nav-link]:has(> [data-vf-side-nav-leading]):has(> [data-vf-side-nav-label]):not(:has(> [data-vf-side-nav-trailing])):not([data-vf-side-nav-list] [data-vf-side-nav-list] *)) {
     justify-content: center;
     padding-inline: var(--vf-space-xs);
   }
 
-  :where([data-vf-side-nav][data-vf-collapsed="true"], vf-side-nav[data-vf-collapsed="true"])
+  :where([data-vf-side-nav][data-vf-collapsed="true"]:not([data-vf-layout="bottom"]), vf-side-nav[data-vf-collapsed="true"]:not([data-vf-layout="bottom"]))
     :where([data-vf-side-nav-link]:has(> [data-vf-side-nav-leading]):has(> [data-vf-side-nav-label]):not(:has(> [data-vf-side-nav-trailing])):not([data-vf-side-nav-list] [data-vf-side-nav-list] *)) > :where([data-vf-side-nav-label]) {
     position: absolute;
     inline-size: 1px;
@@ -197,6 +197,54 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+
+  /* Flat bottom navigation is destination presentation, not fixed positioning
+     or a tablist. Wrap instead of truncating or dropping destinations. */
+  :where([data-vf-side-nav][data-vf-layout="bottom"], vf-side-nav[data-vf-layout="bottom"]) {
+    border-block-start: 1px solid var(--vf-color-border);
+    background: var(--vf-color-surface);
+    padding: var(--vf-space-2xs);
+    padding-block-end: max(var(--vf-space-2xs), env(safe-area-inset-bottom, 0px));
+  }
+
+  :where([data-vf-side-nav][data-vf-layout="bottom"], vf-side-nav[data-vf-layout="bottom"]) > :where([data-vf-side-nav-list]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr));
+    align-items: stretch;
+    gap: var(--vf-space-2xs);
+  }
+
+  :where([data-vf-side-nav][data-vf-layout="bottom"], vf-side-nav[data-vf-layout="bottom"]) > :where([data-vf-side-nav-list]) > :where([data-vf-side-nav-item]) > :where([data-vf-side-nav-link]) {
+    flex-direction: column;
+    /* Align artwork at the same block-start inset even when labels wrap. */
+    justify-content: flex-start;
+    gap: var(--vf-navigation-item-gap, var(--vf-space-2xs));
+    min-block-size: max(44px, var(--vf-navigation-item-height, var(--_vf-navigation-size)));
+    block-size: 100%;
+    padding-inline: var(--vf-navigation-item-padding-inline, var(--vf-space-2xs));
+    border-inline-start-width: 1px;
+    border-block-start-width: var(--vf-navigation-current-indicator-width, .1875rem);
+    text-align: center;
+  }
+
+  :where([data-vf-side-nav][data-vf-layout="bottom"], vf-side-nav[data-vf-layout="bottom"]) > :where([data-vf-side-nav-list]) > :where([data-vf-side-nav-item]) > :where([data-vf-side-nav-link]) > :where([data-vf-side-nav-label]) {
+    flex: none;
+    max-inline-size: 100%;
+  }
+
+  :where([data-vf-side-nav][data-vf-layout="bottom"], vf-side-nav[data-vf-layout="bottom"]) > :where([data-vf-side-nav-list]) > :where([data-vf-side-nav-item]) > :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
+    border-inline-start-color: transparent;
+    border-block-start-color: var(--vf-navigation-current-indicator-color, var(--vf-color-focus-ring));
+  }
+
+  :where([data-vf-side-nav][data-vf-layout="bottom"][data-vf-variant="outlined"], vf-side-nav[data-vf-layout="bottom"][data-vf-variant="outlined"]) > :where([data-vf-side-nav-list]) > :where([data-vf-side-nav-item]) > :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
+    border-color: var(--vf-navigation-current-indicator-color, var(--vf-color-focus-ring));
+  }
+
+  :where([data-vf-side-nav][data-vf-layout="bottom"][data-vf-variant="filled"], vf-side-nav[data-vf-layout="bottom"][data-vf-variant="filled"]) > :where([data-vf-side-nav-list]) > :where([data-vf-side-nav-item]) > :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
+    border-block-start-color: currentColor;
   }
 
   @media (forced-colors: active) {

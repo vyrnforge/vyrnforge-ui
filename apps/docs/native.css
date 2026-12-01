@@ -451,7 +451,7 @@
   .vf-docs-main h2,
   .vf-docs-main h3,
   .vf-docs-main p,
-  .vf-docs-main ul {
+  .vf-docs-main ul:not(:where([data-vf-side-nav-list])) {
     max-inline-size: 68ch;
   }
 
@@ -475,12 +475,14 @@
   }
 
   .vf-docs-main p,
-  .vf-docs-main li {
+  .vf-docs-main li:not(:where([data-vf-side-nav-item])) {
     color: var(--vf-color-text-muted);
     line-height: var(--vf-line-height-relaxed);
   }
 
-  .vf-docs-main li + li {
+  /* Prose rhythm must not become item geometry inside the public navigation.
+     SideNav owns its list gap, item alignment and line geometry in every demo. */
+  .vf-docs-main li + li:not(:where([data-vf-side-nav-item])) {
     margin-block-start: var(--vf-space-sm);
   }
 
@@ -855,6 +857,30 @@
     min-inline-size: 0;
   }
 
+  /* Layout guides need a real viewport canvas, not a tiny control specimen.
+     Keep section navigation available without sacrificing the preview width. */
+  .vf-docs-app-shell-guide-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'toc' 'article';
+    gap: var(--vf-space-lg);
+  }
+  .vf-docs-app-shell-guide-layout .vf-docs-toc-region {
+    position: static;
+    max-block-size: none;
+    overflow: visible;
+  }
+  .vf-docs-app-shell-guide-layout .vf-docs-toc {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  .vf-docs-app-shell-guide-layout .vf-docs-toc ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--vf-space-xs) var(--vf-space-lg);
+  }
+  [data-vf-docs-react-app-shell-example="app-shell/basic"] .vf-docs-react-example-frame {
+    block-size: 25rem;
+  }
   /* Compact specimens need less vertical chrome than the full configurator. */
   [data-vf-docs-react-chip] .vf-docs-react-example-frame[data-vf-docs-example-id] {
     min-block-size: 8rem;
@@ -1930,4 +1956,97 @@
   inline-size: 100%;
   max-inline-size: 24rem;
   min-inline-size: 0;
+}
+
+
+/* Component Studio pilot: only workspace geometry, no duplicate public control skins. */
+@layer vfdocs {
+  .vf-docs-studio-toolbar {
+    min-inline-size: 0;
+    padding: var(--vf-space-md);
+    border-block-end: 1px solid var(--vf-color-border);
+  }
+  [data-vf-docs-component-studio] .vf-docs-component-playground-preview { border-radius: 0; }
+  .vf-docs-studio-viewport {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    margin-inline: auto;
+    padding: var(--vf-space-sm);
+    background: var(--vf-color-surface);
+    color: var(--vf-color-text);
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-surface);
+  }
+  .vf-docs-studio-inspector { min-inline-size: 0; max-inline-size: 100%; }
+  .vf-docs-studio-tabs { flex-wrap: wrap; }
+  .vf-docs-studio-tabs > * { min-inline-size: 0; overflow-wrap: anywhere; }
+  .vf-docs-studio-inspector [data-vf-tabs-panel] { min-inline-size: 0; padding-block: var(--vf-space-sm); }
+  .vf-docs-studio-events {
+    min-inline-size: 0;
+    padding: var(--vf-space-md);
+    border-block-start: 1px solid var(--vf-color-border);
+    overflow-wrap: anywhere;
+  }
+  .vf-docs-studio-events > summary { cursor: pointer; }
+  .vf-docs-studio-events[open] > summary { margin-block-end: var(--vf-space-sm); }
+  @container (min-width: 58rem) {
+    [data-vf-docs-component-studio] .vf-docs-playground-workbench { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    [data-vf-docs-component-studio] .vf-docs-component-playground-preview { border-radius: 0; }
+  }
+}
+
+@layer vfdocs {
+  .vf-docs-studio-tabs > * { font-size: var(--vf-font-size-body-sm, 0.875rem); }
+  .vf-docs-studio-inspector .vf-docs-playground-options { border-block-start: 0; }
+  .vf-docs-studio-inspector .vf-docs-playground-options > legend { font-weight: 600; }
+  .vf-docs-studio-viewport { min-block-size: 8rem; display: grid; align-items: center; }
+  .vf-docs-studio-events [data-vf-button] { align-self: flex-start; }
+}
+
+/* Graphics evaluation: workspace first; reference and examples remain secondary. */
+.vf-docs-main > .vf-docs-graphics-guide { max-inline-size: 100%; min-inline-size: 0; }
+.vf-docs-graphics-guide .vf-docs-graphics-header { margin-block-end: 0; }
+.vf-docs-graphics-nav { border-block-end: 1px solid var(--vf-color-border); padding-block-end: var(--vf-space-sm); }
+.vf-docs-graphics-nav [aria-current="page"] { font-weight: var(--vf-font-weight-semibold); }
+.vf-docs-graphics-section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--vf-space-sm); }
+.vf-docs-graphics-section-head h2 { margin: 0; }
+.vf-docs-graphics-meta { display:block; color:var(--vf-color-text-muted); font-size:var(--vf-font-size-xs); }
+.vf-docs-graphics-frame { inline-size: 100%; display: block; background:var(--vf-color-surface-subtle); }
+.vf-docs-graphics-launch-grid, .vf-docs-graphics-lessons { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:var(--vf-space-md); min-inline-size:0; }
+.vf-docs-graphics-launch, .vf-docs-graphics-lesson, .vf-docs-graphics-setup { min-inline-size:0; border:1px solid var(--vf-color-border); border-radius:var(--vf-radius-surface); background:var(--vf-color-surface); padding:var(--vf-space-md); }
+.vf-docs-graphics-launch { display:grid; gap:var(--vf-space-md); color:var(--vf-color-text); text-decoration:none; }
+.vf-docs-graphics-launch svg { display:block; width:100%; height:auto; }
+.vf-docs-graphics-launch:hover { border-color:var(--vf-color-accent-background); }
+.vf-docs-graphics-launch:focus-visible, .vf-docs-graphics-guide summary:focus-visible { outline:2px solid var(--vf-color-focus-ring); outline-offset:3px; }
+.vf-docs-graphics-launch-action { display:block; font-weight:var(--vf-font-weight-semibold); margin-block-start:var(--vf-space-md); }
+.vf-docs-graphics-lesson h3, .vf-docs-graphics-launch h2 { margin:0 0 var(--vf-space-xs); }
+.vf-docs-graphics-guide summary { cursor:pointer; font-weight:var(--vf-font-weight-semibold); }
+.vf-docs-graphics-lesson details { margin-block-start:var(--vf-space-sm); }
+.vf-docs-graphics-lesson pre { overflow:auto; }
+
+/* Compact graphics heading leaves more room for the actual drawing surface. */
+.vf-docs-main .vf-docs-graphics-header { padding-block-end: var(--vf-space-sm); border-block-end:0; }
+.vf-docs-main .vf-docs-graphics-header h1 { font-size:clamp(var(--vf-font-size-2xl),4vw,var(--vf-font-size-3xl)); }
+.vf-docs-main .vf-docs-graphics-header .vf-docs-lede { margin-block:var(--vf-space-xs) 0; font-size:var(--vf-font-size-md); }
+.vf-docs-graphics-section-head { gap:var(--vf-space-xs); }
+.vf-docs-graphics-guide .vf-docs-graphics-frame { scroll-margin-block:var(--vf-space-sm); }
+
+@layer vfdocs {
+  /* Reusable large-composition Studio presentation: preview first, inspector below.
+     The standard controls, code, themes and event log are shared. */
+  [data-vf-docs-component-studio][data-vf-docs-playground-canvas-size="wide"] .vf-docs-playground-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-vf-docs-playground-canvas-size="wide"] .vf-docs-playground-configuration {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--vf-color-border);
+  }
+  [data-vf-docs-playground-canvas-size="wide"] :is(.vf-docs-playground-canvas,.vf-docs-studio-viewport,.vf-docs-component-playground-preview) {
+    padding-inline: 0;
+  }
+  [data-vf-docs-playground-canvas-size="wide"] .vf-docs-playground-source pre {
+    max-block-size: 26rem;
+    overflow: auto;
+  }
 }

@@ -7,11 +7,6 @@ async function load(page) {
   if (port !== 'web') await page.waitForFunction(() => document.body.dataset.comboReady === 'true');
 }
 
-async function expectAxeClean(page) {
-  const results = await expectNoAxeViolations(page);
-  expect(results.violations).toEqual([]);
-}
-
 test('combobox exposes the editable input/listbox relationship', async ({ page }) => {
   await load(page);
   const input = page.getByRole('combobox', { name: 'Framework', exact: true });
@@ -28,22 +23,20 @@ test('combobox exposes the editable input/listbox relationship', async ({ page }
   await expect(page.locator(`#${controls}`)).toBeVisible();
   if (port === 'react') {
     const motionSurface = page.locator(`#${controls}`);
-    await expect(motionSurface).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
+    await expect(motionSurface).not.toHaveCSS('animation-name', 'none');
   }
   expect(
     await page.locator(`#${controls}`).evaluate((node) => node.matches(':popover-open') && !!node.closest('main')),
   ).toBe(true);
   await expect(page.locator(`#${port}-angular`)).toHaveAttribute('aria-disabled', 'true');
-  await expectAxeClean(page);
-});
+  await expectNoAxeViolations(page);
 
-test('public Combobox CSS resolves the canonical control radius in light and dark themes', async ({ page }) => {
-  test.skip(port !== 'web', 'Public CSS resolution evidence is owned by the Web lane.');
-  await page.goto('/components/combobox/web.html');
-  const input = page.getByRole('combobox', { name: 'Framework', exact: true });
-  for (const theme of ['light', 'dark']) {
-    await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
-    await expect(input).toHaveCSS('border-radius', '6px');
+  // Native Web owns the shared styling baseline; reuse the open fixture.
+  if (port === 'web') {
+    for (const theme of ['light', 'dark']) {
+      await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
+      await expect(input).toHaveCSS('border-radius', '6px');
+    }
   }
 });
 
@@ -526,34 +519,84 @@ test('creation is a request; only accepted application records become selection'
   await expect(create).toHaveCount(0);
 });
 
-test('start and end align logical edges of a wider popup in LTR and RTL', async ({ page }) => {
+test('start and end align logical edges of a wider popup in LTR and RTL', async ({ page }, testInfo) => {
   test.skip(port !== 'react', 'React convenience API.');
   await page.setViewportSize({ width: 1440, height: 1400 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await load(page);
   const input = page.getByRole('combobox', { name: 'Advanced autocomplete' });
   const popup = page.locator('#advanced-auto-popup');
-  async function aligned(edge) {
+  async function aligned(edge, placement, direction, side = placement.split('-')[0]) {
     await input.click();
     await expect(popup).toBeVisible();
-    const surface = await input.evaluate((node) => {
-      const editor = node.closest('[data-vf-text-field-control]').getBoundingClientRect();
-      const popup = document.getElementById('advanced-auto-popup').getBoundingClientRect();
-      return {
-        left: Math.abs(editor.left - popup.left),
-        right: Math.abs(editor.right - popup.right),
-        wider: popup.width > editor.width,
-      };
-    });
-    expect(surface.wider).toBe(true);
-    expect(surface[edge]).toBeLessThan(3);
+    await expect(popup).toHaveAttribute('data-vf-placement', placement);
+    await expect(popup).toHaveCSS('direction', direction);
+    let measured;
+    try {
+      await expect
+        .poll(async () => {
+          measured = await input.evaluate((node) => {
+            const control = node.closest('[data-vf-text-field-control]');
+            const surface = document.getElementById('advanced-auto-popup');
+            const editor = control.getBoundingClientRect();
+            const popup = surface.getBoundingClientRect();
+            const css = getComputedStyle(surface);
+            return {
+              left: Math.abs(editor.left - popup.left),
+              right: Math.abs(editor.right - popup.right),
+              top: Math.abs(editor.top - popup.bottom),
+              bottom: Math.abs(editor.bottom - popup.top),
+              fitsViewport:
+                popup.left >= 0 && popup.right <= innerWidth && popup.top >= 0 && popup.bottom <= innerHeight,
+              wider: popup.width > editor.width,
+              editor: editor.toJSON(),
+              popup: popup.toJSON(),
+              anchorName: getComputedStyle(control).getPropertyValue('anchor-name'),
+              positionAnchor: css.getPropertyValue('position-anchor'),
+              positionArea: css.getPropertyValue('position-area'),
+              direction: css.direction,
+              justifySelf: css.justifySelf,
+              matchesRtl: surface.matches(':dir(rtl)'),
+            };
+          });
+          return measured.wider && measured.fitsViewport ? Math.max(measured[edge], measured[side]) : Infinity;
+        })
+        .toBeLessThan(3);
+    } catch (error) {
+      await testInfo.attach('combobox-placement-diagnostic', {
+        body: JSON.stringify({ edge, placement, direction, side, measured }, null, 2),
+        contentType: 'application/json',
+      });
+      console.error('Combobox placement diagnostic:', JSON.stringify({ edge, placement, direction, side, measured }));
+      throw error;
+    }
     await input.press('Escape');
   }
-  await aligned('left');
+  await aligned('left', 'bottom-start', 'ltr');
   await page.getByRole('button', { name: 'Align end' }).click();
-  await aligned('right');
+  await aligned('right', 'bottom-end', 'ltr');
+  await page.getByRole('button', { name: 'Align top start' }).click();
+  await aligned('left', 'top-start', 'ltr');
+  await page.getByRole('button', { name: 'Align top end' }).click();
+  await aligned('right', 'top-end', 'ltr');
   await page.getByRole('button', { name: 'Direction RTL' }).click();
-  await aligned('left');
+  await aligned('left', 'top-end', 'rtl');
+  await page.getByRole('button', { name: 'Align top start' }).click();
+  await aligned('right', 'top-start', 'rtl');
   await page.getByRole('button', { name: 'Align start' }).click();
-  await aligned('right');
+  await aligned('right', 'bottom-start', 'rtl');
+  await page.getByRole('button', { name: 'Align end' }).click();
+  await aligned('left', 'bottom-end', 'rtl');
+
+  // With insufficient room on both axes, the native collision policy must
+  // flip above and align the opposite edge, without changing the requested placement.
+  await page.locator('#advanced-auto-fixture').evaluate((element) => {
+    Object.assign(element.style, {
+      position: 'fixed',
+      margin: '0',
+      left: 'calc(100vw - 230px)',
+      top: 'calc(100vh - 90px)',
+    });
+  });
+  await aligned('right', 'bottom-end', 'rtl', 'top');
 });

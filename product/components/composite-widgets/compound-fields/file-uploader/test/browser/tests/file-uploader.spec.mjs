@@ -20,7 +20,7 @@ test('file uploader exposes selected files accessibly', async ({ page }) => {
     .locator('#input')
     .setInputFiles({ name: 'example.txt', mimeType: 'text/plain', buffer: Buffer.from('ok') });
   await expect(page.getByText('example.txt')).toBeVisible();
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('file uploader dropzone activates the native file input from Enter and Space', async ({ page }) => {
@@ -159,7 +159,7 @@ test.describe('STD-12 upload/import recovery workflow', () => {
       { id: 2, scope: ['failed-record', 'unknown-record'] },
     ]);
     await expect(page.getByText('records.csv')).toBeVisible();
-    expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+    await expectNoAxeViolations(page);
   });
 });
 

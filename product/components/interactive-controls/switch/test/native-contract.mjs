@@ -3,62 +3,68 @@ export default {
   markup: '<label for="control">Enabled</label><input id="control" name="enabled" type="checkbox" role="switch" data-vf-switch>',
   angular: '<label for="control">Enabled</label><input id="control" name="enabled" vfSwitch>', props: { name: 'enabled' }, hydrate: true, webConnector: 'connectSwitch', reducedMotion: true,
   semantics: { tag: 'INPUT', type: 'checkbox', role: 'switch' },
+  async assertFocusPaint({ control, expectOutline }) {
+    const track = control.locator('xpath=following-sibling::*[1][@data-vf-switch-track]');
+    await expectOutline(await track.count() ? track : control);
+  },
   async assertBrowser({ page, control, expect }) {
-    // Exercise the CSS-only enhanced native presentation through the same
-    // canonical Web stylesheet loaded by every existing native-control port.
-    await page.locator('#form').evaluate((form) => {
-      const host = document.createElement('span');
-      host.setAttribute('data-vf-switch-presentation', '');
-      host.setAttribute('data-vf-size', 'sm');
-      host.setAttribute('data-vf-shape', 'rounded');
-      host.setAttribute('data-vf-variant', 'outlined');
-      host.innerHTML = '<input id="enhanced-switch" name="enhanced" type="checkbox" role="switch" data-vf-switch aria-label="Enhanced setting"><span data-vf-switch-track aria-hidden="true"><span data-vf-switch-thumb><span data-vf-switch-checked><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor"/></svg></span><span data-vf-switch-unchecked><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor"/></svg></span></span><span data-vf-switch-track-artwork><span data-vf-switch-checked><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></span><span data-vf-switch-unchecked><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></span></span></span>';
-      form.append(host);
-    });
-    const enhanced = page.locator('#enhanced-switch');
-    const track = enhanced.locator('xpath=following-sibling::*');
-    const thumb = track.locator('[data-vf-switch-thumb]');
-    // Geometry follows shared density independently of the painted track.
-    const targetBox = await enhanced.boundingBox();
-    const trackBox = await track.boundingBox();
-    expect(targetBox?.height ?? 0).toBeGreaterThanOrEqual(24);
-    expect(targetBox?.height ?? 0).toBeGreaterThan(trackBox?.height ?? 0);
-    const assertArtworkCentered = async () => {
-      for (const slot of [thumb, track.locator('[data-vf-switch-track-artwork]')]) {
-        const icon = slot.locator('svg:visible');
-        await expect(icon).toHaveCount(1);
-        await expect.poll(async () => {
-          const b = await slot.boundingBox();
-          const i = await icon.boundingBox();
-          if (!b || !i) return Infinity;
-          return Math.max(Math.abs(b.x + b.width / 2 - i.x - i.width / 2), Math.abs(b.y + b.height / 2 - i.y - i.height / 2));
-        }).toBeLessThanOrEqual(0.5);
-      }
-    };
-    expect(await enhanced.isChecked()).toBe(false);
-    await assertArtworkCentered();
-    await enhanced.focus();
-    await enhanced.press('Space');
-    expect(await enhanced.isChecked()).toBe(true);
-    expect(await page.locator('#form').evaluate(form => new FormData(form).get('enhanced'))).toBe('on');
-    await expect.poll(() => thumb.evaluate(element => new DOMMatrix(getComputedStyle(element).transform).m41)).toBeGreaterThan(0);
-    await page.locator('html').evaluate(html => { html.dir = 'rtl'; });
-    await expect.poll(() => thumb.evaluate(element => new DOMMatrix(getComputedStyle(element).transform).m41)).toBeLessThan(0);
-    await assertArtworkCentered();
-    await page.locator('#form').evaluate(form => form.reset());
-    expect(await enhanced.isChecked()).toBe(false);
-    await page.locator('html').evaluate(html => { html.dir = 'ltr'; });
-    // Thumb is vertically centered even when a theme makes the track taller.
-    await enhanced.evaluate(input => {
-      const host = input.parentElement;
-      host.style.setProperty('--vf-switch-track-height', '40px');
-      host.style.setProperty('--vf-switch-thumb-size', '16px');
-    });
-    const tall = await track.boundingBox();
-    const dot = await thumb.boundingBox();
-    expect(Math.abs((tall.y + tall.height / 2) - (dot.y + dot.height / 2))).toBeLessThanOrEqual(1);
-    await assertArtworkCentered();
-    await enhanced.evaluate(input => input.parentElement.remove());
+    if ((process.env.VF_COMPONENT_PORT || 'web') === 'web') {
+      // The injected native markup exercises shared Web CSS, not framework rendering.
+      await page.locator('#form').evaluate((form) => {
+        const host = document.createElement('span');
+        host.setAttribute('data-vf-switch-presentation', '');
+        host.setAttribute('data-vf-size', 'sm');
+        host.setAttribute('data-vf-shape', 'rounded');
+        host.setAttribute('data-vf-variant', 'outlined');
+        host.innerHTML = '<input id="enhanced-switch" name="enhanced" type="checkbox" role="switch" data-vf-switch aria-label="Enhanced setting"><span data-vf-switch-track aria-hidden="true"><span data-vf-switch-thumb><span data-vf-switch-checked><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor"/></svg></span><span data-vf-switch-unchecked><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor"/></svg></span></span><span data-vf-switch-track-artwork><span data-vf-switch-checked><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></span><span data-vf-switch-unchecked><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></span></span></span>';
+        form.append(host);
+      });
+      const enhanced = page.locator('#enhanced-switch');
+      const track = enhanced.locator('xpath=following-sibling::*');
+      const thumb = track.locator('[data-vf-switch-thumb]');
+      // Geometry follows shared density independently of the painted track.
+      const targetBox = await enhanced.boundingBox();
+      const trackBox = await track.boundingBox();
+      expect(targetBox?.height ?? 0).toBeGreaterThanOrEqual(24);
+      expect(targetBox?.height ?? 0).toBeGreaterThan(trackBox?.height ?? 0);
+      const assertArtworkCentered = async () => {
+        for (const slot of [thumb, track.locator('[data-vf-switch-track-artwork]')]) {
+          const icon = slot.locator('svg:visible');
+          await expect(icon).toHaveCount(1);
+          await expect.poll(async () => {
+            const b = await slot.boundingBox();
+            const i = await icon.boundingBox();
+            if (!b || !i) return Infinity;
+            return Math.max(Math.abs(b.x + b.width / 2 - i.x - i.width / 2), Math.abs(b.y + b.height / 2 - i.y - i.height / 2));
+          }).toBeLessThanOrEqual(0.5);
+        }
+      };
+      expect(await enhanced.isChecked()).toBe(false);
+      await assertArtworkCentered();
+      await enhanced.focus();
+      await enhanced.press('Space');
+      expect(await enhanced.isChecked()).toBe(true);
+      expect(await page.locator('#form').evaluate(form => new FormData(form).get('enhanced'))).toBe('on');
+      await expect.poll(() => thumb.evaluate(element => new DOMMatrix(getComputedStyle(element).transform).m41)).toBeGreaterThan(0);
+      await page.locator('html').evaluate(html => { html.dir = 'rtl'; });
+      await expect.poll(() => thumb.evaluate(element => new DOMMatrix(getComputedStyle(element).transform).m41)).toBeLessThan(0);
+      await assertArtworkCentered();
+      await page.locator('#form').evaluate(form => form.reset());
+      expect(await enhanced.isChecked()).toBe(false);
+      await page.locator('html').evaluate(html => { html.dir = 'ltr'; });
+      // Thumb is vertically centered even when a theme makes the track taller.
+      await enhanced.evaluate(input => {
+        const host = input.parentElement;
+        host.style.setProperty('--vf-switch-track-height', '40px');
+        host.style.setProperty('--vf-switch-thumb-size', '16px');
+      });
+      const tall = await track.boundingBox();
+      const dot = await thumb.boundingBox();
+      expect(Math.abs((tall.y + tall.height / 2) - (dot.y + dot.height / 2))).toBeLessThanOrEqual(1);
+      await assertArtworkCentered();
+      await enhanced.evaluate(input => input.parentElement.remove());
+
+    }
 
     const box = await control.boundingBox();
     // Test lock without relying on aria-disabled's automation restrictions.

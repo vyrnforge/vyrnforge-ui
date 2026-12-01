@@ -22,15 +22,26 @@ function emitGithubOutputs(plan, outputPath) {
     components: scope.components.join(','),
   }));
   const lines = [
+    `config_formatting_required=${plan.selectors.configFormattingRequired}`,
+    `compatibility_required=${plan.selectors.compatibilityRequired}`,
+    `validation_reporting_required=${plan.selectors.validationReportingRequired}`,
+    `retention_required=${plan.selectors.retentionRequired}`,
     `components_required=${plan.selectors.componentsRequired}`,
+    `component_lint_only=${plan.selectors.componentLintOnly}`,
     `package_artifacts_required=${plan.selectors.packageArtifactsRequired}`,
     `package_artifact_packages=${plan.packageArtifactPackages.join(',')}`,
     `browser_required=${plan.selectors.browserRequired}`,
     `browser_ports=${JSON.stringify(plan.browserPorts)}`,
     `browser_scopes=${JSON.stringify(browserMatrix)}`,
     `docs_required=${plan.selectors.docsRequired}`,
+    `docs_browser_required=${plan.selectors.docsBrowserRequired}`,
+    `docs_browser_files=${JSON.stringify(plan.docsBrowserFiles)}`,
+    `docs_deploy_required=${plan.selectors.docsDeployRequired}`,
+    `graphics_candidate_required=${plan.selectors.graphicsCandidateRequired}`,
+    `graphics_preview_required=${plan.selectors.graphicsPreviewRequired}`,
     `release_required=${plan.selectors.releaseRequired}`,
     `repository_wide=${plan.repositoryWide}`,
+    `composite_formatting_required=${plan.selectors.compositeFormattingRequired}`,
   ];
   appendFileSync(outputPath, `${lines.join('\n')}\n`);
 }
@@ -39,6 +50,8 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const mode = arg('--mode') ?? 'local';
   if (!modes.has(mode)) throw new Error(`Unsupported --mode ${mode}`);
   const filesArg = arg('--files');
+  const forceBroad = hasArg('--force-broad');
+  if (forceBroad && mode !== 'main') throw new Error('--force-broad is reserved for main baseline recovery');
   let paths;
   if (filesArg !== undefined) {
     paths = filesArg.split(',').map((value) => value.trim()).filter(Boolean);
@@ -50,7 +63,9 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     paths = changedPathsFromGit(arg('--base'), arg('--head'));
   }
 
-  const plan = createSemanticImpact(paths, { mode });
+  const plan = createSemanticImpact(paths, { mode, forceBroad });
+  plan.baseRevision = forceBroad ? null : arg('--base') ?? null;
+  plan.headRevision = arg('--head') ?? null;
   const serialized = `${JSON.stringify(plan, null, 2)}\n`;
   const output = arg('--output');
   if (output) writeFileSync(output, serialized);
