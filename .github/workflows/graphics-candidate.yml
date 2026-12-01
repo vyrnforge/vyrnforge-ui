@@ -67,4 +67,6 @@ jobs:
         env:
           VF_PLAYWRIGHT_READY: '1'
           VF_DOCS_BROWSER_FILES: '["apps/docs/test/browser/graphics-docs.spec.mjs"]'
-        run: node apps/docs/run-browser.mjs chromium
+        run: |
+          test -f apps/docs/test/browser/graphics-docs.spec.mjs
+          node apps/docs/run-browser.mjs chromium

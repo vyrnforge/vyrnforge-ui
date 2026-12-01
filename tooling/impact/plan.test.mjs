@@ -406,7 +406,7 @@ test('graphics candidate and private documentation preview are independently sel
   assert.equal(candidateTest.selectors.graphicsCandidateRequired, true);
   assert.equal(candidateTest.selectors.graphicsPreviewRequired, false);
   assert.equal(candidateTest.selectors.docsRequired, false);
-  for (const path of ['documentation/graphics/guides.json', 'apps/docs/graphics-content.mjs', 'apps/docs/test/browser/graphics-docs.spec.mjs', 'apps/docs/native.css', 'product/components/interactive-controls/button/react/index.ts']) {
+  for (const path of ['documentation/graphics/guides.json', 'apps/docs/graphics-content.mjs', 'apps/docs/test/browser/graphics-docs.spec.mjs', 'apps/docs/test/browser/shared-helper.mjs', 'apps/docs/native.css', 'product/components/interactive-controls/button/react/index.ts']) {
     const plan = createSemanticImpact([path]);
     assert.equal(plan.selectors.graphicsCandidateRequired, false, path);
     assert.equal(plan.selectors.graphicsPreviewRequired, true, path);

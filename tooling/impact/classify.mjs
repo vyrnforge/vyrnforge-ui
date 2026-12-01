@@ -340,7 +340,7 @@ function finishImpact(paths, mode, discovery, state) {
     graphicsDocsInput(file) || file === '.github/workflows/graphics-candidate.yml' ||
     file.startsWith('documentation/graphics/') ||
     file === 'apps/docs/test/browser/graphics-docs.spec.mjs' ||
-    (file.startsWith('apps/docs/') && !file.startsWith('apps/docs/test/') && !file.endsWith('.md'))) ||
+    (file.startsWith('apps/docs/') && !docsBrowserSpec.test(file) && !docsSourceTest.test(file) && !file.endsWith('.md'))) ||
     (docsRequired && [...state.packages].some((name) => docsPackageDependencies.has(name))));
   const semanticEvidence = ordered(state.evidence, evidenceOrder);
   const browserPorts = ordered(state.browserPorts, preferredPortOrder);
