@@ -1979,3 +1979,31 @@
   .vf-docs-studio-viewport { min-block-size: 8rem; display: grid; align-items: center; }
   .vf-docs-studio-events [data-vf-button] { align-self: flex-start; }
 }
+
+/* Graphics evaluation: workspace first; reference and examples remain secondary. */
+.vf-docs-main > .vf-docs-graphics-guide { max-inline-size: 100%; min-inline-size: 0; }
+.vf-docs-graphics-guide .vf-docs-graphics-header { margin-block-end: 0; }
+.vf-docs-graphics-nav { border-block-end: 1px solid var(--vf-color-border); padding-block-end: var(--vf-space-sm); }
+.vf-docs-graphics-nav [aria-current="page"] { font-weight: var(--vf-font-weight-semibold); }
+.vf-docs-graphics-section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--vf-space-sm); }
+.vf-docs-graphics-section-head h2 { margin: 0; }
+.vf-docs-graphics-meta { display:block; color:var(--vf-color-text-muted); font-size:var(--vf-font-size-xs); }
+.vf-docs-graphics-frame { inline-size: 100%; display: block; background:var(--vf-color-surface-subtle); }
+.vf-docs-graphics-launch-grid, .vf-docs-graphics-lessons { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:var(--vf-space-md); min-inline-size:0; }
+.vf-docs-graphics-launch, .vf-docs-graphics-lesson, .vf-docs-graphics-setup { min-inline-size:0; border:1px solid var(--vf-color-border); border-radius:var(--vf-radius-surface); background:var(--vf-color-surface); padding:var(--vf-space-md); }
+.vf-docs-graphics-launch { display:grid; gap:var(--vf-space-md); color:var(--vf-color-text); text-decoration:none; }
+.vf-docs-graphics-launch svg { display:block; width:100%; height:auto; }
+.vf-docs-graphics-launch:hover { border-color:var(--vf-color-accent-background); }
+.vf-docs-graphics-launch:focus-visible, .vf-docs-graphics-guide summary:focus-visible { outline:2px solid var(--vf-color-focus-ring); outline-offset:3px; }
+.vf-docs-graphics-launch-action { display:block; font-weight:var(--vf-font-weight-semibold); margin-block-start:var(--vf-space-md); }
+.vf-docs-graphics-lesson h3, .vf-docs-graphics-launch h2 { margin:0 0 var(--vf-space-xs); }
+.vf-docs-graphics-guide summary { cursor:pointer; font-weight:var(--vf-font-weight-semibold); }
+.vf-docs-graphics-lesson details { margin-block-start:var(--vf-space-sm); }
+.vf-docs-graphics-lesson pre { overflow:auto; }
+
+/* Compact graphics heading leaves more room for the actual drawing surface. */
+.vf-docs-main .vf-docs-graphics-header { padding-block-end: var(--vf-space-sm); border-block-end:0; }
+.vf-docs-main .vf-docs-graphics-header h1 { font-size:clamp(var(--vf-font-size-2xl),4vw,var(--vf-font-size-3xl)); }
+.vf-docs-main .vf-docs-graphics-header .vf-docs-lede { margin-block:var(--vf-space-xs) 0; font-size:var(--vf-font-size-md); }
+.vf-docs-graphics-section-head { gap:var(--vf-space-xs); }
+.vf-docs-graphics-guide .vf-docs-graphics-frame { scroll-margin-block:var(--vf-space-sm); }
