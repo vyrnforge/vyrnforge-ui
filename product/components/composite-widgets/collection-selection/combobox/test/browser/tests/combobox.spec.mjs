@@ -526,7 +526,7 @@ test('start and end align logical edges of a wider popup in LTR and RTL', async 
   await load(page);
   const input = page.getByRole('combobox', { name: 'Advanced autocomplete' });
   const popup = page.locator('#advanced-auto-popup');
-  async function aligned(edge, placement, direction) {
+  async function aligned(edge, placement, direction, side = placement.split('-')[0]) {
     await input.click();
     await expect(popup).toBeVisible();
     await expect(popup).toHaveAttribute('data-vf-placement', placement);
@@ -544,6 +544,10 @@ test('start and end align logical edges of a wider popup in LTR and RTL', async 
             return {
               left: Math.abs(editor.left - popup.left),
               right: Math.abs(editor.right - popup.right),
+              top: Math.abs(editor.top - popup.bottom),
+              bottom: Math.abs(editor.bottom - popup.top),
+              fitsViewport:
+                popup.left >= 0 && popup.right <= innerWidth && popup.top >= 0 && popup.bottom <= innerHeight,
               wider: popup.width > editor.width,
               editor: editor.toJSON(),
               popup: popup.toJSON(),
@@ -555,15 +559,15 @@ test('start and end align logical edges of a wider popup in LTR and RTL', async 
               matchesRtl: surface.matches(':dir(rtl)'),
             };
           });
-          return measured.wider ? measured[edge] : Infinity;
+          return measured.wider && measured.fitsViewport ? Math.max(measured[edge], measured[side]) : Infinity;
         })
         .toBeLessThan(3);
     } catch (error) {
       await testInfo.attach('combobox-placement-diagnostic', {
-        body: JSON.stringify({ edge, placement, direction, measured }, null, 2),
+        body: JSON.stringify({ edge, placement, direction, side, measured }, null, 2),
         contentType: 'application/json',
       });
-      console.error('Combobox placement diagnostic:', JSON.stringify({ edge, placement, direction, measured }));
+      console.error('Combobox placement diagnostic:', JSON.stringify({ edge, placement, direction, side, measured }));
       throw error;
     }
     await input.press('Escape');
@@ -571,8 +575,28 @@ test('start and end align logical edges of a wider popup in LTR and RTL', async 
   await aligned('left', 'bottom-start', 'ltr');
   await page.getByRole('button', { name: 'Align end' }).click();
   await aligned('right', 'bottom-end', 'ltr');
+  await page.getByRole('button', { name: 'Align top start' }).click();
+  await aligned('left', 'top-start', 'ltr');
+  await page.getByRole('button', { name: 'Align top end' }).click();
+  await aligned('right', 'top-end', 'ltr');
   await page.getByRole('button', { name: 'Direction RTL' }).click();
-  await aligned('left', 'bottom-end', 'rtl');
+  await aligned('left', 'top-end', 'rtl');
+  await page.getByRole('button', { name: 'Align top start' }).click();
+  await aligned('right', 'top-start', 'rtl');
   await page.getByRole('button', { name: 'Align start' }).click();
   await aligned('right', 'bottom-start', 'rtl');
+  await page.getByRole('button', { name: 'Align end' }).click();
+  await aligned('left', 'bottom-end', 'rtl');
+
+  // With insufficient room on both axes, the native collision policy must
+  // flip above and align the opposite edge, without changing the requested placement.
+  await page.locator('#advanced-auto-fixture').evaluate((element) => {
+    Object.assign(element.style, {
+      position: 'fixed',
+      margin: '0',
+      left: 'calc(100vw - 230px)',
+      top: 'calc(100vh - 90px)',
+    });
+  });
+  await aligned('right', 'bottom-end', 'rtl', 'top');
 });
