@@ -1,12 +1,6 @@
 import { test } from 'vitest';
-import assert from 'node:assert/strict';
+import { assertNativeControlSsrMarkup } from './native-control-ssr-markup.mjs';
 import { loadNativeControlContract } from './native-control-contract.mjs';
-
-function assertMarkup(html, contract) {
-  assert.match(html, new RegExp(`<${contract.semantics.tag.toLowerCase()}(?:\\s|>)`));
-  if (contract.semantics.type) assert.match(html, new RegExp(`type=(?:"|')${contract.semantics.type}(?:"|')`));
-  if (contract.semantics.role) assert.match(html, new RegExp(`role=(?:"|')${contract.semantics.role}(?:"|')`));
-}
 
 function reactControl(createElement, Component, contract) {
   const props = { id: 'control', ...(contract.props ?? {}) };
@@ -26,7 +20,7 @@ export async function registerReactNativeControlSsrTest(componentId) {
     const { renderToStaticMarkup } = await import('react-dom/server');
     const module = await import(`@vyrnforge/react/${componentId}`);
     const html = renderToStaticMarkup(reactControl(createElement, module[contract.exportName], contract));
-    assertMarkup(html, contract);
+    assertNativeControlSsrMarkup(html, contract);
   });
 }
 
@@ -42,7 +36,7 @@ export async function registerVueNativeControlSsrTest(componentId) {
       ? h(Component, props, () => [h('option', { value: 'one' }, 'One'), h('option', { value: 'two' }, 'Two')])
       : h(Component, props, contract.content === undefined ? undefined : () => contract.content) });
     const html = await renderToString(app);
-    assertMarkup(html, contract);
+    assertNativeControlSsrMarkup(html, contract);
   });
 }
 
@@ -58,6 +52,6 @@ export async function registerAngularNativeControlSsrTest(componentId) {
     class App {}
     Component({ selector: 'vf-native-control-ssr-test', standalone: true, imports: [DirectiveClass], template: contract.angular })(App);
     const html = await renderApplication((context) => bootstrapApplication(App, { providers: [provideZonelessChangeDetection()] }, context), { document: '<!doctype html><html><body><vf-native-control-ssr-test></vf-native-control-ssr-test></body></html>' });
-    assertMarkup(html, contract);
+    assertNativeControlSsrMarkup(html, contract);
   });
 }
