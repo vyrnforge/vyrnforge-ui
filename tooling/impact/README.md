@@ -32,8 +32,7 @@ do not select component unit/lint/browser evidence by themselves. Pages
 validation still runs docs lint/test/build and its own browser evidence;
 builds of its real package dependencies remain allowed prerequisites.
 
-Common repository structure, impact, workflow and validation-report checks
-remain on every PR/Main change. Component and documentation evidence can both
+Common repository structure and workflow checks remain on every PR/Main change. Targeted changes run the focused impact/reporting tests; repository-wide changes execute the complete non-Pages Nx target graph (including repository-tooling tests) instead of an affected-only command. The complete tooling suite subsumes the standalone impact/reporting and documentation compiler preflight on that broad path. Composite-widget formatting follows its owner, including owner-local documentation changes; ESLint is executed through the existing Nx targets. Component and documentation evidence can both
 be selected for mixed/shared changes. Unknown paths and scheduled/release
 assurance continue to broaden conservatively. The validation summary records
 required and deliberately skipped lanes explicitly.
