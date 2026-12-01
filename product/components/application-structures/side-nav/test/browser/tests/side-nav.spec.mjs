@@ -371,3 +371,53 @@ test('React bottom layout delegates to native CSS and preserves native link sema
   await testInfo.attach('react-bottom-navigation', { path, contentType: 'image/png' });
   await expectNoAxeViolations(page);
 });
+
+test('Native and React bottom rows stretch naturally and align artwork with customized wrapping labels', async ({ page }, testInfo) => {
+  test.skip(port !== 'web' && port !== 'react', 'Native geometry and React consumer evidence');
+  await page.setViewportSize({ width: 480, height: 800 });
+  await page.goto(`/components/side-nav/${port}.html`);
+  const nav = page.getByRole('navigation', { name: port === 'web' ? 'Mobile destinations' : 'React bottom destinations' });
+  await nav.evaluate(node => {
+    node.style.setProperty('--vf-navigation-font-size', '1.25rem');
+    node.style.setProperty('--vf-navigation-current-font-weight', '800');
+    node.style.setProperty('--vf-navigation-icon-size', '1.5rem');
+    const labels = node.querySelectorAll('[data-vf-side-nav-label]');
+    labels[1].textContent = 'Project management';
+  });
+  for (const width of [384, 320, 180]) {
+    await nav.evaluate((node, width) => { node.style.inlineSize = width + 'px'; }, width);
+    for (const dir of ['ltr', 'rtl']) {
+      await nav.evaluate((node, dir) => { node.dir = dir; }, dir);
+      for (const current of [0, 1, 2]) {
+        const boxes = await nav.getByRole('link').evaluateAll((links, current) => {
+          links.forEach((link, index) => {
+            link.removeAttribute('data-vf-current');
+            if (index === current) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
+          });
+          return links.map(link => {
+            const item = link.parentElement.getBoundingClientRect();
+            const box = link.getBoundingClientRect();
+            const icon = link.querySelector('[data-vf-side-nav-leading]').getBoundingClientRect();
+            const label = link.querySelector('[data-vf-side-nav-label]').getBoundingClientRect();
+            return { row: item.y, y: box.y, w: box.width, h: box.height, iconY: icon.y, iconW: icon.width, iconH: icon.height, labelH: label.height };
+          });
+        }, current);
+        expect(Math.max(...boxes.map(box => box.labelH))).toBeGreaterThan(Math.min(...boxes.map(box => box.labelH)));
+        for (const box of boxes) {
+          expect(box.h).toBeGreaterThanOrEqual(44);
+          expect(box.iconW).toBeCloseTo(24, 0);
+          expect(box.iconH).toBeCloseTo(24, 0);
+          for (const peer of boxes.filter(peer => Math.abs(peer.row - box.row) < 1)) {
+            for (const key of ['y', 'w', 'h', 'iconY']) expect(Math.abs(peer[key] - box[key])).toBeLessThanOrEqual(1);
+          }
+        }
+        if (width === 180) expect(new Set(boxes.map(box => box.row)).size).toBeGreaterThan(1);
+      }
+    }
+  }
+  await nav.evaluate(node => { node.style.inlineSize = '320px'; });
+  const path = testInfo.outputPath(port + '-bottom-wrapped-alignment.png');
+  await nav.screenshot({ path, animations: 'disabled' });
+  await testInfo.attach('bottom-wrapped-alignment', { path, contentType: 'image/png' });
+});

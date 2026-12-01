@@ -38,8 +38,12 @@ for(const framework of ['native-web','react']){
       return;
     }
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
-    const frame=page.frameLocator('[data-vf-docs-graphics] iframe');
+    const iframe=page.locator('[data-vf-docs-graphics] iframe');
+    await iframe.scrollIntoViewIfNeeded();
+    const frame=iframe.contentFrame();
     await expect(frame.getByRole('img',{name:'Interactive 3D model'})).toBeVisible();
+    await frame.getByRole('img',{name:'Interactive 3D model'}).scrollIntoViewIfNeeded();
+    await expect(frame.locator('[data-graphics-stats]')).toContainText('triangles',{timeout:15000});
     await frame.getByRole('combobox',{name:'Renderer'}).selectOption('canvas');
     await frame.getByRole('combobox',{name:'Geometry'}).selectOption('box');
     await expect(frame.locator('[data-graphics-stats]')).toContainText('canvas');
@@ -49,8 +53,11 @@ for(const framework of ['native-web','react']){
     await expect(frame.getByRole('button',{name:'Pause rotation'})).toBeVisible();
     await frame.getByRole('button',{name:'Pause rotation'}).click();
     await page.goto(base+'2d/');
-    const vector=page.frameLocator('[data-vf-docs-graphics] iframe');
+    const vectorFrame=page.locator('[data-vf-docs-graphics] iframe');
+    await vectorFrame.scrollIntoViewIfNeeded();
+    const vector=vectorFrame.contentFrame();
     await expect(vector.getByRole('img',{name:'Interactive vector wave'})).toBeVisible();
+    await vector.getByRole('img',{name:'Interactive vector wave'}).scrollIntoViewIfNeeded();
     await vector.getByRole('combobox',{name:'Renderer'}).selectOption('svg');
     await expect(vector.locator('svg[role="img"]')).toBeVisible();
     await vector.getByRole('button',{name:'Select wave'}).click();

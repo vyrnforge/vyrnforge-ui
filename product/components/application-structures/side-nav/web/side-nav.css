@@ -218,7 +218,8 @@
 
   :where([data-vf-side-nav][data-vf-layout="bottom"], vf-side-nav[data-vf-layout="bottom"]) > :where([data-vf-side-nav-list]) > :where([data-vf-side-nav-item]) > :where([data-vf-side-nav-link]) {
     flex-direction: column;
-    justify-content: center;
+    /* Align artwork at the same block-start inset even when labels wrap. */
+    justify-content: flex-start;
     gap: var(--vf-navigation-item-gap, var(--vf-space-2xs));
     min-block-size: max(44px, var(--vf-navigation-item-height, var(--_vf-navigation-size)));
     block-size: 100%;
