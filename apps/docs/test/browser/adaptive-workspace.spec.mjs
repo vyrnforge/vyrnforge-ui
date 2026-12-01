@@ -55,6 +55,14 @@ test('React adaptive workspace example transitions between rail and bottom navig
   await expect(previewShell).toHaveAttribute('data-adaptive-mode', 'mobile');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2)).toBe(true);
   await expect(draft).toHaveValue('Keep the guide draft');
+  const primaryLabel = previewShell.locator('[data-adaptive-nav] [aria-current="page"] [data-vf-side-nav-label]');
+  await expect(primaryLabel).toBeVisible();
+  // At ordinary text size, don't lose the last letter to nested documentation gutters.
+  expect(await primaryLabel.evaluate(node => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return range.getClientRects().length;
+  })).toBe(1);
   const mobileGuide = testInfo.outputPath('react-app-shell-guide-mobile.png');
   await guide.locator('[data-vf-docs-app-shell-preview]').screenshot({ path: mobileGuide, animations: 'disabled' });
   await testInfo.attach('react-app-shell-guide-mobile', { path: mobileGuide, contentType: 'image/png' });

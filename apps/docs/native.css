@@ -893,6 +893,9 @@
     block-size: 42rem;
     border-radius: var(--vf-radius-surface);
   }
+  @media (max-width: 24rem) {
+    .vf-docs-app-shell-canvas { padding: 0; }
+  }
   [data-vf-docs-react-app-shell-example="app-shell/basic"] .vf-docs-react-example-frame {
     block-size: 25rem;
   }
