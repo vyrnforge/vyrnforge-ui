@@ -86,6 +86,7 @@ test('STD-08 list explorer preserves committed criteria, history, IME, stale-res
 }) => {
   test.skip(port !== 'react', 'Representative STD-08 application integration is intentionally React-only.');
 
+  await page.clock.install();
   await page.goto('/components/search-field/data-explorer-react.html?q=forge&active=1&sort=updated');
   const query = page.getByLabel('Search projects');
   const active = page.getByLabel('Active only');
@@ -119,7 +120,9 @@ test('STD-08 list explorer preserves committed criteria, history, IME, stale-res
   await expect(page).toHaveURL(/q=forge/);
   await expect(page.getByRole('status')).toHaveText('1 project');
   await expect(page.getByRole('list', { name: 'Project results' })).toContainText('Forge beta');
-  await page.waitForTimeout(120);
+  // The older Atlas result is scheduled for 90 ms; advance past it.
+  await page.clock.fastForward(120);
+  await page.clock.fastForward(20);
   await expect(page.getByRole('list', { name: 'Project results' })).toContainText('Forge beta');
   await expect(page.getByRole('list', { name: 'Project results' })).not.toContainText('Atlas migration');
 
