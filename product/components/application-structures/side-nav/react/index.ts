@@ -5,6 +5,7 @@ export interface SideNavProps extends ComponentPropsWithoutRef<'nav'> {
   size?: 'sm' | 'md' | 'lg';
   orientation?: 'vertical' | 'horizontal';
   collapsed?: boolean;
+  layout?: 'standard' | 'bottom';
 }
 export type SideNavGroupProps = ComponentPropsWithoutRef<'section'>;
 export type SideNavGroupLabelProps = ComponentPropsWithoutRef<'h2'>;
@@ -15,12 +16,13 @@ export interface SideNavLinkProps extends ComponentPropsWithoutRef<'a'> {
   leading?: ReactNode;
   trailing?: ReactNode;
 }
-export const SideNav = forwardRef<HTMLElement,SideNavProps>(function SideNav({variant,size,orientation,collapsed,...props},ref){
+export const SideNav = forwardRef<HTMLElement,SideNavProps>(function SideNav({variant,size,orientation,collapsed,layout,...props},ref){
   return createElement('nav',{
     ...props,ref,'data-vf-side-nav':'',
     ...(variant === undefined ? {} : {'data-vf-variant':variant}),
     ...(size === undefined ? {} : {'data-vf-size':size}),
     ...(orientation === undefined ? {} : {'data-vf-orientation':orientation}),
+    ...(layout === undefined ? {} : {'data-vf-layout':layout === 'bottom' ? 'bottom' : undefined}),
     ...(collapsed === undefined ? {} : {'data-vf-collapsed':collapsed ? 'true' : undefined}),
   });
 });
