@@ -16,6 +16,104 @@ function Source({source}) {
     h(Text,{as:'p',role:'status'},status),
     h(CodeBlock,{tabIndex:0},source));
 }
+const react3dProps = [
+  [
+    "scene",
+    "Scene3D",
+    "Required",
+    "Stable native scene identity; contains mesh nodes."
+  ],
+  [
+    "camera",
+    "Camera3D",
+    "Required",
+    "Stable native perspective camera."
+  ],
+  [
+    "backend",
+    "'auto' | 'canvas' | 'webgl'",
+    "auto",
+    "Requested renderer; the actual backend can differ."
+  ],
+  [
+    "mode",
+    "'demand' | 'continuous'",
+    "demand",
+    "Static invalidation or continuous frame scheduling."
+  ],
+  [
+    "maxDpr",
+    "number",
+    "Engine default",
+    "Cap device pixel ratio; changing it recreates the viewport."
+  ],
+  [
+    "maxPixels",
+    "number",
+    "Engine default",
+    "Cap pixel workload; changing it recreates the viewport."
+  ],
+  [
+    "label",
+    "string",
+    "Engine default",
+    "Accessible drawing surface name."
+  ],
+  [
+    "style / className",
+    "CSSProperties / string",
+    "Optional",
+    "Host styling; provide a nonzero height."
+  ],
+  [
+    "onReady",
+    "(viewport) => void",
+    "Optional",
+    "Access the mounted viewport; may be called again after recreation."
+  ],
+  [
+    "onPick",
+    "(hit | null, viewport) => void",
+    "Optional",
+    "Pointer hit or miss; app owns selection behavior."
+  ],
+  [
+    "update",
+    "(dt, viewport) => void",
+    "Optional",
+    "Native frame callback; dt in seconds."
+  ],
+  [
+    "onError",
+    "(error: unknown) => void",
+    "Optional",
+    "Report engine errors and offer recovery."
+  ]
+];
+const viewportMethods = [
+  ['invalidate()', 'Request a frame after mutating native objects in demand mode.'],
+  ['select(mesh | null)', 'Set or clear native selection. Provide an accessible parallel control.'],
+  ['pick(clientX, clientY)', 'Resolve a hit in client coordinates. Use the canonical mesh.'],
+  ['setBackend(backend)', 'Returns the actual backend. Prefer the controlled React backend prop.'],
+  ['setMode(mode)', 'Choose frame scheduling. Prefer the controlled React mode prop.'],
+  ['subscribe(listener)', 'Observe runtime stats and retain the returned unsubscribe function.'],
+  ['dispose()', 'The React adapter owns disposal; consumers must not dispose a mounted adapter viewport directly.'],
+];
+function ApiSummary() {
+  return h(Flow,{gap:'lg'},
+    h(Text,{as:'h2',variant:'heading-md'},'Graphics3D props'),
+    h(Text,{as:'p'},'Import Graphics3D from @vyrnforge/graphics/react/3d; import native scene types from @vyrnforge/graphics/3d.'),
+    h('div',{style:{overflowX:'auto'}},h('table',null,
+      h('caption',null,'React adapter properties and callbacks'),
+      h('thead',null,h('tr',null,...['Property','Type','Default','Usage'].map(name=>h('th',{key:name,scope:'col'},name)))),
+      h('tbody',null,...react3dProps.map(([name,type,defaultValue,usage])=>h('tr',{key:name},
+        h('th',{scope:'row'},h(Code,null,name)),h('td',null,h(Code,null,type)),h('td',null,defaultValue),h('td',null,usage)))))),
+    h(Text,{as:'h2',variant:'heading-md'},'Viewport methods'),
+    h('dl',null,...viewportMethods.flatMap(([name,description])=>[h('dt',{key:name},h(Code,null,name)),h('dd',{key:name+'-description'},description)])),
+    h(Text,{as:'h2',variant:'heading-md'},'Native types'),
+    h(Text,{as:'p'},'Scene3D and Mesh own the scene graph. GeometryLOD supplies projected-size levels; AdvancedRenderer exposes conditional WebGL lighting. The source-backed declarations below are authoritative for this candidate.'));
+}
+
 export function GraphicsGuide({page,links}){
   return h(Flow,{as:'article',gap:'3xl',className:'vf-docs-article','data-vf-docs-graphics':page.id},
     h('header',{className:'vf-docs-component-header'},
@@ -42,6 +140,7 @@ export function GraphicsGuide({page,links}){
       h('ol',null,...lesson.steps.map(step=>h('li',{key:step},step))),
       lesson.code?h(CodeBlock,{tabIndex:0},lesson.code):null,
       h(Text,{as:'p'},h('strong',null,'Try in the studio: '),lesson.try))) : page.sections.map(([heading,body])=>h(Flow,{as:'section',key:heading,gap:'sm'},h(Text,{as:'h2',variant:'heading-md'},heading),h(Text,{as:'p'},body)))),
-    ...page.references.map(ref=>h(Flow,{as:'section',key:ref.file,gap:'sm'},h(Text,{as:'h2',variant:'heading-md'},ref.file),h(CodeBlock,{tabIndex:0},ref.source))),
+    page.id==='3d-api'?h(ApiSummary):null,
+    ...page.references.map(ref=>page.id==='3d-api'?h('details',{key:ref.file,className:'vf-docs-source-disclosure'},h('summary',null,ref.file),h(CodeBlock,{tabIndex:0},ref.source)):h(Flow,{as:'section',key:ref.file,gap:'sm'},h(Text,{as:'h2',variant:'heading-md'},ref.file),h(CodeBlock,{tabIndex:0},ref.source))),
     h(Text,{as:'p'},h(Link,{href:links.native},'Open the equivalent Native Web guide')));
 }

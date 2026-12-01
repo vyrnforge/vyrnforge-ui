@@ -4,7 +4,7 @@ import { Text } from '@vyrnforge/react/text';
 const styles = `
 .vf-graphics-studio { color: var(--vf-color-text); min-inline-size: 0; }
 .vf-graphics-studio * { box-sizing: border-box; }
-.vf-graphics-studio .studio-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--vf-space-sm); }
+.vf-graphics-studio .studio-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--vf-space-sm); align-items: start; }
 .vf-graphics-studio .studio-panel { min-inline-size: 0; border: 1px solid var(--vf-color-border); border-radius: var(--vf-radius-surface); padding: var(--vf-space-sm); background: var(--vf-color-surface); }
 .vf-graphics-studio .studio-panel h3 { margin-block: 0 var(--vf-space-sm); }
 .vf-graphics-studio .studio-viewport { min-inline-size: 0; background: var(--vf-color-surface-subtle); }
@@ -23,7 +23,7 @@ const styles = `
 }
 @media (min-width: 67rem) {
   .vf-graphics-studio .studio-workspace { grid-template-columns: minmax(8rem,.75fr) minmax(0,2.1fr) minmax(13rem,1.1fr); }
-  .vf-graphics-studio .studio-inspector { grid-column: auto; }
+  .vf-graphics-studio .studio-inspector { grid-column: auto; max-block-size: 36rem; overflow: auto; }
 }
 `;
 

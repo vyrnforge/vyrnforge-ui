@@ -58,6 +58,16 @@ jobs:
         run: pnpm build:docs
       - name: Check typed React example sources
         run: pnpm exec tsc --noEmit -p apps/docs/graphics-examples/tsconfig.json
+      - name: Type-check generated studio consumer examples
+        run: node apps/docs/graphics-examples/verify-generated-react-3d.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - name: Verify actual private guide previews
         run: pnpm exec playwright test --config apps/docs/playwright.config.mjs --project chromium --grep 'Graphics guide'
+
+      - name: Retain studio visual review evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: react-graphics-studio-screenshots
+          path: test-results/docs-playwright-results/**/*.png
+          if-no-files-found: ignore

@@ -46,7 +46,7 @@ function ModelLab() {
   const [appearance, setAppearance] = useState('light');
   const objectId = selected ?? 'Model';
   const object = config.objects[objectId];
-  const source = sceneSource(config);
+  const source = useMemo(() => sceneSource(config), [config]);
 
   function report(message: string) { setEvents(previous => appendStudioEvent(previous, message)); }
   function patch(values: Partial<SceneConfig>) {
@@ -85,10 +85,18 @@ function ModelLab() {
       mesh.setPosition(item.x, 0, 0).setScale(item.scale).setRotation(0, item.rotation, 0);
       mesh.material = new PBRMaterial({ color: colorChannels(item.color), roughness: item.roughness, metallic: item.metallic, texture: item.texture ? model.texture : null });
     }
+    viewport.current?.invalidate();
+  }, [config.objects, config.companion, model]);
+
+  useEffect(() => {
     model.camera.eye = [Math.sin(config.orbit) * config.distance, config.elevation, Math.cos(config.orbit) * config.distance];
+    viewport.current?.invalidate();
+  }, [config.orbit, config.distance, config.elevation, model]);
+
+  useEffect(() => {
     const v = viewport.current;
     if (v) { applyLighting(v); v.invalidate(); }
-  }, [config, model]);
+  }, [config.backend, config.lightPower, config.shadows]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-vf-theme', appearance);
