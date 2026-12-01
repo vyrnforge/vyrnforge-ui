@@ -26,12 +26,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: ./.github/actions/validation-dependencies
       - name: Build candidate for the selected browser
         run: node packages/graphics/build.mjs
       - name: Install browser
@@ -49,12 +44,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: ./.github/actions/validation-dependencies
       - name: Build authorized private documentation preview
         env:
           VYRNFORGE_PRIVATE_GRAPHICS_PREVIEW: '1'
