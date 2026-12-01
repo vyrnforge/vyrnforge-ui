@@ -322,6 +322,7 @@ test('Native bottom navigation preserves visible names, reflow, logical current 
     document.body.style.color = 'var(--vf-color-text)';
   });
   for (const theme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
     await page.evaluate(value => document.documentElement.setAttribute('data-vf-theme', value), theme);
     const path = testInfo.outputPath('native-bottom-' + theme + '.png');
     await nav.screenshot({ path, animations: 'disabled' });
