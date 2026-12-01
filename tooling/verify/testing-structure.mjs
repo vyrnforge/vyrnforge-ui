@@ -4,6 +4,9 @@ import { assertProductPreparation } from '../testing/discover-product-units.mjs'
 import { loadBrowserFixtureModule, validateBrowserFixtureModule } from '../testing/browser-fixtures.mjs';
 import { createSemanticImpact } from '../impact/plan.mjs';
 import { frameworkPortNames } from '../package-model.mjs';
+import { impactProductView } from '../product/product-graph-view.mjs';
+import { componentForOwnedPath, componentPorts } from '../impact/helpers.mjs';
+import { browserSpecPort } from '../testing/browser-spec-scope.mjs';
 
 for (const file of ['tooling/testing/README.md', 'tooling/impact/README.md', 'tooling/impact/plan.mjs', 'tooling/README.md']) await access(file);
 
@@ -66,9 +69,20 @@ const legacyAxePatterns = [
   /(?:globalThis|window)\.axe(?:\.|\b)/,
   /page\.addScriptTag\(\{\s*content:\s*axeCore/,
 ];
+const productBrowserSpecs = await collectBrowserSpecs('product');
+const browserOwnership = impactProductView();
+for (const file of productBrowserSpecs) {
+  const relative = file.split(path.sep).join('/');
+  const port = browserSpecPort(relative);
+  if (!port) continue;
+  const owned = componentForOwnedPath(browserOwnership, relative);
+  if (owned?.area !== 'product' || !componentPorts(owned.component).includes(port)) {
+    throw new Error(`Port-qualified browser spec has no supported browser owner for ${port}: ${relative}`);
+  }
+}
 const legacyAxeFiles = [];
 for (const file of [
-  ...await collectBrowserSpecs('product'),
+  ...productBrowserSpecs,
   ...await collectBrowserSpecs('product/_test-support', (file) => file.endsWith('.mjs')),
   ...await collectBrowserSpecs('apps/docs/test/browser', (file) => file.endsWith('.mjs')),
 ]) {

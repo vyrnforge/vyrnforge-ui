@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'vitest';
 import { createSemanticImpact } from './plan.mjs';
+import { browserSpecPort, otherPortSpecGlobs } from '../testing/browser-spec-scope.mjs';
 
 function hasReason(plan, scope) {
   return plan.reasons.some((reason) => reason.scope === scope);
@@ -495,4 +496,41 @@ test('isolated product browser specs require lint and actual browser evidence, n
   for (const options of [{ mode: 'scheduled' }, { mode: 'release' }, { mode: 'main', forceBroad: true }]) {
     assert.equal(createSemanticImpact([spec], options).selectors.componentLintOnly, false);
   }
+});
+
+test('port-qualified browser specifications select only their explicit supported owner port', () => {
+  const root = 'product/components/application-structures/app-shell/';
+  const spec = root + 'test/browser/tests/privacy.react.spec.mjs';
+  for (const mode of ['pr', 'main', 'local']) {
+    const plan = createSemanticImpact([spec], { mode });
+    assert.deepEqual(plan.browserScopes, [{ port: 'react', components: ['app-shell'] }]);
+    assert.equal(plan.selectors.componentLintOnly, true);
+    assert.equal(plan.selectors.docsRequired, false);
+    assert.equal(plan.selectors.packageArtifactsRequired, false);
+    assert.equal(plan.selectors.releaseRequired, false);
+  }
+  const ordinary = root + 'test/browser/tests/app-shell.spec.mjs';
+  const all = createSemanticImpact([ordinary]).browserPorts;
+  assert.ok(all.length > 1);
+  assert.deepEqual(createSemanticImpact([spec, ordinary]).browserPorts, all);
+  assert.deepEqual(createSemanticImpact([spec, root + 'test/browser/fixtures.mjs']).browserPorts, all);
+  assert.deepEqual(createSemanticImpact([root + 'test/browser/tests/privacy.unknown.spec.mjs']).browserPorts, all);
+  for (const options of [{ mode: 'scheduled' }, { mode: 'release' }, { mode: 'main', forceBroad: true }]) {
+    assert.equal(createSemanticImpact([spec], options).repositoryWide, true);
+  }
+});
+
+test('browser discovery uses the same port-qualified naming convention as impact selection', () => {
+  const root = 'product/components/application-structures/app-shell/test/browser/tests/';
+  assert.equal(browserSpecPort(root + 'privacy.react.spec.mjs'), 'react');
+  assert.equal(browserSpecPort(root + 'nested/other.vue.spec.mjs'), 'vue');
+  assert.equal(browserSpecPort(root + 'app-shell.spec.mjs'), null);
+  assert.equal(browserSpecPort(root + 'example.unknown.spec.mjs'), null);
+  assert.equal(browserSpecPort('apps/docs/test/browser/privacy.react.spec.mjs'), null);
+  assert.equal(browserSpecPort('product/components/example/react/privacy.react.spec.mjs'), null);
+  const reactIgnores = otherPortSpecGlobs('react');
+  assert.ok(reactIgnores.includes('**/test/browser/tests/**/*.vue.spec.mjs'));
+  assert.ok(!reactIgnores.includes('**/test/browser/tests/**/*.react.spec.mjs'));
+  assert.ok(otherPortSpecGlobs('web').includes('**/test/browser/tests/**/*.react.spec.mjs'));
+  assert.throws(() => otherPortSpecGlobs('unknown'), /Unknown browser port/);
 });

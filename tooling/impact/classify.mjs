@@ -1,4 +1,5 @@
 import { packageDefinition } from '../package-model.mjs';
+import { browserSpecPort } from '../testing/browser-spec-scope.mjs';
 import { discoverProductGraph } from '../product/discover-product-graph.mjs';
 import { impactProductView } from '../product/product-graph-view.mjs';
 import {
@@ -268,11 +269,14 @@ function classifyOwnedComponent(state, filePath, owned) {
       addReason(state.reasons, `component:${component.component}`, 'component documentation/example changed', filePath);
       addEvidence(state, 'docs', 'component documentation/example changed', filePath);
     } else {
+      const ports = componentPorts(component);
+      const specPort = browserSpecPort(filePath);
+      const scoped = specPort && ports.includes(specPort);
       addComponent(
         state,
         component,
-        componentPorts(component),
-        'shared component contract/conformance evidence changed',
+        scoped ? [specPort] : ports,
+        scoped ? `${specPort}-only browser specification changed` : 'shared component contract/conformance evidence changed',
         filePath,
       );
       if (relative.includes('__screenshots__') || filePath.endsWith('.css')) {
