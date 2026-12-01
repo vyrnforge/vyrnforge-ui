@@ -50,6 +50,9 @@ test.describe('STD-02 required control boundaries', () => {
   test.skip(port !== 'react', 'Representative boundary evidence is intentionally bounded to the React public-entrypoint consumer.');
 
   test('meets required non-text contrast in light and dark without changing decorative border roles', async ({ page }) => {
+    // Measure the committed theme paint, not intermediate control transitions.
+    // The separate density and settings suites retain motion-specific evidence.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/components/app-shell/foundation-density-react.html');
     const appearance = page.getByLabel('Appearance');
 
@@ -61,6 +64,7 @@ test.describe('STD-02 required control boundaries', () => {
     expect(contrastRatio(light.switchBorder, light.surface)).toBeGreaterThanOrEqual(3);
 
     await appearance.selectOption('dark');
+    await expect(page.getByRole('form', { name: 'Foundation settings' })).toHaveAttribute('data-vf-theme', 'dark');
     const dark = await renderedBoundaryEvidence(page);
     expect(dark.token).toBe('#a1a1aa');
     expect(contrastRatio(dark.surfaceBorder, dark.surface)).toBeGreaterThanOrEqual(3);
