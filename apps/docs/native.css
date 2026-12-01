@@ -451,7 +451,7 @@
   .vf-docs-main h2,
   .vf-docs-main h3,
   .vf-docs-main p,
-  .vf-docs-main ul {
+  .vf-docs-main ul:not(:where([data-vf-side-nav-list])) {
     max-inline-size: 68ch;
   }
 
@@ -475,12 +475,14 @@
   }
 
   .vf-docs-main p,
-  .vf-docs-main li {
+  .vf-docs-main li:not(:where([data-vf-side-nav-item])) {
     color: var(--vf-color-text-muted);
     line-height: var(--vf-line-height-relaxed);
   }
 
-  .vf-docs-main li + li {
+  /* Prose rhythm must not become item geometry inside the public navigation.
+     SideNav owns its list gap, item alignment and line geometry in every demo. */
+  .vf-docs-main li + li:not(:where([data-vf-side-nav-item])) {
     margin-block-start: var(--vf-space-sm);
   }
 
