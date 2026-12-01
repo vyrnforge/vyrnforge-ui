@@ -122,7 +122,10 @@ requireText(sources.browser, 'browser-build-${{ inputs.revision }}-', 'shared br
 requireText(sources.browser, 'pnpm exec playwright install ${{ inputs.browsers }}', 'widest selected browser binaries must be prepared once');
 requireText(sources.browser, 'pnpm exec playwright install-deps ${{ inputs.browsers }}', 'isolated runners must still provision required OS browser dependencies');
 requireText(sources.browser, 'fail-on-cache-miss: true', 'browser lanes must fail closed if prepared prerequisites cannot be restored');
-requireText(sources.browser, 'pnpm build', 'shared browser prerequisites must be produced through the Nx build graph');
+requireText(sources.browser, 'node tooling/testing/browser-build-projects.mjs', 'browser build roots must derive from selected ports');
+requireText(sources.browser, 'pnpm exec nx run-many -t build --projects=', 'browser prerequisites must use the scoped Nx build graph');
+forbidText(sources.browser, 'pnpm build\n', 'browser prerequisite preparation must not build the full workspace');
+requireText(sources.targeted, "needs.plan.outputs.retention_required == 'true'", 'retention safeguards must run when selected by semantic impact');
 requireText(sources.browser, 'package-build-outputs.tgz', 'browser lanes must restore immutable package build outputs instead of sharing Nx local cache state');
 forbidText(sources.browser, '.nx/cache', 'browser execution must not copy Nx local caches between machines');
 requireText(sources.browser, 'validation-metrics-browser-prerequisites-', 'browser prerequisite timing must be retained');
