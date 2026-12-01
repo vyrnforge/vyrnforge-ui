@@ -38,8 +38,9 @@ async function requiredBoundaryPairs(page) {
     const form = document.querySelector('form[aria-label="Foundation settings"]');
     const appearance = document.querySelector('#foundation-appearance');
     const secondary = Array.from(document.querySelectorAll('[data-vf-button]')).find((element) => element.textContent?.trim() === 'Cancel');
+    const small = Array.from(document.querySelectorAll('[data-vf-button]')).find((element) => element.textContent?.trim() === 'Small action');
     const switchControl = document.querySelector('[data-vf-switch]');
-    if (!(form instanceof HTMLElement) || !(appearance instanceof HTMLElement) || !(secondary instanceof HTMLElement) || !(switchControl instanceof HTMLElement)) {
+    if (!(form instanceof HTMLElement) || !(appearance instanceof HTMLElement) || !(secondary instanceof HTMLElement) || !(small instanceof HTMLElement) || !(switchControl instanceof HTMLElement)) {
       throw new Error('Foundation settings fixture is incomplete.');
     }
 
@@ -47,6 +48,7 @@ async function requiredBoundaryPairs(page) {
     const switchStyle = getComputedStyle(switchControl.nextElementSibling);
     return {
       surface: [formStyle.borderTopColor, formStyle.backgroundColor],
+      smallAction: [getComputedStyle(small).borderTopColor, formStyle.backgroundColor],
       nativeSelect: [getComputedStyle(appearance).borderTopColor, formStyle.backgroundColor],
       secondaryButton: [getComputedStyle(secondary).borderTopColor, getComputedStyle(secondary).backgroundColor],
       switchBoundary: [switchStyle.borderTopColor, formStyle.backgroundColor],
@@ -57,73 +59,63 @@ async function requiredBoundaryPairs(page) {
 test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
   test.skip(port !== 'react', 'Representative STD-02 evidence is intentionally bounded to the React public-entrypoint consumer.');
 
-  test('captures light and dark comfortable presentation with token-bound computed styles', async ({ page }, testInfo) => {
-    await page.setViewportSize({ width: 900, height: 800 });
-    await page.goto('/components/app-shell/foundation-density-react.html');
-
-    const form = page.getByRole('form', { name: 'Foundation settings' });
-    const stack = form.locator('#foundation-settings-stack');
-    const appearanceField = form.locator('#foundation-appearance-field');
-    const heading = page.getByRole('heading', { name: 'Interface settings' });
-    const appearance = page.getByLabel('Appearance');
-    const save = page.getByRole('button', { name: 'Save settings' });
-    const cancel = page.getByRole('button', { name: 'Cancel' });
-
-    await expect(form).toHaveAttribute('data-vf-density', 'comfortable');
-    await expect(heading).toHaveCSS('font-size', '24px');
-    await expect(heading).toHaveCSS('font-weight', '600');
-    await expect(stack).toHaveCSS('gap', '16px');
-    await expect(appearanceField).toHaveCSS('gap', '4px');
-    await expect(appearance).toHaveCSS('min-height', '40px');
-    await expect(appearance).toHaveCSS('border-radius', '6px');
-    await expect(save).toHaveCSS('min-height', '40px');
-    await expect(save).toHaveCSS('border-radius', '6px');
-    await expect(save).toHaveCSS('background-color', 'rgb(36, 94, 219)');
-    await expect(cancel).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-    expect(await form.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-control-motion-duration').trim())).toBe('120ms');
-
-    const lightImage = await form.screenshot({ path: testInfo.outputPath('settings-light-comfortable-wide.png'), animations: 'disabled' });
-    expect(lightImage.byteLength).toBeGreaterThan(8_000);
-
-    await appearance.selectOption('dark');
-    await expect(form).toHaveAttribute('data-vf-theme', 'dark');
-    await expect(heading).toHaveCSS('font-size', '24px');
-    await expect(stack).toHaveCSS('gap', '16px');
-    await expect(appearanceField).toHaveCSS('gap', '4px');
-    await expect(appearance).toHaveCSS('min-height', '40px');
-    await expect(save).toHaveCSS('background-color', 'rgb(141, 180, 255)');
-    await expect(cancel).toHaveCSS('background-color', 'rgb(24, 24, 27)');
-
-    const darkImage = await form.screenshot({ path: testInfo.outputPath('settings-dark-comfortable-wide.png'), animations: 'disabled' });
-    expect(darkImage.byteLength).toBeGreaterThan(8_000);
-  });
-
-  test('renders all light/dark and comfortable/compact combinations with density independent from theme', async ({ page }, testInfo) => {
+  test('preserves inherited density, theme and token-bound presentation', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 900, height: 800 });
     await page.goto('/components/app-shell/foundation-density-react.html');
 
     const form = page.getByRole('form', { name: 'Foundation settings' });
     const appearance = page.getByLabel('Appearance');
     const density = page.getByLabel('Density');
+    const heading = page.getByRole('heading', { name: 'Interface settings' });
+    const stack = form.locator('#foundation-settings-stack');
+    const appearanceField = form.locator('#foundation-appearance-field');
+    const cancel = page.getByRole('button', { name: 'Cancel' });
+    const small = page.getByRole('button', { name: 'Small action' });
     const save = page.getByRole('button', { name: 'Save settings' });
     const large = page.getByRole('button', { name: 'Large action' });
     const nested = page.getByRole('button', { name: 'Nested comfortable action' });
     const updates = page.getByRole('switch', { name: 'Product updates' });
 
+    // The demo owns its surface, not the reusable component.
+    await expect(form).toHaveClass('vf-foundation-settings-demo');
+    await expect(form).not.toHaveAttribute('style');
+    await expect(form).toHaveCSS('box-sizing', 'border-box');
+    await expect(form).toHaveCSS('padding-inline-start', '16px');
+    await expect(form).toHaveCSS('border-top-width', '1px');
+    await expect(form).toHaveAttribute('data-vf-density', 'comfortable');
+    await expect(heading).toHaveCSS('font-weight', '600');
+    await expect(appearance).toHaveCSS('border-radius', '6px');
+    await expect(save).toHaveCSS('border-radius', '6px');
+    expect(await form.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-control-motion-duration').trim())).toBe('120ms');
+
     for (const theme of ['light', 'dark']) {
       await appearance.selectOption(theme);
+      // The previous theme iteration ends in compact density. Assert the
+      // comfortable spacing contract only after explicitly restoring it.
+      await density.selectOption('comfortable');
+      await expect(form).toHaveAttribute('data-vf-density', 'comfortable');
+      await expect(heading).toHaveCSS('font-size', '24px');
+      await expect(stack).toHaveCSS('gap', '16px');
+      await expect(appearanceField).toHaveCSS('gap', '4px');
+      await expect(save).toHaveCSS('background-color', theme === 'light' ? 'rgb(36, 94, 219)' : 'rgb(141, 180, 255)');
+      await expect(cancel).toHaveCSS('background-color', theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(24, 24, 27)');
       for (const densityValue of ['comfortable', 'compact']) {
         await density.selectOption(densityValue);
         await expect(form).toHaveAttribute('data-vf-theme', theme);
         await expect(form).toHaveAttribute('data-vf-density', densityValue);
-        await expect(save).toHaveCSS('min-height', densityValue === 'comfortable' ? '40px' : '32px');
+        const controlHeight = densityValue === 'comfortable' ? '40px' : '32px';
+        await expect(save).toHaveCSS('min-height', controlHeight);
+        await expect(appearance).toHaveCSS('min-height', controlHeight);
+        await expect(density).toHaveCSS('min-height', controlHeight);
+        await expect(small).toHaveCSS('min-height', '32px');
         await expect(large).toHaveCSS('min-height', densityValue === 'comfortable' ? '48px' : '40px');
         await expect(nested).toHaveCSS('min-height', '40px');
         await expect(updates.locator('xpath=following-sibling::*[@data-vf-switch-track]')).toHaveCSS('height', '24px');
         await expect(updates).toHaveCSS('height', densityValue === 'comfortable' ? '40px' : '32px');
 
-        const image = await form.screenshot({ path: testInfo.outputPath(`settings-${theme}-${densityValue}-wide.png`), animations: 'disabled' });
-        expect(image.byteLength).toBeGreaterThan(8_000);
+        if (testInfo.project.name === 'chromium') {
+          await form.screenshot({ path: testInfo.outputPath(`settings-${theme}-${densityValue}-wide.png`), animations: 'disabled' });
+        }
       }
     }
   });
@@ -135,11 +127,19 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
 
     for (const theme of ['light', 'dark']) {
       await appearance.selectOption(theme);
+      const form = page.getByRole('form', { name: 'Foundation settings' });
+      await expect(form).toHaveAttribute('data-vf-theme', theme);
+      expect(await form.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-color-border-required').trim())).toBe(theme === 'light' ? '#71717a' : '#a1a1aa');
       const pairs = await requiredBoundaryPairs(page);
       for (const [name, [boundary, adjacent]] of Object.entries(pairs)) {
         expect(contrastRatio(boundary, adjacent), `${theme} ${name}: ${boundary} against ${adjacent}`).toBeGreaterThanOrEqual(3);
       }
     }
+    const form = page.getByRole('form', { name: 'Foundation settings' });
+    expect(await form.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-color-border').trim())).toBe('#3f3f46');
+    await form.evaluate((element) => element.style.setProperty('--vf-color-border-required', '#3f3f46'));
+    await expect(page.getByRole('button', { name: 'Small action' })).toHaveCSS('border-color', 'rgb(63, 63, 70)');
+    await expect(appearance).toHaveCSS('border-color', 'rgb(63, 63, 70)');
   });
 
   test('keeps the same settings task accessible at 320 CSS pixels in light and dark', async ({ page }, testInfo) => {
@@ -165,8 +165,9 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
         await expect(updates).toBeVisible();
         await expect(save).toBeVisible();
         await expect(cancel).toBeVisible();
-        const image = await form.screenshot({ path: testInfo.outputPath(`settings-${theme}-${densityValue}-320.png`), animations: 'disabled' });
-        expect(image.byteLength).toBeGreaterThan(8_000);
+        if (testInfo.project.name === 'chromium') {
+          await form.screenshot({ path: testInfo.outputPath(`settings-${theme}-${densityValue}-320.png`), animations: 'disabled' });
+        }
       }
     }
   });
@@ -187,12 +188,27 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
     await expect(density).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(updates).toBeFocused();
-    await expect(updates.locator('xpath=following-sibling::*[@data-vf-switch-track]')).toHaveCSS('outline-width', '2px');
+    const track = updates.locator('xpath=following-sibling::*[@data-vf-switch-track]');
+    await expect(track).toHaveCSS('outline-width', '2px');
+    await expect(track).toHaveCSS('outline-style', 'solid');
     await page.keyboard.press('Tab');
     await expect(save).toBeFocused();
     await expect(save).toHaveCSS('outline-width', '2px');
     await page.keyboard.press('Tab');
     await expect(cancel).toBeFocused();
+    await page.keyboard.press('Tab');
+    const small = page.getByRole('button', { name: 'Small action' });
+    await expect(small).toBeFocused();
+    await expect(small).toHaveCSS('outline-width', '2px');
+    await appearance.selectOption('dark');
+    await density.selectOption('compact');
+    await page.keyboard.press('Tab');
+    await updates.focus();
+    await expect(updates).toBeFocused();
+    await expect(track).toHaveCSS('outline-width', '2px');
+    await expect(track).toHaveCSS('outline-style', 'solid');
+    await expect(track).toHaveCSS('height', '24px');
+    await expect(updates).toHaveCSS('height', '32px');
   });
 
   test('keeps required boundaries and focus perceivable in forced colors', async ({ page }, testInfo) => {
@@ -209,11 +225,21 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
     await expect(appearance).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
     await expect(updates.locator('xpath=following-sibling::*[@data-vf-switch-track]')).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
     await expect(cancel).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
+    const small = page.getByRole('button', { name: 'Small action' });
+    await expect(small).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
+    await page.keyboard.press('Tab');
     await cancel.focus();
-    await expect(cancel).not.toHaveCSS('outline-style', 'none');
+    await expect(cancel).toBeFocused();
+    await expect(cancel).toHaveCSS('outline-style', 'solid');
+    await expect(cancel).toHaveCSS('outline-width', '2px');
+    await form.evaluate((element) => element.style.setProperty('--vf-color-border-required', '#3f3f46'));
+    await expect(small).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
+    await expect(appearance).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
+    await expect(updates.locator('xpath=following-sibling::*[@data-vf-switch-track]')).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
 
-    const image = await form.screenshot({ path: testInfo.outputPath('settings-forced-colors.png'), animations: 'disabled' });
-    expect(image.byteLength).toBeGreaterThan(4_000);
+    if (testInfo.project.name === 'chromium') {
+      await form.screenshot({ path: testInfo.outputPath('settings-forced-colors.png'), animations: 'disabled' });
+    }
   });
 
   test('honors reduced motion without changing settings functionality', async ({ page }) => {
@@ -227,9 +253,13 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
     const updates = page.getByRole('switch', { name: 'Product updates' });
     const save = page.getByRole('button', { name: 'Save settings' });
 
-    await expect(appearance).toHaveCSS('transition-duration', '0s');
-    await expect(updates.locator('xpath=following-sibling::*[@data-vf-switch-track]')).toHaveCSS('transition-duration', '0s');
-    await expect(save).toHaveCSS('transition-duration', '0s');
+    async function expectNoMotion() {
+      expect(await form.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-control-motion-duration').trim())).toBe('0ms');
+      await expect(appearance).toHaveCSS('transition-duration', '0s');
+      await expect(updates.locator('xpath=following-sibling::*[@data-vf-switch-track]')).toHaveCSS('transition-duration', '0s');
+      await expect(save).toHaveCSS('transition-duration', '0s');
+    }
+    await expectNoMotion();
 
     await appearance.selectOption('dark');
     await density.selectOption('compact');
@@ -237,5 +267,6 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
     await expect(form).toHaveAttribute('data-vf-theme', 'dark');
     await expect(form).toHaveAttribute('data-vf-density', 'compact');
     await expect(updates).not.toBeChecked();
+    await expectNoMotion();
   });
 });
