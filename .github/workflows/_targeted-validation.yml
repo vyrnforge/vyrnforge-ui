@@ -46,6 +46,8 @@ jobs:
       browser_scopes: ${{ steps.plan.outputs.browser_scopes }}
       docs_required: ${{ steps.plan.outputs.docs_required }}
       release_required: ${{ steps.plan.outputs.release_required }}
+      repository_wide: ${{ steps.plan.outputs.repository_wide }}
+      composite_formatting_required: ${{ steps.plan.outputs.composite_formatting_required }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -87,8 +89,14 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Verify configuration formatting
         run: pnpm format:configs:check
+      - name: Verify affected composite-widget formatting
+        if: needs.plan.outputs.composite_formatting_required == 'true'
+        run: pnpm format:l5:check
       - name: Verify repository contracts without component behavior suites
-        run: pnpm verify:structure && pnpm verify:testing-structure && pnpm verify:boundaries && pnpm verify:architecture && pnpm verify:impact && pnpm verify:package-contracts && pnpm verify:compatibility && pnpm verify:workflows && pnpm verify:validation
+        run: pnpm verify:structure && pnpm verify:testing-structure && pnpm verify:boundaries && pnpm verify:architecture && pnpm verify:package-contracts && pnpm verify:compatibility && pnpm verify:workflows
+      - name: Verify impact and reporting for targeted changes
+        if: needs.plan.outputs.repository_wide != 'true'
+        run: pnpm verify:impact && pnpm verify:validation
       - name: Test repository retention and branch cleanup safeguards
         run: pnpm exec vitest run --project repository-tooling tooling/ci/*.test.mjs
 
@@ -108,9 +116,11 @@ jobs:
           package-manager-cache: false
       - run: corepack enable
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Verify canonical L5 component source quality
-        run: pnpm format:l5:check && pnpm lint:l5
+      - name: Run full non-Pages Nx validation for repository-wide impact
+        if: needs.plan.outputs.repository_wide == 'true'
+        run: pnpm exec nx run-many -t lint,typecheck,test,build --exclude=docs
       - name: Run Nx affected component and library validation, excluding Pages
+        if: needs.plan.outputs.repository_wide != 'true'
         env:
           NX_BASE: ${{ inputs.base_sha }}
           NX_HEAD: ${{ inputs.head_sha }}
@@ -181,6 +191,7 @@ jobs:
         run: pnpm exec nx run docs:lint && pnpm exec nx run docs:test
       - run: pnpm build:docs
       - name: Verify framework documentation source preflight
+        if: needs.plan.outputs.repository_wide != 'true'
         run: pnpm exec vitest run --project repository-tooling tooling/docs/framework-documentation.test.mjs
       - name: Run documentation browser evidence
         run: node apps/docs/run-browser.mjs chromium
