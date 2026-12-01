@@ -1,8 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
+import { docsBrowserFilters } from './run-browser.mjs';
+
+const filters = docsBrowserFilters(JSON.parse(process.env.VF_DOCS_BROWSER_FILES ?? 'null'));
+// Configure the actual collection boundary; positional CLI arguments can be
+// swallowed by the variadic project parser or by npx's argument forwarding.
 
 export default defineConfig({
   testDir: './test/browser',
-  testMatch: '**/*.spec.mjs',
+  testMatch: filters.length ? filters.map((filter) => new RegExp(filter)) : '**/*.spec.mjs',
   outputDir: '../../test-results/docs-playwright-results',
   timeout: 30_000,
   expect: { timeout: 5_000 },

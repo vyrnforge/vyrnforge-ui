@@ -9,6 +9,8 @@ const files = {
   scheduled: '.github/workflows/scheduled.yml',
   release: '.github/workflows/release.yml',
   docs: '.github/workflows/docs-pages.yml',
+  pagesPromotion: 'tooling/ci/pages-promotion.mjs',
+  dependencies: '.github/actions/validation-dependencies/action.yml',
   retention: '.github/workflows/actions-retention.yml',
   retentionExecutor: 'tooling/ci/retention-cleanup.mjs',
   impact: 'tooling/impact/plan.mjs',
@@ -49,7 +51,7 @@ function requireImmutableExternalActionRefs(source, label) {
   }
 }
 
-for (const label of ['pr', 'main', 'targeted', 'browser', 'graphics', 'scheduled', 'release', 'docs', 'retention']) {
+for (const label of ['pr', 'main', 'targeted', 'browser', 'graphics', 'scheduled', 'release', 'docs', 'retention', 'dependencies']) {
   requireImmutableExternalActionRefs(sources[label], label);
 }
 
@@ -63,9 +65,13 @@ for (const label of ['pr', 'main', 'targeted', 'browser', 'graphics', 'scheduled
   forbidText(sources[label], 'paths-ignore:', `${label} must not encode duplicate path-selection truth in workflow YAML`);
 }
 
-for (const label of ['targeted', 'browser', 'scheduled', 'release']) {
-  requireText(sources[label], 'pnpm install --frozen-lockfile --ignore-scripts', `${label} must install the committed pnpm dependency graph`);
+for (const label of ['targeted', 'browser', 'graphics', 'scheduled', 'release']) {
+  requireText(sources[label], 'uses: ./.github/actions/validation-dependencies', `${label} must use the shared locked dependency setup`);
+  forbidText(sources[label], 'pnpm install --frozen-lockfile', `${label} must not duplicate dependency installation policy`);
 }
+requireText(sources.dependencies, 'pnpm install --frozen-lockfile --ignore-scripts', 'shared setup must retain isolated frozen installs');
+requireText(sources.dependencies, 'pnpm store path', 'cache the actual pnpm store, not node_modules');
+requireText(sources.dependencies, "hashFiles('.node-version', 'package.json', 'pnpm-lock.yaml')", 'dependency cache must be tied to exact locked toolchain');
 for (const label of ['targeted', 'scheduled', 'release']) {
   requireText(sources[label], 'tooling/impact/plan.mjs', `${label} must use the shared semantic-impact model`);
 }
@@ -188,10 +194,15 @@ requireReadOnlyContents(sources.docs, 'Documentation Pages');
 requireText(sources.docs, 'workflow_run:', 'Documentation Pages must promote validated workflow output');
 requireText(sources.docs, 'Main Validation', 'Documentation Pages must consume Main Validation output');
 requireText(sources.docs, 'types: [completed]', 'Documentation Pages must wait for Main Validation completion');
-requireText(sources.docs, "run.conclusion !== 'success'", 'Documentation Pages must reject unsuccessful validation runs');
-requireText(sources.docs, 'run.head_sha !== expectedHeadSha', 'Documentation Pages must verify artifact commit lineage');
+requireText(sources.pagesPromotion, "run.conclusion !== 'success'", 'Documentation Pages must reject unsuccessful validation runs');
+requireText(sources.pagesPromotion, 'run.head_sha !== expectedHeadSha', 'Documentation Pages must verify artifact commit lineage');
 requireText(sources.docs, 'deploy-pages', 'Documentation Pages must deploy through the Pages deployment action');
-forbidText(sources.docs, 'actions/checkout@', 'Documentation Pages promotion must not rebuild from repository source');
+requireText(sources.docs, 'ref: ${{ github.workflow_sha }}', 'Pages may load only trusted promotion tooling from the workflow revision');
+requireText(sources.docs, 'persist-credentials: false', 'Pages tooling checkout must not retain credentials');
+requireText(sources.docs, 'group: vyrnforge-docs-pages-deploy', 'Pages deployment must serialize across all source revisions');
+requireText(sources.docs, 'cancel-in-progress: false', 'Pages must not interrupt an active deployment');
+requireText(sources.docs, 'node tooling/ci/pages-promotion.mjs promote', 'Pages must re-resolve freshness after deployment admission');
+requireText(sources.pagesPromotion, 'comparison.merge_base_commit?.sha === sha', 'Pages must verify revision ancestry');
 forbidText(sources.docs, 'pnpm install', 'Documentation Pages promotion must not reinstall the toolchain');
 forbidText(sources.docs, 'pnpm build:docs', 'Documentation Pages promotion must not rebuild validated docs');
 

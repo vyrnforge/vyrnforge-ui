@@ -95,12 +95,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: ./.github/actions/validation-dependencies
       - name: Verify configuration formatting
         run: pnpm format:configs:check
       - name: Verify affected composite-widget formatting
@@ -125,12 +120,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: ./.github/actions/validation-dependencies
       - name: Run full non-Pages Nx validation for repository-wide impact
         if: needs.plan.outputs.repository_wide == 'true'
         run: pnpm exec nx run-many -t lint,typecheck,test,build --exclude=docs
@@ -151,12 +141,7 @@ jobs:
       VF_PACKAGE_SCOPE: ${{ needs.plan.outputs.package_artifact_packages }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: ./.github/actions/validation-dependencies
       - name: Verify selected packed package closure
         run: |
           mkdir -p test-results
@@ -180,12 +165,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: ./.github/actions/validation-dependencies
       - run: pnpm verify:release
 
   pages:
@@ -196,12 +176,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: ./.github/actions/validation-dependencies
       - name: Lint and test the Reference Pages application
         run: pnpm exec nx run docs:lint && pnpm exec nx run docs:test
       - run: pnpm build:docs
