@@ -163,6 +163,6 @@ test.describe('STD-05 / STD-12 / STD-13 recovery workflows', () => {
     await page.goto(fixture);
     await resolveLoad(page);
     await page.evaluate(() => globalThis.__vfRecoveryService.setListState('no-results'));
-    expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+    await expectNoAxeViolations(page);
   });
 });

@@ -9,7 +9,7 @@ test('search field clears with authored naming and restores focus', async ({ pag
   await expect(page.locator('#search')).toHaveValue('');
   await expect(page.locator('#search')).toBeFocused();
 
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('clear preserves read-only and disabled inputs and respects canceled activation', async ({ page }) => {
@@ -159,7 +159,7 @@ test('STD-08 list explorer preserves committed criteria, history, IME, stale-res
   await expect(page).not.toHaveURL(/[?&](q|active|mine|sort)=/);
   await expect(page.getByRole('status')).toHaveText('6 projects');
 
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('native form reset restores the initial search query without emitting a query intent', async ({ page }) => {
