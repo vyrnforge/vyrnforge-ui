@@ -489,6 +489,7 @@ test('Native measured overflow has an all-destinations fallback without JavaScri
     const nav = page.getByRole('navigation', { name: 'Adaptive website destinations' });
     await expect(nav.getByRole('link')).toHaveCount(6);
     await expect(nav.getByRole('button', { name: 'More' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Add reports' })).toBeHidden();
     await nav.getByRole('link', { name: 'Account' }).click();
     await expect(page).toHaveURL(/#adaptive-account$/);
   } finally {
@@ -521,6 +522,7 @@ test('Native overflow responds to authored additions, removal and label changes'
   await page.getByRole('button', { name: 'Remove reports' }).click();
   await expect.poll(order).toEqual(['Home','Product management','Solutions','Resources','Support','Account']);
   await expect(page.getByRole('button', { name: 'Add reports' })).toBeFocused();
+  await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current','page');
   await page.setViewportSize({ width: 1024, height: 800 });
   await expect(more).toBeHidden();
   await expect(nav.getByRole('link')).toHaveCount(6);

@@ -1,8 +1,13 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { SideNav, SideNavItem, SideNavLink, SideNavList } from '@vyrnforge/react/side-nav';
+import { SideNav, SideNavBranch, SideNavBranchTrigger, SideNavBranchContent, SideNavItem, SideNavLink, SideNavList } from '@vyrnforge/react/side-nav';
+import { Button } from '@vyrnforge/react/button';
+import { Flow } from '@vyrnforge/react/layout';
+import { Icon } from '@vyrnforge/react/icon';
+import { chartBarIcon } from '@vyrnforge/icons/chart-bar';
 
-const destinations = [
+type Destination = { id: string; label: string; report?: boolean };
+const initialDestinations: Destination[] = [
   { id: 'home', label: 'Home' },
   { id: 'products', label: 'Products' },
   { id: 'solutions', label: 'Solutions' },
@@ -17,12 +22,17 @@ function Example() {
   const measureRef = useRef<HTMLUListElement>(null);
   const rootRef = useRef<HTMLElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
-  const countRef = useRef(destinations.length);
+  const addRef = useRef<HTMLButtonElement>(null);
+  const removeRef = useRef<HTMLButtonElement>(null);
+  const editFocus = useRef<'add' | 'remove' | null>(null);
+  const countRef = useRef(initialDestinations.length);
   const restoreRef = useRef<string | null>(null);
-  const [count, setCount] = useState(destinations.length);
+  const [destinations, setDestinations] = useState(initialDestinations);
+  const [count, setCount] = useState(initialDestinations.length);
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState('home');
   const hasOverflow = count < destinations.length;
+  const hasReports = destinations.some(destination => destination.id === 'reports');
 
   // Measure native CSS geometry. React, not the observer, owns the visible DOM.
   useEffect(() => {
@@ -77,7 +87,7 @@ function Example() {
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, []);
+  }, [destinations, current]);
 
   useLayoutEffect(() => {
     const restore = restoreRef.current;
@@ -87,9 +97,17 @@ function Example() {
     Array.from(links ?? []).find(link => link.dataset.destination === restore)?.focus({ preventScroll: true });
   }, [count, open]);
 
-  const renderLink = (destination: (typeof destinations)[number], measurement = false) => (
+  useLayoutEffect(() => {
+    if (editFocus.current === 'add') addRef.current?.focus();
+    if (editFocus.current === 'remove') removeRef.current?.focus();
+    editFocus.current = null;
+  }, [hasReports]);
+
+  const renderLink = (destination: Destination, measurement = false) => (
     <SideNavItem key={destination.id} style={measurement ? { flex: 'none', inlineSize: 'max-content' } : { maxInlineSize: '100%' }}>
       <SideNavLink href={'#' + id + '-' + destination.id} current={current === destination.id}
+        leading={destination.report ? <Icon icon={chartBarIcon} /> : undefined}
+        trailing={destination.report ? 'New' : undefined}
         data-destination={measurement ? undefined : destination.id}
         onClick={measurement ? undefined : event => {
           if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -102,7 +120,7 @@ function Example() {
   );
 
   return (
-    <>
+    <Flow gap="md">
       <SideNav ref={rootRef} orientation="horizontal" aria-label="Adaptive website destinations"
         style={{ position: 'relative', inlineSize: '100%', maxInlineSize: '48rem' }}
         onKeyDown={event => {
@@ -111,29 +129,44 @@ function Example() {
           setOpen(false);
           moreRef.current?.focus();
         }}>
-        <SideNavList ref={primaryRef} data-overflow-primary="">
-          {destinations.slice(0, count).map(destination => renderLink(destination))}
-          {hasOverflow && <SideNavItem>
-            <button ref={moreRef} type="button" data-vf-side-nav-branch-trigger="" aria-expanded={open}
-              aria-controls={id + '-overflow'} onClick={() => setOpen(value => !value)}>More</button>
-          </SideNavItem>}
-        </SideNavList>
-        <div hidden={!hasOverflow || !open}>
-          <SideNavList id={id + '-overflow'} data-overflow-destinations="">
-            {destinations.slice(count).map(destination => renderLink(destination))}
+        <SideNavBranch open={hasOverflow && open} onOpenChange={setOpen} style={{ display: 'contents' }}>
+          <SideNavList ref={primaryRef} data-overflow-primary="" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}>
+            {destinations.slice(0, count).map(destination => renderLink(destination))}
+            {hasOverflow && <SideNavItem>
+              <SideNavBranchTrigger ref={moreRef}>More</SideNavBranchTrigger>
+            </SideNavItem>}
           </SideNavList>
-        </div>
-        <div inert aria-hidden="true" style={{ position: 'absolute', insetInlineStart: 0, insetBlockStart: 0, inlineSize: 0, blockSize: 0, overflow: 'hidden', visibility: 'hidden', pointerEvents: 'none' }}>
-          <SideNavList ref={measureRef} style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', inlineSize: 'max-content' }}>
-            {destinations.map(destination => renderLink(destination, true))}
-            <SideNavItem style={{ flex: 'none', inlineSize: 'max-content' }}>
-              <button type="button" data-vf-side-nav-branch-trigger="">More</button>
-            </SideNavItem>
-          </SideNavList>
-        </div>
+          <SideNavBranchContent>
+            <SideNavList data-overflow-destinations="">
+              {destinations.slice(count).map(destination => renderLink(destination))}
+            </SideNavList>
+          </SideNavBranchContent>
+          <div inert aria-hidden="true" style={{ position: 'absolute', insetInlineStart: 0, insetBlockStart: 0, inlineSize: 0, blockSize: 0, overflow: 'hidden', visibility: 'hidden', pointerEvents: 'none' }}>
+            <SideNavList ref={measureRef} style={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'center', inlineSize: 'max-content' }}>
+              {destinations.map(destination => renderLink(destination, true))}
+              <SideNavItem style={{ flex: 'none', inlineSize: 'max-content' }}>
+                <SideNavBranchTrigger>More</SideNavBranchTrigger>
+              </SideNavItem>
+            </SideNavList>
+          </div>
+        </SideNavBranch>
       </SideNav>
+      <Flow direction="inline" wrap="wrap" gap="sm">
+        <Button ref={addRef} variant="secondary" disabled={hasReports} onClick={() => {
+          editFocus.current = 'remove';
+          setDestinations(items => [...items, { id: 'reports', label: 'Reports', report: true }]);
+        }}>Add reports</Button>
+        <Button ref={removeRef} variant="secondary" disabled={!hasReports} onClick={() => {
+          editFocus.current = 'add';
+          if (current === 'reports') setCurrent('home');
+          setDestinations(items => items.filter(item => item.id !== 'reports'));
+        }}>Remove reports</Button>
+        <Button variant="secondary" onClick={() => setDestinations(items => items.map(item =>
+          item.id === 'products' ? { ...item, label: item.label === 'Products' ? 'Product management' : 'Products' } : item
+        ))}>Rename products</Button>
+      </Flow>
       {destinations.map(destination => <div key={destination.id} id={id + '-' + destination.id} hidden={current !== destination.id}>{destination.label} destination</div>)}
-    </>
+    </Flow>
   );
 }
 

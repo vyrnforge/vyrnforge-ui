@@ -43,7 +43,7 @@
   </ul>
   <ul id="adaptive-overflow-list" data-vf-side-nav-list data-overflow-destinations hidden></ul>
 </nav>
-<div data-overflow-example-controls>
+<div data-overflow-example-controls hidden>
   <button type="button" data-vf-button data-vf-variant="secondary" id="adaptive-add">Add reports</button>
   <button type="button" data-vf-button data-vf-variant="secondary" id="adaptive-remove" disabled>Remove reports</button>
   <button type="button" data-vf-button data-vf-variant="secondary" id="adaptive-rename">Rename products</button>
@@ -184,8 +184,9 @@
     };
   }
   const root = document.querySelector('#vf-measured-navigation');
-  if (root) {
+  if (root && window.ResizeObserver && window.MutationObserver) {
     connectMeasuredNavigation(root);
+    document.querySelector('[data-overflow-example-controls]').hidden = false;
     const primary = root.querySelector('[data-overflow-primary]');
     const overflow = root.querySelector('[data-overflow-destinations]');
     const more = primary.querySelector('[data-overflow-more]');
@@ -204,7 +205,9 @@
       remove.focus();
     });
     remove.addEventListener('click', () => {
-      root.querySelector('a[href="#adaptive-reports"]:not([data-overflow-measure] *)')?.closest('li')?.remove();
+      const link = root.querySelector('a[href="#adaptive-reports"]:not([data-overflow-measure] *)');
+      if (link?.getAttribute('aria-current') === 'page') root.querySelector('a[href="#adaptive-home"]:not([data-overflow-measure] *)')?.setAttribute('aria-current', 'page');
+      link?.closest('li')?.remove();
       add.disabled = false;
       remove.disabled = true;
       add.focus();
