@@ -327,3 +327,16 @@ test('private graphics candidate changes require real package evidence without p
   const mixed = createSemanticImpact(['packages/graphics/src/advanced.js', 'packages/react/package.json']);
   assert.deepEqual(mixed.packageArtifactPackages, ['graphics', 'react']);
 });
+
+
+test('composite-widget formatting follows its owner, including documentation-only changes', () => {
+  for (const path of ['product/components/composite-widgets/collection-selection/combobox/docs/index.md', 'product/components/composite-widgets/collection-selection/combobox/react/index.ts', 'pnpm-lock.yaml', 'unclassified/new-path.txt']) {
+    assert.equal(createSemanticImpact([path]).selectors.compositeFormattingRequired, true, path);
+  }
+  for (const path of ['apps/docs/native.css', 'product/components/interactive-controls/button/angular/index.ts']) {
+    assert.equal(createSemanticImpact([path]).selectors.compositeFormattingRequired, false, path);
+  }
+  for (const mode of ['scheduled', 'release']) {
+    assert.equal(createSemanticImpact([], { mode }).selectors.compositeFormattingRequired, true, mode);
+  }
+});
