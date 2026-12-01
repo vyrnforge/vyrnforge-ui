@@ -3,13 +3,17 @@ const port = process.env.VF_COMPONENT_PORT || 'react';
 
 test('Adaptive workspace preserves destinations, draft, focus and reflow', async ({ page }, testInfo) => {
   test.skip(!['web', 'react'].includes(port), 'Native Web and React application compositions');
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({ width: 1200, height: 800 });
   await page.goto('/components/app-shell/adaptive-workspace-' + (port === 'web' ? 'native' : 'react') + '.html');
+  await expect.poll(() => errors).toEqual([]);
   const shell = page.locator('[data-adaptive-shell]');
   const nav = shell.getByRole('navigation', { name: 'Workspace destinations', exact: true });
   const draft = shell.getByRole('textbox', { name: 'Draft note' });
   const more = shell.getByRole('button', { name: 'All destinations', exact: true });
   await expect(shell).toHaveAttribute('data-adaptive-mode', 'expanded');
+  expect(errors).toEqual([]);
   await expect(nav.getByRole('link')).toHaveCount(5);
   const body = shell.locator('[data-adaptive-body]');
   const header = shell.locator('[data-adaptive-header]');

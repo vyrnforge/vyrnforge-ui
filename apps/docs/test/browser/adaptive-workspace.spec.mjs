@@ -17,10 +17,13 @@ test('Native AppShell guide runs the adaptive workspace and exposes every destin
 });
 
 test('React adaptive workspace example transitions between rail and bottom navigation', async ({ page }, testInfo) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/next/react/examples/app-shell/adaptive-workspace/');
   const shell = page.locator('[data-adaptive-shell]');
   await expect(shell).toHaveAttribute('data-adaptive-mode', 'expanded');
+  expect(errors).toEqual([]);
   const path = testInfo.outputPath('react-adaptive-shell-expanded.png');
   await shell.screenshot({ path, animations: 'disabled' });
   await testInfo.attach('react-adaptive-shell-expanded', { path, contentType: 'image/png' });
