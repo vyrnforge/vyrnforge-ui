@@ -3,7 +3,7 @@ import type { CSSProperties, ReactElement } from 'react';
 
 export type RenderMode = 'demand' | 'continuous';
 export interface ViewportContract<Backend extends string, Hit> {
-    readonly canvas: HTMLCanvasElement;
+    readonly canvas: HTMLCanvasElement | SVGSVGElement;
     setBackend(backend: Backend): string;
     setMode(mode: RenderMode): void;
     pick(x: number, y: number): Hit | null;
@@ -63,7 +63,7 @@ export function createGraphicsView<
             instance.current = viewport;
             applied.current = { backend: initial.backend, mode: initial.mode };
             const click = (event: MouseEvent) => {
-                if (event.target !== viewport.canvas) return;
+                if (event.target !== viewport.canvas && !(event.target instanceof Node && viewport.canvas.contains(event.target))) return;
                 current.current.onPick?.(viewport.pick(event.clientX, event.clientY), viewport);
             };
             container.addEventListener('click', click);

@@ -25,3 +25,7 @@ Native 2D and 3D have separate consumption entrypoints; React is the first frame
 
 ## 0.6 scope amendment
 React adapters and compatibility hook are TypeScript source, with generated ESM and declarations. All entrypoints now target built dist artifacts and native code remains dependency-free JS. Native 2D adds curves, gradient paint, inherited path clipping and single-line text. The package still sits outside the seven-package workspace; review and promotion are pending.
+
+
+## 0.7 scope amendment
+Native 2D adds a reference SVG backend, ordered layers, image sprites and rectangular tilemaps. Typed React supports SVG via the same native API. No workspace or external package boundary changes. See ADVANCED-2D.md; retained rendering optimization and browser conformance remain promotion gates.

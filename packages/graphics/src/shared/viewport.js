@@ -1,4 +1,4 @@
-/** Owns exactly one canvas and one active renderer. Scene ownership remains with the caller. */
+/** Owns exactly one drawing surface and one active renderer. Scene ownership remains with the caller. */
 export class ViewportBase {
     constructor(host, options) {
         if (!host?.ownerDocument || !options?.scene || !options?.camera) throw new TypeError('Host, scene and camera are required');
@@ -47,8 +47,12 @@ export class ViewportBase {
 
     assertActive() { if (this.disposed) throw new Error('Viewport disposed'); }
 
+    get surface() { return this.canvas; }
+
+    createSurface(backend) { return this.document.createElement('canvas'); }
+
     createRenderer(backend) {
-        const canvas = this.document.createElement('canvas');
+        const canvas = this.createSurface(backend);
         canvas.setAttribute('role', 'img');
         canvas.setAttribute('aria-label', this.label);
         canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
@@ -58,7 +62,7 @@ export class ViewportBase {
 
     setBackend(requested) {
         this.assertActive();
-        if (!['auto','canvas','webgl'].includes(requested)) throw new RangeError('Unknown backend');
+        if (requested !== 'auto' && !Object.hasOwn(this.factories, requested)) throw new RangeError('Unknown backend');
         const preferred = requested === 'auto' ? (this.capabilities.webgl2 && this.capabilities.software !== true ? 'webgl' : 'canvas') : requested;
         if (this.backend === preferred) return this.backend;
         let next;
@@ -161,12 +165,12 @@ export class ViewportBase {
             if (this.disposed) return;
             const start = this.window.performance.now();
             const stats = this.renderer.render(this.scene, this.camera, this.selected);
-            this.stats = Object.freeze({ ...stats, backend: this.backend, cpuMs: this.window.performance.now() - start, frameIntervalMs: dt * 1000, width: this.canvas.width, height: this.canvas.height });
+            this.stats = Object.freeze({ ...stats, backend: this.backend, cpuMs: this.window.performance.now() - start, frameIntervalMs: dt * 1000, width: this.backend === 'svg' ? this.size.width : this.canvas.width, height: this.backend === 'svg' ? this.size.height : this.canvas.height });
             for (const listener of this.listeners) {
                 try { listener(this.stats); } catch (error) { this.report(error); }
             }
         } catch (error) {
-            if (this.backend === 'webgl') this.fallback(error);
+            if (this.backend === 'webgl' || this.backend === 'svg') this.fallback(error);
             else { this.report(error); this.paused = true; this.cancelFrame(); }
             return;
         }

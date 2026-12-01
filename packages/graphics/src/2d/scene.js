@@ -1,4 +1,5 @@
 import { pathContains2D, pathStrokeContains2D } from './path.js';
+import { imageSource2D } from './images.js';
 
 /** Canvas-compatible affine transforms: [a,b,c,d,e,f]. */
 export const Affine2D = Object.freeze({
@@ -32,7 +33,7 @@ export class Node2D {
         if(typeof id!=='string'||!id)throw new TypeError('Node id required');
         this.id=id; this.parent=null; this.children=[];
         this.x=this.y=this.rotation=0; this.scaleX=this.scaleY=1;
-        this.visible=true; this.opacity=1; this.pickable=true; this.clip=null;
+        this.visible=true; this.opacity=1; this.pickable=true; this.clip=null; this.order=0;
     }
     add(node) {
         if(!(node instanceof Node2D))throw new TypeError('Expected Node2D');
@@ -49,8 +50,13 @@ export class Node2D {
     setPosition(x,y){finite(x,y);this.x=x;this.y=y;return this;}
     setRotation(r){finite(r);this.rotation=r;return this;}
     setScale(x,y=x){finite(x,y);this.scaleX=x;this.scaleY=y;return this;}
+    setOrder(order){finite(order);this.order=order;return this;}
     setClip(path){if(path!==null&&path?.type!=='path')throw new TypeError('Expected path or null');this.clip=path;return this;}
     localMatrix(){return Affine2D.compose(this.x,this.y,this.rotation,this.scaleX,this.scaleY);}
+}
+/** Layer ordering is local to siblings; descendants stay within the layer. */
+export class Layer2D extends Node2D {
+    constructor(id,order=0){super(id);this.setOrder(order);}
 }
 export class Scene2D extends Node2D {
     constructor(id='scene',{background='#101923'}={}){super(id);this.background=background;}
@@ -82,6 +88,54 @@ export class Shape2D extends Node2D {
     }
     static polyline(id,points,style){return new Shape2D(id,{type:'line',points:pointsOf(points,2)},{fill:null,stroke:'#8395a7',...style});}
 }
+/** Image stretched to a centered local rectangle. Alpha is not used for picking. */
+export class Sprite2D extends Shape2D {
+    constructor(id,source,width,height,{smoothing=true}={}){
+        super(id,{type:'sprite',source:imageSource2D(source),width:positive(width),height:positive(height),smoothing:!!smoothing},{fill:null});
+    }
+    setSource(source){this.geometry={...this.geometry,source:imageSource2D(source)};return this;}
+}
+function tileValue(value, count) {
+    if(!Number.isInteger(value)||value<-1||value>=count)throw new RangeError('Invalid tile index');
+    return value;
+}
+export class TileMap2D extends Shape2D {
+    constructor(id,{columns,rows,tileWidth,tileHeight=tileWidth,tiles,palette}){
+        if(!Number.isSafeInteger(columns)||!Number.isSafeInteger(rows)||columns<1||rows<1||columns*rows>65536)
+            throw new RangeError('Tile map must contain 1..65536 cells');
+        positive(tileWidth);positive(tileHeight);
+        if(!Array.isArray(palette)||palette.length<1||palette.length>4096)throw new RangeError('Invalid palette');
+        const colors=Object.freeze(palette.map(entry=>{
+            if(entry?.type==='color'&&typeof entry.color==='string'&&entry.color.trim())
+                return Object.freeze({type:'color',color:entry.color});
+            if(entry?.type==='image')return Object.freeze({type:'image',source:imageSource2D(entry.source),smoothing:entry.smoothing!==false});
+            throw new TypeError('Invalid tile palette entry');
+        }));
+        if(!tiles||tiles.length!==columns*rows)throw new RangeError('Incorrect tile count');
+        const data=Int32Array.from(Array.from(tiles,v=>tileValue(v,colors.length)));
+        super(id,{type:'tilemap',columns,rows,tileWidth,tileHeight,width:columns*tileWidth,height:rows*tileHeight,palette:colors,tiles:data},{fill:null});
+    }
+    setTile(column,row,index){
+        const g=this.geometry;
+        if(!Number.isInteger(column)||!Number.isInteger(row)||column<0||row<0||column>=g.columns||row>=g.rows)throw new RangeError('Tile coordinate out of bounds');
+        g.tiles[row*g.columns+column]=tileValue(index,g.palette.length);return this;
+    }
+    tileAt(x,y){return tileAt2D(this.geometry,x,y);}
+}
+export function tileAt2D(g,x,y){
+    const column=Math.floor((x+g.width/2)/g.tileWidth),row=Math.floor((y+g.height/2)/g.tileHeight);
+    if(column<0||row<0||column>=g.columns||row>=g.rows)return null;
+    const index=g.tiles[row*g.columns+column];
+    return index>=0&&index<g.palette.length?{column,row,index}:null;
+}
+/** Shared visible-cell iteration in row-major order, before later spatial optimization. */
+export function* tiles2D(g){
+    for(let row=0;row<g.rows;row++)for(let column=0;column<g.columns;column++){
+        const index=g.tiles[row*g.columns+column],entry=g.palette[index];
+        if(!entry)continue;
+        yield {column,row,index,entry,x:column*g.tileWidth-g.width/2,y:row*g.tileHeight-g.height/2,width:g.tileWidth,height:g.tileHeight};
+    }
+}
 export class Camera2D {
     constructor({x=0,y=0,zoom=1}={}){this.setPosition(x,y);this.setZoom(zoom);}
     setPosition(x,y){finite(x,y);this.x=x;this.y=y;return this;}
@@ -89,7 +143,7 @@ export class Camera2D {
     matrix(w,h){return [this.zoom,0,0,this.zoom,w/2-this.x*this.zoom,h/2-this.y*this.zoom];}
     screenToWorld(x,y,w,h){return Affine2D.point(Affine2D.inverse(this.matrix(w,h)),x,y);}
 }
-/** Parent before children; siblings in insertion order. */
+/** Parent before children; stable sibling order, then insertion order. */
 export function collect2D(root) {
     const result=[];
     function walk(node,parent,alpha,clips){
@@ -99,7 +153,7 @@ export function collect2D(root) {
         const matrix=Affine2D.multiply(parent,node.localMatrix());
         const nextClips=node.clip?[...clips,{path:node.clip,matrix}]:clips;
         if(node instanceof Shape2D)result.push({node,matrix,opacity,clips:nextClips});
-        for(const child of node.children)walk(child,matrix,opacity,nextClips);
+        for(const child of [...node.children].sort((a,b)=>a.order-b.order))walk(child,matrix,opacity,nextClips);
     }
     walk(root,Affine2D.identity(),1,[]);return result;
 }
@@ -110,6 +164,8 @@ function segmentDistance(x,y,a,b){
 }
 function contains(shape,x,y){
     const g=shape.geometry,half=shape.stroke?shape.lineWidth/2:0;
+    if(g.type==='sprite')return Math.abs(x)<=g.width/2&&Math.abs(y)<=g.height/2;
+    if(g.type==='tilemap')return tileAt2D(g,x,y)!==null;
     if(g.type==='path') return (shape.fill!=null&&pathContains2D(g,x,y))||
         (half>0&&pathStrokeContains2D(g,x,y,half));
     if(g.type==='text') return (shape.fill!=null||half>0)&&Math.abs(x)<=g.width/2&&Math.abs(y)<=g.height/2;
@@ -143,7 +199,7 @@ export function pick2D(scene,camera,x,y,w,h){
         const inverse=Affine2D.inverse(matrix);
         if(!inverse)continue;
         const local=Affine2D.point(inverse,...world);
-        if(contains(node,...local))return {node,world,local};
+        if(contains(node,...local))return node.geometry.type==='tilemap'?{node,world,local,tile:tileAt2D(node.geometry,...local)}:{node,world,local};
     }
     return null;
 }

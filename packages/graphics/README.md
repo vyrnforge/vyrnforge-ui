@@ -1,10 +1,10 @@
-# Vyrnforge Graphics SDK 0.6.0 — candidate
+# Vyrnforge Graphics SDK 0.7.0 — candidate
 
 One native graphics engine family, with independent 2D and 3D entry points and thin optional React hosts. Experimental, private, outside the approved VyrnForge workspace until adoption review.
 
 | Module | Capability |
 | --- | --- |
-| `@vyrnforge/graphics/2d` | Canvas 2D, scene hierarchy, affine transforms, primitives, paths, gradients, clipping, text, selection |
+| `@vyrnforge/graphics/2d` | Canvas/SVG, hierarchy, vector paths, gradients, clipping, text, sprites, layers, tilemaps, selection |
 | `@vyrnforge/graphics/3d` | Existing 3D meshes, materials, cameras, BVH, Canvas/WebGL rendering |
 | `@vyrnforge/graphics/react/2d` | React Graphics2D |
 | `@vyrnforge/graphics/react/3d` | React Graphics3D |
@@ -40,6 +40,10 @@ export function Diagram(){
 }
 ```
 
-Run `npm install`, `npm run build`, `npm test`, `npm run typecheck` locally. All public entrypoints target `dist/`. React is authored in strict TypeScript; JavaScript consumers use the generated ESM. Serve this directory using `python -m http.server 8000` and open `/examples/network2d.html`, `/examples/vector2d.html` or `/examples/index.html`. `python build.py` generates the original standalone 3D example.
+Run `npm install`, `npm run build`, `npm test`, `npm run typecheck` locally. All public entrypoints target `dist/`. React is authored in strict TypeScript; JavaScript consumers use the generated ESM. Serve this directory using `python -m http.server 8000` and open `/examples/network2d.html`, `/examples/vector2d.html`, `/examples/tilemap.html` or `/examples/index.html`. `python build.py` generates the original standalone 3D example.
 
-See [Native and React scope](docs/NATIVE-REACT.md), [Adoption gates](docs/ADOPTION.md), [validation](docs/VALIDATION.md). Angular, Vue, further Elements development, SVG/GPU 2D, sprites, tilemaps and public workspace integration are deferred.
+See [Native and React scope](docs/NATIVE-REACT.md), [Adoption gates](docs/ADOPTION.md), [validation](docs/VALIDATION.md). Angular, Vue, further Elements development, GPU 2D, retained SVG diffing, texture atlases, spatial optimization and public workspace integration are deferred.
+
+
+## 0.7 advanced 2D
+Use `backend: 'canvas' | 'svg' | 'auto'` for either native GraphicsViewport2D or typed React Graphics2D. Auto defaults to Canvas. Switching keeps the same scene, camera and selection. `viewport.surface` is the current drawing element; the old `canvas` property remains an alias and is now a Canvas/SVG union in 2D. See [advanced 2D design](docs/ADVANCED-2D.md).
