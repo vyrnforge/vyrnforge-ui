@@ -1,0 +1,166 @@
+<style>
+  #vf-measured-navigation { position: relative; inline-size: 100%; max-inline-size: 48rem; }
+  #vf-measured-navigation [data-overflow-primary] { flex-wrap: wrap; align-items: center; }
+  #vf-measured-navigation [data-overflow-primary] > li { max-inline-size: 100%; }
+  #vf-measured-navigation [data-overflow-more][hidden],
+  #vf-measured-navigation [data-overflow-destinations][hidden] { display: none; }
+  #vf-measured-navigation [data-overflow-destinations] {
+    margin-block-start: var(--vf-space-xs);
+    padding: var(--vf-space-xs);
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-control-radius);
+    background: var(--vf-color-surface);
+  }
+  #vf-measured-navigation [data-overflow-measure] {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0;
+    inline-size: 0;
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #vf-measured-navigation [data-overflow-measure] > ul {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    inline-size: max-content;
+  }
+  #vf-measured-navigation [data-overflow-measure] > ul > li { flex: none; inline-size: max-content; }
+</style>
+<nav id="vf-measured-navigation" data-vf-side-nav data-vf-orientation="horizontal" aria-label="Adaptive website destinations">
+  <ul data-vf-side-nav-list data-overflow-primary>
+    <li data-vf-side-nav-item><a data-vf-side-nav-link href="#adaptive-home" aria-current="page">Home</a></li>
+    <li data-vf-side-nav-item><a data-vf-side-nav-link href="#adaptive-products">Products</a></li>
+    <li data-vf-side-nav-item><a data-vf-side-nav-link href="#adaptive-solutions">Solutions</a></li>
+    <li data-vf-side-nav-item><a data-vf-side-nav-link href="#adaptive-resources">Resources</a></li>
+    <li data-vf-side-nav-item><a data-vf-side-nav-link href="#adaptive-support">Support</a></li>
+    <li data-vf-side-nav-item><a data-vf-side-nav-link href="#adaptive-account">Account</a></li>
+    <li data-vf-side-nav-item data-overflow-more hidden>
+      <button type="button" data-vf-side-nav-branch-trigger aria-expanded="false" aria-controls="adaptive-overflow-list">More</button>
+    </li>
+  </ul>
+  <ul id="adaptive-overflow-list" data-vf-side-nav-list data-overflow-destinations hidden></ul>
+</nav>
+<p id="adaptive-home">Home destination</p>
+<p id="adaptive-products">Products destination</p>
+<p id="adaptive-solutions">Solutions destination</p>
+<p id="adaptive-resources">Resources destination</p>
+<p id="adaptive-support">Support destination</p>
+<p id="adaptive-account">Account destination</p>
+<script type="module">
+  // Application composition: native DOM nodes stay the destination authority.
+  function connectMeasuredNavigation(root) {
+    const primary = root.querySelector('[data-overflow-primary]');
+    const overflow = root.querySelector('[data-overflow-destinations]');
+    const more = primary.querySelector('[data-overflow-more]');
+    const trigger = more.querySelector('button');
+    const items = [...primary.children].filter(item => item !== more);
+    const view = root.ownerDocument.defaultView;
+    if (!view.ResizeObserver || !view.MutationObserver) return () => {};
+
+    // This example accepts flat authored anchors with plain text/decorative SVG.
+    // Inert copies measure intrinsic widths, not duplicate interactive controls.
+    const measure = root.ownerDocument.createElement('div');
+    measure.setAttribute('data-overflow-measure', '');
+    measure.inert = true;
+    measure.setAttribute('aria-hidden', 'true');
+    const row = root.ownerDocument.createElement('ul');
+    row.setAttribute('data-vf-side-nav-list', '');
+    measure.append(row);
+    root.append(measure);
+    let frame = 0;
+    let connected = true;
+    const setOpen = open => {
+      overflow.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+    };
+    const clone = node => {
+      const copy = node.cloneNode(true);
+      copy.removeAttribute('id');
+      copy.removeAttribute('hidden');
+      copy.querySelectorAll('[id], [aria-controls]').forEach(child => {
+        child.removeAttribute('id');
+        child.removeAttribute('aria-controls');
+      });
+      return copy;
+    };
+    const rebuild = () => row.replaceChildren(...items.map(clone), clone(more));
+    const place = (list, desired) => {
+      desired.forEach((item, index) => {
+        if (list.children[index] !== item) list.insertBefore(item, list.children[index] ?? null);
+      });
+    };
+    const refresh = () => {
+      frame = 0;
+      if (!connected || !root.isConnected || primary.clientWidth === 0) return;
+      const gap = parseFloat(view.getComputedStyle(primary).columnGap) || 0;
+      const widths = [...row.children].map(item => item.getBoundingClientRect().width);
+      const moreWidth = widths.pop();
+      const available = primary.clientWidth;
+      const total = widths.reduce((sum, width) => sum + width, 0) + gap * Math.max(0, widths.length - 1);
+      let count = items.length;
+      if (total > available) {
+        count = 0;
+        let occupied = moreWidth;
+        for (const width of widths) {
+          if (occupied + gap + width > available) break;
+          occupied += gap + width;
+          count++;
+        }
+      }
+      const active = root.ownerDocument.activeElement;
+      const focusedItem = items.find(item => item.contains(active));
+      const nextPrimary = items.slice(0, count);
+      const nextOverflow = items.slice(count);
+      const restore = focusedItem && (nextOverflow.includes(focusedItem) ? focusedItem.parentElement !== overflow : focusedItem.parentElement !== primary);
+      if (restore && nextOverflow.includes(focusedItem)) setOpen(true);
+      more.hidden = nextOverflow.length === 0;
+      place(primary, [...nextPrimary, more]);
+      place(overflow, nextOverflow);
+      if (!nextOverflow.length) {
+        setOpen(false);
+        if (active === trigger) nextPrimary.at(-1)?.querySelector('a')?.focus({ preventScroll: true });
+      }
+      if (restore && active instanceof view.HTMLElement) active.focus({ preventScroll: true });
+      root.setAttribute('data-overflow-ready', '');
+    };
+    const schedule = () => { if (connected && !frame) frame = view.requestAnimationFrame(refresh); };
+    const toggle = () => setOpen(overflow.hidden);
+    const escape = event => {
+      if (event.key !== 'Escape' || overflow.hidden || !(overflow.contains(event.target) || event.target === trigger)) return;
+      event.preventDefault();
+      setOpen(false);
+      trigger.focus();
+    };
+    rebuild();
+    const resize = new view.ResizeObserver(schedule);
+    resize.observe(primary);
+    resize.observe(row);
+    const mutations = new view.MutationObserver(() => { rebuild(); schedule(); });
+    for (const item of items) mutations.observe(item, { subtree: true, attributes: true, childList: true, characterData: true });
+    trigger.addEventListener('click', toggle);
+    root.addEventListener('keydown', escape);
+    root.ownerDocument.fonts?.ready.then(schedule);
+    schedule();
+    return () => {
+      connected = false;
+      view.cancelAnimationFrame(frame);
+      resize.disconnect();
+      mutations.disconnect();
+      trigger.removeEventListener('click', toggle);
+      root.removeEventListener('keydown', escape);
+      const active = root.ownerDocument.activeElement;
+      place(primary, [...items, more]);
+      setOpen(false);
+      more.hidden = true;
+      measure.remove();
+      root.removeAttribute('data-overflow-ready');
+      if (active === trigger) items.at(-1)?.querySelector('a')?.focus({ preventScroll: true });
+      else if (items.some(item => item.contains(active)) && active instanceof view.HTMLElement) active.focus({ preventScroll: true });
+    };
+  }
+  const root = document.querySelector('#vf-measured-navigation');
+  if (root) connectMeasuredNavigation(root);
+</script>
