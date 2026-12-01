@@ -5,8 +5,9 @@ Compose native regions through the public package. The application owns route st
 ## React setup
 
 ```tsx
-import { AppShell, AppShellHeader, AppShellBody, AppShellNavigation, AppShellMain } from '@vyrnforge/react/app-shell';
+import { AppShell, AppShellHeader, AppShellBody, AppShellNavigation, AppShellMain, AppShellFooter } from '@vyrnforge/react/app-shell';
 import { SideNav, SideNavList, SideNavItem, SideNavLink } from '@vyrnforge/react/side-nav';
+import { Text } from '@vyrnforge/react/text';
 
 <AppShell>
   <AppShellHeader>Workspace</AppShellHeader>
@@ -16,8 +17,9 @@ import { SideNav, SideNavList, SideNavItem, SideNavLink } from '@vyrnforge/react
         <SideNavList><SideNavItem><SideNavLink href="/overview" current>Overview</SideNavLink></SideNavItem></SideNavList>
       </SideNav>
     </AppShellNavigation>
-    <AppShellMain><h1>Overview</h1></AppShellMain>
+    <AppShellMain><Text as="h1" variant="heading-lg">Overview</Text></AppShellMain>
   </AppShellBody>
+  <AppShellFooter>Workspace status</AppShellFooter>
 </AppShell>
 ```
 
@@ -25,7 +27,17 @@ Use CSS-aware browser imports and deliver extracted client CSS for SSR. Compose 
 
 ## React tokens
 
-Use createTheme with tokens.appShell for region layout and tokens.navigation for destination presentation. Keep theme and navigation state separate.
+Use typed `tokenStyle` for a local layout or `createTheme` with `tokens.appShell` for a reusable theme. `tokens.navigation` controls destination presentation. Keep theme and navigation state separate.
+
+```tsx
+import { tokenStyle } from '@vyrnforge/react';
+
+<AppShellBody style={tokenStyle({ appShell: { navigationInlineSize: '14rem' } })}>
+  {/* optional navigation and main */}
+</AppShellBody>
+```
+
+The width token sets the rail track; it does not choose a responsive mode. For adaptive behavior, keep the example's width and focus policy in your application.
 
 ## Responsive workspace
 

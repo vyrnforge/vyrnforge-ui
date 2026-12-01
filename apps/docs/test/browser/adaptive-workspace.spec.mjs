@@ -19,7 +19,7 @@ test('Native AppShell guide runs the adaptive workspace and exposes every destin
 test('React adaptive workspace example transitions between rail and bottom navigation', async ({ page }, testInfo) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.setViewportSize({ width: 1600, height: 1000 });
   const response = await page.goto('/next/react/components/app-shell/');
   expect(response?.ok()).toBe(true);
   const launch = page.getByRole('link', { name: 'Open full adaptive workspace', exact: true });
@@ -28,11 +28,52 @@ test('React adaptive workspace example transitions between rail and bottom navig
   const preview = page.frameLocator('iframe[title="React Adaptive workspace App-shell example"]');
   const previewShell = preview.locator('[data-adaptive-shell]');
   await expect(previewShell).toBeVisible();
+  const guide = page.locator('[data-vf-docs-react-app-shell]');
+  const controls = guide.getByRole('group', { name: 'Preview width' });
+  const draft = previewShell.getByRole('textbox', { name: 'Draft note' });
+  await controls.getByRole('button', { name: 'Wide', exact: true }).click();
+  await expect(previewShell).toHaveAttribute('data-adaptive-mode', 'expanded');
+  await draft.fill('Keep the guide draft');
+  await controls.getByRole('button', { name: 'Compact', exact: true }).click();
+  await expect(previewShell).toHaveAttribute('data-adaptive-mode', 'compact');
+  await expect(draft).toHaveValue('Keep the guide draft');
+  await controls.getByRole('button', { name: 'Mobile', exact: true }).click();
+  await expect(previewShell).toHaveAttribute('data-adaptive-mode', 'mobile');
+  await expect(draft).toHaveValue('Keep the guide draft');
+  await expect(controls.getByRole('button', { name: 'Mobile', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await controls.getByRole('button', { name: 'Wide', exact: true }).click();
+  await expect(previewShell).toHaveAttribute('data-adaptive-mode', 'expanded');
+  await expect(draft).toHaveValue('Keep the guide draft');
+  const source = guide.getByText('View companion CSS (example.css)', { exact: true });
+  await source.click();
+  await expect(guide.locator('details[open]')).toContainText('[data-adaptive-shell]');
+  await source.click();
+  const guidePath = testInfo.outputPath('react-app-shell-guide-wide.png');
+  await guide.locator('[data-vf-docs-app-shell-preview]').screenshot({ path: guidePath, animations: 'disabled' });
+  await testInfo.attach('react-app-shell-guide-wide', { path: guidePath, contentType: 'image/png' });
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(previewShell).toHaveAttribute('data-adaptive-mode', 'mobile');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2)).toBe(true);
+  await expect(draft).toHaveValue('Keep the guide draft');
+  const primaryLabel = previewShell.locator('[data-adaptive-nav] [aria-current="page"] [data-vf-side-nav-label]');
+  await expect(primaryLabel).toBeVisible();
+  // At ordinary text size, don't lose the last letter to nested documentation gutters.
+  expect(await primaryLabel.evaluate(node => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return range.getClientRects().length;
+  })).toBe(1);
+  const mobileGuide = testInfo.outputPath('react-app-shell-guide-mobile.png');
+  await guide.locator('[data-vf-docs-app-shell-preview]').screenshot({ path: mobileGuide, animations: 'disabled' });
+  await testInfo.attach('react-app-shell-guide-mobile', { path: mobileGuide, contentType: 'image/png' });
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await expect(previewShell).toHaveAttribute('data-adaptive-mode', 'expanded');
   // Navigate the actual embedded guide too; not just a standalone fixture.
   const previewNav = previewShell.getByRole('navigation', { name: 'Workspace destinations', exact: true });
   await previewNav.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(previewShell.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
   await launch.click();
+  await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page).toHaveURL(/\/examples\/app-shell\/adaptive-workspace\/$/);
   const shell = page.locator('[data-adaptive-shell]');
   await expect(shell).toHaveAttribute('data-adaptive-mode', 'expanded');

@@ -297,8 +297,9 @@ const navigationUnits = await Promise.all(navigationIds.map(async id => {
   if (!unit?.apiAvailable || !unit.showcaseAvailable || !unit.frameworkContent || !unit.examples.length ||
       !unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) throw new Error('Missing React navigation owner: ' + id);
   // Expose the bounded AppShell navigation slice; other application workflows retain their existing evidence paths.
-  const examples = id === 'app-shell' ? unit.examples.filter(example =>
-    ['app-shell/basic', 'app-shell/adaptive-workspace'].includes(example.id)) : unit.examples;
+  const examples = id === 'app-shell' ? await Promise.all(unit.examples.filter(example =>
+    ['app-shell/basic', 'app-shell/adaptive-workspace'].includes(example.id)).map(async example =>
+      example.id === 'app-shell/adaptive-workspace' ? { ...example, styleSource: await readFile(path.join(root, path.dirname(example.sourcePath), 'example.css'), 'utf8') } : example)) : unit.examples;
   if (id === 'app-shell' && examples.length !== 2) throw new Error('Missing basic or adaptive AppShell example');
   return { ...unit, examples, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
 }));
@@ -791,7 +792,8 @@ for (const example of [...badgeExamples, ...chipExamples, ...loading.examples, .
     styles + '<link rel="stylesheet" href="' +
     escapeHtml(relative(dir, 'assets/' + asset + '.css')) + '">' +
     '<style>body{margin:0;padding:1rem;min-width:0;overflow-wrap:anywhere}' +
-    '#root{min-width:0}' + (component === 'chip' && slug !== 'playground' ? 'body{box-sizing:border-box;min-height:100vh;display:grid;align-items:center}#root{width:100%}' : '') + '</style></head><body><div id="root"></div><script src="' +
+    '#root{min-width:0}' + (component === 'chip' && slug !== 'playground' ? 'body{box-sizing:border-box;min-height:100vh;display:grid;align-items:center}#root{width:100%}' : '') +
+    (component === 'app-shell' && slug === 'adaptive-workspace' ? '@media(max-width:24rem){body{padding:0}}' : '') + '</style></head><body><div id="root"></div><script src="' +
     escapeHtml(relative(dir, 'assets/' + asset + '.js')) + '"></script></body></html>');
 }
 
