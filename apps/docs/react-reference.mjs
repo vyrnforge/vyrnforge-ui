@@ -17,6 +17,7 @@ import { ThemeBuilder } from './react-theme-builder.mjs';
 import { IconExplorer } from './react-icon-explorer.mjs';
 import { OverlayUtility } from './react-overlay-utility.mjs';
 import { MotionUtility } from './react-motion-utility.mjs';
+import { GraphicsGuide } from './react-graphics-guide.mjs';
 import { ComponentPlayground } from './react-component-playground.mjs';
 import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, skeletonPlayground, progressPlayground, backdropPlayground, statusIndicatorPlayground, alertPlayground, dialogPlayground, alertDialogPlayground, drawerPlayground, toastPlayground, tooltipPlayground, inputPlayground, textareaPlayground, textFieldPlayground, numberFieldPlayground, nativeSelectPlayground, selectPlayground, autocompletePlayground, sideNavPlayground } from './react-playground-adapters.mjs';
 
@@ -162,6 +163,7 @@ function navigation(view, links, topic) {
       { id: 'overlay', title: 'Overlay', href: links.overlay },
       { id: 'motion', title: 'Motion', href: links.motion },
     ] },
+    { label: 'Graphics', items: links.graphics.map(item=>({id:'graphics:'+item.id,title:item.title,href:item.href})) },
     { label: 'Components', items: [
       { id: 'guide', title: 'Button', href: links.guide },
       { id: 'toggle', title: 'ToggleButton', href: links.toggle.guide },
@@ -517,16 +519,16 @@ function buttonUsageGuide(button, links) {
   ];
   const playgroundSection = { id: 'react-button-playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([sections[0], playgroundSection, ...sections.slice(1)]),
+    guideToc([playgroundSection, ...sections]),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-component': 'button' },
       guideHeader(button.sharedContent, 'React · Components · Actions', button.standardReferences),
+      guidePart(playgroundSection, [h(ComponentPlayground, { adapter: buttonPlayground, title: 'Button' })]),
       guidePart(sections[0], [
         ...guideBlocks(button.frameworkContent, 'React setup'),
         h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
           h(Link, { href: links.home }, 'React overview'), '.'),
       ]),
-      guidePart(playgroundSection, [h(ComponentPlayground, { adapter: buttonPlayground, title: 'Button' })]),
       ...sections.slice(1, -1).map((section) => {
         const heading = section.sourceHeading;
         const demonstrations = heading === 'When to use' ? mainExample :
@@ -614,15 +616,15 @@ function toggleUsage(toggle, links, group = false) {
   const sections = [{ id: prefix + 'setup', heading: 'Get started' }, ...topics];
   const playgroundSection = { id: prefix + 'playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc(group ? sections : [sections[0], playgroundSection, ...sections.slice(1)]),
+    guideToc(group ? sections : [playgroundSection, ...sections]),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       [group ? 'data-vf-docs-react-toggle-group' : 'data-vf-docs-react-toggle']: '' },
       guideHeader(toggle.sharedContent, 'React · Components · Actions', toggle.standardReferences),
+      ...(!group ? [guidePart(playgroundSection, [h(ComponentPlayground, { adapter: togglePlayground, title: 'ToggleButton' })])] : []),
       guidePart(sections[0], [
         ...guideBlocks(toggle.frameworkContent, 'React setup'),
         ...(group ? guideBlocks(toggle.frameworkContent, 'Selection state') : []),
       ]),
-      ...(!group ? [guidePart(playgroundSection, [h(ComponentPlayground, { adapter: togglePlayground, title: 'ToggleButton' })])] : []),
       ...topics.map((section) => {
         const heading = section.sourceHeading;
         const examples = toggle.examples.filter((example) => example.documentationSection === heading ||
@@ -652,12 +654,12 @@ function selectionGuide(unit, links) {
   const adapter = unit.id === 'checkbox' ? checkboxPlayground : unit.id === 'radio' ? radioPlayground : unit.id === 'switch' ? switchPlayground : unit.id === 'slider' ? sliderPlayground : unit.id === 'rating' ? ratingPlayground : null;
   const playgroundSection = { id: prefix + 'playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc(adapter ? [sections[0], playgroundSection, ...sections.slice(1)] : sections),
+    guideToc(adapter ? [playgroundSection, ...sections] : sections),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-selection': unit.id },
       guideHeader(unit.sharedContent, unit.guideOnly ? 'React · Patterns · Forms' : 'React · Components · Forms', unit.standardReferences),
-      ...(unit.frameworkContent ? [guidePart(sections[0], guideBlocks(unit.frameworkContent, 'React setup'))] : []),
       ...(adapter ? [guidePart(playgroundSection, [h(ComponentPlayground, { adapter, title: unit.title })])] : []),
+      ...(unit.frameworkContent ? [guidePart(sections[0], guideBlocks(unit.frameworkContent, 'React setup'))] : []),
       ...topics.map(section => guidePart(section, [
         ...renderBlocks(section.blocks),
         ...guideBlocks(unit.frameworkContent, section.heading),
@@ -853,14 +855,14 @@ function listUsage(list, links) {
   ];
   const playgroundSection = { id: 'react-list-playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([sections[0], playgroundSection, ...sections.slice(1)], {
+    guideToc([playgroundSection, ...sections], {
       label: 'List', examples: list.examples, getId: (example) => 'react-list-example-' + example.id.slice('list/'.length),
     }),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-list': '' },
       guideHeader(list.sharedContent, 'React · Collections', list.standardReferences),
-      guidePart(sections[0], [...guideBlocks(list.frameworkContent, 'React setup')]),
       guidePart(playgroundSection, [h(ComponentPlayground, { adapter: listPlayground, title: 'List' })]),
+      guidePart(sections[0], [...guideBlocks(list.frameworkContent, 'React setup')]),
       guidePart(sections[1], [
         ...list.examples.map(example => listExample(example, links)),
       ]),
@@ -924,8 +926,9 @@ function feedbackUsage(unit, links, adapter) {
   const prefix = 'react-' + unit.id;
   const hasReactTokens = unit.frameworkContent?.sections.some(section => section.heading === 'React tokens');
   const sections = [
+    ...(adapter?.studio ? [{ id: prefix + '-playground', heading: 'Playground' }] : []),
     { id: prefix + '-setup', heading: 'Get started' },
-    ...(adapter ? [{ id: prefix + '-playground', heading: 'Playground' }] : []),
+    ...(adapter && !adapter.studio ? [{ id: prefix + '-playground', heading: 'Playground' }] : []),
     { id: prefix + '-examples', heading: 'Examples' },
     ...(hasReactTokens ? [{ id: prefix + '-tokens', heading: 'React tokens' }] : []),
     ...(unit.id === 'combobox' ? [{ id: prefix + '-configuration', heading: 'Selection and customization' }] : []),
@@ -936,10 +939,11 @@ function feedbackUsage(unit, links, adapter) {
     guideToc(sections),
     h('article', { className: 'vf-docs-article', ['data-vf-docs-react-' + unit.id]: '' },
       guideHeader(unit.sharedContent, ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'].includes(unit.id) ? 'React · Components · Forms' : ['side-nav', 'pagination'].includes(unit.id) ? 'React · Navigation' : 'React · Feedback', unit.standardReferences),
+      adapter?.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(ComponentPlayground, { adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title })]) : null,
       guidePart(sections.find(section => section.id === prefix + '-setup'),
         unit.frameworkContent ? [...renderBlocks(unit.frameworkContent.intro), ...guideBlocks(unit.frameworkContent, 'React setup')] :
           guideBlocks(unit.sharedContent, 'React composition')),
-      adapter ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(ComponentPlayground, { adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title })]) : null,
+      adapter && !adapter.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(ComponentPlayground, { adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title })]) : null,
       guidePart(sections.find(section => section.id === prefix + '-examples'), unit.examples.map(example => compactExample(example, links, unit.id))),
       hasReactTokens ? guidePart(sections.find(section => section.id === prefix + '-tokens'), guideBlocks(unit.frameworkContent, 'React tokens')) : null,
       unit.id === 'combobox' ? guidePart(sections.find(section => section.id === prefix + '-configuration'),
@@ -975,13 +979,13 @@ function chipUsage(chip, links) {
     { id: 'react-chip-related', heading: 'Related components and API' },
   ];
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc(sections),
+    guideToc([sections[1], sections[0], ...sections.slice(2)]),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-chip': '' },
       guideHeader(chip.sharedContent, 'React · Metadata and interaction', chip.standardReferences),
-      guidePart(sections[0], [...guideBlocks(chip.frameworkContent, 'React setup')]),
       guidePart(sections[1], [...guideBlocks(chip.sharedContent, 'Playground'),
         h(ComponentPlayground, { adapter: chipPlayground, title: 'Chip' })]),
+      guidePart(sections[0], [...guideBlocks(chip.frameworkContent, 'React setup')]),
       ...sections.slice(2, -1).map(section => guidePart(section, [
         ...guideBlocks(chip.sharedContent, section.heading),
         ...examples.filter(example => example.documentationSection === section.heading)
@@ -1019,14 +1023,14 @@ function badgeUsage(badge, links) {
   ];
   const playgroundSection = { id: 'react-badge-playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([sections[0], playgroundSection, ...sections.slice(1)], {
+    guideToc([playgroundSection, ...sections], {
       label: 'Badge', examples: badge.examples, getId: (example) => 'react-badge-example-' + example.id.slice('badge/'.length),
     }),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-badge': '' },
       guideHeader(badge.sharedContent, 'React · Metadata', badge.standardReferences),
-      guidePart(sections[0], [...guideBlocks(badge.frameworkContent, 'React setup')]),
       guidePart(playgroundSection, [h(ComponentPlayground, { adapter: badgePlayground, title: 'Badge' })]),
+      guidePart(sections[0], [...guideBlocks(badge.frameworkContent, 'React setup')]),
       guidePart(sections[1], [
         ...badge.examples.map(example => compactExample(example, links)),
       ]),
@@ -1091,18 +1095,18 @@ function avatarUsage(avatar, links) {
   ];
   const playgroundSection = { id: 'react-avatar-playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([sections[0], playgroundSection, ...sections.slice(1)], {
+    guideToc([playgroundSection, ...sections], {
       label: 'Avatar', examples: examples, getId: (example) => 'react-avatar-example-' + example.id.slice('avatar/'.length),
     }),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-avatar': '' },
       guideHeader(avatar.sharedContent, 'React · Media', avatar.standardReferences),
+      guidePart(playgroundSection, [h(ComponentPlayground, { adapter: avatarPlayground, title: 'Avatar' })]),
       guidePart(sections[0], [
         ...guideBlocks(avatar.frameworkContent, 'React setup'),
         h(Text, { as: 'p', key: 'setup' }, 'See ', h(Link, { href: links.home },
           'React overview'), ' for shared setup and stylesheet delivery.'),
       ]),
-      guidePart(playgroundSection, [h(ComponentPlayground, { adapter: avatarPlayground, title: 'Avatar' })]),
       guidePart(sections[1], [
         ...examples.map((example) => avatarExample(example, links)),
       ]),
@@ -1253,18 +1257,18 @@ function dividerUsage(divider, links) {
   ];
   const playgroundSection = { id: 'react-divider-playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([sections[0], playgroundSection, ...sections.slice(1)], {
+    guideToc([playgroundSection, ...sections], {
       label: 'Divider', examples: examples, getId: (example) => 'react-divider-example-' + example.id.slice('divider/'.length),
     }),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-divider': '' },
       guideHeader(divider.sharedContent, 'React · Layout & Structure', divider.standardReferences),
+      guidePart(playgroundSection, [h(ComponentPlayground, { adapter: dividerPlayground, title: 'Divider' })]),
       guidePart(sections[0], [
         ...guideBlocks(divider.frameworkContent, 'React setup'),
         h(Text, { as: 'p', key: 'setup' }, 'For shared styles and server rendering, see ',
           h(Link, { href: links.home }, 'React overview'), '.'),
       ]),
-      guidePart(playgroundSection, [h(ComponentPlayground, { adapter: dividerPlayground, title: 'Divider' })]),
       guidePart(sections[1], [
         ...examples.map((example) => dividerExample(example, links)),
       ]),
@@ -1615,7 +1619,7 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   }
   return buttonUsageGuide(button, links);
 }
-export function ReactReferencePage({ view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, loading, backdrop, feedback }) {
+export function ReactReferencePage({ view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, loading, backdrop, feedback, graphicsPage }) {
   const nav = useNavigation();
   const { theme, change } = useTheme();
   const [search, setSearch] = useState('');
@@ -1638,6 +1642,7 @@ export function ReactReferencePage({ view, links, button, toggle, buttonGroup, t
       keywords: 'utilities overlay playground popover tooltip preview card dialog drawer theme placement elevation stacking backdrop RTL customization' },
     { title: 'Motion utility', href: links.motion,
       keywords: 'utilities motion transitions animation duration easing keyframes reduced-motion reduced motion accessibility loading spinner shimmer css tokens' },
+    ...links.graphics.map(item=>({title:item.title,href:item.href,keywords:'graphics 2d 3d canvas svg webgl mesh camera materials typescript animation performance private candidate'})),
     { title: 'Button', href: links.guide, keywords: 'button usage accessibility examples state' },
     { title: 'Floating Action Button', href: links.guide + '#react-button-floating-action-button', keywords: 'FAB floating action extended icon button' },
     { title: 'Floating placement', href: links.layout, keywords: 'Float fixed absolute logical safe area FAB' },
@@ -1768,7 +1773,7 @@ export function ReactReferencePage({ view, links, button, toggle, buttonGroup, t
           h(Link, { href: links.native }, 'Native Web'),
           h('span', { 'aria-hidden': 'true' }, ' / '),
           h('span', { 'aria-current': 'page' }, 'React')),
-        body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, loading, backdrop, feedback))),
+        graphicsPage ? h(GraphicsGuide,{page:graphicsPage,links}) : body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, loading, backdrop, feedback))),
     h(AppShellFooter, { className: 'vf-docs-footer' },
       h(Text, { as: 'span' }, 'VyrnForge React documentation'),
       h(Text, { as: 'span' }, links.channel + ' channel'))));

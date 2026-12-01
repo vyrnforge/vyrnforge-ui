@@ -43,6 +43,12 @@
   </ul>
   <ul id="adaptive-overflow-list" data-vf-side-nav-list data-overflow-destinations hidden></ul>
 </nav>
+<div data-overflow-example-controls>
+  <button type="button" data-vf-button data-vf-variant="secondary" id="adaptive-add">Add reports</button>
+  <button type="button" data-vf-button data-vf-variant="secondary" id="adaptive-remove" disabled>Remove reports</button>
+  <button type="button" data-vf-button data-vf-variant="secondary" id="adaptive-rename">Rename products</button>
+</div>
+<p id="adaptive-reports">Reports destination</p>
 <p id="adaptive-home">Home destination</p>
 <p id="adaptive-products">Products destination</p>
 <p id="adaptive-solutions">Solutions destination</p>
@@ -56,7 +62,8 @@
     const overflow = root.querySelector('[data-overflow-destinations]');
     const more = primary.querySelector('[data-overflow-more]');
     const trigger = more.querySelector('button');
-    const items = [...primary.children].filter(item => item !== more);
+    const readItems = () => [...primary.children].filter(item => item !== more).concat([...overflow.children]);
+    let items = readItems();
     const view = root.ownerDocument.defaultView;
     if (!view.ResizeObserver || !view.MutationObserver) return () => {};
 
@@ -86,7 +93,16 @@
       });
       return copy;
     };
-    const rebuild = () => row.replaceChildren(...items.map(clone), clone(more));
+    const rebuild = () => {
+      resize.disconnect();
+      row.replaceChildren(...items.map(clone), clone(more));
+      resize.observe(primary);
+      resize.observe(row);
+      for (const child of row.children) resize.observe(child);
+    };
+    const observeItems = () => {
+      for (const list of [primary, overflow]) mutations.observe(list, { subtree: true, childList: true, attributes: true, characterData: true });
+    };
     const place = (list, desired) => {
       desired.forEach((item, index) => {
         if (list.children[index] !== item) list.insertBefore(item, list.children[index] ?? null);
@@ -116,6 +132,8 @@
       const nextOverflow = items.slice(count);
       const restore = focusedItem && (nextOverflow.includes(focusedItem) ? focusedItem.parentElement !== overflow : focusedItem.parentElement !== primary);
       if (restore && nextOverflow.includes(focusedItem)) setOpen(true);
+      // Ignore mutations caused by the enhancement itself, not application edits.
+      mutations.disconnect();
       more.hidden = nextOverflow.length === 0;
       place(primary, [...nextPrimary, more]);
       place(overflow, nextOverflow);
@@ -123,7 +141,8 @@
         setOpen(false);
         if (active === trigger) nextPrimary.at(-1)?.querySelector('a')?.focus({ preventScroll: true });
       }
-      if (restore && active instanceof view.HTMLElement) active.focus({ preventScroll: true });
+      if (focusedItem && active instanceof view.HTMLElement && (restore || root.ownerDocument.activeElement !== active)) active.focus({ preventScroll: true });
+      observeItems();
       root.setAttribute('data-overflow-ready', '');
     };
     const schedule = () => { if (connected && !frame) frame = view.requestAnimationFrame(refresh); };
@@ -134,12 +153,15 @@
       setOpen(false);
       trigger.focus();
     };
-    rebuild();
     const resize = new view.ResizeObserver(schedule);
-    resize.observe(primary);
-    resize.observe(row);
-    const mutations = new view.MutationObserver(() => { rebuild(); schedule(); });
-    for (const item of items) mutations.observe(item, { subtree: true, attributes: true, childList: true, characterData: true });
+    const mutations = new view.MutationObserver(() => {
+      // The visible prefix followed by the overflow suffix is authored order.
+      items = readItems();
+      rebuild();
+      schedule();
+    });
+    rebuild();
+    observeItems();
     trigger.addEventListener('click', toggle);
     root.addEventListener('keydown', escape);
     root.ownerDocument.fonts?.ready.then(schedule);
@@ -162,5 +184,34 @@
     };
   }
   const root = document.querySelector('#vf-measured-navigation');
-  if (root) connectMeasuredNavigation(root);
+  if (root) {
+    connectMeasuredNavigation(root);
+    const primary = root.querySelector('[data-overflow-primary]');
+    const overflow = root.querySelector('[data-overflow-destinations]');
+    const more = primary.querySelector('[data-overflow-more]');
+    const add = document.querySelector('#adaptive-add');
+    const remove = document.querySelector('#adaptive-remove');
+    const rename = document.querySelector('#adaptive-rename');
+    add.addEventListener('click', () => {
+      const item = document.createElement('li');
+      item.setAttribute('data-vf-side-nav-item', '');
+      item.innerHTML = '<a data-vf-side-nav-link href="#adaptive-reports"><span data-vf-side-nav-leading aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20V10h4v10m4 0V4h4v16m4 0V8"/></svg></span><span data-vf-side-nav-label>Reports</span><span data-vf-side-nav-trailing>New</span></a>';
+      // Append to the logical end, including when the suffix is closed.
+      if (overflow.children.length) overflow.append(item);
+      else primary.insertBefore(item, more);
+      add.disabled = true;
+      remove.disabled = false;
+      remove.focus();
+    });
+    remove.addEventListener('click', () => {
+      root.querySelector('a[href="#adaptive-reports"]:not([data-overflow-measure] *)')?.closest('li')?.remove();
+      add.disabled = false;
+      remove.disabled = true;
+      add.focus();
+    });
+    rename.addEventListener('click', () => {
+      const link = root.querySelector('a[href="#adaptive-products"]:not([data-overflow-measure] *)');
+      link.textContent = link.textContent === 'Products' ? 'Product management' : 'Products';
+    });
+  }
 </script>

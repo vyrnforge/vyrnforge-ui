@@ -90,6 +90,14 @@ function selectReferencedPatternEvidence(state, discovery, paths) {
   }
 }
 function classifyPath(state, discovery, filePath) {
+  // Graphics is a private evaluation package, not an eighth public port.
+  // Every candidate change must select its actual packed-consumer verifier.
+  if (filePath.startsWith('packages/graphics/') || filePath === '.github/workflows/graphics-candidate.yml') {
+    state.packages.add('graphics');
+    addReason(state.reasons, 'package:graphics', 'private graphics candidate changed', filePath);
+    addPackageArtifactEvidence(state, ['graphics'], 'private candidate build, packed consumer and browser evidence required', filePath);
+    return;
+  }
   let classified = false;
 
   if (broadInfrastructure.has(filePath) || broadWorkflowPaths.has(filePath)) {
