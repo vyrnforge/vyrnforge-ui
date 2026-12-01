@@ -1,6 +1,6 @@
 # AppShell
 
-AppShell composes an application header, body, optional navigation rail, main workspace and optional footer. It provides shared layout, not routing, application state, authentication or a navigation controller.
+AppShell is the outer structure of an application. Combine a header, optional navigation, a main workspace and an optional footer; keep routing, application state and authorization in your application.
 
 ## Native Web
 
@@ -21,17 +21,27 @@ The shell and body fill available inline space by default. The body uses one fle
 
 For a route or composition that does not need the rail, omit/remove that region or put the ordinary HTML `hidden` attribute on the navigation region itself. Remove `hidden` to restore the rail. The shared CSS releases the track for ordinary hidden navigation; no JavaScript layout controller is required. Hiding only a descendant, `aria-hidden`, `visibility: hidden`, arbitrary CSS `display: none` or `hidden="until-found"` is not the structural opt-out. The latter retains native find-in-page semantics. Do not override ordinary hidden navigation to display it.
 
-## Layout and customization
+## Anatomy
 
-The navigation region and main region are direct children of the body, in that order when both exist. Header and optional footer are shell children outside the body. At the existing 48rem viewport breakpoint the regions stack in source order; the layout retains logical direction and the existing spacing and chrome.
+- Header — application identity, global actions and workspace controls.
+- Body — the region that arranges optional navigation and the main workspace.
+- Navigation — a named destination list or another appropriate navigation composition.
+- Main — the current task or page, with a main landmark.
+- Footer — optional status, supporting actions or bottom navigation.
+
+Place navigation and main directly inside the body, in that order. Header and footer are direct shell children outside the body.
+
+## Optional regions
+
+Use a header and main for simple pages. Add navigation for persistent destinations and a footer only when it serves a clear purpose. Omit the navigation region or hide the region itself to release its grid track. The default shell stacks regions at a 48rem viewport breakpoint; the adaptive example adds its own available-width policy.
+
+## Layout and customization
 
 The public custom properties are `--vf-app-shell-max-inline-size` (default 100%; set a smaller value for a centered body), `--vf-app-shell-navigation-inline-size` (16rem), `--vf-app-shell-gap`, `--vf-app-shell-gutter` and `--vf-app-shell-block-padding`. Content measures belong inside main. Consumers own responsive navigation disclosure, focus recovery and routing; use existing Drawer or Disclosure where applicable.
 
 ## Framework mapping
 
 The existing React and Vue AppShell region components, Angular region directives, and explicitly registered Elements `vf-app-shell-*` map the same regions to shared CSS. Conditionally render/omit the navigation region or set its ordinary native hidden attribute; no new component property or event is required. For Elements the navigation tag is `vf-app-shell-navigation`. Keep the native/link semantics of authored content.
-
-This describes the unreleased shared layout correction tracked in #1355; verification and release acceptance are separate.
 
 ## Compact and responsive navigation
 

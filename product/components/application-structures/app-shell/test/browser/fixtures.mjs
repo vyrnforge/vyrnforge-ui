@@ -35,7 +35,7 @@ export const browserFixture = {
     const mount = { web: 'mountWeb', react: 'mountReact', angular: 'mountAngular', vue: 'mountVue', elements: 'mountElements' }[port];
     await build({
       stdin: {
-        contents: 'import { ' + mount + ' } from "./optional-navigation.mjs"; await ' + mount + '();',
+        contents: 'import { ' + mount + ' } from "./optional-navigation-' + port + '.mjs"; await ' + mount + '();',
         resolveDir: fileURLToPath(new URL('.', import.meta.url)),
         sourcefile: 'optional-navigation-client.mjs',
       },
