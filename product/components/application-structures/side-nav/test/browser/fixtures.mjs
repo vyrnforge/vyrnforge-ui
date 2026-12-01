@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 const values = ['step', 'page', 'location', 'false', 'date', 'time', 'true', null];
 const cases = values.flatMap(value => [undefined, false, true].map(current => ({
   id: `peer-${value ?? 'absent'}-${current ?? 'omitted'}`,
@@ -15,12 +16,14 @@ const nativeModern = "<nav data-vf-side-nav aria-label=\"Workspace example\" dat
 
 const nativeHorizontal = "<nav data-vf-side-nav data-vf-orientation=\"horizontal\" data-vf-variant=\"minimal\" aria-label=\"Website navigation\">\n  <ul data-vf-side-nav-list>\n    <li data-vf-side-nav-item><a data-vf-side-nav-link href=\"#website-home\" aria-current=\"page\">Home</a></li>\n    <li data-vf-side-nav-item><a data-vf-side-nav-link href=\"#website-products\">Products</a></li>\n    <li data-vf-side-nav-item>\n      <details data-vf-side-nav-branch>\n        <summary>More</summary>\n        <ul data-vf-side-nav-list>\n          <li data-vf-side-nav-item><a data-vf-side-nav-link href=\"#website-resources\">Resources</a></li>\n          <li data-vf-side-nav-item><a data-vf-side-nav-link href=\"#website-support\">Support</a></li>\n        </ul>\n      </details>\n    </li>\n  </ul>\n</nav>\n<div id=\"website-home\">Home destination</div>\n<div id=\"website-products\">Products destination</div>\n<div id=\"website-resources\">Resources destination</div>\n<div id=\"website-support\">Support destination</div>\n";
 
+const nativeMeasuredOverflow = readFileSync(new URL('../../examples/measured-overflow/native-web.html', import.meta.url), 'utf8');
+
 export const browserFixture = {
   component: 'side-nav',
   title: 'Side nav browser fixture',
   heading: 'Side nav browser fixture',
   ports: {
-    web: { body: `<nav data-vf-side-nav aria-label="Primary">${nativePrimary}</nav>${nativeMatrix}${nativeModern}${nativeHorizontal}` },
+    web: { body: `<nav data-vf-side-nav aria-label="Primary">${nativePrimary}</nav>${nativeMatrix}${nativeModern}${nativeHorizontal}${nativeMeasuredOverflow}` },
     react: { story: 'createReactStory' },
     vue: { story: 'createVueStory' },
     angular: { story: 'createAngularStory', selector: 'vf-side-nav-test' },
