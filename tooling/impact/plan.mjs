@@ -22,6 +22,9 @@ function emitGithubOutputs(plan, outputPath) {
     components: scope.components.join(','),
   }));
   const lines = [
+    `config_formatting_required=${plan.selectors.configFormattingRequired}`,
+    `compatibility_required=${plan.selectors.compatibilityRequired}`,
+    `validation_reporting_required=${plan.selectors.validationReportingRequired}`,
     `retention_required=${plan.selectors.retentionRequired}`,
     `components_required=${plan.selectors.componentsRequired}`,
     `package_artifacts_required=${plan.selectors.packageArtifactsRequired}`,

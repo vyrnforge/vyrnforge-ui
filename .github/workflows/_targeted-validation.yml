@@ -43,6 +43,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
+      config_formatting_required: ${{ steps.plan.outputs.config_formatting_required }}
+      compatibility_required: ${{ steps.plan.outputs.compatibility_required }}
+      validation_reporting_required: ${{ steps.plan.outputs.validation_reporting_required }}
       retention_required: ${{ steps.plan.outputs.retention_required }}
       components_required: ${{ steps.plan.outputs.components_required }}
       package_artifacts_required: ${{ steps.plan.outputs.package_artifacts_required }}
@@ -97,18 +100,25 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/validation-dependencies
       - name: Verify configuration formatting
+        if: needs.plan.outputs.config_formatting_required == 'true'
         run: pnpm format:configs:check
       - name: Verify affected composite-widget formatting
         if: needs.plan.outputs.composite_formatting_required == 'true'
         run: pnpm format:l5:check
       - name: Verify repository contracts without component behavior suites
-        run: pnpm verify:structure && pnpm verify:testing-structure && pnpm verify:boundaries && pnpm verify:architecture && pnpm verify:package-contracts && pnpm verify:compatibility && pnpm verify:workflows
-      - name: Verify impact and reporting for targeted changes
+        run: pnpm verify:structure && pnpm verify:testing-structure && pnpm verify:boundaries && pnpm verify:architecture && pnpm verify:package-contracts && pnpm verify:workflows
+      - name: Verify environment compatibility metadata
+        if: needs.plan.outputs.compatibility_required == 'true'
+        run: pnpm verify:compatibility
+      - name: Verify semantic impact for targeted changes
         if: needs.plan.outputs.repository_wide != 'true'
-        run: pnpm verify:impact && pnpm verify:validation
+        run: pnpm verify:impact
+      - name: Verify affected validation reporting
+        if: needs.plan.outputs.validation_reporting_required == 'true' && needs.plan.outputs.repository_wide != 'true'
+        run: pnpm verify:validation
       - name: Test repository retention and branch cleanup safeguards
         if: needs.plan.outputs.retention_required == 'true' && needs.plan.outputs.repository_wide != 'true'
-        run: pnpm exec vitest run --project repository-tooling tooling/ci/*.test.mjs
+        run: pnpm exec vitest run --project repository-tooling tooling/ci/*retention*.test.mjs
 
   components:
     name: components
@@ -197,7 +207,8 @@ jobs:
             test-results/docs-playwright-report
           if-no-files-found: warn
           retention-days: ${{ inputs.retention_days }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - name: Upload validated documentation for promotion
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: inputs.upload_docs_artifact && needs.plan.outputs.docs_deploy_required == 'true'
         with:
           name: vyrnforge-docs-next-${{ inputs.head_sha }}

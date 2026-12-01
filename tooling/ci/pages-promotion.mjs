@@ -8,10 +8,10 @@ const artifactName = (sha) => 'vyrnforge-docs-next-' + sha;
 
 export function requireMainRun(run, expectedHeadSha) {
   if (!validId(run.id) || !validSha(expectedHeadSha) ||
-      run.path !== '.github/workflows/main.yml' || run.event !== 'push' ||
+      run.path !== '.github/workflows/main.yml' || !['push', 'workflow_dispatch'].includes(run.event) ||
       run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== 'main' ||
       run.head_sha !== expectedHeadSha) {
-    throw new Error('Not an exact successful Main Validation push: ' + run.id);
+    throw new Error('Not an exact successful Main Validation run: ' + run.id);
   }
   return run;
 }
@@ -27,7 +27,18 @@ async function exactArtifact(get, run) {
   if (artifact && (artifact.expired || !validId(artifact.id))) {
     throw new Error('Latest validated docs artifact expired or invalid: ' + run.id);
   }
-  return artifact ?? null;
+  if (artifact) return artifact;
+  // Absence alone is ambiguous: retention or deletion may have removed a
+  // newer artifact. Only actual skipped upload evidence permits fallback.
+  const jobs = await get('/actions/runs/' + run.id + '/jobs?filter=latest&per_page=100');
+  if (!Array.isArray(jobs.jobs) || jobs.total_count > jobs.jobs.length) throw new Error('Incomplete Main job inventory');
+  const pages = jobs.jobs.filter((job) => job.name === 'targeted-validation / pages');
+  if (pages.length !== 1) throw new Error('Cannot establish documentation selection for Main ' + run.id);
+  const [page] = pages;
+  if (page.conclusion === 'skipped') return null;
+  const upload = page.steps?.filter((step) => step.name === 'Upload validated documentation for promotion');
+  if (page.conclusion === 'success' && upload?.length === 1 && upload[0].conclusion === 'skipped') return null;
+  throw new Error('Missing expected validated docs artifact or unproven skip: ' + run.id);
 }
 
 export async function resolvePromotion(get, { runId, expectedHeadSha, manual = false, probe = false }) {
@@ -50,7 +61,7 @@ export async function resolvePromotion(get, { runId, expectedHeadSha, manual = f
     return comparison.status === 'ahead' && comparison.merge_base_commit?.sha === sha;
   };
   if (!await isAncestor(trigger.head_sha, head)) throw new Error('Requested revision is not on current main history');
-  const history = await get('/actions/workflows/main.yml/runs?branch=main&event=push&status=success&per_page=100');
+  const history = await get('/actions/workflows/main.yml/runs?branch=main&status=success&per_page=100');
   if (!Array.isArray(history.workflow_runs) || !history.workflow_runs.some((run) => String(run.id) === String(trigger.id))) {
     throw new Error('Cannot prove complete promotion history back to the triggering run');
   }
