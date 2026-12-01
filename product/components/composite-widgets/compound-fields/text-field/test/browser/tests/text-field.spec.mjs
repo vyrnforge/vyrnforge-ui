@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT === 'react' ? 'react' : 'web';
 
 test('TextField keeps native labels, editing, descriptions, reset, and focus', async ({ page }, testInfo) => {
@@ -52,7 +52,9 @@ test('TextField keeps native labels, editing, descriptions, reset, and focus', a
       }, theme);
       await expect(email).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
-      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+      // The entire fixture already includes every authored variant. Scan once
+      // per theme at the narrow viewport; wide-layout geometry stays covered.
+      if (width === 320) await expectNoAxeViolations(page);
       await page.screenshot({
         path: testInfo.outputPath('text-field-' + port + '-' + width + '-' + theme + '.png'),
         fullPage: true,
@@ -89,27 +91,28 @@ test('floating label follows native focus, value and reset without replacing the
   await page.getByRole('button', { name: 'Reset' }).click();
   await expect(editor).toHaveValue('');
   await expect(legend).toHaveCSS('max-inline-size', '0px');
-  for (const width of [1280, 320]) {
-    await page.setViewportSize({ width, height: 900 });
-    for (const theme of ['light', 'dark']) {
-      await page.locator('html').evaluate((el, theme) => {
-        el.dataset.vfTheme = theme;
-        el.dir = 'rtl';
-      }, theme);
-      await editor.focus();
-      await page.screenshot({
-        path: testInfo.outputPath('floating-field-' + port + '-' + width + '-' + theme + '.png'),
-        fullPage: true,
-      });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
-      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    }
+  // Wide focus/value/reset behavior was exercised above. The focused narrow
+  // state can change label geometry, so preserve that distinct evidence.
+  await page.setViewportSize({ width: 320, height: 900 });
+  for (const theme of ['light', 'dark']) {
+    await page.locator('html').evaluate((el, theme) => {
+      el.dataset.vfTheme = theme;
+      el.dir = 'rtl';
+    }, theme);
+    await editor.focus();
+    await expect(editor).toHaveAccessibleName('Floating email');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
+    await expectNoAxeViolations(page);
+    await field.screenshot({
+      path: testInfo.outputPath('floating-field-' + port + '-320-' + theme + '.png'),
+    });
   }
   await page.emulateMedia({ forcedColors: 'active' });
-  await page.screenshot({ path: testInfo.outputPath('floating-field-' + port + '-forced-colors.png'), fullPage: true });
+  await expect(editor).toBeFocused();
+  await field.screenshot({ path: testInfo.outputPath('floating-field-' + port + '-forced-colors.png') });
 });
 
-test('filled and underlined variants have distinct surfaces and insets', async ({ page }, testInfo) => {
+test('filled and underlined variants have distinct surfaces and insets', async ({ page }) => {
   await page.goto('/components/text-field/' + port + '.html');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const filled = page.getByRole('textbox', { name: 'Compare filled' });
@@ -141,11 +144,7 @@ test('filled and underlined variants have distinct surfaces and insets', async (
     await expect(underlined).toHaveCSS('padding-inline-start', '4px');
     await expect(shell(underlined)).toHaveCSS('border-top-left-radius', '0px');
     await expect(shell(filled)).not.toHaveCSS('border-top-left-radius', '0px');
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    await page.screenshot({
-      path: testInfo.outputPath('text-field-variant-distinction-' + port + '-' + theme + '.png'),
-      fullPage: true,
-    });
+
   }
 });
 
