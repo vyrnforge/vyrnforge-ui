@@ -5,8 +5,14 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 const totalPages = 10;
 const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
 
+function initialPage() {
+  if (typeof window === 'undefined') return 2;
+  const requested = Number(new URLSearchParams(window.location.search).get('page'));
+  return Number.isInteger(requested) && requested >= 1 && requested <= totalPages ? requested : 2;
+}
+
 export function Example() {
-  const [page, setPage] = useState(2);
+  const [page, setPage] = useState(initialPage);
   const currentLink = useRef<HTMLAnchorElement>(null);
   const recoverFocus = useRef(false);
   const hasPrevious = page > 1;
@@ -22,7 +28,7 @@ export function Example() {
     }
   }, [page]);
 
-  // Local demo state only; a real application owns URL/history and result loading.
+  // Local demo state with direct-link initialization; the consumer owns history and result loading.
   function navigate(next: number, becomesUnavailable = false) {
     return (event: React.MouseEvent<HTMLAnchorElement>) => {
       const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
