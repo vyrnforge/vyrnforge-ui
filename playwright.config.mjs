@@ -29,9 +29,10 @@ const unselectedComponentSpecs =
         .map((owner) => `**/${owner.unitId}/test/browser/tests/**/*.spec.mjs`)
     : [];
 
-const selectedSpecFilters = productBrowserSpecFilters(
-  JSON.parse(process.env.VF_COMPONENT_SPEC_FILES || 'null'), { port, selectedComponents },
-);
+const selectedSpecFilters = productBrowserSpecFilters(JSON.parse(process.env.VF_COMPONENT_SPEC_FILES || 'null'), {
+  port,
+  selectedComponents,
+});
 
 export default defineConfig({
   testDir: './product',
