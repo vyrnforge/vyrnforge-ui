@@ -61,3 +61,5 @@ test('privacy controls preserve optional choice symmetry, permission recovery, e
   
   expect((await expectNoAxeViolations(page)).violations).toEqual([]);
 });
+
+// QA-only non-semantic edit to exercise actual change-based selection.
