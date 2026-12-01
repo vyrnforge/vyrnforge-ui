@@ -1,5 +1,6 @@
 import { standardsCopy, criteriaHeading, criterionLearningNote } from './standards-presentation.mjs';
 import { visibleGuideSections } from './guide-presentation.mjs';
+import { renderNativeNavigationStudio } from './native-navigation-studio.mjs';
 import { graphicsPages } from './graphics-content.mjs';
 import { buildGraphicsPreviews } from './graphics-preview-build.mjs';
 import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
@@ -847,6 +848,19 @@ function renderComponent(page) {
     return id;
   };
 
+  let studio = '';
+  let studioId = null;
+  if (page.id === 'app-shell' || page.id === 'side-nav') {
+    studioId = uniqueId('Component Studio');
+    const authoredSource = page.id === 'app-shell' ? page.examples.find(example => example.id === 'app-shell/adaptive-workspace')?.source : '';
+    const webStyles = model.packageManifest.exports?.['./styles.css'];
+    if (typeof webStyles !== 'string' || !webStyles.startsWith('./dist/')) throw new Error('Native Studio requires the public Web stylesheet');
+    studio = renderNativeNavigationStudio({
+      id:page.id, authoredSource,
+      styleHref:artifactHref(currentPageDirectory, 'assets/vyrnforge-web/' + webStyles.slice('./dist/'.length)),
+      moduleHref:artifactHref(currentPageDirectory,'assets/native-navigation-studio.mjs'),
+    });
+  }
   const setupId = uniqueId('Native Web setup');
   const sectionModels = visibleGuideSections(page.content.sections, page.examples).map((section) => ({ ...section, id: uniqueId(section.heading) }));
   const framework = renderFrameworkContent(page.frameworkContent, uniqueId);
@@ -857,6 +871,7 @@ function renderComponent(page) {
   const examplesId = remainingExamples.length ? uniqueId('More examples') : null;
   const referenceId = uniqueId('Reference');
   const toc = [
+    ...(studioId ? [{ id:studioId, label:'Component Studio' }] : []),
     { id: setupId, label: 'Native Web setup' },
     { id: usageId, label: 'Usage preview' },
     ...sectionModels.map((section) => ({ id: section.id, label: section.heading })),
@@ -895,6 +910,7 @@ function renderComponent(page) {
           ${renderAccessibilityStandards(page.standardReferences)}
           <div data-vf-text data-vf-text-variant="body-lg" class="vf-docs-lede">${renderBlocks(page.content.intro)}</div>
         </header>
+        ${studioId ? `<section aria-labelledby="${escapeHtml(studioId)}"><h2 id="${escapeHtml(studioId)}">Component Studio</h2>${studio}</section>` : ''}
         <section aria-labelledby="${escapeHtml(setupId)}">
           <h2 id="${escapeHtml(setupId)}">Native Web setup</h2>
           <p>Load the public stylesheet and author the appropriate native semantics/composition directly.</p>
@@ -1040,6 +1056,9 @@ await mkdir(path.join(outRoot, 'assets'), { recursive: true });
 await cp(path.join(root, 'packages/web/dist'), path.join(outRoot, 'assets/vyrnforge-web'), { recursive: true });
 await cp(path.join(root, 'apps/docs/native.css'), path.join(outRoot, 'assets/docs.css'));
 await cp(path.join(root, 'apps/docs/client.js'), path.join(outRoot, 'assets/docs.js'));
+for (const file of ['native-navigation-studio.mjs', 'navigation-playground-model.mjs', 'playground-config.mjs']) {
+  await cp(path.join(root, 'apps/docs', file), path.join(outRoot, 'assets', file));
+}
 
 await buildGraphicsPreviews({root,outRoot,channel,framework:'native-web',pages:graphics,styles:model.shellStyles.map(entry=>entry.assetPath)});
 for(const page of graphics)await writePage(page.route,renderGraphics(page));
