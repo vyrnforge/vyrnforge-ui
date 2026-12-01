@@ -5,6 +5,7 @@ const files = {
   main: '.github/workflows/main.yml',
   targeted: '.github/workflows/_targeted-validation.yml',
   browser: '.github/workflows/_browser-validation.yml',
+  graphics: '.github/workflows/graphics-candidate.yml',
   scheduled: '.github/workflows/scheduled.yml',
   release: '.github/workflows/release.yml',
   docs: '.github/workflows/docs-pages.yml',
@@ -48,11 +49,11 @@ function requireImmutableExternalActionRefs(source, label) {
   }
 }
 
-for (const label of ['pr', 'main', 'targeted', 'browser', 'scheduled', 'release', 'docs', 'retention']) {
+for (const label of ['pr', 'main', 'targeted', 'browser', 'graphics', 'scheduled', 'release', 'docs', 'retention']) {
   requireImmutableExternalActionRefs(sources[label], label);
 }
 
-for (const label of ['pr', 'main', 'targeted', 'browser', 'scheduled', 'release']) {
+for (const label of ['pr', 'main', 'targeted', 'browser', 'graphics', 'scheduled', 'release']) {
   requireReadOnlyContents(sources[label], label);
   forbidText(sources[label], 'npm ci', `${label} must not use the retired npm workspace install path`);
   forbidText(sources[label], 'git push', `${label} validation must not mutate source refs`);
@@ -81,7 +82,10 @@ requireText(sources.main, 'push:', 'Main validation must run on push');
 requireText(sources.main, 'branches: [main]', 'Main validation must target the main branch');
 requireText(sources.main, 'uses: ./.github/workflows/_targeted-validation.yml', 'Main validation must delegate shared execution to the reusable targeted workflow');
 requireText(sources.main, 'mode: main', 'Main validation must request impact-scoped main mode');
-requireText(sources.main, 'github.event.before', 'Main validation must provide the merged-change base SHA');
+requireText(sources.main, 'node tooling/impact/main-baseline.mjs', 'Main must resolve an actually successful ancestor');
+requireText(sources.main, 'needs.baseline.outputs.base_sha', 'Main must use the last successful ancestor, not the previous push');
+requireText(sources.main, 'force_broad:', 'Missing main evidence must recover through broad validation');
+forbidText(sources.main, 'base_sha: ${{ github.event.before }}', 'A canceled or failed push must not become the validation baseline');
 requireText(sources.main, 'github.sha', 'Main validation must tie evidence to the validated commit');
 requireText(sources.main, 'main-gate:', 'Main validation must preserve the main-gate identity');
 
@@ -92,8 +96,15 @@ requireText(sources.targeted, 'components:', 'targeted validation must isolate c
 requireText(sources.targeted, "needs.plan.outputs.components_required == 'true'", 'component execution must require a semantic impact selector');
 requireText(sources.targeted, 'pages:', 'targeted validation must have a distinct Reference Pages lane');
 requireText(sources.targeted, "needs.plan.outputs.docs_required == 'true'", 'Pages execution must require a docs impact selector');
+requireText(sources.targeted, "needs.plan.outputs.docs_browser_required == 'true'", 'Documentation browser execution must follow selected evidence');
+requireText(sources.targeted, 'VF_DOCS_BROWSER_FILES: ${{ needs.plan.outputs.docs_browser_files }}', 'Documentation runner must consume the planned test-file scope');
+requireText(sources.targeted, "needs.plan.outputs.docs_deploy_required == 'true'", 'Test-only docs changes must not produce a deployment artifact');
 requireText(sources.targeted, 'pnpm exec nx run docs:lint && pnpm exec nx run docs:test', 'Pages lane must run documentation-owned lint/unit checks');
-requireText(sources.targeted, 'pnpm format:l5:check && pnpm lint:l5', 'component lane must check canonical L5 source quality');
+requireText(sources.targeted, "needs.plan.outputs.composite_formatting_required == 'true'", 'composite formatting must follow its semantic owner');
+requireText(sources.targeted, 'pnpm format:l5:check', 'selected composite-widget formatting must be checked');
+forbidText(sources.targeted, 'pnpm lint:l5', 'product lint must run through Nx, not a second L5 lint pass');
+requireText(sources.targeted, 'nx run-many -t lint,typecheck,test,build --exclude=docs', 'repository-wide impact must execute broad non-Pages validation');
+requireText(sources.targeted, "needs.plan.outputs.repository_wide == 'true'", 'repository-wide evidence must not degrade to Nx affected');
 requireText(sources.targeted, 'nx affected -t lint,typecheck,test,build --exclude=docs', 'component affected execution must exclude the Pages application');
 requireText(sources.targeted, 'VF_RESULT_REPOSITORY:', 'shared repository evidence must have an independent status');
 requireText(sources.targeted, 'VF_RESULT_COMPONENTS:', 'component evidence must have an independent status');
@@ -106,6 +117,14 @@ requireText(sources.targeted, 'browser_scopes', 'targeted browser selection must
 requireText(sources.targeted, 'uses: ./.github/workflows/_browser-validation.yml', 'targeted browser evidence must use shared prerequisite-aware execution');
 requireText(sources.targeted, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'targeted browser execution must consume component-aware semantic scopes');
 requireText(sources.targeted, 'playwright_project: chromium', 'PR/Main browser evidence must remain Chromium-targeted');
+requireText(sources.targeted, 'uses: ./.github/workflows/graphics-candidate.yml', 'Graphics evidence must use shared semantic selection');
+requireText(sources.targeted, 'VF_RESULT_GRAPHICS:', 'Private graphics evidence must participate in the protected gate');
+requireText(sources.graphics, 'workflow_call:', 'Graphics evidence must not have an independent broad PR trigger');
+forbidText(sources.graphics, 'pull_request:', 'Graphics must not independently rerun for arbitrary docs changes');
+requireText(sources.graphics, 'if: inputs.candidate_required', 'Private candidate cross-browser checks must be selected');
+requireText(sources.graphics, 'if: inputs.preview_required', 'Private docs preview must be independently selected');
+requireText(sources.graphics, 'browser: [firefox, webkit]', 'Chromium is owned by the packed candidate verifier');
+forbidText(sources.graphics, 'node --test packages/graphics/tests/', 'Do not repeat packed-candidate unit evidence per engine');
 requireText(sources.targeted, 'validation-metrics-', 'targeted validation must collect executor timing metrics where available');
 requireText(sources.targeted, '--metrics-dir test-results/validation-metrics', 'targeted summaries must retain prerequisite/browser timing data');
 requireText(sources.targeted, 'tooling/validation/summarize.mjs', 'targeted validation must emit an execution/evidence summary');
@@ -122,7 +141,10 @@ requireText(sources.browser, 'browser-build-${{ inputs.revision }}-', 'shared br
 requireText(sources.browser, 'pnpm exec playwright install ${{ inputs.browsers }}', 'widest selected browser binaries must be prepared once');
 requireText(sources.browser, 'pnpm exec playwright install-deps ${{ inputs.browsers }}', 'isolated runners must still provision required OS browser dependencies');
 requireText(sources.browser, 'fail-on-cache-miss: true', 'browser lanes must fail closed if prepared prerequisites cannot be restored');
-requireText(sources.browser, 'pnpm build', 'shared browser prerequisites must be produced through the Nx build graph');
+requireText(sources.browser, 'node tooling/testing/browser-build-projects.mjs', 'browser build roots must derive from selected ports');
+requireText(sources.browser, 'pnpm exec nx run-many -t build --projects=', 'browser prerequisites must use the scoped Nx build graph');
+forbidText(sources.browser, 'pnpm build\n', 'browser prerequisite preparation must not build the full workspace');
+requireText(sources.targeted, "needs.plan.outputs.retention_required == 'true'", 'retention safeguards must run when selected by semantic impact');
 requireText(sources.browser, 'package-build-outputs.tgz', 'browser lanes must restore immutable package build outputs instead of sharing Nx local cache state');
 forbidText(sources.browser, '.nx/cache', 'browser execution must not copy Nx local caches between machines');
 requireText(sources.browser, 'validation-metrics-browser-prerequisites-', 'browser prerequisite timing must be retained');

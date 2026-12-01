@@ -5,6 +5,7 @@ import { mkdtempSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:
 import os from 'node:os';
 import path from 'node:path';
 import { changedPathsFromGit, changedPathsFromLocal } from './git-changes.mjs';
+import { selectMainBaseline } from './main-baseline.mjs';
 
 test('committed and staged ownership renames include both deletion and addition', () => {
   const root = mkdtempSync(path.join(os.tmpdir(), 'vf-impact-rename-'));
@@ -34,4 +35,15 @@ test('committed and staged ownership renames include both deletion and addition'
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+
+test('main baseline selects the nearest successful strict first-parent ancestor, never a canceled run or future SHA', () => {
+  const [head, recent, prior, older, divergent] = ['a', 'b', 'c', 'd', 'e'].map((ch) => ch.repeat(40));
+  const run = (sha, overrides = {}) => ({ head_sha: sha, head_branch: 'main', event: 'push', path: '.github/workflows/main.yml', status: 'completed', conclusion: 'success', ...overrides });
+  const history = [head, recent, prior, older];
+  assert.equal(selectMainBaseline([run(older), run(divergent), run(head), run(recent, { conclusion: 'cancelled' }), run(prior)], history), prior);
+  assert.equal(selectMainBaseline([run(recent, { conclusion: 'failure' }), run(prior, { head_branch: 'other' }), run(older, { event: 'pull_request' }), run(divergent), run(head)], history), null);
+  assert.equal(selectMainBaseline([run(older), run(recent)], history), recent);
+  assert.equal(selectMainBaseline([], history), null);
 });

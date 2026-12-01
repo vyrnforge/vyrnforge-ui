@@ -32,8 +32,7 @@ do not select component unit/lint/browser evidence by themselves. Pages
 validation still runs docs lint/test/build and its own browser evidence;
 builds of its real package dependencies remain allowed prerequisites.
 
-Common repository structure, impact, workflow and validation-report checks
-remain on every PR/Main change. Component and documentation evidence can both
+Common repository structure and workflow checks remain on every PR/Main change. Targeted changes run the focused impact/reporting tests; repository-wide changes execute the complete non-Pages Nx target graph (including repository-tooling tests) instead of an affected-only command. The complete tooling suite subsumes the standalone impact/reporting and documentation compiler preflight on that broad path. Composite-widget formatting follows its owner, including owner-local documentation changes; ESLint is executed through the existing Nx targets. Component and documentation evidence can both
 be selected for mixed/shared changes. Unknown paths and scheduled/release
 assurance continue to broaden conservatively. The validation summary records
 required and deliberately skipped lanes explicitly.
@@ -57,3 +56,17 @@ Targeted packed-package validation receives `VF_PACKAGE_SCOPE` from the semantic
 `pnpm validate:full` is the explicit broad/manual local safety-net command for repository checks, release intent, packed packages, docs, and the complete discovered browser-port × Chromium/Firefox/WebKit matrix. `pnpm test:browser:all-ports` derives ports from the package model rather than maintaining another port list. Local Playwright browser runtimes must already be available.
 
 CI stores the semantic plan and a consolidated validation summary as reviewable evidence. The report exists so selectors, semantic fan-out, relevant skips and execution outcomes can be inspected rather than hidden in workflow path filters.
+
+### Scoped execution prerequisites
+
+Browser preparation derives Nx build roots from the selected browser ports, retaining Core, Web and Icons as shared fixture prerequisites. Nx owns build ordering and dependency closure; docs and unrelated framework build roots are not selected. The prepared artifact remains tied to the exact revision. Retention safeguards are selected by their maintenance owner or broad validation; broad validation executes them once through the full repository-tooling target, not a second standalone command. Unknown changes remain fail-closed and scheduled/release broad safety nets remain intact.
+
+### Accumulated main validation and documentation test ownership
+
+Main resolves the nearest strict first-parent ancestor with successful completed Main Validation, not the previous push SHA. Failed, canceled, divergent, and current-revision runs are not baselines. If retained history is unavailable or the API cannot establish a baseline, Main deliberately runs broad recovery. PR validation does not need Actions-history access. The resolved revision is recorded in the plan and used by Nx; the final main gate is unchanged.
+
+Isolated documentation test edits do not change deployable output. Source-only test edits select docs lint/unit/build but omit browser execution; browser-spec edits select only the changed specs, discovered by the docs Playwright test directory. Deleted specs fall back to the full remaining suite, and mixed, runtime, shared-helper, configuration, unknown, and broad changes retain full docs browser evidence. Test-only plans do not create a Pages promotion artifact. The plan and validation summary report the selection. No product behavior or human acceptance gate is removed.
+
+### Private Graphics candidate evidence
+
+The Graphics candidate is not a public framework port. PR/Main selection invokes its existing workflow through the shared targeted gate: packed candidate verification owns build/unit/type/consumer/Chromium evidence, Firefox and WebKit run only for selected candidate changes, and private docs preview is independent. Declared Graphics docs inputs select the normal docs consumer; unrelated docs tests do not select Graphics jobs. Shared docs runtime and declared docs package dependencies conservatively select the private preview. Broad PR/Main recovery includes Graphics; scheduled/public release tiers preserve the separate private-candidate boundary. No private preview artifact is promoted or published.
