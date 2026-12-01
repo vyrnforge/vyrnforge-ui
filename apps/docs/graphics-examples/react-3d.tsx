@@ -7,7 +7,8 @@ import { NativeSelect } from '@vyrnforge/react/native-select';
 import { AdvancedRenderer, Camera3D, Geometry, GeometryLOD, Mesh, PBRMaterial, Scene3D, SurfaceTexture } from '@vyrnforge/graphics/3d';
 import type { BackendPreference, GraphicsViewport3D, ViewportStats } from '@vyrnforge/graphics/3d';
 import { Graphics3D } from '@vyrnforge/graphics/react/3d';
-import { StudioPanel, StudioWorkspace } from './studio-workspace';
+import { StudioWorkspace } from './studio-workspace';
+import { StudioDeveloperTools } from './studio-developer-tools';
 import { appendStudioEvent, boundedNumber } from './studio-foundation';
 import type { StudioEvent } from './studio-foundation';
 import { colorChannels, defaultScene, presets, sceneSource } from './react-3d-config';
@@ -34,14 +35,11 @@ function ModelLab() {
   }, []);
   const viewport = useRef<GraphicsViewport3D | null>(null);
   const unsubscribe = useRef<(() => void) | null>(null);
-  const sourceElement = useRef<HTMLTextAreaElement | null>(null);
   const [config, setConfig] = useState(defaultScene);
   const [selected, setSelected] = useState<ObjectId | null>(null);
   const [stats, setStats] = useState<Readonly<ViewportStats> | null>(null);
   const [events, setEvents] = useState<StudioEvent[]>([]);
   const [error, setError] = useState('');
-  const [copyFeedback, setCopyFeedback] = useState('');
-  const [panel, setPanel] = useState<'source' | 'events' | 'performance'>('source');
   const [preset, setPreset] = useState('Basic scene');
   const [appearance, setAppearance] = useState('light');
   const objectId = selected ?? 'Model';
@@ -50,11 +48,11 @@ function ModelLab() {
 
   function report(message: string) { setEvents(previous => appendStudioEvent(previous, message)); }
   function patch(values: Partial<SceneConfig>) {
-    setConfig(previous => ({ ...previous, ...values })); setCopyFeedback(''); setPreset('Custom');
+    setConfig(previous => ({ ...previous, ...values })); setPreset('Custom');
   }
   function patchObject(values: Partial<ObjectConfig>) {
     setConfig(previous => ({ ...previous, objects: { ...previous.objects, [objectId]: { ...previous.objects[objectId], ...values } } }));
-    setCopyFeedback(''); setPreset('Custom');
+    setPreset('Custom');
   }
   function select(id: ObjectId | null) {
     viewport.current?.select(id ? model.meshes[id] : null);
@@ -64,7 +62,7 @@ function ModelLab() {
     const definition = presets.find(item => item.label === label);
     if (!definition) return;
     setConfig(definition.create()); setPreset(label); setSelected(null);
-    viewport.current?.select(null); setError(''); setCopyFeedback('');
+    viewport.current?.select(null); setError('');
     setEvents([{ id: 1, message: 'Loaded ' + label }]);
   }
 
@@ -103,14 +101,6 @@ function ModelLab() {
   }, [appearance]);
 
   useEffect(() => () => { unsubscribe.current?.(); unsubscribe.current = null; viewport.current = null; }, []);
-
-  async function copySource() {
-    try { await navigator.clipboard.writeText(source); setCopyFeedback('React example copied.'); }
-    catch {
-      sourceElement.current?.focus(); sourceElement.current?.select();
-      setCopyFeedback('Source selected. Use your device copy command.');
-    }
-  }
 
   const toolbar = <Flow gap="sm" style={{ marginBlockEnd: 'var(--vf-space-sm)' }}>
     <Text as="h2" variant="heading-md">3D Playground Studio</Text>
@@ -188,20 +178,7 @@ function ModelLab() {
     <Text as="p" variant="body-sm">Lighting settings are retained but only applied by the advanced WebGL renderer.</Text>
   </Flow>;
 
-  const details = <div style={{ marginBlockStart: 'var(--vf-space-sm)' }}>
-    <StudioPanel title="Developer tools">
-      <Flow gap="sm">
-        <Flow direction="inline" wrap="wrap" gap="xs">
-          {(['source', 'events', 'performance'] as const).map(id => <Button key={id} aria-pressed={panel === id} onClick={() => setPanel(id)}>{id === 'source' ? 'React TSX' : id === 'events' ? 'Events' : 'Performance'}</Button>)}
-        </Flow>
-        {panel === 'source' && <>
-          <Text as="p" variant="body-sm">Recreates the configured starting scene. Playback time and selection are transient.</Text>
-          <Button onClick={copySource}>Copy React example</Button>
-          {copyFeedback && <Text as="p" variant="body-sm">{copyFeedback}</Text>}
-          <textarea ref={sourceElement} className="studio-code" aria-label="Generated React TypeScript" value={source} readOnly spellCheck={false}/>
-        </>}
-        {panel === 'events' && <ol aria-label="Studio events">{events.length ? events.map(event => <li key={event.id}>{event.message}</li>) : <li>No interaction events yet.</li>}</ol>}
-        {panel === 'performance' && (stats ? <dl className="studio-metrics">
+  const details = <StudioDeveloperTools source={source} events={events} performance={(stats ? <dl className="studio-metrics">
           <div><dt>Actual renderer</dt><dd>{stats.backend}</dd></div>
           <div><dt>Triangles</dt><dd>{stats.triangles}</dd></div>
           <div><dt>Draw calls</dt><dd>{stats.drawCalls}</dd></div>
@@ -209,10 +186,7 @@ function ModelLab() {
           <div><dt>LOD meshes</dt><dd>{stats.lodMeshes ?? 'Not reported'}</dd></div>
           <div><dt>Texture bytes (estimate)</dt><dd>{stats.textureBytes ?? 'Not reported'}</dd></div>
           <div><dt>Viewport</dt><dd>{stats.width} × {stats.height}</dd></div>
-        </dl> : <Text as="p">Waiting for renderer telemetry.</Text>)}
-      </Flow>
-    </StudioPanel>
-  </div>;
+        </dl> : <Text as="p">Waiting for renderer telemetry.</Text>)}/>;
 
   return <StudioWorkspace toolbar={toolbar} scene={scene} viewport={preview} inspector={inspector} details={details}/>;
 }
