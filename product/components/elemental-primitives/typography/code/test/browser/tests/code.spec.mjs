@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 
-test('Code uses the identical native Web markup and visual contract in every implemented port', async ({ page }, testInfo) => {
+test('Code preserves native markup, presentation and adapted readability', async ({ page }, testInfo) => {
   const errors = [];
   page.on('pageerror', error => errors.push(String(error)));
   await page.goto(`/components/code/${port}.html`);
@@ -21,17 +21,12 @@ test('Code uses the identical native Web markup and visual contract in every imp
     await expect(page.locator('#inline')).toHaveAttribute('title', 'Run tests');
     await expect(block).toHaveAttribute('aria-label', 'Run Vitest');
   }
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
-  expect(errors).toEqual([]);
-  if (testInfo.project.name === 'chromium') await page.screenshot({
+  await expectNoAxeViolations(page);
+  if (port === 'web' && testInfo.project.name === 'chromium') await page.screenshot({
     path: testInfo.outputPath(`code-${port}-light.png`), fullPage: false,
   });
-});
 
-test('Code survives 320px reflow, RTL, dark, and forced colors without losing text', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
-  await page.goto(`/components/code/${port}.html`);
   await page.locator('html').evaluate(el => { el.dir = 'rtl'; el.dataset.vfTheme = 'dark'; el.style.fontSize = '200%'; });
   await expect(page.locator('#inline')).toContainText('pnpm test');
   await expect(page.locator('#block code')).toContainText('pnpm exec vitest run');
@@ -42,4 +37,5 @@ test('Code survives 320px reflow, RTL, dark, and forced colors without losing te
   expect(bounds.scrollWidth).toBeLessThanOrEqual(bounds.clientWidth);
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(page.locator('#block')).toHaveCSS('border-top-style', 'solid');
+  expect(errors).toEqual([]);
 });
