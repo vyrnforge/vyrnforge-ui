@@ -118,7 +118,7 @@ jobs:
         run: pnpm verify:validation
       - name: Test repository retention and branch cleanup safeguards
         if: needs.plan.outputs.retention_required == 'true' && needs.plan.outputs.repository_wide != 'true'
-        run: pnpm exec vitest run --project repository-tooling tooling/ci/*retention*.test.mjs
+        run: pnpm exec vitest run --project repository-tooling tooling/ci/*retention*.test.mjs tooling/ci/github-api.test.mjs
 
   components:
     name: components
