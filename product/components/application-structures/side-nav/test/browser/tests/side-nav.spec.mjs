@@ -421,3 +421,109 @@ test('Native and React bottom rows stretch naturally and align artwork with cust
   await nav.screenshot({ path, animations: 'disabled' });
   await testInfo.attach('bottom-wrapped-alignment', { path, contentType: 'image/png' });
 });
+
+test('Native measured overflow preserves authored destinations, order, current state and focus', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Native-first measured navigation composition');
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto('/components/side-nav/web.html');
+  const nav = page.getByRole('navigation', { name: 'Adaptive website destinations' });
+  const primary = nav.locator('[data-overflow-primary]');
+  const overflow = nav.locator('[data-overflow-destinations]');
+  const more = nav.getByRole('button', { name: 'More' });
+  const order = ['Home', 'Products', 'Solutions', 'Resources', 'Support', 'Account'];
+  await expect(nav).toHaveAttribute('data-overflow-ready', '');
+  await expect(primary.getByRole('link')).toHaveCount(6);
+  await expect(more).toBeHidden();
+  const account = nav.getByRole('link', { name: 'Account', exact: true });
+  await account.focus();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(more).toBeVisible();
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
+  await expect(account).toBeFocused();
+  expect(await overflow.getByRole('link').allTextContents()).toContain('Account');
+  await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  const readOrder = () => nav.locator('[data-overflow-primary] a, [data-overflow-destinations] a').allTextContents();
+  expect(await readOrder()).toEqual(order);
+  const path = testInfo.outputPath('native-measured-overflow.png');
+  await nav.screenshot({ path, animations: 'disabled' });
+  await testInfo.attach('native-measured-overflow', { path, contentType: 'image/png' });
+  await page.keyboard.press('Escape');
+  await expect(more).toBeFocused();
+  await expect(overflow).toBeHidden();
+  await page.keyboard.press('Enter');
+  await expect(overflow).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(overflow.getByRole('link').first()).toBeFocused();
+  await account.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#adaptive-account$/);
+  await more.focus();
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect(primary.getByRole('link')).toHaveCount(6);
+  await expect(more).toBeHidden();
+  await expect(account).toBeFocused();
+  expect(await readOrder()).toEqual(order);
+  await page.evaluate(() => {
+    document.documentElement.dir = 'rtl';
+    document.documentElement.style.fontSize = '200%';
+  });
+  await nav.locator('[data-overflow-primary] a').first().evaluate(node => { node.textContent = 'Overview and workspace'; });
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(more).toBeVisible();
+  if (await more.getAttribute('aria-expanded') !== 'true') await more.click();
+  await expect(overflow).toBeVisible();
+  expect(await readOrder()).toEqual(['Overview and workspace', ...order.slice(1)]);
+  expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await expect(nav.getByRole('link')).toHaveCount(6);
+  await expectNoAxeViolations(page);
+});
+
+test('Native measured overflow has an all-destinations fallback without JavaScript', async ({ browser }, testInfo) => {
+  test.skip(port !== 'web', 'Native progressive enhancement');
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
+  try {
+    const page = await context.newPage();
+    const origin = testInfo.project.use.baseURL;
+    await page.goto(new URL('/components/side-nav/web.html', origin).href);
+    const nav = page.getByRole('navigation', { name: 'Adaptive website destinations' });
+    await expect(nav.getByRole('link')).toHaveCount(6);
+    await expect(nav.getByRole('button', { name: 'More' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Add reports' })).toBeHidden();
+    await nav.getByRole('link', { name: 'Account' }).click();
+    await expect(page).toHaveURL(/#adaptive-account$/);
+  } finally {
+    await context.close();
+  }
+});
+
+test('Native overflow responds to authored additions, removal and label changes', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Native dynamic destination composition');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/components/side-nav/web.html');
+  const nav = page.getByRole('navigation', { name: 'Adaptive website destinations' });
+  const more = nav.getByRole('button', { name: 'More' });
+  const order = () => nav.locator('[data-overflow-primary] a, [data-overflow-destinations] a').evaluateAll(links => links.map(link => link.textContent.trim()));
+  await expect(more).toBeVisible();
+  await page.getByRole('button', { name: 'Add reports' }).click();
+  await expect.poll(order).toEqual(['Home','Products','Solutions','Resources','Support','Account','ReportsNew']);
+  await more.click();
+  await expect(nav.getByRole('link', { name: 'Reports New' })).toBeVisible();
+  await page.getByRole('button', { name: 'Rename products' }).click();
+  await expect.poll(order).toContain('Product management');
+  await nav.getByRole('link', { name: 'Reports New' }).evaluate(link => {
+    link.closest('nav').querySelector('[aria-current="page"]').removeAttribute('aria-current');
+    link.setAttribute('aria-current', 'page');
+  });
+  await expect(nav.getByRole('link', { name: 'Reports New' })).toHaveAttribute('aria-current','page');
+  const path = testInfo.outputPath('native-overflow-dynamic.png');
+  await nav.screenshot({ path, animations: 'disabled' });
+  await testInfo.attach('native-overflow-dynamic', { path, contentType: 'image/png' });
+  await page.getByRole('button', { name: 'Remove reports' }).click();
+  await expect.poll(order).toEqual(['Home','Product management','Solutions','Resources','Support','Account']);
+  await expect(page.getByRole('button', { name: 'Add reports' })).toBeFocused();
+  await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current','page');
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect(more).toBeHidden();
+  await expect(nav.getByRole('link')).toHaveCount(6);
+});
