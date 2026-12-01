@@ -48,3 +48,5 @@ export async function defineNativeControlBrowserTests(componentId) {
     });
   }
 }
+
+// QA-only non-semantic edit to exercise actual change-based selection.
