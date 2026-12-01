@@ -54,6 +54,8 @@ jobs:
       docs_browser_required: ${{ steps.plan.outputs.docs_browser_required }}
       docs_browser_files: ${{ steps.plan.outputs.docs_browser_files }}
       docs_deploy_required: ${{ steps.plan.outputs.docs_deploy_required }}
+      graphics_candidate_required: ${{ steps.plan.outputs.graphics_candidate_required }}
+      graphics_preview_required: ${{ steps.plan.outputs.graphics_preview_required }}
       release_required: ${{ steps.plan.outputs.release_required }}
       repository_wide: ${{ steps.plan.outputs.repository_wide }}
       composite_formatting_required: ${{ steps.plan.outputs.composite_formatting_required }}
@@ -241,10 +243,18 @@ jobs:
       artifact_suffix: ${{ inputs.artifact_suffix }}
       retention_days: ${{ inputs.retention_days }}
 
+  graphics:
+    needs: [plan, repository-contracts]
+    if: needs.plan.outputs.graphics_candidate_required == 'true' || needs.plan.outputs.graphics_preview_required == 'true'
+    uses: ./.github/workflows/graphics-candidate.yml
+    with:
+      candidate_required: ${{ needs.plan.outputs.graphics_candidate_required == 'true' }}
+      preview_required: ${{ needs.plan.outputs.graphics_preview_required == 'true' }}
+
   selected-evidence:
     name: selected-evidence
     if: always()
-    needs: [plan, repository-contracts, components, package-artifacts, release-intent, pages, browser-chromium]
+    needs: [plan, repository-contracts, components, package-artifacts, release-intent, pages, browser-chromium, graphics]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -269,6 +279,7 @@ jobs:
           VF_RESULT_RELEASE: ${{ needs.release-intent.result }}
           VF_RESULT_DOCS: ${{ needs.pages.result }}
           VF_RESULT_BROWSER: ${{ needs.browser-chromium.result }}
+          VF_RESULT_GRAPHICS: ${{ needs.graphics.result }}
         run: node tooling/validation/summarize.mjs --plan test-results/semantic-impact.json --metrics-dir test-results/validation-metrics --output-dir test-results/validation-summary
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()

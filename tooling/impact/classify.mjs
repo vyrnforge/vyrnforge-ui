@@ -6,6 +6,7 @@ import {
   broadModes,
   broadWorkflowPaths,
   docsPackageDependencies,
+  graphicsDocsInput,
   evidenceOrder,
   modes,
   narrowWorkflowEvidence,
@@ -97,6 +98,7 @@ function classifyPath(state, discovery, filePath) {
     state.packages.add('graphics');
     addReason(state.reasons, 'package:graphics', 'private graphics candidate changed', filePath);
     addPackageArtifactEvidence(state, ['graphics'], 'private candidate build, packed consumer and browser evidence required', filePath);
+    if (graphicsDocsInput(filePath)) addEvidence(state, 'docs', 'private graphics source is a declared documentation build input', filePath);
     return;
   }
   let classified = false;
@@ -327,6 +329,19 @@ function finishImpact(paths, mode, discovery, state) {
     docsBrowserSpec.test(file) || docsSourceTest.test(file));
   const docsBrowserFiles = docsTestOnly ? [...new Set(paths.filter((file) => docsBrowserSpec.test(file)))].sort() : null;
   const docsRequired = state.evidence.has('docs');
+  // Broad PR/Main recovery includes the private candidate, not public release scope.
+  if (state.repositoryWide && !broadModes.has(mode)) {
+    state.packages.add('graphics');
+    state.packageArtifactPackages.add('graphics');
+    addReason(state.reasons, 'package:graphics', 'broad PR/Main assurance includes the private candidate');
+  }
+  const graphicsCandidateRequired = state.packageArtifactPackages.has('graphics');
+  const graphicsPreviewRequired = !broadModes.has(mode) && (state.repositoryWide || paths.some((file) =>
+    graphicsDocsInput(file) || file === '.github/workflows/graphics-candidate.yml' ||
+    file.startsWith('documentation/graphics/') ||
+    file === 'apps/docs/test/browser/graphics-docs.spec.mjs' ||
+    (file.startsWith('apps/docs/') && !file.startsWith('apps/docs/test/') && !file.endsWith('.md'))) ||
+    (docsRequired && [...state.packages].some((name) => docsPackageDependencies.has(name))));
   const semanticEvidence = ordered(state.evidence, evidenceOrder);
   const browserPorts = ordered(state.browserPorts, preferredPortOrder);
   const browserScopes = browserPorts.map((port) => ({
@@ -361,16 +376,18 @@ function finishImpact(paths, mode, discovery, state) {
       // particular owner-local docs/examples may name a component without
       // changing its implementation or requiring its unit/browser suite.
       componentsRequired: state.repositoryWide
-        || state.packages.size > 0
+        || [...state.packages].some((name) => Boolean(packageDefinition(name)))
         || state.ownedUnits.size > 0
         || state.evidence.has('browser')
         || state.evidence.has('visual')
-        || state.evidence.has('package-artifacts'),
+        || packageArtifactPackages.some((name) => Boolean(packageDefinition(name))),
       packageArtifactsRequired: state.evidence.has('package-artifacts'),
       browserRequired: state.evidence.has('browser') || state.evidence.has('visual'),
       docsRequired,
       docsBrowserRequired: docsRequired && (docsBrowserFiles === null || docsBrowserFiles.length > 0),
       docsDeployRequired: docsRequired && !docsTestOnly,
+      graphicsCandidateRequired,
+      graphicsPreviewRequired,
       releaseRequired: state.evidence.has('release'),
       // Keep the existing formatting policy, but do not scan all composite
       // widgets for changes that cannot affect their authored source.

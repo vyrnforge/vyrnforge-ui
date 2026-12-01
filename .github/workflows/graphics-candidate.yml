@@ -1,21 +1,27 @@
 name: Graphics Candidate Validation
 on:
-  pull_request:
-    paths:
-      - 'packages/graphics/**'
-      - 'apps/docs/**'
-      - 'documentation/graphics/**'
-      - '.github/workflows/graphics-candidate.yml'
+  workflow_call:
+    inputs:
+      candidate_required:
+        description: Private candidate requires Firefox and WebKit conformance
+        required: true
+        type: boolean
+      preview_required:
+        description: Actual private graphics documentation preview is affected
+        required: true
+        type: boolean
 permissions:
   contents: read
 jobs:
   candidate:
+    if: inputs.candidate_required
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        # Packed candidate verification already covers unit, types, consumers and Chromium.
+        browser: [firefox, webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -26,11 +32,8 @@ jobs:
           package-manager-cache: false
       - run: corepack enable
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Build and test candidate with locked workspace toolchain
-        run: |
-          node packages/graphics/build.mjs
-          node --test packages/graphics/tests/*.test.js
-          pnpm exec tsc --noEmit -p packages/graphics/tests/tsconfig.json
+      - name: Build candidate for the selected browser
+        run: node packages/graphics/build.mjs
       - name: Install browser
         run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - name: Native and React browser conformance
@@ -39,6 +42,7 @@ jobs:
         run: node packages/graphics/tests/browser-conformance.mjs
 
   private-docs-preview:
+    if: inputs.preview_required
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -60,4 +64,7 @@ jobs:
         run: pnpm exec tsc --noEmit -p apps/docs/graphics-examples/tsconfig.json
       - run: pnpm exec playwright install --with-deps chromium
       - name: Verify actual private guide previews
-        run: pnpm exec playwright test --config apps/docs/playwright.config.mjs --project chromium --grep 'Graphics guide'
+        env:
+          VF_PLAYWRIGHT_READY: '1'
+          VF_DOCS_BROWSER_FILES: '["apps/docs/test/browser/graphics-docs.spec.mjs"]'
+        run: node apps/docs/run-browser.mjs chromium

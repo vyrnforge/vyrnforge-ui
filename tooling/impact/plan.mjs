@@ -33,6 +33,8 @@ function emitGithubOutputs(plan, outputPath) {
     `docs_browser_required=${plan.selectors.docsBrowserRequired}`,
     `docs_browser_files=${JSON.stringify(plan.docsBrowserFiles)}`,
     `docs_deploy_required=${plan.selectors.docsDeployRequired}`,
+    `graphics_candidate_required=${plan.selectors.graphicsCandidateRequired}`,
+    `graphics_preview_required=${plan.selectors.graphicsPreviewRequired}`,
     `release_required=${plan.selectors.releaseRequired}`,
     `repository_wide=${plan.repositoryWide}`,
     `composite_formatting_required=${plan.selectors.compositeFormattingRequired}`,

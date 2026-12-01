@@ -5,6 +5,7 @@ const files = {
   main: '.github/workflows/main.yml',
   targeted: '.github/workflows/_targeted-validation.yml',
   browser: '.github/workflows/_browser-validation.yml',
+  graphics: '.github/workflows/graphics-candidate.yml',
   scheduled: '.github/workflows/scheduled.yml',
   release: '.github/workflows/release.yml',
   docs: '.github/workflows/docs-pages.yml',
@@ -48,11 +49,11 @@ function requireImmutableExternalActionRefs(source, label) {
   }
 }
 
-for (const label of ['pr', 'main', 'targeted', 'browser', 'scheduled', 'release', 'docs', 'retention']) {
+for (const label of ['pr', 'main', 'targeted', 'browser', 'graphics', 'scheduled', 'release', 'docs', 'retention']) {
   requireImmutableExternalActionRefs(sources[label], label);
 }
 
-for (const label of ['pr', 'main', 'targeted', 'browser', 'scheduled', 'release']) {
+for (const label of ['pr', 'main', 'targeted', 'browser', 'graphics', 'scheduled', 'release']) {
   requireReadOnlyContents(sources[label], label);
   forbidText(sources[label], 'npm ci', `${label} must not use the retired npm workspace install path`);
   forbidText(sources[label], 'git push', `${label} validation must not mutate source refs`);
@@ -116,6 +117,14 @@ requireText(sources.targeted, 'browser_scopes', 'targeted browser selection must
 requireText(sources.targeted, 'uses: ./.github/workflows/_browser-validation.yml', 'targeted browser evidence must use shared prerequisite-aware execution');
 requireText(sources.targeted, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'targeted browser execution must consume component-aware semantic scopes');
 requireText(sources.targeted, 'playwright_project: chromium', 'PR/Main browser evidence must remain Chromium-targeted');
+requireText(sources.targeted, 'uses: ./.github/workflows/graphics-candidate.yml', 'Graphics evidence must use shared semantic selection');
+requireText(sources.targeted, 'VF_RESULT_GRAPHICS:', 'Private graphics evidence must participate in the protected gate');
+requireText(sources.graphics, 'workflow_call:', 'Graphics evidence must not have an independent broad PR trigger');
+forbidText(sources.graphics, 'pull_request:', 'Graphics must not independently rerun for arbitrary docs changes');
+requireText(sources.graphics, 'if: inputs.candidate_required', 'Private candidate cross-browser checks must be selected');
+requireText(sources.graphics, 'if: inputs.preview_required', 'Private docs preview must be independently selected');
+requireText(sources.graphics, 'browser: [firefox, webkit]', 'Chromium is owned by the packed candidate verifier');
+forbidText(sources.graphics, 'node --test packages/graphics/tests/', 'Do not repeat packed-candidate unit evidence per engine');
 requireText(sources.targeted, 'validation-metrics-', 'targeted validation must collect executor timing metrics where available');
 requireText(sources.targeted, '--metrics-dir test-results/validation-metrics', 'targeted summaries must retain prerequisite/browser timing data');
 requireText(sources.targeted, 'tooling/validation/summarize.mjs', 'targeted validation must emit an execution/evidence summary');
