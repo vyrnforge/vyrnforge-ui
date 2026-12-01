@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import axeCore from 'axe-core';
+import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
 import { build } from 'esbuild';
 import ts from 'typescript';
 import path from 'node:path';
@@ -99,13 +99,10 @@ test('Playground desktop and accessibility adaptations', async ({ page }, testIn
   await playground.screenshot({ path: testInfo.outputPath('playground-desktop-light.png') });
   await page.evaluate(() => { document.documentElement.dataset.vfTheme = 'dark'; });
   await playground.screenshot({ path: testInfo.outputPath('playground-desktop-dark.png') });
-  await page.addScriptTag({ content: axeCore.source });
-  const results = await page.evaluate(async () => {
-    return await window.axe.run('[data-vf-docs-component-playground="Button"]', {
-      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] },
-    });
+  await expectNoAxeViolations(page, {
+    include: '[data-vf-docs-component-playground="Button"]',
+    tags: ['wcag2a', 'wcag2aa', 'wcag21aa'],
   });
-  expect(results.violations).toEqual([]);
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   await page.evaluate(() => { document.documentElement.dir = 'rtl'; document.documentElement.dataset.vfDensity = 'compact'; });
   await playground.getByRole('radio', { name: 'ghost' }).check();
