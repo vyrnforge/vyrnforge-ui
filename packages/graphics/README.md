@@ -1,4 +1,4 @@
-# Vyrnforge Graphics SDK 0.10.0-rc.1 — candidate
+# Vyrnforge Graphics SDK 0.10.0-rc.2 — candidate
 
 One native graphics engine family, with independent 2D and 3D entry points and thin optional React hosts. Experimental, private, outside the approved VyrnForge workspace until adoption review.
 
@@ -55,3 +55,6 @@ Conservative culling, visible tile ranges, opaque color run batching, explicit s
 
 ## Release candidate
 See [release candidate](docs/RELEASE-CANDIDATE.md) for advanced 3D and outstanding gates. Run `npm run verify` and `npm run test:browser` (install Playwright browser first). This remains private and not certified for production.
+
+
+Private evaluation packaging: `npm run verify:candidate` validates the exact local tarball without React and with the locked React toolchain. No publication. See [adoption proposal](docs/ADOPTION-PROPOSAL.md).
