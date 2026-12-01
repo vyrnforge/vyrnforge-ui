@@ -1,21 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
-import axeCore from 'axe-core';
+import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
 import { test, expect } from '@playwright/test';
 import { compileNativeDocumentation } from '../../../../tooling/docs/native-documentation.mjs';
 import { deriveAccessibilityReferences } from '../../../../tooling/docs/standard-references.mjs';
 
 const manifest = JSON.parse(readFileSync('dist/docs/next/site-manifest.json', 'utf8'));
-
-async function expectNoAccessibilityViolations(page) {
-  await page.addScriptTag({ content: axeCore.source });
-  const results = await page.evaluate(async () => window.axe.run(document, {
-    runOnly: {
-      type: 'tag',
-      values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
-    }
-  }));
-  expect(results.violations, results.violations.map((item) => `${item.id}: ${item.help}`).join('\n')).toEqual([]);
-}
 
 function collectPageErrors(page) {
   const errors = [];
@@ -94,7 +83,7 @@ test('Native Web Utilities Overlay page loads the shared guide and actual popove
   });
   expect(shadow[0]).toBe(shadow[1]);
   await expectDeploymentRelativeStyles(page);
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
 });
 
 
@@ -135,7 +124,7 @@ test('Native Motion utility reuses public control timing and keeps reduced-motio
   await expect(normal).toBeChecked();
   await expect(custom).toBeChecked();
   await expectDeploymentRelativeStyles(page);
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   await page.screenshot({ path: testInfo.outputPath('native-motion-utility-desktop.png') });
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -258,7 +247,7 @@ test('Native Web home uses the VyrnForge shell and separates documentation surfa
   await expect(search).toBeFocused();
 
   await page.screenshot({ path: testInfo.outputPath('native-home.png'), fullPage: true });
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -326,7 +315,7 @@ test('Native component catalog is Product Graph scoped and API reference is inde
     await expect(page.getByRole('link', { name: 'Open Button showcase' })).toHaveAttribute('href', '../../../components/button/');
   }
   await expectDeploymentRelativeStyles(page);
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -353,7 +342,7 @@ test('agreed Layer 1 Typography and Media members publish complete Native Web gu
     await expectDeploymentRelativeStyles(page);
   }
 
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -392,7 +381,7 @@ test('Native Button Group has a dedicated guide without a synthetic component AP
   await expect(icons.getByRole('button', { name: 'Edit document' })).toHaveAttribute('data-vf-icon-only', '');
   const vertical = guide.locator('[data-vf-docs-example="button-group/vertical"]');
   await expect(vertical.getByRole('group', { name: 'View actions' })).toHaveAttribute('data-vf-button-group-orientation', 'vertical');
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
 });
 
 test('Loading is documented as a Pattern rather than a component while preserving its public Web stylesheet', async ({ page }) => {
@@ -419,7 +408,7 @@ test('Loading is documented as a Pattern rather than a component while preservin
   await expect(page.locator('article[data-vf-docs-api-pattern="loading"]')).toHaveCount(1);
   await expect(page.getByText('@vyrnforge/web/styles/loading.css', { exact: true })).toBeVisible();
 
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -435,7 +424,7 @@ test('Native foundations keep styling and tokens separate from component pages',
   await expect(page.getByRole('heading', { level: 1, name: 'Design tokens' })).toBeVisible();
   await expect(page.getByText('@vyrnforge/web/styles/tokens.css', { exact: true })).toBeVisible();
   await expectDeploymentRelativeStyles(page);
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -454,7 +443,7 @@ test('Native Web docs theme preference remains application-owned and supports sy
 
   await page.reload();
   await expect(page.getByRole('combobox', { name: 'Theme' })).toHaveValue('system');
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -625,7 +614,7 @@ test('Button showcase composes shared guidance, Native adaptation, examples, ref
   await expect(evidence).not.toContainText('Mapping status');
   await expect(evidence).toContainText('Always test accessibility in your own application.');
   await expect(page.locator('article[data-vf-docs-component="button"] .vf-docs-evidence')).toHaveCount(0);
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -830,7 +819,7 @@ test('Native shell reflows at 320 CSS pixels and exposes responsive navigation',
     }, position);
     await page.screenshot({ path: testInfo.outputPath(filename), fullPage: false });
   }
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 
   // DOCUX-01: narrow reading is now production CSS rather than a
@@ -939,7 +928,7 @@ test('mobile TOC keeps links keyboard reachable across narrow/zoom/RTL/forced-co
     viewport: document.documentElement.clientWidth,
   }));
   expect(widths.document, 'RTL + forced colors must not create overflow').toBeLessThanOrEqual(widths.viewport + 1);
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -1493,7 +1482,7 @@ test('docs SearchField clear, results, and keyboard behavior remain accessible',
       path: testInfo.outputPath(`docs-search-field-${width}-text${textPercent}.png`),
       fullPage: false,
     });
-    await expectNoAccessibilityViolations(page);
+    await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   }
 });
 
@@ -1575,7 +1564,7 @@ test('Layout guide is discoverable in the Layout & Structure submenu and renders
   await expect(article.locator('[data-vf-stack], [data-vf-inline], [data-vf-cluster], [data-vf-container], [data-vf-control-group]')).toHaveCount(0);
 
   await expectDeploymentRelativeStyles(page);
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   await page.screenshot({ path: testInfo.outputPath('native-layout-guide-wide.png'), fullPage: true });
   expect(errors, errors.join('\n')).toEqual([]);
 });
@@ -1604,7 +1593,7 @@ test('Native Web Divider shows horizontal and vertical visual lines without sepa
       expect(rect.height).toBeGreaterThan(10);
     }
   }
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors).toEqual([]);
 });
 
@@ -1632,7 +1621,7 @@ test('Native Web Divider labels are readable in horizontal and vertical previews
     }
     await expect(preview.getByRole('separator')).toHaveCount(0);
   }
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors).toEqual([]);
 });
 
@@ -1662,7 +1651,7 @@ test('Native Web Divider guide previews vertical text direction options', async 
   await expect(preview.locator('[data-vf-divider-labeled]').nth(2)
     .locator('[data-vf-divider-label]')).toHaveCSS('transform', 'matrix(-1, 0, 0, -1, 0, 0)');
   await expect(preview.getByRole('separator')).toHaveCount(0);
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors).toEqual([]);
 });
 
@@ -1685,7 +1674,7 @@ test('Layout guide remains navigable at 320 CSS px with enlarged text and RTL pr
   await toc.getByRole('link', { name: 'AutoGrid: intrinsic equal tracks' }).click();
   await expect(page).toHaveURL(/#autogrid-intrinsic-equal-tracks$/);
   await expect(article.locator('[data-vf-docs-example="layout/auto-grid"]')).toBeVisible();
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   await page.screenshot({ path: testInfo.outputPath('native-layout-guide-narrow-200percent.png'), fullPage: true });
 });
 
@@ -1733,7 +1722,7 @@ test('Native Image guide renders source-backed meaningful, decorative and captio
   await expect(captioned.locator('figcaption')).toHaveText('Study of shape and contrast');
   await expect(captioned.locator('img')).toHaveAttribute('alt', 'A blue circle centered on a pale background');
 
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
 });
 
 test('Native Avatar guide demonstrates initials, native images and accessible identity', async ({ page }) => {
@@ -1779,6 +1768,6 @@ test('Native Avatar guide demonstrates initials, native images and accessible id
   const spacing = article.locator('[data-vf-docs-example="avatar/spacing"] [data-vf-docs-preview]');
   await expect(spacing.locator('[data-vf-avatar-group]')).toHaveCount(3);
 
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors).toEqual([]);
 });

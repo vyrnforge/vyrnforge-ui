@@ -3,8 +3,9 @@ await defineNativeControlBrowserTests('checkbox');
 
 import { test, expect } from '@playwright/test';
 
-test('checkbox sizes preserve distinct indicators, native target, state and focus', async ({ page }, testInfo) => {
+test('Web checkbox size and state matrix preserves indicator, target and focus', async ({ page }, testInfo) => {
   const port = process.env.VF_COMPONENT_PORT || 'web';
+  test.skip(port !== 'web', 'The hand-authored native CSS matrix is Web-owned; each framework retains its actual control contract.');
   await page.setViewportSize({ width: 1050, height: 650 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/components/checkbox/' + port + '.html');
