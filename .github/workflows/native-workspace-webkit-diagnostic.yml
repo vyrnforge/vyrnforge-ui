@@ -1,0 +1,45 @@
+name: Native workspace WebKit repeat diagnostic
+on:
+  pull_request:
+    branches:
+      - docs/native-navigation-studio-model
+permissions:
+  contents: read
+jobs:
+  native-workspace-webkit:
+    if: github.head_ref == 'qa/native-workspace-webkit-1667'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: main-baseline
+            revision: 42d3ba5c6e986997e004061be47263ce2aa62878
+          - label: native-studio-candidate
+            revision: 44fb38e49a1f471048b7dce97c9c0937e81530a3
+    name: WebKit repeat (${{ matrix.label }})
+    env:
+      VF_COMPONENT_PORT: web
+      VF_COMPONENTS: app-shell
+      VF_BROWSER_SCOPES: '[{"port":"web","components":"app-shell"}]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+      - uses: ./.github/actions/validation-dependencies
+      - name: Build only existing Web fixture prerequisites
+        run: |
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects"
+      - name: Install WebKit
+        run: pnpm exec playwright install --with-deps webkit
+      - name: Repeat exact adaptive workspace regression with no retries
+        run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=8 --workers=1 adaptive-workspace.spec.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: native-workspace-webkit-${{ matrix.label }}
+          path: test-results/playwright-results/web
+          retention-days: 5
