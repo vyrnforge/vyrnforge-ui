@@ -195,6 +195,7 @@ function navigation(view, links, topic) {
     })) },
     { label: 'Layout & Structure', items: [
       { id: 'layout', title: 'Layout', href: links.layout },
+      { id: 'app-shell', title: 'AppShell', href: links['app-shell'].guide },
       { id: 'divider', title: 'Divider', href: links.divider.guide },
     ] },
     { label: 'Navigation', items: [
@@ -234,6 +235,7 @@ function navigation(view, links, topic) {
       { id: 'selection-slider-api', title: 'Slider API', href: links.selection.slider.api },
       { id: 'selection-rating-api', title: 'Rating API', href: links.selection.rating.api },
       { id: 'layout-api', title: 'Layout API', href: links.layoutApi },
+      { id: 'app-shell-api', title: 'AppShell API', href: links['app-shell'].api },
       { id: 'divider-api', title: 'Divider API', href: links.divider.api },
       { id: 'list-api', title: 'List API', href: links.list.api },
       { id: 'side-nav-api', title: 'SideNav API', href: links['side-nav'].api },
@@ -912,6 +914,8 @@ function compactExample(example, links, component = 'badge', topicHeading = '') 
       align: 'start', justify: 'space-between', className: 'vf-docs-example-header' },
       h('div', null, h(Text, { as: 'h3', variant: 'heading-sm' }, example.title),
         h(Text, { as: 'p' }, example.description))),
+    component === 'app-shell' && slug === 'adaptive-workspace' ?
+      h(Text, { as: 'p' }, h(Link, { href: links[component].exampleBase + slug + '/' }, 'Open full adaptive workspace')) : null,
     h('iframe', { className: 'vf-docs-react-example-frame',
       title: 'React ' + example.title + ' ' + componentTitle + ' example',
       src: links[component].exampleBase + slug + '/',
@@ -938,7 +942,7 @@ function feedbackUsage(unit, links, adapter) {
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
     guideToc(sections),
     h('article', { className: 'vf-docs-article', ['data-vf-docs-react-' + unit.id]: '' },
-      guideHeader(unit.sharedContent, ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'].includes(unit.id) ? 'React · Components · Forms' : ['side-nav', 'pagination'].includes(unit.id) ? 'React · Navigation' : 'React · Feedback', unit.standardReferences),
+      guideHeader(unit.sharedContent, ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'].includes(unit.id) ? 'React · Components · Forms' : ['side-nav', 'pagination', 'app-shell'].includes(unit.id) ? 'React · Navigation' : 'React · Feedback', unit.standardReferences),
       adapter?.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(ComponentPlayground, { adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title })]) : null,
       guidePart(sections.find(section => section.id === prefix + '-setup'),
         unit.frameworkContent ? [...renderBlocks(unit.frameworkContent.intro), ...guideBlocks(unit.frameworkContent, 'React setup')] :
