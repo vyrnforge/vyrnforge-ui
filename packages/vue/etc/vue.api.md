@@ -1956,9 +1956,27 @@ export const SelectTrigger: DefineComponent<    {}, () => VNode<RendererNode, Re
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
-export const SideNav: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
+export const SideNav: DefineComponent<ExtractPropTypes<    {
+variant: PropType<"subtle" | "filled" | "outlined" | "minimal">;
+size: PropType<"sm" | "md" | "lg">;
+orientation: PropType<"horizontal" | "vertical">;
+collapsed: {
+type: BooleanConstructor;
+default: undefined;
+};
+}>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+variant: PropType<"subtle" | "filled" | "outlined" | "minimal">;
+size: PropType<"sm" | "md" | "lg">;
+orientation: PropType<"horizontal" | "vertical">;
+collapsed: {
+type: BooleanConstructor;
+default: undefined;
+};
+}>> & Readonly<{}>, {
+collapsed: boolean;
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
 export const SideNavGroup: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
