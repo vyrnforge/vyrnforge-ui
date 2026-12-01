@@ -53,7 +53,7 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
   expect(manifest.layout.examples).toHaveLength(7);
   expect(manifest.layout.examples.map((example) => example.id)).toContain('layout/dividers');
   expect(manifest.routes.filter((entry) => entry.view !== 'unavailable').map((entry) => entry.route)).toEqual([
-    '', 'foundations/tokens/', 'foundations/themes/', 'foundations/color/', 'foundations/theme-builder/', 'foundations/dark-mode/',
+    '', 'graphics/', 'graphics/3d/', 'graphics/2d/', 'graphics/3d/api/', 'graphics/2d/api/', 'foundations/tokens/', 'foundations/themes/', 'foundations/color/', 'foundations/theme-builder/', 'foundations/dark-mode/',
     'foundations/right-to-left/', 'utilities/overlay/', 'utilities/motion/', 'foundations/styling/',  'components/button/', 'api/components/button/',
     'patterns/button-group/', 'components/toggle-button/', 'api/components/toggle-button/', 'components/toggle-group/', 'api/components/toggle-group/', 'components/checkbox/', 'api/components/checkbox/', 'components/radio/', 'api/components/radio/', 'components/switch/', 'api/components/switch/', 'components/slider/', 'api/components/slider/', 'components/rating/', 'api/components/rating/', 'patterns/checkbox-group/', 'patterns/radio-group/', 'components/layout/', 'api/components/layout/',
     'components/divider/', 'api/components/divider/',

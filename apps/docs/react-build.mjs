@@ -9,6 +9,8 @@ import { discoverProductGraph } from '../../tooling/product/discover-product-gra
 import { compileNativeDocumentation } from '../../tooling/docs/native-documentation.mjs';
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
 import { ReactReferencePage } from './react-reference.mjs';
+import { graphicsPages } from './graphics-content.mjs';
+import { buildGraphicsPreviews } from './graphics-preview-build.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const outRoot = path.join(root, 'dist/docs');
@@ -18,6 +20,7 @@ const productGraph = discoverProductGraph(root);
 const reactModel = compileFrameworkDocumentation('react', root);
 const webModel = compileFrameworkDocumentation('native-web', root);
 const nativeModel = compileNativeDocumentation(root);
+const graphics = await graphicsPages(root,'react');
 const overlayGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/overlay.md'), 'utf8'));
 const motionGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/motion.md'), 'utf8'));
 const motionTokenNames = ['--vf-control-motion-duration', '--vf-motion-duration-enter', '--vf-motion-easing-standard',
@@ -485,6 +488,7 @@ function linksFor(route) {
     styling: relative(dir, react + 'foundations/styling/', true),
     overlay: relative(dir, react + 'utilities/overlay/', true),
     motion: relative(dir, react + 'utilities/motion/', true),
+    graphics: graphics.map(page=>({id:page.id,title:page.title,href:relative(dir,react+page.route,true)})),
     motionButton: relative(dir, react + 'components/button/', true),
     overlayComponentSource: Object.fromEntries(overlayComponentIds.map((id) => {
       const documented = reactModel.componentCatalog.find((entry) => entry.id === id);
@@ -617,6 +621,7 @@ async function writePage(route, page) {
 }
 await mkdir(reactRoot, { recursive: true });
 await mkdir(path.join(outRoot, 'assets'), { recursive: true });
+await buildGraphicsPreviews({root,outRoot,channel,framework:'react',pages:graphics,styles:shellStyles});
 
 await build({
   stdin: { contents: playgroundStyles.map(id => '@import "@vyrnforge/web/styles/' + id + '.css";').join('\n'),
@@ -929,6 +934,7 @@ for (const entry of [...toggleExamples, ...toggleGroup.examples, ...buttonGroup.
 
 const pageViews = [
   { route: '', view: 'home', title: 'React overview', description: 'VyrnForge React documentation pilot' },
+  ...graphics.map(page=>({route:page.route,view:'graphics:'+page.id,title:page.title+' — React',description:page.intro})),
   { route: 'foundations/tokens/', view: 'tokens', title: 'React design tokens',
     description: 'Shared semantic tokens, color roles and foundation scales in React' },
   { route: 'foundations/themes/', view: 'themes', title: 'React theming',
@@ -1130,6 +1136,7 @@ for (const page of pageViews) {
     divider: page.view === 'divider' || page.view === 'divider-api' ? dividerData : null,
     overlayGuide: page.view === 'overlay' ? overlayGuide : null,
     motionGuide: page.view === 'motion' ? motionGuide : null,
+    graphicsPage: graphics.find(item=>page.view==='graphics:'+item.id)??null,
     requestedTopic: page.requestedTopic ?? null };
   const initialHtml = renderToString(createElement(ReactReferencePage, props));
   const serialized = JSON.stringify(props).replaceAll('<', '\\u003c');
@@ -1161,6 +1168,7 @@ await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
   channel, framework: 'react', status: 'button-layout-typography-icon-image-divider-avatar-badge-list-chip-loading-backdrop-status-alert-feedback-pilot',
   source: 'Product Graph public React surface',
   routes: pageViews.map(({ route, view }) => ({ route, view })),
+  graphics: graphics.map(({id,route,title,version,live})=>({id,route,title,version,live,private:true})),
   utilities: [
     { id: 'overlay', route: 'utilities/overlay/',
       source: 'documentation/utilities/overlay.md', publicComponents: overlayComponentIds },
