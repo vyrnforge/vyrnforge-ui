@@ -358,6 +358,10 @@ function finishImpact(paths, mode, discovery, state) {
       browserRequired: state.evidence.has('browser') || state.evidence.has('visual'),
       docsRequired: state.evidence.has('docs'),
       releaseRequired: state.evidence.has('release'),
+      // Keep the existing formatting policy, but do not scan all composite
+      // widgets for changes that cannot affect their authored source.
+      compositeFormattingRequired: state.repositoryWide || paths.some((filePath) =>
+        filePath.startsWith('product/components/composite-widgets/')),
     },
     reasons: [...state.reasons.values()].sort(
       (a, b) => a.scope.localeCompare(b.scope)
