@@ -57,3 +57,7 @@ Targeted packed-package validation receives `VF_PACKAGE_SCOPE` from the semantic
 `pnpm validate:full` is the explicit broad/manual local safety-net command for repository checks, release intent, packed packages, docs, and the complete discovered browser-port × Chromium/Firefox/WebKit matrix. `pnpm test:browser:all-ports` derives ports from the package model rather than maintaining another port list. Local Playwright browser runtimes must already be available.
 
 CI stores the semantic plan and a consolidated validation summary as reviewable evidence. The report exists so selectors, semantic fan-out, relevant skips and execution outcomes can be inspected rather than hidden in workflow path filters.
+
+### Scoped execution prerequisites
+
+Browser preparation derives Nx build roots from the selected browser ports, retaining Core, Web and Icons as shared fixture prerequisites. Nx owns build ordering and dependency closure; docs and unrelated framework build roots are not selected. The prepared artifact remains tied to the exact revision. Retention safeguards are selected by their maintenance owner or broad validation; ordinary component/docs changes do not request that test suite from repository-contracts. The broad scheduled/release safety nets remain unchanged.
