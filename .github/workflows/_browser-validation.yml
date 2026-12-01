@@ -69,14 +69,20 @@ jobs:
           end=$(date +%s)
           echo "duration_seconds=$((end-start))" >> "$GITHUB_OUTPUT"
           exit "$status"
-      - name: Build shared browser prerequisites through Nx
+      - name: Build selected browser prerequisites through Nx
         id: build-prerequisite
+        env:
+          VF_BROWSER_SCOPES: ${{ inputs.scopes_json }}
         shell: bash
         run: |
           start=$(date +%s)
           set +e
-          pnpm build
+          projects=$(node tooling/testing/browser-build-projects.mjs)
           status=$?
+          if [ "$status" -eq 0 ]; then
+            pnpm exec nx run-many -t build --projects="$projects"
+            status=$?
+          fi
           end=$(date +%s)
           echo "duration_seconds=$((end-start))" >> "$GITHUB_OUTPUT"
           exit "$status"
