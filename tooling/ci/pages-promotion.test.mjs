@@ -12,11 +12,13 @@ const newer = run(2, latest);
 const tests = run(3, testOnly);
 const artifact = (r) => ({ id: r.id + 100, name: 'vyrnforge-docs-next-' + r.head_sha, expired: false });
 
-function fixture({ history = [tests, newer, original], artifacts = { 1: [artifact(original)], 2: [artifact(newer)], 3: [] }, trigger = original } = {}) {
+function fixture({ history = [tests, newer, original], artifacts = { 1: [artifact(original)], 2: [artifact(newer)], 3: [] }, trigger = original, skipped = [3] } = {}) {
   return async (path) => {
     if (path === '/actions/runs/1') return trigger;
     if (path === '/git/ref/heads/main') return { object: { sha: testOnly } };
     if (path.startsWith('/actions/workflows/main.yml/runs?')) return { workflow_runs: history };
+    const jobMatch = /^\/actions\/runs\/(\d+)\/jobs\?/.exec(path);
+    if (jobMatch) return { total_count: 1, jobs: [{ name: 'targeted-validation / pages', conclusion: 'success', steps: [{ name: 'Upload validated documentation for promotion', conclusion: skipped.includes(Number(jobMatch[1])) ? 'skipped' : 'success' }] }] };
     const match = /^\/actions\/runs\/(\d+)\/artifacts\?/.exec(path);
     if (match) return { artifacts: artifacts[match[1]] ?? [], total_count: (artifacts[match[1]] ?? []).length };
     const comparison = /^\/compare\/([a-f0-9]{40})\.\.\.([a-f0-9]{40})$/.exec(path);
@@ -45,7 +47,16 @@ it('never falls back to an older artifact when a newer known artifact is expired
   await expect(resolvePromotion(fixture({ artifacts: { 1: [artifact(original)], 2: [{ ...artifact(newer), expired: true }] } }), request)).rejects.toThrow(/expired/);
 });
 it('test-only automatic events do not enter the deployment queue; manual missing artifacts fail', async () => {
-  const get = fixture({ artifacts: { 1: [] } });
+  const get = fixture({ artifacts: { 1: [] }, skipped: [1, 3] });
   expect(await resolvePromotion(get, { ...request, probe: true })).toBeNull();
   await expect(resolvePromotion(get, { ...request, probe: true, manual: true })).rejects.toThrow(/no validated docs/);
+});
+
+it('missing newer docs artifact must not be confused with a proven skipped upload', async () => {
+  await expect(resolvePromotion(fixture({ artifacts: { 1: [artifact(original)], 2: [], 3: [] } }), request)).rejects.toThrow(/Missing expected/);
+  await expect(resolvePromotion(fixture({ artifacts: { 1: [] } }), { ...request, probe: true })).rejects.toThrow(/Missing expected/);
+});
+it('accepts successful manually dispatched main recovery evidence', async () => {
+  const recovery = { ...newer, event: 'workflow_dispatch' };
+  expect((await resolvePromotion(fixture({ history: [tests, recovery, original] }), request)).run.id).toBe(2);
 });
