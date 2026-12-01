@@ -13,6 +13,7 @@ for(const framework of ['native-web','react']){
     await expect(page.getByRole('heading',{level:1})).toContainText('Graphics 3D');
     await expect(page.locator('[data-vf-docs-graphics]')).toContainText('@vyrnforge/graphics/3d');
     await expect(page.locator('[data-vf-docs-graphics]')).toContainText('GeometryLOD');
+    if(framework==='react')await page.locator('#lesson-1 summary').first().click();
     await page.getByText(framework==='react'?'View React TypeScript source':'View JavaScript source',{exact:true}).click();
     const source=page.locator('[data-vf-docs-graphics] pre').first();
     await expect(source).toContainText(framework==='react'?'@vyrnforge/graphics/react/3d':'GraphicsViewport3D');
@@ -29,6 +30,7 @@ for(const framework of ['native-web','react']){
 
   test('Graphics guide '+framework+' preview availability and interactive controls',async({page})=>{
     const live=manifest(framework).graphics.find(entry=>entry.id==='3d').live;
+    if(framework==='react')expect(live).toBe(true);
     const asset=root+framework+'/graphics/3d/preview/graphics-'+framework+'-3d.js';
     expect(existsSync(asset)).toBe(live);
     await page.goto(base+'3d/');
@@ -71,7 +73,7 @@ test('Graphics guide React 3D studio configuration, generated code, reset and re
   await page.goto('/next/react/graphics/3d/');
   await expect(page.getByRole('heading', {name:'01 — Your first scene'})).toBeVisible();
   await expect(page.getByRole('heading', {name:'06 — Lighting and performance'})).toBeVisible();
-  if (!live) return;
+  expect(live).toBe(true);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({width: 1440, height: 1100});
@@ -115,7 +117,7 @@ test('Graphics guide React 2D studio layers, tile workload, generated source and
   await expect(page.getByRole('heading',{name:'06 — Canvas, SVG and performance'})).toBeVisible();
   await page.getByRole('navigation',{name:'Graphics guides'}).getByRole('link',{name:'Graphics 2D API',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Graphics2D props'})).toBeVisible();
-  if(!live) return;
+  expect(live).toBe(true);
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.setViewportSize({width:1440,height:1100});
   await page.goto('/next/react/graphics/2d/preview/');
@@ -156,4 +158,26 @@ test('Graphics guide React 2D studio layers, tile workload, generated source and
   await expect(page.getByRole('status')).toHaveText('Wave');
   await page.screenshot({path:testInfo.outputPath('graphics-2d-mobile.png'),fullPage:true});
   expect(errors).toEqual([]);
+});
+
+test('Graphics guide default React portal opens a real playground before documentation',async({page},testInfo)=>{
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/next/react/graphics/');
+  await expect(page.getByRole('link',{name:/3D Playground/})).toBeVisible();
+  await page.getByRole('link',{name:/3D Playground/}).click();
+  const frame=page.locator('#graphics-studio iframe');
+  await expect(frame).toBeVisible();
+  await expect(frame.contentFrame().locator('[data-graphics-stats]')).toContainText('triangles',{timeout:15000});
+  await expect.poll(()=>frame.evaluate(element=>element.getBoundingClientRect().top)).toBeLessThan(800);
+  await expect.poll(()=>page.evaluate(()=>document.querySelector('#graphics-studio').compareDocumentPosition(document.querySelector('#graphics-examples')) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
+  await expect(page.locator('#lesson-1 details').first()).not.toHaveAttribute('open','');
+  await frame.contentFrame().getByRole('combobox',{name:'Geometry'}).selectOption('box');
+  await expect(frame.contentFrame().getByRole('textbox',{name:'Generated React TypeScript'})).toHaveValue(/Geometry\.box\(\)/);
+  await page.screenshot({path:testInfo.outputPath('graphics-guide-desktop.png'),fullPage:false});
+  await page.setViewportSize({width:390,height:844});
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  await expect(frame.contentFrame().getByRole('img',{name:'Interactive 3D model'})).toBeVisible();
+  await page.screenshot({path:testInfo.outputPath('graphics-guide-mobile.png'),fullPage:false});
+  await page.getByRole('navigation',{name:'Graphics guides'}).getByRole('link',{name:'Graphics 2D',exact:true}).click();
+  await expect(page.locator('#graphics-studio iframe').contentFrame().locator('[data-graphics-stats]')).toContainText('draw calls',{timeout:15000});
 });

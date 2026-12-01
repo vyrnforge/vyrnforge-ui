@@ -6,7 +6,8 @@ export async function graphicsPages(root, framework) {
   const packageRoot = path.join(root, 'packages/graphics');
   const reactLessons = framework === 'react' ? Object.fromEntries(await Promise.all(['2d','3d'].map(async dim => [dim, JSON.parse(await readFile(path.join(root, 'documentation/graphics/react-' + dim + '-lessons.json'), 'utf8'))]))) : null;
   const manifest = JSON.parse(await readFile(path.join(packageRoot, 'package.json'), 'utf8'));
-  const live = process.env.VYRNFORGE_PRIVATE_GRAPHICS_PREVIEW === '1';
+  // React browser demos are the approved documentation experience; native previews remain opt-in.
+  const live = framework === 'react' || process.env.VYRNFORGE_PRIVATE_GRAPHICS_PREVIEW === '1';
   return Promise.all(shared.map(async page => {
     const dim = page.id.startsWith('3d') ? '3d' : page.id.startsWith('2d') ? '2d' : null;
     const react = framework === 'react';
