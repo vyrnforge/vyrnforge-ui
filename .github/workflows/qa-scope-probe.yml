@@ -1,0 +1,18 @@
+name: QA qa-exact-spec
+on:
+  push:
+    branches: [qa/quality-engineering-exact-spec-scope]
+    paths:
+      - 'product/components/**/test/browser/tests/**'
+permissions:
+  contents: read
+jobs:
+  targeted:
+    uses: ./.github/workflows/_targeted-validation.yml
+    with:
+      mode: pr
+      base_sha: ${{ github.event.before }}
+      head_sha: ${{ github.sha }}
+      artifact_suffix: qa-exact-spec
+      retention_days: 7
+      upload_docs_artifact: false
