@@ -34,7 +34,11 @@ test('Native AppShell Studio updates its real workspace without resetting a draf
   await expect(source).toContainText('"navigation": "drawer"');
   await preview.getByRole('button',{name:'All destinations'}).click();
   await expect(preview.getByRole('dialog')).toBeVisible();
-  await preview.getByRole('button',{name:'Close navigation'}).click();
+  // A modal is fixed to the iframe viewport, not the outer documentation page.
+  await studio.locator('iframe').scrollIntoViewIfNeeded();
+  const close = preview.getByRole('button',{name:'Close navigation'});
+  await expect(close).toBeInViewport();
+  await close.click();
   await expect(preview.getByRole('button',{name:'All destinations'})).toBeFocused();
   await studio.getByRole('checkbox',{name:'Show header'}).uncheck();
   await expect(preview.locator('[data-adaptive-header]')).toBeHidden();
