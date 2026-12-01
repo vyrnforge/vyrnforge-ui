@@ -15,6 +15,7 @@ const styles = `
 .vf-graphics-studio label input[type=checkbox] { margin-inline-end: var(--vf-space-xs); accent-color: var(--vf-color-accent-background); }
 .vf-graphics-studio .studio-inspector-tabs { border-block-end: 1px solid var(--vf-color-border); padding-block-end: var(--vf-space-sm); }
 .vf-graphics-studio .studio-toolbar { padding: var(--vf-space-md); background: var(--vf-color-surface-subtle); border: 1px solid var(--vf-color-border); border-radius: var(--vf-radius-surface); }
+html[data-vf-graphics-embedded] .vf-graphics-studio .studio-toolbar h2, html[data-vf-graphics-embedded] .vf-graphics-studio .studio-toolbar p { display: none; }
 .vf-graphics-studio .studio-toolbar label { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--vf-space-xs); }
 .vf-graphics-studio [data-graphics-stats] { font-size: var(--vf-font-size-xs); font-variant-numeric: tabular-nums; color: var(--vf-color-text-muted); }
 .vf-graphics-studio .studio-viewport [role=img] { border-radius: var(--vf-radius-surface); }

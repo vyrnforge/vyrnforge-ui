@@ -2000,3 +2000,10 @@
 .vf-docs-graphics-guide summary { cursor:pointer; font-weight:var(--vf-font-weight-semibold); }
 .vf-docs-graphics-lesson details { margin-block-start:var(--vf-space-sm); }
 .vf-docs-graphics-lesson pre { overflow:auto; }
+
+/* Compact graphics heading leaves more room for the actual drawing surface. */
+.vf-docs-main .vf-docs-graphics-header { padding-block-end: var(--vf-space-sm); border-block-end:0; }
+.vf-docs-main .vf-docs-graphics-header h1 { font-size:clamp(var(--vf-font-size-2xl),4vw,var(--vf-font-size-3xl)); }
+.vf-docs-main .vf-docs-graphics-header .vf-docs-lede { margin-block:var(--vf-space-xs) 0; font-size:var(--vf-font-size-md); }
+.vf-docs-graphics-section-head { gap:var(--vf-space-xs); }
+.vf-docs-graphics-guide .vf-docs-graphics-frame { scroll-margin-block:var(--vf-space-sm); }

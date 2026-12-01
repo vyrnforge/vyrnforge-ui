@@ -150,7 +150,7 @@ export function GraphicsGuide({page,links}){
   const api=page.id.endsWith('-api');
   const overview=page.id==='overview';
   const apiLink=links.graphics.find(item=>item.id===page.id+'-api');
-  return h(Flow,{as:'article',gap:'xl',className:'vf-docs-article vf-docs-graphics-guide','data-vf-docs-graphics':page.id},
+  return h(Flow,{as:'article',gap:'md',className:'vf-docs-article vf-docs-graphics-guide','data-vf-docs-graphics':page.id},
     h('header',{className:'vf-docs-component-header vf-docs-graphics-header'},
       h(Text,{as:'p',variant:'overline',className:'vf-docs-eyebrow'},'Graphics / React · Evaluation '+page.version),
       h(Text,{as:'h1',variant:'heading-lg'},page.title+' — React'),

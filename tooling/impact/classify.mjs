@@ -101,6 +101,14 @@ function classifyPath(state, discovery, filePath) {
     if (graphicsDocsInput(filePath)) addEvidence(state, 'docs', 'private graphics source is a declared documentation build input', filePath);
     return;
   }
+  // Vitest's declared package-local test files are evidence, not runtime
+  // inputs. Helpers/configuration/visual specs retain ordinary classification.
+  const testPackage = /^packages\/([^/]+)\/test\/(?:[^/]+\/)*[^/]+\.test\.mjs$/.exec(filePath)?.[1];
+  if (testPackage && packageDefinition(testPackage)) {
+    state.packages.add(testPackage);
+    addReason(state.reasons, `package:${testPackage}`, 'package-local unit/SSR test evidence changed', filePath);
+    return;
+  }
   let classified = false;
 
   if (broadInfrastructure.has(filePath) || broadWorkflowPaths.has(filePath)) {
@@ -370,6 +378,10 @@ function finishImpact(paths, mode, discovery, state) {
     validationScopes: logicalValidationScopes(state, discovery, browserScopes, packageArtifactPackages),
     executionPrerequisites: executionPrerequisites(state, browserScopes, packageArtifactPackages),
     selectors: {
+      configFormattingRequired: state.repositoryWide || paths.includes('tooling/testing/angular-vitest.setup.mjs'),
+      compatibilityRequired: state.repositoryWide || paths.some((filePath) =>
+        ['tooling/verify/compatibility.mjs', 'tooling/testing/compatibility/support-status.json'].includes(filePath)),
+      validationReportingRequired: state.repositoryWide || paths.some((filePath) => filePath.startsWith('tooling/validation/')),
       retentionRequired: state.repositoryWide || paths.some((filePath) =>
         filePath === '.github/workflows/actions-retention.yml' || isRetentionTooling(filePath)),
       // Component execution is independent of Reference page evidence. In

@@ -3,6 +3,11 @@ name: Main Validation
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+
+# Bump only when prior main successes no longer prove cumulative assurance.
+env:
+  VF_MAIN_BASELINE_EPOCH: '2'
 
 permissions:
   contents: read
@@ -14,6 +19,7 @@ concurrency:
 jobs:
   baseline:
     name: validated-main-baseline
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -31,6 +37,7 @@ jobs:
           package-manager-cache: false
       - name: Resolve last successful ancestor of main
         id: resolve
+        if: github.event_name != 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: node tooling/impact/main-baseline.mjs
@@ -41,7 +48,7 @@ jobs:
     with:
       mode: main
       base_sha: ${{ needs.baseline.outputs.base_sha || github.sha }}
-      force_broad: ${{ needs.baseline.outputs.base_sha == '' }}
+      force_broad: ${{ github.event_name == 'workflow_dispatch' || needs.baseline.outputs.base_sha == '' }}
       head_sha: ${{ github.sha }}
       artifact_suffix: main-${{ github.sha }}
       retention_days: 14

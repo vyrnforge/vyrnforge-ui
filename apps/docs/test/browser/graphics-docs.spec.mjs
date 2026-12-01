@@ -177,7 +177,15 @@ test('Graphics guide default React portal opens a real playground before documen
   await page.setViewportSize({width:390,height:844});
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   await expect(frame.contentFrame().getByRole('img',{name:'Interactive 3D model'})).toBeVisible();
+  await frame.contentFrame().getByRole('img',{name:'Interactive 3D model'}).scrollIntoViewIfNeeded();
+  await expect(frame.contentFrame().locator('[data-graphics-stats]')).toContainText('triangles',{timeout:15000});
   await page.screenshot({path:testInfo.outputPath('graphics-guide-mobile.png'),fullPage:false});
   await page.getByRole('navigation',{name:'Graphics guides'}).getByRole('link',{name:'Graphics 2D',exact:true}).click();
-  await expect(page.locator('#graphics-studio iframe').contentFrame().locator('[data-graphics-stats]')).toContainText('draw calls',{timeout:15000});
+  await expect(page).toHaveURL(/\/graphics\/2d\/$/);
+  const vectorFrame=page.locator('#graphics-studio iframe');
+  await vectorFrame.scrollIntoViewIfNeeded();
+  const surface=vectorFrame.contentFrame().getByRole('img',{name:'Interactive vector wave'});
+  await surface.scrollIntoViewIfNeeded();
+  await expect(vectorFrame.contentFrame().locator('[data-graphics-stats]')).toContainText('draw calls',{timeout:15000});
+  await page.screenshot({path:testInfo.outputPath('graphics-guide-2d-mobile.png'),fullPage:false});
 });
