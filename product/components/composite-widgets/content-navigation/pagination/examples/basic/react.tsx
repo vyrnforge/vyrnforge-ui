@@ -76,7 +76,9 @@ export function Example() {
           Last
         </PaginationItem>
       </PaginationRoot>
-      <p role="status">Showing result page {page} of {totalPages}.</p>
+      <p role="status">
+        Showing result page {page} of {totalPages}.
+      </p>
     </>
   );
 }
