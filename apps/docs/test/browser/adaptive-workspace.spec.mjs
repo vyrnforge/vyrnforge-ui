@@ -28,6 +28,8 @@ test('React adaptive workspace example transitions between rail and bottom navig
   const studio = page.locator('[data-vf-docs-component-playground="AppShell"][data-vf-docs-component-studio]');
   const previewShell = studio.locator('[data-adaptive-shell]');
   await expect(previewShell).toBeVisible();
+  await expect(page.getByRole('main')).toHaveCount(1);
+  await expect(previewShell.getByRole('region', { name: 'Workspace content' })).toBeVisible();
   const width = studio.getByRole('combobox', { name: 'Preview width' });
   await width.selectOption('1024');
   await expect(previewShell).toHaveAttribute('data-adaptive-mode', 'expanded');
@@ -56,6 +58,14 @@ test('React adaptive workspace example transitions between rail and bottom navig
   await studio.getByRole('textbox', { name: 'Header text' }).fill('Team workspace');
   await expect(previewShell.locator('[data-adaptive-header]')).toContainText('Team workspace');
   await expect(code).toContainText('"headerLabel": "Team workspace"');
+  await studio.getByRole('checkbox', { name: 'Show footer status' }).uncheck();
+  await expect(previewShell.locator('[data-adaptive-status]')).toHaveCount(0);
+  await expect(code).toContainText('"footer": false');
+  await studio.getByRole('checkbox', { name: 'Show footer status' }).check();
+  await studio.getByRole('tab', { name: 'Spacing & sizing' }).click();
+  await studio.getByRole('combobox', { name: 'Rail width' }).selectOption('18rem');
+  await expect(code).toContainText('"railWidth": "18rem"');
+  await expect(previewShell.locator('[data-adaptive-rail]')).toHaveCSS('width', '288px');
   await studio.getByRole('combobox', { name: 'Preview appearance' }).selectOption('dark');
   await studio.getByRole('combobox', { name: 'Preview direction' }).selectOption('rtl');
   await expect(previewShell).toHaveCSS('direction', 'rtl');

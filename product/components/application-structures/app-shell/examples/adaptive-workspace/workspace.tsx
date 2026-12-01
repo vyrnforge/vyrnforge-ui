@@ -87,8 +87,8 @@ export const workspaceDefaults: WorkspaceOptions = {
   "footerLabel": "Workspace status · Drafts remain in this example.",
   "scroll": "bounded",
   "railWidth": "14rem",
-  "gap": "0.75rem",
-  "gutter": "0.75rem",
+  "gap": "1rem",
+  "gutter": "1rem",
   "contentWidth": "100%",
   "mobileBelow": 38,
   "expandedFrom": 56
@@ -242,6 +242,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
     );
   }
 
+  const MainRegion = embedded ? 'div' : AppShellMain;
   const rail = mode === 'expanded' || mode === 'compact';
   const hasDrawer = mode === 'mobile' || mode === 'drawer';
   const opener = <Button ref={openerRef} type="button" variant="secondary" data-adaptive-more="" hidden={!hasDrawer}
@@ -269,7 +270,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
         <AppShellNavigation data-adaptive-rail="" hidden={!rail}>
           {rail ? navigation('rail') : null}
         </AppShellNavigation>
-        <AppShellMain>
+        <MainRegion {...(embedded ? { 'data-vf-app-shell-main': '', role: 'region', 'aria-label': 'Workspace content' } : {})}>
           {!options.header ? opener : null}
           {!options.header && mode === 'compact' && focusLabel ? <Text as="p">Navigation: {labelFor(focusLabel)}</Text> : null}
           {destinations.map(item => (
@@ -286,7 +287,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
               </> : null}
             </section>
           ))}
-        </AppShellMain>
+        </MainRegion>
       </AppShellBody>
       {options.footer || mode === 'mobile' ? <AppShellFooter data-adaptive-footer="">
         {options.footer ? <Text as="p" data-adaptive-status="">{options.footerLabel}</Text> : null}

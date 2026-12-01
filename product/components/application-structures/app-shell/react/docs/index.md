@@ -48,3 +48,5 @@ At extreme narrow logical widths (below 14rem) or a short viewport (below 26rem)
 ## AppShell Playground
 
 Use the shared Component Studio to configure the same adaptive workspace shown in the standalone example. Scenarios and inspector fields describe consumer-owned layout choices, not new AppShell props. Header and footer status are optional; bottom navigation stays reachable independently of status. The navigation preference adapts when available width cannot support a rail. Logical start/end follows the preview direction. Width, appearance, direction, and saved Theme Studio drafts use the shared Studio controls. Copy the generated `AdaptiveWorkspace` component and companion `example.css`, import the CSS in your application and render `<AdaptiveWorkspace />`. The generated default options reflect the inspector, while preview-only environment controls are not application code.
+
+The embedded Studio specimen uses the public main-region styling hook on a named region rather than creating a second document main landmark. The standalone application and generated default component use `AppShellMain`.
