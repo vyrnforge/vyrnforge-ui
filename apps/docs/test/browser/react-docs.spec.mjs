@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import axeCore from 'axe-core';
 import { compileFrameworkDocumentation } from '../../../../tooling/docs/framework-documentation.mjs';
+import { compileNativeDocumentation } from '../../../../tooling/docs/native-documentation.mjs';
 
 test('React example documents load canonical Web CSS without documentation chrome CSS', () => {
   const app = readFileSync('dist/docs/next/react/components/button/index.html', 'utf8');
@@ -55,7 +56,7 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
   // snapshot of the evolving React renderer's available component catalog.
   const routes = new Map(manifest.routes.map(({ route, view }) => [route, view]));
   expect(routes.size).toBe(manifest.routes.length);
-  const nativeModel = compileFrameworkDocumentation('native-web');
+  const nativeModel = compileNativeDocumentation();
   for (const page of [...nativeModel.foundationPages, ...nativeModel.showcasePages, ...nativeModel.apiPages]) {
     expect(routes.has(page.route), page.route + ': must have a React page or explicit unavailable state').toBe(true);
   }
