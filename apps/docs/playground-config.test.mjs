@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { defaultsFor, normalizeConfiguration, changeConfiguration, jsxText } from './playground-config.mjs';
+import { defaultsFor, normalizeConfiguration, changeConfiguration, jsxText, configurationGroups } from './playground-config.mjs';
 
 const fields = [
   { key: 'enabled', kind: 'boolean', default: false, label: 'Enabled' },
@@ -22,4 +22,13 @@ test('resetting a controlling field clears incompatible state', () => {
 });
 test('authored text becomes a literal JSX expression', () => {
   assert.equal(jsxText('<Tag>{test}'), '{"<Tag>{test}"}');
+});
+
+test('configuration categories never silently omit or duplicate fields', () => {
+  assert.deepEqual(configurationGroups(fields, [{ label: 'State', keys: ['enabled','mode'] }]), [
+    { id:'group-0', label:'State', keys:['enabled','mode'] },
+    { id:'other', label:'Other', keys:['amount'] },
+  ]);
+  assert.throws(() => configurationGroups(fields, [{label:'A',keys:['enabled']},{label:'B',keys:['enabled']}]), /Invalid inspector field/);
+  assert.throws(() => configurationGroups(fields, [{label:'A',keys:['missing']}]), /Invalid inspector field/);
 });

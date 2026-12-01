@@ -1560,7 +1560,7 @@ test('Button, Layout, Code and Kbd use one task-first guide hierarchy and separa
     const guide = page.locator(selector);
     await expect(guide).toHaveCount(1);
     const topics = id === 'button' ? [
-      'Get started', 'Playground', 'Basic buttons', 'Variants', 'Sizes', 'States and async work',
+      'Playground', 'Get started', 'Basic buttons', 'Variants', 'Sizes', 'States and async work',
       'Accessible icon actions', 'Forms', 'Density and target sizing', 'Floating Action Button',
       'Related components and API',
     ] : expected;
@@ -3074,6 +3074,7 @@ test('React Chip actual pointer actions do not leak between the surface and clos
 test('React Loading guide focuses on indeterminate and custom indicators', async ({ page }) => {
   await page.goto('/next/react/patterns/loading/');
   const playground = page.locator('[data-vf-docs-component-playground="Loading"]');
+    await playground.getByRole('tab', { name: 'All properties' }).click();
   await expect(playground.locator('[data-vf-loading-indicator]')).toBeVisible();
   await expect(playground.getByRole('radio', { name: 'placeholder', exact: true })).toHaveCount(0);
   await expect(playground.getByRole('radio', { name: 'progress', exact: true })).toHaveCount(0);
@@ -3086,6 +3087,7 @@ test('React Loading guide focuses on indeterminate and custom indicators', async
 test('React Skeleton and Progress have independent playgrounds and native semantics', async ({ page }) => {
   await page.goto('/next/react/components/skeleton/');
   const skeleton = page.locator('[data-vf-docs-component-playground="Skeleton"]');
+    await skeleton.getByRole('tab', { name: 'All properties' }).click();
   const shape = skeleton.locator('[data-vf-skeleton]');
   await expect(shape).toHaveCSS('block-size', '12px');
   await expect(shape).toHaveAttribute('aria-hidden', 'true');
@@ -3100,6 +3102,7 @@ test('React Skeleton and Progress have independent playgrounds and native semant
   await expect(page.getByRole('heading', { name: 'Skeleton API', exact: true })).toBeVisible();
   await page.goto('/next/react/components/progress/');
   const playground = page.locator('[data-vf-docs-component-playground="Progress"]');
+    await playground.getByRole('tab', { name: 'All properties' }).click();
   const progress = playground.getByRole('progressbar', { name: 'Uploading file' });
   await expect(progress).toHaveJSProperty('value', 48);
   await playground.getByRole('checkbox', { name: 'Indeterminate' }).check();
@@ -3111,6 +3114,7 @@ test('React Skeleton and Progress have independent playgrounds and native semant
 test('React Backdrop guide reuses the shared playground and preserves an interactive underlying control', async ({ page }) => {
   await page.goto('/next/react/components/backdrop/');
   const playground = page.locator('[data-vf-docs-component-playground="Backdrop"]');
+    await playground.getByRole('tab', { name: 'All properties' }).click();
   const scrim = playground.locator('[data-vf-backdrop]');
   await expect(scrim).toBeVisible();
   await expect(scrim).toHaveCSS('pointer-events', 'none');
@@ -3139,11 +3143,13 @@ test('React Checkbox guide shows all sizes at actual scale', async ({ page }, te
 test('Status Indicator and Alert use shared playground with explicit announcement and independent dismissal', async ({page}) => {
   await page.goto('/next/react/components/status-indicator/');
   const status = page.locator('[data-vf-docs-component-playground="Status Indicator"]');
+    await status.getByRole('tab', { name: 'All properties' }).click();
   await expect(status.locator('[data-vf-status-indicator]')).toHaveText('Connected');
   await status.getByRole('combobox',{name:'Severity'}).selectOption('critical');
   await expect(status.locator('[data-vf-status-indicator]')).toHaveAttribute('data-vf-feedback-severity','critical');
   await page.goto('/next/react/components/alert/');
   const alert = page.locator('[data-vf-docs-component-playground="Alert"]');
+    await alert.getByRole('tab', { name: 'All properties' }).click();
   await alert.getByRole('combobox',{name:'Severity'}).selectOption('critical');
   await expect(alert.locator('[data-vf-alert-message]')).not.toHaveAttribute('role');
   await alert.getByRole('radio',{name:'assertive',exact:true}).check();
@@ -3163,6 +3169,7 @@ test('React feedback modal and Toast guides use native interaction and shared pl
   ]) {
     await page.goto('/next/react/components/' + id + '/');
     const playground = page.locator('[data-vf-docs-react-' + id + '] [data-vf-docs-component-playground]');
+    await playground.getByRole('tab', { name: 'All properties' }).click();
     const trigger = playground.getByRole('button', { name: 'Open ' + id.replace('-', ' ') });
     await trigger.click();
     const modal = playground.getByRole(role);
@@ -3177,6 +3184,7 @@ test('React feedback modal and Toast guides use native interaction and shared pl
   }
   await page.goto('/next/react/components/toast/');
   const toast = page.locator('[data-vf-docs-component-playground="Toast"]');
+    await toast.getByRole('tab', { name: 'All properties' }).click();
   await toast.getByRole('checkbox', { name: 'Persistent' }).check();
   await toast.getByRole('button', { name: 'Show notification' }).click();
   const toastMessage = toast.locator('[data-vf-toast-root]');
@@ -3218,6 +3226,7 @@ test('structured Dialog playground keeps footer available with long content and 
   await page.setViewportSize({ width: 320, height: 480 });
   await page.goto('/next/react/components/dialog/');
   const playground = page.locator('[data-vf-docs-react-dialog] [data-vf-docs-component-playground]');
+    await playground.getByRole('tab', { name: 'All properties' }).click();
   await playground.getByRole('checkbox', { name: 'Section dividers' }).check();
   await playground.getByRole('checkbox', { name: 'Long content' }).check();
   const trigger = playground.getByRole('button', { name: 'Open dialog' });
@@ -3237,6 +3246,7 @@ test('structured Dialog playground keeps footer available with long content and 
 test('Dialog playground supports omitting both presentational regions without losing accessible name', async ({ page }) => {
   await page.goto('/next/react/components/dialog/');
   const playground = page.locator('[data-vf-docs-react-dialog] [data-vf-docs-component-playground]');
+    await playground.getByRole('tab', { name: 'All properties' }).click();
   await playground.getByRole('checkbox', { name: 'Header', exact: true }).uncheck();
   await playground.getByRole('checkbox', { name: 'Footer', exact: true }).uncheck();
   const trigger = playground.getByRole('button', { name: 'Open dialog' });

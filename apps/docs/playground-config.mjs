@@ -59,3 +59,24 @@ export function changeConfiguration(fields, values, patch) {
 export function jsxText(value) {
   return '{' + JSON.stringify(value) + '}';
 }
+
+/** Resolve declared groups against actual fields. Fail loudly on lost/duplicate keys.
+ * An unclassified field remains discoverable in Other; the field metadata is authoritative.
+ * @param {readonly Field[]} fields
+ * @param {readonly {label:string, keys:readonly string[]}[]} sections
+ */
+export function configurationGroups(fields, sections) {
+  const keys = new Set(fields.map(field => field.key));
+  if (keys.size !== fields.length) throw new Error('Duplicate inspector field key');
+  const seen = new Set();
+  const groups = sections.map((section, index) => {
+    for (const key of section.keys) {
+      if (!keys.has(key) || seen.has(key)) throw new Error('Invalid inspector field: ' + key);
+      seen.add(key);
+    }
+    return { id: 'group-' + index, label: section.label, keys: section.keys };
+  });
+  const other = fields.filter(field => !seen.has(field.key)).map(field => field.key);
+  if (other.length) groups.push({ id: 'other', label: 'Other', keys: other });
+  return groups;
+}

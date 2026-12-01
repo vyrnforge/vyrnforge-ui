@@ -93,14 +93,15 @@ function buttonProps(config) {
   return { type: 'button', variant: config.variant, size: config.size, disabled: config.disabled, loading: config.loading,
     ...(config.artwork === 'icon only' ? { iconOnly: true, 'aria-label': label(config, 'Save changes') } : {}) };
 }
-function ButtonPreview({ config }) {
+function ButtonPreview({ config, report }) {
   const [count, setCount] = useState(0);
+  const activate = () => { setCount(n => n + 1); report?.('onClick', { presentation: config.presentation }); };
   if (config.presentation === 'fab') {
     const name = label(config, 'Save bookmark');
     const action = h(Fab, { size: config.size, variant: config.fabVariant,
       shape: config.shape, tone: config.tone, extended: config.extended, loading: config.loading,
       disabled: config.disabled, 'aria-label': config.extended ? undefined : name,
-      onClick: () => setCount(n => n + 1) },
+      onClick: activate },
       config.trailing && config.extended ? name : null, h(Icon, { icon: bookmarkIcon }),
       !config.trailing && config.extended ? name : null);
     return h(Flow, { gap: 'sm', align: 'center', style: { inlineSize: '100%', minInlineSize: 0 } },
@@ -109,12 +110,19 @@ function ButtonPreview({ config }) {
       h(Text, { role: 'status', variant: 'body-sm' }, count ? 'Activations: ' + count : ''));
   }
   return h(Flow, { align: 'center', gap: 'sm' },
-    h(Button, { ...buttonProps(config), onClick: () => setCount(n => n + 1) },
+    h(Button, { ...buttonProps(config), onClick: activate },
       config.artwork !== 'none' ? h(Icon, { icon: bookmarkIcon }) : null,
       config.artwork !== 'icon only' ? label(config, 'Save changes') : null),
     h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, count ? 'Activations: ' + count : ''));
 }
 export const buttonPlayground = {
+  studio: true,
+  sections: [
+    { label: 'Appearance', keys: ['presentation','variant','fabVariant','size','shape','tone','extended'] },
+    { label: 'Content', keys: ['label','artwork','trailing'] },
+    { label: 'Behavior', keys: ['disabled','loading'] },
+    { label: 'Placement', keys: ['placement','offset'] },
+  ],
   fields: [text('label', 'Label', 'Save changes'),
     choice('presentation', 'Presentation', 'button', ['button', 'fab']),
     { ...choice('shape', 'FAB shape', 'rounded', ['rounded','round','square']), hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
@@ -128,7 +136,7 @@ export const buttonPlayground = {
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
     bool('disabled', 'Disabled'), bool('loading', 'Loading'),
     { ...choice('artwork', 'Artwork', 'none', ['none', 'icon', 'icon only']), hideWhenUnavailable: true, available: c => c.presentation === 'button' }],
-  presets: [{ label: 'Busy and disabled', values: { loading: true, disabled: true } }, { label: 'Floating action', values: { presentation: 'fab', placement: 'bottom-end', label: 'Save bookmark' } }],
+  presets: [{ label: 'Icon only', values: { artwork: 'icon only', label: 'Bookmark' } }, { label: 'Busy and disabled', values: { loading: true, disabled: true } }, { label: 'Floating action', values: { presentation: 'fab', placement: 'bottom-end', label: 'Save bookmark' } }, { label: 'Extended FAB', values: { presentation: 'fab', extended: true, label: 'Create project' } }],
   Preview: ButtonPreview,
   source(config) {
     if (config.presentation === 'fab') {
@@ -177,11 +185,14 @@ function CheckboxPreview({ config, update }) {
       : h(Text, { as: 'span' }, name));
 }
 export const checkboxPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["size","presentation"]},{"label":"Content","keys":["label"]},{"label":"State","keys":["selection","disabled","required"]}],
   fields: [text('label', 'Label', 'Include a gift receipt'),
     choice('presentation', 'Presentation', 'label', ['standalone', 'label', 'icon label', 'label and description']),
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
     choice('selection', 'State', 'unchecked', ['unchecked', 'checked', 'mixed']),
     bool('disabled', 'Disabled'), bool('required', 'Required')],
+  presets: [{"label":"Mixed selection","values":{"selection":"mixed"}},{"label":"Rich label","values":{"presentation":"label and description"}}],
   Preview: CheckboxPreview,
   source(config) {
     const mixed = config.selection === 'mixed';
@@ -244,11 +255,14 @@ function RadioPreview({ config, update }) {
       })));
 }
 export const radioPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["size","orientation","presentation"]},{"label":"State","keys":["selection","disabled","required","invalid"]}],
   fields: [choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
     choice('selection', 'Selected option', 'standard', ['none', 'standard', 'express']),
     choice('orientation', 'Layout', 'vertical', ['vertical', 'horizontal']),
     choice('presentation', 'Presentation', 'label', ['label', 'icon label', 'label and description']),
     bool('disabled', 'Disabled'), bool('required', 'Required'), bool('invalid', 'Invalid')],
+  presets: [{"label":"Horizontal choices","values":{"orientation":"horizontal"}},{"label":"Rich labels","values":{"presentation":"label and description"}}],
   Preview: RadioPreview,
   source(config) {
     const rich = config.presentation === 'label and description';
@@ -289,11 +303,14 @@ function AvatarPreview({ config }) {
     config.decorative ? h(Text, null, props.name) : null);
 }
 export const avatarPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["appearance","size","shape"]},{"label":"Identity","keys":["label","initials","decorative"]}],
   fields: [text('label', 'Name', 'Ada Lovelace'),
     choice('appearance', 'Appearance', 'letter', ['letter', 'icon']),
     { ...text('initials', 'Custom initials', ''), available: config => config.appearance === 'letter' },
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
     choice('shape', 'Shape', 'rounded', ['rounded', 'square']), bool('decorative', 'Decorative (name shown nearby)')],
+  presets: [{"label":"Initials","values":{"initials":"AL","shape":"square"}},{"label":"Icon fallback","values":{"appearance":"icon"}}],
   Preview: AvatarPreview,
   source(config) {
     const props = avatarProps(config);
@@ -322,6 +339,8 @@ function BadgePreview({ config }) {
     h(Button, { type: 'button', 'aria-label': badgeName(config), variant: 'secondary' }, 'Inbox'));
 }
 export const badgePlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["variant","tone","size","vertical","horizontal"]},{"label":"Count","keys":["count","max","showZero","invisible"]}],
   fields: [choice('variant', 'Variant', 'standard', ['standard', 'dot']),
     choice('tone', 'Tone', 'neutral', ['neutral', 'accent', 'danger']),
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
@@ -331,6 +350,7 @@ export const badgePlayground = {
     bool('invisible', 'Invisible'),
     choice('vertical', 'Vertical position', 'top', ['top', 'bottom']),
     choice('horizontal', 'Horizontal position', 'end', ['start', 'end'])],
+  presets: [{"label":"Overflow count","values":{"count":125,"max":99}},{"label":"Status dot","values":{"variant":"dot","tone":"danger"}}],
   Preview: BadgePreview,
   source(config) {
     const props = badgeProps(config);
@@ -357,7 +377,7 @@ function chipProps(config, destination) {
     ...(config.removable ? { removeLabel: 'Remove ' + label(config, 'Engineering'),
       ...(config.customRemove ? { removeIcon: h(Icon, { icon: trashIcon, size: 'sm' }) } : {}) } : {}) };
 }
-function ChipPreview({ config, update }) {
+function ChipPreview({ config, update, report }) {
   const destination = useId();
   const restore = useRef(null);
   const root = useRef(null);
@@ -373,9 +393,9 @@ function ChipPreview({ config, update }) {
   }, [visible]);
   return h(Flow, { align: 'center', gap: 'sm' },
     visible ? h(Chip, { ...chipProps(config, '#' + destination), ref: root,
-      ...(config.mode === 'action' ? { onClick: () => setClicks(n => n + 1) } : {}),
+      ...(config.mode === 'action' ? { onClick: () => { setClicks(n => n + 1); report?.('onClick'); } } : {}),
       ...(config.mode === 'selectable' ? { onSelectedChange: value => update('selected', value) } : {}),
-      ...(config.removable ? { onRemove: () => setVisible(false) } : {}) })
+      ...(config.removable ? { onRemove: () => { setVisible(false); report?.('onRemove'); } } : {}) })
       : h(Button, { ref: restore, type: 'button', variant: 'secondary', onClick: () => {
         shouldFocus.current = true; setVisible(true);
       } }, 'Restore'),
@@ -384,6 +404,8 @@ function ChipPreview({ config, update }) {
     config.mode === 'link' ? h(Text, { as: 'p', id: destination, tabIndex: -1, variant: 'body-sm' }, 'Link example destination') : null);
 }
 export const chipPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["variant","size","tone","wrap"]},{"label":"Content","keys":["label","artwork"]},{"label":"Behavior","keys":["mode","removable","customRemove","selected","disabled"]}],
   fields: [text('label', 'Label', 'Engineering'),
     choice('variant', 'Variant', 'filled', ['filled', 'outlined']),
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
@@ -395,6 +417,7 @@ export const chipPlayground = {
     { ...bool('selected', 'Selected'), available: config => config.mode === 'selectable' },
     { ...bool('disabled', 'Disabled'), available: config => config.mode !== 'static' || config.removable },
     bool('wrap', 'Multiline')],
+  presets: [{"label":"Selectable filter","values":{"mode":"selectable","selected":true}},{"label":"Removable avatar","values":{"artwork":"avatar","removable":true}},{"label":"Action with removal","values":{"mode":"action","removable":true,"customRemove":true}}],
   Preview: ChipPreview,
   source(config) {
     const props = chipProps(config, '#chip-destination');
@@ -430,8 +453,11 @@ function TogglePreview({ config, update }) {
     config.iconOnly ? h(Icon, { icon: bookmarkIcon, variant: config.pressed ? 'filled' : 'outlined' }) : toggleLabel(config));
 }
 export const togglePlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["size","iconOnly","label"]},{"label":"State","keys":["pressed","disabled"]}],
   fields: [text('label', 'Label', 'Bookmark article'), choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
     bool('pressed', 'Pressed'), bool('disabled', 'Disabled'), bool('iconOnly', 'Icon only')],
+  presets: [{"label":"Pressed bookmark","values":{"pressed":true,"iconOnly":true}},{"label":"Disabled","values":{"disabled":true}}],
   Preview: TogglePreview,
   source(config) {
     const controlled = config.iconOnly;
@@ -457,10 +483,13 @@ function DividerPreview({ config }) {
     h(Text, null, 'Draft'), h(Divider, dividerProps(config)), h(Text, null, 'Published'));
 }
 export const dividerPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["orientation","textAlign","textDirection"]},{"label":"Content","keys":["label"]}],
   fields: [text('label', 'Label', 'OR'), choice('orientation', 'Orientation', 'horizontal', ['horizontal', 'vertical']),
     { ...choice('textAlign', 'Label alignment', 'center', ['start', 'center', 'end']), available: config => Boolean(config.label.trim()) },
     { ...choice('textDirection', 'Label direction', 'top-to-bottom', ['top-to-bottom', 'bottom-to-top', 'horizontal']),
       available: config => config.orientation === 'vertical' && Boolean(config.label.trim()) }],
+  presets: [{"label":"Vertical label","values":{"orientation":"vertical"}},{"label":"Decorative line","values":{"label":""}}],
   Preview: DividerPreview,
   source(config) {
     const props = dividerProps(config);
@@ -481,6 +510,8 @@ function ListPreview({ config }) {
     ...listItems.map(item => h(ListItem, { key: item }, item)));
 }
 export const listPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["variant","size","spacing","gutter","dividerInset"]},{"label":"Semantics","keys":["as","marker"]}],
   fields: [choice('as', 'List type', 'ul', ['ul', 'ol']),
     choice('variant', 'Variant', 'plain', ['plain', 'divided', 'bordered']),
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
@@ -488,6 +519,7 @@ export const listPlayground = {
     choice('marker', 'Markers', 'none', ['none', 'auto']),
     choice('gutter', 'Gutter', 'auto', ['auto', 'none', 'sm', 'md', 'lg']),
     { ...choice('dividerInset', 'Divider inset', 'none', ['none', 'gutter']), available: config => config.variant !== 'plain' }],
+  presets: [{"label":"Ordered list","values":{"as":"ol","marker":"auto"}},{"label":"Divided list","values":{"variant":"divided","dividerInset":"gutter","gutter":"lg"}}],
   Preview: ListPreview,
   source(config) {
     const props = listProps(config);
@@ -508,9 +540,12 @@ function LoadingPreview({ config }) {
       : h(LoadingIndicator, { variant: config.variant }));
 }
 export const loadingPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["presentation","size","variant"]}],
   fields: [choice('presentation', 'Presentation', 'indicator', ['indicator', 'custom']),
     {...choice('size', 'Size', 'md', ['sm', 'md', 'lg']), available: c => c.presentation === 'indicator'},
     {...choice('variant', 'Indicator', 'spinner', ['spinner', 'dots', 'bars', 'pulse']), available: c => c.presentation === 'indicator'}],
+  presets: [{"label":"Dots","values":{"variant":"dots"}},{"label":"Custom artwork","values":{"presentation":"custom"}}],
   Preview: LoadingPreview,
   source(config) {
     const part = config.presentation === 'custom' ? 'LoadingCustom' : 'LoadingIndicator';
@@ -526,12 +561,14 @@ function skeletonStyle(config) {
     ...(config.radius === 0 && config.shape === 'circle' ? {} : config.radius === 0 ? {} : { borderRadius: config.radius + 'px' }) };
 }
 export const skeletonPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["shape","animation"]},{"label":"Geometry","keys":["width","height","radius"]}],
   fields: [choice('shape', 'Shape', 'line', ['line', 'block', 'circle']),
     choice('animation', 'Animation', 'wave', ['wave', 'pulse', 'none']),
     {kind: 'number', key: 'width', label: 'Width (px)', default: 160, min: 8, max: 240, step: 1},
     {kind: 'number', key: 'height', label: 'Height (px)', default: 12, min: 4, max: 160, step: 1, available: c => c.shape !== 'circle'},
     {kind: 'number', key: 'radius', label: 'Custom radius (px; 0 uses shape default)', default: 0, min: 0, max: 80, step: 1, available: c => c.shape !== 'circle'}],
-  presets: [{ label: 'Text line', values: { shape: 'line', width: 160, height: 12 } },
+  presets: [{"label":"Avatar placeholder","values":{"shape":"circle","width":48}},{"label":"Static block","values":{"shape":"block","animation":"none","height":80}}, { label: 'Text line', values: { shape: 'line', width: 160, height: 12 } },
     { label: 'Media block', values: { shape: 'block', width: 200, height: 112 } },
     { label: 'Avatar', values: { shape: 'circle', width: 40 } }],
   Preview: ({ config }) => h(Skeleton, { shape: config.shape, animation: config.animation, style: skeletonStyle(config) }),
@@ -543,10 +580,13 @@ export const skeletonPlayground = {
 };
 
 export const progressPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["thickness","label"]},{"label":"State","keys":["value","indeterminate"]}],
   fields: [bool('indeterminate', 'Indeterminate'),
     {kind: 'number', key: 'value', label: 'Progress', default: 48, min: 0, max: 100, step: 1, available: c => !c.indeterminate},
     {kind: 'number', key: 'thickness', label: 'Thickness (px)', default: 12, min: 2, max: 32, step: 1},
     text('label', 'Accessible name', 'Uploading file')],
+  presets: [{ label: 'Completed', values: { value: 100 } }, { label: 'Indeterminate', values: { indeterminate: true } }],
   Preview: ({ config }) => h(Progress, { 'aria-label': config.label || 'Uploading file',
     value: config.indeterminate ? undefined : config.value, max: 100, style: { blockSize: config.thickness + 'px' } }),
   source(config) {
@@ -566,7 +606,10 @@ function BackdropPreview({ config }) {
     h(Text, { as: 'p', variant: 'body-sm' }, 'The scrim is visual-only; the underlying action is not disabled.'));
 }
 export const backdropPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["opacity","hidden"]}],
   fields: [bool('hidden', 'Hidden'), {kind: 'number', key: 'opacity', label: 'Opacity', min: 0, max: 1, step: 0.1, default: 1}],
+  presets: [{"label":"Transparent scrim","values":{"opacity":0.5}},{"label":"Hidden","values":{"hidden":true}}],
   Preview: BackdropPreview,
   source(config) {
     // A positioned containing block is necessary to demonstrate the local scrim.
@@ -582,27 +625,33 @@ function StatusIndicatorPreview({ config }) {
   return h(StatusIndicator, { severity: config.severity === 'neutral' ? undefined : config.severity }, label(config, 'Connected'));
 }
 export const statusIndicatorPlayground = {
+  studio: true,
+  sections: [{"label":"Content","keys":["label"]},{"label":"Appearance","keys":["severity"]}],
   fields: [text('label', 'Label', 'Connected'), choice('severity', 'Severity', 'success', ['neutral', ...severities])],
+  presets: [{"label":"Critical status","values":{"severity":"critical","label":"Unavailable"}},{"label":"Connected","values":{"severity":"success","label":"Connected"}}],
   Preview: StatusIndicatorPreview,
   source(config) {
     return snippet([importLine('StatusIndicator', 'status-indicator')],
       markup('StatusIndicator', [attribute('severity', config.severity, 'neutral')], content(label(config, 'Connected'))));
   },
 };
-function AlertPreview({ config }) {
+function AlertPreview({ config, report }) {
   const [visible, setVisible] = useState(true);
   const restore = useRef(null);
   return h(Flow, { gap: 'sm', style: { inlineSize: '100%' } },
     config.dismissible ? h(Button, { ref: restore, type: 'button', variant: 'secondary', onClick: () => setVisible(true) }, 'Restore message') : null,
     visible || !config.dismissible ? h(Alert, { severity: config.severity, variant: config.variant, announcement: config.announcement,
       heading: config.heading || undefined,
-      dismiss: config.dismissible ? { label: 'Dismiss feedback', onDismiss: () => { setVisible(false); restore.current?.focus(); } } : undefined },
+      dismiss: config.dismissible ? { label: 'Dismiss feedback', onDismiss: () => { setVisible(false); restore.current?.focus(); report?.('onDismiss'); } } : undefined },
       config.message || 'Your changes remain available.') : null);
 }
 export const alertPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["severity","variant"]},{"label":"Content","keys":["heading","message"]},{"label":"Behavior","keys":["announcement","dismissible"]}],
   fields: [text('heading', 'Heading', 'Connection interrupted'), text('message', 'Message', 'Your changes remain available.'),
     choice('severity', 'Severity', 'warning', severities), choice('variant', 'Variant', 'subtle', ['subtle', 'outlined']),
     choice('announcement', 'Announcement', 'none', ['none', 'polite', 'assertive']), bool('dismissible', 'Dismissible')],
+  presets: [{"label":"Dismissible warning","values":{"dismissible":true}},{"label":"Critical announcement","values":{"severity":"critical","announcement":"assertive","variant":"outlined"}}],
   Preview: AlertPreview,
   source(config) {
     const jsx = markup('Alert', [attribute('severity', config.severity, 'informational'), attribute('variant', config.variant, 'subtle'),
@@ -627,10 +676,10 @@ function modalAdapter(id) {
   const edge = id === 'drawer';
   const [Root, Header, Body, Footer, Title, Description, Close, Action] = modalParts[id];
   const [rootName, headerName, bodyName, footerName, titleName, descriptionName, closeName, actionName] = modalNames[id];
-  function Preview({ config }) {
+  function Preview({ config, report }) {
     const [open, setOpen] = useState(false);
     const descriptionId = useId();
-    const props = { open, onOpenChange: setOpen, descriptionId,
+    const props = { open, onOpenChange: next => { setOpen(next); report?.('onOpenChange', { open: next }); }, descriptionId,
       ...(!required ? { backdropDismiss: config.backdropDismiss } : {}),
       ...(edge ? { placement: config.placement } : {}) };
     const title = h(Title, null, config.title || 'Details');
@@ -648,6 +697,9 @@ function modalAdapter(id) {
         config.footer ? null : action));
   }
   return {
+    studio: true,
+    sections: [ { label: 'Content', keys: ['title','message'] }, { label: 'Composition', keys: ['header','footer','dividers','longContent'] }, { label: 'Behavior', keys: [...(!required ? ['backdropDismiss'] : []), ...(edge ? ['placement'] : [])] } ],
+    presets: [{ label: 'Scrollable details', values: { longContent: true, dividers: true } }, { label: 'Minimal composition', values: { header: false, footer: false } }, ...(edge ? [{ label: 'Bottom drawer', values: { placement: 'bottom' } }] : [])],
     fields: [text('title', 'Title', required ? 'Review this decision' : 'Details'),
       text('message', 'Description', 'Review this information before continuing.'),
       { ...bool('header', 'Header'), default: true }, { ...bool('footer', 'Footer'), default: true },
@@ -679,19 +731,22 @@ function modalAdapter(id) {
 export const dialogPlayground = modalAdapter('dialog');
 export const alertDialogPlayground = modalAdapter('alert-dialog');
 export const drawerPlayground = modalAdapter('drawer');
-function ToastPreview({config}) {
+function ToastPreview({config,report}) {
   const [open,setOpen] = useState(false);
   return h(Flow,{gap:'sm'},
     h(Button,{type:'button',onClick:()=>setOpen(true)},'Show notification'),
     h(ToastViewport,{style:{position:'static',inlineSize:'100%'}},
-      h(ToastRoot,{open,onOpenChange:setOpen,duration:config.persistent ? 0 : config.duration},
+      h(ToastRoot,{open,onOpenChange:next => { setOpen(next); report?.('onOpenChange', { open:next }); },duration:config.persistent ? 0 : config.duration},
         h(ToastTitle,null,config.title || 'Saved'),
         h(ToastDescription,null,config.message || 'Preferences are up to date.'),
         h(ToastClose,{'aria-label':'Dismiss notification'},'×'))));
 }
 export const toastPlayground = {
+  studio: true,
+  sections: [{"label":"Content","keys":["title","message"]},{"label":"Behavior","keys":["persistent","duration"]}],
   fields:[text('title','Title','Saved'),text('message','Message','Preferences are up to date.'),bool('persistent','Persistent'),
     {kind:'number',key:'duration',label:'Duration (ms)',default:5000,min:1000,max:15000,step:500,available:c=>!c.persistent}],
+  presets: [{"label":"Persistent notification","values":{"persistent":true}},{"label":"Short notification","values":{"duration":1500}}],
   Preview:ToastPreview,
   source(config) {
     return ["import { useState } from 'react';",importLine('ToastViewport, ToastRoot, ToastTitle, ToastDescription, ToastClose','toast'),
@@ -719,6 +774,9 @@ function nativeFieldAdapter(multiline) {
       minRows: config.autosize ? Number(config.minRows) : undefined, maxRows: config.autosize ? Number(config.maxRows) : undefined } : { type: config.type }),
   });
   return {
+    studio: true,
+    sections: [{ label: 'Appearance', keys: ['variant','fieldSize','textAlign','fullWidth'] }, { label: 'Content', keys: ['label','placeholder','initial'] }, { label: 'Editing', keys: multiline ? ['rows','autosize','minRows','maxRows','resize'] : ['type'] }, { label: 'State', keys: ['disabled','readOnly','required','invalid'] }],
+    presets: multiline ? [{ label: 'Auto-expanding notes', values: { autosize: true, fullWidth: true } }, { label: 'Unstyled textarea', values: { variant: 'unstyled' } }] : [{ label: 'Email address', values: { type: 'email', fullWidth: true } }, { label: 'Password', values: { type: 'password', label: 'Password', placeholder: '' } }],
     fields: [text('label', 'Label', multiline ? 'Notes' : 'Email address'),
       text('placeholder', 'Placeholder', multiline ? 'Add a note' : 'name@example.com'),
       text('initial', 'Initial value', ''), ...(multiline ? [choice('rows', 'Rows', '3', ['2','3','5'])] : [choice('type', 'Type', 'text', fieldModes)]),
@@ -727,11 +785,11 @@ function nativeFieldAdapter(multiline) {
       choice('textAlign', 'Text alignment', 'start', ['start', 'center', 'end']), bool('fullWidth', 'Full width'),
       ...(multiline ? [bool('autosize', 'Autosize'), choice('minRows', 'Minimum rows', '2', ['1','2','3']), choice('maxRows', 'Maximum rows', '8', ['4','6','8']), choice('resize', 'Resize', 'native', ['native','none','vertical','horizontal','both'])] : []),
       bool('disabled', 'Disabled'), bool('readOnly', 'Read-only'), bool('required', 'Required'), bool('invalid', 'Invalid')],
-    Preview({ config }) {
+    Preview({ config, report }) {
       const id = useId();
       return h(Flow, { gap: 'xs', style: { maxInlineSize: '100%', inlineSize: config.fullWidth ? '100%' : undefined } },
         h('label', { htmlFor: id }, h(Text, { variant: 'label-md' }, label(config, name))),
-        h(Component, { ...fieldProps(config), id, key: JSON.stringify([config.type, config.initial]) }));
+        h(Component, { ...fieldProps(config), id, key: JSON.stringify([config.type, config.initial]), onChange: event => report?.('onChange', { length: event.currentTarget.value.length }) }));
     },
     source(config) {
       const control = markup(name, ['id="field"', attribute('placeholder', config.placeholder, ''), attribute('defaultValue', config.initial, ''),
@@ -761,31 +819,45 @@ function textFieldProps(config) {
   };
 }
 export const textFieldPlayground = {
+  studio: true,
+  sections: [
+    { label: 'Appearance', keys: ['variant','labelPlacement','fieldSize','textAlign','fullWidth'] },
+    { label: 'Content', keys: ['label','placeholder','description','prefix','suffix','leadingIcon'] },
+    { label: 'Editing', keys: ['type','multiline','autosize','rows','minRows','maxRows','resize'] },
+    { label: 'State', keys: ['status','error','required','disabled','readOnly'] },
+  ],
   fields: [
     text('label', 'Label', 'Display name'), text('placeholder', 'Placeholder', ''),
     text('description', 'Helper text', 'Shown to your teammates.'), text('error', 'Error message', ''),
     choice('variant', 'Variant', 'outlined', ['outlined', 'filled', 'underlined']),
     choice('labelPlacement', 'Label placement', 'floating', ['outside', 'floating']),
     choice('fieldSize', 'Field size', 'inherit', ['inherit', 'sm', 'md', 'lg']),
-    choice('type', 'Type', 'text', fieldModes), choice('textAlign', 'Text alignment', 'start', ['start', 'center', 'end']),
+    { ...choice('type', 'Type', 'text', fieldModes), available: c => !c.multiline && !c.autosize, hideWhenUnavailable: true }, choice('textAlign', 'Text alignment', 'start', ['start', 'center', 'end']),
     choice('status', 'Feedback', 'none', ['none', 'warning', 'success']),
     text('prefix', 'Prefix', ''), text('suffix', 'Suffix', ''),
     bool('leadingIcon', 'Leading icon'), bool('fullWidth', 'Full width'),
     bool('multiline', 'Multiline'), bool('autosize', 'Autosize'),
-    choice('rows', 'Rows', '3', ['1','2','3','5']), choice('minRows', 'Minimum rows', '1', ['1','2','3']),
-    choice('maxRows', 'Maximum rows', '6', ['4','6','8']), choice('resize', 'Resize', 'native', ['native','none','vertical','horizontal','both']),
+    { ...choice('rows', 'Rows', '3', ['1','2','3','5']), available: c => c.multiline && !c.autosize, hideWhenUnavailable: true }, { ...choice('minRows', 'Minimum rows', '1', ['1','2','3']), available: c => c.autosize, hideWhenUnavailable: true },
+    { ...choice('maxRows', 'Maximum rows', '6', ['4','6','8']), available: c => c.autosize, hideWhenUnavailable: true }, { ...choice('resize', 'Resize', 'native', ['native','none','vertical','horizontal','both']), available: c => c.multiline || c.autosize, hideWhenUnavailable: true },
     bool('required', 'Required'),
     bool('disabled', 'Disabled'), bool('readOnly', 'Read-only'),
   ],
   presets: [
     { label: 'Auto-expanding message', values: { label: 'Message', autosize: true, multiline: false, minRows: '1', maxRows: '6', fullWidth: true, labelPlacement: 'outside' } },
     { label: 'Underlined', values: { variant: 'underlined', labelPlacement: 'floating' } },
+    { label: 'Password', values: { type: 'password', label: 'Password', description: 'Enter a password.', required: true } },
+    { label: 'With icon', values: { leadingIcon: true, label: 'Account name', placeholder: 'Your name' } },
     { label: 'Amount', values: { label: 'Amount in USD', prefix: '$', textAlign: 'end', description: 'Enter a decimal amount.' } },
     { label: 'Invalid', values: { error: 'Choose a different display name.', variant: 'filled' } },
   ],
-  Preview({ config }) {
+  Preview({ config, report }) {
     const [value, setValue] = useState('');
-    return h(TextField, { ...textFieldProps(config), value, onChange: event => setValue(event.currentTarget.value) });
+    return h(TextField, { ...textFieldProps(config), value, onChange: event => {
+      const next = event.currentTarget.value;
+      setValue(next);
+      // Do not copy any input content into the inspector, especially passwords.
+      report?.('onChange', { length: next.length });
+    }, onFocus: () => report?.('onFocus'), onBlur: () => report?.('onBlur') });
   },
   source(config) {
     const p = textFieldProps(config);
@@ -843,6 +915,8 @@ function SliderPreview({ config, update }) {
     config.invalid ? h(Text, { id: id + '-error', as: 'p', variant: 'body-sm', tone: 'danger' }, 'Choose a permitted value.') : null);
 }
 export const sliderPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["size","orientation","marks","label"]},{"label":"Range","keys":["min","max","value","step"]},{"label":"Tooltip","keys":["tooltipDisplay","tooltipPlacement","tooltipSize","tooltipArrow","percent"]},{"label":"Behavior","keys":["controlled","disabled","invalid"]}],
   fields: [text('label', 'Label', 'Volume'),
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
     choice('orientation', 'Orientation', 'horizontal', ['horizontal', 'vertical']),
@@ -856,7 +930,7 @@ export const sliderPlayground = {
     choice('tooltipSize', 'Tooltip size', 'sm', ['sm', 'md', 'lg']),
     bool('tooltipArrow', 'Tooltip arrow'), bool('percent', 'Percent format'), bool('controlled', 'Controlled usage'),
     bool('disabled', 'Disabled'), bool('invalid', 'Invalid')],
-  presets: [{ label: 'Stepped with labels', values: { step: '25', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true } },
+  presets: [{"label":"Continuous percentage","values":{"step":"any","tooltipDisplay":"always","percent":true}}, { label: 'Stepped with labels', values: { step: '25', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true } },
     { label: 'Vertical volume', values: { orientation: 'vertical', tooltipDisplay: 'auto', tooltipArrow: true, percent: true } },
     { label: 'Simple tooltip', values: { tooltipDisplay: 'auto' } }],
   Preview: SliderPreview,
@@ -896,13 +970,15 @@ function TooltipPreview({ config }) {
   return config.customTheme ? h(ThemeScope, { tokens: { tooltip: tooltipBrand } }, help) : help;
 }
 export const tooltipPlayground = {
+  studio: true,
+  sections: [{"label":"Content","keys":["label"]},{"label":"Appearance","keys":["placement","size","arrow","customTheme"]},{"label":"Timing","keys":["openDelay","closeDelay"]}],
   fields: [text('label', 'Description', 'Changes apply to future sessions.'),
     choice('placement', 'Placement', 'right', ['top', 'right', 'bottom', 'left', 'top-start', 'top-end', 'bottom-start', 'bottom-end', 'left-start', 'left-end', 'right-start', 'right-end']),
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']), bool('arrow', 'Arrow'),
     choice('openDelay', 'Open delay (ms)', '400', ['0', '200', '400', '800']),
     choice('closeDelay', 'Close delay (ms)', '100', ['100', '200', '400']),
     bool('customTheme', 'Custom theme')],
-  presets: [{ label: 'Compact help', values: { placement: 'right', openDelay: '200' } },
+  presets: [{"label":"Arrow above","values":{"placement":"top","arrow":true}},{"label":"Immediate help","values":{"openDelay":"0"}}, { label: 'Compact help', values: { placement: 'right', openDelay: '200' } },
     { label: 'Long description', values: { placement: 'bottom', label: 'Changes apply to future sessions. Existing sessions retain their current settings.' } },
     { label: 'With arrow', values: { placement: 'top', arrow: true, openDelay: '0' } },
     { label: 'Brand tokens', values: { placement: 'right', openDelay: '0', customTheme: true, arrow: true } }],
@@ -923,12 +999,12 @@ export const tooltipPlayground = {
 function numericInitial(value) {
   return value.trim() !== '' && Number.isFinite(Number(value)) ? Number(value) : null;
 }
-function NumberFieldPreview({ config }) {
+function NumberFieldPreview({ config, report }) {
     const [value, setValue] = useState(() => numericInitial(config.initial));
     const name = label(config, 'Quantity');
     const custom = ['stacked', 'horizontal'].includes(config.stepControls);
     return h(NumberField, {
-      label: name, ...(config.controlled ? { value, onValueChange: setValue } : { defaultValue: numericInitial(config.initial) }),
+      label: name, ...(config.controlled ? { value, onValueChange: next => { setValue(next); report?.('onValueChange', { hasValue: next !== null }); } } : { defaultValue: numericInitial(config.initial), onValueChange: next => report?.('onValueChange', { hasValue: next !== null }) }),
       min: numericInitial(config.min) ?? undefined, max: numericInitial(config.max) ?? undefined,
       step: config.step === 'any' ? 'any' : Number(config.step), stepControls: config.stepControls,
       ...(custom ? { incrementLabel: 'Increase ' + name, decrementLabel: 'Decrease ' + name } : {}),
@@ -942,6 +1018,8 @@ function NumberFieldPreview({ config }) {
 }
 
 export const numberFieldPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["variant","labelPlacement","fieldSize","textAlign","fullWidth","rtl"]},{"label":"Content","keys":["label","placeholder","description","prefix","suffix"]},{"label":"Number","keys":["initial","min","max","step","stepControls","controlled"]},{"label":"State","keys":["error","required","disabled","readOnly"]}],
   fields: [
     text('label', 'Label', 'Quantity'), text('initial', 'Initial value', '1'),
     text('placeholder', 'Placeholder', ''), text('description', 'Helper text', ''),
@@ -961,8 +1039,8 @@ export const numberFieldPlayground = {
     { label: 'Decimal temperature', values: { label: 'Temperature', initial: '-2.5', min: '-20', max: '40', step: '0.1', suffix: '°C', stepControls: 'stacked', variant: 'filled' } },
     { label: 'Empty amount', values: { label: 'Amount in USD', initial: '', min: '0', max: '', step: '0.01', prefix: '$', stepControls: 'none', textAlign: 'end', labelPlacement: 'floating' } },
   ],
-  Preview({ config }) {
-    return h(NumberFieldPreview, { config, key: JSON.stringify([config.initial, config.controlled]) });
+  Preview({ config, report }) {
+    return h(NumberFieldPreview, { config, key: JSON.stringify([config.initial, config.controlled]), report });
   },
   source(config) {
     const name = label(config, 'Quantity');
@@ -984,6 +1062,8 @@ export const numberFieldPlayground = {
 };
 
 export const ratingPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["size","artwork","label"]},{"label":"Behavior","keys":["precision","max","value","clearable","controlled"]},{"label":"State","keys":["readOnly","disabled"]}],
   fields: [text('label', 'Label', 'Product quality'),
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
     choice('precision', 'Precision', '1', ['1', '0.5']),
@@ -992,7 +1072,7 @@ export const ratingPlayground = {
     { kind: 'number', key: 'value', label: 'Value', default: 3, min: 0, max: 10, step: 0.5 },
     bool('readOnly', 'Read-only display'), bool('disabled', 'Disabled'),
     bool('clearable', 'Clearable'), bool('controlled', 'Controlled usage')],
-  presets: [{ label: 'Half stars', values: { precision: '0.5', value: 3.5 } },
+  presets: [{"label":"Read-only hearts","values":{"artwork":"heart","readOnly":true}}, { label: 'Half stars', values: { precision: '0.5', value: 3.5 } },
     { label: 'Review score', values: { readOnly: true, value: 4.5 } }],
   Preview({ config, update }) {
     const value = Math.min(config.max, config.value);
@@ -1048,7 +1128,10 @@ const selectionAttributes = config => [
   attribute('defaultValue', config.initial, ''),
 ];
 export const nativeSelectPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["fieldSize","variant","fullWidth"]},{"label":"Content","keys":["label","placeholder","initial"]},{"label":"State","keys":["required","disabled","invalid"]}],
   fields: collectionFields,
+  presets: [{"label":"Selected country","values":{"initial":"id"}},{"label":"Invalid field","values":{"invalid":true}}],
   Preview({ config }) {
     const id = useId();
     return h(Flow, { gap: 'xs' }, h('label', { htmlFor: id }, label(config, 'Country')),
@@ -1065,11 +1148,14 @@ export const nativeSelectPlayground = {
   },
 };
 export const selectPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["fieldSize","variant","fullWidth","labelPlacement","leadingIcon"]},{"label":"Content","keys":["label","placeholder","initial","description","error"]},{"label":"Options","keys":["rich","grouped","clearable"]},{"label":"Popup","keys":["popupWidth","placement"]},{"label":"State","keys":["required","disabled","invalid","readOnly"]}],
   fields: [...collectionFields, choice('labelPlacement', 'Label placement', 'outside', ['outside', 'floating']), bool('clearable', 'Clearable'), bool('readOnly', 'Read-only'),
     bool('leadingIcon', 'Leading icon'), bool('rich', 'Rich options'), bool('grouped', 'Group options'),
     text('description', 'Helper text', ''), text('error', 'Error message', ''),
     choice('popupWidth', 'Popup width', 'trigger', ['trigger', 'content']),
     choice('placement', 'Placement', 'bottom-start', ['bottom-start', 'bottom-end', 'top-start', 'top-end'])],
+  presets: [{"label":"Grouped rich options","values":{"grouped":true,"rich":true}},{"label":"Clearable selection","values":{"initial":"id","clearable":true,"labelPlacement":"floating"}}],
   Preview({ config }) {
     const rows = collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
     const options = config.grouped ? [{ label: 'Southeast Asia', options: rows }] : rows;
@@ -1117,7 +1203,7 @@ function autocompleteSlots(config) {
     ...(config.listGap !== 'inherit' ? { listbox: { style: { gap: config.listGap } } } : {}),
   };
 }
-function AutocompletePreview({ config }) {
+function AutocompletePreview({ config, report }) {
   const [value, setValue] = useState(() => autocompleteInitial(config));
   const [added, setAdded] = useState([]);
   const [more, setMore] = useState(false);
@@ -1131,8 +1217,11 @@ function AutocompletePreview({ config }) {
     const selected = config.freeSolo ? { kind: 'option', value } : value;
     setValue(old => config.multiple ? [...old, selected] : selected);
     setDraft(null);
+    report?.('Create approved', { optionCount: options.length + 1 });
   };
-  const field = h(Autocomplete, { ...selectionAppearance(config), value, onValueChange: setValue,
+  const field = h(Autocomplete, { ...selectionAppearance(config), value, onValueChange: next => {
+    setValue(next); report?.('onValueChange', { selectedCount: Array.isArray(next) ? next.length : next ? 1 : 0 });
+  }, onOpenChange: open => report?.('onOpenChange', { open }), onQueryChange: query => report?.('onQueryChange', { length: query.length }),
     label: label(config, 'Country'), placeholder: config.placeholder,
     options, multiple: config.multiple, freeSolo: config.freeSolo,
     labelPlacement: config.labelPlacement, description: config.description || undefined, error: config.error || undefined,
@@ -1151,8 +1240,8 @@ function AutocompletePreview({ config }) {
     ...(config.limit !== 'all' ? { limit: Number(config.limit) } : {}),
     hideSelectedOptions: config.hideSelectedOptions, slotStyles: autocompleteSlots(config),
     ...(config.showCount ? { renderFooter: state => 'Showing ' + state.shown + ' of ' + state.matched } : {}),
-    ...(config.paginate ? { hasMore: !more, loadMoreLabel: 'Load more countries', onLoadMore: () => setMore(true) } : {}),
-    ...(config.creatable ? { creatable: true, createLabel: query => 'Create "' + query + '"', onCreateRequest: setDraft } : {}),
+    ...(config.paginate ? { hasMore: !more, loadMoreLabel: 'Load more countries', onLoadMore: () => { setMore(true); report?.('onLoadMore'); } } : {}),
+    ...(config.creatable ? { creatable: true, createLabel: query => 'Create "' + query + '"', onCreateRequest: query => { setDraft(query); report?.('onCreateRequest', { length: query.length }); } } : {}),
     loading: config.results === 'loading', loadingText: 'Loading suggestions', emptyText: 'No matching countries',
     loadError: config.results === 'error' ? 'Unable to load suggestions' : undefined,
     popupWidth: config.popupWidth, placement: config.placement, dir: config.direction,
@@ -1168,8 +1257,11 @@ function AutocompletePreview({ config }) {
         h(Button, { type: 'button', onClick: approve, disabled: !draft?.trim() || options.some(option => option.label.toLowerCase() === draft?.trim().toLowerCase()) }, 'Approve and create'))) : null);
 }
 export const autocompletePlayground = {
+  studio: true,
   sections: [
-    { label: 'Field', keys: ['label','placeholder','initial','fieldSize','variant','fullWidth','required','disabled','labelPlacement','multiple','freeSolo','clearable','readOnly','leadingIcon','description','error'] },
+    { label: 'Appearance', keys: ['fieldSize','variant','fullWidth','labelPlacement','leadingIcon'] },
+    { label: 'Field', keys: ['label','placeholder','initial','description','error','required','disabled','readOnly'] },
+    { label: 'Selection', keys: ['multiple','freeSolo','clearable'] },
     { label: 'Options', keys: ['rich','customRow','grouped','hideSelectedOptions','optionPadding','listGap'] },
     { label: 'Popup', keys: ['popupWidth','placement','direction','popupMinWidth','maxPopupHeight','popupRadius'] },
     { label: 'Data', keys: ['autoHighlight','minSearchLength','filter','sort','limit','results','showCount','paginate'] },
@@ -1205,8 +1297,8 @@ export const autocompletePlayground = {
     { label: 'Managed creation', values: { creatable: true, showCount: true } },
     { label: 'Loading', values: { results: 'loading' } },
   ],
-  Preview({ config }) {
-    return h(AutocompletePreview, { key: JSON.stringify([config.initial, config.multiple, config.freeSolo]), config });
+  Preview({ config, report }) {
+    return h(AutocompletePreview, { key: JSON.stringify([config.initial, config.multiple, config.freeSolo]), config, report });
   },
   source(config) {
     const options = config.results === 'empty' ? [] : autocompleteOptions(config);
@@ -1298,6 +1390,8 @@ const switchLength = (key, title, value, min, max) => ({
   available: c => c.customGeometry, hideWhenUnavailable: true,
 });
 export const switchPlayground = {
+  studio: true,
+  sections: [{"label":"Appearance","keys":["size","shape","variant","color"]},{"label":"Content","keys":["label","visibleLabel","labelPlacement","artwork","artworkPlacement","checkedLabel","uncheckedLabel"]},{"label":"State","keys":["checked","disabled","readOnly","loading","required"]},{"label":"Theme","keys":["customGeometry","trackWidth","trackHeight","thumbSize","trackRadius","thumbRadius"]}],
   fields: [text('label', 'Label', 'Notifications'),
     { ...bool('visibleLabel', 'Visible label'), default: true },
     { ...choice('labelPlacement', 'Label placement', 'end', ['start', 'end']), available: c => c.visibleLabel, hideWhenUnavailable: true },
@@ -1317,6 +1411,7 @@ export const switchPlayground = {
     switchLength('thumbSize', 'Medium thumb size (px)', 18, 8, 56),
     switchLength('trackRadius', 'Track radius (px)', 24, 0, 64),
     switchLength('thumbRadius', 'Thumb radius (px)', 24, 0, 64)],
+  presets: [{"label":"Day and night","values":{"artwork":"moon / sun"}},{"label":"State labels","values":{"artwork":"state labels"}},{"label":"Loading","values":{"loading":true}}],
   Preview: SwitchPreview,
   source(config) {
     const name = label(config, 'Notifications');
@@ -1367,6 +1462,9 @@ function SideNavPreview({ config, update }) {
 }
 
 export const sideNavPlayground = {
+  studio: true,
+  sections: [{ label: 'Appearance', keys: ['variant','size','layout','orientation','artwork','collapsed'] }, { label: 'Navigation', keys: ['current'] }],
+  presets: [{ label: 'Collapsed rail', values: { collapsed: true } }, { label: 'Horizontal navigation', values: { orientation: 'horizontal' } }, { label: 'Bottom navigation', values: { layout: 'bottom' } }],
   fields: [
     choice('variant', 'Variant', 'subtle', ['subtle', 'filled', 'outlined', 'minimal']),
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
