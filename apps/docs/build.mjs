@@ -4,6 +4,7 @@ import { renderNativeNavigationStudio } from './native-navigation-studio.mjs';
 import { graphicsPages } from './graphics-content.mjs';
 import { buildGraphicsPreviews } from './graphics-preview-build.mjs';
 import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { build } from 'esbuild';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileNativeDocumentation, parseMarkdownDocument } from '../../tooling/docs/native-documentation.mjs';
@@ -864,7 +865,7 @@ function renderComponent(page) {
     studio = renderNativeNavigationStudio({
       id:page.id, authoredSource,
       styleHref:artifactHref(currentPageDirectory, 'assets/vyrnforge-web/' + webStyles.slice('./dist/'.length)),
-      moduleHref:artifactHref(currentPageDirectory,'assets/native-navigation-studio.mjs'),
+      moduleHref:artifactHref(currentPageDirectory,'assets/native-navigation-studio.js'),
     });
   }
   const setupId = uniqueId('Native Web setup');
@@ -1063,9 +1064,7 @@ await mkdir(path.join(outRoot, 'assets'), { recursive: true });
 await cp(path.join(root, 'packages/web/dist'), path.join(outRoot, 'assets/vyrnforge-web'), { recursive: true });
 await cp(path.join(root, 'apps/docs/native.css'), path.join(outRoot, 'assets/docs.css'));
 await cp(path.join(root, 'apps/docs/client.js'), path.join(outRoot, 'assets/docs.js'));
-for (const file of ['native-navigation-studio.mjs', 'navigation-playground-model.mjs', 'playground-config.mjs']) {
-  await cp(path.join(root, 'apps/docs', file), path.join(outRoot, 'assets', file));
-}
+await build({ entryPoints:[path.join(root,'apps/docs/native-navigation-studio.mjs')], bundle:true, platform:'browser', format:'esm', target:'es2022', outfile:path.join(outRoot,'assets/native-navigation-studio.js') });
 
 await buildGraphicsPreviews({root,outRoot,channel,framework:'native-web',pages:graphics,styles:model.shellStyles.map(entry=>entry.assetPath)});
 for(const page of graphics)await writePage(page.route,renderGraphics(page));
