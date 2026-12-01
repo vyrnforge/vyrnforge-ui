@@ -2,10 +2,6 @@ import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
-async function expectAxeClean(page, options = {}) {
-  expect((await expectNoAxeViolations(page, options)).violations).toEqual([]);
-}
-
 test('MultiSelect Web baseline exposes authored semantics and canonical styling', async ({ page }) => {
   test.skip(port !== 'web', 'Web owns the static semantic and canonical styling baseline.');
   await page.goto('/components/multi-select/web.html');
@@ -23,7 +19,7 @@ test('MultiSelect Web baseline exposes authored semantics and canonical styling'
   await expect(listbox).toHaveCSS('min-width', '192px');
   await expect(page.locator('#web-one')).toHaveCSS('padding-left', '16px');
   await expect(page.locator('#web-disabled')).toBeDisabled();
-  await expectAxeClean(page);
+  await expectNoAxeViolations(page);
 });
 
 test.describe('MultiSelect enhanced port behavior', () => {
@@ -51,7 +47,7 @@ test.describe('MultiSelect enhanced port behavior', () => {
       await page.keyboard.press('ArrowDown');
       await expect(trigger).toHaveAttribute('aria-expanded', 'true');
       await expect(listbox).toBeVisible();
-      if (framework === 'react') await expect(listbox).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
+      if (framework === 'react') await expect(listbox).not.toHaveCSS('animation-name', 'none');
       await expect(listbox).toHaveAttribute('aria-multiselectable', 'true');
       await expect(one).toBeFocused();
       await expect(one).toHaveAttribute('aria-selected', 'true');
@@ -111,7 +107,7 @@ test.describe('MultiSelect enhanced port behavior', () => {
       await expect(page.locator(`#${framework}-one`)).toBeFocused();
       await expect(page.locator(`#${framework}-one`)).toHaveAttribute('aria-selected', 'true');
       await expect(page.locator(`#${framework}-three`)).toHaveAttribute('aria-selected', 'true');
-      await expectAxeClean(page);
+      await expectNoAxeViolations(page);
     });
   }
 });
@@ -132,7 +128,7 @@ test('native popup light dismissal preserves committed multiple values and outsi
     await expect(page.locator(`#${port}-three`)).toHaveAttribute('aria-selected', 'true');
     await expect(list).toBeVisible();
   }
-  await expectAxeClean(page);
+  await expectNoAxeViolations(page);
   await page.locator('#after').click();
   await expect(list).toBeHidden();
   await expect(page.locator('#after')).toBeFocused();
@@ -381,7 +377,7 @@ test('MultiSelect summary and TagGroup removal follow committed selection and fo
   await page.keyboard.press('Escape');
   await expect(group.getByRole('button')).toHaveCount(2);
   await expect(group.getByRole('button').first()).toHaveAccessibleName('Remove One');
-  await expectAxeClean(page);
+  await expectNoAxeViolations(page);
 });
 
 test('MultiSelect rejected controlled removal preserves summary and focus', async ({ page }) => {

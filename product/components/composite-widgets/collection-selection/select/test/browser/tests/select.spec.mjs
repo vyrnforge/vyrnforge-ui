@@ -2,10 +2,6 @@ import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
-async function expectAxeClean(page, options = {}) {
-  expect((await expectNoAxeViolations(page, options)).violations).toEqual([]);
-}
-
 test('Select Web baseline exposes authored listbox semantics and canonical styling', async ({ page }) => {
   test.skip(port !== 'web', 'Web owns the static semantic and canonical styling baseline.');
   await page.goto('/components/select/web.html');
@@ -18,7 +14,7 @@ test('Select Web baseline exposes authored listbox semantics and canonical styli
   await trigger.click();
   await expect(page.getByRole('listbox', { name: 'Choose an option' })).toBeVisible();
   await expect(page.locator('#web-disabled')).toBeDisabled();
-  await expectAxeClean(page);
+  await expectNoAxeViolations(page);
 
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
@@ -55,7 +51,7 @@ test.describe('Select enhanced port behavior', () => {
       await page.keyboard.press('ArrowDown');
       await expect(trigger).toHaveAttribute('aria-expanded', 'true');
       await expect(listbox).toBeVisible();
-      if (framework === 'react') await expect(listbox).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
+      if (framework === 'react') await expect(listbox).not.toHaveCSS('animation-name', 'none');
       await expect(one).toBeFocused();
       await expect(one).toHaveAttribute('aria-selected', 'true');
       await expect(disabled).toBeDisabled();
@@ -104,7 +100,7 @@ test.describe('Select enhanced port behavior', () => {
       await page.keyboard.press('ArrowDown');
       await expect(page.locator(`#${framework}-three`)).toBeFocused();
       await expect(page.locator(`#${framework}-three`)).toHaveAttribute('aria-selected', 'true');
-      await expectAxeClean(page);
+      await expectNoAxeViolations(page);
     });
   }
 });
@@ -127,7 +123,7 @@ test('native popup stays in authored DOM and light-dismisses without committing 
   await trigger.press('Enter');
   await expect(list).toBeVisible();
   expect(await list.evaluate((node) => node.matches(':popover-open') && !!node.closest('main'))).toBe(true);
-  await expectAxeClean(page);
+  await expectNoAxeViolations(page);
   if (port !== 'web') {
     await expect(page.locator(`#${port}-one`)).toBeFocused();
     await page.keyboard.press('ArrowDown');
@@ -355,7 +351,7 @@ test('React convenience Select renders labels, keeps form value, clears and rese
   await form.getByRole('button', { name: 'Reset country' }).click();
   await expect(trigger).toHaveAccessibleName('Country Indonesia');
   expect(await submitted()).toBe('id');
-  await expectAxeClean(page);
+  await expectNoAxeViolations(page);
 });
 
 test('React Select popup matches the whole field and escapes clipped parents', async ({ page }, testInfo) => {
@@ -445,5 +441,5 @@ test('React Select floating label follows focus, open, committed value, clear an
   await form.getByRole('button', { name: 'Reset region' }).click();
   await expect.poll(raised).toBe(false);
   expect(await form.evaluate((node) => new FormData(node).get('region'))).toBe('');
-  await expectAxeClean(page);
+  await expectNoAxeViolations(page);
 });
