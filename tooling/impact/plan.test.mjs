@@ -427,3 +427,41 @@ test('graphics candidate and private documentation preview are independently sel
     assert.ok(!plan.packageArtifactPackages.includes('graphics'), mode);
   }
 });
+
+
+test('package-local Vitest changes select package checks without product browser or documentation fanout', () => {
+  const testPath = 'packages/react/test/components/chip/ssr.test.mjs';
+  const plan = createSemanticImpact([testPath]);
+  assert.deepEqual(plan.packages, ['react']);
+  assert.equal(plan.selectors.componentsRequired, true);
+  assert.equal(plan.selectors.docsRequired, false);
+  assert.equal(plan.selectors.graphicsPreviewRequired, false);
+  assert.equal(plan.selectors.browserRequired, false);
+  assert.equal(plan.selectors.packageArtifactsRequired, false);
+  const product = 'product/components/composite-widgets/collection-selection/combobox/test/browser/tests/combobox.spec.mjs';
+  const mixed = createSemanticImpact([testPath, product]);
+  assert.ok(mixed.components.includes('combobox'));
+  assert.equal(mixed.selectors.browserRequired, true);
+  assert.equal(mixed.selectors.docsRequired, false);
+  for (const path of ['packages/react/src/internal/example.ts', 'packages/react/test/shared-helper.mjs', 'packages/react/package.json']) {
+    assert.equal(createSemanticImpact([testPath, path]).selectors.docsRequired, true, path);
+  }
+  assert.equal(createSemanticImpact([testPath, 'apps/docs/native.css']).selectors.docsRequired, true);
+});
+
+test('repository maintenance checks follow their actual inputs and broad safety nets', () => {
+  const ordinary = createSemanticImpact(['README.md']);
+  assert.equal(ordinary.selectors.configFormattingRequired, false);
+  assert.equal(ordinary.selectors.compatibilityRequired, false);
+  assert.equal(ordinary.selectors.validationReportingRequired, false);
+  assert.equal(createSemanticImpact(['tooling/testing/angular-vitest.setup.mjs']).selectors.configFormattingRequired, true);
+  for (const path of ['tooling/verify/compatibility.mjs', 'tooling/testing/compatibility/support-status.json']) {
+    assert.equal(createSemanticImpact([path]).selectors.compatibilityRequired, true, path);
+  }
+  assert.equal(createSemanticImpact(['tooling/validation/summarize.test.mjs']).selectors.validationReportingRequired, true);
+  for (const plan of [createSemanticImpact(['package.json']), createSemanticImpact(['unknown/new-file']), createSemanticImpact([], { mode: 'scheduled' }), createSemanticImpact([], { mode: 'release' })]) {
+    assert.equal(plan.selectors.configFormattingRequired, true);
+    assert.equal(plan.selectors.compatibilityRequired, true);
+    assert.equal(plan.selectors.validationReportingRequired, true);
+  }
+});

@@ -94,8 +94,14 @@ requireText(sources.main, 'force_broad:', 'Missing main evidence must recover th
 forbidText(sources.main, 'base_sha: ${{ github.event.before }}', 'A canceled or failed push must not become the validation baseline');
 requireText(sources.main, 'github.sha', 'Main validation must tie evidence to the validated commit');
 requireText(sources.main, 'main-gate:', 'Main validation must preserve the main-gate identity');
+requireText(sources.main, 'workflow_dispatch:', 'Main must support explicit broad recovery');
+requireText(sources.main, "if: github.ref == 'refs/heads/main'", 'manual recovery is restricted to main');
+requireText(sources.main, "VF_MAIN_BASELINE_EPOCH: '2'", 'cumulative main assurance must not inherit pre-epoch success');
 
 requireText(sources.targeted, 'workflow_call:', 'shared targeted validation must be reusable from PR/Main wrappers');
+requireText(sources.targeted, "needs.plan.outputs.config_formatting_required == 'true'", 'format checks must follow config ownership');
+requireText(sources.targeted, "needs.plan.outputs.compatibility_required == 'true'", 'compatibility check follows environment metadata inputs');
+requireText(sources.targeted, "needs.plan.outputs.validation_reporting_required == 'true'", 'report tests follow reporting ownership');
 requireText(sources.targeted, 'pnpm format:configs:check', 'targeted PR/Main validation must reject configuration-format drift before merge');
 requireText(sources.targeted, 'repository-contracts:', 'targeted validation must retain shared repository invariants');
 requireText(sources.targeted, 'components:', 'targeted validation must isolate component validation');
@@ -203,6 +209,7 @@ requireText(sources.docs, 'group: vyrnforge-docs-pages-deploy', 'Pages deploymen
 requireText(sources.docs, 'cancel-in-progress: false', 'Pages must not interrupt an active deployment');
 requireText(sources.docs, 'node tooling/ci/pages-promotion.mjs promote', 'Pages must re-resolve freshness after deployment admission');
 requireText(sources.pagesPromotion, 'comparison.merge_base_commit?.sha === sha', 'Pages must verify revision ancestry');
+requireText(sources.pagesPromotion, 'Missing expected validated docs artifact or unproven skip', 'missing artifacts must not silently fall back to older deployments');
 forbidText(sources.docs, 'pnpm install', 'Documentation Pages promotion must not reinstall the toolchain');
 forbidText(sources.docs, 'pnpm build:docs', 'Documentation Pages promotion must not rebuild validated docs');
 

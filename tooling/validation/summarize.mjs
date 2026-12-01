@@ -68,6 +68,12 @@ const report = {
     docsDeployRequired: plan.selectors.docsDeployRequired ?? plan.selectors.docsRequired,
     graphicsCandidateRequired: Boolean(plan.selectors.graphicsCandidateRequired),
     graphicsPreviewRequired: Boolean(plan.selectors.graphicsPreviewRequired),
+    maintenanceChecks: {
+      configFormatting: plan.selectors.configFormattingRequired ?? true,
+      compatibility: plan.selectors.compatibilityRequired ?? true,
+      validationReporting: plan.selectors.validationReportingRequired ?? true,
+      retention: plan.selectors.retentionRequired ?? false,
+    },
     packageArtifactPackages: plan.packageArtifactPackages,
     repositoryWide: plan.repositoryWide,
     unknownPaths: plan.unknownPaths,

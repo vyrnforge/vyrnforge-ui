@@ -41,7 +41,7 @@ test('app shell preserves landmarks, shared chrome, full-bleed desktop structure
   expect(mobileNavigation.inlineEnd).toBe('0px');
   expect(mobileNavigation.blockEnd).toBe('1px');
   
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('permission-aware task preserves work across authoritative denial and mid-task access loss', async ({ page }) => {
@@ -90,7 +90,7 @@ test('permission-aware task preserves work across authoritative denial and mid-t
   await expect(page.getByText('Avery is using their own identity.')).toBeVisible();
 
   
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('item management preserves transaction truth and retries only unresolved bulk results', async ({ page }) => {
@@ -139,7 +139,7 @@ test('item management preserves transaction truth and retries only unresolved bu
   await expect(page.getByRole('button', { name: 'Restore Cedar', exact: true })).toBeVisible();
 
   
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 
