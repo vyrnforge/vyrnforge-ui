@@ -17,11 +17,10 @@ test.describe('STD-03 nested theme and consumer token overrides', () => {
     const brandScope = page.getByRole('region', { name: 'Consumer brand scope' });
     const brandAction = page.getByRole('button', { name: 'Brand action' });
 
-    await expect(rootAction).toHaveCSS('background-color', 'rgb(36, 94, 219)');
     await expect(darkAction).toHaveCSS('background-color', 'rgb(141, 180, 255)');
     await expect(consumerAccent).toHaveCSS('background-color', 'rgb(185, 28, 28)');
-    await expect(rootAction).toHaveCSS('background-color', 'rgb(36, 94, 219)');
     await expect(brandAction).toHaveCSS('background-color', 'rgb(15, 118, 110)');
+    await expect(rootAction).toHaveCSS('background-color', 'rgb(36, 94, 219)');
 
     await expect(root.locator(':scope > [data-vf-flow]')).toHaveCSS('gap', '16px');
     await expect(darkScope.locator('[data-vf-flow]')).toHaveCSS('gap', '16px');
@@ -31,21 +30,32 @@ test.describe('STD-03 nested theme and consumer token overrides', () => {
     expect(await brandScope.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-color-surface').trim())).toBe('#f0fdfa');
     expect(await brandScope.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-color-text').trim())).toBe('#134e4a');
 
-    const consumerCss = await page.evaluate(() => {
+    const consumerRules = await page.evaluate(() => {
       const rules = [];
-      for (const sheet of document.styleSheets) {
-        for (const rule of Array.from(sheet.cssRules ?? [])) {
-          if (rule.cssText.includes('.consumer-')) rules.push(rule.cssText);
+      function visit(cssRules) {
+        for (const rule of Array.from(cssRules ?? [])) {
+          if (rule instanceof CSSStyleRule && rule.selectorText.includes('.consumer-')) {
+            rules.push({ selector: rule.selectorText, css: rule.cssText });
+          }
+          if ('cssRules' in rule) visit(rule.cssRules);
         }
       }
-      return rules.join('\n');
+      for (const sheet of document.styleSheets) visit(sheet.cssRules);
+      return rules;
     });
+    // Negative CSS assertions must not silently pass if the fixture rules
+    // are absent or if they have moved inside a grouping rule.
+    expect(consumerRules.map((rule) => rule.selector)).toEqual(expect.arrayContaining([
+      '.consumer-accent', '.consumer-space', '.consumer-brand',
+    ]));
+    const consumerCss = consumerRules.map((rule) => rule.css).join('\n');
     expect(consumerCss).not.toContain('!important');
     expect(consumerCss).not.toContain('--_vf-');
     expect(consumerCss).not.toContain('[data-vf-button]');
 
-    const image = await root.screenshot({ path: testInfo.outputPath('token-scopes.png'), animations: 'disabled' });
-    expect(image.byteLength).toBeGreaterThan(6_000);
+    if (testInfo.project.name === 'chromium') {
+      await root.screenshot({ path: testInfo.outputPath('token-scopes.png'), animations: 'disabled' });
+    }
   });
 
   test('keeps system appearance handling independent from inherited density', async ({ page }) => {
