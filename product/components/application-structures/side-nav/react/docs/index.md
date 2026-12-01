@@ -42,3 +42,24 @@ import { SideNavBranch, SideNavBranchTrigger, SideNavBranchContent, SideNavList,
   </SideNavBranchContent>
 </SideNavBranch>
 ```
+
+## Bottom navigation
+
+Set layout="bottom" on the existing SideNav root for a flat primary destination bar. Pass decorative leading artwork and visible labels. The native layout provides equal-width wrapping, stable block-start current indicators and safe-area padding. Bottom layout takes precedence over orientation and collapsed presentation; labels remain visible. Explicit layout="standard" clears the raw bottom hook; omitting layout preserves an authored data-vf-layout hook. Application layout owns positioning and route state. Choose bottom in the SideNav Playground or Bottom navigation in Theme Studio to preview the real public component.
+
+```tsx
+import { SideNav, SideNavList, SideNavItem, SideNavLink } from '@vyrnforge/react/side-nav';
+
+<SideNav aria-label="Primary destinations" layout="bottom">
+  <SideNavList>
+    <SideNavItem>
+      <SideNavLink href="/home" current>
+        Home
+      </SideNavLink>
+    </SideNavItem>
+    <SideNavItem>
+      <SideNavLink href="/account">Account</SideNavLink>
+    </SideNavItem>
+  </SideNavList>
+</SideNav>;
+```

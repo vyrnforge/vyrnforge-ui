@@ -141,7 +141,7 @@ test('Generated playground examples typecheck and bundle against installed publi
   test.setTimeout(90_000);
   const root = fileURLToPath(new URL('../../../../', import.meta.url));
   const scenarios = [
-    [sideNavPlayground, {}], [sideNavPlayground, { variant: 'filled', size: 'lg', orientation: 'horizontal', current: 'settings' }], [sideNavPlayground, { collapsed: true, current: 'projects' }], [sideNavPlayground, { artwork: false }],
+    [sideNavPlayground, {}], [sideNavPlayground, { variant: 'filled', size: 'lg', orientation: 'horizontal', current: 'settings' }], [sideNavPlayground, { collapsed: true, current: 'projects' }], [sideNavPlayground, { artwork: false }], [sideNavPlayground, { layout: 'bottom', current: 'settings' }],
     [switchPlayground, {}], [switchPlayground, { size: "lg", shape: "rounded", variant: "outlined", artwork: "moon / sun", customGeometry: true, trackWidth: 60 }], [switchPlayground, { visibleLabel: false, artwork: "state labels", loading: true }],
     [ratingPlayground, {}], [ratingPlayground, { precision: '0.5', value: 3.5, artwork: 'heart', clearable: true, controlled: true }], [ratingPlayground, { readOnly: true, value: 4.5 }],
     [tooltipPlayground, {}], [tooltipPlayground, { placement: 'bottom-start', openDelay: '0' }], [sliderPlayground, {}], [sliderPlayground, { size: 'lg', orientation: 'vertical', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true, tooltipPlacement: 'bottom', tooltipSize: 'lg', percent: true, controlled: true }],
@@ -995,4 +995,21 @@ test('SideNav playground uses the actual public destination and geometry props',
   const path = testInfo.outputPath('side-nav-playground.png');
   await playground.screenshot({ path, animations: 'disabled' });
   await testInfo.attach('side-nav-playground', { path, contentType: 'image/png' });
+});
+
+test('SideNav Playground bottom layout uses the native presentation and generated prop', async ({ page }, testInfo) => {
+  await page.goto('/next/react/components/side-nav/');
+  const playground = page.locator('[data-vf-docs-component-playground="SideNav"]');
+  const nav = playground.getByRole('region', { name: 'SideNav preview' }).getByRole('navigation', { name: 'Workspace' });
+  const code = playground.getByRole('region', { name: 'Generated React usage' });
+  await playground.getByRole('radio', { name: 'bottom', exact: true }).check();
+  await expect(nav).toHaveAttribute('data-vf-layout', 'bottom');
+  await expect(nav.getByRole('link', { name: 'Overview' })).toHaveCSS('flex-direction', 'column');
+  await expect(code).toContainText('layout="bottom"');
+  await nav.getByRole('link', { name: 'Settings' }).click();
+  await expect(nav.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
+  await expect(playground.getByRole('checkbox', { name: 'Collapsed rail' })).toHaveCount(0);
+  const path = testInfo.outputPath('side-nav-bottom-playground.png');
+  await playground.screenshot({ path, animations: 'disabled' });
+  await testInfo.attach('side-nav-bottom-playground', { path, contentType: 'image/png' });
 });

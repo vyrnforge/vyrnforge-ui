@@ -3820,6 +3820,8 @@ export interface SideNavProps extends ComponentPropsWithoutRef<'nav'> {
     // (undocumented)
     collapsed?: boolean;
     // (undocumented)
+    layout?: 'standard' | 'bottom';
+    // (undocumented)
     orientation?: 'vertical' | 'horizontal';
     // (undocumented)
     size?: 'sm' | 'md' | 'lg';

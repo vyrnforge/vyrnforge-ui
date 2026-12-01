@@ -46,6 +46,14 @@ export async function createReactStory() {
     h('section', { 'aria-label': 'Independent link cases' },
       ...cases.map(entry => h(SideNavLink, { ...peerProps(entry), key: entry.id }, entry.id))),
     h('div', { id: 'peer-destination' }, 'Destination'),
+    h(SideNav, { 'aria-label': 'React bottom destinations', layout: 'bottom', collapsed: true, style: { maxInlineSize: '24rem' } },
+      h(SideNavList, null, ...['Overview', 'Inbox', 'Settings'].map((label, index) =>
+        h(SideNavItem, { key: label }, h(SideNavLink, {
+          href: '#peer-destination', current: index === 0,
+          leading: h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor' }, h('rect', { x: 3, y: 3, width: 18, height: 18 })),
+        }, label))))),
+    h(SideNav, { 'aria-label': 'React standard layout', layout: 'standard', 'data-vf-layout': 'bottom' },
+      h(SideNavList, null, h(SideNavItem, null, h(SideNavLink, { href: '#peer-destination' }, 'Standard destination')))),
     h(SideNav, { 'aria-label': 'Disclosure navigation', variant: 'outlined', size: 'lg' },
       h(SideNavList, null,
         h(SideNavItem, null,

@@ -142,9 +142,9 @@ function SampleTooltip() {
     h(TooltipContent, { arrow: true }, 'Live themed tooltip'));
 }
 // Preview route state belongs to this documentation consumer, not SideNav.
-function WorkspaceNavigation({ selected, onSelect, destination, variant = 'subtle', size = 'md', horizontal = true, collapsed = false }) {
+function WorkspaceNavigation({ selected, onSelect, destination, variant = 'subtle', size = 'md', horizontal = true, collapsed = false, bottom = false }) {
   return h(SideNav, { 'aria-label': 'Workspace sections', variant, size,
-    orientation: horizontal ? 'horizontal' : 'vertical', collapsed },
+    orientation: bottom ? undefined : horizontal ? 'horizontal' : 'vertical', collapsed: !bottom && collapsed, layout: bottom ? 'bottom' : 'standard' },
     h(SideNavList, null, ...['Overview', 'Projects', 'Settings'].map((area, index) => {
       const link = h(SideNavLink, { href: '#' + destination, current: selected === area,
         leading: h(Icon, { icon: [homeIcon, folderIcon, settingsIcon][index] }),
@@ -153,7 +153,7 @@ function WorkspaceNavigation({ selected, onSelect, destination, variant = 'subtl
           event.preventDefault();
           onSelect(area);
         } }, area);
-      return h(SideNavItem, { key: area }, collapsed
+      return h(SideNavItem, { key: area }, collapsed && !bottom
         ? h(TooltipRoot, { placement: 'right', openDelay: 0 }, h(TooltipTrigger, null, link), h(TooltipContent, null, area))
         : link);
     })));
@@ -166,14 +166,16 @@ function NavigationSamples() {
   const [size, setSize] = useState('md');
   const [horizontal, setHorizontal] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [bottom, setBottom] = useState(false);
   return h(Flow, { gap: 'md' },
     h(Segment, { label: 'Navigation appearance', value: variant, onChange: setVariant,
       items: ['subtle', 'filled', 'outlined', 'minimal'].map(value => [value, value]) }),
     h(Segment, { label: 'Navigation size', value: size, onChange: setSize, items: [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']] }),
-    h('label', null, h(Checkbox, { checked: horizontal, onChange: e => { setHorizontal(e.target.checked); if (e.target.checked) setCollapsed(false); } }), ' Horizontal'),
-    h('label', null, h(Checkbox, { checked: collapsed, disabled: horizontal, onChange: e => setCollapsed(e.target.checked) }), ' Collapsed rail'),
-    h('div', { style: { maxInlineSize: horizontal ? '100%' : collapsed ? '4rem' : '15rem' } },
-      h(WorkspaceNavigation, { selected, onSelect: setSelected, destination: id, variant, size, horizontal, collapsed })),
+    h('label', null, h(Checkbox, { checked: horizontal, disabled: bottom, onChange: e => { setHorizontal(e.target.checked); if (e.target.checked) setCollapsed(false); } }), ' Horizontal'),
+    h('label', null, h(Checkbox, { checked: collapsed, disabled: horizontal || bottom, onChange: e => setCollapsed(e.target.checked) }), ' Collapsed rail'),
+    h('label', null, h(Checkbox, { checked: bottom, onChange: e => { setBottom(e.target.checked); if (e.target.checked) setCollapsed(false); } }), ' Bottom navigation'),
+    h('div', { style: { maxInlineSize: bottom ? '24rem' : horizontal ? '100%' : collapsed ? '4rem' : '15rem' } },
+      h(WorkspaceNavigation, { selected, onSelect: setSelected, destination: id, variant, size, horizontal, collapsed, bottom })),
     h(Text, { as: 'p', id, role: 'status', variant: 'body-sm' }, 'Current destination: ' + selected));
 }
 

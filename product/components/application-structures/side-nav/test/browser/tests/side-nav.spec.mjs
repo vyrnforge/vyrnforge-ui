@@ -346,3 +346,28 @@ test('Native bottom navigation preserves visible names, reflow, logical current 
   // Forced-colors mode is checked through the actual focus and rendering above;
   // axe contrast evaluation is run in ordinary light and dark modes.
 });
+
+test('React bottom layout delegates to native CSS and preserves native link semantics', async ({ page }, testInfo) => {
+  test.skip(port !== 'react', 'React public layout prop evidence');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/components/side-nav/react.html');
+  const nav = page.getByRole('navigation', { name: 'React bottom destinations' });
+  const overview = nav.getByRole('link', { name: 'Overview' });
+  const inbox = nav.getByRole('link', { name: 'Inbox' });
+  await expect(nav).toHaveAttribute('data-vf-layout', 'bottom');
+  await expect(overview).toHaveAttribute('aria-current', 'page');
+  await expect(overview).toHaveCSS('flex-direction', 'column');
+  await expect(overview.locator('[data-vf-side-nav-label]')).toHaveCSS('clip-path', 'none');
+  await expect(page.getByRole('navigation', { name: 'React standard layout' })).not.toHaveAttribute('data-vf-layout');
+  await overview.focus();
+  await page.keyboard.press('Tab');
+  await expect(inbox).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#peer-destination$/);
+  await expect(overview).toHaveAttribute('aria-current', 'page');
+  expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  const path = testInfo.outputPath('react-bottom-navigation.png');
+  await nav.screenshot({ path, animations: 'disabled' });
+  await testInfo.attach('react-bottom-navigation', { path, contentType: 'image/png' });
+  await expectNoAxeViolations(page);
+});
