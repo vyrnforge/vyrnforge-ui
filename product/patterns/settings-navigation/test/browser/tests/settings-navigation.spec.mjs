@@ -102,6 +102,7 @@ test('collapsed rail, mobile Drawer and hierarchy breadcrumb preserve destinatio
   const toggle = page.getByRole('button', { name: 'Compact navigation' });
   const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
   await expect(breadcrumb.getByRole('link', { name: 'Profile settings' })).toHaveAttribute('href', /route=/);
+  await expect(breadcrumb.getByRole('listitem')).toHaveCount(2);
   await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText('Edit profile');
   await expect(profile).toHaveAttribute('aria-current', 'page');
   await toggle.click();
