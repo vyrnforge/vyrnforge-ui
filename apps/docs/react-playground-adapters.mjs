@@ -586,6 +586,7 @@ export const progressPlayground = {
     {kind: 'number', key: 'value', label: 'Progress', default: 48, min: 0, max: 100, step: 1, available: c => !c.indeterminate},
     {kind: 'number', key: 'thickness', label: 'Thickness (px)', default: 12, min: 2, max: 32, step: 1},
     text('label', 'Accessible name', 'Uploading file')],
+  presets: [{ label: 'Completed', values: { value: 100 } }, { label: 'Indeterminate', values: { indeterminate: true } }],
   Preview: ({ config }) => h(Progress, { 'aria-label': config.label || 'Uploading file',
     value: config.indeterminate ? undefined : config.value, max: 100, style: { blockSize: config.thickness + 'px' } }),
   source(config) {
