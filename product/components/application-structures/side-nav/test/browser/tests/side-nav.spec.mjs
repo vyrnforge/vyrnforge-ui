@@ -316,6 +316,7 @@ test('Native bottom navigation preserves visible names, reflow, logical current 
   await expect(page).toHaveURL(/#bottom-search$/);
   await expect(home).toHaveAttribute('aria-current', 'page');
   await expect(search).not.toHaveAttribute('aria-current');
+  await search.focus();
   for (const theme of ['light', 'dark']) {
     await page.evaluate(value => document.documentElement.setAttribute('data-vf-theme', value), theme);
     const path = testInfo.outputPath('native-bottom-' + theme + '.png');
