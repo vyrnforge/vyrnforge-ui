@@ -142,7 +142,7 @@ export async function createReactStory() {
       ),
       h(
         'div',
-        { style: { marginInline: 'auto', width: '220px', marginBlock: '160px' } },
+        { id: 'advanced-auto-fixture', style: { marginInline: 'auto', width: '220px', marginBlock: '160px' } },
         h(Autocomplete, {
           id: 'advanced-auto',
           label: 'Advanced autocomplete',
@@ -184,6 +184,8 @@ export async function createReactStory() {
         }),
         h('button', { type: 'button', onClick: () => setPlacement('bottom-end') }, 'Align end'),
         h('button', { type: 'button', onClick: () => setPlacement('bottom-start') }, 'Align start'),
+        h('button', { type: 'button', onClick: () => setPlacement('top-start') }, 'Align top start'),
+        h('button', { type: 'button', onClick: () => setPlacement('top-end') }, 'Align top end'),
         h('button', { type: 'button', onClick: () => setDirection('rtl') }, 'Direction RTL'),
         createDraft && h('div', { role: 'status', id: 'create-draft' }, createDraft),
         createDraft &&

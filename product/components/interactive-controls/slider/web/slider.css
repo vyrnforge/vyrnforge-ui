@@ -184,8 +184,9 @@
     inline-size: var(--_vf-slider-thumb);
     block-size: var(--_vf-slider-thumb);
     inset-inline-start: calc((100% - var(--_vf-slider-thumb)) * var(--_vf-slider-progress, 0));
-    inset-block-start: 50%;
-    translate: 0 -50%;
+    /* Center in layout coordinates. Native anchor positioning must use the
+       same rectangle as the rendered thumb, without a transformed origin. */
+    inset-block-start: calc((100% - var(--_vf-slider-thumb)) / 2);
   }
   :where([data-vf-slider-value])[data-vf-tooltip-content] {
     /* Clear the thumb's active halo; retain explicit shared Tooltip theming. */
@@ -221,9 +222,8 @@
   :where([data-vf-slider-presentation][data-vf-orientation="vertical"] [data-vf-slider-thumb-anchor]) {
     inset-inline: auto;
     inset-block: auto;
-    left: 50%;
+    left: calc((100% - var(--_vf-slider-thumb)) / 2);
     bottom: calc((100% - var(--_vf-slider-thumb)) * var(--_vf-slider-progress, 0));
-    translate: -50% 0;
   }
   @media (forced-colors: active) {
     :where(input[data-vf-slider]) {

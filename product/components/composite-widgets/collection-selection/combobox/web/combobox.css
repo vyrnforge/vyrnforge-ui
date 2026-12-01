@@ -192,29 +192,43 @@
 }
 
 @layer vyrnforge.components {
+  /* Explicit native anchor edges avoid the mixed-direction position-area
+     alignment discrepancy in Firefox. Keep the existing native flip fallbacks. */
   :where(
     [data-vf-combobox-split][data-vf-placement='bottom-start'],
-    [data-vf-combobox-split][data-vf-placement='top-start']
-  ) {
-    justify-self: left;
-  }
-  :where(
     [data-vf-combobox-split][data-vf-placement='bottom-end'],
+    [data-vf-combobox-split][data-vf-placement='top-start'],
     [data-vf-combobox-split][data-vf-placement='top-end']
   ) {
-    justify-self: right;
+    position-area: none;
   }
   :where(
-    [data-vf-combobox-split][data-vf-placement='bottom-start']:dir(rtl),
-    [data-vf-combobox-split][data-vf-placement='top-start']:dir(rtl)
+    [data-vf-combobox-split][data-vf-placement='bottom-start'],
+    [data-vf-combobox-split][data-vf-placement='bottom-end']
   ) {
-    justify-self: right;
+    top: anchor(bottom);
   }
   :where(
+    [data-vf-combobox-split][data-vf-placement='top-start'],
+    [data-vf-combobox-split][data-vf-placement='top-end']
+  ) {
+    bottom: anchor(top);
+  }
+  :where(
+    [data-vf-combobox-split][data-vf-placement='bottom-start']:dir(ltr),
+    [data-vf-combobox-split][data-vf-placement='top-start']:dir(ltr),
     [data-vf-combobox-split][data-vf-placement='bottom-end']:dir(rtl),
     [data-vf-combobox-split][data-vf-placement='top-end']:dir(rtl)
   ) {
-    justify-self: left;
+    left: anchor(left);
+  }
+  :where(
+    [data-vf-combobox-split][data-vf-placement='bottom-end']:dir(ltr),
+    [data-vf-combobox-split][data-vf-placement='top-end']:dir(ltr),
+    [data-vf-combobox-split][data-vf-placement='bottom-start']:dir(rtl),
+    [data-vf-combobox-split][data-vf-placement='top-start']:dir(rtl)
+  ) {
+    right: anchor(right);
   }
   :where(
     [data-vf-combobox-split][data-vf-placement='left'],
