@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT === 'react' ? 'react' : 'web';
 
-test('visual Divider provides real horizontal and vertical geometry without semantic role', async ({ page }) => {
+test('decorative Divider preserves native geometry, semantics and theme paint', async ({ page }) => {
   await page.goto('/components/divider/' + port + '.html');
   const horizontal = page.locator('#horizontal');
   const vertical = page.locator('#vertical');
@@ -23,20 +23,20 @@ test('visual Divider provides real horizontal and vertical geometry without sema
   expect(v.width).toBe(1);
   expect(v.height).toBeGreaterThan(20);
   await expect(page.getByRole('separator')).toHaveCount(0);
-  const a11y = await new AxeBuilder({ page }).analyze();
-  expect(a11y.violations).toEqual([]);
-});
-
-test('Divider uses theme tokens, visible forced-colors paint and logical geometry', async ({ page }) => {
-  await page.goto('/components/divider/' + port + '.html');
-  const horizontal = page.locator('#horizontal');
-  const vertical = page.locator('#vertical');
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((el, value) => el.dataset.vfTheme = value, theme);
-    const lineColor = await horizontal.evaluate(el => getComputedStyle(el).backgroundColor);
-    const tokenColor = await horizontal.evaluate(el => getComputedStyle(document.documentElement).getPropertyValue('--vf-color-border').trim());
-    expect(lineColor).not.toBe('rgba(0, 0, 0, 0)');
-    expect(tokenColor).toBeTruthy();
+    const paint = await horizontal.evaluate(el => {
+      const probe = document.createElement('span');
+      probe.style.backgroundColor = 'var(--vf-color-border)';
+      el.parentElement.append(probe);
+      const expected = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return { expected, actual: getComputedStyle(el).backgroundColor };
+    });
+    expect(paint.actual).toBe(paint.expected);
+    expect(paint.actual).not.toBe('rgba(0, 0, 0, 0)');
+    await expect(vertical).toHaveCSS('background-color', paint.expected);
+    await expectNoAxeViolations(page);
     await expect(vertical).toHaveCSS('width', '1px');
   }
   await page.emulateMedia({ forcedColors: 'active' });
@@ -46,7 +46,7 @@ test('Divider uses theme tokens, visible forced-colors paint and logical geometr
   await expect(horizontal).toHaveCSS('width', '256px');
 });
 
-test('labeled horizontal Divider renders readable text and three logical alignments', async ({ page }) => {
+test('labeled Divider renders readable horizontal and vertical logical alignments', async ({ page }) => {
   await page.goto('/components/divider/' + port + '.html');
   const boxes = {};
   for (const align of ['start', 'center', 'end']) {
@@ -83,10 +83,7 @@ test('labeled horizontal Divider renders readable text and three logical alignme
   const rtlEndText = await page.locator('#horizontal-label-end [data-vf-divider-label]').boundingBox();
   expect(Math.abs(rtlStartText.x + rtlStartText.width - (rtlStart.x + rtlStart.width))).toBeLessThan(2);
   expect(Math.abs(rtlEndText.x - rtlEnd.x)).toBeLessThan(2);
-});
-
-test('labeled vertical Divider aligns readable vertical text at top, middle and bottom', async ({ page }) => {
-  await page.goto('/components/divider/' + port + '.html');
+  await page.locator('html').evaluate(node => node.dir = 'ltr');
   const positions = {};
   for (const align of ['start', 'center', 'end']) {
     const host = page.locator('#vertical-label-' + align);
@@ -109,27 +106,6 @@ test('labeled vertical Divider aligns readable vertical text at top, middle and 
   expect(Math.abs(positions.end.label.y + positions.end.label.height -
     (positions.end.host.y + positions.end.host.height))).toBeLessThan(2);
   await expect(page.getByRole('separator')).toHaveCount(0);
-  const a11y = await new AxeBuilder({ page }).analyze();
-  expect(a11y.violations).toEqual([]);
-});
-
-test('labeled Divider keeps contrast, layout and readable text at zoom and in forced colors', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto('/components/divider/' + port + '.html');
-  await page.locator('html').evaluate(el => { el.style.fontSize = '200%'; el.dataset.vfTheme = 'dark'; });
-  await page.emulateMedia({ forcedColors: 'active' });
-  for (const selector of ['#horizontal-label-center', '#vertical-label-center']) {
-    const host = page.locator(selector);
-    const color = await host.evaluate(node => getComputedStyle(node, '::before').backgroundColor);
-    expect(color).not.toBe('rgba(0, 0, 0, 0)');
-    await expect(host.locator('[data-vf-divider-label]')).toBeVisible();
-    await expect(host).toHaveCSS('pointer-events', 'auto');
-  }
-  const overflow = await page.evaluate(() => ({
-    scroll: document.documentElement.scrollWidth,
-    client: document.documentElement.clientWidth,
-  }));
-  expect(overflow.scroll).toBeLessThanOrEqual(overflow.client);
 });
 
 test('vertical Divider label directions preserve native readable text and CSS geometry', async ({ page }) => {
@@ -162,11 +138,9 @@ test('vertical Divider label directions preserve native readable text and CSS ge
     await expect(line).toHaveCSS('display', 'flex');
   }
   await expect(page.getByRole('separator')).toHaveCount(0);
-  const a11y = await new AxeBuilder({ page }).analyze();
-  expect(a11y.violations).toEqual([]);
 });
 
-test('vertical text direction keeps labels visible with RTL, zoom and forced-colors settings', async ({ page }) => {
+test('labeled Divider keeps text, logical direction and paint at narrow zoom and forced colors', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/components/divider/' + port + '.html');
   await page.locator('html').evaluate(el => {
@@ -175,6 +149,13 @@ test('vertical text direction keeps labels visible with RTL, zoom and forced-col
     el.dataset.vfTheme = 'dark';
   });
   await page.emulateMedia({ forcedColors: 'active' });
+  for (const selector of ['#horizontal-label-center', '#vertical-label-center']) {
+    const host = page.locator(selector);
+    const color = await host.evaluate(node => getComputedStyle(node, '::before').backgroundColor);
+    expect(color).not.toBe('rgba(0, 0, 0, 0)');
+    await expect(host.locator('[data-vf-divider-label]')).toBeVisible();
+    await expect(host).toHaveCSS('pointer-events', 'auto');
+  }
   for (const direction of ['horizontal', 'top-to-bottom', 'bottom-to-top']) {
     const line = page.locator('#text-direction-' + direction);
     const label = line.locator('[data-vf-divider-label]');
