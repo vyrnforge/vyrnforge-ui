@@ -60,8 +60,21 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
   for (const page of [...nativeModel.foundationPages, ...nativeModel.showcasePages, ...nativeModel.apiPages]) {
     expect(routes.has(page.route), page.route + ': must have a React page or explicit unavailable state').toBe(true);
   }
+  const declaredPages = [manifest.icon, manifest.divider, manifest.list, manifest.backdrop, manifest.loading,
+    manifest.chip, manifest.badge, manifest.avatar, manifest.image, manifest.buttonGroup, manifest.toggleGroup,
+    manifest.toggle, ...manifest.fields, ...manifest.feedback, ...Object.values(manifest.typography),
+    ...Object.values(manifest.selection)];
+  for (const owner of declaredPages) {
+    for (const route of [owner.guideRoute, owner.apiRoute].filter(Boolean)) {
+      expect(routes.has(route), route).toBe(true);
+      expect(routes.get(route), route).not.toBe('unavailable');
+    }
+  }
   for (const route of ['', 'foundations/tokens/', 'foundations/themes/', 'foundations/theme-builder/',
-    'components/button/', 'api/components/button/', 'patterns/button-group/', 'icons/']) {
+    'foundations/color/', 'foundations/dark-mode/', 'foundations/right-to-left/', 'foundations/styling/',
+    'utilities/overlay/', 'utilities/motion/', 'components/button/', 'api/components/button/',
+    'components/layout/', 'api/components/layout/', 'components/side-nav/', 'api/components/side-nav/',
+    'components/pagination/', 'api/components/pagination/', 'icons/']) {
     expect(routes.has(route), route).toBe(true);
     expect(routes.get(route), route).not.toBe('unavailable');
   }
