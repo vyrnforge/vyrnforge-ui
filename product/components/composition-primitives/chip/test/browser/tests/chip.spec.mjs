@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT === 'react' ? 'react' : 'web';
 const url = '/components/chip/' + port + '.html';
@@ -22,7 +22,7 @@ test('Chip has independent native actions, readable labels and sequential focus'
     expect(bounds.width).toBeGreaterThanOrEqual(24);
     expect(bounds.height).toBeGreaterThanOrEqual(24);
   }
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('Chip preserves logical order, wrapping, themes and motion preference', async ({ page }) => {
@@ -39,14 +39,51 @@ test('Chip preserves logical order, wrapping, themes and motion preference', asy
     // The primary now covers the whole Chip; removal overlays its logical end.
     expect(remove.x + remove.width / 2).toBeLessThan(action.x + action.width / 2);
     await expect(page.locator('#long')).toContainText('available to assistive technology');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
+    const reflow = await page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      return {
+        width,
+        scroll: document.documentElement.scrollWidth,
+        overflowing: [...document.querySelectorAll('main > *')].filter(element => {
+          const rect = element.getBoundingClientRect();
+          return rect.left < -1 || rect.right > width + 1;
+        }).map(element => element.id || element.tagName),
+      };
+    });
+    expect(reflow.scroll, 'Overflowing fixture children: ' + reflow.overflowing.join(', ')).toBeLessThanOrEqual(reflow.width + 1);
+    expect(reflow.overflowing).toEqual([]);
   }
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   await expect(page.locator('#filter [data-vf-chip-selection]')).toBeVisible();
   await expect(page.locator('#filter')).toHaveCSS('transition-duration', '0s');
-  await expect(page.locator('#filter [data-vf-chip-label]')).toHaveCSS('forced-color-adjust', 'none');
-  await expect(page.locator('#filter [data-vf-chip-selection]')).toHaveCSS('forced-color-adjust', 'none');
-  await expect(page.locator('#filter [data-vf-chip-remove]')).toHaveCSS('forced-color-adjust', 'none');
+  const selected = page.locator('#filter');
+  await expect(page.locator('#filter [data-vf-chip-primary]')).toHaveAttribute('aria-pressed', 'true');
+  const paint = await selected.evaluate(el => {
+    const probe = document.createElement('span');
+    probe.style.cssText = 'color:HighlightText;background-color:Highlight;forced-color-adjust:none';
+    el.append(probe);
+    const expected = { foreground: getComputedStyle(probe).color, background: getComputedStyle(probe).backgroundColor };
+    probe.remove();
+    const root = getComputedStyle(el);
+    const label = getComputedStyle(el.querySelector('[data-vf-chip-label]'));
+    const selection = getComputedStyle(el.querySelector('[data-vf-chip-selection]'));
+    return {
+      expected,
+      foreground: label.color,
+      background: root.backgroundColor,
+      selection: selection.color,
+      supportsAdjustment: CSS.supports('forced-color-adjust', 'none'),
+    };
+  });
+  expect(paint.foreground).toBe(paint.expected.foreground);
+  expect(paint.selection).toBe(paint.expected.foreground);
+  expect(paint.background).toBe(paint.expected.background);
+  expect(paint.foreground).not.toBe(paint.background);
+  if (paint.supportsAdjustment) {
+    for (const part of ['label', 'selection', 'remove']) {
+      await expect(selected.locator('[data-vf-chip-' + part + ']')).toHaveCSS('forced-color-adjust', 'none');
+    }
+  }
   const radius = await page.locator('#long').evaluate(el => ({
     actual: getComputedStyle(el).borderTopLeftRadius,
     control: getComputedStyle(el).getPropertyValue('--vf-control-radius').trim(),
@@ -124,7 +161,7 @@ test('default removal mark has independent geometry and contrast across tones an
     await expect(page.locator('#remove-custom [data-vf-chip-default-remove]')).toHaveCount(0);
     await expect(page.locator('#remove-custom [data-vf-chip-remove]')).toHaveAttribute('data-vf-icon-only', '');
     await expect(page.getByRole('button', { name: 'Remove remove-disabled' })).toBeDisabled();
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await expectNoAxeViolations(page);
     const button = page.getByRole('button', { name: 'Remove remove-neutral-filled' });
     const circle = button.locator('[data-vf-chip-default-remove]');
     await button.hover();
@@ -141,8 +178,23 @@ test('default removal mark has independent geometry and contrast across tones an
     await page.screenshot({ path: testInfo.outputPath('chip-removal-circle-' + theme + '.png'), fullPage: true });
   }
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
-  await expect(page.locator('#filter [data-vf-chip-default-remove]')).toHaveCSS('forced-color-adjust', 'none');
-  await expect(page.locator('#filter [data-vf-chip-default-remove]')).toHaveCSS('transition-duration', '0s');
+  const mark = page.locator('#filter [data-vf-chip-default-remove]');
+  await expect(mark).toBeVisible();
+  await expect(mark).toHaveCSS('transition-duration', '0s');
+  const colors = await mark.evaluate(el => {
+    const probe = document.createElement('span');
+    probe.style.cssText = 'color:Highlight;background-color:HighlightText;forced-color-adjust:none';
+    el.parentElement.append(probe);
+    const expected = { foreground: getComputedStyle(probe).color, background: getComputedStyle(probe).backgroundColor };
+    probe.remove();
+    const css = getComputedStyle(el);
+    return { expected, foreground: css.color, background: css.backgroundColor,
+      supportsAdjustment: CSS.supports('forced-color-adjust', 'none') };
+  });
+  expect(colors.foreground).toBe(colors.expected.foreground);
+  expect(colors.background).toBe(colors.expected.background);
+  expect(colors.foreground).not.toBe(colors.background);
+  if (colors.supportsAdjustment) await expect(mark).toHaveCSS('forced-color-adjust', 'none');
   await page.screenshot({ path: testInfo.outputPath('chip-removal-circle-forced-colors.png'), fullPage: true });
 });
 
@@ -214,7 +266,8 @@ test('semantic feedback Chip tones use canonical foreground, fill and outline in
         else expect(values.outline).toBe(values.border);
       }
     }
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    // The same complete gallery has already been scanned in both themes
+    // by the removal contrast scenario. Keep the distinct semantic paint checks.
   }
   await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });
   await expect(page.locator('#remove-success-filled')).toBeVisible();
@@ -233,9 +286,12 @@ test('custom removal uses centered artwork and round feedback without changing i
     return { width: b.width, height: b.height, centerError: Math.max(Math.abs(b.x+b.width/2-i.x-i.width/2), Math.abs(b.y+b.height/2-i.y-i.height/2)), radius: paint.borderRadius, bg: paint.backgroundColor, outline: paint.outlineStyle, hostBg: getComputedStyle(el).backgroundColor, hostRadius: getComputedStyle(el).borderRadius };
   });
   for (const theme of ['light', 'dark']) {
-    await page.mouse.move(0,0);
-    await page.emulateMedia({ colorScheme: theme });
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
     await page.locator('html').evaluate((el, value) => { el.dataset.vfTheme = value; }, theme);
+    // Move to a known noninteractive fixture target and verify hover is absent.
+    await page.locator('main > h1').hover();
+    await expect.poll(() => button.evaluate(el => el.matches(':hover'))).toBe(false);
+    await expect.poll(async () => (await read()).bg).toBe('rgba(0, 0, 0, 0)');
     const idle = await read();
     expect(idle.width).toBe(idle.height);
     expect(idle.width).toBeGreaterThanOrEqual(24);
@@ -243,15 +299,20 @@ test('custom removal uses centered artwork and round feedback without changing i
     expect(idle.radius).toBe('50%');
     expect(idle.hostRadius).toBe('0px');
     await button.hover();
+    await expect.poll(() => button.evaluate(el => el.matches(':hover'))).toBe(true);
+    await expect.poll(async () => (await read()).bg).not.toBe(idle.bg);
     const hover = await read();
     expect(hover.hostBg).toBe('rgba(0, 0, 0, 0)');
     expect(hover.bg).not.toBe(idle.bg);
     await page.screenshot({ path: testInfo.outputPath('chip-custom-hover-' + theme + '.png'), fullPage: true });
     await page.mouse.down();
-    expect((await read()).bg).not.toBe(hover.bg);
+    await expect.poll(async () => (await read()).bg).not.toBe(hover.bg);
     await page.mouse.up();
-    await button.focus();
-    await page.keyboard.press('Shift+Tab');
+    // The previous enabled native removal control is a stable keyboard origin.
+    // The disabled removal between it and the custom mark must be skipped.
+    const previous = page.getByRole('button', { name: 'Remove remove-large' });
+    await previous.focus();
+    await expect(previous).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(button).toBeFocused();
     expect((await read()).outline).toBe('solid');
