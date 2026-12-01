@@ -1,6 +1,8 @@
 import { createTheme, renderThemeCss, colors, tokens } from '@vyrnforge/react';
 import { runtimeTokenDefinitions, runtimeTokenCompilation, componentThemeTokens } from '../../tooling/tokens/source.mjs';
 import { presets, modes, validSlug, validateDraft, parseDraft } from './theme-studio-model.mjs';
+import { brandRecipe, componentValueType, storageKey } from './theme-studio-recipe.mjs';
+export { contrast, storageKey } from './theme-studio-recipe.mjs';
 
 export const themeableColorRoles = Object.keys(colors).filter(role => !['primary', 'secondary', 'background'].includes(role));
 export const friendly = (role) => role === 'onAccent' ? 'accent foreground' : role.replace(/[A-Z]/g, letter => ' ' + letter.toLowerCase());
@@ -16,17 +18,6 @@ export const catalog = Object.fromEntries([
 ]);
 export const foundationEntries = Object.entries(catalog).filter(([, entry]) => !entry.color);
 
-function componentValueType(id) {
-  if (id === 'fab-font-family') return 'font-family';
-  if (/(?:^|-)font-weight$/.test(id)) return 'font-weight';
-  if (id === 'fab-shadow' || id === 'switch-thumb-shadow') return 'shadow';
-  if (/letter-spacing$/.test(id)) return 'letter-spacing';
-  if (/duration$/.test(id)) return 'duration';
-  if (/font$/.test(id)) return 'font';
-  if (/^shadow-/.test(id)) return 'shadow';
-  if (/(?:color|background|foreground|highlight)$/.test(id)) return 'paint';
-  return 'dimension';
-}
 // A source-level parity guard: the authoring UI must not drift from admitted Web tokens.
 const admitted = [...Object.keys(runtimeTokenDefinitions), ...componentThemeTokens].map(name => name.slice(5));
 if (new Set(admitted).size !== Object.keys(catalog).length || admitted.some(id => !Object.hasOwn(catalog, id))) {
@@ -45,55 +36,17 @@ function overridesFor(draft, mode) {
 
 export const themeValue = (theme, role) => theme.variables[colors[role].slice(4, -1)];
 
-function luminance(hex) {
-  const rgb = [1, 3, 5].map((at) => {
-    const x = parseInt(hex.slice(at, at + 2), 16) / 255;
-    return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-  });
-  return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
-}
-export function contrast(a, b) {
-  const x = luminance(a), y = luminance(b);
-  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-}
-function readableOn(background) {
-  return contrast('#ffffff', background) >= contrast('#0b1220', background)
-    ? '#ffffff' : '#0b1220';
-}
 export function buildTheme({ palette, shades, shade, appearance, roleEdits, radius }) {
-  const levels = Object.keys(shades);
-  const at = levels.indexOf(shade);
-  const direction = appearance === 'light' ? 1 : -1;
-  const directionFits = at + 2 * direction >= 0 && at + 2 * direction < levels.length;
-  const offset = directionFits ? direction : -direction;
-  const hover = levels[at + offset];
-  const pressed = levels[at + 2 * offset];
-  const base = {
-    accent: '{brand.' + shade + '}',
-    accentHover: '{brand.' + hover + '}',
-    accentPressed: '{brand.' + pressed + '}',
-    onAccent: readableOn(shades[shade]),
-    accentSubtle: '{brand.' + (appearance === 'light' ? '50' : '900') + '}',
-    accentSubtleHover: '{brand.' + (appearance === 'light' ? '100' : '800') + '}',
-    focus: '{brand.' + (appearance === 'light' ? '600' : '300') + '}',
-  };
+  const recipe = brandRecipe({ palette, shades, shade, appearance, radius });
+  const base = Object.fromEntries(themeableColorRoles.filter(role => Object.hasOwn(recipe.tokens, colors[role].slice(4,-1)))
+    .map(role => [role, recipe.tokens[colors[role].slice(4,-1)]]));
   const edits = Object.fromEntries(
     Object.entries(roleEdits).filter(([name]) => name.startsWith(appearance + ':'))
       .map(([name, value]) => [name.slice(appearance.length + 1), value]),
   );
-  const options = {
-    name: palette + '-' + appearance + '-studio',
-    appearance,
-    palette: { brand: shades },
-    colors: { ...base, ...edits },
-    tokens: {
-      radius: { surface: radius + 'px', control: Math.max(0, radius - 4) + 'px' },
-    },
-  };
-  return options;
+  return { name:recipe.name, appearance, palette:recipe.palette, colors:{ ...base,...edits },
+    tokens:{ radius:{ surface:recipe.tokens['--vf-radius-surface'], control:recipe.tokens['--vf-control-radius'] } } };
 }
-
-export const storageKey = 'vyrnforge.docs.theme-studio.v1';
 export function themeDefinitions(draft) {
   const preset = presets.find(p => p.id === draft.preset);
   const shades = { ...preset.shades, ...draft.paletteOverrides };

@@ -50,6 +50,7 @@ import { folderIcon } from '@vyrnforge/icons/folder';
 import { settingsIcon } from '@vyrnforge/icons/settings';
 import { Text } from '@vyrnforge/react/text';
 import { jsxText } from './playground-config.mjs';
+import { sideNavStudioModel } from './navigation-playground-model.mjs';
 
 const text = (key, label, value) => ({ kind: 'text', key, label, default: value });
 const bool = (key, label) => ({ kind: 'boolean', key, label, default: false });
@@ -1462,18 +1463,7 @@ function SideNavPreview({ config, update }) {
 }
 
 export const sideNavPlayground = {
-  studio: true,
-  sections: [{ label: 'Appearance', keys: ['variant','size','layout','orientation','artwork','collapsed'] }, { label: 'Navigation', keys: ['current'] }],
-  presets: [{ label: 'Collapsed rail', values: { collapsed: true } }, { label: 'Horizontal navigation', values: { orientation: 'horizontal' } }, { label: 'Bottom navigation', values: { layout: 'bottom' } }],
-  fields: [
-    choice('variant', 'Variant', 'subtle', ['subtle', 'filled', 'outlined', 'minimal']),
-    choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
-    choice('layout', 'Layout', 'standard', ['standard', 'bottom']),
-    { ...choice('orientation', 'Orientation', 'vertical', ['vertical', 'horizontal']), available: config => config.layout !== 'bottom', hideWhenUnavailable: true },
-    choice('current', 'Current destination', 'overview', ['overview', 'projects', 'settings']),
-    { ...bool('artwork', 'Leading icons'), default: true },
-    { ...bool('collapsed', 'Collapsed rail'), available: config => config.layout !== 'bottom' && config.artwork && config.orientation === 'vertical', hideWhenUnavailable: true },
-  ],
+  ...sideNavStudioModel,
   Preview: SideNavPreview,
   source(config) {
     const imports = [importLine('SideNav, SideNavList, SideNavItem, SideNavLink', 'side-nav')];

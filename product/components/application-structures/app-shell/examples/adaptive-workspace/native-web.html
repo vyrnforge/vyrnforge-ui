@@ -106,6 +106,41 @@
   flex: 1;
   min-inline-size: 0;
 }
+
+/* Optional layout regions and Studio-specific canvas use the same workspace. */
+[data-adaptive-shell] [data-adaptive-header] { grid-row: 1; }
+[data-adaptive-shell] [data-adaptive-body] { grid-row: 2; }
+[data-adaptive-shell] [data-adaptive-footer] { grid-row: 3; }
+[data-adaptive-shell][data-adaptive-mode="drawer"] [data-adaptive-body],
+[data-adaptive-shell][data-adaptive-mode="none"] [data-adaptive-body] {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-adaptive-shell][data-workspace-rail-side="end"]:is([data-adaptive-mode="expanded"],[data-adaptive-mode="compact"]) [data-adaptive-body] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--vf-app-shell-navigation-inline-size));
+}
+[data-adaptive-shell][data-workspace-rail-side="end"]:is([data-adaptive-mode="expanded"],[data-adaptive-mode="compact"]) [data-adaptive-rail] {
+  grid-column: 2;
+  grid-row: 1;
+  border-inline-end: 0;
+  border-inline-start: 1px solid var(--vf-color-border);
+}
+[data-adaptive-shell][data-workspace-rail-side="end"]:is([data-adaptive-mode="expanded"],[data-adaptive-mode="compact"]) [data-vf-app-shell-main] {
+  grid-column: 1;
+  grid-row: 1;
+}
+[data-adaptive-shell][data-workspace-embedded] {
+  min-block-size: 20rem;
+  block-size: 34rem;
+}
+[data-adaptive-shell][data-workspace-flow],
+[data-adaptive-shell][data-adaptive-reflow] {
+  block-size: auto;
+}
+[data-adaptive-shell][data-workspace-flow] [data-adaptive-body] {
+  overflow: visible;
+  overscroll-behavior: auto;
+}
+[data-adaptive-shell] [data-adaptive-more] { max-inline-size: 100%; }
 </style>
 <div id="adaptive-workspace" data-vf-app-shell data-adaptive-shell>
   <header data-vf-app-shell-header data-adaptive-header>
@@ -202,7 +237,28 @@
 </div>
 <script type="module">
   // One authored list is the source; the modal copy is unreachable when closed.
+  const workspaceDefaults = {
+    "navigation": "adaptive",
+    "railSide": "start",
+    "header": true,
+    "headerLabel": "Workspace",
+    "footer": true,
+    "footerLabel": "Workspace status · Drafts remain in this example.",
+    "scroll": "bounded",
+    "railWidth": "14rem",
+    "gap": "1rem",
+    "gutter": "1rem",
+    "contentWidth": "100%",
+    "mobileBelow": 38,
+    "expandedFrom": 56
+  };
+  let options = workspaceDefaults;
   const root = document.getElementById('adaptive-workspace');
+  const header = root.querySelector('[data-adaptive-header]');
+  const headerLabel = root.querySelector('[data-adaptive-header-copy] strong');
+  const footer = root.querySelector('[data-adaptive-footer]');
+  const footerStatus = root.querySelector('[data-adaptive-status]');
+  const main = root.querySelector('[data-vf-app-shell-main]');
   const nav = root.querySelector('[data-adaptive-nav]');
   const rail = root.querySelector('[data-adaptive-rail]');
   const bottom = root.querySelector('[data-adaptive-bottom]');
@@ -244,11 +300,21 @@
   function syncSize() {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const width = root.clientWidth;
-    const next = width < 38 * rem ? 'mobile' : width < 56 * rem ? 'compact' : 'expanded';
+    const adaptive = width < options.mobileBelow * rem ? 'mobile' : width < options.expandedFrom * rem ? 'compact' : 'expanded';
+    const next = options.navigation === 'none' ? 'none' :
+      options.navigation === 'drawer' ? 'drawer' :
+      options.navigation === 'bottom' ? 'mobile' :
+      adaptive === 'mobile' ? 'mobile' :
+      options.navigation === 'compact' ? 'compact' :
+      options.navigation === 'rail' ? 'expanded' : adaptive;
     const reflow = width < 14 * rem ? 'narrow' : window.innerHeight < 26 * rem ? 'short' : '';
-    if (reflow) root.dataset.adaptiveReflow = reflow;
-    else root.removeAttribute('data-adaptive-reflow');
-    if (next === mode) return;
+    if (reflow && root.dataset.adaptiveReflow !== reflow) root.dataset.adaptiveReflow = reflow;
+    else if (!reflow && root.hasAttribute('data-adaptive-reflow')) root.removeAttribute('data-adaptive-reflow');
+    if (next === mode) {
+      footer.hidden = !options.footer && mode !== 'mobile';
+      root.style.setProperty('--vf-app-shell-navigation-inline-size', mode === 'compact' ? '4rem' : options.railWidth);
+      return;
+    }
     const active = document.activeElement;
     const fromDrawer = drawer.open;
     const destination = active?.closest('[data-adaptive-destination]')?.dataset.adaptiveDestination;
@@ -256,8 +322,11 @@
     mode = next;
     root.dataset.adaptiveMode = mode;
     const mobile = mode === 'mobile';
-    rail.hidden = mobile;
-    more.hidden = !mobile;
+    const hasDrawer = mobile || mode === 'drawer';
+    rail.hidden = mobile || mode === 'drawer' || mode === 'none';
+    more.hidden = !hasDrawer;
+    footer.hidden = !options.footer && !mobile;
+    root.style.setProperty('--vf-app-shell-navigation-inline-size', mode === 'compact' ? '4rem' : options.railWidth);
     if (mobile) bottom.append(nav);
     else rail.append(nav);
     if (mobile) nav.setAttribute('data-vf-layout', 'bottom');
@@ -266,16 +335,40 @@
     else nav.removeAttribute('data-vf-collapsed');
     for (const item of nav.querySelectorAll('[data-adaptive-secondary]')) item.hidden = mobile;
     focusLabel.hidden = true;
-    if (fromDrawer && !mobile) {
+    if (fromDrawer && !hasDrawer) {
       afterClose = () => recover(destination || current);
       drawer.close();
     } else if (needsRecovery && !fromDrawer) recover(destination || current);
+  }
+  function applyOptions(nextOptions) {
+    options = nextOptions;
+    const focused = document.activeElement;
+    const wasMore = focused === more;
+    root.dataset.workspaceRailSide = options.railSide;
+    root.toggleAttribute('data-workspace-flow', options.scroll === 'flow');
+    drawer.setAttribute('data-vf-placement', options.railSide);
+    root.style.setProperty('--vf-app-shell-gap', options.gap);
+    root.style.setProperty('--vf-app-shell-gutter', options.gutter);
+    root.style.setProperty('--vf-app-shell-block-padding', options.gutter);
+    root.style.setProperty('--vf-app-shell-max-inline-size', options.contentWidth);
+    headerLabel.textContent = options.headerLabel || 'Workspace';
+    footerStatus.textContent = options.footerLabel;
+    footerStatus.hidden = !options.footer;
+    if (options.header) {
+      header.append(more);
+      header.querySelector('[data-adaptive-header-copy]').append(focusLabel);
+    } else {
+      main.prepend(more, focusLabel);
+    }
+    header.hidden = !options.header;
+    syncSize();
+    if (wasMore && !more.hidden && document.activeElement !== more) more.focus({ preventScroll: true });
   }
   function navigate(event) {
     const link = event.target.closest('[data-adaptive-destination]');
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (location.hash !== link.hash) history.pushState({}, '', link.href);
+    if (!root.hasAttribute('data-workspace-embedded') && location.hash !== link.hash) history.pushState({}, '', link.href);
     select(link.dataset.adaptiveDestination);
     if (drawer.open) {
       afterClose = focusPanel;
@@ -318,14 +411,23 @@
   window.addEventListener('popstate', readRoute);
   window.addEventListener('hashchange', readRoute);
   select(routeFromHash() ?? 'home');
-  syncSize();
-  const observer = new ResizeObserver(syncSize);
+  applyOptions(workspaceDefaults);
+  let frame = 0;
+  const scheduleSize = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      syncSize();
+    });
+  };
+  const observer = new ResizeObserver(scheduleSize);
   observer.observe(root);
-  window.addEventListener('resize', syncSize);
+  window.addEventListener('resize', scheduleSize);
   window.addEventListener('pagehide', event => {
     if (!event.persisted) {
       observer.disconnect();
-      window.removeEventListener('resize', syncSize);
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener('resize', scheduleSize);
     }
   });
 </script>

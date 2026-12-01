@@ -2050,3 +2050,10 @@
     overflow: auto;
   }
 }
+
+@layer vfdocs {
+  /* The Native renderer shares the workbench; only its isolated document needs frame geometry. */
+  .vf-docs-native-studio-frame { display:block; inline-size:100%; block-size:20rem; padding:0; }
+  [data-native-navigation-studio="app-shell"] .vf-docs-native-studio-frame { block-size:36rem; }
+  [data-native-navigation-studio] [hidden] { display:none !important; }
+}
