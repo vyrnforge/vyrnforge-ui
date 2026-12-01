@@ -30,6 +30,9 @@ function emitGithubOutputs(plan, outputPath) {
     `browser_ports=${JSON.stringify(plan.browserPorts)}`,
     `browser_scopes=${JSON.stringify(browserMatrix)}`,
     `docs_required=${plan.selectors.docsRequired}`,
+    `docs_browser_required=${plan.selectors.docsBrowserRequired}`,
+    `docs_browser_files=${JSON.stringify(plan.docsBrowserFiles)}`,
+    `docs_deploy_required=${plan.selectors.docsDeployRequired}`,
     `release_required=${plan.selectors.releaseRequired}`,
     `repository_wide=${plan.repositoryWide}`,
     `composite_formatting_required=${plan.selectors.compositeFormattingRequired}`,
@@ -41,6 +44,8 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const mode = arg('--mode') ?? 'local';
   if (!modes.has(mode)) throw new Error(`Unsupported --mode ${mode}`);
   const filesArg = arg('--files');
+  const forceBroad = hasArg('--force-broad');
+  if (forceBroad && mode !== 'main') throw new Error('--force-broad is reserved for main baseline recovery');
   let paths;
   if (filesArg !== undefined) {
     paths = filesArg.split(',').map((value) => value.trim()).filter(Boolean);
@@ -52,7 +57,9 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     paths = changedPathsFromGit(arg('--base'), arg('--head'));
   }
 
-  const plan = createSemanticImpact(paths, { mode });
+  const plan = createSemanticImpact(paths, { mode, forceBroad });
+  plan.baseRevision = forceBroad ? null : arg('--base') ?? null;
+  plan.headRevision = arg('--head') ?? null;
   const serialized = `${JSON.stringify(plan, null, 2)}\n`;
   const output = arg('--output');
   if (output) writeFileSync(output, serialized);

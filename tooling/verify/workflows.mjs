@@ -81,7 +81,10 @@ requireText(sources.main, 'push:', 'Main validation must run on push');
 requireText(sources.main, 'branches: [main]', 'Main validation must target the main branch');
 requireText(sources.main, 'uses: ./.github/workflows/_targeted-validation.yml', 'Main validation must delegate shared execution to the reusable targeted workflow');
 requireText(sources.main, 'mode: main', 'Main validation must request impact-scoped main mode');
-requireText(sources.main, 'github.event.before', 'Main validation must provide the merged-change base SHA');
+requireText(sources.main, 'node tooling/impact/main-baseline.mjs', 'Main must resolve an actually successful ancestor');
+requireText(sources.main, 'needs.baseline.outputs.base_sha', 'Main must use the last successful ancestor, not the previous push');
+requireText(sources.main, 'force_broad:', 'Missing main evidence must recover through broad validation');
+forbidText(sources.main, 'base_sha: ${{ github.event.before }}', 'A canceled or failed push must not become the validation baseline');
 requireText(sources.main, 'github.sha', 'Main validation must tie evidence to the validated commit');
 requireText(sources.main, 'main-gate:', 'Main validation must preserve the main-gate identity');
 
@@ -92,6 +95,9 @@ requireText(sources.targeted, 'components:', 'targeted validation must isolate c
 requireText(sources.targeted, "needs.plan.outputs.components_required == 'true'", 'component execution must require a semantic impact selector');
 requireText(sources.targeted, 'pages:', 'targeted validation must have a distinct Reference Pages lane');
 requireText(sources.targeted, "needs.plan.outputs.docs_required == 'true'", 'Pages execution must require a docs impact selector');
+requireText(sources.targeted, "needs.plan.outputs.docs_browser_required == 'true'", 'Documentation browser execution must follow selected evidence');
+requireText(sources.targeted, 'VF_DOCS_BROWSER_FILES: ${{ needs.plan.outputs.docs_browser_files }}', 'Documentation runner must consume the planned test-file scope');
+requireText(sources.targeted, "needs.plan.outputs.docs_deploy_required == 'true'", 'Test-only docs changes must not produce a deployment artifact');
 requireText(sources.targeted, 'pnpm exec nx run docs:lint && pnpm exec nx run docs:test', 'Pages lane must run documentation-owned lint/unit checks');
 requireText(sources.targeted, "needs.plan.outputs.composite_formatting_required == 'true'", 'composite formatting must follow its semantic owner');
 requireText(sources.targeted, 'pnpm format:l5:check', 'selected composite-widget formatting must be checked');

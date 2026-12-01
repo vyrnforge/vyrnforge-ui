@@ -50,8 +50,9 @@ export function createSemanticImpact(paths, options = {}) {
   };
   addReason(state.reasons, 'evidence:architecture', 'repository invariants are always part of validation');
 
-  if (broadModes.has(mode)) {
-    broaden(state, discovery, `${mode} is an explicit broad safety-net tier`);
+  if (options.forceBroad && mode !== 'main') throw new Error('Forced broad recovery requires main mode');
+  if (broadModes.has(mode) || options.forceBroad) {
+    broaden(state, discovery, options.forceBroad ? 'No trustworthy successful main ancestor; broad recovery is required' : `${mode} is an explicit broad safety-net tier`);
     selectReferencedPatternEvidence(state, discovery, paths);
     return finishImpact(paths, mode, discovery, state);
   }
@@ -318,6 +319,14 @@ function classifyPackageFallback(state, discovery, packageName, filePath) {
 }
 
 function finishImpact(paths, mode, discovery, state) {
+  // Narrow only isolated test files. Mixed changes, configuration, helpers and
+  // all source changes retain complete documentation browser evidence.
+  const docsBrowserSpec = /^apps\/docs\/test\/browser\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/;
+  const docsSourceTest = /^apps\/docs\/test\/source\/(?:[\w-]+\/)*[\w.-]+\.test\.mjs$/;
+  const docsTestOnly = !state.repositoryWide && paths.length > 0 && paths.every((file) =>
+    docsBrowserSpec.test(file) || docsSourceTest.test(file));
+  const docsBrowserFiles = docsTestOnly ? [...new Set(paths.filter((file) => docsBrowserSpec.test(file)))].sort() : null;
+  const docsRequired = state.evidence.has('docs');
   const semanticEvidence = ordered(state.evidence, evidenceOrder);
   const browserPorts = ordered(state.browserPorts, preferredPortOrder);
   const browserScopes = browserPorts.map((port) => ({
@@ -338,6 +347,7 @@ function finishImpact(paths, mode, discovery, state) {
     ownedUnits: [...state.ownedUnits].sort(),
     browserPorts,
     browserScopes,
+    docsBrowserFiles,
     packageArtifactPackages,
     unknownPaths: [...state.unknownPaths].sort(),
     repositoryWide: state.repositoryWide,
@@ -358,7 +368,9 @@ function finishImpact(paths, mode, discovery, state) {
         || state.evidence.has('package-artifacts'),
       packageArtifactsRequired: state.evidence.has('package-artifacts'),
       browserRequired: state.evidence.has('browser') || state.evidence.has('visual'),
-      docsRequired: state.evidence.has('docs'),
+      docsRequired,
+      docsBrowserRequired: docsRequired && (docsBrowserFiles === null || docsBrowserFiles.length > 0),
+      docsDeployRequired: docsRequired && !docsTestOnly,
       releaseRequired: state.evidence.has('release'),
       // Keep the existing formatting policy, but do not scan all composite
       // widgets for changes that cannot affect their authored source.

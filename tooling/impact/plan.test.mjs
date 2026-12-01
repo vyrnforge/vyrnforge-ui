@@ -358,3 +358,38 @@ test('retention tests run only for owned maintenance changes or broad assurance'
     assert.equal(createSemanticImpact([], { mode }).selectors.retentionRequired, true, mode);
   }
 });
+
+
+test('isolated documentation test edits select only their actual browser evidence and no deployment', () => {
+  const source = 'apps/docs/test/source/react-guide-policy.test.mjs';
+  const browser = 'apps/docs/test/browser/component-playground.spec.mjs';
+  const second = 'apps/docs/test/browser/native-docs.spec.mjs';
+  const sourceOnly = createSemanticImpact([source]);
+  assert.equal(sourceOnly.selectors.docsRequired, true);
+  assert.equal(sourceOnly.selectors.docsBrowserRequired, false);
+  assert.equal(sourceOnly.selectors.docsDeployRequired, false);
+  assert.deepEqual(sourceOnly.docsBrowserFiles, []);
+  const tests = createSemanticImpact([source, second, browser, browser]);
+  assert.equal(tests.selectors.docsBrowserRequired, true);
+  assert.equal(tests.selectors.docsDeployRequired, false);
+  assert.deepEqual(tests.docsBrowserFiles, [browser, second]);
+  for (const other of ['apps/docs/native.css', 'apps/docs/test/browser/shared-helper.mjs', 'apps/docs/playwright.config.mjs', 'product/components/interactive-controls/button/react/index.ts', 'unclassified/new.txt']) {
+    const plan = createSemanticImpact([browser, other]);
+    assert.equal(plan.docsBrowserFiles, null, other);
+    assert.equal(plan.selectors.docsBrowserRequired, true, other);
+    assert.equal(plan.selectors.docsDeployRequired, true, other);
+  }
+});
+
+test('main baseline recovery always requires broad evidence including full docs browser coverage', () => {
+  const plan = createSemanticImpact([], { mode: 'main', forceBroad: true });
+  assert.equal(plan.repositoryWide, true);
+  assert.equal(plan.selectors.componentsRequired, true);
+  assert.equal(plan.selectors.docsBrowserRequired, true);
+  assert.equal(plan.selectors.docsDeployRequired, true);
+  assert.equal(plan.docsBrowserFiles, null);
+  assert.equal(plan.selectors.packageArtifactsRequired, true);
+  assert.equal(plan.selectors.browserRequired, true);
+  assert.equal(plan.selectors.releaseRequired, true);
+  assert.throws(() => createSemanticImpact([], { mode: 'pr', forceBroad: true }));
+});

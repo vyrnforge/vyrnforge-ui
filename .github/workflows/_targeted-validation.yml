@@ -11,6 +11,11 @@ on:
         description: Base revision for changed-path analysis
         required: true
         type: string
+      force_broad:
+        description: Main has no trustworthy successful ancestor; run broad assurance
+        required: false
+        default: false
+        type: boolean
       head_sha:
         description: Exact revision being validated
         required: true
@@ -46,6 +51,9 @@ jobs:
       browser_ports: ${{ steps.plan.outputs.browser_ports }}
       browser_scopes: ${{ steps.plan.outputs.browser_scopes }}
       docs_required: ${{ steps.plan.outputs.docs_required }}
+      docs_browser_required: ${{ steps.plan.outputs.docs_browser_required }}
+      docs_browser_files: ${{ steps.plan.outputs.docs_browser_files }}
+      docs_deploy_required: ${{ steps.plan.outputs.docs_deploy_required }}
       release_required: ${{ steps.plan.outputs.release_required }}
       repository_wide: ${{ steps.plan.outputs.repository_wide }}
       composite_formatting_required: ${{ steps.plan.outputs.composite_formatting_required }}
@@ -62,9 +70,12 @@ jobs:
         env:
           BASE_SHA: ${{ inputs.base_sha }}
           HEAD_SHA: ${{ inputs.head_sha }}
+          FORCE_BROAD: ${{ inputs.force_broad }}
         run: |
           mkdir -p test-results
-          node tooling/impact/plan.mjs --mode "${{ inputs.mode }}" --base "$BASE_SHA" --head "$HEAD_SHA" --output test-results/semantic-impact.json --github-output "$GITHUB_OUTPUT"
+          args=()
+          if [ "$FORCE_BROAD" = true ]; then args+=(--force-broad); fi
+          node tooling/impact/plan.mjs --mode "${{ inputs.mode }}" --base "$BASE_SHA" --head "$HEAD_SHA" "${args[@]}" --output test-results/semantic-impact.json --github-output "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -195,10 +206,13 @@ jobs:
       - name: Verify framework documentation source preflight
         if: needs.plan.outputs.repository_wide != 'true'
         run: pnpm exec vitest run --project repository-tooling tooling/docs/framework-documentation.test.mjs
-      - name: Run documentation browser evidence
+      - name: Run selected documentation browser evidence
+        if: needs.plan.outputs.docs_browser_required == 'true'
+        env:
+          VF_DOCS_BROWSER_FILES: ${{ needs.plan.outputs.docs_browser_files }}
         run: node apps/docs/run-browser.mjs chromium
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: always()
+        if: always() && needs.plan.outputs.docs_browser_required == 'true'
         with:
           name: docs-browser-${{ inputs.artifact_suffix }}
           path: |
@@ -207,7 +221,7 @@ jobs:
           if-no-files-found: warn
           retention-days: ${{ inputs.retention_days }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: inputs.upload_docs_artifact
+        if: inputs.upload_docs_artifact && needs.plan.outputs.docs_deploy_required == 'true'
         with:
           name: vyrnforge-docs-next-${{ inputs.head_sha }}
           path: dist/docs
