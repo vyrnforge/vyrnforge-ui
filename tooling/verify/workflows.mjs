@@ -118,6 +118,9 @@ forbidText(sources.targeted, 'pnpm lint:l5', 'product lint must run through Nx, 
 requireText(sources.targeted, 'nx run-many -t lint,typecheck,test,build --exclude=docs', 'repository-wide impact must execute broad non-Pages validation');
 requireText(sources.targeted, "needs.plan.outputs.repository_wide == 'true'", 'repository-wide evidence must not degrade to Nx affected');
 requireText(sources.targeted, 'nx affected -t lint,typecheck,test,build --exclude=docs', 'component affected execution must exclude the Pages application');
+requireText(sources.targeted, "needs.plan.outputs.component_lint_only == 'true'", 'browser-spec-only lint must follow its explicit impact selector');
+requireText(sources.targeted, "needs.plan.outputs.component_lint_only != 'true'", 'generic component tasks must not duplicate browser-spec-only execution');
+requireText(sources.targeted, 'nx affected -t lint --exclude=docs', 'browser-spec-only changes retain product lint');
 requireText(sources.targeted, 'VF_RESULT_REPOSITORY:', 'shared repository evidence must have an independent status');
 requireText(sources.targeted, 'VF_RESULT_COMPONENTS:', 'component evidence must have an independent status');
 requireText(sources.targeted, 'pnpm verify:package-contracts', 'repository contracts must enforce private package/public-entrypoint invariants');
