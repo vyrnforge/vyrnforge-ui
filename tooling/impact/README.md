@@ -43,6 +43,8 @@ Targeted CI serializes component-aware browser scopes for the selected port lane
 
 When `VF_COMPONENTS` is unset, browser execution remains broad. Scheduled/release validation intentionally uses that behavior.
 
+The two repository-private native-control browser registration modules (spec registration and fixture preparation) are eligible for the same lint-plus-browser path as isolated browser specs. Their direct source references must resolve to discovered component browser owners and the expected registration boundary. Missing, unexpected or failed discovery retains broad validation. This is a bounded static registration convention, not a general import graph: SSR, shared contracts, adapters and unknown support paths remain conservative. Mixed runtime or configuration changes retain their independent validation.
+
 ## Package scopes
 
 Targeted packed-package validation receives `VF_PACKAGE_SCOPE` from the semantic plan. `tooling/verify/package-artifacts.mjs` derives the selected package's internal dependency closure from the canonical package model, builds/packs that closure, and executes package/API/publint/ATTW/installed-consumer evidence. Scheduled/release omit the scope and continue to validate the full public package set.
