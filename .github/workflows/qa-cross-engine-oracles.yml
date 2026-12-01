@@ -1,0 +1,52 @@
+name: QA-only cross-engine oracle validation
+
+on:
+  push:
+    branches: [qa/quality-engineering-placement-1657]
+    paths:
+      - '.github/workflows/qa-cross-engine-oracles.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-cross-engine-oracles-1657
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      browser_scopes: ${{ steps.impact.outputs.browser_scopes }}
+      browser_required: ${{ steps.impact.outputs.browser_required }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Select changed owner browser evidence, excluding QA-only workflow
+        id: impact
+        run: |
+          mkdir -p test-results
+          node tooling/impact/plan.mjs --mode pr --base ae7a004e1a7efcdcc03a8841eaddc51e58002d02 --head 3c20c7dfee425bbafe19af5bafb798a8e9b59837 --output test-results/semantic-impact.json --github-output "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: semantic-impact-qa-1657
+          path: test-results/semantic-impact.json
+          if-no-files-found: error
+          retention-days: 7
+  browser-matrix:
+    needs: plan
+    if: needs.plan.outputs.browser_required == 'true'
+    uses: ./.github/workflows/_browser-validation.yml
+    with:
+      scopes_json: ${{ needs.plan.outputs.browser_scopes }}
+      revision: ${{ github.sha }}
+      browser_profile: cross
+      browsers: chromium firefox webkit
+      artifact_suffix: qa-1657
+      retention_days: 7
