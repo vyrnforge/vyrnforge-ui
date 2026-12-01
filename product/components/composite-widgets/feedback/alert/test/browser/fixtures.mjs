@@ -10,7 +10,7 @@ export const browserFixture = {
     await mkdir(outDir, { recursive: true });
     await build({
       stdin: {
-        contents: '@import "@vyrnforge/web/styles/alert.css";',
+        contents: '@import "@vyrnforge/web/styles/alert.css";\n@import "@vyrnforge/web/styles/button.css";',
         loader: 'css',
         resolveDir: process.cwd(),
       },
@@ -18,11 +18,12 @@ export const browserFixture = {
       outfile: path.join(outDir, 'fixture.css'),
     });
     let body =
-      '<div data-vf-feedback data-vf-feedback-severity="critical" data-vf-alert data-vf-alert-variant="subtle" id="static"><div data-vf-alert-message>Service unavailable</div></div><div data-vf-feedback data-vf-feedback-severity="success" data-vf-alert data-vf-alert-variant="outlined" id="dynamic"><div data-vf-alert-message role="status">Saved</div><div data-vf-alert-actions><button type="button">Details</button></div></div>';
+      '<div data-vf-feedback data-vf-feedback-severity="critical" data-vf-alert data-vf-alert-variant="subtle" id="static"><div data-vf-alert-message>Service unavailable</div></div><div data-vf-feedback data-vf-feedback-severity="success" data-vf-alert data-vf-alert-variant="outlined" id="dynamic"><div data-vf-alert-message role="status">Saved</div><div data-vf-alert-actions><button type="button" data-vf-button data-vf-variant="secondary">Details</button></div></div>';
     if (port === 'react') {
       const { createElement: h } = await import('react');
       const { renderToStaticMarkup } = await import('react-dom/server');
       const { Alert } = await import('@vyrnforge/react/alert');
+      const { Button } = await import('@vyrnforge/react/button');
       body = renderToStaticMarkup(
         h(
           'div',
@@ -35,7 +36,7 @@ export const browserFixture = {
               severity: 'success',
               variant: 'outlined',
               announcement: 'polite',
-              actions: h('button', { type: 'button' }, 'Details'),
+              actions: h(Button, { type: 'button', variant: 'secondary' }, 'Details'),
             },
             'Saved',
           ),

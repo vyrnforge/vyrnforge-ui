@@ -132,10 +132,13 @@ test('compact Input preserves width and access at 320px with 200% text', async (
 
 
 test('Input keeps disabled presentation authoritative when application invalid state remains', async ({ page }) => {
+  // Compare settled disabled paint, not an intermediate theme/media transition.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`/components/input/${port}.html`);
   const disabled = page.locator('#disabled');
   for (const forcedColors of ['none', 'active']) {
-    await page.emulateMedia({ forcedColors });
+    await page.emulateMedia({ forcedColors, reducedMotion: 'reduce' });
+    await expect.poll(() => page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(forcedColors === 'active');
     const before = await disabled.evaluate((node) => getComputedStyle(node).borderColor);
     await disabled.evaluate((node) => node.setAttribute('aria-invalid', 'true'));
     await expect(disabled).toBeDisabled();

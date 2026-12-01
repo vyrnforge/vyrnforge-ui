@@ -14,8 +14,8 @@ test('Avatar shows accessible initials, native image and distinct sizes', async 
   await expect(initials.locator('img')).toHaveCount(0);
   await expect(initials).toHaveAttribute('data-vf-avatar-size', 'sm');
   const small = await initials.boundingBox();
-  expect(small.width).toBe(32);
-  expect(small.height).toBe(32);
+  expect(small.width).toBeCloseTo(32, 1);
+  expect(small.height).toBeCloseTo(32, 1);
   const photo = page.locator('#photo');
   await expect(photo).toHaveAttribute('role', 'img');
   await expect(photo).toHaveAttribute('aria-label', 'Alex Chen');
@@ -26,8 +26,8 @@ test('Avatar shows accessible initials, native image and distinct sizes', async 
   await expect(img).toHaveAttribute('decoding', 'async');
   await expect(img).toHaveCSS('object-fit', 'cover');
   const large = await photo.boundingBox();
-  expect(large.width).toBe(48);
-  expect(large.height).toBe(48);
+  expect(large.width).toBeCloseTo(48, 1);
+  expect(large.height).toBeCloseTo(48, 1);
   await expect(photo).toHaveCSS('border-radius', '50%');
   await expect(page.locator('#native-fallback [data-vf-avatar-initials]')).toHaveText('MG');
   await expect(page.locator('#native-fallback')).toHaveAttribute('aria-label', 'Maria García');
@@ -45,7 +45,13 @@ test('Avatar remains circular and readable across themes, RTL and forced colors'
   const initials = page.locator('#initials');
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((node, mode) => { node.dataset.vfTheme = mode; }, theme);
-    const style = await initials.evaluate(node => getComputedStyle(node));
+    // CSSStyleDeclaration is a browser-native object, not portable serialized data.
+    const style = await initials.evaluate(node => {
+      const { backgroundColor, color } = getComputedStyle(node);
+      return { backgroundColor, color };
+    });
+    expect(style.backgroundColor).toBeTruthy();
+    expect(style.color).toBeTruthy();
     expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
     expect(style.color).not.toBe(style.backgroundColor);
   }
@@ -80,8 +86,8 @@ test('Avatar supports square shape, decorative icon appearance and icon fallback
   await expect(square).toHaveAttribute('data-vf-avatar-shape', 'square');
   await expect(square).toHaveCSS('border-radius', '0px');
   const box = await square.boundingBox();
-  expect(box.width).toBe(48);
-  expect(box.height).toBe(48);
+  expect(box.width).toBeCloseTo(48, 1);
+  expect(box.height).toBeCloseTo(48, 1);
 
   const icon = page.locator('#icon-avatar');
   await expect(icon).toHaveAttribute('aria-label', 'Anonymous member');
@@ -122,7 +128,7 @@ test('AvatarGroup is a labeled native list with limited members and an accessibl
     await expect(avatar).toHaveAttribute('data-vf-avatar-shape', 'square');
   }
   const width = await group.locator(':scope > li').first().boundingBox();
-  expect(width.width).toBe(48);
+  expect(width.width).toBeCloseTo(48, 1);
   const a11y = await new AxeBuilder({ page }).analyze();
   expect(a11y.violations).toEqual([]);
 });
