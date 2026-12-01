@@ -141,7 +141,25 @@ test('React Loading projects native progress, decorative hooks and shared motion
   await expect(page.locator('#react-custom svg')).toHaveCount(1);
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
   await expect(page.locator('#react-spinner')).toHaveCSS('animation-name', 'none');
-  await expect(page.locator('#react-dots')).toHaveCSS('forced-color-adjust', 'none');
+  const dots = page.locator('#react-dots');
+  await expect(dots).toBeVisible();
+  // The CSSOM property is not implemented in every engine. Verify the actual
+  // system foreground and decorative paint in addition to supported CSSOM.
+  const paint = await dots.evaluate(element => {
+    const probe = document.createElement('span');
+    probe.style.color = 'CanvasText';
+    document.body.append(probe);
+    const systemText = getComputedStyle(probe).color;
+    const style = getComputedStyle(element);
+    const result = { systemText, color: style.color, image: style.backgroundImage,
+      supportsAdjustment: CSS.supports('forced-color-adjust', 'none'),
+      adjustment: style.getPropertyValue('forced-color-adjust').trim() };
+    probe.remove();
+    return result;
+  });
+  expect(paint.color).toBe(paint.systemText);
+  expect(paint.image).not.toBe('none');
+  if (paint.supportsAdjustment) expect(paint.adjustment).toBe('none');
   await expect(progress).toBeVisible();
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
