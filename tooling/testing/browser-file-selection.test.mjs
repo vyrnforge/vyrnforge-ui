@@ -23,7 +23,7 @@ test('isolated existing browser specs retain fixture owners and narrow actual fi
 });
 
 test('missing/deleted spec, mixed fixture/contract/source/helper, unknown owner and broad plans retain full selected suites', () => {
-  for (const paths of [[root + 'deleted.react.spec.mjs'], [privacy, root + 'deleted.spec.mjs'], [privacy, 'product/components/application-structures/app-shell/test/browser/fixtures.mjs'], [privacy, 'product/_test-support/native-controls/native-control-browser-tests.mjs'], [privacy, 'unknown/file']]) {
+  for (const paths of [[root + 'deleted.react.spec.mjs'], [privacy, root + 'deleted.spec.mjs'], [privacy, 'product/components/application-structures/app-shell/test/browser/fixtures.mjs'], [privacy, 'product/_test-support/native-controls/native-control-ssr.mjs'], [privacy, 'unknown/file']]) {
     assert.equal(createSemanticImpact(paths).browserSpecFiles, null);
   }
   for (const options of [{ mode: 'scheduled' }, { mode: 'release' }, { mode: 'main', forceBroad: true }]) {
