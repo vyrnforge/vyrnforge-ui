@@ -144,7 +144,6 @@ test('filled and underlined variants have distinct surfaces and insets', async (
     await expect(underlined).toHaveCSS('padding-inline-start', '4px');
     await expect(shell(underlined)).toHaveCSS('border-top-left-radius', '0px');
     await expect(shell(filled)).not.toHaveCSS('border-top-left-radius', '0px');
-
   }
 });
 
