@@ -93,14 +93,15 @@ function buttonProps(config) {
   return { type: 'button', variant: config.variant, size: config.size, disabled: config.disabled, loading: config.loading,
     ...(config.artwork === 'icon only' ? { iconOnly: true, 'aria-label': label(config, 'Save changes') } : {}) };
 }
-function ButtonPreview({ config }) {
+function ButtonPreview({ config, report }) {
   const [count, setCount] = useState(0);
+  const activate = () => { setCount(n => n + 1); report?.('onClick', { presentation: config.presentation }); };
   if (config.presentation === 'fab') {
     const name = label(config, 'Save bookmark');
     const action = h(Fab, { size: config.size, variant: config.fabVariant,
       shape: config.shape, tone: config.tone, extended: config.extended, loading: config.loading,
       disabled: config.disabled, 'aria-label': config.extended ? undefined : name,
-      onClick: () => setCount(n => n + 1) },
+      onClick: activate },
       config.trailing && config.extended ? name : null, h(Icon, { icon: bookmarkIcon }),
       !config.trailing && config.extended ? name : null);
     return h(Flow, { gap: 'sm', align: 'center', style: { inlineSize: '100%', minInlineSize: 0 } },
@@ -109,12 +110,19 @@ function ButtonPreview({ config }) {
       h(Text, { role: 'status', variant: 'body-sm' }, count ? 'Activations: ' + count : ''));
   }
   return h(Flow, { align: 'center', gap: 'sm' },
-    h(Button, { ...buttonProps(config), onClick: () => setCount(n => n + 1) },
+    h(Button, { ...buttonProps(config), onClick: activate },
       config.artwork !== 'none' ? h(Icon, { icon: bookmarkIcon }) : null,
       config.artwork !== 'icon only' ? label(config, 'Save changes') : null),
     h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, count ? 'Activations: ' + count : ''));
 }
 export const buttonPlayground = {
+  studio: true,
+  sections: [
+    { label: 'Appearance', keys: ['presentation','variant','fabVariant','size','shape','tone','extended'] },
+    { label: 'Content', keys: ['label','artwork','trailing'] },
+    { label: 'Behavior', keys: ['disabled','loading'] },
+    { label: 'Placement', keys: ['placement','offset'] },
+  ],
   fields: [text('label', 'Label', 'Save changes'),
     choice('presentation', 'Presentation', 'button', ['button', 'fab']),
     { ...choice('shape', 'FAB shape', 'rounded', ['rounded','round','square']), hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
@@ -128,7 +136,7 @@ export const buttonPlayground = {
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
     bool('disabled', 'Disabled'), bool('loading', 'Loading'),
     { ...choice('artwork', 'Artwork', 'none', ['none', 'icon', 'icon only']), hideWhenUnavailable: true, available: c => c.presentation === 'button' }],
-  presets: [{ label: 'Busy and disabled', values: { loading: true, disabled: true } }, { label: 'Floating action', values: { presentation: 'fab', placement: 'bottom-end', label: 'Save bookmark' } }],
+  presets: [{ label: 'Icon only', values: { artwork: 'icon only', label: 'Bookmark' } }, { label: 'Busy and disabled', values: { loading: true, disabled: true } }, { label: 'Floating action', values: { presentation: 'fab', placement: 'bottom-end', label: 'Save bookmark' } }, { label: 'Extended FAB', values: { presentation: 'fab', extended: true, label: 'Create project' } }],
   Preview: ButtonPreview,
   source(config) {
     if (config.presentation === 'fab') {
@@ -761,6 +769,13 @@ function textFieldProps(config) {
   };
 }
 export const textFieldPlayground = {
+  studio: true,
+  sections: [
+    { label: 'Appearance', keys: ['variant','labelPlacement','fieldSize','textAlign','fullWidth'] },
+    { label: 'Content', keys: ['label','placeholder','description','prefix','suffix','leadingIcon'] },
+    { label: 'Editing', keys: ['type','multiline','autosize','rows','minRows','maxRows','resize'] },
+    { label: 'State', keys: ['status','error','required','disabled','readOnly'] },
+  ],
   fields: [
     text('label', 'Label', 'Display name'), text('placeholder', 'Placeholder', ''),
     text('description', 'Helper text', 'Shown to your teammates.'), text('error', 'Error message', ''),
@@ -780,12 +795,19 @@ export const textFieldPlayground = {
   presets: [
     { label: 'Auto-expanding message', values: { label: 'Message', autosize: true, multiline: false, minRows: '1', maxRows: '6', fullWidth: true, labelPlacement: 'outside' } },
     { label: 'Underlined', values: { variant: 'underlined', labelPlacement: 'floating' } },
+    { label: 'Password', values: { type: 'password', label: 'Password', description: 'Enter a password.', required: true } },
+    { label: 'With icon', values: { leadingIcon: true, label: 'Account name', placeholder: 'Your name' } },
     { label: 'Amount', values: { label: 'Amount in USD', prefix: '$', textAlign: 'end', description: 'Enter a decimal amount.' } },
     { label: 'Invalid', values: { error: 'Choose a different display name.', variant: 'filled' } },
   ],
-  Preview({ config }) {
+  Preview({ config, report }) {
     const [value, setValue] = useState('');
-    return h(TextField, { ...textFieldProps(config), value, onChange: event => setValue(event.currentTarget.value) });
+    return h(TextField, { ...textFieldProps(config), value, onChange: event => {
+      const next = event.currentTarget.value;
+      setValue(next);
+      // Do not copy any input content into the inspector, especially passwords.
+      report?.('onChange', { length: next.length });
+    }, onFocus: () => report?.('onFocus'), onBlur: () => report?.('onBlur') });
   },
   source(config) {
     const p = textFieldProps(config);
@@ -1117,7 +1139,7 @@ function autocompleteSlots(config) {
     ...(config.listGap !== 'inherit' ? { listbox: { style: { gap: config.listGap } } } : {}),
   };
 }
-function AutocompletePreview({ config }) {
+function AutocompletePreview({ config, report }) {
   const [value, setValue] = useState(() => autocompleteInitial(config));
   const [added, setAdded] = useState([]);
   const [more, setMore] = useState(false);
@@ -1131,8 +1153,11 @@ function AutocompletePreview({ config }) {
     const selected = config.freeSolo ? { kind: 'option', value } : value;
     setValue(old => config.multiple ? [...old, selected] : selected);
     setDraft(null);
+    report?.('Create approved', { optionCount: options.length + 1 });
   };
-  const field = h(Autocomplete, { ...selectionAppearance(config), value, onValueChange: setValue,
+  const field = h(Autocomplete, { ...selectionAppearance(config), value, onValueChange: next => {
+    setValue(next); report?.('onValueChange', { selectedCount: Array.isArray(next) ? next.length : next ? 1 : 0 });
+  }, onOpenChange: open => report?.('onOpenChange', { open }), onQueryChange: query => report?.('onQueryChange', { length: query.length }),
     label: label(config, 'Country'), placeholder: config.placeholder,
     options, multiple: config.multiple, freeSolo: config.freeSolo,
     labelPlacement: config.labelPlacement, description: config.description || undefined, error: config.error || undefined,
@@ -1151,8 +1176,8 @@ function AutocompletePreview({ config }) {
     ...(config.limit !== 'all' ? { limit: Number(config.limit) } : {}),
     hideSelectedOptions: config.hideSelectedOptions, slotStyles: autocompleteSlots(config),
     ...(config.showCount ? { renderFooter: state => 'Showing ' + state.shown + ' of ' + state.matched } : {}),
-    ...(config.paginate ? { hasMore: !more, loadMoreLabel: 'Load more countries', onLoadMore: () => setMore(true) } : {}),
-    ...(config.creatable ? { creatable: true, createLabel: query => 'Create "' + query + '"', onCreateRequest: setDraft } : {}),
+    ...(config.paginate ? { hasMore: !more, loadMoreLabel: 'Load more countries', onLoadMore: () => { setMore(true); report?.('onLoadMore'); } } : {}),
+    ...(config.creatable ? { creatable: true, createLabel: query => 'Create "' + query + '"', onCreateRequest: query => { setDraft(query); report?.('onCreateRequest', { length: query.length }); } } : {}),
     loading: config.results === 'loading', loadingText: 'Loading suggestions', emptyText: 'No matching countries',
     loadError: config.results === 'error' ? 'Unable to load suggestions' : undefined,
     popupWidth: config.popupWidth, placement: config.placement, dir: config.direction,
@@ -1168,8 +1193,11 @@ function AutocompletePreview({ config }) {
         h(Button, { type: 'button', onClick: approve, disabled: !draft?.trim() || options.some(option => option.label.toLowerCase() === draft?.trim().toLowerCase()) }, 'Approve and create'))) : null);
 }
 export const autocompletePlayground = {
+  studio: true,
   sections: [
-    { label: 'Field', keys: ['label','placeholder','initial','fieldSize','variant','fullWidth','required','disabled','labelPlacement','multiple','freeSolo','clearable','readOnly','leadingIcon','description','error'] },
+    { label: 'Appearance', keys: ['fieldSize','variant','fullWidth','labelPlacement','leadingIcon'] },
+    { label: 'Field', keys: ['label','placeholder','initial','description','error','required','disabled','readOnly'] },
+    { label: 'Selection', keys: ['multiple','freeSolo','clearable'] },
     { label: 'Options', keys: ['rich','customRow','grouped','hideSelectedOptions','optionPadding','listGap'] },
     { label: 'Popup', keys: ['popupWidth','placement','direction','popupMinWidth','maxPopupHeight','popupRadius'] },
     { label: 'Data', keys: ['autoHighlight','minSearchLength','filter','sort','limit','results','showCount','paginate'] },
@@ -1205,8 +1233,8 @@ export const autocompletePlayground = {
     { label: 'Managed creation', values: { creatable: true, showCount: true } },
     { label: 'Loading', values: { results: 'loading' } },
   ],
-  Preview({ config }) {
-    return h(AutocompletePreview, { key: JSON.stringify([config.initial, config.multiple, config.freeSolo]), config });
+  Preview({ config, report }) {
+    return h(AutocompletePreview, { key: JSON.stringify([config.initial, config.multiple, config.freeSolo]), config, report });
   },
   source(config) {
     const options = config.results === 'empty' ? [] : autocompleteOptions(config);

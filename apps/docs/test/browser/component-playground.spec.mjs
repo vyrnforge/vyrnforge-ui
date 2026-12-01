@@ -10,6 +10,7 @@ import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground
 test('Button playground keeps configuration, interaction and generated usage synchronized', async ({ page }) => {
   await page.goto('/next/react/components/button/');
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'Button preview' });
   const button = preview.getByRole('button', { name: 'Save changes' });
   const code = playground.getByRole('region', { name: 'Generated React usage' });
@@ -63,6 +64,7 @@ test('Playground preserves source and reflows at narrow widths with clipboard de
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto('/next/react/components/button/');
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   await expect(playground.getByRole('button', { name: 'Copy code' })).toBeEnabled();
   await playground.screenshot({ path: testInfo.outputPath('playground-mobile-light.png') });
   await page.evaluate(() => { document.documentElement.dataset.vfTheme = 'dark'; });
@@ -79,6 +81,7 @@ test('Playground desktop and accessibility adaptations', async ({ page }, testIn
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/next/react/components/button/');
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   await expect(playground.getByRole('radio', { name: 'secondary' })).toBeEnabled();
   await playground.screenshot({ path: testInfo.outputPath('playground-desktop-light.png') });
   await page.evaluate(() => { document.documentElement.dataset.vfTheme = 'dark'; });
@@ -267,6 +270,7 @@ test('ToggleButton, Divider and List guides share the playground and public prop
 test('Playground source is component-first, without preview-only scaffolding', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/button/');
   const button = page.locator('[data-vf-docs-component-playground="Button"]');
+  await button.getByRole('tab', { name: 'All properties' }).click();
   const code = button.getByRole('region', { name: 'Generated React usage' });
   await expect(code).toHaveText("import { Button } from '@vyrnforge/react/button'; <Button type=\"button\">Save changes</Button>");
   await expect(code).not.toContainText(/Flow|Text|useState|Activations/);
@@ -336,6 +340,7 @@ test('Checkbox presentations preserve naming and label activation', async ({ pag
 test('TextField playground uses native public components and focused import-only source', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/text-field/');
   const playground = page.locator('[data-vf-docs-component-playground="TextField"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'TextField preview' });
   const source = playground.getByRole('region', { name: 'Generated React usage' });
   await expect(preview.getByRole('textbox', { name: 'Display name' })).toBeVisible();
@@ -363,6 +368,7 @@ test('TextField playground switches the real public component between visibly di
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/next/react/components/text-field/');
   const playground = page.locator('[data-vf-docs-component-playground="TextField"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'TextField preview' });
   const source = playground.getByRole('region', { name: 'Generated React usage' });
   const root = preview.locator('[data-vf-text-field]');
@@ -538,6 +544,7 @@ test('Slider guide uses the native control and synchronizes value, marks, labels
 test('TextField autosize alone selects Textarea and emits concise matching usage', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/text-field/');
   const playground = page.locator('[data-vf-docs-component-playground="TextField"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'TextField preview' });
   const source = playground.getByRole('region', { name: 'Generated React usage' });
   await expect(preview.locator('input[data-vf-input]')).toBeVisible();
@@ -668,6 +675,7 @@ test('Component playground reuses a saved Studio draft', async ({ page }) => {
   await studio.getByRole('button', { name: 'Save local draft' }).click();
   await page.goto('/next/react/components/button/');
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'Button preview' });
   await playground.getByRole('button', { name: 'Load Studio theme' }).click();
   await expect(playground.getByLabel('Playground theme')).toHaveValue('light');
@@ -752,6 +760,7 @@ test('NativeSelect and Select guides use public controls and matching generated 
 test('FAB playground renders the real preset and generates independent placement composition', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/button/');
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   await expect(playground.getByRole('radiogroup', { name: 'FAB variant' })).toHaveCount(0);
   await playground.getByRole('button', { name: 'Floating action', exact: true }).click();
   await expect(playground.getByRole('radiogroup', { name: 'Variant', exact: true })).toHaveCount(0);
@@ -812,6 +821,7 @@ test('Autocomplete guide renders the actual options-based component and matching
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/next/react/components/combobox/');
   const playground = page.locator('[data-vf-docs-react-combobox] [data-vf-docs-component-playground]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   await expect(playground).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Selection and customization', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Native forms', exact: true })).toBeVisible();
@@ -939,6 +949,7 @@ test('Switch playground centers real check, close, moon and sun artwork in each 
 test('Autocomplete advanced playground uses real renderers, bounded results and approval Dialog', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/combobox/');
   const playground = page.locator('[data-vf-docs-react-combobox] [data-vf-docs-component-playground]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: /preview/i });
   await playground.getByRole('button', { name: 'Advanced list', exact: true }).click();
   const input = preview.getByRole('combobox', { name: 'Country', exact: true });
@@ -995,4 +1006,74 @@ test('SideNav playground uses the actual public destination and geometry props',
   const path = testInfo.outputPath('side-nav-playground.png');
   await playground.screenshot({ path, animations: 'disabled' });
   await testInfo.attach('side-nav-playground', { path, contentType: 'image/png' });
+});
+
+
+test('Component Studio pilot keeps live preview, categorized properties, scenarios and callbacks together', async ({ page }, testInfo) => {
+  await page.goto('/next/react/components/button/');
+  const studio = page.locator('[data-vf-docs-component-studio]');
+  await expect(studio.getByRole('tab', { name: 'Appearance' })).toHaveAttribute('aria-selected','true');
+  await expect(studio.getByRole('textbox',{ name:'Label',exact:true })).toHaveCount(0);
+  await studio.getByRole('tab',{name:'Content'}).click();
+  await studio.getByRole('textbox',{name:'Label',exact:true}).fill('Publish');
+  const preview = studio.getByRole('region',{name:'Button preview'});
+  const code = studio.getByRole('region',{name:'Generated React usage'});
+  await expect(preview.getByRole('button',{name:'Publish'})).toBeVisible();
+  await expect(code).toContainText('Publish');
+  await studio.getByRole('tab',{name:'Content'}).press('ArrowRight');
+  await expect(studio.getByRole('tab',{name:'Behavior'})).toHaveAttribute('aria-selected','true');
+  await studio.getByRole('searchbox',{name:'Find properties'}).fill('size');
+  await expect(studio.getByRole('tab',{name:'All properties'})).toHaveAttribute('aria-selected','true');
+  await expect(studio.getByRole('radio',{name:'lg',exact:true})).toBeVisible();
+  await studio.getByRole('searchbox',{name:'Find properties'}).fill('not-a-property');
+  await expect(studio.getByText('No matching properties for this configuration.')).toBeVisible();
+  await studio.getByRole('searchbox',{name:'Find properties'}).fill('');
+  await preview.getByRole('button',{name:'Publish'}).click();
+  await studio.getByText('Interaction inspector',{exact:true}).click();
+  await expect(studio.getByRole('list',{name:'Preview events'})).toContainText('onClick');
+  await studio.getByRole('button',{name:'Clear events'}).click();
+  await expect(studio.getByText('Interact with the preview to see callbacks.')).toBeVisible();
+  await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
+  await studio.getByRole('combobox',{name:'Preview width'}).selectOption('320');
+  await expect(preview.locator('.vf-docs-studio-viewport')).toHaveAttribute('data-vf-theme','dark');
+  await expect(code).not.toContainText(/ThemeScope|320px/);
+  await studio.getByRole('button',{name:'Extended FAB',exact:true}).click();
+  await expect(preview.locator('[data-vf-fab]')).toBeVisible();
+  await expect(code).toContainText('extended');
+  await expect(studio.getByText('Loaded: Extended FAB')).toBeVisible();
+  await studio.getByRole('button',{name:'Reset playground'}).click();
+  await expect(preview.getByRole('button',{name:'Save changes'})).toBeVisible();
+  await expect(studio.getByText('Loaded: Default')).toBeVisible();
+  await expect(page.locator('[data-vf-docs-react-component="button"] > section > h2').first()).toHaveText('Playground');
+  await page.setViewportSize({width:1440,height:1000});
+  await studio.getByRole('tab',{name:'Appearance'}).click();
+  await studio.screenshot({path:testInfo.outputPath('studio-button-desktop.png')});
+  await page.goto('/next/react/components/text-field/');
+  const textStudio = page.locator('[data-vf-docs-component-studio]');
+  await textStudio.getByRole('button',{name:'Password',exact:true}).click();
+  const input = textStudio.getByRole('region',{name:'TextField preview'}).locator('input[type=password]');
+  await input.fill('never record this');
+  await textStudio.getByText('Interaction inspector',{exact:true}).click();
+  await expect(textStudio.getByRole('list',{name:'Preview events'})).toContainText('onChange');
+  await expect(textStudio.getByRole('list',{name:'Preview events'})).not.toContainText('never record this');
+  await textStudio.getByRole('button',{name:'Auto-expanding message',exact:true}).click();
+  await expect(textStudio.locator('[data-vf-textarea]')).toBeVisible();
+  await expect(textStudio.getByRole('region',{name:'Generated React usage'})).toContainText('autosize');
+  await textStudio.screenshot({path:testInfo.outputPath('studio-textfield-desktop.png')});
+  await page.goto('/next/react/components/combobox/');
+  const auto = page.locator('[data-vf-docs-component-studio]');
+  await auto.getByRole('button',{name:'Advanced list',exact:true}).click();
+  await auto.getByRole('tab',{name:'Data',exact:true}).click();
+  await expect(auto.getByRole('region',{name:'Generated React usage'})).toContainText('limit={2}');
+  await auto.getByRole('region',{name:/preview/i}).getByRole('combobox',{name:'Country'}).click();
+  await expect(page.getByRole('listbox',{name:'Country'}).getByRole('option')).toHaveCount(2);
+  await page.screenshot({path:testInfo.outputPath('studio-autocomplete-desktop.png')});
+  await page.keyboard.press('Escape');
+  await auto.getByRole('tab',{name:'Options',exact:true}).click();
+  await page.setViewportSize({width:320,height:900});
+  await auto.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
+  await auto.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
+  await page.emulateMedia({forcedColors:'active',reducedMotion:'reduce'});
+  await auto.screenshot({path:testInfo.outputPath('studio-autocomplete-mobile-rtl.png')});
+  expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });
