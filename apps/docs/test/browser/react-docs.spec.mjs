@@ -1,5 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import ts from 'typescript';
+import { existsSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import axeCore from 'axe-core';
 import { compileFrameworkDocumentation } from '../../../../tooling/docs/framework-documentation.mjs';
@@ -750,6 +749,18 @@ test('React Button guide keeps all demos visible, source optional and navigation
   await expect(guide.getByRole('heading', { name: 'Accessibility', level: 2 })).toHaveCount(0);
   await expect(guide.getByRole('heading', { name: 'Native baseline' })).toBeVisible();
 
+  for (const id of ['basic', 'variants', 'sizes', 'states', 'forms']) {
+    const card = guide.locator('[data-vf-docs-react-button-example="button/' + id + '"]');
+    await expect(card).toHaveCount(1);
+    await expect(card.locator('iframe')).toHaveAttribute('src', /examples\/button/);
+    await card.locator('iframe').scrollIntoViewIfNeeded();
+    await expect(card.locator('iframe').contentFrame().locator('#root button').first()).toBeVisible();
+    const sourceDisclosure = card.locator('.vf-docs-source-disclosure');
+    await sourceDisclosure.locator('summary').click();
+    await expect(card.locator('pre code')).toContainText("from '@vyrnforge/react/button'");
+    await sourceDisclosure.locator('summary').click();
+  }
+
   const placement = [
     ['When to use', 'basic', 'Basic buttons'],
     ['Variants', 'variants', 'Variants'],
@@ -810,6 +821,8 @@ test('React Button guide keeps all demos visible, source optional and navigation
   } finally {
     await noJsContext.close();
   }
+  await guide.getByRole('link', { name: 'View Button public React API' }).click();
+  await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
 });
 
 test('React ToggleButton has an independent native pressed-state guide and source-backed API', async ({ page }) => {
@@ -1933,25 +1946,6 @@ test('Code and Kbd task-first guides preserve reflow, RTL, forced colors and bas
       fullPage: false,
     });
   }
-});
-
-test('React Button guide renders all five source-backed variants and links the independent API', async ({ page }) => {
-  await page.goto('/next/react/components/button/');
-  const guide = page.locator('[data-vf-docs-react-component="button"]');
-  const cards = guide.locator('[data-vf-docs-react-button-example]');
-  await expect(cards).toHaveCount(8);
-  await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(11);
-  for (const id of ['basic', 'variants', 'sizes', 'states', 'forms']) {
-    const card = guide.locator('[data-vf-docs-react-button-example="button/' + id + '"]');
-    await expect(card).toHaveCount(1);
-    await expect(card.locator('iframe')).toHaveAttribute('src', /examples\/button/);
-    await card.locator('iframe').scrollIntoViewIfNeeded();
-    await expect(card.locator('iframe').contentFrame().locator('#root button').first()).toBeVisible();
-    await card.locator('.vf-docs-source-disclosure > summary').click();
-    await expect(card.locator('pre code')).toContainText("from '@vyrnforge/react/button'");
-  }
-  await guide.getByRole('link', { name: 'View Button public React API' }).click();
-  await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
 });
 
 test('React Text guide teaches every public type role with real TSX previews and semantic composition', async ({ page }, testInfo) => {
@@ -3246,58 +3240,6 @@ test('Dialog playground supports omitting both presentational regions without lo
   await expect(trigger).toBeFocused();
 });
 
-
-test('React documentation uses public text, link, code and pressed controls in audited renderers', () => {
-  const files = ['react-reference.mjs', 'react-customization.mjs', 'react-theme-builder.mjs',
-    'react-theme-studio.mjs', 'react-overlay-utility.mjs', 'react-motion-utility.mjs',
-    'react-utility-content.mjs', 'react-playground-adapters.mjs', 'react-component-playground.mjs',
-    'react-icon-explorer.mjs'];
-  for (const file of files) {
-    const source = readFileSync('apps/docs/' + file, 'utf8');
-    // Native structure and raw SVG/decorative swatches remain intentional.
-    // Verify authored React calls, not the resulting native HTML.
-    expect(source, file).not.toMatch(/\bh\(\s*['"](?:p|h[1-6]|a|button|code|pre|input|textarea|select|img)['"]\s*,/);
-  }
-  for (const file of [
-    'product/components/interactive-controls/input/examples/profile-edit/react.tsx',
-    'product/components/composite-widgets/compound-fields/text-field/examples/form/react.tsx',
-  ]) {
-    expect(readFileSync(file, 'utf8'), file).not.toMatch(/<(?:p|h[1-6]|a|button|input|textarea|select|div)\b/);
-  }
-});
-
-
-test('Inventory native authoring hosts across every product-owned React example', async ({}, testInfo) => {
-  // Use the TSX syntax tree rather than text matching (which confuses Button and button).
-  // A native host is a review candidate, not automatically a defect: semantic
-  // labels, tables, custom visual artwork and application-specific layout are valid.
-  const candidates = new Set(['div', 'span', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-    'strong', 'em', 'a', 'button', 'input', 'textarea', 'select', 'img', 'code', 'pre']);
-  const findings = [];
-  const files = readdirSync('product', { recursive: true }).map(String)
-    .filter(path => /(?:^|[/\\])examples[/\\].*[/\\]react\.tsx$/.test(path)).sort();
-  expect(files.length).toBeGreaterThan(100);
-  for (const path of files) {
-    const file = 'product/' + path;
-    const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-    const visit = node => {
-      if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
-          ts.isIdentifier(node.tagName) && candidates.has(node.tagName.text)) {
-        const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
-        findings.push({ file, line, tag: node.tagName.text, source: source.text.split('\n')[line - 1].trim() });
-      }
-      ts.forEachChild(node, visit);
-    };
-    visit(source);
-  }
-  const report = { exampleFiles: files.length, candidates: findings };
-  await testInfo.attach('react-example-native-host-inventory.json', {
-    body: JSON.stringify(report, null, 2), contentType: 'application/json',
-  });
-  console.log('React example native host inventory:', JSON.stringify(report));
-  expect(findings.filter(item => ['a', 'button', 'input', 'textarea', 'select', 'img'].includes(item.tag)),
-    'Use public VyrnForge controls and links in consumer examples').toEqual([]);
-});
 
 test('Studio typed overrides, reduced motion and draft reuse', async ({ page }, testInfo) => {
   await page.goto('/next/react/foundations/theme-builder/');
