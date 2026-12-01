@@ -30,3 +30,25 @@ test('Workspace import: pagination', async () => {const api=await import('@vyrnf
 test('Workspace import: password-field', async () => {const api=await import('@vyrnforge/react/password-field');assert.ok(Object.keys(api).length>0);});
 
 test('Workspace import: popover', async () => assert.ok((await import('@vyrnforge/react/popover')).PopoverRoot));
+
+test('Workspace import: preview-card', async () => assert.ok((await import('@vyrnforge/react/preview-card')).PreviewCardRoot));
+
+test('Workspace import: range-slider', async () => assert.ok((await import('@vyrnforge/react/range-slider')).RangeSliderRoot));
+
+test('Workspace import: search-field', async () => {const api=await import('@vyrnforge/react/search-field');assert.ok(Object.keys(api).length>0);});
+
+test('Workspace import: segmented-control', async () => assert.ok((await import('@vyrnforge/react/segmented-control')).SegmentedControlRoot));
+
+test('Workspace import: side-nav', async () => {const api=await import('@vyrnforge/react/side-nav'); assert.equal(typeof api.SideNav,'object');});
+
+test('Workspace import: split-button', async () => {const api=await import('@vyrnforge/react/split-button'); assert.equal(typeof api.SplitButtonRoot,'object');});
+
+test('Workspace import: split-panel', async () => {const api=await import('@vyrnforge/react/split-panel');assert.ok(Object.keys(api).length>0);});
+
+test('Workspace import: tag-group', async () => assert.ok((await import('@vyrnforge/react/tag-group')).TagGroupRoot));
+
+test('Workspace import: toggle-group', async () => assert.ok((await import('@vyrnforge/react/toggle-group')).ToggleGroupRoot));
+
+test('Workspace import: toolbar', async () => {const api=await import('@vyrnforge/react/toolbar'); assert.equal(typeof api.ToolbarRoot,'object');});
+
+test('Workspace import: tooltip', async () => assert.ok((await import('@vyrnforge/react/tooltip')).TooltipRoot));
