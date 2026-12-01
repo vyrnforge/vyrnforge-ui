@@ -63,3 +63,7 @@ import { SideNav, SideNavList, SideNavItem, SideNavLink } from '@vyrnforge/react
   </SideNavList>
 </SideNav>;
 ```
+
+## Measured horizontal overflow
+
+The measured overflow example renders one authored destination data set into a visible prefix and an in-flow More disclosure. Measure the native styling using inert, noninteractive presentation copies; let React render both destination groups declaratively. Reserve More only when needed and restore focus after a focused destination changes groups. Keep a visible wrapping fallback before enhancement, preserve native link behavior and consumer-owned current state. This example supports flat plain-text destinations; do not copy arbitrary stateful children into measurement rows. The example owns resize observation and teardown; there is no new public overflow controller or router.
