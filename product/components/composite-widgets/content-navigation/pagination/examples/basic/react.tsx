@@ -20,12 +20,22 @@ export function Example() {
   }, [page]);
 
   // Local demo state only; a real application owns URL/history and result loading.
-  const navigate = (next: number, becomesUnavailable = false) => (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-      return;
-    event.preventDefault();
-    recoverFocus.current = becomesUnavailable && event.currentTarget === document.activeElement;
-    setPage(next);
+  const navigate = (next: number, becomesUnavailable = false) => {
+    return (event: React.MouseEvent<HTMLAnchorElement>) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      event.preventDefault();
+      recoverFocus.current = becomesUnavailable && event.currentTarget === document.activeElement;
+      setPage(next);
+    };
   };
   return (
     <>
@@ -41,7 +51,7 @@ export function Example() {
         </PaginationPrevious>
         {destinations.map((number, index) => (
           <Fragment key={number}>
-            {index > 0 && number - destinations[index - 1] > 1 && <span data-vf-pagination-ellipsis>…</span>}
+            {index > 0 && number - (destinations[index - 1] ?? number) > 1 && <span data-vf-pagination-ellipsis>…</span>}
             <PaginationItem
               ref={page === number ? currentLink : undefined}
               href={'?page=' + number}
