@@ -3,14 +3,17 @@ import { PaginationItem, PaginationNext, PaginationPrevious, PaginationRoot } fr
 import { Fragment, useEffect, useRef, useState } from 'react';
 
 const totalPages = 10;
+const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
 
 export function Example() {
   const [page, setPage] = useState(2);
   const currentLink = useRef<HTMLAnchorElement>(null);
   const recoverFocus = useRef(false);
-  const destinations = Array.from({ length: totalPages }, (_, index) => index + 1).filter(
-    (number) => number === 1 || number === totalPages || Math.abs(number - page) <= 1,
-  );
+  const hasPrevious = page > 1;
+  const hasNext = page < totalPages;
+  const destinations = pages.filter((number) => {
+    return number === 1 || number === totalPages || Math.abs(number - page) <= 1;
+  });
 
   useEffect(() => {
     if (recoverFocus.current) {
@@ -20,7 +23,7 @@ export function Example() {
   }, [page]);
 
   // Local demo state only; a real application owns URL/history and result loading.
-  const navigate = (next: number, becomesUnavailable = false) => {
+  function navigate(next: number, becomesUnavailable = false) {
     return (event: React.MouseEvent<HTMLAnchorElement>) => {
       const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
       if (event.defaultPrevented || event.button !== 0 || modified) return;
@@ -28,43 +31,48 @@ export function Example() {
       recoverFocus.current = becomesUnavailable && event.currentTarget === document.activeElement;
       setPage(next);
     };
-  };
+  }
+
+  const firstHref = hasPrevious ? '?page=1' : undefined;
+  const lastHref = hasNext ? '?page=' + totalPages : undefined;
+  const previousHref = hasPrevious ? '?page=' + (page - 1) : undefined;
+  const nextHref = hasNext ? '?page=' + (page + 1) : undefined;
+  const firstAction = hasPrevious ? navigate(1, true) : undefined;
+  const lastAction = hasNext ? navigate(totalPages, true) : undefined;
+  const previousAction = hasPrevious ? navigate(page - 1, page === 2) : undefined;
+  const nextAction = hasNext ? navigate(page + 1, page === totalPages - 1) : undefined;
+
   return (
     <>
       <PaginationRoot aria-label="Pagination">
-        <PaginationItem href={page > 1 ? '?page=1' : undefined} onClick={page > 1 ? navigate(1, true) : undefined}>
+        <PaginationItem href={firstHref} onClick={firstAction}>
           First
         </PaginationItem>
-        <PaginationPrevious
-          href={page > 1 ? '?page=' + (page - 1) : undefined}
-          onClick={page > 1 ? navigate(page - 1, page === 2) : undefined}
-        >
+        <PaginationPrevious href={previousHref} onClick={previousAction}>
           Previous
         </PaginationPrevious>
-        {destinations.map((number, index) => (
-          <Fragment key={number}>
-            {number - (destinations[index - 1] ?? number) > 1 && <span data-vf-pagination-ellipsis>…</span>}
-            <PaginationItem
-              ref={page === number ? currentLink : undefined}
-              href={'?page=' + number}
-              aria-label={'Page ' + number}
-              current={page === number}
-              onClick={navigate(number)}
-            >
-              {number}
-            </PaginationItem>
-          </Fragment>
-        ))}
-        <PaginationNext
-          href={page < totalPages ? '?page=' + (page + 1) : undefined}
-          onClick={page < totalPages ? navigate(page + 1, page === totalPages - 1) : undefined}
-        >
+        {destinations.map((number, index) => {
+          const previous = destinations[index - 1] ?? number;
+          const gap = number - previous > 1;
+          return (
+            <Fragment key={number}>
+              {gap && <span data-vf-pagination-ellipsis>…</span>}
+              <PaginationItem
+                ref={page === number ? currentLink : undefined}
+                href={'?page=' + number}
+                aria-label={'Page ' + number}
+                current={page === number}
+                onClick={navigate(number)}
+              >
+                {number}
+              </PaginationItem>
+            </Fragment>
+          );
+        })}
+        <PaginationNext href={nextHref} onClick={nextAction}>
           Next
         </PaginationNext>
-        <PaginationItem
-          href={page < totalPages ? '?page=' + totalPages : undefined}
-          onClick={page < totalPages ? navigate(totalPages, true) : undefined}
-        >
+        <PaginationItem href={lastHref} onClick={lastAction}>
           Last
         </PaginationItem>
       </PaginationRoot>
