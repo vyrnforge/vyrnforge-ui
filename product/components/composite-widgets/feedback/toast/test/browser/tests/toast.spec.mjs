@@ -28,7 +28,9 @@ test('uses polite real output with authored English and localized naming', async
   expect((await expectNoAxeViolations(page)).violations).toEqual([]);
 });
 
-test('public Toast CSS preserves surface, token rhythm, elevation, close focus and forced-colors boundaries', async ({ page }) => {
+test('public Toast CSS preserves surface, token rhythm, elevation, close focus and forced-colors boundaries', async ({
+  page,
+}) => {
   test.skip(port !== 'web', 'Public CSS resolution evidence is owned by the Web lane.');
   await page.goto('/components/toast/web.html');
   const viewport = page.locator('#viewport');

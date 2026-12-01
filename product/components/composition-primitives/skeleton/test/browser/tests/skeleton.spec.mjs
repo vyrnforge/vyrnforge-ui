@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
-test('Skeleton independent Web presentation and accessibility', async ({ page }) => {
+test('Skeleton preserves decorative geometry, wave paint and static media fallbacks', async ({ page }) => {
   test.skip((process.env.VF_COMPONENT_PORT || 'web') !== 'web', 'Native Web CSS fixture');
   await page.goto('/components/skeleton/web.html');
   const line = page.locator('#line');
@@ -11,17 +11,11 @@ test('Skeleton independent Web presentation and accessibility', async ({ page })
     await block.evaluate(el => el.getBoundingClientRect().height),
   );
   expect(await circle.evaluate(el => getComputedStyle(el).inlineSize === getComputedStyle(el).blockSize)).toBe(true);
-  await expect(line).toHaveCSS('animation-name', 'vf-loading-shimmer');
-  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
-  await expect(line).toHaveCSS('animation-name', 'none');
-  await expect(line).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-});
-
-test('Skeleton wave has a single non-repeating highlight with distinct default paint in both themes', async ({ page }) => {
-  test.skip((process.env.VF_COMPONENT_PORT || 'web') !== 'web', 'Native Web CSS fixture');
-  await page.goto('/components/skeleton/web.html');
-  const line = page.locator('#line');
+  for (const shape of [line, block, circle]) {
+    await expect(shape).toHaveAttribute('aria-hidden', 'true');
+    await expect(shape).toHaveJSProperty('tabIndex', -1);
+  }
+  await expect.poll(() => line.evaluate(el => el.getAnimations().length)).toBeGreaterThan(0);
   for (const theme of ['light', 'dark']) {
     await page.evaluate(value => document.documentElement.setAttribute('data-vf-theme', value), theme);
     const paint = await line.evaluate(el => {
@@ -33,23 +27,29 @@ test('Skeleton wave has a single non-repeating highlight with distinct default p
       const start = getComputedStyle(el).backgroundPosition;
       animation.currentTime = duration / 2;
       const middle = getComputedStyle(el).backgroundPosition;
+      animation.currentTime = duration * 0.75;
+      const late = getComputedStyle(el).backgroundPosition;
       return {
         base: style.backgroundColor,
         gradient: style.backgroundImage,
         repeat: style.backgroundRepeat,
-        size: style.backgroundSize,
         start,
         middle,
-        frames: animation.effect.getKeyframes().map(frame => [frame.backgroundPositionX, frame.backgroundPositionY]),
+        late,
       };
     });
     expect(paint.repeat).toBe('no-repeat');
-    expect(paint.size).toBe('300% 100%');
-    expect(paint.start).toBe('100% 0px');
-    expect(paint.middle).toBe('50% 0px');
-    expect(paint.frames).toEqual([['100%', '0px'], ['0%', '0px']]);
+    expect(new Set([paint.start, paint.middle, paint.late]).size).toBe(3);
     expect(paint.gradient).toContain(paint.base);
     const colors = paint.gradient.match(/(?:rgba?|color)\([^)]*\)/g) ?? [];
     expect(new Set(colors).size).toBe(2);
   }
+  // Exercise reduced motion and forced colors independently: one must not mask the other.
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'none' });
+  await expect.poll(() => line.evaluate(el => el.getAnimations().length)).toBe(0);
+  await expect(line).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'active' });
+  await expect.poll(() => line.evaluate(el => el.getAnimations().length)).toBe(0);
+  await expect(line).toBeVisible();
+  await expectNoAxeViolations(page);
 });

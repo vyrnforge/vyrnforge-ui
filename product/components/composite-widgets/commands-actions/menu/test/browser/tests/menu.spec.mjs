@@ -25,9 +25,7 @@ test('menu exposes menu-button and item semantics', async ({ page }) => {
   await expectAxeClean(page);
 });
 
-test('public Menu CSS preserves surface, token rhythm, elevation and forced-colors boundaries', async ({
-  page,
-}) => {
+test('public Menu CSS preserves surface, token rhythm, elevation and forced-colors boundaries', async ({ page }) => {
   test.skip(port !== 'web', 'Public CSS resolution evidence is owned by the Web lane.');
   await page.goto('/components/menu/web.html');
   await page.locator('#web-trigger').press('Enter');
