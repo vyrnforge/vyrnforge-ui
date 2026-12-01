@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import { discoverProductGraph } from './tooling/product/discover-product-graph.mjs';
 import { otherPortSpecGlobs } from './tooling/testing/browser-spec-scope.mjs';
+import { productBrowserSpecFilters } from './tooling/testing/browser-file-selection.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 const selectedComponents = new Set(
@@ -28,9 +29,13 @@ const unselectedComponentSpecs =
         .map((owner) => `**/${owner.unitId}/test/browser/tests/**/*.spec.mjs`)
     : [];
 
+const selectedSpecFilters = productBrowserSpecFilters(
+  JSON.parse(process.env.VF_COMPONENT_SPEC_FILES || 'null'), { port, selectedComponents },
+);
+
 export default defineConfig({
   testDir: './product',
-  testMatch: '*/test/browser/tests/**/*.spec.mjs',
+  testMatch: selectedSpecFilters.length ? selectedSpecFilters : '*/test/browser/tests/**/*.spec.mjs',
   testIgnore: [...new Set([...unsupportedComponentSpecs, ...unselectedComponentSpecs, ...otherPortSpecGlobs(port)])],
   outputDir: `test-results/playwright-results/${port}`,
   snapshotPathTemplate: `{testDir}/{testFileDir}/__screenshots__/{arg}-{projectName}{ext}`,

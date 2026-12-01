@@ -1,16 +1,14 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { exactBrowserFileFilters } from '../../tooling/testing/browser-file-selection.mjs';
 import { fileURLToPath } from 'node:url';
 
 export function docsBrowserFilters(selection, exists = existsSync) {
-  if (selection === null) return [];
-  if (!Array.isArray(selection) || !selection.length ||
-      selection.some((file) => typeof file !== 'string' || !/^apps\/docs\/test\/browser\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/.test(file))) {
-    throw new Error('Invalid documentation browser selection; an empty scope must be skipped by the planner');
-  }
-  // Deleted specs and uncertain filesystem state recover with the full suite.
-  if (selection.some((file) => !exists(file))) return [];
-  return [...new Set(selection)].map((file) => file.split('/').map((part) => part.replaceAll('.', '\\.')).join('[/\\\\]') + '$');
+  return exactBrowserFileFilters(selection, {
+    label: 'documentation',
+    isSpec: (file) => /^apps\/docs\/test\/browser\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/.test(file),
+    exists,
+  }).map((filter) => filter.source);
 }
 
 export function docsBrowserArgs(projects) {
