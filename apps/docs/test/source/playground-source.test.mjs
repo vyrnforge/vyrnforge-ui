@@ -1,4 +1,6 @@
 import { it, expect } from 'vitest';
+import { readFile } from 'node:fs/promises';
+import { makeAppShellPlayground } from '../../react-app-shell-playground.mjs';
 import { build } from 'esbuild';
 import ts from 'typescript';
 import path from 'node:path';
@@ -29,7 +31,11 @@ it('All existing Studio adapters have valid group and scenario metadata without 
 
 it('Generated playground examples typecheck and bundle against installed public entrypoints', async () => {
   const root = fileURLToPath(new URL('../../../../', import.meta.url));
+  const workspaceSource = await readFile(path.join(root, 'product/components/application-structures/app-shell/examples/adaptive-workspace/workspace.tsx'), 'utf8');
+  const workspaceCss = await readFile(path.join(root, 'product/components/application-structures/app-shell/examples/adaptive-workspace/example.css'), 'utf8');
+  const appShell = makeAppShellPlayground({ source: workspaceSource, styleSource: workspaceCss });
   const scenarios = [
+    [appShell, {}], [appShell, { navigation:'bottom',header:false,footer:false }], [appShell,{railSide:'end',railWidth:'18rem',gap:'1rem',mobileBelow:40,expandedFrom:60}], [appShell,{navigation:'none',scroll:'flow',headerLabel:'<Team>{x}'}],
     [sideNavPlayground, {}], [sideNavPlayground, { variant: 'filled', size: 'lg', orientation: 'horizontal', current: 'settings' }], [sideNavPlayground, { collapsed: true, current: 'projects' }], [sideNavPlayground, { artwork: false }], [sideNavPlayground, { layout: 'bottom', current: 'settings' }],
     [switchPlayground, {}], [switchPlayground, { size: "lg", shape: "rounded", variant: "outlined", artwork: "moon / sun", customGeometry: true, trackWidth: 60 }], [switchPlayground, { visibleLabel: false, artwork: "state labels", loading: true }],
     [ratingPlayground, {}], [ratingPlayground, { precision: '0.5', value: 3.5, artwork: 'heart', clearable: true, controlled: true }], [ratingPlayground, { readOnly: true, value: 4.5 }],

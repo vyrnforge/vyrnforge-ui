@@ -105,3 +105,38 @@
   flex: 1;
   min-inline-size: 0;
 }
+
+/* Optional layout regions and Studio-specific canvas use the same workspace. */
+[data-adaptive-shell] [data-adaptive-header] { grid-row: 1; }
+[data-adaptive-shell] [data-adaptive-body] { grid-row: 2; }
+[data-adaptive-shell] [data-adaptive-footer] { grid-row: 3; }
+[data-adaptive-shell][data-adaptive-mode="drawer"] [data-adaptive-body],
+[data-adaptive-shell][data-adaptive-mode="none"] [data-adaptive-body] {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-adaptive-shell][data-workspace-rail-side="end"]:is([data-adaptive-mode="expanded"],[data-adaptive-mode="compact"]) [data-adaptive-body] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--vf-app-shell-navigation-inline-size));
+}
+[data-adaptive-shell][data-workspace-rail-side="end"]:is([data-adaptive-mode="expanded"],[data-adaptive-mode="compact"]) [data-adaptive-rail] {
+  grid-column: 2;
+  grid-row: 1;
+  border-inline-end: 0;
+  border-inline-start: 1px solid var(--vf-color-border);
+}
+[data-adaptive-shell][data-workspace-rail-side="end"]:is([data-adaptive-mode="expanded"],[data-adaptive-mode="compact"]) [data-vf-app-shell-main] {
+  grid-column: 1;
+  grid-row: 1;
+}
+[data-adaptive-shell][data-workspace-embedded] {
+  min-block-size: 20rem;
+  block-size: 34rem;
+}
+[data-adaptive-shell][data-workspace-flow],
+[data-adaptive-shell][data-adaptive-reflow] {
+  block-size: auto;
+}
+[data-adaptive-shell][data-workspace-flow] [data-adaptive-body] {
+  overflow: visible;
+  overscroll-behavior: auto;
+}
+[data-adaptive-shell] [data-adaptive-more] { max-inline-size: 100%; }

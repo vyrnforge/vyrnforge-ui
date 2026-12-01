@@ -19,6 +19,7 @@ import { OverlayUtility } from './react-overlay-utility.mjs';
 import { MotionUtility } from './react-motion-utility.mjs';
 import { GraphicsGuide } from './react-graphics-guide.mjs';
 import { ComponentPlayground } from './react-component-playground.mjs';
+import { makeAppShellPlayground } from './react-app-shell-playground.mjs';
 import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, skeletonPlayground, progressPlayground, backdropPlayground, statusIndicatorPlayground, alertPlayground, dialogPlayground, alertDialogPlayground, drawerPlayground, toastPlayground, tooltipPlayground, inputPlayground, textareaPlayground, textFieldPlayground, numberFieldPlayground, nativeSelectPlayground, selectPlayground, autocompletePlayground, sideNavPlayground } from './react-playground-adapters.mjs';
 
 function slug(value) {
@@ -925,50 +926,11 @@ function compactExample(example, links, component = 'badge', topicHeading = '') 
       h('summary', null, 'View React TSX source'),
       h(CodeBlock, { tabIndex: 0 }, example.source)));
 }
-// A shell is a layout specimen, not a compact control. Resize the same sandboxed
-// iframe so state and focus behavior are real; never simulate a different shell.
-function AdaptiveShellPreview({ example, links }) {
-  const [width, setWidth] = useState('fit');
-  const frameRef = useRef(null);
-  const [actualWidth, setActualWidth] = useState(null);
-  const widths = { fit: '100%', wide: '66rem', compact: '49.5rem', mobile: '22rem' };
-  useEffect(() => {
-    const frame = frameRef.current;
-    if (!frame) return;
-    const sync = () => setActualWidth(Math.round(frame.clientWidth));
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
-    observer?.observe(frame);
-    sync();
-    return () => observer?.disconnect();
-  }, []);
-  return h(Flow, { gap: 'md', 'data-vf-docs-app-shell-preview': '' },
-    h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', justify: 'space-between', gap: 'sm' },
-      h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'xs', role: 'group', 'aria-label': 'Preview width' },
-        ...[['fit', 'Fit'], ['wide', 'Wide'], ['compact', 'Compact'], ['mobile', 'Mobile']].map(([value, label]) =>
-          h(Button, { key: value, size: 'sm', variant: width === value ? 'primary' : 'secondary',
-            'aria-pressed': width === value, onClick: () => setWidth(value) }, label))),
-      h(Link, { href: links['app-shell'].exampleBase + 'adaptive-workspace/' }, 'Open full adaptive workspace')),
-    h(Text, { as: 'p', variant: 'body-sm', 'data-vf-docs-app-shell-preview-width': '' },
-      actualWidth === null ? 'Preview uses the available guide width.' :
-        'Preview viewport: ' + actualWidth + ' CSS px. Presets fit within this page; use the full workspace for larger widths.'),
-    h('div', { className: 'vf-docs-app-shell-canvas' },
-      h('iframe', { ref: frameRef, className: 'vf-docs-react-example-frame vf-docs-app-shell-frame',
-        title: 'React Adaptive workspace App-shell example',
-        src: links['app-shell'].exampleBase + 'adaptive-workspace/',
-        sandbox: 'allow-scripts', style: { inlineSize: widths[width] } })),
-    h('details', { className: 'vf-docs-source-disclosure' },
-      h('summary', null, 'View React TSX source'),
-      h(CodeBlock, { tabIndex: 0 }, example.source)),
-    h('details', { className: 'vf-docs-source-disclosure' },
-      h('summary', null, 'View companion CSS (example.css)'),
-      h(CodeBlock, { tabIndex: 0 }, example.styleSource)));
-}
-
 function appShellUsage(unit, links) {
   const basic = unit.examples.find(example => example.id === 'app-shell/basic');
   const adaptive = unit.examples.find(example => example.id === 'app-shell/adaptive-workspace');
   const sections = [
-    { id: 'react-app-shell-preview', heading: 'Responsive workspace' },
+    { id: 'react-app-shell-preview', heading: 'Playground' },
     { id: 'react-app-shell-setup', heading: 'Get started' },
     { id: 'react-app-shell-anatomy', heading: 'Anatomy and composition' },
     { id: 'react-app-shell-navigation', heading: 'Responsive navigation' },
@@ -981,8 +943,9 @@ function appShellUsage(unit, links) {
       'data-vf-docs-react-app-shell': '' },
       guideHeader(unit.sharedContent, 'React · Layout & Structure', unit.standardReferences),
       guidePart(sections[0], [
-        h(Text, { as: 'p' }, 'Switch the preview width, navigate to Reports or Settings using All destinations, or enter a draft before resizing. The same workspace stays mounted.'),
-        h(AdaptiveShellPreview, { example: adaptive, links }),
+        h(Text, { as: 'p' }, 'Choose a scenario or customize the shell. Resize the same workspace, change its appearance or direction, and copy the generated React source with its companion CSS.'),
+        h(ComponentPlayground, { adapter: makeAppShellPlayground(adaptive), title: 'AppShell' }),
+        h(Link, { href: links['app-shell'].exampleBase + 'adaptive-workspace/' }, 'Open full adaptive workspace'),
       ]),
       guidePart(sections[1], [
         ...guideBlocks(unit.frameworkContent, 'React setup'),

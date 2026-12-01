@@ -65,6 +65,8 @@ function ConfigurationField({ field, config, update, disabled }) {
  * @typedef {{fields: readonly import('./playground-config.mjs').Field[],
  *   presets?: readonly import('./playground-config.mjs').Preset[],
  *   studio?: boolean,
+ *   canvas?: 'wide',
+ *   companionSource?: string,
  *   sections?: readonly { label: string, keys: readonly string[] }[],
  *   Preview: import('react').ComponentType<{config: Configuration, update: (key: string, value: string | boolean | number) => void, report?: (name: string, payload?: Record<string, unknown>) => void}>,
  *   source: (config: Configuration) => string}} Adapter
@@ -89,6 +91,7 @@ export function ComponentPlayground({ adapter, title }) {
   const [scenario, setScenario] = useState('Default');
   const nextEvent = useRef(0);
   const sourceRegion = useRef(null);
+  const cssRegion = useRef(null);
   const copyRequest = useRef(0);
   useEffect(() => { setReady(true); return () => { copyRequest.current++; }; }, []);
   useEffect(() => {
@@ -124,15 +127,15 @@ export function ComponentPlayground({ adapter, title }) {
     setConfig(normalizeConfiguration(adapter.fields, { ...defaultsFor(adapter.fields), ...values }));
     setRevision(current => current + 1);
   }
-  async function copy() {
+  async function copy(isCss = false) {
     const request = ++copyRequest.current;
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(source);
-      if (request === copyRequest.current) setFeedback('React usage copied.');
+      await navigator.clipboard.writeText(isCss ? adapter.companionSource : source);
+      if (request === copyRequest.current) setFeedback(isCss ? 'Companion CSS copied.' : 'React usage copied.');
     } catch {
       if (request !== copyRequest.current) return;
-      const region = sourceRegion.current;
+      const region = isCss ? cssRegion.current : sourceRegion.current;
       region?.focus();
       const selection = window.getSelection();
       if (region && selection) {
@@ -164,7 +167,7 @@ export function ComponentPlayground({ adapter, title }) {
   const previewContent = h(Flow, { gap: 'sm', align: 'center', justify: 'center', style: { inlineSize: '100%' } },
     h(adapter.Preview, { key: revision, config, update: adapter.studio ? (key, value) => { report('Preview value changed', { property: key }); update(key, value); } : update, report: adapter.studio ? report : undefined }));
   const canvas = h(DraftPreviewScope, { theme, className: 'vf-docs-playground-canvas' }, previewContent);
-  return h('div', { className: 'vf-docs-playground', 'data-vf-docs-component-playground': title, ...(adapter.studio ? { 'data-vf-docs-component-studio': '' } : {}) },
+  return h('div', { className: 'vf-docs-playground', 'data-vf-docs-component-playground': title, ...(adapter.studio ? { 'data-vf-docs-component-studio': '' } : {}), 'data-vf-docs-playground-canvas-size': adapter.canvas },
     adapter.studio ? h(Flow, { gap: 'sm', className: 'vf-docs-studio-toolbar' },
       h(Flow, { direction: 'inline', align: 'center', wrap: 'wrap', justify: 'space-between', gap: 'xs' },
         h(Text, { as: 'h3', variant: 'heading-sm' }, 'Scenarios'),
@@ -172,7 +175,7 @@ export function ComponentPlayground({ adapter, title }) {
       scenarioButtons,
       h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', gap: 'sm' },
         h(NativeSelect, { 'aria-label': 'Preview width', value: previewWidth, disabled: !ready, onChange: event => setPreviewWidth(event.currentTarget.value) },
-          ...[['fluid','Responsive width'],['320','Up to 320 px'],['480','Up to 480 px'],['768','Up to 768 px']].map(([value, label]) => h('option', { key: value, value }, label))),
+          ...[['fluid','Responsive width'],['320','Up to 320 px'],['480','Up to 480 px'],['768','Up to 768 px'], ...(adapter.canvas === 'wide' ? [['1024','Up to 1024 px']] : [])].map(([value, label]) => h('option', { key: value, value }, label))),
         h(NativeSelect, { 'aria-label': 'Preview appearance', value: previewTheme, disabled: !ready || Boolean(theme), onChange: event => setPreviewTheme(event.currentTarget.value) },
           ...[['inherit','Page appearance'],['light','Light preview'],['dark','Dark preview']].map(([value,label]) => h('option',{ key:value,value },label))),
         h(NativeSelect, { 'aria-label': 'Preview direction', value: adapter.fields.some(f => f.key === 'direction') ? config.direction : previewDirection, disabled: !ready,
@@ -219,10 +222,14 @@ export function ComponentPlayground({ adapter, title }) {
     h(Flow, { as: 'section', className: 'vf-docs-playground-source', gap: 'sm', 'aria-labelledby': id + '-source' },
       h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', justify: 'space-between', gap: 'xs' },
         h(Text, { as: 'h3', id: id + '-source', variant: 'heading-sm' }, 'React usage'),
-        h(Button, { type: 'button', size: 'sm', variant: 'secondary', disabled: !ready, onClick: copy,
+        h(Button, { type: 'button', size: 'sm', variant: 'secondary', disabled: !ready, onClick: () => copy(),
           'aria-label': 'Copy code' }, 'Copy code')),
       h('div', { role: 'region', 'aria-label': 'Generated React usage' },
         h(CodeBlock, { ref: sourceRegion, tabIndex: 0, dir: 'ltr', 'aria-label': 'React source code' }, source)),
+      adapter.companionSource ? h('details', { className: 'vf-docs-source-disclosure' },
+        h('summary', null, 'View companion CSS (example.css)'),
+        h(Button, { type:'button', size:'sm', variant:'secondary', disabled:!ready, onClick:() => copy(true) }, 'Copy CSS'),
+        h(CodeBlock, { ref:cssRegion, tabIndex:0, dir:'ltr', 'aria-label':'Companion CSS source' }, adapter.companionSource)) : null,
       h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, feedback)),
     adapter.studio ? h('details', { className: 'vf-docs-studio-events' },
       h('summary', null, 'Interaction inspector'),

@@ -878,33 +878,9 @@
     flex-wrap: wrap;
     gap: var(--vf-space-xs) var(--vf-space-lg);
   }
-  .vf-docs-app-shell-canvas {
-    display: grid;
-    justify-items: center;
-    min-inline-size: 0;
-    padding: var(--vf-space-xs);
-    border: 1px solid var(--vf-color-border);
-    border-radius: var(--vf-radius-surface);
-    background: var(--vf-color-surface-subtle);
-  }
-  .vf-docs-usage-guide .vf-docs-app-shell-frame {
-    display: block;
-    max-inline-size: 100%;
-    block-size: 42rem;
-    border-radius: var(--vf-radius-surface);
-  }
-  @media (max-width: 24rem) {
-    .vf-docs-app-shell-canvas { padding: 0; }
-  }
   [data-vf-docs-react-app-shell-example="app-shell/basic"] .vf-docs-react-example-frame {
     block-size: 25rem;
   }
-  [data-vf-docs-app-shell-preview] .vf-docs-source-disclosure {
-    margin-block-start: 0;
-    border-block-start: 1px solid var(--vf-color-border);
-    border-radius: var(--vf-radius-surface);
-  }
-
   /* Compact specimens need less vertical chrome than the full configurator. */
   [data-vf-docs-react-chip] .vf-docs-react-example-frame[data-vf-docs-example-id] {
     min-block-size: 8rem;
@@ -2055,3 +2031,22 @@
 .vf-docs-main .vf-docs-graphics-header .vf-docs-lede { margin-block:var(--vf-space-xs) 0; font-size:var(--vf-font-size-md); }
 .vf-docs-graphics-section-head { gap:var(--vf-space-xs); }
 .vf-docs-graphics-guide .vf-docs-graphics-frame { scroll-margin-block:var(--vf-space-sm); }
+
+@layer vfdocs {
+  /* Reusable large-composition Studio presentation: preview first, inspector below.
+     The standard controls, code, themes and event log are shared. */
+  [data-vf-docs-component-studio][data-vf-docs-playground-canvas-size="wide"] .vf-docs-playground-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-vf-docs-playground-canvas-size="wide"] .vf-docs-playground-configuration {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--vf-color-border);
+  }
+  [data-vf-docs-playground-canvas-size="wide"] :is(.vf-docs-playground-canvas,.vf-docs-studio-viewport,.vf-docs-component-playground-preview) {
+    padding-inline: 0;
+  }
+  [data-vf-docs-playground-canvas-size="wide"] .vf-docs-playground-source pre {
+    max-block-size: 26rem;
+    overflow: auto;
+  }
+}
