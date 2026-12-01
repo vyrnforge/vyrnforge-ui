@@ -242,6 +242,7 @@ function connectStudio(root) {
     });
     root.querySelectorAll('[data-native-enhancement], [data-native-reset], [data-native-copy]').forEach(node => { node.disabled = false; });
     syncControls();
+    applyPreview();
     environment();
   }
   frame.addEventListener('load',ready);
