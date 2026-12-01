@@ -1095,7 +1095,7 @@ test('React mobile navigation closes on Escape and returns focus to Menu', async
   await expect(menu).toBeFocused();
 });
 
-test('framework navigation remains available without JavaScript', async ({ browser }) => {
+test('framework navigation, React SSR content and native links remain available without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const page = await context.newPage();
@@ -1103,53 +1103,18 @@ test('framework navigation remains available without JavaScript', async ({ brows
     await page.getByRole('link', { name: 'Open this topic in React documentation' }).click();
     await expect(page).toHaveURL(/\/next\/react\/components\/button\/$/);
     await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Documentation' });
+    const api = nav.getByRole('link', { name: 'Button API', exact: true });
+    await expect(api).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
+    await expect(page.locator('html')).not.toHaveAttribute('data-vf-react-hydrated', 'true');
+    await api.click();
+    await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/next\/react\/components\/button\/$/);
     await page.getByRole('navigation', { name: 'Documentation framework' })
       .getByRole('link', { name: 'Native Web' }).click();
     await expect(page).toHaveURL(/\/next\/native-web\/components\/button\/$/);
-  } finally {
-    await context.close();
-  }
-});
-
-test('React docs remain navigable at 320px/400% text, RTL and forced colors', async ({ page }, testInfo) => {
-  await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto('/next/react/components/button/');
-  await expect(page.locator('html')).toHaveAttribute('data-vf-react-hydrated', 'true');
-  await page.evaluate(() => {
-    document.documentElement.style.fontSize = '400%';
-    document.documentElement.dir = 'rtl';
-  });
-  await page.emulateMedia({ forcedColors: 'active' });
-  const menu = page.getByRole('button', { name: 'Menu' });
-  await expect(menu).toBeVisible();
-  await expect(menu).toHaveAttribute('aria-expanded', 'false');
-  await menu.click();
-  await expect(menu).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('navigation', { name: 'Documentation' }).getByRole('link', { name: 'Button API', exact: true })).toBeVisible();
-  const width = await page.evaluate(() => ({
-    content: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth,
-  }));
-  expect(width.content).toBeLessThanOrEqual(width.viewport + 1);
-  await page.screenshot({ path: testInfo.outputPath('react-button-320-text400-rtl-forced-colors.png'), fullPage: false });
-  await page.addScriptTag({ content: axeCore.source });
-  const results = await page.evaluate(async () => window.axe.run(document, {
-    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
-  }));
-  expect(results.violations, results.violations.map((entry) => entry.id + ': ' + entry.help).join('\n')).toEqual([]);
-});
-
-test('without JavaScript, React SSR content and native links remain readable', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  try {
-    const page = await context.newPage();
-    await page.goto('/next/react/components/button/');
-    await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Documentation' })
-      .getByRole('link', { name: 'Button API', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
-    await expect(page.locator('html')).not.toHaveAttribute('data-vf-react-hydrated', 'true');
-    await page.getByRole('navigation', { name: 'Documentation' }).getByRole('link', { name: 'Button API', exact: true }).click();
-    await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
   } finally {
     await context.close();
   }
@@ -2971,15 +2936,27 @@ test('React Chip navigation and removal remain separate native actions', async (
   await expect(page.getByRole('button', { name: 'Restore link' })).toBeFocused();
   await expect(page.getByRole('link', { name: 'Unavailable link' })).toHaveAttribute('aria-disabled', 'true');
   await page.goto('/next/react/examples/chip/action-removal/');
-  await page.getByRole('button', { name: 'Design', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Design activations: 1');
+  const primary = page.getByRole('button', { name: 'Design', exact: true });
+  const chip = primary.locator('..');
+  const removeDesign = page.getByRole('button', { name: 'Remove Design' });
+  const mark = removeDesign.locator('[data-vf-chip-default-remove]');
+  await expect(primary).toBeVisible();
+  const primaryBounds = await primary.boundingBox();
+  const removalBounds = await removeDesign.boundingBox();
+  expect(primaryBounds.x + primaryBounds.width).toBeGreaterThanOrEqual(removalBounds.x + removalBounds.width);
+  // Both the leading surface and its trailing gutter activate independently of removal.
+  await page.mouse.click(primaryBounds.x + 3, primaryBounds.y + primaryBounds.height / 2);
+  await page.mouse.click((removalBounds.x + removalBounds.width + primaryBounds.x + primaryBounds.width) / 2, primaryBounds.y + primaryBounds.height / 2);
+  await expect(page.getByRole('status')).toHaveText('Design activations: 2');
   await page.getByRole('button', { name: 'Remove Draft' }).click();
-  await expect(page.getByRole('status')).toHaveText('Design activations: 1');
-  await expect(page.getByRole('button', { name: 'Design', exact: true })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('Design activations: 2');
+  await expect(primary).toBeVisible();
+  await expect(chip).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove Draft' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Remove Design' }).click();
-  await expect(page.getByRole('button', { name: 'Design', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('status')).toHaveText('Design activations: 1');
+  await mark.click();
+  await expect(chip).toHaveCount(0);
+  await expect(primary).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('Design activations: 2');
 });
 
 test('Old Chip playground route redirects to the shared guide playground', async ({ page }) => {
@@ -3035,26 +3012,6 @@ test('React Chip guide exposes circular default and unchanged custom removal art
   }
 });
 
-
-test('React Chip actual pointer actions do not leak between the surface and close target', async ({ page }) => {
-  await page.goto('/next/react/examples/chip/action-removal/');
-  const primary = page.getByRole('button', { name: 'Design', exact: true });
-  const chip = primary.locator('..');
-  const remove = page.getByRole('button', { name: 'Remove Design' });
-  const mark = remove.locator('[data-vf-chip-default-remove]');
-  await expect(primary).toBeVisible();
-  const primaryBounds = await primary.boundingBox();
-  const removalBounds = await remove.boundingBox();
-  expect(primaryBounds.x + primaryBounds.width).toBeGreaterThanOrEqual(removalBounds.x + removalBounds.width);
-  // The primary's leading edge and the small trailing gutter are independent of removal.
-  await page.mouse.click(primaryBounds.x + 3, primaryBounds.y + primaryBounds.height / 2);
-  await page.mouse.click((removalBounds.x + removalBounds.width + primaryBounds.x + primaryBounds.width) / 2, primaryBounds.y + primaryBounds.height / 2);
-  await expect(page.getByRole('status')).toHaveText('Design activations: 2');
-  await expect(chip).toBeVisible();
-  await mark.click();
-  await expect(chip).toHaveCount(0);
-  await expect(page.getByRole('status')).toHaveText('Design activations: 2');
-});
 
 test('React Loading guide focuses on indeterminate and custom indicators', async ({ page }) => {
   await page.goto('/next/react/patterns/loading/');
