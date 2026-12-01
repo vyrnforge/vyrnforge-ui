@@ -316,7 +316,6 @@ test('Native bottom navigation preserves visible names, reflow, logical current 
   await expect(page).toHaveURL(/#bottom-search$/);
   await expect(home).toHaveAttribute('aria-current', 'page');
   await expect(search).not.toHaveAttribute('aria-current');
-  await search.focus();
   // The fixture contains unpainted native surfaces; give the test document the matching theme canvas.
   await page.evaluate(() => {
     document.body.style.background = 'var(--vf-color-surface)';
@@ -329,6 +328,10 @@ test('Native bottom navigation preserves visible names, reflow, logical current 
     await testInfo.attach('native-bottom-' + theme, { path, contentType: 'image/png' });
     await expectNoAxeViolations(page);
   }
+  // Accessibility scans and screenshot capture may interact with the page.
+  // Establish the actual focus precondition immediately before the mutations.
+  await search.focus();
+  await expect(search).toBeFocused();
   await page.evaluate(() => {
     document.documentElement.dir = 'rtl';
     document.documentElement.style.fontSize = '200%';

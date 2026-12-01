@@ -519,34 +519,55 @@ test('creation is a request; only accepted application records become selection'
   await expect(create).toHaveCount(0);
 });
 
-test('start and end align logical edges of a wider popup in LTR and RTL', async ({ page }) => {
+test('start and end align logical edges of a wider popup in LTR and RTL', async ({ page }, testInfo) => {
   test.skip(port !== 'react', 'React convenience API.');
   await page.setViewportSize({ width: 1440, height: 1400 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await load(page);
   const input = page.getByRole('combobox', { name: 'Advanced autocomplete' });
   const popup = page.locator('#advanced-auto-popup');
-  async function aligned(edge) {
+  async function aligned(edge, placement, direction) {
     await input.click();
     await expect(popup).toBeVisible();
-    const surface = await input.evaluate((node) => {
-      const editor = node.closest('[data-vf-text-field-control]').getBoundingClientRect();
-      const popup = document.getElementById('advanced-auto-popup').getBoundingClientRect();
-      return {
-        left: Math.abs(editor.left - popup.left),
-        right: Math.abs(editor.right - popup.right),
-        wider: popup.width > editor.width,
-      };
-    });
-    expect(surface.wider).toBe(true);
-    expect(surface[edge]).toBeLessThan(3);
+    await expect(popup).toHaveAttribute('data-vf-placement', placement);
+    await expect(popup).toHaveCSS('direction', direction);
+    let measured;
+    try {
+      await expect.poll(async () => {
+        measured = await input.evaluate((node) => {
+          const control = node.closest('[data-vf-text-field-control]');
+          const surface = document.getElementById('advanced-auto-popup');
+          const editor = control.getBoundingClientRect();
+          const popup = surface.getBoundingClientRect();
+          const css = getComputedStyle(surface);
+          return {
+            left: Math.abs(editor.left - popup.left),
+            right: Math.abs(editor.right - popup.right),
+            wider: popup.width > editor.width,
+            editor: editor.toJSON(),
+            popup: popup.toJSON(),
+            anchorName: getComputedStyle(control).getPropertyValue('anchor-name'),
+            positionAnchor: css.getPropertyValue('position-anchor'),
+            positionArea: css.getPropertyValue('position-area'),
+            direction: css.direction,
+          };
+        });
+        return measured.wider ? measured[edge] : Infinity;
+      }).toBeLessThan(3);
+    } catch (error) {
+      await testInfo.attach('combobox-placement-diagnostic', {
+        body: JSON.stringify({ edge, placement, direction, measured }, null, 2),
+        contentType: 'application/json',
+      });
+      throw error;
+    }
     await input.press('Escape');
   }
-  await aligned('left');
+  await aligned('left', 'bottom-start', 'ltr');
   await page.getByRole('button', { name: 'Align end' }).click();
-  await aligned('right');
+  await aligned('right', 'bottom-end', 'ltr');
   await page.getByRole('button', { name: 'Direction RTL' }).click();
-  await aligned('left');
+  await aligned('left', 'bottom-end', 'rtl');
   await page.getByRole('button', { name: 'Align start' }).click();
-  await aligned('right');
+  await aligned('right', 'bottom-start', 'rtl');
 });

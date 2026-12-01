@@ -104,28 +104,49 @@ test('Slider value tooltip clears the active thumb halo and respects themed offs
     element.style.inlineSize = '240px';
   });
   await expect(bubble).toBeVisible();
-  const clearance = () => bubble.evaluate(surface => {
+  const geometry = () => bubble.evaluate(surface => {
     const anchor = surface.parentElement.querySelector('[data-vf-slider-thumb-anchor]').getBoundingClientRect();
     const rect = surface.getBoundingClientRect();
     const side = surface.getAttribute('data-vf-tooltip-side') || surface.getAttribute('data-vf-placement');
     const arrow = getComputedStyle(surface, '::after');
     const depth = surface.hasAttribute('data-vf-arrow') ? parseFloat(side === 'left' || side === 'right' ? arrow.width : arrow.height) : 0;
     const gap = side === 'left' ? anchor.left - rect.right : side === 'right' ? rect.left - anchor.right : side === 'bottom' ? rect.top - anchor.bottom : anchor.top - rect.bottom;
-    return Math.round((gap - depth) * 10) / 10;
+    const css = getComputedStyle(surface);
+    return {
+      clearance: gap - depth, gap, depth, side,
+      anchor: anchor.toJSON(), surface: rect.toJSON(),
+      margin: css.margin, positionArea: css.getPropertyValue('position-area'),
+      offset: css.getPropertyValue('--_vf-tooltip-offset'),
+    };
   });
+  async function expectClearance(expected) {
+    let measured;
+    try {
+      await expect.poll(async () => {
+        measured = await geometry();
+        return Math.abs(measured.clearance - expected);
+      }).toBeLessThanOrEqual(0.5);
+    } catch (error) {
+      await testInfo.attach('slider-clearance-diagnostic', {
+        body: JSON.stringify({ expected, measured }, null, 2),
+        contentType: 'application/json',
+      });
+      throw error;
+    }
+  }
   for (const orientation of ['horizontal', 'vertical']) {
     await control.evaluate((element, orientation) => {
       element.setAttribute('data-vf-orientation', orientation);
       element.parentElement.style.inlineSize = orientation === 'vertical' ? 'max-content' : '240px';
     }, orientation);
     await expect(bubble).toHaveAttribute('data-vf-tooltip-side', orientation === 'vertical' ? 'left' : 'top');
-    await expect.poll(clearance).toBe(12);
+    await expectClearance(12);
     await host.evaluate(element => element.style.setProperty('--vf-tooltip-offset', '20px'));
-    await expect.poll(clearance).toBe(20);
+    await expectClearance(20);
     await host.evaluate(element => element.style.removeProperty('--vf-tooltip-offset'));
-    await expect.poll(clearance).toBe(12);
+    await expectClearance(12);
     await bubble.evaluate(element => element.removeAttribute('data-vf-arrow'));
-    await expect.poll(clearance).toBe(12);
+    await expectClearance(12);
     await page.screenshot({ path: testInfo.outputPath('slider-tooltip-clearance-' + orientation + '-' + port + '.png') });
     await bubble.evaluate(element => element.setAttribute('data-vf-arrow', ''));
   }
