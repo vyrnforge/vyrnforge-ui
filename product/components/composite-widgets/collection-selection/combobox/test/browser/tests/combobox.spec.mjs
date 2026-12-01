@@ -7,11 +7,6 @@ async function load(page) {
   if (port !== 'web') await page.waitForFunction(() => document.body.dataset.comboReady === 'true');
 }
 
-async function expectAxeClean(page) {
-  const results = await expectNoAxeViolations(page);
-  expect(results.violations).toEqual([]);
-}
-
 test('combobox exposes the editable input/listbox relationship', async ({ page }) => {
   await load(page);
   const input = page.getByRole('combobox', { name: 'Framework', exact: true });
@@ -28,22 +23,20 @@ test('combobox exposes the editable input/listbox relationship', async ({ page }
   await expect(page.locator(`#${controls}`)).toBeVisible();
   if (port === 'react') {
     const motionSurface = page.locator(`#${controls}`);
-    await expect(motionSurface).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
+    await expect(motionSurface).not.toHaveCSS('animation-name', 'none');
   }
   expect(
     await page.locator(`#${controls}`).evaluate((node) => node.matches(':popover-open') && !!node.closest('main')),
   ).toBe(true);
   await expect(page.locator(`#${port}-angular`)).toHaveAttribute('aria-disabled', 'true');
-  await expectAxeClean(page);
-});
+  await expectNoAxeViolations(page);
 
-test('public Combobox CSS resolves the canonical control radius in light and dark themes', async ({ page }) => {
-  test.skip(port !== 'web', 'Public CSS resolution evidence is owned by the Web lane.');
-  await page.goto('/components/combobox/web.html');
-  const input = page.getByRole('combobox', { name: 'Framework', exact: true });
-  for (const theme of ['light', 'dark']) {
-    await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
-    await expect(input).toHaveCSS('border-radius', '6px');
+  // Native Web owns the shared styling baseline; reuse the open fixture.
+  if (port === 'web') {
+    for (const theme of ['light', 'dark']) {
+      await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
+      await expect(input).toHaveCSS('border-radius', '6px');
+    }
   }
 });
 

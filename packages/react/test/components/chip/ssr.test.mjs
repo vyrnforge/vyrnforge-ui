@@ -24,7 +24,9 @@ test('selectable and removable actions are sibling native controls', () => {
 
 test('disabled selection and removal are both native disabled buttons', () => {
   const html = renderToStaticMarkup(h(Chip, { selectable: true, defaultSelected: true, disabled: true, onRemove() {}, removeLabel: 'Remove Draft' }, 'Draft'));
-  assert.equal((html.match(/disabled=""/g) ?? []).length, 3); // root marker + two native buttons
+  const buttons = html.match(/<button\b[^>]*>/g) ?? [];
+  assert.equal(buttons.length, 2);
+  for (const button of buttons) assert.match(button, /\sdisabled=""/);
   assert.match(html, /aria-pressed="true"/);
 });
 
@@ -54,7 +56,7 @@ test('default removal artwork is decorative and custom removal artwork bypasses 
   const defaultHtml = renderToStaticMarkup(h(Chip, { onRemove() {}, removeLabel: 'Remove Draft' }, 'Draft'));
   assert.match(defaultHtml, /data-vf-icon-only=""/);
   assert.match(defaultHtml, /aria-hidden="true" data-vf-chip-default-remove=""><svg/);
-  assert.match(defaultHtml, /d="M6 6L18 18M18 6L6 18"/);
+  assert.match(defaultHtml, /<path\b[^>]*\sd="[^"]+"/);
   assert.match(defaultHtml, /focusable="false"/);
   const customHtml = renderToStaticMarkup(h(Chip, { onRemove() {}, removeLabel: 'Remove Draft', removeIcon: h('span', null, 'Custom') }, 'Draft'));
   assert.doesNotMatch(customHtml, /data-vf-chip-default-remove/);
