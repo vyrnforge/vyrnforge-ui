@@ -48,12 +48,10 @@ jobs:
       - uses: ./.github/actions/validation-dependencies
       - name: Verify Changesets release intent
         run: pnpm verify:release
-      - name: Run broad repository validation
+      - name: Run broad repository validation (including documentation build)
         run: pnpm check
       - name: Verify packed packages, public API, and clean consumers
         run: pnpm verify:packages
-      - name: Verify documentation build
-        run: pnpm build:docs
       - name: Verify tracked generated artifacts are clean
         run: git diff --exit-code
       - name: Preserve private-rebuild release boundary
