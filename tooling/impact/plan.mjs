@@ -27,6 +27,7 @@ function emitGithubOutputs(plan, outputPath) {
     `validation_reporting_required=${plan.selectors.validationReportingRequired}`,
     `retention_required=${plan.selectors.retentionRequired}`,
     `components_required=${plan.selectors.componentsRequired}`,
+    `component_lint_only=${plan.selectors.componentLintOnly}`,
     `package_artifacts_required=${plan.selectors.packageArtifactsRequired}`,
     `package_artifact_packages=${plan.packageArtifactPackages.join(',')}`,
     `browser_required=${plan.selectors.browserRequired}`,

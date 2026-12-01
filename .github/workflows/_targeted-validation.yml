@@ -48,6 +48,7 @@ jobs:
       validation_reporting_required: ${{ steps.plan.outputs.validation_reporting_required }}
       retention_required: ${{ steps.plan.outputs.retention_required }}
       components_required: ${{ steps.plan.outputs.components_required }}
+      component_lint_only: ${{ steps.plan.outputs.component_lint_only }}
       package_artifacts_required: ${{ steps.plan.outputs.package_artifacts_required }}
       package_artifact_packages: ${{ steps.plan.outputs.package_artifact_packages }}
       browser_required: ${{ steps.plan.outputs.browser_required }}
@@ -134,8 +135,14 @@ jobs:
       - name: Run full non-Pages Nx validation for repository-wide impact
         if: needs.plan.outputs.repository_wide == 'true'
         run: pnpm exec nx run-many -t lint,typecheck,test,build --exclude=docs
+      - name: Lint affected browser-spec-only product evidence
+        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only == 'true'
+        env:
+          NX_BASE: ${{ inputs.base_sha }}
+          NX_HEAD: ${{ inputs.head_sha }}
+        run: pnpm exec nx affected -t lint --exclude=docs --base="$NX_BASE" --head="$NX_HEAD"
       - name: Run Nx affected component and library validation, excluding Pages
-        if: needs.plan.outputs.repository_wide != 'true'
+        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only != 'true'
         env:
           NX_BASE: ${{ inputs.base_sha }}
           NX_HEAD: ${{ inputs.head_sha }}

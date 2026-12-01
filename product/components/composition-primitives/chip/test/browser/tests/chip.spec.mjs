@@ -286,9 +286,12 @@ test('custom removal uses centered artwork and round feedback without changing i
     return { width: b.width, height: b.height, centerError: Math.max(Math.abs(b.x+b.width/2-i.x-i.width/2), Math.abs(b.y+b.height/2-i.y-i.height/2)), radius: paint.borderRadius, bg: paint.backgroundColor, outline: paint.outlineStyle, hostBg: getComputedStyle(el).backgroundColor, hostRadius: getComputedStyle(el).borderRadius };
   });
   for (const theme of ['light', 'dark']) {
-    await page.mouse.move(0,0);
-    await page.emulateMedia({ colorScheme: theme });
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
     await page.locator('html').evaluate((el, value) => { el.dataset.vfTheme = value; }, theme);
+    // Move to a known noninteractive fixture target and verify hover is absent.
+    await page.locator('main > h1').hover();
+    await expect.poll(() => button.evaluate(el => el.matches(':hover'))).toBe(false);
+    await expect.poll(async () => (await read()).bg).toBe('rgba(0, 0, 0, 0)');
     const idle = await read();
     expect(idle.width).toBe(idle.height);
     expect(idle.width).toBeGreaterThanOrEqual(24);
@@ -296,12 +299,14 @@ test('custom removal uses centered artwork and round feedback without changing i
     expect(idle.radius).toBe('50%');
     expect(idle.hostRadius).toBe('0px');
     await button.hover();
+    await expect.poll(() => button.evaluate(el => el.matches(':hover'))).toBe(true);
+    await expect.poll(async () => (await read()).bg).not.toBe(idle.bg);
     const hover = await read();
     expect(hover.hostBg).toBe('rgba(0, 0, 0, 0)');
     expect(hover.bg).not.toBe(idle.bg);
     await page.screenshot({ path: testInfo.outputPath('chip-custom-hover-' + theme + '.png'), fullPage: true });
     await page.mouse.down();
-    expect((await read()).bg).not.toBe(hover.bg);
+    await expect.poll(async () => (await read()).bg).not.toBe(hover.bg);
     await page.mouse.up();
     // The previous enabled native removal control is a stable keyboard origin.
     // The disabled removal between it and the custom mark must be skipped.

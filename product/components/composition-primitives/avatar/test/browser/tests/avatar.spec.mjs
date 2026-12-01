@@ -40,8 +40,13 @@ test('Avatar shows accessible initials, native image and distinct sizes', async 
 
 test('Avatar remains circular and readable across themes, RTL and forced colors', async ({ page }) => {
   await page.goto(route);
+  await page.evaluate(() => {
+    document.body.style.background = 'var(--vf-color-surface)';
+    document.body.style.color = 'var(--vf-color-text)';
+  });
   const initials = page.locator('#initials');
   for (const theme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
     await page.locator('html').evaluate((node, mode) => { node.dataset.vfTheme = mode; }, theme);
     // CSSStyleDeclaration is a browser-native object, not portable serialized data.
     const style = await initials.evaluate(node => {
