@@ -299,7 +299,9 @@ const navigationUnits = await Promise.all(navigationIds.map(async id => {
   // Expose the bounded AppShell navigation slice; other application workflows retain their existing evidence paths.
   const examples = id === 'app-shell' ? await Promise.all(unit.examples.filter(example =>
     ['app-shell/basic', 'app-shell/adaptive-workspace'].includes(example.id)).map(async example =>
-      example.id === 'app-shell/adaptive-workspace' ? { ...example, styleSource: await readFile(path.join(root, path.dirname(example.sourcePath), 'example.css'), 'utf8') } : example)) : unit.examples;
+      example.id === 'app-shell/adaptive-workspace' ? { ...example,
+        source: (await readFile(path.join(root, path.dirname(example.sourcePath), 'workspace.tsx'), 'utf8')) + "\n// Save the companion CSS as example.css and import it in your application.\n",
+        styleSource: await readFile(path.join(root, path.dirname(example.sourcePath), 'example.css'), 'utf8') } : example)) : unit.examples;
   if (id === 'app-shell' && examples.length !== 2) throw new Error('Missing basic or adaptive AppShell example');
   return { ...unit, examples, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
 }));
@@ -633,6 +635,7 @@ await build({
     resolveDir: root, loader: 'css', sourcefile: 'react-playground.css' },
   bundle: true, outfile: path.join(outRoot, 'assets/react-playground.css'), logLevel: 'silent',
 });
+await writeFile(path.join(outRoot, 'assets/react-app-shell-workspace.css'), navigationUnits.find(unit => unit.id === 'app-shell').examples.find(example => example.id === 'app-shell/adaptive-workspace').styleSource);
 await build({
   entryPoints: [path.join(root, 'apps/docs/react-hydrate.mjs')],
   bundle: true, platform: 'browser', format: 'esm', target: 'es2022',
@@ -1150,7 +1153,8 @@ for (const page of pageViews) {
     ...(['color', 'builder'].includes(page.view) ? themeStudioStyles : []),
     ...(page.view === 'icon-library' ? iconExplorerStyles : []),
     ...(page.view === 'overlay' ? overlayStyles : []),
-    ...(page.view === 'motion' ? motionStyles : [])]
+    ...(page.view === 'motion' ? motionStyles : []),
+    ...(page.view === 'app-shell' ? ['/assets/react-app-shell-workspace.css'] : [])]
     .map((asset) => '  <link rel="stylesheet" href="' +
       escapeHtml(relative(dir, asset)) + '">').join('\n');
   const pageHtml = '<!doctype html><html lang="en" data-vf-theme="light" data-vf-density="comfortable"><head>' +
