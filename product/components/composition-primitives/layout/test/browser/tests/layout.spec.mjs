@@ -266,10 +266,14 @@ test('default-first React form retains accessible relationships across actual-si
         await input.focus();
         await expect(input).toBeFocused();
         expect(await input.evaluate(node => getComputedStyle(node).outlineStyle)).not.toBe('none');
-        await page.screenshot({
-          path: testInfo.outputPath(`react-default-form-${theme}-${density}-${viewport.name}.png`),
-          fullPage: true,
-        });
+        // Keep representative narrow captures. All eight actual-size states
+        // still exercise the same relationships, geometry and focus above.
+        if (viewport.name === '320' && ((theme === 'light' && density === 'comfortable') || (theme === 'dark' && density === 'compact'))) {
+          await page.screenshot({
+            path: testInfo.outputPath(`react-default-form-${theme}-${density}-${viewport.name}.png`),
+            fullPage: true,
+          });
+        }
       }
     }
   }
@@ -295,11 +299,21 @@ test('default-first React form retains accessible relationships across actual-si
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(nestedInput).toBeFocused();
   expect(await nestedInput.evaluate(node => getComputedStyle(node).outlineStyle)).not.toBe('none');
-  const dimensions = await page.evaluate(() => ({
-    scroll: document.documentElement.scrollWidth,
-    client: document.documentElement.clientWidth,
-  }));
-  expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client);
+  const dimensions = await page.evaluate(() => {
+    const client = document.documentElement.clientWidth;
+    return {
+      scroll: document.documentElement.scrollWidth,
+      client,
+      overflowing: [...document.querySelectorAll('main, main *')].flatMap(element => {
+        const rect = element.getBoundingClientRect();
+        if (rect.left >= -1 && rect.right <= client + 1) return [];
+        return [{ element: element.id || element.tagName, left: rect.left, right: rect.right, width: rect.width }];
+      }),
+    };
+  });
+  expect(dimensions.scroll, JSON.stringify(dimensions.overflowing)).toBeLessThanOrEqual(dimensions.client);
+  expect(dimensions.overflowing).toEqual([]);
+  await expect(nestedInput).toHaveAttribute('aria-describedby', 'layout-react-email-help');
   await page.screenshot({ path: testInfo.outputPath('react-default-form-rtl-320-200pct-forced-colors.png'), fullPage: true });
 });
 

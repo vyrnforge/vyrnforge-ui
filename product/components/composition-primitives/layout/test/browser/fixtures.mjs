@@ -73,7 +73,7 @@ export const browserFixture = {
             h('label', { htmlFor: 'layout-react-email' }, 'Contact email'),
             h(Input, { id: 'layout-react-email', name: 'email', type: 'email', 'aria-describedby': 'layout-react-email-help' }),
             h(Text, { as: 'p', id: 'layout-react-email-help' }, 'Used for account notifications.')))));
-      await writeFile(path.join(outDir, 'react-form.css'), `${tokens}\n${typography}\n${foundation}\n${layout}\n${input}\n${text}\n${fixtureCss}\nbody { background: var(--vf-color-surface); color: var(--vf-color-text); }`);
+      await writeFile(path.join(outDir, 'react-form.css'), `${tokens}\n${typography}\n${foundation}\n${layout}\n${input}\n${text}\n${fixtureCss}\nbody { background: var(--vf-color-surface); color: var(--vf-color-text); }\n#container > h1 { overflow-wrap: anywhere; }`);
       await writeFile(path.join(outDir, 'react-form.html'),
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="./react-form.css"><title>Default-first React form</title></head><body>' + formMarkup + '</body></html>');
     }
