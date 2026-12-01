@@ -1,0 +1,26 @@
+name: QA controlled browser time
+on:
+  push:
+    branches: ['qa/quality-engineering-controlled-time-cross']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      scopes: ${{ steps.plan.outputs.browser_scopes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - id: plan
+        run: node tooling/impact/plan.mjs --mode pr --files 'product/components/application-structures/app-shell/test/browser/tests/ai-assisted-reply.react.spec.mjs,product/components/composite-widgets/compound-fields/search-field/test/browser/tests/search-field.spec.mjs,product/components/composite-widgets/transient-surfaces/preview-card/test/browser/tests/preview-card.spec.mjs,product/components/composite-widgets/transient-surfaces/tooltip/test/browser/tests/tooltip.spec.mjs' --github-output "$GITHUB_OUTPUT"
+  browser:
+    needs: plan
+    uses: ./.github/workflows/_browser-validation.yml
+    with:
+      scopes_json: ${{ needs.plan.outputs.scopes }}
+      revision: ${{ github.sha }}
+      browser_profile: cross
+      browsers: chromium firefox webkit
+      artifact_suffix: qa-time
+      retention_days: 7
