@@ -141,7 +141,7 @@ test('icon-only ToggleGroup options stay square and selected state is distinguis
     probe.remove();
     const current = getComputedStyle(element);
     const selectedText = getComputedStyle(document.getElementById('bold'));
-    const unselected = getComputedStyle(document.getElementById('italic'));
+    const unselected = getComputedStyle(element.parentElement.querySelector('[data-vf-value="italic"]'));
     return {
       expected,
       icon: { foreground: current.color, background: current.backgroundColor },

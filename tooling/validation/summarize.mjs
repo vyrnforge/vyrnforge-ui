@@ -34,7 +34,7 @@ if (mismatchedMetrics.length) {
 }
 const evidence = [
   { id: 'repository-contracts', label: 'Repository invariants / workflow contracts', required: true, result: process.env.VF_RESULT_REPOSITORY ?? 'unknown' },
-  { id: 'components', label: 'Affected library components (Nx)', required: plan.selectors.componentsRequired, result: process.env.VF_RESULT_COMPONENTS ?? 'skipped' },
+  { id: 'components', label: plan.selectors.componentLintOnly ? 'Affected product lint (browser-spec-only)' : 'Affected library components (Nx)', required: plan.selectors.componentsRequired, result: process.env.VF_RESULT_COMPONENTS ?? 'skipped' },
   { id: 'package-artifacts', label: 'Packed packages / public consumers', required: plan.selectors.packageArtifactsRequired, result: process.env.VF_RESULT_PACKAGES ?? 'skipped' },
   { id: 'release-intent', label: 'Release intent', required: plan.selectors.releaseRequired, result: process.env.VF_RESULT_RELEASE ?? 'skipped' },
   { id: 'documentation', label: 'Documentation build', required: plan.selectors.docsRequired, result: process.env.VF_RESULT_DOCS ?? 'skipped' },
@@ -63,6 +63,7 @@ const report = {
     packages: plan.packages,
     ownedUnits: plan.ownedUnits,
     browserScopes: plan.browserScopes,
+    componentLintOnly: plan.selectors.componentLintOnly ?? false,
     docsBrowserFiles: plan.docsBrowserFiles ?? null,
     docsBrowserRequired: plan.selectors.docsBrowserRequired ?? plan.selectors.docsRequired,
     docsDeployRequired: plan.selectors.docsDeployRequired ?? plan.selectors.docsRequired,

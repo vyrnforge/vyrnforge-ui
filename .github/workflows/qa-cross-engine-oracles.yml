@@ -32,7 +32,7 @@ jobs:
         id: impact
         run: |
           mkdir -p test-results
-          node tooling/impact/plan.mjs --mode pr --base ccc88fce422e3d6250d81e3d14a973bb68b96224 --head bd1540fa84e9d9ba85c5310ecbc0b074e25b4eb5 --output test-results/semantic-impact.json --github-output "$GITHUB_OUTPUT"
+          node tooling/impact/plan.mjs --mode pr --base 0a816793913067a6dc6f0005e2a62eb19f7cf7d1 --head acf9145091554a7a539ccedf6fe1530caec94d15 --output test-results/semantic-impact.json --github-output "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: semantic-impact-qa-1656
