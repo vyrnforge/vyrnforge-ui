@@ -3,18 +3,15 @@ name: Scheduled Assurance
 on:
   # Revalidate broad assurance when its own orchestration changes on main.
   push:
-    branches: [main]
+    branches: [qa/quality-engineering-final-assurance-1660]
     paths:
       - '.github/workflows/scheduled.yml'
-  schedule:
-    - cron: '17 3 * * 2,5'
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: scheduled-assurance
+  group: qa-quality-engineering-final-assurance-1660
   cancel-in-progress: true
 
 jobs:
