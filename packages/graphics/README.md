@@ -61,4 +61,4 @@ Private evaluation packaging: `npm run verify:candidate` validates the exact loc
 
 
 ## Documentation portal
-The normal docs build includes Graphics guides and source-backed 2D/3D API pages for Native Web and React. See `apps/docs/graphics-examples/README.md` for the opt-in private executable preview and routes. No public runtime distribution is enabled by the documentation build.
+The normal docs build includes real React 2D/3D evaluation playgrounds and source-backed API pages. The browser demo bundles are available to documentation visitors; this is not npm publication, stable adoption, or a new workspace package. Native Web executable previews remain opt-in. See `apps/docs/graphics-examples/README.md` for routes and limitations.
