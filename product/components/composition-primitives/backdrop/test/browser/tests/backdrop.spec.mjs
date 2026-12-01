@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT === 'react' ? 'react' : 'web';
 test('local scrim shares native modal paint and does not intercept pointer or focus', async ({ page }) => {
   await page.goto('/components/backdrop/' + port + '.html');
@@ -18,11 +18,20 @@ test('local scrim shares native modal paint and does not intercept pointer or fo
     const paint = await page.locator('#dialog').evaluate(el => getComputedStyle(el, '::backdrop').backgroundColor);
     await expect(scrim).toHaveCSS('background-color', paint);
     await page.getByRole('button', { name: 'Close', exact: true }).click();
+    // The local scrim is intentionally decorative. Scan the ordinary theme
+    // with the real component present; native forced-color palettes are
+    // separately covered by the actual system-paint assertions below.
+    await expectNoAxeViolations(page);
   }
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(scrim).toHaveCSS('opacity', '0.5');
   await expect(page.getByRole('status')).toBeVisible();
+  await expect(scrim).toHaveAttribute('aria-hidden', 'true');
+  await expect(scrim).toHaveCSS('pointer-events', 'none');
+  await page.getByRole('button', { name: 'Open dialog' }).click();
+  const systemPaint = await page.locator('#dialog').evaluate(el => getComputedStyle(el, '::backdrop').backgroundColor);
+  await expect(scrim).toHaveCSS('background-color', systemPaint);
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
   await scrim.evaluate(el => { el.hidden = true; });
   await expect(scrim).toBeHidden();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

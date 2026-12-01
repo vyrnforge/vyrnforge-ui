@@ -15,7 +15,11 @@ export const browserFixture = {
       '.css"><style>body{background:var(--vf-color-surface);color:var(--vf-color-text)} form{display:grid;gap:1rem;max-width:36rem}</style></head><body><main><h1>Fields</h1>';
     if (port === 'web') {
       await build({
-        stdin: { contents: '@import "@vyrnforge/web/styles/text-field.css";\n@import "@vyrnforge/web/styles/button.css";', loader: 'css', resolveDir: root },
+        stdin: {
+          contents: '@import "@vyrnforge/web/styles/text-field.css";\n@import "@vyrnforge/web/styles/button.css";',
+          loader: 'css',
+          resolveDir: root,
+        },
         bundle: true,
         outfile: path.join(outDir, 'web.css'),
       });
