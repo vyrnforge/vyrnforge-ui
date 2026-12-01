@@ -3,6 +3,10 @@ export default {
   markup: '<label for="control">Enabled</label><input id="control" name="enabled" type="checkbox" role="switch" data-vf-switch>',
   angular: '<label for="control">Enabled</label><input id="control" name="enabled" vfSwitch>', props: { name: 'enabled' }, hydrate: true, webConnector: 'connectSwitch', reducedMotion: true,
   semantics: { tag: 'INPUT', type: 'checkbox', role: 'switch' },
+  async assertFocusPaint({ control, expectOutline }) {
+    const track = control.locator('xpath=following-sibling::*[1][@data-vf-switch-track]');
+    await expectOutline(await track.count() ? track : control);
+  },
   async assertBrowser({ page, control, expect }) {
     if ((process.env.VF_COMPONENT_PORT || 'web') === 'web') {
       // The injected native markup exercises shared Web CSS, not framework rendering.
