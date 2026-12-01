@@ -24,7 +24,7 @@ jobs:
       VF_COMPONENTS: app-shell
       VF_BROWSER_SCOPES: '[{"port":"web","components":"app-shell"}]'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ matrix.revision }}
           persist-credentials: false
