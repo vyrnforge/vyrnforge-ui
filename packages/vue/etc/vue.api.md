@@ -1959,7 +1959,7 @@ export const SelectTrigger: DefineComponent<    {}, () => VNode<RendererNode, Re
 export const SideNav: DefineComponent<ExtractPropTypes<    {
 variant: PropType<"subtle" | "filled" | "outlined" | "minimal">;
 size: PropType<"sm" | "md" | "lg">;
-orientation: PropType<"horizontal" | "vertical">;
+orientation: PropType<"vertical" | "horizontal">;
 collapsed: {
 type: BooleanConstructor;
 default: undefined;
@@ -1969,7 +1969,7 @@ default: undefined;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 variant: PropType<"subtle" | "filled" | "outlined" | "minimal">;
 size: PropType<"sm" | "md" | "lg">;
-orientation: PropType<"horizontal" | "vertical">;
+orientation: PropType<"vertical" | "horizontal">;
 collapsed: {
 type: BooleanConstructor;
 default: undefined;
