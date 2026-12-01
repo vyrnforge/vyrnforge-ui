@@ -465,3 +465,34 @@ test('repository maintenance checks follow their actual inputs and broad safety 
     assert.equal(plan.selectors.validationReportingRequired, true);
   }
 });
+
+
+test('isolated product browser specs require lint and actual browser evidence, not generic conformance unit/typecheck/build tasks', () => {
+  const spec = 'product/components/composition-primitives/divider/test/browser/tests/divider.spec.mjs';
+  const other = 'product/components/composite-widgets/compound-fields/text-field/test/browser/tests/text-field.spec.mjs';
+  for (const paths of [[spec], [spec, other]]) {
+    const plan = createSemanticImpact(paths);
+    assert.equal(plan.selectors.componentLintOnly, true);
+    assert.equal(plan.selectors.componentsRequired, true);
+    assert.equal(plan.selectors.browserRequired, true);
+    assert.equal(plan.selectors.docsRequired, false);
+    assert.equal(plan.selectors.packageArtifactsRequired, false);
+    assert.ok(plan.executionPrerequisites.includes('build:web'));
+    assert.ok(plan.executionPrerequisites.includes('build:react'));
+  }
+  for (const path of [
+    'product/components/composition-primitives/divider/test/browser/fixtures.mjs',
+    'product/components/composition-primitives/divider/web/divider.css',
+    'product/components/composition-primitives/divider/accessibility.json',
+    'packages/react/test/components/divider/ssr.test.mjs',
+    'product/_test-support/native-controls/native-control-browser-tests.mjs',
+    'unknown/test/browser/tests/example.spec.mjs',
+    'tooling/testing/accessibility.mjs',
+    'pnpm-lock.yaml',
+  ]) {
+    assert.equal(createSemanticImpact([spec, path]).selectors.componentLintOnly, false, path);
+  }
+  for (const options of [{ mode: 'scheduled' }, { mode: 'release' }, { mode: 'main', forceBroad: true }]) {
+    assert.equal(createSemanticImpact([spec], options).selectors.componentLintOnly, false);
+  }
+});

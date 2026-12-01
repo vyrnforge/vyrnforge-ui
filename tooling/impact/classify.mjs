@@ -337,6 +337,16 @@ function finishImpact(paths, mode, discovery, state) {
     docsBrowserSpec.test(file) || docsSourceTest.test(file));
   const docsBrowserFiles = docsTestOnly ? [...new Set(paths.filter((file) => docsBrowserSpec.test(file)))].sort() : null;
   const docsRequired = state.evidence.has('docs');
+  // Playwright specs are not inputs of product Vitest or conformance type
+  // tests. Keep product lint, repository contracts and scoped browser builds,
+  // but avoid rebuilding every port through the generic conformance target.
+  const componentLintOnly = !state.repositoryWide && paths.length > 0
+    && state.evidence.has('browser') && state.packages.size === 0 && state.ownedUnits.size === 0
+    && paths.every((filePath) => {
+      const owned = componentForOwnedPath(discovery, filePath);
+      return owned?.area === 'product'
+        && /^test\/browser\/tests\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/.test(filePath.slice(owned.root.length));
+    });
   // Broad PR/Main recovery includes the private candidate, not public release scope.
   if (state.repositoryWide && !broadModes.has(mode)) {
     state.packages.add('graphics');
@@ -393,6 +403,7 @@ function finishImpact(paths, mode, discovery, state) {
         || state.evidence.has('browser')
         || state.evidence.has('visual')
         || packageArtifactPackages.some((name) => Boolean(packageDefinition(name))),
+      componentLintOnly,
       packageArtifactsRequired: state.evidence.has('package-artifacts'),
       browserRequired: state.evidence.has('browser') || state.evidence.has('visual'),
       docsRequired,
