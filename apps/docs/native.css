@@ -1969,3 +1969,11 @@
     [data-vf-docs-component-studio] .vf-docs-component-playground-preview { border-radius: 0; }
   }
 }
+
+@layer vfdocs {
+  .vf-docs-studio-tabs > * { font-size: var(--vf-font-size-body-sm, 0.875rem); }
+  .vf-docs-studio-inspector .vf-docs-playground-options { border-block-start: 0; }
+  .vf-docs-studio-inspector .vf-docs-playground-options > legend { font-weight: 600; }
+  .vf-docs-studio-viewport { min-block-size: 8rem; display: grid; align-items: center; }
+  .vf-docs-studio-events [data-vf-button] { align-self: flex-start; }
+}

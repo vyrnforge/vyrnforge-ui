@@ -67,6 +67,7 @@ export function jsxText(value) {
  */
 export function configurationGroups(fields, sections) {
   const keys = new Set(fields.map(field => field.key));
+  if (keys.size !== fields.length) throw new Error('Duplicate inspector field key');
   const seen = new Set();
   const groups = sections.map((section, index) => {
     for (const key of section.keys) {

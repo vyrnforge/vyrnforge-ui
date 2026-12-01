@@ -79,7 +79,7 @@ export function ComponentPlayground({ adapter, title }) {
   const [draft, setDraft] = useState(null);
   const [themeMode, setThemeMode] = useState('default');
   const [themeNotice, setThemeNotice] = useState('');
-  const [category, setCategory] = useState('group-0');
+  const [category, setCategory] = useState(() => adapter.fields.length <= 7 ? 'all' : 'group-0');
   const [search, setSearch] = useState('');
   const [previewWidth, setPreviewWidth] = useState('fluid');
   const [previewTheme, setPreviewTheme] = useState('inherit');
@@ -155,13 +155,14 @@ export function ComponentPlayground({ adapter, title }) {
     const definitions = visibleFields.filter(definition => group.keys.includes(definition.key) && match(definition));
     return definitions.length ? h(Flow, { as: 'fieldset', gap: 'sm', key: group.id, className: 'vf-docs-playground-options' },
       h('legend', null, h(Text, { as: 'span', variant: 'body-sm', tone: 'secondary' }, group.label)),
-      h(AutoGrid, { minItemSize: '11rem', gap: 'sm' }, ...definitions.map(field))) : null;
+      h(AutoGrid, { minItemSize: '20rem', gap: 'md' }, ...definitions.map(field))) : null;
   };
+  const activeGroups = (category === 'all' ? groups : groups.filter(group => group.id === category)).map(groupView).filter(Boolean);
   const scenarioButtons = adapter.presets?.length ? h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'xs', align: 'center' },
-    ...adapter.presets.map(preset => h(Button, { key: preset.label, type: 'button', variant: 'secondary', size: 'sm',
+    ...adapter.presets.map(preset => h(Button, { key: preset.label, type: 'button', variant: scenario === preset.label ? 'primary' : 'secondary', size: 'sm',
       disabled: !ready, onClick: () => restore(preset.values, preset.label) }, preset.label))) : null;
   const previewContent = h(Flow, { gap: 'sm', align: 'center', justify: 'center', style: { inlineSize: '100%' } },
-    h(adapter.Preview, { key: revision, config, update, report: adapter.studio ? report : undefined }));
+    h(adapter.Preview, { key: revision, config, update: adapter.studio ? (key, value) => { report('Preview value changed', { property: key }); update(key, value); } : update, report: adapter.studio ? report : undefined }));
   const canvas = h(DraftPreviewScope, { theme, className: 'vf-docs-playground-canvas' }, previewContent);
   return h('div', { className: 'vf-docs-playground', 'data-vf-docs-component-playground': title, ...(adapter.studio ? { 'data-vf-docs-component-studio': '' } : {}) },
     adapter.studio ? h(Flow, { gap: 'sm', className: 'vf-docs-studio-toolbar' },
@@ -171,8 +172,8 @@ export function ComponentPlayground({ adapter, title }) {
       scenarioButtons,
       h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', gap: 'sm' },
         h(NativeSelect, { 'aria-label': 'Preview width', value: previewWidth, disabled: !ready, onChange: event => setPreviewWidth(event.currentTarget.value) },
-          ...[['fluid','Responsive width'],['320','320 px'],['480','480 px'],['768','768 px']].map(([value, label]) => h('option', { key: value, value }, label))),
-        h(NativeSelect, { 'aria-label': 'Preview appearance', value: previewTheme, disabled: !ready, onChange: event => setPreviewTheme(event.currentTarget.value) },
+          ...[['fluid','Responsive width'],['320','Up to 320 px'],['480','Up to 480 px'],['768','Up to 768 px']].map(([value, label]) => h('option', { key: value, value }, label))),
+        h(NativeSelect, { 'aria-label': 'Preview appearance', value: previewTheme, disabled: !ready || Boolean(theme), onChange: event => setPreviewTheme(event.currentTarget.value) },
           ...[['inherit','Page appearance'],['light','Light preview'],['dark','Dark preview']].map(([value,label]) => h('option',{ key:value,value },label))),
         h(NativeSelect, { 'aria-label': 'Preview direction', value: adapter.fields.some(f => f.key === 'direction') ? config.direction : previewDirection, disabled: !ready,
           onChange: event => adapter.fields.some(f => f.key === 'direction') ? update('direction', event.currentTarget.value) : setPreviewDirection(event.currentTarget.value) },
@@ -196,12 +197,12 @@ export function ComponentPlayground({ adapter, title }) {
         adapter.studio ? h(Flow, { gap: 'sm' },
           h(Input, { type: 'search', 'aria-label': 'Find properties', placeholder: 'Find a property…', value: search, disabled: !ready,
             onChange: event => { setSearch(event.currentTarget.value); setCategory('all'); } }),
-          h(TabsRoot, { value: category, onValueChange: setCategory, dir: documentDirection, className: 'vf-docs-studio-inspector' },
+          h(TabsRoot, { value: category, onValueChange: next => { setCategory(next); if (next !== 'all') setSearch(''); }, dir: documentDirection, className: 'vf-docs-studio-inspector' },
             h(TabsList, { 'aria-label': 'Configuration categories', className: 'vf-docs-studio-tabs' },
               ...[...groups, { id: 'all', label: 'All properties' }].map(group => h(TabsTab, { key: group.id, value: group.id, disabled: !ready }, group.label))),
             ...[...groups, { id: 'all', label: 'All properties' }].map(group => h(TabsPanel, { key: group.id, value: group.id },
               category === group.id ? h(Flow, { gap: 'md' },
-                ...((group.id === 'all' ? groups : [group]).map(groupView).filter(Boolean).length ? (group.id === 'all' ? groups : [group]).map(groupView).filter(Boolean) : [h(Text, { key:'empty', variant:'body-sm' }, 'No matching properties for this configuration.')])) : null)))) :
+                ...(activeGroups.length ? activeGroups : [h(Text, { key:'empty', variant:'body-sm' }, 'No matching properties for this configuration.')])) : null)))) :
         adapter.sections?.length ? h(Flow, { gap: 'md' },
           ...adapter.sections.map(section => h(Flow, { as: 'fieldset', key: section.label, gap: 'sm', className: 'vf-docs-playground-options' },
             h('legend', null, h(Text, { as: 'span', variant: 'body-sm', tone: 'secondary' }, section.label)),
@@ -226,7 +227,7 @@ export function ComponentPlayground({ adapter, title }) {
     adapter.studio ? h('details', { className: 'vf-docs-studio-events' },
       h('summary', null, 'Interaction inspector'),
       h(Flow, { gap: 'sm' },
-        h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Recent callbacks from the real preview (last 12). Text input content is not recorded.'),
+        h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Recent observed preview interactions (last 12). Input contents are not recorded. Not every public event is instrumented.'),
         h(Button, { type:'button', size:'sm', variant:'ghost', disabled:!ready || !events.length, onClick: () => setEvents([]) }, 'Clear events'),
         events.length ? h(Flow, { as:'ol', gap:'xs', 'aria-label':'Preview events' }, ...events.map(event => h('li', { key:event.id }, h(Text, { as:'span', variant:'body-sm' }, event.name + (event.payload ? ' ' + JSON.stringify(event.payload) : ''))))) : h(Text, { variant:'body-sm' }, 'Interact with the preview to see callbacks.'))) : null);
 }

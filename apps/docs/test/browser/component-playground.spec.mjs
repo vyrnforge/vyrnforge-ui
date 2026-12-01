@@ -4,8 +4,8 @@ import { build } from 'esbuild';
 import ts from 'typescript';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeConfiguration, defaultsFor } from '../../playground-config.mjs';
-import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../react-playground-adapters.mjs';
+import { normalizeConfiguration, defaultsFor, configurationGroups } from '../../playground-config.mjs';
+import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground, skeletonPlayground, progressPlayground, statusIndicatorPlayground, alertPlayground, dialogPlayground, alertDialogPlayground, drawerPlayground, toastPlayground, numberFieldPlayground, nativeSelectPlayground, selectPlayground, autocompletePlayground } from '../../react-playground-adapters.mjs';
 
 test('Button playground keeps configuration, interaction and generated usage synchronized', async ({ page }) => {
   await page.goto('/next/react/components/button/');
@@ -34,6 +34,7 @@ test('Button playground keeps configuration, interaction and generated usage syn
 test('Checkbox and Radio playground previews update configuration and source', async ({ page }) => {
   await page.goto('/next/react/components/checkbox/');
   const checkbox = page.locator('[data-vf-docs-component-playground="Checkbox"]');
+  await checkbox.getByRole('tab', { name: 'All properties' }).click();
   const preview = checkbox.getByRole('region', { name: 'Checkbox preview' });
   await checkbox.getByRole('radio', { name: 'sm', exact: true }).check();
   await expect(preview.getByRole('checkbox')).toHaveAttribute('data-vf-size', 'sm');
@@ -48,6 +49,7 @@ test('Checkbox and Radio playground previews update configuration and source', a
 
   await page.goto('/next/react/components/radio/');
   const radio = page.locator('[data-vf-docs-component-playground="Radio"]');
+  await radio.getByRole('tab', { name: 'All properties' }).click();
   const radioPreview = radio.getByRole('region', { name: 'Radio preview' });
   await radioPreview.getByRole('radio', { name: 'Standard' }).focus();
   await radioPreview.getByRole('radio', { name: 'Standard' }).press('ArrowRight');
@@ -104,6 +106,7 @@ test('Playground desktop and accessibility adaptations', async ({ page }, testIn
 test('Avatar and Badge conditionally expose valid controls and generate actual public usage', async ({ page }) => {
   await page.goto('/next/react/components/avatar/');
   const avatar = page.locator('[data-vf-docs-component-playground="Avatar"]');
+  await avatar.getByRole('tab', { name: 'All properties' }).click();
   await avatar.getByRole('radio', { name: 'icon', exact: true }).check();
   await expect(avatar.getByRole('textbox', { name: 'Custom initials' })).toBeDisabled();
   await expect(avatar.getByRole('region', { name: 'Avatar preview' }).locator('[data-vf-avatar]'))
@@ -111,6 +114,7 @@ test('Avatar and Badge conditionally expose valid controls and generate actual p
   await expect(avatar.getByRole('region', { name: 'Generated React usage' })).toContainText('icon={<Icon icon={userIcon} />}');
   await page.goto('/next/react/components/badge/');
   const badge = page.locator('[data-vf-docs-component-playground="Badge"]');
+  await badge.getByRole('tab', { name: 'All properties' }).click();
   await badge.getByRole('spinbutton', { name: 'Count', exact: true }).fill('127');
   const preview = badge.getByRole('region', { name: 'Badge preview' });
   await expect(preview.locator('[data-vf-badge-indicator]')).toHaveText('99+');
@@ -123,6 +127,7 @@ test('Avatar and Badge conditionally expose valid controls and generate actual p
 test('Chip guide uses the shared playground, with valid source and removal focus', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/chip/');
   const playground = page.locator('[data-vf-docs-component-playground="Chip"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'Chip preview' });
   await playground.getByRole('radio', { name: 'selectable' }).check();
   await playground.getByRole('checkbox', { name: 'Deletable' }).check();
@@ -209,6 +214,7 @@ test('Generated playground examples typecheck and bundle against installed publi
 test('Chip shared playground covers old link, artwork, custom removal, wrapping and reset scenarios', async ({ page }) => {
   await page.goto('/next/react/components/chip/');
   const playground = page.locator('[data-vf-docs-component-playground="Chip"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'Chip preview' });
   const source = playground.getByRole('region', { name: 'Generated React usage' });
   await playground.getByRole('textbox', { name: 'Label' }).fill('Frontend');
@@ -240,6 +246,7 @@ test('Chip shared playground covers old link, artwork, custom removal, wrapping 
 test('ToggleButton, Divider and List guides share the playground and public properties', async ({ page }) => {
   await page.goto('/next/react/components/toggle-button/');
   const toggle = page.locator('[data-vf-docs-component-playground="ToggleButton"]');
+  await toggle.getByRole('tab', { name: 'All properties' }).click();
   const togglePreview = toggle.getByRole('region', { name: 'ToggleButton preview' });
   await toggle.getByRole('checkbox', { name: 'Icon only' }).check();
   await togglePreview.getByRole('button', { name: 'Bookmark article' }).click();
@@ -248,6 +255,7 @@ test('ToggleButton, Divider and List guides share the playground and public prop
   await expect(toggle.getByRole('region', { name: 'Generated React usage' })).toContainText('useState(true)');
   await page.goto('/next/react/components/divider/');
   const divider = page.locator('[data-vf-docs-component-playground="Divider"]');
+  await divider.getByRole('tab', { name: 'All properties' }).click();
   await divider.getByRole('radio', { name: 'vertical', exact: true }).check();
   await divider.getByRole('radio', { name: 'bottom-to-top', exact: true }).check();
   const line = divider.getByRole('region', { name: 'Divider preview' }).locator('[data-vf-divider]');
@@ -257,6 +265,7 @@ test('ToggleButton, Divider and List guides share the playground and public prop
   await expect(divider.getByRole('radio', { name: 'bottom-to-top' })).toBeDisabled();
   await page.goto('/next/react/components/list/');
   const list = page.locator('[data-vf-docs-component-playground="List"]');
+  await list.getByRole('tab', { name: 'All properties' }).click();
   await list.getByRole('radio', { name: 'ol', exact: true }).check();
   await list.getByRole('radio', { name: 'divided', exact: true }).check();
   await list.getByRole('combobox', { name: 'Gutter' }).selectOption('lg');
@@ -286,6 +295,7 @@ test('Playground source is component-first, without preview-only scaffolding', a
 
   await page.goto('/next/react/components/chip/');
   const chip = page.locator('[data-vf-docs-component-playground="Chip"]');
+  await chip.getByRole('tab', { name: 'All properties' }).click();
   const source = chip.getByRole('region', { name: 'Generated React usage' });
   await expect(source).toHaveText("import { Chip } from '@vyrnforge/react/chip'; <Chip>Engineering</Chip>");
   await chip.getByRole('radio', { name: 'selectable' }).check();
@@ -306,6 +316,7 @@ test('Playground source is component-first, without preview-only scaffolding', a
 test('Checkbox presentations preserve naming and label activation', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/checkbox/');
   const playground = page.locator('[data-vf-docs-component-playground="Checkbox"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'Checkbox preview' });
   const source = playground.getByRole('region', { name: 'Generated React usage' });
   const control = preview.getByRole('checkbox', { name: 'Include a gift receipt', exact: true });
@@ -377,7 +388,8 @@ test('TextField playground switches the real public component between visibly di
   for (const theme of ['light', 'dark']) {
     await page.locator('#vf-react-theme').selectOption(theme);
     await expect(page.locator('html')).toHaveAttribute('data-vf-theme', theme);
-    await playground.getByRole('radio', { name: 'filled', exact: true }).check();
+    await playground.getByRole('radiogroup', { name: 'Variant', exact: true }).getByText('filled', { exact: true }).click();
+    await expect(playground.getByRole('radio', { name: 'filled', exact: true })).toBeChecked();
     await expect(root).toHaveAttribute('data-vf-text-field-variant', 'filled');
     await expect(source).toContainText('variant="filled"');
     await expect(shell).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
@@ -386,7 +398,9 @@ test('TextField playground switches the real public component between visibly di
     await editor.fill('Ada');
     await editor.blur();
     await preview.screenshot({ path: testInfo.outputPath('text-field-playground-filled-' + theme + '.png') });
-    await playground.getByRole('radio', { name: 'underlined', exact: true }).check();
+    // SegmentedControl's visible label is the pointer target; its native radio is visually hidden.
+    await playground.getByRole('radiogroup', { name: 'Variant', exact: true }).getByText('underlined', { exact: true }).click();
+    await expect(playground.getByRole('radio', { name: 'underlined', exact: true })).toBeChecked();
     await expect(root).toHaveAttribute('data-vf-text-field-variant', 'underlined');
     await expect(source).toContainText('variant="underlined"');
     await expect(shell).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
@@ -404,6 +418,7 @@ test('Radio playground uses centered shared artwork and composed public label so
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/next/react/components/radio/');
   const playground = page.locator('[data-vf-docs-component-playground="Radio"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'Radio preview' });
   const source = playground.getByRole('region', { name: 'Generated React usage' });
   const standard = preview.getByRole('radio', { name: 'Standard', exact: true });
@@ -440,6 +455,7 @@ for (const name of ['Input', 'Textarea']) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/next/react/components/' + name.toLowerCase() + '/');
     const playground = page.locator('[data-vf-docs-component-playground="' + name + '"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
     const preview = playground.getByRole('region', { name: name + ' preview' });
     const source = playground.getByRole('region', { name: 'Generated React usage' });
     const editor = preview.getByRole('textbox');
@@ -509,6 +525,7 @@ for (const name of ['Input', 'Textarea']) {
 test('Slider guide uses the native control and synchronizes value, marks, labels and source', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/slider/');
   const playground = page.locator('[data-vf-docs-component-playground="Slider"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'Slider preview' });
   const control = preview.getByRole('slider', { name: 'Volume' });
   await expect(control).toHaveJSProperty('value', '50');
@@ -577,6 +594,7 @@ test('TextField autosize alone selects Textarea and emits concise matching usage
 test('Tooltip guide exposes compact anchored help and generated public usage', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/tooltip/');
   const playground = page.locator('[data-vf-docs-component-playground="Tooltip"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'Tooltip preview' });
   const trigger = preview.getByRole('button', { name: 'About this setting' });
   const tooltip = preview.getByRole('tooltip');
@@ -634,6 +652,7 @@ test('Tooltip guide exposes compact anchored help and generated public usage', a
 test('NumberField playground uses native numeric editing and concise public usage', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/number-field/');
   const playground = page.locator('[data-vf-docs-component-playground="NumberField"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'NumberField preview' });
   const source = playground.getByRole('region', { name: 'Generated React usage' });
   await expect(preview.getByRole('spinbutton', { name: 'Quantity' })).toHaveValue('1');
@@ -689,6 +708,7 @@ test('Component playground reuses a saved Studio draft', async ({ page }) => {
 test('Rating playground renders native choices, synchronized source and read-only score', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/rating/');
   const playground = page.locator('[data-vf-docs-component-playground="Rating"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'Rating preview' });
   const source = playground.getByRole('region', { name: 'Generated React usage' });
   await expect(preview.getByRole('radio')).toHaveCount(5);
@@ -726,6 +746,7 @@ test('Rating playground renders native choices, synchronized source and read-onl
 test('NativeSelect and Select guides use public controls and matching generated source', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/native-select/');
   const native = page.locator('[data-vf-docs-react-native-select] [data-vf-docs-component-playground]');
+  await native.getByRole('tab', { name: 'All properties' }).click();
   const nativePreview = native.getByRole('region', { name: /preview/i });
   const nativeControl = nativePreview.getByRole('combobox', { name: 'Country' });
   await native.getByRole('radio', { name: 'lg', exact: true }).check();
@@ -736,6 +757,7 @@ test('NativeSelect and Select guides use public controls and matching generated 
 
   await page.goto('/next/react/components/select/');
   const custom = page.locator('[data-vf-docs-react-select] [data-vf-docs-component-playground]');
+  await custom.getByRole('tab', { name: 'All properties' }).click();
   const preview = custom.getByRole('region', { name: /preview/i });
   await custom.getByRole('checkbox', { name: 'Full width' }).check();
   await custom.getByRole('checkbox', { name: 'Clearable' }).check();
@@ -790,6 +812,7 @@ test('Select floating label playground uses the public placement API in each var
   await page.goto('/next/react/components/select/');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const playground = page.locator('[data-vf-docs-react-select] [data-vf-docs-component-playground]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: /preview/i });
   const field = preview.locator('[data-vf-select-field]');
   const trigger = preview.locator('[data-vf-select-trigger]');
@@ -856,6 +879,7 @@ test('Autocomplete guide renders the actual options-based component and matching
 test('Switch playground preserves native state and synchronizes customization', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/switch/');
   const playground = page.locator('[data-vf-docs-component-playground="Switch"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'Switch preview' });
   const control = preview.getByRole('switch', { name: 'Notifications' });
   const track = preview.locator('[data-vf-switch-track]');
@@ -893,6 +917,7 @@ test('Switch playground centers real check, close, moon and sun artwork in each 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/next/react/components/switch/');
   const playground = page.locator('[data-vf-docs-component-playground="Switch"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'Switch preview' });
   const control = preview.getByRole('switch', { name: 'Notifications' });
   const track = preview.locator('[data-vf-switch-track]');
@@ -983,6 +1008,7 @@ test('Autocomplete advanced playground uses real renderers, bounded results and 
 test('SideNav playground uses the actual public destination and geometry props', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/side-nav/');
   const playground = page.locator('[data-vf-docs-component-playground="SideNav"]');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'SideNav preview' });
   const nav = preview.getByRole('navigation', { name: 'Workspace' });
   const code = playground.getByRole('region', { name: 'Generated React usage' });
@@ -1076,4 +1102,43 @@ test('Component Studio pilot keeps live preview, categorized properties, scenari
   await page.emulateMedia({forcedColors:'active',reducedMotion:'reduce'});
   await auto.screenshot({path:testInfo.outputPath('studio-autocomplete-mobile-rtl.png')});
   expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+
+test('All existing Studio adapters have valid group and scenario metadata without orphaned fields', () => {
+  const adapters = [buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground,
+    avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, skeletonPlayground,
+    progressPlayground, backdropPlayground, statusIndicatorPlayground, alertPlayground, dialogPlayground, alertDialogPlayground, drawerPlayground,
+    toastPlayground, inputPlayground, textareaPlayground, textFieldPlayground, numberFieldPlayground, nativeSelectPlayground, selectPlayground,
+    autocompletePlayground, sideNavPlayground];
+  expect(adapters).toHaveLength(31);
+  for (const adapter of adapters) {
+    expect(adapter.studio).toBe(true);
+    const groups = configurationGroups(adapter.fields, adapter.sections);
+    expect(groups.flatMap(group => group.keys).sort()).toEqual(adapter.fields.map(field => field.key).sort());
+    expect(groups.some(group => group.id === 'other')).toBe(false);
+    expect(adapter.presets.length).toBeGreaterThan(0);
+    for (const scenario of adapter.presets) {
+      for (const key of Object.keys(scenario.values)) expect(adapter.fields.some(field => field.key === key)).toBe(true);
+      const config = normalizeConfiguration(adapter.fields, { ...defaultsFor(adapter.fields), ...scenario.values });
+      expect(adapter.source(config)).toContain('@vyrnforge/react');
+    }
+  }
+});
+test('Studio rollout uses real scenarios and preserves guide content', async ({ page }, testInfo) => {
+  for (const [route, name, preset] of [['switch','Switch','Day and night'],['number-field','NumberField','Decimal temperature'],['select','Select','Grouped rich options'],['dialog','Dialog','Scrollable details'],['side-nav','SideNav','Collapsed rail'],['chip','Chip','Selectable filter']]) {
+    await page.goto('/next/react/components/' + route + '/');
+    const studio = page.locator('[data-vf-docs-component-studio]');
+    await studio.getByRole('button',{name:preset,exact:true}).click();
+    await expect(studio.getByText('Loaded: ' + preset)).toBeVisible();
+    await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react');
+    await expect(page.getByRole('heading',{name:'Get started',exact:true})).toBeVisible();
+    if (route === 'dialog') {
+      await studio.getByRole('button',{name:'Open dialog'}).click();
+      await expect(studio.getByRole('dialog')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(studio.getByRole('dialog')).toBeHidden();
+    }
+    await studio.screenshot({path:testInfo.outputPath('studio-rollout-' + route + '.png')});
+  }
 });
