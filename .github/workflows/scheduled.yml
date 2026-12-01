@@ -6,6 +6,9 @@ on:
     branches: [qa/quality-engineering-final-assurance-1660]
     paths:
       - '.github/workflows/scheduled.yml'
+  schedule:
+    - cron: '17 3 * * 2,5'
+  workflow_dispatch:
 
 permissions:
   contents: read
