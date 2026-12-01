@@ -38,6 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
+      retention_required: ${{ steps.plan.outputs.retention_required }}
       components_required: ${{ steps.plan.outputs.components_required }}
       package_artifacts_required: ${{ steps.plan.outputs.package_artifacts_required }}
       package_artifact_packages: ${{ steps.plan.outputs.package_artifact_packages }}
@@ -98,6 +99,7 @@ jobs:
         if: needs.plan.outputs.repository_wide != 'true'
         run: pnpm verify:impact && pnpm verify:validation
       - name: Test repository retention and branch cleanup safeguards
+        if: needs.plan.outputs.retention_required == 'true' && needs.plan.outputs.repository_wide != 'true'
         run: pnpm exec vitest run --project repository-tooling tooling/ci/*.test.mjs
 
   components:

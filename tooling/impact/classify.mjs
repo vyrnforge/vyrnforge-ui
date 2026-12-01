@@ -345,6 +345,8 @@ function finishImpact(paths, mode, discovery, state) {
     validationScopes: logicalValidationScopes(state, discovery, browserScopes, packageArtifactPackages),
     executionPrerequisites: executionPrerequisites(state, browserScopes, packageArtifactPackages),
     selectors: {
+      retentionRequired: state.repositoryWide || paths.some((filePath) =>
+        filePath === '.github/workflows/actions-retention.yml' || isRetentionTooling(filePath)),
       // Component execution is independent of Reference page evidence. In
       // particular owner-local docs/examples may name a component without
       // changing its implementation or requiring its unit/browser suite.

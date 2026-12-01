@@ -340,3 +340,21 @@ test('composite-widget formatting follows its owner, including documentation-onl
     assert.equal(createSemanticImpact([], { mode }).selectors.compositeFormattingRequired, true, mode);
   }
 });
+
+test('retention tests run only for owned maintenance changes or broad assurance', () => {
+  for (const path of ['.github/workflows/actions-retention.yml', 'tooling/ci/retention-cleanup.mjs', 'tooling/ci/run-retention-batches.test.mjs']) {
+    const plan = createSemanticImpact([path]);
+    assert.equal(plan.selectors.retentionRequired, true, path);
+    assert.equal(plan.repositoryWide, false, path);
+    assert.equal(plan.selectors.browserRequired, false, path);
+  }
+  for (const path of ['apps/docs/native.css', 'product/components/interactive-controls/button/angular/index.ts']) {
+    assert.equal(createSemanticImpact([path]).selectors.retentionRequired, false, path);
+  }
+  for (const path of ['pnpm-lock.yaml', 'unclassified/new-path.txt']) {
+    assert.equal(createSemanticImpact([path]).selectors.retentionRequired, true, path);
+  }
+  for (const mode of ['scheduled', 'release']) {
+    assert.equal(createSemanticImpact([], { mode }).selectors.retentionRequired, true, mode);
+  }
+});
