@@ -1,7 +1,7 @@
 name: Scheduled Assurance
 
 on:
-  # Revalidate broad assurance when its own orchestration changes on main.
+  # QA-only trigger: final combined source tree fbfc2b20; never merge this branch.
   push:
     branches: [qa/quality-engineering-final-assurance-1660]
     paths:
