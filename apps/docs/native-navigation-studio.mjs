@@ -1,5 +1,6 @@
 import { appShellStudioModel, sideNavStudioModel } from './navigation-playground-model.mjs';
 import { defaultsFor, changeConfiguration, normalizeConfiguration, configurationGroups } from './playground-config.mjs';
+import { readNativeTheme, nativeThemeCss } from './native-theme-authoring.mjs';
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
@@ -54,7 +55,7 @@ function previewMarkup(id, source, config) {
       "\n  root.addEventListener('vf-docs-studio-config', event => applyOptions(event.detail));\n  root.dataset.vfDocsStudioReady = '';");
   }
   const width = config.layout === 'bottom' ? '24rem' : config.orientation === 'horizontal' ? '100%' : config.collapsed ? '4rem' : '15rem';
-  return '<div data-native-side-nav-preview style="max-inline-size:' + width + ';margin-inline:auto">' + source + '</div>';
+  return '<div data-native-side-nav-preview style="max-inline-size:' + width + ';margin-inline:auto">' + source + '</div><p data-native-side-nav-focus role="status" hidden></p>';
 }
 
 function previewDocument(id, source, config, styleHref) {
@@ -96,6 +97,7 @@ export function renderNativeNavigationStudio({ id, authoredSource, styleHref, mo
     select('Preview width',[['fluid','Responsive width'],['320','Up to 320 px'],['480','Up to 480 px'],['768','Up to 768 px'],['1024','Up to 1024 px']]) +
     select('Preview appearance',[['inherit','Page appearance'],['light','Light preview'],['dark','Dark preview']]) +
     select('Preview direction',[['inherit','Page direction'],['ltr','Left to right'],['rtl','Right to left']]) +
+    '<button ' + button + ' data-native-load-theme>Load Studio theme</button><label data-native-theme-picker hidden>Saved theme <select data-vf-native-select aria-label="Playground theme" data-native-theme-mode><option value="default">Documentation theme</option><option value="light">Saved light</option><option value="dark">Saved dark</option></select></label><p data-native-theme-status role="status"></p>' +
     '</div></fieldset></div>' +
     '<div class="vf-docs-playground-workbench"><section class="vf-docs-component-playground-preview" aria-label="' + title + ' preview" ' + flow + '><h3>Preview</h3><iframe class="vf-docs-studio-viewport vf-docs-native-studio-frame" title="' + title + ' Native Web preview" srcdoc="' + escape(previewDocument(id, source, config, styleHref)) + '"></iframe></section>' +
     '<section class="vf-docs-playground-configuration" aria-label="Configuration" ' + flow + '><div ' + inline + '><h3>Configuration</h3><button ' + button + ' data-native-reset disabled aria-label="Reset playground">Reset</button></div>' +
@@ -119,6 +121,9 @@ function connectStudio(root) {
   const authored = code.textContent;
   let config = defaultsFor(model.fields);
   let copyVersion = 0;
+  let savedTheme = null;
+  const themeMode = root.querySelector('[data-native-theme-mode]');
+  const themeStatus = root.querySelector('[data-native-theme-status]');
   const controls = [...root.querySelectorAll('[data-native-field]')];
   const category = root.querySelector('[data-native-category]');
   const search = root.querySelector('[data-native-search]');
@@ -133,9 +138,19 @@ function connectStudio(root) {
   };
   function environment() {
     frame.style.inlineSize = env('Preview width') === 'fluid' ? '100%' : env('Preview width') + 'px';
-    const page = frame.contentDocument?.documentElement;
+    const doc = frame.contentDocument;
+    const page = doc?.documentElement;
     if (!page) return;
-    page.dataset.vfTheme = env('Preview appearance') === 'inherit' ? document.documentElement.dataset.vfTheme || 'light' : env('Preview appearance');
+    const theme = savedTheme?.[themeMode.value];
+    root.querySelector('[data-native-env="Preview appearance"]').disabled = Boolean(theme);
+    doc.querySelector('[data-native-draft-theme]')?.remove();
+    if (theme) {
+      const style = doc.createElement('style');
+      style.dataset.nativeDraftTheme = '';
+      style.textContent = nativeThemeCss(theme);
+      doc.head.append(style);
+      page.dataset.vfTheme = theme.name;
+    } else page.dataset.vfTheme = env('Preview appearance') === 'inherit' ? document.documentElement.dataset.vfTheme || 'light' : env('Preview appearance');
     page.dir = env('Preview direction') === 'inherit' ? document.documentElement.dir || 'ltr' : env('Preview direction');
   }
   function syncControls() {
@@ -171,6 +186,7 @@ function connectStudio(root) {
       const focused = doc.activeElement?.closest('a[data-vf-side-nav-link]')?.getAttribute('href');
       preview.style.maxInlineSize = config.layout === 'bottom' ? '24rem' : config.orientation === 'horizontal' ? '100%' : config.collapsed ? '4rem' : '15rem';
       preview.innerHTML = sourceFor();
+      doc.querySelector('[data-native-side-nav-focus]').hidden = true;
       if (focused) [...preview.querySelectorAll('a')].find(link => link.getAttribute('href') === focused)?.focus();
     }
   }
@@ -205,6 +221,21 @@ function connectStudio(root) {
     update();
   });
   root.querySelectorAll('[data-native-env]').forEach(control => control.addEventListener('change',environment));
+  themeMode.addEventListener('change',environment);
+  root.querySelector('[data-native-load-theme]').addEventListener('click', () => {
+    try {
+      savedTheme = readNativeTheme(window.localStorage);
+      themeMode.value = savedTheme ? 'light' : 'default';
+      root.querySelector('[data-native-theme-picker]').hidden = !savedTheme;
+      themeStatus.textContent = savedTheme ? 'Loaded saved Theme Studio draft.' : 'Save a local draft in Theme Studio first.';
+    } catch (error) {
+      savedTheme = null;
+      themeMode.value = 'default';
+      root.querySelector('[data-native-theme-picker]').hidden = true;
+      themeStatus.textContent = 'Unable to load theme: ' + error.message;
+    }
+    environment();
+  });
   root.querySelector('[data-native-copy]').addEventListener('click',async () => {
     const version = ++copyVersion;
     const status = root.querySelector('[data-native-copy-status]');
@@ -230,6 +261,15 @@ function connectStudio(root) {
     if (id === 'app-shell' && !doc.querySelector('[data-vf-docs-studio-ready]')) return;
     if (id === 'side-nav' && !doc.querySelector('[data-native-side-nav-preview]')) return;
     attachedDocument = doc;
+    if (id === 'side-nav') {
+      const focusLabel = doc.querySelector('[data-native-side-nav-focus]');
+      doc.addEventListener('focusin', event => {
+        const link = event.target.closest?.('a[data-vf-side-nav-link]');
+        focusLabel.hidden = !link || !config.collapsed;
+        if (!focusLabel.hidden) focusLabel.textContent = 'Navigation: ' + link.textContent.trim();
+      });
+      doc.addEventListener('focusout', () => { focusLabel.hidden = true; });
+    }
     doc.addEventListener('click',event => {
       const link = event.target.closest?.('a[data-vf-side-nav-link]');
       if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
