@@ -181,7 +181,24 @@ requireText(sources.release, "- 'v*'", 'Release readiness must run for release t
 requireText(sources.release, '--mode release', 'Release readiness must execute the release broad tier through the shared model');
 requireText(sources.release, 'pnpm verify:release', 'Release readiness must validate Changesets release intent');
 requireText(sources.release, 'pnpm verify:packages', 'Release readiness must retain exhaustive packed-package/API/consumer evidence');
-requireText(sources.release, 'pnpm build:docs', 'Release readiness must retain documentation evidence');
+// The same broad command already builds and checks docs in both workflows.
+const rootManifest = JSON.parse(await readFile('package.json', 'utf8'));
+const docsProject = JSON.parse(await readFile('apps/docs/project.json', 'utf8'));
+const checkCommands = (rootManifest.scripts?.check ?? '').split('&&').map((command) => command.trim());
+if (!checkCommands.includes('nx run-many -t lint,typecheck,test,build') ||
+    docsProject.name !== 'docs' || !docsProject.targets?.lint || !docsProject.targets?.test ||
+    !docsProject.targets?.build) {
+  throw new Error('workflow contract: broad check must retain documentation lint, test and build evidence');
+}
+for (const label of ['scheduled', 'release']) {
+  requireText(sources[label], 'run: pnpm check', `${label} must run the broad check including docs`);
+  forbidText(sources[label], 'run: pnpm build:docs', `${label} must not repeat the documentation build after broad check`);
+}
+const fullCommands = (rootManifest.scripts?.['validate:full'] ?? '').split('&&').map((command) => command.trim());
+if (!['pnpm check', 'pnpm verify:release', 'pnpm verify:packages', 'pnpm test:browser:all-ports']
+  .every((command) => fullCommands.includes(command)) || fullCommands.includes('pnpm build:docs')) {
+  throw new Error('workflow contract: local full assurance must retain its broad evidence without a second docs build');
+}
 requireText(sources.release, 'browser_scopes', 'Release readiness must expose the discovered broad component × port scopes');
 requireText(sources.release, 'uses: ./.github/workflows/_browser-validation.yml', 'Release browser evidence must use shared prerequisite-aware execution');
 requireText(sources.release, 'chromium firefox webkit', 'Release readiness must retain broad cross-browser evidence');
