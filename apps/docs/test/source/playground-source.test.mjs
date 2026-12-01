@@ -1,0 +1,94 @@
+import { it, expect } from 'vitest';
+import { build } from 'esbuild';
+import ts from 'typescript';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { normalizeConfiguration, defaultsFor, configurationGroups } from '../../playground-config.mjs';
+import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../react-playground-adapters.mjs';
+
+import * as adapters from '../../react-playground-adapters.mjs';
+
+it('All existing Studio adapters have valid group and scenario metadata without orphaned fields', () => {
+  // Exported adapters are the authoring surface; no separate hand-counted registry.
+  const entries = Object.entries(adapters).filter(([name]) => name.endsWith('Playground'));
+  expect(entries.length).toBeGreaterThan(0);
+  for (const [name, adapter] of entries) {
+    expect(adapter.studio, name).toBe(true);
+    const groups = configurationGroups(adapter.fields, adapter.sections);
+    expect(groups.flatMap(group => group.keys).sort()).toEqual(adapter.fields.map(field => field.key).sort());
+    expect(groups.some(group => group.id === 'other')).toBe(false);
+    expect(adapter.presets.length).toBeGreaterThan(0);
+    expect(new Set(adapter.presets.map(preset => preset.label)).size).toBe(adapter.presets.length);
+    for (const scenario of adapter.presets) {
+      for (const key of Object.keys(scenario.values)) expect(adapter.fields.some(field => field.key === key)).toBe(true);
+      const config = normalizeConfiguration(adapter.fields, { ...defaultsFor(adapter.fields), ...scenario.values });
+      expect(adapter.source(config)).toContain('@vyrnforge/react');
+    }
+  }
+});
+
+it('Generated playground examples typecheck and bundle against installed public entrypoints', async () => {
+  const root = fileURLToPath(new URL('../../../../', import.meta.url));
+  const scenarios = [
+    [sideNavPlayground, {}], [sideNavPlayground, { variant: 'filled', size: 'lg', orientation: 'horizontal', current: 'settings' }], [sideNavPlayground, { collapsed: true, current: 'projects' }], [sideNavPlayground, { artwork: false }], [sideNavPlayground, { layout: 'bottom', current: 'settings' }],
+    [switchPlayground, {}], [switchPlayground, { size: "lg", shape: "rounded", variant: "outlined", artwork: "moon / sun", customGeometry: true, trackWidth: 60 }], [switchPlayground, { visibleLabel: false, artwork: "state labels", loading: true }],
+    [ratingPlayground, {}], [ratingPlayground, { precision: '0.5', value: 3.5, artwork: 'heart', clearable: true, controlled: true }], [ratingPlayground, { readOnly: true, value: 4.5 }],
+    [tooltipPlayground, {}], [tooltipPlayground, { placement: 'bottom-start', openDelay: '0' }], [sliderPlayground, {}], [sliderPlayground, { size: 'lg', orientation: 'vertical', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true, tooltipPlacement: 'bottom', tooltipSize: 'lg', percent: true, controlled: true }],
+    [buttonPlayground, {}], [buttonPlayground, { variant: 'secondary', size: 'lg', loading: true, disabled: true, label: '<Save>{x}' }],
+    [checkboxPlayground, { selection: 'mixed', required: true }], [checkboxPlayground, { presentation: 'standalone' }], [checkboxPlayground, { presentation: 'icon label' }], [checkboxPlayground, { presentation: 'label and description', selection: 'mixed' }], [radioPlayground, { selection: 'express' }], [radioPlayground, { size: 'lg', selection: 'none', orientation: 'horizontal', invalid: true, required: true }], [radioPlayground, { presentation: 'label and description', size: 'sm' }], [radioPlayground, { presentation: 'icon label' }],
+    [avatarPlayground, { appearance: 'icon', decorative: true, size: 'lg', shape: 'square' }],
+    [avatarPlayground, { initials: 'VF' }], [badgePlayground, { variant: 'dot', tone: 'danger' }],
+    [badgePlayground, { count: 127, max: 50, horizontal: 'start', showZero: true }],
+    [chipPlayground, {}], [chipPlayground, { mode: 'action', artwork: 'avatar', size: 'sm' }],
+    [chipPlayground, { mode: 'selectable', selected: true, artwork: 'icon', removable: true, customRemove: true }],
+    [chipPlayground, { mode: 'link', artwork: 'trailing', removable: true, wrap: true }],
+    [buttonPlayground, { artwork: 'icon only' }], [togglePlayground, { iconOnly: true, pressed: true }],
+    [dividerPlayground, { orientation: 'vertical', textDirection: 'bottom-to-top', textAlign: 'end' }],
+    [listPlayground, { as: 'ol', variant: 'divided', marker: 'auto', gutter: 'lg', dividerInset: 'gutter' }],
+    [loadingPlayground, {}], [loadingPlayground, { presentation: 'progress', value: 72 }],
+    [loadingPlayground, { presentation: 'placeholder', shape: 'circle' }], [loadingPlayground, { presentation: 'custom' }],
+    [backdropPlayground, {}], [backdropPlayground, { hidden: true, opacity: 0.5 }],
+    [inputPlayground, { type: 'email', required: true }], [textareaPlayground, { rows: '5', invalid: true }],
+    [textFieldPlayground, {}], [textFieldPlayground, { multiline: true, autosize: true, fieldSize: 'lg', error: 'Try again' }],
+    [textFieldPlayground, { leadingIcon: true, prefix: '$', variant: 'filled', fullWidth: true }],
+    [textFieldPlayground, { variant: 'underlined', labelPlacement: 'floating' }],
+    [textFieldPlayground, { variant: 'outlined', labelPlacement: 'outside' }],
+  ];
+  const generated = new Map(scenarios.map(([adapter, patch], index) => [
+    path.join(root, 'apps/docs', 'generated-playground-' + index + '.tsx'),
+    adapter.source(normalizeConfiguration(adapter.fields, { ...defaultsFor(adapter.fields), ...patch })),
+  ]));
+  const options = { noEmit: true, strict: true, skipLibCheck: true, jsx: ts.JsxEmit.ReactJSX,
+    target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler, esModuleInterop: true };
+  const host = ts.createCompilerHost(options);
+  const read = host.readFile.bind(host);
+  const exists = host.fileExists.bind(host);
+  const get = host.getSourceFile.bind(host);
+  host.fileExists = name => generated.has(name) || exists(name);
+  host.readFile = name => generated.get(name) ?? read(name);
+  host.getSourceFile = (name, version, ...args) => generated.has(name)
+    ? ts.createSourceFile(name, generated.get(name), version, true, ts.ScriptKind.TSX)
+    : get(name, version, ...args);
+  const program = ts.createProgram([...generated.keys()], options, host);
+  const diagnostics = ts.getPreEmitDiagnostics(program);
+  expect(diagnostics.map(d => ts.flattenDiagnosticMessageText(d.messageText, '\n'))).toEqual([]);
+  // Prove the displayed imports alone resolve browser wrappers and extract canonical component CSS.
+  for (const [name, source] of generated) {
+    expect(source).not.toContain('@vyrnforge/web/styles');
+    const output = await build({ stdin: { contents: source, sourcefile: name, resolveDir: root, loader: 'tsx' },
+      bundle: true, write: false, metafile: true, platform: 'browser', format: 'esm', jsx: 'automatic',
+      outdir: path.join(root, 'dist', 'playground-source-check'), logLevel: 'silent' });
+    expect(output.outputFiles.some(file => file.path.endsWith('.js'))).toBe(true);
+    const css = output.outputFiles.find(file => file.path.endsWith('.css'));
+    expect(css?.text).toBeTruthy();
+    const componentImports = [...source.matchAll(/from '@vyrnforge\/react\/([a-z-]+)'/g)].map(match => match[1]);
+    expect(componentImports.length).toBeGreaterThan(0);
+    for (const component of componentImports) {
+      expect(Object.keys(output.metafile.inputs).some(input => input.endsWith('/components/' + component + '/browser.js'))).toBe(true);
+      expect(Object.keys(output.metafile.inputs).some(input => input.endsWith('/components/' + component + '/' + component + '.css'))).toBe(true);
+    }
+    expect(css.text).not.toMatch(/@layer\s+vyrnforge\.reset\s*\{/);
+  }
+}, 90_000);
+
