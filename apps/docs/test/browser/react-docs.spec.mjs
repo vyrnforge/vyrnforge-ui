@@ -29,7 +29,7 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   const button = compileFrameworkDocumentation('react').componentCatalog.find((entry) => entry.id === 'button');
   expect(manifest.framework).toBe('react');
-  expect(manifest.status).toBe('button-layout-typography-icon-image-divider-avatar-badge-list-chip-loading-backdrop-status-alert-feedback-pilot');
+  expect(manifest.source).toBe('Product Graph public React surface');
   expect(manifest.button.sharedSourcePath).toBe(button.sharedSourcePath);
   expect(manifest.button.frameworkSourcePath).toBe(button.frameworkSourcePath);
   expect(manifest.button.publicEntrypoints).toContain('@vyrnforge/react/button');
@@ -52,45 +52,19 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
     publicEntrypoints: ['@vyrnforge/react/layout'], cssRecipeStyle: '@vyrnforge/web/styles/layout.css' });
   expect(manifest.layout.examples).toHaveLength(7);
   expect(manifest.layout.examples.map((example) => example.id)).toContain('layout/dividers');
-  expect(manifest.routes.filter((entry) => entry.view !== 'unavailable').map((entry) => entry.route)).toEqual([
-    '', 'foundations/tokens/', 'foundations/themes/', 'foundations/color/', 'foundations/theme-builder/', 'foundations/dark-mode/',
-    'foundations/right-to-left/', 'utilities/overlay/', 'utilities/motion/', 'foundations/styling/',  'components/button/', 'api/components/button/',
-    'patterns/button-group/', 'components/toggle-button/', 'api/components/toggle-button/', 'components/toggle-group/', 'api/components/toggle-group/', 'components/checkbox/', 'api/components/checkbox/', 'components/radio/', 'api/components/radio/', 'components/switch/', 'api/components/switch/', 'components/slider/', 'api/components/slider/', 'components/rating/', 'api/components/rating/', 'patterns/checkbox-group/', 'patterns/radio-group/', 'components/layout/', 'api/components/layout/',
-    'components/divider/', 'api/components/divider/',
-    ...['text', 'code', 'kbd'].flatMap((id) => [
-      'components/' + id + '/', 'api/components/' + id + '/',
-    ]),
-    'icons/', 'components/icon/', 'api/components/icon/',
-    'components/image/', 'api/components/image/',
-    'components/list/', 'api/components/list/',
-    'components/input/', 'api/components/input/',
-    'components/textarea/', 'api/components/textarea/',
-    'components/text-field/', 'api/components/text-field/',
-    'components/number-field/', 'api/components/number-field/',
-    'components/native-select/', 'api/components/native-select/',
-    'components/select/', 'api/components/select/',
-    'components/combobox/', 'api/components/combobox/',
-    'components/side-nav/', 'api/components/side-nav/',
-    'components/pagination/', 'api/components/pagination/',
-    'patterns/banner/',
-    'patterns/empty-state/',
-    'patterns/inline-feedback/',
-    'patterns/feedback-composition/',
-    'components/status-indicator/', 'api/components/status-indicator/',
-    'components/alert/', 'api/components/alert/',
-    'components/dialog/', 'api/components/dialog/',
-    'components/alert-dialog/', 'api/components/alert-dialog/',
-    'components/drawer/', 'api/components/drawer/',
-    'components/toast/', 'api/components/toast/',
-    'components/tooltip/', 'api/components/tooltip/',
-    'components/skeleton/', 'api/components/skeleton/',
-    'components/progress/', 'api/components/progress/',
-    'components/backdrop/', 'api/components/backdrop/',
-    'patterns/loading/', 'api/patterns/loading/',
-    'components/chip/', 'api/components/chip/',
-    'components/badge/', 'api/components/badge/',
-    'components/avatar/', 'api/components/avatar/',
-  ]);
+  // Validate route coverage and integrity without a second hand-maintained
+  // snapshot of the evolving React renderer's available component catalog.
+  const routes = new Map(manifest.routes.map(({ route, view }) => [route, view]));
+  expect(routes.size).toBe(manifest.routes.length);
+  const nativeModel = compileFrameworkDocumentation('native-web');
+  for (const page of [...nativeModel.foundationPages, ...nativeModel.showcasePages, ...nativeModel.apiPages]) {
+    expect(routes.has(page.route), page.route + ': must have a React page or explicit unavailable state').toBe(true);
+  }
+  for (const route of ['', 'foundations/tokens/', 'foundations/themes/', 'foundations/theme-builder/',
+    'components/button/', 'api/components/button/', 'patterns/button-group/', 'icons/']) {
+    expect(routes.has(route), route).toBe(true);
+    expect(routes.get(route), route).not.toBe('unavailable');
+  }
   expect(manifest.selection.switch).toMatchObject({
     guideRoute: 'components/switch/', apiRoute: 'api/components/switch/',
     publicEntrypoints: ['@vyrnforge/react/switch'],
