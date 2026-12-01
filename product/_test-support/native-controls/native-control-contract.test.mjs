@@ -13,7 +13,8 @@ test('native-control contract validation does not require framework grammar', ()
 
 test('native-control contract validation accepts shared browser metadata', () => {
   const assertBrowser = async () => {};
-  const contract = { id: 'example', semantics: { tag: 'INPUT' }, styleDependencies: ['button'], reducedMotion: true, assertBrowser };
+  const assertFocusPaint = async () => {};
+  const contract = { id: 'example', semantics: { tag: 'INPUT' }, styleDependencies: ['button'], reducedMotion: true, assertBrowser, assertFocusPaint };
   assert.equal(validateNativeControlContract(contract, 'example'), contract);
 });
 
@@ -22,6 +23,7 @@ test('native-control contract validation rejects invalid shared metadata', () =>
   assert.throws(() => validateNativeControlContract({ id: 'example' }, 'example'), /semantics\.tag/);
   assert.throws(() => validateNativeControlContract({ id: 'example', semantics: { tag: 'INPUT' }, styleDependencies: 'button' }, 'example'), /styleDependencies must be an array/);
   assert.throws(() => validateNativeControlContract({ id: 'example', semantics: { tag: 'INPUT' }, assertBrowser: true }, 'example'), /assertBrowser must be a function/);
+  assert.throws(() => validateNativeControlContract({ id: 'example', semantics: { tag: 'INPUT' }, assertFocusPaint: true }, 'example'), /assertFocusPaint must be a function/);
   assert.throws(() => validateNativeControlContract({ id: 'example', semantics: { tag: 'INPUT' }, reducedMotion: 'yes' }, 'example'), /reducedMotion must be a boolean/);
 });
 
