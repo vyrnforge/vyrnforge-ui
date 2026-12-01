@@ -30,12 +30,18 @@ export function GraphicsGuide({page,links}){
       h(Text,{as:'p'},page.adaptation),
       h(Link,{href:links.graphics[0].href},'Private package installation'))]:[]),
     ...(page.source?[h(Flow,{as:'section',key:'demo',gap:'sm'},
-      h(Text,{as:'h2',variant:'heading-md'},'Interactive example'),
-      page.live?h('iframe',{className:'vf-docs-react-example-frame',title:page.title+' React live example',src:'./preview/',sandbox:'allow-scripts',loading:'lazy',style:{minHeight:page.id==='3d'?'42rem':'32rem'}}):
+      h(Text,{as:'h2',variant:'heading-md'},page.id==='3d'?'Explore the 3D Playground Studio':'Interactive example'),
+      page.id==='3d'&&page.live?h(Link,{href:'./preview/',target:'_blank',rel:'noopener noreferrer'},'Open full-width studio (new tab)'):null,
+      page.live?h('iframe',{className:'vf-docs-react-example-frame',title:page.title+' React live example',src:'./preview/',sandbox:'allow-scripts',loading:'lazy',style:{minHeight:page.id==='3d'?'70rem':'32rem'}}):
         h(Text,{as:'p'},'Live execution is available in an authorized private-preview build. Set VYRNFORGE_PRIVATE_GRAPHICS_PREVIEW=1 before building the documentation locally. This default build does not distribute the private runtime.'),
-      h(Text,{as:'p'},'The controls provide keyboard-accessible alternatives for camera movement, selection and animation.'),
+      h(Text,{as:'p'},page.id==='3d'?'Choose a preset, select an object, edit its geometry and material, then copy the generated starting scene from React TSX. The standalone studio gives more room to explore.':'The controls provide keyboard-accessible alternatives for camera movement, selection and animation.'),
       h('details',{className:'vf-docs-source-disclosure'},h('summary',null,'View React TypeScript source'),h(Source,{source:page.source})))]:[]),
-    ...page.sections.map(([heading,body])=>h(Flow,{as:'section',key:heading,gap:'sm'},h(Text,{as:'h2',variant:'heading-md'},heading),h(Text,{as:'p'},body))),
+    ...(page.lessons ? page.lessons.map(lesson=>h(Flow,{as:'section',key:lesson.title,gap:'sm'},
+      h(Text,{as:'h2',variant:'heading-md'},lesson.title),
+      h(Text,{as:'p',variant:'body-lg'},lesson.goal),
+      h('ol',null,...lesson.steps.map(step=>h('li',{key:step},step))),
+      lesson.code?h(CodeBlock,{tabIndex:0},lesson.code):null,
+      h(Text,{as:'p'},h('strong',null,'Try in the studio: '),lesson.try))) : page.sections.map(([heading,body])=>h(Flow,{as:'section',key:heading,gap:'sm'},h(Text,{as:'h2',variant:'heading-md'},heading),h(Text,{as:'p'},body)))),
     ...page.references.map(ref=>h(Flow,{as:'section',key:ref.file,gap:'sm'},h(Text,{as:'h2',variant:'heading-md'},ref.file),h(CodeBlock,{tabIndex:0},ref.source))),
     h(Text,{as:'p'},h(Link,{href:links.native},'Open the equivalent Native Web guide')));
 }

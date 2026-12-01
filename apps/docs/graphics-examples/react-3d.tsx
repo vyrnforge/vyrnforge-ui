@@ -17,7 +17,7 @@ function Range({ label, value, min, max, step, change }: {
   label: string; value: number; min: number; max: number; step: number; change: (value: number) => void;
 }) {
   return <label className="studio-field">
-    <span>{label}: <output>{Number(value.toFixed(2))}</output></span>
+    <span>{label}: <span>{Number(value.toFixed(2))}</span></span>
     <input aria-label={label} type="range" value={value} min={min} max={max} step={step}
       onChange={e => change(boundedNumber(e.currentTarget.valueAsNumber, value, min, max))}/>
   </label>;

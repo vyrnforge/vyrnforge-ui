@@ -65,3 +65,42 @@ for(const framework of ['native-web','react']){
     expect(errors).toEqual([]);
   });
 }
+
+test('Graphics guide React 3D studio configuration, generated code, reset and responsive workspace', async ({page}, testInfo) => {
+  const live = manifest('react').graphics.find(entry => entry.id === '3d').live;
+  await page.goto('/next/react/graphics/3d/');
+  await expect(page.getByRole('heading', {name:'01 — Your first scene'})).toBeVisible();
+  await expect(page.getByRole('heading', {name:'06 — Lighting and performance'})).toBeVisible();
+  if (!live) return;
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({width: 1440, height: 1100});
+  await page.goto('/next/react/graphics/3d/preview/');
+  await expect(page.locator('[data-graphics-stats]')).toContainText('triangles', {timeout: 15000});
+  const source = page.getByRole('textbox', {name:'Generated React TypeScript'});
+  await expect(source).toHaveValue(/Geometry\.sphere\(24, 32\)/);
+  await page.getByRole('combobox', {name:'Geometry'}).selectOption('box');
+  await expect(source).toHaveValue(/Geometry\.box\(\)/);
+  await page.getByRole('combobox', {name:'Preset'}).selectOption('Material study');
+  await expect(source).toHaveValue(/Companion/);
+  await page.getByRole('button', {name:'Select companion'}).click();
+  await expect(page.getByRole('status')).toHaveText('Companion selected');
+  await page.getByRole('combobox', {name:'Geometry'}).selectOption('sphere');
+  await expect(source).toHaveValue(/new Mesh\("Companion", Geometry\.sphere/);
+  await page.getByRole('button', {name:'Events',exact:true}).click();
+  await expect(page.getByRole('list', {name:'Studio events'})).toContainText('Companion selected');
+  await page.getByRole('button', {name:'Performance',exact:true}).click();
+  await expect(page.getByText('CPU submission', {exact:true})).toBeVisible();
+  await page.getByRole('button', {name:'Reset studio'}).click();
+  await page.getByRole('button', {name:'React TSX',exact:true}).click();
+  await expect(source).not.toHaveValue(/Companion/);
+  await expect(page.getByRole('combobox', {name:'Preset'})).toHaveValue('Basic scene');
+  await testInfo.attach('graphics-studio-desktop', {body:await page.screenshot({fullPage:true}), contentType:'image/png'});
+  await page.setViewportSize({width:390,height:844});
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole('button', {name:'Select model'}).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('status')).toHaveText('Model selected');
+  await testInfo.attach('graphics-studio-mobile', {body:await page.screenshot({fullPage:true}), contentType:'image/png'});
+  expect(errors).toEqual([]);
+});
