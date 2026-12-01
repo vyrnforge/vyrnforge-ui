@@ -1,0 +1,14 @@
+{
+  "id": "side-nav/bottom-navigation",
+  "title": "Bottom navigation",
+  "description": "Flat named destinations with visible artwork and labels, wrapping at narrow widths.",
+  "defaultFramework": "native-web",
+  "documentationSection": "Presentation",
+  "frameworks": {
+    "native-web": {
+      "label": "Native Web",
+      "language": "html",
+      "source": "native-web.html"
+    }
+  }
+}

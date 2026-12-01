@@ -23,3 +23,5 @@ Use the application-provided current state. Do not infer it from URLs inside the
 ## Native Web
 
 Use the native navigation markup and canonical stylesheet; the Native Web adaptation documents exact hooks.
+
+Bottom navigation is an opt-in flat SideNav layout with visible icon labels and equal-width wrapping destinations. The application places the navigation in its shell and retains ownership of routing, positioning and responsive focus. It does not introduce a separate runtime or turn destinations into tabs.

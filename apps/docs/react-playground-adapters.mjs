@@ -1354,9 +1354,9 @@ const navigationDestinations = [
 function SideNavPreview({ config, update }) {
   const id = useId();
   return h(Flow, { gap: 'sm', style: { inlineSize: '100%' } },
-    h('div', { style: { maxInlineSize: config.orientation === 'horizontal' ? '100%' : config.collapsed ? '4rem' : '15rem' } },
+    h('div', { style: { maxInlineSize: config.layout === 'bottom' ? '24rem' : config.orientation === 'horizontal' ? '100%' : config.collapsed ? '4rem' : '15rem' } },
       h(SideNav, { 'aria-label': 'Workspace', variant: config.variant, size: config.size,
-        orientation: config.orientation, collapsed: config.collapsed },
+        orientation: config.layout === 'bottom' ? undefined : config.orientation, collapsed: config.layout !== 'bottom' && config.collapsed, layout: config.layout },
         h(SideNavList, null, ...navigationDestinations.map(([key, name, icon]) =>
           h(SideNavItem, { key },
             h(SideNavLink, { href: '#' + id + '-' + key, current: config.current === key,
@@ -1370,10 +1370,11 @@ export const sideNavPlayground = {
   fields: [
     choice('variant', 'Variant', 'subtle', ['subtle', 'filled', 'outlined', 'minimal']),
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
-    choice('orientation', 'Orientation', 'vertical', ['vertical', 'horizontal']),
+    choice('layout', 'Layout', 'standard', ['standard', 'bottom']),
+    { ...choice('orientation', 'Orientation', 'vertical', ['vertical', 'horizontal']), available: config => config.layout !== 'bottom', hideWhenUnavailable: true },
     choice('current', 'Current destination', 'overview', ['overview', 'projects', 'settings']),
     { ...bool('artwork', 'Leading icons'), default: true },
-    { ...bool('collapsed', 'Collapsed rail'), available: config => config.artwork && config.orientation === 'vertical', hideWhenUnavailable: true },
+    { ...bool('collapsed', 'Collapsed rail'), available: config => config.layout !== 'bottom' && config.artwork && config.orientation === 'vertical', hideWhenUnavailable: true },
   ],
   Preview: SideNavPreview,
   source(config) {
@@ -1384,7 +1385,7 @@ export const sideNavPlayground = {
       markup('SideNavLink', ['href="/' + key + '"', flag('current', config.current === key),
         config.artwork ? 'leading={<Icon icon={' + symbol + '} />}' : '', config.collapsed ? 'title="' + name + '"' : ''], name))).join('\n');
     return snippet(imports, markup('SideNav', ['aria-label="Workspace"', attribute('variant', config.variant, 'subtle'),
-      attribute('size', config.size, 'md'), attribute('orientation', config.orientation, 'vertical'), flag('collapsed', config.collapsed)],
+      attribute('size', config.size, 'md'), attribute('layout', config.layout, 'standard'), config.layout === 'bottom' ? '' : attribute('orientation', config.orientation, 'vertical'), flag('collapsed', config.layout !== 'bottom' && config.collapsed)],
       markup('SideNavList', [], items)));
   },
 };
