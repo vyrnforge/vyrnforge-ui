@@ -45,9 +45,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/validation-dependencies
-      - name: Build authorized private documentation preview
+      - name: Build default documentation with React evaluation playgrounds
         env:
-          VYRNFORGE_PRIVATE_GRAPHICS_PREVIEW: '1'
           NX_SKIP_NX_CACHE: 'true'
         run: pnpm build:docs
       - name: Check typed React example sources
@@ -55,7 +54,7 @@ jobs:
       - name: Type-check generated 2D and 3D studio consumer examples
         run: node apps/docs/graphics-examples/verify-generated-react-3d.mjs
       - run: pnpm exec playwright install --with-deps chromium
-      - name: Verify actual private guide previews
+      - name: Verify default documentation playgrounds
         env:
           VF_PLAYWRIGHT_READY: '1'
           VF_DOCS_BROWSER_FILES: '["apps/docs/test/browser/graphics-docs.spec.mjs"]'
