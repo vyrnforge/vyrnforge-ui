@@ -291,3 +291,50 @@ test('native horizontal navigation wraps and exposes explicitly grouped overflow
   await nav.screenshot({ path });
   await testInfo.attach('native-horizontal-overflow', { path, contentType: 'image/png' });
 });
+
+test('Native bottom navigation preserves visible names, reflow, logical current and keyboard destinations', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Native-first bottom navigation evidence');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/components/side-nav/web.html');
+  const nav = page.getByRole('navigation', { name: 'Mobile destinations' });
+  const links = nav.getByRole('link');
+  const home = nav.getByRole('link', { name: 'Home' });
+  const search = nav.getByRole('link', { name: 'Search' });
+  await expect(links).toHaveCount(4);
+  await expect(home).toHaveAttribute('aria-current', 'page');
+  await expect(home).toHaveCSS('flex-direction', 'column');
+  await expect(home).toHaveCSS('border-block-start-width', '3px');
+  await expect(search).toHaveCSS('border-block-start-width', '3px');
+  await expect(home).toHaveCSS('border-inline-start-width', '1px');
+  await expect(home.locator('[data-vf-side-nav-label]')).toHaveCSS('clip-path', 'none');
+  expect(await home.evaluate(node => node.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+  expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await home.focus();
+  await page.keyboard.press('Tab');
+  await expect(search).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#bottom-search$/);
+  await expect(home).toHaveAttribute('aria-current', 'page');
+  await expect(search).not.toHaveAttribute('aria-current');
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(value => document.documentElement.setAttribute('data-vf-theme', value), theme);
+    const path = testInfo.outputPath('native-bottom-' + theme + '.png');
+    await nav.screenshot({ path, animations: 'disabled' });
+    await testInfo.attach('native-bottom-' + theme, { path, contentType: 'image/png' });
+  }
+  await page.evaluate(() => {
+    document.documentElement.dir = 'rtl';
+    document.documentElement.style.fontSize = '200%';
+  });
+  await nav.evaluate(node => node.setAttribute('data-vf-collapsed', 'true'));
+  await expect(home.locator('[data-vf-side-nav-label]')).toHaveCSS('clip-path', 'none');
+  await expect(search).toBeFocused();
+  expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  expect(await links.count()).toBe(4);
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await expect(search).toHaveCSS('outline-style', 'solid');
+  const path = testInfo.outputPath('native-bottom-rtl-zoom-forced-colors.png');
+  await nav.screenshot({ path });
+  await testInfo.attach('native-bottom-rtl-zoom-forced-colors', { path, contentType: 'image/png' });
+  await expectNoAxeViolations(page);
+});
