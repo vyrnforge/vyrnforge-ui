@@ -67,6 +67,18 @@
   max-inline-size: 28rem;
 }
 [data-adaptive-shell] [hidden] { display: none !important; }
+[data-adaptive-shell] [data-adaptive-activity] {
+  display: grid;
+  gap: var(--vf-space-xs);
+  list-style: none;
+  padding: 0;
+  margin: var(--vf-space-sm) 0;
+}
+[data-adaptive-shell] [data-adaptive-activity] > li {
+  margin: 0;
+  padding: var(--vf-space-sm) 0;
+  border-block-end: 1px solid var(--vf-color-border);
+}
 </style>
 <div id="adaptive-workspace" data-vf-app-shell data-adaptive-shell>
   <header data-vf-app-shell-header data-adaptive-header>
@@ -119,6 +131,19 @@
         <h2 id="adaptive-workspace-home" tabindex="-1">Overview</h2>
         <p>Keep an unfinished note while resizing.</p>
         <div data-adaptive-draft><label for="adaptive-workspace-note">Draft note</label><input data-vf-input id="adaptive-workspace-note" /></div>
+        <h3>Workspace activity</h3>
+        <ul data-adaptive-activity>
+          <li>Review workspace overview</li>
+          <li>Check project assignments</li>
+          <li>Review team updates</li>
+          <li>Review incoming messages</li>
+          <li>Plan the next milestone</li>
+          <li>Confirm report access</li>
+          <li>Check workspace preferences</li>
+          <li>Record a follow-up note</li>
+          <li>Review upcoming work</li>
+          <li>Organize completed tasks</li>
+        </ul>
       </section>
       <section data-adaptive-panel="projects">
         <h2 id="adaptive-workspace-projects" tabindex="-1">Projects</h2>
@@ -252,7 +277,13 @@
   });
   const readRoute = () => {
     const id = routeFromHash();
-    if (id && id !== current) select(id, true);
+    if (id && id !== current) {
+      select(id);
+      if (drawer.open) {
+        afterClose = focusPanel;
+        drawer.close();
+      } else focusPanel();
+    }
   };
   window.addEventListener('popstate', readRoute);
   window.addEventListener('hashchange', readRoute);
@@ -260,5 +291,5 @@
   syncSize();
   const observer = new ResizeObserver(syncSize);
   observer.observe(root);
-  window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
+  window.addEventListener('pagehide', event => { if (!event.persisted) observer.disconnect(); });
 </script>

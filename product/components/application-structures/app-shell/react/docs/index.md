@@ -26,3 +26,7 @@ Use CSS-aware browser imports and deliver extracted client CSS for SSR. Compose 
 ## React tokens
 
 Use createTheme with tokens.appShell for region layout and tokens.navigation for destination presentation. Keep theme and navigation state separate.
+
+## Responsive workspace
+
+The adaptive workspace executable example maps one destination data set to the public SideNav expanded rail, collapsed rail and bottom layout, and Drawer. Presentation follows available shell width, not device identity. AppShellHeader and AppShellFooter stay in-flow around the scrollable workspace; mobile bottom navigation includes the existing safe-area padding. The application owns current destination, primary/secondary destination priority, fragment history and draft state. Use controlled Drawer state and finish focus transfer after the native dialog closes. Customize regions separately via authored children, ordinary attributes and the existing appShell/navigation theme tokens. This composition adds no public runtime, router or responsive context.

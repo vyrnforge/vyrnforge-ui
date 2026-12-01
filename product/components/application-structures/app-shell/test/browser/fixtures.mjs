@@ -70,6 +70,7 @@ export const browserFixture = {
     if (port === 'react') {
       const examples = [
         ['settings-navigation', 'Settings navigation fixture'],
+        ['adaptive-workspace', 'Adaptive workspace fixture'],
         ['permission-access', 'Permission access fixture'],
         ['item-management', 'Item management fixture'],
         ['privacy-controls', 'Privacy controls fixture'],

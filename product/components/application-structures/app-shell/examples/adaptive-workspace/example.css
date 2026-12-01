@@ -66,3 +66,15 @@
   max-inline-size: 28rem;
 }
 [data-adaptive-shell] [hidden] { display: none !important; }
+[data-adaptive-shell] [data-adaptive-activity] {
+  display: grid;
+  gap: var(--vf-space-xs);
+  list-style: none;
+  padding: 0;
+  margin: var(--vf-space-sm) 0;
+}
+[data-adaptive-shell] [data-adaptive-activity] > li {
+  margin: 0;
+  padding: var(--vf-space-sm) 0;
+  border-block-end: 1px solid var(--vf-color-border);
+}

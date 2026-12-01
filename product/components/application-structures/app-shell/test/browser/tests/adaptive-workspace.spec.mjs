@@ -1,16 +1,26 @@
 import { test, expect } from '@playwright/test';
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
-test('Native adaptive workspace preserves destinations, draft, focus and reflow', async ({ page }, testInfo) => {
-  test.skip(port !== 'web', 'Native Web application composition');
+test('Adaptive workspace preserves destinations, draft, focus and reflow', async ({ page }, testInfo) => {
+  test.skip(!['web', 'react'].includes(port), 'Native Web and React application compositions');
   await page.setViewportSize({ width: 1200, height: 800 });
-  await page.goto('/components/app-shell/adaptive-workspace-native.html');
+  await page.goto('/components/app-shell/adaptive-workspace-' + (port === 'web' ? 'native' : 'react') + '.html');
   const shell = page.locator('[data-adaptive-shell]');
   const nav = shell.getByRole('navigation', { name: 'Workspace destinations', exact: true });
   const draft = shell.getByRole('textbox', { name: 'Draft note' });
   const more = shell.getByRole('button', { name: 'All destinations', exact: true });
   await expect(shell).toHaveAttribute('data-adaptive-mode', 'expanded');
   await expect(nav.getByRole('link')).toHaveCount(5);
+  const body = shell.locator('[data-adaptive-body]');
+  const header = shell.locator('[data-adaptive-header]');
+  const footer = shell.locator('[data-adaptive-footer]');
+  const headerTop = (await header.boundingBox()).y;
+  const footerTop = (await footer.boundingBox()).y;
+  await expect.poll(() => body.evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true);
+  await body.evaluate(node => { node.scrollTop = node.scrollHeight; });
+  expect((await header.boundingBox()).y).toBeCloseTo(headerTop, 0);
+  expect((await footer.boundingBox()).y).toBeCloseTo(footerTop, 0);
+  await body.evaluate(node => { node.scrollTop = 0; });
   await draft.fill('Keep this draft');
   await draft.focus();
   await page.setViewportSize({ width: 760, height: 800 });
@@ -49,9 +59,9 @@ test('Native adaptive workspace preserves destinations, draft, focus and reflow'
   await page.setViewportSize({ width: 320, height: 800 });
   await expect(shell).toHaveAttribute('data-adaptive-mode', 'mobile');
   expect(await shell.evaluate(node => node.scrollWidth <= node.clientWidth + 2)).toBe(true);
-  const path = testInfo.outputPath('native-adaptive-workspace-rtl.png');
+  const path = testInfo.outputPath(port + '-adaptive-workspace-rtl.png');
   await shell.screenshot({ path, animations: 'disabled' });
-  await testInfo.attach('native-adaptive-workspace-rtl', { path, contentType: 'image/png' });
+  await testInfo.attach(port + '-adaptive-workspace-rtl', { path, contentType: 'image/png' });
 });
 
 test('Native adaptive workspace retains all authored links without JavaScript', async ({ browser }) => {
