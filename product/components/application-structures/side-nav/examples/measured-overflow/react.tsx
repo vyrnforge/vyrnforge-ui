@@ -5,6 +5,7 @@ import { Button } from '@vyrnforge/react/button';
 import { Flow } from '@vyrnforge/react/layout';
 import { Icon } from '@vyrnforge/react/icon';
 import { chartBarIcon } from '@vyrnforge/icons/chart-bar';
+import './example.css';
 
 type Destination = { id: string; label: string; report?: boolean };
 const initialDestinations: Destination[] = [
@@ -129,14 +130,14 @@ function Example() {
           setOpen(false);
           moreRef.current?.focus();
         }}>
-        <SideNavBranch open={hasOverflow && open} onOpenChange={setOpen} style={{ display: 'contents' }}>
+        <SideNavBranch open={hasOverflow && open} onOpenChange={setOpen}>
           <SideNavList ref={primaryRef} data-overflow-primary="" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}>
             {destinations.slice(0, count).map(destination => renderLink(destination))}
             {hasOverflow && <SideNavItem>
               <SideNavBranchTrigger ref={moreRef}>More</SideNavBranchTrigger>
             </SideNavItem>}
           </SideNavList>
-          <SideNavBranchContent>
+          <SideNavBranchContent className="vf-measured-overflow-panel">
             <SideNavList data-overflow-destinations="">
               {destinations.slice(count).map(destination => renderLink(destination))}
             </SideNavList>
