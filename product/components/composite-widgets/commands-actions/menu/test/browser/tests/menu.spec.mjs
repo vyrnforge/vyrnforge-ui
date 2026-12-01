@@ -25,7 +25,7 @@ test('menu exposes menu-button and item semantics', async ({ page }) => {
   await expectAxeClean(page);
 });
 
-test('public Menu CSS resolves canonical popup surface, boundaries, and item radii in light, dark, and forced-colors modes', async ({
+test('public Menu CSS preserves surface, token rhythm, elevation and forced-colors boundaries', async ({
   page,
 }) => {
   test.skip(port !== 'web', 'Public CSS resolution evidence is owned by the Web lane.');
@@ -55,7 +55,27 @@ test('public Menu CSS resolves canonical popup surface, boundaries, and item rad
     await expect(item).toHaveCSS('border-radius', '6px');
   }
 
+  await expect(menu).toHaveCSS('padding-top', '8px');
+  await expect(menu).toHaveCSS('padding-left', '8px');
+  await expect(item).toHaveCSS('gap', '8px');
+  await expect(item).toHaveCSS('padding-top', '8px');
+  await expect(item).toHaveCSS('padding-left', '16px');
+  await expect(menu).not.toHaveCSS('box-shadow', 'none');
+  await expect(menu).toHaveCSS('z-index', 'auto');
+
+  await menu.evaluate((element) => {
+    element.style.setProperty('--vf-space-sm', '10px');
+    element.style.setProperty('--vf-space-md', '20px');
+    element.style.setProperty('--vf-shadow-md', '0 0 0 7px rgb(1 2 3)');
+  });
+  await expect(menu).toHaveCSS('padding-left', '10px');
+  await expect(item).toHaveCSS('gap', '10px');
+  await expect(item).toHaveCSS('padding-left', '20px');
+  await expect(menu).toHaveCSS('box-shadow', 'rgb(1, 2, 3) 0px 0px 0px 7px');
+
   await page.emulateMedia({ forcedColors: 'active' });
+  await expect(item).toHaveCSS('padding-left', '20px');
+  await expect(menu).toHaveCSS('box-shadow', 'none');
   await expect(menu).toHaveCSS('border-top-width', '1px');
   await expect(separator).toHaveCSS('height', '1px');
   await item.focus();
