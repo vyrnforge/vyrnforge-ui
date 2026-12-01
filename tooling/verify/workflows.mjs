@@ -93,7 +93,11 @@ requireText(sources.targeted, "needs.plan.outputs.components_required == 'true'"
 requireText(sources.targeted, 'pages:', 'targeted validation must have a distinct Reference Pages lane');
 requireText(sources.targeted, "needs.plan.outputs.docs_required == 'true'", 'Pages execution must require a docs impact selector');
 requireText(sources.targeted, 'pnpm exec nx run docs:lint && pnpm exec nx run docs:test', 'Pages lane must run documentation-owned lint/unit checks');
-requireText(sources.targeted, 'pnpm format:l5:check && pnpm lint:l5', 'component lane must check canonical L5 source quality');
+requireText(sources.targeted, "needs.plan.outputs.composite_formatting_required == 'true'", 'composite formatting must follow its semantic owner');
+requireText(sources.targeted, 'pnpm format:l5:check', 'selected composite-widget formatting must be checked');
+forbidText(sources.targeted, 'pnpm lint:l5', 'product lint must run through Nx, not a second L5 lint pass');
+requireText(sources.targeted, 'nx run-many -t lint,typecheck,test,build --exclude=docs', 'repository-wide impact must execute broad non-Pages validation');
+requireText(sources.targeted, "needs.plan.outputs.repository_wide == 'true'", 'repository-wide evidence must not degrade to Nx affected');
 requireText(sources.targeted, 'nx affected -t lint,typecheck,test,build --exclude=docs', 'component affected execution must exclude the Pages application');
 requireText(sources.targeted, 'VF_RESULT_REPOSITORY:', 'shared repository evidence must have an independent status');
 requireText(sources.targeted, 'VF_RESULT_COMPONENTS:', 'component evidence must have an independent status');
