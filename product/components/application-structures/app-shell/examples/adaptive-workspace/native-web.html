@@ -79,6 +79,31 @@
   padding: var(--vf-space-sm) 0;
   border-block-end: 1px solid var(--vf-color-border);
 }
+
+/* When enlarged text or a short viewport leaves too little room for the
+   workspace, let the document scroll instead of trapping content between chrome. */
+[data-adaptive-shell][data-adaptive-reflow] {
+  block-size: auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+[data-adaptive-shell][data-adaptive-reflow] [data-adaptive-body] {
+  overflow: visible;
+  overscroll-behavior: auto;
+}
+/* At extremely narrow logical widths, the same primary destinations become
+   a readable, single-column footer list rather than splitting long labels. */
+[data-adaptive-shell][data-adaptive-reflow="narrow"] [data-adaptive-bottom] [data-vf-side-nav-list] {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-adaptive-shell][data-adaptive-reflow="narrow"] [data-adaptive-bottom] [data-vf-side-nav-link] {
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: start;
+}
+[data-adaptive-shell][data-adaptive-reflow="narrow"] [data-adaptive-bottom] [data-vf-side-nav-label] {
+  flex: 1;
+  min-inline-size: 0;
+}
 </style>
 <div id="adaptive-workspace" data-vf-app-shell data-adaptive-shell>
   <header data-vf-app-shell-header data-adaptive-header>
@@ -218,6 +243,9 @@
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const width = root.clientWidth;
     const next = width < 38 * rem ? 'mobile' : width < 56 * rem ? 'compact' : 'expanded';
+    const reflow = width < 14 * rem ? 'narrow' : window.innerHeight < 26 * rem ? 'short' : '';
+    if (reflow) root.dataset.adaptiveReflow = reflow;
+    else root.removeAttribute('data-adaptive-reflow');
     if (next === mode) return;
     const active = document.activeElement;
     const fromDrawer = drawer.open;
@@ -291,5 +319,11 @@
   syncSize();
   const observer = new ResizeObserver(syncSize);
   observer.observe(root);
-  window.addEventListener('pagehide', event => { if (!event.persisted) observer.disconnect(); });
+  window.addEventListener('resize', syncSize);
+  window.addEventListener('pagehide', event => {
+    if (!event.persisted) {
+      observer.disconnect();
+      window.removeEventListener('resize', syncSize);
+    }
+  });
 </script>

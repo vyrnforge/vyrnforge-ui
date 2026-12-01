@@ -74,6 +74,7 @@ function Example() {
   const modeRef = useRef<Mode>('expanded');
   const pendingFocus = useRef<FocusRequest | null>(null);
   const [mode, setMode] = useState<Mode>('expanded');
+  const [reflow, setReflow] = useState<'narrow' | 'short' | undefined>();
   const [current, setCurrent] = useState<Destination>(() => readRoute() ?? 'home');
   const [open, setOpen] = useState(false);
   const [focusLabel, setFocusLabel] = useState<Destination | null>(null);
@@ -109,6 +110,7 @@ function Example() {
     const syncSize = () => {
       const rem = Number.parseFloat(getComputedStyle(root.ownerDocument.documentElement).fontSize);
       const next: Mode = root.clientWidth < 38 * rem ? 'mobile' : root.clientWidth < 56 * rem ? 'compact' : 'expanded';
+      setReflow(root.clientWidth < 14 * rem ? 'narrow' : window.innerHeight < 26 * rem ? 'short' : undefined);
       if (next === modeRef.current) return;
       const active = root.ownerDocument.activeElement;
       const destination = active?.closest<HTMLElement>('[data-adaptive-destination]')?.dataset.adaptiveDestination;
@@ -126,9 +128,11 @@ function Example() {
     dialog?.addEventListener('close', afterClose);
     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(syncSize);
     observer?.observe(root);
+    window.addEventListener('resize', syncSize);
     syncSize();
     return () => {
       observer?.disconnect();
+      window.removeEventListener('resize', syncSize);
       dialog?.removeEventListener('close', afterClose);
     };
   }, []);
@@ -194,7 +198,7 @@ function Example() {
   }
 
   return (
-    <AppShell ref={rootRef} data-adaptive-shell="" data-adaptive-mode={mode}>
+    <AppShell ref={rootRef} data-adaptive-shell="" data-adaptive-mode={mode} data-adaptive-reflow={reflow}>
       <AppShellHeader data-adaptive-header="">
         <div data-adaptive-header-copy="">
           <Text as="strong" variant="label-md">Workspace</Text>

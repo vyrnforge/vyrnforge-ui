@@ -78,3 +78,28 @@
   padding: var(--vf-space-sm) 0;
   border-block-end: 1px solid var(--vf-color-border);
 }
+
+/* When enlarged text or a short viewport leaves too little room for the
+   workspace, let the document scroll instead of trapping content between chrome. */
+[data-adaptive-shell][data-adaptive-reflow] {
+  block-size: auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+[data-adaptive-shell][data-adaptive-reflow] [data-adaptive-body] {
+  overflow: visible;
+  overscroll-behavior: auto;
+}
+/* At extremely narrow logical widths, the same primary destinations become
+   a readable, single-column footer list rather than splitting long labels. */
+[data-adaptive-shell][data-adaptive-reflow="narrow"] [data-adaptive-bottom] [data-vf-side-nav-list] {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-adaptive-shell][data-adaptive-reflow="narrow"] [data-adaptive-bottom] [data-vf-side-nav-link] {
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: start;
+}
+[data-adaptive-shell][data-adaptive-reflow="narrow"] [data-adaptive-bottom] [data-vf-side-nav-label] {
+  flex: 1;
+  min-inline-size: 0;
+}
