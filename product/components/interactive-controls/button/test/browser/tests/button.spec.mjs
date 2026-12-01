@@ -1,7 +1,28 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
+
+// Forced colors are user-agent owned. Compare real system paint in the
+// same document, after transitions settle, rather than assuming RGB values.
+async function expectSystemButtonPaint(button) {
+  await expect(button).toBeVisible();
+  const paint = await button.evaluate(el => {
+    const probe = document.createElement('button');
+    probe.style.cssText = 'color:ButtonText;background-color:ButtonFace;border:1px solid ButtonText;forced-color-adjust:auto';
+    probe.textContent = 'System color probe';
+    el.parentElement.append(probe);
+    const read = node => {
+      const style = getComputedStyle(node);
+      return { foreground: style.color, background: style.backgroundColor, border: style.borderTopColor };
+    };
+    const expected = read(probe);
+    probe.remove();
+    return { expected, actual: read(el) };
+  });
+  expect(paint.actual).toEqual(paint.expected);
+}
 
 test.describe('Button real-browser contract', () => {
   test.skip(port !== 'web', 'Native Web contract evidence');
@@ -70,8 +91,7 @@ test.describe('Button real-browser contract', () => {
     await expect(focused).toBeVisible();
     expect(await focused.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none');
 
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page);
 
     if (browserName === 'chromium') {
       await expect(page.locator('[data-visual-matrix]')).toHaveScreenshot('button-visual-matrix.png');
@@ -88,8 +108,14 @@ test.describe('Button real-browser contract', () => {
       element.style.removeProperty('--vf-color-accent-background');
     });
 
-    await page.evaluate(() => { document.documentElement.dataset.vfTheme = 'dark'; });
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await page.evaluate(() => {
+      document.documentElement.dataset.vfTheme = 'dark';
+      document.body.style.background = 'var(--vf-color-surface)';
+      document.body.style.color = 'var(--vf-color-text)';
+    });
     expect(await busy.evaluate((element) => getComputedStyle(element).colorScheme)).toContain('dark');
+    await expectNoAxeViolations(page);
     if (browserName === 'chromium') {
       await page.screenshot({ path: test.info().outputPath('button-native-dark.png'), fullPage: true });
     }
@@ -231,11 +257,15 @@ test.describe('Button Group presentation (independent commands, native grouping)
     await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
     expect(await page.locator('#joined-a').evaluate(el =>
       getComputedStyle(el).borderStartStartRadius)).not.toBe('0px');
-    await page.emulateMedia({ forcedColors: 'active' });
+    await expectNoAxeViolations(page);
+    await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
     await page.locator('#joined-b').focus();
     await expect(page.locator('#joined-b')).toHaveCSS('z-index', '2');
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations).toEqual([]);
+    await expect(page.locator('#joined-b')).toHaveCSS('outline-style', 'solid');
+    await page.locator('#joined-b').evaluate(el => el.blur());
+    await page.locator('h1').first().hover();
+    await expectSystemButtonPaint(page.locator('#joined-a'));
+    await expectSystemButtonPaint(page.locator('#joined-b'));
   });
 });
 
@@ -286,12 +316,17 @@ test.describe('Icon-only Button visual and native behavior', () => {
     await page.locator('#icon-md').focus();
     await expect(page.locator('#icon-md')).toBeFocused();
     expect(await page.locator('#icon-md').evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none');
-    const axeResults = await new AxeBuilder({ page }).analyze();
-    expect(axeResults.violations).toEqual([]);
+    await expectNoAxeViolations(page);
     await page.locator('#icon-specimens').screenshot({
       path: test.info().outputPath('button-icon-only-light.png'),
     });
-    await page.evaluate(() => { document.documentElement.dataset.vfTheme = 'dark'; });
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await page.evaluate(() => {
+      document.documentElement.dataset.vfTheme = 'dark';
+      document.body.style.background = 'var(--vf-color-surface)';
+      document.body.style.color = 'var(--vf-color-text)';
+    });
+    await expectNoAxeViolations(page);
     await page.locator('#icon-specimens').screenshot({
       path: test.info().outputPath('button-icon-only-dark.png'),
     });
@@ -324,8 +359,13 @@ test.describe('Icon-only Button visual and native behavior', () => {
     const disabled = page.locator('#icon-disabled');
     await expect(disabled).toBeDisabled();
     await expect(page.locator('#icon-sm')).toBeVisible();
-    const axeResults = await new AxeBuilder({ page }).analyze();
-    expect(axeResults.violations).toEqual([]);
+    await expectSystemButtonPaint(page.locator('#icon-sm'));
+    await expectSystemButtonPaint(page.locator('#icon-md'));
+    await expectSystemButtonPaint(page.locator('#icon-lg'));
+    await expectSystemButtonPaint(busy);
+    await page.locator('#icon-md').focus();
+    await expect(page.locator('#icon-md')).toBeFocused();
+    await expect(page.locator('#icon-md')).toHaveCSS('outline-style', 'solid');
     await page.locator('#icon-specimens').screenshot({
       path: test.info().outputPath('button-icon-only-forced-colors-rtl.png'),
     });
