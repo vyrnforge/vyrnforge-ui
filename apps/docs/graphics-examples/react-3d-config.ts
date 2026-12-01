@@ -47,7 +47,7 @@ export function sceneSource(config: SceneConfig): string {
     const mesh = 'mesh' + index;
     const geometry = object.geometry === 'sphere' ? 'Geometry.sphere(24, 32)' : 'Geometry.box()';
     const material = JSON.stringify({ color: colorChannels(object.color), roughness: object.roughness, metallic: object.metallic });
-    const materialCode = object.texture ? '{ ...' + material + ', texture: SurfaceTexture.procedural(64, 42) }' : material;
+    const materialCode = object.texture ? material.slice(0, -1) + ', texture: SurfaceTexture.procedural(64, 42) }' : material;
     return [
       '    const ' + mesh + ' = scene.add(new Mesh(' + JSON.stringify(name) + ', ' + geometry + ', new PBRMaterial(' + materialCode + ')));',
       '    ' + mesh + '.setPosition(' + object.x + ', 0, 0).setRotation(0, ' + object.rotation + ', 0).setScale(' + object.scale + ');',
