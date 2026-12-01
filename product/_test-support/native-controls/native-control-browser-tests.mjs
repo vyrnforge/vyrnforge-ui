@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import axeCore from 'axe-core';
+import { expectNoAxeViolations } from '../../../tooling/testing/accessibility.mjs';
 import { loadNativeControlContract } from './native-control-contract.mjs';
 
 export async function defineNativeControlBrowserTests(componentId) {
@@ -16,9 +16,7 @@ export async function defineNativeControlBrowserTests(componentId) {
     await expect(control).toBeFocused();
     expect(await control.evaluate((element) => getComputedStyle(element).outlineStyle)).toBeTruthy();
     if (contract.assertBrowser) await contract.assertBrowser({ page, control, expect });
-    await page.addScriptTag({ content: axeCore.source });
-    const results = await page.evaluate(async () => globalThis.axe.run(document));
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page);
   });
 
   if (contract.reducedMotion) {

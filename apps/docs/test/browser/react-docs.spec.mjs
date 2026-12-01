@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import axeCore from 'axe-core';
+import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
 import { compileFrameworkDocumentation } from '../../../../tooling/docs/framework-documentation.mjs';
 import { compileNativeDocumentation } from '../../../../tooling/docs/native-documentation.mjs';
 
@@ -1255,11 +1255,7 @@ test('Divider works in dark theme, forced colors, narrow RTL layout and SSR with
     viewport: document.documentElement.clientWidth,
   }));
   expect(widths.content).toBeLessThanOrEqual(widths.viewport + 1);
-  await page.addScriptTag({ content: axeCore.source });
-  const a11y = await page.evaluate(async () => window.axe.run(document, {
-    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
-  }));
-  expect(a11y.violations, a11y.violations.map((item) => item.id + ': ' + item.help).join('\n')).toEqual([]);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
 
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
@@ -1361,11 +1357,7 @@ test('React Layout at 320px / 200% text is readable in RTL, dark theme and force
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
   await page.screenshot({ path: testInfo.outputPath('react-layout-320-rtl-forced-colors.png'), fullPage: true });
-  await page.addScriptTag({ content: axeCore.source });
-  const a11y = await page.evaluate(async () => window.axe.run(document, {
-    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
-  }));
-  expect(a11y.violations, a11y.violations.map((entry) => entry.id + ': ' + entry.help).join('\n')).toEqual([]);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
 });
 
 test('Native Layout framework selector preserves the React Layout route; SSR works without scripts', async ({ page, browser }) => {
@@ -1507,11 +1499,7 @@ test('React Typography remains readable at 320px, 200 percent text, RTL and forc
     client: document.documentElement.clientWidth,
   }));
   expect(widths.scroll).toBeLessThanOrEqual(widths.client + 1);
-  await page.addScriptTag({ content: axeCore.source });
-  const a11y = await page.evaluate(async () => window.axe.run(document, {
-    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
-  }));
-  expect(a11y.violations, a11y.violations.map((entry) => entry.id + ': ' + entry.help).join('\n')).toEqual([]);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   await page.emulateMedia({ forcedColors: 'active' });
   await page.screenshot({ path: testInfo.outputPath('react-text-320-rtl-forced-colors.png'), fullPage: true });
 });
@@ -1635,11 +1623,7 @@ test('React Icon uses product-owned SVG examples and public source-backed API', 
     client: document.documentElement.clientWidth,
   }));
   expect(width.scroll).toBeLessThanOrEqual(width.client + 1);
-  await page.addScriptTag({ content: axeCore.source });
-  const report = await page.evaluate(async () => window.axe.run(document, {
-    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
-  }));
-  expect(report.violations).toEqual([]);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   await page.screenshot({ path: testInfo.outputPath('react-icon-320-rtl-forced-colors.png'), fullPage: false });
   expect(errors).toEqual([]);
 });
@@ -1905,11 +1889,7 @@ test('Code and Kbd task-first guides preserve reflow, RTL, forced colors and bas
       viewport: document.documentElement.clientWidth,
     }));
     expect(width.scroll, id + ' guide must not overflow viewport').toBeLessThanOrEqual(width.viewport + 1);
-    await page.addScriptTag({ content: axeCore.source });
-    const a11y = await page.evaluate(async () => window.axe.run(document, {
-      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
-    }));
-    expect(a11y.violations, a11y.violations.map((issue) => issue.id + ': ' + issue.help).join('\n')).toEqual([]);
+    await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
     await page.screenshot({
       path: testInfo.outputPath('react-' + id + '-guide-320-rtl-forced-colors.png'),
       fullPage: false,
@@ -2212,11 +2192,7 @@ test('Avatar documentation supports no-JS SSR and narrow RTL high-contrast layou
     client: document.documentElement.clientWidth,
   }));
   expect(size.scroll).toBeLessThanOrEqual(size.client + 1);
-  await page.addScriptTag({ content: axeCore.source });
-  const a11y = await page.evaluate(async () => window.axe.run(document, {
-    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
-  }));
-  expect(a11y.violations).toEqual([]);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const noJs = await context.newPage();
@@ -2305,11 +2281,7 @@ test('React Image guide uses shared native CSS, source-backed examples and a dis
     client: document.documentElement.clientWidth,
   }));
   expect(extent.scroll).toBeLessThanOrEqual(extent.client + 1);
-  await page.addScriptTag({ content: axeCore.source });
-  const report = await page.evaluate(async () => window.axe.run(document, {
-    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
-  }));
-  expect(report.violations).toEqual([]);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   await page.screenshot({ path: testInfo.outputPath('react-image-320-rtl-forced-colors.png'), fullPage: false });
   expect(errors).toEqual([]);
 });
