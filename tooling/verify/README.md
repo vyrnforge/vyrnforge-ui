@@ -7,3 +7,6 @@
 Package distribution verification uses one real packed-consumer pass. `package-artifacts.mjs` creates each required tarball once, validates its release-shaped payload, installs the exact tarballs into an isolated consumer, and verifies public entrypoints from that installation. A separate dry-run package-smoke pass would duplicate packaging work without proving a different contract.
 
 A verifier belongs here only when it protects an ongoing repository-level contract. Completed migration gates, milestone status checks, product behavior scenarios, owner-specific classification rules, and one-off cleanup assertions do not. Product-, package-, application-, and documentation-specific evidence stays owner-local; repository verifiers may validate only the generic boundaries and metadata contracts that coordinate those owners.
+
+
+Private evaluation candidates are not public topology members. Explicitly named private candidate roots may select a package-owned verification entry in `package-artifacts.mjs`; selection must execute real build, test, packed-consumer and applicable browser evidence, and must never silently discard an unknown package. The Graphics candidate is verified this way without altering public dependency closure, public API reports, release selection, or workspace registration.
