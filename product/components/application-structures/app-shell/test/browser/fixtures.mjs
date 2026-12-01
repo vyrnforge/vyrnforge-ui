@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -50,9 +50,27 @@ export const browserFixture = {
       '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Optional AppShell navigation</title><link rel="stylesheet" href="./app-shell-fixture.css"><style>html,body{margin:0;min-block-size:100%}#root{display:block;max-inline-size:100%;margin-inline:auto}</style></head><body><' + rootTag + ' id="root"></' + rootTag + '><script type="module" src="./optional-navigation.js"></script></body></html>',
     );
 
+    if (port === 'web') {
+      const styles = ['app-shell', 'side-nav', 'drawer', 'button', 'input'];
+      await build({
+        stdin: {
+          contents: styles.map(name => '@import "@vyrnforge/web/styles/' + name + '.css";').join('\n'),
+          resolveDir: root,
+          loader: 'css',
+          sourcefile: 'adaptive-workspace.css',
+        },
+        bundle: true,
+        outfile: path.join(dir, 'adaptive-workspace-native.css'),
+      });
+      const source = await readFile(path.join(examplesRoot, 'adaptive-workspace/native-web.html'), 'utf8');
+      await writeFile(path.join(dir, 'adaptive-workspace-native.html'),
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Adaptive workspace</title><link rel="stylesheet" href="./adaptive-workspace-native.css"><style>html,body{margin:0;min-block-size:100%}</style></head><body>' + source + '</body></html>');
+    }
+
     if (port === 'react') {
       const examples = [
         ['settings-navigation', 'Settings navigation fixture'],
+        ['adaptive-workspace', 'Adaptive workspace fixture'],
         ['permission-access', 'Permission access fixture'],
         ['item-management', 'Item management fixture'],
         ['privacy-controls', 'Privacy controls fixture'],

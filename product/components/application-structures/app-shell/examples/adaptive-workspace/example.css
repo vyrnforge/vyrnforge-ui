@@ -1,0 +1,107 @@
+/* Local composition policy, not a new AppShell component contract. */
+[data-adaptive-shell] {
+  --vf-app-shell-gap: var(--vf-space-md);
+  --vf-app-shell-gutter: var(--vf-space-md);
+  --vf-app-shell-block-padding: var(--vf-space-md);
+  --vf-app-shell-navigation-inline-size: 14rem;
+  font-family: var(--vf-font-family-sans);
+  line-height: var(--vf-line-height-normal);
+  min-block-size: 20rem;
+  max-inline-size: 100%;
+  border: 1px solid var(--vf-color-border);
+  border-radius: var(--vf-control-radius);
+}
+[data-adaptive-shell][data-adaptive-mode] {
+  block-size: max(22rem, min(38rem, 75dvh));
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+[data-adaptive-shell] [data-adaptive-header],
+[data-adaptive-shell] [data-adaptive-footer] {
+  min-inline-size: 0;
+  background: var(--vf-color-surface);
+}
+[data-adaptive-shell] [data-adaptive-header] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vf-space-sm);
+  padding: var(--vf-space-sm) var(--vf-space-md);
+}
+[data-adaptive-shell] [data-adaptive-header-copy] {
+  display: grid;
+  gap: var(--vf-space-2xs);
+  min-inline-size: 0;
+}
+[data-adaptive-shell] [data-adaptive-caption],
+[data-adaptive-shell] [data-adaptive-focus-label],
+[data-adaptive-shell] [data-adaptive-status] {
+  color: var(--vf-color-text-muted);
+  font-size: var(--vf-font-size-sm);
+  overflow-wrap: anywhere;
+}
+[data-adaptive-shell] [data-adaptive-body] { min-block-size: 0; }
+[data-adaptive-shell][data-adaptive-mode] [data-adaptive-body] {
+  overflow: auto;
+  overscroll-behavior: contain;
+  grid-template-columns: minmax(0, var(--vf-app-shell-navigation-inline-size)) minmax(0, 1fr);
+}
+[data-adaptive-shell][data-adaptive-mode="compact"] {
+  --vf-app-shell-navigation-inline-size: 4rem;
+}
+[data-adaptive-shell][data-adaptive-mode="mobile"] [data-adaptive-body] {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-adaptive-shell] [data-adaptive-footer] {
+  border-block-start: 1px solid var(--vf-color-border);
+}
+[data-adaptive-shell] [data-adaptive-status] {
+  margin: 0;
+  padding: var(--vf-space-xs) var(--vf-space-md);
+}
+[data-adaptive-shell] [data-adaptive-panel] { min-inline-size: 0; overflow-wrap: anywhere; }
+[data-adaptive-shell] [data-adaptive-panel] :where(h1, h2) { margin-block-start: 0; }
+[data-adaptive-shell] [data-adaptive-panel] :where(input) { max-inline-size: 100%; }
+[data-adaptive-shell] [data-adaptive-draft] {
+  display: grid;
+  gap: var(--vf-space-xs);
+  max-inline-size: 28rem;
+}
+[data-adaptive-shell] [hidden] { display: none !important; }
+[data-adaptive-shell] [data-adaptive-activity] {
+  display: grid;
+  gap: var(--vf-space-xs);
+  list-style: none;
+  padding: 0;
+  margin: var(--vf-space-sm) 0;
+}
+[data-adaptive-shell] [data-adaptive-activity] > li {
+  margin: 0;
+  padding: var(--vf-space-sm) 0;
+  border-block-end: 1px solid var(--vf-color-border);
+}
+
+/* When enlarged text or a short viewport leaves too little room for the
+   workspace, let the document scroll instead of trapping content between chrome. */
+[data-adaptive-shell][data-adaptive-reflow] {
+  block-size: auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+[data-adaptive-shell][data-adaptive-reflow] [data-adaptive-body] {
+  overflow: visible;
+  overscroll-behavior: auto;
+}
+/* At extremely narrow logical widths, the same primary destinations become
+   a readable, single-column footer list rather than splitting long labels. */
+[data-adaptive-shell][data-adaptive-reflow="narrow"] [data-adaptive-bottom] [data-vf-side-nav-list] {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-adaptive-shell][data-adaptive-reflow="narrow"] [data-adaptive-bottom] [data-vf-side-nav-link] {
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: start;
+}
+[data-adaptive-shell][data-adaptive-reflow="narrow"] [data-adaptive-bottom] [data-vf-side-nav-label] {
+  flex: 1;
+  min-inline-size: 0;
+}
