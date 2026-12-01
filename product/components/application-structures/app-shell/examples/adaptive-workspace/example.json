@@ -1,0 +1,13 @@
+{
+  "id": "app-shell/adaptive-workspace",
+  "title": "Adaptive workspace",
+  "description": "Compose one workspace destination set into expanded and compact rails, mobile bottom navigation and an all-destinations Drawer.",
+  "defaultFramework": "native-web",
+  "frameworks": {
+    "native-web": {
+      "label": "Native Web",
+      "language": "html",
+      "source": "native-web.html"
+    }
+  }
+}
