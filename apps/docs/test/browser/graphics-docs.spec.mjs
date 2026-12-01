@@ -1,0 +1,60 @@
+import {readFileSync,existsSync} from 'node:fs';
+import {test,expect} from '@playwright/test';
+
+const root='dist/docs/next/';
+const manifest=framework=>JSON.parse(readFileSync(root+(framework==='react'?'react/':'')+'site-manifest.json','utf8'));
+for(const framework of ['native-web','react']){
+  const base='/next/'+framework+'/graphics/';
+  test('Graphics guide '+framework+' navigation, framework-specific source and API',async({page})=>{
+    const model=manifest(framework);
+    expect(model.graphics).toHaveLength(5);
+    expect(model.graphics.every(entry=>entry.private)).toBe(true);
+    await page.goto(base+'3d/');
+    await expect(page.getByRole('heading',{level:1})).toContainText('Graphics 3D');
+    await expect(page.locator('[data-vf-docs-graphics]')).toContainText('@vyrnforge/graphics/3d');
+    await expect(page.locator('[data-vf-docs-graphics]')).toContainText('GeometryLOD');
+    await page.getByText(framework==='react'?'View React TypeScript source':'View JavaScript source',{exact:true}).click();
+    const source=page.locator('[data-vf-docs-graphics] pre').first();
+    await expect(source).toContainText(framework==='react'?'@vyrnforge/graphics/react/3d':'GraphicsViewport3D');
+    if(framework==='native-web')await expect(source).not.toContainText('@vyrnforge/graphics/react/3d');
+    await page.getByRole('navigation',{name:'Graphics guides'}).getByRole('link',{name:'Graphics 3D API',exact:true}).click();
+    await expect(page.getByRole('heading',{level:1})).toContainText('Graphics 3D API');
+    await expect(page.locator('[data-vf-docs-graphics]')).toContainText('GeometryLOD');
+    await page.getByRole('navigation',{name:'Graphics guides'}).getByRole('link',{name:'Graphics 2D',exact:true}).click();
+    await expect(page.getByRole('heading',{level:1})).toContainText('Graphics 2D');
+    const other=framework==='react'?'native-web':'react';
+    await page.getByRole('combobox',{name:'Framework'}).selectOption({label:framework==='react'?'Native Web':'React (pilot)'});
+    await expect(page).toHaveURL(new RegExp('/next/'+other+'/graphics/2d/$'));
+  });
+
+  test('Graphics guide '+framework+' preview availability and interactive controls',async({page})=>{
+    const live=manifest(framework).graphics.find(entry=>entry.id==='3d').live;
+    const asset=root+framework+'/graphics/3d/preview/graphics-'+framework+'-3d.js';
+    expect(existsSync(asset)).toBe(live);
+    await page.goto(base+'3d/');
+    if(!live){
+      await expect(page.locator('[data-vf-docs-graphics] iframe')).toHaveCount(0);
+      await expect(page.locator('[data-vf-docs-graphics]')).toContainText('authorized private-preview build');
+      return;
+    }
+    const errors=[];page.on('pageerror',error=>errors.push(error.message));
+    const frame=page.frameLocator('[data-vf-docs-graphics] iframe');
+    await expect(frame.getByRole('img',{name:'Interactive 3D model'})).toBeVisible();
+    await frame.getByRole('combobox',{name:'Renderer'}).selectOption('canvas');
+    await frame.getByRole('combobox',{name:'Geometry'}).selectOption('box');
+    await expect(frame.locator('[data-graphics-stats]')).toContainText('canvas');
+    await frame.getByRole('button',{name:'Select model',exact:true}).click();
+    await expect(frame.getByRole('status')).toHaveText('Model selected');
+    await frame.getByRole('button',{name:'Play rotation'}).click();
+    await expect(frame.getByRole('button',{name:'Pause rotation'})).toBeVisible();
+    await frame.getByRole('button',{name:'Pause rotation'}).click();
+    await page.goto(base+'2d/');
+    const vector=page.frameLocator('[data-vf-docs-graphics] iframe');
+    await expect(vector.getByRole('img',{name:'Interactive vector wave'})).toBeVisible();
+    await vector.getByRole('combobox',{name:'Renderer'}).selectOption('svg');
+    await expect(vector.locator('svg[role="img"]')).toBeVisible();
+    await vector.getByRole('button',{name:'Select wave'}).click();
+    await expect(vector.getByRole('status')).toHaveText('Wave');
+    expect(errors).toEqual([]);
+  });
+}

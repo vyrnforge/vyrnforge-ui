@@ -9,7 +9,7 @@ One native graphics engine family, with independent 2D and 3D entry points and t
 | `@vyrnforge/graphics/react/2d` | React Graphics2D |
 | `@vyrnforge/graphics/react/3d` | React Graphics3D |
 
-Both dimensions share viewport scheduling, resize, resource lifecycle and pixel-budget infrastructure. The 2D entry point does not import 3D or React. Old V10 imports remain for compatibility; WebGL is experimental and React runtime validation is pending.
+Both dimensions share viewport scheduling, resize, resource lifecycle and pixel-budget infrastructure. The 2D entry point does not import 3D or React. Old V10 imports remain for compatibility; WebGL is experimental; React runtime and software WebGL browser conformance have passed candidate CI. Physical GPU validation remains pending.
 
 ## Native
 ```js
@@ -58,3 +58,7 @@ See [release candidate](docs/RELEASE-CANDIDATE.md) for advanced 3D and outstandi
 
 
 Private evaluation packaging: `npm run verify:candidate` validates the exact local tarball without React and with the locked React toolchain. No publication. See [adoption proposal](docs/ADOPTION-PROPOSAL.md).
+
+
+## Documentation portal
+The normal docs build includes Graphics guides and source-backed 2D/3D API pages for Native Web and React. See `apps/docs/graphics-examples/README.md` for the opt-in private executable preview and routes. No public runtime distribution is enabled by the documentation build.
