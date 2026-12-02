@@ -62,3 +62,7 @@ Private evaluation packaging: `npm run verify:candidate` validates the exact loc
 
 ## Documentation portal
 The normal docs build includes real React 2D/3D evaluation playgrounds and source-backed API pages. The browser demo bundles are available to documentation visitors; this is not npm publication, stable adoption, or a new workspace package. Native Web executable previews remain opt-in. See `apps/docs/graphics-examples/README.md` for routes and limitations.
+
+### Performance-test diagnostics
+
+The advanced spatial-picking test gates on deterministic triangle-work counts and known hit/miss outcomes. Its extra warm-cache wall-clock loops are opt-in diagnostics, not correctness or CI timing thresholds. After building, run `VF_GRAPHICS_BENCHMARK=1 node --test tests/advanced.test.js` from `packages/graphics` to collect those timings; the logged brute-force triangle upper bound is not a measured operation count.
