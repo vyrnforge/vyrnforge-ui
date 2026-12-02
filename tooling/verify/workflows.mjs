@@ -137,7 +137,11 @@ requireText(sources.targeted, 'VF_RESULT_GRAPHICS:', 'Private graphics evidence 
 requireText(sources.graphics, 'workflow_call:', 'Graphics evidence must not have an independent broad PR trigger');
 forbidText(sources.graphics, 'pull_request:', 'Graphics must not independently rerun for arbitrary docs changes');
 requireText(sources.graphics, 'if: inputs.candidate_required', 'Private candidate cross-browser checks must be selected');
-requireText(sources.graphics, 'if: inputs.preview_required', 'Private docs preview must be independently selected');
+requireText(sources.targeted, "needs.plan.outputs.graphics_preview_required == 'true'", 'Private preview extras must be selected in the Pages job');
+requireText(sources.targeted, 'node apps/docs/graphics-examples/verify-generated-react-3d.mjs', 'Pages must retain generated Graphics consumer verification');
+requireText(sources.targeted, 'react-graphics-studio-screenshots', 'Pages must retain Graphics Studio visual evidence');
+forbidText(sources.graphics, 'pnpm build:docs', 'Candidate workflow must not repeat the shared documentation build');
+forbidText(sources.graphics, 'apps/docs/run-browser.mjs', 'Candidate workflow must not repeat shared Pages browser evidence');
 requireText(sources.graphics, 'browser: [firefox, webkit]', 'Chromium is owned by the packed candidate verifier');
 forbidText(sources.graphics, 'node --test packages/graphics/tests/', 'Do not repeat packed-candidate unit evidence per engine');
 requireText(sources.targeted, 'validation-metrics-', 'targeted validation must collect executor timing metrics where available');

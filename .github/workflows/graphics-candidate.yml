@@ -6,10 +6,6 @@ on:
         description: Private candidate requires Firefox and WebKit conformance
         required: true
         type: boolean
-      preview_required:
-        description: Actual private graphics documentation preview is affected
-        required: true
-        type: boolean
 permissions:
   contents: read
 jobs:
@@ -36,36 +32,3 @@ jobs:
           VF_BROWSER: ${{ matrix.browser }}
         run: node packages/graphics/tests/browser-conformance.mjs
 
-  private-docs-preview:
-    if: inputs.preview_required
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/validation-dependencies
-      - name: Build default documentation with React evaluation playgrounds
-        env:
-          NX_SKIP_NX_CACHE: 'true'
-        run: pnpm build:docs
-      - name: Check typed React example sources
-        run: pnpm exec tsc --noEmit -p apps/docs/graphics-examples/tsconfig.json
-      - name: Type-check generated 2D and 3D studio consumer examples
-        run: node apps/docs/graphics-examples/verify-generated-react-3d.mjs
-      - run: pnpm exec playwright install --with-deps chromium
-      - name: Verify default documentation playgrounds
-        env:
-          VF_PLAYWRIGHT_READY: '1'
-          VF_DOCS_BROWSER_FILES: '["apps/docs/test/browser/graphics-docs.spec.mjs"]'
-        run: |
-          test -f apps/docs/test/browser/graphics-docs.spec.mjs
-          node apps/docs/run-browser.mjs chromium
-
-      - name: Retain studio visual review evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: react-graphics-studio-screenshots
-          path: test-results/docs-playwright-results/**/*.png
-          if-no-files-found: error
