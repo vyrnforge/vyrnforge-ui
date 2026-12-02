@@ -303,7 +303,8 @@ const navigationUnits = await Promise.all(navigationIds.map(async id => {
         source: (await readFile(path.join(root, path.dirname(example.sourcePath), 'workspace.tsx'), 'utf8')) + "\n// Save the companion CSS as example.css and import it in your application.\n",
         styleSource: await readFile(path.join(root, path.dirname(example.sourcePath), 'example.css'), 'utf8') } : example)) : unit.examples;
   if (id === 'app-shell' && examples.length !== 2) throw new Error('Missing basic or adaptive AppShell example');
-  return { ...unit, examples, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
+  const paginationSource = id === 'pagination' ? await readFile(path.join(root, path.dirname(examples[0].sourcePath), 'pagination-demo.tsx'), 'utf8') : undefined;
+  return { ...unit, examples: id === 'pagination' ? examples.map(example => ({ ...example, source: paginationSource })) : examples, paginationSource, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
 }));
 const feedbackPatternIds = ['banner', 'empty-state', 'inline-feedback', 'feedback-composition'];
 const feedbackUnits = await Promise.all(feedbackIds.map(async id => {

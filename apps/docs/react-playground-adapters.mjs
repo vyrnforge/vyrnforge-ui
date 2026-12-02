@@ -51,7 +51,6 @@ import { settingsIcon } from '@vyrnforge/icons/settings';
 import { Text } from '@vyrnforge/react/text';
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
 import { MenuRoot, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from '@vyrnforge/react/menu';
-import { PaginationRoot, PaginationItem, PaginationPrevious, PaginationNext } from '@vyrnforge/react/pagination';
 import { jsxText } from './playground-config.mjs';
 
 const text = (key, label, value) => ({ kind: 'text', key, label, default: value });
@@ -1633,70 +1632,3 @@ export const menuPlayground = {
   },
 };
 
-// Docs-only authored destination policy; the public component remains a native link primitive.
-function paginationDestinations(config) {
-  const total = Number(config.total), current = Number(config.page);
-  const radius = Number(config.neighbors);
-  const entries = [];
-  const edge = (part, label, page) => {
-    if (page >= 1 && page <= total) entries.push({ part, label, page, key: label });
-    else if (config.boundaries === 'static') entries.push({ part, label, key: label });
-  };
-  if (config.firstLast) edge('item', 'First', current === 1 ? 0 : 1);
-  edge('previous', 'Previous', current - 1);
-  const visible = Array.from({ length: total }, (_, i) => i + 1).filter(page =>
-    !config.windowed || page === 1 || page === total || Math.abs(page - current) <= radius);
-  for (const [i, page] of visible.entries()) {
-    if (i && page - visible[i - 1] > 1) entries.push({ part: 'ellipsis', key: 'gap-' + page });
-    entries.push({ part: 'item', key: 'page-' + page, label: String(page), page, current: page === current, numbered: true });
-  }
-  edge('next', 'Next', current + 1);
-  if (config.firstLast) edge('item', 'Last', current === total ? total + 1 : total);
-  return entries;
-}
-const paginationParts = { item: PaginationItem, previous: PaginationPrevious, next: PaginationNext };
-const paginationNames = { item: 'PaginationItem', previous: 'PaginationPrevious', next: 'PaginationNext' };
-function PaginationPreview({ config, update }) {
-  const currentRef = useRef(null);
-  const restore = useRef(false);
-  const entries = paginationDestinations(config);
-  useEffect(() => {
-    if (restore.current) { restore.current = false; currentRef.current?.focus(); }
-  }, [config.page]);
-  return h(Flow, { gap: 'sm', style: { minInlineSize: 0, inlineSize: '100%' } },
-    h(PaginationRoot, { 'aria-label': 'Result pages' }, ...entries.map(entry =>
-      entry.part === 'ellipsis' ? h('span', { key: entry.key, 'data-vf-pagination-ellipsis': '' }, '…') :
-        h(paginationParts[entry.part], { key: entry.key, href: entry.page ? '../../examples/pagination/basic/?page=' + entry.page + '&total=' + config.total : undefined,
-          ...(entry.numbered ? { current: entry.current, 'aria-label': 'Page ' + entry.page } : {}),
-          ref: entry.current ? currentRef : undefined,
-          onClick: entry.page ? event => {
-            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            restore.current = event.currentTarget === document.activeElement && !entry.numbered &&
-              (entry.page === 1 || entry.page === Number(config.total));
-            update('page', entry.page);
-          } : undefined }, entry.label))),
-    h(Text, { role: 'status', variant: 'body-sm' }, 'Showing result page ' + config.page + ' of ' + config.total + '.'));
-}
-export const paginationPlayground = {
-  studio: true,
-  sections: [{ label: 'Destinations', keys: ['total', 'page', 'windowed', 'neighbors'] }, { label: 'Controls', keys: ['firstLast', 'boundaries'] }],
-  presets: [{ label: 'First page', values: { page: 1 } }, { label: 'Last page', values: { page: 10 } },
-    { label: 'Long result set', values: { total: '20', page: 10 } }, { label: 'All pages', values: { total: '5', windowed: false } },
-    { label: 'Omit boundaries', values: { page: 1, boundaries: 'omit' } }],
-  fields: [choice('total', 'Total pages', '10', ['5', '10', '20']),
-    { kind: 'number', key: 'page', label: 'Current page', default: 2, min: 1, max: 20, maxFor: config => Number(config.total), step: 1 },
-    { ...bool('windowed', 'Window page numbers'), default: true },
-    { ...choice('neighbors', 'Neighbors', '1', ['1', '2']), available: c => c.windowed, hideWhenUnavailable: true },
-    { ...bool('firstLast', 'First and last links'), default: true },
-    choice('boundaries', 'Unavailable controls', 'static', ['static', 'omit'])],
-  Preview: PaginationPreview,
-  source(config) {
-    const entries = paginationDestinations(config);
-    const parts = [...new Set(entries.filter(entry => entry.part !== 'ellipsis').map(entry => paginationNames[entry.part]))];
-    const items = entries.map(entry => entry.part === 'ellipsis' ? '<span data-vf-pagination-ellipsis>…</span>' :
-      markup(paginationNames[entry.part], [entry.page ? 'href="?page=' + entry.page + '"' : '',
-        entry.numbered ? 'aria-label="Page ' + entry.page + '"' : '', flag('current', entry.current)], entry.label));
-    return snippet([importLine(['PaginationRoot', ...parts].join(', '), 'pagination')], markup('PaginationRoot', ['aria-label="Result pages"'], items.join('\n')));
-  },
-};

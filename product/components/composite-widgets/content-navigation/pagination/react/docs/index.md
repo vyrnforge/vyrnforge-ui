@@ -47,3 +47,7 @@ Compose existing PaginationItem parts for additional first/last destinations; no
 ```
 
 Use this fragment with the imports from React setup. The example uses ordinary anchors: it does not manage routing, fetch results or infer page selection. For a client-side router, preserve actual hrefs, modified activation and application-owned focus/recovery. At a boundary, omit an unavailable link or render noninteractive text. Supply localized labels and a consumer-owned window of destinations.
+
+## Large result sets and direct page jumping
+
+The Playground starts at page 50 of 120 and includes an actual Go to page field in the preview. Select the first-page or 10,000-page scenario, type a page number, then press Enter or Go. The generated source contains the same working bounded-window composition, rather than a static list of links. The example uses Input, Button, Flow, Text and the existing Pagination parts; no additional public Pagination API is required. Set the total, initial page, neighbors, optional first/last links and boundary policy in the Studio. Showing every page is limited to small result sets. The example limits its configurable demo total to 1,000,000, not the public Pagination component. The consuming application owns actual result counts, page addressing, history, fetches, and localized labels.
