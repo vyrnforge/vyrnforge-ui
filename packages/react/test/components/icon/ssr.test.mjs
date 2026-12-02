@@ -1,4 +1,5 @@
 import { test } from 'vitest';
+import { assertDecorativeIconSsr, assertMeaningfulIconSsr } from '../../../../../product/components/elemental-primitives/media/icon/test/ssr/icon-ssr-contract.mjs';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -8,13 +9,9 @@ import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 
 test('React Icon SSR preserves decorative and meaningful accessibility contracts', () => {
   const decorative = renderToStaticMarkup(createElement(Icon, { icon: bookmarkIcon }));
-  assert.match(decorative, /aria-hidden="true"/);
-  assert.match(decorative, /data-vf-variant="outlined"/);
-  assert.match(decorative, /data-vf-shape="rounded"/);
+  assertDecorativeIconSsr(decorative);
   const meaningful = renderToStaticMarkup(createElement(Icon, { icon: bookmarkIcon, variant: 'filled', shape: 'sharp', label: 'Saved' }));
-  assert.match(meaningful, /role="img"/);
-  assert.match(meaningful, /aria-label="Saved"/);
-  assert.doesNotMatch(meaningful, /aria-hidden/);
+  assertMeaningfulIconSsr(meaningful);
 });
 
 test('SvgIcon keeps a custom native SVG simple, decorative and token-ready', () => {

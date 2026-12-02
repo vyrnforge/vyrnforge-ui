@@ -1,4 +1,5 @@
 import { test } from 'vitest';
+import { assertOpenToastSsr } from '../../../../../product/components/composite-widgets/feedback/toast/test/ssr/toast-ssr-contract.mjs';
 import assert from 'node:assert/strict';
 import '@angular/compiler';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
@@ -25,9 +26,6 @@ test('Angular Toast server render emits stable semantics without client timer in
     (context) => bootstrapApplication(App, { providers: [provideZonelessChangeDetection()] }, context),
     { document: '<!doctype html><html><body><vf-toast-ssr-test></vf-toast-ssr-test></body></html>' },
   );
-  assert.match(html, /aria-live="polite"/);
-  assert.match(html, /role="status"/);
-  assert.match(html, /data-vf-toast-root=""/);
-  assert.match(html, /aria-label="Tutup notifikasi"/);
+  assertOpenToastSsr(html);
   assert.equal(requested, 0);
 });

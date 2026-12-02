@@ -1,4 +1,5 @@
 import { test } from 'vitest';
+import { assertOpenToastSsr } from '../../../../../product/components/composite-widgets/feedback/toast/test/ssr/toast-ssr-contract.mjs';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
@@ -15,9 +16,6 @@ test('React Toast server render emits stable semantics without client effects', 
       ),
     ),
   );
-  assert.match(html, /aria-live="polite"/);
-  assert.match(html, /role="status"/);
-  assert.match(html, /data-vf-toast-root=""/);
-  assert.match(html, /aria-label="Tutup notifikasi"/);
+  assertOpenToastSsr(html);
   assert.equal(requested, 0);
 });

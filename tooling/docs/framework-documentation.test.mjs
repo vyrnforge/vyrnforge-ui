@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { transform } from 'esbuild';
+import { compileNativeDocumentation } from './native-documentation.mjs';
+import { deriveAccessibilityReferences } from './standard-references.mjs';
 import { compileFrameworkDocumentation, parseMarkdownDocument } from './framework-documentation.mjs';
 
 // The checked-in documentation sources are immutable during this suite.
@@ -342,4 +344,34 @@ describe('React Text consumer-first guide examples', () => {
       expect(semantic.source).toContain('<Text as="' + host + '"');
     }
   });
+});
+
+it('metadata-only additions preserve official references, review status, and unknown fallbacks', () => {
+  const catalog = compileNativeDocumentation();
+  const input = catalog.componentApiPages.find((item) => item.id === 'input');
+  const appShell = catalog.componentApiPages.find((item) => item.id === 'app-shell');
+  const reviewRequired = catalog.componentApiPages.find((item) => item.standardReferences?.reviewStatus === 'review-required');
+
+  expect(input.standardReferences.standards).toContainEqual({
+    label: 'HTML input',
+    url: 'https://html.spec.whatwg.org/multipage/input.html#the-input-element',
+  });
+  expect(input.standardReferences.criteria).toContainEqual({
+    id: '3.3.2',
+    label: 'Labels or Instructions',
+    url: 'https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions',
+  });
+  expect(appShell.standardReferences.nativeBaseline).toContain('authored header');
+  expect(appShell.standardReferences.standards.some((item) => item.label.startsWith('HTML'))).toBe(false);
+  expect(reviewRequired).toBeDefined();
+
+  const unknown = deriveAccessibilityReferences({
+    nativeBaseline: { kind: 'structural', reference: 'consumer-specific landmarks' },
+    wcag: { target: '2.3 AA', status: 'review-required', criteria: ['9.9.9'] },
+    reviewStatus: 'review-required',
+  });
+  expect(unknown.criteria).toEqual([{ id: '9.9.9', label: null, url: null }]);
+  expect(unknown.standards.some((item) => item.label === 'WCAG 2.3 AA (target)' && item.url === null)).toBe(true);
+  expect(unknown.reviewStatus).toBe('review-required');
+  expect(deriveAccessibilityReferences(null)).toBeNull();
 });
