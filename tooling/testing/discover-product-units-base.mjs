@@ -7,6 +7,7 @@ import {
   ssrPortNames,
 } from '../package-model.mjs';
 import { discoverComponentRoots } from '../product/component-paths.mjs';
+import { readWorkspaceImportCases, workspaceImportSuite } from './workspace-import-evidence.mjs';
 
 export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const frameworkPorts = frameworkPortNames;
@@ -178,6 +179,21 @@ export function discoverProductUnits(root = repoRoot) {
       }
     }
   }
+  const workspaceImports = new Map([...ssrPorts].map((port) => {
+    const cases = readWorkspaceImportCases(port, root);
+    for (const { component } of cases) {
+      if (!frameworkExports.get(port)?.has(component) || !componentRoots.has(component)) {
+        throw new Error(`Workspace import case has no public component owner: ${port}/${component}`);
+      }
+      if (existingPath(root, `packages/${port}/test/components/${component}/ssr.test.mjs`)) {
+        throw new Error(`Competing workspace import and component SSR evidence: ${port}/${component}`);
+      }
+    }
+    if (cases.length && !existingPath(root, workspaceImportSuite(port))) {
+      throw new Error(`Workspace import suite missing: ${workspaceImportSuite(port)}`);
+    }
+    return [port, new Set(cases.map((entry) => entry.component))];
+  }));
   const webExports = new Set(Object.keys(packageManifests.get('web')?.exports ?? {}).map(componentIdFromWebExport).filter(Boolean));
   for (const id of webExports) {
     if (!componentRoots.has(id)) throw new Error(`Public component web/${id} is missing canonical ownership`);
@@ -193,7 +209,7 @@ export function discoverProductUnits(root = repoRoot) {
     for (const port of frameworkPorts) {
       if (!frameworkExports.get(port)?.has(componentId)) continue;
       const sourcePath = componentSourcePath(canonicalRoot, port);
-      ports[port] = { paths: [sourcePath, `packages/${port}/test/components/${componentId}/`], types: `packages/${port}/test/components/${componentId}/api.types.ts`, ...(ssrPorts.has(port) ? { ssr: `packages/${port}/test/components/${componentId}/ssr.test.mjs` } : {}), browser: true, dependencies: scanUnitDependencies(root, sourcePath, ownedUnits, packageManifests) };
+      ports[port] = { paths: [sourcePath, `packages/${port}/test/components/${componentId}/`], types: `packages/${port}/test/components/${componentId}/api.types.ts`, ...(ssrPorts.has(port) ? (workspaceImports.get(port)?.has(componentId) ? { workspaceImport: workspaceImportSuite(port) } : { ssr: `packages/${port}/test/components/${componentId}/ssr.test.mjs` }) : {}), browser: true, dependencies: scanUnitDependencies(root, sourcePath, ownedUnits, packageManifests) };
     }
     const frameworkPortNamesForComponent = Object.keys(ports).filter((port) => port !== 'web');
     const metadataPath = componentFacetPath(canonicalRoot, 'component.json', { file: true });
