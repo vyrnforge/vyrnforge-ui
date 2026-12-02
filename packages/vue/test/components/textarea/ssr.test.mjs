@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import { assertTextareaSsr } from '../../../../../product/components/interactive-controls/textarea/test/ssr/contract.mjs';
+import { assertTextareaSsr } from '../../../../../product/components/interactive-controls/textarea/test/ssr/textarea-ssr-contract.mjs';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { Textarea } from '@vyrnforge/vue/textarea';

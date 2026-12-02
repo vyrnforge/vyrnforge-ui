@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import { assertInitialDialogSsr } from '../../../../../product/components/composite-widgets/transient-surfaces/dialog/test/ssr/contract.mjs';
+import { assertInitialDialogSsr } from '../../../../../product/components/composite-widgets/transient-surfaces/dialog/test/ssr/dialog-ssr-contract.mjs';
 import { readSsrOpeningTags } from '../../../../../product/_test-support/ssr/markup.mjs';
 import { assertSsrAttributes, requireSsrElement } from '../../../../../product/_test-support/ssr/assert-elements.mjs';
 import { createElement } from 'react';
