@@ -39,7 +39,8 @@ const evidence = [
   { id: 'release-intent', label: 'Release intent', required: plan.selectors.releaseRequired, result: process.env.VF_RESULT_RELEASE ?? 'skipped' },
   { id: 'documentation', label: 'Documentation build', required: plan.selectors.docsRequired, result: process.env.VF_RESULT_DOCS ?? 'skipped' },
   { id: 'browser', label: 'Real-browser evidence', required: plan.selectors.browserRequired, result: process.env.VF_RESULT_BROWSER ?? 'skipped' },
-  { id: 'graphics', label: 'Private graphics cross-browser / preview evidence', required: Boolean(plan.selectors.graphicsCandidateRequired || plan.selectors.graphicsPreviewRequired), result: process.env.VF_RESULT_GRAPHICS ?? 'skipped' },
+  { id: 'graphics', label: 'Private Graphics candidate cross-browser evidence', required: Boolean(plan.selectors.graphicsCandidateRequired), result: process.env.VF_RESULT_GRAPHICS ?? 'skipped' },
+  { id: 'graphics-preview', label: 'Private Graphics preview (typed consumers and shared Pages browser evidence)', required: Boolean(plan.selectors.graphicsPreviewRequired), result: plan.selectors.graphicsPreviewRequired ? process.env.VF_RESULT_DOCS ?? 'skipped' : 'skipped' },
 ];
 
 const normalized = evidence.map((entry) => ({

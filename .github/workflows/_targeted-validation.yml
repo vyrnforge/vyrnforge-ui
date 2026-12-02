@@ -196,7 +196,16 @@ jobs:
       - uses: ./.github/actions/validation-dependencies
       - name: Lint and test the Reference Pages application
         run: pnpm exec nx run docs:lint && pnpm exec nx run docs:test
-      - run: pnpm build:docs
+      - name: Build Reference Pages once, including the private preview when selected
+        env:
+          NX_SKIP_NX_CACHE: ${{ needs.plan.outputs.graphics_preview_required == 'true' && 'true' || '' }}
+        run: pnpm build:docs
+      - name: Check typed React Graphics examples and generated consumers
+        if: needs.plan.outputs.graphics_preview_required == 'true'
+        run: |
+          test -f apps/docs/test/browser/graphics-docs.spec.mjs
+          pnpm exec tsc --noEmit -p apps/docs/graphics-examples/tsconfig.json
+          node apps/docs/graphics-examples/verify-generated-react-3d.mjs
       - name: Verify framework documentation source preflight
         if: needs.plan.outputs.repository_wide != 'true'
         run: pnpm exec vitest run --project repository-tooling tooling/docs/framework-documentation.test.mjs
@@ -213,6 +222,14 @@ jobs:
             test-results/docs-playwright-results
             test-results/docs-playwright-report
           if-no-files-found: warn
+          retention-days: ${{ inputs.retention_days }}
+      - name: Retain required Graphics Studio visual review evidence
+        if: always() && needs.plan.outputs.graphics_preview_required == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: react-graphics-studio-screenshots
+          path: test-results/docs-playwright-results/**/*.png
+          if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
       - name: Upload validated documentation for promotion
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -238,11 +255,10 @@ jobs:
 
   graphics:
     needs: [plan, repository-contracts]
-    if: needs.plan.outputs.graphics_candidate_required == 'true' || needs.plan.outputs.graphics_preview_required == 'true'
+    if: needs.plan.outputs.graphics_candidate_required == 'true'
     uses: ./.github/workflows/graphics-candidate.yml
     with:
       candidate_required: ${{ needs.plan.outputs.graphics_candidate_required == 'true' }}
-      preview_required: ${{ needs.plan.outputs.graphics_preview_required == 'true' }}
 
   selected-evidence:
     name: selected-evidence
