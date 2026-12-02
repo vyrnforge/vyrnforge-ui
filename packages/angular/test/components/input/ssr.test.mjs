@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import assert from 'node:assert/strict';
+import { assertInputSsr } from '../../../../../product/components/interactive-controls/input/test/ssr/contract.mjs';
 import '@angular/compiler';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -19,10 +19,5 @@ test('Angular Input decorates the authored native input during SSR', async () =>
     (context) => bootstrapApplication(AppComponent, { providers: [provideZonelessChangeDetection()] }, context),
     { document: '<!doctype html><html><body><vf-input-ssr-test></vf-input-ssr-test></body></html>' }
   );
-  assert.match(html, /<input[^>]*data-vf-input/);
-  assert.match(html, /type="email"/);
-  assert.match(html, /name="email"/);
-  assert.match(html, /required/);
-  assert.match(html, /readonly/);
-  assert.match(html, /aria-describedby="help"/);
+  assertInputSsr(html);
 });
