@@ -15,3 +15,7 @@ The repository's artifact limit was observed as **five days** in live Actions lo
 Deletion uses bounded sequential requests; GitHub API reads use capped concurrency and transient rate-limit retry/backoff. When branch inspection fails, the job reports failure rather than deleting branches on incomplete evidence. For branch-specific eligibility and protections, see [README.branch-retention.md](./README.branch-retention.md).
 
 Do not place product verification, test runners, or workflow-specific one-off replacements here. Add CI tooling only when operationally reusable.
+
+## Documentation Pages promotion
+
+Pages promotes the exact validated Main artifact, without rebuilding. After environment admission it re-resolves the freshest eligible validated source. The deployment job sets one `PAGES_ARTIFACT_NAME` from `github.run_id` and `github.run_attempt`, passed to both the upload and deploy actions. GitHub keeps artifacts from earlier attempts under the same run ID; using the default `github-pages` name can therefore make deployment ambiguous. Rerun recovery must use the updated workflow revision (a new dispatch or fresh successful Main run), not rerun a historical workflow that still uses the default name. No artifact deletion or elevated Actions permission is needed.
