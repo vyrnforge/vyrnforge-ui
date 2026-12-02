@@ -1,5 +1,6 @@
 import { packageDefinition } from '../package-model.mjs';
 import { browserSpecPort } from '../testing/browser-spec-scope.mjs';
+import { selectProductBrowserSpecFiles } from './browser-spec-selection.mjs';
 import { discoverProductGraph } from '../product/discover-product-graph.mjs';
 import { impactProductView } from '../product/product-graph-view.mjs';
 import {
@@ -383,6 +384,9 @@ function finishImpact(paths, mode, discovery, state) {
     port,
     components: [...(state.browserScopes.get(port) ?? [])].sort(),
   }));
+  const browserSpecFiles = componentLintOnly && !docsRequired
+    ? selectProductBrowserSpecFiles(paths, discovery, browserScopes)
+    : null;
   const packageArtifactPackages = state.evidence.has('package-artifacts')
     ? [...(state.packageArtifactPackages.size
       ? state.packageArtifactPackages
@@ -397,6 +401,7 @@ function finishImpact(paths, mode, discovery, state) {
     ownedUnits: [...state.ownedUnits].sort(),
     browserPorts,
     browserScopes,
+    browserSpecFiles,
     docsBrowserFiles,
     packageArtifactPackages,
     unknownPaths: [...state.unknownPaths].sort(),

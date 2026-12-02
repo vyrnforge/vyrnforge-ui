@@ -1,0 +1,121 @@
+[
+  {
+    "component": "accordion",
+    "export": "VfAccordionRootDirective"
+  },
+  {
+    "component": "alert-dialog",
+    "export": "VfAlertDialogRootDirective"
+  },
+  {
+    "component": "app-shell",
+    "export": "VfAppShellDirective",
+    "type": "function"
+  },
+  {
+    "component": "carousel"
+  },
+  {
+    "component": "color-picker"
+  },
+  {
+    "component": "context-menu",
+    "export": "VfContextMenuRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "disclosure",
+    "export": "VfDisclosureRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "drawer",
+    "export": "VfDrawerRootDirective"
+  },
+  {
+    "component": "file-uploader"
+  },
+  {
+    "component": "menu",
+    "export": "VfMenuRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "menubar",
+    "export": "VfMenubarRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "multi-select",
+    "export": "VfMultiSelectRootDirective"
+  },
+  {
+    "component": "number-field"
+  },
+  {
+    "component": "otp-field"
+  },
+  {
+    "component": "pagination"
+  },
+  {
+    "component": "password-field"
+  },
+  {
+    "component": "popover",
+    "export": "VfPopoverRootDirective"
+  },
+  {
+    "component": "preview-card",
+    "export": "VfPreviewCardRootDirective"
+  },
+  {
+    "component": "range-slider",
+    "export": "VfRangeSliderRootDirective"
+  },
+  {
+    "component": "rating",
+    "export": "VfRatingRootDirective"
+  },
+  {
+    "component": "search-field"
+  },
+  {
+    "component": "segmented-control",
+    "export": "VfSegmentedControlRootDirective"
+  },
+  {
+    "component": "select",
+    "export": "VfSelectRootDirective"
+  },
+  {
+    "component": "side-nav",
+    "export": "VfSideNavDirective",
+    "type": "function"
+  },
+  {
+    "component": "split-button",
+    "export": "VfSplitButtonRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "split-panel"
+  },
+  {
+    "component": "tag-group",
+    "export": "VfTagGroupRootDirective"
+  },
+  {
+    "component": "toggle-group",
+    "export": "VfToggleGroupRootDirective"
+  },
+  {
+    "component": "toolbar",
+    "export": "VfToolbarRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "tooltip",
+    "export": "VfTooltipRootDirective"
+  }
+]

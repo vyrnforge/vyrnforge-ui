@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { prepareBrowserFixture, validateBrowserFixtureModule } from './browser-fixtures.mjs';
+import { bundleClient, prepareBrowserFixture, validateBrowserFixtureModule } from './browser-fixtures.mjs';
 
 const roots = [];
 
@@ -58,6 +58,29 @@ describe('browser fixture infrastructure', () => {
     expect(css).toMatch(/display:\s*block;/);
     expect(css).toMatch(/padding:\s*16px;/);
     expect(css).not.toContain('@import');
+  });
+
+  test('scoped client bundling ignores unused sibling stories but rejects reachable sibling imports', async () => {
+    const root = await fixtureRoot();
+    const outDir = path.join(root, 'client');
+    await mkdir(outDir, { recursive: true });
+    await writeFile(path.join(root, 'stories.mjs'), [
+      "export const reactStory = () => document.body.dataset.ready = 'true';",
+      "export const vueStory = () => import('@vyrnforge/vue/example');",
+    ].join('\n'));
+    const config = { root, outDir, component: 'example', port: 'react' };
+    await expect(bundleClient({
+      ...config,
+      contents: "import { reactStory } from './stories.mjs'; reactStory();",
+    })).resolves.toBeUndefined();
+    const script = await readFile(path.join(outDir, 'react.js'), 'utf8');
+    expect(script).toContain('dataset.ready');
+    expect(script).not.toContain('@vyrnforge/vue');
+    await expect(bundleClient({
+      ...config,
+      contents: "import { vueStory } from './stories.mjs'; vueStory();",
+    })).rejects.toThrow('retains an unsupported sibling import: @vyrnforge/vue/example');
+    expect(await readFile(path.join(outDir, 'react.js'), 'utf8')).toBe(script);
   });
 
   test('reports an unsupported port without creating framework-specific output', async () => {

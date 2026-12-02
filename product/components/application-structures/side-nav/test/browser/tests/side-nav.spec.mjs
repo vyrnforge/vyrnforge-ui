@@ -531,3 +531,34 @@ test('Native overflow responds to authored additions, removal and label changes'
   await expect(more).toBeHidden();
   await expect(nav.getByRole('link')).toHaveCount(6);
 });
+
+test('Vue SideNav typed presentation and slots retain native destination semantics', async ({ page }) => {
+  test.skip(port !== 'vue', 'Vue authoring contract');
+  await page.goto('/components/side-nav/vue.html');
+  const nav = page.getByRole('navigation', { name: 'Vue authoring' });
+  const link = nav.getByRole('link', { name: 'Overview' });
+  const label = link.locator('[data-vf-side-nav-label]');
+  await expect(nav).toHaveAttribute('data-vf-variant', 'outlined');
+  await expect(nav).toHaveAttribute('data-vf-size', 'lg');
+  await expect(nav).toHaveAttribute('data-vf-orientation', 'vertical');
+  await expect(nav).not.toHaveAttribute('data-vf-collapsed');
+  await expect(link).toHaveAttribute('aria-current', 'page');
+  await expect(link.locator('[data-vf-side-nav-leading]')).toHaveAttribute('aria-hidden', 'true');
+  await expect(label).toHaveCSS('clip-path', 'none');
+  await page.getByRole('button', { name: 'Toggle compact navigation' }).click();
+  await expect(nav).toHaveAttribute('data-vf-collapsed', 'true');
+  await expect(label).toHaveCSS('clip-path', 'inset(50%)');
+  await expect(link).toHaveAccessibleName('Overview');
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#peer-destination$/);
+  await page.getByRole('button', { name: 'Toggle compact navigation' }).click();
+  await expect(nav).not.toHaveAttribute('data-vf-collapsed');
+  await expect(label).toHaveCSS('clip-path', 'none');
+  const raw = page.getByRole('navigation', { name: 'Vue raw hooks' });
+  await expect(raw).toHaveAttribute('data-vf-variant', 'minimal');
+  await expect(raw).toHaveAttribute('data-vf-orientation', 'horizontal');
+  const inbox = raw.getByRole('link', { name: 'Inbox 4 unread' });
+  await expect(inbox.locator('[data-vf-side-nav-trailing]')).toHaveText('4 unread');
+  await expectNoAxeViolations(page);
+});

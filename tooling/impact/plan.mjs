@@ -20,6 +20,7 @@ function emitGithubOutputs(plan, outputPath) {
   const browserMatrix = plan.browserScopes.map((scope) => ({
     port: scope.port,
     components: scope.components.join(','),
+    files: plan.browserSpecFiles?.[scope.port] ?? null,
   }));
   const lines = [
     `config_formatting_required=${plan.selectors.configFormattingRequired}`,

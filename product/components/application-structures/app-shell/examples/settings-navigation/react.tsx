@@ -279,8 +279,7 @@ function App() {
               <nav aria-label="Breadcrumb">
                 <ol className="settings-breadcrumb">
                   <li><Link href={hrefFor('/settings/profile', returnTab)} onClick={navigate('/settings/profile')}>Profile settings</Link></li>
-                  <li aria-hidden="true">/</li>
-                  <li aria-current="page">Edit profile</li>
+                  <li><span aria-hidden="true">/</span> <span aria-current="page">Edit profile</span></li>
                 </ol>
               </nav>
               <Text as="h1" variant="heading-lg">Edit profile</Text>

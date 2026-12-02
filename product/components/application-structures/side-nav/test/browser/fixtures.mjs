@@ -70,10 +70,12 @@ export async function createReactStory() {
 }
 
 export async function createVueStory() {
-  const { createSSRApp, h } = await import('vue');
+  const { createSSRApp, h, ref } = await import('vue');
   const { SideNav, SideNavGroup, SideNavGroupLabel, SideNavList, SideNavItem, SideNavLink } = await import('@vyrnforge/vue/side-nav');
   return createSSRApp({
-    render: () => h('div', null, [
+    setup() {
+      const collapsed = ref(false);
+      return () => h('div', null, [
       h(SideNav, { 'aria-label': 'Primary' }, () => h(SideNavGroup, null, () => [
         h(SideNavGroupLabel, null, () => 'Workspace'),
         h(SideNavList, null, () => [
@@ -84,7 +86,26 @@ export async function createVueStory() {
       h('section', { 'aria-label': 'Independent link cases' },
         cases.map(entry => h(SideNavLink, { ...peerProps(entry), key: entry.id }, () => entry.id))),
       h('div', { id: 'peer-destination' }, 'Destination'),
-    ]),
+      h('button', { type: 'button', onClick: () => { collapsed.value = !collapsed.value; } }, 'Toggle compact navigation'),
+      h(SideNav, { 'aria-label': 'Vue authoring', variant: 'outlined', size: 'lg', orientation: 'vertical',
+        collapsed: collapsed.value, 'data-vf-collapsed': 'true', style: { maxInlineSize: collapsed.value ? '4rem' : '15rem' } }, {
+        default: () => h(SideNavList, null, () => [
+          h(SideNavItem, null, () => h(SideNavLink, { current: true, href: '#peer-destination', title: 'Overview' }, {
+            leading: () => h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor' }, [h('rect', { x: 3, y: 3, width: 18, height: 18 })]),
+            default: () => 'Overview',
+          })),
+        ]),
+      }),
+      h(SideNav, { 'aria-label': 'Vue raw hooks', 'data-vf-variant': 'minimal', 'data-vf-orientation': 'horizontal' }, {
+        default: () => h(SideNavList, null, () => [
+          h(SideNavItem, null, () => h(SideNavLink, { href: '#peer-destination' }, {
+            default: () => 'Inbox',
+            trailing: () => h('span', null, '4 unread'),
+          })),
+        ]),
+      }),
+      ]);
+    },
   });
 }
 

@@ -21,3 +21,29 @@ The current convenience prop sets aria-current="page"; false or omitted preserve
 ## React tokens
 
 Use createTheme with the shared navigation token group for item height, radius, padding, gap, typography and current colors. The application supplies routes and result state, not the library.
+
+## First, last and omitted ranges
+
+Compose existing PaginationItem parts for additional first/last destinations; no special first/last API or client router is required. Use plain noninteractive text with the ellipsis styling hook for omitted pages.
+
+```tsx
+<PaginationRoot aria-label="Result pages">
+  <PaginationItem href="?page=1">First</PaginationItem>
+  <PaginationPrevious href="?page=4">Previous</PaginationPrevious>
+  <PaginationItem href="?page=1" aria-label="Page 1">
+    1
+  </PaginationItem>
+  <span data-vf-pagination-ellipsis>…</span>
+  <PaginationItem href="?page=5" current aria-label="Page 5">
+    5
+  </PaginationItem>
+  <span data-vf-pagination-ellipsis>…</span>
+  <PaginationItem href="?page=10" aria-label="Page 10">
+    10
+  </PaginationItem>
+  <PaginationNext href="?page=6">Next</PaginationNext>
+  <PaginationItem href="?page=10">Last</PaginationItem>
+</PaginationRoot>
+```
+
+Use this fragment with the imports from React setup. The example uses ordinary anchors: it does not manage routing, fetch results or infer page selection. For a client-side router, preserve actual hrefs, modified activation and application-owned focus/recovery. At a boundary, omit an unavailable link or render noninteractive text. Supply localized labels and a consumer-owned window of destinations.
