@@ -182,7 +182,7 @@ function classifyPath(state, discovery, filePath) {
     classified = true;
   } else if (filePath.startsWith('tooling/verify/')) {
     addEvidence(state, 'architecture', 'repository verifier changed', filePath);
-    if (/\/(?:api-reports|package-artifacts|package-contracts|package-boundaries|package-scope(?:\.test)?)\.mjs$/.test(filePath)) {
+    if (/\/(?:api-reports|package-artifacts|package-contracts|package-boundaries|package-scope(?:\.test)?|package-export-targets(?:\.test)?)\.mjs$/.test(filePath)) {
       addPackageArtifactEvidence(
         state,
         discovery.packages.map((item) => item.name),

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../tooling/testing/accessibility.mjs';
 
 test('Loading supports built-ins, presentation customization, placeholders, native progress, and custom authored content', async ({ page }) => {
   test.skip((process.env.VF_COMPONENT_PORT || 'web') !== 'web', 'Native Web CSS fixture');
@@ -125,8 +125,7 @@ test('Loading supports built-ins, presentation customization, placeholders, nati
   await expect(determinate).toBeVisible();
   await expect(page.locator('#spinner')).toBeVisible();
 
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('React Loading projects native progress, decorative hooks and shared motion', async ({ page }) => {
@@ -161,8 +160,7 @@ test('React Loading projects native progress, decorative hooks and shared motion
   expect(paint.image).not.toBe('none');
   if (paint.supportsAdjustment) expect(paint.adjustment).toBe('none');
   await expect(progress).toBeVisible();
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('React named theme tokens reach components and preserve nested cascade', async ({ page }) => {

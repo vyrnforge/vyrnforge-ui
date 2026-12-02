@@ -3,8 +3,9 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { packageDefinition, publicPackageNames } from './public-package-model.mjs';
+import { packageDefinition, publicPackageNames } from '../package-model.mjs';
 import { selectVerificationPackages } from './package-scope.mjs';
+import { flattenExportTargets } from './package-export-targets.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const outputRoot = path.join(root, 'tmp/package-validation');
@@ -47,14 +48,6 @@ function rootVersion(name) {
     throw new Error(`Packed consumer requires a pinned root dependency version for ${name}`);
   }
   return version;
-}
-
-function flattenExportTargets(value, targets = []) {
-  if (typeof value === 'string') targets.push(value);
-  else if (value && typeof value === 'object') {
-    for (const nested of Object.values(value)) flattenExportTargets(nested, targets);
-  }
-  return targets;
 }
 
 function publicModuleSpecifiers(manifest) {

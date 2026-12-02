@@ -59,5 +59,5 @@ test('privacy controls preserve optional choice symmetry, permission recovery, e
   await expect(page.getByText('Account deletion committed by the fake service. This does not prove universal erasure, retention fulfillment, or legal compliance.', { exact: true })).toBeVisible();
 
   
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });

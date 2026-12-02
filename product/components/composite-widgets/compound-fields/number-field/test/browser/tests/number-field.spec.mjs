@@ -10,7 +10,7 @@ test('number field steps a native numeric value', async ({ page }) => {
   await expect(page.locator('#input')).toHaveValue('3');
   await page.locator('#dec').click();
   await expect(page.locator('#input')).toHaveValue('2');
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('public NumberField CSS resolves the canonical control radius in light and dark themes', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT === 'react' ? 'react' : 'web';
 
@@ -16,8 +16,7 @@ test('List preserves native collection semantics and independent action keyboard
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'View Maria García' })).toBeFocused();
   await expect(page.locator('#people [tabindex]')).toHaveCount(0);
-  const a11y = await new AxeBuilder({ page }).analyze();
-  expect(a11y.violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('inherited compact density changes row rhythm without changing list identity', async ({ page }) => {
@@ -80,6 +79,5 @@ test('gutterless rows, nested logical indentation, inset rules, and native stick
   await expect(page.getByRole('list', { name: 'Group A' })).toBeVisible();
   await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
   expect(await nested.evaluate(el => parseFloat(getComputedStyle(el).paddingInlineStart))).toBeGreaterThan(0);
-  const a11y = await new AxeBuilder({ page }).analyze();
-  expect(a11y.violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });

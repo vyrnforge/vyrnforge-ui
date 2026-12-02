@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 
@@ -45,8 +45,7 @@ test('Text preserves native semantics and shared typography across ports', async
   expect(await poster.evaluate((element) => getComputedStyle(element).fontWeight)).toBe('700');
 
   
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('Native Web composes Text typography with semantic and component hooks on one element', async ({ page, browserName }) => {
@@ -98,8 +97,7 @@ test('Native Web composes Text typography with semantic and component hooks on o
   expect(await proseHeading.evaluate((element) => getComputedStyle(element).fontSize)).toBe('36px');
   expect(await proseExplicit.evaluate((element) => getComputedStyle(element).fontSize)).toBe('14px');
 
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
+  await expectNoAxeViolations(page);
 
   if (browserName === 'chromium') {
     await page.screenshot({

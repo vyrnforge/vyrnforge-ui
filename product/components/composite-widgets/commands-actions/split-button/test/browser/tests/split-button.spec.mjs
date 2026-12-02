@@ -22,7 +22,7 @@ test('split button has independently authored primary and menu-trigger names', a
   await expect(page.getByRole('button', { name: 'More save options' })).toHaveAttribute('aria-haspopup', 'menu');
   await expect(page.locator('#trigger')).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#menu')).toBeHidden();
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('runtime split button keeps primary activation independent and inherits keyboard menu behavior', async ({
@@ -51,7 +51,7 @@ test('runtime split button keeps primary activation independent and inherits key
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await expect(copy).toBeFocused();
   await expect(body).toHaveAttribute('data-primary-count', '2');
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
   await page.keyboard.press('ArrowDown');
   await expect(archive).toBeFocused();
   await page.keyboard.press('Escape');

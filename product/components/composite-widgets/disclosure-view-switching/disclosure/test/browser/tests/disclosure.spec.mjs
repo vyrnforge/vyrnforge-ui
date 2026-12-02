@@ -45,7 +45,7 @@ test('disclosure opens and closes using native keyboard activation without leaki
   await trigger.press('Space');
   await expect(panel).toBeHidden();
   await expect(trigger).toBeFocused();
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('initially open disclosure closes on its first uncontrolled toggle', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 
@@ -74,8 +74,7 @@ test('Input preserves native form semantics and shared styling across ports', as
     .toBe('rgb(24, 24, 27)');
 
   
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('Input and native color subtype inherit comfortable/compact control rhythm without per-instance sizing', async ({ page }, testInfo) => {
