@@ -98,3 +98,7 @@ External action pin verification scans every workflow YAML and local action mani
 ### Evidence ownership in broad assurance
 
 Local `check` and targeted CI consume the same `verify:contracts` command. Package contracts validate the Product Graph before inspecting package projections. Broad Nx tests own the Changesets regression suite; broad release-intent steps check the actual repository state without repeating that suite. Focused release-only validation retains the regression suite. Docs lint owns `tooling/docs` as well as `apps/docs`; generic tooling lint excludes that directory. Broad package verification explicitly uses `--all-public`, and the all-port browser runner clears inherited component and exact-spec filters and refuses a pre-existing fixture server.
+
+### Tooling evidence selection
+
+PR/Main targeted assurance runs repository tooling tests exactly once in the repository-contract lane. The impact sentinel is retained; independent docs, release, retention and promotion regressions are selected there. Existing isolated tooling test files select their own evidence without triggering product or deployment jobs. Tooling source/helper changes use the full tooling project conservatively; deleted evidence and unknown changes retain broad assurance. Targeted generic Nx component tasks exclude repository tooling because the contract lane owns it. Broad Nx executes the complete tooling project once.

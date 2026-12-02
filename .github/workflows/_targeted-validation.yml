@@ -43,6 +43,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
+      tooling_test_files: ${{ steps.plan.outputs.tooling_test_files }}
+      tooling_lint_required: ${{ steps.plan.outputs.tooling_lint_required }}
+      standalone_docs_tooling_lint_required: ${{ steps.plan.outputs.standalone_docs_tooling_lint_required }}
       config_formatting_required: ${{ steps.plan.outputs.config_formatting_required }}
       compatibility_required: ${{ steps.plan.outputs.compatibility_required }}
       validation_reporting_required: ${{ steps.plan.outputs.validation_reporting_required }}
@@ -111,15 +114,24 @@ jobs:
       - name: Verify environment compatibility metadata
         if: needs.plan.outputs.compatibility_required == 'true'
         run: pnpm verify:compatibility
-      - name: Verify semantic impact for targeted changes
+      - name: Lint changed repository tooling
+        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.tooling_lint_required == 'true'
+        run: pnpm exec nx run repository-tooling:lint
+      - name: Lint documentation tooling when no Pages lane is selected
+        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.standalone_docs_tooling_lint_required == 'true'
+        run: pnpm exec eslint tooling/docs --max-warnings=0
+      - name: Run selected repository tooling evidence once
         if: needs.plan.outputs.repository_wide != 'true'
-        run: pnpm verify:impact
-      - name: Verify affected validation reporting
-        if: needs.plan.outputs.validation_reporting_required == 'true' && needs.plan.outputs.repository_wide != 'true'
-        run: pnpm verify:validation
-      - name: Test repository retention and branch cleanup safeguards
-        if: needs.plan.outputs.retention_required == 'true' && needs.plan.outputs.repository_wide != 'true'
-        run: pnpm exec vitest run --project repository-tooling tooling/ci/*retention*.test.mjs tooling/ci/github-api.test.mjs
+        env:
+          VF_TOOLING_TEST_FILES: ${{ needs.plan.outputs.tooling_test_files }}
+        run: |
+          if [ "$VF_TOOLING_TEST_FILES" = null ]; then
+            pnpm exec nx run repository-tooling:test
+          else
+            filters=$(jq -er 'if type == "array" and length > 0 then .[] | strings else error("invalid tooling test scope") end' <<< "$VF_TOOLING_TEST_FILES")
+            mapfile -t files <<< "$filters"
+            pnpm exec vitest run --project repository-tooling "${files[@]}"
+          fi
 
   components:
     name: components
@@ -140,13 +152,13 @@ jobs:
         env:
           NX_BASE: ${{ inputs.base_sha }}
           NX_HEAD: ${{ inputs.head_sha }}
-        run: pnpm exec nx affected -t lint --exclude=docs --base="$NX_BASE" --head="$NX_HEAD"
+        run: pnpm exec nx affected -t lint --exclude=docs,repository-tooling --base="$NX_BASE" --head="$NX_HEAD"
       - name: Run Nx affected component and library validation, excluding Pages
         if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only != 'true'
         env:
           NX_BASE: ${{ inputs.base_sha }}
           NX_HEAD: ${{ inputs.head_sha }}
-        run: pnpm exec nx affected -t lint,typecheck,test,build --exclude=docs --base="$NX_BASE" --head="$NX_HEAD"
+        run: pnpm exec nx affected -t lint,typecheck,test,build --exclude=docs,repository-tooling --base="$NX_BASE" --head="$NX_HEAD"
 
   package-artifacts:
     name: package-artifacts
@@ -183,11 +195,7 @@ jobs:
         with:
           fetch-depth: 0
       - uses: ./.github/actions/validation-dependencies
-      - name: Verify focused release behavior and intent
-        if: needs.plan.outputs.repository_wide != 'true'
-        run: pnpm verify:release
-      - name: Verify release intent (regression tests owned by broad Nx validation)
-        if: needs.plan.outputs.repository_wide == 'true'
+      - name: Verify current release intent (regression tests owned by tooling validation)
         run: pnpm changeset:status
 
   pages:
@@ -211,9 +219,6 @@ jobs:
           test -f apps/docs/test/browser/graphics-docs.spec.mjs
           pnpm exec tsc --noEmit -p apps/docs/graphics-examples/tsconfig.json
           node apps/docs/graphics-examples/verify-generated-react-3d.mjs
-      - name: Verify framework documentation source preflight
-        if: needs.plan.outputs.repository_wide != 'true'
-        run: pnpm exec vitest run --project repository-tooling tooling/docs/framework-documentation.test.mjs
       - name: Run selected documentation browser evidence
         if: needs.plan.outputs.docs_browser_required == 'true'
         env:

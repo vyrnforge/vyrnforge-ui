@@ -23,6 +23,9 @@ function emitGithubOutputs(plan, outputPath) {
     files: plan.browserSpecFiles?.[scope.port] ?? null,
   }));
   const lines = [
+    `tooling_test_files=${JSON.stringify(plan.toolingTestFiles)}`,
+    `tooling_lint_required=${plan.selectors.toolingLintRequired}`,
+    `standalone_docs_tooling_lint_required=${plan.selectors.standaloneDocsToolingLintRequired}`,
     `config_formatting_required=${plan.selectors.configFormattingRequired}`,
     `compatibility_required=${plan.selectors.compatibilityRequired}`,
     `validation_reporting_required=${plan.selectors.validationReportingRequired}`,

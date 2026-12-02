@@ -51,3 +51,5 @@ Package-local `workspace-import-cases.json` is optional data for the correspondi
 Every grouped workspace import case names a real expected public runtime export; a merely nonempty module is not sufficient. When a stable runtime kind is known, assert it as well. These are representative import smoke assertions, not an exhaustive public API or server-rendering claim; packed consumer and API-report verification remain independent.
 
 The all-port local browser runner clears inherited component and exact-file selectors and requires a fresh fixture server for each port. Single-port commands retain their focused behavior. Product and documentation unit-test targets reject an empty collected suite.
+
+Package-local Vitest projects derive from declared Nx test targets. A package with no executable package-owned unit/SSR suite has no empty test target; capability, type, browser and installed-consumer evidence remain at their actual owners. Repository structure verifies declaration/discovery agreement, and executable test targets must not allow empty collections.

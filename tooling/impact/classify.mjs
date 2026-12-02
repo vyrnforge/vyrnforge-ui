@@ -1,3 +1,4 @@
+import { existsSync, readdirSync } from 'node:fs';
 import { packageDefinition } from '../package-model.mjs';
 import { browserSpecPort } from '../testing/browser-spec-scope.mjs';
 import { selectProductBrowserSpecFiles } from './browser-spec-selection.mjs';
@@ -96,7 +97,19 @@ function selectReferencedPatternEvidence(state, discovery, paths) {
     }
   }
 }
+// Test modules are executable evidence, not reusable runtime inputs. Missing
+// test files (including deletions) cannot narrow assurance.
+const toolingTestPattern = /^tooling\/(?:[\w-]+\/)*[\w.-]+\.test\.mjs$/;
+
 function classifyPath(state, discovery, filePath) {
+  if (toolingTestPattern.test(filePath)) {
+    if (!existsSync(filePath)) {
+      broaden(state, discovery, 'deleted or unavailable tooling evidence requires broad assurance', filePath);
+    } else {
+      addEvidence(state, 'architecture', 'repository-owned tooling test changed', filePath);
+    }
+    return;
+  }
   const browserSupportOwners = findBrowserSupportOwners(discovery, filePath);
   if (browserSupportOwners) {
     state.browserOnlySupportPaths.add(filePath);
@@ -402,8 +415,26 @@ function finishImpact(paths, mode, discovery, state) {
       : discovery.packages.map((item) => item.name))].sort()
     : [];
 
+  // Source/helper changes may affect multiple tooling owners; run the one
+  // complete tooling project rather than a collection of overlapping jobs.
+  // Otherwise preserve the impact sentinel and add only selected evidence.
+  const toolingSourceChanged = paths.some((file) => file.startsWith('tooling/') && !toolingTestPattern.test(file));
+  const toolingTestFiles = state.repositoryWide || toolingSourceChanged ? null : [...new Set([
+    'tooling/impact/',
+    ...paths.filter((file) => toolingTestPattern.test(file)),
+    ...(docsRequired ? ['tooling/docs/framework-documentation.test.mjs'] : []),
+    ...(state.evidence.has('release') ? ['tooling/release/changesets.test.mjs'] : []),
+    ...(paths.includes('.github/workflows/docs-pages.yml') ? ['tooling/ci/pages-promotion.test.mjs'] : []),
+    ...(paths.includes('.github/workflows/actions-retention.yml')
+      ? ['tooling/ci/github-api.test.mjs', ...readdirSync('tooling/ci')
+        .map((name) => `tooling/ci/${name}`)
+        .filter((file) => toolingTestPattern.test(file) && isRetentionTooling(file))]
+      : []),
+  ])].sort();
+
   return {
     mode,
+    toolingTestFiles,
     changedPaths: [...new Set(paths)].sort(),
     components: [...state.components].sort(),
     packages: [...state.packages].sort(),
@@ -419,6 +450,8 @@ function finishImpact(paths, mode, discovery, state) {
     validationScopes: logicalValidationScopes(state, discovery, browserScopes, packageArtifactPackages),
     executionPrerequisites: executionPrerequisites(state, browserScopes, packageArtifactPackages),
     selectors: {
+      toolingLintRequired: paths.some((file) => file.startsWith('tooling/') && !file.startsWith('tooling/docs/')),
+      standaloneDocsToolingLintRequired: !docsRequired && paths.some((file) => file.startsWith('tooling/docs/')),
       configFormattingRequired: state.repositoryWide || paths.includes('tooling/testing/angular-vitest.setup.mjs'),
       compatibilityRequired: state.repositoryWide || paths.some((filePath) =>
         ['tooling/verify/compatibility.mjs', 'tooling/testing/compatibility/support-status.json'].includes(filePath)),
