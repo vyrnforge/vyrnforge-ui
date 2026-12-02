@@ -49,3 +49,5 @@ test('action pin oracle checks newly added workflows and nested local action man
     await rm(root, { recursive: true, force: true });
   }
 });
+
+// QA probe: existing tooling-test-only change must not select product evidence.
