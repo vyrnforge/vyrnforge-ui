@@ -362,7 +362,7 @@ function finishImpact(paths, mode, discovery, state) {
   const docsSourceTest = /^apps\/docs\/test\/source\/(?:[\w-]+\/)*[\w.-]+\.test\.mjs$/;
   const docsTestOnly = !state.repositoryWide && paths.length > 0 && paths.every((file) =>
     docsBrowserSpec.test(file) || docsSourceTest.test(file));
-  let docsBrowserFiles = docsTestOnly ? [...new Set(paths.filter((file) => docsBrowserSpec.test(file)))].sort() : null;
+  const docsBrowserFiles = docsTestOnly ? [...new Set(paths.filter((file) => docsBrowserSpec.test(file)))].sort() : null;
   const referenceDocsRequired = state.evidence.has('docs');
   // Isolated Playwright specs and proven browser-only support are not inputs
   // of product Vitest or conformance type tests. Keep lint, repository
