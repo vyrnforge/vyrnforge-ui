@@ -1228,6 +1228,12 @@ await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
     publicEntrypoints: unit.publicEntrypoints, frameworkSourcePath: unit.frameworkSourcePath,
     examples: unit.examples.map(example => ({ id: example.id, sourcePath: example.sourcePath })),
   })),
+  navigation: navigationUnits.map(unit => ({
+    id: unit.id, guideRoute: unit.showcaseRoute, apiRoute: unit.apiRoute,
+    publicEntrypoints: unit.publicEntrypoints, sharedSourcePath: unit.sharedSourcePath,
+    frameworkSourcePath: unit.frameworkSourcePath,
+    examples: unit.examples.map(({id, sourcePath}) => ({id, sourcePath})),
+  })),
   feedback: [...feedbackUnits, ...feedbackPatterns].map(unit => ({
     id: unit.id, guideRoute: unit.showcaseRoute, apiRoute: unit.apiRoute,
     publicEntrypoints: unit.publicEntrypoints, sharedSourcePath: unit.sharedSourcePath,

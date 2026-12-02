@@ -1577,7 +1577,7 @@ export const menuPlayground = {
 
 // Docs-only authored destination policy; the public component remains a native link primitive.
 function paginationDestinations(config) {
-  const total = Number(config.total), current = Math.min(total, Math.max(1, Math.trunc(Number(config.page))));
+  const total = Number(config.total), current = Number(config.page);
   const radius = Number(config.neighbors);
   const entries = [];
   const edge = (part, label, page) => {
@@ -1618,7 +1618,7 @@ function PaginationPreview({ config, update }) {
               (entry.page === 1 || entry.page === Number(config.total));
             update('page', entry.page);
           } : undefined }, entry.label))),
-    h(Text, { role: 'status', variant: 'body-sm' }, 'Showing result page ' + Math.min(Number(config.total), Math.max(1, Math.trunc(Number(config.page)))) + ' of ' + config.total + '.'));
+    h(Text, { role: 'status', variant: 'body-sm' }, 'Showing result page ' + config.page + ' of ' + config.total + '.'));
 }
 export const paginationPlayground = {
   studio: true,
@@ -1627,7 +1627,7 @@ export const paginationPlayground = {
     { label: 'Long result set', values: { total: '20', page: 10 } }, { label: 'All pages', values: { total: '5', windowed: false } },
     { label: 'Omit boundaries', values: { page: 1, boundaries: 'omit' } }],
   fields: [choice('total', 'Total pages', '10', ['5', '10', '20']),
-    { kind: 'number', key: 'page', label: 'Current page', default: 2, min: 1, max: 20, step: 1 },
+    { kind: 'number', key: 'page', label: 'Current page', default: 2, min: 1, max: 20, maxFor: config => Number(config.total), step: 1 },
     { ...bool('windowed', 'Window page numbers'), default: true },
     { ...choice('neighbors', 'Neighbors', '1', ['1', '2']), available: c => c.windowed, hideWhenUnavailable: true },
     { ...bool('firstLast', 'First and last links'), default: true },

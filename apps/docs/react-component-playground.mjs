@@ -51,7 +51,7 @@ function ConfigurationField({ field, config, update, disabled }) {
       ? h(NativeSelect, { ...common, value, onChange: e => update(field.key, e.currentTarget.value) },
           ...field.options.map(option => h('option', { key: option.value, value: option.value }, option.label)))
       : h(Input, { ...common, type: field.kind === 'number' ? 'number' : 'text', value,
-          min: field.min, max: field.max, step: field.step,
+          min: field.min, max: field.maxFor ? Math.min(field.max ?? Infinity, field.maxFor(config)) : field.max, step: field.step,
           onChange: e => {
             const next = field.kind === 'number' ? e.currentTarget.valueAsNumber : e.currentTarget.value;
             if (field.kind !== 'number' || Number.isFinite(next)) update(field.key, next);
