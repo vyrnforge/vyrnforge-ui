@@ -240,6 +240,11 @@ function classifyPath(state, discovery, filePath) {
   }
 
   const packageName = packageFromPath(filePath);
+  // Historical archive paths retain their existing repository-only classification.
+  if (filePath.startsWith('packages/legacy/archive/')) {
+    addEvidence(state, 'architecture', 'historical archive is not a current package or documentation input', filePath);
+    return;
+  }
   // Deleted or unregistered package roots are not valid build targets.
   // Preserve fail-closed broad evidence without inventing a package scope.
   if (packageName && !packageDefinition(packageName)) {
