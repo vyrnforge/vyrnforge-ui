@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../tooling/testing/accessibility.mjs';
+import { expectNoPageInlineOverflow, attachViewportScreenshot } from '../../../../../../tooling/testing/responsive-evidence.mjs';
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
 test('settings navigation preserves deep links, route history, title and focus while local state remains local', async ({ page }) => {
@@ -129,4 +130,113 @@ test('collapsed rail, mobile Drawer and hierarchy breadcrumb preserve destinatio
   await toggle.click();
   await expect(profile.locator('[data-vf-side-nav-label]')).toHaveCSS('clip-path', 'none');
   await expectNoAxeViolations(page);
+});
+
+test('settings navigation preserves responsive draft, actions, focus, reflow and recovery across rail and Drawer transitions', async ({ page }, testInfo) => {
+  test.skip(port !== 'react', 'Settings navigation pattern uses the React public-entrypoint fixture.');
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/components/app-shell/settings-navigation-react.html?route=%2Fsettings%2Fprofile&tab=details');
+
+  const draft = page.getByLabel('Display name');
+  const save = page.getByRole('button', { name: 'Save profile', exact: true });
+  const cancel = page.getByRole('button', { name: 'Cancel edits', exact: true });
+  const trigger = page.getByRole('button', { name: 'Settings navigation', exact: true });
+  const rail = page.locator('.settings-persistent-navigation');
+  const profile = rail.getByRole('link', { name: 'Profile', exact: true });
+  const security = rail.getByRole('link', { name: 'Security', exact: true });
+  const drawer = page.getByRole('dialog', { name: 'Settings navigation' });
+
+  await draft.fill('Unsaved responsive draft');
+  await draft.focus();
+  await expect(draft).toBeFocused();
+  await expect(draft).toHaveValue('Unsaved responsive draft');
+  await expect(page.getByText('Display name has unsaved changes.', { exact: true })).toBeVisible();
+  await expect(rail).toBeVisible();
+  await expect(trigger).toBeHidden();
+  await expectNoPageInlineOverflow(page);
+  await attachViewportScreenshot(page, testInfo, 'settings-wide-1280');
+
+  await page.setViewportSize({ width: 640, height: 800 });
+  await expect(draft).toHaveValue('Unsaved responsive draft');
+  await expect(draft).toBeFocused();
+  await expect(save).toBeVisible();
+  await expect(cancel).toBeVisible();
+  await expect(rail).toBeHidden();
+  await expect(trigger).toBeVisible();
+  await expectNoPageInlineOverflow(page);
+  await attachViewportScreenshot(page, testInfo, 'settings-zoom-equivalent-640');
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(draft).toHaveValue('Unsaved responsive draft');
+  await expect(draft).toBeFocused();
+  await expect(save).toBeVisible();
+  await expect(cancel).toBeVisible();
+  await expect(trigger).toBeVisible();
+  await expectNoPageInlineOverflow(page);
+  await attachViewportScreenshot(page, testInfo, 'settings-reflow-320');
+
+  await draft.press('Tab');
+  await expect(save).toBeFocused();
+
+  await trigger.click();
+  await expect(page.getByRole('dialog', { name: 'Settings navigation' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Settings' }).getByRole('link', { name: 'Profile', exact: true })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'Close navigation', exact: true }).click();
+  await expect(trigger).toBeFocused();
+  await expect(draft).toHaveValue('Unsaved responsive draft');
+
+  
+  await expectNoAxeViolations(page);
+
+  // Widen with focus on a surviving control before testing focus transfer
+  // from disappearing navigation and dismissal of an open Drawer.
+  await draft.focus();
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await expect(draft).toBeFocused();
+  await expect(draft).toHaveValue('Unsaved responsive draft');
+
+  await profile.focus();
+  await page.setViewportSize({ width: 640, height: 800 });
+  await expect(rail).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await trigger.press('Enter');
+  await expect(drawer).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await trigger.press('Enter');
+  await expect(drawer).toBeVisible();
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await expect(drawer).toBeHidden();
+  await expect(profile).toBeFocused();
+  await expect(trigger).toBeHidden();
+
+  await security.click();
+  await expect(page).toHaveTitle('Security settings');
+  await expect(security).toHaveAttribute('aria-current', 'page');
+  await page.goBack();
+  await expect(page).toHaveTitle('Profile settings');
+  await expect(draft).toHaveValue('Unsaved responsive draft');
+  await page.getByRole('button', { name: 'Cancel edits', exact: true }).click();
+  await expect(draft).toHaveValue('Avery Example');
+
+  await profile.focus();
+  await page.setViewportSize({ width: 640, height: 800 });
+  await expect(trigger).toBeFocused();
+  await expect(drawer).toBeHidden();
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await expect(profile).toBeFocused();
+
+  await page.goto('/components/app-shell/settings-navigation-react.html?route=unknown');
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings page not found' })).toBeVisible();
+  await expect(rail.locator('a[aria-current="page"]')).toHaveCount(0);
+  await rail.getByRole('link', { name: 'Profile', exact: true }).focus();
+  await page.setViewportSize({ width: 640, height: 800 });
+  await expect(trigger).toBeFocused();
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await expect(rail.getByRole('link', { name: 'Profile', exact: true })).toBeFocused();
+  await page.getByRole('link', { name: 'Return to profile settings' }).click();
+  await expect(page).toHaveTitle('Profile settings');
 });

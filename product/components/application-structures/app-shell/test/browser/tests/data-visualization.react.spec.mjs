@@ -1,20 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
+import { expectNoPageInlineOverflow, attachViewportScreenshot } from '../../../../../../../tooling/testing/responsive-evidence.mjs';
 const port = process.env.VF_COMPONENT_PORT || 'react';
-
-async function expectNoPageInlineOverflow(page) {
-  const overflow = await page.evaluate(() => ({
-    clientWidth: document.documentElement.clientWidth,
-    scrollWidth: document.documentElement.scrollWidth,
-  }));
-  expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth + 1);
-}
-
-async function attachScreenshot(page, testInfo, name) {
-  const path = testInfo.outputPath(`${name}.png`);
-  await page.screenshot({ path, fullPage: true });
-  await testInfo.attach(name, { path, contentType: 'image/png' });
-}
 
 test('STD-22 trend distinguishes missing and estimated data and preserves an exact nonvisual data path', async ({ page }, testInfo) => {
   test.skip(port !== 'react', 'STD-22 representative consumer evidence is intentionally verified through the React public AppShell entrypoint.');
@@ -42,7 +29,7 @@ test('STD-22 trend distinguishes missing and estimated data and preserves an exa
   await expect(estimateRow).toContainText('82%–88%');
 
   await expectNoPageInlineOverflow(page);
-  await attachScreenshot(page, testInfo, 'visualization-wide-1280');
+  await attachViewportScreenshot(page, testInfo, 'visualization-wide-1280');
 
   await page.setViewportSize({ width: 320, height: 900 });
   await expect(page.locator('.viz-trend')).toBeHidden();
@@ -54,7 +41,7 @@ test('STD-22 trend distinguishes missing and estimated data and preserves an exa
   await trendDataRegion.focus();
   await expect(trendDataRegion).toBeFocused();
   await expectNoPageInlineOverflow(page);
-  await attachScreenshot(page, testInfo, 'visualization-reflow-320');
+  await attachViewportScreenshot(page, testInfo, 'visualization-reflow-320');
 
   
   await expectNoAxeViolations(page);
