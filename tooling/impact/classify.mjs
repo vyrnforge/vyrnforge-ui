@@ -455,9 +455,6 @@ function finishImpact(paths, mode, discovery, state) {
       configFormattingRequired: state.repositoryWide || paths.includes('tooling/testing/angular-vitest.setup.mjs'),
       compatibilityRequired: state.repositoryWide || paths.some((filePath) =>
         ['tooling/verify/compatibility.mjs', 'tooling/testing/compatibility/support-status.json'].includes(filePath)),
-      validationReportingRequired: state.repositoryWide || paths.some((filePath) => filePath.startsWith('tooling/validation/')),
-      retentionRequired: state.repositoryWide || paths.some((filePath) =>
-        filePath === '.github/workflows/actions-retention.yml' || isRetentionTooling(filePath)),
       // Component execution is independent of Reference page evidence. In
       // particular owner-local docs/examples may name a component without
       // changing its implementation or requiring its unit/browser suite.

@@ -62,7 +62,8 @@ if (conformanceConfig.compilerOptions?.noEmit !== true ||
   throw new Error('cross-port conformance must typecheck all component-owned public API type assertions');
 }
 
-const impact = createSemanticImpact(['nx.json', 'tooling/verify/package-artifacts.mjs']);
+const browserOwnership = impactProductView();
+const impact = createSemanticImpact(['nx.json', 'tooling/verify/package-artifacts.mjs'], { discovery: browserOwnership });
 if (impact.orchestration !== 'nx') throw new Error('Nx must remain the only task orchestrator');
 if (!impact.repositoryWide || !impact.semanticEvidence.includes('package-artifacts') || !impact.semanticEvidence.includes('browser')) {
   throw new Error('semantic impact classification must retain repository-wide package and browser evidence');
@@ -86,7 +87,6 @@ const legacyAxePatterns = [
   /page\.addScriptTag\(\{\s*content:\s*axeCore/,
 ];
 const productBrowserSpecs = await collectBrowserSpecs('product');
-const browserOwnership = impactProductView();
 for (const file of productBrowserSpecs) {
   const relative = file.split(path.sep).join('/');
   const port = browserSpecPort(relative);
