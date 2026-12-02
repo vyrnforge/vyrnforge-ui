@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { TabsList, TabsPanel, TabsRoot, TabsTab } from '@vyrnforge/react/tabs';
-import '@vyrnforge/web/styles/tabs.css';
 
 function App() {
   return (

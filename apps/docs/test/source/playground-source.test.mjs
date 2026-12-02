@@ -1,5 +1,6 @@
 import { it, expect } from 'vitest';
 import { readFile } from 'node:fs/promises';
+import { makePaginationPlayground } from '../../react-pagination-playground.mjs';
 import { makeAppShellPlayground } from '../../react-app-shell-playground.mjs';
 import { build } from 'esbuild';
 import ts from 'typescript';
@@ -9,6 +10,25 @@ import { normalizeConfiguration, defaultsFor, configurationGroups } from '../../
 import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../react-playground-adapters.mjs';
 
 import * as adapters from '../../react-playground-adapters.mjs';
+import { paginationDefaults, pageWindow, rangeDestinations } from '../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx';
+
+it('Pagination Studio uses the example defaults and bounds very large page windows', async () => {
+  const source = await readFile(new URL('../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx', import.meta.url), 'utf8');
+  const adapter = makePaginationPlayground(source);
+  expect(defaultsFor(adapter.fields)).toEqual(paginationDefaults);
+  expect(pageWindow(120, 50, 2, true)).toEqual([1, 48, 49, 50, 51, 52, 120]);
+  expect(pageWindow(1000000, 500000, 2, false)).toEqual([1, 499998, 499999, 500000, 500001, 500002, 1000000]);
+  expect(pageWindow(5, 3, 1, false)).toEqual([1, 2, 3, 4, 5]);
+  expect(pageWindow(1, 1, 2, true)).toEqual([1]);
+  expect(rangeDestinations(4, 7)).toEqual([4, 5, 6, 7]);
+  const samples = rangeDestinations(2, 999999);
+  expect(samples).toHaveLength(12);
+  expect(samples[0]).toBe(2);
+  expect(samples.at(-1)).toBe(999999);
+  expect(new Set(samples).size).toBe(12);
+  expect(pageWindow(5, 1, 2, true)).toEqual([1, 2, 3, 4, 5]);
+  expect(normalizeConfiguration(adapter.fields, { ...paginationDefaults, total: 10000, windowed: false }).windowed).toBe(true);
+});
 
 it('All existing Studio adapters have valid group and scenario metadata without orphaned fields', () => {
   // Exported adapters are the authoring surface; no separate hand-counted registry.
@@ -34,9 +54,17 @@ it('Generated playground examples typecheck and bundle against installed public 
   const workspaceSource = await readFile(path.join(root, 'product/components/application-structures/app-shell/examples/adaptive-workspace/workspace.tsx'), 'utf8');
   const workspaceCss = await readFile(path.join(root, 'product/components/application-structures/app-shell/examples/adaptive-workspace/example.css'), 'utf8');
   const appShell = makeAppShellPlayground({ source: workspaceSource, styleSource: workspaceCss });
+  const pagination = makePaginationPlayground(await readFile(path.join(root, 'product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx'), 'utf8'));
   const scenarios = [
+    [pagination, {}], ...pagination.presets.map(preset => [pagination, preset.values]),
+    [pagination, { total: 1000000, page: 500000, windowed: false }],
     [appShell, {}], [appShell, { navigation:'bottom',header:false,footer:false }], [appShell,{railSide:'end',railWidth:'18rem',gap:'1rem',mobileBelow:40,expandedFrom:60}], [appShell,{navigation:'none',scroll:'flow',headerLabel:'<Team>{x}'}],
+    ...['tabsPlayground', 'menuPlayground'].flatMap(name => {
+      const adapter = adapters[name];
+      return [[adapter, {}], ...adapter.presets.map(preset => [adapter, preset.values])];
+    }),
     [sideNavPlayground, {}], [sideNavPlayground, { variant: 'filled', size: 'lg', orientation: 'horizontal', current: 'settings' }], [sideNavPlayground, { collapsed: true, current: 'projects' }], [sideNavPlayground, { artwork: false }], [sideNavPlayground, { layout: 'bottom', current: 'settings' }],
+    ...sideNavPlayground.presets.filter(preset => ['Grouped destinations', 'Expandable branch', 'Controlled branch'].includes(preset.label)).map(preset => [sideNavPlayground, preset.values]),
     [switchPlayground, {}], [switchPlayground, { size: "lg", shape: "rounded", variant: "outlined", artwork: "moon / sun", customGeometry: true, trackWidth: 60 }], [switchPlayground, { visibleLabel: false, artwork: "state labels", loading: true }],
     [ratingPlayground, {}], [ratingPlayground, { precision: '0.5', value: 3.5, artwork: 'heart', clearable: true, controlled: true }], [ratingPlayground, { readOnly: true, value: 4.5 }],
     [tooltipPlayground, {}], [tooltipPlayground, { placement: 'bottom-start', openDelay: '0' }], [sliderPlayground, {}], [sliderPlayground, { size: 'lg', orientation: 'vertical', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true, tooltipPlacement: 'bottom', tooltipSize: 'lg', percent: true, controlled: true }],
@@ -88,7 +116,7 @@ it('Generated playground examples typecheck and bundle against installed public 
     expect(output.outputFiles.some(file => file.path.endsWith('.js'))).toBe(true);
     const css = output.outputFiles.find(file => file.path.endsWith('.css'));
     expect(css?.text).toBeTruthy();
-    const componentImports = [...source.matchAll(/from '@vyrnforge\/react\/([a-z-]+)'/g)].map(match => match[1]);
+    const componentImports = [...source.matchAll(/(?:from|import) '@vyrnforge\/react\/([a-z-]+)'/g)].map(match => match[1]);
     expect(componentImports.length).toBeGreaterThan(0);
     for (const component of componentImports) {
       expect(Object.keys(output.metafile.inputs).some(input => input.endsWith('/components/' + component + '/browser.js'))).toBe(true);

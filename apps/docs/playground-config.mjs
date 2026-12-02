@@ -5,7 +5,7 @@
  * @typedef {{key: string, label: string, description?: string, default: Value,
  *   kind: 'text' | 'boolean' | 'number' | 'choice',
  *   options?: readonly {value: string, label: string}[],
- *   min?: number, max?: number, step?: number,
+ *   min?: number, max?: number, maxFor?: (config: Configuration) => number, step?: number,
  *   available?: (config: Configuration) => boolean, hideWhenUnavailable?: boolean}} Field
  * @typedef {{label: string, values: Configuration}} Preset
  */
@@ -34,6 +34,14 @@ export function normalizeConfiguration(fields, values) {
       result[field.key] = value;
     } else if (field.kind === 'number' && typeof value === 'number' && Number.isFinite(value)) {
       result[field.key] = Math.min(field.max ?? Infinity, Math.max(field.min ?? -Infinity, value));
+    }
+  }
+  // Dependent numeric bounds are resolved after all authored fields have been read.
+  for (const field of fields) {
+    if (field.kind === 'number' && field.maxFor) {
+      const upper = Math.min(field.max ?? Infinity, field.maxFor(result));
+      const value = Number(result[field.key]);
+      result[field.key] = Math.max(field.min ?? -Infinity, Math.min(upper, field.step === 1 ? Math.round(value) : value));
     }
   }
   // Only monotonic disabling is supported; dependencies must have valid defaults.
