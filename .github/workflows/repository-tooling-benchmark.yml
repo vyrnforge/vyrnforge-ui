@@ -1,0 +1,60 @@
+name: Repository tooling matched benchmark
+on:
+  push:
+    branches: [qa/repository-tooling-benchmark]
+permissions:
+  contents: read
+concurrency:
+  group: repository-tooling-benchmark
+  cancel-in-progress: true
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      NX_DAEMON: 'false'
+      NX_NO_CLOUD: 'true'
+      NX_SKIP_NX_CACHE: 'true'
+      BEFORE: 08ce032e8d3f7baf26e48d3d673de8f518f47347
+      AFTER: 33b260d1e11e21258249f7d069365e80c97073dd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/validation-dependencies
+      - name: Compare exact repository-tooling workloads on the same runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code "$BEFORE" "$AFTER" -- pnpm-lock.yaml package.json .node-version vitest.config.mjs
+          diff <(git ls-tree -r --name-only "$BEFORE" tooling | grep '\.test\.mjs$') <(git ls-tree -r --name-only "$AFTER" tooling | grep '\.test\.mjs$')
+          node --version
+          pnpm --version
+          mkdir -p "$RUNNER_TEMP/tooling-benchmark"
+          run_suite() {
+            label="$1"
+            revision="$2"
+            iteration="$3"
+            git checkout --detach "$revision"
+            test "$(git rev-parse HEAD)" = "$revision"
+            echo "BENCHMARK $label $iteration $revision"
+            /usr/bin/time -f '%e' -o "$RUNNER_TEMP/tooling-benchmark/$label-$iteration.seconds" pnpm exec vitest run --project repository-tooling 2>&1 | tee "$RUNNER_TEMP/tooling-benchmark/$label-$iteration.log"
+            git diff --exit-code
+            echo "BENCHMARK_SECONDS $label $iteration $(cat "$RUNNER_TEMP/tooling-benchmark/$label-$iteration.seconds")"
+          }
+          run_suite before "$BEFORE" warmup
+          run_suite after "$AFTER" warmup
+          run_suite before "$BEFORE" 1
+          run_suite after "$AFTER" 1
+          run_suite after "$AFTER" 2
+          run_suite before "$BEFORE" 2
+          run_suite before "$BEFORE" 3
+          run_suite after "$AFTER" 3
+          git checkout --detach "$GITHUB_SHA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: repository-tooling-benchmark-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tooling-benchmark
+          if-no-files-found: warn
+          retention-days: 7
