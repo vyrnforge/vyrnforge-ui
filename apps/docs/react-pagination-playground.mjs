@@ -15,6 +15,9 @@ const fields = [
   bool('firstLast', 'First and last links', false),
   choice('boundaries', 'Unavailable controls', 'static', ['static', 'omit']),
   choice('jump', 'Page jump', 'range', ['range', 'direct', 'static']),
+  { ...choice('presentation', 'Presentation', 'adaptive', ['adaptive', 'numbered', 'compact']), available: config => config.jump !== 'static', hideWhenUnavailable: true },
+  choice('navigation', 'Navigation labels', 'icons', ['icons', 'text', 'both']),
+  choice('appearance', 'Appearance', 'minimal', ['minimal', 'outlined']),
 ];
 function PaginationPreview({ config, update, report }) {
   const [Demo, setDemo] = useState(null);
@@ -42,14 +45,17 @@ export function makePaginationPlayground(source) {
     fields,
     sections: [
       { label: 'Destinations', keys: ['total', 'page', 'windowed', 'neighbors'] },
-      { label: 'Controls', keys: ['firstLast', 'boundaries', 'jump'] },
+      { label: 'Controls', keys: ['firstLast', 'boundaries', 'jump', 'presentation', 'navigation', 'appearance'] },
     ],
     presets: [
       { label: '120 pages', values: {} },
       { label: 'Start at page 1', values: { page: 1 } },
       { label: '10,000 pages', values: { total: 10000, page: 5000 } },
       { label: 'Last page', values: { page: 120 } },
-      { label: 'Direct jump', values: { jump: 'direct' } },
+      { label: 'Compact', values: { presentation: 'compact' } },
+      { label: 'Numbered', values: { presentation: 'numbered' } },
+      { label: 'Outlined with labels', values: { appearance: 'outlined', navigation: 'both', presentation: 'numbered' } },
+      { label: 'Direct jump', values: { jump: 'direct', presentation: 'numbered' } },
       { label: 'Static ellipsis', values: { jump: 'static' } },
       { label: 'First and last', values: { firstLast: true } },
       { label: 'All pages', values: { total: 5, page: 2, windowed: false } },

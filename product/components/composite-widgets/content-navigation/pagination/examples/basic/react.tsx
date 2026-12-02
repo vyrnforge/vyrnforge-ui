@@ -22,6 +22,7 @@ if (root) {
         neighbors: total === 10 ? '1' : '2',
         firstLast: total === 10,
         jump: total === 10 ? 'direct' : 'range',
+        presentation: 'numbered',
       }}
       landmark="Pagination"
     />,

@@ -104,6 +104,8 @@ test('React Pagination Studio range popovers support direct jumps, links, dismis
   const nav = preview.getByRole('navigation', { name: 'Result pages' });
   const selected = nav.locator('[aria-current="page"]');
   const range = name => nav.getByRole('button', { name: 'Jump to pages ' + name, exact: true });
+  await studio.getByRole('combobox', { name: 'Preview width' }).selectOption('1024');
+  await studio.getByRole('button', { name: 'Numbered', exact: true }).click();
   await expect(selected).toHaveAccessibleName('Page 50');
   await expect(preview.getByRole('status')).toHaveText('Showing result page 50 of 120.');
   await expect(range('2–47')).toBeVisible();
@@ -115,7 +117,8 @@ test('React Pagination Studio range popovers support direct jumps, links, dismis
   const input = dialog.getByRole('spinbutton', { name: 'Go to page' });
   await expect(dialog).toBeVisible();
   await expect(input).toBeFocused();
-  expect(await dialog.getByRole('link').count()).toBe(12);
+  await expect(dialog.getByRole('link')).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Go', exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('react-pagination-range-open.png'), animations: 'disabled' });
   for (const invalid of ['0', '48', '10.5', '']) {
     await input.fill(invalid);
@@ -138,10 +141,11 @@ test('React Pagination Studio range popovers support direct jumps, links, dismis
   await expect(fromStart).toHaveCount(0);
   await range('53–119').click();
   const after = nav.getByRole('dialog', { name: 'Pages 53–119', exact: true });
-  await after.getByRole('link', { name: 'Page 119', exact: true }).click();
+  await after.getByRole('spinbutton', { name: 'Go to page' }).fill('119');
+  await after.getByRole('button', { name: 'Go', exact: true }).click();
   await expect(selected).toHaveAccessibleName('Page 119');
   await expect(selected).toBeFocused();
-  await studio.getByRole('button', { name: '120 pages', exact: true }).click();
+  await studio.getByRole('button', { name: 'Numbered', exact: true }).click();
   await studio.getByRole('combobox', { name: 'Preview width' }).selectOption('320');
   await studio.getByRole('combobox', { name: 'Preview direction' }).selectOption('rtl');
   await studio.getByRole('combobox', { name: 'Preview appearance' }).selectOption('dark');
@@ -150,13 +154,14 @@ test('React Pagination Studio range popovers support direct jumps, links, dismis
   await page.screenshot({ path: testInfo.outputPath('react-pagination-range-rtl.png'), animations: 'disabled' });
   await page.keyboard.press('Escape');
   expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth + 2)).toBe(true);
+  await studio.getByRole('combobox', { name: 'Preview width' }).selectOption('1024');
   await studio.getByRole('button', { name: '10,000 pages', exact: true }).click();
   await expect(selected).toHaveAccessibleName('Page 5000');
   expect(await nav.getByRole('link').count()).toBeLessThanOrEqual(12);
   const lastDestination = await nav.getByRole('link', { name: 'Page 10000', exact: true }).getAttribute('href');
   await range('5003–9999').click();
   const large = nav.getByRole('dialog', { name: 'Pages 5003–9999', exact: true });
-  expect(await large.getByRole('link').count()).toBe(12);
+  await expect(large.getByRole('link')).toHaveCount(0);
   await large.getByRole('spinbutton', { name: 'Go to page' }).fill('9999');
   await large.getByRole('spinbutton', { name: 'Go to page' }).press('Enter');
   await nav.getByRole('link', { name: 'Next', exact: true }).focus();
@@ -165,6 +170,18 @@ test('React Pagination Studio range popovers support direct jumps, links, dismis
   await expect(selected).toBeFocused();
   await expect(sourceFor(studio)).toContainText('"total": 10000');
   await expect(sourceFor(studio)).toContainText('PopoverTrigger');
+  await studio.getByRole('button', { name: 'Compact', exact: true }).click();
+  const compact = preview.getByRole('spinbutton', { name: 'Go to page' });
+  await expect(compact).toBeVisible();
+  await compact.fill('85');
+  await compact.press('Enter');
+  await expect(preview.getByRole('status')).toHaveText('Showing result page 85 of 120.');
+  await expect(compact).toBeFocused();
+  await studio.getByRole('button', { name: '120 pages', exact: true }).click();
+  await studio.getByRole('combobox', { name: 'Preview width' }).selectOption('320');
+  await expect(preview.getByRole('spinbutton', { name: 'Go to page' })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('react-pagination-compact-rtl.png'), animations: 'disabled' });
+  await studio.getByRole('combobox', { name: 'Preview width' }).selectOption('1024');
   await studio.getByRole('button', { name: 'Direct jump', exact: true }).click();
   await expect(preview.getByRole('spinbutton', { name: 'Go to page' })).toBeVisible();
   await studio.getByRole('button', { name: 'Static ellipsis', exact: true }).click();
@@ -175,7 +192,7 @@ test('React Pagination Studio range popovers support direct jumps, links, dismis
   await studio.getByRole('button', { name: 'All pages', exact: true }).click();
   await expect(nav.getByRole('link', { name: /^Page / })).toHaveCount(5);
   await studio.getByRole('button', { name: 'Omit boundaries', exact: true }).click();
-  await expect(nav.getByText('Previous', { exact: true })).toHaveCount(0);
+  await expect(nav.getByRole('link', { name: 'Previous', exact: true })).toHaveCount(0);
   await page.goto(new URL(lastDestination, page.url()).href);
   await expect(page.getByRole('status')).toHaveText('Showing result page 10000 of 10000.');
   expect(errors).toEqual([]);
