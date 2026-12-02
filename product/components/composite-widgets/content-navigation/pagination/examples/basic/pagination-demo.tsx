@@ -5,9 +5,9 @@ import { chevronLeftIcon } from '@vyrnforge/icons/chevron-left';
 import { chevronRightIcon } from '@vyrnforge/icons/chevron-right';
 import { arrowRightIcon } from '@vyrnforge/icons/arrow-right';
 import { moreHorizontalIcon } from '@vyrnforge/icons/more-horizontal';
+import { closeIcon } from '@vyrnforge/icons/close';
 import { Button } from '@vyrnforge/react/button';
 import { Input } from '@vyrnforge/react/input';
-import { PopoverRoot, PopoverTrigger, PopoverContent } from '@vyrnforge/react/popover';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { PaginationItem, PaginationNext, PaginationPrevious, PaginationRoot } from '@vyrnforge/react/pagination';
@@ -19,7 +19,7 @@ export interface PaginationOptions {
   neighbors: string;
   firstLast: boolean;
   boundaries: 'static' | 'omit';
-  jump: 'range' | 'direct' | 'static';
+  jump: 'inline' | 'static';
   presentation: 'adaptive' | 'numbered' | 'compact';
   navigation: 'icons' | 'text' | 'both';
   appearance: 'minimal' | 'outlined';
@@ -29,10 +29,10 @@ export const paginationDefaults: PaginationOptions = {
   total: 120,
   page: 50,
   windowed: true,
-  neighbors: '2',
+  neighbors: '1',
   firstLast: false,
   boundaries: 'static',
-  jump: 'range',
+  jump: 'inline',
   presentation: 'adaptive',
   navigation: 'icons',
   appearance: 'minimal',
@@ -70,29 +70,55 @@ export function PaginationDemo({
 }: PaginationDemoProps) {
   const { total, page, neighbors, windowed, firstLast, boundaries, jump, presentation, navigation, appearance } =
     options;
-  const compactInput = useRef<HTMLInputElement>(null);
-  const layout = jump === 'static' || (jump === 'direct' && presentation === 'adaptive') ? 'numbered' : presentation;
-  const pages = pageWindow(total, page, Number(neighbors), windowed);
+  const input = useRef<HTMLInputElement>(null);
   const current = useRef<HTMLAnchorElement>(null);
-  const recover = useRef(false);
+  const leading = useRef<HTMLButtonElement>(null);
+  const trailing = useRef<HTMLButtonElement>(null);
+  const [editing, setEditing] = useState<'leading' | 'trailing' | null>(null);
+  const pendingFocus = useRef<'editor' | 'current' | 'leading' | 'trailing' | null>(null);
+  const layout = jump === 'static' ? 'numbered' : editing ? 'compact' : presentation;
+  const pages = pageWindow(total, page, Number(neighbors), windowed);
+
   useEffect(() => {
-    if (recover.current) {
-      recover.current = false;
-      if (current.current?.getClientRects().length) current.current.focus();
-      else compactInput.current?.focus();
+    const target = pendingFocus.current;
+    pendingFocus.current = null;
+    if (!target) return;
+    if (target === 'editor' && input.current?.getClientRects().length) {
+      input.current.focus();
+      input.current.select();
+      return;
     }
-  }, [page, total]);
+    const trigger = target === 'leading' ? leading.current : target === 'trailing' ? trailing.current : null;
+    if (trigger?.getClientRects().length) trigger.focus();
+    else if (current.current?.getClientRects().length) current.current.focus();
+    else input.current?.focus();
+  }, [editing, page, total]);
+
+  useEffect(() => {
+    if (jump === 'static') setEditing(null);
+  }, [jump]);
+
+  function begin(side: 'leading' | 'trailing') {
+    pendingFocus.current = 'editor';
+    setEditing(side);
+  }
+
+  function cancel() {
+    pendingFocus.current = editing;
+    setEditing(null);
+  }
 
   function select(next: number, restoreFocus = false) {
-    if (next === page) {
+    if (editing) setEditing(null);
+    if (next === page && !editing) {
       if (restoreFocus) {
         if (current.current?.getClientRects().length) current.current.focus();
-        else compactInput.current?.focus();
+        else input.current?.focus();
       }
       return;
     }
-    recover.current = restoreFocus;
-    onPageChange(next);
+    pendingFocus.current = restoreFocus ? 'current' : null;
+    if (next !== page) onPageChange(next);
   }
 
   function navigate(next: number, disappears = false) {
@@ -125,6 +151,7 @@ export function PaginationDemo({
       <Part
         aria-label={label}
         title={navigation === 'icons' ? label + ' page' : undefined}
+        aria-disabled={available ? undefined : true}
         href={available ? hrefFor(next) : undefined}
         onClick={available ? navigate(next, next === 1 || next === total) : undefined}
       >
@@ -140,32 +167,39 @@ export function PaginationDemo({
   };
 
   return (
-    <Flow gap="sm" style={{ minInlineSize: 0, inlineSize: '100%' }}>
-      <Text as="p" role="status" variant="body-sm" tone="secondary">
-        Showing result page {page} of {total}.
-      </Text>
+    <Flow gap="sm" align="center" style={{ minInlineSize: 0, inlineSize: '100%' }}>
       <PaginationRoot
         aria-label={landmark}
         data-vf-pagination-presentation={layout}
         data-vf-pagination-appearance={appearance}
+        style={{ maxInlineSize: '30rem', justifyContent: 'center', alignItems: 'flex-start' }}
       >
         {firstLast && edge(PaginationItem, 'First', page === 1 ? 0 : 1)}
         {edge(PaginationPrevious, 'Previous', page - 1)}
         <div data-vf-pagination-numbered="">
           {pages.map((number, i) => {
-            const start = pages[i - 1] + 1;
-            const end = number - 1;
+            const omitted = i > 0 && number - pages[i - 1] > 1;
+            const side = number <= page ? 'leading' : 'trailing';
             return (
               <React.Fragment key={number}>
-                {i > 0 &&
-                  start <= end &&
-                  (jump === 'range' ? (
-                    <PageRange
-                      key={start + '-' + end}
-                      start={start}
-                      end={end}
-                      onSelect={(next) => select(next, true)}
-                    />
+                {omitted &&
+                  (jump === 'inline' ? (
+                    <Button
+                      ref={side === 'leading' ? leading : trailing}
+                      type="button"
+                      variant="ghost"
+                      iconOnly
+                      data-vf-pagination-range=""
+                      aria-label={
+                        side === 'leading'
+                          ? 'Jump to any page, before current page'
+                          : 'Jump to any page, after current page'
+                      }
+                      title="Jump to any page"
+                      onClick={() => begin(side)}
+                    >
+                      <Icon icon={moreHorizontalIcon} />
+                    </Button>
                   ) : (
                     <span data-vf-pagination-ellipsis aria-hidden="true">
                       …
@@ -184,170 +218,149 @@ export function PaginationDemo({
             );
           })}
         </div>
-        {layout !== 'numbered' && (
+        {jump === 'inline' && (
           <div data-vf-pagination-compact="">
             <JumpForm
-              key={page + '-' + total}
-              start={1}
-              end={total}
-              initial={String(page)}
+              key={page + '-' + total + '-' + (editing ?? 'compact')}
+              total={total}
+              initial={page}
+              inputRef={input}
+              editing={editing !== null}
+              onCancel={cancel}
               onSelect={(next) => select(next, true)}
-              inputRef={compactInput}
-              mode="compact"
             />
           </div>
         )}
         {edge(PaginationNext, 'Next', page + 1)}
         {firstLast && edge(PaginationItem, 'Last', page === total ? total + 1 : total)}
       </PaginationRoot>
-      {jump === 'direct' && layout !== 'compact' && (
-        <JumpForm
-          key={page + '-' + total}
-          start={1}
-          end={total}
-          initial={String(page)}
-          onSelect={(next) => select(next, true)}
-        />
-      )}
+      <Text as="p" role="status" variant="body-sm" tone="secondary">
+        Page {page} of {total}
+      </Text>
     </Flow>
   );
 }
 
 function JumpForm({
-  start,
-  end,
-  initial = '',
-  onSelect,
+  total,
+  initial,
   inputRef,
-  mode = 'inline',
+  editing,
+  onCancel,
+  onSelect,
 }: {
-  start: number;
-  end: number;
-  initial?: string;
+  total: number;
+  initial: number;
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  editing: boolean;
+  onCancel: () => void;
   onSelect: (page: number) => void;
-  inputRef?: React.RefObject<HTMLInputElement | null>;
-  mode?: 'inline' | 'popup' | 'compact';
 }) {
-  const fallback = useRef<HTMLInputElement>(null);
-  const ref = inputRef ?? fallback;
   const id = useId();
-  const [draft, setDraft] = useState(initial);
+  const [draft, setDraft] = useState(String(initial));
   const [error, setError] = useState(false);
+  const dirty = draft !== String(initial);
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = ref.current?.valueAsNumber;
-    if (value === undefined || !Number.isInteger(value) || value < start || value > end) {
+    const value = inputRef.current?.valueAsNumber;
+    if (value === undefined || !Number.isInteger(value) || value < 1 || value > total) {
       setError(true);
-      ref.current?.focus();
+      inputRef.current?.focus();
       return;
     }
     setError(false);
+    setDraft(String(value));
     onSelect(value);
   }
+
   return (
-    <Flow as="form" gap="xs" noValidate onSubmit={submit} aria-label="Jump to a result page">
-      <Flow direction="inline" align="center" gap="sm" wrap="wrap">
-        {mode === 'inline' && (
-          <label htmlFor={id}>
-            <Text variant="body-sm">Go to page</Text>
-          </label>
+    <Flow
+      as="form"
+      gap="xs"
+      noValidate
+      onSubmit={submit}
+      aria-label="Jump to a result page"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        if (editing) onCancel();
+        else {
+          setDraft(String(initial));
+          setError(false);
+          inputRef.current?.focus();
+        }
+      }}
+    >
+      <Flow
+        direction="inline"
+        align="center"
+        justify="center"
+        gap="xs"
+        wrap="wrap"
+        style={{
+          minBlockSize:
+            'var(--vf-navigation-item-height, calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + 0.25rem))',
+        }}
+      >
+        {editing && (
+          <Text variant="body-sm" tone="secondary">
+            Go to
+          </Text>
         )}
         <Input
-          ref={ref}
+          ref={inputRef}
           id={id}
-          aria-label={mode === 'inline' ? undefined : 'Go to page'}
-          placeholder={mode === 'popup' ? start + '–' + end : undefined}
+          aria-label="Go to page"
           name="page"
           type="number"
           inputMode="numeric"
-          min={start}
-          max={end}
+          min={1}
+          max={total}
           step={1}
           required
           value={draft}
           aria-invalid={error || undefined}
           aria-describedby={error ? id + '-range' : undefined}
-          style={{ inlineSize: mode === 'compact' ? '5rem' : '7rem', maxInlineSize: '100%' }}
+          style={{
+            inlineSize: 'max(5rem, calc(' + String(total).length + 'ch + 2rem))',
+            maxInlineSize: '100%',
+            fontVariantNumeric: 'tabular-nums',
+          }}
           onChange={(event) => {
             setDraft(event.currentTarget.value);
             setError(false);
           }}
         />
-        {mode === 'compact' && (
-          <Text variant="body-sm" tone="secondary">
-            / {end}
-          </Text>
+        <Text variant="body-sm" tone="secondary">
+          / {total}
+        </Text>
+        {(editing || dirty) && (
+          <Button type="submit" variant="primary" iconOnly aria-label="Go" title="Go to page">
+            <span data-vf-pagination-directional="" aria-hidden="true">
+              <Icon icon={arrowRightIcon} />
+            </span>
+          </Button>
         )}
-        <Button
-          type="submit"
-          variant={mode === 'popup' ? 'primary' : 'ghost'}
-          iconOnly
-          aria-label="Go"
-          title="Go to page"
-        >
-          <span data-vf-pagination-directional="" aria-hidden="true">
-            <Icon icon={arrowRightIcon} />
-          </span>
-        </Button>
+        {editing && (
+          <Button
+            type="button"
+            variant="ghost"
+            iconOnly
+            aria-label="Cancel page jump"
+            title="Cancel"
+            onClick={onCancel}
+          >
+            <Icon icon={closeIcon} />
+          </Button>
+        )}
       </Flow>
       {error && (
         <Text as="p" id={id + '-range'} variant="body-sm" tone="danger" role="alert">
-          Enter a whole page number from {start} to {end}.
+          Enter a whole page number from 1 to {total}.
         </Text>
       )}
     </Flow>
-  );
-}
-
-function PageRange({ start, end, onSelect }: { start: number; end: number; onSelect: (page: number) => void }) {
-  const [open, setOpen] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  const range = start + '–' + end;
-  return (
-    <PopoverRoot open={open} onOpenChange={setOpen} placement="bottom">
-      <PopoverTrigger
-        data-vf-pagination-range=""
-        data-vf-button=""
-        data-vf-variant="ghost"
-        data-vf-size="md"
-        data-vf-icon-only=""
-        aria-label={'Jump to pages ' + range}
-        title={'Jump to pages ' + range}
-      >
-        <Icon icon={moreHorizontalIcon} />
-      </PopoverTrigger>
-      <PopoverContent
-        aria-label={'Pages ' + range}
-        style={{ inlineSize: 'max-content', maxInlineSize: 'min(16rem, calc(100vw - 1rem))' }}
-        onToggle={(event) => {
-          if (event.target === event.currentTarget && event.currentTarget.matches(':popover-open'))
-            input.current?.focus();
-        }}
-      >
-        <Flow gap="xs">
-          <Flow direction="inline" align="center" justify="space-between" gap="xs">
-            <Text variant="body-sm" as="p">
-              Jump to page
-            </Text>
-            <Text variant="body-sm" tone="secondary">
-              {range}
-            </Text>
-          </Flow>
-          {open && (
-            <JumpForm
-              start={start}
-              end={end}
-              onSelect={(page) => {
-                setOpen(false);
-                onSelect(page);
-              }}
-              inputRef={input}
-              mode="popup"
-            />
-          )}
-        </Flow>
-      </PopoverContent>
-    </PopoverRoot>
   );
 }
 
