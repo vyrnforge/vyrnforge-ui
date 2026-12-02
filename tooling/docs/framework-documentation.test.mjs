@@ -2,6 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { transform } from 'esbuild';
 import { compileFrameworkDocumentation, parseMarkdownDocument } from './framework-documentation.mjs';
 
+// The checked-in documentation sources are immutable during this suite.
+// Reuse each compiled framework model; parser fixtures and TSX transforms
+// remain independent. No production compiler cache is introduced.
+const documentationModels = new Map();
+function documentationModel(framework) {
+  if (!documentationModels.has(framework)) {
+    documentationModels.set(framework, compileFrameworkDocumentation(framework));
+  }
+  return documentationModels.get(framework);
+}
+
 describe('Portable Markdown code examples', () => {
   it('compiles fenced TSX and import blocks as source, not visible backtick paragraphs', () => {
     const parsed = parseMarkdownDocument([
@@ -30,8 +41,8 @@ describe('Portable Markdown code examples', () => {
 
 describe('React documentation compiler preflight', () => {
   it('uses actual public React package exports and product-owned Button content', () => {
-    const react = compileFrameworkDocumentation('react');
-    const native = compileFrameworkDocumentation('native-web');
+    const react = documentationModel('react');
+    const native = documentationModel('native-web');
     const button = react.componentCatalog.find((component) => component.id === 'button');
 
     expect(button).toBeDefined();
@@ -56,7 +67,7 @@ describe('React documentation compiler preflight', () => {
   });
 
   it('parses the checked-in React Button examples without substituting Native Web HTML', async () => {
-    const model = compileFrameworkDocumentation('react');
+    const model = documentationModel('react');
     const button = model.componentCatalog.find((component) => component.id === 'button');
     const examples = button.examples.filter((example) => ['button/basic', 'button/variants', 'button/sizes', 'button/states', 'button/forms'].includes(example.id));
 
@@ -87,7 +98,7 @@ describe('React documentation compiler preflight', () => {
         .toBe(example.id === 'button/basic' ? null : placements.get(example.id));
       if (example.documentationSection) expect(headings.has(example.documentationSection)).toBe(true);
     }
-    const nativeButton = compileFrameworkDocumentation('native-web').componentCatalog
+    const nativeButton = documentationModel('native-web').componentCatalog
       .find((component) => component.id === 'button');
     for (const example of nativeButton.examples) {
       if (example.id === 'button/basic') expect(example.documentationSection).toBeNull();
@@ -97,7 +108,7 @@ describe('React documentation compiler preflight', () => {
 
   it('separates action, pressed-state and composition example owners without inventing a Button Group API', () => {
     for (const framework of ['react', 'native-web']) {
-      const model = compileFrameworkDocumentation(framework);
+      const model = documentationModel(framework);
       const button = model.componentCatalog.find((owner) => owner.id === 'button');
       const toggle = model.componentCatalog.find((owner) => owner.id === 'toggle-button');
       const group = model.patternCatalog.find((owner) => owner.id === 'button-group');
@@ -129,14 +140,14 @@ describe('React documentation compiler preflight', () => {
   });
 
   it('does not invent an Elements Button API or guide for catalog symmetry', () => {
-    const elements = compileFrameworkDocumentation('elements');
+    const elements = documentationModel('elements');
     expect(elements.componentCatalog.some((component) => component.id === 'button')).toBe(false);
   });
 });
 
 describe('Layout guide discovery and CSS-only responsibility', () => {
   it('builds one Native Web Flow/AutoGrid guide and does not invent framework layout entrypoints', () => {
-    const native = compileFrameworkDocumentation('native-web');
+    const native = documentationModel('native-web');
     const layout = native.componentCatalog.find((owner) => owner.id === 'layout');
     expect(layout).toBeDefined();
     expect(layout.title).toBe('Layout');
@@ -166,7 +177,7 @@ describe('Layout guide discovery and CSS-only responsibility', () => {
       aria: { status: 'not-applicable' },
     });
     for (const framework of ['angular', 'vue', 'elements']) {
-      const model = compileFrameworkDocumentation(framework);
+      const model = documentationModel(framework);
       const cssGuide = model.componentCatalog.find((component) => component.id === 'layout');
       expect(cssGuide).toMatchObject({
         guideOnly: true, apiAvailable: false,
@@ -180,7 +191,7 @@ describe('Layout guide discovery and CSS-only responsibility', () => {
 
 describe('React Layout components and shared CSS fallback across framework sources', () => {
   it('discovers actual public React Flow/AutoGrid components and product-owned use-case examples', async () => {
-    const react = compileFrameworkDocumentation('react');
+    const react = documentationModel('react');
     const layout = react.componentCatalog.find((component) => component.id === 'layout');
     expect(layout).toMatchObject({
       kind: 'component', guideOnly: false, apiAvailable: true,
@@ -197,7 +208,7 @@ describe('React Layout components and shared CSS fallback across framework sourc
       expect(example.source).toContain("from '@vyrnforge/react/layout'");
       expect(compiled.code).toContain('@vyrnforge/react/layout');
     }
-    const web = compileFrameworkDocumentation('native-web');
+    const web = documentationModel('native-web');
     expect(web.componentCatalog.find((component) => component.id === 'layout')?.apiAvailable).toBe(true);
   });
 });
@@ -205,7 +216,7 @@ describe('React Layout components and shared CSS fallback across framework sourc
 describe('Layout example ergonomics', () => {
   it('keeps all published Native Web and React layout examples free of per-instance inline CSS', () => {
     for (const framework of ['native-web', 'react']) {
-      const model = compileFrameworkDocumentation(framework);
+      const model = documentationModel(framework);
       const layout = model.componentCatalog.find((component) => component.id === 'layout');
       expect(layout.examples).toHaveLength(7);
       for (const example of layout.examples) {
@@ -216,7 +227,7 @@ describe('Layout example ergonomics', () => {
 
   it('documents semantic, undecorated lists rather than an invented card component', () => {
     for (const framework of ['native-web', 'react']) {
-      const layout = compileFrameworkDocumentation(framework).componentCatalog.find((component) => component.id === 'layout');
+      const layout = documentationModel(framework).componentCatalog.find((component) => component.id === 'layout');
       const grid = layout.examples.find((example) => example.id === 'layout/auto-grid');
       expect(grid.source).toMatch(framework === 'react' ? /<AutoGrid as="ul">/ : /<ul data-vf-auto-grid>/);
       expect(grid.source).toContain('<li');
@@ -240,7 +251,7 @@ describe('Layout accessibility reference links', () => {
       url: `https://www.w3.org/WAI/WCAG22/Understanding/${slug}`,
     }));
     for (const framework of ['native-web', 'react']) {
-      const layout = compileFrameworkDocumentation(framework).componentCatalog
+      const layout = documentationModel(framework).componentCatalog
         .find((component) => component.id === 'layout');
       expect(layout.standardReferences.criteria).toEqual(expected);
       expect(layout.standardReferences.reviewStatus).toBe('review-required');
@@ -250,8 +261,8 @@ describe('Layout accessibility reference links', () => {
 
 describe('React Typography uses Native Web contracts for Text, Code and Kbd', () => {
   it('publishes Code and Kbd as real React public surfaces with authored React examples', async () => {
-    const react = compileFrameworkDocumentation('react');
-    const native = compileFrameworkDocumentation('native-web');
+    const react = documentationModel('react');
+    const native = documentationModel('native-web');
     for (const [id, imports] of [
       ['code', ['Code', 'CodeBlock']],
       ['kbd', ['Kbd']],
@@ -291,7 +302,7 @@ describe('React Typography uses Native Web contracts for Text, Code and Kbd', ()
 
 describe('React Text consumer-first guide examples', () => {
   it('discovers three real product-owned examples without duplicating the supported type scale', async () => {
-    const model = compileFrameworkDocumentation('react');
+    const model = documentationModel('react');
     const text = model.componentCatalog.find((component) => component.id === 'text');
     const examples = text.examples.slice().sort((a, b) => a.id.localeCompare(b.id));
     expect(examples.map((example) => example.id)).toEqual([
@@ -322,8 +333,10 @@ describe('React Text consumer-first guide examples', () => {
       'title-lg', 'title-md', 'title-sm', 'body-lg', 'body-md', 'body-sm',
       'label-lg', 'label-md', 'label-sm', 'caption', 'overline',
     ];
-    for (const role of roles) expect(scale.source).toContain("variant: '" + role + "'");
-    expect(new Set(roles).size).toBe(18);
+    // Compare actual authored specimens, not the size of the expected literal list.
+    const specimenRoles = [...scale.source.matchAll(/\bvariant\s*:\s*['"]([^'"]+)['"]/g)]
+      .map(([, role]) => role);
+    expect(specimenRoles.sort()).toEqual([...roles].sort());
     const semantic = examples.find((example) => example.id === 'text/semantic-composition');
     for (const host of ['h2', 'p', 'strong', 'blockquote', 'time']) {
       expect(semantic.source).toContain('<Text as="' + host + '"');
