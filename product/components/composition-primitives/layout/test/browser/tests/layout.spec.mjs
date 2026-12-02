@@ -44,10 +44,8 @@ test('Flow and AutoGrid preserve native composition across application surfaces'
   for (const old of ['stack', 'inline', 'cluster', 'container', 'control-group', 'grid', 'aspect-ratio', 'field', 'fieldset', 'radio-group']) {
     await expect(page.locator(`[data-vf-${old}]`)).toHaveCount(0);
   }
-  if (port === 'elements') {
-    for (const tag of ['vf-stack', 'vf-inline', 'vf-cluster', 'vf-auto-grid', 'vf-container', 'vf-control-group']) {
-      await expect(page.locator(tag)).toHaveCount(0);
-    }
+  for (const tag of ['vf-stack', 'vf-inline', 'vf-cluster', 'vf-auto-grid', 'vf-container', 'vf-control-group']) {
+    await expect(page.locator(tag)).toHaveCount(0);
   }
   await expectNoAxeViolations(page);
   await page.screenshot({ path: testInfo.outputPath(`layout-flow-${port}.png`), fullPage: true });
