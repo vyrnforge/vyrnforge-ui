@@ -123,15 +123,28 @@ export function PaginationDemo({
           const end = number - 1;
           return (
             <React.Fragment key={number}>
-              {i > 0 && start <= end && (
-                jump === 'range' ? (
-                  <PageRange key={start + '-' + end} start={start} end={end} hrefFor={hrefFor} onSelect={(next) => select(next, true)} />
+              {i > 0 &&
+                start <= end &&
+                (jump === 'range' ? (
+                  <PageRange
+                    key={start + '-' + end}
+                    start={start}
+                    end={end}
+                    hrefFor={hrefFor}
+                    onSelect={(next) => select(next, true)}
+                  />
                 ) : (
-                  <span data-vf-pagination-ellipsis aria-hidden="true">…</span>
-                )
-              )}
-              <PaginationItem ref={number === page ? current : undefined} href={hrefFor(number)} aria-label={'Page ' + number}
-                current={number === page} onClick={navigate(number)}>
+                  <span data-vf-pagination-ellipsis aria-hidden="true">
+                    …
+                  </span>
+                ))}
+              <PaginationItem
+                ref={number === page ? current : undefined}
+                href={hrefFor(number)}
+                aria-label={'Page ' + number}
+                current={number === page}
+                onClick={navigate(number)}
+              >
                 {number}
               </PaginationItem>
             </React.Fragment>
@@ -141,7 +154,13 @@ export function PaginationDemo({
         {firstLast && edge(PaginationItem, 'Last', page === total ? total + 1 : total)}
       </PaginationRoot>
       {jump === 'direct' && (
-        <JumpForm key={page + '-' + total} start={1} end={total} initial={String(page)} onSelect={(next) => select(next, true)} />
+        <JumpForm
+          key={page + '-' + total}
+          start={1}
+          end={total}
+          initial={String(page)}
+          onSelect={(next) => select(next, true)}
+        />
       )}
     </Flow>
   );
@@ -151,10 +170,18 @@ export function PaginationDemo({
 // large ranges expose at most twelve evenly spaced destinations and exact input.
 export function rangeDestinations(start: number, end: number) {
   const count = Math.min(12, end - start + 1);
-  return Array.from({ length: count }, (_, i) => count === 1 ? start : Math.round(start + i * (end - start) / (count - 1)));
+  return Array.from({ length: count }, (_, i) =>
+    count === 1 ? start : Math.round(start + (i * (end - start)) / (count - 1)),
+  );
 }
 
-function JumpForm({ start, end, initial = '', onSelect, inputRef }: {
+function JumpForm({
+  start,
+  end,
+  initial = '',
+  onSelect,
+  inputRef,
+}: {
   start: number;
   end: number;
   initial?: string;
@@ -180,22 +207,47 @@ function JumpForm({ start, end, initial = '', onSelect, inputRef }: {
   return (
     <Flow as="form" gap="xs" noValidate onSubmit={submit} aria-label="Jump to a result page">
       <Flow direction="inline" align="center" gap="sm" wrap="wrap">
-        <label htmlFor={id}><Text variant="body-sm">Go to page</Text></label>
-        <Input ref={ref} id={id} name="page" type="number" inputMode="numeric" min={start} max={end}
-          step={1} required value={draft} aria-invalid={error || undefined}
+        <label htmlFor={id}>
+          <Text variant="body-sm">Go to page</Text>
+        </label>
+        <Input
+          ref={ref}
+          id={id}
+          name="page"
+          type="number"
+          inputMode="numeric"
+          min={start}
+          max={end}
+          step={1}
+          required
+          value={draft}
+          aria-invalid={error || undefined}
           aria-describedby={error ? id + '-range' : undefined}
           style={{ inlineSize: '7rem', maxInlineSize: '100%' }}
-          onChange={(event) => { setDraft(event.currentTarget.value); setError(false); }} />
-        <Button type="submit" variant="secondary">Go</Button>
+          onChange={(event) => {
+            setDraft(event.currentTarget.value);
+            setError(false);
+          }}
+        />
+        <Button type="submit" variant="secondary">
+          Go
+        </Button>
       </Flow>
-      {error && <Text as="p" id={id + '-range'} variant="body-sm" tone="danger" role="alert">
-        Enter a whole page number from {start} to {end}.
-      </Text>}
+      {error && (
+        <Text as="p" id={id + '-range'} variant="body-sm" tone="danger" role="alert">
+          Enter a whole page number from {start} to {end}.
+        </Text>
+      )}
     </Flow>
   );
 }
 
-function PageRange({ start, end, hrefFor, onSelect }: {
+function PageRange({
+  start,
+  end,
+  hrefFor,
+  onSelect,
+}: {
   start: number;
   end: number;
   hrefFor: (page: number) => string;
@@ -212,28 +264,63 @@ function PageRange({ start, end, hrefFor, onSelect }: {
   }
   return (
     <PopoverRoot open={open} onOpenChange={setOpen} placement="bottom">
-      <PopoverTrigger data-vf-button="" data-vf-variant="ghost" data-vf-size="md" data-vf-icon-only=""
+      <PopoverTrigger
+        data-vf-button=""
+        data-vf-variant="ghost"
+        data-vf-size="md"
+        data-vf-icon-only=""
         aria-label={'Jump to pages ' + range}
-        style={{ minBlockSize: 'var(--vf-navigation-item-height, 2.75rem)', minInlineSize: 'var(--vf-navigation-item-height, 2.75rem)' }}>
+        style={{
+          minBlockSize: 'var(--vf-navigation-item-height, 2.75rem)',
+          minInlineSize: 'var(--vf-navigation-item-height, 2.75rem)',
+        }}
+      >
         <span aria-hidden="true">…</span>
       </PopoverTrigger>
-      <PopoverContent aria-labelledby={title}
+      <PopoverContent
+        aria-labelledby={title}
         style={{ inlineSize: '20rem', maxInlineSize: 'min(24rem, calc(100vw - 1rem))' }}
         onToggle={(event) => {
-          if (event.target === event.currentTarget && event.currentTarget.matches(':popover-open')) input.current?.focus();
-        }}>
+          if (event.target === event.currentTarget && event.currentTarget.matches(':popover-open'))
+            input.current?.focus();
+        }}
+      >
         <Flow gap="sm">
-          <Text as="h3" id={title} variant="body-md">Pages {range}</Text>
+          <Text as="h3" id={title} variant="body-md">
+            Pages {range}
+          </Text>
           {open && <JumpForm start={start} end={end} onSelect={choose} inputRef={input} />}
-          <Text tone="secondary" variant="body-sm">{end - start + 1 <= 12 ? 'All omitted pages' : 'Quick destinations'}</Text>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(3.5rem, 100%), 1fr))', gap: 'var(--vf-space-xs)' }}>
+          <Text tone="secondary" variant="body-sm">
+            {end - start + 1 <= 12 ? 'All omitted pages' : 'Quick destinations'}
+          </Text>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(3.5rem, 100%), 1fr))',
+              gap: 'var(--vf-space-xs)',
+            }}
+          >
             {pages.map((page) => (
-              <PaginationItem key={page} href={hrefFor(page)} aria-label={'Page ' + page}
+              <PaginationItem
+                key={page}
+                href={hrefFor(page)}
+                aria-label={'Page ' + page}
                 onClick={(event) => {
-                  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  if (
+                    event.defaultPrevented ||
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  )
+                    return;
                   event.preventDefault();
                   choose(page);
-                }}>{page}</PaginationItem>
+                }}
+              >
+                {page}
+              </PaginationItem>
             ))}
           </div>
         </Flow>
