@@ -112,10 +112,11 @@ export function isolatedSsrProjects(discovery, paths) {
       for (const port of owners) packages.add(port);
       continue;
     }
-    const owned = componentForOwnedPath(discovery, filePath);
-    if (owned?.area !== 'implementation' || !ssrPortNames.includes(owned.port)
-        || owned.component.ports[owned.port]?.ssr !== filePath || !existsSync(path.join(root, filePath))) return null;
-    packages.add(owned.port);
+    // Package-local evidence is declared explicitly by the graph; its path
+    // need not be part of the port's runtime authoring/legacy roots.
+    const ports = ssrPortNames.filter((port) => discovery.components.some((component) => component.ports[port]?.ssr === filePath));
+    if (ports.length !== 1 || !existsSync(path.join(root, filePath))) return null;
+    packages.add(ports[0]);
   }
   // Preserve ordinary package-local selection when no shared helper changed.
   return hasHelper ? [...packages].sort() : null;
