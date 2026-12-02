@@ -30,6 +30,7 @@ function emitGithubOutputs(plan, outputPath) {
     `compatibility_required=${plan.selectors.compatibilityRequired}`,
     `components_required=${plan.selectors.componentsRequired}`,
     `component_lint_only=${plan.selectors.componentLintOnly}`,
+    `ssr_only_packages=${JSON.stringify(plan.ssrOnlyPackages)}`,
     `package_artifacts_required=${plan.selectors.packageArtifactsRequired}`,
     `package_artifact_packages=${plan.packageArtifactPackages.join(',')}`,
     `browser_required=${plan.selectors.browserRequired}`,

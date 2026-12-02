@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import { assertInputSsr } from '../../../../../product/components/interactive-controls/input/test/ssr/contract.mjs';
+import { assertInputSsr } from '../../../../../product/components/interactive-controls/input/test/ssr/input-ssr-contract.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Input } from '@vyrnforge/react/input';

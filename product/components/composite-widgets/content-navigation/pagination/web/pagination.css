@@ -83,11 +83,41 @@
     container: vf-pagination / inline-size;
     inline-size: 100%;
   }
+  :where([data-vf-pagination-numbered], [data-vf-pagination-compact]) {
+    flex: 1 1 10rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: var(
+      --vf-navigation-item-height,
+      calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + 0.25rem)
+    );
+  }
+
   :where([data-vf-pagination-numbered]) {
     display: contents;
   }
+
+  @container vf-pagination (min-width: 26.001rem) {
+    :where([data-vf-pagination-numbered]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--vf-navigation-item-gap, var(--vf-space-xs));
+    }
+  }
   :where([data-vf-pagination-compact]) {
     display: none;
+  }
+
+  :where([data-vf-pagination-compact]) :where(input[type='number']) {
+    appearance: textfield;
+  }
+
+  :where([data-vf-pagination-compact]) :where(input[type='number'])::-webkit-inner-spin-button,
+  :where([data-vf-pagination-compact]) :where(input[type='number'])::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
   }
   :where([data-vf-pagination-presentation='compact']) > :where([data-vf-pagination-numbered]) {
     display: none;
