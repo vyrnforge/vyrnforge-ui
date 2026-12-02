@@ -23,9 +23,8 @@ test('MultiSelect Web baseline exposes authored semantics and canonical styling'
 });
 
 test.describe('MultiSelect enhanced port behavior', () => {
-  for (const framework of ['react', 'angular', 'vue', 'elements']) {
+  for (const framework of ['react', 'angular', 'vue', 'elements'].filter((candidate) => candidate === port)) {
     test(`${framework} navigates enabled options without collapsing multi-selection`, async ({ page }) => {
-      test.skip(port !== framework, `Running ${port} evidence only`);
       const errors = [];
       page.on('console', (message) => {
         if (message.type() === 'error') errors.push(message.text());
@@ -88,7 +87,6 @@ test.describe('MultiSelect enhanced port behavior', () => {
     });
 
     test(`${framework} reopens on a selected option and preserves accessible option state`, async ({ page }) => {
-      test.skip(port !== framework, `Running ${port} evidence only`);
       await page.goto(`/components/multi-select/${framework}.html`);
       await page.waitForFunction(() => document.body.dataset.multiReady === 'true');
 

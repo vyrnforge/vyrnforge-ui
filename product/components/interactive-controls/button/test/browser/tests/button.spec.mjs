@@ -144,9 +144,8 @@ test.describe('Button real-browser contract', () => {
 });
 
 test.describe('Button framework hydration', () => {
-  for (const framework of ['react', 'angular', 'vue']) {
+  for (const framework of ['react', 'angular', 'vue'].filter((candidate) => candidate === port)) {
     test(`${framework} preserves native Button busy/disabled semantics through hydration`, async ({ page }) => {
-      test.skip(port !== framework, `Running ${port} evidence only`);
       const errors = [];
       page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
       await page.goto(`/components/button/${framework}.html`);
@@ -396,9 +395,8 @@ test('FAB preserves native button semantics and independent busy state with toke
   await expect(fab).toBeDisabled();
 });
 
-for (const framework of ['react', 'angular', 'vue']) {
+for (const framework of ['react', 'angular', 'vue'].filter((candidate) => candidate === port)) {
   test(`${framework} FAB uses a native button and shared CSS after hydration`, async ({ page }) => {
-    test.skip(port !== framework, 'Applicable adapter evidence');
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(`/components/button/${framework}.html`);
