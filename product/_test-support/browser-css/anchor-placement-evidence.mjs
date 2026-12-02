@@ -57,3 +57,5 @@ export function registerAnchorPlacementEvidence({ owner, attribute, defaultLtr, 
     expect(normalize(actual.after)).toBe('bottom');
   });
 }
+
+// QA only: exercise isolated change selection.
