@@ -1,12 +1,22 @@
-import { test } from 'vitest';
+import { afterEach, test } from 'vitest';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { componentResponsibilityDefinitions, discoverComponentRoots } from './component-paths.mjs';
 
+const temporaryRoots = [];
+function fixtureRoot(prefix) {
+  const root = mkdtempSync(path.join(os.tmpdir(), prefix));
+  temporaryRoots.push(root);
+  return root;
+}
+afterEach(() => {
+  for (const root of temporaryRoots.splice(0)) rmSync(root, { recursive: true, force: true });
+});
+
 function fixture() {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-component-ownership-'));
+  const root = fixtureRoot('vf-component-ownership-');
   return { root, write(relativePath, content = '{}') {
     const target = path.join(root, relativePath);
     mkdirSync(path.dirname(target), { recursive: true });
