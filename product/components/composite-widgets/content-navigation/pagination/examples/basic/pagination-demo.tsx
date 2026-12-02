@@ -3,7 +3,6 @@ import { useEffect, useId, useRef, useState, type FormEvent, type MouseEvent } f
 import { Icon } from '@vyrnforge/react/icon';
 import { chevronLeftIcon } from '@vyrnforge/icons/chevron-left';
 import { chevronRightIcon } from '@vyrnforge/icons/chevron-right';
-import { arrowRightIcon } from '@vyrnforge/icons/arrow-right';
 import { moreHorizontalIcon } from '@vyrnforge/icons/more-horizontal';
 import { closeIcon } from '@vyrnforge/icons/close';
 import { Button } from '@vyrnforge/react/button';
@@ -259,12 +258,20 @@ function JumpForm({
   const id = useId();
   const [draft, setDraft] = useState(String(initial));
   const [error, setError] = useState(false);
-  const dirty = draft !== String(initial);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = inputRef.current?.valueAsNumber;
-    if (value === undefined || !Number.isInteger(value) || value < 1 || value > total) {
+    const field = inputRef.current;
+    const value = field?.valueAsNumber;
+    if (
+      !field ||
+      !field.validity.valid ||
+      !/^\d+$/.test(field.value) ||
+      value === undefined ||
+      !Number.isSafeInteger(value) ||
+      value < 1 ||
+      value > total
+    ) {
       setError(true);
       inputRef.current?.focus();
       return;
@@ -303,11 +310,9 @@ function JumpForm({
             'var(--vf-navigation-item-height, calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + 0.25rem))',
         }}
       >
-        {editing && (
-          <Text variant="body-sm" tone="secondary">
-            Go to
-          </Text>
-        )}
+        <Text id={id + '-help'} variant="body-sm" tone="secondary">
+          Press Enter to jump
+        </Text>
         <Input
           ref={inputRef}
           id={id}
@@ -315,13 +320,14 @@ function JumpForm({
           name="page"
           type="number"
           inputMode="numeric"
+          enterKeyHint="go"
           min={1}
           max={total}
           step={1}
           required
           value={draft}
           aria-invalid={error || undefined}
-          aria-describedby={error ? id + '-range' : undefined}
+          aria-describedby={id + '-help' + (error ? ' ' + id + '-range' : '')}
           style={{
             inlineSize: 'max(5rem, calc(' + String(total).length + 'ch + 2rem))',
             maxInlineSize: '100%',
@@ -335,13 +341,6 @@ function JumpForm({
         <Text variant="body-sm" tone="secondary">
           / {total}
         </Text>
-        {(editing || dirty) && (
-          <Button type="submit" variant="primary" iconOnly aria-label="Go" title="Go to page">
-            <span data-vf-pagination-directional="" aria-hidden="true">
-              <Icon icon={arrowRightIcon} />
-            </span>
-          </Button>
-        )}
         {editing && (
           <Button
             type="button"
