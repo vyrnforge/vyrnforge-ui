@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import assert from 'node:assert/strict';
+import { assertTextareaSsr } from '../../../../../product/components/interactive-controls/textarea/test/ssr/contract.mjs';
 import '@angular/compiler';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -19,11 +19,5 @@ test('Angular Textarea decorates the authored native textarea during SSR', async
     (context) => bootstrapApplication(AppComponent, { providers: [provideZonelessChangeDetection()] }, context),
     { document: '<!doctype html><html><body><vf-textarea-ssr-test></vf-textarea-ssr-test></body></html>' }
   );
-  assert.match(html, /<textarea[^>]*data-vf-textarea/);
-  assert.match(html, /rows="4"/);
-  assert.match(html, /cols="30"/);
-  assert.match(html, /wrap="soft"/);
-  assert.match(html, /required/);
-  assert.match(html, /readonly/);
-  assert.match(html, /aria-describedby="help"/);
+  assertTextareaSsr(html);
 });
