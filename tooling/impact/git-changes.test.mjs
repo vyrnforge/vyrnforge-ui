@@ -56,3 +56,39 @@ test('pre-epoch main successes cannot hide unvalidated changes and manual broad 
   assert.equal(selectMainBaseline([run(prior, 'push'), run(older, 'push')], history, () => false), null);
   assert.equal(selectMainBaseline([run(prior, 'workflow_dispatch'), run(older, 'push')], history, (sha) => sha === prior), prior);
 });
+
+test('Git change discovery retains exact committed, staged, unstaged and untracked paths', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-impact-paths-'));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const [committed, staged, unstaged, untracked] = [
+    'café.mjs',
+    ' leading.mjs',
+    '日本語.mjs',
+    process.platform === 'win32' ? 'space in name.mjs' : 'line\nbreak\t.mjs ',
+  ];
+  try {
+    git('init', '-q');
+    git('config', 'user.name', 'VyrnForge test');
+    git('config', 'user.email', 'test@example.invalid');
+    git('config', 'core.quotePath', 'true');
+    writeFileSync(path.join(root, unstaged), 'baseline');
+    git('add', '.');
+    git('commit', '-qm', 'baseline');
+    const base = git('rev-parse', 'HEAD');
+    writeFileSync(path.join(root, committed), 'committed');
+    git('add', '.');
+    git('commit', '-qm', 'committed path');
+    const head = git('rev-parse', 'HEAD');
+    assert.deepEqual(changedPathsFromGit(base, head, root), [committed]);
+    writeFileSync(path.join(root, staged), 'staged');
+    git('add', '--', staged);
+    writeFileSync(path.join(root, unstaged), 'modified');
+    writeFileSync(path.join(root, untracked), 'untracked');
+    assert.deepEqual(changedPathsFromLocal(base, root), [committed, staged, unstaged, untracked].sort());
+    git('add', '-A');
+    git('commit', '-qm', 'remaining paths');
+    assert.deepEqual(changedPathsFromGit(base, git('rev-parse', 'HEAD'), root).sort(), [committed, staged, unstaged, untracked].sort());
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
