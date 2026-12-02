@@ -1,0 +1,18 @@
+name: QA opt-in Graphics performance diagnostic
+on:
+  push:
+    branches: [qa/quality-engineering-graphics-benchmark]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - run: node packages/graphics/build.mjs
+      - name: Exercise opt-in timing without changing correctness evidence
+        working-directory: packages/graphics
+        env:
+          VF_GRAPHICS_BENCHMARK: '1'
+        run: node --test tests/advanced.test.js
