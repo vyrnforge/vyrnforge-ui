@@ -27,7 +27,11 @@ if (!planPath) throw new Error('validation summary requires --plan <semantic-imp
 
 const plan = JSON.parse(readFileSync(planPath, 'utf8'));
 const executionMetrics = loadExecutionMetrics(metricsRoot);
-const revision = process.env.VF_HEAD_SHA ?? null;
+const expectedRevision = process.env.VF_HEAD_SHA;
+if (expectedRevision && plan.headRevision !== expectedRevision) {
+  throw new Error(`semantic impact plan revision mismatch: expected ${expectedRevision}; got ${plan.headRevision ?? 'missing'}`);
+}
+const revision = expectedRevision ?? plan.headRevision ?? null;
 const mismatchedMetrics = executionMetrics.filter((record) => revision && record.revision && record.revision !== revision);
 if (mismatchedMetrics.length) {
   throw new Error(`validation metrics revision mismatch: expected ${revision}; got ${mismatchedMetrics.map((record) => `${record.scope}:${record.revision}`).join(', ')}`);
@@ -57,6 +61,7 @@ const report = {
   schemaVersion: 2,
   mode: plan.mode,
   revision,
+  runAttempt: process.env.GITHUB_RUN_ATTEMPT ?? null,
   baseRevision: plan.baseRevision ?? null,
   changedPaths: plan.changedPaths,
   productImpact: {
@@ -144,6 +149,8 @@ const markdown = [
   ...report.validation.executionPrerequisites.map((item) => `- \`${item}\``),
   '',
   '## Execution timing',
+  '',
+  'Metrics describe the current attempt only; successful jobs reused from an earlier attempt may have no timing report here.',
   '',
   ...(timingRows.length ? [
     '| Scope | Metric | Result | Seconds | Reuse |',

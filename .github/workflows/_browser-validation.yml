@@ -41,6 +41,8 @@ jobs:
     name: prepare-shared-prerequisites
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    outputs:
+      build_artifact_id: ${{ steps.upload-build.outputs.artifact-id }}
     env:
       PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
     steps:
@@ -93,11 +95,14 @@ jobs:
             exit 1
           fi
           tar -czf test-results/browser-prerequisites/package-build-outputs.tgz "${build_dirs[@]}"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - name: Upload exact-revision package build outputs
+        id: upload-build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.build-prerequisite.outcome == 'success'
         with:
-          name: browser-build-${{ inputs.revision }}-${{ inputs.artifact_suffix }}
+          name: browser-build-${{ inputs.revision }}-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
           path: test-results/browser-prerequisites/package-build-outputs.tgz
+          compression-level: 0
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
       - name: Record shared prerequisite metrics
@@ -143,7 +148,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
-          name: validation-metrics-browser-prerequisites-${{ inputs.artifact_suffix }}
+          name: validation-metrics-browser-prerequisites-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
           path: test-results/validation-metrics/browser-prerequisites.json
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
@@ -172,10 +177,19 @@ jobs:
           path: .cache/ms-playwright
           key: vyrnforge-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ inputs.browser_profile }}
           fail-on-cache-miss: true
+      - name: Require the prepared build artifact ID
+        env:
+          BUILD_ARTIFACT_ID: ${{ needs.prepare.outputs.build_artifact_id }}
+        shell: bash
+        run: |
+          if ! [[ "$BUILD_ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo 'Missing or invalid producer build artifact ID.' >&2
+            exit 1
+          fi
       - name: Download exact-revision package build outputs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: browser-build-${{ inputs.revision }}-${{ inputs.artifact_suffix }}
+          artifact-ids: ${{ needs.prepare.outputs.build_artifact_id }}
           path: test-results/browser-prerequisites
       - name: Install runner browser dependencies
         id: browser-deps
@@ -256,14 +270,14 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
-          name: validation-metrics-browser-${{ matrix.scope.port }}-${{ inputs.artifact_suffix }}
+          name: validation-metrics-browser-${{ matrix.scope.port }}-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
           path: test-results/validation-metrics/browser-${{ matrix.scope.port }}.json
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
-          name: browser-evidence-${{ matrix.scope.port }}-${{ inputs.artifact_suffix }}
+          name: browser-evidence-${{ matrix.scope.port }}-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
           path: |
             test-results/playwright-report/${{ matrix.scope.port }}
             test-results/playwright-results/${{ matrix.scope.port }}

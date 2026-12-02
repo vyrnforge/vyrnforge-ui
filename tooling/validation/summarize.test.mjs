@@ -10,6 +10,7 @@ const script = path.resolve('tooling/validation/summarize.mjs');
 function plan(overrides = {}) {
   return {
     mode: 'pr',
+    headRevision: 'abc123',
     changedPaths: ['packages/react/src/components/button/index.ts'],
     components: ['button'],
     packages: ['react'],
@@ -132,7 +133,7 @@ test('summary rejects executor metrics from a different revision', () => withTem
     metrics: [{ name: 'browser-test', durationSeconds: 10, result: 'success' }],
   })}\n`);
   const result = spawnSync(process.execPath, [script, '--plan', planPath, '--metrics-dir', metricsDir, '--output-dir', outputDir], {
-    env: passingEnvironment('expected-revision'),
+    env: passingEnvironment(),
     encoding: 'utf8',
   });
   assert.notEqual(result.status, 0);
@@ -145,7 +146,7 @@ test('summary is still written and exits non-zero when required evidence fails',
   writeFileSync(planPath, `${JSON.stringify(plan(), null, 2)}\n`);
   const result = spawnSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], {
     env: {
-      ...passingEnvironment('def456'),
+      ...passingEnvironment(),
       VF_RESULT_BROWSER: 'failure',
     },
     encoding: 'utf8',
@@ -232,4 +233,18 @@ test('required private graphics evidence cannot be skipped or treated as public 
   });
   assert.notEqual(candidate.status, 0);
   assert.match(candidate.stderr, /graphics=skipped/);
+}));
+
+test('summary fails closed on a mismatched or missing producer plan revision', () => withTemp((directory) => {
+  const planPath = path.join(directory, 'plan.json');
+  const outputDir = path.join(directory, 'out');
+  for (const headRevision of ['stale-revision', undefined]) {
+    writeFileSync(planPath, JSON.stringify(plan({ headRevision })));
+    const result = spawnSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], {
+      env: passingEnvironment(),
+      encoding: 'utf8',
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /semantic impact plan revision mismatch/);
+  }
 }));
