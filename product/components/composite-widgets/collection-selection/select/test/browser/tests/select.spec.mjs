@@ -23,9 +23,8 @@ test('Select Web baseline exposes authored listbox semantics and canonical styli
 });
 
 test.describe('Select enhanced port behavior', () => {
-  for (const framework of ['react', 'angular', 'vue', 'elements']) {
+  for (const framework of ['react', 'angular', 'vue', 'elements'].filter((candidate) => candidate === port)) {
     test(`${framework} reuses enabled navigation and typeahead without changing selection`, async ({ page }) => {
-      test.skip(port !== framework, `Running ${port} evidence only`);
       const errors = [];
       page.on('console', (message) => {
         if (message.type() === 'error') errors.push(message.text());
@@ -78,7 +77,6 @@ test.describe('Select enhanced port behavior', () => {
     });
 
     test(`${framework} selects the focused option and restores the trigger`, async ({ page }) => {
-      test.skip(port !== framework, `Running ${port} evidence only`);
       await page.goto(`/components/select/${framework}.html`);
       await page.waitForFunction(() => document.body.dataset.selectReady === 'true');
 

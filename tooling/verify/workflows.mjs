@@ -147,6 +147,11 @@ requireText(sources.browser, 'VF_COMPONENT_SPEC_FILES: ${{ toJSON(matrix.scope.f
 requireText(sources.browser, 'uses: actions/cache@', 'browser prerequisite reuse must use the maintained cache action');
 requireText(sources.browser, '.cache/ms-playwright', 'browser binaries must use an explicit reusable cache path');
 requireText(sources.browser, 'browser-build-${{ inputs.revision }}-', 'shared browser build artifacts must be tied to the exact validated revision');
+requireText(sources.browser, 'build_artifact_id: ${{ steps.upload-build.outputs.artifact-id }}', 'browser build producer must expose the immutable artifact ID');
+requireText(sources.browser, 'artifact-ids: ${{ needs.prepare.outputs.build_artifact_id }}', 'browser lanes must download the exact producer artifact');
+requireText(sources.targeted, 'plan_artifact_id: ${{ steps.upload-plan.outputs.artifact-id }}', 'semantic plan producer must expose the immutable artifact ID');
+requireText(sources.targeted, 'artifact-ids: ${{ needs.plan.outputs.plan_artifact_id }}', 'selected evidence must consume the exact producer plan');
+requireText(sources.targeted, 'pattern: validation-metrics-*-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}', 'timing metrics must not merge different attempts');
 requireText(sources.browser, 'pnpm exec playwright install ${{ inputs.browsers }}', 'widest selected browser binaries must be prepared once');
 requireText(sources.browser, 'pnpm exec playwright install-deps ${{ inputs.browsers }}', 'isolated runners must still provision required OS browser dependencies');
 requireText(sources.browser, 'fail-on-cache-miss: true', 'browser lanes must fail closed if prepared prerequisites cannot be restored');

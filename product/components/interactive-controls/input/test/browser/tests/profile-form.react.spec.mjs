@@ -1,11 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
-const port = process.env.VF_COMPONENT_PORT || 'web';
-
 test.describe('STD-06 profile form workflow', () => {
-  test.skip(port !== 'react', 'The full representative workflow is declared and verified in React only.');
-
   test.beforeEach(async ({ page }) => {
     const pageErrors = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));

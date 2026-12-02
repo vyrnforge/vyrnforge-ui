@@ -27,11 +27,10 @@ test.describe('Dialog Web semantic and styling contract', () => {
 });
 
 test.describe('Dialog framework native modality and hydration', () => {
-  for (const framework of ['react', 'angular', 'vue', 'elements']) {
+  for (const framework of ['react', 'angular', 'vue', 'elements'].filter((candidate) => candidate === port)) {
     test(`${framework} uses showModal, Escape intent, close controls, backdrop dismissal, focus lifecycle, and hydrates cleanly`, async ({
       page,
     }) => {
-      test.skip(port !== framework, `Running ${port} evidence only`);
       const errors = [];
       page.on('console', (message) => {
         if (message.type() === 'error') errors.push(message.text());
@@ -82,7 +81,6 @@ test.describe('Dialog framework native modality and hydration', () => {
     });
 
     test(`${framework} keeps nested dismissal scoped to the topmost modal`, async ({ page }) => {
-      test.skip(port !== framework, `Running ${port} evidence only`);
       await page.goto(`/components/dialog/${framework}.html`);
 
       const parentTrigger = page.locator(`#${framework}-parent-open`);
