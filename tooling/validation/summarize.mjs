@@ -39,7 +39,8 @@ const evidence = [
   { id: 'release-intent', label: 'Release intent', required: plan.selectors.releaseRequired, result: process.env.VF_RESULT_RELEASE ?? 'skipped' },
   { id: 'documentation', label: 'Documentation build', required: plan.selectors.docsRequired, result: process.env.VF_RESULT_DOCS ?? 'skipped' },
   { id: 'browser', label: 'Real-browser evidence', required: plan.selectors.browserRequired, result: process.env.VF_RESULT_BROWSER ?? 'skipped' },
-  { id: 'graphics', label: 'Private graphics cross-browser / preview evidence', required: Boolean(plan.selectors.graphicsCandidateRequired || plan.selectors.graphicsPreviewRequired), result: process.env.VF_RESULT_GRAPHICS ?? 'skipped' },
+  { id: 'graphics', label: 'Private Graphics candidate cross-browser evidence', required: Boolean(plan.selectors.graphicsCandidateRequired), result: process.env.VF_RESULT_GRAPHICS ?? 'skipped' },
+  { id: 'graphics-preview', label: 'Private Graphics preview (typed consumers and shared Pages browser evidence)', required: Boolean(plan.selectors.graphicsPreviewRequired), result: plan.selectors.graphicsPreviewRequired ? process.env.VF_RESULT_DOCS ?? 'skipped' : 'skipped' },
 ];
 
 const normalized = evidence.map((entry) => ({
@@ -63,6 +64,7 @@ const report = {
     packages: plan.packages,
     ownedUnits: plan.ownedUnits,
     browserScopes: plan.browserScopes,
+    browserSpecFiles: plan.browserSpecFiles ?? null,
     componentLintOnly: plan.selectors.componentLintOnly ?? false,
     docsBrowserFiles: plan.docsBrowserFiles ?? null,
     docsBrowserRequired: plan.selectors.docsBrowserRequired ?? plan.selectors.docsRequired,
@@ -117,6 +119,7 @@ const markdown = [
   `- Packed package roots: ${line(report.productImpact.packageArtifactPackages.map((value) => `\`${value}\``))}`,
   `- Unknown paths: ${line(report.productImpact.unknownPaths.map((value) => `\`${value}\``))}`,
   '',
+  `- Product browser file scope: ${report.productImpact.browserSpecFiles ? Object.entries(report.productImpact.browserSpecFiles).map(([port, files]) => `${port}: ${line(files)}`).join('; ') : 'full selected component suites'}`,
   `- Documentation browser evidence: ${report.productImpact.docsBrowserRequired ? report.productImpact.docsBrowserFiles === null ? 'full suite' : line(report.productImpact.docsBrowserFiles) : 'not selected'}`,
   `- Documentation output eligible for promotion: ${report.productImpact.docsDeployRequired ? 'yes (main only)' : 'no'}`,
   '',

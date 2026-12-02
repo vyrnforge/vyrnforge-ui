@@ -71,6 +71,22 @@ test('a newly exposed component automatically requires its owned evidence', () =
   assert.ok(problems.some((problem) => problem.includes('packages/react/test/components/tabs/api.types.ts')));
   assert.ok(problems.some((problem) => problem.includes('packages/react/test/components/tabs/ssr.test.mjs')));
   assert.ok(problems.some((problem) => problem.includes('product/components/composite-widgets/disclosure-view-switching/tabs/test/browser/fixtures.mjs')));
+  const registry = 'packages/react/test/workspace-import-cases.json';
+  const suite = 'packages/react/test/workspace-import.test.mjs';
+  write(registry, JSON.stringify([{ component: 'tabs', export: 'Tabs' }]));
+  assert.throws(() => discoverProductUnits(root), /Workspace import suite missing/);
+  write(suite, 'export {};');
+  const grouped = discoverProductUnits(root).components.find((entry) => entry.component === 'tabs');
+  assert.equal(grouped.ports.react.workspaceImport, suite);
+  assert.equal(grouped.ports.react.ssr, undefined);
+  assert.ok(!productPreparationProblems(root).some((problem) => problem.includes('/tabs/ssr.test.mjs')));
+  write(registry, JSON.stringify([{ component: 'unknown' }]));
+  assert.throws(() => discoverProductUnits(root), /no public component owner/);
+  write(registry, JSON.stringify([{ component: 'tabs' }, { component: 'tabs' }]));
+  assert.throws(() => discoverProductUnits(root), /Invalid or duplicate workspace import case/);
+  write(registry, JSON.stringify([{ component: 'tabs' }]));
+  write('packages/react/test/components/tabs/ssr.test.mjs', 'export {};');
+  assert.throws(() => discoverProductUnits(root), /Competing workspace import and component SSR evidence/);
 });
 
 test('component discovery rejects competing model and HTML primary documentation sources', () => {

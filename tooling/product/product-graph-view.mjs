@@ -15,6 +15,7 @@ export function impactProductView(graph = discoverProductGraph()) {
           dependencies: [...surface.dependencies],
           types: surface.types,
           ssr: surface.ssr,
+          workspaceImport: surface.workspaceImport ?? null,
         }]),
       );
       const roots = unique([
