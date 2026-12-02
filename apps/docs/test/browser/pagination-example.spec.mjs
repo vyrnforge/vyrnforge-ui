@@ -74,6 +74,9 @@ test('React standalone Pagination can jump from page 1 to 50 of 120 and browse n
   await jump.fill('121');
   await page.getByRole('button', { name: 'Go', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveText('Enter a whole page number from 1 to 120.');
+  await expect(page.getByRole('status')).toHaveText('Page 50 of 120');
+  await expect(jump).toBeFocused();
+  await jump.press('Escape');
   await expect(nav.locator('[aria-current="page"]')).toHaveAccessibleName('Page 50');
   await page.goto('/next/react/examples/pagination/basic/?total=1000000&page=500000');
   await expect(nav.locator('[aria-current="page"]')).toHaveAccessibleName('Page 500000');

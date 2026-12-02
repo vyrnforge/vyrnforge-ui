@@ -84,7 +84,7 @@
     inline-size: 100%;
   }
   :where([data-vf-pagination-numbered], [data-vf-pagination-compact]) {
-    flex: 1 1 0;
+    flex: 1 1 10rem;
     min-inline-size: 0;
     max-inline-size: 100%;
     min-block-size: var(
@@ -94,11 +94,17 @@
   }
 
   :where([data-vf-pagination-numbered]) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: var(--vf-navigation-item-gap, var(--vf-space-xs));
+    display: contents;
+  }
+
+  @container vf-pagination (min-width: 26.001rem) {
+    :where([data-vf-pagination-numbered]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--vf-navigation-item-gap, var(--vf-space-xs));
+    }
   }
   :where([data-vf-pagination-compact]) {
     display: none;

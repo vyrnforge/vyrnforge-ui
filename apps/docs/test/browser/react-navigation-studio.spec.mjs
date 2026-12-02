@@ -214,7 +214,11 @@ test('React Pagination Studio uses one inline editor for any destination and ada
   await input.fill('75');
   await input.press('Enter');
   await expect(status).toHaveText('Page 75 of 120');
+  await expect(input).toBeFocused();
   await studio.getByRole('combobox', { name: 'Preview width' }).selectOption('1024');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('75');
+  await studio.getByRole('combobox', { name: 'Preview width' }).focus();
   await expect(selected).toHaveAccessibleName('Page 75');
   await before.click();
   await expect(input).toBeFocused();
