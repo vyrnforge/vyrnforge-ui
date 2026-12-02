@@ -56,7 +56,7 @@ export default defineConfig({
   webServer: {
     command: 'node tooling/testing/prepare-browser-fixtures.mjs && node tooling/testing/browser-server.mjs',
     url: 'http://127.0.0.1:4173',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !process.env.CI && process.env.VF_BROWSER_FRESH_SERVER !== 'true',
     timeout: 60_000,
   },
   projects: Object.entries(browserDeviceNames).map(([name, deviceName]) => ({
