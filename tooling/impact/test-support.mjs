@@ -3,12 +3,15 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { componentForOwnedPath, componentPorts } from './helpers.mjs';
+import { browserSpecPort } from '../testing/browser-spec-scope.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const supportRoot = 'product/_test-support/native-controls/';
 const browserSupportKinds = new Map([
   [supportRoot + 'native-control-browser-tests.mjs', 'spec'],
   [supportRoot + 'native-control-browser-fixture.mjs', 'fixture'],
+  ['product/_test-support/browser-css/anchor-placement-evidence.mjs', 'spec'],
+  ['product/_test-support/browser-css/medium-inline-inset-evidence.mjs', 'spec'],
 ]);
 
 // This is an intentionally bounded evidence relationship, not a generic
@@ -17,7 +20,7 @@ const browserSupportKinds = new Map([
 export function resolveBrowserSupportOwners(discovery, filePath, references) {
   const kind = browserSupportKinds.get(filePath);
   if (!kind || !references.length) return null;
-  const owners = new Set();
+  const owners = new Map();
   for (const reference of references) {
     const owned = componentForOwnedPath(discovery, reference);
     if (owned?.area !== 'product') return null;
@@ -26,9 +29,14 @@ export function resolveBrowserSupportOwners(discovery, filePath, references) {
       ? /^test\/browser\/tests\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/.test(relative)
       : relative === 'test/browser/fixtures.mjs';
     if (!expected || !componentPorts(owned.component).length) return null;
-    owners.add(owned.component);
+    const allPorts = componentPorts(owned.component);
+    const explicit = kind === 'spec' ? browserSpecPort(reference) : null;
+    if (explicit && !allPorts.includes(explicit)) return null;
+    const ports = owners.get(owned.component) ?? new Set();
+    for (const port of explicit ? [explicit] : allPorts) ports.add(port);
+    owners.set(owned.component, ports);
   }
-  return [...owners];
+  return [...owners].map(([component, ports]) => ({ component, ports: [...ports].sort() }));
 }
 
 export function findBrowserSupportOwners(discovery, filePath) {

@@ -33,5 +33,8 @@ export function assertInitialTabsSsr(html) {
   }
   assert.equal(elements.filter(({ attributes }) => attributes.get('role') === 'tab').length, 3);
   assert.equal(elements.filter(({ attributes }) => attributes.get('role') === 'tabpanel').length, 3);
-  assert.ok(!elements.some(({ attributes }) => attributes.has('data-vf-selected')), 'legacy selected hook must remain absent');
+  assert.ok(
+    !elements.some(({ attributes }) => attributes.has('data-vf-selected')),
+    'legacy selected hook must remain absent',
+  );
 }
