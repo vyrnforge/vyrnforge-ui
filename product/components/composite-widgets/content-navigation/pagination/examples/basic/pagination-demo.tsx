@@ -263,7 +263,15 @@ function JumpForm({
     event.preventDefault();
     const field = inputRef.current;
     const value = field?.valueAsNumber;
-    if (!field || !field.validity.valid || !/^\d+$/.test(field.value) || value === undefined || !Number.isSafeInteger(value) || value < 1 || value > total) {
+    if (
+      !field ||
+      !field.validity.valid ||
+      !/^\d+$/.test(field.value) ||
+      value === undefined ||
+      !Number.isSafeInteger(value) ||
+      value < 1 ||
+      value > total
+    ) {
       setError(true);
       inputRef.current?.focus();
       return;
