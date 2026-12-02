@@ -1,0 +1,17 @@
+name: QA canonical source evidence
+on:
+  push:
+    branches: [qa/quality-engineering-canonical-source-evidence]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - run: pnpm exec nx run-many -t build --projects=@vyrnforge/icons
+      - run: |
+          pnpm exec vitest run --project repository-tooling tooling/tokens
+          pnpm verify:tokens
+          pnpm exec vitest run --project icons packages/icons/test/catalog.test.mjs
