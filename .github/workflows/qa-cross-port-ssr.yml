@@ -1,0 +1,33 @@
+name: QA cross-port SSR contracts and matched SideNav timing
+on:
+  push:
+    branches: [qa/quality-engineering-cross-port-ssr]
+permissions:
+  contents: read
+jobs:
+  ssr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/validation-dependencies
+      - run: pnpm exec nx run-many -t build --projects=@vyrnforge/react,@vyrnforge/angular,@vyrnforge/vue,@vyrnforge/icons
+      - name: Compare SideNav fixture execution on the same runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=packages/angular/test/components/side-nav/current-semantics.ssr.test.mjs
+          trap 'git restore -- "$file"' EXIT
+          git show 21493c8b52a98abeb727d33a4c61b746da6f2931:"$file" > "$file"
+          echo 'Baseline — 48 individual renders plus native binding'
+          time pnpm exec vitest run --project angular "$file"
+          git restore -- "$file"
+          echo 'Candidate — two batched renders plus native binding'
+          time pnpm exec vitest run --project angular "$file"
+      - name: Verify actual framework SSR outputs
+        run: |
+          pnpm exec vitest run --project react packages/react/test/components/listbox/ssr.test.mjs packages/react/test/components/tabs/ssr.test.mjs
+          pnpm exec vitest run --project angular packages/angular/test/components/listbox/ssr.test.mjs packages/angular/test/components/tabs/ssr.test.mjs packages/angular/test/components/side-nav/current-semantics.aot.test.mjs
+          pnpm exec vitest run --project vue packages/vue/test/components/listbox/ssr.test.mjs packages/vue/test/components/tabs/ssr.test.mjs
+          pnpm exec vitest run product/_test-support/ssr/assert-elements.test.mjs product/_test-support/native-controls/native-control-ssr-markup.test.mjs
