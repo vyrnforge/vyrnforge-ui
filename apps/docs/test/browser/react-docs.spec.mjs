@@ -70,9 +70,8 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
       expect(routes.get(route), route).not.toBe('unavailable');
     }
   }
-  for (const page of manifest.graphics) {
-    expect(routes.get(page.route), page.route).toBe('graphics:' + page.id);
-  }
+  expect(manifest).not.toHaveProperty('graphics');
+  expect([...routes.keys()].some(route => route.startsWith('graphics/'))).toBe(false);
   for (const route of ['', 'foundations/tokens/', 'foundations/themes/', 'foundations/theme-builder/',
     'foundations/color/', 'foundations/dark-mode/', 'foundations/right-to-left/', 'foundations/styling/',
     'utilities/overlay/', 'utilities/motion/', 'components/button/', 'api/components/button/',

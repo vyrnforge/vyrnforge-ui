@@ -10,7 +10,6 @@ import { flattenExportTargets } from './package-export-targets.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const outputRoot = path.join(root, 'tmp/package-validation');
 const tarballRoot = path.join(outputRoot, 'tarballs');
-const privateCandidateVerifiers = Object.freeze({ graphics: 'packages/graphics/tests/verify-candidate.mjs' });
 const rootManifest = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
 
 function run(command, args, options = {}) {
@@ -95,17 +94,8 @@ function releaseManifest(manifest) {
   return result;
 }
 
-const requestedPackages = selectVerificationPackages({ privatePackages: Object.keys(privateCandidateVerifiers), label: 'packed-package' });
-// Private candidates have real package-owned verification, never a public release closure.
-const privateCandidates = requestedPackages.filter((name) => Object.hasOwn(privateCandidateVerifiers, name));
-for (const name of privateCandidates) {
-  run(process.execPath, [privateCandidateVerifiers[name]]);
-}
-const validationPackages = packageDependencyClosure(requestedPackages.filter((name) => publicPackageNames.includes(name)));
-if (validationPackages.length === 0) {
-  console.log(`Validated private candidate packages: ${privateCandidates.join(', ')}. Public package topology unchanged.`);
-  process.exit(0);
-}
+const requestedPackages = selectVerificationPackages({ label: 'packed-package' });
+const validationPackages = packageDependencyClosure(requestedPackages);
 
 rmSync(outputRoot, { recursive: true, force: true });
 mkdirSync(tarballRoot, { recursive: true });
