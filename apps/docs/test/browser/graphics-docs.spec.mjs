@@ -192,3 +192,5 @@ test('Graphics guide default React portal opens a real playground before documen
   await expect(surface).toBeInViewport({ratio:.2});
   await page.screenshot({path:testInfo.outputPath('graphics-guide-2d-mobile.png'),fullPage:false});
 });
+
+// QA only: exercise isolated change selection.
