@@ -150,6 +150,7 @@ requireText(sources.browser, 'workflow_call:', 'browser execution must be a reus
 requireText(sources.browser, 'fromJSON(inputs.scopes_json)', 'browser executor must consume planned component × port scopes');
 requireText(sources.browser, 'VF_COMPONENT_PORT', 'browser executor must retain per-port isolation');
 requireText(sources.browser, 'VF_COMPONENTS', 'browser executor must pass selected components to Playwright/fixture preparation');
+requireText(sources.browser, 'VF_COMPONENT_SPEC_FILES: ${{ toJSON(matrix.scope.files) }}', 'browser executor must pass exact planned files to Playwright without shell argument forwarding');
 requireText(sources.browser, 'uses: actions/cache@', 'browser prerequisite reuse must use the maintained cache action');
 requireText(sources.browser, '.cache/ms-playwright', 'browser binaries must use an explicit reusable cache path');
 requireText(sources.browser, 'browser-build-${{ inputs.revision }}-', 'shared browser build artifacts must be tied to the exact validated revision');

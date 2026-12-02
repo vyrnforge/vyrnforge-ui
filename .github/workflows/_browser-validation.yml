@@ -161,6 +161,7 @@ jobs:
       PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
       VF_COMPONENT_PORT: ${{ matrix.scope.port }}
       VF_COMPONENTS: ${{ matrix.scope.components }}
+      VF_COMPONENT_SPEC_FILES: ${{ toJSON(matrix.scope.files) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/validation-dependencies
@@ -219,6 +220,7 @@ jobs:
           VF_REVISION: ${{ inputs.revision }}
           VF_PORT: ${{ matrix.scope.port }}
           VF_COMPONENTS_SCOPE: ${{ matrix.scope.components }}
+          VF_BROWSER_SPEC_FILES: ${{ toJSON(matrix.scope.files) }}
           VF_BROWSER_DEPS_DURATION: ${{ steps.browser-deps.outputs.duration_seconds }}
           VF_BROWSER_DEPS_OUTCOME: ${{ steps.browser-deps.outcome }}
           VF_BUILD_RESTORE_DURATION: ${{ steps.build-restore.outputs.duration_seconds }}
@@ -238,6 +240,7 @@ jobs:
             revision: process.env.VF_REVISION,
             port: process.env.VF_PORT,
             components: (process.env.VF_COMPONENTS_SCOPE || '').split(',').filter(Boolean),
+            specFiles: JSON.parse(process.env.VF_BROWSER_SPEC_FILES || 'null'),
             cache: {
               browserRuntimeHit: process.env.VF_BROWSER_CACHE_HIT === 'true',
               buildArtifactRestored: process.env.VF_BUILD_RESTORE_OUTCOME === 'success',
