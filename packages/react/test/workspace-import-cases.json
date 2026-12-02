@@ -1,0 +1,102 @@
+[
+  {
+    "component": "accordion",
+    "export": "AccordionRoot"
+  },
+  {
+    "component": "app-shell",
+    "export": "AppShell",
+    "type": "object"
+  },
+  {
+    "component": "carousel"
+  },
+  {
+    "component": "color-picker"
+  },
+  {
+    "component": "context-menu",
+    "export": "ContextMenuRoot",
+    "type": "function"
+  },
+  {
+    "component": "disclosure",
+    "export": "DisclosureRoot",
+    "type": "object"
+  },
+  {
+    "component": "file-uploader"
+  },
+  {
+    "component": "menu",
+    "export": "MenuRoot",
+    "type": "function"
+  },
+  {
+    "component": "menubar",
+    "export": "MenubarRoot",
+    "type": "object"
+  },
+  {
+    "component": "multi-select",
+    "export": "MultiSelectRoot"
+  },
+  {
+    "component": "otp-field"
+  },
+  {
+    "component": "pagination"
+  },
+  {
+    "component": "password-field"
+  },
+  {
+    "component": "popover",
+    "export": "PopoverRoot"
+  },
+  {
+    "component": "preview-card",
+    "export": "PreviewCardRoot"
+  },
+  {
+    "component": "range-slider",
+    "export": "RangeSliderRoot"
+  },
+  {
+    "component": "search-field"
+  },
+  {
+    "component": "segmented-control",
+    "export": "SegmentedControlRoot"
+  },
+  {
+    "component": "side-nav",
+    "export": "SideNav",
+    "type": "object"
+  },
+  {
+    "component": "split-button",
+    "export": "SplitButtonRoot",
+    "type": "object"
+  },
+  {
+    "component": "split-panel"
+  },
+  {
+    "component": "tag-group",
+    "export": "TagGroupRoot"
+  },
+  {
+    "component": "toggle-group",
+    "export": "ToggleGroupRoot"
+  },
+  {
+    "component": "toolbar",
+    "export": "ToolbarRoot",
+    "type": "object"
+  },
+  {
+    "component": "tooltip",
+    "export": "TooltipRoot"
+  }
+]

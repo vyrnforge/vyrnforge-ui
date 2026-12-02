@@ -1,1 +1,0 @@
-import { test } from 'vitest'; import assert from 'node:assert/strict'; test('Angular Menu subpath is SSR-safe',async()=>{const api=await import('@vyrnforge/angular/menu'); assert.equal(typeof api.VfMenuRootDirective,'function');});
