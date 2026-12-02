@@ -107,7 +107,7 @@ export async function resolvePromotion(get, { runId, expectedHeadSha, manual = f
 // action. REST visibility is a readiness signal, not a guarantee about the
 // deployment action's separate internal artifact service.
 export async function waitForPagesUpload(get, { runId, runAttempt, uploadedId, name }, {
-  wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }),
   log = console.log,
 } = {}) {
   if (!validId(runId) || !validId(runAttempt) || Number(runAttempt) < 1 || !validId(uploadedId) ||
