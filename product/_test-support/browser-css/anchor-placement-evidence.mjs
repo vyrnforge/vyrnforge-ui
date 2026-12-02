@@ -58,4 +58,4 @@ export function registerAnchorPlacementEvidence({ owner, attribute, defaultLtr, 
   });
 }
 
-// QA only: exercise isolated change selection.
+// QA only: exercise isolated helper-only selection.
