@@ -67,7 +67,7 @@ test('STD-21 settings task preserves draft, actions, focus, and reflow across wi
   await expect(draft).toHaveValue('Unsaved responsive draft');
 
   
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('STD-21 data-list task preserves selection, required actions, focus, and reflow across wide, zoom-equivalent, and 320 CSS pixel layouts', async ({ page }, testInfo) => {
@@ -116,5 +116,5 @@ test('STD-21 data-list task preserves selection, required actions, focus, and re
   await expect(clearSelection).toBeFocused();
 
   
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });

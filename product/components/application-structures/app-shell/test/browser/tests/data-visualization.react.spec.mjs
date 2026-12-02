@@ -57,7 +57,7 @@ test('STD-22 trend distinguishes missing and estimated data and preserves an exa
   await attachScreenshot(page, testInfo, 'visualization-reflow-320');
 
   
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('STD-22 categorical comparison uses a zero-based magnitude encoding and localized exact values', async ({ page }) => {
@@ -81,5 +81,5 @@ test('STD-22 categorical comparison uses a zero-based magnitude encoding and loc
   await expectNoPageInlineOverflow(page);
 
   
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });

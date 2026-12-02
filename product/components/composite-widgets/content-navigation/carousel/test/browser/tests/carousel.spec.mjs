@@ -62,7 +62,7 @@ test('public carousel port preserves bounded native keyboard navigation and focu
   await expect(root.getByText('Second slide')).toBeHidden();
   await expect(previous).toHaveAttribute('aria-disabled', 'true');
   await expect(previous).toBeFocused();
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('controlled carousel requests a change without committing rejected state', async ({ page }) => {

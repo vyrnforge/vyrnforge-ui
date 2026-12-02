@@ -6,10 +6,6 @@ async function load(page) {
   if (port !== 'web') await page.waitForFunction(() => document.body.dataset.menuReady === 'true');
 }
 
-async function expectAxeClean(page) {
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
-}
-
 test('menu exposes menu-button and item semantics', async ({ page }) => {
   await load(page);
   const trigger = page.locator(`#${port}-trigger`);
@@ -22,7 +18,7 @@ test('menu exposes menu-button and item semantics', async ({ page }) => {
   } else {
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   }
-  await expectAxeClean(page);
+  await expectNoAxeViolations(page);
 });
 
 test('public Menu CSS preserves surface, token rhythm, elevation and forced-colors boundaries', async ({ page }) => {

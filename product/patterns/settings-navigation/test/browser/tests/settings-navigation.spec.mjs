@@ -68,7 +68,7 @@ test('settings navigation preserves deep links, route history, title and focus w
   await expect(navigationTrigger).toBeFocused();
 
   
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('saved display name commits before later Cancel restores that saved value', async ({ page }) => {

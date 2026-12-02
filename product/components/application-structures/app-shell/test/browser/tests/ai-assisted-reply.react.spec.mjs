@@ -65,7 +65,7 @@ test('STD-23 keeps AI output draft-only, preserves edits through failure, and ig
   await attachScreenshot(page, testInfo, 'ai-assisted-reply-wide');
 
   
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('STD-23 cancellation does not allow a late generation to overwrite the current draft', async ({ page }) => {
@@ -116,5 +116,5 @@ test('STD-23 requires explicit review before send and preserves the draft throug
   await attachScreenshot(page, testInfo, 'ai-assisted-reply-reflow-320');
 
   
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
