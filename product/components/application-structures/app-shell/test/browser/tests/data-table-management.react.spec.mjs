@@ -15,6 +15,7 @@ test.describe('STD-09 native table management', () => {
     const nameSort = nameHeader.getByRole('button');
     await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
     await expect(nameSort).toHaveAccessibleName(/Name, ascending/);
+    await expectNoAxeViolations(page);
 
     await nameSort.click();
     await expect(nameHeader).toHaveAttribute('aria-sort', 'descending');
@@ -53,10 +54,5 @@ test.describe('STD-09 native table management', () => {
     await expect(page.getByRole('button', { name: 'Mark selected on this page reviewed' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Record pages' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Record table' })).toBeVisible();
-  });
-
-  test('passes structural accessibility guardrails', async ({ page }) => {
-    await page.goto('/components/app-shell/data-table-management-react.html');
-    await expectNoAxeViolations(page);
   });
 });

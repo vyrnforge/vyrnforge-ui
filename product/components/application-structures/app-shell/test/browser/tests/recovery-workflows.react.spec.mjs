@@ -39,6 +39,7 @@ test.describe('STD-05 / STD-12 / STD-13 recovery workflows', () => {
     await expect(page.getByText('No results for “quarterly”. Change or clear the current search.')).toBeVisible();
     await expect(search).toHaveValue('quarterly');
     await expect(sentinel).toBeFocused();
+    await expectNoAxeViolations(page);
 
     await page.evaluate(() => globalThis.__vfRecoveryService.setListState('error'));
     await expect(page.getByText('Projects could not be loaded. Try again when the service is available.')).toBeVisible();
@@ -121,12 +122,5 @@ test.describe('STD-05 / STD-12 / STD-13 recovery workflows', () => {
     await expect(page.locator('body')).toHaveAttribute('data-refresh-attempts', '2');
     await page.evaluate(() => globalThis.__vfRecoveryService.emitRefresh('accepted'));
     await expect(page.locator('[data-report-value]')).toHaveText('Quarterly revenue: 43');
-  });
-
-  test('representative recovery fixture has no automated accessibility violations', async ({ page }) => {
-    await page.goto(fixture);
-    await resolveLoad(page);
-    await page.evaluate(() => globalThis.__vfRecoveryService.setListState('no-results'));
-    await expectNoAxeViolations(page);
   });
 });
