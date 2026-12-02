@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 
@@ -130,7 +130,6 @@ test.describe('STD-06 profile form workflow', () => {
 
   test('has no automated accessibility violations in the representative state', async ({ page }) => {
     await page.getByLabel('Add a work phone').check();
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page);
   });
 });

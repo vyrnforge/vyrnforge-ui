@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 
@@ -20,6 +20,5 @@ test('Icon exposes one semantic contract across ports', async ({ page }) => {
   await expect(meaningful).toHaveAttribute('data-vf-size', 'lg');
   expect(await meaningful.evaluate((element) => getComputedStyle(element).inlineSize)).toBe('24px');
 
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
