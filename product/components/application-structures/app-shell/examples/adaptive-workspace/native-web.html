@@ -319,13 +319,23 @@
   window.addEventListener('hashchange', readRoute);
   select(routeFromHash() ?? 'home');
   syncSize();
-  const observer = new ResizeObserver(syncSize);
+  // Coalesce layout mutations outside ResizeObserver delivery.
+  let frame = 0;
+  const scheduleSize = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      syncSize();
+    });
+  };
+  const observer = new ResizeObserver(scheduleSize);
   observer.observe(root);
-  window.addEventListener('resize', syncSize);
+  window.addEventListener('resize', scheduleSize);
   window.addEventListener('pagehide', event => {
     if (!event.persisted) {
       observer.disconnect();
-      window.removeEventListener('resize', syncSize);
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener('resize', scheduleSize);
     }
   });
 </script>
