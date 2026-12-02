@@ -13,3 +13,7 @@ Keyboard activation opens a menu and focuses an item. Arrow Up and Down, Home an
 ## Native Web
 
 The public CSS provides the menu presentation for authored markup and native popovers. CSS and native popover alone do not implement the full managed ARIA menu keyboard contract. Use ordinary native buttons or a disclosure for a simpler script-free action list; use a managed adapter or supply and validate the required menu behavior.
+
+## Command presentation
+
+The shared command surface uses token-backed control typography, readable row targets, disabled foreground distinction and a logical submenu indicator. Optional data-vf-menu-leading, data-vf-menu-label, data-vf-menu-description and data-vf-menu-trailing hooks compose decorative icons, label/description and supplemental content without introducing extra focus targets. Use data-vf-menu-tone="danger" only for destructive commands. Preserve clear accessible names and the existing keyboard contract. Menu, Menubar and ContextMenu share this command-row styling; each retains its own semantics. Do not make a command look checked without a supported selection contract.

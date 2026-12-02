@@ -52,6 +52,8 @@ test('public Menu CSS preserves surface, token rhythm, elevation and forced-colo
   await expect(menu).toHaveCSS('padding-top', '8px');
   await expect(menu).toHaveCSS('padding-left', '8px');
   await expect(item).toHaveCSS('gap', '8px');
+  expect((await item.boundingBox()).height).toBeGreaterThanOrEqual(40);
+  await expect(item).toHaveCSS('font-size', '15px');
   await expect(item).toHaveCSS('padding-top', '8px');
   await expect(item).toHaveCSS('padding-left', '16px');
   await expect(menu).not.toHaveCSS('box-shadow', 'none');

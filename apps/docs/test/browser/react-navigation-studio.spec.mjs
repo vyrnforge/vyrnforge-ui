@@ -88,6 +88,18 @@ test('React Menu Studio executes real nested commands and disabled command suppr
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('react-menu-studio-mobile.png'), animations: 'disabled' });
   await page.keyboard.press('Escape');
+  await studio.getByRole('button', { name: 'Row actions', exact: true }).click();
+  await expect(trigger).toHaveAttribute('data-vf-icon-only', '');
+  await trigger.click();
+  await expect(menu.getByRole('menuitem', { name: 'Edit', exact: true }).locator('[data-vf-menu-leading]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await studio.getByRole('button', { name: 'Rich commands', exact: true }).click();
+  await trigger.click();
+  const deletion = menu.getByRole('menuitem', { name: 'Delete', exact: true });
+  await expect(deletion).toHaveAttribute('data-vf-menu-tone', 'danger');
+  await expect(deletion.locator('[data-vf-menu-description]')).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('react-menu-rich-mobile.png'), animations: 'disabled' });
+  await page.keyboard.press('Escape');
   await page.goto('/next/react/examples/menu/basic/');
   await page.getByRole('button', { name: 'Actions' }).click();
   await page.getByRole('menuitem', { name: 'Duplicate' }).click();
