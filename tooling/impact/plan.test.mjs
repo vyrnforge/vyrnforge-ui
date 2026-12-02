@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'vitest';
 import { createSemanticImpact } from './plan.mjs';
 import { impactProductView } from '../product/product-graph-view.mjs';
-import { resolveBrowserSupportOwners } from './test-support.mjs';
+import { resolveBrowserSupportOwners, resolveOwnerSsrPackages } from './test-support.mjs';
 import { browserSpecPort, otherPortSpecGlobs } from '../testing/browser-spec-scope.mjs';
 
 // These cases classify a stable repository snapshot. Filesystem discovery is
@@ -673,4 +673,36 @@ test('tooling selection keeps independent maintenance and release regressions in
   assert.ok(promotion.toolingTestFiles.includes('tooling/ci/pages-promotion.test.mjs'));
   const reporting = planFor(['tooling/validation/summarize.mjs']);
   assert.equal(reporting.toolingTestFiles, null);
+});
+
+
+test('isolated owner SSR helper changes select real consumer packages, not browsers or publication', () => {
+  const helper = 'product/components/composite-widgets/transient-surfaces/dialog/test/ssr/dialog-ssr-contract.mjs';
+  const ports = ['angular', 'react', 'vue'];
+  const consumers = ports.map((port) => 'packages/' + port + '/test/components/dialog/ssr.test.mjs');
+  assert.deepEqual(resolveOwnerSsrPackages(discovery, helper, consumers), ports);
+  for (const invalid of [[], consumers.slice(1), [...consumers, 'apps/docs/test/browser/dialog.spec.mjs'], [...consumers, 'product/_test-support/ssr/other.mjs']]) {
+    assert.equal(resolveOwnerSsrPackages(discovery, helper, invalid), null);
+  }
+  for (const mode of ['pr', 'main', 'local']) {
+    const plan = planFor([helper], { mode });
+    assert.deepEqual(plan.ssrOnlyPackages, ports);
+    assert.deepEqual(plan.packages, ports);
+    assert.equal(plan.repositoryWide, false);
+    assert.equal(plan.selectors.componentsRequired, true);
+    assert.deepEqual(plan.browserScopes, []);
+    for (const key of ['browserRequired', 'docsRequired', 'docsDeployRequired', 'packageArtifactsRequired', 'releaseRequired', 'graphicsCandidateRequired']) assert.equal(plan.selectors[key], false, key);
+    assert.deepEqual(planFor([helper, consumers[0]], { mode }).ssrOnlyPackages, ports);
+  }
+  for (const options of [{ mode: 'scheduled' }, { mode: 'release' }, { mode: 'main', forceBroad: true }]) {
+    const plan = planFor([helper], options);
+    assert.equal(plan.repositoryWide, true);
+    assert.equal(plan.ssrOnlyPackages, null);
+    assert.equal(plan.selectors.browserRequired, true);
+  }
+  for (const paths of [[helper, 'apps/docs/native.css'], [helper, 'unknown/file'], [helper, 'product/components/interactive-controls/button/react/index.ts'], [helper.replace('dialog-ssr-contract', 'missing-ssr-contract')]]) {
+    const plan = planFor(paths);
+    assert.equal(plan.ssrOnlyPackages, null);
+    assert.equal(plan.selectors.browserRequired, true);
+  }
 });

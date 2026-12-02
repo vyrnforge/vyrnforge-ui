@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { componentForOwnedPath, componentPorts } from './helpers.mjs';
 import { browserSpecPort } from '../testing/browser-spec-scope.mjs';
+import { ssrPortNames } from '../package-model.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const supportRoot = 'product/_test-support/native-controls/';
@@ -57,4 +58,62 @@ export function findBrowserSupportOwners(discovery, filePath) {
     return null;
   }
   return resolveBrowserSupportOwners(discovery, filePath, references);
+}
+
+// Only owner-local, distinctly named SSR contracts with a complete, direct
+// consumer set qualify. A mixed/unknown/absent reference never narrows.
+export function resolveOwnerSsrPackages(discovery, filePath, references) {
+  const owned = componentForOwnedPath(discovery, filePath);
+  if (owned?.area !== 'product' || filePath !== owned.root + 'test/ssr/' + owned.component.component + '-ssr-contract.mjs') return null;
+  const expected = new Map(ssrPortNames.flatMap((port) => {
+    const witness = owned.component.ports[port]?.ssr;
+    return witness ? [[witness, port]] : [];
+  }));
+  const actual = new Set(references);
+  if (!expected.size || actual.size !== expected.size || [...actual].some((file) => !expected.has(file))) return null;
+  return [...expected.values()].sort();
+}
+
+export function findOwnerSsrPackages(discovery, filePath) {
+  if (!/\/test\/ssr\/[\w-]+-ssr-contract\.mjs$/.test(filePath) || !existsSync(path.join(root, filePath))) return null;
+  let references;
+  try {
+    references = execFileSync('git', [
+      'grep', '-z', '-l', '-F', '--untracked', '-e', path.basename(filePath, '.mjs'), '--',
+      '*.mjs', '*.cjs', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mts', '*.cts',
+      '*.vue', '*.html', '*.json', '*.yml', '*.yaml',
+    ], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+      .split('\0')
+      .filter((reference) => reference && reference !== 'tooling/impact/plan.test.mjs');
+    const packages = resolveOwnerSsrPackages(discovery, filePath, references);
+    if (!packages) return null;
+    // A filename occurrence alone is not proof of a direct module import.
+    for (const reference of references) {
+      const specifier = path.posix.relative(path.posix.dirname(reference), filePath);
+      const source = readFileSync(path.join(root, reference), 'utf8');
+      if (!source.includes("from '" + specifier + "'") && !source.includes('from "' + specifier + '"')) return null;
+    }
+    return packages;
+  } catch {
+    return null;
+  }
+}
+
+export function isolatedSsrProjects(discovery, paths) {
+  const packages = new Set();
+  let hasHelper = false;
+  for (const filePath of paths) {
+    const owners = findOwnerSsrPackages(discovery, filePath);
+    if (owners) {
+      hasHelper = true;
+      for (const port of owners) packages.add(port);
+      continue;
+    }
+    const owned = componentForOwnedPath(discovery, filePath);
+    if (owned?.area !== 'implementation' || !ssrPortNames.includes(owned.port)
+        || owned.component.ports[owned.port]?.ssr !== filePath || !existsSync(path.join(root, filePath))) return null;
+    packages.add(owned.port);
+  }
+  // Preserve ordinary package-local selection when no shared helper changed.
+  return hasHelper ? [...packages].sort() : null;
 }
