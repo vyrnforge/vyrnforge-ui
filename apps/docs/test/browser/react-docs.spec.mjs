@@ -77,7 +77,7 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
     'foundations/color/', 'foundations/dark-mode/', 'foundations/right-to-left/', 'foundations/styling/',
     'utilities/overlay/', 'utilities/motion/', 'components/button/', 'api/components/button/',
     'components/layout/', 'api/components/layout/', 'components/side-nav/', 'api/components/side-nav/',
-    'components/pagination/', 'api/components/pagination/', 'icons/']) {
+    'components/pagination/', 'api/components/pagination/', 'components/tabs/', 'api/components/tabs/', 'components/menu/', 'api/components/menu/', 'icons/']) {
     expect(routes.has(route), route).toBe(true);
     expect(routes.get(route), route).not.toBe('unavailable');
   }
