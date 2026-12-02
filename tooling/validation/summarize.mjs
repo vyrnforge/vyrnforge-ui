@@ -80,8 +80,6 @@ const report = {
     maintenanceChecks: {
       configFormatting: plan.selectors.configFormattingRequired ?? true,
       compatibility: plan.selectors.compatibilityRequired ?? true,
-      validationReporting: plan.selectors.validationReportingRequired ?? true,
-      retention: plan.selectors.retentionRequired ?? false,
     },
     packageArtifactPackages: plan.packageArtifactPackages,
     repositoryWide: plan.repositoryWide,

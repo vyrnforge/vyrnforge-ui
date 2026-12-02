@@ -226,6 +226,7 @@ test('React Pagination Studio uses one inline editor for any destination and ada
   await expect(nav.getByRole('button', { name: /^Jump to any page/ })).toHaveCount(0);
   await studio.getByRole('spinbutton', { name: 'Total pages', exact: true }).fill('5');
   await expect(selected).toHaveAccessibleName('Page 5');
+  await studio.getByRole('tab', { name: 'Advanced', exact: true }).click();
   await studio.getByRole('checkbox', { name: 'Window page numbers', exact: true }).uncheck();
   await expect(nav.getByRole('link', { name: /^Page / })).toHaveCount(5);
   await page.goto(new URL(lastDestination, page.url()).href);

@@ -69,6 +69,7 @@ test('summary records selected and skipped evidence without inventing package va
   assert.equal(report.schemaVersion, 2);
   assert.equal(report.revision, 'abc123');
   assert.deepEqual(report.productImpact.toolingTestFiles, ['tooling/impact/']);
+  assert.deepEqual(report.productImpact.maintenanceChecks, { configFormatting: true, compatibility: true });
   assert.deepEqual(report.productImpact.browserScopes, [{ port: 'react', components: ['button'] }]);
   assert.equal(report.validation.evidence.find((item) => item.id === 'browser').disposition, 'pass');
   assert.equal(report.validation.evidence.find((item) => item.id === 'package-artifacts').disposition, 'not-selected');
