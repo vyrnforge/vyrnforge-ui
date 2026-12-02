@@ -94,6 +94,10 @@ export function PaginationDemo({
     else input.current?.focus();
   }, [editing, page, total]);
 
+  useEffect(() => {
+    if (jump === 'static') setEditing(null);
+  }, [jump]);
+
   function begin(side: 'leading' | 'trailing') {
     pendingFocus.current = 'editor';
     setEditing(side);
@@ -146,6 +150,7 @@ export function PaginationDemo({
       <Part
         aria-label={label}
         title={navigation === 'icons' ? label + ' page' : undefined}
+        aria-disabled={available ? undefined : true}
         href={available ? hrefFor(next) : undefined}
         onClick={available ? navigate(next, next === 1 || next === total) : undefined}
       >
@@ -166,7 +171,7 @@ export function PaginationDemo({
         aria-label={landmark}
         data-vf-pagination-presentation={layout}
         data-vf-pagination-appearance={appearance}
-        style={{ maxInlineSize: '32rem', justifyContent: 'center' }}
+        style={{ maxInlineSize: '30rem', justifyContent: 'center', alignItems: 'flex-start' }}
       >
         {firstLast && edge(PaginationItem, 'First', page === 1 ? 0 : 1)}
         {edge(PaginationPrevious, 'Previous', page - 1)}
@@ -222,7 +227,7 @@ export function PaginationDemo({
         {firstLast && edge(PaginationItem, 'Last', page === total ? total + 1 : total)}
       </PaginationRoot>
       <Text as="p" role="status" variant="body-sm" tone="secondary">
-        Showing result page {page} of {total}.
+        Page {page} of {total}
       </Text>
     </Flow>
   );
@@ -274,7 +279,7 @@ function JumpForm({
         }
       }}
     >
-      <Flow direction="inline" align="center" justify="center" gap="xs" wrap="wrap">
+      <Flow direction="inline" align="center" justify="center" gap="xs" wrap="wrap" style={{ minBlockSize: 'var(--vf-navigation-item-height, calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + 0.25rem))' }}>
         {editing && <Text variant="body-sm" tone="secondary">Go to</Text>}
         <Input
           ref={inputRef}
