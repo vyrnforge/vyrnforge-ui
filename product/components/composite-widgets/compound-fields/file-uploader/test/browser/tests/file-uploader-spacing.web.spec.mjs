@@ -1,11 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-const port = process.env.VF_COMPONENT_PORT || 'react';
-
 test('public FileUploader CSS uses canonical medium surface rhythm and preserves overrides in forced colors', async ({
   page,
 }) => {
-  test.skip(port !== 'web', 'Public spacing evidence is owned by the Web lane.');
   await page.goto('/components/file-uploader/web.html');
 
   const root = page.locator('[data-vf-file-uploader-root]');

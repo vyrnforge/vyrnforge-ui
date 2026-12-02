@@ -10,18 +10,23 @@ test('indexed picks match brute-force including transforms, clips, ordering, and
     group.setClip(new PathBuilder2D().moveTo(-15,-15).lineTo(15,-15).lineTo(15,15).lineTo(-15,15).close().build());
     const foreground=group.add(Shape2D.rectangle('front',100,100));
     const index=new SceneIndex2D(scene);
-    let candidates=0,max=0;
+    let candidates=0,max=0,hits=0,misses=0;
     for(let y=20;y<=380;y+=45)for(let x=20;x<=380;x+=45){
         const stats={nodes:0,candidates:0};
         const a=pick2D(scene,camera,x,y,400,400),b=index.pick(camera,x,y,400,400,stats);
         assert.equal(a?.node,b?.node);
+        if(a)hits++;else misses++;
         candidates+=stats.candidates;max=Math.max(max,stats.candidates);
     }
-    assert(max<10);
+    assert(hits>0 && misses>0,'matrix must exercise hits and misses');
+    assert(candidates>0 && max>0 && max<10,'indexed lookup must inspect real, bounded candidates');
     group.setPosition(-100,-100);index.refresh();
     assert.equal(index.pick(camera,100,100,400,400).node,foreground);
     group.visible=false;index.refresh();
-    assert.equal(index.pick(camera,100,100,400,400)?.node,pick2D(scene,camera,100,100,400,400)?.node);
+    const hidden=index.pick(camera,100,100,400,400);
+    assert.notEqual(hidden?.node,foreground,'hidden foreground must no longer be pickable');
+    assert.equal(hidden?.node,pick2D(scene,camera,100,100,400,400)?.node);
+    assert.equal(index.pick(camera,4000,4000,400,400),null,'known off-scene point must miss');
     console.log(JSON.stringify({rays:81,objects:1601,baselineCandidateUpperBound:1601*81,indexCandidates:candidates,maxCandidates:max}));
 });
 test('conservative culling preserves curve hull, stroke, text, and selected nodes',()=>{
@@ -54,11 +59,16 @@ test('tile range and opaque runs reduce candidate cells; rotated range is conser
     range=tileRange2D(map.geometry,map.localMatrix(),viewportBounds2D(camera,320,240));
     // All tile centers whose world positions are inside the viewport must be retained.
     const m=map.localMatrix();
+    let visibleCenters=0;
     for(const tile of tiles2D(map.geometry)){
         const x=tile.x+8,y=tile.y+8,wx=m[0]*x+m[2]*y+m[4],wy=m[1]*x+m[3]*y+m[5];
-        if(Math.abs(wx)<=160&&Math.abs(wy)<=120)assert(tile.column>=range.columnStart&&tile.column<range.columnEnd&&tile.row>=range.rowStart&&tile.row<range.rowEnd);
+        if(Math.abs(wx)<=160&&Math.abs(wy)<=120){
+            visibleCenters++;
+            assert(tile.column>=range.columnStart&&tile.column<range.columnEnd&&tile.row>=range.rowStart&&tile.row<range.rowEnd);
+        }
     }
-    console.log(JSON.stringify({totalCells:65536,candidateCells:cells,opaqueRuns:runs.length}));
+    assert(visibleCenters>0,'rotated fixture must include visible tile centers');
+    console.log(JSON.stringify({totalCells:65536,candidateCells:cells,opaqueRuns:runs.length,visibleCenters}));
 });
 test('Canvas uses visible ranges and batches opaque runs',()=>{
     const ctx=new Proxy({}, {get:(o,k)=>o[k]??(()=>{})}),r=new CanvasRenderer2D({getContext:()=>ctx});

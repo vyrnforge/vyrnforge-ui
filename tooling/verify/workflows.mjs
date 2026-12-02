@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { verifyWorkflowActionRefs } from './workflow-action-refs.mjs';
 
 const files = {
   pr: '.github/workflows/ci.yml',
@@ -35,25 +36,8 @@ function requireReadOnlyContents(source, label) {
   forbidText(source, 'contents: write', `${label} must not mutate repository contents`);
 }
 
-function requireImmutableExternalActionRefs(source, label) {
-  for (const [index, line] of source.split('\n').entries()) {
-    const match = line.match(/^\s*uses:\s*([^\s#]+)(?:\s+#.*)?$/);
-    if (!match) continue;
-    const reference = match[1];
-    if (reference.startsWith('./')) continue;
-    const at = reference.lastIndexOf('@');
-    const revision = at >= 0 ? reference.slice(at + 1) : '';
-    if (!/^[0-9a-f]{40}$/i.test(revision)) {
-      throw new Error(
-        `workflow contract: ${label} external action on line ${index + 1} must be pinned to a full commit SHA: ${reference}`,
-      );
-    }
-  }
-}
-
-for (const label of ['pr', 'main', 'targeted', 'browser', 'graphics', 'scheduled', 'release', 'docs', 'retention', 'dependencies']) {
-  requireImmutableExternalActionRefs(sources[label], label);
-}
+// Check every workflow and local action manifest, including new files.
+await verifyWorkflowActionRefs();
 
 for (const label of ['pr', 'main', 'targeted', 'browser', 'graphics', 'scheduled', 'release']) {
   requireReadOnlyContents(sources[label], label);

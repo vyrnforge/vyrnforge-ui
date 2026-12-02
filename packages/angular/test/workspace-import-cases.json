@@ -13,10 +13,14 @@
     "type": "function"
   },
   {
-    "component": "carousel"
+    "component": "carousel",
+    "export": "VfCarouselRootDirective",
+    "type": "function"
   },
   {
-    "component": "color-picker"
+    "component": "color-picker",
+    "export": "VfColorPickerRootDirective",
+    "type": "function"
   },
   {
     "component": "context-menu",
@@ -33,7 +37,9 @@
     "export": "VfDrawerRootDirective"
   },
   {
-    "component": "file-uploader"
+    "component": "file-uploader",
+    "export": "VfFileUploaderRootDirective",
+    "type": "function"
   },
   {
     "component": "menu",
@@ -50,16 +56,24 @@
     "export": "VfMultiSelectRootDirective"
   },
   {
-    "component": "number-field"
+    "component": "number-field",
+    "export": "VfNumberFieldRootDirective",
+    "type": "function"
   },
   {
-    "component": "otp-field"
+    "component": "otp-field",
+    "export": "VfOtpFieldRootDirective",
+    "type": "function"
   },
   {
-    "component": "pagination"
+    "component": "pagination",
+    "export": "VfPaginationRootDirective",
+    "type": "function"
   },
   {
-    "component": "password-field"
+    "component": "password-field",
+    "export": "VfPasswordFieldRootDirective",
+    "type": "function"
   },
   {
     "component": "popover",
@@ -78,7 +92,9 @@
     "export": "VfRatingRootDirective"
   },
   {
-    "component": "search-field"
+    "component": "search-field",
+    "export": "VfSearchFieldRootDirective",
+    "type": "function"
   },
   {
     "component": "segmented-control",
@@ -99,7 +115,9 @@
     "type": "function"
   },
   {
-    "component": "split-panel"
+    "component": "split-panel",
+    "export": "VfSplitPanelRootDirective",
+    "type": "function"
   },
   {
     "component": "tag-group",
