@@ -412,6 +412,9 @@ test('graphics candidate and private documentation preview are independently sel
     const plan = createSemanticImpact([path]);
     assert.equal(plan.selectors.graphicsCandidateRequired, false, path);
     assert.equal(plan.selectors.graphicsPreviewRequired, true, path);
+    assert.equal(plan.selectors.docsRequired, true, path);
+    assert.equal(plan.selectors.docsBrowserRequired, true, path);
+    assert.ok(plan.docsBrowserFiles === null || plan.docsBrowserFiles.includes('apps/docs/test/browser/graphics-docs.spec.mjs'), path);
   }
   for (const path of ['apps/docs/test/browser/component-playground.spec.mjs', 'apps/docs/test/source/react-guide-policy.test.mjs', 'product/components/interactive-controls/button/angular/index.ts', 'documentation/README.md']) {
     const plan = createSemanticImpact([path]);
@@ -587,4 +590,24 @@ test('browser support discovery rejects missing and non-browser consumers', () =
   ]) {
     assert.equal(resolveBrowserSupportOwners(discovery, helper, [spec, unexpected]), null, unexpected);
   }
+});
+
+
+test('Graphics preview shares one Pages execution without granting preview-only deployment', () => {
+  const spec = 'apps/docs/test/browser/graphics-docs.spec.mjs';
+  const workflow = createSemanticImpact(['.github/workflows/graphics-candidate.yml']);
+  assert.equal(workflow.selectors.graphicsCandidateRequired, true);
+  assert.equal(workflow.selectors.graphicsPreviewRequired, true);
+  assert.equal(workflow.selectors.docsRequired, true);
+  assert.equal(workflow.selectors.docsBrowserRequired, true);
+  assert.equal(workflow.selectors.docsDeployRequired, false);
+  assert.deepEqual(workflow.docsBrowserFiles, [spec]);
+  const isolated = createSemanticImpact([spec, 'apps/docs/test/browser/component-playground.spec.mjs']);
+  assert.equal(isolated.selectors.graphicsCandidateRequired, false);
+  assert.equal(isolated.selectors.graphicsPreviewRequired, true);
+  assert.equal(isolated.selectors.docsDeployRequired, false);
+  assert.deepEqual(isolated.docsBrowserFiles, ['apps/docs/test/browser/component-playground.spec.mjs', spec]);
+  const source = createSemanticImpact(['packages/graphics/src/advanced.js']);
+  assert.equal(source.docsBrowserFiles, null);
+  assert.equal(source.selectors.docsDeployRequired, true);
 });
