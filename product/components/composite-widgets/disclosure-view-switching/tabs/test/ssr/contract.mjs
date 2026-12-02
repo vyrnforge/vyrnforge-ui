@@ -16,10 +16,18 @@ export function assertInitialTabsSsr(html) {
     const active = value === 'overview';
     const disabled = value === 'billing';
     const tab = requireSsrElement(elements, { tag: 'BUTTON', attributes: { id: tabId } }, tabId);
-    assertSsrAttributes(tab, {
-      role: 'tab', tabindex: active ? '0' : '-1', 'aria-selected': String(active),
-      'aria-controls': panelId, disabled: disabled ? true : null, 'aria-disabled': disabled ? 'true' : null,
-    }, tabId);
+    assertSsrAttributes(
+      tab,
+      {
+        role: 'tab',
+        tabindex: active ? '0' : '-1',
+        'aria-selected': String(active),
+        'aria-controls': panelId,
+        disabled: disabled ? true : null,
+        'aria-disabled': disabled ? 'true' : null,
+      },
+      tabId,
+    );
     const panel = requireSsrElement(elements, { attributes: { id: panelId } }, panelId);
     assertSsrAttributes(panel, { role: 'tabpanel', 'aria-labelledby': tabId, hidden: active ? null : true }, panelId);
   }

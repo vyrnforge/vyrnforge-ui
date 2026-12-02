@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 // product oracle distinct from browser focus-management behavior.
 export function assertInitialListboxSsr(html) {
   const elements = readSsrOpeningTags(html);
-  const check = (id, attributes) => assertSsrAttributes(
-    requireSsrElement(elements, { attributes: { id } }, id), attributes, id);
+  const check = (id, attributes) =>
+    assertSsrAttributes(requireSsrElement(elements, { attributes: { id } }, id), attributes, id);
   check('items', { role: 'listbox', tabindex: '0', 'aria-label': 'Choose an item' });
   check('one', { role: 'option', tabindex: '-1', 'aria-selected': 'true' });
   check('disabled', { role: 'option', tabindex: '-1', 'aria-disabled': 'true', 'aria-selected': 'false' });
