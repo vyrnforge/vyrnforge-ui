@@ -16,7 +16,9 @@ it('Pagination Studio uses the example defaults and bounds very large page windo
   const source = await readFile(new URL('../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx', import.meta.url), 'utf8');
   const adapter = makePaginationPlayground(source);
   expect(defaultsFor(adapter.fields)).toEqual(paginationDefaults);
-  expect(pageWindow(120, 50, 2, true)).toEqual([1, 48, 49, 50, 51, 52, 120]);
+  expect(pageWindow(120, 50, 1, true)).toEqual([1, 49, 50, 51, 120]);
+  expect(adapter.presets).toHaveLength(4);
+  expect(source).not.toContain('PopoverTrigger');
   expect(pageWindow(1000000, 500000, 2, false)).toEqual([1, 499998, 499999, 500000, 500001, 500002, 1000000]);
   expect(pageWindow(5, 3, 1, false)).toEqual([1, 2, 3, 4, 5]);
   expect(pageWindow(1, 1, 2, true)).toEqual([1]);
@@ -51,6 +53,8 @@ it('Generated playground examples typecheck and bundle against installed public 
   const scenarios = [
     [pagination, {}], ...pagination.presets.map(preset => [pagination, preset.values]),
     [pagination, { total: 1000000, page: 500000, windowed: false }],
+    [pagination, { jump: 'static', appearance: 'outlined', navigation: 'text', firstLast: true }],
+    [pagination, { total: 5, page: 2, windowed: false, presentation: 'numbered', boundaries: 'omit' }],
     [appShell, {}], [appShell, { navigation:'bottom',header:false,footer:false }], [appShell,{railSide:'end',railWidth:'18rem',gap:'1rem',mobileBelow:40,expandedFrom:60}], [appShell,{navigation:'none',scroll:'flow',headerLabel:'<Team>{x}'}],
     ...['tabsPlayground', 'menuPlayground'].flatMap(name => {
       const adapter = adapters[name];
