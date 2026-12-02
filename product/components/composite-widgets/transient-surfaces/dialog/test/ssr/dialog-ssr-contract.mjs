@@ -8,7 +8,11 @@ export function assertInitialDialogSsr(html) {
   const elements = readSsrOpeningTags(html);
   const root = requireSsrElement(elements, { attributes: { id: 'profile-dialog' } }, 'Dialog root');
   assert.equal(root.tag, 'DIALOG', 'Dialog native host');
-  assert.equal(elements.filter(({ attributes }) => attributes.has('data-vf-dialog-root')).length, 1, 'one dialog styling root');
+  assert.equal(
+    elements.filter(({ attributes }) => attributes.has('data-vf-dialog-root')).length,
+    1,
+    'one dialog styling root',
+  );
   assertSsrAttributes(
     root,
     {
