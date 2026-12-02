@@ -80,6 +80,7 @@ async function collectBrowserSpecs(directory, include = (target) => /\.spec\.mjs
 }
 
 const legacyAxePatterns = [
+  /['"]@axe-core\/playwright['"]/,
   /axeCore\.source/,
   /(?:globalThis|window)\.axe(?:\.|\b)/,
   /page\.addScriptTag\(\{\s*content:\s*axeCore/,
@@ -105,7 +106,7 @@ for (const file of [
   if (legacyAxePatterns.some((pattern) => pattern.test(source))) legacyAxeFiles.push(file.split(path.sep).join('/'));
 }
 if (legacyAxeFiles.length) {
-  throw new Error(`legacy raw axe injection remains in browser evidence:\n${legacyAxeFiles.map((file) => `- ${file}`).join('\n')}\nUse @axe-core/playwright through browser-owned test code instead.`);
+  throw new Error(`noncanonical direct axe usage remains in browser evidence:\n${legacyAxeFiles.map((file) => `- ${file}`).join('\n')}\nUse expectNoAxeViolations from tooling/testing/accessibility.mjs instead.`);
 }
 
 const discovery = assertProductPreparation();
