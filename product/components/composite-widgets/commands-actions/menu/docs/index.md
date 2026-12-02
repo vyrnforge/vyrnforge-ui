@@ -1,0 +1,15 @@
+# Menu
+
+Expose a compact set of commands from a trigger. Use navigation links for destinations, Tabs for local panel selection and a list of ordinary buttons when all actions should remain visible.
+
+## Anatomy and behavior
+
+A menu button opens a named command menu. Menu items are commands; a separator groups related commands without introducing another focus target. Nested menus provide a subordinate set of commands. The browser owns popover stacking and light dismissal; preferred anchor placement is subject to collision fallback.
+
+## Usage and accessibility
+
+Keyboard activation opens a menu and focuses an item. Arrow Up and Down, Home and End, and typeahead move among items in the managed adapters. Disabled commands remain focusable but cannot activate. Escape closes the menu, Tab exits it, and activation restores trigger focus where appropriate. Provide meaningful command names; never put additional interactive controls inside a menu item. The application owns command execution, permissions and confirmation.
+
+## Native Web
+
+The public CSS provides the menu presentation for authored markup and native popovers. CSS and native popover alone do not implement the full managed ARIA menu keyboard contract. Use ordinary native buttons or a disclosure for a simpler script-free action list; use a managed adapter or supply and validate the required menu behavior.

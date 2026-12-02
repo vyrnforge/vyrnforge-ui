@@ -49,6 +49,9 @@ import { homeIcon } from '@vyrnforge/icons/home';
 import { folderIcon } from '@vyrnforge/icons/folder';
 import { settingsIcon } from '@vyrnforge/icons/settings';
 import { Text } from '@vyrnforge/react/text';
+import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
+import { MenuRoot, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from '@vyrnforge/react/menu';
+import { PaginationRoot, PaginationItem, PaginationPrevious, PaginationNext } from '@vyrnforge/react/pagination';
 import { jsxText } from './playground-config.mjs';
 
 const text = (key, label, value) => ({ kind: 'text', key, label, default: value });
@@ -1485,5 +1488,157 @@ export const sideNavPlayground = {
     return snippet(imports, markup('SideNav', ['aria-label="Workspace"', attribute('variant', config.variant, 'subtle'),
       attribute('size', config.size, 'md'), attribute('layout', config.layout, 'standard'), config.layout === 'bottom' ? '' : attribute('orientation', config.orientation, 'vertical'), flag('collapsed', config.layout !== 'bottom' && config.collapsed)],
       markup('SideNavList', [], items)));
+  },
+};
+
+const accountTabs = [['overview', 'Overview'], ['billing', 'Billing'], ['security', 'Security']];
+function TabsPreview({ config, update, report }) {
+  return h(TabsRoot, { value: config.selected, orientation: config.orientation, activation: config.activation, dir: config.direction,
+    onValueChange: value => { report?.('onValueChange', { value }); update('selected', value); } },
+    h(TabsList, { 'aria-label': 'Account sections', style: { flexWrap: 'wrap' } },
+      ...accountTabs.map(([value, name]) => h(TabsTab, { key: value, value, disabled: value === 'billing' && config.disabledBilling }, name))),
+    ...accountTabs.map(([value, name]) => h(TabsPanel, { key: value, value }, name + ' settings')));
+}
+export const tabsPlayground = {
+  studio: true,
+  sections: [{ label: 'Behavior', keys: ['orientation', 'activation', 'direction'] }, { label: 'Selection', keys: ['selected', 'disabledBilling', 'controlled'] }],
+  presets: [{ label: 'Manual activation', values: { activation: 'manual' } }, { label: 'Vertical tabs', values: { orientation: 'vertical' } },
+    { label: 'Disabled tab', values: { disabledBilling: true } }, { label: 'RTL tabs', values: { direction: 'rtl' } },
+    { label: 'Controlled selection', values: { controlled: true } }],
+  fields: [choice('orientation', 'Orientation', 'horizontal', ['horizontal', 'vertical']),
+    choice('activation', 'Activation', 'automatic', ['automatic', 'manual']),
+    choice('direction', 'Direction', 'ltr', ['ltr', 'rtl']),
+    choice('selected', 'Selected tab', 'overview', ['overview', 'billing', 'security']),
+    { ...bool('disabledBilling', 'Disable Billing'), available: c => c.selected !== 'billing', hideWhenUnavailable: true },
+    bool('controlled', 'Controlled usage source')],
+  Preview: TabsPreview,
+  source(config) {
+    const imports = [importLine('TabsRoot, TabsList, TabsTab, TabsPanel', 'tabs')];
+    const setup = config.controlled ? ['const [value, setValue] = useState(' + JSON.stringify(config.selected) + ');'] : [];
+    if (config.controlled) imports.push("import { useState } from 'react';");
+    const list = markup('TabsList', ['aria-label="Account sections"', 'style={{ flexWrap: "wrap" }}'], accountTabs.map(([value, name]) =>
+      markup('TabsTab', ['value="' + value + '"', flag('disabled', value === 'billing' && config.disabledBilling)], name)).join('\n'));
+    const panels = accountTabs.map(([value, name]) => markup('TabsPanel', ['value="' + value + '"'], name + ' settings'));
+    return snippet(imports, markup('TabsRoot', [config.controlled ? 'value={value}' : 'defaultValue="' + config.selected + '"',
+      config.controlled ? 'onValueChange={setValue}' : '', attribute('orientation', config.orientation, 'horizontal'),
+      attribute('activation', config.activation, 'automatic'), attribute('dir', config.direction, 'ltr')], [list, ...panels].join('\n')), { setup });
+  },
+};
+
+const menuPlacements = ['bottom-start', 'bottom-end', 'top-start', 'top-end', 'left-start', 'right-start', 'top', 'bottom', 'left', 'right', 'left-end', 'right-end'];
+const menuActionItems = [['edit', 'Edit'], ['duplicate', 'Duplicate'], ['archive', 'Archive']];
+function MenuPreview({ config, update, report }) {
+  const [lastAction, setLastAction] = useState('');
+  const name = label(config, 'Actions');
+  const select = action => { setLastAction(action); report?.('onSelect', { action }); };
+  const item = ([value, title]) => h(MenuItem, { key: value, disabled: value === 'archive' && config.disabledArchive, onSelect: () => select(value) }, title);
+  return h(Flow, { gap: 'sm', align: 'center' },
+    h(MenuRoot, { placement: config.placement, open: config.open,
+      onOpenChange: open => { report?.('onOpenChange', { open }); update('open', open); } },
+      h(MenuTrigger, { disabled: config.disabledTrigger }, name),
+      h(MenuContent, { 'aria-label': name },
+        ...menuActionItems.slice(0, 2).map(item),
+        config.submenu ? h(MenuRoot, { placement: 'right-start' },
+          h(MenuTrigger, null, 'Export'),
+          h(MenuContent, { 'aria-label': 'Export options' },
+            h(MenuItem, { onSelect: () => select('csv') }, 'CSV'),
+            h(MenuItem, { onSelect: () => select('pdf') }, 'PDF'))) : null,
+        config.separator ? h(MenuSeparator) : null, item(menuActionItems[2]))),
+    h(Text, { role: 'status', variant: 'body-sm' }, lastAction ? 'Selected action: ' + lastAction : 'Choose an action. No external action is executed.'));
+}
+export const menuPlayground = {
+  studio: true,
+  sections: [{ label: 'Presentation', keys: ['label', 'placement', 'separator', 'submenu'] },
+    { label: 'State', keys: ['open', 'disabledTrigger', 'disabledArchive', 'controlled'] }],
+  presets: [{ label: 'Nested submenu', values: { submenu: true } }, { label: 'Disabled action', values: { disabledArchive: true } },
+    { label: 'Top placement', values: { placement: 'top-start' } }, { label: 'Controlled open', values: { controlled: true } }],
+  fields: [text('label', 'Trigger label', 'Actions'), choice('placement', 'Preferred placement', 'bottom-start', menuPlacements),
+    { ...bool('separator', 'Separator'), default: true }, bool('submenu', 'Nested submenu'),
+    { ...bool('open', 'Open'), available: c => !c.disabledTrigger, hideWhenUnavailable: true },
+    bool('disabledTrigger', 'Disable trigger'), bool('disabledArchive', 'Disable Archive'), bool('controlled', 'Controlled usage source')],
+  Preview: MenuPreview,
+  source(config) {
+    const name = label(config, 'Actions');
+    const imports = [importLine('MenuRoot, MenuTrigger, MenuContent, MenuItem' + (config.separator ? ', MenuSeparator' : ''), 'menu')];
+    const setup = config.controlled ? ['const [open, setOpen] = useState(' + config.open + ');'] : [];
+    if (config.controlled) imports.push("import { useState } from 'react';");
+    const item = ([value, title]) => markup('MenuItem', [flag('disabled', value === 'archive' && config.disabledArchive),
+      'onSelect={() => onAction("' + value + '")}'], title);
+    const nested = config.submenu ? markup('MenuRoot', ['placement="right-start"'], [
+      markup('MenuTrigger', [], 'Export'), markup('MenuContent', ['aria-label="Export options"'], [item(['csv', 'CSV']), item(['pdf', 'PDF'])].join('\n'))].join('\n')) : '';
+    const items = [...menuActionItems.slice(0, 2).map(item), nested, config.separator ? markup('MenuSeparator', []) : '', item(menuActionItems[2])].filter(Boolean);
+    const jsx = markup('MenuRoot', [attribute('placement', config.placement, 'bottom-start'),
+      config.controlled ? 'open={open}' : flag('defaultOpen', config.open), config.controlled ? 'onOpenChange={setOpen}' : ''],
+      [markup('MenuTrigger', [flag('disabled', config.disabledTrigger)], content(name)),
+        markup('MenuContent', ['aria-label=' + quoted(name)], items.join('\n'))].join('\n'));
+    return snippet(imports, jsx, { setup, signature: '{ onAction }: { onAction: (action: string) => void }' });
+  },
+};
+
+// Docs-only authored destination policy; the public component remains a native link primitive.
+function paginationDestinations(config) {
+  const total = Number(config.total), current = Math.min(total, Math.max(1, Math.trunc(Number(config.page))));
+  const radius = Number(config.neighbors);
+  const entries = [];
+  const edge = (part, label, page) => {
+    if (page >= 1 && page <= total) entries.push({ part, label, page, key: label });
+    else if (config.boundaries === 'static') entries.push({ part, label, key: label });
+  };
+  if (config.firstLast) edge('item', 'First', current === 1 ? 0 : 1);
+  edge('previous', 'Previous', current - 1);
+  const visible = Array.from({ length: total }, (_, i) => i + 1).filter(page =>
+    !config.windowed || page === 1 || page === total || Math.abs(page - current) <= radius);
+  for (const [i, page] of visible.entries()) {
+    if (i && page - visible[i - 1] > 1) entries.push({ part: 'ellipsis', key: 'gap-' + page });
+    entries.push({ part: 'item', key: 'page-' + page, label: String(page), page, current: page === current, numbered: true });
+  }
+  edge('next', 'Next', current + 1);
+  if (config.firstLast) edge('item', 'Last', current === total ? total + 1 : total);
+  return entries;
+}
+const paginationParts = { item: PaginationItem, previous: PaginationPrevious, next: PaginationNext };
+const paginationNames = { item: 'PaginationItem', previous: 'PaginationPrevious', next: 'PaginationNext' };
+function PaginationPreview({ config, update }) {
+  const currentRef = useRef(null);
+  const restore = useRef(false);
+  const entries = paginationDestinations(config);
+  useEffect(() => {
+    if (restore.current) { restore.current = false; currentRef.current?.focus(); }
+  }, [config.page]);
+  return h(Flow, { gap: 'sm', style: { minInlineSize: 0, inlineSize: '100%' } },
+    h(PaginationRoot, { 'aria-label': 'Result pages' }, ...entries.map(entry =>
+      entry.part === 'ellipsis' ? h('span', { key: entry.key, 'data-vf-pagination-ellipsis': '' }, '…') :
+        h(paginationParts[entry.part], { key: entry.key, href: entry.page ? '?page=' + entry.page : undefined,
+          ...(entry.numbered ? { current: entry.current, 'aria-label': 'Page ' + entry.page } : {}),
+          ref: entry.current ? currentRef : undefined,
+          onClick: entry.page ? event => {
+            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            restore.current = event.currentTarget === document.activeElement && !entry.numbered &&
+              (entry.page === 1 || entry.page === Number(config.total));
+            update('page', entry.page);
+          } : undefined }, entry.label))),
+    h(Text, { role: 'status', variant: 'body-sm' }, 'Showing result page ' + Math.min(Number(config.total), Math.max(1, Math.trunc(Number(config.page)))) + ' of ' + config.total + '.'));
+}
+export const paginationPlayground = {
+  studio: true,
+  sections: [{ label: 'Destinations', keys: ['total', 'page', 'windowed', 'neighbors'] }, { label: 'Controls', keys: ['firstLast', 'boundaries'] }],
+  presets: [{ label: 'First page', values: { page: 1 } }, { label: 'Last page', values: { page: 10 } },
+    { label: 'Long result set', values: { total: '20', page: 10 } }, { label: 'All pages', values: { total: '5', windowed: false } },
+    { label: 'Omit boundaries', values: { page: 1, boundaries: 'omit' } }],
+  fields: [choice('total', 'Total pages', '10', ['5', '10', '20']),
+    { kind: 'number', key: 'page', label: 'Current page', default: 2, min: 1, max: 20, step: 1 },
+    { ...bool('windowed', 'Window page numbers'), default: true },
+    { ...choice('neighbors', 'Neighbors', '1', ['1', '2']), available: c => c.windowed, hideWhenUnavailable: true },
+    { ...bool('firstLast', 'First and last links'), default: true },
+    choice('boundaries', 'Unavailable controls', 'static', ['static', 'omit'])],
+  Preview: PaginationPreview,
+  source(config) {
+    const entries = paginationDestinations(config);
+    const parts = [...new Set(entries.filter(entry => entry.part !== 'ellipsis').map(entry => paginationNames[entry.part]))];
+    const items = entries.map(entry => entry.part === 'ellipsis' ? '<span data-vf-pagination-ellipsis>…</span>' :
+      markup(paginationNames[entry.part], [entry.page ? 'href="?page=' + entry.page + '"' : '',
+        entry.numbered ? 'aria-label="Page ' + entry.page + '"' : '', flag('current', entry.current)], entry.label));
+    return snippet([importLine(['PaginationRoot', ...parts].join(', '), 'pagination')], markup('PaginationRoot', ['aria-label="Result pages"'], items.join('\n')));
   },
 };
