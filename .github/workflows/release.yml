@@ -3,6 +3,7 @@ name: Release Readiness
 on:
   workflow_dispatch:
   push:
+    branches: [qa/shared-broad-release-probe]
     tags:
       - 'v*'
 
@@ -10,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-readiness-${{ github.ref }}
+  group: release-readiness-probe-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
