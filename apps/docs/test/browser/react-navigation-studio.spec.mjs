@@ -132,6 +132,13 @@ test('React Pagination Studio uses one inline editor for any destination and ada
   await page.keyboard.press('Enter');
   await expect(input).toBeFocused();
   await expect(input).toHaveValue('50');
+  await expect(input).toHaveAttribute('type', 'number');
+  await expect(input).toHaveAttribute('min', '1');
+  await expect(input).toHaveAttribute('max', '120');
+  await expect(input).toHaveAttribute('step', '1');
+  await expect(input).toHaveAttribute('enterkeyhint', 'go');
+  await expect(nav.getByRole('button', { name: 'Go', exact: true })).toHaveCount(0);
+  await expect(input).toHaveAccessibleDescription('Press Enter to jump');
   await expect(selected).toHaveCount(0);
   await expect(nav.getByRole('dialog')).toHaveCount(0);
   await expect(nav.getByRole('link', { name: 'Previous', exact: true })).toBeVisible();
@@ -143,9 +150,9 @@ test('React Pagination Studio uses one inline editor for any destination and ada
   }
   await expect(status).toHaveText('Page 50 of 120');
   await preview.screenshot({ path: testInfo.outputPath('react-pagination-inline-editor.png'), animations: 'disabled' });
-  for (const invalid of ['0', '121', '10.5', '']) {
+  for (const invalid of ['0', '121', '10.5', '1e2', '-1', '']) {
     await input.fill(invalid);
-    await nav.getByRole('button', { name: 'Go', exact: true }).click();
+    await input.press('Enter');
     await expect(input).toHaveAttribute('aria-invalid', 'true');
     await expect(nav.getByRole('alert')).toHaveText('Enter a whole page number from 1 to 120.');
     await expect(status).toHaveText('Page 50 of 120');
@@ -161,7 +168,7 @@ test('React Pagination Studio uses one inline editor for any destination and ada
   await expect(selected).toBeFocused();
   await after.click();
   await input.fill('25');
-  await nav.getByRole('button', { name: 'Go', exact: true }).click();
+  await input.press('Enter');
   await expect(selected).toHaveAccessibleName('Page 25');
   await after.click();
   await nav.getByRole('button', { name: 'Cancel page jump' }).click();
@@ -183,6 +190,11 @@ test('React Pagination Studio uses one inline editor for any destination and ada
   expect(await nav.getByRole('link').count()).toBeLessThanOrEqual(12);
   const lastDestination = await nav.getByRole('link', { name: 'Page 10000', exact: true }).getAttribute('href');
   await after.click();
+  await expect(input).toHaveAttribute('max', '10000');
+  await input.fill('10001');
+  await input.press('Enter');
+  await expect(nav.getByRole('alert')).toHaveText('Enter a whole page number from 1 to 10000.');
+  await expect(status).toHaveText('Page 5000 of 10000');
   await input.fill('9999');
   await input.press('Enter');
   await nav.getByRole('link', { name: 'Next', exact: true }).focus();
@@ -196,6 +208,7 @@ test('React Pagination Studio uses one inline editor for any destination and ada
   await expect(input).toBeVisible();
   await expect(nav.getByRole('button', { name: 'Go', exact: true })).toHaveCount(0);
   await input.fill('85');
+  await expect(nav.getByRole('button', { name: 'Go', exact: true })).toHaveCount(0);
   await input.press('Enter');
   await expect(status).toHaveText('Page 85 of 120');
   await expect(input).toBeFocused();
