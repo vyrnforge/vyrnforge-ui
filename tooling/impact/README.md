@@ -29,7 +29,7 @@ shared styles, relevant test infrastructure, and unknown/global paths select
 `componentsRequired`; `apps/docs/**`, `documentation/**`,
 `tooling/docs/**`, and owner-local component `docs/**` or `examples/**`
 do not select component unit/lint/browser evidence by themselves. Pages
-validation still runs docs lint/test/build and its own browser evidence;
+validation runs docs lint/test/build in one Nx task graph and its own browser evidence;
 builds of its real package dependencies remain allowed prerequisites.
 
 Common repository structure and workflow checks remain on every PR/Main change. Targeted changes run one selected tooling evidence scope; repository-wide changes execute the complete non-Pages Nx target graph (including the full repository-tooling project) instead of an affected-only command. Composite-widget formatting follows its owner, including owner-local documentation changes; ESLint is executed through the existing Nx targets. Component and documentation evidence can both
@@ -43,7 +43,11 @@ Targeted CI serializes component-aware browser scopes for the selected port lane
 
 When `VF_COMPONENTS` is unset, browser execution remains broad. Scheduled/release validation intentionally uses that behavior.
 
-The two repository-private native-control browser registration modules (spec registration and fixture preparation) are eligible for the same lint-plus-browser path as isolated browser specs. Their direct source references must resolve to discovered component browser owners and the expected registration boundary. Missing, unexpected or failed discovery retains broad validation. This is a bounded static registration convention, not a general import graph: SSR, shared contracts, adapters and unknown support paths remain conservative. Mixed runtime or configuration changes retain their independent validation.
+The two repository-private native-control browser registration modules (spec registration and fixture preparation) are eligible for the same lint-plus-browser path as isolated browser specs. Their direct source references must resolve to discovered component browser owners and the expected registration boundary. Missing, unexpected or failed discovery retains broad validation. This is a bounded static registration convention, not a general import graph: shared contracts, adapters and unknown support paths remain conservative unless a separately proven evidence-only selection applies. Mixed runtime or configuration changes retain their independent validation.
+
+## Isolated owner-local SSR contracts
+
+Existing `test/ssr/<owner>-ssr-contract.mjs` modules qualify for explicit package selection only if all direct literal references match the graph-declared SSR witness files. A change set may also include existing graph-declared SSR test files. Missing, deleted, mixed, indirect or unexpected references retain conservative selection. The CI executor runs the selected package projects plus product conformance with Nx task-cache reuse disabled. This is not a generic import-graph analysis, and local affected execution does not claim the same specialized guarantee. Broad recovery, scheduled and release modes remain broad.
 
 ## Package scopes
 
