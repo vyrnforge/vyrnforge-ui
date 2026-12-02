@@ -23,7 +23,6 @@
     "lint": "nx run-many -t lint",
     "typecheck": "nx run-many -t typecheck",
     "test": "nx run-many -t test",
-    "test:unit": "nx run-many -t test",
     "test:browser": "playwright test --project=chromium",
     "test:browser:cross": "playwright test",
     "test:browser:all-ports": "node tooling/testing/run-browser-matrix.mjs",

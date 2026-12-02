@@ -3,7 +3,7 @@ import path from 'node:path';
 import { assertProductPreparation } from '../testing/discover-product-units.mjs';
 import { loadBrowserFixtureModule, validateBrowserFixtureModule } from '../testing/browser-fixtures.mjs';
 import { createSemanticImpact } from '../impact/plan.mjs';
-import { frameworkPortNames } from '../package-model.mjs';
+import { frameworkPortNames, publicPackageNames } from '../package-model.mjs';
 import { impactProductView } from '../product/product-graph-view.mjs';
 import { componentForOwnedPath, componentPorts } from '../impact/helpers.mjs';
 import { browserSpecPort } from '../testing/browser-spec-scope.mjs';
@@ -16,6 +16,21 @@ for (const owner of ['product', 'impact', 'validation', 'release']) {
   const entries = await readdir(path.join('tooling', owner), { withFileTypes: true });
   if (!entries.some((entry) => entry.isFile() && entry.name.endsWith('.test.mjs'))) {
     throw new Error(`repository-tooling tests missing for ${owner}; full check must not silently omit this verification owner`);
+  }
+}
+// A package test target is a declaration of actual package-owned executable evidence.
+// Pure capability tests and browser evidence belong to their respective owners.
+for (const name of publicPackageNames) {
+  const project = JSON.parse(await readFile(`packages/${name}/project.json`, 'utf8'));
+  const entries = await readdir(`packages/${name}/test`, { recursive: true, withFileTypes: true })
+    .catch((error) => { if (error.code === 'ENOENT') return []; throw error; });
+  const hasTests = entries.some((entry) => entry.isFile() && entry.name.endsWith('.test.mjs'));
+  const testTarget = project.targets?.test;
+  if (Boolean(testTarget) !== hasTests) {
+    throw new Error(`Package ${name} must declare a test target exactly when it owns executable Vitest tests`);
+  }
+  if (testTarget && testTarget.options?.command !== `pnpm exec vitest run --project ${name}`) {
+    throw new Error(`Package ${name} must run its nonempty Vitest project without bypasses`);
   }
 }
 const toolingProject = JSON.parse(await readFile('tooling/project.json', 'utf8'));

@@ -1,7 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 import { publicPackageNames, publicPackageModel } from './tooling/package-model.mjs';
 
-const packageProjects = publicPackageNames.map((name) => ({
+const packageProjects = publicPackageNames.filter((name) => {
+  const project = JSON.parse(readFileSync(new URL(`./packages/${name}/project.json`, import.meta.url), 'utf8'));
+  return Boolean(project.targets?.test);
+}).map((name) => ({
   test: {
     name,
     environment: 'node',

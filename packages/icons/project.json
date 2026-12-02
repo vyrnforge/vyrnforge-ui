@@ -22,7 +22,7 @@
     "test": {
       "executor": "nx:run-commands",
       "dependsOn": ["build"],
-      "options": { "command": "pnpm exec vitest run --project icons --passWithNoTests" }
+      "options": { "command": "pnpm exec vitest run --project icons" }
     }
   }
 }
