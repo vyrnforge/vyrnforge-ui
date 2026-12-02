@@ -1,0 +1,43 @@
+name: QA Impact Snapshot Benchmark
+on:
+  push:
+    branches: [qa/impact-snapshot-benchmark]
+permissions:
+  contents: read
+concurrency:
+  group: qa-impact-snapshot-benchmark
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/validation-dependencies
+      - name: Compare identical classifier workload on one runner
+        shell: bash
+        env:
+          BEFORE: d6ed5388cf1eba11ab6dc6edd65b1e41a9fae52f
+          AFTER: 86f2a83c9e1b754a6c3f01b6db892d2e5f07f361
+        run: |
+          set -euo pipefail
+          git diff --exit-code "$BEFORE" "$AFTER" -- pnpm-lock.yaml package.json .node-version
+          run_case() {
+            local label="$1" revision="$2" phase="$3"
+            git checkout --detach "$revision"
+            echo "BENCHMARK $phase $label $revision"
+            /usr/bin/time -f "BENCHMARK elapsed=$label $phase %e seconds" pnpm exec vitest run --project repository-tooling tooling/impact/plan.test.mjs
+          }
+          run_case before "$BEFORE" warmup
+          run_case after "$AFTER" warmup
+          for trial in 1 2 3; do
+            if [ "$((trial % 2))" -eq 1 ]; then
+              run_case before "$BEFORE" "$trial"
+              run_case after "$AFTER" "$trial"
+            else
+              run_case after "$AFTER" "$trial"
+              run_case before "$BEFORE" "$trial"
+            fi
+          done
