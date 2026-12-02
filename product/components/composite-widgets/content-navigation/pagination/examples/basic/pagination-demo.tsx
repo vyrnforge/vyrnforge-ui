@@ -16,13 +16,13 @@ export interface PaginationOptions {
 }
 
 export const paginationDefaults: PaginationOptions = {
-  "total": 120,
-  "page": 50,
-  "windowed": true,
-  "neighbors": "2",
-  "firstLast": false,
-  "boundaries": "static",
-  "jump": true
+  total: 120,
+  page: 50,
+  windowed: true,
+  neighbors: '2',
+  firstLast: false,
+  boundaries: 'static',
+  jump: true,
 };
 
 // Application-owned window policy. Even a million pages require only the
@@ -83,7 +83,14 @@ export function PaginationDemo({
 
   function navigate(next: number, disappears = false) {
     return (event: MouseEvent<HTMLAnchorElement>) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
         return;
       event.preventDefault();
       select(next, disappears && event.currentTarget === event.currentTarget.ownerDocument.activeElement);
@@ -102,7 +109,11 @@ export function PaginationDemo({
     select(value, true);
   }
 
-  const edge = (Part: typeof PaginationItem | typeof PaginationPrevious | typeof PaginationNext, label: string, next: number) => {
+  const edge = (
+    Part: typeof PaginationItem | typeof PaginationPrevious | typeof PaginationNext,
+    label: string,
+    next: number,
+  ) => {
     const available = next >= 1 && next <= total;
     if (!available && boundaries === 'omit') return null;
     return (
@@ -166,7 +177,13 @@ export function PaginationDemo({
               Go
             </Button>
           </Flow>
-          <Text as="p" id={id + '-range'} variant="body-sm" tone={error ? 'danger' : 'secondary'} role={error ? 'alert' : undefined}>
+          <Text
+            as="p"
+            id={id + '-range'}
+            variant="body-sm"
+            tone={error ? 'danger' : 'secondary'}
+            role={error ? 'alert' : undefined}
+          >
             {error ? 'Enter a whole page number from 1 to ' + total + '.' : 'Choose any page from 1 to ' + total + '.'}
           </Text>
         </Flow>
@@ -192,7 +209,11 @@ function PageDestination({
 }) {
   return (
     <>
-      {gap && <span data-vf-pagination-ellipsis aria-hidden="true">…</span>}
+      {gap && (
+        <span data-vf-pagination-ellipsis aria-hidden="true">
+          …
+        </span>
+      )}
       <PaginationItem ref={currentRef} href={href} aria-label={'Page ' + number} current={current} onClick={onClick}>
         {number}
       </PaginationItem>
@@ -202,7 +223,13 @@ function PageDestination({
 
 // Consumer example: state is local here; a real application owns result
 // loading, URL synchronization, history and localized labels.
-export function Example({ initial = paginationDefaults, landmark }: { initial?: PaginationOptions; landmark?: string }) {
+export function Example({
+  initial = paginationDefaults,
+  landmark,
+}: {
+  initial?: PaginationOptions;
+  landmark?: string;
+}) {
   const [page, setPage] = useState(initial.page);
   return <PaginationDemo options={{ ...initial, page }} onPageChange={setPage} landmark={landmark} />;
 }
