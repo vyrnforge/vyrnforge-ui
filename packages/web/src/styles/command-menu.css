@@ -7,6 +7,11 @@
     border: 1px solid var(--vf-color-border);
     border-radius: var(--vf-radius-surface);
     background: var(--vf-color-surface);
+    color: var(--vf-color-text);
+    font-family: var(--vf-control-font-family);
+    font-size: var(--vf-control-font-size);
+    line-height: 1.4;
+    box-sizing: border-box;
     box-shadow: var(--vf-shadow-md);
   }
 
@@ -83,6 +88,8 @@
 
   :where([data-vf-menu-item], [data-vf-context-menu-item]) {
     display: flex;
+    box-sizing: border-box;
+    min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
     inline-size: 100%;
     align-items: center;
     gap: var(--vf-space-sm);
@@ -92,6 +99,48 @@
     background: transparent;
     color: inherit;
     text-align: start;
+    font: inherit;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  :where([data-vf-menu-item], [data-vf-context-menu-item])[aria-disabled='true'] {
+    color: var(--vf-color-text-muted);
+    cursor: not-allowed;
+  }
+  :where([data-vf-menu-item], [data-vf-context-menu-item])[data-vf-menu-tone='danger']:not([aria-disabled='true']) {
+    color: var(--vf-color-danger-foreground);
+  }
+  :where([data-vf-menu-leading], [data-vf-menu-trailing]) {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+  }
+  :where([data-vf-menu-label]) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  :where([data-vf-menu-description], [data-vf-menu-trailing]) {
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-font-size-sm);
+  }
+  :where([data-vf-menu-item][aria-haspopup='menu'])::after {
+    content: '';
+    flex: none;
+    inline-size: 0.45em;
+    block-size: 0.45em;
+    border-block-start: 1.5px solid currentColor;
+    border-inline-end: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    margin-inline-start: auto;
+  }
+  :where([data-vf-menu-item][aria-haspopup='menu']:dir(rtl))::after {
+    transform: rotate(-45deg);
+  }
+  :where([data-vf-menu-item][aria-expanded='true']) {
+    background: var(--vf-color-surface-hover);
   }
 
   :where([data-vf-menu-item], [data-vf-context-menu-item]):hover,

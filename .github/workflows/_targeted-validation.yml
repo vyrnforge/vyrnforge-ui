@@ -242,11 +242,11 @@ jobs:
           path: test-results/docs-playwright-results/**/graphics-*.png
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
-      - name: Upload validated documentation for promotion
+      - name: Upload validated documentation for promotion (attempt-scoped)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: inputs.upload_docs_artifact && needs.plan.outputs.docs_deploy_required == 'true'
         with:
-          name: vyrnforge-docs-next-${{ inputs.head_sha }}
+          name: vyrnforge-docs-next-${{ inputs.head_sha }}-attempt-${{ github.run_attempt }}
           path: dist/docs
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}

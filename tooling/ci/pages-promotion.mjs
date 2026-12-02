@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 const validSha = (sha) => /^[a-f0-9]{40}$/.test(sha ?? '');
 const validId = (id) => /^\d+$/.test(String(id ?? ''));
 const artifactName = (sha) => 'vyrnforge-docs-next-' + sha;
+const legacyUploadStep = 'Upload validated documentation for promotion';
+const attemptUploadStep = 'Upload validated documentation for promotion (attempt-scoped)';
 
 export function requireMainRun(run, expectedHeadSha) {
   if (!validId(run.id) || !validSha(expectedHeadSha) ||
@@ -17,28 +19,46 @@ export function requireMainRun(run, expectedHeadSha) {
 }
 
 async function exactArtifact(get, run) {
-  const result = await get('/actions/runs/' + run.id + '/artifacts?per_page=100');
-  if (!Array.isArray(result.artifacts) || result.total_count > result.artifacts.length) {
-    throw new Error('Incomplete artifact inventory for Main Validation ' + run.id);
-  }
-  const matches = result.artifacts.filter((artifact) => artifact.name === artifactName(run.head_sha));
-  if (matches.length > 1) throw new Error('Ambiguous validated docs artifact');
-  const artifact = matches[0];
-  if (artifact && (artifact.expired || !validId(artifact.id))) {
-    throw new Error('Latest validated docs artifact expired or invalid: ' + run.id);
-  }
-  if (artifact) return artifact;
-  // Absence alone is ambiguous: retention or deletion may have removed a
-  // newer artifact. Only actual skipped upload evidence permits fallback.
+  // Resolve the actual latest Pages job before looking at artifacts. A partial
+  // rerun can retain a successful Pages job from an earlier workflow attempt.
   const jobs = await get('/actions/runs/' + run.id + '/jobs?filter=latest&per_page=100');
   if (!Array.isArray(jobs.jobs) || jobs.total_count > jobs.jobs.length) throw new Error('Incomplete Main job inventory');
   const pages = jobs.jobs.filter((job) => job.name === 'targeted-validation / pages');
   if (pages.length !== 1) throw new Error('Cannot establish documentation selection for Main ' + run.id);
   const [page] = pages;
   if (page.conclusion === 'skipped') return null;
-  const upload = page.steps?.filter((step) => step.name === 'Upload validated documentation for promotion');
-  if (page.conclusion === 'success' && upload?.length === 1 && upload[0].conclusion === 'skipped') return null;
-  throw new Error('Missing expected validated docs artifact or unproven skip: ' + run.id);
+  const upload = page.steps?.filter((step) => [legacyUploadStep, attemptUploadStep].includes(step.name));
+  if (page.conclusion !== 'success' || upload?.length !== 1) {
+    throw new Error('Missing expected validated docs artifact or unproven skip: ' + run.id);
+  }
+  if (upload[0].conclusion === 'skipped') return null;
+  if (upload[0].conclusion !== 'success') {
+    throw new Error('Missing expected validated docs artifact or unproven skip: ' + run.id);
+  }
+  const attempt = page.run_attempt;
+  if (!Number.isSafeInteger(attempt) || attempt < 1 ||
+      !Number.isSafeInteger(run.run_attempt) || attempt > run.run_attempt) {
+    throw new Error('Cannot establish validated docs producer attempt: ' + run.id);
+  }
+  // Older workflow revisions cannot identify a re-executed producer's
+  // artifact by attempt. Require a fresh Main run rather than guessing.
+  const scoped = upload[0].name === attemptUploadStep;
+  if (!scoped && attempt !== 1) {
+    throw new Error('Legacy docs upload was rerun; fresh Main Validation required: ' + run.id);
+  }
+  const expectedName = artifactName(run.head_sha) + (scoped ? '-attempt-' + attempt : '');
+  const result = await get('/actions/runs/' + run.id + '/artifacts?per_page=100');
+  if (!Array.isArray(result.artifacts) || result.total_count > result.artifacts.length) {
+    throw new Error('Incomplete artifact inventory for Main Validation ' + run.id);
+  }
+  const matches = result.artifacts.filter((artifact) => artifact.name === expectedName);
+  if (matches.length > 1) throw new Error('Ambiguous validated docs artifact');
+  const artifact = matches[0];
+  if (!artifact) throw new Error('Missing expected validated docs artifact or unproven skip: ' + run.id);
+  if (artifact.expired || !validId(artifact.id)) {
+    throw new Error('Latest validated docs artifact expired or invalid: ' + run.id);
+  }
+  return artifact;
 }
 
 export async function resolvePromotion(get, { runId, expectedHeadSha, manual = false, probe = false }) {

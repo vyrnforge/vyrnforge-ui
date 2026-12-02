@@ -4,7 +4,7 @@ import { resolvePromotion } from './pages-promotion.mjs';
 const sha = (letter) => letter.repeat(40);
 const [old, latest, testOnly, divergent] = ['a', 'b', 'c', 'd'].map(sha);
 const run = (id, head_sha) => ({
-  id, run_number: id, head_sha, path: '.github/workflows/main.yml',
+  id, run_number: id, run_attempt: 1, head_sha, path: '.github/workflows/main.yml',
   head_branch: 'main', event: 'push', status: 'completed', conclusion: 'success',
 });
 const original = run(1, old);
@@ -12,13 +12,13 @@ const newer = run(2, latest);
 const tests = run(3, testOnly);
 const artifact = (r) => ({ id: r.id + 100, name: 'vyrnforge-docs-next-' + r.head_sha, expired: false });
 
-function fixture({ history = [tests, newer, original], artifacts = { 1: [artifact(original)], 2: [artifact(newer)], 3: [] }, trigger = original, skipped = [3] } = {}) {
+function fixture({ history = [tests, newer, original], artifacts = { 1: [artifact(original)], 2: [artifact(newer)], 3: [] }, trigger = original, skipped = [3], producerAttempts = {}, scoped = [], failed = [] } = {}) {
   return async (path) => {
     if (path === '/actions/runs/1') return trigger;
     if (path === '/git/ref/heads/main') return { object: { sha: testOnly } };
     if (path.startsWith('/actions/workflows/main.yml/runs?')) return { workflow_runs: history };
     const jobMatch = /^\/actions\/runs\/(\d+)\/jobs\?/.exec(path);
-    if (jobMatch) return { total_count: 1, jobs: [{ name: 'targeted-validation / pages', conclusion: 'success', steps: [{ name: 'Upload validated documentation for promotion', conclusion: skipped.includes(Number(jobMatch[1])) ? 'skipped' : 'success' }] }] };
+    if (jobMatch) return { total_count: 1, jobs: [{ name: 'targeted-validation / pages', conclusion: failed.includes(Number(jobMatch[1])) ? 'failure' : 'success', run_attempt: producerAttempts[Number(jobMatch[1])] ?? 1, steps: [{ name: scoped.includes(Number(jobMatch[1])) ? 'Upload validated documentation for promotion (attempt-scoped)' : 'Upload validated documentation for promotion', conclusion: skipped.includes(Number(jobMatch[1])) ? 'skipped' : 'success' }] }] };
     const match = /^\/actions\/runs\/(\d+)\/artifacts\?/.exec(path);
     if (match) return { artifacts: artifacts[match[1]] ?? [], total_count: (artifacts[match[1]] ?? []).length };
     const comparison = /^\/compare\/([a-f0-9]{40})\.\.\.([a-f0-9]{40})$/.exec(path);
@@ -33,7 +33,9 @@ function fixture({ history = [tests, newer, original], artifacts = { 1: [artifac
 }
 const request = { runId: '1', expectedHeadSha: old };
 it('selects the newest artifact-bearing successful ancestor even if a newer main has only test evidence', async () => {
-  expect((await resolvePromotion(fixture(), request)).run.id).toBe(2);
+  const selected = await resolvePromotion(fixture(), request);
+  expect(selected.run.id).toBe(2);
+  expect(selected.artifact.id).toBe(102);
 });
 it('rejects a stale manual promotion rather than silently changing the requested revision', async () => {
   await expect(resolvePromotion(fixture(), { ...request, manual: true })).rejects.toThrow(/superseded/);
@@ -59,4 +61,39 @@ it('missing newer docs artifact must not be confused with a proven skipped uploa
 it('accepts successful manually dispatched main recovery evidence', async () => {
   const recovery = { ...newer, event: 'workflow_dispatch' };
   expect((await resolvePromotion(fixture({ history: [tests, recovery, original] }), request)).run.id).toBe(2);
+});
+
+const attemptArtifact = (r, attempt) => ({ ...artifact(r), id: r.id * 100 + attempt, name: artifact(r).name + '-attempt-' + attempt });
+
+it('selects the successful producer attempt rather than the latest workflow attempt or an old artifact', async () => {
+  const rerun = { ...newer, run_attempt: 3 };
+  const get = fixture({
+    history: [tests, rerun, original],
+    scoped: [2],
+    producerAttempts: { 2: 2 },
+    artifacts: { 1: [artifact(original)], 2: [attemptArtifact(newer, 1), attemptArtifact(newer, 2)], 3: [] },
+  });
+  const selected = await resolvePromotion(get, request);
+  expect(selected.artifact.id).toBe(202);
+  expect(selected.run.run_attempt).toBe(3);
+});
+
+it('fails closed if the selected producer artifact is absent or ambiguous', async () => {
+  const rerun = { ...newer, run_attempt: 2 };
+  for (const candidates of [[attemptArtifact(newer, 1)], [attemptArtifact(newer, 2), { ...attemptArtifact(newer, 2), id: 999 }]]) {
+    const get = fixture({ history: [tests, rerun, original], scoped: [2], producerAttempts: { 2: 2 }, artifacts: { 1: [artifact(original)], 2: candidates } });
+    await expect(resolvePromotion(get, request)).rejects.toThrow(/Missing expected|Ambiguous/);
+  }
+});
+
+it('does not promote artifacts left by a failed or skipped producer and rejects ambiguous legacy reruns', async () => {
+  const rerun = { ...newer, run_attempt: 2 };
+  const history = [tests, rerun, original];
+  const artifacts = { 1: [artifact(original)], 2: [artifact(newer)], 3: [] };
+  const skipped = await resolvePromotion(fixture({ history, artifacts, skipped: [2, 3] }), request);
+  expect(skipped.artifact.id).toBe(101);
+  await expect(resolvePromotion(fixture({ history, artifacts, failed: [2] }), request)).rejects.toThrow(/unproven skip/);
+  await expect(resolvePromotion(fixture({ history, artifacts, producerAttempts: { 2: 2 } }), request)).rejects.toThrow(/Legacy docs upload was rerun/);
+  const retained = await resolvePromotion(fixture({ history, artifacts }), request);
+  expect(retained.artifact.id).toBe(102);
 });

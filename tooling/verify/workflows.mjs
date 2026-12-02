@@ -137,7 +137,7 @@ requireText(sources.targeted, 'validation-metrics-', 'targeted validation must c
 requireText(sources.targeted, '--metrics-dir test-results/validation-metrics', 'targeted summaries must retain prerequisite/browser timing data');
 requireText(sources.targeted, 'tooling/validation/summarize.mjs', 'targeted validation must emit an execution/evidence summary');
 requireText(sources.targeted, 'validation-summary-', 'targeted validation must retain the evidence summary as an artifact');
-requireText(sources.targeted, 'vyrnforge-docs-next-${{ inputs.head_sha }}', 'Main-targeted docs must retain exact-head artifact lineage');
+requireText(sources.targeted, 'vyrnforge-docs-next-${{ inputs.head_sha }}-attempt-${{ github.run_attempt }}', 'Main-targeted docs must retain exact-head and producer-attempt artifact lineage');
 
 requireText(sources.browser, 'workflow_call:', 'browser execution must be a reusable evidence executor');
 requireText(sources.browser, 'fromJSON(inputs.scopes_json)', 'browser executor must consume planned component × port scopes');
@@ -240,6 +240,8 @@ requireText(sources.docs, 'group: vyrnforge-docs-pages-deploy', 'Pages deploymen
 requireText(sources.docs, 'cancel-in-progress: false', 'Pages must not interrupt an active deployment');
 requireText(sources.docs, 'node tooling/ci/pages-promotion.mjs promote', 'Pages must re-resolve freshness after deployment admission');
 requireText(sources.pagesPromotion, 'comparison.merge_base_commit?.sha === sha', 'Pages must verify revision ancestry');
+requireText(sources.pagesPromotion, 'const attempt = page.run_attempt', 'Pages must resolve the actual latest producer attempt, not the overall rerun attempt');
+requireText(sources.targeted, 'Upload validated documentation for promotion (attempt-scoped)', 'Main docs must declare attempt-aware producer identity');
 requireText(sources.pagesPromotion, 'Missing expected validated docs artifact or unproven skip', 'missing artifacts must not silently fall back to older deployments');
 forbidText(sources.docs, 'pnpm install', 'Documentation Pages promotion must not reinstall the toolchain');
 forbidText(sources.docs, 'pnpm build:docs', 'Documentation Pages promotion must not rebuild validated docs');
