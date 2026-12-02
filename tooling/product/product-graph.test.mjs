@@ -1,10 +1,27 @@
-import { test } from 'vitest';
+import { afterEach, beforeAll, test } from 'vitest';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { discoverProductGraph, productGraphProblems } from './discover-product-graph.mjs';
+import { assertProductGraph, discoverProductGraph, productGraphProblems } from './discover-product-graph.mjs';
 import { impactProductView } from './product-graph-view.mjs';
+
+const temporaryRoots = [];
+function fixtureRoot(prefix) {
+  const root = mkdtempSync(path.join(os.tmpdir(), prefix));
+  temporaryRoots.push(root);
+  return root;
+}
+afterEach(() => {
+  for (const root of temporaryRoots.splice(0)) rmSync(root, { recursive: true, force: true });
+});
+
+// All current-repository cases observe the same validated, read-only graph.
+// Synthetic fixtures continue to discover independently after each mutation.
+let repositoryGraph;
+beforeAll(() => {
+  repositoryGraph = assertProductGraph();
+});
 
 function writer(root) {
   return (relativePath, content = '') => {
@@ -15,7 +32,7 @@ function writer(root) {
 }
 
 test('current repository is normalized into one product graph', () => {
-  const graph = discoverProductGraph();
+  const graph = repositoryGraph;
   assert.equal(graph.schemaVersion, 3);
 
   for (const id of ['button', 'tabs', 'dialog', 'icon']) {
@@ -57,11 +74,10 @@ test('current repository is normalized into one product graph', () => {
   assert.ok(button.surfaces.react.publicEntrypoints.includes('@vyrnforge/react/button'));
   assert.ok(button.surfaces.web.publicEntrypoints.includes('@vyrnforge/web/styles/button.css'));
   assert.equal(button.migration.state, 'product-unit');
-  assert.deepEqual(productGraphProblems(), []);
 });
 
 test('nested component location drives package authoring but not public exports', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-product-graph-responsibility-'));
+  const root = fixtureRoot('vf-product-graph-responsibility-');
   const write = writer(root);
   write('packages/web/package.json', JSON.stringify({
     name: '@vyrnforge/web',
@@ -69,18 +85,17 @@ test('nested component location drives package authoring but not public exports'
   }));
   write('product/components/interactive-controls/button/component.json', '{"id":"button","name":"Button"}');
   write('product/components/interactive-controls/button/web/button.css', '[data-vf-button] {}\n');
-  const graph = discoverProductGraph(root);
+  const graph = assertProductGraph(root);
   const button = graph.components.find((component) => component.unitId === 'button');
   assert.equal(button.facets.canonicalRoot, 'product/components/interactive-controls/button/');
   assert.equal(button.responsibility, 'interactive-controls');
   assert.deepEqual(button.surfaces.web.authoringPaths, ['product/components/interactive-controls/button/web/']);
   assert.equal(button.surfaces.web.projectionPath, 'packages/web/src/components/button/');
   assert.deepEqual(button.surfaces.web.publicEntrypoints, ['@vyrnforge/web/styles/button.css']);
-  assert.deepEqual(productGraphProblems(root), []);
 });
 
 test('canonical product-unit source overrides package-local authoring without changing package projection', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-product-graph-canonical-'));
+  const root = fixtureRoot('vf-product-graph-canonical-');
   const write = writer(root);
 
   write('packages/react/package.json', JSON.stringify({
@@ -99,7 +114,7 @@ test('canonical product-unit source overrides package-local authoring without ch
   write('product/components/interactive-controls/button/react/index.ts', 'export const Button = null;\n');
   write('product/components/interactive-controls/button/docs/overview.md', '# Button\n');
 
-  const graph = discoverProductGraph(root);
+  const graph = assertProductGraph(root);
   const button = graph.components.find((component) => component.unitId === 'button');
 
   assert.ok(button);
@@ -119,11 +134,10 @@ test('canonical product-unit source overrides package-local authoring without ch
   assert.ok(impactButton);
   assert.equal(impactButton.root, 'product/components/interactive-controls/button/');
   assert.deepEqual(impactButton.ports.react.paths, ['product/components/interactive-controls/button/react/']);
-  assert.deepEqual(productGraphProblems(root), []);
 });
 
 test('retired top-level component slices cannot supply canonical ownership or facets', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-product-graph-retired-'));
+  const root = fixtureRoot('vf-product-graph-retired-');
   const write = writer(root);
   write('product/button/component.json', '{}');
   write('product/components/interactive-controls/button/component.json', '{}');
@@ -131,7 +145,7 @@ test('retired top-level component slices cannot supply canonical ownership or fa
 });
 
 test('manifest-only component exports fail closed without synthesizing owners', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-product-graph-orphan-'));
+  const root = fixtureRoot('vf-product-graph-orphan-');
   const write = writer(root);
   write('packages/react/package.json', JSON.stringify({
     name: '@vyrnforge/react', exports: { './button': './dist/components/button/index.js' },
@@ -140,7 +154,7 @@ test('manifest-only component exports fail closed without synthesizing owners', 
 });
 
 test('public component authoring cannot fall back to package-local source', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-product-graph-missing-source-'));
+  const root = fixtureRoot('vf-product-graph-missing-source-');
   const write = writer(root);
   write('packages/react/package.json', JSON.stringify({
     name: '@vyrnforge/react', exports: { './button': './dist/components/button/index.js' },
@@ -151,7 +165,7 @@ test('public component authoring cannot fall back to package-local source', () =
 });
 
 test('component Core source fails closed until its projection is deliberately defined', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-product-graph-core-projection-'));
+  const root = fixtureRoot('vf-product-graph-core-projection-');
   const write = writer(root);
 
   write('packages/core/package.json', JSON.stringify({
@@ -172,7 +186,7 @@ test('component Core source fails closed until its projection is deliberately de
 });
 
 test('canonical capabilities merge legacy package ownership into one logical node', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-product-graph-capability-'));
+  const root = fixtureRoot('vf-product-graph-capability-');
   const write = writer(root);
 
   write('packages/core/package.json', JSON.stringify({
@@ -211,7 +225,7 @@ test('canonical capabilities merge legacy package ownership into one logical nod
 });
 
 test('Elemental-primitives responsibility families preserve deliberate Native Web product ownership', () => {
-  const graph = discoverProductGraph();
+  const graph = repositoryGraph;
   assert.equal(graph.components.some((entry) => entry.unitId === 'elemental-primitives'), false);
   assert.equal(graph.components.some((entry) => entry.unitId === 'mark'), false);
 
@@ -271,12 +285,11 @@ test('Elemental-primitives responsibility families preserve deliberate Native We
   assert.ok(loading.surfaces.react.publicEntrypoints.includes('@vyrnforge/react/loading'));
   assert.ok(loading.surfaces.web.publicEntrypoints.includes('@vyrnforge/web/styles/loading.css'));
 
-  assert.deepEqual(productGraphProblems(), []);
 });
 
 
 test('settings pattern is documentation-only and references existing React evidence', () => {
-  const graph = discoverProductGraph();
+  const graph = repositoryGraph;
   const pattern = graph.patterns.find((entry) => entry.id === 'pattern:settings-navigation');
   assert.ok(pattern.documentationAvailable);
   assert.deepEqual(pattern.surfaces, {});
@@ -298,14 +311,14 @@ test('settings pattern is documentation-only and references existing React evide
 });
 
 test('pattern metadata identity mismatch fails closed', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-pattern-id-'));
+  const root = fixtureRoot('vf-pattern-id-');
   writer(root)('product/patterns/other/pattern.json', '{"id":"loading"}');
   assert.throws(() => discoverProductGraph(root), /Pattern metadata identity mismatch/);
 });
 
 
 function referenceFixture() {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-pattern-reference-'));
+  const root = fixtureRoot('vf-pattern-reference-');
   const write = writer(root);
   const component = 'product/components/interactive-controls/button/';
   const example = component + 'examples/task/';
