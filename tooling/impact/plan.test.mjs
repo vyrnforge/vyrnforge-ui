@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'vitest';
 import { createSemanticImpact } from './plan.mjs';
+import { resolveBrowserSupportOwners } from './test-support.mjs';
 import { browserSpecPort, otherPortSpecGlobs } from '../testing/browser-spec-scope.mjs';
 
 function hasReason(plan, scope) {
@@ -486,7 +487,6 @@ test('isolated product browser specs require lint and actual browser evidence, n
     'product/components/composition-primitives/divider/web/divider.css',
     'product/components/composition-primitives/divider/accessibility.json',
     'packages/react/test/components/divider/ssr.test.mjs',
-    'product/_test-support/native-controls/native-control-browser-tests.mjs',
     'unknown/test/browser/tests/example.spec.mjs',
     'tooling/testing/accessibility.mjs',
     'pnpm-lock.yaml',
@@ -533,4 +533,58 @@ test('browser discovery uses the same port-qualified naming convention as impact
   assert.ok(!reactIgnores.includes('**/test/browser/tests/**/*.react.spec.mjs'));
   assert.ok(otherPortSpecGlobs('web').includes('**/test/browser/tests/**/*.react.spec.mjs'));
   assert.throws(() => otherPortSpecGlobs('unknown'), /Unknown browser port/);
+});
+
+test('known browser-only support selects its actual native-control owners without unrelated lanes', () => {
+  const support = 'product/_test-support/native-controls/';
+  const owners = ['checkbox', 'file-input', 'link', 'native-select', 'radio', 'slider', 'switch', 'toggle-button'];
+  const ordinarySpec = 'product/components/composition-primitives/divider/test/browser/tests/divider.spec.mjs';
+  for (const helper of ['native-control-browser-tests.mjs', 'native-control-browser-fixture.mjs']) {
+    for (const mode of ['pr', 'main', 'local']) {
+      const plan = createSemanticImpact([support + helper], { mode });
+      assert.deepEqual(plan.components, owners);
+      assert.deepEqual(plan.unknownPaths, []);
+      assert.equal(plan.repositoryWide, false);
+      assert.equal(plan.selectors.componentLintOnly, true);
+      assert.equal(plan.selectors.componentsRequired, true);
+      assert.equal(plan.selectors.browserRequired, true);
+      for (const owner of owners) {
+        assert.ok(plan.browserScopes.some((scope) => scope.components.includes(owner)), owner);
+      }
+      for (const key of ['docsRequired', 'docsDeployRequired', 'packageArtifactsRequired', 'releaseRequired', 'graphicsCandidateRequired', 'graphicsPreviewRequired']) {
+        assert.equal(plan.selectors[key], false, key);
+      }
+    }
+    const mixed = createSemanticImpact([support + helper, ordinarySpec]);
+    assert.ok(mixed.components.includes('divider'));
+    assert.equal(mixed.selectors.componentLintOnly, true);
+    assert.equal(createSemanticImpact([support + helper, 'packages/react/test/components/chip/ssr.test.mjs']).selectors.componentLintOnly, false);
+    assert.equal(createSemanticImpact([support + helper, 'apps/docs/native.css']).selectors.docsRequired, true);
+    for (const options of [{ mode: 'scheduled' }, { mode: 'release' }, { mode: 'main', forceBroad: true }]) {
+      assert.equal(createSemanticImpact([support + helper], options).repositoryWide, true);
+    }
+  }
+  for (const helper of ['native-control-contract.mjs', 'native-control-ssr.mjs', 'native-control-adapters/react.mjs', 'unknown.mjs']) {
+    const plan = createSemanticImpact([support + helper]);
+    assert.equal(plan.repositoryWide, true, helper);
+    assert.equal(plan.selectors.componentLintOnly, false, helper);
+  }
+});
+
+test('browser support discovery rejects missing and non-browser consumers', () => {
+  const helper = 'product/_test-support/native-controls/native-control-browser-tests.mjs';
+  const root = 'product/components/interactive-controls/example/';
+  const component = { component: 'example', root, ports: { web: { browser: true } } };
+  const discovery = { components: [component] };
+  const spec = root + 'test/browser/tests/example.spec.mjs';
+  assert.deepEqual(resolveBrowserSupportOwners(discovery, helper, [spec]), [component]);
+  assert.equal(resolveBrowserSupportOwners(discovery, helper, []), null);
+  for (const unexpected of [
+    root + 'test/browser/fixtures.mjs',
+    root + 'test/native-contract.mjs',
+    'packages/react/test/components/example/ssr.test.mjs',
+    'apps/docs/test/browser/example.spec.mjs',
+  ]) {
+    assert.equal(resolveBrowserSupportOwners(discovery, helper, [spec, unexpected]), null, unexpected);
+  }
 });

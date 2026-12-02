@@ -1,5 +1,6 @@
 import { packageDefinition } from '../package-model.mjs';
 import { browserSpecPort } from '../testing/browser-spec-scope.mjs';
+import { selectProductBrowserSpecFiles } from './browser-spec-selection.mjs';
 import { discoverProductGraph } from '../product/discover-product-graph.mjs';
 import { impactProductView } from '../product/product-graph-view.mjs';
 import {
@@ -33,6 +34,7 @@ import {
   reverseDependents,
   tokenOrThemePath,
 } from './helpers.mjs';
+import { findBrowserSupportOwners } from './test-support.mjs';
 
 export function createSemanticImpact(paths, options = {}) {
   const mode = options.mode ?? 'pr';
@@ -48,6 +50,7 @@ export function createSemanticImpact(paths, options = {}) {
     evidence: new Set(['architecture']),
     reasons: new Map(),
     unknownPaths: new Set(),
+    browserOnlySupportPaths: new Set(),
     repositoryWide: false,
   };
   addReason(state.reasons, 'evidence:architecture', 'repository invariants are always part of validation');
@@ -70,6 +73,7 @@ function selectReferencedPatternEvidence(state, discovery, paths) {
   // AppShell spec merely because its fixture hosts the representative task.
   const selected = new Map([...state.browserScopes].map(([port, components]) => [port, new Set(components)]));
   const onlyComponentEvidenceChanges = paths.length > 0 && paths.every((filePath) => {
+    if (state.browserOnlySupportPaths.has(filePath)) return true;
     const owned = componentForOwnedPath(discovery, filePath);
     return owned?.area === 'product' &&
       /^(?:test\/|changes\/|docs\/|examples\/)/.test(filePath.slice(owned.root.length));
@@ -93,6 +97,15 @@ function selectReferencedPatternEvidence(state, discovery, paths) {
   }
 }
 function classifyPath(state, discovery, filePath) {
+  const browserSupportOwners = findBrowserSupportOwners(discovery, filePath);
+  if (browserSupportOwners) {
+    state.browserOnlySupportPaths.add(filePath);
+    for (const component of browserSupportOwners) {
+      addComponent(state, component, componentPorts(component),
+        'repository-private browser support used by this component evidence', filePath);
+    }
+    return;
+  }
   // Graphics is a private evaluation package, not an eighth public port.
   // Every candidate change must select its actual packed-consumer verifier.
   if (filePath.startsWith('packages/graphics/') || filePath === '.github/workflows/graphics-candidate.yml') {
@@ -341,12 +354,13 @@ function finishImpact(paths, mode, discovery, state) {
     docsBrowserSpec.test(file) || docsSourceTest.test(file));
   const docsBrowserFiles = docsTestOnly ? [...new Set(paths.filter((file) => docsBrowserSpec.test(file)))].sort() : null;
   const docsRequired = state.evidence.has('docs');
-  // Playwright specs are not inputs of product Vitest or conformance type
-  // tests. Keep product lint, repository contracts and scoped browser builds,
-  // but avoid rebuilding every port through the generic conformance target.
+  // Isolated Playwright specs and proven browser-only support are not inputs
+  // of product Vitest or conformance type tests. Keep lint, repository
+  // contracts and scoped browser builds without generic conformance rebuilds.
   const componentLintOnly = !state.repositoryWide && paths.length > 0
     && state.evidence.has('browser') && state.packages.size === 0 && state.ownedUnits.size === 0
     && paths.every((filePath) => {
+      if (state.browserOnlySupportPaths.has(filePath)) return true;
       const owned = componentForOwnedPath(discovery, filePath);
       return owned?.area === 'product'
         && /^test\/browser\/tests\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/.test(filePath.slice(owned.root.length));
@@ -370,6 +384,9 @@ function finishImpact(paths, mode, discovery, state) {
     port,
     components: [...(state.browserScopes.get(port) ?? [])].sort(),
   }));
+  const browserSpecFiles = componentLintOnly && !docsRequired
+    ? selectProductBrowserSpecFiles(paths, discovery, browserScopes)
+    : null;
   const packageArtifactPackages = state.evidence.has('package-artifacts')
     ? [...(state.packageArtifactPackages.size
       ? state.packageArtifactPackages
@@ -384,6 +401,7 @@ function finishImpact(paths, mode, discovery, state) {
     ownedUnits: [...state.ownedUnits].sort(),
     browserPorts,
     browserScopes,
+    browserSpecFiles,
     docsBrowserFiles,
     packageArtifactPackages,
     unknownPaths: [...state.unknownPaths].sort(),
