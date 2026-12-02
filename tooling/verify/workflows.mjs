@@ -94,7 +94,12 @@ requireText(sources.targeted, "needs.plan.outputs.docs_required == 'true'", 'Pag
 requireText(sources.targeted, "needs.plan.outputs.docs_browser_required == 'true'", 'Documentation browser execution must follow selected evidence');
 requireText(sources.targeted, 'VF_DOCS_BROWSER_FILES: ${{ needs.plan.outputs.docs_browser_files }}', 'Documentation runner must consume the planned test-file scope');
 requireText(sources.targeted, "needs.plan.outputs.docs_deploy_required == 'true'", 'Test-only docs changes must not produce a deployment artifact');
-requireText(sources.targeted, 'pnpm exec nx run docs:lint && pnpm exec nx run docs:test', 'Pages lane must run documentation-owned lint/unit checks');
+requireText(sources.targeted, 'pnpm exec nx run-many -t lint,test,build --projects=docs', 'Pages lane must run documentation-owned lint/unit/build in one Nx graph');
+forbidText(sources.targeted, 'run: pnpm build:docs', 'Pages lane must not repeat its documentation build');
+requireText(sources.targeted, "needs.plan.outputs.ssr_only_packages != 'null'", 'isolated SSR evidence must select its explicit executor');
+requireText(sources.targeted, "needs.plan.outputs.ssr_only_packages == 'null'", 'generic affected execution must not duplicate isolated SSR evidence');
+requireText(sources.targeted, 'VF_SSR_PACKAGES: ${{ needs.plan.outputs.ssr_only_packages }}', 'SSR executor must consume the planned package scope');
+requireText(sources.targeted, 'nx run-many -t lint,typecheck,test,build --projects="product-conformance,$projects" --skip-nx-cache', 'SSR helper evidence must execute consumer projects and conformance without stale cache reuse');
 requireText(sources.targeted, "needs.plan.outputs.composite_formatting_required == 'true'", 'composite formatting must follow its semantic owner');
 requireText(sources.targeted, 'pnpm format:l5:check', 'selected composite-widget formatting must be checked');
 forbidText(sources.targeted, 'pnpm lint:l5', 'product lint must run through Nx, not a second L5 lint pass');

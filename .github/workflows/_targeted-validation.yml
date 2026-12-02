@@ -214,10 +214,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/validation-dependencies
-      - name: Lint and test the Reference Pages application
-        run: pnpm exec nx run docs:lint && pnpm exec nx run docs:test
-      - name: Build Reference Pages once
-        run: pnpm build:docs
+      - name: Lint, test and build Reference Pages in one Nx task graph
+        run: pnpm exec nx run-many -t lint,test,build --projects=docs
       - name: Run selected documentation browser evidence
         if: needs.plan.outputs.docs_browser_required == 'true'
         env:
