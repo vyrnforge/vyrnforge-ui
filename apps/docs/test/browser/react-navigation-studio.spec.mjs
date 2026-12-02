@@ -112,3 +112,33 @@ test('React Pagination Studio maintains destination windows, bounds and boundary
   await expect(nav.getByText('Previous', { exact: true })).toHaveCount(0);
   await expect(nav.getByText('First', { exact: true })).toHaveCount(0);
 });
+
+test('React SideNav Studio presents groups, supplementary text and controlled disclosure', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/next/react/components/side-nav/');
+  const studio = studioFor(page, 'side-nav');
+  const preview = previewFor(studio);
+  const nav = preview.getByRole('navigation', { name: 'Workspace' });
+  await studio.getByRole('button', { name: 'Grouped destinations', exact: true }).click();
+  await expect(nav.getByRole('heading', { name: 'Administration' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Projects 4' })).toBeVisible();
+  await expect(sourceFor(studio)).toContainText('trailing="4"');
+  await studio.getByRole('button', { name: 'Controlled branch', exact: true }).click();
+  const branch = nav.getByRole('button', { name: 'Project folders' });
+  await expect(branch).toHaveAttribute('aria-expanded', 'true');
+  await branch.click();
+  await expect(branch).toHaveAttribute('aria-expanded', 'false');
+  await expect(nav.getByRole('link', { name: 'Projects', exact: true })).toBeHidden();
+  await branch.press('Enter');
+  await expect(branch).toHaveAttribute('aria-expanded', 'true');
+  await nav.getByRole('link', { name: 'Projects', exact: true }).click();
+  await expect(nav.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(sourceFor(studio)).toContainText('onOpenChange={setOpen}');
+  await preview.screenshot({ path: testInfo.outputPath('react-sidenav-studio-branch.png'), animations: 'disabled' });
+  await studio.getByRole('button', { name: 'Collapsed rail', exact: true }).click();
+  await nav.getByRole('link', { name: 'Projects', exact: true }).focus();
+  await expect(preview.getByText('Navigation: Projects', { exact: true })).toBeVisible();
+  await preview.getByRole('button', { name: 'Expand navigation' }).click();
+  await expect(nav).not.toHaveAttribute('data-vf-collapsed');
+  await expect(preview.getByRole('button', { name: 'Collapse navigation' })).toBeFocused();
+});
