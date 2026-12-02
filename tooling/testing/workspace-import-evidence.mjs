@@ -21,8 +21,8 @@ export function readWorkspaceImportCases(port, root = repoRoot) {
     if (!entry || typeof entry !== 'object' ||
         Object.keys(entry).some((key) => !['component', 'export', 'type'].includes(key)) ||
         typeof entry.component !== 'string' || !/^[a-z][a-z0-9-]*$/.test(entry.component) ||
-        ('export' in entry && (typeof entry.export !== 'string' || !/^[A-Za-z_$][\w$]*$/.test(entry.export))) ||
-        ('type' in entry && (!entry.export || !['function', 'object'].includes(entry.type))) ||
+        (typeof entry.export !== 'string' || !/^[A-Za-z_$][\w$]*$/.test(entry.export)) ||
+        ('type' in entry && !['function', 'object'].includes(entry.type)) ||
         seen.has(entry.component)) {
       throw new Error('Invalid or duplicate workspace import case in ' + file + ': ' + JSON.stringify(entry));
     }
@@ -32,9 +32,9 @@ export function readWorkspaceImportCases(port, root = repoRoot) {
 }
 
 export function assertWorkspaceImport(api, entry) {
-  if (!entry.export) {
-    assert.ok(Object.keys(api).length > 0, 'Public module must have runtime exports: ' + entry.component);
-  } else if (entry.type) {
+  assert.ok(Object.hasOwn(api, entry.export) && api[entry.export] != null,
+    'Missing public export: ' + entry.export);
+  if (entry.type) {
     assert.equal(typeof api[entry.export], entry.type, entry.export);
   } else {
     assert.ok(api[entry.export], 'Missing public export: ' + entry.export);
