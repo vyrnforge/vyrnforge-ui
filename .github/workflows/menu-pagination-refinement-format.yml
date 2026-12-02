@@ -1,0 +1,26 @@
+name: Menu and Pagination format diagnostic
+on:
+  pull_request:
+    branches:
+      - feat/menu-pagination-visual-refinement
+permissions:
+  contents: read
+jobs:
+  format-diagnostic:
+    if: github.head_ref == 'qa/menu-pagination-refinement-format'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/validation-dependencies
+      - name: Print formatted source
+        run: |
+          files='.changeset/refined-menu-pagination-visuals.md packages/web/src/styles/command-menu.css product/components/composite-widgets/commands-actions/menu/docs/index.md product/components/composite-widgets/commands-actions/menu/examples/basic/react.tsx product/components/composite-widgets/commands-actions/menu/react/docs/index.md product/components/composite-widgets/commands-actions/menu/test/browser/tests/menu.spec.mjs product/components/composite-widgets/commands-actions/menubar/web/menubar.css product/components/composite-widgets/content-navigation/pagination/docs/index.md product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx product/components/composite-widgets/content-navigation/pagination/examples/basic/react.tsx product/components/composite-widgets/content-navigation/pagination/react/docs/index.md product/components/composite-widgets/content-navigation/pagination/web/pagination.css'
+          pnpm exec prettier --write $files
+          git diff --stat
+          for file in $files; do
+            printf '\n--- %s ---\n' "$file"
+            cat "$file"
+          done
