@@ -1,11 +1,9 @@
 import { publicPackageNames } from '../package-model.mjs';
 
-// Packed verification and API reports share selection syntax. Private
-// candidate roots are admitted only by the verifier that owns them.
+// Packed verification and API reports share public package selection syntax.
 export function selectVerificationPackages({
   args = process.argv.slice(2),
   environmentScope = process.env.VF_PACKAGE_SCOPE,
-  privatePackages = [],
   label = 'package',
 } = {}) {
   const index = args.indexOf('--packages');
@@ -21,7 +19,7 @@ export function selectVerificationPackages({
   if (!raw.trim()) return [...publicPackageNames];
   const names = raw.split(',').map((name) => name.trim());
   if (names.some((name) => !name)) throw new Error(`Invalid empty ${label} package scope entry`);
-  const allowed = new Set([...publicPackageNames, ...privatePackages]);
+  const allowed = new Set(publicPackageNames);
   const unknown = names.filter((name) => !allowed.has(name));
   if (unknown.length) throw new Error(`Unknown ${label} scope: ${unknown.join(', ')}`);
   return [...new Set(names)].sort();

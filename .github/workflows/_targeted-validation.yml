@@ -60,8 +60,6 @@ jobs:
       docs_browser_required: ${{ steps.plan.outputs.docs_browser_required }}
       docs_browser_files: ${{ steps.plan.outputs.docs_browser_files }}
       docs_deploy_required: ${{ steps.plan.outputs.docs_deploy_required }}
-      graphics_candidate_required: ${{ steps.plan.outputs.graphics_candidate_required }}
-      graphics_preview_required: ${{ steps.plan.outputs.graphics_preview_required }}
       release_required: ${{ steps.plan.outputs.release_required }}
       repository_wide: ${{ steps.plan.outputs.repository_wide }}
       composite_formatting_required: ${{ steps.plan.outputs.composite_formatting_required }}
@@ -210,16 +208,8 @@ jobs:
       - uses: ./.github/actions/validation-dependencies
       - name: Lint and test the Reference Pages application
         run: pnpm exec nx run docs:lint && pnpm exec nx run docs:test
-      - name: Build Reference Pages once, including the private preview when selected
-        env:
-          NX_SKIP_NX_CACHE: ${{ needs.plan.outputs.graphics_preview_required == 'true' && 'true' || '' }}
+      - name: Build Reference Pages once
         run: pnpm build:docs
-      - name: Check typed React Graphics examples and generated consumers
-        if: needs.plan.outputs.graphics_preview_required == 'true'
-        run: |
-          test -f apps/docs/test/browser/graphics-docs.spec.mjs
-          pnpm exec tsc --noEmit -p apps/docs/graphics-examples/tsconfig.json
-          node apps/docs/graphics-examples/verify-generated-react-3d.mjs
       - name: Run selected documentation browser evidence
         if: needs.plan.outputs.docs_browser_required == 'true'
         env:
@@ -233,14 +223,6 @@ jobs:
             test-results/docs-playwright-results
             test-results/docs-playwright-report
           if-no-files-found: warn
-          retention-days: ${{ inputs.retention_days }}
-      - name: Retain required Graphics Studio visual review evidence
-        if: always() && needs.plan.outputs.graphics_preview_required == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: react-graphics-studio-screenshots-attempt-${{ github.run_attempt }}
-          path: test-results/docs-playwright-results/**/graphics-*.png
-          if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
       - name: Upload validated documentation for promotion (attempt-scoped)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -264,17 +246,10 @@ jobs:
       artifact_suffix: ${{ inputs.artifact_suffix }}
       retention_days: ${{ inputs.retention_days }}
 
-  graphics:
-    needs: [plan, repository-contracts]
-    if: needs.plan.outputs.graphics_candidate_required == 'true'
-    uses: ./.github/workflows/graphics-candidate.yml
-    with:
-      candidate_required: ${{ needs.plan.outputs.graphics_candidate_required == 'true' }}
-
   selected-evidence:
     name: selected-evidence
     if: always()
-    needs: [plan, repository-contracts, components, package-artifacts, release-intent, pages, browser-chromium, graphics]
+    needs: [plan, repository-contracts, components, package-artifacts, release-intent, pages, browser-chromium]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -308,7 +283,6 @@ jobs:
           VF_RESULT_RELEASE: ${{ needs.release-intent.result }}
           VF_RESULT_DOCS: ${{ needs.pages.result }}
           VF_RESULT_BROWSER: ${{ needs.browser-chromium.result }}
-          VF_RESULT_GRAPHICS: ${{ needs.graphics.result }}
         run: node tooling/validation/summarize.mjs --plan test-results/semantic-impact.json --metrics-dir test-results/validation-metrics --output-dir test-results/validation-summary
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
