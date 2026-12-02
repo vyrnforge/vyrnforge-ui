@@ -46,6 +46,7 @@ test('Tooltip CSS resolves compact descriptive typography and theme tokens', asy
 
 test('Public Tooltip persists across hover and focus until Escape', async ({ page }, testInfo) => {
   test.skip(port === 'web', 'Native runtime behavior is owned by the runtime ports.');
+  await page.clock.install();
   await page.goto(`/components/tooltip/${port}.html`);
   await page.waitForFunction(() => document.body.dataset.tooltipReady === 'true');
   const trigger = page.getByRole('button', { name: 'Info' });
@@ -63,11 +64,11 @@ test('Public Tooltip persists across hover and focus until Escape', async ({ pag
   expect(surfaceBox.y).toBeGreaterThanOrEqual(anchorBox.y + anchorBox.height + 3);
   await page.screenshot({ path: testInfo.outputPath('tooltip-compact-light.png') });
   await tooltip.hover();
-  await page.waitForTimeout(150);
+  await page.clock.fastForward(150);
   await expect(tooltip).toBeVisible();
   await trigger.focus();
   await page.locator('#outside').hover();
-  await page.waitForTimeout(150);
+  await page.clock.fastForward(150);
   await expect(tooltip).toBeVisible();
   await trigger.press('Escape');
   await expect(tooltip).toBeHidden();
@@ -81,6 +82,7 @@ test('Public Tooltip persists across hover and focus until Escape', async ({ pag
 
 test('Elements Tooltip allocates distinct relationships and cancels pending work on removal', async ({ page }) => {
   test.skip(port !== 'elements', 'Public Elements native behavior.');
+  await page.clock.install();
   await page.goto('/components/tooltip/elements.html');
   await page.waitForFunction(() => Boolean(customElements.get('vf-tooltip')));
   const second = page.getByRole('button', { name: 'Generated' });
@@ -94,7 +96,7 @@ test('Elements Tooltip allocates distinct relationships and cancels pending work
     window.removedTooltip = root;
     root.remove();
   });
-  await page.waitForTimeout(200);
+  await page.clock.fastForward(200);
   expect(await page.evaluate(() => window.removedTooltip.hasAttribute('open'))).toBe(false);
 });
 
