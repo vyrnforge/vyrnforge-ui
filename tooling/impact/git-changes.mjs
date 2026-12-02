@@ -1,11 +1,18 @@
 import { execFileSync } from 'node:child_process';
 
+function gitPaths(args, cwd) {
+  // Git's default line-oriented format quotes unusual filenames. NUL-delimited
+  // output preserves the actual path, including whitespace and Unicode.
+  return execFileSync('git', [...args, '-z'], {
+    cwd,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }).split('\0').filter(Boolean);
+}
+
 export function changedPathsFromGit(base, head, cwd = process.cwd()) {
   if (!base || !head) throw new Error('Both --base and --head are required');
-  return execFileSync('git', ['diff', '--no-renames', '--name-only', `${base}...${head}`], { cwd, encoding: 'utf8' })
-    .split('\n')
-    .map((value) => value.trim())
-    .filter(Boolean);
+  return gitPaths(['diff', '--no-renames', '--name-only', `${base}...${head}`], cwd);
 }
 
 function git(args, cwd) {
@@ -36,9 +43,6 @@ export function changedPathsFromLocal(baseRef = process.env.NX_BASE, cwd = proce
     ['diff', '--no-renames', '--name-only', '--cached'],
     ['ls-files', '--others', '--exclude-standard'],
   ];
-  const paths = new Set();
-  for (const args of commands) {
-    for (const value of git(args, cwd).split('\n').map((entry) => entry.trim()).filter(Boolean)) paths.add(value);
-  }
+  const paths = new Set(commands.flatMap((args) => gitPaths(args, cwd)));
   return [...paths].sort();
 }
