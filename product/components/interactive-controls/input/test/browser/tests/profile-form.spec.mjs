@@ -65,9 +65,13 @@ test.describe('STD-06 profile form workflow', () => {
     await expect(displayName).toHaveValue('');
     await expect(email).toHaveValue('not-an-email');
 
+    await summary.getByRole('link', { name: 'Enter a display name.' }).click();
+    await expect(displayName).toBeFocused();
     await displayName.fill('Atlas Updated');
     await expect(page.locator('#profile-display-error')).toHaveCount(0);
     await expect(page.locator('#profile-email-error')).toBeVisible();
+    await expect(email).toHaveValue('not-an-email');
+    await expect(email).toHaveAttribute('aria-invalid', 'true');
     await expect(displayName).toBeFocused();
   });
 
