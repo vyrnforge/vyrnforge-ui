@@ -1,5 +1,8 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { assertInitialTabsSsr } from '../../../../../product/components/composite-widgets/disclosure-view-switching/tabs/test/ssr/contract.mjs';
+import { readSsrOpeningTags } from '../../../../../product/_test-support/ssr/markup.mjs';
+import { requireSsrElement, assertSsrAttributes } from '../../../../../product/_test-support/ssr/assert-elements.mjs';
 import '@angular/compiler';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -49,14 +52,6 @@ Component({
   `,
 })(GeneratedIdAppComponent);
 
-function openingTag(html, id) {
-  return html.match(new RegExp(`<[^>]+id="${id}"[^>]*>`))?.[0] ?? '';
-}
-
-function attribute(tag, name) {
-  return tag.match(new RegExp(`${name}="([^"]+)"`))?.[1] ?? '';
-}
-
 async function render(component, selector) {
   return renderApplication(
     (context) => bootstrapApplication(component, { providers: [provideZonelessChangeDetection()] }, context),
@@ -66,46 +61,31 @@ async function render(component, selector) {
 
 test('Angular Tabs server output contains complete tab relationships and state', async () => {
   const html = await render(AppComponent, 'vf-tabs-ssr-test');
-  assert.match(html, /data-vf-tabs-root/);
-  assert.match(html, /role="tablist"/);
-
-  const overview = openingTag(html, 'account-tabs-tab-overview');
-  assert.match(overview, /role="tab"/);
-  assert.match(overview, /tabindex="0"/);
-  assert.match(overview, /aria-selected="true"/);
-  assert.match(overview, /aria-controls="account-tabs-panel-overview"/);
-
-  const billing = openingTag(html, 'account-tabs-tab-billing');
-  assert.match(billing, /role="tab"/);
-  assert.match(billing, /disabled=""/);
-  assert.match(billing, /aria-disabled="true"/);
-  assert.match(billing, /aria-selected="false"/);
-
-  const securityPanel = openingTag(html, 'account-tabs-panel-security');
-  assert.match(securityPanel, /role="tabpanel"/);
-  assert.match(securityPanel, /hidden=""/);
-  assert.match(securityPanel, /aria-labelledby="account-tabs-tab-security"/);
-  assert.doesNotMatch(html, /data-vf-selected/);
+  assertInitialTabsSsr(html);
 });
 
 test('Angular Tabs generates unique deterministic relationship ids per application', async () => {
   const firstHtml = await render(GeneratedIdAppComponent, 'vf-tabs-generated-id-ssr-test');
   const secondHtml = await render(GeneratedIdAppComponent, 'vf-tabs-generated-id-ssr-test');
 
-  const idsFor = (html) => [...html.matchAll(/<div[^>]*data-vf-tabs-root[^>]*>/g)]
-    .map((match) => attribute(match[0], 'id'));
+  const idsFor = (html) => readSsrOpeningTags(html)
+    .filter(({ attributes }) => attributes.has('data-vf-tabs-root'))
+    .map(({ attributes }) => attributes.get('id'));
   const firstIds = idsFor(firstHtml);
   const secondIds = idsFor(secondHtml);
-
   assert.equal(firstIds.length, 2);
   assert.ok(firstIds.every(Boolean));
   assert.notEqual(firstIds[0], firstIds[1]);
   assert.deepEqual(firstIds, secondIds);
-
-  for (const [rootId, value] of [[firstIds[0], 'first'], [firstIds[1], 'second']]) {
-    const tab = openingTag(firstHtml, `${rootId}-tab-${value}`);
-    const panel = openingTag(firstHtml, `${rootId}-panel-${value}`);
-    assert.match(tab, new RegExp(`aria-controls="${rootId}-panel-${value}"`));
-    assert.match(panel, new RegExp(`aria-labelledby="${rootId}-tab-${value}"`));
+  for (const html of [firstHtml, secondHtml]) {
+    const elements = readSsrOpeningTags(html);
+    for (const [rootId, value] of [[firstIds[0], 'first'], [firstIds[1], 'second']]) {
+      const tabId = rootId + '-tab-' + value;
+      const panelId = rootId + '-panel-' + value;
+      const tab = requireSsrElement(elements, { attributes: { id: tabId } }, tabId);
+      const panel = requireSsrElement(elements, { attributes: { id: panelId } }, panelId);
+      assertSsrAttributes(tab, { 'aria-controls': panelId }, tabId);
+      assertSsrAttributes(panel, { 'aria-labelledby': tabId }, panelId);
+    }
   }
 });
