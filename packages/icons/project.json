@@ -12,7 +12,7 @@
     },
     "lint": {
       "executor": "nx:run-commands",
-      "options": { "command": "pnpm exec eslint packages/icons/src --max-warnings=0" }
+      "options": { "command": "pnpm exec eslint packages/icons/src packages/icons/test --max-warnings=0" }
     },
     "typecheck": {
       "executor": "nx:run-commands",

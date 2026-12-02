@@ -48,8 +48,6 @@ jobs:
       standalone_docs_tooling_lint_required: ${{ steps.plan.outputs.standalone_docs_tooling_lint_required }}
       config_formatting_required: ${{ steps.plan.outputs.config_formatting_required }}
       compatibility_required: ${{ steps.plan.outputs.compatibility_required }}
-      validation_reporting_required: ${{ steps.plan.outputs.validation_reporting_required }}
-      retention_required: ${{ steps.plan.outputs.retention_required }}
       components_required: ${{ steps.plan.outputs.components_required }}
       component_lint_only: ${{ steps.plan.outputs.component_lint_only }}
       package_artifacts_required: ${{ steps.plan.outputs.package_artifacts_required }}
