@@ -68,7 +68,8 @@ export function PaginationDemo({
   hrefFor = (page) => pageHref(page, options.total),
   landmark = 'Result pages',
 }: PaginationDemoProps) {
-  const { total, page, neighbors, windowed, firstLast, boundaries, jump, presentation, navigation, appearance } = options;
+  const { total, page, neighbors, windowed, firstLast, boundaries, jump, presentation, navigation, appearance } =
+    options;
   const compactInput = useRef<HTMLInputElement>(null);
   const layout = jump === 'static' || (jump === 'direct' && presentation === 'adaptive') ? 'numbered' : presentation;
   const pages = pageWindow(total, page, Number(neighbors), windowed);
@@ -143,45 +144,57 @@ export function PaginationDemo({
       <Text as="p" role="status" variant="body-sm" tone="secondary">
         Showing result page {page} of {total}.
       </Text>
-      <PaginationRoot aria-label={landmark} data-vf-pagination-presentation={layout} data-vf-pagination-appearance={appearance}>
+      <PaginationRoot
+        aria-label={landmark}
+        data-vf-pagination-presentation={layout}
+        data-vf-pagination-appearance={appearance}
+      >
         {firstLast && edge(PaginationItem, 'First', page === 1 ? 0 : 1)}
         {edge(PaginationPrevious, 'Previous', page - 1)}
         <div data-vf-pagination-numbered="">
-        {pages.map((number, i) => {
-          const start = pages[i - 1] + 1;
-          const end = number - 1;
-          return (
-            <React.Fragment key={number}>
-              {i > 0 &&
-                start <= end &&
-                (jump === 'range' ? (
-                  <PageRange
-                    key={start + '-' + end}
-                    start={start}
-                    end={end}
-                    onSelect={(next) => select(next, true)}
-                  />
-                ) : (
-                  <span data-vf-pagination-ellipsis aria-hidden="true">
-                    …
-                  </span>
-                ))}
-              <PaginationItem
-                ref={number === page ? current : undefined}
-                href={hrefFor(number)}
-                aria-label={'Page ' + number}
-                current={number === page}
-                onClick={navigate(number)}
-              >
-                {number}
-              </PaginationItem>
-            </React.Fragment>
-          );
-        })}
+          {pages.map((number, i) => {
+            const start = pages[i - 1] + 1;
+            const end = number - 1;
+            return (
+              <React.Fragment key={number}>
+                {i > 0 &&
+                  start <= end &&
+                  (jump === 'range' ? (
+                    <PageRange
+                      key={start + '-' + end}
+                      start={start}
+                      end={end}
+                      onSelect={(next) => select(next, true)}
+                    />
+                  ) : (
+                    <span data-vf-pagination-ellipsis aria-hidden="true">
+                      …
+                    </span>
+                  ))}
+                <PaginationItem
+                  ref={number === page ? current : undefined}
+                  href={hrefFor(number)}
+                  aria-label={'Page ' + number}
+                  current={number === page}
+                  onClick={navigate(number)}
+                >
+                  {number}
+                </PaginationItem>
+              </React.Fragment>
+            );
+          })}
         </div>
         {layout !== 'numbered' && (
           <div data-vf-pagination-compact="">
-            <JumpForm key={page + '-' + total} start={1} end={total} initial={String(page)} onSelect={(next) => select(next, true)} inputRef={compactInput} mode="compact" />
+            <JumpForm
+              key={page + '-' + total}
+              start={1}
+              end={total}
+              initial={String(page)}
+              onSelect={(next) => select(next, true)}
+              inputRef={compactInput}
+              mode="compact"
+            />
           </div>
         )}
         {edge(PaginationNext, 'Next', page + 1)}
@@ -234,7 +247,11 @@ function JumpForm({
   return (
     <Flow as="form" gap="xs" noValidate onSubmit={submit} aria-label="Jump to a result page">
       <Flow direction="inline" align="center" gap="sm" wrap="wrap">
-        {mode === 'inline' && <label htmlFor={id}><Text variant="body-sm">Go to page</Text></label>}
+        {mode === 'inline' && (
+          <label htmlFor={id}>
+            <Text variant="body-sm">Go to page</Text>
+          </label>
+        )}
         <Input
           ref={ref}
           id={id}
@@ -256,9 +273,21 @@ function JumpForm({
             setError(false);
           }}
         />
-        {mode === 'compact' && <Text variant="body-sm" tone="secondary">/ {end}</Text>}
-        <Button type="submit" variant={mode === 'popup' ? 'primary' : 'ghost'} iconOnly aria-label="Go" title="Go to page">
-          <span data-vf-pagination-directional="" aria-hidden="true"><Icon icon={arrowRightIcon} /></span>
+        {mode === 'compact' && (
+          <Text variant="body-sm" tone="secondary">
+            / {end}
+          </Text>
+        )}
+        <Button
+          type="submit"
+          variant={mode === 'popup' ? 'primary' : 'ghost'}
+          iconOnly
+          aria-label="Go"
+          title="Go to page"
+        >
+          <span data-vf-pagination-directional="" aria-hidden="true">
+            <Icon icon={arrowRightIcon} />
+          </span>
         </Button>
       </Flow>
       {error && (
@@ -276,20 +305,46 @@ function PageRange({ start, end, onSelect }: { start: number; end: number; onSel
   const range = start + '–' + end;
   return (
     <PopoverRoot open={open} onOpenChange={setOpen} placement="bottom">
-      <PopoverTrigger data-vf-pagination-range="" data-vf-button="" data-vf-variant="ghost" data-vf-size="md"
-        data-vf-icon-only="" aria-label={'Jump to pages ' + range} title={'Jump to pages ' + range}>
+      <PopoverTrigger
+        data-vf-pagination-range=""
+        data-vf-button=""
+        data-vf-variant="ghost"
+        data-vf-size="md"
+        data-vf-icon-only=""
+        aria-label={'Jump to pages ' + range}
+        title={'Jump to pages ' + range}
+      >
         <Icon icon={moreHorizontalIcon} />
       </PopoverTrigger>
-      <PopoverContent aria-label={'Pages ' + range} style={{ inlineSize: 'max-content', maxInlineSize: 'min(16rem, calc(100vw - 1rem))' }}
+      <PopoverContent
+        aria-label={'Pages ' + range}
+        style={{ inlineSize: 'max-content', maxInlineSize: 'min(16rem, calc(100vw - 1rem))' }}
         onToggle={(event) => {
-          if (event.target === event.currentTarget && event.currentTarget.matches(':popover-open')) input.current?.focus();
-        }}>
+          if (event.target === event.currentTarget && event.currentTarget.matches(':popover-open'))
+            input.current?.focus();
+        }}
+      >
         <Flow gap="xs">
           <Flow direction="inline" align="center" justify="space-between" gap="xs">
-            <Text variant="body-sm" as="p">Jump to page</Text>
-            <Text variant="body-sm" tone="secondary">{range}</Text>
+            <Text variant="body-sm" as="p">
+              Jump to page
+            </Text>
+            <Text variant="body-sm" tone="secondary">
+              {range}
+            </Text>
           </Flow>
-          {open && <JumpForm start={start} end={end} onSelect={(page) => { setOpen(false); onSelect(page); }} inputRef={input} mode="popup" />}
+          {open && (
+            <JumpForm
+              start={start}
+              end={end}
+              onSelect={(page) => {
+                setOpen(false);
+                onSelect(page);
+              }}
+              inputRef={input}
+              mode="popup"
+            />
+          )}
         </Flow>
       </PopoverContent>
     </PopoverRoot>

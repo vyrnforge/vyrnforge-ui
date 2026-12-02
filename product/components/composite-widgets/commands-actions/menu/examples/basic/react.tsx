@@ -18,15 +18,21 @@ export function Example() {
         </MenuTrigger>
         <MenuContent aria-label="Actions">
           <MenuItem onSelect={() => setAction('Edit')}>
-            <span data-vf-menu-leading="" aria-hidden="true"><Icon icon={editIcon} /></span>
+            <span data-vf-menu-leading="" aria-hidden="true">
+              <Icon icon={editIcon} />
+            </span>
             <span data-vf-menu-label="">Edit</span>
           </MenuItem>
           <MenuItem onSelect={() => setAction('Duplicate')}>
-            <span data-vf-menu-leading="" aria-hidden="true"><Icon icon={copyIcon} /></span>
+            <span data-vf-menu-leading="" aria-hidden="true">
+              <Icon icon={copyIcon} />
+            </span>
             <span data-vf-menu-label="">Duplicate</span>
           </MenuItem>
           <MenuItem disabled>
-            <span data-vf-menu-leading="" aria-hidden="true"><Icon icon={folderIcon} /></span>
+            <span data-vf-menu-leading="" aria-hidden="true">
+              <Icon icon={folderIcon} />
+            </span>
             <span data-vf-menu-label="">Archive</span>
           </MenuItem>
         </MenuContent>
