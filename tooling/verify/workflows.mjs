@@ -224,6 +224,11 @@ requireText(sources.docs, 'types: [completed]', 'Documentation Pages must wait f
 requireText(sources.pagesPromotion, "run.conclusion !== 'success'", 'Documentation Pages must reject unsuccessful validation runs');
 requireText(sources.pagesPromotion, 'run.head_sha !== expectedHeadSha', 'Documentation Pages must verify artifact commit lineage');
 requireText(sources.docs, 'deploy-pages', 'Documentation Pages must deploy through the Pages deployment action');
+requireText(sources.docs, 'PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}', 'Pages artifacts must be unique per run attempt');
+const pagesUpload = sources.docs.split('\n      - name: Upload Pages artifact from validated docs\n')[1]?.split('\n      - name:')[0] ?? '';
+const pagesDeploy = sources.docs.split('\n      - name: Deploy validated documentation\n')[1]?.split('\n      - name:')[0] ?? '';
+requireText(pagesUpload, 'name: ${{ env.PAGES_ARTIFACT_NAME }}', 'Pages upload must use the attempt-specific artifact name');
+requireText(pagesDeploy, 'artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}', 'Pages deployment must consume the same attempt-specific artifact');
 requireText(sources.docs, 'ref: ${{ github.workflow_sha }}', 'Pages may load only trusted promotion tooling from the workflow revision');
 requireText(sources.docs, 'persist-credentials: false', 'Pages tooling checkout must not retain credentials');
 requireText(sources.docs, 'group: vyrnforge-docs-pages-deploy', 'Pages deployment must serialize across all source revisions');
