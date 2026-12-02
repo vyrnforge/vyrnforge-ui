@@ -74,24 +74,26 @@ export function resolveOwnerSsrPackages(discovery, filePath, references) {
   return [...expected.values()].sort();
 }
 
-export function findOwnerSsrPackages(discovery, filePath) {
-  if (!/\/test\/ssr\/[\w-]+-ssr-contract\.mjs$/.test(filePath) || !existsSync(path.join(root, filePath))) return null;
+export function findOwnerSsrPackages(discovery, filePath, { repositoryRoot = root } = {}) {
+  if (!/\/test\/ssr\/[\w-]+-ssr-contract\.mjs$/.test(filePath) || !existsSync(path.join(repositoryRoot, filePath))) return null;
   let references;
   try {
+    // Search all textual tracked and untracked files, including configuration.
+    // A non-test reference is conservative evidence against narrowing.
     references = execFileSync('git', [
-      'grep', '-z', '-l', '-F', '--untracked', '-e', path.basename(filePath, '.mjs'), '--',
-      '*.mjs', '*.cjs', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mts', '*.cts',
-      '*.vue', '*.html', '*.json', '*.yml', '*.yaml',
-    ], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+      'grep', '-I', '-z', '-l', '-F', '--untracked', '-e', path.basename(filePath, '.mjs'),
+    ], { cwd: repositoryRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
       .split('\0')
       .filter((reference) => reference && reference !== 'tooling/impact/plan.test.mjs');
     const packages = resolveOwnerSsrPackages(discovery, filePath, references);
     if (!packages) return null;
-    // A filename occurrence alone is not proof of a direct module import.
+    // Only the existing conventional, single-line static import qualifies.
+    // Other import forms or unresolved references retain generic assurance.
     for (const reference of references) {
       const specifier = path.posix.relative(path.posix.dirname(reference), filePath);
-      const source = readFileSync(path.join(root, reference), 'utf8');
-      if (!source.includes("from '" + specifier + "'") && !source.includes('from "' + specifier + '"')) return null;
+      const source = readFileSync(path.join(repositoryRoot, reference), 'utf8');
+      const imports = [...source.matchAll(/^[ \t]*import[ \t]+[^\r\n;]+[ \t]+from[ \t]+(['"])([^'"\r\n]+)\1[ \t]*;?[ \t]*$/gm)];
+      if (!imports.some((match) => match[2] === specifier)) return null;
     }
     return packages;
   } catch {
@@ -100,6 +102,7 @@ export function findOwnerSsrPackages(discovery, filePath) {
 }
 
 export function isolatedSsrProjects(discovery, paths) {
+  if (!paths.some((filePath) => /\/test\/ssr\/[\w-]+-ssr-contract\.mjs$/.test(filePath))) return null;
   const packages = new Set();
   let hasHelper = false;
   for (const filePath of paths) {
