@@ -34,7 +34,7 @@ import {
   reverseDependents,
   tokenOrThemePath,
 } from './helpers.mjs';
-import { findBrowserSupportOwners } from './test-support.mjs';
+import { findBrowserSupportOwners, isolatedSsrProjects } from './test-support.mjs';
 
 export function createSemanticImpact(paths, options = {}) {
   const mode = options.mode ?? 'pr';
@@ -51,6 +51,7 @@ export function createSemanticImpact(paths, options = {}) {
     reasons: new Map(),
     unknownPaths: new Set(),
     browserOnlySupportPaths: new Set(),
+    ssrOnlyPackages: null,
     repositoryWide: false,
   };
   addReason(state.reasons, 'evidence:architecture', 'repository invariants are always part of validation');
@@ -59,6 +60,16 @@ export function createSemanticImpact(paths, options = {}) {
   if (broadModes.has(mode) || options.forceBroad) {
     broaden(state, discovery, options.forceBroad ? 'No trustworthy successful main ancestor; broad recovery is required' : `${mode} is an explicit broad safety-net tier`);
     selectReferencedPatternEvidence(state, discovery, paths);
+    return finishImpact(paths, mode, discovery, state);
+  }
+
+  const ssrOnlyPackages = isolatedSsrProjects(discovery, paths);
+  if (ssrOnlyPackages) {
+    state.ssrOnlyPackages = ssrOnlyPackages;
+    for (const port of ssrOnlyPackages) {
+      state.packages.add(port);
+      addReason(state.reasons, 'package:' + port, 'direct owner-local SSR contract consumer; execute explicit package tests');
+    }
     return finishImpact(paths, mode, discovery, state);
   }
 
@@ -423,6 +434,7 @@ function finishImpact(paths, mode, discovery, state) {
     browserPorts,
     browserScopes,
     browserSpecFiles,
+    ssrOnlyPackages: state.ssrOnlyPackages,
     docsBrowserFiles,
     packageArtifactPackages,
     unknownPaths: [...state.unknownPaths].sort(),

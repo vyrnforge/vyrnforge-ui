@@ -19,9 +19,9 @@ if (root) {
         ...paginationDefaults,
         total,
         page,
-        neighbors: total === 10 ? '1' : '2',
+        neighbors: '1',
         firstLast: total === 10,
-        jump: total === 10 ? 'direct' : 'range',
+        jump: total === 10 ? 'static' : 'inline',
         presentation: 'numbered',
       }}
       landmark="Pagination"

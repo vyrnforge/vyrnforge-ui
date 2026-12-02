@@ -51,6 +51,7 @@ jobs:
       compatibility_required: ${{ steps.plan.outputs.compatibility_required }}
       components_required: ${{ steps.plan.outputs.components_required }}
       component_lint_only: ${{ steps.plan.outputs.component_lint_only }}
+      ssr_only_packages: ${{ steps.plan.outputs.ssr_only_packages }}
       package_artifacts_required: ${{ steps.plan.outputs.package_artifacts_required }}
       package_artifact_packages: ${{ steps.plan.outputs.package_artifact_packages }}
       browser_required: ${{ steps.plan.outputs.browser_required }}
@@ -152,8 +153,15 @@ jobs:
           NX_BASE: ${{ inputs.base_sha }}
           NX_HEAD: ${{ inputs.head_sha }}
         run: pnpm exec nx affected -t lint --exclude=docs,repository-tooling --base="$NX_BASE" --head="$NX_HEAD"
+      - name: Run explicit SSR consumer projects and product conformance
+        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.ssr_only_packages != 'null'
+        env:
+          VF_SSR_PACKAGES: ${{ needs.plan.outputs.ssr_only_packages }}
+        run: |
+          projects=$(jq -er 'if type == "array" and length > 0 and all(.[]; . == "react" or . == "angular" or . == "vue") then map("@vyrnforge/" + .) | join(",") else error("invalid SSR consumer scope") end' <<< "$VF_SSR_PACKAGES")
+          pnpm exec nx run-many -t lint,typecheck,test,build --projects="product-conformance,$projects" --skip-nx-cache
       - name: Run Nx affected component and library validation, excluding Pages
-        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only != 'true'
+        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only != 'true' && needs.plan.outputs.ssr_only_packages == 'null'
         env:
           NX_BASE: ${{ inputs.base_sha }}
           NX_HEAD: ${{ inputs.head_sha }}

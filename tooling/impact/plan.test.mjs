@@ -1,8 +1,12 @@
 import { strict as assert } from 'node:assert';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { test } from 'vitest';
 import { createSemanticImpact } from './plan.mjs';
 import { impactProductView } from '../product/product-graph-view.mjs';
-import { resolveBrowserSupportOwners } from './test-support.mjs';
+import { resolveBrowserSupportOwners, resolveOwnerSsrPackages, findOwnerSsrPackages } from './test-support.mjs';
 import { browserSpecPort, otherPortSpecGlobs } from '../testing/browser-spec-scope.mjs';
 
 // These cases classify a stable repository snapshot. Filesystem discovery is
@@ -622,4 +626,70 @@ test('retired or unregistered package roots broaden without selecting nonexisten
   assert.equal(impact.packages.includes('retired-package'), false);
   assert.equal(impact.selectors.packageArtifactsRequired, true);
   assert.equal(impact.selectors.docsRequired, true);
+});
+
+
+test('isolated owner SSR helper changes select real consumer packages, not browsers or publication', () => {
+  const helper = 'product/components/composite-widgets/transient-surfaces/dialog/test/ssr/dialog-ssr-contract.mjs';
+  const ports = ['angular', 'react', 'vue'];
+  const consumers = ports.map((port) => 'packages/' + port + '/test/components/dialog/ssr.test.mjs');
+  assert.deepEqual(resolveOwnerSsrPackages(discovery, helper, consumers), ports);
+  for (const invalid of [[], consumers.slice(1), [...consumers, 'apps/docs/test/browser/dialog.spec.mjs'], [...consumers, 'product/_test-support/ssr/other.mjs']]) {
+    assert.equal(resolveOwnerSsrPackages(discovery, helper, invalid), null);
+  }
+  for (const mode of ['pr', 'main', 'local']) {
+    const plan = planFor([helper], { mode });
+    assert.deepEqual(plan.ssrOnlyPackages, ports);
+    assert.deepEqual(plan.packages, ports);
+    assert.equal(plan.repositoryWide, false);
+    assert.equal(plan.selectors.componentsRequired, true);
+    assert.deepEqual(plan.browserScopes, []);
+    for (const key of ['browserRequired', 'docsRequired', 'docsDeployRequired', 'packageArtifactsRequired', 'releaseRequired']) assert.equal(plan.selectors[key], false, key);
+    assert.deepEqual(planFor([helper, consumers[0]], { mode }).ssrOnlyPackages, ports);
+  }
+  for (const options of [{ mode: 'scheduled' }, { mode: 'release' }, { mode: 'main', forceBroad: true }]) {
+    const plan = planFor([helper], options);
+    assert.equal(plan.repositoryWide, true);
+    assert.equal(plan.ssrOnlyPackages, null);
+    assert.equal(plan.selectors.browserRequired, true);
+  }
+  for (const paths of [[helper, 'apps/docs/native.css'], [helper, 'unknown/file'], [helper, 'product/components/interactive-controls/button/react/index.ts'], [helper.replace('dialog-ssr-contract', 'missing-ssr-contract')]]) {
+    const plan = planFor(paths);
+    assert.equal(plan.ssrOnlyPackages, null);
+    assert.equal(plan.selectors.browserRequired, true);
+  }
+});
+
+
+test('SSR support discovery checks actual Git references including unexpected untracked files and malformed imports', () => {
+  const repositoryRoot = mkdtempSync(path.join(tmpdir(), 'vf-ssr-support-'));
+  const root = 'product/components/interactive-controls/example/';
+  const helper = root + 'test/ssr/example-ssr-contract.mjs';
+  const witness = 'packages/react/test/components/example/ssr.test.mjs';
+  const fake = { components: [{
+    component: 'example',
+    root,
+    ports: { react: { ssr: witness, paths: ['packages/react/test/components/example/'] } },
+  }] };
+  const write = (file, content) => {
+    mkdirSync(path.dirname(path.join(repositoryRoot, file)), { recursive: true });
+    writeFileSync(path.join(repositoryRoot, file), content);
+  };
+  const find = () => findOwnerSsrPackages(fake, helper, { repositoryRoot });
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: repositoryRoot });
+    write(helper, 'export const example = 1;');
+    const specifier = path.posix.relative(path.posix.dirname(witness), helper);
+    write(witness, "import { example } from '" + specifier + "';\n");
+    assert.deepEqual(find(), ['react']);
+    write('unexpected-consumer.sh', 'echo example-ssr-contract.mjs\n');
+    assert.equal(find(), null);
+    rmSync(path.join(repositoryRoot, 'unexpected-consumer.sh'));
+    write(witness, "// from '" + specifier + "'\n");
+    assert.equal(find(), null);
+    rmSync(path.join(repositoryRoot, helper));
+    assert.equal(find(), null);
+  } finally {
+    rmSync(repositoryRoot, { recursive: true, force: true });
+  }
 });

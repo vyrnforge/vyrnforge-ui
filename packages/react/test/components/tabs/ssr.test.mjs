@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import { assertInitialTabsSsr } from '../../../../../product/components/composite-widgets/disclosure-view-switching/tabs/test/ssr/contract.mjs';
+import { assertInitialTabsSsr } from '../../../../../product/components/composite-widgets/disclosure-view-switching/tabs/test/ssr/tabs-ssr-contract.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { TabsList, TabsPanel, TabsRoot, TabsTab } from '@vyrnforge/react/tabs';
