@@ -7,7 +7,7 @@ import {
   publicPackagePaths,
   sharedImplementationPackageNames,
   ssrPortNames,
-} from './public-package-model.mjs';
+} from '../package-model.mjs';
 
 describe('public package model', () => {
   it('keeps package names unique and derives the expected workspace paths', () => {

@@ -1,7 +1,7 @@
 import { access, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { readPnpmWorkspacePaths } from '../workspaces.mjs';
-import { publicPackagePaths } from './public-package-model.mjs';
+import { publicPackagePaths } from '../package-model.mjs';
 
 const repositoryRoots = ['apps', 'documentation', 'packages', 'product', 'tooling'];
 const forbiddenToolingCapabilityNames = new Set(['common', 'misc', 'scripts', 'utils']);
