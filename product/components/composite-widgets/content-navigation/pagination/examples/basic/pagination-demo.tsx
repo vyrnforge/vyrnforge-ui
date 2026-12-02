@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type MouseEvent, type Ref } from 'react';
 import { Button } from '@vyrnforge/react/button';
 import { Input } from '@vyrnforge/react/input';
 import { Flow } from '@vyrnforge/react/layout';
@@ -140,9 +140,9 @@ export function PaginationDemo({
       {jump && (
         <Flow as="form" gap="xs" noValidate onSubmit={submit} aria-label="Jump to a result page">
           <Flow direction="inline" align="center" gap="sm" wrap="wrap">
-            <Text as="label" htmlFor={id} variant="body-sm">
-              Go to page
-            </Text>
+            <label htmlFor={id}>
+              <Text variant="body-sm">Go to page</Text>
+            </label>
             <Input
               ref={jumpRef}
               id={id}
@@ -186,7 +186,7 @@ function PageDestination({
   number: number;
   gap: boolean;
   current: boolean;
-  currentRef?: React.Ref<HTMLAnchorElement>;
+  currentRef?: Ref<HTMLAnchorElement>;
   href: string;
   onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
