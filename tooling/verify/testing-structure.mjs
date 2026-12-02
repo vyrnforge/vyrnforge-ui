@@ -12,7 +12,7 @@ for (const file of ['tooling/testing/README.md', 'tooling/impact/README.md', 'to
 
 // The full check runs tooling Vitest once through Nx; guard suites that the
 // previous standalone verify:* commands also required to be non-empty.
-for (const owner of ['product', 'impact', 'validation']) {
+for (const owner of ['product', 'impact', 'validation', 'release']) {
   const entries = await readdir(path.join('tooling', owner), { withFileTypes: true });
   if (!entries.some((entry) => entry.isFile() && entry.name.endsWith('.test.mjs'))) {
     throw new Error(`repository-tooling tests missing for ${owner}; full check must not silently omit this verification owner`);

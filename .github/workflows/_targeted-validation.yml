@@ -107,7 +107,7 @@ jobs:
         if: needs.plan.outputs.composite_formatting_required == 'true'
         run: pnpm format:l5:check
       - name: Verify repository contracts without component behavior suites
-        run: pnpm verify:structure && pnpm verify:testing-structure && pnpm verify:boundaries && pnpm verify:architecture && pnpm verify:package-contracts && pnpm verify:workflows
+        run: pnpm verify:contracts
       - name: Verify environment compatibility metadata
         if: needs.plan.outputs.compatibility_required == 'true'
         run: pnpm verify:compatibility
@@ -183,7 +183,12 @@ jobs:
         with:
           fetch-depth: 0
       - uses: ./.github/actions/validation-dependencies
-      - run: pnpm verify:release
+      - name: Verify focused release behavior and intent
+        if: needs.plan.outputs.repository_wide != 'true'
+        run: pnpm verify:release
+      - name: Verify release intent (regression tests owned by broad Nx validation)
+        if: needs.plan.outputs.repository_wide == 'true'
+        run: pnpm changeset:status
 
   pages:
     name: pages

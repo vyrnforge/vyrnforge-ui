@@ -107,7 +107,9 @@ requireText(sources.targeted, "needs.plan.outputs.component_lint_only != 'true'"
 requireText(sources.targeted, 'nx affected -t lint --exclude=docs', 'browser-spec-only changes retain product lint');
 requireText(sources.targeted, 'VF_RESULT_REPOSITORY:', 'shared repository evidence must have an independent status');
 requireText(sources.targeted, 'VF_RESULT_COMPONENTS:', 'component evidence must have an independent status');
-requireText(sources.targeted, 'pnpm verify:package-contracts', 'repository contracts must enforce private package/public-entrypoint invariants');
+requireText(sources.targeted, 'run: pnpm verify:contracts', 'targeted validation must consume the shared repository contract command');
+requireText(sources.targeted, "if: needs.plan.outputs.repository_wide != 'true'\n        run: pnpm verify:release", 'focused release evidence must retain regression and intent checks');
+requireText(sources.targeted, "if: needs.plan.outputs.repository_wide == 'true'\n        run: pnpm changeset:status", 'broad release evidence must not repeat the Nx-owned Changesets suite');
 requireText(sources.targeted, 'pnpm verify:compatibility', 'repository contracts must enforce compatibility metadata alignment');
 requireText(sources.targeted, 'pnpm verify:validation', 'repository contracts must test validation-summary reporting');
 requireText(sources.targeted, 'package_artifact_packages', 'packed package selection must come from the semantic plan');
@@ -158,7 +160,7 @@ requireText(sources.browser, 'browser-evidence-${{ matrix.scope.port }}-', 'each
 requireText(sources.scheduled, 'schedule:', 'Scheduled assurance must have a schedule');
 requireText(sources.scheduled, 'workflow_dispatch:', 'Scheduled assurance must support manual execution');
 requireText(sources.scheduled, '--mode scheduled', 'Scheduled assurance must execute the scheduled broad tier through the shared model');
-requireText(sources.scheduled, 'pnpm verify:packages', 'Scheduled assurance must retain exhaustive packed-package/consumer evidence');
+requireText(sources.scheduled, 'pnpm verify:packages --all-public', 'Scheduled assurance must retain exhaustive packed-package/consumer evidence');
 requireText(sources.scheduled, 'browser_scopes', 'Scheduled assurance must expose the discovered broad component × port scopes');
 requireText(sources.scheduled, 'uses: ./.github/workflows/_browser-validation.yml', 'Scheduled browser evidence must use shared prerequisite-aware execution');
 requireText(sources.scheduled, 'chromium firefox webkit', 'Scheduled assurance must retain broad cross-browser evidence');
@@ -167,12 +169,18 @@ requireText(sources.scheduled, 'scopes_json: ${{ needs.plan.outputs.browser_scop
 requireText(sources.release, 'workflow_dispatch:', 'Release readiness must support manual execution');
 requireText(sources.release, "- 'v*'", 'Release readiness must run for release tags');
 requireText(sources.release, '--mode release', 'Release readiness must execute the release broad tier through the shared model');
-requireText(sources.release, 'pnpm verify:release', 'Release readiness must validate Changesets release intent');
-requireText(sources.release, 'pnpm verify:packages', 'Release readiness must retain exhaustive packed-package/API/consumer evidence');
+requireText(sources.release, 'pnpm changeset:status', 'Release readiness must validate current Changesets intent');
+requireText(sources.release, 'pnpm verify:packages --all-public', 'Release readiness must retain exhaustive packed-package/API/consumer evidence');
 // The same broad command already builds and checks docs in both workflows.
 const rootManifest = JSON.parse(await readFile('package.json', 'utf8'));
 const docsProject = JSON.parse(await readFile('apps/docs/project.json', 'utf8'));
 const checkCommands = (rootManifest.scripts?.check ?? '').split('&&').map((command) => command.trim());
+const contractCommands = (rootManifest.scripts?.['verify:contracts'] ?? '').split('&&').map((command) => command.trim());
+const requiredContracts = ['structure', 'testing-structure', 'boundaries', 'architecture', 'package-contracts', 'workflows'].map((name) => `pnpm verify:${name}`);
+if (!requiredContracts.every((command) => contractCommands.includes(command)) ||
+    contractCommands.length !== new Set(contractCommands).size || !checkCommands.includes('pnpm verify:contracts')) {
+  throw new Error('workflow contract: local and targeted validation must share all repository contracts without duplication');
+}
 if (!checkCommands.includes('nx run-many -t lint,typecheck,test,build') ||
     docsProject.name !== 'docs' || !docsProject.targets?.lint || !docsProject.targets?.test ||
     !docsProject.targets?.build) {
@@ -180,11 +188,12 @@ if (!checkCommands.includes('nx run-many -t lint,typecheck,test,build') ||
 }
 for (const label of ['scheduled', 'release']) {
   requireText(sources[label], 'run: pnpm check', `${label} must run the broad check including docs`);
+  requireText(sources[label], 'run: pnpm changeset:status', `${label} must validate current release intent`);
+  forbidText(sources[label], 'run: pnpm verify:release', `${label} must not repeat broad Nx release regression tests`);
   forbidText(sources[label], 'run: pnpm build:docs', `${label} must not repeat the documentation build after broad check`);
 }
 const fullCommands = (rootManifest.scripts?.['validate:full'] ?? '').split('&&').map((command) => command.trim());
-if (!['pnpm check', 'pnpm verify:release', 'pnpm verify:packages', 'pnpm test:browser:all-ports']
-  .every((command) => fullCommands.includes(command)) || fullCommands.includes('pnpm build:docs')) {
+if (JSON.stringify(fullCommands) !== JSON.stringify(['pnpm changeset:status', 'pnpm check', 'pnpm verify:packages --all-public', 'pnpm test:browser:all-ports'])) {
   throw new Error('workflow contract: local full assurance must retain its broad evidence without a second docs build');
 }
 requireText(sources.release, 'browser_scopes', 'Release readiness must expose the discovered broad component × port scopes');

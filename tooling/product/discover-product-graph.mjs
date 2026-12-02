@@ -512,8 +512,7 @@ export function discoverProductGraph(root = repoRoot) {
   };
 }
 
-export function productGraphProblems(root = repoRoot) {
-  const graph = discoverProductGraph(root);
+function graphProblems(graph) {
   const problems = [];
   const ids = new Set();
 
@@ -554,8 +553,13 @@ export function productGraphProblems(root = repoRoot) {
   return problems;
 }
 
+export function productGraphProblems(root = repoRoot) {
+  return graphProblems(discoverProductGraph(root));
+}
+
 export function assertProductGraph(root = repoRoot) {
-  const problems = productGraphProblems(root);
+  const graph = discoverProductGraph(root);
+  const problems = graphProblems(graph);
   if (problems.length) throw new Error(`Product Graph validation failed:\n- ${problems.join('\n- ')}`);
-  return discoverProductGraph(root);
+  return graph;
 }
