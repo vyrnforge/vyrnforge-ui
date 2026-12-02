@@ -1,7 +1,5 @@
 import { standardsCopy, criteriaHeading, criterionLearningNote } from './standards-presentation.mjs';
 import { visibleGuideSections } from './guide-presentation.mjs';
-import { graphicsPages } from './graphics-content.mjs';
-import { buildGraphicsPreviews } from './graphics-preview-build.mjs';
 import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,7 +20,6 @@ if (registry.mode !== 'native-html-first' || registry.framework !== 'native-web'
 }
 
 const model = compileNativeDocumentation(root);
-const graphics = await graphicsPages(root, 'native-web');
 const overlayGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/overlay.md'), 'utf8'));
 const overlayRoute = 'utilities/overlay/';
 const motionGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/motion.md'), 'utf8'));
@@ -254,7 +251,6 @@ function navigationGroups() {
       label: 'Components',
       items: [{ id: 'components:index', title: 'Browse all', route: 'components/' }],
     },
-    { label: 'Graphics', items: graphics.map(page=>({id:'graphics:'+page.id,title:page.title,route:page.route})) },
     ...componentNavigationGroups(),
     ...(patternNavigationGroup() ? [patternNavigationGroup()] : []),
     {
@@ -298,7 +294,6 @@ function searchablePages() {
     { id: 'motion', title: 'Motion utility', route: motionRoute, searchKind: 'Utility',
       description: 'Shared transitions, timing, easing, loading cadence and reduced-motion accessibility' },
     { id: 'components-index', title: 'Components', route: 'components/', searchKind: 'Components' },
-    ...graphics.map(page=>({...page,description:page.intro+' '+page.sections.flat().join(' '),searchKind:'Graphics (private candidate)'})),
     ...model.componentShowcasePages.map((page) => ({ ...page, searchKind: 'Component guide' })),
     ...(model.patternCatalog.length ? [{ id: 'patterns-index', title: 'Patterns', route: 'patterns/', searchKind: 'Patterns' }] : []),
     ...model.patternShowcasePages.map((page) => ({ ...page, searchKind: 'Pattern guide' })),
@@ -1011,21 +1006,6 @@ async function verifyLocalAssets(currentPageDirectory, html) {
   }
 }
 
-function renderGraphics(page) {
-  const dir=pageDirectory(page.route);
-  const link=p=>artifactHref(dir,routeTarget(p.route));
-  const references=page.references.map(ref=>'<section><h2>'+escapeHtml(ref.file)+'</h2><pre data-vf-code-block tabindex="0"><code>'+escapeHtml(ref.source)+'</code></pre></section>').join('');
-  const content='<article class="vf-docs-article" data-vf-docs-graphics="'+escapeHtml(page.id)+'" data-vf-flow data-vf-flow-gap="3xl">'+
-    '<header><p data-vf-text data-vf-text-variant="overline" class="vf-docs-eyebrow">Graphics · Private evaluation · '+escapeHtml(page.version)+'</p><h1>'+escapeHtml(page.title)+' — Native Web</h1><p class="vf-docs-lede">'+escapeHtml(page.intro)+'</p></header>'+
-    '<nav data-vf-flow data-vf-flow-direction="inline" data-vf-flow-wrap="wrap" data-vf-flow-gap="md" aria-label="Graphics guides">'+graphics.map(p=>'<a data-vf-link href="'+link(p)+'"'+(p.id===page.id?' aria-current="page"':'')+'>'+escapeHtml(p.title)+'</a>').join('')+'</nav>'+
-    (page.entries.length?'<section><h2>Imports and setup</h2>'+page.entries.map(e=>'<p><code data-vf-code>'+escapeHtml(e)+'</code></p>').join('')+'<p>'+escapeHtml(page.adaptation)+'</p><a data-vf-link href="'+link(graphics[0])+'">Private package installation</a></section>':'')+
-    (page.source?'<section><h2>Interactive example</h2><article class="vf-docs-example" data-vf-docs-example="graphics-'+page.id+'">'+
-      (page.live?'<iframe title="'+escapeHtml(page.title)+' Native Web live example" src="./preview/" sandbox="allow-scripts" loading="lazy" style="width:100%;min-height:'+(page.id==='3d'?'42':'32')+'rem;border:1px solid var(--vf-color-border)"></iframe>':'<p>Live execution is available in an authorized private-preview build. Set VYRNFORGE_PRIVATE_GRAPHICS_PREVIEW=1 before building documentation locally. This default build does not distribute the private runtime.</p>')+
-      '<p>Use the keyboard-accessible controls for camera movement, selection and animation.</p><button data-vf-button data-vf-variant="ghost" data-vf-size="sm" type="button" data-vf-docs-copy>Copy JavaScript</button><details class="vf-docs-source-disclosure"><summary>View JavaScript source</summary><pre data-vf-code-block tabindex="0"><code data-vf-docs-source>'+escapeHtml(page.source)+'</code></pre></details><span role="status" data-vf-docs-copy-status></span></article></section>':'')+
-    page.sections.map(([heading,body])=>'<section><h2>'+escapeHtml(heading)+'</h2><p>'+escapeHtml(body)+'</p></section>').join('')+references+'</article>';
-  return shell({route:page.route,title:page.title,description:page.intro,content});
-}
-
 async function writePage(route, html) {
   const currentPageDirectory = pageDirectory(route);
   const pageRoot = path.join(outRoot, currentPageDirectory);
@@ -1041,8 +1021,6 @@ await cp(path.join(root, 'packages/web/dist'), path.join(outRoot, 'assets/vyrnfo
 await cp(path.join(root, 'apps/docs/native.css'), path.join(outRoot, 'assets/docs.css'));
 await cp(path.join(root, 'apps/docs/client.js'), path.join(outRoot, 'assets/docs.js'));
 
-await buildGraphicsPreviews({root,outRoot,channel,framework:'native-web',pages:graphics,styles:model.shellStyles.map(entry=>entry.assetPath)});
-for(const page of graphics)await writePage(page.route,renderGraphics(page));
 await writePage('', renderHome());
 await writePage('components/', renderComponentsIndex());
 await writePage(overlayRoute, renderOverlayUtility());
@@ -1089,7 +1067,6 @@ const manifest = {
   api: model.componentApiPages.map((page) => ({ slug: page.route, title: page.title, publicEntrypoints: page.publicEntrypoints })),
   patternApi: model.patternApiPages.map((page) => ({ slug: page.route, title: page.title, publicEntrypoints: page.publicEntrypoints })),
   foundations: model.foundationPages.map((page) => ({ slug: page.route, title: page.title })),
-  graphics: graphics.map(({id,route,title,version,live})=>({id,route,title,version,live,private:true})),
   utilities: [
     { id: 'overlay', slug: overlayRoute, title: overlayGuide.title,
       source: 'documentation/utilities/overlay.md' },
