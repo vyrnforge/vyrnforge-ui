@@ -1,4 +1,5 @@
 import { test } from 'vitest';
+import { assertOpenToastSsr } from '../../../../../product/components/composite-widgets/feedback/toast/test/ssr/toast-ssr-contract.mjs';
 import assert from 'node:assert/strict';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from '@vue/server-renderer';
@@ -16,9 +17,6 @@ test('Vue Toast server render emits stable semantics without client effects', as
     ]),
   });
   const html = await renderToString(app);
-  assert.match(html, /aria-live="polite"/);
-  assert.match(html, /role="status"/);
-  assert.match(html, /data-vf-toast-root(?:="")?(?=[ >])/);
-  assert.match(html, /aria-label="Tutup notifikasi"/);
+  assertOpenToastSsr(html);
   assert.equal(requested, 0);
 });

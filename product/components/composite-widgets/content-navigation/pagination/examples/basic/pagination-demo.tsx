@@ -310,11 +310,9 @@ function JumpForm({
             'var(--vf-navigation-item-height, calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + 0.25rem))',
         }}
       >
-        {editing && (
-          <Text variant="body-sm" tone="secondary">
-            Go to
-          </Text>
-        )}
+        <Text id={id + '-help'} variant="body-sm" tone="secondary">
+          Press Enter to jump
+        </Text>
         <Input
           ref={inputRef}
           id={id}
@@ -356,9 +354,6 @@ function JumpForm({
           </Button>
         )}
       </Flow>
-      <Text as="p" id={id + '-help'} variant="body-sm" tone="secondary" style={{ textAlign: 'center' }}>
-        Press Enter to jump
-      </Text>
       {error && (
         <Text as="p" id={id + '-range'} variant="body-sm" tone="danger" role="alert">
           Enter a whole page number from 1 to {total}.
