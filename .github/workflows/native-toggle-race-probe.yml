@@ -1,0 +1,19 @@
+name: Native toggle race diagnostic
+on:
+  push:
+    branches: [qa/native-toggle-race-probe]
+permissions:
+  contents: read
+concurrency:
+  group: native-toggle-race-probe
+  cancel-in-progress: true
+jobs:
+  probe:
+    uses: ./.github/workflows/_browser-validation.yml
+    with:
+      scopes_json: '[{"port":"react","components":"popover","files":["product/components/composite-widgets/transient-surfaces/popover/test/browser/tests/popover.spec.mjs"]},{"port":"angular","components":"split-button","files":["product/components/composite-widgets/commands-actions/split-button/test/browser/tests/split-button.spec.mjs"]}]'
+      revision: ${{ github.sha }}
+      browser_profile: cross
+      browsers: chromium firefox webkit
+      artifact_suffix: toggle-race-probe
+      retention_days: 7

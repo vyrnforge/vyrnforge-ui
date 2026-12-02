@@ -219,11 +219,16 @@ jobs:
         run: |
           start=$(date +%s)
           set +e
-          if [ -n "${{ inputs.playwright_project }}" ]; then
-            pnpm exec playwright test --project="${{ inputs.playwright_project }}"
-          else
-            pnpm exec playwright test
-          fi
+          # Diagnostic only: reproduce the original failing cases with unchanged assertions.
+          case "$VF_COMPONENT_PORT" in
+            react)
+              pnpm exec playwright test --project=chromium --grep='React Popover reveals only while natively open' --repeat-each=30 --retries=0 --workers=2
+              ;;
+            angular)
+              pnpm exec playwright test --project=webkit --grep='runtime split button keeps primary activation independent' --repeat-each=30 --retries=0 --workers=2
+              ;;
+            *) echo 'Unexpected diagnostic port' >&2; exit 1 ;;
+          esac
           status=$?
           end=$(date +%s)
           echo "duration_seconds=$((end-start))" >> "$GITHUB_OUTPUT"
