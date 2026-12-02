@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
@@ -199,13 +198,9 @@ test.describe('Button framework hydration', () => {
 
       expect(errors.filter((error) => /hydration|mismatch/i.test(error))).toEqual([]);
 
-      const results = await new AxeBuilder({ page })
-        .include(`#${framework}-button`)
-        .include(`#${framework}-consumer-busy`)
-        .include(`#${framework}-disabled`)
-        .include(`#${framework}-form`)
-        .analyze();
-      expect(results.violations).toEqual([]);
+      await expectNoAxeViolations(page, {
+        include: [`#${framework}-button`, `#${framework}-consumer-busy`, `#${framework}-disabled`, `#${framework}-form`],
+      });
     });
   }
 });

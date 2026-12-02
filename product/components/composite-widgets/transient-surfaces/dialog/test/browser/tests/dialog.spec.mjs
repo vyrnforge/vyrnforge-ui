@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 
@@ -16,8 +16,7 @@ test.describe('Dialog Web semantic and styling contract', () => {
     await close.focus();
     expect(await close.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none');
 
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
@@ -58,8 +57,7 @@ test.describe('Dialog framework native modality and hydration', () => {
         }, framework),
       ).toBe(false);
 
-      const results = await new AxeBuilder({ page }).include(`#${framework}-dialog`).analyze();
-      expect(results.violations).toEqual([]);
+      await expectNoAxeViolations(page, { include: `#${framework}-dialog` });
 
       await page.keyboard.press('Escape');
       await expect(dialog).not.toHaveAttribute('open', '');
