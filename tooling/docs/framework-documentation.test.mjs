@@ -333,8 +333,10 @@ describe('React Text consumer-first guide examples', () => {
       'title-lg', 'title-md', 'title-sm', 'body-lg', 'body-md', 'body-sm',
       'label-lg', 'label-md', 'label-sm', 'caption', 'overline',
     ];
-    for (const role of roles) expect(scale.source).toContain("variant: '" + role + "'");
-    expect(new Set(roles).size).toBe(18);
+    // Compare actual authored specimens, not the size of the expected literal list.
+    const specimenRoles = [...scale.source.matchAll(/\bvariant\s*:\s*['"]([^'"]+)['"]/g)]
+      .map(([, role]) => role);
+    expect(specimenRoles.sort()).toEqual([...roles].sort());
     const semantic = examples.find((example) => example.id === 'text/semantic-composition');
     for (const host of ['h2', 'p', 'strong', 'blockquote', 'time']) {
       expect(semantic.source).toContain('<Text as="' + host + '"');
