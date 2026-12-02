@@ -6,6 +6,32 @@ import { assertProductGraph } from './discover-product-graph.mjs';
 // Discover and validate once; do not rescan the repository for every family.
 const graph = assertProductGraph();
 
+test('Product Graph schema and exact Button package projections remain stable', () => {
+  assert.equal(graph.schemaVersion, 3);
+
+  for (const id of ['button', 'tabs', 'dialog', 'icon']) {
+    assert.ok(graph.components.some((component) => component.unitId === id), `${id} should exist`);
+  }
+
+  const reactPackage = graph.packages.find((pkg) => pkg.id === 'react');
+  assert.ok(reactPackage);
+  assert.equal(reactPackage.manifest.name, '@vyrnforge/react');
+  assert.ok(reactPackage.manifest.exports['./button']);
+
+  const button = graph.components.find((component) => component.unitId === 'button');
+  assert.ok(button);
+  assert.equal(button.id, 'component:button');
+  assert.equal(button.responsibility, 'interactive-controls');
+  assert.equal(button.family, null);
+  assert.equal(button.documentationGroup, 'actions');
+  assert.deepEqual(button.surfaces.react.authoringPaths, ['product/components/interactive-controls/button/react/']);
+  assert.equal(button.surfaces.react.projectionPath, 'packages/react/src/components/button/');
+  assert.equal(button.surfaces.angular.projectionPath, 'packages/angular/button/src/');
+  assert.equal(button.surfaces.web.projectionPath, 'packages/web/src/components/button/');
+  assert.ok(button.surfaces.react.publicEntrypoints.includes('@vyrnforge/react/button'));
+  assert.ok(button.surfaces.web.publicEntrypoints.includes('@vyrnforge/web/styles/button.css'));
+});
+
 const expectedRoots = {
   button: 'interactive-controls/button',
   icon: 'elemental-primitives/media/icon',
@@ -180,6 +206,7 @@ test('Shared behavior uses canonical Core capability ownership without component
     assert.equal(capability.authoringMode, 'product-unit');
     assert.equal(capability.migration.state, 'product-unit');
     assert.equal(capability.legacyNodes.length, 0);
+    assert.deepEqual(capability.packages, ['core']);
     assert.deepEqual(Object.keys(capability.surfaces), ['core']);
     assert.deepEqual(capability.surfaces.core.authoringPaths, [`product/capabilities/${id}/core/`]);
     assert.equal(capability.surfaces.core.projectionPath, `packages/core/src/capabilities/${id}/`);
@@ -192,42 +219,87 @@ test('Shared behavior uses canonical Core capability ownership without component
 
 });
 
-test('Elemental-primitives aggregate stylesheet is not a component owner and responsibility families own their product units', () => {
+test('Elemental-primitives responsibility families preserve deliberate Native Web product ownership', () => {
   assert.equal(graph.components.some((entry) => entry.unitId === 'elemental-primitives'), false);
   assert.equal(graph.components.some((entry) => entry.unitId === 'media'), false);
   assert.equal(graph.components.some((entry) => entry.unitId === 'mark'), false);
 
   for (const id of ['code', 'kbd']) {
     const component = graph.components.find((entry) => entry.unitId === id);
-    assert.ok(component, id + ' is independently owned inside Typography');
+    assert.ok(component, id + ' must be discovered as specialized Typography');
+    assert.equal(component.id, 'component:' + id);
     assert.equal(component.responsibility, 'elemental-primitives');
     assert.equal(component.facets.canonicalRoot, 'product/components/elemental-primitives/typography/' + id + '/');
+    assert.equal(component.facets.legacyRoot, null);
+    assert.equal(component.metadataSource, 'product-unit');
+    assert.equal(component.migration.state, 'product-unit');
     assert.deepEqual(Object.keys(component.surfaces), ['web', 'react']);
+    assert.deepEqual(component.surfaces.react.authoringPaths, ['product/components/elemental-primitives/typography/' + id + '/react/']);
+    assert.equal(component.surfaces.react.projectionPath, 'packages/react/src/components/' + id + '/');
     assert.ok(component.surfaces.react.publicEntrypoints.includes('@vyrnforge/react/' + id));
+    assert.deepEqual(component.surfaces.web.authoringPaths, ['product/components/elemental-primitives/typography/' + id + '/web/']);
+    assert.equal(component.surfaces.web.projectionPath, 'packages/web/src/components/' + id + '/');
+    assert.ok(component.surfaces.web.publicEntrypoints.includes('@vyrnforge/web/styles/' + id + '.css'));
   }
 
+  const image = graph.components.find((entry) => entry.unitId === 'image');
+  assert.ok(image, 'image must be discovered as native-backed Media');
+  assert.equal(image.id, 'component:image');
+  assert.equal(image.responsibility, 'elemental-primitives');
+  assert.equal(image.facets.canonicalRoot, 'product/components/elemental-primitives/media/image/');
+  assert.equal(image.facets.legacyRoot, null);
+  assert.equal(image.metadataSource, 'product-unit');
+  assert.equal(image.migration.state, 'product-unit');
+  assert.deepEqual(Object.keys(image.surfaces).sort(), ['react', 'web']);
+  assert.deepEqual(image.surfaces.web.authoringPaths, ['product/components/elemental-primitives/media/image/web/']);
+  assert.equal(image.surfaces.web.projectionPath, 'packages/web/src/components/image/');
+  assert.ok(image.surfaces.web.publicEntrypoints.includes('@vyrnforge/web/styles/image.css'));
+
   const icon = graph.components.find((entry) => entry.unitId === 'icon');
-  assert.ok(icon, 'icon is independently owned inside Media');
+  assert.ok(icon, 'icon must be discovered as genuine Media primitive');
+  assert.equal(icon.responsibility, 'elemental-primitives');
   assert.equal(icon.facets.canonicalRoot, 'product/components/elemental-primitives/media/icon/');
   assert.deepEqual(Object.keys(icon.surfaces).sort(), ['angular', 'elements', 'react', 'vue', 'web']);
 
-  const image = graph.components.find((entry) => entry.unitId === 'image');
-  assert.ok(image, 'image is independently owned inside Media');
-  assert.equal(image.facets.canonicalRoot, 'product/components/elemental-primitives/media/image/');
-  assert.deepEqual(Object.keys(image.surfaces).sort(), ['react', 'web']);
 
   assert.ok(graph.components.some((entry) => entry.unitId === 'skeleton'));
   assert.ok(graph.components.some((entry) => entry.unitId === 'progress'));
   assert.equal(graph.components.some((entry) => entry.unitId === 'loading'), false);
 
   const loading = graph.patterns.find((entry) => entry.unitId === 'loading');
-  assert.ok(loading, 'loading owns async feedback as a Pattern outside component ownership');
+  assert.ok(loading, 'loading must own async feedback as a Pattern outside component ownership');
   assert.equal(loading.id, 'pattern:loading');
+  assert.equal(loading.kind, 'pattern');
   assert.equal(loading.responsibility, null);
   assert.equal(loading.facets.canonicalRoot, 'product/patterns/loading/');
+  assert.equal(loading.facets.legacyRoot, null);
+  assert.equal(loading.metadataPath, 'product/patterns/loading/pattern.json');
+  assert.equal(loading.metadataSource, 'product-unit');
+  assert.equal(loading.migration.state, 'product-unit');
   assert.deepEqual(Object.keys(loading.surfaces), ['web', 'react']);
   assert.ok(loading.surfaces.react.publicEntrypoints.includes('@vyrnforge/react/loading'));
+  assert.ok(loading.surfaces.web.publicEntrypoints.includes('@vyrnforge/web/styles/loading.css'));
+});
 
+test('settings pattern is documentation-only and references existing React evidence', () => {
+  const pattern = graph.patterns.find((entry) => entry.id === 'pattern:settings-navigation');
+  assert.ok(pattern.documentationAvailable);
+  assert.deepEqual(pattern.surfaces, {});
+  assert.deepEqual(pattern.publicEntrypoints, []);
+  assert.deepEqual(pattern.packages, []);
+  const reference = pattern.exampleReferences[0];
+  assert.equal(reference.id, 'app-shell/settings-navigation');
+  assert.equal(reference.owner, 'component:app-shell');
+  assert.deepEqual(reference.frameworks.map((entry) => entry.framework), ['react']);
+  assert.equal(reference.evidence.port, 'react');
+  assert.equal(reference.evidence.fixtureUrl, '/components/app-shell/settings-navigation-react.html');
+  assert.equal(reference.evidence.testName, 'settings navigation preserves deep links, route history, title and focus while local state remains local');
+  assert.deepEqual([...new Set(reference.frameworks[0].usage.map((entry) => entry.component))].sort(), ['app-shell', 'button', 'drawer', 'icon', 'input', 'link', 'side-nav', 'tabs', 'text', 'tooltip']);
+  assert.ok(graph.patterns.find((entry) => entry.id === 'pattern:loading').publicEntrypoints.includes('@vyrnforge/web/styles/loading.css'));
+  const closure = reference.frameworks[0].usageClosure;
+  assert.ok(closure.some((edge) => edge.component === 'dialog' && edge.port === 'react'));
+  assert.ok(closure.some((edge) => edge.component === 'dialog' && edge.port === 'web'));
+  assert.ok(!closure.some((edge) => edge.port === 'vue'));
 });
 
 test('retired native-control specializations stay out of the Product Graph', () => {

@@ -1,12 +1,18 @@
-import { test } from 'vitest';
+import { afterEach, test } from 'vitest';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { reactBrowserCssPlan, writeReactBrowserCss } from './react-browser-css.mjs';
 
+const temporaryRoots = [];
+afterEach(() => {
+  for (const root of temporaryRoots.splice(0)) rmSync(root, { recursive: true, force: true });
+});
+
 function fixture() {
   const root = mkdtempSync(path.join(tmpdir(), 'vf-react-browser-css-'));
+  temporaryRoots.push(root);
   const write = (file, content) => {
     const full = path.join(root, file);
     mkdirSync(path.dirname(full), { recursive: true });

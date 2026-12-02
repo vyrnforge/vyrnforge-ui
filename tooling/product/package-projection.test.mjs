@@ -1,9 +1,19 @@
-import { test } from 'vitest';
+import { afterEach, test } from 'vitest';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { cleanupPackageProjection, packageProjectionPlan, preparePackageProjection } from './package-projection.mjs';
+
+const temporaryRoots = [];
+function fixtureRoot(prefix) {
+  const root = mkdtempSync(path.join(os.tmpdir(), prefix));
+  temporaryRoots.push(root);
+  return root;
+}
+afterEach(() => {
+  for (const root of temporaryRoots.splice(0)) rmSync(root, { recursive: true, force: true });
+});
 
 function writer(root) {
   return (relativePath, content = '') => {
@@ -36,7 +46,7 @@ function graphFor(packageId, surfaces) {
 }
 
 test('standard package projection overlays product-owned source onto the package build shape', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-package-projection-'));
+  const root = fixtureRoot('vf-package-projection-');
   const write = writer(root);
 
   write('packages/react/package.json', JSON.stringify({ name: '@vyrnforge/react', type: 'module' }));
@@ -68,7 +78,7 @@ test('standard package projection overlays product-owned source onto the package
 });
 
 test('Core capability projection overlays canonical product-owned source onto the stable capability output path', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-capability-projection-'));
+  const root = fixtureRoot('vf-capability-projection-');
   const write = writer(root);
 
   write('packages/core/package.json', JSON.stringify({ name: '@vyrnforge/core', type: 'module' }));
@@ -111,7 +121,7 @@ test('Core capability projection overlays canonical product-owned source onto th
 });
 
 test('unprojected product drafts are excluded from distributable package projection', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-package-projection-draft-'));
+  const root = fixtureRoot('vf-package-projection-draft-');
   const write = writer(root);
   write('packages/react/package.json', JSON.stringify({ name: '@vyrnforge/react', type: 'module' }));
   write('packages/react/src/index.ts', 'export {};\n');
@@ -132,7 +142,7 @@ test('unprojected product drafts are excluded from distributable package project
 });
 
 test('Angular projection preserves secondary-entrypoint shape while overlaying product source', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-package-projection-angular-'));
+  const root = fixtureRoot('vf-package-projection-angular-');
   const write = writer(root);
 
   write('packages/angular/package.json', JSON.stringify({ name: '@vyrnforge/angular' }));
@@ -158,7 +168,7 @@ test('Angular projection preserves secondary-entrypoint shape while overlaying p
 });
 
 test('projection refuses destinations outside the selected package', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-package-projection-invalid-'));
+  const root = fixtureRoot('vf-package-projection-invalid-');
   const graph = graphFor('react', [{
     component: 'button',
     target: 'react',
@@ -171,7 +181,7 @@ test('projection refuses destinations outside the selected package', () => {
 
 
 test('named package projection stages isolate parallel build and typecheck work', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-package-projection-parallel-'));
+  const root = fixtureRoot('vf-package-projection-parallel-');
   const write = writer(root);
   write('packages/react/package.json', JSON.stringify({ name: '@vyrnforge/react', type: 'module' }));
   write('packages/react/src/index.ts', 'export {};\n');
