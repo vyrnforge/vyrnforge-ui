@@ -23,6 +23,7 @@ test('PreviewCard retains authored native link and content relationships', async
 
 test('PreviewCard uses native anchored top layer and remains available across hover and focus', async ({ page }) => {
   test.skip(port === 'web', 'Runtime behavior is owned by the runtime ports.');
+  await page.clock.install();
   await load(page);
   const trigger = page.locator('#t');
   const surface = page.locator('#c');
@@ -32,11 +33,11 @@ test('PreviewCard uses native anchored top layer and remains available across ho
   if (port === 'react') await expect(surface).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
   expect(await surface.evaluate((element) => element.matches(':popover-open'))).toBe(true);
   await surface.hover();
-  await page.waitForTimeout(150);
+  await page.clock.fastForward(150);
   await expect(surface).toBeVisible();
   await trigger.focus();
   await page.mouse.move(1, 1);
-  await page.waitForTimeout(150);
+  await page.clock.fastForward(150);
   await expect(surface).toBeVisible();
   await trigger.press('Tab');
   await expect(page.locator('#action')).toBeFocused();
