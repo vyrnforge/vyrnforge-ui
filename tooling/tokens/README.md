@@ -8,8 +8,8 @@ Keep transformation and generation mechanics here. Runtime token consumption, ge
 
 ## Authoring commands
 
-- `pnpm generate:tokens` writes deterministic generated token CSS to `packages/web/src/styles/tokens.css` from the canonical `source.mjs` definitions. Review and commit the generated output if it changes.
-- `pnpm verify:tokens` checks that the tracked CSS matches the current source and fails on drift without editing files.
+- `pnpm generate:tokens` writes deterministic generated token CSS (`packages/web/src/styles/tokens.css`) and theme-authoring defaults (`packages/web/src/theme/defaults.generated.ts`) from the canonical `source.mjs` definitions. Review and commit the generated output if it changes.
+- `pnpm verify:tokens` checks both tracked outputs against the current source and identifies the stale file without editing either output.
 - A direct `node tooling/tokens/generate.mjs` invocation defaults to read-only check mode; use explicit `--write` when invoking the script directly.
 
 ## Semantic feedback color roles
