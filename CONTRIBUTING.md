@@ -50,10 +50,10 @@ Package builds that contain migrated product-owned surfaces are projected throug
 
 Vitest owns pure logic, package unit tests, and repository/tooling tests. These projects run in Node by default; browser-owned behavior remains in Playwright rather than a DOM-emulation environment.
 
-- `pnpm exec vitest --project core` — run one configured package project.
+- `pnpm exec vitest --project product` — run owner-local capability and shared product tests.
 - `pnpm exec vitest --project repository-tooling` — run repository/tooling tests.
-- `pnpm exec vitest --watch --project core` — watch one project while developing.
-- `pnpm exec vitest packages/core/test/<path>.test.mjs` — filter to a concrete test file.
+- `pnpm exec vitest --watch --project product` — watch one project while developing.
+- `pnpm exec vitest product/capabilities/<owner>/test/<file>.test.mjs` — filter to a concrete test file.
 - `pnpm exec vitest -t "<test name>" --project repository-tooling` — filter by test name within a project.
 
 Editor integrations should use the repository root and `vitest.config.mjs`; do not create package-local competing Vitest configurations merely for editor discovery. Browser test debugging should use Playwright's own filtering/debugging facilities instead of moving browser contracts into Vitest.

@@ -47,11 +47,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/validation-dependencies
       - name: Verify Changesets release intent
-        run: pnpm verify:release
+        run: pnpm changeset:status
       - name: Run broad repository validation (including documentation build)
         run: pnpm check
       - name: Verify packed packages, public API, and clean consumers
-        run: pnpm verify:packages
+        run: pnpm verify:packages --all-public
       - name: Verify tracked generated artifacts are clean
         run: git diff --exit-code
       - name: Preserve private-rebuild release boundary

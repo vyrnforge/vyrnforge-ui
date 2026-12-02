@@ -32,7 +32,7 @@ do not select component unit/lint/browser evidence by themselves. Pages
 validation still runs docs lint/test/build and its own browser evidence;
 builds of its real package dependencies remain allowed prerequisites.
 
-Common repository structure and workflow checks remain on every PR/Main change. Targeted changes run the focused impact/reporting tests; repository-wide changes execute the complete non-Pages Nx target graph (including repository-tooling tests) instead of an affected-only command. The complete tooling suite subsumes the standalone impact/reporting and documentation compiler preflight on that broad path. Composite-widget formatting follows its owner, including owner-local documentation changes; ESLint is executed through the existing Nx targets. Component and documentation evidence can both
+Common repository structure and workflow checks remain on every PR/Main change. Targeted changes run one selected tooling evidence scope; repository-wide changes execute the complete non-Pages Nx target graph (including the full repository-tooling project) instead of an affected-only command. Composite-widget formatting follows its owner, including owner-local documentation changes; ESLint is executed through the existing Nx targets. Component and documentation evidence can both
 be selected for mixed/shared changes. Unknown paths and scheduled/release
 assurance continue to broaden conservatively. The validation summary records
 required and deliberately skipped lanes explicitly.
@@ -47,7 +47,7 @@ The two repository-private native-control browser registration modules (spec reg
 
 ## Package scopes
 
-Targeted packed-package validation receives `VF_PACKAGE_SCOPE` from the semantic plan. `tooling/verify/package-artifacts.mjs` derives the selected package's internal dependency closure from the canonical package model, builds/packs that closure, and executes package/API/publint/ATTW/installed-consumer evidence. Scheduled/release omit the scope and continue to validate the full public package set.
+Targeted packed-package validation receives `VF_PACKAGE_SCOPE` from the semantic plan. `tooling/verify/package-artifacts.mjs` derives the selected package's internal dependency closure from the canonical package model, builds/packs that closure, and executes package/API/publint/ATTW/installed-consumer evidence. Scheduled/release explicitly use --all-public to validate the full public package set independently of inherited scope.
 
 ## Local use
 
@@ -83,7 +83,7 @@ Documentation spec selection is enforced by the actual Playwright configuration 
 
 ### Unit-test and maintenance ownership; explicit main recovery
 
-Package-local `.test.mjs` files discovered by the existing Vitest package convention select generic Nx package validation, not product browser, documentation, private preview or deployment solely because the package is a docs dependency. Runtime changes, helper/config changes and unknown paths retain normal conservative fanout. Global structure, architecture, package-boundary, testing-structure, package-contract, workflow and impact sentinels remain. Configuration formatting, environment compatibility and reporting self-tests select their actual inputs or broad recovery; the retention-only lane no longer sweeps unrelated CI test files. Broad and scheduled/release checks retain all safeguards.
+Package-local `.test.mjs` files discovered by the existing Vitest package convention select generic Nx package validation, not product browser, documentation, private preview or deployment solely because the package is a docs dependency. Runtime changes, helper/config changes and unknown paths retain normal conservative fanout. Global structure, architecture, package-boundary, testing-structure, package-contract, workflow and impact sentinels remain. Configuration formatting, environment compatibility and reporting self-tests select their actual inputs or broad recovery; the tooling selection retains maintenance regression evidence without unrelated CI test files. Broad and scheduled/release checks retain all safeguards.
 
 Main supports an explicitly broad manual run on main only. The cumulative baseline epoch requires a successful ancestor whose Main workflow contains the current epoch marker; earlier successes cannot inherit the previous-push coverage gap. Both successful push and manual recovery runs can establish a baseline. Pages must prove an absent artifact was deliberately skipped using the exact Main Pages job outcome or named upload step. Unknown or deleted artifacts fail closed rather than promoting older output. A manual recovery run recreates current exact-main evidence without weakening publication or protected-environment admission.
 
@@ -94,3 +94,11 @@ Private Graphics preview is a documentation consumer, not a separate documentati
 Browser-only shared CSS evidence helpers use the same bounded reference discovery as native-control registrations. A qualified spec contributes only its supported port; a fixture or unqualified spec contributes all supported ports. Mixed/unknown/unresolved references broaden conservatively.
 
 External action pin verification scans every workflow YAML and local action manifest, not a fixed list of existing files. The repository's block-mapping `uses:` and `- uses:` forms must contain a literal local path or external full commit SHA. Unsupported scalar styles in these forms fail closed. This is a bounded repository lint check, not a full YAML parser or a substitute for GitHub workflow validation; retain block-style workflow/action definitions.
+
+### Evidence ownership in broad assurance
+
+Local `check` and targeted CI consume the same `verify:contracts` command. Package contracts validate the Product Graph before inspecting package projections. Broad Nx tests own the Changesets regression suite; broad release-intent steps check the actual repository state without repeating that suite. Focused release-only validation retains the regression suite. Docs lint owns `tooling/docs` as well as `apps/docs`; generic tooling lint excludes that directory. Broad package verification explicitly uses `--all-public`, and the all-port browser runner clears inherited component and exact-spec filters and refuses a pre-existing fixture server.
+
+### Tooling evidence selection
+
+PR/Main targeted assurance runs repository tooling tests exactly once in the repository-contract lane. The impact sentinel is retained; independent docs, release, retention and promotion regressions are selected there. Existing isolated tooling test files select their own evidence without triggering product or deployment jobs. Tooling source/helper changes use the full tooling project conservatively; deleted evidence and unknown changes retain broad assurance. Targeted generic Nx component tasks exclude repository tooling because the contract lane owns it. Broad Nx executes the complete tooling project once.

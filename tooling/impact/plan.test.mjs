@@ -635,3 +635,35 @@ test('shared Web CSS evidence helpers use only the ports of their real qualified
   assert.deepEqual(resolveBrowserSupportOwners(discovery, helper, [prefix + '.web.spec.mjs', prefix + '.spec.mjs']), [{ component, ports: ['react', 'web'] }]);
   assert.equal(resolveBrowserSupportOwners(discovery, helper, [prefix + '.vue.spec.mjs']), null);
 });
+
+test('tooling-only test changes select their evidence without product or deployment fanout', () => {
+  for (const file of [
+    'tooling/verify/workflow-action-refs.test.mjs',
+    'tooling/testing/browser-fixtures.test.mjs',
+    'tooling/tokens/model.test.mjs',
+    'tooling/product/product-graph.test.mjs',
+    'tooling/docs/framework-documentation.test.mjs',
+    'tooling/release/changesets.test.mjs',
+  ]) {
+    const plan = createSemanticImpact([file]);
+    assert.equal(plan.repositoryWide, false, file);
+    assert.ok(plan.toolingTestFiles.includes(file), file);
+    for (const key of ['componentsRequired', 'browserRequired', 'docsRequired', 'docsDeployRequired', 'packageArtifactsRequired', 'releaseRequired']) {
+      assert.equal(plan.selectors[key], false, key + ': ' + file);
+    }
+  }
+  assert.equal(createSemanticImpact(['tooling/testing/removed.test.mjs']).repositoryWide, true);
+});
+
+test('tooling selection keeps independent maintenance and release regressions in one run', () => {
+  const release = createSemanticImpact(['.changeset/example.md']);
+  assert.ok(release.toolingTestFiles.includes('tooling/release/changesets.test.mjs'));
+  const retention = createSemanticImpact(['.github/workflows/actions-retention.yml']);
+  assert.ok(retention.toolingTestFiles.includes('tooling/ci/run-retention-batches.test.mjs'));
+  assert.ok(retention.toolingTestFiles.includes('tooling/ci/github-api.test.mjs'));
+  assert.ok(!retention.toolingTestFiles.includes('tooling/ci/pages-promotion.test.mjs'));
+  const promotion = createSemanticImpact(['.github/workflows/docs-pages.yml']);
+  assert.ok(promotion.toolingTestFiles.includes('tooling/ci/pages-promotion.test.mjs'));
+  const reporting = createSemanticImpact(['tooling/validation/summarize.mjs']);
+  assert.equal(reporting.toolingTestFiles, null);
+});

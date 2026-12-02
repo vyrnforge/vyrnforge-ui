@@ -48,7 +48,7 @@
         "build"
       ],
       "options": {
-        "command": "pnpm exec vitest run --project web --passWithNoTests"
+        "command": "pnpm exec vitest run --project web"
       }
     }
   }

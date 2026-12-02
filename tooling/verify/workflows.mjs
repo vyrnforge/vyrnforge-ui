@@ -85,7 +85,6 @@ requireText(sources.main, "VF_MAIN_BASELINE_EPOCH: '2'", 'cumulative main assura
 requireText(sources.targeted, 'workflow_call:', 'shared targeted validation must be reusable from PR/Main wrappers');
 requireText(sources.targeted, "needs.plan.outputs.config_formatting_required == 'true'", 'format checks must follow config ownership');
 requireText(sources.targeted, "needs.plan.outputs.compatibility_required == 'true'", 'compatibility check follows environment metadata inputs');
-requireText(sources.targeted, "needs.plan.outputs.validation_reporting_required == 'true'", 'report tests follow reporting ownership');
 requireText(sources.targeted, 'pnpm format:configs:check', 'targeted PR/Main validation must reject configuration-format drift before merge');
 requireText(sources.targeted, 'repository-contracts:', 'targeted validation must retain shared repository invariants');
 requireText(sources.targeted, 'components:', 'targeted validation must isolate component validation');
@@ -101,15 +100,21 @@ requireText(sources.targeted, 'pnpm format:l5:check', 'selected composite-widget
 forbidText(sources.targeted, 'pnpm lint:l5', 'product lint must run through Nx, not a second L5 lint pass');
 requireText(sources.targeted, 'nx run-many -t lint,typecheck,test,build --exclude=docs', 'repository-wide impact must execute broad non-Pages validation');
 requireText(sources.targeted, "needs.plan.outputs.repository_wide == 'true'", 'repository-wide evidence must not degrade to Nx affected');
-requireText(sources.targeted, 'nx affected -t lint,typecheck,test,build --exclude=docs', 'component affected execution must exclude the Pages application');
+requireText(sources.targeted, 'nx affected -t lint,typecheck,test,build --exclude=docs,repository-tooling', 'component affected execution must exclude independently owned Pages and tooling evidence');
 requireText(sources.targeted, "needs.plan.outputs.component_lint_only == 'true'", 'browser-spec-only lint must follow its explicit impact selector');
 requireText(sources.targeted, "needs.plan.outputs.component_lint_only != 'true'", 'generic component tasks must not duplicate browser-spec-only execution');
-requireText(sources.targeted, 'nx affected -t lint --exclude=docs', 'browser-spec-only changes retain product lint');
+requireText(sources.targeted, 'nx affected -t lint --exclude=docs,repository-tooling', 'browser-spec-only changes retain product lint without duplicate tooling lint');
 requireText(sources.targeted, 'VF_RESULT_REPOSITORY:', 'shared repository evidence must have an independent status');
 requireText(sources.targeted, 'VF_RESULT_COMPONENTS:', 'component evidence must have an independent status');
-requireText(sources.targeted, 'pnpm verify:package-contracts', 'repository contracts must enforce private package/public-entrypoint invariants');
+requireText(sources.targeted, 'run: pnpm verify:contracts', 'targeted validation must consume the shared repository contract command');
+requireText(sources.targeted, 'run: pnpm changeset:status', 'release intent must retain current Changesets validation');
+forbidText(sources.targeted, 'run: pnpm verify:release', 'release intent must not duplicate tooling-owned regression tests');
 requireText(sources.targeted, 'pnpm verify:compatibility', 'repository contracts must enforce compatibility metadata alignment');
-requireText(sources.targeted, 'pnpm verify:validation', 'repository contracts must test validation-summary reporting');
+requireText(sources.targeted, 'VF_TOOLING_TEST_FILES:', 'targeted tooling execution must consume selected evidence');
+requireText(sources.targeted, 'pnpm exec nx run repository-tooling:test', 'tooling source changes must retain complete tooling evidence');
+requireText(sources.targeted, 'pnpm exec vitest run --project repository-tooling', 'isolated test changes must run selected Vitest evidence');
+forbidText(sources.targeted, 'run: pnpm verify:impact', 'impact sentinel must not duplicate selected tooling evidence');
+forbidText(sources.targeted, 'run: pnpm verify:validation', 'reporting tests must not duplicate selected tooling evidence');
 requireText(sources.targeted, 'package_artifact_packages', 'packed package selection must come from the semantic plan');
 requireText(sources.targeted, 'VF_PACKAGE_SCOPE', 'targeted packed-package verification must consume the planned package roots');
 requireText(sources.targeted, 'browser_scopes', 'targeted browser selection must include component-aware scopes');
@@ -148,7 +153,7 @@ requireText(sources.browser, 'fail-on-cache-miss: true', 'browser lanes must fai
 requireText(sources.browser, 'node tooling/testing/browser-build-projects.mjs', 'browser build roots must derive from selected ports');
 requireText(sources.browser, 'pnpm exec nx run-many -t build --projects=', 'browser prerequisites must use the scoped Nx build graph');
 forbidText(sources.browser, 'pnpm build\n', 'browser prerequisite preparation must not build the full workspace');
-requireText(sources.targeted, "needs.plan.outputs.retention_required == 'true'", 'retention safeguards must run when selected by semantic impact');
+requireText(sources.targeted, 'needs.plan.outputs.tooling_test_files', 'retention and promotion regressions must share the tooling selection');
 requireText(sources.browser, 'package-build-outputs.tgz', 'browser lanes must restore immutable package build outputs instead of sharing Nx local cache state');
 forbidText(sources.browser, '.nx/cache', 'browser execution must not copy Nx local caches between machines');
 requireText(sources.browser, 'validation-metrics-browser-prerequisites-', 'browser prerequisite timing must be retained');
@@ -158,7 +163,7 @@ requireText(sources.browser, 'browser-evidence-${{ matrix.scope.port }}-', 'each
 requireText(sources.scheduled, 'schedule:', 'Scheduled assurance must have a schedule');
 requireText(sources.scheduled, 'workflow_dispatch:', 'Scheduled assurance must support manual execution');
 requireText(sources.scheduled, '--mode scheduled', 'Scheduled assurance must execute the scheduled broad tier through the shared model');
-requireText(sources.scheduled, 'pnpm verify:packages', 'Scheduled assurance must retain exhaustive packed-package/consumer evidence');
+requireText(sources.scheduled, 'pnpm verify:packages --all-public', 'Scheduled assurance must retain exhaustive packed-package/consumer evidence');
 requireText(sources.scheduled, 'browser_scopes', 'Scheduled assurance must expose the discovered broad component × port scopes');
 requireText(sources.scheduled, 'uses: ./.github/workflows/_browser-validation.yml', 'Scheduled browser evidence must use shared prerequisite-aware execution');
 requireText(sources.scheduled, 'chromium firefox webkit', 'Scheduled assurance must retain broad cross-browser evidence');
@@ -167,12 +172,18 @@ requireText(sources.scheduled, 'scopes_json: ${{ needs.plan.outputs.browser_scop
 requireText(sources.release, 'workflow_dispatch:', 'Release readiness must support manual execution');
 requireText(sources.release, "- 'v*'", 'Release readiness must run for release tags');
 requireText(sources.release, '--mode release', 'Release readiness must execute the release broad tier through the shared model');
-requireText(sources.release, 'pnpm verify:release', 'Release readiness must validate Changesets release intent');
-requireText(sources.release, 'pnpm verify:packages', 'Release readiness must retain exhaustive packed-package/API/consumer evidence');
+requireText(sources.release, 'pnpm changeset:status', 'Release readiness must validate current Changesets intent');
+requireText(sources.release, 'pnpm verify:packages --all-public', 'Release readiness must retain exhaustive packed-package/API/consumer evidence');
 // The same broad command already builds and checks docs in both workflows.
 const rootManifest = JSON.parse(await readFile('package.json', 'utf8'));
 const docsProject = JSON.parse(await readFile('apps/docs/project.json', 'utf8'));
 const checkCommands = (rootManifest.scripts?.check ?? '').split('&&').map((command) => command.trim());
+const contractCommands = (rootManifest.scripts?.['verify:contracts'] ?? '').split('&&').map((command) => command.trim());
+const requiredContracts = ['structure', 'testing-structure', 'boundaries', 'architecture', 'package-contracts', 'workflows'].map((name) => `pnpm verify:${name}`);
+if (!requiredContracts.every((command) => contractCommands.includes(command)) ||
+    contractCommands.length !== new Set(contractCommands).size || !checkCommands.includes('pnpm verify:contracts')) {
+  throw new Error('workflow contract: local and targeted validation must share all repository contracts without duplication');
+}
 if (!checkCommands.includes('nx run-many -t lint,typecheck,test,build') ||
     docsProject.name !== 'docs' || !docsProject.targets?.lint || !docsProject.targets?.test ||
     !docsProject.targets?.build) {
@@ -180,11 +191,12 @@ if (!checkCommands.includes('nx run-many -t lint,typecheck,test,build') ||
 }
 for (const label of ['scheduled', 'release']) {
   requireText(sources[label], 'run: pnpm check', `${label} must run the broad check including docs`);
+  requireText(sources[label], 'run: pnpm changeset:status', `${label} must validate current release intent`);
+  forbidText(sources[label], 'run: pnpm verify:release', `${label} must not repeat broad Nx release regression tests`);
   forbidText(sources[label], 'run: pnpm build:docs', `${label} must not repeat the documentation build after broad check`);
 }
 const fullCommands = (rootManifest.scripts?.['validate:full'] ?? '').split('&&').map((command) => command.trim());
-if (!['pnpm check', 'pnpm verify:release', 'pnpm verify:packages', 'pnpm test:browser:all-ports']
-  .every((command) => fullCommands.includes(command)) || fullCommands.includes('pnpm build:docs')) {
+if (JSON.stringify(fullCommands) !== JSON.stringify(['pnpm changeset:status', 'pnpm check', 'pnpm verify:packages --all-public', 'pnpm test:browser:all-ports'])) {
   throw new Error('workflow contract: local full assurance must retain its broad evidence without a second docs build');
 }
 requireText(sources.release, 'browser_scopes', 'Release readiness must expose the discovered broad component × port scopes');

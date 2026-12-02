@@ -1,5 +1,5 @@
 import { access, readFile } from 'node:fs/promises';
-import { discoverProductGraph } from '../product/discover-product-graph.mjs';
+import { assertProductGraph } from '../product/discover-product-graph.mjs';
 import {
   allowedInternalDependencies,
   frameworkPortNames,
@@ -7,7 +7,7 @@ import {
 } from './public-package-model.mjs';
 
 const root = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
-const productGraph = discoverProductGraph();
+const productGraph = assertProductGraph();
 const packageManifests = new Map(productGraph.packages.map((pkg) => [pkg.id, pkg.manifest]));
 const publishMarkers = ['changeset publish', 'npm publish', 'pnpm publish'];
 

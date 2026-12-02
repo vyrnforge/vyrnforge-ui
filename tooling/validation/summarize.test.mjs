@@ -17,6 +17,7 @@ function plan(overrides = {}) {
     browserScopes: [{ port: 'react', components: ['button'] }],
     packageArtifactPackages: [],
     repositoryWide: false,
+    toolingTestFiles: ['tooling/impact/'],
     unknownPaths: [],
     validationScopes: [
       { scope: 'architecture', selected: true, because: 'repository invariants are always validated' },
@@ -66,6 +67,7 @@ test('summary records selected and skipped evidence without inventing package va
   assert.equal(report.result, 'pass');
   assert.equal(report.schemaVersion, 2);
   assert.equal(report.revision, 'abc123');
+  assert.deepEqual(report.productImpact.toolingTestFiles, ['tooling/impact/']);
   assert.deepEqual(report.productImpact.browserScopes, [{ port: 'react', components: ['button'] }]);
   assert.equal(report.validation.evidence.find((item) => item.id === 'browser').disposition, 'pass');
   assert.equal(report.validation.evidence.find((item) => item.id === 'package-artifacts').disposition, 'not-selected');
