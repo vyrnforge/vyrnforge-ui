@@ -43,8 +43,6 @@ const evidence = [
   { id: 'release-intent', label: 'Release intent', required: plan.selectors.releaseRequired, result: process.env.VF_RESULT_RELEASE ?? 'skipped' },
   { id: 'documentation', label: 'Documentation build', required: plan.selectors.docsRequired, result: process.env.VF_RESULT_DOCS ?? 'skipped' },
   { id: 'browser', label: 'Real-browser evidence', required: plan.selectors.browserRequired, result: process.env.VF_RESULT_BROWSER ?? 'skipped' },
-  { id: 'graphics', label: 'Private Graphics candidate cross-browser evidence', required: Boolean(plan.selectors.graphicsCandidateRequired), result: process.env.VF_RESULT_GRAPHICS ?? 'skipped' },
-  { id: 'graphics-preview', label: 'Private Graphics preview (typed consumers and shared Pages browser evidence)', required: Boolean(plan.selectors.graphicsPreviewRequired), result: plan.selectors.graphicsPreviewRequired ? process.env.VF_RESULT_DOCS ?? 'skipped' : 'skipped' },
 ];
 
 const normalized = evidence.map((entry) => ({
@@ -75,8 +73,6 @@ const report = {
     docsBrowserFiles: plan.docsBrowserFiles ?? null,
     docsBrowserRequired: plan.selectors.docsBrowserRequired ?? plan.selectors.docsRequired,
     docsDeployRequired: plan.selectors.docsDeployRequired ?? plan.selectors.docsRequired,
-    graphicsCandidateRequired: Boolean(plan.selectors.graphicsCandidateRequired),
-    graphicsPreviewRequired: Boolean(plan.selectors.graphicsPreviewRequired),
     maintenanceChecks: {
       configFormatting: plan.selectors.configFormattingRequired ?? true,
       compatibility: plan.selectors.compatibilityRequired ?? true,

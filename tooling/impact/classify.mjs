@@ -9,7 +9,6 @@ import {
   broadModes,
   broadWorkflowPaths,
   docsPackageDependencies,
-  graphicsDocsInput,
   evidenceOrder,
   modes,
   narrowWorkflowEvidence,
@@ -117,15 +116,6 @@ function classifyPath(state, discovery, filePath) {
       addComponent(state, component, ports,
         'repository-private browser support used by this component evidence', filePath);
     }
-    return;
-  }
-  // Graphics is a private evaluation package, not an eighth public port.
-  // Every candidate change must select its actual packed-consumer verifier.
-  if (filePath.startsWith('packages/graphics/') || filePath === '.github/workflows/graphics-candidate.yml') {
-    state.packages.add('graphics');
-    addReason(state.reasons, 'package:graphics', 'private graphics candidate changed', filePath);
-    addPackageArtifactEvidence(state, ['graphics'], 'private candidate build, packed consumer and browser evidence required', filePath);
-    if (graphicsDocsInput(filePath)) addEvidence(state, 'docs', 'private graphics source is a declared documentation build input', filePath);
     return;
   }
   // Vitest's declared package-local test files are evidence, not runtime
@@ -378,27 +368,6 @@ function finishImpact(paths, mode, discovery, state) {
       return owned?.area === 'product'
         && /^test\/browser\/tests\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/.test(filePath.slice(owned.root.length));
     });
-  // Broad PR/Main recovery includes the private candidate, not public release scope.
-  if (state.repositoryWide && !broadModes.has(mode)) {
-    state.packages.add('graphics');
-    state.packageArtifactPackages.add('graphics');
-    addReason(state.reasons, 'package:graphics', 'broad PR/Main assurance includes the private candidate');
-  }
-  const graphicsCandidateRequired = state.packageArtifactPackages.has('graphics');
-  const graphicsPreviewRequired = !broadModes.has(mode) && (state.repositoryWide || paths.some((file) =>
-    graphicsDocsInput(file) || file === '.github/workflows/graphics-candidate.yml' ||
-    file.startsWith('documentation/graphics/') ||
-    file === 'apps/docs/test/browser/graphics-docs.spec.mjs' ||
-    (file.startsWith('apps/docs/') && !docsBrowserSpec.test(file) && !docsSourceTest.test(file) && !file.endsWith('.md'))) ||
-    (referenceDocsRequired && [...state.packages].some((name) => docsPackageDependencies.has(name))));
-  // Preview is a documentation consumer: run its extra typed and visual
-  // evidence in Pages, not in a second job building and testing the same site.
-  if (graphicsPreviewRequired) {
-    const previewSpec = 'apps/docs/test/browser/graphics-docs.spec.mjs';
-    addEvidence(state, 'docs', 'Graphics preview requires the shared documentation build and browser execution');
-    if (!referenceDocsRequired) docsBrowserFiles = [previewSpec];
-    else if (docsBrowserFiles !== null) docsBrowserFiles = [...new Set([...docsBrowserFiles, previewSpec])].sort();
-  }
   const docsRequired = state.evidence.has('docs');
   const semanticEvidence = ordered(state.evidence, evidenceOrder);
   const browserPorts = ordered(state.browserPorts, preferredPortOrder);
@@ -470,8 +439,6 @@ function finishImpact(paths, mode, discovery, state) {
       docsRequired,
       docsBrowserRequired: docsRequired && (docsBrowserFiles === null || docsBrowserFiles.length > 0),
       docsDeployRequired: referenceDocsRequired && !docsTestOnly,
-      graphicsCandidateRequired,
-      graphicsPreviewRequired,
       releaseRequired: state.evidence.has('release'),
       // Keep the existing formatting policy, but do not scan all composite
       // widgets for changes that cannot affect their authored source.

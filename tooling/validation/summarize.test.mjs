@@ -207,35 +207,6 @@ test('required component lane failure is never mistaken for an allowed Pages-onl
 }));
 
 
-test('required private graphics evidence cannot be skipped or treated as public browser success', () => withTemp((directory) => {
-  const planPath = path.join(directory, 'plan.json');
-  const outputDir = path.join(directory, 'out');
-  const graphics = plan();
-  graphics.selectors.graphicsPreviewRequired = true;
-  graphics.selectors.docsRequired = true;
-  writeFileSync(planPath, JSON.stringify(graphics));
-  const result = spawnSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], {
-    env: { ...passingEnvironment(), VF_RESULT_GRAPHICS: 'skipped' }, encoding: 'utf8',
-  });
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /graphics-preview=skipped/);
-  const report = JSON.parse(readFileSync(path.join(outputDir, 'validation-summary.json'), 'utf8'));
-  assert.equal(report.validation.evidence.find((entry) => entry.id === 'graphics-preview').disposition, 'fail');
-  assert.equal(report.validation.evidence.find((entry) => entry.id === 'graphics').disposition, 'not-selected');
-  execFileSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], {
-    env: { ...passingEnvironment(), VF_RESULT_DOCS: 'success', VF_RESULT_GRAPHICS: 'skipped' }, stdio: 'pipe',
-  });
-  const passing = JSON.parse(readFileSync(path.join(outputDir, 'validation-summary.json'), 'utf8'));
-  assert.equal(passing.validation.evidence.find((entry) => entry.id === 'graphics-preview').disposition, 'pass');
-  graphics.selectors.graphicsCandidateRequired = true;
-  writeFileSync(planPath, JSON.stringify(graphics));
-  const candidate = spawnSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], {
-    env: { ...passingEnvironment(), VF_RESULT_DOCS: 'success', VF_RESULT_GRAPHICS: 'skipped' }, encoding: 'utf8',
-  });
-  assert.notEqual(candidate.status, 0);
-  assert.match(candidate.stderr, /graphics=skipped/);
-}));
-
 test('summary fails closed on a mismatched or missing producer plan revision', () => withTemp((directory) => {
   const planPath = path.join(directory, 'plan.json');
   const outputDir = path.join(directory, 'out');

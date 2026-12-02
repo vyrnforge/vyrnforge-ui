@@ -323,20 +323,7 @@ test('component, mixed, shared and unknown changes select the correct independen
 });
 
 
-test('private graphics candidate changes require real package evidence without public port fanout', () => {
-  for (const path of ['packages/graphics/src/advanced.js', 'packages/graphics/package.json', 'packages/graphics/tests/verify-candidate.mjs', '.github/workflows/graphics-candidate.yml']) {
-    const plan = planFor([path]);
-    assert.deepEqual(plan.packageArtifactPackages, ['graphics']);
-    assert.equal(plan.selectors.packageArtifactsRequired, true);
-    assert.equal(plan.repositoryWide, false);
-    assert.deepEqual(plan.unknownPaths, []);
-    assert.deepEqual(plan.browserPorts, []);
-    assert.equal(plan.selectors.componentsRequired, false, path);
-    assert.equal(plan.selectors.graphicsCandidateRequired, true, path);
-  }
-  const mixed = planFor(['packages/graphics/src/advanced.js', 'packages/react/package.json']);
-  assert.deepEqual(mixed.packageArtifactPackages, ['graphics', 'react']);
-});
+
 
 
 test('composite-widget formatting follows its owner, including documentation-only changes', () => {
@@ -406,39 +393,7 @@ test('main baseline recovery always requires broad evidence including full docs 
 });
 
 
-test('graphics candidate and private documentation preview are independently selected', () => {
-  const source = planFor(['packages/graphics/src/advanced.js']);
-  assert.equal(source.selectors.graphicsCandidateRequired, true);
-  assert.equal(source.selectors.docsRequired, true);
-  assert.equal(source.selectors.graphicsPreviewRequired, true);
-  const candidateTest = planFor(['packages/graphics/tests/verify-candidate.mjs']);
-  assert.equal(candidateTest.selectors.graphicsCandidateRequired, true);
-  assert.equal(candidateTest.selectors.graphicsPreviewRequired, false);
-  assert.equal(candidateTest.selectors.docsRequired, false);
-  for (const path of ['documentation/graphics/guides.json', 'apps/docs/graphics-content.mjs', 'apps/docs/test/browser/graphics-docs.spec.mjs', 'apps/docs/test/browser/shared-helper.mjs', 'apps/docs/native.css', 'product/components/interactive-controls/button/react/index.ts']) {
-    const plan = planFor([path]);
-    assert.equal(plan.selectors.graphicsCandidateRequired, false, path);
-    assert.equal(plan.selectors.graphicsPreviewRequired, true, path);
-    assert.equal(plan.selectors.docsRequired, true, path);
-    assert.equal(plan.selectors.docsBrowserRequired, true, path);
-    assert.ok(plan.docsBrowserFiles === null || plan.docsBrowserFiles.includes('apps/docs/test/browser/graphics-docs.spec.mjs'), path);
-  }
-  for (const path of ['apps/docs/test/browser/component-playground.spec.mjs', 'apps/docs/test/source/react-guide-policy.test.mjs', 'product/components/interactive-controls/button/angular/index.ts', 'documentation/README.md']) {
-    const plan = planFor([path]);
-    assert.equal(plan.selectors.graphicsCandidateRequired, false, path);
-    assert.equal(plan.selectors.graphicsPreviewRequired, false, path);
-  }
-  const broad = planFor(['pnpm-lock.yaml']);
-  assert.equal(broad.selectors.graphicsCandidateRequired, true);
-  assert.equal(broad.selectors.graphicsPreviewRequired, true);
-  assert.ok(broad.packageArtifactPackages.includes('graphics'));
-  for (const mode of ['scheduled', 'release']) {
-    const plan = planFor([], { mode });
-    assert.equal(plan.selectors.graphicsCandidateRequired, false, mode);
-    assert.equal(plan.selectors.graphicsPreviewRequired, false, mode);
-    assert.ok(!plan.packageArtifactPackages.includes('graphics'), mode);
-  }
-});
+
 
 
 test('package-local Vitest changes select package checks without product browser or documentation fanout', () => {
@@ -447,7 +402,6 @@ test('package-local Vitest changes select package checks without product browser
   assert.deepEqual(plan.packages, ['react']);
   assert.equal(plan.selectors.componentsRequired, true);
   assert.equal(plan.selectors.docsRequired, false);
-  assert.equal(plan.selectors.graphicsPreviewRequired, false);
   assert.equal(plan.selectors.browserRequired, false);
   assert.equal(plan.selectors.packageArtifactsRequired, false);
   const product = 'product/components/composite-widgets/collection-selection/combobox/test/browser/tests/combobox.spec.mjs';
@@ -561,7 +515,7 @@ test('known browser-only support selects its actual native-control owners withou
       for (const owner of owners) {
         assert.ok(plan.browserScopes.some((scope) => scope.components.includes(owner)), owner);
       }
-      for (const key of ['docsRequired', 'docsDeployRequired', 'packageArtifactsRequired', 'releaseRequired', 'graphicsCandidateRequired', 'graphicsPreviewRequired']) {
+      for (const key of ['docsRequired', 'docsDeployRequired', 'packageArtifactsRequired', 'releaseRequired']) {
         assert.equal(plan.selectors[key], false, key);
       }
     }
@@ -600,24 +554,7 @@ test('browser support discovery rejects missing and non-browser consumers', () =
 });
 
 
-test('Graphics preview shares one Pages execution without granting preview-only deployment', () => {
-  const spec = 'apps/docs/test/browser/graphics-docs.spec.mjs';
-  const workflow = planFor(['.github/workflows/graphics-candidate.yml']);
-  assert.equal(workflow.selectors.graphicsCandidateRequired, true);
-  assert.equal(workflow.selectors.graphicsPreviewRequired, true);
-  assert.equal(workflow.selectors.docsRequired, true);
-  assert.equal(workflow.selectors.docsBrowserRequired, true);
-  assert.equal(workflow.selectors.docsDeployRequired, false);
-  assert.deepEqual(workflow.docsBrowserFiles, [spec]);
-  const isolated = planFor([spec, 'apps/docs/test/browser/component-playground.spec.mjs']);
-  assert.equal(isolated.selectors.graphicsCandidateRequired, false);
-  assert.equal(isolated.selectors.graphicsPreviewRequired, true);
-  assert.equal(isolated.selectors.docsDeployRequired, false);
-  assert.deepEqual(isolated.docsBrowserFiles, ['apps/docs/test/browser/component-playground.spec.mjs', spec]);
-  const source = planFor(['packages/graphics/src/advanced.js']);
-  assert.equal(source.docsBrowserFiles, null);
-  assert.equal(source.selectors.docsDeployRequired, true);
-});
+
 
 
 test('shared Web CSS evidence helpers use only the ports of their real qualified spec owners', () => {
