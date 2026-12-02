@@ -18,7 +18,7 @@ test('mixed scopes are deduplicated and full assurance includes every public pac
 });
 
 test('empty or unsupported scopes fail closed', () => {
-  for (const scopes of [null, [], [{ port: 'graphics' }], [{}]]) {
+  for (const scopes of [null, [], [{ port: 'unsupported' }], [{}]]) {
     assert.throws(() => browserBuildProjects(scopes));
   }
 });

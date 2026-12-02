@@ -69,10 +69,6 @@ Main resolves the nearest strict first-parent ancestor with successful completed
 
 Isolated documentation test edits do not change deployable output. Source-only test edits select docs lint/unit/build but omit browser execution; browser-spec edits select only the changed specs, discovered by the docs Playwright test directory. Deleted specs fall back to the full remaining suite, and mixed, runtime, shared-helper, configuration, unknown, and broad changes retain full docs browser evidence. Test-only plans do not create a Pages promotion artifact. The plan and validation summary report the selection. No product behavior or human acceptance gate is removed.
 
-### Private Graphics candidate evidence
-
-The Graphics candidate is not a public framework port. PR/Main selection invokes its existing workflow through the shared targeted gate: packed candidate verification owns build/unit/type/consumer/Chromium evidence, Firefox and WebKit run only for selected candidate changes, and private docs preview is independent. Declared Graphics docs inputs select the normal docs consumer; unrelated docs tests do not select Graphics jobs. Shared docs runtime and declared docs package dependencies conservatively select the private preview. Broad PR/Main recovery includes Graphics; scheduled/public release tiers preserve the separate private-candidate boundary. No private preview artifact is promoted or published.
-
 ### Shared dependency setup and ordered Pages promotion
 
 Validation workflows use one local composite action to restore the exact OS/architecture/Node/lockfile-keyed pnpm download store, then perform an isolated frozen, script-disabled install. No node_modules or Nx cache is transferred. Cache misses remain valid and package integrity remains checked by pnpm. This reduces repeated downloads, not the requirement for isolated installation.
@@ -89,7 +85,6 @@ Main supports an explicitly broad manual run on main only. The cumulative baseli
 
 Isolated known owner `test/browser/tests/**/*.spec.mjs` edits retain affected Nx lint (the product lint checks browser source), repository structure/contracts, scoped fixture preparation and real-browser evidence. Product Vitest discovers support/capability unit tests and conformance TypeScript includes only public API type fixtures, neither consumes these Playwright spec files. Do not rerun generic conformance unit/typecheck and all-port build prerequisites solely for those browser specs. Mixed changes, fixture/helper edits, contract/runtime inputs, unknown ownership, package/owned-unit impact and explicit broad safety nets retain existing generic tasks. The gate still requires both the selected lint and browser jobs; a missing selector defaults to generic execution.
 
-Private Graphics preview is a documentation consumer, not a separate documentation executor. Preview selection requires the shared Pages build and graphics spec (union with existing docs scope), typed example and generated-consumer checks, and retained visual review artifacts. Preview-only workflow changes do not authorize Pages promotion. Private candidate packed and Firefox/WebKit checks remain independent; scheduled/release policy is unchanged.
 
 Browser-only shared CSS evidence helpers use the same bounded reference discovery as native-control registrations. A qualified spec contributes only its supported port; a fixture or unqualified spec contributes all supported ports. Mixed/unknown/unresolved references broaden conservatively.
 
