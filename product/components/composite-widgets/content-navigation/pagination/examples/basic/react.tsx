@@ -2,17 +2,23 @@ import { createRoot } from 'react-dom/client';
 import { PaginationItem, PaginationNext, PaginationPrevious, PaginationRoot } from '@vyrnforge/react/pagination';
 import { Fragment, useEffect, useRef, useState } from 'react';
 
-const totalPages = 10;
-const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
+function initialTotal() {
+  if (typeof window === 'undefined') return 10;
+  const requested = Number(new URLSearchParams(window.location.search).get('total'));
+  return [5, 10, 20].includes(requested) ? requested : 10;
+}
 
-function initialPage() {
+function initialPage(totalPages: number) {
   if (typeof window === 'undefined') return 2;
   const requested = Number(new URLSearchParams(window.location.search).get('page'));
   return Number.isInteger(requested) && requested >= 1 && requested <= totalPages ? requested : 2;
 }
 
 export function Example() {
-  const [page, setPage] = useState(initialPage);
+  const [totalPages] = useState(initialTotal);
+  const [page, setPage] = useState(() => initialPage(totalPages));
+  const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
+  const hrefFor = (number: number) => '?page=' + number + (totalPages === 10 ? '' : '&total=' + totalPages);
   const currentLink = useRef<HTMLAnchorElement>(null);
   const recoverFocus = useRef(false);
   const hasPrevious = page > 1;
@@ -39,10 +45,10 @@ export function Example() {
     };
   }
 
-  const firstHref = hasPrevious ? '?page=1' : undefined;
-  const lastHref = hasNext ? '?page=' + totalPages : undefined;
-  const previousHref = hasPrevious ? '?page=' + (page - 1) : undefined;
-  const nextHref = hasNext ? '?page=' + (page + 1) : undefined;
+  const firstHref = hasPrevious ? hrefFor(1) : undefined;
+  const lastHref = hasNext ? hrefFor(totalPages) : undefined;
+  const previousHref = hasPrevious ? hrefFor(page - 1) : undefined;
+  const nextHref = hasNext ? hrefFor(page + 1) : undefined;
   const firstAction = hasPrevious ? navigate(1, true) : undefined;
   const lastAction = hasNext ? navigate(totalPages, true) : undefined;
   const previousAction = hasPrevious ? navigate(page - 1, page === 2) : undefined;
@@ -65,7 +71,7 @@ export function Example() {
               {gap && <span data-vf-pagination-ellipsis>…</span>}
               <PaginationItem
                 ref={page === number ? currentLink : undefined}
-                href={'?page=' + number}
+                href={hrefFor(number)}
                 aria-label={'Page ' + number}
                 current={page === number}
                 onClick={navigate(number)}

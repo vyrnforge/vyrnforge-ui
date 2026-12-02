@@ -1593,7 +1593,7 @@ function MenuPreview({ config, update, report }) {
   return h(Flow, { gap: 'sm', align: 'center' },
     h(MenuRoot, { placement: config.placement, open: config.open,
       onOpenChange: open => { report?.('onOpenChange', { open }); update('open', open); } },
-      h(MenuTrigger, { disabled: config.disabledTrigger }, name),
+      h(MenuTrigger, { 'data-vf-button': '', 'data-vf-variant': 'secondary', disabled: config.disabledTrigger }, name),
       h(MenuContent, { 'aria-label': name },
         ...menuActionItems.slice(0, 2).map(item),
         config.submenu ? h(MenuRoot, { placement: 'right-start' },
@@ -1617,7 +1617,7 @@ export const menuPlayground = {
   Preview: MenuPreview,
   source(config) {
     const name = label(config, 'Actions');
-    const imports = [importLine('MenuRoot, MenuTrigger, MenuContent, MenuItem' + (config.separator ? ', MenuSeparator' : ''), 'menu')];
+    const imports = [importLine('MenuRoot, MenuTrigger, MenuContent, MenuItem' + (config.separator ? ', MenuSeparator' : ''), 'menu'), "import '@vyrnforge/react/button';"];
     const setup = config.controlled ? ['const [open, setOpen] = useState(' + config.open + ');'] : [];
     if (config.controlled) imports.push("import { useState } from 'react';");
     const item = ([value, title]) => markup('MenuItem', [flag('disabled', value === 'archive' && config.disabledArchive),
@@ -1627,7 +1627,7 @@ export const menuPlayground = {
     const items = [...menuActionItems.slice(0, 2).map(item), nested, config.separator ? markup('MenuSeparator', []) : '', item(menuActionItems[2])].filter(Boolean);
     const jsx = markup('MenuRoot', [attribute('placement', config.placement, 'bottom-start'),
       config.controlled ? 'open={open}' : flag('defaultOpen', config.open), config.controlled ? 'onOpenChange={setOpen}' : ''],
-      [markup('MenuTrigger', [flag('disabled', config.disabledTrigger)], content(name)),
+      [markup('MenuTrigger', ['data-vf-button=""', 'data-vf-variant="secondary"', flag('disabled', config.disabledTrigger)], content(name)),
         markup('MenuContent', ['aria-label=' + quoted(name)], items.join('\n'))].join('\n'));
     return snippet(imports, jsx, { setup, signature: '{ onAction }: { onAction: (action: string) => void }' });
   },
@@ -1666,7 +1666,7 @@ function PaginationPreview({ config, update }) {
   return h(Flow, { gap: 'sm', style: { minInlineSize: 0, inlineSize: '100%' } },
     h(PaginationRoot, { 'aria-label': 'Result pages' }, ...entries.map(entry =>
       entry.part === 'ellipsis' ? h('span', { key: entry.key, 'data-vf-pagination-ellipsis': '' }, '…') :
-        h(paginationParts[entry.part], { key: entry.key, href: entry.page ? '?page=' + entry.page : undefined,
+        h(paginationParts[entry.part], { key: entry.key, href: entry.page ? '../../examples/pagination/basic/?page=' + entry.page + '&total=' + config.total : undefined,
           ...(entry.numbered ? { current: entry.current, 'aria-label': 'Page ' + entry.page } : {}),
           ref: entry.current ? currentRef : undefined,
           onClick: entry.page ? event => {

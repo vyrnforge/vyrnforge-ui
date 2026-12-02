@@ -93,7 +93,7 @@ it('Generated playground examples typecheck and bundle against installed public 
     expect(output.outputFiles.some(file => file.path.endsWith('.js'))).toBe(true);
     const css = output.outputFiles.find(file => file.path.endsWith('.css'));
     expect(css?.text).toBeTruthy();
-    const componentImports = [...source.matchAll(/from '@vyrnforge\/react\/([a-z-]+)'/g)].map(match => match[1]);
+    const componentImports = [...source.matchAll(/(?:from|import) '@vyrnforge\/react\/([a-z-]+)'/g)].map(match => match[1]);
     expect(componentImports.length).toBeGreaterThan(0);
     for (const component of componentImports) {
       expect(Object.keys(output.metafile.inputs).some(input => input.endsWith('/components/' + component + '/browser.js'))).toBe(true);

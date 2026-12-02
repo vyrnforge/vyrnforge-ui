@@ -48,6 +48,10 @@ test('React Menu Studio executes real nested commands and disabled command suppr
   const studio = studioFor(page, 'menu');
   const preview = previewFor(studio);
   const trigger = preview.getByRole('button', { name: 'Actions' });
+  await expect(trigger).toHaveAttribute('data-vf-button', '');
+  await expect(trigger).toHaveAttribute('data-vf-variant', 'secondary');
+  expect((await trigger.boundingBox()).height).toBeGreaterThanOrEqual(40);
+  await expect(sourceFor(studio)).toContainText("import '@vyrnforge/react/button';");
   await studio.getByRole('button', { name: 'Disabled action', exact: true }).click();
   await trigger.focus();
   await page.keyboard.press('ArrowDown');
@@ -77,6 +81,13 @@ test('React Menu Studio executes real nested commands and disabled command suppr
   await expect(menu).toBeHidden();
   await expect(preview.getByRole('status')).toHaveText('Selected action: csv');
   await expect(trigger).toBeFocused();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2)).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath('react-menu-studio-mobile.png'), animations: 'disabled' });
+  await page.keyboard.press('Escape');
   await page.goto('/next/react/examples/menu/basic/');
   await page.getByRole('button', { name: 'Actions' }).click();
   await page.getByRole('menuitem', { name: 'Duplicate' }).click();
@@ -92,6 +103,8 @@ test('React Pagination Studio maintains destination windows, bounds and boundary
   const selected = nav.locator('[aria-current="page"]');
   await studio.getByRole('button', { name: 'Long result set', exact: true }).click();
   await expect(selected).toHaveAccessibleName('Page 10');
+  const lastDestination = await nav.getByRole('link', { name: 'Last', exact: true }).getAttribute('href');
+  expect(lastDestination).toBe('../../examples/pagination/basic/?page=20&total=20');
   await expect(nav.locator('[data-vf-pagination-ellipsis]')).toHaveCount(2);
   await studio.getByRole('combobox', { name: 'Preview width' }).selectOption('320');
   await studio.getByRole('combobox', { name: 'Preview direction' }).selectOption('rtl');
@@ -111,6 +124,10 @@ test('React Pagination Studio maintains destination windows, bounds and boundary
   await expect(selected).toHaveAccessibleName('Page 1');
   await expect(nav.getByText('Previous', { exact: true })).toHaveCount(0);
   await expect(nav.getByText('First', { exact: true })).toHaveCount(0);
+  await page.goto(new URL(lastDestination, page.url()).href);
+  await expect(page.getByRole('status')).toHaveText('Showing result page 20 of 20.');
+  await expect(page.getByRole('link', { name: 'Page 20' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: 'Previous' })).toHaveAttribute('href', '?page=19&total=20');
 });
 
 test('React SideNav Studio presents groups, supplementary text and controlled disclosure', async ({ page }, testInfo) => {

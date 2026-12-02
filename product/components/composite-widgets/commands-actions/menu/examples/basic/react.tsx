@@ -1,13 +1,16 @@
 import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
 import { MenuContent, MenuItem, MenuRoot, MenuTrigger } from '@vyrnforge/react/menu';
+import '@vyrnforge/react/button';
 
 export function Example() {
   const [action, setAction] = useState('');
   return (
     <>
       <MenuRoot>
-        <MenuTrigger>Actions</MenuTrigger>
+        <MenuTrigger data-vf-button="" data-vf-variant="secondary">
+          Actions
+        </MenuTrigger>
         <MenuContent aria-label="Actions">
           <MenuItem onSelect={() => setAction('Edit')}>Edit</MenuItem>
           <MenuItem onSelect={() => setAction('Duplicate')}>Duplicate</MenuItem>
