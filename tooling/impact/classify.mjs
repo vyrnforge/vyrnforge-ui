@@ -240,6 +240,13 @@ function classifyPath(state, discovery, filePath) {
   }
 
   const packageName = packageFromPath(filePath);
+  // Deleted or unregistered package roots are not valid build targets.
+  // Preserve fail-closed broad evidence without inventing a package scope.
+  if (packageName && !packageDefinition(packageName)) {
+    state.unknownPaths.add(filePath);
+    broaden(state, discovery, 'unregistered package path requires broad assurance', filePath);
+    return;
+  }
   if (packageName && docsPackageDependencies.has(packageName)) {
     addEvidence(state, 'docs', `${packageName} is a declared dependency of the Reference docs application`, filePath);
   }

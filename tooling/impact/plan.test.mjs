@@ -611,3 +611,15 @@ test('tooling selection keeps independent maintenance and release regressions in
   const reporting = planFor(['tooling/validation/summarize.mjs']);
   assert.equal(reporting.toolingTestFiles, null);
 });
+
+
+test('retired or unregistered package roots broaden without selecting nonexistent package targets', () => {
+  const paths = ['packages/retired-package/package.json', 'packages/retired-package/src/index.js'];
+  const impact = planFor(paths);
+  assert.equal(impact.repositoryWide, true);
+  assert.deepEqual(impact.unknownPaths, paths);
+  assert.deepEqual(impact.packageArtifactPackages, ['angular', 'core', 'elements', 'icons', 'react', 'vue', 'web']);
+  assert.equal(impact.packages.includes('retired-package'), false);
+  assert.equal(impact.selectors.packageArtifactsRequired, true);
+  assert.equal(impact.selectors.docsRequired, true);
+});
