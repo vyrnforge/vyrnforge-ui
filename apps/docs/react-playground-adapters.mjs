@@ -1605,7 +1605,7 @@ function MenuPreview({ config, update, report }) {
   const select = action => { setLastAction(action); report?.('onSelect', { action }); };
   const art = icon => config.artwork ? h('span', { 'data-vf-menu-leading': '', 'aria-hidden': true }, h(Icon, { icon })) : null;
   const item = ([value, title, icon, , , description]) => h(MenuItem, { key: value, 'aria-label': title,
-    'data-vf-text-value': title, 'data-vf-menu-tone': value === 'delete' ? 'danger' : undefined,
+    'data-vf-text-value': title, 'aria-description': config.descriptions ? description : undefined, 'data-vf-menu-tone': value === 'delete' ? 'danger' : undefined,
     disabled: value === 'archive' && config.disabledArchive, onSelect: () => select(value) },
     art(icon), h('span', { 'data-vf-menu-label': '' }, title,
       config.descriptions ? h('span', { 'data-vf-menu-description': '' }, description) : null));
@@ -1649,7 +1649,7 @@ export const menuPlayground = {
     if (config.controlled) imports.push("import { useState } from 'react';");
     const icon = (symbol, path) => { imports.push(...iconImports(symbol, path)); return '<Icon icon={' + symbol + '} />'; };
     const art = (symbol, path) => config.artwork ? markup('span', ['data-vf-menu-leading=""', 'aria-hidden="true"'], icon(symbol, path)) : '';
-    const item = ([value, title, , symbol, path, description]) => markup('MenuItem', ['aria-label=' + quoted(title), 'data-vf-text-value=' + quoted(title),
+    const item = ([value, title, , symbol, path, description]) => markup('MenuItem', ['aria-label=' + quoted(title), 'data-vf-text-value=' + quoted(title), config.descriptions ? 'aria-description=' + quoted(description) : '',
       value === 'delete' ? 'data-vf-menu-tone="danger"' : '', flag('disabled', value === 'archive' && config.disabledArchive),
       'onSelect={() => onAction("' + value + '")}'], [art(symbol, path), markup('span', ['data-vf-menu-label=""'], [title,
         config.descriptions ? markup('span', ['data-vf-menu-description=""'], description) : ''].filter(Boolean).join('\n'))].filter(Boolean).join('\n'));

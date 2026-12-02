@@ -82,15 +82,10 @@
     :where([data-vf-pagination-presentation='adaptive']) > :where([data-vf-pagination-numbered]:focus-within) + :where([data-vf-pagination-compact]) { display: none; }
   }
 
-  /* Explicit layouts are not altered by the container query. */
-  :where([data-vf-pagination-presentation='numbered']) > :where([data-vf-pagination-numbered]) { display: contents; }
-
   @container vf-pagination (min-width: 26.001rem) {
     :where([data-vf-pagination-presentation='adaptive']) > :where([data-vf-pagination-numbered]):has(+ [data-vf-pagination-compact]:focus-within) { display: none; }
     :where([data-vf-pagination-presentation='adaptive']) > :where([data-vf-pagination-compact]:focus-within) { display: block; }
   }
-  :where([data-vf-pagination-presentation='compact']) > :where([data-vf-pagination-numbered]) { display: none; }
-
   :where([data-vf-pagination-ellipsis]) {
     padding-inline: var(--vf-space-xs);
     color: var(--vf-color-text-muted);

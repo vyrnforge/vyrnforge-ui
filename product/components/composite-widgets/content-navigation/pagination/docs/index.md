@@ -8,7 +8,7 @@ Author previous, next and numbered links with real hrefs. Mark the current page 
 
 ## Customization
 
-Pagination consumes shared navigation geometry, spacing, typography and current-state paint roles. The default current page uses the accent background and foreground. The comfortable minimum target is 44 CSS px, and compact density uses the shared 36px minimum. Inactive destinations are borderless by default; set data-vf-pagination-appearance="outlined" on the root for visible link boundaries. Optional authored data-vf-pagination-directional icons mirror in RTL. Numbered links wrap, or an adaptive consumer composition may use numbered/compact presentation hooks and a labelled page input to preserve every destination in constrained containers. Keep focused content visible until focus leaves. Preserve focus, forced colors and reduced motion.
+Pagination consumes shared navigation geometry, spacing, typography and current-state paint roles. The default current page uses the accent background and foreground. The comfortable minimum target is 44 CSS px, and compact density uses the shared 36px minimum. Inactive destinations are borderless by default; set data-vf-pagination-appearance="outlined" on the root for visible link boundaries. Optional authored data-vf-pagination-directional icons mirror in RTL. Numbered links wrap, or an adaptive consumer composition may use numbered/compact presentation hooks and a labelled page input to preserve every destination in constrained containers. Keep focused content visible until focus leaves. Adaptive and compact presentation require exact entry; static ellipsis and the permanently visible direct form retain numbered destinations. Preserve focus, forced colors and reduced motion.
 
 ## Usage and accessibility
 

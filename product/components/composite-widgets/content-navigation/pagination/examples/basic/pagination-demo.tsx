@@ -70,7 +70,7 @@ export function PaginationDemo({
 }: PaginationDemoProps) {
   const { total, page, neighbors, windowed, firstLast, boundaries, jump, presentation, navigation, appearance } = options;
   const compactInput = useRef<HTMLInputElement>(null);
-  const layout = jump === 'static' ? 'numbered' : presentation;
+  const layout = jump === 'static' || (jump === 'direct' && presentation === 'adaptive') ? 'numbered' : presentation;
   const pages = pageWindow(total, page, Number(neighbors), windowed);
   const current = useRef<HTMLAnchorElement>(null);
   const recover = useRef(false);
@@ -285,7 +285,10 @@ function PageRange({ start, end, onSelect }: { start: number; end: number; onSel
           if (event.target === event.currentTarget && event.currentTarget.matches(':popover-open')) input.current?.focus();
         }}>
         <Flow gap="xs">
-          <Text variant="body-sm" as="p">Jump to page</Text>
+          <Flow direction="inline" align="center" justify="space-between" gap="xs">
+            <Text variant="body-sm" as="p">Jump to page</Text>
+            <Text variant="body-sm" tone="secondary">{range}</Text>
+          </Flow>
           {open && <JumpForm start={start} end={end} onSelect={(page) => { setOpen(false); onSelect(page); }} inputRef={input} mode="popup" />}
         </Flow>
       </PopoverContent>

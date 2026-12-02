@@ -15,7 +15,7 @@ const fields = [
   bool('firstLast', 'First and last links', false),
   choice('boundaries', 'Unavailable controls', 'static', ['static', 'omit']),
   choice('jump', 'Page jump', 'range', ['range', 'direct', 'static']),
-  { ...choice('presentation', 'Presentation', 'adaptive', ['adaptive', 'numbered', 'compact']), available: config => config.jump !== 'static', hideWhenUnavailable: true },
+  { ...choice('presentation', 'Presentation', 'adaptive', ['adaptive', 'numbered', 'compact']), available: config => config.jump === 'range', hideWhenUnavailable: true },
   choice('navigation', 'Navigation labels', 'icons', ['icons', 'text', 'both']),
   choice('appearance', 'Appearance', 'minimal', ['minimal', 'outlined']),
 ];
@@ -55,7 +55,7 @@ export function makePaginationPlayground(source) {
       { label: 'Compact', values: { presentation: 'compact' } },
       { label: 'Numbered', values: { presentation: 'numbered' } },
       { label: 'Outlined with labels', values: { appearance: 'outlined', navigation: 'both', presentation: 'numbered' } },
-      { label: 'Direct jump', values: { jump: 'direct', presentation: 'numbered' } },
+      { label: 'Direct jump', values: { jump: 'direct' } },
       { label: 'Static ellipsis', values: { jump: 'static' } },
       { label: 'First and last', values: { firstLast: true } },
       { label: 'All pages', values: { total: 5, page: 2, windowed: false } },
