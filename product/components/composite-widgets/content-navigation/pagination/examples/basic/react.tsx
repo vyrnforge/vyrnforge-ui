@@ -15,7 +15,7 @@ const root = document.getElementById('root');
 if (root) {
   createRoot(root).render(
     <Example
-      initial={{ ...paginationDefaults, total, page, neighbors: total === 10 ? '1' : '2', firstLast: total === 10 }}
+      initial={{ ...paginationDefaults, total, page, neighbors: total === 10 ? '1' : '2', firstLast: total === 10, jump: total === 10 ? 'direct' : 'range' }}
       landmark="Pagination"
     />,
   );

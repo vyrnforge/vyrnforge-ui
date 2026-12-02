@@ -14,7 +14,7 @@ const fields = [
   { ...choice('neighbors', 'Neighbors', '2', ['1', '2', '3', '4']), available: config => config.windowed, hideWhenUnavailable: true },
   bool('firstLast', 'First and last links', false),
   choice('boundaries', 'Unavailable controls', 'static', ['static', 'omit']),
-  bool('jump', 'Show page jump', true),
+  choice('jump', 'Page jump', 'range', ['range', 'direct', 'static']),
 ];
 function PaginationPreview({ config, update, report }) {
   const [Demo, setDemo] = useState(null);
@@ -49,6 +49,8 @@ export function makePaginationPlayground(source) {
       { label: 'Start at page 1', values: { page: 1 } },
       { label: '10,000 pages', values: { total: 10000, page: 5000 } },
       { label: 'Last page', values: { page: 120 } },
+      { label: 'Direct jump', values: { jump: 'direct' } },
+      { label: 'Static ellipsis', values: { jump: 'static' } },
       { label: 'First and last', values: { firstLast: true } },
       { label: 'All pages', values: { total: 5, page: 2, windowed: false } },
       { label: 'Omit boundaries', values: { page: 1, boundaries: 'omit', firstLast: true } },
