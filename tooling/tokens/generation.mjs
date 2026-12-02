@@ -1,5 +1,5 @@
-export function assertGeneratedOutputCurrent(actual, expected) {
+export function assertGeneratedOutputCurrent(actual, expected, target) {
   if (actual !== expected) {
-    throw new Error('packages/web/src/styles/tokens.css is stale; run pnpm generate:tokens');
+    throw new Error(target + ' is stale; run pnpm generate:tokens');
   }
 }

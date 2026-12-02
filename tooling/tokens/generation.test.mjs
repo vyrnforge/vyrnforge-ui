@@ -9,12 +9,12 @@ import { assertGeneratedOutputCurrent } from './generation.mjs';
 import { renderRuntimeTokens, renderThemeAuthoringData } from './render.mjs';
 
 test('accepts current deterministic generated output', () => {
-  assert.doesNotThrow(() => assertGeneratedOutputCurrent('same', 'same'));
+  assert.doesNotThrow(() => assertGeneratedOutputCurrent('same', 'same', 'fixture.css'));
 });
 
 test('rejects stale generated output with the canonical remediation', () => {
   assert.throws(
-    () => assertGeneratedOutputCurrent('stale', 'expected'),
+    () => assertGeneratedOutputCurrent('stale', 'expected', 'packages/web/src/styles/tokens.css'),
     /packages\/web\/src\/styles\/tokens\.css is stale; run pnpm generate:tokens$/,
   );
 });
@@ -47,57 +47,61 @@ test('token CLI rejects drift without writes, writes deterministically, and reje
     // This leaves tracked CSS in the repository untouched.
     await copyFile(new URL('../../package.json', import.meta.url), join(fixtureRoot, 'package.json'));
     const cli = join(fixtureTooling, 'generate.mjs');
-    const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', timeout: 15000 });
-    const runRootCommand = (command) => spawnSync('pnpm', ['run', command], { cwd: fixtureRoot, encoding: 'utf8', timeout: 15000 });
+    const checkedSpawn = (command, args, cwd) => {
+      const result = spawnSync(command, args, { cwd, encoding: 'utf8', timeout: 15000 });
+      assert.ifError(result.error);
+      assert.ok(Number.isInteger(result.status), 'CLI must exit normally');
+      return result;
+    };
+    const run = (...args) => checkedSpawn(process.execPath, [cli, ...args], fixtureRoot);
+    const runRootCommand = (command) => checkedSpawn('pnpm', ['run', command], fixtureRoot);
     const stale = '/* intentionally stale token fixture */\n';
     await writeFile(outputPath, stale);
     await writeFile(themeOutputPath, stale);
 
-    const staleCheck = run('--check');
-    assert.notEqual(staleCheck.status, 0, 'a stale output must fail verification');
-    assert.match(staleCheck.stderr, /tokens\.css is stale; run pnpm generate:tokens/);
-    assert.equal(await readFile(outputPath, 'utf8'), stale, 'verification must never rewrite CSS');
-
+    const assertOutputs = async (css, theme, message) => {
+      assert.equal(await readFile(outputPath, 'utf8'), css, message + ': CSS');
+      assert.equal(await readFile(themeOutputPath, 'utf8'), theme, message + ': theme authoring');
+    };
     const defaultCheck = run();
-    assert.notEqual(defaultCheck.status, 0, 'direct invocation defaults to a read-only check');
-    assert.equal(await readFile(outputPath, 'utf8'), stale);
+    assert.notEqual(defaultCheck.status, 0, 'direct invocation defaults to read-only check');
+    assert.match(defaultCheck.stderr, /tokens\.css is stale; run pnpm generate:tokens/);
+    await assertOutputs(stale, stale, 'default verification must not write');
 
     const stalePnpmCheck = runRootCommand('verify:tokens');
-    assert.ifError(stalePnpmCheck.error);
     assert.notEqual(stalePnpmCheck.status, 0, 'actual pnpm verification must reject stale CSS');
-    assert.equal(await readFile(outputPath, 'utf8'), stale, 'pnpm verification must not write');
+    assert.match(stalePnpmCheck.stderr, /tokens\.css is stale; run pnpm generate:tokens/);
+    await assertOutputs(stale, stale, 'pnpm verification must not write');
 
-    const generatedPnpm = runRootCommand('generate:tokens');
-    assert.ifError(generatedPnpm.error);
-    assert.equal(generatedPnpm.status, 0, generatedPnpm.stderr);
-    assert.equal(await readFile(outputPath, 'utf8'), renderRuntimeTokens());
-    assert.equal(await readFile(themeOutputPath, 'utf8'), renderThemeAuthoringData());
-    const verifiedPnpm = runRootCommand('verify:tokens');
-    assert.ifError(verifiedPnpm.error);
-    assert.equal(verifiedPnpm.status, 0, verifiedPnpm.stderr);
-
-    await writeFile(outputPath, stale);
-    await writeFile(themeOutputPath, stale);
-    const generated = run('--write');
+    const expected = renderRuntimeTokens();
+    const expectedTheme = renderThemeAuthoringData();
+    const generated = runRootCommand('generate:tokens');
     assert.equal(generated.status, 0, generated.stderr);
     assert.match(generated.stdout, /runtime tokens generated/);
-    const expected = renderRuntimeTokens();
-    assert.equal(await readFile(outputPath, 'utf8'), expected);
-    assert.equal(await readFile(themeOutputPath, 'utf8'), renderThemeAuthoringData());
+    await assertOutputs(expected, expectedTheme, 'generation must write both artifacts');
 
-    const currentCheck = run('--check');
-    assert.equal(currentCheck.status, 0, currentCheck.stderr);
-    assert.match(currentCheck.stdout, /generated output is current/);
-    assert.equal(await readFile(themeOutputPath, 'utf8'), renderThemeAuthoringData());
+    const verified = runRootCommand('verify:tokens');
+    assert.equal(verified.status, 0, verified.stderr);
+    assert.match(verified.stdout, /generated output is current/);
+    await assertOutputs(expected, expectedTheme, 'current verification must not write');
+
+    // The second artifact must independently fail verification, even with
+    // current CSS, and its diagnostic must identify the actual stale file.
+    await writeFile(themeOutputPath, stale);
+    const staleTheme = run('--check');
+    assert.notEqual(staleTheme.status, 0);
+    assert.match(staleTheme.stderr, /packages\/web\/src\/theme\/defaults\.generated\.ts is stale; run pnpm generate:tokens/);
+    await assertOutputs(expected, stale, 'theme-only verification must not write');
+    await writeFile(themeOutputPath, expectedTheme);
 
     const repeatedWrite = run('--write');
     assert.equal(repeatedWrite.status, 0, repeatedWrite.stderr);
-    assert.equal(await readFile(outputPath, 'utf8'), expected, 'generation must be idempotent');
+    await assertOutputs(expected, expectedTheme, 'generation must be idempotent');
 
     const invalid = run('--unsupported');
     assert.notEqual(invalid.status, 0);
     assert.match(invalid.stderr, /Unknown token generation mode/);
-    assert.equal(await readFile(outputPath, 'utf8'), expected, 'invalid modes must not mutate output');
+    await assertOutputs(expected, expectedTheme, 'invalid modes must not mutate either artifact');
   } finally {
     await rm(fixtureRoot, { recursive: true, force: true });
   }
