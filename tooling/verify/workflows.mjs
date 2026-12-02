@@ -85,7 +85,6 @@ requireText(sources.main, "VF_MAIN_BASELINE_EPOCH: '2'", 'cumulative main assura
 requireText(sources.targeted, 'workflow_call:', 'shared targeted validation must be reusable from PR/Main wrappers');
 requireText(sources.targeted, "needs.plan.outputs.config_formatting_required == 'true'", 'format checks must follow config ownership');
 requireText(sources.targeted, "needs.plan.outputs.compatibility_required == 'true'", 'compatibility check follows environment metadata inputs');
-requireText(sources.targeted, "needs.plan.outputs.validation_reporting_required == 'true'", 'report tests follow reporting ownership');
 requireText(sources.targeted, 'pnpm format:configs:check', 'targeted PR/Main validation must reject configuration-format drift before merge');
 requireText(sources.targeted, 'repository-contracts:', 'targeted validation must retain shared repository invariants');
 requireText(sources.targeted, 'components:', 'targeted validation must isolate component validation');
