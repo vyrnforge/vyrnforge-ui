@@ -352,8 +352,8 @@ function finishImpact(paths, mode, discovery, state) {
   const docsSourceTest = /^apps\/docs\/test\/source\/(?:[\w-]+\/)*[\w.-]+\.test\.mjs$/;
   const docsTestOnly = !state.repositoryWide && paths.length > 0 && paths.every((file) =>
     docsBrowserSpec.test(file) || docsSourceTest.test(file));
-  const docsBrowserFiles = docsTestOnly ? [...new Set(paths.filter((file) => docsBrowserSpec.test(file)))].sort() : null;
-  const docsRequired = state.evidence.has('docs');
+  let docsBrowserFiles = docsTestOnly ? [...new Set(paths.filter((file) => docsBrowserSpec.test(file)))].sort() : null;
+  const referenceDocsRequired = state.evidence.has('docs');
   // Isolated Playwright specs and proven browser-only support are not inputs
   // of product Vitest or conformance type tests. Keep lint, repository
   // contracts and scoped browser builds without generic conformance rebuilds.
@@ -377,7 +377,16 @@ function finishImpact(paths, mode, discovery, state) {
     file.startsWith('documentation/graphics/') ||
     file === 'apps/docs/test/browser/graphics-docs.spec.mjs' ||
     (file.startsWith('apps/docs/') && !docsBrowserSpec.test(file) && !docsSourceTest.test(file) && !file.endsWith('.md'))) ||
-    (docsRequired && [...state.packages].some((name) => docsPackageDependencies.has(name))));
+    (referenceDocsRequired && [...state.packages].some((name) => docsPackageDependencies.has(name))));
+  // Preview is a documentation consumer: run its extra typed and visual
+  // evidence in Pages, not in a second job building and testing the same site.
+  if (graphicsPreviewRequired) {
+    const previewSpec = 'apps/docs/test/browser/graphics-docs.spec.mjs';
+    addEvidence(state, 'docs', 'Graphics preview requires the shared documentation build and browser execution');
+    if (!referenceDocsRequired) docsBrowserFiles = [previewSpec];
+    else if (docsBrowserFiles !== null) docsBrowserFiles = [...new Set([...docsBrowserFiles, previewSpec])].sort();
+  }
+  const docsRequired = state.evidence.has('docs');
   const semanticEvidence = ordered(state.evidence, evidenceOrder);
   const browserPorts = ordered(state.browserPorts, preferredPortOrder);
   const browserScopes = browserPorts.map((port) => ({
@@ -430,7 +439,7 @@ function finishImpact(paths, mode, discovery, state) {
       browserRequired: state.evidence.has('browser') || state.evidence.has('visual'),
       docsRequired,
       docsBrowserRequired: docsRequired && (docsBrowserFiles === null || docsBrowserFiles.length > 0),
-      docsDeployRequired: docsRequired && !docsTestOnly,
+      docsDeployRequired: referenceDocsRequired && !docsTestOnly,
       graphicsCandidateRequired,
       graphicsPreviewRequired,
       releaseRequired: state.evidence.has('release'),

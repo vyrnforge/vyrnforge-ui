@@ -87,6 +87,7 @@ function normalizeComponentSurface(root, manifests, component, canonicalRoot, co
     browser: evidence?.browser ?? false,
     types: evidence?.types ?? null,
     ssr: evidence?.ssr ?? null,
+    workspaceImport: evidence?.workspaceImport ?? null,
   };
 }
 
