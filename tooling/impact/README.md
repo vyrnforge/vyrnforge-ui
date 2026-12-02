@@ -102,3 +102,5 @@ Local `check` and targeted CI consume the same `verify:contracts` command. Packa
 ### Tooling evidence selection
 
 PR/Main targeted assurance runs repository tooling tests exactly once in the repository-contract lane. The impact sentinel is retained; independent docs, release, retention and promotion regressions are selected there. Existing isolated tooling test files select their own evidence without triggering product or deployment jobs. Tooling source/helper changes use the full tooling project conservatively; deleted evidence and unknown changes retain broad assurance. Targeted generic Nx component tasks exclude repository tooling because the contract lane owns it. Broad Nx executes the complete tooling project once.
+
+Scheduled and release callers delegate to one `_broad-validation.yml` executor. The mode controls the explicit broad tier and release-specific checks, not product selection. Changes to that shared executor are known repository-wide infrastructure impact. Local full assurance retains its existing explicit command.

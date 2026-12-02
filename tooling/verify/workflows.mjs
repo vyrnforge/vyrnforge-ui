@@ -7,6 +7,7 @@ const files = {
   targeted: '.github/workflows/_targeted-validation.yml',
   browser: '.github/workflows/_browser-validation.yml',
   graphics: '.github/workflows/graphics-candidate.yml',
+  broad: '.github/workflows/_broad-validation.yml',
   scheduled: '.github/workflows/scheduled.yml',
   release: '.github/workflows/release.yml',
   docs: '.github/workflows/docs-pages.yml',
@@ -39,7 +40,7 @@ function requireReadOnlyContents(source, label) {
 // Check every workflow and local action manifest, including new files.
 await verifyWorkflowActionRefs();
 
-for (const label of ['pr', 'main', 'targeted', 'browser', 'graphics', 'scheduled', 'release']) {
+for (const label of ['pr', 'main', 'targeted', 'browser', 'graphics', 'broad', 'scheduled', 'release']) {
   requireReadOnlyContents(sources[label], label);
   forbidText(sources[label], 'npm ci', `${label} must not use the retired npm workspace install path`);
   forbidText(sources[label], 'git push', `${label} validation must not mutate source refs`);
@@ -49,14 +50,14 @@ for (const label of ['pr', 'main', 'targeted', 'browser', 'graphics', 'scheduled
   forbidText(sources[label], 'paths-ignore:', `${label} must not encode duplicate path-selection truth in workflow YAML`);
 }
 
-for (const label of ['targeted', 'browser', 'graphics', 'scheduled', 'release']) {
+for (const label of ['targeted', 'browser', 'graphics', 'broad']) {
   requireText(sources[label], 'uses: ./.github/actions/validation-dependencies', `${label} must use the shared locked dependency setup`);
   forbidText(sources[label], 'pnpm install --frozen-lockfile', `${label} must not duplicate dependency installation policy`);
 }
 requireText(sources.dependencies, 'pnpm install --frozen-lockfile --ignore-scripts', 'shared setup must retain isolated frozen installs');
 requireText(sources.dependencies, 'pnpm store path', 'cache the actual pnpm store, not node_modules');
 requireText(sources.dependencies, "hashFiles('.node-version', 'package.json', 'pnpm-lock.yaml')", 'dependency cache must be tied to exact locked toolchain');
-for (const label of ['targeted', 'scheduled', 'release']) {
+for (const label of ['targeted', 'broad']) {
   requireText(sources[label], 'tooling/impact/plan.mjs', `${label} must use the shared semantic-impact model`);
 }
 
@@ -167,18 +168,25 @@ requireText(sources.browser, 'browser-evidence-${{ matrix.scope.port }}-', 'each
 
 requireText(sources.scheduled, 'schedule:', 'Scheduled assurance must have a schedule');
 requireText(sources.scheduled, 'workflow_dispatch:', 'Scheduled assurance must support manual execution');
-requireText(sources.scheduled, '--mode scheduled', 'Scheduled assurance must execute the scheduled broad tier through the shared model');
-requireText(sources.scheduled, 'pnpm verify:packages --all-public', 'Scheduled assurance must retain exhaustive packed-package/consumer evidence');
-requireText(sources.scheduled, 'browser_scopes', 'Scheduled assurance must expose the discovered broad component × port scopes');
-requireText(sources.scheduled, 'uses: ./.github/workflows/_browser-validation.yml', 'Scheduled browser evidence must use shared prerequisite-aware execution');
-requireText(sources.scheduled, 'chromium firefox webkit', 'Scheduled assurance must retain broad cross-browser evidence');
-requireText(sources.scheduled, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'Scheduled browser execution must consume discovered broad semantic scopes');
-
+requireText(sources.scheduled, "'.github/workflows/_broad-validation.yml'", 'shared broad changes must trigger scheduled assurance on main');
 requireText(sources.release, 'workflow_dispatch:', 'Release readiness must support manual execution');
 requireText(sources.release, "- 'v*'", 'Release readiness must run for release tags');
-requireText(sources.release, '--mode release', 'Release readiness must execute the release broad tier through the shared model');
-requireText(sources.release, 'pnpm changeset:status', 'Release readiness must validate current Changesets intent');
-requireText(sources.release, 'pnpm verify:packages --all-public', 'Release readiness must retain exhaustive packed-package/API/consumer evidence');
+for (const label of ['scheduled', 'release']) {
+  requireText(sources[label], 'uses: ./.github/workflows/_broad-validation.yml', `${label} must use the single broad executor`);
+  requireText(sources[label], `mode: ${label}`, `${label} must preserve its semantic tier`);
+  forbidText(sources[label], 'pnpm ', `${label} must not duplicate executor commands`);
+}
+requireText(sources.broad, 'workflow_call:', 'Broad assurance must be reusable');
+requireText(sources.broad, 'scheduled|release)', 'Broad executor must reject non-broad modes');
+requireText(sources.broad, '--mode "$VF_BROAD_MODE" --files "" --head "$GITHUB_SHA"', 'Broad plan must record exact head and use exhaustive selection');
+requireText(sources.broad, 'pnpm verify:packages --all-public', 'Broad assurance must retain exhaustive packed-package/API/consumer evidence');
+requireText(sources.broad, 'uses: ./.github/workflows/_browser-validation.yml', 'Broad browser evidence must reuse shared prerequisites');
+requireText(sources.broad, 'chromium firefox webkit', 'Broad assurance must retain all engines');
+requireText(sources.broad, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'Broad browser execution must consume discovered scopes');
+requireText(sources.broad, "if: inputs.mode == 'release'\n        run: git diff --exit-code", 'Release readiness must retain the clean generated artifacts check');
+requireText(sources.broad, "if: inputs.mode == 'release'\n        run: echo", 'Release readiness must state its distinct boundary');
+requireText(sources.broad, 'publication and required human AT/usability acceptance remain separate', 'Release readiness must state the private-rebuild machine/human evidence boundary');
+
 // The same broad command already builds and checks docs in both workflows.
 const rootManifest = JSON.parse(await readFile('package.json', 'utf8'));
 const docsProject = JSON.parse(await readFile('apps/docs/project.json', 'utf8'));
@@ -194,22 +202,14 @@ if (!checkCommands.includes('nx run-many -t lint,typecheck,test,build') ||
     !docsProject.targets?.build) {
   throw new Error('workflow contract: broad check must retain documentation lint, test and build evidence');
 }
-for (const label of ['scheduled', 'release']) {
-  requireText(sources[label], 'run: pnpm check', `${label} must run the broad check including docs`);
-  requireText(sources[label], 'run: pnpm changeset:status', `${label} must validate current release intent`);
-  forbidText(sources[label], 'run: pnpm verify:release', `${label} must not repeat broad Nx release regression tests`);
-  forbidText(sources[label], 'run: pnpm build:docs', `${label} must not repeat the documentation build after broad check`);
-}
+requireText(sources.broad, 'run: pnpm check', 'Broad executor must run the check including docs');
+requireText(sources.broad, 'run: pnpm changeset:status', 'Broad executor must validate current release intent');
+forbidText(sources.broad, 'run: pnpm verify:release', 'Broad executor must not repeat broad Nx release regression tests');
+forbidText(sources.broad, 'run: pnpm build:docs', 'Broad executor must not repeat the documentation build after broad check');
 const fullCommands = (rootManifest.scripts?.['validate:full'] ?? '').split('&&').map((command) => command.trim());
 if (JSON.stringify(fullCommands) !== JSON.stringify(['pnpm changeset:status', 'pnpm check', 'pnpm verify:packages --all-public', 'pnpm test:browser:all-ports'])) {
   throw new Error('workflow contract: local full assurance must retain its broad evidence without a second docs build');
 }
-requireText(sources.release, 'browser_scopes', 'Release readiness must expose the discovered broad component × port scopes');
-requireText(sources.release, 'uses: ./.github/workflows/_browser-validation.yml', 'Release browser evidence must use shared prerequisite-aware execution');
-requireText(sources.release, 'chromium firefox webkit', 'Release readiness must retain broad cross-browser evidence');
-requireText(sources.release, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'Release browser execution must consume discovered broad semantic scopes');
-requireText(sources.release, 'publication and required human AT/usability acceptance remain separate', 'Release readiness must state the private-rebuild machine/human evidence boundary');
-
 const impactSource = [sources.impact, sources.impactClassify, sources.impactHelpers].join('\n');
 for (const command of ["execFileSync('pnpm'", "execFileSync('nx'", "execFileSync('playwright'", 'spawn(', 'spawnSync(']) {
   forbidText(impactSource, command, 'semantic-impact tooling must classify evidence, not execute generic tasks or browser/package commands');

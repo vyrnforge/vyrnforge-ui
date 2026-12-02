@@ -6,6 +6,7 @@ test('known shared validation workflows broaden deliberately without unknown fal
   for (const file of [
     '.github/workflows/_targeted-validation.yml',
     '.github/workflows/_browser-validation.yml',
+    '.github/workflows/_broad-validation.yml',
     '.github/workflows/ci.yml',
     '.github/workflows/main.yml',
     '.github/workflows/scheduled.yml',
