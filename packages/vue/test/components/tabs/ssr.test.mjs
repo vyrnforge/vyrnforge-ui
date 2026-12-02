@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import { assertInitialTabsSsr } from '../../../../../product/components/composite-widgets/disclosure-view-switching/tabs/test/ssr/contract.mjs';
+import { assertInitialTabsSsr } from '../../../../../product/components/composite-widgets/disclosure-view-switching/tabs/test/ssr/tabs-ssr-contract.mjs';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { TabsList, TabsPanel, TabsRoot, TabsTab } from '@vyrnforge/vue/tabs';

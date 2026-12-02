@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import { assertInputSsr } from '../../../../../product/components/interactive-controls/input/test/ssr/contract.mjs';
+import { assertInputSsr } from '../../../../../product/components/interactive-controls/input/test/ssr/input-ssr-contract.mjs';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { Input } from '@vyrnforge/vue/input';

@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import { assertTextareaSsr } from '../../../../../product/components/interactive-controls/textarea/test/ssr/contract.mjs';
+import { assertTextareaSsr } from '../../../../../product/components/interactive-controls/textarea/test/ssr/textarea-ssr-contract.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Textarea } from '@vyrnforge/react/textarea';
