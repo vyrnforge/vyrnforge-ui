@@ -1,0 +1,18 @@
+name: QA named workspace import evidence
+on:
+  push:
+    branches: [qa/quality-engineering-import-oracles]
+permissions:
+  contents: read
+jobs:
+  imports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - run: pnpm exec nx run-many -t build --projects=@vyrnforge/react,@vyrnforge/angular,@vyrnforge/vue,@vyrnforge/icons
+      - run: |
+          pnpm exec vitest run --project react packages/react/test/workspace-import.test.mjs
+          pnpm exec vitest run --project angular packages/angular/test/workspace-import.test.mjs
+          pnpm exec vitest run --project vue packages/vue/test/workspace-import.test.mjs
+          pnpm exec vitest run --project repository-tooling tooling/testing/workspace-import-evidence.test.mjs tooling/testing/discovery.test.mjs
