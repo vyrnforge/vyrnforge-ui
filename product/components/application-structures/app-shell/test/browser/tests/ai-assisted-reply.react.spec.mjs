@@ -19,6 +19,7 @@ async function attachScreenshot(page, testInfo, name) {
 test('STD-23 keeps AI output draft-only, preserves edits through failure, and ignores stale generation', async ({ page }, testInfo) => {
   test.skip(port !== 'react', 'STD-23 representative consumer evidence is intentionally verified through the React public AppShell entrypoint.');
 
+  await page.clock.install();
   await page.setViewportSize({ width: 1120, height: 900 });
   await page.goto('/components/app-shell/ai-assisted-reply-react.html');
 
@@ -34,6 +35,7 @@ test('STD-23 keeps AI output draft-only, preserves edits through failure, and ig
   await generate.click();
   await expect(page.getByText('Generating an AI-assisted draft. The result is incomplete until generation finishes.', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Regenerate draft' })).toBeFocused();
+  await page.clock.fastForward(600);
   await expect(page.getByText('AI-assisted draft ready. Review and edit it before any send action.', { exact: true })).toBeVisible();
 
   const draft = page.getByLabel('AI-assisted draft — review before sending');
@@ -43,14 +45,19 @@ test('STD-23 keeps AI output draft-only, preserves edits through failure, and ig
   await expect(draft).toHaveValue(editedDraft);
 
   await page.getByRole('button', { name: 'Regenerate draft' }).click();
+  await page.clock.fastForward(140);
   await expect(page.getByText('Draft generation failed. Your existing draft has been preserved. You can retry safely.', { exact: true })).toBeVisible();
   await expect(draft).toHaveValue(editedDraft);
 
   const race = page.getByRole('button', { name: 'Start another generation' });
-  await race.click();
-  await race.click();
+  // Schedule both fake-service requests in one browser task, before either
+  // response can complete, then advance through the newer response first.
+  await race.evaluate((button) => { button.click(); button.click(); });
+  await page.clock.fastForward(80);
   await expect(draft).toHaveValue('Thanks for the additional context. I can help review the billing question once the invoice number is confirmed. No refund or account change has been performed.');
-  await page.waitForTimeout(420);
+  // The older request uses a 360 ms timer; prove it has had time to finish.
+  await page.clock.fastForward(360);
+  await page.clock.fastForward(20);
   await expect(draft).not.toHaveValue(/older, slower generated draft/);
   await expect(draft).toHaveValue(/No refund or account change has been performed/);
 
@@ -64,12 +71,16 @@ test('STD-23 keeps AI output draft-only, preserves edits through failure, and ig
 test('STD-23 cancellation does not allow a late generation to overwrite the current draft', async ({ page }) => {
   test.skip(port !== 'react', 'STD-23 representative consumer evidence is intentionally verified through the React public AppShell entrypoint.');
 
+  await page.clock.install();
   await page.goto('/components/app-shell/ai-assisted-reply-react.html');
   await page.getByRole('button', { name: 'Generate draft' }).click();
   await expect(page.getByRole('button', { name: 'Cancel generation' })).toBeVisible();
   await page.getByRole('button', { name: 'Cancel generation' }).click();
   await expect(page.getByText('Generation cancelled. A late completion from the cancelled request will be ignored.', { exact: true })).toBeVisible();
-  await page.waitForTimeout(220);
+  // The first fake request resolves after 600 ms, not 220 ms. Advance
+  // past that actual completion and flush the scheduled render before asserting.
+  await page.clock.fastForward(600);
+  await page.clock.fastForward(20);
   await expect(page.getByLabel('AI-assisted draft — review before sending')).toHaveValue('');
   await expect(page.getByText('Generation cancelled. A late completion from the cancelled request will be ignored.', { exact: true })).toBeVisible();
 });

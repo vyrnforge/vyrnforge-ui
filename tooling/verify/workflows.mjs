@@ -137,7 +137,11 @@ requireText(sources.targeted, 'VF_RESULT_GRAPHICS:', 'Private graphics evidence 
 requireText(sources.graphics, 'workflow_call:', 'Graphics evidence must not have an independent broad PR trigger');
 forbidText(sources.graphics, 'pull_request:', 'Graphics must not independently rerun for arbitrary docs changes');
 requireText(sources.graphics, 'if: inputs.candidate_required', 'Private candidate cross-browser checks must be selected');
-requireText(sources.graphics, 'if: inputs.preview_required', 'Private docs preview must be independently selected');
+requireText(sources.targeted, "needs.plan.outputs.graphics_preview_required == 'true'", 'Private preview extras must be selected in the Pages job');
+requireText(sources.targeted, 'node apps/docs/graphics-examples/verify-generated-react-3d.mjs', 'Pages must retain generated Graphics consumer verification');
+requireText(sources.targeted, 'react-graphics-studio-screenshots', 'Pages must retain Graphics Studio visual evidence');
+forbidText(sources.graphics, 'pnpm build:docs', 'Candidate workflow must not repeat the shared documentation build');
+forbidText(sources.graphics, 'apps/docs/run-browser.mjs', 'Candidate workflow must not repeat shared Pages browser evidence');
 requireText(sources.graphics, 'browser: [firefox, webkit]', 'Chromium is owned by the packed candidate verifier');
 forbidText(sources.graphics, 'node --test packages/graphics/tests/', 'Do not repeat packed-candidate unit evidence per engine');
 requireText(sources.targeted, 'validation-metrics-', 'targeted validation must collect executor timing metrics where available');
@@ -150,6 +154,7 @@ requireText(sources.browser, 'workflow_call:', 'browser execution must be a reus
 requireText(sources.browser, 'fromJSON(inputs.scopes_json)', 'browser executor must consume planned component × port scopes');
 requireText(sources.browser, 'VF_COMPONENT_PORT', 'browser executor must retain per-port isolation');
 requireText(sources.browser, 'VF_COMPONENTS', 'browser executor must pass selected components to Playwright/fixture preparation');
+requireText(sources.browser, 'VF_COMPONENT_SPEC_FILES: ${{ toJSON(matrix.scope.files) }}', 'browser executor must pass exact planned files to Playwright without shell argument forwarding');
 requireText(sources.browser, 'uses: actions/cache@', 'browser prerequisite reuse must use the maintained cache action');
 requireText(sources.browser, '.cache/ms-playwright', 'browser binaries must use an explicit reusable cache path');
 requireText(sources.browser, 'browser-build-${{ inputs.revision }}-', 'shared browser build artifacts must be tied to the exact validated revision');

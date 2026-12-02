@@ -9,7 +9,9 @@ import { MenuRoot, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from '@vy
 import '@vyrnforge/react/button';
 
 <MenuRoot>
-  <MenuTrigger data-vf-button="" data-vf-variant="secondary">Actions</MenuTrigger>
+  <MenuTrigger data-vf-button="" data-vf-variant="secondary">
+    Actions
+  </MenuTrigger>
   <MenuContent aria-label="Actions">
     <MenuItem onSelect={() => console.log('Edit requested')}>Edit</MenuItem>
     <MenuSeparator />
