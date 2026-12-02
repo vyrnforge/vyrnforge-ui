@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import { assertInitialListboxSsr } from '../../../../../product/components/composite-widgets/collection-selection/listbox/test/ssr/contract.mjs';
+import { assertInitialListboxSsr } from '../../../../../product/components/composite-widgets/collection-selection/listbox/test/ssr/listbox-ssr-contract.mjs';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { ListboxOption, ListboxRoot } from '@vyrnforge/vue/listbox';

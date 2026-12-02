@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import { assertInputSsr } from '../../../../../product/components/interactive-controls/input/test/ssr/contract.mjs';
+import { assertInputSsr } from '../../../../../product/components/interactive-controls/input/test/ssr/input-ssr-contract.mjs';
 import '@angular/compiler';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';

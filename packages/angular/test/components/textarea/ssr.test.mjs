@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import { assertTextareaSsr } from '../../../../../product/components/interactive-controls/textarea/test/ssr/contract.mjs';
+import { assertTextareaSsr } from '../../../../../product/components/interactive-controls/textarea/test/ssr/textarea-ssr-contract.mjs';
 import '@angular/compiler';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
