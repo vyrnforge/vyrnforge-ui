@@ -1,0 +1,16 @@
+name: QA Web CSS cross-engine
+on:
+  push:
+    branches: [qa/quality-engineering-web-css-cross]
+permissions:
+  contents: read
+jobs:
+  browser:
+    uses: ./.github/workflows/_browser-validation.yml
+    with:
+      scopes_json: '[{"port":"web","components":"combobox,file-uploader,listbox,number-field,popover,preview-card,select,split-button,toggle-group,tooltip","files":null}]'
+      revision: ${{ github.sha }}
+      browser_profile: cross
+      browsers: chromium firefox webkit
+      artifact_suffix: qa-web-css-cross
+      retention_days: 7
