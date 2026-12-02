@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { readSsrOpeningTags } from '../../../../../product/_test-support/ssr/markup.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Avatar } from '@vyrnforge/react/avatar';
@@ -27,11 +28,16 @@ test('Avatar SSR includes native decorative image and retains a visible initials
   assert.match(html, /aria-label="Alex Chen"/);
   assert.match(html, /data-vf-avatar-initials=""/);
   assert.match(html, />AC<\/span>/);
-  assert.match(html, /<img[^>]*data-vf-avatar-image/);
-  assert.match(html, /alt=""/);
-  assert.match(html, /loading="lazy"/);
-  assert.match(html, /decoding="async"/);
-  assert.match(html, /srcSet="\/alex-2x.webp 2x"|srcSet=|srcset=/i);
+  const images = readSsrOpeningTags(html).filter(({ tag }) => tag === 'IMG');
+  assert.equal(images.length, 1);
+  const { attributes } = images[0];
+  assert.ok(attributes.has('data-vf-avatar-image'));
+  assert.equal(attributes.get('alt'), '');
+  assert.equal(attributes.get('loading'), 'lazy');
+  assert.equal(attributes.get('decoding'), 'async');
+  assert.equal(attributes.get('src'), '/alex.webp');
+  assert.equal(attributes.get('srcset'), '/alex-2x.webp 2x');
+  assert.equal(attributes.get('sizes'), '48px');
 });
 
 test('Avatar accessible identity does not double-announce image and initials', () => {
@@ -93,10 +99,13 @@ test('AvatarGroup SSR has a labeled native list, size inheritance and localized 
   assert.match(html, /aria-label="Review team"/);
   assert.match(html, /data-vf-avatar-group-spacing="md"/);
   assert.equal((html.match(/<li\b/g) ?? []).length, 3);
-  assert.match(html, /aria-label="Ada Lovelace"[^>]*data-vf-avatar/);
-  assert.match(html, /data-vf-avatar-size="lg"/);
-  assert.match(html, /data-vf-avatar-size="sm"/);
-  assert.match(html, /data-vf-avatar-shape="square"/);
+  const avatars = readSsrOpeningTags(html).filter(({ attributes }) => attributes.has('data-vf-avatar') && attributes.has('aria-label'));
+  const ada = avatars.find(({ attributes }) => attributes.get('aria-label') === 'Ada Lovelace');
+  const alex = avatars.find(({ attributes }) => attributes.get('aria-label') === 'Alex Chen');
+  assert.ok(ada && alex, 'both visible members must be rendered');
+  assert.equal(ada.attributes.get('data-vf-avatar-size'), 'lg');
+  assert.equal(alex.attributes.get('data-vf-avatar-size'), 'sm');
+  for (const member of [ada, alex]) assert.equal(member.attributes.get('data-vf-avatar-shape'), 'square');
   assert.doesNotMatch(html, /aria-label="Maria García"/);
   assert.match(html, /data-vf-avatar-overflow=""/);
   assert.match(html, /aria-label="5 more reviewers"/);

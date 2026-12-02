@@ -11,11 +11,11 @@ test('React Button server output is native-complete and loading remains enabled'
   assert.match(nativeButton, /\stype="submit"/);
   assert.match(nativeButton, /\sname="save"/);
   assert.match(nativeButton, /\svalue="yes"/);
-  assert.match(html, /data-vf-button=""/);
-  assert.match(html, /data-vf-variant="primary"/);
-  assert.match(html, /data-vf-size="md"/);
-  assert.match(html, /data-vf-loading=""/);
-  assert.match(html, /aria-busy="true"/);
+  assert.match(nativeButton, /data-vf-button=""/);
+  assert.match(nativeButton, /data-vf-variant="primary"/);
+  assert.match(nativeButton, /data-vf-size="md"/);
+  assert.match(nativeButton, /data-vf-loading=""/);
+  assert.match(nativeButton, /aria-busy="true"/);
   assert.doesNotMatch(nativeButton, /\s(?:disabled|aria-disabled)(?:[\s=>])/);
   assert.match(html, />Save<\/button>$/);
 });
