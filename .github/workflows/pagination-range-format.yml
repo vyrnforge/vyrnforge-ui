@@ -1,0 +1,26 @@
+name: Pagination range format diagnostic
+on:
+  pull_request:
+    branches:
+      - docs/react-navigation-studios
+permissions:
+  contents: read
+jobs:
+  format-diagnostic:
+    if: github.head_ref == 'qa/pagination-range-format-1685'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/validation-dependencies
+      - name: Print formatted source
+        run: |
+          target=product/components/composite-widgets/content-navigation/pagination
+          pnpm exec prettier --write "$target/examples/basic/react.tsx" "$target/examples/basic/pagination-demo.tsx" "$target/docs/index.md" "$target/react/docs/index.md"
+          git diff
+          for file in "$target/examples/basic/react.tsx" "$target/examples/basic/pagination-demo.tsx" "$target/docs/index.md" "$target/react/docs/index.md"; do
+            printf '\n--- %s ---\n' "$file"
+            cat "$file"
+          done
