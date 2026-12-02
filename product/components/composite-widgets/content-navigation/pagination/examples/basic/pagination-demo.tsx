@@ -130,7 +130,8 @@ export function PaginationDemo({
         event.ctrlKey ||
         event.shiftKey ||
         event.altKey
-      ) return;
+      )
+        return;
       event.preventDefault();
       select(next, disappears && event.currentTarget === event.currentTarget.ownerDocument.activeElement);
     };
@@ -181,22 +182,29 @@ export function PaginationDemo({
             const side = number <= page ? 'leading' : 'trailing';
             return (
               <React.Fragment key={number}>
-                {omitted && (jump === 'inline' ? (
-                  <Button
-                    ref={side === 'leading' ? leading : trailing}
-                    type="button"
-                    variant="ghost"
-                    iconOnly
-                    data-vf-pagination-range=""
-                    aria-label={side === 'leading' ? 'Jump to any page, before current page' : 'Jump to any page, after current page'}
-                    title="Jump to any page"
-                    onClick={() => begin(side)}
-                  >
-                    <Icon icon={moreHorizontalIcon} />
-                  </Button>
-                ) : (
-                  <span data-vf-pagination-ellipsis aria-hidden="true">…</span>
-                ))}
+                {omitted &&
+                  (jump === 'inline' ? (
+                    <Button
+                      ref={side === 'leading' ? leading : trailing}
+                      type="button"
+                      variant="ghost"
+                      iconOnly
+                      data-vf-pagination-range=""
+                      aria-label={
+                        side === 'leading'
+                          ? 'Jump to any page, before current page'
+                          : 'Jump to any page, after current page'
+                      }
+                      title="Jump to any page"
+                      onClick={() => begin(side)}
+                    >
+                      <Icon icon={moreHorizontalIcon} />
+                    </Button>
+                  ) : (
+                    <span data-vf-pagination-ellipsis aria-hidden="true">
+                      …
+                    </span>
+                  ))}
                 <PaginationItem
                   ref={number === page ? current : undefined}
                   href={hrefFor(number)}
@@ -234,7 +242,12 @@ export function PaginationDemo({
 }
 
 function JumpForm({
-  total, initial, inputRef, editing, onCancel, onSelect,
+  total,
+  initial,
+  inputRef,
+  editing,
+  onCancel,
+  onSelect,
 }: {
   total: number;
   initial: number;
@@ -279,8 +292,22 @@ function JumpForm({
         }
       }}
     >
-      <Flow direction="inline" align="center" justify="center" gap="xs" wrap="wrap" style={{ minBlockSize: 'var(--vf-navigation-item-height, calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + 0.25rem))' }}>
-        {editing && <Text variant="body-sm" tone="secondary">Go to</Text>}
+      <Flow
+        direction="inline"
+        align="center"
+        justify="center"
+        gap="xs"
+        wrap="wrap"
+        style={{
+          minBlockSize:
+            'var(--vf-navigation-item-height, calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + 0.25rem))',
+        }}
+      >
+        {editing && (
+          <Text variant="body-sm" tone="secondary">
+            Go to
+          </Text>
+        )}
         <Input
           ref={inputRef}
           id={id}
@@ -295,17 +322,35 @@ function JumpForm({
           value={draft}
           aria-invalid={error || undefined}
           aria-describedby={error ? id + '-range' : undefined}
-          style={{ inlineSize: 'max(5rem, calc(' + String(total).length + 'ch + 2rem))', maxInlineSize: '100%', fontVariantNumeric: 'tabular-nums' }}
-          onChange={(event) => { setDraft(event.currentTarget.value); setError(false); }}
+          style={{
+            inlineSize: 'max(5rem, calc(' + String(total).length + 'ch + 2rem))',
+            maxInlineSize: '100%',
+            fontVariantNumeric: 'tabular-nums',
+          }}
+          onChange={(event) => {
+            setDraft(event.currentTarget.value);
+            setError(false);
+          }}
         />
-        <Text variant="body-sm" tone="secondary">/ {total}</Text>
+        <Text variant="body-sm" tone="secondary">
+          / {total}
+        </Text>
         {(editing || dirty) && (
           <Button type="submit" variant="primary" iconOnly aria-label="Go" title="Go to page">
-            <span data-vf-pagination-directional="" aria-hidden="true"><Icon icon={arrowRightIcon} /></span>
+            <span data-vf-pagination-directional="" aria-hidden="true">
+              <Icon icon={arrowRightIcon} />
+            </span>
           </Button>
         )}
         {editing && (
-          <Button type="button" variant="ghost" iconOnly aria-label="Cancel page jump" title="Cancel" onClick={onCancel}>
+          <Button
+            type="button"
+            variant="ghost"
+            iconOnly
+            aria-label="Cancel page jump"
+            title="Cancel"
+            onClick={onCancel}
+          >
             <Icon icon={closeIcon} />
           </Button>
         )}
