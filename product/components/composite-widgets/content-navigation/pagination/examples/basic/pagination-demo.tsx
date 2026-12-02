@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useEffect, useId, useRef, useState, type FormEvent, type MouseEvent, type Ref } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { Button } from '@vyrnforge/react/button';
 import { Input } from '@vyrnforge/react/input';
 import { PopoverRoot, PopoverTrigger, PopoverContent } from '@vyrnforge/react/popover';
