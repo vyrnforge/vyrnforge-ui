@@ -9,10 +9,14 @@
     "type": "object"
   },
   {
-    "component": "carousel"
+    "component": "carousel",
+    "export": "CarouselRoot",
+    "type": "object"
   },
   {
-    "component": "color-picker"
+    "component": "color-picker",
+    "export": "ColorPickerRoot",
+    "type": "object"
   },
   {
     "component": "context-menu",
@@ -25,7 +29,9 @@
     "type": "object"
   },
   {
-    "component": "file-uploader"
+    "component": "file-uploader",
+    "export": "FileUploaderRoot",
+    "type": "object"
   },
   {
     "component": "menu",
@@ -42,13 +48,19 @@
     "export": "MultiSelectRoot"
   },
   {
-    "component": "otp-field"
+    "component": "otp-field",
+    "export": "OTPFieldRoot",
+    "type": "object"
   },
   {
-    "component": "pagination"
+    "component": "pagination",
+    "export": "PaginationRoot",
+    "type": "object"
   },
   {
-    "component": "password-field"
+    "component": "password-field",
+    "export": "PasswordFieldRoot",
+    "type": "object"
   },
   {
     "component": "popover",
@@ -63,7 +75,9 @@
     "export": "RangeSliderRoot"
   },
   {
-    "component": "search-field"
+    "component": "search-field",
+    "export": "SearchFieldRoot",
+    "type": "object"
   },
   {
     "component": "segmented-control",
@@ -80,7 +94,9 @@
     "type": "object"
   },
   {
-    "component": "split-panel"
+    "component": "split-panel",
+    "export": "SplitPanelRoot",
+    "type": "object"
   },
   {
     "component": "tag-group",
