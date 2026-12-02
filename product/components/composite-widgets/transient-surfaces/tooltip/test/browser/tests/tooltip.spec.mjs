@@ -9,7 +9,7 @@ test('tooltip relationship is accessible', async ({ page }) => {
     await page.getByRole('button', { name: 'Info' }).focus();
   }
   await expect(page.getByRole('tooltip')).toBeVisible();
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('Tooltip CSS resolves compact descriptive typography and theme tokens', async ({ page }) => {

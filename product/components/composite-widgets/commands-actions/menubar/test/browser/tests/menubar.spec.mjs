@@ -6,7 +6,7 @@ test('menubar exposes authored name and menuitem roles', async ({ page }) => {
   await page.goto(`/components/menubar/${port}.html`);
   await expect(page.getByRole('menubar', { name: 'Application commands' })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'File' })).toHaveAttribute('aria-haspopup', 'menu');
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('runtime menubar manages one tab stop, logical arrows, edges and disabled triggers', async ({ page }) => {
