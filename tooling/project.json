@@ -10,7 +10,7 @@
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "pnpm exec eslint tooling --max-warnings=0"
+        "command": "pnpm exec eslint tooling --ignore-pattern \"tooling/docs/**\" --max-warnings=0"
       }
     },
     "test": {

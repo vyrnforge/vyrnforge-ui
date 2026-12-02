@@ -10,3 +10,5 @@ A verifier belongs here only when it protects an ongoing repository-level contra
 
 
 Private evaluation candidates are not public topology members. Explicitly named private candidate roots may select a package-owned verification entry in `package-artifacts.mjs`; selection must execute real build, test, packed-consumer and applicable browser evidence, and must never silently discard an unknown package. The Graphics candidate is verified this way without altering public dependency closure, public API reports, release selection, or workspace registration.
+
+`pnpm verify:contracts` is the shared repository-contract entrypoint. The package-contract verifier validates the discovered Product Graph before checking its package projections; the focused Product Graph command remains available for debugging. Package artifact and API report commands share one scope parser: `--all-public` overrides inherited scope, while `--packages` selects explicit roots. Private candidate roots are accepted only by the packed verifier.

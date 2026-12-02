@@ -94,3 +94,7 @@ Private Graphics preview is a documentation consumer, not a separate documentati
 Browser-only shared CSS evidence helpers use the same bounded reference discovery as native-control registrations. A qualified spec contributes only its supported port; a fixture or unqualified spec contributes all supported ports. Mixed/unknown/unresolved references broaden conservatively.
 
 External action pin verification scans every workflow YAML and local action manifest, not a fixed list of existing files. The repository's block-mapping `uses:` and `- uses:` forms must contain a literal local path or external full commit SHA. Unsupported scalar styles in these forms fail closed. This is a bounded repository lint check, not a full YAML parser or a substitute for GitHub workflow validation; retain block-style workflow/action definitions.
+
+### Evidence ownership in broad assurance
+
+Local `check` and targeted CI consume the same `verify:contracts` command. Package contracts validate the Product Graph before inspecting package projections. Broad Nx tests own the Changesets regression suite; broad release-intent steps check the actual repository state without repeating that suite. Focused release-only validation retains the regression suite. Docs lint owns `tooling/docs` as well as `apps/docs`; generic tooling lint excludes that directory. Broad package verification explicitly uses `--all-public`, and the all-port browser runner clears inherited component and exact-spec filters and refuses a pre-existing fixture server.
