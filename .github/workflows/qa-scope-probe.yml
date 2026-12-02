@@ -3,7 +3,7 @@ on:
   push:
     branches: [qa/quality-engineering-web-css-helper-scope]
     paths:
-      - 'product/_test-support/browser-css/anchor-placement-evidence.mjs'
+      - 'product/_test-support/browser-css/**'
 permissions:
   contents: read
 jobs:
