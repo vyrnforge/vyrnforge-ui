@@ -577,7 +577,7 @@ test('browser support discovery rejects missing and non-browser consumers', () =
   const component = { component: 'example', root, ports: { web: { browser: true } } };
   const discovery = { components: [component] };
   const spec = root + 'test/browser/tests/example.spec.mjs';
-  assert.deepEqual(resolveBrowserSupportOwners(discovery, helper, [spec]), [component]);
+  assert.deepEqual(resolveBrowserSupportOwners(discovery, helper, [spec]), [{ component, ports: ['web'] }]);
   assert.equal(resolveBrowserSupportOwners(discovery, helper, []), null);
   for (const unexpected of [
     root + 'test/browser/fixtures.mjs',
@@ -587,4 +587,28 @@ test('browser support discovery rejects missing and non-browser consumers', () =
   ]) {
     assert.equal(resolveBrowserSupportOwners(discovery, helper, [spec, unexpected]), null, unexpected);
   }
+});
+
+
+test('shared Web CSS evidence helpers use only the ports of their real qualified spec owners', () => {
+  for (const [file, owners] of [
+    ['anchor-placement-evidence.mjs', ['popover', 'preview-card', 'tooltip']],
+    ['medium-inline-inset-evidence.mjs', ['combobox', 'listbox', 'number-field', 'select', 'split-button', 'toggle-group']],
+  ]) {
+    const helper = 'product/_test-support/browser-css/' + file;
+    const plan = createSemanticImpact([helper]);
+    assert.deepEqual(plan.components, owners);
+    assert.deepEqual(plan.browserScopes, [{ port: 'web', components: owners }]);
+    assert.equal(plan.selectors.componentLintOnly, true);
+    assert.equal(plan.selectors.docsRequired, false);
+    assert.equal(plan.selectors.packageArtifactsRequired, false);
+    assert.equal(plan.browserSpecFiles, null);
+  }
+  const component = { component: 'example', root: 'product/components/interactive-controls/example/', ports: { web: { browser: true }, react: { browser: true } } };
+  const discovery = { components: [component] };
+  const helper = 'product/_test-support/browser-css/anchor-placement-evidence.mjs';
+  const prefix = component.root + 'test/browser/tests/example';
+  assert.deepEqual(resolveBrowserSupportOwners(discovery, helper, [prefix + '.web.spec.mjs']), [{ component, ports: ['web'] }]);
+  assert.deepEqual(resolveBrowserSupportOwners(discovery, helper, [prefix + '.web.spec.mjs', prefix + '.spec.mjs']), [{ component, ports: ['react', 'web'] }]);
+  assert.equal(resolveBrowserSupportOwners(discovery, helper, [prefix + '.vue.spec.mjs']), null);
 });

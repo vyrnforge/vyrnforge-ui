@@ -100,8 +100,8 @@ function classifyPath(state, discovery, filePath) {
   const browserSupportOwners = findBrowserSupportOwners(discovery, filePath);
   if (browserSupportOwners) {
     state.browserOnlySupportPaths.add(filePath);
-    for (const component of browserSupportOwners) {
-      addComponent(state, component, componentPorts(component),
+    for (const { component, ports } of browserSupportOwners) {
+      addComponent(state, component, ports,
         'repository-private browser support used by this component evidence', filePath);
     }
     return;

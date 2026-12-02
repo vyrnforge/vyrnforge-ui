@@ -62,7 +62,9 @@ test('React browser export validation fails closed on missing styles, missing si
 
 test('React browser CSS planner covers exactly all current React public component subpaths', () => {
   const plan = reactBrowserCssPlan();
-  assert.ok(plan.components.length >= 40);
+  const manifest = JSON.parse(readFileSync(new URL('../../packages/react/package.json', import.meta.url), 'utf8'));
+  const expected = Object.keys(manifest.exports).filter((entry) => entry !== '.').map((entry) => entry.slice(2)).sort();
+  assert.deepEqual(plan.components.map((entry) => entry.component).sort(), expected);
   assert.ok(plan.components.some((entry) => entry.component === 'text'));
   assert.deepEqual(plan.components.find((entry) => entry.component === 'kbd').cssIds, ['text', 'kbd']);
   assert.ok(plan.components.every((entry) => !entry.source.includes('reset.css')));
