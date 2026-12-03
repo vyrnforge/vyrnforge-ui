@@ -61,7 +61,8 @@ import { Input, Textarea, TextField, ThemeScope, createTheme, renderThemeCss, to
   NumberFieldRoot, NumberFieldInput, PasswordFieldRoot, PasswordFieldInput,
   SearchFieldRoot, SearchFieldInput, ColorPickerRoot, ColorPickerTextInput,
   OTPFieldRoot, OTPFieldInput, ComboboxRoot, ComboboxInput, ComboboxContent,
-  NativeSelect, FileInput } from '@vyrnforge/react';
+  NativeSelect, FileInput, Button, Select } from '@vyrnforge/react';
+import '@vyrnforge/web/styles/foundation.css';
 const roles = { editor: { radius: '11px', background: '#f2f3f4', borderColor: '#234567',
   valueFont: '400 18px/1.5 monospace', placeholderFont: '400 14px/1.5 monospace' } };
 const theme = createTheme({ name: 'input-token-audit', tokens: roles });
@@ -85,10 +86,17 @@ const fields = () => [
   h(FileInput, { key:'file', ...props('file') }),
   h(Input, { key:'instance', ...props('instance'), style:tokenStyle({ input:{ valueFont:'400 20px/1.5 monospace' } }) })
 ];
+const geometry = (density) => h('section', { 'data-vf-density': density, 'data-geometry': density, style: { display: 'grid', gap: '8px', padding: '8px', background: 'var(--vf-color-surface)', color: 'var(--vf-color-text)' } },
+  ...[undefined, 'sm', 'md', 'lg'].map(size => h('div', { key: size || 'auto', 'data-geometry-size': size || 'auto', style: { display: 'flex', alignItems: 'flex-end', flexWrap: 'wrap', gap: '8px' } },
+    h(Input, { fieldSize: size, 'aria-label': 'Page', defaultValue: '50', style: { inlineSize: '5rem' } }),
+    h(NativeSelect, { fieldSize: size, 'aria-label': 'Items per page' }, h('option', null, '100')),
+    h(TextField, { fieldSize: size, label: 'Name', defaultValue: 'Example' }),
+    h(Select, { fieldSize: size, label: 'Status', defaultValue: 'active', options: [{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }] }),
+    h(Button, { size, type: 'button' }, 'Apply'))));
 createRoot(document.querySelector('#audit')).render(h('main', null,
   h(ThemeScope, { id:'central', theme:theme.name }, fields()),
   h(ThemeScope, { id:'local', tokens:roles }, fields()),
-  h(Input, { ...props('outside') })));
+  h(Input, { ...props('outside') }), geometry('comfortable'), geometry('compact')));
 `,
         },
         bundle: true, format: 'esm', platform: 'browser',

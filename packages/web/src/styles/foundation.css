@@ -10,6 +10,8 @@
     /* Inherited composition and input defaults. No new public density tokens. */
     --_vf-density-layout-gap: var(--vf-space-md);
     --_vf-density-input-padding-block: 0.4375rem;
+    --_vf-density-editor-padding-inline: calc(var(--vf-space-sm) + var(--vf-space-xs));
+    --_vf-density-button-padding-block: var(--vf-space-sm);
   }
 
   :where([data-vf-density="compact"]) {
@@ -18,6 +20,8 @@
     --_vf-density-control-height-lg: var(--vf-control-height-md);
     --_vf-density-layout-gap: var(--vf-space-sm);
     --_vf-density-input-padding-block: var(--vf-space-2xs);
+    --_vf-density-editor-padding-inline: var(--vf-space-sm);
+    --_vf-density-button-padding-block: var(--vf-space-xs);
   }
 
   :where([data-vf-visually-hidden]) {

@@ -296,6 +296,7 @@ export function PaginationDemo({
               Items per page
             </Text>
             <NativeSelect
+              fieldSize="sm"
               value={pageSize}
               onChange={(event) => onPageSizeChange?.(event.currentTarget.value as PaginationOptions['pageSize'])}
             >
@@ -401,6 +402,8 @@ function JumpForm({
           aria-label="Go to page"
           name="page"
           type="text"
+          fieldSize="sm"
+          textAlign="center"
           inputMode="numeric"
           enterKeyHint="go"
           pattern="[0-9]+"
@@ -410,7 +413,7 @@ function JumpForm({
           aria-invalid={error || undefined}
           aria-describedby={id + '-help' + (error ? ' ' + id + '-range' : '')}
           style={{
-            inlineSize: 'max(4rem, calc(' + String(total).length + 'ch + 2rem))',
+            inlineSize: 'max(3rem, calc(' + String(total).length + 'ch + 2 * var(--vf-space-sm) + 2px))',
             maxInlineSize: '100%',
             fontVariantNumeric: 'tabular-nums',
           }}
