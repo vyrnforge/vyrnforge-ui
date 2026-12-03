@@ -1098,6 +1098,12 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
       await specimen.evaluate((node, key) => getComputedStyle(node).getPropertyValue(key).trim(), property)).toBe(true);
   }
   await expectStyle('background-color');
+  await atlas.screenshot({ path: testInfo.outputPath('button-atlas-resting.png') });
+  await specimen.focus();
+  await specimen.press('Space');
+  await expect(atlas.locator('[data-vf-docs-atlas-state]')).toContainText('focus-visible');
+  await expectStyle('outline-style');
+  await expectStyle('outline-width');
   await playground.getByRole('tab', { name: 'All properties' }).click();
   await playground.getByRole('radio', { name: 'secondary', exact: true }).check();
   await playground.getByRole('radio', { name: 'lg', exact: true }).check();
@@ -1110,6 +1116,7 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
   await expect(atlas.locator('[data-vf-docs-atlas-state]')).toContainText('disabled');
   await expect(atlas.locator('[data-vf-docs-atlas-state]')).toContainText('loading');
   await expectStyle('color');
+  await expectStyle('outline-style');
   await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
   await expect(atlas.getByRole('link', { name: 'Button Group' })).toHaveAttribute('href', /patterns\/button-group/);
   const response = await request.get('/next/react/components/button/atlas.json');
@@ -1122,4 +1129,10 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
   await page.setViewportSize({ width: 375, height: 900 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await atlas.screenshot({ path: testInfo.outputPath('button-atlas-mobile.png') });
+  await playground.getByRole('button', { name: 'Icon only', exact: true }).click();
+  await expect(specimen).toHaveAttribute('data-vf-icon-only', '');
+  await expectStyle('padding-inline-start');
+  await playground.getByRole('button', { name: 'Floating action', exact: true }).click();
+  await expect(specimen).toHaveAttribute('data-vf-fab', '');
+  await expectStyle('min-block-size');
 });

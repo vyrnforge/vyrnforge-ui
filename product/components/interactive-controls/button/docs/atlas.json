@@ -84,6 +84,10 @@
           "property": "background-color",
           "tokens": [
             "--vf-color-accent-background",
+            "--vf-color-accent-background-hover",
+            "--vf-color-accent-background-pressed",
+            "--vf-color-surface-hover",
+            "--vf-color-surface-pressed",
             "--vf-color-surface",
             "--vf-color-disabled-background"
           ]
@@ -161,19 +165,24 @@
       "group": "Interaction",
       "properties": [
         {
-          "label": "Focus outline",
+          "label": "Outline style",
+          "property": "outline-style",
+          "tokens": []
+        },
+        {
+          "label": "Outline width",
           "property": "outline-width",
           "tokens": []
         },
         {
-          "label": "Focus color",
+          "label": "Outline color",
           "property": "outline-color",
           "tokens": [
             "--vf-color-focus-ring"
           ]
         },
         {
-          "label": "Focus offset",
+          "label": "Outline offset",
           "property": "outline-offset",
           "tokens": []
         },

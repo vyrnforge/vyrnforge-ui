@@ -141,7 +141,7 @@ function StyleGroup({ group, snapshot }) {
 
 export function ComponentAtlas({ model, previewRegion, environment, relatedLinks }) {
   const snapshot = useSpecimen(model, previewRegion, environment);
-  return h(Flow, { as: 'section', gap: 'md', 'aria-label': 'Component Atlas', 'data-vf-docs-component-atlas': model.unit },
+  return h(Flow, { as: 'section', gap: 'md', id: 'react-' + model.unit.split(':').at(-1) + '-atlas', 'aria-label': 'Component Atlas', 'data-vf-docs-component-atlas': model.unit },
     h(Text, { as: 'h3', variant: 'heading-sm' }, 'Component Atlas'),
     h(Text, { as: 'p', variant: 'body-sm' }, 'Inspect the rendered preview above. Measurements reflect the browser cascade in the current theme and configuration; related tokens are source-backed candidates, not a computed cascade trace.'),
     h(AutoGrid, { minItemSize: '16rem', gap: 'md' },
