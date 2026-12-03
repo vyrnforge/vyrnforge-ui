@@ -23,4 +23,13 @@
   [data-vf-context-menu-trigger] {
     min-inline-size: 0;
   }
+  :where([data-vf-context-menu-trigger]):focus-visible {
+    outline: 2px solid var(--vf-color-focus-ring);
+    outline-offset: 1px;
+  }
+  @media (forced-colors: active) {
+    :where([data-vf-context-menu-trigger]):focus-visible {
+      outline-color: Highlight;
+    }
+  }
 }

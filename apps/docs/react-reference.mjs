@@ -20,7 +20,7 @@ import { MotionUtility } from './react-motion-utility.mjs';
 import { ComponentPlayground } from './react-component-playground.mjs';
 import { makePaginationPlayground } from './react-pagination-playground.mjs';
 import { makeAppShellPlayground } from './react-app-shell-playground.mjs';
-import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, skeletonPlayground, progressPlayground, backdropPlayground, statusIndicatorPlayground, alertPlayground, dialogPlayground, alertDialogPlayground, drawerPlayground, toastPlayground, tooltipPlayground, inputPlayground, textareaPlayground, textFieldPlayground, numberFieldPlayground, nativeSelectPlayground, selectPlayground, autocompletePlayground, sideNavPlayground, tabsPlayground, menuPlayground } from './react-playground-adapters.mjs';
+import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, skeletonPlayground, progressPlayground, backdropPlayground, statusIndicatorPlayground, alertPlayground, dialogPlayground, alertDialogPlayground, drawerPlayground, toastPlayground, tooltipPlayground, inputPlayground, textareaPlayground, textFieldPlayground, numberFieldPlayground, nativeSelectPlayground, selectPlayground, autocompletePlayground, sideNavPlayground, tabsPlayground, menuPlayground, menubarPlayground, contextMenuPlayground } from './react-playground-adapters.mjs';
 
 function slug(value) {
   return String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -203,6 +203,8 @@ function navigation(view, links, topic) {
       { id: 'pagination', title: 'Pagination', href: links.pagination.guide },
       { id: 'tabs', title: 'Tabs', href: links.tabs.guide },
       { id: 'menu', title: 'Menu', href: links.menu.guide },
+      { id: 'menubar', title: 'Menubar', href: links.menubar.guide },
+      { id: 'context-menu', title: 'ContextMenu', href: links['context-menu'].guide },
     ] },
     { label: 'Collections', items: [
       { id: 'list', title: 'List', href: links.list.guide },
@@ -244,6 +246,8 @@ function navigation(view, links, topic) {
       { id: 'pagination-api', title: 'Pagination API', href: links.pagination.api },
       { id: 'tabs-api', title: 'Tabs API', href: links.tabs.api },
       { id: 'menu-api', title: 'Menu API', href: links.menu.api },
+      { id: 'menubar-api', title: 'Menubar API', href: links.menubar.api },
+      { id: 'context-menu-api', title: 'ContextMenu API', href: links['context-menu'].api },
       { id: 'icon-api', title: 'Icon API', href: links.icon.api },
       { id: 'image-api', title: 'Image API', href: links.image.api },
       { id: 'avatar-api', title: 'Avatar API', href: links.avatar.api },
@@ -992,7 +996,7 @@ function feedbackUsage(unit, links, adapter) {
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
     guideToc(sections),
     h('article', { className: 'vf-docs-article', ['data-vf-docs-react-' + unit.id]: '' },
-      guideHeader(unit.sharedContent, ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'].includes(unit.id) ? 'React · Components · Forms' : ['side-nav', 'pagination', 'app-shell', 'tabs', 'menu'].includes(unit.id) ? 'React · Navigation' : 'React · Feedback', unit.standardReferences),
+      guideHeader(unit.sharedContent, ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'].includes(unit.id) ? 'React · Components · Forms' : ['side-nav', 'pagination', 'app-shell', 'tabs', 'menu', 'menubar', 'context-menu'].includes(unit.id) ? 'React · Navigation' : 'React · Feedback', unit.standardReferences),
       adapter?.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(ComponentPlayground, { adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title })]) : null,
       guidePart(sections.find(section => section.id === prefix + '-setup'),
         unit.frameworkContent ? [...renderBlocks(unit.frameworkContent.intro), ...guideBlocks(unit.frameworkContent, 'React setup')] :
@@ -1617,7 +1621,7 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   if (view === 'list') return listUsage(list, links);
   if (view === 'list-api') return listApi(list, links);
   if (view === 'app-shell' && feedback) return appShellUsage(feedback, links);
-  if (feedback) return view.endsWith('-api') ? feedbackApi(feedback, links) : feedbackUsage(feedback, links, ({ skeleton: skeletonPlayground, progress: progressPlayground, alert: alertPlayground, 'status-indicator': statusIndicatorPlayground, dialog: dialogPlayground, 'alert-dialog': alertDialogPlayground, drawer: drawerPlayground, toast: toastPlayground, tooltip: tooltipPlayground, input: inputPlayground, textarea: textareaPlayground, 'text-field': textFieldPlayground, 'number-field': numberFieldPlayground, 'native-select': nativeSelectPlayground, select: selectPlayground, combobox: autocompletePlayground, 'side-nav': sideNavPlayground, tabs: tabsPlayground, menu: menuPlayground, pagination: feedback.id === 'pagination' ? makePaginationPlayground(feedback.paginationSource) : undefined })[feedback.id]);
+  if (feedback) return view.endsWith('-api') ? feedbackApi(feedback, links) : feedbackUsage(feedback, links, ({ skeleton: skeletonPlayground, progress: progressPlayground, alert: alertPlayground, 'status-indicator': statusIndicatorPlayground, dialog: dialogPlayground, 'alert-dialog': alertDialogPlayground, drawer: drawerPlayground, toast: toastPlayground, tooltip: tooltipPlayground, input: inputPlayground, textarea: textareaPlayground, 'text-field': textFieldPlayground, 'number-field': numberFieldPlayground, 'native-select': nativeSelectPlayground, select: selectPlayground, combobox: autocompletePlayground, 'side-nav': sideNavPlayground, tabs: tabsPlayground, menu: menuPlayground, menubar: menubarPlayground, 'context-menu': contextMenuPlayground, pagination: feedback.id === 'pagination' ? makePaginationPlayground(feedback.paginationSource) : undefined })[feedback.id]);
   if (view === 'backdrop') return feedbackUsage(backdrop, links, backdropPlayground);
   if (view === 'backdrop-api') return feedbackApi(backdrop, links);
   if (view === 'loading') return feedbackUsage(loading, links, loadingPlayground);
