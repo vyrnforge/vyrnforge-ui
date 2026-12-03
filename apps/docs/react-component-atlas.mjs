@@ -140,30 +140,32 @@ function MeasurementOverlay({ snapshot, layers, focusRule }) {
     'data-vf-docs-atlas-layer':layer,'data-vf-docs-atlas-measure':key,'data-vf-docs-atlas-value':value});
   const text=(key,tx,ty,value,anchor='middle')=>h('text',{key,x:tx,y:ty,textAnchor:anchor,className:'vf-docs-atlas-measure-label'},value);
   const line=(key,d)=>h('path',{key,d,className:'vf-docs-atlas-measure-line'});
-  const showLabels = stage.width >= 340 && x>=40 && right<=stage.width-40;
+  const showLabels = stage.width >= 340 && x>=55 && right<=stage.width-55;
   const focusWidth = snapshot.states.includes('focus-visible') ? px(v['outline-width']) : px(focusRule?.declarations.outline);
   const focusOffset = snapshot.states.includes('focus-visible') ? px(v['outline-offset']) : px(focusRule?.declarations['outline-offset']);
   const focusDistance = focusWidth/2+focusOffset;
   const radius = Math.min(w/2,height/2,px(v['border-top-left-radius']));
+  const showVertical = showLabels && y>=55 && bottom+56<=stage.height;
+  const showWidth = x>=0 && right<=stage.width && bottom+56<=stage.height;
   return h('svg',{viewBox:'0 0 '+stage.width+' '+stage.height, className:'vf-docs-atlas-overlay','aria-hidden':true,focusable:'false'},
     layers.padding ? [
       box('padding-top',{x:inner.x,y:inner.y,width:inner.width,height:p.top},'padding',p.top),
       box('padding-bottom',{x:inner.x,y:inner.y+inner.height-p.bottom,width:inner.width,height:p.bottom},'padding',p.bottom),
       box('padding-left',{x:inner.x,y:inner.y+p.top,width:p.left,height:inner.height-p.top-p.bottom},'padding',p.left),
       box('padding-right',{x:inner.x+inner.width-p.right,y:inner.y+p.top,width:p.right,height:inner.height-p.top-p.bottom},'padding',p.right),
-      showLabels ? text('pt',x+w/2,y-25,'Top '+p.top+'px') : null,
-      showLabels ? line('ptl','M'+(x+w/2)+' '+(y-21)+' V'+(inner.y+p.top/2)) : null,
+      showVertical ? text('pt',x+w/2,y-25,'Top '+p.top+'px') : null,
+      showVertical ? line('ptl','M'+(x+w/2)+' '+(y-21)+' V'+(inner.y+p.top/2)) : null,
       showLabels ? text('pl',x-8,y+height/2+4,p.left+'px','end') : null,
       showLabels ? line('pll','M'+(x-5)+' '+(y+height/2)+' H'+(inner.x+p.left/2)) : null,
       showLabels ? text('pr',right+8,y+height/2+4,p.right+'px','start') : null,
       showLabels ? line('prl','M'+(right+5)+' '+(y+height/2)+' H'+(inner.x+inner.width-p.right/2)) : null,
-      showLabels ? text('pb',x+w/2,bottom+20,'Bottom '+p.bottom+'px') : null,
-      showLabels ? line('pbl','M'+(x+w/2)+' '+(bottom+10)+' V'+(inner.y+inner.height-p.bottom/2)) : null,
+      showVertical ? text('pb',x+w/2,bottom+20,'Bottom '+p.bottom+'px') : null,
+      showVertical ? line('pbl','M'+(x+w/2)+' '+(bottom+10)+' V'+(inner.y+inner.height-p.bottom/2)) : null,
     ] : null,
     layers.gap && gap && gap.width>0 && gap.height>0 ? [
       box('icon-label-gap',gap,'gap',gap.width),
-      showLabels ? line('gl','M'+(gap.x+gap.width/2)+' '+gap.y+' V'+(y-46)+' H'+(x+w/2)) : null,
-      showLabels ? text('gt',x+w/2,y-51,'Gap '+gap.width+'px') : null,
+      showVertical ? line('gl','M'+(gap.x+gap.width/2)+' '+gap.y+' V'+(y-46)+' H'+(x+w/2)) : null,
+      showVertical ? text('gt',x+w/2,y-51,'Gap '+gap.width+'px') : null,
     ] : null,
     layers.border ? [
       box('border-top',{x,y,width:w,height:b.top},'border',b.top),
@@ -179,8 +181,8 @@ function MeasurementOverlay({ snapshot, layers, focusRule }) {
     layers.focus && focusWidth>0 ? h('rect',{x:x-focusDistance,y:y-focusDistance,width:w+focusDistance*2,height:height+focusDistance*2,rx:radius+focusDistance,
       fill:'none',stroke:snapshot.focusColor || 'currentColor',strokeWidth:focusWidth,strokeDasharray:snapshot.states.includes('focus-visible')?undefined:'4 3','data-vf-docs-atlas-layer':'focus'}) : null,
     layers.dimensions ? [
-      line('width','M'+x+' '+(bottom+31)+' V'+(bottom+41)+' M'+right+' '+(bottom+31)+' V'+(bottom+41)+' M'+x+' '+(bottom+36)+' H'+right),
-      text('wt',x+w/2,bottom+53,round(w)+'px'),
+      showWidth ? line('width','M'+x+' '+(bottom+31)+' V'+(bottom+41)+' M'+right+' '+(bottom+31)+' V'+(bottom+41)+' M'+x+' '+(bottom+36)+' H'+right) : null,
+      showWidth ? text('wt',x+w/2,bottom+53,round(w)+'px') : null,
       showLabels ? line('height','M'+(right+27)+' '+y+' H'+(right+37)+' M'+(right+27)+' '+bottom+' H'+(right+37)+' M'+(right+32)+' '+y+' V'+bottom) : null,
       showLabels ? h('text',{key:'ht',x:right+44,y:y+height/2,textAnchor:'middle',transform:'rotate(90 '+(right+44)+' '+(y+height/2)+')',className:'vf-docs-atlas-measure-label'},round(height)+'px') : null,
     ] : null);
@@ -246,7 +248,7 @@ export function ComponentAtlas({ model, previewRegion, environment, relatedLinks
       children,h(MeasurementOverlay,{snapshot,layers,focusRule:model.focusRule})),
     h(Flow,{direction:'inline',wrap:'wrap',gap:'sm',role:'group','aria-label':'Measurement overlays'},
       ...overlayOptions.map(([key,label])=>h('label',{key,className:'vf-docs-atlas-layer-toggle','data-vf-docs-atlas-toggle':key},
-        h(Checkbox,{checked:layers[key],disabled:!ready,onChange:event=>setLayers(old=>({...old,[key]:event.currentTarget.checked}))}),
+        h(Checkbox,{checked:layers[key],disabled:!ready,onChange:event=>{ const checked=event.currentTarget.checked; setLayers(old=>({...old,[key]:checked})); }}),
         h('span',null,label)))),
     h(Text,{variant:'body-sm',tone:'secondary'},'Live React specimen · overlays measure the rendered Button without replacing its styling.'),
     h(Flow,{direction:'inline',wrap:'wrap',justify:'space-between',gap:'xs'},
@@ -254,7 +256,7 @@ export function ComponentAtlas({ model, previewRegion, environment, relatedLinks
       h(Text,{variant:'body-sm','data-vf-docs-atlas-state':''},snapshot?'Observed: '+(snapshot.states.join(', ')||'resting'):'Waiting for live measurement.')),
     h(TabsRoot,{value:active,onValueChange:setActive,dir:direction,className:'vf-docs-atlas-tabs'},
       h(TabsList,{'aria-label':'Atlas styling sections',className:'vf-docs-atlas-tablist'},...groups.map(group=>h(TabsTab,{key:group.group,value:group.group,disabled:!ready},labels[group.group]))),
-      ...groups.map(group=>h(TabsPanel,{key:group.group,value:group.group},group.group==='Geometry'?h(Flow,{gap:'md'},h(MeasurementSummary,{snapshot}),h(StyleGroup,{group,snapshot,focusRule:model.focusRule})):h(StyleGroup,{group,snapshot,focusRule:model.focusRule})))),
+      ...groups.map(group=>h(TabsPanel,{key:group.group,value:group.group},group.group==='Geometry'?h(Flow,{gap:'md'},h(MeasurementSummary,{snapshot}),h('details',{className:'vf-docs-atlas-disclosure'},h('summary',null,'All spacing CSS values'),h(StyleGroup,{group,snapshot,focusRule:model.focusRule}))):h(StyleGroup,{group,snapshot,focusRule:model.focusRule})))),
     h('details',{className:'vf-docs-atlas-disclosure'},h('summary',null,'Anatomy and interaction notes'),
       h(Flow,{as:'ul',gap:'sm',style:{paddingInlineStart:'1.25rem'}},...model.parts.map(part=>h('li',{key:part.id},h(Text,{as:'span',variant:'body-sm'},part.label+' — '+part.description))))),
     h(Text,{as:'h4',variant:'heading-sm'},'Related product knowledge'),

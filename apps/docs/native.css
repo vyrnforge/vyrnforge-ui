@@ -2099,3 +2099,20 @@
     outline-offset: 1px;
   }
 }
+
+/* The full-width Atlas inspector still uses native segmented choices. Make
+   the transparent native radio occupy the entire label hit area in this
+   documentation configuration only, rather than relying on a 1px target. */
+@layer vfdocs {
+  [data-vf-docs-has-atlas] .vf-docs-playground-configuration [data-vf-segmented-control-item] > input[type="radio"] {
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    z-index: 1;
+    cursor: pointer;
+  }
+  [data-vf-docs-has-atlas] .vf-docs-playground-configuration [data-vf-segmented-control-item] > input[type="radio"]:disabled { cursor: not-allowed; }
+  .vf-docs-atlas-table[aria-label="Live geometry measurements"] > div { padding-block: var(--vf-space-xs); }
+  .vf-docs-atlas-disclosure[open] > summary { margin-block-end: var(--vf-space-sm); }
+}

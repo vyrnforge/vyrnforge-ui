@@ -1087,6 +1087,8 @@ test('SideNav Playground bottom layout uses the native presentation and generate
 });
 
 test('Button Atlas measures the actual Studio specimen and exports the shared model', async ({ page, request }, testInfo) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/next/react/components/button/');
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
@@ -1106,6 +1108,9 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
   await atlas.getByRole('checkbox',{name:'Padding',exact:true}).uncheck();
   await expect(atlas.locator('[data-vf-docs-atlas-layer="padding"]')).toHaveCount(0);
   await atlas.getByRole('checkbox',{name:'Padding',exact:true}).check();
+  await expect(atlas.getByRole('checkbox',{name:'Padding',exact:true})).toBeChecked();
+  await expect(atlas.locator('[data-vf-docs-atlas-layer="padding"]')).toHaveCount(4);
+  expect(errors).toEqual([]);
   await atlas.getByRole('checkbox',{name:'Icon / label bounds',exact:true}).check();
   await expect(atlas.locator('[data-vf-docs-atlas-measure="icon"]')).toHaveCount(1);
   await expect(atlas.locator('[data-vf-docs-atlas-measure="label-0"]')).toHaveCount(1);
@@ -1158,6 +1163,7 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
   await playground.getByRole('radio', { name: 'lg', exact: true }).check();
   await expect(specimen).toHaveAttribute('data-vf-size', 'lg');
   await atlas.getByRole('tab',{name:'Spacing',exact:true}).click();
+  if (await atlas.getByText('All spacing CSS values',{exact:true}).locator('..').getAttribute('open') === null) await atlas.getByText('All spacing CSS values',{exact:true}).click();
   await expectStyle('padding-inline-start');
   await atlas.getByRole('tab',{name:'Surface',exact:true}).click();
   await expectStyle('background-color');
@@ -1189,6 +1195,7 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
   await playground.getByRole('button', { name: 'Floating action', exact: true }).click();
   await expect(specimen).toHaveAttribute('data-vf-fab', '');
   await expectStyle('min-block-size');
+  expect(errors).toEqual([]);
 });
 
 
