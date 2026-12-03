@@ -57,6 +57,8 @@ import { moreHorizontalIcon } from '@vyrnforge/icons/more-horizontal';
 import { chevronDownIcon } from '@vyrnforge/icons/chevron-down';
 import { fileIcon } from '@vyrnforge/icons/file';
 import { MenuRoot, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from '@vyrnforge/react/menu';
+import { MenubarRoot, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem } from '@vyrnforge/react/menubar';
+import { ContextMenuRoot, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from '@vyrnforge/react/context-menu';
 import { jsxText } from './playground-config.mjs';
 
 const text = (key, label, value) => ({ kind: 'text', key, label, default: value });
@@ -1670,3 +1672,131 @@ export const menuPlayground = {
   },
 };
 
+
+const commandStudioItems = {
+  open: ['Open', folderIcon, 'folderIcon', 'folder', 'Open the project', 'Ctrl+O'],
+  edit: ['Rename', editIcon, 'editIcon', 'edit', 'Change the project name', 'F2'],
+  copy: ['Duplicate', copyIcon, 'copyIcon', 'copy', 'Create a copy', 'Ctrl+D'],
+  archive: ['Archive', fileIcon, 'fileIcon', 'file', 'Move to archive', ''],
+  delete: ['Delete', trashIcon, 'trashIcon', 'trash', 'Remove the project', 'Del'],
+  csv: ['CSV', downloadIcon, 'downloadIcon', 'download', 'Export as CSV', ''],
+  pdf: ['PDF', fileIcon, 'fileIcon', 'file', 'Export as PDF', ''],
+};
+function commandStudioRow(config, Part, action, select) {
+  const [title, icon, , , description, shortcut] = commandStudioItems[action];
+  return h(Part, { key: action, 'aria-label': title, 'data-vf-text-value': title,
+    'aria-description': config.descriptions ? description : undefined,
+    disabled: action === 'archive' && config.disabledArchive,
+    'data-vf-menu-tone': action === 'delete' ? 'danger' : undefined,
+    onSelect: () => select(action) },
+    config.artwork ? h('span', { 'data-vf-menu-leading': '', 'aria-hidden': true }, h(Icon, { icon })) : null,
+    h('span', { 'data-vf-menu-label': '' }, title,
+      config.descriptions ? h('span', { 'data-vf-menu-description': '' }, description) : null),
+    config.shortcuts && shortcut ? h('span', { 'data-vf-menu-trailing': '', 'aria-hidden': true }, shortcut) : null);
+}
+function commandStudioSourceRow(config, part, action, imports) {
+  const [title, , symbol, path, description, shortcut] = commandStudioItems[action];
+  if (config.artwork) imports.push(...iconImports(symbol, path));
+  return markup(part, ['aria-label=' + quoted(title), 'data-vf-text-value=' + quoted(title),
+    config.descriptions ? 'aria-description=' + quoted(description) : '',
+    flag('disabled', action === 'archive' && config.disabledArchive),
+    action === 'delete' ? 'data-vf-menu-tone="danger"' : '', 'onSelect={() => onAction("' + action + '")}'],
+    [config.artwork ? markup('span', ['data-vf-menu-leading=""', 'aria-hidden="true"'], '<Icon icon={' + symbol + '} />') : '',
+      markup('span', ['data-vf-menu-label=""'], [title, config.descriptions ? markup('span', ['data-vf-menu-description=""'], description) : ''].filter(Boolean).join('\n')),
+      config.shortcuts && shortcut ? markup('span', ['data-vf-menu-trailing=""', 'aria-hidden="true"'], shortcut) : ''].filter(Boolean).join('\n'));
+}
+const commandFields = [
+  { ...bool('artwork', 'Leading icons'), default: true },
+  bool('descriptions', 'Descriptions'), bool('shortcuts', 'Shortcut labels'),
+  { ...bool('separator', 'Separator'), default: true }, bool('danger', 'Destructive example'),
+  bool('disabledArchive', 'Disable Archive'),
+];
+const commandSections = [
+  { label: 'Presentation', keys: ['artwork', 'descriptions', 'shortcuts', 'separator', 'danger'] },
+  { label: 'State', keys: ['disabledArchive'] },
+];
+function MenubarPreview({ config, report }) {
+  const [action, setAction] = useState('');
+  const select = value => { setAction(value); report?.('onSelect', { action: value }); };
+  const row = value => commandStudioRow(config, MenubarItem, value, select);
+  const group = (name, children, disabled = false) => h(MenubarMenu, { key: name },
+    h(MenubarTrigger, { disabled }, name),
+    h(MenubarContent, { 'aria-label': name }, children));
+  return h(Flow, { gap: 'sm', style: { inlineSize: '100%', maxInlineSize: '32rem' } },
+    h(MenubarRoot, { 'aria-label': 'Workspace commands', dir: config.direction },
+      group('File', [row('open'), config.submenu ? h(MenuRoot, { key: 'export' },
+        h(MenuTrigger, { 'data-vf-text-value': 'Export' }, h('span', { 'data-vf-menu-label': '' }, 'Export')),
+        h(MenuContent, { 'aria-label': 'Export options' }, row('csv'), row('pdf'))) : null,
+        config.separator ? h(MenuSeparator, { key: 'separator' }) : null, row('archive')]),
+      group('Edit', [row('edit'), row('copy'), config.danger ? row('delete') : null], config.disabledEdit)),
+    h(Text, { role: 'status', variant: 'body-sm' }, action ? 'Selected action: ' + action : 'Choose a command. Shortcut labels are illustrative.'));
+}
+export const menubarPlayground = {
+  studio: true,
+  sections: [{ label: 'Presentation', keys: [...commandSections[0].keys, 'submenu', 'direction'] },
+    { label: 'State', keys: ['disabledArchive', 'disabledEdit'] }],
+  fields: [...commandFields, { ...bool('submenu', 'Nested export menu'), default: true },
+    choice('direction', 'Command direction', 'ltr', ['ltr', 'rtl']), bool('disabledEdit', 'Disable Edit group')],
+  presets: [{ label: 'Rich commands', values: { descriptions: true, shortcuts: true, danger: true } },
+    { label: 'Disabled commands', values: { disabledArchive: true, disabledEdit: true } },
+    { label: 'RTL menubar', values: { direction: 'rtl' } }],
+  Preview: MenubarPreview,
+  source(config) {
+    const imports = [importLine('MenubarRoot, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem', 'menubar')];
+    const menuParts = [...(config.submenu ? ['MenuRoot', 'MenuTrigger', 'MenuContent'] : []), ...(config.separator ? ['MenuSeparator'] : [])];
+    if (menuParts.length) imports.push(importLine(menuParts.join(', '), 'menu'));
+    const row = action => commandStudioSourceRow(config, 'MenubarItem', action, imports);
+    const nested = config.submenu ? markup('MenuRoot', [], [
+      markup('MenuTrigger', ['data-vf-text-value="Export"'], markup('span', ['data-vf-menu-label=""'], 'Export')),
+      markup('MenuContent', ['aria-label="Export options"'], [row('csv'), row('pdf')].join('\n'))].join('\n')) : '';
+    const group = (name, children, disabled = false) => markup('MenubarMenu', [], [
+      markup('MenubarTrigger', [flag('disabled', disabled)], name),
+      markup('MenubarContent', ['aria-label=' + quoted(name)], children.filter(Boolean).join('\n'))].join('\n'));
+    const jsx = markup('MenubarRoot', ['aria-label="Workspace commands"', attribute('dir', config.direction, 'ltr')], [
+      group('File', [row('open'), nested, config.separator ? markup('MenuSeparator', []) : '', row('archive')]),
+      group('Edit', [row('edit'), row('copy'), config.danger ? row('delete') : ''], config.disabledEdit)].join('\n'));
+    return snippet(imports, jsx, { signature: '{ onAction }: { onAction: (action: string) => void }' });
+  },
+};
+function ContextMenuPreview({ config, update, report }) {
+  const [action, setAction] = useState('');
+  const select = value => { setAction(value); report?.('onSelect', { action: value }); };
+  const row = value => commandStudioRow(config, ContextMenuItem, value, select);
+  const actions = ['open', 'edit', 'copy', 'archive', ...(config.danger ? ['delete'] : [])];
+  const targetName = label(config, 'Project file');
+  return h(Flow, { gap: 'sm', style: { inlineSize: '100%', maxInlineSize: '32rem' } },
+    h(ContextMenuRoot, { open: config.open, onOpenChange: open => { report?.('onOpenChange', { open }); update('open', open); } },
+      h(ContextMenuTrigger, { role: 'group', 'aria-label': targetName,
+        style: { padding: 'var(--vf-space-md)', border: '1px solid var(--vf-color-border-required)', borderRadius: 'var(--vf-radius-surface)' } },
+        h(Text, null, targetName), h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Right-click or press Shift+F10.')),
+      h(ContextMenuContent, { 'aria-label': 'File commands' },
+        ...actions.slice(0, 3).map(row), config.separator ? h(MenuSeparator) : null, ...actions.slice(3).map(row))),
+    h(MenuRoot, null, h(MenuTrigger, { 'data-vf-button': '', 'data-vf-variant': 'secondary' }, 'File actions'),
+      h(MenuContent, { 'aria-label': 'File actions' }, ...actions.map(value => commandStudioRow(config, MenuItem, value, select)))),
+    h(Text, { role: 'status', variant: 'body-sm' }, action ? 'Selected action: ' + action : 'Use either action surface. No external action is executed.'));
+}
+export const contextMenuPlayground = {
+  studio: true,
+  sections: [{ label: 'Presentation', keys: ['label', ...commandSections[0].keys] }, { label: 'State', keys: ['disabledArchive', 'open'] }],
+  fields: [text('label', 'Context label', 'Project file'), ...commandFields, bool('open', 'Open')],
+  presets: [{ label: 'Rich file actions', values: { descriptions: true, shortcuts: true, danger: true } },
+    { label: 'Disabled action', values: { disabledArchive: true } }, { label: 'Open context menu', values: { open: true } }],
+  Preview: ContextMenuPreview,
+  source(config) {
+    const imports = [importLine('ContextMenuRoot, ContextMenuTrigger, ContextMenuContent, ContextMenuItem', 'context-menu'),
+      importLine('MenuRoot, MenuTrigger, MenuContent, MenuItem' + (config.separator ? ', MenuSeparator' : ''), 'menu'),
+      importLine('Flow', 'layout'), importLine('Text', 'text'), "import '@vyrnforge/react/button';", "import { useState } from 'react';"];
+    const actions = ['open', 'edit', 'copy', 'archive', ...(config.danger ? ['delete'] : [])];
+    const name = label(config, 'Project file');
+    const row = action => commandStudioSourceRow(config, 'ContextMenuItem', action, imports);
+    const context = markup('ContextMenuRoot', ['open={open}', 'onOpenChange={setOpen}'], [
+      markup('ContextMenuTrigger', ['role="group"', 'aria-label=' + quoted(name), 'style={{ padding: "var(--vf-space-md)", border: "1px solid var(--vf-color-border-required)", borderRadius: "var(--vf-radius-surface)" }}'],
+        [markup('Text', [], content(name)), markup('Text', ['variant="body-sm"', 'tone="secondary"'], 'Right-click or press Shift+F10.')].join('\n')),
+      markup('ContextMenuContent', ['aria-label="File commands"'], [...actions.slice(0,3).map(row), config.separator ? markup('MenuSeparator', []) : '', ...actions.slice(3).map(row)].filter(Boolean).join('\n'))].join('\n'));
+    const fallback = markup('MenuRoot', [], [
+      markup('MenuTrigger', ['data-vf-button=""', 'data-vf-variant="secondary"'], 'File actions'),
+      markup('MenuContent', ['aria-label="File actions"'], actions.map(action => commandStudioSourceRow(config, 'MenuItem', action, imports)).join('\n'))].join('\n'));
+    return snippet(imports, markup('Flow', ['gap="sm"'], [context, fallback].join('\n')), {
+      setup: ['const [open, setOpen] = useState(' + config.open + ');'], signature: '{ onAction }: { onAction: (action: string) => void }' });
+  },
+};

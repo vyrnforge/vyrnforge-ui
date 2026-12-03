@@ -1,16 +1,37 @@
-import {
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuRoot,
-  ContextMenuTrigger,
-} from '@vyrnforge/react/context-menu';
+import { createRoot } from 'react-dom/client';
+import { useState } from 'react';
+import { ContextMenuRoot, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from '@vyrnforge/react/context-menu';
+import { MenuRoot, MenuTrigger, MenuContent, MenuItem } from '@vyrnforge/react/menu';
+import '@vyrnforge/react/button';
+import { Flow } from '@vyrnforge/react/layout';
+import { Text } from '@vyrnforge/react/text';
+
 export function Example() {
+  const [action, setAction] = useState('');
   return (
-    <ContextMenuRoot>
-      <ContextMenuTrigger>Right click here</ContextMenuTrigger>
-      <ContextMenuContent>
-        <ContextMenuItem>Open</ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenuRoot>
+    <Flow gap="sm">
+      <ContextMenuRoot>
+        <ContextMenuTrigger role="group" aria-label="Project file" style={{ padding: 'var(--vf-space-md)', border: '1px solid var(--vf-color-border-required)', borderRadius: 'var(--vf-radius-surface)' }}>
+          <Text>Project file</Text>
+          <Text variant="body-sm" tone="secondary">Right-click or press Shift+F10.</Text>
+        </ContextMenuTrigger>
+        <ContextMenuContent aria-label="File commands">
+          <ContextMenuItem onSelect={() => setAction('Open')}>Open</ContextMenuItem>
+          <ContextMenuItem onSelect={() => setAction('Rename')}>Rename</ContextMenuItem>
+          <ContextMenuItem disabled>Archive</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenuRoot>
+      <MenuRoot>
+        <MenuTrigger data-vf-button="" data-vf-variant="secondary">File actions</MenuTrigger>
+        <MenuContent aria-label="File actions">
+          <MenuItem onSelect={() => setAction('Open')}>Open</MenuItem>
+          <MenuItem onSelect={() => setAction('Rename')}>Rename</MenuItem>
+          <MenuItem disabled>Archive</MenuItem>
+        </MenuContent>
+      </MenuRoot>
+      <Text role="status" variant="body-sm">{action ? action + ' requested' : 'Choose a command.'}</Text>
+    </Flow>
   );
 }
+const root = document.getElementById('root');
+if (root) createRoot(root).render(<Example />);

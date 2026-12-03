@@ -20,11 +20,25 @@
     border-radius: var(--vf-control-radius);
     background: transparent;
     color: inherit;
+    cursor: pointer;
   }
   [data-vf-menubar-trigger][aria-expanded='true'],
-  [data-vf-menubar-trigger]:hover,
+  [data-vf-menubar-trigger]:hover:not(:disabled),
   [data-vf-menubar-trigger]:focus-visible {
     background: var(--vf-color-surface-hover);
+  }
+
+  [data-vf-menubar-trigger]:disabled {
+    color: var(--vf-color-disabled-foreground);
+    cursor: not-allowed;
+  }
+  [data-vf-menubar-trigger]:focus-visible {
+    outline: 2px solid var(--vf-color-focus-ring);
+    outline-offset: 1px;
+  }
+  @media (forced-colors: active) {
+    [data-vf-menubar-trigger]:focus-visible { outline-color: Highlight; }
+    [data-vf-menubar-trigger]:disabled { color: GrayText; }
   }
 
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
