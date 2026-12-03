@@ -2,14 +2,18 @@ import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
-test('split button has independently authored primary and menu-trigger names', async ({ page }) => {
-  await page.goto(`/components/split-button/${port}.html`);
-  if (port === 'elements') await expect(page.locator('body')).toHaveAttribute('data-split-ready', 'true');
+async function assertSplitButtonSemantics(page) {
   await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'More save options' })).toHaveAttribute('aria-haspopup', 'menu');
   await expect(page.locator('#trigger')).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#menu')).toBeHidden();
   await expectNoAxeViolations(page);
+}
+
+test('Web split button has independently authored primary and menu-trigger names', async ({ page }) => {
+  test.skip(port !== 'web', 'Runtime semantics are verified in the primary activation scenario.');
+  await page.goto('/components/split-button/web.html');
+  await assertSplitButtonSemantics(page);
 });
 
 test('runtime split button keeps primary activation independent and inherits keyboard menu behavior', async ({
@@ -18,6 +22,7 @@ test('runtime split button keeps primary activation independent and inherits key
   test.skip(port === 'web', 'Web owns authored native button and CSS semantics.');
   await page.goto(`/components/split-button/${port}.html`);
   if (port === 'elements') await expect(page.locator('body')).toHaveAttribute('data-split-ready', 'true');
+  await assertSplitButtonSemantics(page);
   const body = page.locator('body');
   const action = page.locator('#action');
   const trigger = page.locator('#trigger');
