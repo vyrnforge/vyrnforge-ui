@@ -41,7 +41,7 @@ test('native editors and buttons compose at shared comfortable and compact sizes
       for (const editor of [row.locator('[data-vf-input]').first(), row.locator('[data-vf-native-select]')]) {
         await expect(editor).toHaveCSS('min-height', height + 'px');
         await expect(editor).toHaveCSS('padding-inline-start', inset + 'px');
-        expect((await editor.boundingBox()).height).toBeCloseTo(height, 0);
+        expect((await editor.boundingBox()).height, `${density}/${size} ${await editor.getAttribute('aria-label')}`).toBeCloseTo(height, 0);
       }
       for (const [surface, editor] of [
         [row.locator('[data-vf-text-field-control]'), row.locator('[data-vf-text-field-value]')],
