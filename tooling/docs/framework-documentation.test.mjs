@@ -389,3 +389,18 @@ it('Button Atlas focus rule is derived from canonical Web CSS', () => {
   expect(button.atlas.focusRule.declarations.outline).toBe('2px solid var(--vf-color-focus-ring)');
   expect(button.atlas.focusRule.declarations['outline-offset']).toBe('1px');
 });
+
+
+it('compiles shared Atlas profiles and semantic part targets without framework-specific models', () => {
+  const react=documentationModel('react'), native=documentationModel('native-web');
+  for (const id of ['input','switch','tabs','combobox']) {
+    const unit=react.componentCatalog.find(entry=>entry.id===id);
+    const sibling=native.componentCatalog.find(entry=>entry.id===id);
+    expect(unit.atlas.profile).toBe('box');
+    expect(unit.atlas).toEqual(sibling.atlas);
+    expect(unit.atlas.styles.flatMap(group=>group.properties).map(entry=>entry.property)).toContain('padding-inline-start');
+    expect(JSON.parse(JSON.stringify(unit.atlas))).toEqual(unit.atlas);
+  }
+  expect(react.componentCatalog.find(entry=>entry.id==='tabs').atlas.parts.find(part=>part.id==='tab').target.repeat).toBe(true);
+  expect(react.componentCatalog.find(entry=>entry.id==='combobox').atlas.parts.find(part=>part.id==='popup').target.surface).toBe('top-layer');
+});

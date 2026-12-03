@@ -124,7 +124,7 @@ function ButtonPreview({ config, report }) {
     return h(Flow, { gap: 'sm', align: 'center', style: { inlineSize: '100%', minInlineSize: 0 } },
       config.placement === 'inline' ? atlasSpecimen(action) : h('div', { style: { position: 'relative', minBlockSize: '12rem', inlineSize: '100%', border: '1px solid currentColor' } },
         h(Float, { placement: config.placement, blockOffset: config.offset, inlineOffset: config.offset }, atlasSpecimen(action))),
-      h(Text, { role: 'status', variant: 'body-sm' }, count ? 'Activations: ' + count : ''));
+      h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, count ? 'Activations: ' + count : ''));
   }
   return h(Flow, { align: 'center', gap: 'sm', className: 'vf-docs-button-specimen' },
     atlasSpecimen(h(Button, { ...buttonProps(config), onClick: activate },
@@ -136,6 +136,9 @@ const buttonAnatomyPreset = { label: 'Anatomy', values: { artwork: 'icon', size:
 export const buttonPlayground = {
   studio: true,
   atlasPreset: buttonAnatomyPreset,
+  atlasZoom: '2',
+  atlasControls: config => [config.presentation==='fab'?'fabVariant':'variant','size'],
+  atlasToggles: config => config.presentation==='fab'?[]:[{key:'artwork',on:'icon',off:'none',label:'Icon',accessibleLabel:'Atlas inline icon'}],
   sections: [
     { label: 'Appearance', keys: ['presentation','variant','fabVariant','size','shape','tone','extended'] },
     { label: 'Content', keys: ['label','artwork','trailing'] },
@@ -806,9 +809,10 @@ function nativeFieldAdapter(multiline) {
       bool('disabled', 'Disabled'), bool('readOnly', 'Read-only'), bool('required', 'Required'), bool('invalid', 'Invalid')],
     Preview({ config, report }) {
       const id = useId();
+      const control = h(Component, { ...fieldProps(config), id, key: JSON.stringify([config.type, config.initial]), onChange: event => report?.('onChange', { length: event.currentTarget.value.length }) });
       return h(Flow, { gap: 'xs', style: { maxInlineSize: '100%', inlineSize: config.fullWidth ? '100%' : undefined } },
         h('label', { htmlFor: id }, h(Text, { variant: 'label-md' }, label(config, name))),
-        h(Component, { ...fieldProps(config), id, key: JSON.stringify([config.type, config.initial]), onChange: event => report?.('onChange', { length: event.currentTarget.value.length }) }));
+        !multiline && !config.fullWidth ? atlasSpecimen(control) : control);
     },
     source(config) {
       const control = markup(name, ['id="field"', attribute('placeholder', config.placeholder, ''), attribute('defaultValue', config.initial, ''),
@@ -822,7 +826,7 @@ function nativeFieldAdapter(multiline) {
     },
   };
 }
-export const inputPlayground = nativeFieldAdapter(false);
+export const inputPlayground = { ...nativeFieldAdapter(false), atlasControls: () => ['variant','fieldSize'] };
 export const textareaPlayground = nativeFieldAdapter(true);
 function textFieldProps(config) {
   return {
@@ -1277,6 +1281,7 @@ function AutocompletePreview({ config, report }) {
 }
 export const autocompletePlayground = {
   studio: true,
+  atlasControls: () => ['variant','fieldSize'],
   sections: [
     { label: 'Appearance', keys: ['fieldSize','variant','fullWidth','labelPlacement','leadingIcon'] },
     { label: 'Field', keys: ['label','placeholder','initial','description','error','required','disabled','readOnly'] },
@@ -1402,7 +1407,7 @@ function SwitchPreview({ config, update }) {
     ...(artwork && config.artworkPlacement === 'track' ? { trackArtwork: artwork } : {}),
     ...(config.artwork === 'state labels' ? { trackLabels: { checked: config.checkedLabel, unchecked: config.uncheckedLabel } } : {}),
   });
-  return config.customGeometry ? h(ThemeScope, { tokens: { switch: switchGeometry(config) } }, control) : control;
+  return atlasSpecimen(config.customGeometry ? h(ThemeScope, { tokens: { switch: switchGeometry(config) } }, control) : control);
 }
 const switchLength = (key, title, value, min, max) => ({
   kind: 'number', key, label: title, default: value, min, max, step: 1,
@@ -1410,6 +1415,7 @@ const switchLength = (key, title, value, min, max) => ({
 });
 export const switchPlayground = {
   studio: true,
+  atlasControls: () => ['variant','size'],
   sections: [{"label":"Appearance","keys":["size","shape","variant","color"]},{"label":"Content","keys":["label","visibleLabel","labelPlacement","artwork","artworkPlacement","checkedLabel","uncheckedLabel"]},{"label":"State","keys":["checked","disabled","readOnly","loading","required"]},{"label":"Theme","keys":["customGeometry","trackWidth","trackHeight","thumbSize","trackRadius","thumbRadius"]}],
   fields: [text('label', 'Label', 'Notifications'),
     { ...bool('visibleLabel', 'Visible label'), default: true },
@@ -1585,6 +1591,7 @@ function TabsPreview({ config, update, report }) {
 }
 export const tabsPlayground = {
   studio: true,
+  atlasControls: () => ['orientation','activation'],
   sections: [{ label: 'Presentation', keys: ['orientation', 'appearance', 'size', 'overflow', 'side', 'artwork', 'longLabels'] },
     { label: 'Behavior', keys: ['activation', 'direction'] }, { label: 'Selection', keys: ['selected', 'disabledBilling', 'controlled'] }],
   presets: [{ label: 'Manual activation', values: { activation: 'manual' } }, { label: 'Vertical tabs', values: { orientation: 'vertical', side: true } },

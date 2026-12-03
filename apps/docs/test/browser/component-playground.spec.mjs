@@ -1264,3 +1264,70 @@ test('Button Atlas magnifies the real specimen and geometry without changing ori
   await expect(specimen).toBeVisible();
   await atlas.screenshot({path:testInfo.outputPath('button-atlas-fit-mobile.png'),animations:'disabled'});
 });
+
+
+test('shared Atlas resolves native input, Switch parts, repeated Tabs and native popup from metadata', async ({page,request},testInfo) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({width:1440,height:1000});
+  for (const id of ['input','switch','tabs','combobox']) {
+    await page.goto('/next/react/components/'+id+'/');
+    const atlas=page.getByRole('region',{name:'Component Atlas'});
+    await expect(atlas).toHaveAttribute('data-vf-docs-component-atlas','component:'+id);
+    await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
+    const preview=atlas.getByRole('region',{name:/ preview$/});
+    const compare=async selector=>{
+      const actual=preview.locator(selector).first();
+      const marker=atlas.locator('[data-vf-docs-atlas-measure="padding-left"]');
+      await expect.poll(async()=>Number(await marker.getAttribute('data-vf-docs-atlas-value'))).toBe(await actual.evaluate(node=>parseFloat(getComputedStyle(node).paddingLeft)));
+    };
+    if(id==='input') {
+      await compare('[data-vf-input]');
+      const input=preview.getByRole('textbox');
+      await input.fill('atlas@example.com');
+      await expect(input).toHaveValue('atlas@example.com');
+      await atlas.getByRole('button',{name:'Magnification 2×',exact:true}).click();
+      await compare('[data-vf-input]');
+    }
+    if(id==='switch') {
+      await atlas.getByRole('combobox',{name:'Atlas inspected part'}).selectOption('thumb:0');
+      await expect(atlas.locator('[data-vf-docs-atlas-measure="selected-part"]')).toHaveCount(1);
+      await expect(atlas.locator('.vf-docs-atlas-measure-label')).toHaveCount(0);
+      await compare('[data-vf-switch-thumb]');
+      await preview.getByRole('switch').press('Space');
+      await expect(preview.getByRole('switch')).not.toBeChecked();
+      await atlas.getByRole('combobox',{name:'Atlas inspected part'}).selectOption('track:0');
+      await compare('[data-vf-switch-track]');
+    }
+    if(id==='tabs') {
+      const select=atlas.getByRole('combobox',{name:'Atlas inspected part'});
+      await expect(select.locator('option[value^="tab:"]')).toHaveCount(3);
+      await select.selectOption('list:0');
+      await expect(atlas.locator('[data-vf-docs-atlas-measure^="layout-gap-"]')).toHaveCount(2);
+      await select.selectOption('tab:1');
+      await expect(atlas.locator('[data-vf-docs-atlas-measure="selected-part"]')).toHaveCount(1);
+      await expect(atlas.locator('.vf-docs-atlas-measure-label')).toHaveCount(0);
+      await preview.getByRole('tab',{name:'Billing'}).click();
+      await expect(preview.getByRole('tab',{name:'Billing'})).toHaveAttribute('aria-selected','true');
+      await expect(atlas.locator('[data-vf-docs-atlas-state]')).toContainText('selected');
+    }
+    if(id==='combobox') {
+      await atlas.getByRole('combobox',{name:'Atlas inspected part'}).selectOption('popup:0');
+      await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText('Selected part not visible');
+      await preview.getByRole('combobox',{name:'Country'}).click();
+      await expect(page.getByRole('listbox',{name:'Country'})).toBeVisible();
+      await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
+      await expect(atlas.getByText(/Native top-layer surface:/)).toBeVisible();
+      await expect(atlas.locator('.vf-docs-atlas-overlay')).toHaveCount(0);
+      await atlas.screenshot({path:testInfo.outputPath('combobox-shared-atlas-open.png'),animations:'disabled'});
+      await preview.getByRole('combobox',{name:'Country'}).press('Escape');
+      await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText('Selected part not visible');
+    }
+    const response=await request.get('/next/react/components/'+id+'/atlas.json');
+    expect(response.ok()).toBe(true);
+    expect((await response.json()).atlas.profile).toBe('box');
+    await atlas.screenshot({path:testInfo.outputPath(id+'-shared-atlas.png'),animations:'disabled'});
+    await page.setViewportSize({width:375,height:900});
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await page.setViewportSize({width:1440,height:1000});
+  }
+});
