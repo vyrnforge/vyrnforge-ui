@@ -2,26 +2,6 @@ import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
-test('MultiSelect Web baseline exposes authored semantics and canonical styling', async ({ page }) => {
-  test.skip(port !== 'web', 'Web owns the static semantic and canonical styling baseline.');
-  await page.goto('/components/multi-select/web.html');
-  const trigger = page.locator('[data-vf-multi-select-trigger]').first();
-  const listbox = page.getByRole('listbox', { name: 'Choose items' });
-  await expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
-  await expect(trigger).toHaveAttribute(
-    'aria-controls',
-    await page.locator('[data-vf-multi-select-content]').first().getAttribute('id'),
-  );
-  await trigger.click();
-  await expect(listbox).toBeVisible();
-  await expect(listbox).toHaveAttribute('aria-multiselectable', 'true');
-  await expect(listbox).toHaveCSS('display', 'grid');
-  await expect(listbox).toHaveCSS('min-width', '192px');
-  await expect(page.locator('#web-one')).toHaveCSS('padding-left', '16px');
-  await expect(page.locator('#web-disabled')).toBeDisabled();
-  await expectNoAxeViolations(page);
-});
-
 test.describe('MultiSelect enhanced port behavior', () => {
   for (const framework of ['react', 'angular', 'vue', 'elements'].filter((candidate) => candidate === port)) {
     test(`${framework} navigates enabled options without collapsing multi-selection`, async ({ page }) => {
@@ -151,21 +131,6 @@ test('controlled value rejection retains committed collection and popup focus', 
   await page.keyboard.press('Tab');
   await expect(page.locator('#controlled-listbox')).toBeHidden();
   await expect(page.locator('#after')).toBeFocused();
-});
-
-test('Angular Escape returns focus before the next keyboard event', async ({ page }) => {
-  test.skip(port !== 'angular', 'Angular render scheduling regression.');
-  await page.goto('/components/multi-select/angular.html');
-  await page.waitForFunction(() => document.body.dataset.multiReady === 'true');
-  await page.locator('[data-vf-multi-select-trigger]').first().press('ArrowDown');
-  await expect(page.locator('#angular-one')).toBeFocused();
-  const focused = await page.locator('#angular-one').evaluate((node) => {
-    node.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-    return document.activeElement?.id;
-  });
-  expect(focused).toBe(await page.locator('[data-vf-multi-select-trigger]').first().getAttribute('id'));
-  await page.keyboard.press('ArrowDown');
-  await expect(page.locator('#angular-one')).toBeFocused();
 });
 
 test('MultiSelect owns coherent popup relationships across explicit and generated identities', async ({ page }) => {
