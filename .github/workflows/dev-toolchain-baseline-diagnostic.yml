@@ -1,0 +1,21 @@
+name: Development toolchain baseline diagnostic
+on:
+  pull_request:
+    branches:
+      - dependabot/npm_and_yarn/npm-development-minor-patch-8fecf7c0ee
+permissions:
+  contents: read
+jobs:
+  versions:
+    if: github.head_ref == 'qa/dev-toolchain-baseline-1638'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 9ed102773428570dcf74e5baa171aad92318b6d5
+          persist-credentials: false
+      - uses: ./.github/actions/validation-dependencies
+      - name: Read the installed Playwright engine manifest
+        run: |
+          node --input-type=module -e 'import { createRequire } from "node:module"; import { readFileSync } from "node:fs"; import { dirname, join } from "node:path"; const req=createRequire(import.meta.url); const pw=createRequire(req.resolve("@playwright/test/package.json")); const core=createRequire(pw.resolve("playwright/package.json")); const manifest=JSON.parse(readFileSync(join(dirname(core.resolve("playwright-core/package.json")), "browsers.json"),"utf8")); console.log(JSON.stringify(manifest.browsers.filter(b=>["chromium","firefox","webkit"].includes(b.name)).map(b=>({name:b.name,browserVersion:b.browserVersion,revision:b.revision})),null,2));'
