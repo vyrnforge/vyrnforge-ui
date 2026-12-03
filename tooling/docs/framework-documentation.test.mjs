@@ -59,6 +59,13 @@ describe('React documentation compiler preflight', () => {
     const nativeButton = native.componentCatalog.find((component) => component.id === 'button');
     expect(button.sharedSourcePath).toBe(nativeButton.sharedSourcePath);
     expect(button.sharedContent).toEqual(nativeButton.sharedContent);
+    expect(button.atlas).toEqual(nativeButton.atlas);
+    expect(button.atlas.unit).toBe('component:button');
+    expect(button.atlas.rootSelector).toBe('[data-vf-button]');
+    expect(button.atlas.parts.map(part => part.id)).toEqual(['root', 'content', 'padding', 'focus', 'busy']);
+    expect(button.atlas.styles.flatMap(group => group.properties).map(entry => entry.property)).toContain('background-color');
+    expect(button.atlas.relationships.map(relation => relation.target)).toContain('pattern:button-group');
+    expect(JSON.parse(JSON.stringify(button.atlas))).toEqual(button.atlas);
 
     expect(button.frameworkSourcePath).toBe('product/components/interactive-controls/button/react/docs/index.md');
     expect(button.frameworkContent?.title).toBe('React Button');
@@ -374,4 +381,11 @@ it('metadata-only additions preserve official references, review status, and unk
   expect(unknown.standards.some((item) => item.label === 'WCAG 2.3 AA (target)' && item.url === null)).toBe(true);
   expect(unknown.reviewStatus).toBe('review-required');
   expect(deriveAccessibilityReferences(null)).toBeNull();
+});
+
+// The focus reference describes the actual source rule, not a fabricated computed value.
+it('Button Atlas focus rule is derived from canonical Web CSS', () => {
+  const button = compileFrameworkDocumentation('react').componentCatalog.find(component => component.id === 'button');
+  expect(button.atlas.focusRule.declarations.outline).toBe('2px solid var(--vf-color-focus-ring)');
+  expect(button.atlas.focusRule.declarations['outline-offset']).toBe('1px');
 });

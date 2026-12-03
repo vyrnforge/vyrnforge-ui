@@ -2022,3 +2022,63 @@
     overflow: auto;
   }
 }
+
+/* Component Atlas: application-owned technical drawing, using shared theme tokens. */
+@layer vfdocs {
+  .vf-docs-atlas { padding: var(--vf-space-md); border-block-end: 1px solid var(--vf-color-border); min-inline-size: 0; }
+  .vf-docs-atlas-controls { padding-block: var(--vf-space-xs); }
+  .vf-docs-atlas-canvas {
+    min-inline-size: 0; overflow: hidden;
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-surface);
+    background-color: var(--vf-docs-atlas-canvas-bg, var(--vf-color-surface));
+    color: var(--vf-docs-atlas-canvas-fg, var(--vf-color-text));
+    background-image: linear-gradient(to right, color-mix(in srgb, currentColor 6%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, currentColor 6%, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .vf-docs-atlas-diagram { display:block; inline-size:100%; block-size:auto; max-block-size:34rem; }
+  .vf-docs-atlas-canvas[data-vf-docs-atlas-expanded] .vf-docs-atlas-diagram { max-block-size:none; min-block-size:clamp(16rem,52vw,46rem); }
+  .vf-docs-atlas-callout { opacity:.82; }
+  .vf-docs-atlas-callout[data-vf-docs-atlas-highlight] { opacity:1; font-weight:600; }
+  .vf-docs-atlas-tablist { flex-wrap:wrap; }
+  .vf-docs-atlas-tabs [data-vf-tabs-panel] { padding-block:var(--vf-space-md); min-inline-size:0; }
+  .vf-docs-atlas-table { margin:0; border:1px solid var(--vf-color-border); border-radius:var(--vf-radius-surface); min-inline-size:0; }
+  .vf-docs-atlas-table > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); align-items:baseline; gap:var(--vf-space-sm); padding:var(--vf-space-sm); }
+  .vf-docs-atlas-table > div + div { border-block-start:1px solid var(--vf-color-border); }
+  .vf-docs-atlas-table dd { margin:0; min-inline-size:0; text-align:end; overflow-wrap:anywhere; }
+  .vf-docs-atlas-table dt { min-inline-size:0; overflow-wrap:anywhere; }
+  .vf-docs-atlas-swatch { display:inline-block; inline-size:1rem; block-size:1rem; border:1px solid currentColor; flex:none; }
+  .vf-docs-atlas-disclosure { overflow-wrap:anywhere; }
+  .vf-docs-atlas-disclosure > summary { cursor:pointer; }
+  @media (forced-colors:active) { .vf-docs-atlas-canvas { background-image:none; background-color:Canvas; color:CanvasText; border-color:CanvasText; } }
+}
+
+/* At extreme text enlargement the real Button can exceed the available
+   preview width. Keep its intrinsic geometry inspectable inside a local
+   scroll area, without overflowing the documentation page or resizing the
+   public component. */
+@layer vfdocs {
+  @container (max-width: 24rem) {
+    [data-vf-docs-component-playground="Button"] .vf-docs-component-playground-preview {
+      padding-inline: min(var(--vf-space-md), 4%);
+    }
+    [data-vf-docs-component-playground="Button"] .vf-docs-studio-viewport {
+      padding-inline: min(var(--vf-space-sm), 4%);
+    }
+    [data-vf-docs-component-playground="Button"] .vf-docs-playground-canvas {
+      padding-inline: min(var(--vf-space-sm), 4%);
+      overflow: auto;
+      position: relative;
+    }
+    [data-vf-docs-component-playground="Button"] .vf-docs-playground-canvas > [data-vf-flow] {
+      align-items: safe center;
+    }
+    [data-vf-docs-component-playground="Button"] .vf-docs-button-specimen {
+      min-inline-size: max-content;
+    }
+  }
+  [data-vf-docs-component-playground="Button"] .vf-docs-playground-canvas:focus-visible {
+    outline: 2px solid var(--vf-color-focus-ring);
+    outline-offset: 1px;
+  }
+}

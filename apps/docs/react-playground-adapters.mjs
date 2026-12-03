@@ -117,14 +117,16 @@ function ButtonPreview({ config, report }) {
         h(Float, { placement: config.placement, blockOffset: config.offset, inlineOffset: config.offset }, action)),
       h(Text, { role: 'status', variant: 'body-sm' }, count ? 'Activations: ' + count : ''));
   }
-  return h(Flow, { align: 'center', gap: 'sm' },
+  return h(Flow, { align: 'center', gap: 'sm', className: 'vf-docs-button-specimen' },
     h(Button, { ...buttonProps(config), onClick: activate },
       config.artwork !== 'none' ? h(Icon, { icon: bookmarkIcon }) : null,
       config.artwork !== 'icon only' ? label(config, 'Save changes') : null),
     h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, count ? 'Activations: ' + count : ''));
 }
+const buttonAnatomyPreset = { label: 'Anatomy', values: { artwork: 'icon', size: 'lg' } };
 export const buttonPlayground = {
   studio: true,
+  atlasPreset: buttonAnatomyPreset,
   sections: [
     { label: 'Appearance', keys: ['presentation','variant','fabVariant','size','shape','tone','extended'] },
     { label: 'Content', keys: ['label','artwork','trailing'] },
@@ -144,7 +146,7 @@ export const buttonPlayground = {
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
     bool('disabled', 'Disabled'), bool('loading', 'Loading'),
     { ...choice('artwork', 'Artwork', 'none', ['none', 'icon', 'icon only']), hideWhenUnavailable: true, available: c => c.presentation === 'button' }],
-  presets: [{ label: 'Icon only', values: { artwork: 'icon only', label: 'Bookmark' } }, { label: 'Busy and disabled', values: { loading: true, disabled: true } }, { label: 'Floating action', values: { presentation: 'fab', placement: 'bottom-end', label: 'Save bookmark' } }, { label: 'Extended FAB', values: { presentation: 'fab', extended: true, label: 'Create project' } }],
+  presets: [buttonAnatomyPreset, { label: 'Icon only', values: { artwork: 'icon only', label: 'Bookmark' } }, { label: 'Busy and disabled', values: { loading: true, disabled: true } }, { label: 'Floating action', values: { presentation: 'fab', placement: 'bottom-end', label: 'Save bookmark' } }, { label: 'Extended FAB', values: { presentation: 'fab', extended: true, label: 'Create project' } }],
   Preview: ButtonPreview,
   source(config) {
     if (config.presentation === 'fab') {

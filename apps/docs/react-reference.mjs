@@ -529,7 +529,9 @@ function buttonUsageGuide(button, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-component': 'button' },
       guideHeader(button.sharedContent, 'React · Components · Actions', button.standardReferences),
-      guidePart(playgroundSection, [h(ComponentPlayground, { adapter: buttonPlayground, title: 'Button' })]),
+      guidePart(playgroundSection, [h(ComponentPlayground, { adapter: buttonPlayground, title: 'Button', atlas: button.atlas,
+        relatedLinks: { 'component:icon': links.icon.guide, 'component:toggle-button': links.toggle.guide,
+          'pattern:button-group': links.buttonGroup.guide, 'component:layout': links.layout } })]),
       guidePart(sections[0], [
         ...guideBlocks(button.frameworkContent, 'React setup'),
         h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
@@ -555,9 +557,11 @@ function buttonUsageGuide(button, links) {
         h(Flow, { as: 'ul', gap: 'sm', key: 'related', className: 'vf-docs-related-links' },
           h('li', null, h(Link, { href: links.api },
             'View Button public React API')),
-          h('li', null, h(Link, { href: links.layout }, 'Layout')),
-          h('li', null, h(Link, { href: links.toggle.guide }, 'ToggleButton')),
-          h('li', null, h(Link, { href: links.buttonGroup.guide }, 'Button Group'))),
+          ...(button.atlas ? [h('li', { key: 'atlas' }, h(Link, { href: '#react-button-atlas' }, 'Explore related components in the Atlas'))] : [
+            h('li', { key: 'layout' }, h(Link, { href: links.layout }, 'Layout')),
+            h('li', { key: 'toggle' }, h(Link, { href: links.toggle.guide }, 'ToggleButton')),
+            h('li', { key: 'group' }, h(Link, { href: links.buttonGroup.guide }, 'Button Group')),
+          ])),
       ])));
 }
 
