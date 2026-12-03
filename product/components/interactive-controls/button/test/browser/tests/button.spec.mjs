@@ -132,8 +132,20 @@ test.describe('Button real-browser contract', () => {
       available: el.clientWidth,
     }));
     expect(iconMatrix.width).toBeLessThanOrEqual(iconMatrix.available + 1);
-    await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+    // Forced colors must work without relying on reduced-motion preferences.
+    await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'active' });
     expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+    await expect(small).toHaveCSS('transition-duration', '0s');
+    const systemColors = await small.evaluate((element) => {
+      const reference = document.createElement('span');
+      reference.style.cssText = 'color:ButtonText;background:ButtonFace;forced-color-adjust:none';
+      element.ownerDocument.body.append(reference);
+      const expected = { color: getComputedStyle(reference).color, background: getComputedStyle(reference).backgroundColor };
+      reference.remove();
+      const actual = getComputedStyle(element);
+      return { expected, actual: { color: actual.color, background: actual.backgroundColor } };
+    });
+    expect(systemColors.actual).toEqual(systemColors.expected);
     await expect(busy).toBeVisible();
     const borderWidth = await busy.evaluate((element) => parseFloat(getComputedStyle(element).borderTopWidth));
     expect(borderWidth).toBeGreaterThan(0);
