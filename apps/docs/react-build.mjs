@@ -1169,6 +1169,15 @@ for (const page of pageViews) {
     '</body></html>';
   await writePage(page.route, pageHtml);
 }
+// Publish the same portable model that the React guide consumes. The pilot
+// is channel/package-version scoped; a repository-wide revisioned bundle is separate.
+if (button.atlas) {
+  await writeFile(path.join(reactRoot, button.showcaseRoute, 'atlas.json'), JSON.stringify({
+    schemaVersion: 1, channel, framework: 'react',
+    packageName: reactModel.packageName, packageVersion: reactModel.packageManifest.version,
+    atlas: button.atlas,
+  }, null, 2) + '\n');
+}
 await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
   channel, framework: 'react', status: 'button-layout-typography-icon-image-divider-avatar-badge-list-chip-loading-backdrop-status-alert-feedback-pilot',
   source: 'Product Graph public React surface',
@@ -1321,6 +1330,7 @@ await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
     sharedSourcePath: button.sharedSourcePath,
     frameworkSourcePath: button.frameworkSourcePath,
     executableExampleSource: basicExample.sourcePath,
+    atlasRoute: button.atlas ? button.showcaseRoute + 'atlas.json' : null,
     examples: buttonExamples.map((example) => ({ id: example.id, sourcePath: example.sourcePath })),
   },
 }, null, 2) + '\n');
