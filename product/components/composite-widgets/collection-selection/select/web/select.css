@@ -87,7 +87,8 @@
     --_vf-select-height: var(--_vf-density-control-height-md, var(--vf-control-height-md));
     --_vf-select-frame: 2px;
     --_vf-select-indicator-width: 1.25rem;
-    --_vf-select-padding: calc(var(--vf-space-sm) + var(--vf-space-xs));
+    --_vf-select-padding: var(--_vf-density-editor-padding-inline, calc(var(--vf-space-sm) + var(--vf-space-xs)));
+    --_vf-select-block-padding: var(--_vf-density-input-padding-block, 0.4375rem);
     border: 1px solid var(--vf-editor-border-color, var(--vf-color-border-required));
     border-radius: var(--vf-editor-radius, var(--vf-control-radius));
     background: var(--vf-editor-background, var(--vf-color-surface));
@@ -95,13 +96,17 @@
   :where([data-vf-select-control][data-vf-editor-size='sm']) {
     --_vf-select-height: var(--vf-control-height-sm);
     --_vf-select-padding: var(--vf-space-sm);
+    --_vf-select-block-padding: var(--vf-space-2xs);
   }
   :where([data-vf-select-control][data-vf-editor-size='md']) {
     --_vf-select-height: var(--vf-control-height-md);
+    --_vf-select-padding: calc(var(--vf-space-sm) + var(--vf-space-xs));
+    --_vf-select-block-padding: var(--vf-space-xs);
   }
   :where([data-vf-select-control][data-vf-editor-size='lg']) {
     --_vf-select-height: var(--vf-control-height-lg);
     --_vf-select-padding: var(--vf-space-md);
+    --_vf-select-block-padding: var(--vf-space-sm);
   }
   :where([data-vf-select-control]:hover:not([data-vf-select-disabled]):not([data-vf-select-readonly])) {
     background: var(--vf-color-surface-hover);
@@ -146,13 +151,14 @@
     min-block-size: calc(var(--_vf-select-height) - var(--_vf-select-frame));
     box-sizing: border-box;
     min-inline-size: 0;
-    padding-block: var(--vf-space-xs);
+    padding-block: var(--_vf-select-block-padding);
     padding-inline: var(--_vf-select-padding);
     border: 0;
     background: transparent;
     border-radius: inherit;
     color: inherit;
     text-align: start;
+    font: inherit;
     letter-spacing: var(--vf-editor-value-letter-spacing, normal);
     cursor: pointer;
   }

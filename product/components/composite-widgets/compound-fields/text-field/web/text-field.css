@@ -15,7 +15,10 @@
     --_vf-text-field-padding: var(--_vf-density-input-padding-block, 0.4375rem);
     --_vf-text-field-base-surface: var(--vf-editor-background, var(--vf-color-surface));
     --_vf-text-field-background: var(--_vf-text-field-base-surface);
-    --_vf-text-field-inline-padding: calc(var(--vf-space-sm) + var(--vf-space-xs));
+    --_vf-text-field-inline-padding: var(
+      --_vf-density-editor-padding-inline,
+      calc(var(--vf-space-sm) + var(--vf-space-xs))
+    );
   }
   :where([data-vf-text-field][hidden]) {
     display: none;
@@ -26,14 +29,17 @@
   :where([data-vf-text-field][data-vf-text-field-size='sm']) {
     --_vf-text-field-height: var(--vf-control-height-sm);
     --_vf-text-field-padding: var(--vf-space-2xs);
+    --_vf-text-field-inline-padding: var(--vf-space-sm);
   }
   :where([data-vf-text-field][data-vf-text-field-size='md']) {
     --_vf-text-field-height: var(--vf-control-height-md);
     --_vf-text-field-padding: var(--vf-space-xs);
+    --_vf-text-field-inline-padding: calc(var(--vf-space-sm) + var(--vf-space-xs));
   }
   :where([data-vf-text-field][data-vf-text-field-size='lg']) {
     --_vf-text-field-height: var(--vf-control-height-lg);
     --_vf-text-field-padding: var(--vf-space-sm);
+    --_vf-text-field-inline-padding: var(--vf-space-md);
   }
   :where([data-vf-text-field][data-vf-text-field-variant='filled']) {
     --_vf-text-field-background: color-mix(in srgb, var(--_vf-text-field-base-surface) 88%, var(--vf-color-text));

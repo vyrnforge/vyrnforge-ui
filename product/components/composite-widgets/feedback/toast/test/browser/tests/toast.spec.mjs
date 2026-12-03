@@ -91,6 +91,9 @@ test('controlled close is intent until the owner commits it', async ({ page }) =
   test.skip(port === 'web', 'Web fixture is static CSS/semantic evidence only.');
   await page.goto(fixture);
   await waitForClient(page);
+  // The unrelated teardown fixture expires after 500 ms and moves the fixed toast stack.
+  // Observe its settled state before exercising real pointer clicks on the controlled toast.
+  await expect(page.locator('#teardown-toast')).toBeHidden();
   const toast = page.locator('#controlled-toast');
   await page.locator('#controlled-close').click();
   await expect.poll(() => requests(page, 'controlledRequests')).toBe(1);
