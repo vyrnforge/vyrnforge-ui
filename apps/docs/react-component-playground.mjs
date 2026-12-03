@@ -13,6 +13,7 @@ import { ThemeScope } from '@vyrnforge/react';
 import { defaultsFor, changeConfiguration, normalizeConfiguration, configurationGroups } from './playground-config.mjs';
 import { savedTheme, themeDefinitions } from './react-theme-authoring.mjs';
 import { DraftPreviewScope } from './react-theme-studio.mjs';
+import { ComponentAtlas } from './react-component-atlas.mjs';
 
 function ConfigurationField({ field, config, update, disabled }) {
   const id = useId();
@@ -70,9 +71,9 @@ function ConfigurationField({ field, config, update, disabled }) {
  *   sections?: readonly { label: string, keys: readonly string[] }[],
  *   Preview: import('react').ComponentType<{config: Configuration, update: (key: string, value: string | boolean | number) => void, report?: (name: string, payload?: Record<string, unknown>) => void}>,
  *   source: (config: Configuration) => string}} Adapter
- * @param {{adapter: Adapter, title: string}} props
+ * @param {{adapter: Adapter, title: string, atlas?: object, relatedLinks?: Record<string, string>}} props
  */
-export function ComponentPlayground({ adapter, title }) {
+export function ComponentPlayground({ adapter, title, atlas, relatedLinks }) {
   const id = useId();
   const [config, setConfig] = useState(() => defaultsFor(adapter.fields));
   const [revision, setRevision] = useState(0);
@@ -90,6 +91,7 @@ export function ComponentPlayground({ adapter, title }) {
   const [events, setEvents] = useState([]);
   const [scenario, setScenario] = useState('Default');
   const nextEvent = useRef(0);
+  const previewRegion = useRef(null);
   const sourceRegion = useRef(null);
   const cssRegion = useRef(null);
   const copyRequest = useRef(0);
@@ -182,7 +184,7 @@ export function ComponentPlayground({ adapter, title }) {
           onChange: event => adapter.fields.some(f => f.key === 'direction') ? update('direction', event.currentTarget.value) : setPreviewDirection(event.currentTarget.value) },
           ...[...(adapter.fields.some(f => f.key === 'direction') ? [] : [['inherit','Page direction']]),['ltr','Left to right'],['rtl','Right to left']].map(([value,label]) => h('option',{key:value,value},label))))) : null,
     h('div', { className: 'vf-docs-playground-workbench' },
-      h(Flow, { as: 'section', className: 'vf-docs-component-playground-preview',
+      h(Flow, { as: 'section', ref: previewRegion, className: 'vf-docs-component-playground-preview',
         gap: 'sm', 'aria-label': title + ' preview' },
         h(Text, { as: 'h3', variant: 'body-sm', tone: 'secondary' }, 'Preview'),
         adapter.studio ? h(ThemeScope, { theme: previewTheme === 'inherit' ? undefined : previewTheme,
@@ -219,6 +221,8 @@ export function ComponentPlayground({ adapter, title }) {
           h(Text, { as: 'span', variant: 'body-sm', tone: 'secondary' }, 'Presets'),
           ...adapter.presets.map(preset => h(Button, { key: preset.label, type: 'button', variant: 'secondary', size: 'sm',
             disabled: !ready, onClick: () => restore(preset.values) }, preset.label))) : null)),
+    atlas ? h(ComponentAtlas, { model: atlas, previewRegion, relatedLinks,
+      environment: JSON.stringify([config, revision, previewTheme, previewDirection, previewWidth, themeMode, theme]) }) : null,
     h(Flow, { as: 'section', className: 'vf-docs-playground-source', gap: 'sm', 'aria-labelledby': id + '-source' },
       h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', justify: 'space-between', gap: 'xs' },
         h(Text, { as: 'h3', id: id + '-source', variant: 'heading-sm' }, 'React usage'),
