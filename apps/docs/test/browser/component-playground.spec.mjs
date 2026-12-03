@@ -1094,10 +1094,6 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
   await expect(atlas.getByText('2D anatomy', { exact: true })).toBeVisible();
   await expect(value('background-color')).not.toHaveText('—');
   async function expectStyle(property) {
-    await expect.poll(async () => ({
-      rendered: (await specimen.evaluate((node, key) => getComputedStyle(node).getPropertyValue(key).trim(), property)),
-      atlas: await value(property).textContent(),
-    })).toEqual(expect.objectContaining({ rendered: expect.any(String), atlas: expect.any(String) }));
     await expect.poll(async () => (await value(property).textContent()) ===
       await specimen.evaluate((node, key) => getComputedStyle(node).getPropertyValue(key).trim(), property)).toBe(true);
   }
