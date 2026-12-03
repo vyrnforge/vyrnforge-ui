@@ -101,6 +101,13 @@ function buttonProps(config) {
   return { type: 'button', variant: config.variant, size: config.size, disabled: config.disabled, loading: config.loading,
     ...(config.artwork === 'icon only' ? { iconOnly: true, 'aria-label': label(config, 'Save changes') } : {}) };
 }
+// Documentation-only layout reservation. The transformed inner wrapper
+// magnifies the single live component without changing its own CSS or props.
+function atlasSpecimen(action) {
+  return h('div',{'data-vf-docs-atlas-reservation':''},
+    h('div',{'data-vf-docs-atlas-magnifier':''},action));
+}
+
 function ButtonPreview({ config, report }) {
   const [count, setCount] = useState(0);
   const activate = () => { setCount(n => n + 1); report?.('onClick', { presentation: config.presentation }); };
@@ -113,14 +120,14 @@ function ButtonPreview({ config, report }) {
       config.trailing && config.extended ? name : null, h(Icon, { icon: bookmarkIcon }),
       !config.trailing && config.extended ? name : null);
     return h(Flow, { gap: 'sm', align: 'center', style: { inlineSize: '100%', minInlineSize: 0 } },
-      config.placement === 'inline' ? action : h('div', { style: { position: 'relative', minBlockSize: '12rem', inlineSize: '100%', border: '1px solid currentColor' } },
-        h(Float, { placement: config.placement, blockOffset: config.offset, inlineOffset: config.offset }, action)),
+      config.placement === 'inline' ? atlasSpecimen(action) : h('div', { style: { position: 'relative', minBlockSize: '12rem', inlineSize: '100%', border: '1px solid currentColor' } },
+        h(Float, { placement: config.placement, blockOffset: config.offset, inlineOffset: config.offset }, atlasSpecimen(action))),
       h(Text, { role: 'status', variant: 'body-sm' }, count ? 'Activations: ' + count : ''));
   }
   return h(Flow, { align: 'center', gap: 'sm', className: 'vf-docs-button-specimen' },
-    h(Button, { ...buttonProps(config), onClick: activate },
+    atlasSpecimen(h(Button, { ...buttonProps(config), onClick: activate },
       config.artwork !== 'none' ? h(Icon, { icon: bookmarkIcon }) : null,
-      config.artwork !== 'icon only' ? label(config, 'Save changes') : null),
+      config.artwork !== 'icon only' ? label(config, 'Save changes') : null)),
     h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, count ? 'Activations: ' + count : ''));
 }
 const buttonAnatomyPreset = { label: 'Anatomy', values: { artwork: 'icon', size: 'lg' } };
