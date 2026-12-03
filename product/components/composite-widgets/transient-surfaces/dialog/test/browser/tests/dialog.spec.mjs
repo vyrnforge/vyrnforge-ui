@@ -9,19 +9,33 @@ test.describe('Dialog Web semantic and styling contract', () => {
   test('dialog styling remains usable with focus, reduced motion, forced colors, and accessibility', async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'none' });
     await page.goto('/components/dialog/web.html');
     const dialog = page.locator('#web-dialog');
     const close = dialog.locator('[data-vf-dialog-close]');
     await expect(dialog).toBeVisible();
-    await close.focus();
-    expect(await close.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none');
+    await expect(dialog).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
+    expect(await dialog.evaluate(element => parseFloat(getComputedStyle(element).animationDuration))).toBeGreaterThan(0);
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+    await expect(close).toHaveCSS('outline-style', 'solid');
+    await expect(close).toHaveCSS('outline-width', '3px');
 
     await expectNoAxeViolations(page);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
+    await expect(dialog).toHaveCSS('animation-name', 'none');
+    await expect(dialog).toBeVisible();
     await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
     expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+    await expect(dialog).toHaveCSS('animation-name', 'none');
+    await expect(dialog).toHaveCSS('forced-color-adjust', 'auto');
+    await expect(dialog).toHaveCSS('border-style', 'solid');
+    await expect(dialog).toHaveCSS('border-width', '1px');
+    await expect(close).toBeFocused();
+    await expect(close).toHaveCSS('outline-style', 'solid');
+    await expect(close).toHaveCSS('outline-width', '3px');
     await expect(dialog).toBeVisible();
   });
 });
