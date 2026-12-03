@@ -195,6 +195,12 @@ test.describe('Button framework hydration', () => {
         return { width: rect.width, height: rect.height };
       });
       expect(iconBounds).toEqual({ width: 40, height: 40 });
+      await expect(iconOnly).toHaveAttribute('data-vf-size', 'md');
+      await expect(button).not.toHaveAttribute('data-vf-size');
+      await page.locator('html').evaluate(el => { el.dataset.vfDensity = 'compact'; });
+      await expect(button).toHaveCSS('min-height', '32px');
+      await expect(iconOnly).toHaveCSS('height', '40px');
+      await page.locator('html').evaluate(el => { delete el.dataset.vfDensity; });
       await iconOnly.click();
       await expect(page.locator('body')).toHaveAttribute('data-icon-activated', 'true');
 
@@ -365,13 +371,13 @@ test.describe('Icon-only Button visual and native behavior', () => {
       document.documentElement.dir = 'rtl';
       document.documentElement.dataset.vfTheme = 'dark';
     });
-    for (const id of ['icon-sm', 'icon-md', 'icon-lg']) {
+    for (const [id, nominal] of [['icon-sm', 32], ['icon-md', 40], ['icon-lg', 48]]) {
       const dims = await page.locator('#' + id).evaluate(element => {
         const rect = element.getBoundingClientRect();
         return { width: rect.width, height: rect.height };
       });
       expect(dims.width, id).toBe(dims.height);
-      expect(dims.width, id).toBeGreaterThanOrEqual(32);
+      expect(dims.width, id).toBe(nominal);
     }
     await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
     const busy = page.locator('#icon-busy');
