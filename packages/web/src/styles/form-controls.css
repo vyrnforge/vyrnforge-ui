@@ -26,7 +26,7 @@
     --_vf-field-surface: var(--_vf-field-surface-default, var(--vf-editor-background, var(--vf-color-surface)));
     --_vf-field-border: var(--_vf-field-border-default, var(--vf-editor-border-color, var(--vf-color-border-required)));
     --_vf-field-foreground: var(--vf-color-text);
-    --_vf-field-inline-padding: calc(var(--vf-space-sm) + var(--vf-space-xs));
+    --_vf-field-inline-padding: var(--_vf-density-editor-padding-inline, calc(var(--vf-space-sm) + var(--vf-space-xs)));
     box-sizing: border-box;
     background: var(--_vf-field-surface);
     border: 1px solid var(--_vf-field-border);
@@ -92,14 +92,17 @@
   :where([data-vf-editor-size="sm"]) {
     --_vf-editor-height: var(--vf-control-height-sm);
     --_vf-editor-block-padding: var(--vf-space-2xs);
+    --_vf-field-inline-padding: var(--vf-space-sm);
   }
   :where([data-vf-editor-size="md"]) {
     --_vf-editor-height: var(--vf-control-height-md);
     --_vf-editor-block-padding: var(--vf-space-xs);
+    --_vf-field-inline-padding: calc(var(--vf-space-sm) + var(--vf-space-xs));
   }
   :where([data-vf-editor-size="lg"]) {
     --_vf-editor-height: var(--vf-control-height-lg);
     --_vf-editor-block-padding: var(--vf-space-sm);
+    --_vf-field-inline-padding: var(--vf-space-md);
   }
   :where([data-vf-editor-full-width]) { inline-size: 100%; }
   :where([data-vf-editor-align="start"]) { text-align: start; }

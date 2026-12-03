@@ -26,3 +26,26 @@ test('typed React editor tokens reach every native Input mode and specialized ed
   }
   await expect(page.locator('[data-token-audit="outside"]')).not.toHaveCSS('border-top-left-radius', '11px');
 });
+
+test('native editors and buttons compose at shared comfortable and compact sizes', async ({ page }, testInfo) => {
+  await page.goto('/components/input/react-token-audit.html');
+  for (const density of ['comfortable', 'compact']) {
+    const root = page.locator('[data-geometry="' + density + '"]');
+    for (const [size, height, inset] of [
+      ['auto', density === 'compact' ? 32 : 40, density === 'compact' ? 8 : 12],
+      ['sm', 32, 8],
+      ['md', 40, 12],
+      ['lg', 48, 16],
+    ]) {
+      const row = root.locator('[data-geometry-size="' + size + '"]');
+      for (const editor of [row.locator('[data-vf-input]').first(), row.locator('[data-vf-native-select]')]) {
+        await expect(editor).toHaveCSS('min-height', height + 'px');
+        await expect(editor).toHaveCSS('padding-inline-start', inset + 'px');
+        expect((await editor.boundingBox()).height).toBeCloseTo(height, 0);
+      }
+      const button = row.getByRole('button', { name: 'Apply' });
+      if (size === 'auto') expect((await button.boundingBox()).height).toBeCloseTo(height, 0);
+    }
+    await root.screenshot({ path: testInfo.outputPath('control-geometry-' + density + '.png'), animations: 'disabled' });
+  }
+});

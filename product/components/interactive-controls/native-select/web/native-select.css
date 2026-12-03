@@ -16,8 +16,9 @@
     min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
     min-inline-size: 0;
     max-inline-size: 100%;
-    padding-block: 0.4375rem;
-    padding-inline: calc(var(--vf-space-sm) + var(--vf-space-xs)) var(--vf-space-xl);
+    /* The native indicator already reserves its own space. */
+    padding-block: var(--_vf-density-input-padding-block, 0.4375rem);
+    padding-inline: var(--_vf-density-editor-padding-inline, calc(var(--vf-space-sm) + var(--vf-space-xs)));
     transition:
       background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
       border-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
@@ -38,14 +39,17 @@
   :where(select[data-vf-native-select][data-vf-editor-size='sm']) {
     min-block-size: var(--vf-control-height-sm);
     padding-block: var(--vf-space-2xs);
+    padding-inline: var(--vf-space-sm);
   }
   :where(select[data-vf-native-select][data-vf-editor-size='md']) {
     min-block-size: var(--vf-control-height-md);
     padding-block: var(--vf-space-xs);
+    padding-inline: calc(var(--vf-space-sm) + var(--vf-space-xs));
   }
   :where(select[data-vf-native-select][data-vf-editor-size='lg']) {
     min-block-size: var(--vf-control-height-lg);
     padding-block: var(--vf-space-sm);
+    padding-inline: var(--vf-space-md);
   }
   :where(select[data-vf-native-select][data-vf-editor-full-width]) {
     inline-size: 100%;
