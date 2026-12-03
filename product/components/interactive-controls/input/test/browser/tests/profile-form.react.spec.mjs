@@ -32,6 +32,7 @@ test.describe('STD-06 profile form workflow', () => {
     await page.getByLabel('Add a work phone').check();
     const phone = page.locator('#profile-work-phone');
     await expect(phone).toHaveAttribute('autocomplete', 'tel');
+    await expectNoAxeViolations(page);
     await phone.fill('+62 21 555 0100');
     data = await form.evaluate((node) => Object.fromEntries(new FormData(node).entries()));
     expect(data.workPhone).toBe('+62 21 555 0100');
@@ -126,10 +127,5 @@ test.describe('STD-06 profile form workflow', () => {
     await expect(page.getByRole('heading', { name: 'Detail profil' })).toBeVisible();
     await expect(page.getByLabel('Nama tampilan')).toHaveAttribute('name', 'displayName');
     await expect(page.getByLabel('Alamat email')).toHaveAttribute('name', 'email');
-  });
-
-  test('has no automated accessibility violations in the representative state', async ({ page }) => {
-    await page.getByLabel('Add a work phone').check();
-    await expectNoAxeViolations(page);
   });
 });

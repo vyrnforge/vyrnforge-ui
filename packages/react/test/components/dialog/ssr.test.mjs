@@ -1,7 +1,6 @@
 import { test } from 'vitest';
 import { assertInitialDialogSsr } from '../../../../../product/components/composite-widgets/transient-surfaces/dialog/test/ssr/dialog-ssr-contract.mjs';
-import { readSsrOpeningTags } from '../../../../../product/_test-support/ssr/markup.mjs';
-import { assertSsrAttributes, requireSsrElement } from '../../../../../product/_test-support/ssr/assert-elements.mjs';
+import { assertStructuredDialogSsr } from '../../../../../product/_test-support/ssr/structured-dialog.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DialogBody, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogRoot, DialogTitle } from '@vyrnforge/react/dialog';
@@ -29,10 +28,5 @@ test('structured Dialog regions preserve authored attributes and native SSR visi
     createElement(DialogBody, null, 'Content'),
     createElement(DialogFooter, null, createElement(DialogClose, null, 'Close')),
   ));
-  const elements = readSsrOpeningTags(html);
-  const root = requireSsrElement(elements, { tag: 'DIALOG', attributes: { id: 'structured' } }, 'Structured Dialog');
-  assertSsrAttributes(root, { open: null }, 'Structured Dialog');
-  const header = requireSsrElement(elements, { attributes: { 'data-vf-dialog-header': true } }, 'Dialog header');
-  assertSsrAttributes(header, { 'data-vf-dialog-divider': true, class: 'custom-header' }, 'Dialog header');
-  requireSsrElement(elements, { attributes: { 'data-vf-dialog-footer': true } }, 'Dialog footer');
+  assertStructuredDialogSsr(html, { 'data-vf-open': null }, { class: 'custom-header' });
 });

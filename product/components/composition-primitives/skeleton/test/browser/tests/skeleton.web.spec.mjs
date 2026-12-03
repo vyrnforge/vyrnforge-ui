@@ -2,7 +2,6 @@ import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 test('Skeleton preserves decorative geometry, wave paint and static media fallbacks', async ({ page }) => {
-  test.skip((process.env.VF_COMPONENT_PORT || 'web') !== 'web', 'Native Web CSS fixture');
   await page.goto('/components/skeleton/web.html');
   const line = page.locator('#line');
   const block = page.locator('#block');
