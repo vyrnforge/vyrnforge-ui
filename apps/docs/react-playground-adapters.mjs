@@ -1770,7 +1770,7 @@ function ContextMenuPreview({ config, update, report }) {
     h(ContextMenuRoot, { open: config.open, onOpenChange: open => { report?.('onOpenChange', { open }); update('open', open); } },
       h(ContextMenuTrigger, { role: 'group', 'aria-label': targetName, 'aria-describedby': hintId, 'aria-controls': menuId,
         style: { padding: tokens.space.md, border: '1px solid ' + colors.borderRequired, borderRadius: tokens.radius.surface } },
-        h(Text, null, targetName), h(Text, { id: hintId, variant: 'body-sm', tone: 'secondary' }, 'Right-click or press Shift+F10.')),
+        h(Flow, { gap: 'xs' }, h(Text, null, targetName), h(Text, { id: hintId, variant: 'body-sm', tone: 'secondary' }, 'Right-click or press Shift+F10.'))),
       h(ContextMenuContent, { id: menuId, 'aria-label': 'File commands' },
         ...actions.slice(0, 3).map(row), config.separator ? h(MenuSeparator) : null, ...actions.slice(3).map(row))),
     h(MenuRoot, null, h(MenuTrigger, { 'data-vf-button': '', 'data-vf-variant': 'secondary' }, 'File actions'),
@@ -1793,7 +1793,7 @@ export const contextMenuPlayground = {
     const row = action => commandStudioSourceRow(config, 'ContextMenuItem', action, imports);
     const context = markup('ContextMenuRoot', ['open={open}', 'onOpenChange={setOpen}'], [
       markup('ContextMenuTrigger', ['role="group"', 'aria-label=' + quoted(name), 'aria-describedby={hintId}', 'aria-controls={menuId}', 'style={{ padding: tokens.space.md, border: "1px solid " + colors.borderRequired, borderRadius: tokens.radius.surface }}'],
-        [markup('Text', [], content(name)), markup('Text', ['id={hintId}', 'variant="body-sm"', 'tone="secondary"'], 'Right-click or press Shift+F10.')].join('\n')),
+        markup('Flow', ['gap="xs"'], [markup('Text', [], content(name)), markup('Text', ['id={hintId}', 'variant="body-sm"', 'tone="secondary"'], 'Right-click or press Shift+F10.')].join('\n'))),
       markup('ContextMenuContent', ['id={menuId}', 'aria-label="File commands"'], [...actions.slice(0,3).map(row), config.separator ? markup('MenuSeparator', []) : '', ...actions.slice(3).map(row)].filter(Boolean).join('\n'))].join('\n'));
     const fallback = markup('MenuRoot', [], [
       markup('MenuTrigger', ['data-vf-button=""', 'data-vf-variant="secondary"'], 'File actions'),

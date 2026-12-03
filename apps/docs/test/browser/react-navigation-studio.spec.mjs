@@ -356,6 +356,11 @@ test('React ContextMenu Studio supports keyboard, right click and a visible alte
   const studio = studioFor(page, 'context-menu');
   const preview = previewFor(studio);
   const target = preview.getByRole('group', { name: 'Project file' });
+  const titleBox = await target.getByText('Project file', { exact: true }).boundingBox();
+  const hintBox = await target.getByText('Right-click or press Shift+F10.', { exact: true }).boundingBox();
+  expect(titleBox).not.toBeNull();
+  expect(hintBox).not.toBeNull();
+  expect(hintBox.y).toBeGreaterThanOrEqual(titleBox.y + titleBox.height);
   const menu = preview.getByRole('menu', { name: 'File commands' });
   await target.press('Shift+F10');
   await expect(menu.getByRole('menuitem', { name: 'Open' })).toBeFocused();

@@ -30,10 +30,12 @@ export function Example() {
             borderRadius: tokens.radius.surface,
           }}
         >
-          <Text>Project file</Text>
-          <Text id={hintId} variant="body-sm" tone="secondary">
-            Right-click or press Shift+F10.
-          </Text>
+          <Flow gap="xs">
+            <Text>Project file</Text>
+            <Text id={hintId} variant="body-sm" tone="secondary">
+              Right-click or press Shift+F10.
+            </Text>
+          </Flow>
         </ContextMenuTrigger>
         <ContextMenuContent id={menuId} aria-label="File commands">
           <ContextMenuItem onSelect={() => setAction('Open')}>Open</ContextMenuItem>
