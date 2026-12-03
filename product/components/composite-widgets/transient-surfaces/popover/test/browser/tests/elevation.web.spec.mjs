@@ -20,6 +20,9 @@ test('popover shadow comparison provides actual-size light/dark evidence for rev
       await page.locator('#t').click();
       const surface = page.locator('#c');
       await expect(surface).toBeVisible();
+      // A native popup must actually fit in the captured viewport.
+      await expect(surface).toBeInViewport({ ratio: 1 });
+      await expect(surface.getByRole('button', { name: 'Inside action' })).toBeInViewport({ ratio: 1 });
 
       // Simulate ONLY the old fallback shadow, not a separate old-build screenshot.
       await surface.evaluate((element) =>

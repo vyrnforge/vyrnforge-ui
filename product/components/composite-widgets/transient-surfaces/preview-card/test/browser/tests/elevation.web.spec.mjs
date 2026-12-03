@@ -20,6 +20,11 @@ test('preview-card shadow light/dark visual evidence', async ({ page }, testInfo
       // Native Web preview remains visible in the authored baseline.
       const surface = page.locator('#c');
       await expect(surface).toBeVisible();
+      // Static Web owns presentation; the authored page can scroll. Capture the
+      // whole card rather than accepting a displayed but offscreen element.
+      await surface.scrollIntoViewIfNeeded();
+      await expect(surface).toBeInViewport({ ratio: 1 });
+      await expect(surface.getByRole('button', { name: 'Save preview' })).toBeInViewport({ ratio: 1 });
 
       // Simulate ONLY the old fallback shadow, not a separate old-build screenshot.
       await surface.evaluate((element) =>
