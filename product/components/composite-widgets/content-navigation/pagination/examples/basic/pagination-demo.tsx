@@ -55,13 +55,18 @@ export function pageWindow(total: number, current: number, radius: number, windo
 }
 
 export function resultPageCount(options: Pick<PaginationOptions, 'total' | 'pageSize' | 'itemCount'>) {
-  return options.pageSize === 'off' ? options.total : Math.max(1, Math.ceil(options.itemCount / Number(options.pageSize)));
+  return options.pageSize === 'off'
+    ? options.total
+    : Math.max(1, Math.ceil(options.itemCount / Number(options.pageSize)));
 }
 
 // Reject the entire proposed edit rather than stripping characters or silently changing its meaning.
 // An empty field remains possible so the user can replace the current page.
 export function validPageDraft(value: string, total: number) {
-  return value === '' || (/^[0-9]+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) >= 1 && Number(value) <= total);
+  return (
+    value === '' ||
+    (/^[0-9]+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) >= 1 && Number(value) <= total)
+  );
 }
 
 export function pageHref(page: number, total: number, pageSize: PaginationOptions['pageSize'] = 'off', itemCount = 0) {
@@ -84,7 +89,19 @@ export function PaginationDemo({
   hrefFor = (page) => pageHref(page, options.total, options.pageSize, options.itemCount),
   landmark = 'Result pages',
 }: PaginationDemoProps) {
-  const { page, neighbors, windowed, firstLast, boundaries, jump, presentation, navigation, appearance, pageSize, itemCount } = options;
+  const {
+    page,
+    neighbors,
+    windowed,
+    firstLast,
+    boundaries,
+    jump,
+    presentation,
+    navigation,
+    appearance,
+    pageSize,
+    itemCount,
+  } = options;
   const total = resultPageCount(options);
   const input = useRef<HTMLInputElement>(null);
   const current = useRef<HTMLAnchorElement>(null);
@@ -256,14 +273,37 @@ export function PaginationDemo({
           Page {page} of {total}
         </Text>
       ) : (
-        <Flow direction="inline" align="center" justify="space-between" wrap="wrap" gap="sm" style={{ inlineSize: '100%', maxInlineSize: '30rem' }}>
+        <Flow
+          direction="inline"
+          align="center"
+          justify="space-between"
+          wrap="wrap"
+          gap="sm"
+          style={{ inlineSize: '100%', maxInlineSize: '30rem' }}
+        >
           <Text as="p" role="status" variant="body-sm" tone="secondary">
-            {itemCount === 0 ? '0 results' : ((page - 1) * Number(pageSize) + 1) + '–' + Math.min(page * Number(pageSize), itemCount) + ' of ' + itemCount}
+            {itemCount === 0
+              ? '0 results'
+              : (page - 1) * Number(pageSize) +
+                1 +
+                '–' +
+                Math.min(page * Number(pageSize), itemCount) +
+                ' of ' +
+                itemCount}
           </Text>
           <Flow as="label" direction="inline" align="center" gap="xs">
-            <Text variant="body-sm" tone="secondary">Items per page</Text>
-            <NativeSelect value={pageSize} onChange={(event) => onPageSizeChange?.(event.currentTarget.value as PaginationOptions['pageSize'])}>
-              {['10', '25', '50', '100'].map((size) => <option key={size} value={size}>{size}</option>)}
+            <Text variant="body-sm" tone="secondary">
+              Items per page
+            </Text>
+            <NativeSelect
+              value={pageSize}
+              onChange={(event) => onPageSizeChange?.(event.currentTarget.value as PaginationOptions['pageSize'])}
+            >
+              {['10', '25', '50', '100'].map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
             </NativeSelect>
           </Flow>
         </Flow>
@@ -374,7 +414,9 @@ function JumpForm({
             maxInlineSize: '100%',
             fontVariantNumeric: 'tabular-nums',
           }}
-          onCompositionStart={() => { composing.current = true; }}
+          onCompositionStart={() => {
+            composing.current = true;
+          }}
           onCompositionEnd={(event) => {
             composing.current = false;
             edit(event.currentTarget.value);
@@ -408,8 +450,15 @@ export function Example({
 }) {
   const [page, setPage] = useState(initial.page);
   const [pageSize, setPageSize] = useState(initial.pageSize);
-  return <PaginationDemo options={{ ...initial, page, pageSize }} onPageChange={setPage} onPageSizeChange={(size) => {
-    setPage(1);
-    setPageSize(size);
-  }} landmark={landmark} />;
+  return (
+    <PaginationDemo
+      options={{ ...initial, page, pageSize }}
+      onPageChange={setPage}
+      onPageSizeChange={(size) => {
+        setPage(1);
+        setPageSize(size);
+      }}
+      landmark={landmark}
+    />
+  );
 }

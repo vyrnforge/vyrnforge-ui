@@ -6,9 +6,13 @@ const requestedTotal = Number(query.get('total'));
 const total =
   Number.isSafeInteger(requestedTotal) && requestedTotal >= 1 && requestedTotal <= 1000000 ? requestedTotal : 10;
 const requestedSize = query.get('size');
-const pageSize = requestedSize === '10' || requestedSize === '25' || requestedSize === '50' || requestedSize === '100' ? requestedSize : 'off';
-const requestedItems = Number(query.get('items'));
-const itemCount = Number.isSafeInteger(requestedItems) && requestedItems >= 0 && requestedItems <= 10000000 ? requestedItems : 3000;
+const pageSize =
+  requestedSize === '10' || requestedSize === '25' || requestedSize === '50' || requestedSize === '100'
+    ? requestedSize
+    : 'off';
+const requestedItems = query.has('items') ? Number(query.get('items')) : 3000;
+const itemCount =
+  Number.isSafeInteger(requestedItems) && requestedItems >= 0 && requestedItems <= 10000000 ? requestedItems : 3000;
 const pageLimit = pageSize === 'off' ? total : Math.max(1, Math.ceil(itemCount / Number(pageSize)));
 const requestedPage = Number(query.get('page'));
 const page =

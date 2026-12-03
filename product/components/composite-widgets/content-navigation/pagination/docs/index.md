@@ -30,4 +30,4 @@ For large result sets, keep a current/total summary and a discoverable way to ju
 
 ## Optional items per page
 
-Compose a named NativeSelect or Select outside the navigation landmark, with consumer-provided size choices and a result-range summary. The consumer calculates page count from total items and selected size, and owns result fetching, URL updates and page-change policy. The example resets to page 1 on size change and recomputes the upper jump bound; zero results use one non-navigable page and a zero-result summary. A bare Pagination does not require a size selector or item count.
+Compose a named NativeSelect or Select outside the navigation landmark, with consumer-provided size choices and a result-range summary. The consumer calculates page count from total items and selected size, and owns result fetching, URL updates and page-change policy. The example resets to page 1 on size change and recomputes the upper jump bound; zero results use a one-page logical fallback and a zero-result summary. A bare Pagination does not require a size selector or item count.
