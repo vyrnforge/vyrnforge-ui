@@ -1355,6 +1355,19 @@ test('React Layout at 320px / 200% text is readable in RTL, dark theme and force
     .getByRole('link', { name: 'Layout', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
+  // The real embedded example must honor the same OS palette, not merely the outer shell.
+  const primary = page.frameLocator('iframe[title="React Page layout example"]').getByRole('button', { name: 'Edit profile' });
+  await expect(primary).toHaveCSS('transition-duration', '0s');
+  const systemColors = await primary.evaluate((element) => {
+    const reference = element.ownerDocument.createElement('span');
+    reference.style.cssText = 'color:ButtonText;background:ButtonFace;forced-color-adjust:none';
+    element.ownerDocument.body.append(reference);
+    const expected = { color: getComputedStyle(reference).color, background: getComputedStyle(reference).backgroundColor };
+    reference.remove();
+    const actual = getComputedStyle(element);
+    return { expected, actual: { color: actual.color, background: actual.backgroundColor } };
+  });
+  expect(systemColors.actual).toEqual(systemColors.expected);
   await page.screenshot({ path: testInfo.outputPath('react-layout-320-rtl-forced-colors.png'), fullPage: true });
   await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
 });

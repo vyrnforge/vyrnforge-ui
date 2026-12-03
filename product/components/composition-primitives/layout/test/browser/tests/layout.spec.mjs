@@ -16,7 +16,14 @@ test('Flow and AutoGrid preserve native composition across application surfaces'
   await expect(block).toHaveCSS('display', 'flex');
   await expect(block).toHaveCSS('flex-direction', 'column');
   await expect(block).toHaveCSS('gap', '24px');
-  await expect(block).toHaveCSS('align-items', 'flex-start');
+  // Chromium may serialize the equivalent flex-flow-relative start as flow-start.
+  await expect(block).toHaveCSS('align-items', /^(flex|flow)-start$/);
+  // Preserve a behavioral check: children align to the actual left edge in LTR.
+  const startAlignment = await block.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return Array.from(element.children).every((child) => Math.abs(child.getBoundingClientRect().left - rect.left) < 1);
+  });
+  expect(startAlignment).toBe(true);
   await expect(actions).toHaveCSS('flex-direction', 'row');
   await expect(actions).toHaveCSS('flex-wrap', 'wrap');
   await expect(actions).toHaveCSS('gap', '8px');
