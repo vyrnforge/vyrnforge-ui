@@ -2052,3 +2052,33 @@
   .vf-docs-atlas-disclosure > summary { cursor:pointer; }
   @media (forced-colors:active) { .vf-docs-atlas-canvas { background-image:none; background-color:Canvas; color:CanvasText; border-color:CanvasText; } }
 }
+
+/* At extreme text enlargement the real Button can exceed the available
+   preview width. Keep its intrinsic geometry inspectable inside a local
+   scroll area, without overflowing the documentation page or resizing the
+   public component. */
+@layer vfdocs {
+  @container (max-width: 24rem) {
+    [data-vf-docs-component-playground="Button"] .vf-docs-component-playground-preview {
+      padding-inline: min(var(--vf-space-md), 4%);
+    }
+    [data-vf-docs-component-playground="Button"] .vf-docs-studio-viewport {
+      padding-inline: min(var(--vf-space-sm), 4%);
+    }
+    [data-vf-docs-component-playground="Button"] .vf-docs-playground-canvas {
+      padding-inline: min(var(--vf-space-sm), 4%);
+      overflow: auto;
+      position: relative;
+    }
+    [data-vf-docs-component-playground="Button"] .vf-docs-playground-canvas > [data-vf-flow] {
+      align-items: safe center;
+    }
+    [data-vf-docs-component-playground="Button"] .vf-docs-button-specimen {
+      min-inline-size: max-content;
+    }
+  }
+  [data-vf-docs-component-playground="Button"] .vf-docs-playground-canvas:focus-visible {
+    outline: 2px solid var(--vf-color-focus-ring);
+    outline-offset: 1px;
+  }
+}

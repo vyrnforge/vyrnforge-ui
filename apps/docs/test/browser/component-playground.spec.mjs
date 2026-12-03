@@ -1167,3 +1167,22 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
   await expect(specimen).toHaveAttribute('data-vf-fab', '');
   await expectStyle('min-block-size');
 });
+
+
+test('Button Atlas retains intrinsic specimen access without document overflow at 400% text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/next/react/components/button/');
+  const playground = page.locator('[data-vf-docs-component-playground="Button"]');
+  const canvas = playground.getByRole('region', { name: 'Button specimen canvas' });
+  const specimen = canvas.getByRole('button', { name: 'Save changes' });
+  await expect(specimen).toHaveAttribute('data-vf-size', 'lg');
+  await expect(specimen.locator('svg')).toHaveCount(1);
+  await page.evaluate(() => { document.documentElement.style.fontSize = '400%'; });
+  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await expect.poll(() => canvas.evaluate(el => el.scrollWidth - el.clientWidth)).toBeGreaterThan(0);
+  await canvas.focus();
+  await expect(canvas).toBeFocused();
+  await canvas.press('ArrowRight');
+  await expect.poll(() => canvas.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await expect(specimen).toBeEnabled();
+});

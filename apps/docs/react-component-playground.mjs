@@ -169,7 +169,7 @@ export function ComponentPlayground({ adapter, title, atlas, relatedLinks }) {
       disabled: !ready, onClick: () => restore(preset.values, preset.label) }, preset.label))) : null;
   const previewContent = h(Flow, { gap: 'sm', align: 'center', justify: 'center', style: { inlineSize: '100%' } },
     h(adapter.Preview, { key: revision, config, update: adapter.studio ? (key, value) => { report('Preview value changed', { property: key }); update(key, value); } : update, report: adapter.studio ? report : undefined }));
-  const canvas = h(DraftPreviewScope, { theme, className: 'vf-docs-playground-canvas' }, previewContent);
+  const canvas = h(DraftPreviewScope, { theme, className: 'vf-docs-playground-canvas', ...(atlas ? { role: 'region', 'aria-label': title + ' specimen canvas', tabIndex: 0 } : {}) }, previewContent);
   return h('div', { className: 'vf-docs-playground', 'data-vf-docs-component-playground': title, ...(adapter.studio ? { 'data-vf-docs-component-studio': '' } : {}), 'data-vf-docs-playground-canvas-size': adapter.canvas },
     atlas ? h(ComponentAtlas, { model: atlas, previewRegion, relatedLinks, config, update, ready,
       direction: documentDirection,

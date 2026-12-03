@@ -117,7 +117,7 @@ function ButtonPreview({ config, report }) {
         h(Float, { placement: config.placement, blockOffset: config.offset, inlineOffset: config.offset }, action)),
       h(Text, { role: 'status', variant: 'body-sm' }, count ? 'Activations: ' + count : ''));
   }
-  return h(Flow, { align: 'center', gap: 'sm' },
+  return h(Flow, { align: 'center', gap: 'sm', className: 'vf-docs-button-specimen' },
     h(Button, { ...buttonProps(config), onClick: activate },
       config.artwork !== 'none' ? h(Icon, { icon: bookmarkIcon }) : null,
       config.artwork !== 'icon only' ? label(config, 'Save changes') : null),
