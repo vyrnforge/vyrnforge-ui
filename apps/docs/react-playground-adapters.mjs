@@ -1760,16 +1760,18 @@ export const menubarPlayground = {
 };
 function ContextMenuPreview({ config, update, report }) {
   const [action, setAction] = useState('');
+  const menuId = useId();
+  const hintId = useId();
   const select = value => { setAction(value); report?.('onSelect', { action: value }); };
   const row = value => commandStudioRow(config, ContextMenuItem, value, select);
   const actions = ['open', 'edit', 'copy', 'archive', ...(config.danger ? ['delete'] : [])];
   const targetName = label(config, 'Project file');
   return h(Flow, { gap: 'sm', style: { inlineSize: '100%', maxInlineSize: '32rem' } },
     h(ContextMenuRoot, { open: config.open, onOpenChange: open => { report?.('onOpenChange', { open }); update('open', open); } },
-      h(ContextMenuTrigger, { role: 'group', 'aria-label': targetName,
+      h(ContextMenuTrigger, { role: 'group', 'aria-label': targetName, 'aria-describedby': hintId, 'aria-controls': menuId,
         style: { padding: 'var(--vf-space-md)', border: '1px solid var(--vf-color-border-required)', borderRadius: 'var(--vf-radius-surface)' } },
-        h(Text, null, targetName), h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Right-click or press Shift+F10.')),
-      h(ContextMenuContent, { 'aria-label': 'File commands' },
+        h(Text, null, targetName), h(Text, { id: hintId, variant: 'body-sm', tone: 'secondary' }, 'Right-click or press Shift+F10.')),
+      h(ContextMenuContent, { id: menuId, 'aria-label': 'File commands' },
         ...actions.slice(0, 3).map(row), config.separator ? h(MenuSeparator) : null, ...actions.slice(3).map(row))),
     h(MenuRoot, null, h(MenuTrigger, { 'data-vf-button': '', 'data-vf-variant': 'secondary' }, 'File actions'),
       h(MenuContent, { 'aria-label': 'File actions' }, ...actions.map(value => commandStudioRow(config, MenuItem, value, select)))),
@@ -1785,18 +1787,18 @@ export const contextMenuPlayground = {
   source(config) {
     const imports = [importLine('ContextMenuRoot, ContextMenuTrigger, ContextMenuContent, ContextMenuItem', 'context-menu'),
       importLine('MenuRoot, MenuTrigger, MenuContent, MenuItem' + (config.separator ? ', MenuSeparator' : ''), 'menu'),
-      importLine('Flow', 'layout'), importLine('Text', 'text'), "import '@vyrnforge/react/button';", "import { useState } from 'react';"];
+      importLine('Flow', 'layout'), importLine('Text', 'text'), "import '@vyrnforge/react/button';", "import { useId, useState } from 'react';"];
     const actions = ['open', 'edit', 'copy', 'archive', ...(config.danger ? ['delete'] : [])];
     const name = label(config, 'Project file');
     const row = action => commandStudioSourceRow(config, 'ContextMenuItem', action, imports);
     const context = markup('ContextMenuRoot', ['open={open}', 'onOpenChange={setOpen}'], [
-      markup('ContextMenuTrigger', ['role="group"', 'aria-label=' + quoted(name), 'style={{ padding: "var(--vf-space-md)", border: "1px solid var(--vf-color-border-required)", borderRadius: "var(--vf-radius-surface)" }}'],
-        [markup('Text', [], content(name)), markup('Text', ['variant="body-sm"', 'tone="secondary"'], 'Right-click or press Shift+F10.')].join('\n')),
-      markup('ContextMenuContent', ['aria-label="File commands"'], [...actions.slice(0,3).map(row), config.separator ? markup('MenuSeparator', []) : '', ...actions.slice(3).map(row)].filter(Boolean).join('\n'))].join('\n'));
+      markup('ContextMenuTrigger', ['role="group"', 'aria-label=' + quoted(name), 'aria-describedby={hintId}', 'aria-controls={menuId}', 'style={{ padding: "var(--vf-space-md)", border: "1px solid var(--vf-color-border-required)", borderRadius: "var(--vf-radius-surface)" }}'],
+        [markup('Text', [], content(name)), markup('Text', ['id={hintId}', 'variant="body-sm"', 'tone="secondary"'], 'Right-click or press Shift+F10.')].join('\n')),
+      markup('ContextMenuContent', ['id={menuId}', 'aria-label="File commands"'], [...actions.slice(0,3).map(row), config.separator ? markup('MenuSeparator', []) : '', ...actions.slice(3).map(row)].filter(Boolean).join('\n'))].join('\n'));
     const fallback = markup('MenuRoot', [], [
       markup('MenuTrigger', ['data-vf-button=""', 'data-vf-variant="secondary"'], 'File actions'),
       markup('MenuContent', ['aria-label="File actions"'], actions.map(action => commandStudioSourceRow(config, 'MenuItem', action, imports)).join('\n'))].join('\n'));
     return snippet(imports, markup('Flow', ['gap="sm"'], [context, fallback].join('\n')), {
-      setup: ['const [open, setOpen] = useState(' + config.open + ');'], signature: '{ onAction }: { onAction: (action: string) => void }' });
+      setup: ['const [open, setOpen] = useState(' + config.open + ');', 'const menuId = useId();', 'const hintId = useId();'], signature: '{ onAction }: { onAction: (action: string) => void }' });
   },
 };

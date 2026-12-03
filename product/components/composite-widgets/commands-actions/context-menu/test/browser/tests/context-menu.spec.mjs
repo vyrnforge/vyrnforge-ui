@@ -104,3 +104,20 @@ test('secondary-button gesture opens after release without self-dismissal', asyn
   await expect(page.locator('#menu')).toBeVisible();
   await expect(page.locator(item('open'))).toBeFocused();
 });
+
+test('context trigger has visible neutral focus and preserves forced colors', async ({ page }) => {
+  test.skip(port !== 'web', 'Shared public CSS evidence.');
+  const target = page.locator('#target');
+  await page.locator('#before').focus();
+  await page.keyboard.press('Tab');
+  await expect(target).toBeFocused();
+  await expect(target).toHaveCSS('outline-style', 'solid');
+  await expect(target).toHaveCSS('outline-width', '2px');
+  await expect(target).toHaveCSS('outline-offset', '1px');
+  await expect(target).toHaveCSS('outline-color', 'rgb(24, 24, 27)');
+  await page.locator('html').evaluate(el => el.setAttribute('data-vf-theme', 'dark'));
+  await expect(target).toHaveCSS('outline-color', 'rgb(250, 250, 250)');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(target).toHaveCSS('outline-style', 'solid');
+  await expect(target).toHaveCSS('outline-width', '2px');
+});

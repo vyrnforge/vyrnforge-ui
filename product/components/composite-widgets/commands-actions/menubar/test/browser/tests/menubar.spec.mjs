@@ -78,8 +78,14 @@ test('public Menubar CSS resolves canonical surface, border, spacing, and geomet
     await expect(file).toHaveCSS('border-radius', '6px');
   }
 
+  await file.focus();
+  await expect(file).toHaveCSS('outline-style', 'solid');
+  await expect(file).toHaveCSS('outline-width', '2px');
+  await expect(file).toHaveCSS('outline-color', 'rgb(250, 250, 250)');
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(bar).toHaveCSS('border-top-width', '1px');
+  await expect(file).toHaveCSS('outline-style', 'solid');
+  await expect(file).toHaveCSS('outline-width', '2px');
 });
 
 test('open menubar switches to adjacent menu in logical direction and restores its trigger on Escape', async ({
