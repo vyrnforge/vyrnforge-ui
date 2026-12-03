@@ -483,6 +483,7 @@ function linksFor(route) {
   const native = channel + '/native-web/';
   return {
     channel,
+    atlasRelations: Object.fromEntries([...reactModel.componentCatalog,...reactModel.patternCatalog].filter(unit=>unit.showcaseAvailable && unit.showcaseRoute).map(unit=>[(unit.guideOnly && reactModel.patternCatalog.includes(unit)?'pattern:':'component:')+unit.id,relative(dir,react+unit.showcaseRoute,true)])),
     home: relative(dir, react, true),
     tokens: relative(dir, react + 'foundations/tokens/', true),
     themes: relative(dir, react + 'foundations/themes/', true),
@@ -1171,17 +1172,19 @@ for (const page of pageViews) {
 }
 // Publish the same portable model that the React guide consumes. The pilot
 // is channel/package-version scoped; a repository-wide revisioned bundle is separate.
-if (button.atlas) {
-  await writeFile(path.join(reactRoot, button.showcaseRoute, 'atlas.json'), JSON.stringify({
+const atlasUnits = reactModel.componentCatalog.filter(unit=>unit.atlas && pageViews.some(page=>page.route===unit.showcaseRoute));
+for (const unit of atlasUnits) {
+  await writeFile(path.join(reactRoot, unit.showcaseRoute, 'atlas.json'), JSON.stringify({
     schemaVersion: 1, channel, framework: 'react',
     packageName: reactModel.packageName, packageVersion: reactModel.packageManifest.version,
-    atlas: button.atlas,
+    atlas: unit.atlas,
   }, null, 2) + '\n');
 }
 await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
   channel, framework: 'react', status: 'button-layout-typography-icon-image-divider-avatar-badge-list-chip-loading-backdrop-status-alert-feedback-pilot',
   source: 'Product Graph public React surface',
   routes: pageViews.map(({ route, view }) => ({ route, view })),
+  atlases: atlasUnits.map(unit=>({id:unit.id,route:unit.showcaseRoute+'atlas.json'})),
   utilities: [
     { id: 'overlay', route: 'utilities/overlay/',
       source: 'documentation/utilities/overlay.md', publicComponents: overlayComponentIds },

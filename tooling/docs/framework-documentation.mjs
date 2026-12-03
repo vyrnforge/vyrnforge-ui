@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discoverProductGraph } from '../product/discover-product-graph.mjs';
 import { deriveAccessibilityReferences } from './standard-references.mjs';
+import { atlasProfiles } from './atlas-profiles.mjs';
 
 const repoRoot = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 
@@ -186,8 +187,15 @@ function accessibilityEvidence(root, component) {
 function atlasMetadata(root, component, graph) {
   const sourcePath = component.facets.docs && path.join(component.facets.docs, 'atlas.json');
   if (!exists(root, sourcePath)) return null;
-  const model = readJson(root, sourcePath);
+  const authored = readJson(root, sourcePath);
   const fail = message => { throw new Error(component.id + ' atlas: ' + message); };
+  if (authored.profile !== undefined && !Object.hasOwn(atlasProfiles, authored.profile)) fail('unknown inspection profile');
+  if (authored.profile !== undefined && authored.styles !== undefined) fail('choose profile or explicit styles');
+  const model = { ...authored, styles: authored.styles ?? atlasProfiles[authored.profile] };
+  const hook = value => typeof value === 'string' && /^\[data-vf-[a-z0-9-]+\]$/.test(value);
+  if (model.stateSelector !== undefined && !hook(model.stateSelector)) fail('invalid state selector');
+  if (model.content !== undefined && !['inline','none'].includes(model.content)) fail('invalid content inspection mode');
+  if (model.loadingPseudo !== undefined && model.loadingPseudo !== '::before') fail('unsupported loading pseudo-element');
   const nonempty = value => typeof value === 'string' && value.trim().length > 0;
   if (model.schemaVersion !== 1 || model.unit !== component.id ||
       !/^\[data-vf-[a-z0-9-]+\]$/.test(model.rootSelector) ||
@@ -197,6 +205,12 @@ function atlasMetadata(root, component, graph) {
   const parts = new Set();
   for (const part of model.parts) {
     if (!nonempty(part.id) || parts.has(part.id) || !nonempty(part.label) || !nonempty(part.description)) fail('invalid part');
+    if (part.id === 'root' && part.target) fail('root is implicit');
+    if (!/^[a-z][a-z0-9-]*$/.test(part.id)) fail('invalid part identity');
+    if (part.target && (!hook(part.target.selector) ||
+        !['root','preview'].includes(part.target.scope ?? 'root') ||
+        (part.target.repeat !== undefined && typeof part.target.repeat !== 'boolean') ||
+        (part.target.surface !== undefined && part.target.surface !== 'top-layer'))) fail('invalid inspection target');
     parts.add(part.id);
   }
   const properties = new Set();
@@ -233,7 +247,7 @@ function atlasMetadata(root, component, graph) {
     if (!declarations.outline || !declarations['outline-offset']) fail('missing focus declarations');
     focusRule = { sourcePath:cssPath, selector, declarations };
   }
-  return { ...model, sourcePath, ...(focusRule ? {focusRule} : {}) };
+  return { ...model, title: component.title ?? component.name ?? component.unitId, sourcePath, ...(focusRule ? {focusRule} : {}) };
 }
 
 function normalizeOwner(root, component, framework, graph) {

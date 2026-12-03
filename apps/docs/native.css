@@ -2076,25 +2076,25 @@
    public component. */
 @layer vfdocs {
   @container (max-width: 24rem) {
-    [data-vf-docs-component-playground="Button"] .vf-docs-component-playground-preview {
+    [data-vf-docs-has-atlas] .vf-docs-component-playground-preview {
       padding-inline: min(var(--vf-space-md), 4%);
     }
-    [data-vf-docs-component-playground="Button"] .vf-docs-studio-viewport {
+    [data-vf-docs-has-atlas] .vf-docs-studio-viewport {
       padding-inline: min(var(--vf-space-sm), 4%);
     }
-    [data-vf-docs-component-playground="Button"] .vf-docs-playground-canvas {
+    [data-vf-docs-has-atlas] .vf-docs-playground-canvas {
       padding-inline: min(var(--vf-space-sm), 4%);
       overflow: auto;
       position: relative;
     }
-    [data-vf-docs-component-playground="Button"] .vf-docs-playground-canvas > [data-vf-flow] {
+    [data-vf-docs-has-atlas] .vf-docs-playground-canvas > [data-vf-flow] {
       align-items: safe center;
     }
-    [data-vf-docs-component-playground="Button"] .vf-docs-button-specimen {
+    [data-vf-docs-has-atlas] .vf-docs-button-specimen {
       min-inline-size: max-content;
     }
   }
-  [data-vf-docs-component-playground="Button"] .vf-docs-playground-canvas:focus-visible {
+  [data-vf-docs-has-atlas] .vf-docs-playground-canvas:focus-visible {
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 1px;
   }
@@ -2144,4 +2144,10 @@
   .vf-docs-atlas-canvas[data-vf-docs-atlas-expanded] .vf-docs-studio-viewport {
     min-block-size: max(clamp(19rem,40vw,32rem), calc(var(--vf-docs-atlas-reserved-height, 48px) + 8rem));
   }
+}
+
+@layer vfdocs {
+  .vf-docs-atlas-overlay [data-vf-docs-atlas-layer="margin"] { fill:var(--vf-color-warning-background); fill-opacity:.32; stroke:var(--vf-color-warning-foreground); stroke-dasharray:3 2; }
+  .vf-docs-atlas-canvas [data-vf-docs-atlas-reservation] { max-inline-size:none; }
+  .vf-docs-atlas-canvas .vf-docs-playground-canvas { align-items:safe center; }
 }
