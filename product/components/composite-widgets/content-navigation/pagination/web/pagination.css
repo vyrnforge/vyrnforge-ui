@@ -167,7 +167,7 @@
 
   :where([data-vf-pagination-item], [data-vf-pagination-previous], [data-vf-pagination-next]):focus-visible {
     outline: 2px solid var(--vf-color-focus-ring);
-    outline-offset: 2px;
+    outline-offset: 1px;
   }
 
   @media (forced-colors: active) {

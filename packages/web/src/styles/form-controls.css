@@ -46,12 +46,13 @@
   }
 
   :where(input[data-vf-input]:not([data-vf-editor-variant="unstyled"]):focus, textarea[data-vf-textarea]:not([data-vf-editor-variant="unstyled"]):focus, [data-vf-editor-surface]:has(> [data-vf-editor-variant="unstyled"]:focus)) {
-    --_vf-field-border: var(--vf-color-accent-background);
+    --_vf-field-border: var(--vf-color-focus-ring);
   }
 
   :where(input[data-vf-input]:not([data-vf-editor-variant="unstyled"]):focus-visible, textarea[data-vf-textarea]:not([data-vf-editor-variant="unstyled"]):focus-visible, [data-vf-editor-surface]:has(> [data-vf-editor-variant="unstyled"]:focus-visible)) {
+    /* Keep the focus outline against the field, rather than drawing a second halo. */
     outline: 2px solid var(--vf-color-focus-ring);
-    outline-offset: 2px;
+    outline-offset: 0;
   }
 
   :where(input[data-vf-input]:not([data-vf-editor-variant="unstyled"]):not(:disabled):is(:user-invalid, [aria-invalid="true"]), textarea[data-vf-textarea]:not([data-vf-editor-variant="unstyled"]):not(:disabled):is(:user-invalid, [aria-invalid="true"]), [data-vf-editor-surface]:has(> [data-vf-editor-variant="unstyled"]:not(:disabled):is(:user-invalid, [aria-invalid="true"]))) {

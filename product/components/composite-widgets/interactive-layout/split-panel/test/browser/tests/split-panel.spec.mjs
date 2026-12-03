@@ -86,8 +86,8 @@ test('public SplitPanel CSS resolves the canonical boundary and focus ring in li
   await expectNoAxeViolations(page);
   const handle = page.locator('#handle');
   const themeTokens = {
-    light: { border: 'rgb(212, 212, 216)', focusRing: 'rgb(47, 111, 237)' },
-    dark: { border: 'rgb(63, 63, 70)', focusRing: 'rgb(141, 180, 255)' },
+    light: { border: 'rgb(212, 212, 216)', focusRing: 'rgb(24, 24, 27)' },
+    dark: { border: 'rgb(63, 63, 70)', focusRing: 'rgb(250, 250, 250)' },
   };
 
   for (const theme of ['light', 'dark']) {

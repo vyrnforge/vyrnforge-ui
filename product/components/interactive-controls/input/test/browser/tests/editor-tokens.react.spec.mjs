@@ -77,3 +77,43 @@ test('native editors and buttons compose at shared comfortable and compact sizes
   await expect(compact.locator('[data-geometry-size="auto"] [data-vf-native-select]')).toHaveCSS('padding-inline-start', '8px');
   await compact.screenshot({ path: testInfo.outputPath('control-geometry-compact-rtl-dark.png'), animations: 'disabled' });
 });
+
+test('shared focus stays neutral and attached without suppressing keyboard focus', async ({ page }, testInfo) => {
+  await page.goto('/components/input/react-token-audit.html');
+  const root = page.locator('[data-geometry="comfortable"]');
+  const row = root.locator('[data-geometry-size="auto"]');
+  const input = row.locator('[data-vf-input]').first();
+  const native = row.locator('[data-vf-native-select]');
+  const field = row.locator('[data-vf-text-field-control]');
+  const fieldInput = row.locator('[data-vf-text-field-value]');
+  const button = row.getByRole('button', { name: 'Apply' });
+  for (const [theme, color] of [['light', 'rgb(24, 24, 27)'], ['dark', 'rgb(250, 250, 250)']]) {
+    await root.evaluate((el, value) => el.setAttribute('data-vf-theme', value), theme);
+    await input.click();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveCSS('outline-color', color);
+    await expect(input).toHaveCSS('outline-width', '2px');
+    await expect(input).toHaveCSS('outline-offset', '0px');
+    await page.keyboard.press('Tab');
+    await expect(native).toBeFocused();
+    await expect(native).toHaveCSS('outline-color', color);
+    await expect(native).toHaveCSS('outline-offset', '0px');
+    await fieldInput.click();
+    await expect(field).toHaveCSS('outline-color', color);
+    await expect(field).toHaveCSS('outline-width', '2px');
+    await expect(fieldInput).toHaveCSS('outline-style', 'none');
+    await root.screenshot({ path: testInfo.outputPath('neutral-focus-' + theme + '.png'), animations: 'disabled' });
+    await button.click();
+    await expect(button).not.toHaveCSS('outline-style', 'solid');
+    await fieldInput.focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(button).toBeFocused();
+    await expect(button).toHaveCSS('outline-color', color);
+    await expect(button).toHaveCSS('outline-width', '2px');
+  }
+  await page.emulateMedia({ forcedColors: 'active' });
+  await input.focus();
+  await expect(input).toHaveCSS('outline-style', 'solid');
+  await expect(input).toHaveCSS('outline-width', '2px');
+});
