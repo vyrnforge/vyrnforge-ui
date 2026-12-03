@@ -2,6 +2,7 @@ import { createElement as h, useEffect, useState } from 'react';
 import { Flow, AutoGrid } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Link } from '@vyrnforge/react/link';
+import { Code } from '@vyrnforge/react/code';
 
 const panelStyle = { border: '1px solid var(--vf-color-border-required)', borderRadius: 'var(--vf-control-radius)', padding: 'var(--vf-space-md)', minInlineSize: 0 };
 const wrapStyle = { overflowWrap: 'anywhere', minInlineSize: 0 };
@@ -121,11 +122,11 @@ function StyleGroup({ group, snapshot }) {
         h('dd', { style: { marginInlineStart: 0 } },
           h(Flow, { direction: 'inline', align: 'center', wrap: 'wrap', gap: 'xs' },
             entry.property.endsWith('color') && snapshot?.properties[entry.property] ? h('span', { 'aria-hidden': true, style: { display: 'inline-block', inlineSize: '1rem', blockSize: '1rem', border: '1px solid currentColor', backgroundColor: snapshot.properties[entry.property] } }) : null,
-            h('code', { 'data-vf-code': '', 'data-vf-docs-atlas-property': entry.property, style: wrapStyle }, snapshot?.properties[entry.property] || '—')),
+            h(Code, { 'data-vf-docs-atlas-property': entry.property, style: wrapStyle }, snapshot?.properties[entry.property] || '—')),
           entry.tokens.length ? h('details', null,
             h('summary', null, 'Related public tokens'),
             h('ul', { style: { paddingInlineStart: '1.25rem' } }, ...entry.tokens.map(token => h('li', { key: token },
-              h('code', { 'data-vf-code': '', style: wrapStyle }, token),
+              h(Code, { style: wrapStyle }, token),
               snapshot?.tokens[token] ? h(Text, { as: 'span', variant: 'body-sm', style: wrapStyle }, ' · ' + snapshot.tokens[token]) : null)))) : null)))));
 }
 
