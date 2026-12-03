@@ -30,7 +30,7 @@ function App() {
       </Flow>
       <Text as="h2" variant="heading-sm">Independent sizes</Text>
       {([undefined, 'sm', 'md', 'lg'] as const).map(size => (
-        <Flow key={size ?? 'auto'} gap="xs">
+        <Flow key={size ?? 'auto'} gap="xs" data-density-size={size ?? 'auto'}>
           <Text as="h3" variant="heading-sm">{size ?? 'Automatic (inherits density)'}</Text>
           <Flow direction="inline" wrap="wrap" align="center" gap="sm">
             <Button type="button" size={size}>Apply</Button>
