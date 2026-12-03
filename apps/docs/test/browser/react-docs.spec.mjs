@@ -1356,6 +1356,21 @@ test('React Layout at 320px / 200% text is readable in RTL, dark theme and force
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
   await page.screenshot({ path: testInfo.outputPath('react-layout-320-rtl-forced-colors.png'), fullPage: true });
+  for (const frame of page.frames()) {
+    const evidence = await frame.evaluate(() => {
+      const controls = Array.from(document.querySelectorAll('button[data-vf-variant="primary"]')).map((element) => {
+        const style = getComputedStyle(element);
+        return { text: element.textContent, color: style.color, background: style.backgroundColor, forcedColorAdjust: style.forcedColorAdjust, transition: style.transitionProperty };
+      });
+      const system = document.createElement('span');
+      system.style.cssText = 'color:ButtonText;background:ButtonFace;forced-color-adjust:none';
+      document.body.append(system);
+      const reference = { color: getComputedStyle(system).color, background: getComputedStyle(system).backgroundColor };
+      system.remove();
+      return { url: location.pathname, forcedColors: matchMedia('(forced-colors: active)').matches, theme: document.documentElement.dataset.vfTheme, controls, reference };
+    });
+    console.log('FORCED-COLOR-EVIDENCE ' + JSON.stringify(evidence));
+  }
   await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
 });
 
