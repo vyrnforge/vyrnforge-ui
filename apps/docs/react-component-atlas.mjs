@@ -12,7 +12,7 @@ const wrapStyle = { overflowWrap: 'anywhere', minInlineSize: 0 };
 const round = value => Math.round(value * 10) / 10;
 
 const px = value => Number.parseFloat(value) || 0;
-const dimensions = box => box ? round(box.width) + ' × ' + round(box.height) + ' CSS px' : 'Not present';
+const dimensions = (box, scale = 1) => box ? round(box.width/scale) + ' × ' + round(box.height/scale) + ' CSS px' : 'Not present';
 function relativeBox(rect, origin) {
   return { x: round(rect.left-origin.x), y: round(rect.top-origin.y), width: round(rect.width), height: round(rect.height) };
 }
@@ -46,6 +46,14 @@ function readSnapshot(target, model, stage) {
   const stageRect = stage.getBoundingClientRect();
   const origin = { x:stageRect.left+stage.clientLeft, y:stageRect.top+stage.clientTop };
   const root = relativeBox(rect,origin);
+  // Read the actual applied transform, not the requested zoom: fit may cap it.
+  // CSS computed lengths remain unscaled; DOM and Range rectangles do not.
+  const magnifier = target.closest('[data-vf-docs-atlas-magnifier]');
+  const transform = magnifier ? window.getComputedStyle(magnifier).transform : 'none';
+  const scale = transform === 'none' ? 1 : new DOMMatrixReadOnly(transform).a;
+  const viewport = target.closest('.vf-docs-playground-canvas');
+  const viewportStyle = viewport && window.getComputedStyle(viewport);
+  const available = viewport ? Math.max(0, viewport.clientWidth-px(viewportStyle.paddingLeft)-px(viewportStyle.paddingRight)) : stage.clientWidth;
   const properties = Object.fromEntries(model.styles.flatMap(group => group.properties.map(entry =>
     [entry.property, computed.getPropertyValue(entry.property).trim()])));
   const tokenNames = [...new Set(model.styles.flatMap(group => group.properties.flatMap(entry => entry.tokens)))];
@@ -64,7 +72,7 @@ function readSnapshot(target, model, stage) {
   const busy = target.hasAttribute('data-vf-loading');
   const pseudo = busy ? window.getComputedStyle(target,'::before') : null;
   return {
-    width: root.width, height: root.height, root, stage:{width:stage.clientWidth,height:stage.clientHeight},
+    width: round(rect.width/scale), height: round(rect.height/scale), scale, available, root, stage:{width:stage.clientWidth,height:stage.clientHeight},
     padding,border,icon,labels,label,gap,properties,
     tokens: Object.fromEntries(tokenNames.map(token => [token, computed.getPropertyValue(token).trim()])),
     states: [target.matches(':hover') && 'hover', target.matches(':active') && 'active',
@@ -106,6 +114,7 @@ function useSpecimen(model, previewRegion, stageRef, environment) {
     resize.observe(stage);
     const mutation = new MutationObserver(schedule);
     mutation.observe(region, { subtree: true, attributes: true, childList: true, characterData: true });
+    mutation.observe(stage, { attributes: true });
     mutation.observe(document.documentElement, { attributes: true });
     const events = ['pointerover', 'pointerout', 'pointerdown', 'pointerup', 'focusin', 'focusout', 'keydown', 'keyup', 'transitionend', 'transitioncancel'];
     for (const name of events) region.addEventListener(name, schedule);
@@ -130,10 +139,13 @@ function useSpecimen(model, previewRegion, stageRef, environment) {
 }
 
 // The SVG only annotates a real React specimen. It never paints a replacement
-// surface, label, icon, spinner, or shadow. All coordinates are CSS pixels.
+// surface, label, icon, spinner, or shadow. Coordinates follow the enlarged
+// DOM rectangles; reported values remain original, unscaled CSS pixels.
 function MeasurementOverlay({ snapshot, layers, focusRule }) {
   if (!snapshot || !snapshot.stage.width || !snapshot.stage.height) return null;
-  const { root:r, padding:p, border:b, icon, labels, gap, stage, properties:v } = snapshot;
+  const { root:r, icon, labels, gap, stage, properties:v, scale } = snapshot;
+  const p = Object.fromEntries(Object.entries(snapshot.padding).map(([side,value])=>[side,value*scale]));
+  const b = Object.fromEntries(Object.entries(snapshot.border).map(([side,value])=>[side,value*scale]));
   const x=r.x,y=r.y,w=r.width,height=r.height,right=x+w,bottom=y+height;
   const inner={x:x+b.left,y:y+b.top,width:Math.max(0,w-b.left-b.right),height:Math.max(0,height-b.top-b.bottom)};
   const box=(key,rect,layer,value)=>h('rect',{key,x:rect.x,y:rect.y,width:Math.max(0,rect.width),height:Math.max(0,rect.height),
@@ -141,50 +153,50 @@ function MeasurementOverlay({ snapshot, layers, focusRule }) {
   const text=(key,tx,ty,value,anchor='middle')=>h('text',{key,x:tx,y:ty,textAnchor:anchor,className:'vf-docs-atlas-measure-label'},value);
   const line=(key,d)=>h('path',{key,d,className:'vf-docs-atlas-measure-line'});
   const showLabels = stage.width >= 340 && x>=55 && right<=stage.width-55;
-  const focusWidth = snapshot.states.includes('focus-visible') ? px(v['outline-width']) : px(focusRule?.declarations.outline);
-  const focusOffset = snapshot.states.includes('focus-visible') ? px(v['outline-offset']) : px(focusRule?.declarations['outline-offset']);
+  const focusWidth = scale * (snapshot.states.includes('focus-visible') ? px(v['outline-width']) : px(focusRule?.declarations.outline));
+  const focusOffset = scale * (snapshot.states.includes('focus-visible') ? px(v['outline-offset']) : px(focusRule?.declarations['outline-offset']));
   const focusDistance = focusWidth/2+focusOffset;
-  const radius = Math.min(w/2,height/2,px(v['border-top-left-radius']));
+  const radius = Math.min(w/2,height/2,px(v['border-top-left-radius'])*scale);
   const showVertical = showLabels && y>=55 && bottom+56<=stage.height;
   const showWidth = x>=0 && right<=stage.width && bottom+56<=stage.height;
   return h('svg',{viewBox:'0 0 '+stage.width+' '+stage.height, className:'vf-docs-atlas-overlay','aria-hidden':true,focusable:'false'},
     layers.padding ? [
-      box('padding-top',{x:inner.x,y:inner.y,width:inner.width,height:p.top},'padding',p.top),
-      box('padding-bottom',{x:inner.x,y:inner.y+inner.height-p.bottom,width:inner.width,height:p.bottom},'padding',p.bottom),
-      box('padding-left',{x:inner.x,y:inner.y+p.top,width:p.left,height:inner.height-p.top-p.bottom},'padding',p.left),
-      box('padding-right',{x:inner.x+inner.width-p.right,y:inner.y+p.top,width:p.right,height:inner.height-p.top-p.bottom},'padding',p.right),
-      showVertical ? text('pt',x+w/2,y-25,'Top '+p.top+'px') : null,
+      box('padding-top',{x:inner.x,y:inner.y,width:inner.width,height:p.top},'padding',snapshot.padding.top),
+      box('padding-bottom',{x:inner.x,y:inner.y+inner.height-p.bottom,width:inner.width,height:p.bottom},'padding',snapshot.padding.bottom),
+      box('padding-left',{x:inner.x,y:inner.y+p.top,width:p.left,height:inner.height-p.top-p.bottom},'padding',snapshot.padding.left),
+      box('padding-right',{x:inner.x+inner.width-p.right,y:inner.y+p.top,width:p.right,height:inner.height-p.top-p.bottom},'padding',snapshot.padding.right),
+      showVertical ? text('pt',x+w/2,y-25,'Top '+snapshot.padding.top+'px') : null,
       showVertical ? line('ptl','M'+(x+w/2)+' '+(y-21)+' V'+(inner.y+p.top/2)) : null,
-      showLabels ? text('pl',x-8,y+height/2+4,p.left+'px','end') : null,
+      showLabels ? text('pl',x-8,y+height/2+4,snapshot.padding.left+'px','end') : null,
       showLabels ? line('pll','M'+(x-5)+' '+(y+height/2)+' H'+(inner.x+p.left/2)) : null,
-      showLabels ? text('pr',right+8,y+height/2+4,p.right+'px','start') : null,
+      showLabels ? text('pr',right+8,y+height/2+4,snapshot.padding.right+'px','start') : null,
       showLabels ? line('prl','M'+(right+5)+' '+(y+height/2)+' H'+(inner.x+inner.width-p.right/2)) : null,
-      showVertical ? text('pb',x+w/2,bottom+20,'Bottom '+p.bottom+'px') : null,
+      showVertical ? text('pb',x+w/2,bottom+20,'Bottom '+snapshot.padding.bottom+'px') : null,
       showVertical ? line('pbl','M'+(x+w/2)+' '+(bottom+10)+' V'+(inner.y+inner.height-p.bottom/2)) : null,
     ] : null,
     layers.gap && gap && gap.width>0 && gap.height>0 ? [
-      box('icon-label-gap',gap,'gap',gap.width),
+      box('icon-label-gap',gap,'gap',round(gap.width/scale)),
       showVertical ? line('gl','M'+(gap.x+gap.width/2)+' '+gap.y+' V'+(y-46)+' H'+(x+w/2)) : null,
-      showVertical ? text('gt',x+w/2,y-51,'Gap '+gap.width+'px') : null,
+      showVertical ? text('gt',x+w/2,y-51,'Gap '+round(gap.width/scale)+'px') : null,
     ] : null,
     layers.border ? [
-      box('border-top',{x,y,width:w,height:b.top},'border',b.top),
-      box('border-bottom',{x,y:bottom-b.bottom,width:w,height:b.bottom},'border',b.bottom),
-      box('border-left',{x,y,width:b.left,height:height},'border',b.left),
-      box('border-right',{x:right-b.right,y,width:b.right,height:height},'border',b.right),
+      box('border-top',{x,y,width:w,height:b.top},'border',snapshot.border.top),
+      box('border-bottom',{x,y:bottom-b.bottom,width:w,height:b.bottom},'border',snapshot.border.bottom),
+      box('border-left',{x,y,width:b.left,height:height},'border',snapshot.border.left),
+      box('border-right',{x:right-b.right,y,width:b.right,height:height},'border',snapshot.border.right),
       showLabels ? text('radius',right+6,y-8,'r '+v['border-top-left-radius'],'start') : null,
     ] : null,
     layers.content ? [
-      icon ? box('icon',icon,'content',dimensions(icon)) : null,
-      ...labels.map((label,index)=>box('label-'+index,label,'content',dimensions(label))),
+      icon ? box('icon',icon,'content',dimensions(icon,scale)) : null,
+      ...labels.map((label,index)=>box('label-'+index,label,'content',dimensions(label,scale))),
     ] : null,
     layers.focus && focusWidth>0 ? h('rect',{x:x-focusDistance,y:y-focusDistance,width:w+focusDistance*2,height:height+focusDistance*2,rx:radius+focusDistance,
       fill:'none',stroke:snapshot.focusColor || 'currentColor',strokeWidth:focusWidth,strokeDasharray:snapshot.states.includes('focus-visible')?undefined:'4 3','data-vf-docs-atlas-layer':'focus'}) : null,
     layers.dimensions ? [
       showWidth ? line('width','M'+x+' '+(bottom+31)+' V'+(bottom+41)+' M'+right+' '+(bottom+31)+' V'+(bottom+41)+' M'+x+' '+(bottom+36)+' H'+right) : null,
-      showWidth ? text('wt',x+w/2,bottom+53,round(w)+'px') : null,
+      showWidth ? text('wt',x+w/2,bottom+53,snapshot.width+'px') : null,
       showLabels ? line('height','M'+(right+27)+' '+y+' H'+(right+37)+' M'+(right+27)+' '+bottom+' H'+(right+37)+' M'+(right+32)+' '+y+' V'+bottom) : null,
-      showLabels ? h('text',{key:'ht',x:right+44,y:y+height/2,textAnchor:'middle',transform:'rotate(90 '+(right+44)+' '+(y+height/2)+')',className:'vf-docs-atlas-measure-label'},round(height)+'px') : null,
+      showLabels ? h('text',{key:'ht',x:right+44,y:y+height/2,textAnchor:'middle',transform:'rotate(90 '+(right+44)+' '+(y+height/2)+')',className:'vf-docs-atlas-measure-label'},snapshot.height+'px') : null,
     ] : null);
 }
 
@@ -192,14 +204,14 @@ const overlayOptions = [['padding','Padding'],['gap','Content gap'],['border','B
 function MeasurementSummary({ snapshot }) {
   const p=snapshot?.padding, b=snapshot?.border;
   const rows=[
-    ['Border box',snapshot?dimensions(snapshot.root):'—'],
+    ['Border box',snapshot?snapshot.width+' × '+snapshot.height+' CSS px':'—'],
     ['Padding top / bottom',p?p.top+' / '+p.bottom+' px':'—'],
     ['Padding left / right',p?p.left+' / '+p.right+' px':'—'],
     ['CSS content gap',snapshot?.properties['column-gap']||'—'],
-    ['Measured icon / label gap',snapshot?.gap?snapshot.gap.width+' px':'Not measurable in this configuration'],
+    ['Measured icon / label gap',snapshot?.gap?round(snapshot.gap.width/snapshot.scale)+' px':'Not measurable in this configuration'],
     ['Border top / right / bottom / left',b?[b.top,b.right,b.bottom,b.left].join(' / ')+' px':'—'],
-    ['Icon bounds',snapshot?dimensions(snapshot.icon):'—'],
-    ['Label bounds (text range)',snapshot?dimensions(snapshot.label):'—'],
+    ['Icon bounds',snapshot?dimensions(snapshot.icon,snapshot.scale):'—'],
+    ['Label bounds (text range)',snapshot?dimensions(snapshot.label,snapshot.scale):'—'],
     ['Loading indicator (computed CSS)',snapshot?.busySize?snapshot.busySize.width+' × '+snapshot.busySize.height:'Not present'],
   ];
   return h('dl',{className:'vf-docs-atlas-table','aria-label':'Live geometry measurements'},...rows.map(([label,value])=>h('div',{key:label},h('dt',null,label),h('dd',null,h(Code,{style:wrapStyle,'data-vf-docs-atlas-metric':label},value)))));
@@ -231,6 +243,17 @@ export function ComponentAtlas({ model, previewRegion, environment, relatedLinks
   const [active,setActive] = useState('Geometry');
   const [layers,setLayers]=useState({padding:true,gap:true,border:true,dimensions:true,content:false,focus:false});
   const [expanded,setExpanded] = useState(false);
+  const [zoom,setZoom] = useState('2');
+  // Fit inside the real Studio viewport, not the browser window. Never shrink
+  // below 1x: extreme text enlargement retains the existing local scroll area.
+  // Leave room for annotation callouts when available.
+  const maxZoom = snapshot?.width > 0 ? Math.max(1, Math.floor((snapshot.available-96)/snapshot.width*100)/100) : 1;
+  const appliedZoom = Math.min(zoom === 'fit' ? 3 : Number(zoom), maxZoom);
+  const zoomStyle = snapshot ? {
+    '--vf-docs-atlas-zoom':appliedZoom,
+    '--vf-docs-atlas-reserved-width':Math.ceil(snapshot.width*appliedZoom)+'px',
+    '--vf-docs-atlas-reserved-height':Math.ceil(snapshot.height*appliedZoom)+'px',
+  } : {};
   const variantKey = config.presentation === 'fab' ? 'fabVariant' : 'variant';
   const choices = (name,key,values) => h(Flow,{direction:'inline',wrap:'wrap',gap:'xs',role:'group','aria-label':name},
     ...values.map(([value,label])=>h(Button,{key:value,type:'button',size:'sm',variant:config[key]===value?'primary':'ghost','aria-pressed':config[key]===value,'aria-label':'Atlas '+label,disabled:!ready,onClick:()=>update(key,value)},label)));
@@ -244,13 +267,17 @@ export function ComponentAtlas({ model, previewRegion, environment, relatedLinks
       choices('Atlas variant',variantKey,config.presentation==='fab'?[['primary','Primary'],['secondary','Secondary']]:[['primary','Primary'],['secondary','Secondary'],['ghost','Ghost']]),
       choices('Atlas size','size',[['sm','SM'],['md','MD'],['lg','LG']]),
       config.presentation!=='fab'?h(Button,{type:'button',size:'sm',variant:'ghost','aria-pressed':config.artwork==='icon','aria-label':'Atlas inline icon',disabled:!ready,onClick:()=>update('artwork',config.artwork==='icon'?'none':'icon')},'Icon'):null),
-    h('div',{className:'vf-docs-atlas-canvas',ref:stageRef,style:{'--vf-docs-atlas-canvas-bg':snapshot?.canvasBackground||undefined,'--vf-docs-atlas-canvas-fg':snapshot?.canvasForeground||undefined},'data-vf-docs-atlas-expanded':expanded?'':undefined},
+    h(Flow,{direction:'inline',wrap:'wrap',align:'center',justify:'space-between',gap:'sm'},
+      h(Flow,{direction:'inline',wrap:'wrap',align:'center',gap:'xs',role:'group','aria-label':'Specimen magnification'},
+        ...['1','1.5','2','3','fit'].map(value=>h(Button,{key:value,type:'button',size:'sm',variant:zoom===value?'primary':'ghost','aria-pressed':zoom===value,'aria-label':value==='fit'?'Magnification fit':'Magnification '+value+'×',disabled:!ready,onClick:()=>setZoom(value)},value==='fit'?'Fit':value+'×'))),
+      h(Text,{variant:'body-sm',tone:'secondary','data-vf-docs-atlas-magnification':String(appliedZoom)},'Displayed at '+appliedZoom+'×'+(zoom!=='fit' && appliedZoom<Number(zoom)?' · fitted to canvas':''))),
+    h('div',{className:'vf-docs-atlas-canvas',ref:stageRef,style:{'--vf-docs-atlas-canvas-bg':snapshot?.canvasBackground||undefined,'--vf-docs-atlas-canvas-fg':snapshot?.canvasForeground||undefined,...zoomStyle},'data-vf-docs-atlas-expanded':expanded?'':undefined},
       children,h(MeasurementOverlay,{snapshot,layers,focusRule:model.focusRule})),
     h(Flow,{direction:'inline',wrap:'wrap',gap:'sm',role:'group','aria-label':'Measurement overlays'},
       ...overlayOptions.map(([key,label])=>h('label',{key,className:'vf-docs-atlas-layer-toggle','data-vf-docs-atlas-toggle':key},
         h(Checkbox,{checked:layers[key],disabled:!ready,onChange:event=>{ const checked=event.currentTarget.checked; setLayers(old=>({...old,[key]:checked})); }}),
         h('span',null,label)))),
-    h(Text,{variant:'body-sm',tone:'secondary'},'Live React specimen · overlays measure the rendered Button without replacing its styling.'),
+    h(Text,{variant:'body-sm',tone:'secondary'},'Live React specimen · magnification scales the actual component and annotation geometry. Values report original CSS pixels.'),
     h(Flow,{direction:'inline',wrap:'wrap',justify:'space-between',gap:'xs'},
       h(Text,{variant:'body-sm','data-vf-docs-atlas-size':''},snapshot?snapshot.width+' × '+snapshot.height+' CSS px':'Live size available after hydration.'),
       h(Text,{variant:'body-sm','data-vf-docs-atlas-state':''},snapshot?'Observed: '+(snapshot.states.join(', ')||'resting'):'Waiting for live measurement.')),
@@ -264,5 +291,5 @@ export function ComponentAtlas({ model, previewRegion, environment, relatedLinks
       relatedLinks?.[relation.target]?h(Link,{href:relatedLinks[relation.target]},relation.label):h(Text,{as:'span'},relation.label),
       h(Text,{variant:'body-sm',tone:'secondary'},relation.type==='alternativeTo'?'Alternative':relation.type==='composesWith'?'Composition':'Related'),
       h(Text,{variant:'body-sm'},relation.description)))),
-    h(Text,{variant:'body-sm',tone:'secondary'},'The actual Studio component is rendered at its real size; the annotation layers are documentation-only. Related tokens are candidates, and semantic relationships are not import dependencies.'));
+    h(Text,{variant:'body-sm',tone:'secondary'},'Magnification and annotation layers are documentation-only; component size props, tokens and generated usage remain unchanged. Related tokens are candidates, and semantic relationships are not import dependencies.'));
 }

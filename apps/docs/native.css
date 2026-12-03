@@ -2116,3 +2116,32 @@
   .vf-docs-atlas-table[aria-label="Live geometry measurements"] > div { padding-block: var(--vf-space-xs); }
   .vf-docs-atlas-disclosure[open] > summary { margin-block-end: var(--vf-space-sm); }
 }
+
+/* Atlas-only magnification. Layout space is reserved for the transformed
+   specimen, so its original metrics and the page's reflow remain independent. */
+@layer vfdocs {
+  .vf-docs-atlas-canvas [data-vf-docs-atlas-reservation] {
+    display:grid;
+    place-items:center;
+    inline-size:var(--vf-docs-atlas-reserved-width, max-content);
+    block-size:var(--vf-docs-atlas-reserved-height, max-content);
+    flex:none;
+  }
+  .vf-docs-atlas-canvas [data-vf-docs-atlas-magnifier] {
+    display:inline-flex;
+    inline-size:max-content;
+    block-size:max-content;
+    transform:scale(var(--vf-docs-atlas-zoom, 1));
+    transform-origin:center;
+  }
+  .vf-docs-atlas-canvas .vf-docs-playground-canvas { overflow:auto; }
+  .vf-docs-atlas-canvas .vf-docs-component-playground-preview > h3 {
+    color:var(--vf-docs-atlas-canvas-fg, var(--vf-color-text));
+  }
+  .vf-docs-atlas-canvas .vf-docs-studio-viewport {
+    min-block-size: max(15rem, calc(var(--vf-docs-atlas-reserved-height, 48px) + 8rem));
+  }
+  .vf-docs-atlas-canvas[data-vf-docs-atlas-expanded] .vf-docs-studio-viewport {
+    min-block-size: max(clamp(19rem,40vw,32rem), calc(var(--vf-docs-atlas-reserved-height, 48px) + 8rem));
+  }
+}

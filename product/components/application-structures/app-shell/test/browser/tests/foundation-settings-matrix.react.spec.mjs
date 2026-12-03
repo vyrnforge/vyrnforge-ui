@@ -108,7 +108,7 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
         await expect(appearance).toHaveCSS('min-height', controlHeight);
         await expect(density).toHaveCSS('min-height', controlHeight);
         await expect(small).toHaveCSS('min-height', '32px');
-        await expect(large).toHaveCSS('min-height', densityValue === 'comfortable' ? '48px' : '40px');
+        await expect(large).toHaveCSS('min-height', '48px');
         await expect(nested).toHaveCSS('min-height', '40px');
         await expect(updates.locator('xpath=following-sibling::*[@data-vf-switch-track]')).toHaveCSS('height', '24px');
         await expect(updates).toHaveCSS('height', densityValue === 'comfortable' ? '40px' : '32px');

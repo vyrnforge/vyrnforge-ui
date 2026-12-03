@@ -6,7 +6,7 @@ export function assertLoadingButtonSsr(html) {
   const button = assertSsrElement(html, { attributes: { name: 'save' } }, {
     'data-vf-button': true,
     'data-vf-variant': 'primary',
-    'data-vf-size': 'md',
+    'data-vf-size': null,
     'data-vf-loading': true,
     'aria-busy': 'true',
     value: 'yes',

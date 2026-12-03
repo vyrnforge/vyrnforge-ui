@@ -12,7 +12,7 @@ export interface ToggleButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
 }
 
 export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(function ToggleButton(
-  { pressed, defaultPressed = false, size = 'md', iconOnly = false, onPressedChange, onClick, type = 'button', disabled, ...nativeProps },
+  { pressed, defaultPressed = false, size, iconOnly = false, onPressedChange, onClick, type = 'button', disabled, ...nativeProps },
   ref
 ) {
   const [internalPressed, setInternalPressed] = useState(defaultPressed);

@@ -11,7 +11,7 @@ export type FabTone = 'accent' | 'neutral' | 'success' | 'danger' | 'warning' | 
   host: {
     'data-vf-button': '',
     '[attr.data-vf-variant]': 'variant()',
-    '[attr.data-vf-size]': 'size()',
+    '[attr.data-vf-size]': 'size() ?? (fab() ? "md" : null)',
     '[attr.data-vf-loading]': 'loading() ? "" : null',
     '[attr.data-vf-icon-only]': '(fab() ? !extended() : iconOnly()) ? "" : null',
     '[attr.data-vf-fab]': 'fab() ? "" : null',
@@ -23,7 +23,7 @@ export type FabTone = 'accent' | 'neutral' | 'success' | 'danger' | 'warning' | 
 })
 export class VfButtonDirective {
   readonly variant = input<ButtonVariant>('primary');
-  readonly size = input<ButtonSize>('md');
+  readonly size = input<ButtonSize | undefined>(undefined);
   readonly loading = input(false, { transform: booleanAttribute });
   readonly iconOnly = input(false, { transform: booleanAttribute });
   readonly fab = input(false, { transform: booleanAttribute });
