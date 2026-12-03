@@ -1,0 +1,142 @@
+[
+  {
+    "component": "accordion",
+    "export": "AccordionRoot"
+  },
+  {
+    "component": "alert-dialog",
+    "export": "AlertDialogRoot"
+  },
+  {
+    "component": "app-shell",
+    "export": "AppShell",
+    "type": "object"
+  },
+  {
+    "component": "carousel",
+    "export": "CarouselRoot",
+    "type": "object"
+  },
+  {
+    "component": "color-picker",
+    "export": "ColorPickerRoot",
+    "type": "object"
+  },
+  {
+    "component": "combobox",
+    "export": "ComboboxRoot"
+  },
+  {
+    "component": "context-menu",
+    "export": "ContextMenuRoot",
+    "type": "object"
+  },
+  {
+    "component": "disclosure",
+    "export": "DisclosureRoot"
+  },
+  {
+    "component": "drawer",
+    "export": "DrawerRoot"
+  },
+  {
+    "component": "file-uploader",
+    "export": "FileUploaderRoot",
+    "type": "object"
+  },
+  {
+    "component": "menu",
+    "export": "MenuRoot",
+    "type": "object"
+  },
+  {
+    "component": "menubar",
+    "export": "MenubarRoot",
+    "type": "object"
+  },
+  {
+    "component": "multi-select",
+    "export": "MultiSelectRoot"
+  },
+  {
+    "component": "number-field",
+    "export": "NumberFieldRoot",
+    "type": "object"
+  },
+  {
+    "component": "otp-field",
+    "export": "OTPFieldRoot",
+    "type": "object"
+  },
+  {
+    "component": "pagination",
+    "export": "PaginationRoot",
+    "type": "object"
+  },
+  {
+    "component": "password-field",
+    "export": "PasswordFieldRoot",
+    "type": "object"
+  },
+  {
+    "component": "popover",
+    "export": "PopoverRoot"
+  },
+  {
+    "component": "preview-card",
+    "export": "PreviewCardRoot"
+  },
+  {
+    "component": "range-slider",
+    "export": "RangeSliderRoot"
+  },
+  {
+    "component": "rating",
+    "export": "RatingRoot"
+  },
+  {
+    "component": "search-field",
+    "export": "SearchFieldRoot",
+    "type": "object"
+  },
+  {
+    "component": "segmented-control",
+    "export": "SegmentedControlRoot"
+  },
+  {
+    "component": "select",
+    "export": "SelectRoot"
+  },
+  {
+    "component": "side-nav",
+    "export": "SideNav",
+    "type": "object"
+  },
+  {
+    "component": "split-button",
+    "export": "SplitButtonRoot",
+    "type": "object"
+  },
+  {
+    "component": "split-panel",
+    "export": "SplitPanelRoot",
+    "type": "object"
+  },
+  {
+    "component": "tag-group",
+    "export": "TagGroupRoot"
+  },
+  {
+    "component": "toggle-group",
+    "export": "ToggleGroupRoot"
+  },
+  {
+    "component": "toolbar",
+    "export": "ToolbarRoot",
+    "type": "object"
+  },
+  {
+    "component": "tooltip",
+    "export": "TooltipRoot"
+  }
+]

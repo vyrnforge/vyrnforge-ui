@@ -1,5 +1,8 @@
 import { createElement, forwardRef } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactElement } from 'react';
+import { createTheme as createWebTheme, renderThemeCss as renderWebThemeCss } from '@vyrnforge/web/theme';
+import type { CreateThemeOptions as WebCreateThemeOptions, PublicRuntimeTokenName, ThemeDefinition } from '@vyrnforge/web/theme';
+export type { ThemeDefinition } from '@vyrnforge/web/theme';
 
 /**
  * React-friendly names for the existing public Web semantic color variables.
@@ -19,6 +22,16 @@ const semanticColorVariables = {
   accentSubtleHover: '--vf-color-accent-subtle-hover',
   danger: '--vf-color-danger-border',
   dangerBackground: '--vf-color-danger-background',
+  dangerForeground: '--vf-color-danger-foreground',
+  successForeground: '--vf-color-success-foreground',
+  successBackground: '--vf-color-success-background',
+  successBorder: '--vf-color-success-border',
+  warningForeground: '--vf-color-warning-foreground',
+  warningBackground: '--vf-color-warning-background',
+  warningBorder: '--vf-color-warning-border',
+  infoForeground: '--vf-color-info-foreground',
+  infoBackground: '--vf-color-info-background',
+  infoBorder: '--vf-color-info-border',
   text: '--vf-color-text',
   muted: '--vf-color-text-muted',
   subtle: '--vf-color-text-subtle',
@@ -112,6 +125,7 @@ export const tokens = Object.freeze({
     sm: reference('--vf-shadow-sm'),
     md: reference('--vf-shadow-md'),
     lg: reference('--vf-shadow-lg'),
+    popover: reference('--vf-shadow-popover'),
   }),
   control: Object.freeze({
     heightSm: reference('--vf-control-height-sm'),
@@ -123,10 +137,158 @@ export const tokens = Object.freeze({
   }),
   motion: Object.freeze({
     controlDuration: reference('--vf-control-motion-duration'),
+    entranceDuration: reference('--vf-motion-duration-enter'),
     loadingSpinDuration: reference('--vf-motion-duration-loading-spin'),
     loadingShimmerDuration: reference('--vf-motion-duration-loading-shimmer'),
     loadingEasing: reference('--vf-motion-easing-loading'),
     standardEasing: reference('--vf-motion-easing-standard'),
+  }),
+  navigation: Object.freeze({
+    itemHeight: reference('--vf-navigation-item-height'),
+    itemRadius: reference('--vf-navigation-item-radius'),
+    itemPaddingInline: reference('--vf-navigation-item-padding-inline'),
+    itemGap: reference('--vf-navigation-item-gap'),
+    fontSize: reference('--vf-navigation-font-size'),
+    fontWeight: reference('--vf-navigation-font-weight'),
+    currentFontWeight: reference('--vf-navigation-current-font-weight'),
+    iconSize: reference('--vf-navigation-icon-size'),
+    nestedIndent: reference('--vf-navigation-nested-indent'),
+    currentIndicatorWidth: reference('--vf-navigation-current-indicator-width'),
+    currentIndicatorColor: reference('--vf-navigation-current-indicator-color'),
+    currentBackground: reference('--vf-navigation-current-background'),
+    currentForeground: reference('--vf-navigation-current-foreground'),
+  }),
+  appShell: Object.freeze({
+    maxInlineSize: reference('--vf-app-shell-max-inline-size'),
+    navigationInlineSize: reference('--vf-app-shell-navigation-inline-size'),
+    gap: reference('--vf-app-shell-gap'),
+    gutter: reference('--vf-app-shell-gutter'),
+    blockPadding: reference('--vf-app-shell-block-padding'),
+  }),
+  autoGrid: Object.freeze({
+    minItemSize: reference('--vf-auto-grid-min-item-size'),
+  }),
+  list: Object.freeze({
+    stickyOffset: reference('--vf-list-sticky-offset'),
+  }),
+  rating: Object.freeze({
+    filledColor: reference('--vf-rating-filled-color'),
+    emptyColor: reference('--vf-rating-empty-color'),
+    hoverColor: reference('--vf-rating-hover-color'),
+    gap: reference('--vf-rating-gap'),
+  }),
+  fab: Object.freeze({
+    heightSm: reference('--vf-fab-height-sm'),
+    heightMd: reference('--vf-fab-height-md'),
+    heightLg: reference('--vf-fab-height-lg'),
+    radius: reference('--vf-fab-radius'),
+    fontFamily: reference('--vf-fab-font-family'),
+    fontSize: reference('--vf-fab-font-size'),
+    fontWeight: reference('--vf-fab-font-weight'),
+    iconSize: reference('--vf-fab-icon-size'),
+    paddingInline: reference('--vf-fab-padding-inline'),
+    gap: reference('--vf-fab-gap'),
+    shadow: reference('--vf-fab-shadow'),
+  }),
+  switch: Object.freeze({
+    trackWidth: reference('--vf-switch-track-width'),
+    trackHeight: reference('--vf-switch-track-height'),
+    thumbSize: reference('--vf-switch-thumb-size'),
+    trackRadius: reference('--vf-switch-track-radius'),
+    thumbRadius: reference('--vf-switch-thumb-radius'),
+    trackPadding: reference('--vf-switch-track-padding'),
+    checkedTrackColor: reference('--vf-switch-checked-track-color'),
+    uncheckedTrackColor: reference('--vf-switch-unchecked-track-color'),
+    checkedThumbColor: reference('--vf-switch-checked-thumb-color'),
+    thumbColor: reference('--vf-switch-thumb-color'),
+    trackBorderColor: reference('--vf-switch-track-border-color'),
+    thumbBorderColor: reference('--vf-switch-thumb-border-color'),
+    thumbShadow: reference('--vf-switch-thumb-shadow'),
+    artworkSize: reference('--vf-switch-artwork-size'),
+    trackLabelFont: reference('--vf-switch-track-label-font'),
+    labelGap: reference('--vf-switch-label-gap'),
+  }),
+  slider: Object.freeze({
+    trackSize: reference('--vf-slider-track-size'),
+    trackColor: reference('--vf-slider-track-color'),
+    fillColor: reference('--vf-slider-fill-color'),
+    thumbSize: reference('--vf-slider-thumb-size'),
+    thumbColor: reference('--vf-slider-thumb-color'),
+    valueLabelFont: reference('--vf-slider-value-label-font'),
+    markLabelFont: reference('--vf-slider-mark-label-font'),
+  }),
+  tooltip: Object.freeze({
+    background: reference('--vf-tooltip-background'),
+    foreground: reference('--vf-tooltip-foreground'),
+    radius: reference('--vf-tooltip-radius'),
+    font: reference('--vf-tooltip-font'),
+    maxWidth: reference('--vf-tooltip-max-width'),
+    offset: reference('--vf-tooltip-offset'),
+    arrowSize: reference('--vf-tooltip-arrow-size'),
+  }),
+  editor: Object.freeze({
+    valueFont: reference('--vf-editor-value-font'),
+    valueLetterSpacing: reference('--vf-editor-value-letter-spacing'),
+    placeholderFont: reference('--vf-editor-placeholder-font'),
+    placeholderLetterSpacing: reference('--vf-editor-placeholder-letter-spacing'),
+    radius: reference('--vf-editor-radius'),
+    background: reference('--vf-editor-background'),
+    borderColor: reference('--vf-editor-border-color'),
+  }),
+  input: Object.freeze({
+    valueFont: reference('--vf-input-value-font'),
+    placeholderFont: reference('--vf-input-placeholder-font'),
+  }),
+  textarea: Object.freeze({
+    valueFont: reference('--vf-textarea-value-font'),
+    placeholderFont: reference('--vf-textarea-placeholder-font'),
+  }),
+  textField: Object.freeze({
+    valueFont: reference('--vf-text-field-value-font'),
+    valueLetterSpacing: reference('--vf-text-field-value-letter-spacing'),
+    placeholderFont: reference('--vf-text-field-placeholder-font'),
+    placeholderLetterSpacing: reference('--vf-text-field-placeholder-letter-spacing'),
+    labelFont: reference('--vf-text-field-label-font'),
+    labelLetterSpacing: reference('--vf-text-field-label-letter-spacing'),
+    messageFont: reference('--vf-text-field-message-font'),
+    messageLetterSpacing: reference('--vf-text-field-message-letter-spacing'),
+    affixFont: reference('--vf-text-field-affix-font'),
+    affixLetterSpacing: reference('--vf-text-field-affix-letter-spacing'),
+    radius: reference('--vf-text-field-radius'),
+    background: reference('--vf-text-field-background'),
+    borderColor: reference('--vf-text-field-border-color'),
+  }),
+  skeleton: Object.freeze({
+    color: reference('--vf-skeleton-color'),
+    highlight: reference('--vf-skeleton-highlight'),
+    radius: reference('--vf-skeleton-radius'),
+    duration: reference('--vf-skeleton-duration'),
+  }),
+  progress: Object.freeze({
+    color: reference('--vf-progress-color'),
+    trackColor: reference('--vf-progress-track-color'),
+    size: reference('--vf-progress-size'),
+    radius: reference('--vf-progress-radius'),
+  }),
+  backdrop: Object.freeze({
+    color: reference('--vf-backdrop-color'),
+  }),
+  loading: Object.freeze({
+    color: reference('--vf-loading-color'),
+    trackColor: reference('--vf-loading-track-color'),
+    indicatorSize: reference('--vf-loading-indicator-size'),
+    indicatorThickness: reference('--vf-loading-indicator-thickness'),
+    indicatorDuration: reference('--vf-loading-indicator-duration'),
+    spinnerColor: reference('--vf-loading-spinner-color'),
+    spinnerTrackColor: reference('--vf-loading-spinner-track-color'),
+    spinnerDuration: reference('--vf-loading-spinner-duration'),
+    dotsColor: reference('--vf-loading-dots-color'),
+    dotsDuration: reference('--vf-loading-dots-duration'),
+    barsColor: reference('--vf-loading-bars-color'),
+    barsDuration: reference('--vf-loading-bars-duration'),
+    pulseColor: reference('--vf-loading-pulse-color'),
+    pulseDuration: reference('--vf-loading-pulse-duration'),
+    customColor: reference('--vf-loading-custom-color'),
   }),
 });
 
@@ -138,6 +300,57 @@ export function toneStyle(tone?: ColorRole, style?: CSSProperties): CSSPropertie
 /** Optional scoped overrides of public semantic tokens, never reference/private tokens. */
 export type ThemeColorOverrides = Partial<Record<ColorRole, string>>;
 
+/** Scoped overrides of the existing public React motion token roles. */
+export type ThemeMotionOverrides = Partial<Record<keyof typeof tokens.motion, string>>;
+
+/** Public React token groups, using the same names as tokens. */
+export type ThemeTokenOverrides = {
+  [Group in Exclude<keyof typeof tokens, 'color'>]?: Partial<Record<keyof (typeof tokens)[Group], string>>;
+};
+
+export interface CreateThemeOptions extends Omit<WebCreateThemeOptions, 'colors' | 'tokens'> {
+  colors?: ThemeColorOverrides;
+  tokens?: ThemeTokenOverrides;
+}
+
+function tokenVariables(overrides?: ThemeTokenOverrides): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const [group, values] of Object.entries(overrides ?? {})) {
+    if (group === 'color' || !Object.hasOwn(tokens, group)) {
+      throw new TypeError('Unknown React token group: ' + group);
+    }
+    const roles = tokens[group as Exclude<keyof typeof tokens, 'color'>] as Readonly<Record<string, CssReference>>;
+    for (const [role, value] of Object.entries(values ?? {})) {
+      const token = roles[role];
+      if (!Object.hasOwn(roles, role) || token === undefined) {
+        throw new TypeError('Unknown React token: ' + group + '.' + role);
+      }
+      if (value !== undefined) result[token.slice(4, -1)] = value;
+    }
+  }
+  return result;
+}
+
+/** Build a shared theme using React-facing typed names, without CSS variable keys. */
+export function createTheme({ colors: overrides, tokens: groups, ...options }: CreateThemeOptions): ThemeDefinition {
+  const variables = tokenVariables(groups);
+  for (const [role, value] of Object.entries(overrides ?? {})) {
+    if (!Object.hasOwn(semanticColorVariables, role)) throw new TypeError('Unknown React color role: ' + role);
+    if (value !== undefined) variables[semanticColorVariables[role as ColorRole]] = value;
+  }
+  return createWebTheme({ ...options, tokens: variables as Partial<Record<PublicRuntimeTokenName, string>> });
+}
+
+/** Emit the canonical portable stylesheet; never inject styles or require context. */
+export function renderThemeCss(theme: ThemeDefinition): string {
+  return renderWebThemeCss(theme);
+}
+
+/** Scoped token overrides for a native React style prop. */
+export function tokenStyle(overrides: ThemeTokenOverrides): CSSProperties {
+  return tokenVariables(overrides) as CSSProperties;
+}
+
 export type ThemeName = 'light' | 'dark' | 'system' | (string & {});
 
 export type ThemeElement = 'div' | 'span' | 'section' | 'article' | 'main' |
@@ -148,6 +361,9 @@ export interface ThemeScopeProps extends Omit<HTMLAttributes<HTMLElement>, 'colo
   as?: ThemeElement;
   theme?: ThemeName;
   colors?: ThemeColorOverrides;
+  motion?: ThemeMotionOverrides;
+  /** Named foundation/component token overrides, inherited by descendants. */
+  tokens?: ThemeTokenOverrides;
 }
 
 const makeElement = createElement as (host: ThemeElement, props: object) => ReactElement;
@@ -157,13 +373,19 @@ const makeElement = createElement as (host: ThemeElement, props: object) => Reac
  * CSS (including custom [data-vf-theme] rules) remains the source of truth.
  */
 export const ThemeScope = forwardRef<HTMLElement, ThemeScopeProps>(function ThemeScope(
-  { as = 'div', theme, colors: overrides, style, ...nativeProps },
+  { as = 'div', theme, colors: overrides, motion, tokens: groups, style, ...nativeProps },
   ref
 ) {
-  const resolvedStyle: CSSProperties = {};
+  const resolvedStyle: CSSProperties = tokenStyle(groups ?? {});
   for (const [role, value] of Object.entries(overrides ?? {})) {
     if (value !== undefined) {
       (resolvedStyle as Record<string, string>)[semanticColorVariables[role as ColorRole]] = value;
+    }
+  }
+  for (const [role, value] of Object.entries(motion ?? {})) {
+    const token = tokens.motion[role as keyof typeof tokens.motion];
+    if (value !== undefined && Object.hasOwn(tokens.motion, role)) {
+      (resolvedStyle as Record<string, string>)[token.slice(4, -1)] = value;
     }
   }
   return makeElement(as, {

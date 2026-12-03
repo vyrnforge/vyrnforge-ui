@@ -1,0 +1,14 @@
+{
+  "id": "toggle-button/text-only",
+  "title": "Show archived",
+  "description": "Show or hide archived projects using an explicit text label.",
+  "defaultFramework": "react",
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "tsx",
+      "source": "react.tsx"
+    }
+  },
+  "documentationSection": "Text-only toggles"
+}

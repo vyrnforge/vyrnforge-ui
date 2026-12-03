@@ -3,7 +3,9 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { packageDefinition, publicPackageNames } from './public-package-model.mjs';
+import { packageDefinition, publicPackageNames } from '../package-model.mjs';
+import { selectVerificationPackages } from './package-scope.mjs';
+import { flattenExportTargets } from './package-export-targets.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const outputRoot = path.join(root, 'tmp/package-validation');
@@ -17,20 +19,6 @@ function run(command, args, options = {}) {
     stdio: options.capture ? ['ignore', 'pipe', 'inherit'] : 'inherit',
     ...options,
   });
-}
-
-function arg(name) {
-  const index = process.argv.indexOf(name);
-  return index >= 0 ? process.argv[index + 1] : undefined;
-}
-
-function requestedPackageNames() {
-  const raw = arg('--packages') ?? process.env.VF_PACKAGE_SCOPE ?? '';
-  if (!raw.trim()) return [...publicPackageNames];
-  const selected = [...new Set(raw.split(',').map((value) => value.trim()).filter(Boolean))].sort();
-  const unknown = selected.filter((name) => !publicPackageNames.includes(name));
-  if (unknown.length) throw new Error(`Unknown packed-package scope: ${unknown.join(', ')}`);
-  return selected;
 }
 
 function internalPackageName(specifier) {
@@ -59,14 +47,6 @@ function rootVersion(name) {
     throw new Error(`Packed consumer requires a pinned root dependency version for ${name}`);
   }
   return version;
-}
-
-function flattenExportTargets(value, targets = []) {
-  if (typeof value === 'string') targets.push(value);
-  else if (value && typeof value === 'object') {
-    for (const nested of Object.values(value)) flattenExportTargets(nested, targets);
-  }
-  return targets;
 }
 
 function publicModuleSpecifiers(manifest) {
@@ -114,7 +94,7 @@ function releaseManifest(manifest) {
   return result;
 }
 
-const requestedPackages = requestedPackageNames();
+const requestedPackages = selectVerificationPackages({ label: 'packed-package' });
 const validationPackages = packageDependencyClosure(requestedPackages);
 
 rmSync(outputRoot, { recursive: true, force: true });

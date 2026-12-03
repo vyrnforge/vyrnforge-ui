@@ -13,7 +13,7 @@ export const browserFixture = {
     const foundation = (await readFile(path.join(root, 'packages/web/dist/styles/foundation.css'), 'utf8'))
       .replace(/^@import\s+["'][^"']+["'];\s*$/gm, '');
     const stripImports = css => css.replace(/^@import\s+["'][^"']+["'];\s*$/gm, '');
-    const input = stripImports(await readFile(path.join(root, 'packages/web/dist/components/input/input.css'), 'utf8'));
+    const input = (await readFile(path.join(root, 'packages/web/dist/styles/form-controls.css'), 'utf8')) + '\n' + stripImports(await readFile(path.join(root, 'packages/web/dist/components/input/input.css'), 'utf8'));
     const text = stripImports(await readFile(path.join(root, 'packages/web/dist/components/text/text.css'), 'utf8'));
     const typography = stripImports(await readFile(path.join(root, 'packages/web/dist/styles/internal/typography-roles.css'), 'utf8'));
     const fixtureCss = `
@@ -39,7 +39,7 @@ export const browserFixture = {
       <div id="inline" data-vf-flow data-vf-flow-direction="inline" data-vf-flow-gap="sm" data-vf-flow-align="baseline" data-vf-flow-justify="space-between"><span>Alpha</span><strong>Beta</strong></div>
       <div id="controls" data-vf-flow data-vf-flow-direction="inline" data-vf-flow-gap="xs"><input id="search" aria-label="Search query"><button type="button">Search</button></div>
       </section></main>`;
-    if (port === 'web' || port === 'elements') {
+    if (port === 'web') {
       await writeFile(path.join(outDir, `${port}.html`), page(native));
     }
     if (port === 'react') {
@@ -73,33 +73,9 @@ export const browserFixture = {
             h('label', { htmlFor: 'layout-react-email' }, 'Contact email'),
             h(Input, { id: 'layout-react-email', name: 'email', type: 'email', 'aria-describedby': 'layout-react-email-help' }),
             h(Text, { as: 'p', id: 'layout-react-email-help' }, 'Used for account notifications.')))));
-      await writeFile(path.join(outDir, 'react-form.css'), `${tokens}\n${typography}\n${foundation}\n${layout}\n${input}\n${text}\n${fixtureCss}\nbody { background: var(--vf-color-surface); color: var(--vf-color-text); }`);
+      await writeFile(path.join(outDir, 'react-form.css'), `${tokens}\n${typography}\n${foundation}\n${layout}\n${input}\n${text}\n${fixtureCss}\nbody { background: var(--vf-color-surface); color: var(--vf-color-text); }\n#container > h1 { overflow-wrap: anywhere; }`);
       await writeFile(path.join(outDir, 'react-form.html'),
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="./react-form.css"><title>Default-first React form</title></head><body>' + formMarkup + '</body></html>');
-    }
-    if (port === 'vue') {
-      const { createSSRApp, h } = await import('vue');
-      const { renderToString } = await import('@vue/server-renderer');
-      const app = createSSRApp({ render: () => h('main', { id: 'container' }, [
-        h('section', { id: 'stack', 'data-vf-flow': '', 'data-vf-flow-gap': 'lg', 'data-vf-flow-align': 'start', 'aria-labelledby': 'heading' }, [
-          h('h1', { id: 'heading' }, 'Layout CSS fixture'),
-          h('section', { id: 'auto-grid', 'data-vf-auto-grid': '', 'data-vf-auto-grid-gap': 'sm' }, cards.map((label, i) => h('article', { id: `card-${String.fromCharCode(97+i)}` }, label))),
-          h('div', { id: 'actions', dir: 'rtl', 'data-vf-flow': '', 'data-vf-flow-direction': 'inline', 'data-vf-flow-wrap': 'wrap', 'data-vf-flow-gap': 'sm', 'data-vf-flow-align': 'center', 'data-vf-flow-justify': 'space-between' }, ['First','Second','Third'].map(s => h('button', { id: s.toLowerCase(), type: 'button' }, s))),
-          h('div', { id: 'inline', 'data-vf-flow': '', 'data-vf-flow-direction': 'inline', 'data-vf-flow-gap': 'sm', 'data-vf-flow-align': 'baseline', 'data-vf-flow-justify': 'space-between' }, [h('span','Alpha'), h('strong','Beta')]),
-          h('div', { id: 'controls', 'data-vf-flow': '', 'data-vf-flow-direction': 'inline', 'data-vf-flow-gap': 'xs' }, [h('input', { id: 'search', 'aria-label': 'Search query' }), h('button', { type: 'button' }, 'Search')]),
-        ]),
-      ]) });
-      await writeFile(path.join(outDir, 'vue.html'), page(await renderToString(app)));
-    }
-    if (port === 'angular') {
-      await import('@angular/compiler');
-      const { Component, provideZonelessChangeDetection } = await import('@angular/core');
-      const { bootstrapApplication } = await import('@angular/platform-browser');
-      const { renderApplication } = await import('@angular/platform-server');
-      class App {}
-      Component({ selector: 'vf-layout-test', standalone: true, imports: [], template: native })(App);
-      const markup = await renderApplication((context) => bootstrapApplication(App, { providers: [provideZonelessChangeDetection()] }, context), { document: '<!doctype html><html lang="en"><head><title>Layout CSS fixture</title><link rel="stylesheet" href="./layout.css"></head><body><vf-layout-test></vf-layout-test></body></html>' });
-      await writeFile(path.join(outDir, 'angular.html'), markup);
     }
   },
 };

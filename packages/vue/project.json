@@ -52,7 +52,7 @@
         }
       ],
       "options": {
-        "command": "pnpm exec vitest run --project vue --passWithNoTests"
+        "command": "pnpm exec vitest run --project vue"
       }
     }
   }

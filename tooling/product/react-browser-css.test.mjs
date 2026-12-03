@@ -1,12 +1,18 @@
-import { test } from 'vitest';
+import { afterEach, test } from 'vitest';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { reactBrowserCssPlan, writeReactBrowserCss } from './react-browser-css.mjs';
 
+const temporaryRoots = [];
+afterEach(() => {
+  for (const root of temporaryRoots.splice(0)) rmSync(root, { recursive: true, force: true });
+});
+
 function fixture() {
   const root = mkdtempSync(path.join(tmpdir(), 'vf-react-browser-css-'));
+  temporaryRoots.push(root);
   const write = (file, content) => {
     const full = path.join(root, file);
     mkdirSync(path.dirname(full), { recursive: true });
@@ -62,7 +68,9 @@ test('React browser export validation fails closed on missing styles, missing si
 
 test('React browser CSS planner covers exactly all current React public component subpaths', () => {
   const plan = reactBrowserCssPlan();
-  assert.ok(plan.components.length >= 40);
+  const manifest = JSON.parse(readFileSync(new URL('../../packages/react/package.json', import.meta.url), 'utf8'));
+  const expected = Object.keys(manifest.exports).filter((entry) => entry !== '.').map((entry) => entry.slice(2)).sort();
+  assert.deepEqual(plan.components.map((entry) => entry.component).sort(), expected);
   assert.ok(plan.components.some((entry) => entry.component === 'text'));
   assert.deepEqual(plan.components.find((entry) => entry.component === 'kbd').cssIds, ['text', 'kbd']);
   assert.ok(plan.components.every((entry) => !entry.source.includes('reset.css')));

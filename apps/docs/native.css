@@ -33,14 +33,14 @@
     inset-inline-start: var(--vf-space-sm);
     padding: var(--vf-space-sm) var(--vf-space-md);
     position: fixed;
-    transform: translateY(-200%);
+    clip-path: inset(50%);
     z-index: 100;
   }
 
   .vf-docs-skip:focus {
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 2px;
-    transform: translateY(0);
+    clip-path: none;
   }
 
   /* Constrain only the demonstration canvas so the RTL wrapping example
@@ -151,25 +151,6 @@
     flex: 1 1 auto;
     inline-size: 0;
     min-inline-size: 0;
-  }
-
-  .vf-docs-search > [data-vf-search-field-clear] {
-    color: var(--vf-color-text);
-    cursor: pointer;
-    font: inherit;
-    padding-inline: var(--vf-space-sm);
-  }
-
-  .vf-docs-search > [data-vf-search-field-clear]:disabled {
-    background: var(--vf-color-disabled-background);
-    color: var(--vf-color-disabled-foreground);
-    cursor: not-allowed;
-  }
-
-  .vf-docs-search > [data-vf-search-field-clear]:focus-visible {
-    outline: 2px solid var(--vf-color-focus-ring);
-    outline-offset: 2px;
-    position: relative;
   }
 
   .vf-docs-search-panel {
@@ -436,6 +417,24 @@
     overflow-wrap: anywhere;
   }
 
+  .vf-docs-main .vf-docs-standards-intro,
+  .vf-docs-main .vf-docs-criterion-note {
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-font-size-sm);
+    line-height: var(--vf-line-height-relaxed);
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .vf-docs-main .vf-docs-criterion-note {
+    padding-inline: var(--vf-space-sm);
+  }
+
+  .vf-docs-standards-details a {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
   .vf-docs-standards-note {
     color: var(--vf-color-text-muted);
     font-size: var(--vf-font-size-xs);
@@ -452,7 +451,7 @@
   .vf-docs-main h2,
   .vf-docs-main h3,
   .vf-docs-main p,
-  .vf-docs-main ul {
+  .vf-docs-main ul:not(:where([data-vf-side-nav-list])) {
     max-inline-size: 68ch;
   }
 
@@ -476,12 +475,14 @@
   }
 
   .vf-docs-main p,
-  .vf-docs-main li {
+  .vf-docs-main li:not(:where([data-vf-side-nav-item])) {
     color: var(--vf-color-text-muted);
     line-height: var(--vf-line-height-relaxed);
   }
 
-  .vf-docs-main li + li {
+  /* Prose rhythm must not become item geometry inside the public navigation.
+     SideNav owns its list gap, item alignment and line geometry in every demo. */
+  .vf-docs-main li + li:not(:where([data-vf-side-nav-item])) {
     margin-block-start: var(--vf-space-sm);
   }
 
@@ -505,13 +506,13 @@
 
   /* Code visuals and scrolling come from public @vyrnforge/web Code styles.
      Only reading density and the focus indication remain docs-owned. */
-  pre[data-vf-code-block] {
+   .vf-docs-article pre[data-vf-code-block] {
     font-size: var(--vf-font-size-sm);
     line-height: var(--vf-line-height-relaxed);
     max-inline-size: 100%;
   }
 
-  pre[data-vf-code-block]:focus-visible {
+   .vf-docs-article pre[data-vf-code-block]:focus-visible {
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 2px;
   }
@@ -519,6 +520,9 @@
   .vf-docs-toc-region {
     grid-area: toc;
     inset-block-start: 6rem;
+    max-block-size: calc(100vh - 7rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     position: sticky;
   }
 
@@ -744,65 +748,172 @@
     margin-block-end: 0;
   }
 
+  /* MUI-style documentation hierarchy: guidance stays readable in the
+     article. Disclosure is reserved for source code and evidence, not demos. */
+  .vf-docs-guide-subsection {
+    min-inline-size: 0;
+    padding-block-start: var(--vf-space-sm);
+  }
+
   .vf-docs-guide-subsection + .vf-docs-guide-subsection {
-    border-block-start: 1px solid var(--vf-color-border);
-    padding-block-start: var(--vf-space-lg);
+    margin-block-start: var(--vf-space-md);
   }
 
   .vf-docs-guide-subsection h3 {
     color: var(--vf-color-text);
     font-size: var(--vf-font-size-lg);
     line-height: var(--vf-line-height-normal);
+    margin-block-end: var(--vf-space-sm);
   }
 
-  .vf-docs-example-links ul {
+  /* Navigation moves to the secondary reading rail rather than competing with
+     the live examples as an extra row of full-width links. */
+  .vf-docs-toc-examples {
+    border-inline-start: 1px solid var(--vf-color-border);
+    margin-block-start: var(--vf-space-lg);
+    padding-inline-start: var(--vf-space-md);
+  }
+
+  .vf-docs-toc-examples > p {
+    color: var(--vf-color-text);
+    font-size: var(--vf-font-size-sm);
+    font-weight: var(--vf-font-weight-semibold);
+    margin: 0 0 var(--vf-space-sm);
+  }
+
+  .vf-docs-toc-examples ol {
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  .vf-docs-example-links li,
-  .vf-docs-main .vf-docs-example-links li + li {
+  .vf-docs-toc-examples li,
+  .vf-docs-main .vf-docs-toc-examples li + li {
     margin: 0;
   }
 
-  .vf-docs-example-links a {
+  .vf-docs-toc-examples a {
     border-radius: var(--vf-control-radius);
-    color: var(--vf-color-text);
-    display: inline-block;
+    color: var(--vf-color-text-muted);
+    display: block;
     font-size: var(--vf-font-size-sm);
-    padding: var(--vf-space-xs) 0;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    line-height: var(--vf-line-height-normal);
+    overflow-wrap: anywhere;
+    padding: var(--vf-space-xs);
+    text-decoration: none;
   }
 
-  .vf-docs-example-links a:focus-visible,
+  .vf-docs-toc-examples a:hover {
+    background: var(--vf-color-surface-hover);
+    color: var(--vf-color-text);
+  }
+
+  .vf-docs-toc-examples a:focus-visible,
   .vf-docs-reference-details summary:focus-visible {
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 2px;
   }
 
+  /* One editorial example section, one live surface, one unobtrusive source
+     viewer. Avoid stacking nine card shells or requiring a preview click. */
   .vf-docs-usage-guide .vf-docs-example {
-    border: 1px solid var(--vf-color-border);
-    border-radius: var(--vf-radius-surface);
+    border: 0;
+    border-radius: 0;
+    min-inline-size: 0;
+    overflow: visible;
+    scroll-margin-block-start: var(--vf-space-2xl);
+  }
+
+  .vf-docs-usage-guide .vf-docs-example + .vf-docs-example {
+    padding-block-start: var(--vf-space-xl);
   }
 
   .vf-docs-usage-guide .vf-docs-example-header {
-    padding: var(--vf-space-lg);
+    margin-block-end: var(--vf-space-md);
+    padding: 0;
   }
 
   .vf-docs-usage-guide .vf-docs-example-header h3 {
     color: var(--vf-color-text);
+    font-size: var(--vf-font-size-xl);
+    line-height: var(--vf-line-height-normal);
+    margin: 0;
+  }
+
+  .vf-docs-usage-guide .vf-docs-example-header p {
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-font-size-md);
+    line-height: var(--vf-line-height-relaxed);
+    margin-block: var(--vf-space-sm) 0;
+    max-inline-size: 68ch;
   }
 
   .vf-docs-usage-guide .vf-docs-react-example-frame {
-    border: 0;
-    border-block: 1px solid var(--vf-color-border);
-    border-radius: 0;
+    background: var(--vf-color-surface);
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-surface) var(--vf-radius-surface) 0 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  /* Layout guides need a real viewport canvas, not a tiny control specimen.
+     Keep section navigation available without sacrificing the preview width. */
+  .vf-docs-app-shell-guide-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'toc' 'article';
+    gap: var(--vf-space-lg);
+  }
+  .vf-docs-app-shell-guide-layout .vf-docs-toc-region {
+    position: static;
+    max-block-size: none;
+    overflow: visible;
+  }
+  .vf-docs-app-shell-guide-layout .vf-docs-toc {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  .vf-docs-app-shell-guide-layout .vf-docs-toc ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--vf-space-xs) var(--vf-space-lg);
+  }
+  [data-vf-docs-react-app-shell-example="app-shell/basic"] .vf-docs-react-example-frame {
+    block-size: 25rem;
+  }
+  /* Compact specimens need less vertical chrome than the full configurator. */
+  [data-vf-docs-react-chip] .vf-docs-react-example-frame[data-vf-docs-example-id] {
+    min-block-size: 8rem;
+  }
+
+
+  @media (max-width: 40rem) {
+    [data-vf-docs-react-chip] .vf-docs-react-example-frame[data-vf-docs-example-id] {
+      min-block-size: 15rem;
+    }
   }
 
   .vf-docs-usage-guide .vf-docs-source-disclosure {
-    padding: var(--vf-space-md) var(--vf-space-lg);
+    background: var(--vf-color-surface-subtle);
+    border: 1px solid var(--vf-color-border);
+    border-block-start: 0;
+    border-radius: 0 0 var(--vf-radius-surface) var(--vf-radius-surface);
+    margin-block-start: -1px;
+    padding: var(--vf-space-sm) var(--vf-space-md);
+  }
+
+  .vf-docs-usage-guide .vf-docs-source-disclosure > summary {
+    border-radius: var(--vf-control-radius);
+    color: var(--vf-color-text-muted);
+    padding: var(--vf-space-xs);
+  }
+
+  .vf-docs-usage-guide .vf-docs-source-disclosure > summary:hover {
+    color: var(--vf-color-text);
+  }
+
+  .vf-docs-usage-guide .vf-docs-source-disclosure[open] > summary {
+    color: var(--vf-color-text);
   }
 
   .vf-docs-reference-details {
@@ -856,7 +967,15 @@
 
     .vf-docs-toc-region {
       inset-block-start: auto;
+      max-block-size: none;
+      overflow: visible;
       position: static;
+    }
+
+    /* Primary section links remain; the example headings themselves replace
+       the long secondary link rail when vertical space is constrained. */
+    .vf-docs-toc-examples {
+      display: none;
     }
 
     .vf-docs-toc {
@@ -1462,12 +1581,30 @@
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 2px;
   }
+  .vf-docs-studio-categories { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-xs); min-inline-size: 0; }
+  .vf-docs-studio-categories [aria-pressed='true'] { background: var(--vf-color-accent-subtle); color: var(--vf-color-text); box-shadow: inset 0 0 0 1px var(--vf-color-accent-background); }
+  .vf-docs-studio-setting { display: grid; gap: var(--vf-space-2xs); min-inline-size: 0; overflow-wrap: anywhere; }
+  .vf-docs-studio-setting p { margin: 0; }
+  .vf-docs-studio-sample-surface { background: var(--vf-color-surface-subtle); border: 1px solid var(--vf-color-border); min-inline-size: 0; }
+  .vf-docs-studio-scene [data-vf-text] { overflow-wrap: anywhere; }
   .vf-docs-builder-workspace {
     display: grid;
-    gap: var(--vf-space-lg);
-    grid-template-columns: minmax(14rem, 1fr) minmax(0, 1.65fr);
+    gap: var(--vf-space-md);
+    grid-template-columns: minmax(16rem, 1fr) minmax(0, 1.8fr);
+    align-items: start;
     min-inline-size: 0;
   }
+  .vf-docs-builder-workspace[data-advanced='true'] { grid-template-columns: minmax(0, 1fr); }
+  .vf-docs-builder-workspace #vf-builder-preview { grid-column: 2; grid-row: 1 / span 2; }
+  .vf-docs-builder-workspace[data-advanced='true'] #vf-builder-preview { grid-column: auto; grid-row: auto; }
+  .vf-docs-theme-builder .vf-docs-studio-field select, .vf-docs-theme-builder .vf-docs-studio-field textarea { max-inline-size: 100%; min-inline-size: 0; inline-size: 100%; }
+  .vf-docs-theme-builder .vf-docs-studio-panel-head [data-vf-segmented-control-root] { flex-wrap: wrap; }
+  .vf-docs-theme-builder .vf-docs-studio-scene { box-sizing: border-box; overflow-wrap: anywhere; }
+  .vf-docs-theme-builder .vf-docs-studio-scene fieldset { min-inline-size: 0; }
+  .vf-docs-builder-workspace[data-advanced='false'] .vf-docs-builder-preview-grid { grid-template-columns: minmax(0, 1fr); }
+  .vf-docs-playground-canvas[data-vf-theme] { background: var(--vf-color-surface); color: var(--vf-color-text); }
+  .vf-docs-theme-builder .vf-docs-studio-section[hidden] { display: none; }
+  .vf-docs-builder-preview-grid:not([data-preview-appearance='compare']) { grid-template-columns: minmax(0, 1fr); }
   .vf-docs-theme-builder .vf-docs-studio-section {
     align-content: start;
     min-inline-size: 0;
@@ -1540,6 +1677,7 @@
   .vf-docs-theme-builder .vf-docs-studio-section [role='status']:empty { display: none; }
   @media (max-width: 78rem) {
     .vf-docs-builder-workspace { grid-template-columns: minmax(0, 1fr); }
+    .vf-docs-builder-workspace #vf-builder-preview { grid-column: auto; grid-row: auto; }
   }
   @media (max-width: 44rem) {
     .vf-docs-builder-role-workspace,
@@ -1580,12 +1718,6 @@
   .vf-docs-icon-search-field [data-vf-search-field-input] {
     flex: 1 1 0; inline-size: 100%; min-inline-size: 0;
   }
-  .vf-docs-icon-search-field [data-vf-search-field-clear] {
-    font: inherit; cursor: pointer; padding-inline: var(--vf-space-sm);
-  }
-  .vf-docs-icon-search-field [data-vf-search-field-clear]:disabled {
-    color: var(--vf-color-disabled-foreground); cursor: not-allowed;
-  }
   .vf-docs-icon-workspace {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem);
@@ -1596,7 +1728,7 @@
   .vf-docs-icon-results, .vf-docs-icon-grid { min-inline-size: 0; }
   .vf-docs-icon-grid { list-style: none; margin: 0; padding: 0; }
   .vf-docs-icon-grid li { min-inline-size: 0; }
-  .vf-docs-icon-grid [data-vf-button] {
+  .vf-docs-icon-grid [data-vf-docs-icon-card] {
     display: grid;
     justify-items: center;
     align-content: center;
@@ -1610,11 +1742,11 @@
     text-align: center;
     white-space: normal;
   }
-  .vf-docs-icon-grid [data-vf-button][aria-pressed="true"] {
+  .vf-docs-icon-grid [data-vf-docs-icon-card][aria-pressed="true"] {
     border-color: var(--vf-color-accent);
     background: var(--vf-color-surface-subtle);
   }
-  .vf-docs-icon-grid [data-vf-button] > span { font-size: var(--vf-font-size-xs); }
+  .vf-docs-icon-grid [data-vf-docs-icon-card] > span { font-size: var(--vf-font-size-xs); }
   .vf-docs-icon-inspector {
     border: 1px solid var(--vf-color-border);
     border-radius: var(--vf-radius-surface);
@@ -1663,11 +1795,230 @@
     .vf-docs-icon-explorer { padding: var(--vf-space-md); }
   }
   @media (forced-colors: active) {
-    .vf-docs-icon-grid [data-vf-button][aria-pressed="true"] {
+    .vf-docs-icon-grid [data-vf-docs-icon-card][aria-pressed="true"] {
       border-color: Highlight;
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
   }
 
+  /* Documentation-only playground layout. All overlay surfaces use public Web CSS. */
+  .vf-docs-overlay-controls {
+    min-inline-size: 0;
+  }
+
+  .vf-docs-overlay-stage {
+    align-items: center;
+    background: var(--vf-color-surface);
+    border: 1px dashed var(--vf-color-border-required);
+    border-radius: var(--vf-radius-surface);
+    color: var(--vf-color-text);
+    display: grid;
+    justify-items: center;
+    min-block-size: 15rem;
+    min-inline-size: 0;
+    padding: clamp(var(--vf-space-md), 4vw, var(--vf-space-2xl));
+  }
+
+  .vf-docs-overlay-stage > [data-vf-flow] {
+    max-inline-size: 100%;
+    text-align: center;
+  }
+
+  .vf-docs-overlay-stage [data-vf-docs-overlay-status]:empty {
+    display: none;
+  }
+
+  .vf-docs-overlay-stage [data-vf-docs-overlay-status] {
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-font-size-sm);
+  }
+
+  /* Documentation stage only: preserve usable control room at enlarged text. */
+  @media (max-width: 34rem) {
+    .vf-docs-motion-stage {
+      padding: var(--vf-space-sm);
+    }
+  }
+
+
+}
+
+/* Header evidence is metadata, not another article section. Keep the closed
+   disclosure compact; the existing token-backed evidence panel owns its contents. */
+@layer vfdocs {
+  .vf-docs-component-header > .vf-docs-reference-details {
+    border-block-start: 0;
+    margin-block: var(--vf-space-sm) var(--vf-space-md);
+    padding-block-start: 0;
+    min-inline-size: 0;
+  }
+  .vf-docs-component-header > .vf-docs-reference-details > summary {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The documentation workbench owns panel geometry only; product controls,
+   typography, choice states, focus and code presentation use public CSS. */
+@layer vfdocs {
+  .vf-docs-playground {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-surface);
+    background: var(--vf-color-surface);
+    container-type: inline-size;
+  }
+  .vf-docs-playground-workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vf-docs-component-playground-preview {
+    background: var(--vf-color-surface-subtle);
+    border-radius: var(--vf-radius-surface) var(--vf-radius-surface) 0 0;
+    min-inline-size: 0;
+    min-block-size: 9rem;
+    padding: var(--vf-space-md);
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+  .vf-docs-playground-canvas {
+    flex: 1;
+    min-block-size: 5rem;
+    min-inline-size: 0;
+    padding: var(--vf-space-sm);
+  }
+  .vf-docs-playground-canvas > * { max-inline-size: 100%; min-inline-size: 0; }
+  .vf-docs-playground-configuration {
+    border-block-start: 1px solid var(--vf-color-border);
+    padding: var(--vf-space-lg);
+    min-inline-size: 0;
+  }
+  .vf-docs-playground-field { min-inline-size: 0; }
+  .vf-docs-playground-field :is([data-vf-input], [data-vf-native-select]) {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  .vf-docs-playground-options {
+    border: 0;
+    border-block-start: 1px solid var(--vf-color-border);
+    margin: 0;
+    padding: var(--vf-space-sm) 0 0;
+    min-inline-size: 0;
+  }
+  .vf-docs-playground-options > legend { padding-inline-end: var(--vf-space-xs); }
+  .vf-docs-playground-source {
+    border-block-start: 1px solid var(--vf-color-border);
+    padding: var(--vf-space-md);
+    min-inline-size: 0;
+  }
+  .vf-docs-playground-source [role='region'] { min-inline-size: 0; max-inline-size: 100%; }
+  .vf-docs-playground-source pre[data-vf-code-block] {
+    margin: 0;
+    max-block-size: 22rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+  .vf-docs-playground-feedback:empty {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  @container (min-width: 58rem) {
+    .vf-docs-playground-workbench {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+    .vf-docs-component-playground-preview {
+      border-radius: var(--vf-radius-surface) 0 0 0;
+    }
+    .vf-docs-playground-configuration {
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--vf-color-border);
+    }
+    [dir='rtl'] .vf-docs-component-playground-preview {
+      border-radius: 0 var(--vf-radius-surface) 0 0;
+    }
+  }
+  @container (max-width: 24rem) {
+    .vf-docs-playground-configuration, .vf-docs-playground-source { padding: var(--vf-space-sm); }
+  }
+  @media (forced-colors: active) {
+    .vf-docs-playground, .vf-docs-playground-configuration,
+    .vf-docs-playground-options, .vf-docs-playground-source { border-color: CanvasText; }
+  }
+}
+
+.vf-docs-slider-preview {
+  inline-size: 100%;
+  max-inline-size: 24rem;
+  min-inline-size: 0;
+}
+
+
+/* Component Studio pilot: only workspace geometry, no duplicate public control skins. */
+@layer vfdocs {
+  .vf-docs-studio-toolbar {
+    min-inline-size: 0;
+    padding: var(--vf-space-md);
+    border-block-end: 1px solid var(--vf-color-border);
+  }
+  [data-vf-docs-component-studio] .vf-docs-component-playground-preview { border-radius: 0; }
+  .vf-docs-studio-viewport {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    margin-inline: auto;
+    padding: var(--vf-space-sm);
+    background: var(--vf-color-surface);
+    color: var(--vf-color-text);
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-surface);
+  }
+  .vf-docs-studio-inspector { min-inline-size: 0; max-inline-size: 100%; }
+  .vf-docs-studio-tabs { flex-wrap: wrap; }
+  .vf-docs-studio-tabs > * { min-inline-size: 0; overflow-wrap: anywhere; }
+  .vf-docs-studio-inspector [data-vf-tabs-panel] { min-inline-size: 0; padding-block: var(--vf-space-sm); }
+  .vf-docs-studio-events {
+    min-inline-size: 0;
+    padding: var(--vf-space-md);
+    border-block-start: 1px solid var(--vf-color-border);
+    overflow-wrap: anywhere;
+  }
+  .vf-docs-studio-events > summary { cursor: pointer; }
+  .vf-docs-studio-events[open] > summary { margin-block-end: var(--vf-space-sm); }
+  @container (min-width: 58rem) {
+    [data-vf-docs-component-studio] .vf-docs-playground-workbench { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    [data-vf-docs-component-studio] .vf-docs-component-playground-preview { border-radius: 0; }
+  }
+}
+
+@layer vfdocs {
+  .vf-docs-studio-tabs > * { font-size: var(--vf-font-size-body-sm, 0.875rem); }
+  .vf-docs-studio-inspector .vf-docs-playground-options { border-block-start: 0; }
+  .vf-docs-studio-inspector .vf-docs-playground-options > legend { font-weight: 600; }
+  .vf-docs-studio-viewport { min-block-size: 8rem; display: grid; align-items: center; }
+  .vf-docs-studio-events [data-vf-button] { align-self: flex-start; }
+}
+
+@layer vfdocs {
+  /* Reusable large-composition Studio presentation: preview first, inspector below.
+     The standard controls, code, themes and event log are shared. */
+  [data-vf-docs-component-studio][data-vf-docs-playground-canvas-size="wide"] .vf-docs-playground-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-vf-docs-playground-canvas-size="wide"] .vf-docs-playground-configuration {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--vf-color-border);
+  }
+  [data-vf-docs-playground-canvas-size="wide"] :is(.vf-docs-playground-canvas,.vf-docs-studio-viewport,.vf-docs-component-playground-preview) {
+    padding-inline: 0;
+  }
+  [data-vf-docs-playground-canvas-size="wide"] .vf-docs-playground-source pre {
+    max-block-size: 26rem;
+    overflow: auto;
+  }
 }

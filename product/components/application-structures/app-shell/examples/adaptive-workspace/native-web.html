@@ -1,0 +1,341 @@
+<style>
+/* Local composition policy, not a new AppShell component contract. */
+[data-adaptive-shell] {
+  --vf-app-shell-gap: var(--vf-space-md);
+  --vf-app-shell-gutter: var(--vf-space-md);
+  --vf-app-shell-block-padding: var(--vf-space-md);
+  --vf-app-shell-navigation-inline-size: 14rem;
+  font-family: var(--vf-font-family-sans);
+  line-height: var(--vf-line-height-normal);
+  min-block-size: 20rem;
+  max-inline-size: 100%;
+  border: 1px solid var(--vf-color-border);
+  border-radius: var(--vf-control-radius);
+}
+[data-adaptive-shell][data-adaptive-mode] {
+  block-size: max(22rem, min(38rem, 75dvh));
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+[data-adaptive-shell] [data-adaptive-header],
+[data-adaptive-shell] [data-adaptive-footer] {
+  min-inline-size: 0;
+  background: var(--vf-color-surface);
+}
+[data-adaptive-shell] [data-adaptive-header] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vf-space-sm);
+  padding: var(--vf-space-sm) var(--vf-space-md);
+}
+[data-adaptive-shell] [data-adaptive-header-copy] {
+  display: grid;
+  gap: var(--vf-space-2xs);
+  min-inline-size: 0;
+}
+[data-adaptive-shell] [data-adaptive-caption],
+[data-adaptive-shell] [data-adaptive-focus-label],
+[data-adaptive-shell] [data-adaptive-status] {
+  color: var(--vf-color-text-muted);
+  font-size: var(--vf-font-size-sm);
+  overflow-wrap: anywhere;
+}
+[data-adaptive-shell] [data-adaptive-body] { min-block-size: 0; }
+[data-adaptive-shell][data-adaptive-mode] [data-adaptive-body] {
+  overflow: auto;
+  overscroll-behavior: contain;
+  grid-template-columns: minmax(0, var(--vf-app-shell-navigation-inline-size)) minmax(0, 1fr);
+}
+[data-adaptive-shell][data-adaptive-mode="compact"] {
+  --vf-app-shell-navigation-inline-size: 4rem;
+}
+[data-adaptive-shell][data-adaptive-mode="mobile"] [data-adaptive-body] {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-adaptive-shell] [data-adaptive-footer] {
+  border-block-start: 1px solid var(--vf-color-border);
+}
+[data-adaptive-shell] [data-adaptive-status] {
+  margin: 0;
+  padding: var(--vf-space-xs) var(--vf-space-md);
+}
+[data-adaptive-shell] [data-adaptive-panel] { min-inline-size: 0; overflow-wrap: anywhere; }
+[data-adaptive-shell] [data-adaptive-panel] :where(h1, h2) { margin-block-start: 0; }
+[data-adaptive-shell] [data-adaptive-panel] :where(input) { max-inline-size: 100%; }
+[data-adaptive-shell] [data-adaptive-draft] {
+  display: grid;
+  gap: var(--vf-space-xs);
+  max-inline-size: 28rem;
+}
+[data-adaptive-shell] [hidden] { display: none !important; }
+[data-adaptive-shell] [data-adaptive-activity] {
+  display: grid;
+  gap: var(--vf-space-xs);
+  list-style: none;
+  padding: 0;
+  margin: var(--vf-space-sm) 0;
+}
+[data-adaptive-shell] [data-adaptive-activity] > li {
+  margin: 0;
+  padding: var(--vf-space-sm) 0;
+  border-block-end: 1px solid var(--vf-color-border);
+}
+
+/* When enlarged text or a short viewport leaves too little room for the
+   workspace, let the document scroll instead of trapping content between chrome. */
+[data-adaptive-shell][data-adaptive-reflow] {
+  block-size: auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+[data-adaptive-shell][data-adaptive-reflow] [data-adaptive-body] {
+  overflow: visible;
+  overscroll-behavior: auto;
+}
+/* At extremely narrow logical widths, the same primary destinations become
+   a readable, single-column footer list rather than splitting long labels. */
+[data-adaptive-shell][data-adaptive-reflow="narrow"] [data-adaptive-bottom] [data-vf-side-nav-list] {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-adaptive-shell][data-adaptive-reflow="narrow"] [data-adaptive-bottom] [data-vf-side-nav-link] {
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: start;
+}
+[data-adaptive-shell][data-adaptive-reflow="narrow"] [data-adaptive-bottom] [data-vf-side-nav-label] {
+  flex: 1;
+  min-inline-size: 0;
+}
+</style>
+<div id="adaptive-workspace" data-vf-app-shell data-adaptive-shell>
+  <header data-vf-app-shell-header data-adaptive-header>
+    <div data-adaptive-header-copy>
+      <strong>Workspace</strong>
+      <span data-adaptive-caption>Current: Overview</span>
+      <span data-adaptive-focus-label hidden></span>
+    </div>
+    <button type="button" data-vf-button data-vf-variant="secondary" data-adaptive-more aria-controls="adaptive-workspace-drawer" aria-expanded="false" hidden>All destinations</button>
+  </header>
+  <div data-vf-app-shell-body data-adaptive-body>
+    <aside data-vf-app-shell-navigation data-adaptive-rail>
+      <nav data-vf-side-nav aria-label="Workspace destinations" data-adaptive-nav>
+        <ul data-vf-side-nav-list>
+          <li data-vf-side-nav-item>
+            <a data-vf-side-nav-link data-adaptive-destination="home" href="#adaptive-workspace-home" title="Overview" aria-current="page">
+              <span data-vf-side-nav-leading aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg></span>
+              <span data-vf-side-nav-label>Overview</span>
+            </a>
+          </li>
+          <li data-vf-side-nav-item>
+            <a data-vf-side-nav-link data-adaptive-destination="projects" href="#adaptive-workspace-projects" title="Projects">
+              <span data-vf-side-nav-leading aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7V5h6l2 3h10v11H3z"/></svg></span>
+              <span data-vf-side-nav-label>Projects</span>
+            </a>
+          </li>
+          <li data-vf-side-nav-item>
+            <a data-vf-side-nav-link data-adaptive-destination="inbox" href="#adaptive-workspace-inbox" title="Inbox">
+              <span data-vf-side-nav-leading aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg></span>
+              <span data-vf-side-nav-label>Inbox</span>
+            </a>
+          </li>
+          <li data-vf-side-nav-item data-adaptive-secondary>
+            <a data-vf-side-nav-link data-adaptive-destination="reports" href="#adaptive-workspace-reports" title="Reports">
+              <span data-vf-side-nav-leading aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20V10h4v10 M10 20V4h4v16 M16 20v-7h4v7"/></svg></span>
+              <span data-vf-side-nav-label>Reports</span>
+            </a>
+          </li>
+          <li data-vf-side-nav-item data-adaptive-secondary>
+            <a data-vf-side-nav-link data-adaptive-destination="settings" href="#adaptive-workspace-settings" title="Settings">
+              <span data-vf-side-nav-leading aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M18.4 5.6l-2.1 2.1 M7.7 16.3l-2.1 2.1 M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8"/></svg></span>
+              <span data-vf-side-nav-label>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+    <main data-vf-app-shell-main>
+      <section data-adaptive-panel="home">
+        <h2 id="adaptive-workspace-home" tabindex="-1">Overview</h2>
+        <p>Keep an unfinished note while resizing.</p>
+        <div data-adaptive-draft><label for="adaptive-workspace-note">Draft note</label><input data-vf-input id="adaptive-workspace-note" /></div>
+        <h3>Workspace activity</h3>
+        <ul data-adaptive-activity>
+          <li>Review workspace overview</li>
+          <li>Check project assignments</li>
+          <li>Review team updates</li>
+          <li>Review incoming messages</li>
+          <li>Plan the next milestone</li>
+          <li>Confirm report access</li>
+          <li>Check workspace preferences</li>
+          <li>Record a follow-up note</li>
+          <li>Review upcoming work</li>
+          <li>Organize completed tasks</li>
+        </ul>
+      </section>
+      <section data-adaptive-panel="projects">
+        <h2 id="adaptive-workspace-projects" tabindex="-1">Projects</h2>
+        <p>Organize work that belongs to this workspace.</p>
+      </section>
+      <section data-adaptive-panel="inbox">
+        <h2 id="adaptive-workspace-inbox" tabindex="-1">Inbox</h2>
+        <p>Review messages and updates.</p>
+      </section>
+      <section data-adaptive-panel="reports">
+        <h2 id="adaptive-workspace-reports" tabindex="-1">Reports</h2>
+        <p>Open reports through All destinations when space is constrained.</p>
+      </section>
+      <section data-adaptive-panel="settings">
+        <h2 id="adaptive-workspace-settings" tabindex="-1">Settings</h2>
+        <p>Adjust workspace preferences.</p>
+      </section>
+    </main>
+  </div>
+  <footer data-vf-app-shell-footer data-adaptive-footer>
+    <p data-adaptive-status>Workspace status · Drafts remain in this example.</p>
+    <div data-adaptive-bottom></div>
+  </footer>
+  <dialog id="adaptive-workspace-drawer" data-vf-dialog-root data-vf-drawer-root data-vf-placement="start" aria-labelledby="adaptive-workspace-drawer-title">
+    <h2 id="adaptive-workspace-drawer-title" data-vf-dialog-title>All workspace destinations</h2>
+    <div data-vf-dialog-body data-adaptive-drawer-body></div>
+    <form method="dialog"><button type="submit" data-vf-dialog-close data-vf-button>Close navigation</button></form>
+  </dialog>
+</div>
+<script type="module">
+  // One authored list is the source; the modal copy is unreachable when closed.
+  const root = document.getElementById('adaptive-workspace');
+  const nav = root.querySelector('[data-adaptive-nav]');
+  const rail = root.querySelector('[data-adaptive-rail]');
+  const bottom = root.querySelector('[data-adaptive-bottom]');
+  const more = root.querySelector('[data-adaptive-more]');
+  const drawer = root.querySelector('dialog');
+  const focusLabel = root.querySelector('[data-adaptive-focus-label]');
+  const caption = root.querySelector('[data-adaptive-caption]');
+  const panels = [...root.querySelectorAll('[data-adaptive-panel]')];
+  const drawerNav = nav.cloneNode(true);
+  drawerNav.removeAttribute('data-adaptive-nav');
+  drawerNav.setAttribute('aria-label', 'All workspace destinations');
+  root.querySelector('[data-adaptive-drawer-body]').append(drawerNav);
+  let current = 'home';
+  let mode = '';
+  let afterClose = null;
+
+  const links = surface => [...surface.querySelectorAll('[data-adaptive-destination]')];
+  const linkFor = (surface, id) => links(surface).find(link => link.dataset.adaptiveDestination === id);
+  const labelFor = id => linkFor(nav, id)?.querySelector('[data-vf-side-nav-label]').textContent ?? '';
+  const routeFromHash = () => panels.find(panel => '#' + panel.querySelector('h2').id === location.hash)?.dataset.adaptivePanel;
+  const focusPanel = () => panels.find(panel => panel.dataset.adaptivePanel === current)?.querySelector('h2').focus();
+  function select(id, focus = false) {
+    if (!panels.some(panel => panel.dataset.adaptivePanel === id)) return;
+    current = id;
+    for (const panel of panels) panel.hidden = panel.dataset.adaptivePanel !== current;
+    for (const link of [...links(nav), ...links(drawerNav)]) {
+      if (link.dataset.adaptiveDestination === current) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    caption.textContent = 'Current: ' + labelFor(current);
+    if (focus) focusPanel();
+  }
+  function recover(id) {
+    const link = linkFor(nav, id);
+    if (link && !link.closest('[hidden]')) link.focus({ preventScroll: true });
+    else if (!more.hidden) more.focus({ preventScroll: true });
+    else focusPanel();
+  }
+  function syncSize() {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const width = root.clientWidth;
+    const next = width < 38 * rem ? 'mobile' : width < 56 * rem ? 'compact' : 'expanded';
+    const reflow = width < 14 * rem ? 'narrow' : window.innerHeight < 26 * rem ? 'short' : '';
+    if (reflow) root.dataset.adaptiveReflow = reflow;
+    else root.removeAttribute('data-adaptive-reflow');
+    if (next === mode) return;
+    const active = document.activeElement;
+    const fromDrawer = drawer.open;
+    const destination = active?.closest('[data-adaptive-destination]')?.dataset.adaptiveDestination;
+    const needsRecovery = Boolean(destination || active === more || fromDrawer);
+    mode = next;
+    root.dataset.adaptiveMode = mode;
+    const mobile = mode === 'mobile';
+    rail.hidden = mobile;
+    more.hidden = !mobile;
+    if (mobile) bottom.append(nav);
+    else rail.append(nav);
+    if (mobile) nav.setAttribute('data-vf-layout', 'bottom');
+    else nav.removeAttribute('data-vf-layout');
+    if (mode === 'compact') nav.setAttribute('data-vf-collapsed', 'true');
+    else nav.removeAttribute('data-vf-collapsed');
+    for (const item of nav.querySelectorAll('[data-adaptive-secondary]')) item.hidden = mobile;
+    focusLabel.hidden = true;
+    if (fromDrawer && !mobile) {
+      afterClose = () => recover(destination || current);
+      drawer.close();
+    } else if (needsRecovery && !fromDrawer) recover(destination || current);
+  }
+  function navigate(event) {
+    const link = event.target.closest('[data-adaptive-destination]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState({}, '', link.href);
+    select(link.dataset.adaptiveDestination);
+    if (drawer.open) {
+      afterClose = focusPanel;
+      drawer.close();
+    } else focusPanel();
+  }
+  root.addEventListener('click', navigate);
+  nav.addEventListener('focusin', event => {
+    const id = event.target.closest('[data-adaptive-destination]')?.dataset.adaptiveDestination;
+    if (mode === 'compact' && id) {
+      focusLabel.hidden = false;
+      focusLabel.textContent = 'Navigation: ' + labelFor(id);
+    }
+  });
+  nav.addEventListener('focusout', event => {
+    if (!nav.contains(event.relatedTarget)) focusLabel.hidden = true;
+  });
+  more.addEventListener('click', () => {
+    more.setAttribute('aria-expanded', 'true');
+    drawer.showModal();
+    linkFor(drawerNav, current)?.focus();
+  });
+  drawer.addEventListener('close', () => {
+    more.setAttribute('aria-expanded', 'false');
+    const restore = afterClose;
+    afterClose = null;
+    if (restore) restore();
+    else if (!more.hidden) more.focus();
+  });
+  const readRoute = () => {
+    const id = routeFromHash();
+    if (id && id !== current) {
+      select(id);
+      if (drawer.open) {
+        afterClose = focusPanel;
+        drawer.close();
+      } else focusPanel();
+    }
+  };
+  window.addEventListener('popstate', readRoute);
+  window.addEventListener('hashchange', readRoute);
+  select(routeFromHash() ?? 'home');
+  syncSize();
+  // Coalesce layout mutations outside ResizeObserver delivery.
+  let frame = 0;
+  const scheduleSize = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      syncSize();
+    });
+  };
+  const observer = new ResizeObserver(scheduleSize);
+  observer.observe(root);
+  window.addEventListener('resize', scheduleSize);
+  window.addEventListener('pagehide', event => {
+    if (!event.persisted) {
+      observer.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener('resize', scheduleSize);
+    }
+  });
+</script>

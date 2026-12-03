@@ -20,17 +20,29 @@ function emitGithubOutputs(plan, outputPath) {
   const browserMatrix = plan.browserScopes.map((scope) => ({
     port: scope.port,
     components: scope.components.join(','),
+    files: plan.browserSpecFiles?.[scope.port] ?? null,
   }));
   const lines = [
+    `tooling_test_files=${JSON.stringify(plan.toolingTestFiles)}`,
+    `tooling_lint_required=${plan.selectors.toolingLintRequired}`,
+    `standalone_docs_tooling_lint_required=${plan.selectors.standaloneDocsToolingLintRequired}`,
+    `config_formatting_required=${plan.selectors.configFormattingRequired}`,
+    `compatibility_required=${plan.selectors.compatibilityRequired}`,
     `components_required=${plan.selectors.componentsRequired}`,
+    `component_lint_only=${plan.selectors.componentLintOnly}`,
+    `ssr_only_packages=${JSON.stringify(plan.ssrOnlyPackages)}`,
     `package_artifacts_required=${plan.selectors.packageArtifactsRequired}`,
     `package_artifact_packages=${plan.packageArtifactPackages.join(',')}`,
     `browser_required=${plan.selectors.browserRequired}`,
     `browser_ports=${JSON.stringify(plan.browserPorts)}`,
     `browser_scopes=${JSON.stringify(browserMatrix)}`,
     `docs_required=${plan.selectors.docsRequired}`,
+    `docs_browser_required=${plan.selectors.docsBrowserRequired}`,
+    `docs_browser_files=${JSON.stringify(plan.docsBrowserFiles)}`,
+    `docs_deploy_required=${plan.selectors.docsDeployRequired}`,
     `release_required=${plan.selectors.releaseRequired}`,
     `repository_wide=${plan.repositoryWide}`,
+    `composite_formatting_required=${plan.selectors.compositeFormattingRequired}`,
   ];
   appendFileSync(outputPath, `${lines.join('\n')}\n`);
 }
@@ -39,6 +51,8 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const mode = arg('--mode') ?? 'local';
   if (!modes.has(mode)) throw new Error(`Unsupported --mode ${mode}`);
   const filesArg = arg('--files');
+  const forceBroad = hasArg('--force-broad');
+  if (forceBroad && mode !== 'main') throw new Error('--force-broad is reserved for main baseline recovery');
   let paths;
   if (filesArg !== undefined) {
     paths = filesArg.split(',').map((value) => value.trim()).filter(Boolean);
@@ -50,7 +64,9 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     paths = changedPathsFromGit(arg('--base'), arg('--head'));
   }
 
-  const plan = createSemanticImpact(paths, { mode });
+  const plan = createSemanticImpact(paths, { mode, forceBroad });
+  plan.baseRevision = forceBroad ? null : arg('--base') ?? null;
+  plan.headRevision = arg('--head') ?? null;
   const serialized = `${JSON.stringify(plan, null, 2)}\n`;
   const output = arg('--output');
   if (output) writeFileSync(output, serialized);

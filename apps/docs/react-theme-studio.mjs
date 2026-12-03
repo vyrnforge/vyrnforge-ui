@@ -1,92 +1,37 @@
-import { createElement as h, useState } from 'react';
-import { ThemeScope } from '@vyrnforge/react';
-import { createTheme } from '@vyrnforge/web/theme';
-import { Button } from '@vyrnforge/react/button';
+import { createElement as h, useId, useState } from 'react';
+import { Radio } from '@vyrnforge/react/radio';
+import { Alert } from '@vyrnforge/react/alert';
+import { Progress } from '@vyrnforge/react/progress';
+import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
+import { ThemeScope, tokens } from '@vyrnforge/react';
+import { Input } from '@vyrnforge/react/input';
+import { Select } from '@vyrnforge/react/select';
+import { Autocomplete } from '@vyrnforge/react/combobox';
+import { NativeSelect } from '@vyrnforge/react/native-select';
+import { Textarea } from '@vyrnforge/react/textarea';
+import { Loading, LoadingIndicator } from '@vyrnforge/react/loading';
+import { previewCss } from './react-theme-authoring.mjs';
+import { Flow } from '@vyrnforge/react/layout';
+import { NumberField } from '@vyrnforge/react/number-field';
+import { TextField } from '@vyrnforge/react/text-field';
+import { SideNav, SideNavList, SideNavItem, SideNavLink } from '@vyrnforge/react/side-nav';
+import { Skeleton } from '@vyrnforge/react/skeleton';
+import { Button, Fab } from '@vyrnforge/react/button';
+import { Icon } from '@vyrnforge/react/icon';
+import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
+import { homeIcon } from '@vyrnforge/icons/home';
+import { folderIcon } from '@vyrnforge/icons/folder';
+import { settingsIcon } from '@vyrnforge/icons/settings';
 import { ColorPickerRoot, ColorPickerInput, ColorPickerTextInput, ColorPickerSwatch } from '@vyrnforge/react/color-picker';
 import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/segmented-control';
-import { Input } from '@vyrnforge/react/input';
 import { Checkbox } from '@vyrnforge/react/checkbox';
+import { Rating } from '@vyrnforge/react/rating';
 import { Slider } from '@vyrnforge/react/slider';
-import { Flow } from '@vyrnforge/react/layout';
+import { Switch } from '@vyrnforge/react/switch';
+import { checkIcon } from '@vyrnforge/icons/check';
+import { closeIcon } from '@vyrnforge/icons/close';
 import { Text } from '@vyrnforge/react/text';
 
-// Documentation presets: palette shades are authoring inputs, never public UI tokens.
-export const presets = [
-  { id: 'blue', label: 'Blue', shades: {
-    50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
-    400: '#60a5fa', 500: '#3b82f6', 600: '#245edb', 700: '#1c4fb8',
-    800: '#173f8f', 900: '#0b1f4d', 950: '#07142e',
-  } },
-  { id: 'teal', label: 'Teal', shades: {
-    50: '#f0fdfa', 100: '#ccfbf1', 200: '#99f6e4', 300: '#5eead4',
-    400: '#2dd4bf', 500: '#14b8a6', 600: '#0f766e', 700: '#115e59',
-    800: '#134e4a', 900: '#083c38', 950: '#042f2e',
-  } },
-  { id: 'violet', label: 'Violet', shades: {
-    50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd',
-    400: '#a78bfa', 500: '#8b5cf6', 600: '#6d28d9', 700: '#5b21b6',
-    800: '#4c1d95', 900: '#2e1065', 950: '#1e0c43',
-  } },
-  { id: 'rose', label: 'Rose', shades: {
-    50: '#fff1f2', 100: '#ffe4e6', 200: '#fecdd3', 300: '#fda4af',
-    400: '#fb7185', 500: '#f43f5e', 600: '#be123c', 700: '#9f1239',
-    800: '#881337', 900: '#4c0519', 950: '#2b0310',
-  } },
-  { id: 'amber', label: 'Amber', shades: {
-    50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 300: '#fcd34d',
-    400: '#fbbf24', 500: '#f59e0b', 600: '#b45309', 700: '#92400e',
-    800: '#78350f', 900: '#451a03', 950: '#301202',
-  } },
-];
-
-function luminance(hex) {
-  const rgb = [1, 3, 5].map((at) => {
-    const x = parseInt(hex.slice(at, at + 2), 16) / 255;
-    return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-  });
-  return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
-}
-export function contrast(a, b) {
-  const x = luminance(a), y = luminance(b);
-  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-}
-function readableOn(background) {
-  return contrast('#ffffff', background) >= contrast('#0b1220', background)
-    ? '#ffffff' : '#0b1220';
-}
-export function buildTheme({ palette, shades, shade, appearance, roleEdits, radius }) {
-  const levels = Object.keys(shades);
-  const at = levels.indexOf(shade);
-  const direction = appearance === 'light' ? 1 : -1;
-  const directionFits = at + 2 * direction >= 0 && at + 2 * direction < levels.length;
-  const offset = directionFits ? direction : -direction;
-  const hover = levels[at + offset];
-  const pressed = levels[at + 2 * offset];
-  const base = {
-    'accent-background': '{brand.' + shade + '}',
-    'accent-background-hover': '{brand.' + hover + '}',
-    'accent-background-pressed': '{brand.' + pressed + '}',
-    'accent-foreground': readableOn(shades[shade]),
-    'accent-subtle': '{brand.' + (appearance === 'light' ? '50' : '900') + '}',
-    'accent-subtle-hover': '{brand.' + (appearance === 'light' ? '100' : '800') + '}',
-    'focus-ring': '{brand.' + (appearance === 'light' ? '600' : '300') + '}',
-  };
-  const edits = Object.fromEntries(
-    Object.entries(roleEdits).filter(([name]) => name.startsWith(appearance + ':'))
-      .map(([name, value]) => [name.slice(appearance.length + 1), value]),
-  );
-  const options = {
-    name: palette + '-' + appearance + '-studio',
-    appearance,
-    palette: { brand: shades },
-    colors: { ...base, ...edits },
-    tokens: {
-      '--vf-radius-surface': radius + 'px',
-      '--vf-control-radius': Math.max(0, radius - 4) + 'px',
-    },
-  };
-  return { options, theme: createTheme(options) };
-}
 export function Segment({ label, value, onChange, items, testId }) {
   return h(SegmentedControlRoot, { 'aria-label': label, value, onValueChange: onChange,
     'data-vf-docs-studio-segment': testId },
@@ -99,29 +44,36 @@ export function Picker({ value, onValueChange, label, testId }) {
     h(ColorPickerTextInput, { 'aria-label': label, spellCheck: false }),
     h(ColorPickerSwatch, null));
 }
-export function PreviewScene({ theme, view }) {
+export function PreviewScene({ theme, view, component = 'Button', direction = 'ltr', density = 'comfortable', viewport = 'auto' }) {
   const [feedback, setFeedback] = useState('');
   const [email, setEmail] = useState('hello@example.com');
   const [optedIn, setOptedIn] = useState(true);
   const [amount, setAmount] = useState(72);
-  return h(ThemeScope, { as: 'section', theme: theme.appearance, style: theme.variables,
+  const radioGroup = useId();
+  const [selectedArea, setSelectedArea] = useState('Overview');
+  const [delivery, setDelivery] = useState('email');
+  return h(DraftPreviewScope, { as: 'section', theme, style: viewport === 'mobile' ? { maxInlineSize: '320px', inlineSize: '100%', justifySelf: 'center' } : undefined,
+    dir: direction, 'data-vf-density': density,
     className: 'vf-docs-studio-scene', 'aria-label': theme.appearance + ' theme preview',
     'data-vf-docs-theme-preview': theme.appearance },
     h('div', { className: 'vf-docs-studio-scene-header' },
       h('span', { className: 'vf-docs-studio-scene-mark', 'aria-hidden': 'true' }, 'V'),
-      h('strong', null, 'VyrnForge'),
-      h('span', { className: 'vf-docs-studio-scene-meta' }, theme.appearance + ' appearance')),
-    view === 'dashboard'
+      h(Text, { as: 'strong', variant: 'label-md' }, 'VyrnForge'),
+      h(Text, { as: 'span', className: 'vf-docs-studio-scene-meta' }, theme.appearance + ' appearance')),
+    ['colors','typography','spacing','sizing','shape','elevation','motion','components'].includes(view)
+      ? h(ContextPreview, { view, component })
+      : view === 'dashboard'
       ? h('div', { className: 'vf-docs-studio-scene-body' },
-          h(Text, { as: 'p', variant: 'body-sm', tone: 'secondary' }, 'Overview / This month'),
-          h(Text, { as: 'h3', variant: 'heading-md' }, 'Design with confidence'),
+          h(WorkspaceNavigation, { selected: selectedArea, onSelect: setSelectedArea, destination: radioGroup + '-workspace' }),
+          h(Text, { as: 'p', variant: 'body-sm', tone: 'secondary' }, selectedArea + ' / This month'),
+          h(Text, { as: 'h3', variant: 'heading-md', id: radioGroup + '-workspace' }, 'Design with confidence'),
           h(Text, { as: 'p', tone: 'secondary' },
             'The same tokens style actions, surfaces, text and focus states.'),
           h('div', { className: 'vf-docs-studio-stats' },
             h('div', { className: 'vf-docs-studio-stat' },
               h(Text, { as: 'span', variant: 'body-sm', tone: 'secondary' }, 'Projects'),
               h(Text, { as: 'strong', variant: 'heading-md' }, '24'),
-              h('span', { className: 'vf-docs-studio-stat-accent' }, '+12.8% this month')),
+              h(Text, { as: 'span', className: 'vf-docs-studio-stat-accent' }, '+12.8% this month')),
             h('div', { className: 'vf-docs-studio-stat' },
               h(Text, { as: 'span', variant: 'body-sm', tone: 'secondary' }, 'Completed'),
               h(Text, { as: 'strong', variant: 'heading-md' }, '86%'),
@@ -133,163 +85,209 @@ export function PreviewScene({ theme, view }) {
               onClick: () => setFeedback('Secondary preview action activated') }, 'Secondary action'),
             h(Button, { type: 'button', variant: 'ghost',
               onClick: () => setFeedback('Ghost preview action activated') }, 'More')))
+      : view === 'feedback' ? h('div', { className: 'vf-docs-studio-scene-body' },
+          h(Text, { as: 'h3', variant: 'heading-md' }, 'Activity and status'),
+          h(Alert, { severity: 'success', heading: 'Changes saved' }, 'Your workspace is up to date.'),
+          h(Alert, { severity: 'error', heading: 'Could not save' }, 'Check your connection and try again.'),
+          h(Progress, { 'aria-label': 'Upload progress', value: amount, max: 100 }),
+          h(Skeleton, { 'aria-hidden': true, style: { blockSize: '1rem', inlineSize: '60%' } }),
+          h(TooltipRoot, { placement: 'bottom' }, h(TooltipTrigger, null, h(Button, { type: 'button', variant: 'secondary' }, 'More information')), h(TooltipContent, null, 'A themed overlay.')),
+          h(Button, { type: 'button', disabled: true }, 'Unavailable action'))
       : h('div', { className: 'vf-docs-studio-scene-body' },
           h(Text, { as: 'h3', variant: 'heading-md' }, 'Account preferences'),
           h(Text, { as: 'p', tone: 'secondary' },
             'A real input, checkbox and slider in the current theme.'),
-          h('label', { className: 'vf-docs-studio-field' },
-            h('span', null, 'Contact email'),
-            h(Input, { type: 'email', value: email, onChange: (e) => setEmail(e.target.value) })),
+          h(Rating, { defaultValue: 3.5, precision: 0.5, 'aria-label': 'Product rating' }),
+          h(TextField, { label: 'Contact email', type: 'email', value: email, onChange: e => setEmail(e.target.value), description: 'Used for notifications', fullWidth: true }),
+          h(NumberField, { label: 'Quantity', defaultValue: 2, min: 0, max: 100, stepControls: 'horizontal', incrementLabel: 'Increase quantity', decrementLabel: 'Decrease quantity', fullWidth: true }),
           h('label', { className: 'vf-docs-studio-check' },
             h(Checkbox, { checked: optedIn, onChange: (e) => setOptedIn(e.target.checked) }),
-            h('span', null, 'Send product updates')),
+            h(Text, { as: 'span' }, 'Send product updates')),
+          h('fieldset', null, h('legend', null, 'Delivery method'), ...['email','sms'].map(method => h('label', { key: method, className: 'vf-docs-studio-check' }, h(Radio, { name: radioGroup, value: method, checked: delivery === method, onChange: () => setDelivery(method) }), method === 'email' ? 'Email' : 'SMS'))),
           h('label', { className: 'vf-docs-studio-field' },
-            h('span', null, 'Preview amount: ' + amount + '%'),
+            h(Text, { as: 'span' }, 'Preview amount: ' + amount + '%'),
             h(Slider, { min: 0, max: 100, step: 1, value: amount,
               onChange: (e) => setAmount(Number(e.target.value)) })),
           h('div', { className: 'vf-docs-studio-inline-actions' },
             h(Button, { type: 'button', variant: 'primary',
               onClick: () => setFeedback('Preferences saved in preview') }, 'Save changes'),
             h(Button, { type: 'button', variant: 'secondary',
-              onClick: () => { setEmail('hello@example.com'); setOptedIn(true); setAmount(72);
+              onClick: () => { setEmail('hello@example.com'); setOptedIn(true); setAmount(72); setDelivery('email');
                 setFeedback('Preview fields reset'); } }, 'Reset fields'))),
-    h('p', { role: 'status', 'aria-live': 'polite',
+    h(Text, { as: 'p', role: 'status', 'aria-live': 'polite',
       'data-vf-docs-preview-feedback': '', className: 'vf-docs-studio-scene-status' }, feedback));
 }
 
-export function ThemeStudio({ links }) {
-  const [palette, setPalette] = useState('blue');
-  const [appearance, setAppearance] = useState('light');
-  const [shade, setShade] = useState('600');
-  const [customShades, setCustomShades] = useState({});
-  const [radius, setRadius] = useState(12);
-  const [compare, setCompare] = useState(false);
-  const [view, setView] = useState('dashboard');
-  const [notice, setNotice] = useState('');
-  const preset = presets.find((p) => p.id === palette) ?? presets[0];
-  const shades = { ...preset.shades, ...(customShades[palette] ?? {}) };
-  const { theme: current } = buildTheme({
-    palette, shades, shade, appearance, roleEdits: {}, radius,
-  });
-  const draft = encodeURIComponent(JSON.stringify({
-    palette, appearance, shade, radius, custom: customShades[palette] ?? {},
-  }));
-  const builderHref = links.builder + '?draft=' + draft;
-  const opposite = appearance === 'light' ? 'dark' : 'light';
-  const other = compare ? buildTheme({
-    palette, shades, shade: opposite === 'dark' ? '300' : '600',
-    appearance: opposite, roleEdits: {}, radius,
-  }).theme : null;
-  const foreground = current.variables['--vf-color-accent-foreground'];
-  const background = current.variables['--vf-color-accent-background'];
-  const ratio = contrast(foreground, background);
-  const reset = () => {
-    setPalette('blue'); setAppearance('light'); setShade('600');
-    setCustomShades({});
-    setRadius(12); setCompare(false); setView('dashboard');
-    setNotice('Theme Studio restored to its initial palette and tokens');
-  };
-  const setShadeValue = (value) => {
-    setCustomShades((all) => ({ ...all, [palette]: { ...(all[palette] ?? {}), [shade]: value } }));
-    setNotice('Palette shade ' + shade + ' updated to ' + value);
-  };
-  return h('article', { className: 'vf-docs-article vf-docs-theme-studio',
-    'data-vf-docs-react-color': '' },
-    h('header', { className: 'vf-docs-studio-heading' },
-      h(Text, { as: 'p', className: 'vf-docs-eyebrow' }, 'Customization / Interactive playground'),
-      h(Text, { as: 'h1', variant: 'heading-lg' }, 'Color'),
-      h(Text, { as: 'p', variant: 'body-lg' },
-        'Try color families, edit shades and compare real components. When you are ready to define semantic tokens or export a custom theme, continue into Theme Builder.'),
-      h('nav', { 'aria-label': 'Theme Studio sections', className: 'vf-docs-studio-jump' },
-        ...[['vf-studio-editor', 'Editor'], ['vf-studio-preview', 'Live preview'],
-          ].map(([target, name]) =>
-          h('a', { href: '#' + target, key: target }, name)))),
-    h('div', { className: 'vf-docs-studio-bar' },
-      h('div', { className: 'vf-docs-studio-bar-group' },
-        h('strong', null, 'Theme Studio'),
-        h('span', { className: 'vf-docs-studio-bar-description' }, 'Changes update the preview instantly')),
-      h(Button, { type: 'button', size: 'sm', variant: 'secondary',
-        onClick: reset, 'data-vf-docs-studio-reset': '' }, 'Reset all')),
-    h('div', { className: 'vf-docs-studio-workspace' },
-      h('section', { id: 'vf-studio-editor', className: 'vf-docs-studio-editor',
-        'aria-label': 'Theme editor' },
-        h('div', { className: 'vf-docs-studio-editor-group' },
-          h('h2', null, '01 / Palette'),
-          h('p', null, 'Select a starting family'),
-          h('div', { className: 'vf-docs-studio-families',
-            'data-vf-docs-color-picker': '', role: 'group', 'aria-label': 'Accent color recipes' },
-            ...presets.map((entry) => h(Button, { key: entry.id, type: 'button',
-              variant: 'ghost', className: 'vf-docs-studio-family',
-              'aria-pressed': palette === entry.id,
-              onClick: () => { setPalette(entry.id); setNotice(entry.label + ' family selected'); } },
-              h('span', { className: 'vf-docs-studio-family-dot',
-                style: { backgroundColor: entry.shades[600] }, 'aria-hidden': 'true' }),
-              entry.label))),
-          h('p', null, 'Choose a shade'),
-          h('div', { className: 'vf-docs-studio-shade-strip',
-            'data-vf-docs-color-shades': '', role: 'group', 'aria-label': 'Palette shades' },
-            ...Object.entries(shades).map(([level, value]) =>
-              h('button', { type: 'button', key: level, className: 'vf-docs-studio-shade',
-                style: { '--vf-docs-shade': value }, 'aria-pressed': level === shade,
-                'aria-label': 'Shade ' + level + ', ' + value,
-                onClick: () => { setShade(level); setNotice('Shade ' + level + ' selected'); } },
-                h('span', { className: 'vf-docs-studio-shade-chip', 'aria-hidden': 'true' }),
-                h('span', null, level)))),
-          h('label', { className: 'vf-docs-studio-field-label' }, 'Edit shade ' + shade),
-          h(Picker, { value: shades[shade], onValueChange: setShadeValue,
-            label: 'Selected shade hex', testId: 'shade' })),
-        h('div', { className: 'vf-docs-studio-editor-group' },
-          h('h2', null, '02 / Appearance'),
-          h(Segment, { label: 'Palette appearance', value: appearance,
-            testId: 'appearance', items: [['light', 'Light'], ['dark', 'Dark']],
-            onChange: (value) => { setAppearance(value); setShade(value === 'dark' ? '300' : '600');
-              setNotice(value + ' palette selected'); } }),
-          h('label', { className: 'vf-docs-studio-check' },
-            h(Checkbox, { checked: compare, onChange: (e) => setCompare(e.target.checked),
-              'data-vf-docs-studio-compare': '' }),
-            h('span', null, 'Compare light and dark')),
-          h('label', { htmlFor: 'vf-docs-studio-radius', className: 'vf-docs-studio-field-label' },
-            'Surface radius · ' + radius + 'px'),
-          h(Slider, { id: 'vf-docs-studio-radius', min: 0, max: 24, step: 2, value: radius,
-            onChange: (e) => setRadius(Number(e.target.value)),
-            'data-vf-docs-studio-radius': '' })),
-        h('p', { className: 'vf-docs-studio-announcement', role: 'status',
-          'aria-live': 'polite', 'data-vf-docs-studio-notice': '' }, notice)),
-      h('section', { id: 'vf-studio-preview', className: 'vf-docs-studio-preview',
-        'aria-label': 'Theme preview workspace' },
-        h('div', { className: 'vf-docs-studio-panel-head' },
-          h('div', null, h('h2', null, 'Live preview'),
-            h('p', null, 'These are real VyrnForge controls using the selected tokens')),
-          h(Segment, { label: 'Preview scene', value: view, onChange: setView,
-            testId: 'scene', items: [['dashboard', 'Dashboard'], ['form', 'Form']] })),
-        h('div', { className: 'vf-docs-studio-scene-grid',
-          'data-vf-docs-color-selected': palette, 'data-vf-docs-color-shade': shade,
-          'data-vf-docs-color-scheme': appearance,
-          'data-vf-docs-studio-comparing': compare ? 'true' : 'false' },
-          h(PreviewScene, { key: 'current', theme: current, view }),
-          other ? h(PreviewScene, { key: 'comparison', theme: other, view }) : null),
-        h('div', { className: 'vf-docs-studio-contrast',
-          'data-vf-docs-studio-contrast': '' },
-          h('span', { className: 'vf-docs-studio-contrast-dot',
-            style: { backgroundColor: background }, 'aria-hidden': 'true' }),
-          h('div', null,
-            h('strong', null, 'Accent contrast: ' + ratio.toFixed(2) + ':1'),
-            h('p', null, ratio >= 4.5
-              ? 'Passes the 4.5:1 contrast ratio for normal text'
-              : 'Below 4.5:1 for normal text; review these colors before use')),
-          h('span', { className: 'vf-docs-studio-contrast-state' },
-            ratio >= 4.5 ? 'AA ratio' : 'Review required')))),
-    h('section', { className: 'vf-docs-studio-next', 'aria-label': 'Continue theme creation' },
-      h('div', null,
-        h(Text, { as: 'h2', variant: 'heading-md' }, 'Ready to create your theme?'),
-        h(Text, { as: 'p' },
-          'Open Theme Builder to customize semantic roles, name light and dark themes, inspect overrides, and export reusable code. Your current palette is carried over.')),
-      h('a', { href: builderHref, className: 'vf-docs-studio-next-link',
-        'data-vf-docs-open-builder': '' }, 'Open Theme Builder')),
-    h('footer', { className: 'vf-docs-studio-footer' },
-      h('a', { href: links.tokens, 'data-vf-link': '' }, 'Design tokens'),
-      h('a', { href: links.themes, 'data-vf-link': '' }, 'Theming'),
-      h('a', { href: links.darkMode, 'data-vf-link': '' }, 'Dark mode'),
-      h('a', { href: links.builder, 'data-vf-link': '' }, 'Theme Builder'),
-      h('a', { href: links.styling, 'data-vf-link': '' }, 'Styling & CSS')));
+
+
+function SampleButtons() {
+  return h(Flow, { direction: 'inline', gap: 'sm', wrap: 'wrap' },
+    ...['primary','secondary','ghost'].map(variant => h(Button, { key: variant, type: 'button', variant }, variant)),
+    h(Button, { type: 'button', disabled: true }, 'Disabled'));
+}
+function SampleSizes() {
+  const rows = ['sm','md','lg'].map((size, i) => h(Flow, { key: size, gap: 'xs' },
+    h(Text, { as: 'p', variant: 'label-md' }, ['Small','Medium','Large'][i]),
+    h(Flow, { direction: 'inline', gap: 'sm', wrap: 'wrap' }, h(Button, { type: 'button', size }, 'Action'), h(Button, { type: 'button', variant: 'secondary', size }, 'Cancel')),
+    h(TextField, { label: 'Example field', fieldSize: size, placeholder: 'Type here', fullWidth: true })));
+  return h(Flow, { gap: 'sm' }, ...rows);
+}
+function SampleSurface({ children, large = false }) {
+  return h(Flow, { gap: 'md', className: 'vf-docs-studio-sample-surface',
+    style: { padding: tokens.space.md, boxShadow: large ? tokens.shadow.lg : tokens.shadow.md, borderRadius: tokens.radius.surface } }, children);
+}
+function SampleTooltip() {
+  return h(TooltipRoot, { placement: 'bottom', openDelay: 0 },
+    h(TooltipTrigger, null, h(Button, { type: 'button', variant: 'secondary' }, 'Focus or hover for help')),
+    h(TooltipContent, { arrow: true }, 'Live themed tooltip'));
+}
+// Preview route state belongs to this documentation consumer, not SideNav.
+function WorkspaceNavigation({ selected, onSelect, destination, variant = 'subtle', size = 'md', horizontal = true, collapsed = false, bottom = false }) {
+  return h(SideNav, { 'aria-label': 'Workspace sections', variant, size,
+    orientation: bottom ? undefined : horizontal ? 'horizontal' : 'vertical', collapsed: !bottom && collapsed, layout: bottom ? 'bottom' : 'standard' },
+    h(SideNavList, null, ...['Overview', 'Projects', 'Settings'].map((area, index) => {
+      const link = h(SideNavLink, { href: '#' + destination, current: selected === area,
+        leading: h(Icon, { icon: [homeIcon, folderIcon, settingsIcon][index] }),
+        onClick: event => {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          onSelect(area);
+        } }, area);
+      return h(SideNavItem, { key: area }, collapsed && !bottom
+        ? h(TooltipRoot, { placement: 'right', openDelay: 0 }, h(TooltipTrigger, null, link), h(TooltipContent, null, area))
+        : link);
+    })));
+}
+
+function NavigationSamples() {
+  const id = useId();
+  const [selected, setSelected] = useState('Overview');
+  const [variant, setVariant] = useState('subtle');
+  const [size, setSize] = useState('md');
+  const [horizontal, setHorizontal] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [bottom, setBottom] = useState(false);
+  return h(Flow, { gap: 'md' },
+    h(Segment, { label: 'Navigation appearance', value: variant, onChange: setVariant,
+      items: ['subtle', 'filled', 'outlined', 'minimal'].map(value => [value, value]) }),
+    h(Segment, { label: 'Navigation size', value: size, onChange: setSize, items: [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']] }),
+    h('label', null, h(Checkbox, { checked: horizontal, disabled: bottom, onChange: e => { setHorizontal(e.target.checked); if (e.target.checked) setCollapsed(false); } }), ' Horizontal'),
+    h('label', null, h(Checkbox, { checked: collapsed, disabled: horizontal || bottom, onChange: e => setCollapsed(e.target.checked) }), ' Collapsed rail'),
+    h('label', null, h(Checkbox, { checked: bottom, onChange: e => { setBottom(e.target.checked); if (e.target.checked) setCollapsed(false); } }), ' Bottom navigation'),
+    h('div', { style: { maxInlineSize: bottom ? '24rem' : horizontal ? '100%' : collapsed ? '4rem' : '15rem' } },
+      h(WorkspaceNavigation, { selected, onSelect: setSelected, destination: id, variant, size, horizontal, collapsed, bottom })),
+    h(Text, { as: 'p', id, role: 'status', variant: 'body-sm' }, 'Current destination: ' + selected));
+}
+
+function ComponentSamples({ component }) {
+  const id = useId();
+  const variants = ['outlined','filled','underlined'];
+  if (component === 'SideNav') return h(NavigationSamples);
+  if (component === 'FAB') return h(Flow, { gap: 'md' },
+    h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', gap: 'sm' },
+      ...['sm','md','lg'].map(size => h(Fab, { key: size, size, 'aria-label': size + ' bookmark' }, h(Icon, { icon: bookmarkIcon })))),
+    h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'sm' },
+      ...['rounded','round','square'].map(shape => h(Fab, { key: shape, shape, 'aria-label': shape + ' bookmark' }, h(Icon, { icon: bookmarkIcon })))),
+    h(Fab, { extended: true, variant: 'secondary' }, h(Icon, { icon: bookmarkIcon }), 'Save bookmark'),
+    h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'sm' },
+      ...['neutral','success','danger','warning','info'].map(tone => h(Fab, { key: tone, tone, 'aria-label': tone + ' action' }, h(Icon, { icon: bookmarkIcon })))),
+    h(Flow, { direction: 'inline', gap: 'sm' },
+      h(Fab, { loading: true, 'aria-label': 'Saving' }, h(Icon, { icon: bookmarkIcon })),
+      h(Fab, { disabled: true, 'aria-label': 'Unavailable' }, h(Icon, { icon: bookmarkIcon }))));
+  if (component === 'Button') return h(Flow, { gap: 'md' }, h(SampleButtons),
+    h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', gap: 'sm' }, ...['sm','md','lg'].map(size => h(Button, { key: size, type: 'button', size }, size))));
+  if (component === 'Autocomplete') {
+    const options = [{ value: 'id', label: 'Indonesia' }, { value: 'sg', label: 'Singapore' }, { value: 'my', label: 'Malaysia' }];
+    return h(Flow, { gap: 'md' },
+      ...variants.map(variant => h(Autocomplete, { key: variant, label: variant + ' autocomplete',
+        options, variant, labelPlacement: 'floating', defaultValue: 'id', clearable: true,
+        clearLabel: 'Clear country', emptyText: 'No matching countries', fullWidth: true })),
+      h(Autocomplete, { label: 'Multiple countries', options, multiple: true, defaultValue: ['id', 'sg'],
+        removeLabel: label => 'Remove ' + label, fullWidth: true }));
+  }
+  if (component === 'Select' || component === 'NativeSelect') {
+    const options = [{ value: 'id', label: 'Indonesia' }, { value: 'sg', label: 'Singapore' }];
+    return h(Flow, { gap: 'md' }, ...variants.map(variant => component === 'Select'
+      ? h(Select, { key: variant, label: variant + ' selection', options, variant, labelPlacement: 'floating', defaultValue: 'id', clearable: true, clearLabel: 'Clear country', fullWidth: true })
+      : h('label', { key: variant, className: 'vf-docs-studio-field' }, h(Text, { as: 'span' }, variant + ' native selection'),
+          h(NativeSelect, { variant, defaultValue: 'id', fullWidth: true }, ...options.map(option => h('option', { key: option.value, value: option.value }, option.label))))));
+  }
+  if (component === 'Input' || component === 'Textarea') {
+    const Field = component === 'Input' ? Input : Textarea;
+    return h(Flow, { gap: 'sm' }, ...variants.map(variant => h(Flow, { key: variant, gap: 'xs' },
+      h(Text, { as: 'p', variant: 'label-md' }, variant),
+      h(Field, { 'aria-label': variant + ' ' + component, variant, placeholder: 'Enter text', ...(component === 'Textarea' ? { rows: 2 } : {}) }))));
+  }
+  if (component === 'TextField' || component === 'NumberField') {
+    const Field = component === 'TextField' ? TextField : NumberField;
+    return h(Flow, { gap: 'md' }, ...variants.map(variant =>
+      h(Field, { key: variant, label: variant + ' field', variant, description: 'Supporting text', fullWidth: true,
+        ...(component === 'NumberField' ? { defaultValue: 2, min: 0, max: 100 } : { placeholder: 'Enter text' }) })),
+      h(Field, { label: 'Invalid field', error: 'Check this value', fullWidth: true }), h(Field, { label: 'Disabled field', disabled: true, fullWidth: true }));
+  }
+  if (component === 'Checkbox' || component === 'Radio') {
+    const Control = component === 'Checkbox' ? Checkbox : Radio;
+    const states = ['Selected','Unselected','Disabled'].map((label, i) => h('label', { key: label, className: 'vf-docs-studio-check' },
+      h(Control, { ...(component === 'Radio' ? { name: id, value: label } : {}), defaultChecked: i === 0, disabled: i === 2 }), label));
+    return h(Flow, { as: 'fieldset', gap: 'sm' }, h('legend', null, 'Selection states'), ...states);
+  }
+  if (component === 'Rating') return h(Flow, { gap: 'sm' },
+    ...['sm','md','lg'].map(size => h(Flow, { key: size, gap: 'xs' }, h(Text, { as: 'span', variant: 'label-md' }, size + ' rating'), h(Rating, { size, defaultValue: 3, 'aria-label': size + ' rating' }))),
+    h(Rating, { defaultValue: 3.5, precision: 0.5, 'aria-label': 'Half-star rating' }),
+    h(Rating, { value: 4.7, readOnly: true, 'aria-label': 'Average 4.7 out of 5' }),
+    h(Rating, { value: 2, disabled: true, 'aria-label': 'Disabled rating' }));
+  if (component === 'Switch') return h(Flow, { gap: 'sm', align: 'start' },
+    ...['sm','md','lg'].map(size => h(Switch, { key: size, size, label: size + ' switch', defaultChecked: size !== 'sm' })),
+    h(Switch, { label: 'Rounded outline', shape: 'rounded', variant: 'outlined', defaultChecked: true }),
+    h(Switch, { label: 'Square', shape: 'square', defaultChecked: true }),
+    h(Switch, { label: 'Artwork', thumbArtwork: { checked: h(Icon, { icon: checkIcon }), unchecked: h(Icon, { icon: closeIcon }) } }),
+    h(Switch, { label: 'State labels', trackLabels: { checked: 'On', unchecked: 'Off' }, defaultChecked: true }),
+    h(Switch, { label: 'Read-only', readOnly: true, defaultChecked: true }),
+    h(Switch, { label: 'Loading', loading: true, defaultChecked: true }),
+    h(Switch, { label: 'Disabled', disabled: true, defaultChecked: true }));
+  if (component === 'Slider') return h(Flow, { gap: 'md' }, ...['sm','md','lg'].map(size => h('label', { key: size, className: 'vf-docs-studio-field' },
+    h(Text, { as: 'span' }, size + ' slider'), h(Slider, { size, min: 0, max: 100, defaultValue: 45 }))));
+  if (component === 'Tooltip') return h(Flow, { gap: 'sm' }, h(SampleTooltip), h(Text, { as: 'p', variant: 'body-sm' }, 'Use the pointer or keyboard to show the overlay.'));
+  if (component === 'Progress') return h(Flow, { gap: 'md' }, ...[25,60,100].map(value => h(Progress, { key: value, 'aria-label': 'Progress ' + value + '%', value, max: 100 })));
+  if (component === 'Skeleton') return h(Flow, { gap: 'sm' }, ...[100,75,45].map(width => h(Skeleton, { key: width, 'aria-hidden': true, style: { inlineSize: width + '%', blockSize: '1rem' } })));
+  return h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'md' }, ...['spinner','dots','bars','pulse'].map(variant => h(Loading, { key: variant, 'aria-label': variant + ' loading' }, h(LoadingIndicator, { variant }))));
+}
+function ContextPreview({ view, component }) {
+  let content;
+  if (view === 'components') content = h(ComponentSamples, { key: component, component });
+  else if (view === 'typography') content = h(Flow, { gap: 'sm' },
+    h(Text, { as: 'h4', variant: 'heading-lg' }, 'Workspace heading'),
+    h(Text, { as: 'h5', variant: 'heading-md' }, 'Section heading'),
+    h(Text, { as: 'p', variant: 'body-md' }, 'The quick brown fox jumps over the lazy dog.'),
+    h(Text, { as: 'p', variant: 'body-sm', tone: 'secondary' }, 'Supporting text and descriptions'),
+    h(TextField, { label: 'Display name', placeholder: 'Alex Morgan', description: 'Visible to teammates', fullWidth: true }), h(SampleButtons));
+  else if (view === 'sizing') content = h(SampleSizes);
+  else if (view === 'spacing') content = h(SampleSurface, null,
+    h(Flow, { gap: 'sm' }, h(Text, { as: 'h4', variant: 'heading-sm' }, 'Account details'),
+      h(TextField, { label: 'Name', placeholder: 'Alex Morgan', fullWidth: true }), h(TextField, { label: 'Email', placeholder: 'hello@example.com', fullWidth: true })),
+    h(Flow, { gap: 'lg' }, h(Text, { as: 'p' }, 'Preferences'), h(SampleButtons)));
+  else if (view === 'shape') content = h(SampleSurface, null, h(TextField, { label: 'Profile name', placeholder: 'Alex Morgan', fullWidth: true }), h(SampleButtons));
+  else if (view === 'elevation') content = h(Flow, { gap: 'lg' },
+    h(SampleSurface, null, h(Text, { as: 'h4', variant: 'heading-sm' }, 'Medium surface'), h(Text, { as: 'p' }, 'Settings card')),
+    h(SampleSurface, { large: true }, h(Text, { as: 'h4', variant: 'heading-sm' }, 'Large surface'), h(SampleTooltip)));
+  else if (view === 'motion') content = h(Flow, { gap: 'md' }, h(Text, { as: 'p', variant: 'body-sm' }, 'Hover, focus or press controls. Loading respects motion preferences.'),
+    h(SampleButtons), h(SampleTooltip), h(ComponentSamples, { component: 'Loading' }));
+  else content = h(Flow, { gap: 'md' }, h(SampleButtons),
+    ...['success','warning','info','error'].map(severity => h(Alert, { key: severity, severity, heading: severity }, 'Semantic feedback')),
+    h(ComponentSamples, { component: 'Checkbox' }), h(ComponentSamples, { component: 'Switch' }), h(ComponentSamples, { component: 'Slider' }));
+  const label = view === 'components' ? component + ' showcase' : ({
+    colors: 'Semantic colors', typography: 'Type hierarchy', spacing: 'Form and surface spacing',
+    sizing: 'Control sizes', shape: 'Surface and control shape', elevation: 'Surface elevation', motion: 'Interactive motion',
+  })[view];
+  return h(Flow, { gap: 'md', 'data-vf-docs-context-preview': view }, h(Text, { as: 'h3', variant: 'heading-md' }, label), content);
+}
+
+// Documentation-only CSS preview. Canonical theme layer preserves later
+// foundation reduced-motion overrides; no inline token declarations or runtime provider.
+export function DraftPreviewScope({ theme, children, ...props }) {
+  const id = useId();
+  const name = 'vf-preview-' + id.replace(/[^a-zA-Z0-9-]/g, '').toLowerCase();
+  if (!theme) return h(Flow, props, children);
+  return h(ThemeScope, { ...props, theme: name },
+    h('style', null, previewCss(theme, name)), children);
 }

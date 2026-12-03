@@ -28,7 +28,7 @@ test('Flow maps straightforward props to canonical Web CSS hooks on the requeste
   assert.match(html, /class="consumer-actions"/);
   assert.doesNotMatch(html, / role="group"/);
   assert.doesNotMatch(html, /\sgap="|\swrap="|\salign="|\sjustify="/);
-  assert.ok(html.indexOf('Save') < html.indexOf('Cancel'), 'DOM and focus order is unchanged');
+  assert.match(html, /<button\b[^>]*>Save<\/button><button\b[^>]*>Cancel<\/button>/, 'both native actions remain in authored order');
 });
 
 test('Flow defaults to a semantic div with block direction but does not manufacture state', () => {
@@ -37,7 +37,7 @@ test('Flow defaults to a semantic div with block direction but does not manufact
   assert.match(html, /^<div /);
   assert.match(html, /data-vf-flow-direction="block"/);
   assert.doesNotMatch(html, /aria-|role=|tabindex=/);
-  assert.ok(html.indexOf('Email') < html.indexOf('id="email"'));
+  assert.match(html, /<label\b[^>]*for="email"[^>]*>Email<\/label><input\b[^>]*id="email"[^>]*>/);
 });
 
 test('AutoGrid exposes native list semantics, gap, and a consumer-selectable minimum track size', () => {
@@ -53,7 +53,7 @@ test('AutoGrid exposes native list semantics, gap, and a consumer-selectable min
   assert.match(html, /color:red/);
   assert.match(html, /aria-label="Settings"/);
   assert.doesNotMatch(html, /\sminItemSize=|\sgap=/);
-  assert.ok(html.indexOf('Settings') < html.indexOf('Notifications'));
+  assert.match(html, /<li\b[^>]*>Settings<\/li><li\b[^>]*>Notifications<\/li>/);
 });
 
 test('AutoGrid without minItemSize does not impose inline geometry or extra DOM', () => {

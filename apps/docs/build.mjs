@@ -1,7 +1,9 @@
+import { standardsCopy, criteriaHeading, criterionLearningNote } from './standards-presentation.mjs';
+import { visibleGuideSections } from './guide-presentation.mjs';
 import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileNativeDocumentation } from '../../tooling/docs/native-documentation.mjs';
+import { compileNativeDocumentation, parseMarkdownDocument } from '../../tooling/docs/native-documentation.mjs';
 import { documentationFrameworks } from '../../tooling/docs/framework-documentation.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
@@ -18,6 +20,20 @@ if (registry.mode !== 'native-html-first' || registry.framework !== 'native-web'
 }
 
 const model = compileNativeDocumentation(root);
+const overlayGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/overlay.md'), 'utf8'));
+const overlayRoute = 'utilities/overlay/';
+const motionGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/motion.md'), 'utf8'));
+const motionRoute = 'utilities/motion/';
+const motionStyleExport = model.packageManifest.exports?.['./styles/switch.css'];
+if (typeof motionStyleExport !== 'string' || !motionStyleExport.startsWith('./dist/')) {
+  throw new Error('Native Motion utility requires public @vyrnforge/web/styles/switch.css');
+}
+const motionStyleAsset = '/assets/vyrnforge-web/' + motionStyleExport.slice('./dist/'.length);
+const overlayStyleExport = model.packageManifest.exports?.['./styles/popover.css'];
+if (typeof overlayStyleExport !== 'string' || !overlayStyleExport.startsWith('./dist/')) {
+  throw new Error('Native Overlay utility requires public @vyrnforge/web/styles/popover.css');
+}
+const overlayStyleAsset = '/assets/vyrnforge-web/' + overlayStyleExport.slice('./dist/'.length);
 if (!model.componentCatalog.length) throw new Error('Native documentation build requires at least one public Native Web component in the Product Graph');
 
 function escapeHtml(value) {
@@ -89,23 +105,21 @@ function renderAccessibilityStandards(references, headingId = 'accessibility-evi
   const nativeBaseline = references.nativeBaseline;
   const hasNativeLink = references.hasNativeReference;
   const baselineNote = nativeBaseline && !hasNativeLink
-    ? `<p class="vf-docs-standards-baseline">Semantic baseline: ${escapeHtml(nativeBaseline)}</p>` : '';
+    ? `<p class="vf-docs-standards-baseline">${escapeHtml(standardsCopy.baselineLabel)}: ${escapeHtml(nativeBaseline)}</p>` : '';
   const showDetails = criteria.length || baselineNote;
-  const summary = criteria.length
-    ? `${criteria.length} WCAG ${criteria.length === 1 ? 'criterion' : 'criteria'}`
-    : 'Semantic baseline';
-  const reviewNote = references.reviewStatus === 'review-required' ? ' Accessibility review required.' : '';
+  const summary = criteriaHeading(criteria.length);
+  const reviewNote = references.reviewStatus === 'review-required' ? ' ' + standardsCopy.reviewRequired : '';
 
-  return `<section class="vf-docs-standards" data-vf-flow data-vf-flow-gap="sm" data-vf-docs-accessibility aria-labelledby="${escapeHtml(headingId)}">
-    <h2 id="${escapeHtml(headingId)}">Accessibility evidence</h2>
+  return `<details class="vf-docs-reference-details" data-vf-docs-standards-disclosure><summary>${escapeHtml(standardsCopy.title)}</summary><section class="vf-docs-standards" data-vf-flow data-vf-flow-gap="sm" data-vf-docs-accessibility aria-labelledby="${escapeHtml(headingId)}">
+    <h2 id="${escapeHtml(headingId)}">${escapeHtml(standardsCopy.heading)}</h2>
     <ul class="vf-docs-standards-primary" data-vf-flow data-vf-flow-direction="inline" data-vf-flow-wrap="wrap" data-vf-flow-gap="xs" aria-label="Standards">${references.standards.map((item) => `<li>${renderStandardLink(item)}</li>`).join('')}</ul>
     ${showDetails ? `<details class="vf-docs-standards-details">
       <summary>${escapeHtml(summary)}</summary>
-      ${criteria.length ? `<ul data-vf-auto-grid data-vf-auto-grid-gap="sm" style="--vf-auto-grid-min-item-size:15rem" aria-label="Mapped WCAG criteria">${criteria.map((item) => `<li>${renderCriterionLink(item)}</li>`).join('')}</ul>` : ''}
+      ${criteria.length ? `<ul data-vf-auto-grid data-vf-auto-grid-gap="sm" style="--vf-auto-grid-min-item-size:20rem" aria-label="WCAG requirements">${criteria.map((item) => `<li>${renderCriterionLink(item)}${criterionLearningNote(item) ? `<p class="vf-docs-criterion-note">${escapeHtml(criterionLearningNote(item))}</p>` : ''}</li>`).join('')}</ul>` : ''}
       ${baselineNote}
     </details>` : ''}
-    <p class="vf-docs-standards-note">Mapping status: <strong>${escapeHtml(references.mappingStatus)}</strong>.${reviewNote} References and evidence mappings only; not a blanket compliance claim.</p>
-  </section>`;
+    <p class="vf-docs-standards-note">${escapeHtml(reviewNote.trim())}${reviewNote ? ' ' : ''}${escapeHtml(standardsCopy.scope)}</p>
+  </section></details>`;
 }
 
 function renderInline(value) {
@@ -227,6 +241,13 @@ function navigationGroups() {
       items: model.foundationPages.map((page) => ({ id: 'foundation:' + page.id, title: page.title, route: page.route })),
     },
     {
+      label: 'Utilities',
+      items: [
+        { id: 'utility:overlay', title: 'Overlay', route: overlayRoute },
+        { id: 'utility:motion', title: 'Motion', route: motionRoute },
+      ],
+    },
+    {
       label: 'Components',
       items: [{ id: 'components:index', title: 'Browse all', route: 'components/' }],
     },
@@ -268,6 +289,10 @@ function pageSearchText(page) {
 function searchablePages() {
   return [
     ...model.foundationPages.map((page) => ({ ...page, searchKind: 'Foundation' })),
+    { id: 'overlay', title: 'Overlay utility', route: overlayRoute, searchKind: 'Utility',
+      description: 'Shared native top layer, anchor positioning, elevation, theme and customization' },
+    { id: 'motion', title: 'Motion utility', route: motionRoute, searchKind: 'Utility',
+      description: 'Shared transitions, timing, easing, loading cadence and reduced-motion accessibility' },
     { id: 'components-index', title: 'Components', route: 'components/', searchKind: 'Components' },
     ...model.componentShowcasePages.map((page) => ({ ...page, searchKind: 'Component guide' })),
     ...(model.patternCatalog.length ? [{ id: 'patterns-index', title: 'Patterns', route: 'patterns/', searchKind: 'Patterns' }] : []),
@@ -566,8 +591,8 @@ function renderFoundation(page) {
       <header class="vf-docs-component-header">
         <p data-vf-text data-vf-text-variant="overline" class="vf-docs-eyebrow">Foundation</p>
         <h1>${escapeHtml(page.title)}</h1>
-        <p data-vf-text data-vf-text-variant="body-lg" class="vf-docs-lede">${escapeHtml(page.description)}</p>
         ${renderAccessibilityStandards(page.standardReferences)}
+        <p data-vf-text data-vf-text-variant="body-lg" class="vf-docs-lede">${escapeHtml(page.description)}</p>
       </header>
       <section>
         <h2>Public entrypoints</h2>
@@ -579,6 +604,166 @@ function renderFoundation(page) {
       </section>
     </article>`,
   });
+}
+
+function renderMotionUtility() {
+  const currentPageDirectory = pageDirectory(motionRoute);
+  const nativeExample = `<div data-vf-flow data-vf-flow-direction="inline" data-vf-flow-wrap="wrap" data-vf-flow-gap="2xl">
+    <div data-vf-flow data-vf-flow-gap="sm">
+      <strong>Default motion</strong>
+      <button type="button" data-vf-button data-vf-variant="secondary">Hover or focus</button>
+      <label data-vf-flow data-vf-flow-direction="inline" data-vf-flow-align="center" data-vf-flow-gap="sm">
+        <input id="vf-motion-default-switch" type="checkbox" role="switch" data-vf-switch> Enable option
+      </label>
+    </div>
+    <div data-vf-flow data-vf-flow-gap="sm" style="--vf-control-motion-duration: 80ms; --vf-motion-easing-standard: linear">
+      <strong>Scoped CSS override</strong>
+      <button type="button" data-vf-button data-vf-variant="secondary">Hover or focus</button>
+      <label data-vf-flow data-vf-flow-direction="inline" data-vf-flow-align="center" data-vf-flow-gap="sm">
+        <input id="vf-motion-custom-switch" type="checkbox" role="switch" data-vf-switch> Enable option
+      </label>
+    </div>
+  </div>`;
+  const effectExample = `<div data-vf-flow data-vf-flow-direction="inline" data-vf-flow-wrap="wrap" data-vf-flow-gap="lg">
+    <div data-vf-motion="fade">
+      <button type="button" data-vf-button data-vf-variant="secondary">Fade</button>
+    </div>
+    <div data-vf-motion="grow">
+      <button type="button" data-vf-button data-vf-variant="secondary">Grow</button>
+    </div>
+    <div data-vf-motion="slide" data-vf-motion-direction="inline-start">
+      <button type="button" data-vf-button data-vf-variant="secondary">Slide</button>
+    </div>
+    <div data-vf-motion="zoom">
+      <button type="button" data-vf-button data-vf-variant="secondary">Zoom</button>
+    </div>
+    <div data-vf-motion="fade-slide" data-vf-motion-direction="block-end">
+      <button type="button" data-vf-button data-vf-variant="secondary">Fade + slide</button>
+    </div>
+    <div data-vf-motion="pop">
+      <button type="button" data-vf-button data-vf-variant="secondary">Pop</button>
+    </div>
+  </div>`;
+  const sections = motionGuide.sections.map((section) => {
+    const id = 'motion-' + slugify(section.heading);
+    return `<section id="${id}" aria-labelledby="${id}-title">
+      <h2 id="${id}-title">${escapeHtml(section.heading)}</h2>
+      ${renderBlocks(section.blocks)}
+    </section>`;
+  }).join('\n');
+  return shell({
+    route: motionRoute,
+    title: motionGuide.title,
+    description: 'Shared VyrnForge motion tokens, transitions, loading and reduced-motion behavior.',
+    componentStyle: motionStyleAsset,
+    content: `<nav class="vf-docs-breadcrumbs" aria-label="Breadcrumb">
+      <ol data-vf-flow data-vf-flow-direction="inline" data-vf-flow-gap="xs">
+        <li><a data-vf-link href="${artifactHref(currentPageDirectory, nativeSitePath)}">Native Web</a></li>
+        <li><span aria-hidden="true">/</span> Utilities</li>
+        <li><span aria-hidden="true">/</span> <span aria-current="page">Motion</span></li>
+      </ol>
+    </nav>
+    <article class="vf-docs-article" data-vf-docs-native-motion-utility data-vf-flow data-vf-flow-gap="3xl">
+      <header class="vf-docs-component-header">
+        <p data-vf-text data-vf-text-variant="overline" class="vf-docs-eyebrow">Utilities</p>
+        <h1>${escapeHtml(motionGuide.title)}</h1>
+        ${renderBlocks(motionGuide.intro)}
+      </header>
+      <section aria-labelledby="motion-native-example-heading">
+        <h2 id="motion-native-example-heading">Native Web motion examples</h2>
+        <p>Actual public Button and Switch styles consume the same motion tokens. Try the controls with hover, keyboard focus, and reduced-motion preference.</p>
+        <div class="vf-docs-preview" data-vf-docs-motion-native-preview>${nativeExample}</div>
+        <details class="vf-docs-source-disclosure">
+          <summary>View example HTML</summary>
+          <pre data-vf-code-block tabindex="0"><code>${escapeHtml(nativeExample)}</code></pre>
+        </details>
+        <p><a data-vf-link href="${artifactHref(currentPageDirectory, channel + '/react/' + motionRoute)}">Open interactive React Motion playground</a></p>
+      </section>
+      <section aria-labelledby="motion-native-effects-heading" data-vf-docs-motion-native-effects>
+        <h2 id="motion-native-effects-heading">Reusable CSS entrance effects</h2>
+        <p>Fade, grow, slide, zoom, fade-slide and pop are opt-in effects on ordinary elements. Here each effect wraps a real native Button; the same attributes work around a Switch or any other composition.</p>
+        <div class="vf-docs-preview" data-vf-docs-motion-effects-preview>${effectExample}</div>
+        <details class="vf-docs-source-disclosure">
+          <summary>View reusable effect HTML</summary>
+          <pre data-vf-code-block tabindex="0"><code>${escapeHtml(effectExample)}</code></pre>
+        </details>
+      </section>
+      ${sections}
+      <section aria-labelledby="motion-related-heading">
+        <h2 id="motion-related-heading">Related guidance</h2>
+        <ul>
+          <li><a data-vf-link href="${artifactHref(currentPageDirectory, routeTarget('foundations/tokens/'))}">Design tokens</a></li>
+          <li><a data-vf-link href="${artifactHref(currentPageDirectory, routeTarget('foundations/styling/'))}">Styling and CSS</a></li>
+          <li><a data-vf-link href="${artifactHref(currentPageDirectory, routeTarget(overlayRoute))}">Overlay utility</a></li>
+          <li><a data-vf-link href="${artifactHref(currentPageDirectory, routeTarget('api/components/button/'))}">Button API</a></li>
+        </ul>
+      </section>
+    </article>`,
+  });
+}
+
+function renderOverlayUtility() {
+  const pageDirectory = pageDirectoryForOverlay();
+  const surfaceExample = `<div data-vf-flow data-vf-flow-direction="inline" data-vf-flow-wrap="wrap" data-vf-flow-gap="lg">
+    <div>
+      <button id="vf-overlay-basic-trigger" type="button" data-vf-button data-vf-variant="secondary" data-vf-popover-trigger popovertarget="vf-overlay-basic" aria-haspopup="dialog" aria-controls="vf-overlay-basic">Open Popover</button>
+      <div id="vf-overlay-basic" popover="auto" role="dialog" aria-label="Native contextual details" data-vf-popover-content data-vf-placement="bottom-start">
+        Native popover in the browser top layer.
+      </div>
+    </div>
+    <div style="--vf-shadow-popover: var(--vf-shadow-lg)">
+      <button id="vf-overlay-custom-trigger" type="button" data-vf-button data-vf-variant="secondary" data-vf-popover-trigger popovertarget="vf-overlay-custom" aria-haspopup="dialog" aria-controls="vf-overlay-custom">Custom elevation</button>
+      <div id="vf-overlay-custom" popover="auto" role="dialog" aria-label="Customized contextual details" data-vf-popover-content data-vf-placement="top-end">
+        Elevated popover using a consumer-scoped token.
+      </div>
+    </div>
+  </div>`;
+  const sections = overlayGuide.sections.map((section) => {
+    const id = 'overlay-' + slugify(section.heading);
+    return `<section id="${id}" aria-labelledby="${id}-title">
+      <h2 id="${id}-title">${escapeHtml(section.heading)}</h2>
+      ${renderBlocks(section.blocks)}
+    </section>`;
+  }).join('\n');
+  const components = ['popover', 'tooltip', 'preview-card', 'dialog', 'alert-dialog', 'drawer'];
+  const references = components.map((id) => `<li><a data-vf-link href="${artifactHref(pageDirectory, routeTarget('api/components/' + id + '/'))}">${escapeHtml(id)} API</a></li>`).join('');
+  return shell({
+    route: overlayRoute,
+    title: overlayGuide.title,
+    description: 'Shared overlay usage and customization with a public Native Web popover example.',
+    componentStyle: overlayStyleAsset,
+    content: `<nav class="vf-docs-breadcrumbs" aria-label="Breadcrumb"><ol data-vf-flow data-vf-flow-direction="inline" data-vf-flow-gap="xs">
+      <li><a data-vf-link href="${artifactHref(pageDirectory, nativeSitePath)}">Native Web</a></li>
+      <li><span aria-hidden="true">/</span> Utilities</li>
+      <li><span aria-hidden="true">/</span> <span aria-current="page">Overlay</span></li>
+    </ol></nav>
+    <article class="vf-docs-article" data-vf-docs-native-overlay-utility data-vf-flow data-vf-flow-gap="3xl">
+      <header class="vf-docs-component-header">
+        <p data-vf-text data-vf-text-variant="overline" class="vf-docs-eyebrow">Utilities</p>
+        <h1>${escapeHtml(overlayGuide.title)}</h1>
+        ${renderBlocks(overlayGuide.intro)}
+      </header>
+      <section aria-labelledby="overlay-native-example-heading">
+        <h2 id="overlay-native-example-heading">Native Web overlay examples</h2>
+        <p>These use the public Popover stylesheet, native popover controls and a semantic shadow token. Select a trigger to open its real browser top-layer surface.</p>
+        <div class="vf-docs-preview" data-vf-docs-overlay-native-preview>${surfaceExample}</div>
+        <details class="vf-docs-source-disclosure">
+          <summary>View example HTML</summary>
+          <pre data-vf-code-block tabindex="0"><code>${escapeHtml(surfaceExample)}</code></pre>
+        </details>
+        <p><a data-vf-link href="${artifactHref(pageDirectory, channel + '/react/' + overlayRoute)}">Open interactive React Overlay playground</a></p>
+      </section>
+      ${sections}
+      <section aria-labelledby="overlay-api-heading">
+        <h2 id="overlay-api-heading">Individual component references</h2>
+        <p>These are separate component contracts; the Overlay utility is not an additional public component.</p>
+        <ul>${references}</ul>
+      </section>
+    </article>`,
+  });
+}
+function pageDirectoryForOverlay() {
+  return pageDirectory(overlayRoute);
 }
 
 function renderExample(example) {
@@ -633,7 +818,7 @@ function renderTableOfContents(entries) {
 function renderFrameworkContent(content, uniqueId) {
   if (!content) return { markup: '', toc: [] };
   const introId = uniqueId('Native Web integration');
-  const sections = content.sections.map((section) => ({ ...section, id: uniqueId(section.heading) }));
+  const sections = visibleGuideSections(content.sections).map((section) => ({ ...section, id: uniqueId(section.heading) }));
   return {
     toc: [{ id: introId, label: 'Native Web integration' }, ...sections.map((section) => ({ id: section.id, label: section.heading }))],
     markup: `<section aria-labelledby="${escapeHtml(introId)}">
@@ -658,17 +843,15 @@ function renderComponent(page) {
   };
 
   const setupId = uniqueId('Native Web setup');
-  const sectionModels = page.content.sections.map((section) => ({ ...section, id: uniqueId(section.heading) }));
+  const sectionModels = visibleGuideSections(page.content.sections, page.examples).map((section) => ({ ...section, id: uniqueId(section.heading) }));
   const framework = renderFrameworkContent(page.frameworkContent, uniqueId);
   const featuredExample = page.examples.find((example) => !example.documentationSection) ?? page.examples[0];
   const remainingExamples = page.examples.filter((example) =>
     example.id !== featuredExample.id && !example.documentationSection);
   const usageId = uniqueId('Usage preview');
   const examplesId = remainingExamples.length ? uniqueId('More examples') : null;
-  const evidenceId = uniqueId('Accessibility evidence');
   const referenceId = uniqueId('Reference');
   const toc = [
-    { id: evidenceId, label: 'Accessibility evidence' },
     { id: setupId, label: 'Native Web setup' },
     { id: usageId, label: 'Usage preview' },
     ...sectionModels.map((section) => ({ id: section.id, label: section.heading })),
@@ -679,7 +862,7 @@ function renderComponent(page) {
 
   const sections = sectionModels.map((section) => {
     const examplesForSection = page.examples.filter((example) =>
-      example.id !== featuredExample.id && example.documentationSection === section.heading);
+      example.id !== featuredExample.id && example.documentationSection === (section.sourceHeading ?? section.heading));
     return `<section aria-labelledby="${escapeHtml(section.id)}">
     <h2 id="${escapeHtml(section.id)}">${escapeHtml(section.heading)}</h2>
     ${renderBlocks(section.blocks)}
@@ -704,8 +887,8 @@ function renderComponent(page) {
             <span>Guide</span>
           </div>
           <h1>${escapeHtml(page.content.title)}</h1>
+          ${renderAccessibilityStandards(page.standardReferences)}
           <div data-vf-text data-vf-text-variant="body-lg" class="vf-docs-lede">${renderBlocks(page.content.intro)}</div>
-          ${renderAccessibilityStandards(page.standardReferences, evidenceId)}
         </header>
         <section aria-labelledby="${escapeHtml(setupId)}">
           <h2 id="${escapeHtml(setupId)}">Native Web setup</h2>
@@ -735,6 +918,8 @@ function renderComponent(page) {
             <li><a data-vf-link href="${artifactHref(currentPageDirectory, routeTarget('foundations/styling/'))}">Styling foundation</a></li>
             <li><a data-vf-link href="${artifactHref(currentPageDirectory, routeTarget('foundations/tokens/'))}">Design tokens</a></li>
             ${page.id === 'button' ? `<li><a data-vf-link href="${artifactHref(currentPageDirectory, channel + '/react/components/button/')}">React Button documentation</a></li>` : ''}
+            ${['button', 'toggle-button'].includes(page.id) ? `<li><a data-vf-link href="${artifactHref(currentPageDirectory, routeTarget('patterns/button-group/'))}">Button Group</a></li>` : ''}
+            ${page.id === 'button' ? `<li><a data-vf-link href="${artifactHref(currentPageDirectory, routeTarget('components/toggle-button/'))}">ToggleButton</a></li>` : ''}
           </ul>
         </section>
       </article>
@@ -744,8 +929,8 @@ function renderComponent(page) {
 
 function renderPatternGuide(page) {
   const currentPageDirectory = pageDirectory(page.route);
-  const sections = page.content.sections.map((section) =>
-    '<section><h2>' + escapeHtml(section.heading) + '</h2>' + renderBlocks(section.blocks) + '</section>').join('');
+  const sections = visibleGuideSections(page.content.sections, page.examples).map((section) =>
+    '<section><h2>' + escapeHtml(section.heading) + '</h2>' + renderBlocks(section.blocks) + page.examples.filter((example) => example.documentationSection === (section.sourceHeading ?? section.heading)).map(renderExample).join('') + '</section>').join('');
   const examples = page.exampleReferences.flatMap((reference) => reference.frameworks.map((adaptation) =>
     '<li>' + escapeHtml(reference.title) + ' — ' + escapeHtml(documentationFrameworks[adaptation.framework].label) +
     ' example (repository source): <a data-vf-link href="https://github.com/vyrnforge/vyrnforge-ui/blob/main/' +
@@ -757,9 +942,11 @@ function renderPatternGuide(page) {
     content: renderBreadcrumbs(page, currentPageDirectory, 'Patterns') +
       '<article class="vf-docs-article" data-vf-flow data-vf-flow-gap="3xl" data-vf-docs-pattern="' + escapeHtml(page.id) + '">' +
       '<header class="vf-docs-component-header"><h1>' + escapeHtml(page.content.title) + '</h1>' +
+      renderAccessibilityStandards(page.standardReferences) +
       '<div data-vf-text data-vf-text-variant="body-lg" class="vf-docs-lede">' + renderBlocks(page.content.intro) + '</div>' +
-      renderAccessibilityStandards(page.standardReferences) + '</header>' + sections +
-      '<section><h2>Referenced examples</h2><p>Guide only. Referenced examples run in repository browser fixtures in the indicated framework; this Native Web page does not execute them or provide a pattern API.</p><ul>' + examples + '</ul></section></article>',
+      '</header>' + sections +
+      (examples ? '<section><h2>Referenced examples</h2><p>Guide only. Referenced examples run in repository browser fixtures in the indicated framework; this Native Web page does not execute them or provide a pattern API.</p><ul>' + examples + '</ul></section>' : '') +
+      (page.id === 'button-group' ? '<section><h2>Related guides</h2><ul><li><a data-vf-link href="' + artifactHref(currentPageDirectory, routeTarget('components/button/')) + '">Button</a></li><li><a data-vf-link href="' + artifactHref(currentPageDirectory, routeTarget('components/toggle-button/')) + '">ToggleButton</a></li></ul></section>' : '') + '</article>',
   });
 }
 
@@ -775,8 +962,8 @@ function renderApiPage(page) {
       <header class="vf-docs-component-header">
         <div class="vf-docs-page-meta" data-vf-flow data-vf-flow-direction="inline" data-vf-flow-wrap="wrap" data-vf-flow-gap="xs"><span>Native Web</span><span>${escapeHtml(page.kind === 'pattern' ? 'Pattern' : componentCategory(page).label)}</span><span>API Reference</span></div>
         <h1>${escapeHtml(page.title)} API</h1>
-        <p data-vf-text data-vf-text-variant="body-lg" class="vf-docs-lede">Verified from the public Native Web package surface. Use the corresponding guide for design and usage guidance when one is available.</p>
         ${renderAccessibilityStandards(page.standardReferences)}
+        <p data-vf-text data-vf-text-variant="body-lg" class="vf-docs-lede">Verified from the public Native Web package surface. Use the corresponding guide for design and usage guidance when one is available.</p>
       </header>
       <section>
         <h2>Public entrypoints</h2>
@@ -836,6 +1023,8 @@ await cp(path.join(root, 'apps/docs/client.js'), path.join(outRoot, 'assets/docs
 
 await writePage('', renderHome());
 await writePage('components/', renderComponentsIndex());
+await writePage(overlayRoute, renderOverlayUtility());
+await writePage(motionRoute, renderMotionUtility());
 await writePage('patterns/', renderPatternsIndex());
 await writePage('api/components/', renderApiIndex());
 await writePage('api/patterns/', renderPatternApiIndex());
@@ -878,6 +1067,12 @@ const manifest = {
   api: model.componentApiPages.map((page) => ({ slug: page.route, title: page.title, publicEntrypoints: page.publicEntrypoints })),
   patternApi: model.patternApiPages.map((page) => ({ slug: page.route, title: page.title, publicEntrypoints: page.publicEntrypoints })),
   foundations: model.foundationPages.map((page) => ({ slug: page.route, title: page.title })),
+  utilities: [
+    { id: 'overlay', slug: overlayRoute, title: overlayGuide.title,
+      source: 'documentation/utilities/overlay.md' },
+    { id: 'motion', slug: motionRoute, title: motionGuide.title,
+      source: 'documentation/utilities/motion.md' },
+  ],
 };
 await writeFile(path.join(channelRoot, 'site-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 await writeFile(path.join(channelRoot, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./native-web/"><title>VyrnForge documentation</title></head><body><a href="./native-web/">Open Native Web documentation</a></body></html>');

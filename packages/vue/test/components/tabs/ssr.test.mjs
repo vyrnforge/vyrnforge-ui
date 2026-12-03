@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import assert from 'node:assert/strict';
+import { assertInitialTabsSsr } from '../../../../../product/components/composite-widgets/disclosure-view-switching/tabs/test/ssr/tabs-ssr-contract.mjs';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { TabsList, TabsPanel, TabsRoot, TabsTab } from '@vyrnforge/vue/tabs';
@@ -18,10 +18,5 @@ test('Vue Tabs server output contains complete tab relationships and state', asy
     ]),
   });
   const html = await renderToString(app);
-  assert.match(html, /data-vf-tabs-root(?:="")?/);
-  assert.match(html, /role="tablist"/);
-  assert.match(html, /id="account-tabs-tab-overview"[^>]*role="tab"[^>]*tabindex="0"[^>]*aria-selected="true"/);
-  assert.match(html, /id="account-tabs-tab-billing"[^>]*role="tab"[^>]*disabled[^>]*aria-disabled="true"/);
-  assert.match(html, /id="account-tabs-panel-security"[^>]*role="tabpanel"[^>]*hidden[^>]*aria-labelledby="account-tabs-tab-security"/);
-  assert.doesNotMatch(html, /data-vf-selected/);
+  assertInitialTabsSsr(html);
 });

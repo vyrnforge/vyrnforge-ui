@@ -27,14 +27,18 @@ if (!planPath) throw new Error('validation summary requires --plan <semantic-imp
 
 const plan = JSON.parse(readFileSync(planPath, 'utf8'));
 const executionMetrics = loadExecutionMetrics(metricsRoot);
-const revision = process.env.VF_HEAD_SHA ?? null;
+const expectedRevision = process.env.VF_HEAD_SHA;
+if (expectedRevision && plan.headRevision !== expectedRevision) {
+  throw new Error(`semantic impact plan revision mismatch: expected ${expectedRevision}; got ${plan.headRevision ?? 'missing'}`);
+}
+const revision = expectedRevision ?? plan.headRevision ?? null;
 const mismatchedMetrics = executionMetrics.filter((record) => revision && record.revision && record.revision !== revision);
 if (mismatchedMetrics.length) {
   throw new Error(`validation metrics revision mismatch: expected ${revision}; got ${mismatchedMetrics.map((record) => `${record.scope}:${record.revision}`).join(', ')}`);
 }
 const evidence = [
   { id: 'repository-contracts', label: 'Repository invariants / workflow contracts', required: true, result: process.env.VF_RESULT_REPOSITORY ?? 'unknown' },
-  { id: 'components', label: 'Affected library components (Nx)', required: plan.selectors.componentsRequired, result: process.env.VF_RESULT_COMPONENTS ?? 'skipped' },
+  { id: 'components', label: plan.ssrOnlyPackages ? 'Explicit SSR consumer projects and product conformance (Nx)' : plan.selectors.componentLintOnly ? 'Affected product lint (browser-spec-only)' : 'Affected library components (Nx)', required: plan.selectors.componentsRequired, result: process.env.VF_RESULT_COMPONENTS ?? 'skipped' },
   { id: 'package-artifacts', label: 'Packed packages / public consumers', required: plan.selectors.packageArtifactsRequired, result: process.env.VF_RESULT_PACKAGES ?? 'skipped' },
   { id: 'release-intent', label: 'Release intent', required: plan.selectors.releaseRequired, result: process.env.VF_RESULT_RELEASE ?? 'skipped' },
   { id: 'documentation', label: 'Documentation build', required: plan.selectors.docsRequired, result: process.env.VF_RESULT_DOCS ?? 'skipped' },
@@ -55,12 +59,25 @@ const report = {
   schemaVersion: 2,
   mode: plan.mode,
   revision,
+  runAttempt: process.env.GITHUB_RUN_ATTEMPT ?? null,
+  baseRevision: plan.baseRevision ?? null,
   changedPaths: plan.changedPaths,
   productImpact: {
     components: plan.components,
     packages: plan.packages,
     ownedUnits: plan.ownedUnits,
     browserScopes: plan.browserScopes,
+    browserSpecFiles: plan.browserSpecFiles ?? null,
+    toolingTestFiles: plan.toolingTestFiles ?? null,
+    componentLintOnly: plan.selectors.componentLintOnly ?? false,
+    ssrOnlyPackages: plan.ssrOnlyPackages ?? null,
+    docsBrowserFiles: plan.docsBrowserFiles ?? null,
+    docsBrowserRequired: plan.selectors.docsBrowserRequired ?? plan.selectors.docsRequired,
+    docsDeployRequired: plan.selectors.docsDeployRequired ?? plan.selectors.docsRequired,
+    maintenanceChecks: {
+      configFormatting: plan.selectors.configFormattingRequired ?? true,
+      compatibility: plan.selectors.compatibilityRequired ?? true,
+    },
     packageArtifactPackages: plan.packageArtifactPackages,
     repositoryWide: plan.repositoryWide,
     unknownPaths: plan.unknownPaths,
@@ -91,6 +108,7 @@ const markdown = [
   '',
   `- Mode: \`${report.mode}\``,
   `- Revision: \`${report.revision ?? 'unknown'}\``,
+  `- Baseline: \`${report.baseRevision ?? 'none / broad recovery'}\``,
   `- Result: **${report.result.toUpperCase()}**`,
   `- Repository-wide: ${report.productImpact.repositoryWide ? 'yes' : 'no'}`,
   '',
@@ -101,6 +119,12 @@ const markdown = [
   `- Packages: ${line(report.productImpact.packages.map((value) => `\`${value}\``))}`,
   `- Packed package roots: ${line(report.productImpact.packageArtifactPackages.map((value) => `\`${value}\``))}`,
   `- Unknown paths: ${line(report.productImpact.unknownPaths.map((value) => `\`${value}\``))}`,
+  '',
+  `- Repository tooling test scope: ${report.productImpact.toolingTestFiles ? line(report.productImpact.toolingTestFiles) : 'full tooling project'}`,
+  `- Explicit SSR consumer projects: ${report.productImpact.ssrOnlyPackages ? line(report.productImpact.ssrOnlyPackages) : 'not selected'}`,
+  `- Product browser file scope: ${report.productImpact.browserSpecFiles ? Object.entries(report.productImpact.browserSpecFiles).map(([port, files]) => `${port}: ${line(files)}`).join('; ') : 'full selected component suites'}`,
+  `- Documentation browser evidence: ${report.productImpact.docsBrowserRequired ? report.productImpact.docsBrowserFiles === null ? 'full suite' : line(report.productImpact.docsBrowserFiles) : 'not selected'}`,
+  `- Documentation output eligible for promotion: ${report.productImpact.docsDeployRequired ? 'yes (main only)' : 'no'}`,
   '',
   '## Selected execution evidence',
   '',
@@ -121,6 +145,8 @@ const markdown = [
   ...report.validation.executionPrerequisites.map((item) => `- \`${item}\``),
   '',
   '## Execution timing',
+  '',
+  'Metrics describe the current attempt only; successful jobs reused from an earlier attempt may have no timing report here.',
   '',
   ...(timingRows.length ? [
     '| Scope | Metric | Result | Seconds | Reuse |',

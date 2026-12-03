@@ -12,7 +12,7 @@ export const browserFixture = {
     const divider = (await readFile(path.join(root, 'packages/web/dist/components/divider/divider.css'), 'utf8'))
       .replace(/^@import\s+["'][^"']+["'];\s*$/gm, '');
     const fixtureCss = [
-      'body { padding: 24px; font-family: sans-serif; }',
+      'body { padding: 24px; font-family: sans-serif; background: var(--vf-color-surface); color: var(--vf-color-text); }',
       '#horizontal-container { inline-size: min(100%,16rem); }',
       '#vertical-container { display:flex; align-items:center; gap:1rem; min-block-size:3rem; }',
       '#labeled-horizontal { display:flex; flex-direction:column; gap:1rem; inline-size:min(100%,20rem); }',

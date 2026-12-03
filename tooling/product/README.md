@@ -15,7 +15,7 @@ The Product Graph discovers component owners under `product/components/<responsi
 - Product-owned surfaces without an intentional package projection fail closed; Core is not inferred from component symmetry.
 - Unprojected product drafts are excluded from distributable package projection.
 - Independent hand-maintained inventories should be replaced only after the graph proves equivalent discovery and validation.
-- `tooling/testing/discover-product-units.mjs` is shared discovery plumbing beneath this boundary; repository consumers should depend on the Product Graph rather than import that scanner directly.
+- `tooling/testing/discover-product-units.mjs` is shared discovery plumbing beneath this boundary; repository consumers should depend on the Product Graph rather than import that scanner directly. Discovery and preparation validation use one snapshot, including Markdown documentation and explicit rollout-mode policy. No separate legacy discovery facade or repeated filesystem discovery is required.
 
 ## Package builds
 
@@ -25,15 +25,9 @@ Component IDs and public package subpaths remain stable when an accepted concept
 
 Nx includes product metadata and each package’s component source directories in its inputs so affected selection and cached tasks follow the projection.
 
-## Ownership migration comparison
+## Ownership migration provenance
 
-For an ownership-only migration, run the explicit baseline comparison before candidate acceptance. Use clean checkouts of the approved baseline and candidate; this does not build or modify either checkout:
-
-```sh
-node tooling/product/compare-ownership-baseline.mjs /path/to/baseline /path/to/candidate
-```
-
-The comparison normalizes only the approved AD-16 v2-to-v3 ownership fields and AppShell/SideNav paths; it compares the full graph, package projections, five documentation catalogs, and per-path semantic impact for the moved subtree. This is a migration evidence tool, not a compatibility adapter, public API or permanent baseline registry. Verify exact candidate builds, packed consumers and browser/visual behavior separately. The existing `format:l5` and `lint:l5` command IDs remain technical compatibility names for the composite-widget tooling scope, not product taxonomy.
+The bounded AD-16 v2-to-v3 migration completed through [#1348](https://github.com/vyrnforge/vyrnforge-ui/issues/1348) and [PR #1354](https://github.com/vyrnforge/vyrnforge-ui/pull/1354). Its one-time comparator and CI hook are retired; the historical executable remains in Git history. Future ownership changes must prove the current Product Graph, package projections, public contracts, and observable behavior rather than rerun a v2 migration-specific comparison. The existing `format:l5` command ID remains a technical name for the composite-widget formatting scope, not product taxonomy. ESLint is owned by the Nx product lint target; the duplicate `lint:l5` command has been retired.
 
 ## React browser CSS delivery
 

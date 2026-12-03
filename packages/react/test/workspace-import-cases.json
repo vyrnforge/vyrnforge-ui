@@ -1,0 +1,118 @@
+[
+  {
+    "component": "accordion",
+    "export": "AccordionRoot"
+  },
+  {
+    "component": "app-shell",
+    "export": "AppShell",
+    "type": "object"
+  },
+  {
+    "component": "carousel",
+    "export": "CarouselRoot",
+    "type": "object"
+  },
+  {
+    "component": "color-picker",
+    "export": "ColorPickerRoot",
+    "type": "object"
+  },
+  {
+    "component": "context-menu",
+    "export": "ContextMenuRoot",
+    "type": "function"
+  },
+  {
+    "component": "disclosure",
+    "export": "DisclosureRoot",
+    "type": "object"
+  },
+  {
+    "component": "file-uploader",
+    "export": "FileUploaderRoot",
+    "type": "object"
+  },
+  {
+    "component": "menu",
+    "export": "MenuRoot",
+    "type": "function"
+  },
+  {
+    "component": "menubar",
+    "export": "MenubarRoot",
+    "type": "object"
+  },
+  {
+    "component": "multi-select",
+    "export": "MultiSelectRoot"
+  },
+  {
+    "component": "otp-field",
+    "export": "OTPFieldRoot",
+    "type": "object"
+  },
+  {
+    "component": "pagination",
+    "export": "PaginationRoot",
+    "type": "object"
+  },
+  {
+    "component": "password-field",
+    "export": "PasswordFieldRoot",
+    "type": "object"
+  },
+  {
+    "component": "popover",
+    "export": "PopoverRoot"
+  },
+  {
+    "component": "preview-card",
+    "export": "PreviewCardRoot"
+  },
+  {
+    "component": "range-slider",
+    "export": "RangeSliderRoot"
+  },
+  {
+    "component": "search-field",
+    "export": "SearchFieldRoot",
+    "type": "object"
+  },
+  {
+    "component": "segmented-control",
+    "export": "SegmentedControlRoot"
+  },
+  {
+    "component": "side-nav",
+    "export": "SideNav",
+    "type": "object"
+  },
+  {
+    "component": "split-button",
+    "export": "SplitButtonRoot",
+    "type": "object"
+  },
+  {
+    "component": "split-panel",
+    "export": "SplitPanelRoot",
+    "type": "object"
+  },
+  {
+    "component": "tag-group",
+    "export": "TagGroupRoot"
+  },
+  {
+    "component": "toggle-group",
+    "export": "ToggleGroupRoot"
+  },
+  {
+    "component": "toolbar",
+    "export": "ToolbarRoot",
+    "type": "object"
+  },
+  {
+    "component": "tooltip",
+    "export": "TooltipRoot"
+  }
+]

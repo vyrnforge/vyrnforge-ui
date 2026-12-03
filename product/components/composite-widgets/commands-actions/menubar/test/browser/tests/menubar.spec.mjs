@@ -6,7 +6,7 @@ test('menubar exposes authored name and menuitem roles', async ({ page }) => {
   await page.goto(`/components/menubar/${port}.html`);
   await expect(page.getByRole('menubar', { name: 'Application commands' })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'File' })).toHaveAttribute('aria-haspopup', 'menu');
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('runtime menubar manages one tab stop, logical arrows, edges and disabled triggers', async ({ page }) => {
@@ -93,6 +93,10 @@ test('open menubar switches to adjacent menu in logical direction and restores i
   await expect(file).toHaveAttribute('tabindex', '0');
   await file.press('ArrowDown');
   await expect(page.locator('#file-command')).toBeFocused();
+  if (port === 'react') {
+    const motionSurface = page.locator('[data-vf-menu-content]:popover-open');
+    await expect(motionSurface).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
+  }
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('#file-menu')).toBeHidden();
   await expect(page.locator('#edit-menu')).toBeVisible();

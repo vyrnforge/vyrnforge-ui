@@ -7,7 +7,8 @@ const web = `<nav id="pagination" aria-label="Pagination" data-vf-pagination-roo
   <a data-vf-pagination-previous>No previous page</a>
   <a data-vf-pagination-item href="#page1" aria-current="page">1</a>
   <a data-vf-pagination-next href="#page2">Next</a>
-</nav>`;
+</nav>
+<nav aria-label="Authored current" data-vf-pagination-root><a data-vf-pagination-item href="#authored" aria-current="location">Location</a></nav>`;
 
 export const browserFixture = {
   component: 'pagination',
@@ -43,6 +44,11 @@ export async function createReactStory() {
       h(PaginationItem, { href: '#page1', current: true }, '1'),
       h(PaginationNext, { href: '#page2' }, 'Next'),
     ),
+    h(
+      PaginationRoot,
+      { 'aria-label': 'Authored current' },
+      h(PaginationItem, { href: '#authored', 'aria-current': 'location', current: false }, 'Location'),
+    ),
   );
 }
 
@@ -62,6 +68,9 @@ export async function createVueStory() {
           h(PaginationPrevious, null, () => 'No previous page'),
           h(PaginationItem, { href: '#page1', current: true }, () => '1'),
           h(PaginationNext, { href: '#page2' }, () => 'Next'),
+        ]),
+        h(PaginationRoot, { 'aria-label': 'Authored current' }, () => [
+          h(PaginationItem, { href: '#authored', 'aria-current': 'location', current: false }, () => 'Location'),
         ]),
       ]),
   });
@@ -96,6 +105,9 @@ export async function createAngularStory() {
         <a vfPaginationPrevious>No previous page</a>
         <a vfPaginationItem href="#page1" [current]="true">1</a>
         <a vfPaginationNext href="#page2">Next</a>
+      </nav>
+      <nav vfPaginationRoot aria-label="Authored current">
+        <a vfPaginationItem href="#authored" aria-current="location" [current]="false">Location</a>
       </nav>
     </main>`,
   })(PaginationTestApp);

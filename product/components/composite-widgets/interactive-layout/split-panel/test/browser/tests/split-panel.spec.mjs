@@ -45,7 +45,7 @@ test('public SplitPanel ports share bounded keyboard resizing, direction and foc
   await handle.press('Shift+ArrowRight');
   await expect(handle).toHaveAttribute('aria-valuenow', '69');
   await expect(handle).toBeFocused();
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('framework controlled SplitPanel requests changes without committing rejected values', async ({ page }) => {
@@ -83,7 +83,7 @@ test('public SplitPanel CSS resolves the canonical boundary and focus ring in li
 }) => {
   test.skip(port !== 'web', 'Public CSS resolution evidence is owned by the Web lane.');
   await page.goto('/components/split-panel/web.html');
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
   const handle = page.locator('#handle');
   const themeTokens = {
     light: { border: 'rgb(212, 212, 216)', focusRing: 'rgb(47, 111, 237)' },

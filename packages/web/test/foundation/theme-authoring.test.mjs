@@ -85,3 +85,58 @@ test('theme definition and stylesheet remain pure serializable data', () => {
   assert.doesNotMatch(css, /<style|<script|document\.|window\./);
   assert.match(css, /--vf-color-disabled-border: /);
 });
+
+test('feedback colors are themeable without changing action accent', () => {
+  const theme = createTheme({ name: 'feedback-brand', appearance: 'dark',
+    colors: { 'success-foreground': '#ffffff', 'warning-border': '#ffcc00', 'info-background': '#123456' },
+  });
+  assert.equal(theme.variables['--vf-color-success-foreground'], '#ffffff');
+  assert.equal(theme.variables['--vf-color-warning-border'], '#ffcc00');
+  assert.equal(theme.variables['--vf-color-info-background'], '#123456');
+  assert.equal(theme.variables['--vf-color-accent-background'], '#8db4ff');
+  assert.match(renderThemeCss(theme), /--vf-color-success-foreground: #ffffff;/);
+});
+
+test('TextField component tokens use the existing pure theme authoring path', () => {
+  const theme = createTheme({ name: 'field-brand', tokens: {
+    '--vf-text-field-label-font': '600 1rem/1.5 sans-serif',
+    '--vf-text-field-value-letter-spacing': '0.03em',
+    '--vf-text-field-radius': '0.75rem',
+  } });
+  assert.match(renderThemeCss(theme), /--vf-text-field-label-font: 600 1rem\/1.5 sans-serif;/);
+  assert.match(renderThemeCss(theme), /--vf-text-field-radius: 0.75rem;/);
+  assert.equal(createTheme({ name: 'field-derived', base: theme }).variables['--vf-text-field-radius'], '0.75rem');
+  assert.throws(() => createTheme({ name: 'field-invalid', tokens: { '--vf-text-field-not-public': 'red' } }), /Not a public CSS token/);
+});
+
+
+test('editor theme tokens are centralized and component overrides remain optional', () => {
+  const theme = createTheme({ name: 'editor-theme', tokens: {
+    '--vf-editor-value-font': '400 1rem/1.5 sans-serif',
+    '--vf-textarea-placeholder-font': 'italic 400 1rem/1.5 sans-serif',
+    '--vf-editor-radius': '0.5rem',
+  } });
+  assert.equal(theme.variables['--vf-editor-radius'], '0.5rem');
+  assert.match(renderThemeCss(theme), /--vf-editor-value-font: 400 1rem/);
+  assert.match(renderThemeCss(theme), /--vf-textarea-placeholder-font: italic/);
+});
+
+test('Slider component tokens use centralized theme authoring', () => {
+  const theme = createTheme({ name: 'slider-brand', tokens: {
+    '--vf-slider-track-size': '0.5rem', '--vf-slider-thumb-size': '1.375rem',
+    '--vf-slider-fill-color': '#7c3aed', '--vf-slider-value-label-font': '600 0.875rem/1.5 sans-serif',
+  } });
+  assert.match(renderThemeCss(theme), /--vf-slider-track-size: 0\.5rem;/);
+  assert.equal(theme.variables['--vf-slider-fill-color'], '#7c3aed');
+});
+
+test('generated scoped themes rebind canonical aliases only when their targets are overridden', () => {
+  const theme = createTheme({ name: 'type-scope', tokens: { '--vf-font-family-sans': 'Georgia, serif', '--vf-font-weight-semibold': '500' } });
+  assert.equal(theme.variables['--vf-control-font-family'], 'var(--vf-font-family-sans)');
+  assert.equal(theme.variables['--vf-font-family-display'], 'var(--vf-font-family-sans)');
+  assert.equal(theme.variables['--vf-control-font-weight'], 'var(--vf-font-weight-semibold)');
+  assert.match(renderThemeCss(theme), /--vf-control-font-family: var\(--vf-font-family-sans\);/);
+  const explicit = createTheme({ name: 'explicit-type', base: theme, tokens: { '--vf-control-font-family': 'monospace' } });
+  assert.equal(explicit.variables['--vf-control-font-family'], 'monospace');
+  assert.equal(createTheme({ name: 'unrelated' }).variables['--vf-control-font-family'], undefined);
+});

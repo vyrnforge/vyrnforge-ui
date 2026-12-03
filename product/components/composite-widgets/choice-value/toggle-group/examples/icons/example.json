@@ -1,0 +1,14 @@
+{
+  "id": "toggle-group/icons",
+  "title": "Project views",
+  "description": "Switch between list and grid presentation of projects.",
+  "defaultFramework": "react",
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "tsx",
+      "source": "react.tsx"
+    }
+  },
+  "documentationSection": "Icon-only choices"
+}

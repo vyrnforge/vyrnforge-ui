@@ -26,6 +26,7 @@ test('single ToggleGroup is exclusive, permits empty state, and preserves native
   const italic = root.getByRole('button', { name: 'Italic', exact: true });
   await expect(root.getByRole('button', { name: 'Disabled' })).toBeDisabled();
   await italic.focus();
+  if (port === 'react') await expect(italic).toHaveCSS('transition-duration', '0.12s, 0.12s, 0.12s');
   await italic.press('Space');
   await expect(italic).toHaveAttribute('aria-pressed', 'true');
   await expect(bold).toHaveAttribute('aria-pressed', 'false');
@@ -90,4 +91,69 @@ test('public ToggleGroup CSS resolves canonical subtle surface and control radii
 
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(group).toHaveCSS('border-top-width', '1px');
+});
+
+test('icon-only ToggleGroup options stay square and selected state is distinguishable', async ({ page }) => {
+  test.skip(port !== 'web', 'Canonical Web choice styling contract');
+  await page.goto('/components/toggle-group/web.html');
+  const button = page.locator('#group').locator('#icon-choice');
+  await page.locator('#group').evaluate((group) => {
+    const icon = document.createElement('button');
+    icon.type = 'button';
+    icon.id = 'icon-choice';
+    icon.setAttribute('data-vf-toggle-group-item', '');
+    icon.setAttribute('data-vf-icon-only', '');
+    icon.setAttribute('aria-label', 'Grid view');
+    icon.setAttribute('aria-pressed', 'true');
+    icon.innerHTML = '<svg width="20" height="20" aria-hidden="true"></svg>';
+    group.append(icon);
+  });
+  await expect(button).toHaveCSS('width', '40px');
+  await expect(button).toHaveCSS('height', '40px');
+  await expect(button).toHaveCSS('padding-inline-start', '0px');
+  await expect(button).toHaveCSS('background-color', 'rgb(243, 247, 255)');
+  await page.evaluate(() => {
+    document.body.style.background = 'var(--vf-color-surface)';
+    document.body.style.color = 'var(--vf-color-text)';
+  });
+  await expectNoAxeViolations(page);
+  await page.locator('html').evaluate((el) => {
+    el.dataset.vfTheme = 'dark';
+  });
+  await expect(button).toHaveCSS('background-color', 'rgb(11, 31, 77)');
+  await expectNoAxeViolations(page);
+  await button.focus();
+  await expect(button).toBeFocused();
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(button).toHaveCSS('outline-style', 'solid');
+  // System Highlight/HighlightText is user/engine-owned paint. Ordinary
+  // authored themes must pass axe; forced colors must preserve the paired
+  // system palette and distinct selected/keyboard-focus indicators.
+  const colors = await button.evaluate((element) => {
+    const probe = document.createElement('span');
+    probe.style.cssText = 'color:HighlightText;background-color:Highlight;forced-color-adjust:none';
+    element.parentElement.append(probe);
+    const expected = {
+      foreground: getComputedStyle(probe).color,
+      background: getComputedStyle(probe).backgroundColor,
+    };
+    probe.remove();
+    const current = getComputedStyle(element);
+    const selectedText = getComputedStyle(document.getElementById('bold'));
+    const unselected = getComputedStyle(element.parentElement.querySelector('[data-vf-value="italic"]'));
+    return {
+      expected,
+      icon: { foreground: current.color, background: current.backgroundColor },
+      selected: { foreground: selectedText.color, background: selectedText.backgroundColor },
+      unselected: unselected.backgroundColor,
+    };
+  });
+  expect(colors.icon).toEqual(colors.expected);
+  expect(colors.selected).toEqual(colors.expected);
+  expect(colors.icon.background).not.toBe(colors.unselected);
+  expect(colors.icon.foreground).not.toBe(colors.icon.background);
+  await expect(button).toBeFocused();
+  await expect(button).toHaveCSS('outline-width', '2px');
+  await button.screenshot({ path: test.info().outputPath('toggle-group-icon-forced-colors.png') });
 });

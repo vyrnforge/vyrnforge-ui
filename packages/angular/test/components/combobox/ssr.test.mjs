@@ -1,4 +1,6 @@
 import { test } from 'vitest';
+import { readSsrOpeningTags } from '../../../../../product/_test-support/ssr/markup.mjs';
+import { assertSsrAttributes, requireSsrElement } from '../../../../../product/_test-support/ssr/assert-elements.mjs';
 import assert from 'node:assert/strict';
 import '@angular/compiler';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
@@ -51,12 +53,20 @@ Component({
   `,
 })(GeneratedIdApp);
 
-function openingTag(html, id) {
-  return html.match(new RegExp(`<[^>]+id="${id}"[^>]*>`))?.[0] ?? '';
-}
-
-function attribute(tag, name) {
-  return tag.match(new RegExp(`${name}="([^"]+)"`))?.[1] ?? '';
+function assertRelationships(elements, rootId) {
+  const byId = (id) => requireSsrElement(elements, { attributes: { id } }, id);
+  const root = byId(rootId);
+  assert.equal(root.tag, 'DIV');
+  assertSsrAttributes(root, { 'data-vf-combobox-root': true }, rootId);
+  const input = byId(rootId + '-input');
+  assert.equal(input.tag, 'INPUT');
+  assertSsrAttributes(input, { role: 'combobox', 'aria-controls': rootId + '-listbox' }, rootId + ' input');
+  const listbox = byId(rootId + '-listbox');
+  assert.equal(listbox.tag, 'DIV');
+  assertSsrAttributes(listbox, { role: 'listbox', 'aria-labelledby': rootId + '-input' }, rootId + ' listbox');
+  const option = byId(rootId + '-listbox-option-1');
+  assert.equal(option.tag, 'BUTTON');
+  assertSsrAttributes(option, { role: 'option', 'data-vf-combobox-option': true }, rootId + ' first option');
 }
 
 async function render(component, selector) {
@@ -68,25 +78,20 @@ async function render(component, selector) {
 
 test('Angular Combobox preserves an explicit root id across owned relationships', async () => {
   const html = await render(ExplicitIdApp, 'vf-combobox-explicit-id-test');
-  const root = openingTag(html, 'framework-combobox');
-  const input = openingTag(html, 'framework-combobox-input');
-  const listbox = openingTag(html, 'framework-combobox-listbox');
-
-  assert.match(root, /data-vf-combobox-root/);
-  assert.match(input, /role="combobox"/);
-  assert.match(input, /aria-controls="framework-combobox-listbox"/);
-  assert.match(listbox, /role="listbox"/);
-  assert.match(listbox, /aria-labelledby="framework-combobox-input"/);
-  assert.match(html, /id="framework-combobox-listbox-option-1"/);
+  assertRelationships(readSsrOpeningTags(html), 'framework-combobox');
 });
 
 test('Angular Combobox generates unique deterministic relationship ids per application', async () => {
   const firstHtml = await render(GeneratedIdApp, 'vf-combobox-generated-id-test');
   const secondHtml = await render(GeneratedIdApp, 'vf-combobox-generated-id-test');
 
-  const rootTags = (html) => [...html.matchAll(/<div[^>]*data-vf-combobox-root[^>]*>/g)].map((match) => match[0]);
-  const firstIds = rootTags(firstHtml).map((tag) => attribute(tag, 'id'));
-  const secondIds = rootTags(secondHtml).map((tag) => attribute(tag, 'id'));
+  const roots = (elements) => elements
+    .filter(({ attributes }) => attributes.has('data-vf-combobox-root'))
+    .map(({ attributes }) => attributes.get('id'));
+  const first = readSsrOpeningTags(firstHtml);
+  const second = readSsrOpeningTags(secondHtml);
+  const firstIds = roots(first);
+  const secondIds = roots(second);
 
   assert.equal(firstIds.length, 2);
   assert.ok(firstIds.every(Boolean));
@@ -94,9 +99,7 @@ test('Angular Combobox generates unique deterministic relationship ids per appli
   assert.deepEqual(firstIds, secondIds);
 
   for (const rootId of firstIds) {
-    const input = openingTag(firstHtml, `${rootId}-input`);
-    const listbox = openingTag(firstHtml, `${rootId}-listbox`);
-    assert.match(input, new RegExp(`aria-controls="${rootId}-listbox"`));
-    assert.match(listbox, new RegExp(`aria-labelledby="${rootId}-input"`));
+    assertRelationships(first, rootId);
+    assertRelationships(second, rootId);
   }
 });

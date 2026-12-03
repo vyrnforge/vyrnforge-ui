@@ -38,6 +38,26 @@
       "import": "./dist/components/text/index.js",
       "default": "./dist/components/text/index.js"
     },
+    "./rating": {
+      "types": "./dist/components/rating/index.d.ts",
+      "import": "./dist/components/rating/index.js",
+      "default": "./dist/components/rating/index.js"
+    },
+    "./switch": {
+      "types": "./dist/components/switch/index.d.ts",
+      "import": "./dist/components/switch/index.js",
+      "default": "./dist/components/switch/index.js"
+    },
+    "./slider": {
+      "types": "./dist/components/slider/index.d.ts",
+      "import": "./dist/components/slider/index.js",
+      "default": "./dist/components/slider/index.js"
+    },
+    "./tooltip": {
+      "types": "./dist/components/tooltip/index.d.ts",
+      "import": "./dist/components/tooltip/index.js",
+      "default": "./dist/components/tooltip/index.js"
+    },
     "./toggle-button": {
       "types": "./dist/components/toggle-button/index.d.ts",
       "import": "./dist/components/toggle-button/index.js",
@@ -105,7 +125,14 @@
     "./styles/split-panel.css": "./dist/components/split-panel/split-panel.css",
     "./styles/toast.css": "./dist/components/toast/toast.css",
     "./styles/app-shell.css": "./dist/components/app-shell/app-shell.css",
-    "./styles/side-nav.css": "./dist/components/side-nav/side-nav.css"
+    "./styles/side-nav.css": "./dist/components/side-nav/side-nav.css",
+    "./styles/chip.css": "./dist/components/chip/chip.css",
+    "./styles/backdrop.css": "./dist/components/backdrop/backdrop.css",
+    "./styles/status-indicator.css": "./dist/components/status-indicator/status-indicator.css",
+    "./styles/alert.css": "./dist/components/alert/alert.css",
+    "./styles/text-field.css": "./dist/components/text-field/text-field.css",
+    "./styles/skeleton.css": "./dist/components/skeleton/skeleton.css",
+    "./styles/progress.css": "./dist/components/progress/progress.css"
   },
   "dependencies": {
     "@vyrnforge/core": "workspace:*"

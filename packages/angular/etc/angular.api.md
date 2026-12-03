@@ -21,6 +21,7 @@ import { ModelSignal } from '@angular/core';
 import { OnDestroy } from '@angular/core';
 import { OutputEmitterRef } from '@angular/core';
 import { Signal } from '@angular/core';
+import { SliderTooltipOptions } from '@vyrnforge/web/slider';
 import { TextVariant } from '@vyrnforge/web/text';
 import { WritableSignal } from '@angular/core';
 
@@ -77,6 +78,12 @@ export interface DrawerDismissRequest {
 
 // @public (undocumented)
 export type DrawerPlacement = 'start' | 'end' | 'top' | 'bottom';
+
+// @public (undocumented)
+export type FabShape = 'rounded' | 'round' | 'square';
+
+// @public (undocumented)
+export type FabTone = 'accent' | 'neutral' | 'success' | 'danger' | 'warning' | 'info';
 
 export { IconDefinition }
 
@@ -437,9 +444,19 @@ export class VfButtonDirective {
     // (undocumented)
     readonly disabled: InputSignalWithTransform<boolean, unknown>;
     // (undocumented)
+    readonly extended: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    readonly fab: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    readonly iconOnly: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
     readonly loading: InputSignalWithTransform<boolean, unknown>;
     // (undocumented)
+    readonly shape: InputSignal<FabShape>;
+    // (undocumented)
     readonly size: InputSignal<ButtonSize>;
+    // (undocumented)
+    readonly tone: InputSignal<FabTone>;
     // (undocumented)
     readonly variant: InputSignal<ButtonVariant>;
     // (undocumented)
@@ -456,6 +473,31 @@ export class VfButtonDirective {
         };
         "loading": {
             "alias": "loading";
+            "required": false;
+            "isSignal": true;
+        };
+        "iconOnly": {
+            "alias": "iconOnly";
+            "required": false;
+            "isSignal": true;
+        };
+        "fab": {
+            "alias": "fab";
+            "required": false;
+            "isSignal": true;
+        };
+        "extended": {
+            "alias": "extended";
+            "required": false;
+            "isSignal": true;
+        };
+        "shape": {
+            "alias": "shape";
+            "required": false;
+            "isSignal": true;
+        };
+        "tone": {
+            "alias": "tone";
             "required": false;
             "isSignal": true;
         };
@@ -577,9 +619,16 @@ export class VfCheckboxDirective {
     // (undocumented)
     readonly indeterminate: InputSignalWithTransform<boolean, unknown>;
     // (undocumented)
+    readonly size: InputSignal<"sm" | "md" | "lg">;
+    // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<VfCheckboxDirective, "input[vfCheckbox]", never, {
         "indeterminate": {
             "alias": "indeterminate";
+            "required": false;
+            "isSignal": true;
+        };
+        "size": {
+            "alias": "size";
             "required": false;
             "isSignal": true;
         };
@@ -2149,9 +2198,16 @@ export class VfOtpFieldRootDirective {
 // @public (undocumented)
 export class VfPaginationItemDirective {
     // (undocumented)
+    readonly authoredCurrent: InputSignal<string | null | undefined>;
+    // (undocumented)
     readonly current: InputSignal<boolean>;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<VfPaginationItemDirective, "a[vfPaginationItem]", never, {
+        "authoredCurrent": {
+            "alias": "aria-current";
+            "required": false;
+            "isSignal": true;
+        };
         "current": {
             "alias": "current";
             "required": false;
@@ -2494,7 +2550,15 @@ export class VfPreviewCardTriggerDirective implements OnDestroy {
 // @public (undocumented)
 export class VfRadioDirective {
     // (undocumented)
-    static ɵdir: i0.ɵɵDirectiveDeclaration<VfRadioDirective, "input[vfRadio]", never, {}, {}, never, never, true, never>;
+    readonly size: InputSignal<"sm" | "md" | "lg">;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<VfRadioDirective, "input[vfRadio]", never, {
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<VfRadioDirective, never>;
 }
@@ -2587,6 +2651,157 @@ export class VfRangeSliderStartDirective {
     static ɵdir: i0.ɵɵDirectiveDeclaration<VfRangeSliderStartDirective, "input[vfRangeSliderStart]", never, {}, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<VfRangeSliderStartDirective, never>;
+}
+
+// @public
+export class VfRatingComponent {
+    // (undocumented)
+    readonly canClear: Signal<boolean>;
+    // (undocumented)
+    choose(value: number): void;
+    // (undocumented)
+    readonly clearable: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    readonly count: Signal<number>;
+    // (undocumented)
+    readonly defaultValue: InputSignal<number>;
+    // (undocumented)
+    readonly describedBy: InputSignal<string | undefined>;
+    // (undocumented)
+    readonly disabled: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    fraction(star: number): string;
+    // (undocumented)
+    readonly getItemLabel: InputSignal<((value: number) => string) | undefined>;
+    // (undocumented)
+    readonly groupName: Signal<string>;
+    // (undocumented)
+    readonly icon: InputSignal<IconDefinition>;
+    // (undocumented)
+    readonly invalid: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    itemLabel(value: number): string;
+    // (undocumented)
+    readonly label: InputSignal<string | undefined>;
+    // (undocumented)
+    readonly labelledBy: InputSignal<string | undefined>;
+    // (undocumented)
+    readonly max: InputSignal<number>;
+    // (undocumented)
+    readonly name: InputSignal<string>;
+    // (undocumented)
+    ngOnInit(): void;
+    // (undocumented)
+    readonly parts: Signal<number[]>;
+    // (undocumented)
+    readonly precision: InputSignal<1 | 0.5>;
+    // (undocumented)
+    readonly readOnly: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    repeatKey(event: KeyboardEvent): void;
+    // (undocumented)
+    readonly required: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    reselect(event: MouseEvent): void;
+    // (undocumented)
+    readonly selected: Signal<number>;
+    // (undocumented)
+    readonly size: InputSignal<IconSize>;
+    // (undocumented)
+    readonly stars: Signal<number[]>;
+    // (undocumented)
+    readonly step: Signal<1 | 0.5>;
+    // (undocumented)
+    readonly value: InputSignal<number | undefined>;
+    // (undocumented)
+    readonly valueChange: OutputEmitterRef<number>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<VfRatingComponent, "vf-rating", never, {
+        "value": {
+            "alias": "value";
+            "required": false;
+            "isSignal": true;
+        };
+        "defaultValue": {
+            "alias": "defaultValue";
+            "required": false;
+            "isSignal": true;
+        };
+        "name": {
+            "alias": "name";
+            "required": false;
+            "isSignal": true;
+        };
+        "max": {
+            "alias": "max";
+            "required": false;
+            "isSignal": true;
+        };
+        "precision": {
+            "alias": "precision";
+            "required": false;
+            "isSignal": true;
+        };
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+        "icon": {
+            "alias": "icon";
+            "required": false;
+            "isSignal": true;
+        };
+        "readOnly": {
+            "alias": "readOnly";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "required": {
+            "alias": "required";
+            "required": false;
+            "isSignal": true;
+        };
+        "clearable": {
+            "alias": "clearable";
+            "required": false;
+            "isSignal": true;
+        };
+        "getItemLabel": {
+            "alias": "getItemLabel";
+            "required": false;
+            "isSignal": true;
+        };
+        "label": {
+            "alias": "aria-label";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelledBy": {
+            "alias": "aria-labelledby";
+            "required": false;
+            "isSignal": true;
+        };
+        "describedBy": {
+            "alias": "aria-describedby";
+            "required": false;
+            "isSignal": true;
+        };
+        "invalid": {
+            "alias": "aria-invalid";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "valueChange": "valueChange";
+    }, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<VfRatingComponent, never>;
 }
 
 // @public (undocumented)
@@ -3045,8 +3260,55 @@ export class VfSideNavListDirective {
 
 // @public (undocumented)
 export class VfSliderDirective {
+    constructor();
     // (undocumented)
-    static ɵdir: i0.ɵɵDirectiveDeclaration<VfSliderDirective, "input[vfSlider]", never, {}, {}, never, never, true, never>;
+    readonly formatValue: InputSignal<((value: number) => string) | undefined>;
+    // (undocumented)
+    readonly marks: InputSignal<boolean | readonly {
+    value: number;
+    label?: string;
+    }[]>;
+    // (undocumented)
+    readonly orientation: InputSignal<"horizontal" | "vertical">;
+    // (undocumented)
+    readonly size: InputSignal<"sm" | "md" | "lg">;
+    // (undocumented)
+    readonly tooltip: InputSignal<boolean | SliderTooltipOptions | undefined>;
+    // (undocumented)
+    readonly valueLabelDisplay: InputSignal<"off" | "auto" | "always">;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<VfSliderDirective, "input[vfSlider]", never, {
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+        "orientation": {
+            "alias": "orientation";
+            "required": false;
+            "isSignal": true;
+        };
+        "marks": {
+            "alias": "marks";
+            "required": false;
+            "isSignal": true;
+        };
+        "tooltip": {
+            "alias": "tooltip";
+            "required": false;
+            "isSignal": true;
+        };
+        "valueLabelDisplay": {
+            "alias": "valueLabelDisplay";
+            "required": false;
+            "isSignal": true;
+        };
+        "formatValue": {
+            "alias": "formatValue";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<VfSliderDirective, never>;
 }
@@ -3131,8 +3393,52 @@ export class VfSplitPanelRootDirective {
 
 // @public (undocumented)
 export class VfSwitchDirective {
+    constructor();
     // (undocumented)
-    static ɵdir: i0.ɵɵDirectiveDeclaration<VfSwitchDirective, "input[vfSwitch]", never, {}, {}, never, never, true, never>;
+    readonly color: InputSignal<"accent" | "success" | "warning" | "info" | "danger">;
+    // (undocumented)
+    readonly loading: InputSignal<boolean>;
+    // (undocumented)
+    readonly readOnly: InputSignal<boolean>;
+    // (undocumented)
+    readonly shape: InputSignal<"pill" | "rounded" | "square" | undefined>;
+    // (undocumented)
+    readonly size: InputSignal<"sm" | "md" | "lg">;
+    // (undocumented)
+    readonly variant: InputSignal<"filled" | "outlined">;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<VfSwitchDirective, "input[vfSwitch]", never, {
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+        "shape": {
+            "alias": "shape";
+            "required": false;
+            "isSignal": true;
+        };
+        "variant": {
+            "alias": "variant";
+            "required": false;
+            "isSignal": true;
+        };
+        "color": {
+            "alias": "color";
+            "required": false;
+            "isSignal": true;
+        };
+        "readOnly": {
+            "alias": "readOnly";
+            "required": false;
+            "isSignal": true;
+        };
+        "loading": {
+            "alias": "loading";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<VfSwitchDirective, never>;
 }
@@ -3427,7 +3733,11 @@ export class VfToggleButtonDirective {
     // (undocumented)
     handleClick(event: MouseEvent): void;
     // (undocumented)
+    readonly iconOnly: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
     readonly pressed: ModelSignal<boolean>;
+    // (undocumented)
+    readonly size: InputSignal<"sm" | "md" | "lg">;
     // (undocumented)
     readonly type: InputSignal<"button" | "submit" | "reset">;
     // (undocumented)
@@ -3437,8 +3747,18 @@ export class VfToggleButtonDirective {
             "required": false;
             "isSignal": true;
         };
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
         "type": {
             "alias": "type";
+            "required": false;
+            "isSignal": true;
+        };
+        "iconOnly": {
+            "alias": "iconOnly";
             "required": false;
             "isSignal": true;
         };
@@ -3567,13 +3887,28 @@ export class VfToolbarSeparatorDirective {
 export class VfTooltipContentDirective implements OnDestroy {
     constructor(root: VfTooltipRootDirective);
     // (undocumented)
+    readonly arrow: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
     ngOnDestroy(): void;
     // (undocumented)
     pointer(event: PointerEvent, active: boolean): void;
     // (undocumented)
     readonly root: VfTooltipRootDirective;
     // (undocumented)
-    static ɵdir: i0.ɵɵDirectiveDeclaration<VfTooltipContentDirective, "[vfTooltipContent]", never, {}, {}, never, never, true, never>;
+    readonly size: InputSignal<"sm" | "md" | "lg">;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<VfTooltipContentDirective, "[vfTooltipContent]", never, {
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+        "arrow": {
+            "alias": "arrow";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<VfTooltipContentDirective, never>;
 }

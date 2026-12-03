@@ -7,7 +7,7 @@ test('color picker synchronizes accessible inputs', async ({ page }) => {
   if (port !== 'web') await expect(page.locator('body')).toHaveAttribute('data-color-ready', 'true');
   await page.locator('#text').fill('#ff0000');
   await expect(page.locator('#color')).toHaveValue('#ff0000');
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('public ColorPicker CSS resolves canonical spacing and control radius in light and dark themes', async ({

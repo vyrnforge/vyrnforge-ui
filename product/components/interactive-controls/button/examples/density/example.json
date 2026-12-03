@@ -1,0 +1,14 @@
+{
+  "id": "button/density",
+  "title": "Density",
+  "description": "Comfortable and compact density affect inherited sizing without changing semantics.",
+  "defaultFramework": "react",
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "tsx",
+      "source": "react.tsx"
+    }
+  },
+  "documentationSection": "Density and target sizing"
+}

@@ -9,12 +9,14 @@ import { AnchorPlacement } from '@vyrnforge/web';
 import { AnimationEventHandler } from 'react';
 import { AriaRole } from 'react';
 import { ButtonHTMLAttributes } from 'react';
+import type { ChangeEvent } from 'react';
 import { ChangeEventHandler } from 'react';
 import { ClipboardEventHandler } from 'react';
 import { ComponentProps } from 'react';
 import { ComponentPropsWithoutRef } from 'react';
 import type { ComponentPropsWithRef } from 'react';
 import { CompositionEventHandler } from 'react';
+import type { CreateThemeOptions as CreateThemeOptions_2 } from '@vyrnforge/web/theme';
 import { CSSProperties } from 'react';
 import { DetailedHTMLProps } from 'react';
 import { DetailedReactHTMLElement } from 'react';
@@ -41,6 +43,7 @@ import { LiHTMLAttributes } from 'react';
 import { MouseEvent as MouseEvent_2 } from 'react';
 import { MouseEventHandler } from 'react';
 import { PointerEventHandler } from 'react';
+import { ProgressHTMLAttributes } from 'react';
 import { ProviderProps } from 'react';
 import { ReactElement } from 'react';
 import { ReactEventHandler } from 'react';
@@ -49,10 +52,12 @@ import { Ref } from 'react';
 import { RefAttributes } from 'react';
 import { RefObject } from 'react';
 import type { SelectHTMLAttributes } from 'react';
+import type { SliderTooltipOptions } from '@vyrnforge/web/slider';
 import { SubmitEventHandler } from 'react';
 import type { SVGAttributes } from 'react';
 import type { TextareaHTMLAttributes } from 'react';
 import { TextVariant } from '@vyrnforge/web/text';
+import { ThemeDefinition } from '@vyrnforge/web/theme';
 import { ToggleEventHandler } from 'react';
 import { TouchEventHandler } from 'react';
 import { TransitionEventHandler } from 'react';
@@ -119,6 +124,12 @@ export type AccordionType = 'single' | 'multiple';
 // @public (undocumented)
 export type AccordionValue = string | readonly string[];
 
+// @public
+export const Alert: ForwardRefExoticComponent<AlertProps & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export type AlertAnnouncement = 'none' | 'polite' | 'assertive';
+
 // @public (undocumented)
 export const AlertDialogAction: typeof DialogClose;
 
@@ -150,6 +161,18 @@ export type AlertDialogDismissReason = DialogDismissReason;
 export type AlertDialogDismissRequest = DialogDismissRequest;
 
 // @public (undocumented)
+export const AlertDialogFooter: typeof DialogFooter;
+
+// @public (undocumented)
+export type AlertDialogFooterProps = ComponentProps<typeof AlertDialogFooter>;
+
+// @public (undocumented)
+export const AlertDialogHeader: typeof DialogHeader;
+
+// @public (undocumented)
+export type AlertDialogHeaderProps = ComponentProps<typeof AlertDialogHeader>;
+
+// @public (undocumented)
 export function AlertDialogRoot(props: AlertDialogRootProps): FunctionComponentElement<DialogRootProps & RefAttributes<HTMLDialogElement>>;
 
 // @public (undocumented)
@@ -160,6 +183,30 @@ export const AlertDialogTitle: typeof DialogTitle;
 
 // @public (undocumented)
 export type AlertDialogTitleProps = ComponentProps<typeof AlertDialogTitle>;
+
+// @public (undocumented)
+export interface AlertProps extends Omit<ComponentPropsWithoutRef<'div'>, 'role' | 'aria-live' | 'aria-atomic'> {
+    // (undocumented)
+    actions?: ReactNode;
+    // (undocumented)
+    announcement?: AlertAnnouncement;
+    // (undocumented)
+    dismiss?: {
+        label: string;
+        onDismiss(): void;
+    };
+    // (undocumented)
+    heading?: ReactNode;
+    // (undocumented)
+    icon?: ReactNode;
+    // (undocumented)
+    severity?: FeedbackSeverity;
+    // (undocumented)
+    variant?: AlertVariant;
+}
+
+// @public (undocumented)
+export type AlertVariant = 'subtle' | 'outlined';
 
 // @public (undocumented)
 export const AppShell: ForwardRefExoticComponent<Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & RefAttributes<HTMLDivElement>>;
@@ -196,6 +243,180 @@ export type AppShellNavigationProps = ComponentPropsWithoutRef<'aside'>;
 
 // @public (undocumented)
 export type AppShellRootProps = ComponentPropsWithoutRef<'div'>;
+
+// @public
+export function Autocomplete<TOption>(props: AutocompleteProps<TOption>): ReactElement;
+
+// @public (undocumented)
+export type AutocompleteControlledSelection<T> = {
+    value?: T;
+    defaultValue?: T;
+    onValueChange?(value: T): void;
+};
+
+// @public
+export type AutocompleteFreeValue<TKey extends string = string> = {
+    kind: 'option';
+    value: TKey;
+} | {
+    kind: 'custom';
+    text: string;
+};
+
+// @public (undocumented)
+export type AutocompleteKey<TOption> = TOption extends string ? TOption : TOption extends {
+    value: infer TKey extends string;
+} ? TKey : string;
+
+// @public
+export interface AutocompleteOptionData {
+    // (undocumented)
+    description?: string;
+    // (undocumented)
+    disabled?: boolean;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    value: string;
+}
+
+// @public (undocumented)
+export interface AutocompleteOptionGroup<TOption> {
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    options: readonly TOption[];
+}
+
+// @public (undocumented)
+export interface AutocompleteOptionState {
+    // (undocumented)
+    disabled: boolean;
+    // (undocumented)
+    highlighted: boolean;
+    // (undocumented)
+    index: number;
+    // (undocumented)
+    query: string;
+    // (undocumented)
+    selected: boolean;
+}
+
+// @public (undocumented)
+export type AutocompleteProps<TOption> = TextFieldAppearanceProps & {
+    options: readonly (TOption | AutocompleteOptionGroup<TOption>)[];
+    id?: string;
+    query?: string;
+    defaultQuery?: string;
+    onQueryChange?(query: string): void;
+    getOptionValue?(option: TOption): AutocompleteKey<TOption>;
+    getOptionLabel?(option: TOption): string;
+    getOptionDisabled?(option: TOption): boolean;
+    filterOptions?(options: readonly TOption[], query: string): readonly TOption[];
+    renderOption?(option: TOption, state: AutocompleteOptionState): ReactNode;
+    sortOptions?(left: TOption, right: TOption, query: string): number;
+    groupBy?(option: TOption): string;
+    renderGroupLabel?(label: string): ReactNode;
+    limit?: number;
+    hideSelectedOptions?: boolean;
+    slotStyles?: AutocompleteSlotStyles;
+    renderFooter?(state: AutocompleteResultState): ReactNode;
+    hasMore?: boolean;
+    onLoadMore?(query: string): void;
+    loadMoreLabel?: string;
+    loadingMore?: boolean;
+    creatable?: boolean;
+    canCreate?(query: string): boolean;
+    createLabel?(query: string): string;
+    onCreateRequest?(query: string): void;
+    getSelectedLabel?(value: AutocompleteKey<TOption>): string;
+    renderValue?(option: TOption): ReactNode;
+    locale?: string;
+    placeholder?: string;
+    disabled?: boolean;
+    readOnly?: boolean;
+    openOnFocus?: boolean;
+    minSearchLength?: number;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?(open: boolean): void;
+    autoHighlight?: boolean;
+    closeOnSelect?: boolean;
+    name?: string;
+    form?: string;
+    required?: boolean;
+    toggleLabel?: string;
+    inputRef?: Ref<HTMLInputElement>;
+    loading?: boolean;
+    loadingText?: ReactNode;
+    emptyText?: ReactNode;
+    loadError?: ReactNode;
+    indicator?: ReactNode;
+    popupWidth?: 'trigger' | 'content';
+    placement?: AnchorPlacement;
+    offset?: string;
+    maxPopupHeight?: string;
+    minPopupWidth?: string;
+    maxPopupWidth?: string;
+    dir?: 'ltr' | 'rtl' | 'auto';
+    style?: CSSProperties;
+    className?: string;
+} & AutocompleteSelectionProps<AutocompleteKey<TOption>> & ({
+    clearable: true;
+    clearLabel: string;
+    clearIndicator?: ReactNode;
+} | {
+    clearable?: false;
+    clearLabel?: never;
+    clearIndicator?: never;
+});
+
+// @public (undocumented)
+export interface AutocompleteResultState {
+    // (undocumented)
+    hasMore: boolean;
+    // (undocumented)
+    matched: number;
+    // (undocumented)
+    query: string;
+    // (undocumented)
+    shown: number;
+    // (undocumented)
+    total: number;
+}
+
+// @public (undocumented)
+export type AutocompleteSelectionProps<TKey extends string = string> = ({
+    multiple?: false;
+    freeSolo?: false;
+    removeLabel?: never;
+} & AutocompleteControlledSelection<TKey | ''>) | ({
+    multiple: true;
+    freeSolo?: false;
+    removeLabel(label: string): string;
+} & AutocompleteControlledSelection<readonly TKey[]>) | ({
+    multiple?: false;
+    freeSolo: true;
+    removeLabel?: never;
+} & AutocompleteControlledSelection<AutocompleteFreeValue<TKey> | null>) | ({
+    multiple: true;
+    freeSolo: true;
+    removeLabel(label: string): string;
+} & AutocompleteControlledSelection<readonly AutocompleteFreeValue<TKey>[]>);
+
+// @public (undocumented)
+export type AutocompleteSlot = 'popup' | 'listbox' | 'option' | 'group' | 'groupLabel' | 'empty' | 'loading' | 'footer' | 'createAction';
+
+// @public (undocumented)
+export interface AutocompleteSlotStyle {
+    // (undocumented)
+    className?: string;
+    // (undocumented)
+    style?: CSSProperties;
+}
+
+// @public (undocumented)
+export type AutocompleteSlotStyles = Partial<Record<AutocompleteSlot, AutocompleteSlotStyle>>;
 
 // @public (undocumented)
 export const AutoGrid: <Element extends LayoutElement = "div">(props: AutoGridProps<Element> & {
@@ -257,6 +478,21 @@ export type AvatarShape = 'rounded' | 'square';
 export type AvatarSize = 'sm' | 'md' | 'lg';
 
 // @public
+export const Backdrop: ForwardRefExoticComponent<BackdropProps & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export interface BackdropProps {
+    // (undocumented)
+    className?: string;
+    // (undocumented)
+    hidden?: boolean;
+    // (undocumented)
+    id?: string;
+    // (undocumented)
+    style?: CSSProperties;
+}
+
+// @public
 export const Badge: ForwardRefExoticComponent<BadgeProps & RefAttributes<HTMLSpanElement>>;
 
 // @public
@@ -300,6 +536,7 @@ export const Button: ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLB
 
 // @public (undocumented)
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+    iconOnly?: boolean;
     // (undocumented)
     loading?: boolean;
     // (undocumented)
@@ -351,10 +588,79 @@ export const CarouselViewport: ForwardRefExoticComponent<Omit<DetailedHTMLProps<
 export const Checkbox: ForwardRefExoticComponent<CheckboxProps & RefAttributes<HTMLInputElement>>;
 
 // @public (undocumented)
-export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
+export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
     // (undocumented)
     indeterminate?: boolean;
+    // (undocumented)
+    size?: 'sm' | 'md' | 'lg';
 }
+
+// @public
+export const Chip: ForwardRefExoticComponent<ChipProps & RefAttributes<HTMLSpanElement>>;
+
+// @public
+export type ChipProps = Omit<ComponentPropsWithoutRef<'span'>, 'children' | 'onClick' | 'role' | 'tabIndex' | 'aria-pressed' | 'aria-disabled' | 'aria-label' | 'aria-hidden'> & {
+    children: string;
+    tone?: ChipTone;
+    size?: ChipSize;
+    variant?: ChipVariant;
+    leading?: ReactNode;
+    trailing?: ReactNode;
+    wrap?: boolean;
+    disabled?: boolean;
+} & ({
+    href: string;
+    target?: string;
+    rel?: string;
+    linkRef?: Ref<HTMLAnchorElement>;
+    actionRef?: never;
+    onClick?: never;
+    selectable?: false;
+    selected?: never;
+    defaultSelected?: never;
+    onSelectedChange?: never;
+} | {
+    href?: never;
+    target?: never;
+    rel?: never;
+    linkRef?: never;
+    actionRef?: Ref<HTMLButtonElement>;
+    onClick?: (event: MouseEvent_2<HTMLButtonElement>) => void;
+    selectable: true;
+    selected?: boolean;
+    defaultSelected?: boolean;
+    onSelectedChange?: (selected: boolean, event: MouseEvent_2<HTMLButtonElement>) => void;
+} | {
+    href?: never;
+    target?: never;
+    rel?: never;
+    linkRef?: never;
+    actionRef?: Ref<HTMLButtonElement>;
+    onClick?: (event: MouseEvent_2<HTMLButtonElement>) => void;
+    selectable?: false;
+    selected?: never;
+    defaultSelected?: never;
+    onSelectedChange?: never;
+}) & ({
+    onRemove: (event: MouseEvent_2<HTMLButtonElement>) => void;
+    removeLabel: string;
+    removeIcon?: ReactNode;
+    removeRef?: Ref<HTMLButtonElement>;
+} | {
+    onRemove?: never;
+    removeLabel?: never;
+    removeIcon?: never;
+    removeRef?: never;
+});
+
+// @public (undocumented)
+export type ChipSize = 'sm' | 'md' | 'lg';
+
+// @public (undocumented)
+export type ChipTone = 'neutral' | 'accent' | 'danger' | 'success' | 'warning' | 'info';
+
+// @public (undocumented)
+export type ChipVariant = 'filled' | 'outlined';
 
 // @public (undocumented)
 export const Code: ForwardRefExoticComponent<CodeProps & RefAttributes<HTMLElement>>;
@@ -409,7 +715,7 @@ export const colors: Readonly<Record<ColorRole, CssReference>>;
 export const ComboboxContent: ForwardRefExoticComponent<Omit<Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "id"> & RefAttributes<HTMLDivElement>>;
 
 // @public (undocumented)
-export const ComboboxInput: ForwardRefExoticComponent<Omit<Omit<DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>, "ref">, "defaultValue" | "id" | "aria-controls" | "value"> & RefAttributes<HTMLInputElement>>;
+export const ComboboxInput: ForwardRefExoticComponent<EditorInputProps & RefAttributes<HTMLInputElement>>;
 
 // @public (undocumented)
 export const ComboboxOption: ForwardRefExoticComponent<ComboboxOptionProps & RefAttributes<HTMLButtonElement>>;
@@ -423,24 +729,36 @@ export interface ComboboxOptionProps extends Omit<ComponentPropsWithoutRef<'butt
 }
 
 // @public (undocumented)
-export function ComboboxRoot(input: ComboboxRootProps): FunctionComponentElement<ProviderProps<Ctx_2 | null>>;
+export function ComboboxRoot(input: ComboboxRootProps): ReactElement;
 
 // @public (undocumented)
 export interface ComboboxRootProps {
     // (undocumented)
     children?: ReactNode;
     // (undocumented)
+    defaultOpen?: boolean;
+    // (undocumented)
     defaultQuery?: string;
     // (undocumented)
     defaultValue?: string;
+    // (undocumented)
+    filter?: boolean;
     // (undocumented)
     id?: string;
     // (undocumented)
     locale?: string;
     // (undocumented)
+    minSearchLength?: number;
+    // (undocumented)
+    onOpenChange?(open: boolean): void;
+    // (undocumented)
     onQueryChange?(query: string): void;
     // (undocumented)
     onValueChange?(value: string): void;
+    // (undocumented)
+    open?: boolean;
+    // (undocumented)
+    openOnFocus?: boolean;
     // (undocumented)
     query?: string;
     // (undocumented)
@@ -479,6 +797,17 @@ export const ContextMenuTrigger: ForwardRefExoticComponent<Omit<DetailedHTMLProp
 
 // @public
 export function createSvgIcon(content: ReactNode): ForwardRefExoticComponent<Omit<SvgIconProps, 'children'> & RefAttributes<SVGSVGElement>>;
+
+// @public
+export function createTheme(input: CreateThemeOptions): ThemeDefinition;
+
+// @public (undocumented)
+export interface CreateThemeOptions extends Omit<CreateThemeOptions_2, 'colors' | 'tokens'> {
+    // (undocumented)
+    colors?: ThemeColorOverrides;
+    // (undocumented)
+    tokens?: ThemeTokenOverrides;
+}
 
 // @public (undocumented)
 export function DialogBody(props: DialogBodyProps): DetailedReactHTMLElement<    {
@@ -1368,6 +1697,22 @@ export interface DialogDismissRequest {
 }
 
 // @public (undocumented)
+export function DialogFooter(input: DialogFooterProps): ReactElement;
+
+// @public (undocumented)
+export type DialogFooterProps = HTMLAttributes<HTMLDivElement> & {
+    divider?: boolean;
+};
+
+// @public (undocumented)
+export function DialogHeader(input: DialogHeaderProps): ReactElement;
+
+// @public (undocumented)
+export type DialogHeaderProps = HTMLAttributes<HTMLDivElement> & {
+    divider?: boolean;
+};
+
+// @public (undocumented)
 export const DialogRoot: ForwardRefExoticComponent<DialogRootProps & RefAttributes<HTMLDialogElement>>;
 
 // @public (undocumented)
@@ -1750,6 +2095,18 @@ export const DrawerDescription: typeof DialogDescription;
 export type DrawerDescriptionProps = ComponentProps<typeof DrawerDescription>;
 
 // @public (undocumented)
+export const DrawerFooter: typeof DialogFooter;
+
+// @public (undocumented)
+export type DrawerFooterProps = ComponentProps<typeof DrawerFooter>;
+
+// @public (undocumented)
+export const DrawerHeader: typeof DialogHeader;
+
+// @public (undocumented)
+export type DrawerHeaderProps = ComponentProps<typeof DrawerHeader>;
+
+// @public (undocumented)
 export type DrawerPlacement = 'start' | 'end' | 'top' | 'bottom';
 
 // @public (undocumented)
@@ -1766,6 +2123,30 @@ export const DrawerTitle: typeof DialogTitle;
 
 // @public (undocumented)
 export type DrawerTitleProps = ComponentProps<typeof DrawerTitle>;
+
+// @public (undocumented)
+export const Fab: ForwardRefExoticComponent<FabProps & RefAttributes<HTMLButtonElement>>;
+
+// @public (undocumented)
+export interface FabProps extends Omit<ButtonProps, 'variant' | 'iconOnly'> {
+    // (undocumented)
+    extended?: boolean;
+    // (undocumented)
+    shape?: FabShape;
+    // (undocumented)
+    tone?: FabTone;
+    // (undocumented)
+    variant?: 'primary' | 'secondary';
+}
+
+// @public
+export type FabShape = 'rounded' | 'round' | 'square';
+
+// @public (undocumented)
+export type FabTone = 'accent' | 'neutral' | 'success' | 'danger' | 'warning' | 'info';
+
+// @public
+export type FeedbackSeverity = 'informational' | 'success' | 'warning' | 'error' | 'critical';
 
 // @public (undocumented)
 export const FileInput: ForwardRefExoticComponent<FileInputProps & RefAttributes<HTMLInputElement>>;
@@ -1789,9 +2170,11 @@ export type FileUploaderInputProps = Omit<ComponentPropsWithoutRef<'input'>, 'ty
 export function FileUploaderList(props: ComponentPropsWithoutRef<'ul'>): DetailedReactHTMLElement<    {
 'data-vf-file-uploader-list': string;
 color?: string | undefined | undefined;
+popover?: "" | "auto" | "manual" | "hint" | undefined | undefined;
 hidden?: boolean | undefined | undefined;
 content?: string | undefined | undefined;
 style?: CSSProperties | undefined;
+role?: AriaRole | undefined;
 defaultChecked?: boolean | undefined | undefined;
 defaultValue?: string | number | readonly string[] | undefined;
 suppressContentEditableWarning?: boolean | undefined | undefined;
@@ -1814,7 +2197,6 @@ tabIndex?: number | undefined | undefined;
 title?: string | undefined | undefined;
 translate?: "yes" | "no" | undefined | undefined;
 radioGroup?: string | undefined | undefined;
-role?: AriaRole | undefined;
 about?: string | undefined | undefined;
 datatype?: string | undefined | undefined;
 inlist?: any;
@@ -1835,7 +2217,6 @@ itemRef?: string | undefined | undefined;
 results?: number | undefined | undefined;
 security?: string | undefined | undefined;
 unselectable?: "on" | "off" | undefined | undefined;
-popover?: "" | "auto" | "manual" | "hint" | undefined | undefined;
 popoverTargetAction?: "toggle" | "show" | "hide" | undefined | undefined;
 popoverTarget?: string | undefined | undefined;
 inert?: boolean | undefined | undefined;
@@ -2082,6 +2463,29 @@ export interface FileUploaderRootProps extends ComponentPropsWithoutRef<'div'> {
     onFilesChange?(files: File[]): void;
 }
 
+// @public
+export const Float: ForwardRefExoticComponent<FloatProps & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export type FloatPlacement = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
+
+// @public (undocumented)
+export interface FloatProps extends ComponentPropsWithoutRef<'div'> {
+    // (undocumented)
+    blockOffset?: string;
+    // (undocumented)
+    inlineOffset?: string;
+    // (undocumented)
+    placement?: FloatPlacement;
+    // (undocumented)
+    safeArea?: boolean;
+    // (undocumented)
+    strategy?: FloatStrategy;
+}
+
+// @public (undocumented)
+export type FloatStrategy = 'absolute' | 'fixed';
+
 // @public (undocumented)
 export const Flow: <Element extends LayoutElement = "div">(props: FlowProps<Element> & {
     ref?: ComponentPropsWithRef<Element>["ref"];
@@ -2148,7 +2552,15 @@ export const Input: ForwardRefExoticComponent<InputProps & RefAttributes<HTMLInp
 // @public (undocumented)
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
     // (undocumented)
+    fieldSize?: 'sm' | 'md' | 'lg';
+    // (undocumented)
+    fullWidth?: boolean;
+    // (undocumented)
+    textAlign?: 'start' | 'center' | 'end';
+    // (undocumented)
     type?: InputType;
+    // (undocumented)
+    variant?: 'outlined' | 'filled' | 'underlined' | 'unstyled';
 }
 
 export { InputType }
@@ -2213,7 +2625,16 @@ export type ListboxSelectionMode = 'single' | 'multiple';
 export type ListboxValue = string | string[];
 
 // @public
+export type ListDividerInset = 'none' | 'gutter';
+
+// @public
 export type ListElement = 'ul' | 'ol';
+
+// @public
+export type ListGutter = 'auto' | 'none' | 'sm' | 'md' | 'lg';
+
+// @public
+export type ListIndent = 'none' | 'sm' | 'md' | 'lg';
 
 // @public
 export const ListItem: ForwardRefExoticComponent<ListItemProps & RefAttributes<HTMLLIElement>>;
@@ -2238,6 +2659,12 @@ export interface ListProps extends Omit<ComponentPropsWithoutRef<'ol'>, 'role' |
     // (undocumented)
     children?: ReactNode;
     // (undocumented)
+    dividerInset?: ListDividerInset;
+    // (undocumented)
+    gutter?: ListGutter;
+    // (undocumented)
+    indent?: ListIndent;
+    // (undocumented)
     marker?: ListMarker;
     // (undocumented)
     size?: ListSize;
@@ -2255,6 +2682,60 @@ export type ListSpacing = 'none' | 'sm' | 'md' | 'lg';
 
 // @public (undocumented)
 export type ListVariant = 'plain' | 'divided' | 'bordered';
+
+// @public
+export const Loading: ForwardRefExoticComponent<LoadingProps & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export const LoadingCustom: ForwardRefExoticComponent<Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export type LoadingCustomProps = ComponentPropsWithoutRef<'div'>;
+
+// @public
+export const LoadingIndicator: ForwardRefExoticComponent<LoadingIndicatorProps & RefAttributes<HTMLSpanElement>>;
+
+// @public (undocumented)
+export interface LoadingIndicatorProps extends Omit<ComponentPropsWithoutRef<'span'>, 'children' | 'role' | 'aria-hidden' | 'tabIndex' | 'dangerouslySetInnerHTML'> {
+    // (undocumented)
+    variant?: LoadingVariant;
+}
+
+// @public (undocumented)
+export const LoadingPlaceholder: ForwardRefExoticComponent<LoadingPlaceholderProps & RefAttributes<HTMLDivElement>>;
+
+// @public
+export interface LoadingPlaceholderProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'role' | 'aria-hidden' | 'tabIndex' | 'dangerouslySetInnerHTML'> {
+    // (undocumented)
+    shape?: LoadingPlaceholderShape;
+}
+
+// @public (undocumented)
+export type LoadingPlaceholderShape = 'block' | 'line' | 'circle';
+
+// @public (undocumented)
+export const LoadingProgress: ForwardRefExoticComponent<Omit<Omit<DetailedHTMLProps<ProgressHTMLAttributes<HTMLProgressElement>, HTMLProgressElement>, "ref">, "role" | "value" | "max"> & {
+value?: number;
+max?: number;
+} & RefAttributes<HTMLProgressElement>>;
+
+// @public
+export type LoadingProgressProps = Omit<ComponentPropsWithoutRef<'progress'>, 'value' | 'max' | 'role'> & {
+    value?: number;
+    max?: number;
+};
+
+// @public (undocumented)
+export interface LoadingProps extends ComponentPropsWithoutRef<'div'> {
+    // (undocumented)
+    size?: LoadingSize;
+}
+
+// @public (undocumented)
+export type LoadingSize = 'sm' | 'md' | 'lg';
+
+// @public (undocumented)
+export type LoadingVariant = 'spinner' | 'dots' | 'bars' | 'pulse';
 
 // @public (undocumented)
 export const MenubarContent: ForwardRefExoticComponent<Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & RefAttributes<HTMLDivElement>>;
@@ -2327,6 +2808,7 @@ export function MenuSeparator(props: ComponentPropsWithoutRef<'div'>): DetailedR
 role: "separator";
 'data-vf-menu-separator': string;
 color?: string | undefined | undefined;
+popover?: "" | "auto" | "manual" | "hint" | undefined | undefined;
 hidden?: boolean | undefined | undefined;
 content?: string | undefined | undefined;
 style?: CSSProperties | undefined;
@@ -2372,7 +2854,6 @@ itemRef?: string | undefined | undefined;
 results?: number | undefined | undefined;
 security?: string | undefined | undefined;
 unselectable?: "on" | "off" | undefined | undefined;
-popover?: "" | "auto" | "manual" | "hint" | undefined | undefined;
 popoverTargetAction?: "toggle" | "show" | "hide" | undefined | undefined;
 popoverTarget?: string | undefined | undefined;
 inert?: boolean | undefined | undefined;
@@ -2614,6 +3095,24 @@ export const MenuTrigger: ForwardRefExoticComponent<Omit<DetailedHTMLProps<Butto
 // @public (undocumented)
 export type MenuTriggerProps = ComponentPropsWithoutRef<'button'>;
 
+// @public
+export const Motion: ForwardRefExoticComponent<MotionProps & RefAttributes<HTMLElement>>;
+
+// @public (undocumented)
+export type MotionDirection = 'block-start' | 'block-end' | 'inline-start' | 'inline-end';
+
+// @public (undocumented)
+export type MotionEffect = 'fade' | 'grow' | 'slide' | 'zoom' | 'fade-slide' | 'pop';
+
+// @public (undocumented)
+export interface MotionProps extends Omit<HTMLAttributes<HTMLElement>, 'color'> {
+    active?: boolean;
+    as?: ThemeElement;
+    direction?: MotionDirection;
+    duration?: number;
+    effect?: MotionEffect;
+}
+
 // @public (undocumented)
 export const MultiSelectContent: ForwardRefExoticComponent<Omit<Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "id"> & RefAttributes<HTMLDivElement>>;
 
@@ -2648,7 +3147,7 @@ export interface MultiSelectOptionProps extends Omit<ComponentPropsWithoutRef<'b
 }
 
 // @public (undocumented)
-export function MultiSelectRoot(input: MultiSelectRootProps): FunctionComponentElement<ProviderProps<Ctx_3 | null>>;
+export function MultiSelectRoot(input: MultiSelectRootProps): FunctionComponentElement<ProviderProps<Ctx_2 | null>>;
 
 // @public (undocumented)
 export interface MultiSelectRootProps {
@@ -2696,7 +3195,16 @@ export const MultiSelectTrigger: ForwardRefExoticComponent<Omit<Omit<DetailedHTM
 export const NativeSelect: ForwardRefExoticComponent<NativeSelectProps & RefAttributes<HTMLSelectElement>>;
 
 // @public (undocumented)
-export type NativeSelectProps = SelectHTMLAttributes<HTMLSelectElement>;
+export interface NativeSelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
+    fieldSize?: 'sm' | 'md' | 'lg';
+    // (undocumented)
+    fullWidth?: boolean;
+    // (undocumented)
+    variant?: 'outlined' | 'filled' | 'underlined';
+}
+
+// @public
+export const NumberField: ForwardRefExoticComponent<NumberFieldProps & RefAttributes<HTMLInputElement>>;
 
 // @public (undocumented)
 export const NumberFieldDecrement: ForwardRefExoticComponent<Omit<DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & RefAttributes<HTMLButtonElement>>;
@@ -2708,7 +3216,18 @@ export const NumberFieldIncrement: ForwardRefExoticComponent<Omit<DetailedHTMLPr
 export const NumberFieldInput: ForwardRefExoticComponent<NumberFieldInputProps & RefAttributes<HTMLInputElement>>;
 
 // @public (undocumented)
-export type NumberFieldInputProps = Omit<ComponentPropsWithoutRef<'input'>, 'value' | 'defaultValue' | 'type' | 'min' | 'max' | 'step'>;
+export type NumberFieldInputProps = Omit<InputProps, 'value' | 'defaultValue' | 'type' | 'min' | 'max' | 'step'>;
+
+// @public
+export type NumberFieldProps = Omit<TextFieldInputProps, 'type' | 'value' | 'defaultValue' | 'min' | 'max' | 'step' | 'multiline' | 'autosize'> & Pick<NumberFieldRootProps, 'value' | 'defaultValue' | 'min' | 'max' | 'step' | 'onValueChange'> & ({
+    stepControls?: 'native' | 'none';
+    incrementLabel?: never;
+    decrementLabel?: never;
+} | {
+    stepControls: 'stacked' | 'horizontal';
+    incrementLabel: string;
+    decrementLabel: string;
+});
 
 // @public (undocumented)
 export const NumberFieldRoot: ForwardRefExoticComponent<NumberFieldRootProps & RefAttributes<HTMLDivElement>>;
@@ -2884,11 +3403,26 @@ export interface PreviewCardTriggerProps {
     children: ReactElement;
 }
 
+// @public
+export const Progress: ForwardRefExoticComponent<Omit<Omit<DetailedHTMLProps<ProgressHTMLAttributes<HTMLProgressElement>, HTMLProgressElement>, "ref">, "role" | "value" | "max"> & {
+value?: number;
+max?: number;
+} & RefAttributes<HTMLProgressElement>>;
+
+// @public (undocumented)
+export type ProgressProps = Omit<ComponentPropsWithoutRef<'progress'>, 'value' | 'max' | 'role'> & {
+    value?: number;
+    max?: number;
+};
+
 // @public (undocumented)
 export const Radio: ForwardRefExoticComponent<RadioProps & RefAttributes<HTMLInputElement>>;
 
 // @public (undocumented)
-export type RadioProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>;
+export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
+    // (undocumented)
+    size?: 'sm' | 'md' | 'lg';
+}
 
 // @public (undocumented)
 export const RangeSliderRoot: ForwardRefExoticComponent<RangeSliderRootProps & RefAttributes<HTMLDivElement>>;
@@ -2919,9 +3453,12 @@ export interface RangeSliderRootProps extends Omit<ComponentPropsWithoutRef<'div
     value?: readonly [number, number];
 }
 
+// @public
+export function Rating(input: RatingProps): ReactElement;
+
 // @public (undocumented)
-export function RatingItem(input: RatingItemProps): ReactElement<    {
-'data-vf-rating-item': string;
+export function RatingItem(input: RatingItemProps): ReactElement<{
+    'data-vf-rating-item': string;
 }, string | JSXElementConstructor<any>>;
 
 // @public (undocumented)
@@ -2934,8 +3471,37 @@ export interface RatingItemProps {
     value: number;
 }
 
+// @public
+export interface RatingProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onChange' | 'role' | 'defaultValue'> {
+    clearable?: boolean;
+    // (undocumented)
+    defaultValue?: number;
+    // (undocumented)
+    disabled?: boolean;
+    // (undocumented)
+    getItemLabel?(value: number): string;
+    // (undocumented)
+    icon?: IconDefinition;
+    // (undocumented)
+    max?: number;
+    // (undocumented)
+    name?: string;
+    // (undocumented)
+    onValueChange?(value: number): void;
+    // (undocumented)
+    precision?: 1 | 0.5;
+    // (undocumented)
+    readOnly?: boolean;
+    // (undocumented)
+    required?: boolean;
+    // (undocumented)
+    size?: IconSize;
+    // (undocumented)
+    value?: number;
+}
+
 // @public (undocumented)
-export function RatingRoot(input: RatingRootProps): FunctionComponentElement<ProviderProps<Ctx_4 | null>>;
+export function RatingRoot(input: RatingRootProps): FunctionComponentElement<ProviderProps<Ctx_3 | null>>;
 
 // @public (undocumented)
 export interface RatingRootProps {
@@ -2958,6 +3524,9 @@ export interface RatingRootProps {
     // (undocumented)
     value?: number;
 }
+
+// @public
+export function renderThemeCss(theme: ThemeDefinition): string;
 
 // @public (undocumented)
 export const SearchFieldClear: ForwardRefExoticComponent<Omit<DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & RefAttributes<HTMLButtonElement>>;
@@ -3012,7 +3581,25 @@ export interface SegmentedControlRootProps extends Omit<ComponentPropsWithoutRef
 }
 
 // @public (undocumented)
-export const SelectContent: ForwardRefExoticComponent<Omit<Omit<DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref">, "id"> & RefAttributes<HTMLDivElement>>;
+export function Select<TOption extends SelectOptionData>(props: SelectProps<TOption>): FunctionComponentElement<SelectRootProps>;
+
+// @public (undocumented)
+export const SelectContent: ForwardRefExoticComponent<SelectContentProps & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export interface SelectContentProps extends Omit<ComponentPropsWithoutRef<'div'>, 'id'> {
+    // (undocumented)
+    fieldSize?: 'sm' | 'md' | 'lg';
+    // (undocumented)
+    offset?: string;
+    // (undocumented)
+    placement?: AnchorPlacement;
+    // (undocumented)
+    popupWidth?: 'trigger' | 'content';
+}
+
+// @public (undocumented)
+export type SelectEntry<TOption extends SelectOptionData> = TOption | SelectOptionGroup<TOption>;
 
 // @public (undocumented)
 export function SelectFormControl(input: SelectFormControlProps): ReactElement<    {
@@ -3035,14 +3622,101 @@ export interface SelectFormControlProps {
     required?: boolean;
 }
 
+// @public
+export function SelectGroup(input: {
+    label: string;
+    children?: ReactNode;
+}): DetailedReactHTMLElement<    {
+role: "group";
+'aria-labelledby': string;
+'data-vf-select-group': string;
+}, HTMLElement>;
+
+// @public
+export function SelectIndicator(input: {
+    children?: ReactNode;
+}): DetailedReactHTMLElement<    {
+'aria-hidden': true;
+'data-vf-select-indicator': string;
+}, HTMLElement>;
+
 // @public (undocumented)
 export const SelectOption: ForwardRefExoticComponent<SelectOptionProps & RefAttributes<HTMLButtonElement>>;
+
+// @public
+export interface SelectOptionData<TValue extends string = string> {
+    // (undocumented)
+    description?: string;
+    // (undocumented)
+    disabled?: boolean;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    textValue?: string;
+    // (undocumented)
+    value: TValue;
+}
+
+// @public (undocumented)
+export interface SelectOptionGroup<TOption extends SelectOptionData = SelectOptionData> {
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    options: readonly TOption[];
+}
 
 // @public (undocumented)
 export interface SelectOptionProps extends Omit<ComponentPropsWithoutRef<'button'>, 'value'> {
     // (undocumented)
+    textValue?: string;
+    // (undocumented)
     value: string;
 }
+
+// @public
+export type SelectProps<TOption extends SelectOptionData = SelectOptionData> = Omit<SelectRootProps, 'children' | 'value' | 'defaultValue' | 'onValueChange'> & {
+    options: readonly SelectEntry<TOption>[];
+    value?: TOption['value'] | '';
+    defaultValue?: TOption['value'] | '';
+    onValueChange?(value: TOption['value'] | ''): void;
+    label: string;
+    placeholder?: string;
+    description?: ReactNode;
+    error?: string;
+    name?: string;
+    form?: string;
+    required?: boolean;
+    fieldSize?: 'sm' | 'md' | 'lg';
+    variant?: 'outlined' | 'filled' | 'underlined';
+    labelPlacement?: 'outside' | 'floating';
+    fullWidth?: boolean;
+    leading?: ReactNode;
+    trailing?: ReactNode;
+    indicator?: ReactNode;
+    selectedIndicator?: ReactNode;
+    renderOption?(option: TOption): ReactNode;
+    renderValue?(option: TOption): ReactNode;
+    emptyContent?: ReactNode;
+    popupWidth?: 'trigger' | 'content';
+    placement?: AnchorPlacement;
+    offset?: string;
+    minPopupWidth?: string;
+    maxPopupWidth?: string;
+    maxPopupHeight?: string;
+    dir?: 'ltr' | 'rtl' | 'auto';
+    style?: CSSProperties;
+    className?: string;
+    'aria-describedby'?: string;
+    'aria-invalid'?: boolean;
+} & ({
+    clearable: true;
+    clearLabel: string;
+    clearIndicator?: ReactNode;
+} | {
+    clearable?: false;
+    clearLabel?: never;
+    clearIndicator?: never;
+});
 
 // @public (undocumented)
 export function SelectRoot(input: SelectRootProps): FunctionComponentElement<ProviderProps<Ctx | null>>;
@@ -3066,6 +3740,8 @@ export interface SelectRootProps {
     // (undocumented)
     open?: boolean;
     // (undocumented)
+    readOnly?: boolean;
+    // (undocumented)
     value?: string;
 }
 
@@ -3073,7 +3749,34 @@ export interface SelectRootProps {
 export const SelectTrigger: ForwardRefExoticComponent<Omit<Omit<DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref">, "id" | "aria-controls" | "type"> & RefAttributes<HTMLButtonElement>>;
 
 // @public (undocumented)
-export const SideNav: ForwardRefExoticComponent<Omit<DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>, "ref"> & RefAttributes<HTMLElement>>;
+export function SelectValue(input: {
+    placeholder?: string;
+    children?: ReactNode;
+}): ReactElement<    {
+'data-vf-select-value': string;
+'data-vf-select-placeholder': string | undefined;
+}, string | JSXElementConstructor<any>>;
+
+// @public (undocumented)
+export const SideNav: ForwardRefExoticComponent<SideNavProps & RefAttributes<HTMLElement>>;
+
+// @public (undocumented)
+export const SideNavBranch: ForwardRefExoticComponent<DisclosureRootProps & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export const SideNavBranchContent: ForwardRefExoticComponent<DisclosurePanelProps & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export type SideNavBranchContentProps = DisclosurePanelProps;
+
+// @public (undocumented)
+export type SideNavBranchProps = DisclosureRootProps;
+
+// @public (undocumented)
+export const SideNavBranchTrigger: ForwardRefExoticComponent<DisclosureTriggerProps & RefAttributes<HTMLButtonElement>>;
+
+// @public (undocumented)
+export type SideNavBranchTriggerProps = DisclosureTriggerProps;
 
 // @public (undocumented)
 export const SideNavGroup: ForwardRefExoticComponent<Omit<DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>, "ref"> & RefAttributes<HTMLElement>>;
@@ -3100,6 +3803,10 @@ export const SideNavLink: ForwardRefExoticComponent<SideNavLinkProps & RefAttrib
 export interface SideNavLinkProps extends ComponentPropsWithoutRef<'a'> {
     // (undocumented)
     current?: boolean;
+    // (undocumented)
+    leading?: ReactNode;
+    // (undocumented)
+    trailing?: ReactNode;
 }
 
 // @public (undocumented)
@@ -3109,13 +3816,57 @@ export const SideNavList: ForwardRefExoticComponent<Omit<DetailedHTMLProps<HTMLA
 export type SideNavListProps = ComponentPropsWithoutRef<'ul'>;
 
 // @public (undocumented)
-export type SideNavProps = ComponentPropsWithoutRef<'nav'>;
+export interface SideNavProps extends ComponentPropsWithoutRef<'nav'> {
+    // (undocumented)
+    collapsed?: boolean;
+    // (undocumented)
+    layout?: 'standard' | 'bottom';
+    // (undocumented)
+    orientation?: 'vertical' | 'horizontal';
+    // (undocumented)
+    size?: 'sm' | 'md' | 'lg';
+    // (undocumented)
+    variant?: 'subtle' | 'filled' | 'outlined' | 'minimal';
+}
+
+// @public
+export const Skeleton: ForwardRefExoticComponent<SkeletonProps & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export type SkeletonAnimation = 'wave' | 'pulse' | 'none';
+
+// @public (undocumented)
+export interface SkeletonProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'role' | 'aria-hidden' | 'tabIndex' | 'dangerouslySetInnerHTML'> {
+    // (undocumented)
+    animation?: SkeletonAnimation;
+    // (undocumented)
+    shape?: SkeletonShape;
+}
+
+// @public (undocumented)
+export type SkeletonShape = 'line' | 'block' | 'circle';
 
 // @public (undocumented)
 export const Slider: ForwardRefExoticComponent<SliderProps & RefAttributes<HTMLInputElement>>;
 
 // @public (undocumented)
-export type SliderProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>;
+export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size' | 'required' | 'readOnly'> {
+    // (undocumented)
+    formatValue?: (value: number) => string;
+    // (undocumented)
+    marks?: boolean | readonly {
+        value: number;
+        label?: string;
+    }[];
+    // (undocumented)
+    orientation?: 'horizontal' | 'vertical';
+    // (undocumented)
+    size?: 'sm' | 'md' | 'lg';
+    // (undocumented)
+    tooltip?: boolean | SliderTooltipOptions;
+    // (undocumented)
+    valueLabelDisplay?: 'off' | 'auto' | 'always';
+}
 
 // @public (undocumented)
 export const SplitButtonAction: ForwardRefExoticComponent<Omit<DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & RefAttributes<HTMLButtonElement>>;
@@ -3180,6 +3931,17 @@ export interface SplitPanelRootProps extends ComponentPropsWithoutRef<'div'> {
 }
 
 // @public
+export const StatusIndicator: ForwardRefExoticComponent<StatusIndicatorProps & RefAttributes<HTMLSpanElement>>;
+
+// @public (undocumented)
+export interface StatusIndicatorProps extends Omit<ComponentPropsWithoutRef<'span'>, 'children' | 'role' | 'aria-live' | 'tabIndex'> {
+    // (undocumented)
+    children: string;
+    // (undocumented)
+    severity?: FeedbackSeverity;
+}
+
+// @public
 export const SvgIcon: ForwardRefExoticComponent<SvgIconProps & RefAttributes<SVGSVGElement>>;
 
 // @public
@@ -3197,7 +3959,39 @@ export interface SvgIconProps extends Omit<SVGAttributes<SVGSVGElement>, 'role' 
 export const Switch: ForwardRefExoticComponent<SwitchProps & RefAttributes<HTMLInputElement>>;
 
 // @public (undocumented)
-export type SwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'role'>;
+export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'role' | 'size' | 'color' | 'children' | 'aria-checked'> {
+    // (undocumented)
+    color?: 'accent' | 'success' | 'warning' | 'info' | 'danger';
+    // (undocumented)
+    label?: ReactNode;
+    // (undocumented)
+    labelPlacement?: 'start' | 'end';
+    // (undocumented)
+    loading?: boolean;
+    // (undocumented)
+    onCheckedChange?: (checked: boolean, event: ChangeEvent<HTMLInputElement>) => void;
+    // (undocumented)
+    shape?: 'pill' | 'rounded' | 'square';
+    // (undocumented)
+    size?: 'sm' | 'md' | 'lg';
+    // (undocumented)
+    thumbArtwork?: {
+        checked?: ReactNode;
+        unchecked?: ReactNode;
+    };
+    // (undocumented)
+    trackArtwork?: {
+        checked?: ReactNode;
+        unchecked?: ReactNode;
+    };
+    // (undocumented)
+    trackLabels?: {
+        checked?: string;
+        unchecked?: string;
+    };
+    // (undocumented)
+    variant?: 'filled' | 'outlined';
+}
 
 // @public (undocumented)
 export type TabsActivation = 'automatic' | 'manual';
@@ -3503,6 +4297,7 @@ hidden: boolean;
 'aria-labelledby': string;
 'data-vf-tabs-panel': string;
 color?: string | undefined | undefined;
+popover?: "" | "auto" | "manual" | "hint" | undefined | undefined;
 content?: string | undefined | undefined;
 style?: CSSProperties | undefined;
 defaultChecked?: boolean | undefined | undefined;
@@ -3545,7 +4340,6 @@ itemRef?: string | undefined | undefined;
 results?: number | undefined | undefined;
 security?: string | undefined | undefined;
 unselectable?: "on" | "off" | undefined | undefined;
-popover?: "" | "auto" | "manual" | "hint" | undefined | undefined;
 popoverTargetAction?: "toggle" | "show" | "hide" | undefined | undefined;
 popoverTarget?: string | undefined | undefined;
 inert?: boolean | undefined | undefined;
@@ -3815,6 +4609,7 @@ onClick(event: MouseEvent_2<HTMLButtonElement>): void;
 onKeyDown(event: KeyboardEvent_2<HTMLButtonElement>): void;
 name?: string | undefined | undefined;
 color?: string | undefined | undefined;
+popover?: "" | "auto" | "manual" | "hint" | undefined | undefined;
 hidden?: boolean | undefined | undefined;
 content?: string | undefined | undefined;
 style?: CSSProperties | undefined;
@@ -3858,7 +4653,6 @@ itemRef?: string | undefined | undefined;
 results?: number | undefined | undefined;
 security?: string | undefined | undefined;
 unselectable?: "on" | "off" | undefined | undefined;
-popover?: "" | "auto" | "manual" | "hint" | undefined | undefined;
 popoverTargetAction?: "toggle" | "show" | "hide" | undefined | undefined;
 popoverTarget?: string | undefined | undefined;
 inert?: boolean | undefined | undefined;
@@ -4133,10 +4927,83 @@ export { Text_2 as Text }
 export const Textarea: ForwardRefExoticComponent<TextareaProps & RefAttributes<HTMLTextAreaElement>>;
 
 // @public (undocumented)
-export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement>;
+export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+    // (undocumented)
+    autosize?: boolean;
+    // (undocumented)
+    fieldSize?: 'sm' | 'md' | 'lg';
+    // (undocumented)
+    fullWidth?: boolean;
+    // (undocumented)
+    maxRows?: number;
+    // (undocumented)
+    minRows?: number;
+    // (undocumented)
+    resize?: 'none' | 'vertical' | 'horizontal' | 'both';
+    // (undocumented)
+    textAlign?: 'start' | 'center' | 'end';
+    // (undocumented)
+    variant?: 'outlined' | 'filled' | 'underlined' | 'unstyled';
+}
 
 // @public (undocumented)
 export type TextElement = 'span' | 'p' | 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'blockquote' | 'q' | 'cite' | 'strong' | 'em' | 'small' | 'mark' | 'abbr' | 'sub' | 'sup' | 'del' | 'ins' | 'time' | 'figcaption';
+
+// @public
+export const TextField: ForwardRefExoticComponent<TextFieldProps & RefAttributes<HTMLInputElement | HTMLTextAreaElement>>;
+
+// @public (undocumented)
+export interface TextFieldAppearanceProps {
+    // (undocumented)
+    description?: ReactNode;
+    // (undocumented)
+    error?: string;
+    // (undocumented)
+    fieldSize?: 'sm' | 'md' | 'lg';
+    // (undocumented)
+    fullWidth?: boolean;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    labelPlacement?: 'outside' | 'floating';
+    // (undocumented)
+    leading?: ReactNode;
+    // (undocumented)
+    prefix?: string;
+    // (undocumented)
+    status?: 'warning' | 'success';
+    // (undocumented)
+    suffix?: string;
+    // (undocumented)
+    textAlign?: 'start' | 'center' | 'end';
+    // (undocumented)
+    trailing?: ReactNode;
+    // (undocumented)
+    variant?: 'outlined' | 'filled' | 'underlined';
+}
+
+// @public (undocumented)
+export type TextFieldInputProps = TextFieldAppearanceProps & Omit<InputProps, 'children' | 'dangerouslySetInnerHTML' | 'prefix' | 'type' | 'variant'> & {
+    multiline?: false;
+    type?: 'text' | 'email' | 'url' | 'tel' | 'search' | 'password' | 'number';
+    autosize?: false;
+    cols?: never;
+    rows?: never;
+    minRows?: never;
+    maxRows?: never;
+    resize?: never;
+    wrap?: never;
+};
+
+// @public (undocumented)
+export type TextFieldProps = TextFieldInputProps | TextFieldTextareaProps;
+
+// @public (undocumented)
+export type TextFieldTextareaProps = TextFieldAppearanceProps & Omit<TextareaProps, 'children' | 'dangerouslySetInnerHTML' | 'prefix' | 'variant'> & {
+    multiline?: true;
+    type?: never;
+    size?: never;
+} & (Record<'multiline', true> | Record<'autosize', true>);
 
 // @public (undocumented)
 export type TextProps<Element extends TextElement = TextElement> = Element extends TextElement ? {
@@ -4153,8 +5020,13 @@ export { TextVariant }
 // @public
 export type ThemeColorOverrides = Partial<Record<ColorRole, string>>;
 
+export { ThemeDefinition }
+
 // @public (undocumented)
 export type ThemeElement = 'div' | 'span' | 'section' | 'article' | 'main' | 'aside' | 'header' | 'footer' | 'nav';
+
+// @public
+export type ThemeMotionOverrides = Partial<Record<keyof typeof tokens.motion, string>>;
 
 // @public (undocumented)
 export type ThemeName = 'light' | 'dark' | 'system' | (string & {});
@@ -4168,8 +5040,16 @@ export interface ThemeScopeProps extends Omit<HTMLAttributes<HTMLElement>, 'colo
     // (undocumented)
     colors?: ThemeColorOverrides;
     // (undocumented)
+    motion?: ThemeMotionOverrides;
+    // (undocumented)
     theme?: ThemeName;
+    tokens?: ThemeTokenOverrides;
 }
+
+// @public
+export type ThemeTokenOverrides = {
+    [Group in Exclude<keyof typeof tokens, 'color'>]?: Partial<Record<keyof (typeof tokens)[Group], string>>;
+};
 
 // @public (undocumented)
 export const ToastClose: ForwardRefExoticComponent<Omit<DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & RefAttributes<HTMLButtonElement>>;
@@ -4178,9 +5058,11 @@ export const ToastClose: ForwardRefExoticComponent<Omit<DetailedHTMLProps<Button
 export function ToastDescription(props: ComponentPropsWithoutRef<'div'>): DetailedReactHTMLElement<    {
 'data-vf-toast-description': string;
 color?: string | undefined | undefined;
+popover?: "" | "auto" | "manual" | "hint" | undefined | undefined;
 hidden?: boolean | undefined | undefined;
 content?: string | undefined | undefined;
 style?: CSSProperties | undefined;
+role?: AriaRole | undefined;
 defaultChecked?: boolean | undefined | undefined;
 defaultValue?: string | number | readonly string[] | undefined;
 suppressContentEditableWarning?: boolean | undefined | undefined;
@@ -4203,7 +5085,6 @@ tabIndex?: number | undefined | undefined;
 title?: string | undefined | undefined;
 translate?: "yes" | "no" | undefined | undefined;
 radioGroup?: string | undefined | undefined;
-role?: AriaRole | undefined;
 about?: string | undefined | undefined;
 datatype?: string | undefined | undefined;
 inlist?: any;
@@ -4224,7 +5105,6 @@ itemRef?: string | undefined | undefined;
 results?: number | undefined | undefined;
 security?: string | undefined | undefined;
 unselectable?: "on" | "off" | undefined | undefined;
-popover?: "" | "auto" | "manual" | "hint" | undefined | undefined;
 popoverTargetAction?: "toggle" | "show" | "hide" | undefined | undefined;
 popoverTarget?: string | undefined | undefined;
 inert?: boolean | undefined | undefined;
@@ -4481,9 +5361,11 @@ export interface ToastRootProps extends ComponentPropsWithoutRef<'div'> {
 export function ToastTitle(props: ComponentPropsWithoutRef<'div'>): DetailedReactHTMLElement<    {
 'data-vf-toast-title': string;
 color?: string | undefined | undefined;
+popover?: "" | "auto" | "manual" | "hint" | undefined | undefined;
 hidden?: boolean | undefined | undefined;
 content?: string | undefined | undefined;
 style?: CSSProperties | undefined;
+role?: AriaRole | undefined;
 defaultChecked?: boolean | undefined | undefined;
 defaultValue?: string | number | readonly string[] | undefined;
 suppressContentEditableWarning?: boolean | undefined | undefined;
@@ -4506,7 +5388,6 @@ tabIndex?: number | undefined | undefined;
 title?: string | undefined | undefined;
 translate?: "yes" | "no" | undefined | undefined;
 radioGroup?: string | undefined | undefined;
-role?: AriaRole | undefined;
 about?: string | undefined | undefined;
 datatype?: string | undefined | undefined;
 inlist?: any;
@@ -4527,7 +5408,6 @@ itemRef?: string | undefined | undefined;
 results?: number | undefined | undefined;
 security?: string | undefined | undefined;
 unselectable?: "on" | "off" | undefined | undefined;
-popover?: "" | "auto" | "manual" | "hint" | undefined | undefined;
 popoverTargetAction?: "toggle" | "show" | "hide" | undefined | undefined;
 popoverTarget?: string | undefined | undefined;
 inert?: boolean | undefined | undefined;
@@ -4776,10 +5656,12 @@ export const ToggleButton: ForwardRefExoticComponent<ToggleButtonProps & RefAttr
 export interface ToggleButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-pressed'> {
     // (undocumented)
     defaultPressed?: boolean;
+    iconOnly?: boolean;
     // (undocumented)
     onPressedChange?: (pressed: boolean, event: MouseEvent_2<HTMLButtonElement>) => void;
     // (undocumented)
     pressed?: boolean;
+    size?: 'sm' | 'md' | 'lg';
 }
 
 // @public (undocumented)
@@ -4813,7 +5695,7 @@ export type ToggleGroupType = 'single' | 'multiple';
 
 // @public (undocumented)
 export const tokens: Readonly<{
-    color: Readonly<Record<"primary" | "secondary" | "accent" | "danger" | "text" | "muted" | "subtle" | "onAccent" | "accentHover" | "accentPressed" | "accentSubtle" | "accentSubtleHover" | "dangerBackground" | "background" | "surface" | "surfaceSubtle" | "surfaceHover" | "surfacePressed" | "border" | "borderStrong" | "borderRequired" | "focus" | "disabledText" | "disabledBackground" | "disabledBorder", `var(--vf-${string})`>>;
+    color: Readonly<Record<"primary" | "secondary" | "accent" | "danger" | "text" | "muted" | "subtle" | "onAccent" | "accentHover" | "accentPressed" | "accentSubtle" | "accentSubtleHover" | "dangerBackground" | "dangerForeground" | "successForeground" | "successBackground" | "successBorder" | "warningForeground" | "warningBackground" | "warningBorder" | "infoForeground" | "infoBackground" | "infoBorder" | "background" | "surface" | "surfaceSubtle" | "surfaceHover" | "surfacePressed" | "border" | "borderStrong" | "borderRequired" | "focus" | "disabledText" | "disabledBackground" | "disabledBorder", `var(--vf-${string})`>>;
     space: Readonly<{
         none: `var(--vf-${string})`;
         '2xs': `var(--vf-${string})`;
@@ -4871,6 +5753,7 @@ export const tokens: Readonly<{
         sm: `var(--vf-${string})`;
         md: `var(--vf-${string})`;
         lg: `var(--vf-${string})`;
+        popover: `var(--vf-${string})`;
     }>;
     control: Readonly<{
         heightSm: `var(--vf-${string})`;
@@ -4882,12 +5765,163 @@ export const tokens: Readonly<{
     }>;
     motion: Readonly<{
         controlDuration: `var(--vf-${string})`;
+        entranceDuration: `var(--vf-${string})`;
         loadingSpinDuration: `var(--vf-${string})`;
         loadingShimmerDuration: `var(--vf-${string})`;
         loadingEasing: `var(--vf-${string})`;
         standardEasing: `var(--vf-${string})`;
     }>;
+    navigation: Readonly<{
+        itemHeight: `var(--vf-${string})`;
+        itemRadius: `var(--vf-${string})`;
+        itemPaddingInline: `var(--vf-${string})`;
+        itemGap: `var(--vf-${string})`;
+        fontSize: `var(--vf-${string})`;
+        fontWeight: `var(--vf-${string})`;
+        currentFontWeight: `var(--vf-${string})`;
+        iconSize: `var(--vf-${string})`;
+        nestedIndent: `var(--vf-${string})`;
+        currentIndicatorWidth: `var(--vf-${string})`;
+        currentIndicatorColor: `var(--vf-${string})`;
+        currentBackground: `var(--vf-${string})`;
+        currentForeground: `var(--vf-${string})`;
+    }>;
+    appShell: Readonly<{
+        maxInlineSize: `var(--vf-${string})`;
+        navigationInlineSize: `var(--vf-${string})`;
+        gap: `var(--vf-${string})`;
+        gutter: `var(--vf-${string})`;
+        blockPadding: `var(--vf-${string})`;
+    }>;
+    autoGrid: Readonly<{
+        minItemSize: `var(--vf-${string})`;
+    }>;
+    list: Readonly<{
+        stickyOffset: `var(--vf-${string})`;
+    }>;
+    rating: Readonly<{
+        filledColor: `var(--vf-${string})`;
+        emptyColor: `var(--vf-${string})`;
+        hoverColor: `var(--vf-${string})`;
+        gap: `var(--vf-${string})`;
+    }>;
+    fab: Readonly<{
+        heightSm: `var(--vf-${string})`;
+        heightMd: `var(--vf-${string})`;
+        heightLg: `var(--vf-${string})`;
+        radius: `var(--vf-${string})`;
+        fontFamily: `var(--vf-${string})`;
+        fontSize: `var(--vf-${string})`;
+        fontWeight: `var(--vf-${string})`;
+        iconSize: `var(--vf-${string})`;
+        paddingInline: `var(--vf-${string})`;
+        gap: `var(--vf-${string})`;
+        shadow: `var(--vf-${string})`;
+    }>;
+    switch: Readonly<{
+        trackWidth: `var(--vf-${string})`;
+        trackHeight: `var(--vf-${string})`;
+        thumbSize: `var(--vf-${string})`;
+        trackRadius: `var(--vf-${string})`;
+        thumbRadius: `var(--vf-${string})`;
+        trackPadding: `var(--vf-${string})`;
+        checkedTrackColor: `var(--vf-${string})`;
+        uncheckedTrackColor: `var(--vf-${string})`;
+        checkedThumbColor: `var(--vf-${string})`;
+        thumbColor: `var(--vf-${string})`;
+        trackBorderColor: `var(--vf-${string})`;
+        thumbBorderColor: `var(--vf-${string})`;
+        thumbShadow: `var(--vf-${string})`;
+        artworkSize: `var(--vf-${string})`;
+        trackLabelFont: `var(--vf-${string})`;
+        labelGap: `var(--vf-${string})`;
+    }>;
+    slider: Readonly<{
+        trackSize: `var(--vf-${string})`;
+        trackColor: `var(--vf-${string})`;
+        fillColor: `var(--vf-${string})`;
+        thumbSize: `var(--vf-${string})`;
+        thumbColor: `var(--vf-${string})`;
+        valueLabelFont: `var(--vf-${string})`;
+        markLabelFont: `var(--vf-${string})`;
+    }>;
+    tooltip: Readonly<{
+        background: `var(--vf-${string})`;
+        foreground: `var(--vf-${string})`;
+        radius: `var(--vf-${string})`;
+        font: `var(--vf-${string})`;
+        maxWidth: `var(--vf-${string})`;
+        offset: `var(--vf-${string})`;
+        arrowSize: `var(--vf-${string})`;
+    }>;
+    editor: Readonly<{
+        valueFont: `var(--vf-${string})`;
+        valueLetterSpacing: `var(--vf-${string})`;
+        placeholderFont: `var(--vf-${string})`;
+        placeholderLetterSpacing: `var(--vf-${string})`;
+        radius: `var(--vf-${string})`;
+        background: `var(--vf-${string})`;
+        borderColor: `var(--vf-${string})`;
+    }>;
+    input: Readonly<{
+        valueFont: `var(--vf-${string})`;
+        placeholderFont: `var(--vf-${string})`;
+    }>;
+    textarea: Readonly<{
+        valueFont: `var(--vf-${string})`;
+        placeholderFont: `var(--vf-${string})`;
+    }>;
+    textField: Readonly<{
+        valueFont: `var(--vf-${string})`;
+        valueLetterSpacing: `var(--vf-${string})`;
+        placeholderFont: `var(--vf-${string})`;
+        placeholderLetterSpacing: `var(--vf-${string})`;
+        labelFont: `var(--vf-${string})`;
+        labelLetterSpacing: `var(--vf-${string})`;
+        messageFont: `var(--vf-${string})`;
+        messageLetterSpacing: `var(--vf-${string})`;
+        affixFont: `var(--vf-${string})`;
+        affixLetterSpacing: `var(--vf-${string})`;
+        radius: `var(--vf-${string})`;
+        background: `var(--vf-${string})`;
+        borderColor: `var(--vf-${string})`;
+    }>;
+    skeleton: Readonly<{
+        color: `var(--vf-${string})`;
+        highlight: `var(--vf-${string})`;
+        radius: `var(--vf-${string})`;
+        duration: `var(--vf-${string})`;
+    }>;
+    progress: Readonly<{
+        color: `var(--vf-${string})`;
+        trackColor: `var(--vf-${string})`;
+        size: `var(--vf-${string})`;
+        radius: `var(--vf-${string})`;
+    }>;
+    backdrop: Readonly<{
+        color: `var(--vf-${string})`;
+    }>;
+    loading: Readonly<{
+        color: `var(--vf-${string})`;
+        trackColor: `var(--vf-${string})`;
+        indicatorSize: `var(--vf-${string})`;
+        indicatorThickness: `var(--vf-${string})`;
+        indicatorDuration: `var(--vf-${string})`;
+        spinnerColor: `var(--vf-${string})`;
+        spinnerTrackColor: `var(--vf-${string})`;
+        spinnerDuration: `var(--vf-${string})`;
+        dotsColor: `var(--vf-${string})`;
+        dotsDuration: `var(--vf-${string})`;
+        barsColor: `var(--vf-${string})`;
+        barsDuration: `var(--vf-${string})`;
+        pulseColor: `var(--vf-${string})`;
+        pulseDuration: `var(--vf-${string})`;
+        customColor: `var(--vf-${string})`;
+    }>;
 }>;
+
+// @public
+export function tokenStyle(overrides: ThemeTokenOverrides): CSSProperties;
 
 // @public
 export function toneStyle(tone?: ColorRole, style?: CSSProperties): CSSProperties | undefined;
@@ -4921,6 +5955,7 @@ export function ToolbarSeparator(props: ComponentPropsWithoutRef<'div'>): Detail
 role: "separator";
 'data-vf-toolbar-separator': string;
 color?: string | undefined | undefined;
+popover?: "" | "auto" | "manual" | "hint" | undefined | undefined;
 hidden?: boolean | undefined | undefined;
 content?: string | undefined | undefined;
 style?: CSSProperties | undefined;
@@ -4966,7 +6001,6 @@ itemRef?: string | undefined | undefined;
 results?: number | undefined | undefined;
 security?: string | undefined | undefined;
 unselectable?: "on" | "off" | undefined | undefined;
-popover?: "" | "auto" | "manual" | "hint" | undefined | undefined;
 popoverTargetAction?: "toggle" | "show" | "hide" | undefined | undefined;
 popoverTarget?: string | undefined | undefined;
 inert?: boolean | undefined | undefined;
@@ -5203,10 +6237,13 @@ key?: Key | null | undefined;
 }, HTMLElement>;
 
 // @public (undocumented)
-export function TooltipContent(props: TooltipContentProps): ReactNode;
+export function TooltipContent(input: TooltipContentProps): ReactNode;
 
 // @public (undocumented)
-export type TooltipContentProps = Omit<HTMLAttributes<HTMLDivElement>, 'id'>;
+export type TooltipContentProps = Omit<HTMLAttributes<HTMLDivElement>, 'id'> & {
+    size?: 'sm' | 'md' | 'lg';
+    arrow?: boolean;
+};
 
 // @public (undocumented)
 export function TooltipRoot(input: TooltipRootProps): FunctionComponentElement<ProviderProps<TooltipContextValue | null>>;

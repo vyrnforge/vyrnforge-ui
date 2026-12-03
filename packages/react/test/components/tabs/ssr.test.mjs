@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import assert from 'node:assert/strict';
+import { assertInitialTabsSsr } from '../../../../../product/components/composite-widgets/disclosure-view-switching/tabs/test/ssr/tabs-ssr-contract.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { TabsList, TabsPanel, TabsRoot, TabsTab } from '@vyrnforge/react/tabs';
@@ -18,12 +18,5 @@ test('React Tabs server output contains complete tab relationships and state', (
     createElement(TabsPanel, { value: 'security' }, 'Security panel'),
   ));
 
-  assert.match(html, /data-vf-tabs-root=""/);
-  assert.match(html, /role="tablist"/);
-  assert.match(html, /aria-orientation="horizontal"/);
-  assert.match(html, /id="account-tabs-tab-overview"[^>]*role="tab"[^>]*tabindex="0"[^>]*aria-selected="true"[^>]*aria-controls="account-tabs-panel-overview"/);
-  assert.match(html, /id="account-tabs-tab-billing"[^>]*role="tab"[^>]*disabled=""[^>]*tabindex="-1"[^>]*aria-selected="false"[^>]*aria-disabled="true"/);
-  assert.match(html, /id="account-tabs-panel-overview"[^>]*role="tabpanel"[^>]*aria-labelledby="account-tabs-tab-overview"/);
-  assert.match(html, /id="account-tabs-panel-security"[^>]*role="tabpanel"[^>]*hidden=""[^>]*aria-labelledby="account-tabs-tab-security"/);
-  assert.doesNotMatch(html, /data-vf-selected/);
+  assertInitialTabsSsr(html);
 });

@@ -1,9 +1,13 @@
+import { Text } from '@vyrnforge/react/text';
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppShell, AppShellBody, AppShellHeader, AppShellMain, AppShellNavigation } from '@vyrnforge/react/app-shell';
 import { Button } from '@vyrnforge/react/button';
 import { DrawerBody, DrawerClose, DrawerRoot, DrawerTitle } from '@vyrnforge/react/drawer';
 import { Input } from '@vyrnforge/react/input';
+import { SvgIcon } from '@vyrnforge/react/icon';
+import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
+import { Link } from '@vyrnforge/react/link';
 import { SideNav, SideNavGroup, SideNavGroupLabel, SideNavItem, SideNavLink, SideNavList } from '@vyrnforge/react/side-nav';
 import { TabsList, TabsPanel, TabsRoot, TabsTab } from '@vyrnforge/react/tabs';
 import '@vyrnforge/web/styles/app-shell.css';
@@ -57,23 +61,35 @@ function currentDestination(route: Route | 'not-found'): Destination | null {
 interface SettingsNavigationProps {
   route: Route | 'not-found';
   profileTab: ProfileTab;
+  collapsed?: boolean;
   onNavigate(route: Route, afterNavigate?: () => void): (event: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
-function SettingsNavigation({ route, profileTab, onNavigate }: SettingsNavigationProps) {
+function SettingsNavigation({ route, profileTab, onNavigate, collapsed = false }: SettingsNavigationProps) {
   const current = currentDestination(route);
   return (
-    <SideNav aria-label="Settings">
+    <SideNav aria-label="Settings" collapsed={collapsed}>
       <SideNavGroup>
-        <SideNavGroupLabel>Account</SideNavGroupLabel>
+        <SideNavGroupLabel data-vf-visually-hidden={collapsed ? '' : undefined}>Account</SideNavGroupLabel>
         <SideNavList>
-          {(Object.keys(destinations) as Destination[]).map((destination) => (
-            <SideNavItem key={destination}>
-              <SideNavLink href={hrefFor(destination, profileTab)} current={current === destination} onClick={onNavigate(destination)}>
-                {destinations[destination].label}
-              </SideNavLink>
-            </SideNavItem>
-          ))}
+          {(Object.keys(destinations) as Destination[]).map((destination) => {
+            const label = destinations[destination].label;
+            const link = (
+              <SideNavLink href={hrefFor(destination, profileTab)} current={current === destination}
+                leading={<SvgIcon viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
+                  {destination === '/settings/profile' ? <><circle cx="12" cy="8" r="3" /><path d="M5 21v-3a7 7 0 0 1 14 0v3" /></> : <><rect x="5" y="9" width="14" height="12" rx="2" /><path d="M8 9V6a4 4 0 0 1 8 0v3" /></>}
+                </SvgIcon>}
+                onClick={onNavigate(destination)}>{label}</SideNavLink>
+            );
+            return (
+              <SideNavItem key={destination}>
+                {collapsed ? <TooltipRoot placement="right" openDelay={0}>
+                  <TooltipTrigger>{link}</TooltipTrigger>
+                  <TooltipContent>{label}</TooltipContent>
+                </TooltipRoot> : link}
+              </SideNavItem>
+            );
+          })}
         </SideNavList>
       </SideNavGroup>
     </SideNav>
@@ -85,6 +101,7 @@ function App() {
   const [route, setRoute] = React.useState<Route | 'not-found'>(initial.route);
   const [profileTab, setProfileTab] = React.useState<ProfileTab>(initial.profileTab);
   const [navigationOpen, setNavigationOpen] = React.useState(false);
+  const [collapsed, setCollapsed] = React.useState(false);
   const [narrow, setNarrow] = React.useState(() => window.matchMedia('(max-width: 48rem)').matches);
   const [displayNameDraft, setDisplayNameDraft] = React.useState('Avery Example');
   const [savedDisplayName, setSavedDisplayName] = React.useState('Avery Example');
@@ -92,6 +109,7 @@ function App() {
   const mainRef = React.useRef<HTMLElement>(null);
   const railRef = React.useRef<HTMLElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const railToggleRef = React.useRef<HTMLButtonElement>(null);
   const responsiveFocus = React.useRef<'trigger' | 'destination' | null>(null);
   const focusAfterRoute = React.useRef(false);
 
@@ -109,7 +127,7 @@ function App() {
     const syncViewport = () => {
       const active = document.activeElement;
       if (media.matches) {
-        responsiveFocus.current = railRef.current?.contains(active) ? 'trigger' : null;
+        responsiveFocus.current = railRef.current?.contains(active) || active === railToggleRef.current ? 'trigger' : null;
       } else {
         responsiveFocus.current = drawer.open || active === triggerRef.current ? 'destination' : null;
         setNavigationOpen(false);
@@ -203,7 +221,9 @@ function App() {
   return (
     <AppShell>
       <AppShellHeader className="settings-shell-header">
-        <strong>Account settings</strong>
+        <Text as="strong" variant="label-md">Account settings</Text>
+        <Button ref={railToggleRef} hidden={narrow} className="settings-rail-toggle" type="button" variant="secondary"
+          aria-pressed={collapsed} onClick={() => setCollapsed(value => !value)}>Compact navigation</Button>
         <Button
           className="settings-nav-trigger"
           ref={triggerRef}
@@ -217,21 +237,21 @@ function App() {
           Settings navigation
         </Button>
       </AppShellHeader>
-      <AppShellBody>
+      <AppShellBody className={collapsed ? 'settings-shell-compact' : 'settings-shell-expanded'}>
         <AppShellNavigation ref={railRef} hidden={narrow} className="settings-persistent-navigation">
-          <SettingsNavigation route={route} profileTab={profileTab} onNavigate={navigate} />
+          <SettingsNavigation route={route} profileTab={profileTab} onNavigate={navigate} collapsed={collapsed && !narrow} />
         </AppShellNavigation>
         <AppShellMain ref={mainRef} tabIndex={-1}>
           {route === '/settings/profile' ? (
             <>
-              <h1>Profile settings</h1>
+              <Text as="h1" variant="heading-lg">Profile settings</Text>
               <TabsRoot value={profileTab} onValueChange={changeProfileTab}>
                 <TabsList aria-label="Profile settings sections">
                   <TabsTab value="details">Details</TabsTab>
                   <TabsTab value="preferences">Preferences</TabsTab>
                 </TabsList>
                 <TabsPanel value="details">
-                  <p>Update the public details shown on your profile.</p>
+                  <Text as="p">Update the public details shown on your profile.</Text>
                   <form className="settings-profile-form" onSubmit={saveProfile}>
                     <label htmlFor="settings-display-name">Display name</label>
                     <Input
@@ -247,23 +267,29 @@ function App() {
                       <Button type="submit">Save profile</Button>
                       <Button type="button" variant="secondary" onClick={cancelProfileEdit}>Cancel edits</Button>
                     </div>
-                    <p role="status">{profileMessage}</p>
+                    <Text as="p" role="status">{profileMessage}</Text>
                   </form>
-                  <p><SideNavLink href={hrefFor('/settings/profile/edit', profileTab)} onClick={navigate('/settings/profile/edit')}>Edit profile</SideNavLink></p>
+                  <Text as="p"><SideNavLink href={hrefFor('/settings/profile/edit', profileTab)} onClick={navigate('/settings/profile/edit')}>Edit profile</SideNavLink></Text>
                 </TabsPanel>
-                <TabsPanel value="preferences"><p>Choose profile display preferences.</p></TabsPanel>
+                <TabsPanel value="preferences"><Text as="p">Choose profile display preferences.</Text></TabsPanel>
               </TabsRoot>
             </>
           ) : route === '/settings/profile/edit' ? (
             <>
-              <h1>Edit profile</h1>
-              <p>Edit is a nested route owned by the example application.</p>
-              <p><SideNavLink href={hrefFor('/settings/profile', returnTab)} onClick={navigate('/settings/profile')}>Return to profile settings</SideNavLink></p>
+              <nav aria-label="Breadcrumb">
+                <ol className="settings-breadcrumb">
+                  <li><Link href={hrefFor('/settings/profile', returnTab)} onClick={navigate('/settings/profile')}>Profile settings</Link></li>
+                  <li><span aria-hidden="true">/</span> <span aria-current="page">Edit profile</span></li>
+                </ol>
+              </nav>
+              <Text as="h1" variant="heading-lg">Edit profile</Text>
+              <Text as="p">Edit is a nested route owned by the example application.</Text>
+              <Text as="p"><SideNavLink href={hrefFor('/settings/profile', returnTab)} onClick={navigate('/settings/profile')}>Return to profile settings</SideNavLink></Text>
             </>
           ) : route === '/settings/security' ? (
-            <><h1>Security settings</h1><p>Review password and sign-in protections.</p></>
+            <><Text as="h1" variant="heading-lg">Security settings</Text><Text as="p">Review password and sign-in protections.</Text></>
           ) : (
-            <><h1>Settings page not found</h1><p><SideNavLink href={hrefFor('/settings/profile')} onClick={navigate('/settings/profile')}>Return to profile settings</SideNavLink></p></>
+            <><Text as="h1" variant="heading-lg">Settings page not found</Text><Text as="p"><SideNavLink href={hrefFor('/settings/profile')} onClick={navigate('/settings/profile')}>Return to profile settings</SideNavLink></Text></>
           )}
         </AppShellMain>
       </AppShellBody>

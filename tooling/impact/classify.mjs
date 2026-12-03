@@ -1,4 +1,7 @@
+import { existsSync, readdirSync } from 'node:fs';
 import { packageDefinition } from '../package-model.mjs';
+import { browserSpecPort } from '../testing/browser-spec-scope.mjs';
+import { selectProductBrowserSpecFiles } from './browser-spec-selection.mjs';
 import { discoverProductGraph } from '../product/discover-product-graph.mjs';
 import { impactProductView } from '../product/product-graph-view.mjs';
 import {
@@ -31,6 +34,7 @@ import {
   reverseDependents,
   tokenOrThemePath,
 } from './helpers.mjs';
+import { findBrowserSupportOwners, isolatedSsrProjects } from './test-support.mjs';
 
 export function createSemanticImpact(paths, options = {}) {
   const mode = options.mode ?? 'pr';
@@ -46,13 +50,26 @@ export function createSemanticImpact(paths, options = {}) {
     evidence: new Set(['architecture']),
     reasons: new Map(),
     unknownPaths: new Set(),
+    browserOnlySupportPaths: new Set(),
+    ssrOnlyPackages: null,
     repositoryWide: false,
   };
   addReason(state.reasons, 'evidence:architecture', 'repository invariants are always part of validation');
 
-  if (broadModes.has(mode)) {
-    broaden(state, discovery, `${mode} is an explicit broad safety-net tier`);
+  if (options.forceBroad && mode !== 'main') throw new Error('Forced broad recovery requires main mode');
+  if (broadModes.has(mode) || options.forceBroad) {
+    broaden(state, discovery, options.forceBroad ? 'No trustworthy successful main ancestor; broad recovery is required' : `${mode} is an explicit broad safety-net tier`);
     selectReferencedPatternEvidence(state, discovery, paths);
+    return finishImpact(paths, mode, discovery, state);
+  }
+
+  const ssrOnlyPackages = isolatedSsrProjects(discovery, paths);
+  if (ssrOnlyPackages) {
+    state.ssrOnlyPackages = ssrOnlyPackages;
+    for (const port of ssrOnlyPackages) {
+      state.packages.add(port);
+      addReason(state.reasons, 'package:' + port, 'direct owner-local SSR contract consumer; execute explicit package tests');
+    }
     return finishImpact(paths, mode, discovery, state);
   }
 
@@ -67,6 +84,7 @@ function selectReferencedPatternEvidence(state, discovery, paths) {
   // AppShell spec merely because its fixture hosts the representative task.
   const selected = new Map([...state.browserScopes].map(([port, components]) => [port, new Set(components)]));
   const onlyComponentEvidenceChanges = paths.length > 0 && paths.every((filePath) => {
+    if (state.browserOnlySupportPaths.has(filePath)) return true;
     const owned = componentForOwnedPath(discovery, filePath);
     return owned?.area === 'product' &&
       /^(?:test\/|changes\/|docs\/|examples\/)/.test(filePath.slice(owned.root.length));
@@ -89,7 +107,36 @@ function selectReferencedPatternEvidence(state, discovery, paths) {
     }
   }
 }
+// Test modules are executable evidence, not reusable runtime inputs. Missing
+// test files (including deletions) cannot narrow assurance.
+const toolingTestPattern = /^tooling\/(?:[\w-]+\/)*[\w.-]+\.test\.mjs$/;
+
 function classifyPath(state, discovery, filePath) {
+  if (toolingTestPattern.test(filePath)) {
+    if (!existsSync(filePath)) {
+      broaden(state, discovery, 'deleted or unavailable tooling evidence requires broad assurance', filePath);
+    } else {
+      addEvidence(state, 'architecture', 'repository-owned tooling test changed', filePath);
+    }
+    return;
+  }
+  const browserSupportOwners = findBrowserSupportOwners(discovery, filePath);
+  if (browserSupportOwners) {
+    state.browserOnlySupportPaths.add(filePath);
+    for (const { component, ports } of browserSupportOwners) {
+      addComponent(state, component, ports,
+        'repository-private browser support used by this component evidence', filePath);
+    }
+    return;
+  }
+  // Vitest's declared package-local test files are evidence, not runtime
+  // inputs. Helpers/configuration/visual specs retain ordinary classification.
+  const testPackage = /^packages\/([^/]+)\/test\/(?:[^/]+\/)*[^/]+\.test\.mjs$/.exec(filePath)?.[1];
+  if (testPackage && packageDefinition(testPackage)) {
+    state.packages.add(testPackage);
+    addReason(state.reasons, `package:${testPackage}`, 'package-local unit/SSR test evidence changed', filePath);
+    return;
+  }
   let classified = false;
 
   if (broadInfrastructure.has(filePath) || broadWorkflowPaths.has(filePath)) {
@@ -136,7 +183,7 @@ function classifyPath(state, discovery, filePath) {
     classified = true;
   } else if (filePath.startsWith('tooling/verify/')) {
     addEvidence(state, 'architecture', 'repository verifier changed', filePath);
-    if (/\/(?:api-reports|package-artifacts|package-contracts|package-boundaries)\.mjs$/.test(filePath)) {
+    if (/\/(?:api-reports|package-artifacts|package-contracts|package-boundaries|package-scope(?:\.test)?|package-export-targets(?:\.test)?)\.mjs$/.test(filePath)) {
       addPackageArtifactEvidence(
         state,
         discovery.packages.map((item) => item.name),
@@ -204,6 +251,18 @@ function classifyPath(state, discovery, filePath) {
   }
 
   const packageName = packageFromPath(filePath);
+  // Historical archive paths retain their existing repository-only classification.
+  if (filePath.startsWith('packages/legacy/archive/')) {
+    addEvidence(state, 'architecture', 'historical archive is not a current package or documentation input', filePath);
+    return;
+  }
+  // Deleted or unregistered package roots are not valid build targets.
+  // Preserve fail-closed broad evidence without inventing a package scope.
+  if (packageName && !packageDefinition(packageName)) {
+    state.unknownPaths.add(filePath);
+    broaden(state, discovery, 'unregistered package path requires broad assurance', filePath);
+    return;
+  }
   if (packageName && docsPackageDependencies.has(packageName)) {
     addEvidence(state, 'docs', `${packageName} is a declared dependency of the Reference docs application`, filePath);
   }
@@ -249,11 +308,14 @@ function classifyOwnedComponent(state, filePath, owned) {
       addReason(state.reasons, `component:${component.component}`, 'component documentation/example changed', filePath);
       addEvidence(state, 'docs', 'component documentation/example changed', filePath);
     } else {
+      const ports = componentPorts(component);
+      const specPort = browserSpecPort(filePath);
+      const scoped = specPort && ports.includes(specPort);
       addComponent(
         state,
         component,
-        componentPorts(component),
-        'shared component contract/conformance evidence changed',
+        scoped ? [specPort] : ports,
+        scoped ? `${specPort}-only browser specification changed` : 'shared component contract/conformance evidence changed',
         filePath,
       );
       if (relative.includes('__screenshots__') || filePath.endsWith('.css')) {
@@ -310,26 +372,70 @@ function classifyPackageFallback(state, discovery, packageName, filePath) {
 }
 
 function finishImpact(paths, mode, discovery, state) {
+  // Narrow only isolated test files. Mixed changes, configuration, helpers and
+  // all source changes retain complete documentation browser evidence.
+  const docsBrowserSpec = /^apps\/docs\/test\/browser\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/;
+  const docsSourceTest = /^apps\/docs\/test\/source\/(?:[\w-]+\/)*[\w.-]+\.test\.mjs$/;
+  const docsTestOnly = !state.repositoryWide && paths.length > 0 && paths.every((file) =>
+    docsBrowserSpec.test(file) || docsSourceTest.test(file));
+  const docsBrowserFiles = docsTestOnly ? [...new Set(paths.filter((file) => docsBrowserSpec.test(file)))].sort() : null;
+  const referenceDocsRequired = state.evidence.has('docs');
+  // Isolated Playwright specs and proven browser-only support are not inputs
+  // of product Vitest or conformance type tests. Keep lint, repository
+  // contracts and scoped browser builds without generic conformance rebuilds.
+  const componentLintOnly = !state.repositoryWide && paths.length > 0
+    && state.evidence.has('browser') && state.packages.size === 0 && state.ownedUnits.size === 0
+    && paths.every((filePath) => {
+      if (state.browserOnlySupportPaths.has(filePath)) return true;
+      const owned = componentForOwnedPath(discovery, filePath);
+      return owned?.area === 'product'
+        && /^test\/browser\/tests\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/.test(filePath.slice(owned.root.length));
+    });
+  const docsRequired = state.evidence.has('docs');
   const semanticEvidence = ordered(state.evidence, evidenceOrder);
   const browserPorts = ordered(state.browserPorts, preferredPortOrder);
   const browserScopes = browserPorts.map((port) => ({
     port,
     components: [...(state.browserScopes.get(port) ?? [])].sort(),
   }));
+  const browserSpecFiles = componentLintOnly && !docsRequired
+    ? selectProductBrowserSpecFiles(paths, discovery, browserScopes)
+    : null;
   const packageArtifactPackages = state.evidence.has('package-artifacts')
     ? [...(state.packageArtifactPackages.size
       ? state.packageArtifactPackages
       : discovery.packages.map((item) => item.name))].sort()
     : [];
 
+  // Source/helper changes may affect multiple tooling owners; run the one
+  // complete tooling project rather than a collection of overlapping jobs.
+  // Otherwise preserve the impact sentinel and add only selected evidence.
+  const toolingSourceChanged = paths.some((file) => file.startsWith('tooling/') && !toolingTestPattern.test(file));
+  const toolingTestFiles = state.repositoryWide || toolingSourceChanged ? null : [...new Set([
+    'tooling/impact/',
+    ...paths.filter((file) => toolingTestPattern.test(file)),
+    ...(docsRequired ? ['tooling/docs/framework-documentation.test.mjs'] : []),
+    ...(state.evidence.has('release') ? ['tooling/release/changesets.test.mjs'] : []),
+    ...(paths.includes('.github/workflows/docs-pages.yml') ? ['tooling/ci/pages-promotion.test.mjs'] : []),
+    ...(paths.includes('.github/workflows/actions-retention.yml')
+      ? ['tooling/ci/github-api.test.mjs', ...readdirSync('tooling/ci')
+        .map((name) => `tooling/ci/${name}`)
+        .filter((file) => toolingTestPattern.test(file) && isRetentionTooling(file))]
+      : []),
+  ])].sort();
+
   return {
     mode,
+    toolingTestFiles,
     changedPaths: [...new Set(paths)].sort(),
     components: [...state.components].sort(),
     packages: [...state.packages].sort(),
     ownedUnits: [...state.ownedUnits].sort(),
     browserPorts,
     browserScopes,
+    browserSpecFiles,
+    ssrOnlyPackages: state.ssrOnlyPackages,
+    docsBrowserFiles,
     packageArtifactPackages,
     unknownPaths: [...state.unknownPaths].sort(),
     repositoryWide: state.repositoryWide,
@@ -337,19 +443,31 @@ function finishImpact(paths, mode, discovery, state) {
     validationScopes: logicalValidationScopes(state, discovery, browserScopes, packageArtifactPackages),
     executionPrerequisites: executionPrerequisites(state, browserScopes, packageArtifactPackages),
     selectors: {
+      toolingLintRequired: paths.some((file) => file.startsWith('tooling/') && !file.startsWith('tooling/docs/')),
+      standaloneDocsToolingLintRequired: !docsRequired && paths.some((file) => file.startsWith('tooling/docs/')),
+      configFormattingRequired: state.repositoryWide || paths.includes('tooling/testing/angular-vitest.setup.mjs'),
+      compatibilityRequired: state.repositoryWide || paths.some((filePath) =>
+        ['tooling/verify/compatibility.mjs', 'tooling/testing/compatibility/support-status.json'].includes(filePath)),
       // Component execution is independent of Reference page evidence. In
       // particular owner-local docs/examples may name a component without
       // changing its implementation or requiring its unit/browser suite.
       componentsRequired: state.repositoryWide
-        || state.packages.size > 0
+        || [...state.packages].some((name) => Boolean(packageDefinition(name)))
         || state.ownedUnits.size > 0
         || state.evidence.has('browser')
         || state.evidence.has('visual')
-        || state.evidence.has('package-artifacts'),
+        || packageArtifactPackages.some((name) => Boolean(packageDefinition(name))),
+      componentLintOnly,
       packageArtifactsRequired: state.evidence.has('package-artifacts'),
       browserRequired: state.evidence.has('browser') || state.evidence.has('visual'),
-      docsRequired: state.evidence.has('docs'),
+      docsRequired,
+      docsBrowserRequired: docsRequired && (docsBrowserFiles === null || docsBrowserFiles.length > 0),
+      docsDeployRequired: referenceDocsRequired && !docsTestOnly,
       releaseRequired: state.evidence.has('release'),
+      // Keep the existing formatting policy, but do not scan all composite
+      // widgets for changes that cannot affect their authored source.
+      compositeFormattingRequired: state.repositoryWide || paths.some((filePath) =>
+        filePath.startsWith('product/components/composite-widgets/')),
     },
     reasons: [...state.reasons.values()].sort(
       (a, b) => a.scope.localeCompare(b.scope)

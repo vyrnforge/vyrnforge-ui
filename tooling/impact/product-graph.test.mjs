@@ -1,6 +1,12 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'vitest';
 import { createSemanticImpact } from './plan.mjs';
+import { impactProductView } from '../product/product-graph-view.mjs';
+
+// These cases classify a stable repository snapshot. Filesystem discovery is
+// independently tested; do not reconstruct the same graph for every scenario.
+const discovery = impactProductView();
+const planFor = (paths, options = {}) => createSemanticImpact(paths, { discovery, ...options });
 
 test('canonical React source stays port-local while selecting its actual docs consumer', () => {
   const discovery = {
@@ -40,7 +46,7 @@ test('canonical React source stays port-local while selecting its actual docs co
 });
 
 test('Product Graph infrastructure changes fail closed to broad evidence', () => {
-  const impact = createSemanticImpact(['tooling/product/discover-product-graph.mjs']);
+  const impact = planFor(['tooling/product/discover-product-graph.mjs']);
   assert.equal(impact.repositoryWide, true);
   assert.ok(impact.semanticEvidence.includes('impact'));
   assert.equal(impact.selectors.packageArtifactsRequired, true);
@@ -51,18 +57,18 @@ test('Product Graph infrastructure changes fail closed to broad evidence', () =>
 
 
 test('pattern-owned settings evidence follows actual example dependencies, not unrelated ports', () => {
-  const graph = createSemanticImpact(['product/patterns/settings-navigation/docs/index.md']);
+  const graph = planFor(['product/patterns/settings-navigation/docs/index.md']);
   assert.ok(graph.selectors.docsRequired);
   assert.ok(!graph.browserScopes.some((scope) => scope.components.includes('settings-navigation')));
-  const drawer = createSemanticImpact(['product/components/composite-widgets/transient-surfaces/drawer/react/index.ts']);
+  const drawer = planFor(['product/components/composite-widgets/transient-surfaces/drawer/react/index.ts']);
   assert.ok(drawer.browserScopes.some((scope) => scope.port === 'react' && scope.components.includes('settings-navigation')));
   assert.equal(drawer.selectors.docsRequired, true);
-  const source = createSemanticImpact(['product/components/application-structures/app-shell/examples/settings-navigation/react.tsx']);
+  const source = planFor(['product/components/application-structures/app-shell/examples/settings-navigation/react.tsx']);
   assert.ok(source.browserScopes.some((scope) => scope.port === 'react' && scope.components.includes('settings-navigation')));
   assert.ok(source.selectors.docsRequired);
-  const shared = createSemanticImpact(['product/capabilities/collection-navigation/core/index.ts']);
+  const shared = planFor(['product/capabilities/collection-navigation/core/index.ts']);
   assert.ok(shared.browserScopes.some((scope) => scope.port === 'react' && scope.components.includes('settings-navigation')));
-  const unrelated = createSemanticImpact(['product/components/interactive-controls/button/vue/index.ts']);
+  const unrelated = planFor(['product/components/interactive-controls/button/vue/index.ts']);
   assert.ok(!unrelated.browserScopes.some((scope) => scope.port === 'react' && scope.components.includes('settings-navigation')));
 });
 
@@ -72,11 +78,11 @@ test('pattern-owned settings task selects transitive Dialog React and Web CSS ch
     'product/components/composite-widgets/transient-surfaces/dialog/react/index.ts',
     'product/components/composite-widgets/transient-surfaces/dialog/web/dialog.css',
   ]) {
-    const impact = createSemanticImpact([path]);
+    const impact = planFor([path]);
     assert.ok(impact.browserScopes.some((scope) => scope.port === 'react' && scope.components.includes('settings-navigation')), path);
     assert.equal(impact.repositoryWide, false);
     assert.deepEqual(impact.unknownPaths, []);
   }
-  const unrelated = createSemanticImpact(['product/components/composite-widgets/transient-surfaces/dialog/vue/index.ts']);
+  const unrelated = planFor(['product/components/composite-widgets/transient-surfaces/dialog/vue/index.ts']);
   assert.ok(!unrelated.browserScopes.some((scope) => scope.port === 'react' && scope.components.includes('settings-navigation')));
 });

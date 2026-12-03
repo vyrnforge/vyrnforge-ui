@@ -5,6 +5,7 @@ import { mkdtempSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:
 import os from 'node:os';
 import path from 'node:path';
 import { changedPathsFromGit, changedPathsFromLocal } from './git-changes.mjs';
+import { selectMainBaseline } from './main-baseline.mjs';
 
 test('committed and staged ownership renames include both deletion and addition', () => {
   const root = mkdtempSync(path.join(os.tmpdir(), 'vf-impact-rename-'));
@@ -31,6 +32,62 @@ test('committed and staged ownership renames include both deletion and addition'
     git('add', '-A');
     git('commit', '-qm', 'delete');
     assert.deepEqual(changedPathsFromGit(head, git('rev-parse', 'HEAD'), root), [newPath]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+
+test('main baseline selects the nearest successful strict first-parent ancestor, never a canceled run or future SHA', () => {
+  const [head, recent, prior, older, divergent] = ['a', 'b', 'c', 'd', 'e'].map((ch) => ch.repeat(40));
+  const run = (sha, overrides = {}) => ({ head_sha: sha, head_branch: 'main', event: 'push', path: '.github/workflows/main.yml', status: 'completed', conclusion: 'success', ...overrides });
+  const history = [head, recent, prior, older];
+  const trusted = () => true;
+  assert.equal(selectMainBaseline([run(older), run(divergent), run(head), run(recent, { conclusion: 'cancelled' }), run(prior)], history, trusted), prior);
+  assert.equal(selectMainBaseline([run(recent, { conclusion: 'failure' }), run(prior, { head_branch: 'other' }), run(older, { event: 'pull_request' }), run(divergent), run(head)], history, trusted), null);
+  assert.equal(selectMainBaseline([run(older), run(recent)], history, trusted), recent);
+  assert.equal(selectMainBaseline([], history, trusted), null);
+});
+
+test('pre-epoch main successes cannot hide unvalidated changes and manual broad recovery can establish the baseline', () => {
+  const [head, prior, older] = ['a', 'b', 'c'].map((ch) => ch.repeat(40));
+  const run = (sha, event) => ({ head_sha: sha, head_branch: 'main', event, path: '.github/workflows/main.yml', status: 'completed', conclusion: 'success' });
+  const history = [head, prior, older];
+  assert.equal(selectMainBaseline([run(prior, 'push'), run(older, 'push')], history, () => false), null);
+  assert.equal(selectMainBaseline([run(prior, 'workflow_dispatch'), run(older, 'push')], history, (sha) => sha === prior), prior);
+});
+
+test('Git change discovery retains exact committed, staged, unstaged and untracked paths', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-impact-paths-'));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const [committed, staged, unstaged, untracked] = [
+    'café.mjs',
+    ' leading.mjs',
+    '日本語.mjs',
+    process.platform === 'win32' ? 'space in name.mjs' : 'line\nbreak\t.mjs ',
+  ];
+  try {
+    git('init', '-q');
+    git('config', 'user.name', 'VyrnForge test');
+    git('config', 'user.email', 'test@example.invalid');
+    git('config', 'core.quotePath', 'true');
+    writeFileSync(path.join(root, unstaged), 'baseline');
+    git('add', '.');
+    git('commit', '-qm', 'baseline');
+    const base = git('rev-parse', 'HEAD');
+    writeFileSync(path.join(root, committed), 'committed');
+    git('add', '.');
+    git('commit', '-qm', 'committed path');
+    const head = git('rev-parse', 'HEAD');
+    assert.deepEqual(changedPathsFromGit(base, head, root), [committed]);
+    writeFileSync(path.join(root, staged), 'staged');
+    git('add', '--', staged);
+    writeFileSync(path.join(root, unstaged), 'modified');
+    writeFileSync(path.join(root, untracked), 'untracked');
+    assert.deepEqual(changedPathsFromLocal(base, root), [committed, staged, unstaged, untracked].sort());
+    git('add', '-A');
+    git('commit', '-qm', 'remaining paths');
+    assert.deepEqual(changedPathsFromGit(base, git('rev-parse', 'HEAD'), root).sort(), [committed, staged, unstaged, untracked].sort());
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -5,7 +5,7 @@ import {
   frameworkPortNames,
   publicPackageNames,
   publicPackagePaths,
-} from './public-package-model.mjs';
+} from '../package-model.mjs';
 
 const workspaceEntries = await readPnpmWorkspacePaths(
   new URL('../../pnpm-workspace.yaml', import.meta.url),

@@ -1,0 +1,14 @@
+{
+  "id": "toggle-button/sizes",
+  "title": "Sizes",
+  "description": "Compare the same bookmark action in icon-only and labelled form at every supported size.",
+  "defaultFramework": "react",
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "tsx",
+      "source": "react.tsx"
+    }
+  },
+  "documentationSection": "Sizing and styling"
+}

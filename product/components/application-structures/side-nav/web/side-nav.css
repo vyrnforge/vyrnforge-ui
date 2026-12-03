@@ -2,6 +2,7 @@
 
 @layer vyrnforge.components {
   :where([data-vf-side-nav], vf-side-nav) {
+    --_vf-navigation-size: calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + .25rem);
     display: block;
     min-inline-size: 0;
     color: var(--vf-color-text);
@@ -15,6 +16,7 @@
     margin: 0 0 var(--vf-space-xs);
     padding-inline: var(--vf-space-sm);
     color: var(--vf-color-text-subtle);
+    font-family: var(--vf-control-font-family);
     font-size: var(--vf-font-size-xs);
     font-weight: var(--vf-font-weight-bold);
     letter-spacing: var(--vf-letter-spacing-wider);
@@ -31,49 +33,233 @@
 
   :where([data-vf-side-nav-item]) { min-inline-size: 0; }
 
-  :where([data-vf-side-nav-link]) {
+  :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary, [data-vf-side-nav-branch-trigger]) {
+    box-sizing: border-box;
+    position: relative;
     display: flex;
     align-items: center;
-    gap: var(--vf-space-sm);
-    min-block-size: var(--vf-control-height-md);
-    padding: var(--vf-space-xs) var(--vf-space-sm);
+    gap: var(--vf-navigation-item-gap, var(--vf-space-sm));
+    min-block-size: var(--vf-navigation-item-height, var(--_vf-navigation-size, calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + .25rem)));
+    padding: var(--vf-space-xs) var(--vf-navigation-item-padding-inline, var(--vf-space-sm));
     border: 1px solid transparent;
-    border-radius: var(--vf-control-radius);
+    border-inline-start-width: var(--vf-navigation-current-indicator-width, .1875rem);
+    border-radius: var(--vf-navigation-item-radius, var(--vf-control-radius));
+    font-family: var(--vf-control-font-family);
+    font-size: var(--vf-navigation-font-size, var(--vf-font-size-sm));
+    font-weight: var(--vf-navigation-font-weight, var(--vf-font-weight-regular));
     color: var(--vf-color-text-muted);
     text-decoration: none;
     overflow-wrap: anywhere;
     transition: background var(--vf-control-motion-duration) var(--vf-motion-easing-standard), border-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard), color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
-  :where([data-vf-side-nav-link]):hover {
+  :where([data-vf-side-nav-link]:hover, [data-vf-side-nav-branch] > summary:hover, [data-vf-side-nav-branch-trigger]:hover) {
     border-color: var(--vf-color-border);
+    border-inline-start-color: transparent;
     background: var(--vf-color-surface-hover);
     color: var(--vf-color-text);
   }
 
-  :where([data-vf-side-nav-link]):focus-visible {
+  :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary, [data-vf-side-nav-branch-trigger]):focus-visible {
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 2px;
   }
 
   :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
     border-color: color-mix(in srgb, var(--vf-color-focus-ring) 30%, var(--vf-color-border));
-    border-inline-start-width: .1875rem;
-    border-inline-start-color: var(--vf-color-focus-ring);
-    background: var(--vf-color-accent-subtle);
-    color: var(--vf-color-text);
-    font-weight: var(--vf-font-weight-semibold);
+    border-inline-start-color: var(--vf-navigation-current-indicator-color, var(--vf-color-focus-ring));
+    background: var(--vf-navigation-current-background, var(--vf-color-accent-subtle));
+    color: var(--vf-navigation-current-foreground, var(--vf-color-text));
+    font-weight: var(--vf-navigation-current-font-weight, var(--vf-font-weight-semibold));
+  }
+
+
+  /* Explicit native composition: no additional focus model or router. */
+  :where([data-vf-side-nav][data-vf-size="sm"], vf-side-nav[data-vf-size="sm"]) {
+    --_vf-navigation-size: calc(var(--_vf-density-control-height-sm, var(--vf-control-height-sm)) + .25rem);
+  }
+
+  :where([data-vf-side-nav][data-vf-size="lg"], vf-side-nav[data-vf-size="lg"]) {
+    --_vf-navigation-size: calc(var(--_vf-density-control-height-lg, var(--vf-control-height-lg)) + .25rem);
+  }
+
+  :where([data-vf-side-nav][data-vf-variant="outlined"], vf-side-nav[data-vf-variant="outlined"]) :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
+    border-color: var(--vf-navigation-current-indicator-color, var(--vf-color-focus-ring));
+    background: transparent;
+  }
+
+  :where([data-vf-side-nav][data-vf-variant="minimal"], vf-side-nav[data-vf-variant="minimal"]) :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
+    border-color: transparent;
+    border-inline-start-color: var(--vf-navigation-current-indicator-color, var(--vf-color-focus-ring));
+    background: transparent;
+  }
+
+  :where([data-vf-side-nav][data-vf-variant="filled"], vf-side-nav[data-vf-variant="filled"]) :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
+    background: var(--vf-navigation-current-background, var(--vf-color-accent-background));
+    color: var(--vf-navigation-current-foreground, var(--vf-color-accent-foreground));
+    border-color: transparent;
+    border-inline-start-color: currentColor;
+  }
+
+  :where([data-vf-side-nav-leading], [data-vf-side-nav-trailing]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  :where([data-vf-side-nav-leading]) {
+    inline-size: var(--vf-navigation-icon-size, 1.125rem);
+    block-size: var(--vf-navigation-icon-size, 1.125rem);
+  }
+
+  :where([data-vf-side-nav-leading] > svg) {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  :where([data-vf-side-nav-label]) {
+    min-inline-size: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  :where([data-vf-side-nav-list] [data-vf-side-nav-list]) {
+    padding-inline-start: var(--vf-navigation-nested-indent, var(--vf-space-md));
+  }
+
+  :where([data-vf-side-nav-branch] > summary, [data-vf-side-nav-branch-trigger]) {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  :where([data-vf-side-nav-branch] > summary)::-webkit-details-marker {
+    display: none;
+  }
+
+  :where([data-vf-side-nav-branch] > summary, [data-vf-side-nav-branch-trigger])::after {
+    content: "";
+    flex: none;
+    inline-size: .45em;
+    block-size: .45em;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    margin-inline: auto .25em;
+  }
+
+  :where([data-vf-side-nav-branch] > summary:dir(rtl), [data-vf-side-nav-branch-trigger]:dir(rtl))::after {
+    transform: rotate(135deg);
+  }
+
+  :where([data-vf-side-nav-branch][open] > summary, [data-vf-side-nav-branch-trigger][aria-expanded="true"])::after {
+    transform: rotate(45deg);
+  }
+
+  :where([data-vf-side-nav][data-vf-orientation="horizontal"] > [data-vf-side-nav-list], vf-side-nav[data-vf-orientation="horizontal"] > [data-vf-side-nav-list]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* The existing Disclosure primitive may provide controlled state. Its
+     navigation adaptation owns only presentation, not a second controller. */
+  :where([data-vf-side-nav-branch])[data-vf-disclosure-root] {
+    border: 0;
+    background: transparent;
+  }
+
+  :where([data-vf-side-nav-branch-trigger]) {
+    inline-size: 100%;
+    background: transparent;
+    text-align: start;
+    font-family: var(--vf-control-font-family);
+  }
+
+  :where([data-vf-side-nav-branch-content])[data-vf-disclosure-panel] {
+    border: 0;
+    padding: 0;
+  }
+
+  /* Explicit flat icon rail. Keep labels in the accessibility tree, and
+     leave text-only, nested or supplementary-content links visibly named. */
+  :where([data-vf-side-nav][data-vf-collapsed="true"]:not([data-vf-layout="bottom"]), vf-side-nav[data-vf-collapsed="true"]:not([data-vf-layout="bottom"]))
+    :where([data-vf-side-nav-link]:has(> [data-vf-side-nav-leading]):has(> [data-vf-side-nav-label]):not(:has(> [data-vf-side-nav-trailing])):not([data-vf-side-nav-list] [data-vf-side-nav-list] *)) {
+    justify-content: center;
+    padding-inline: var(--vf-space-xs);
+  }
+
+  :where([data-vf-side-nav][data-vf-collapsed="true"]:not([data-vf-layout="bottom"]), vf-side-nav[data-vf-collapsed="true"]:not([data-vf-layout="bottom"]))
+    :where([data-vf-side-nav-link]:has(> [data-vf-side-nav-leading]):has(> [data-vf-side-nav-label]):not(:has(> [data-vf-side-nav-trailing])):not([data-vf-side-nav-list] [data-vf-side-nav-list] *)) > :where([data-vf-side-nav-label]) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+
+  /* Flat bottom navigation is destination presentation, not fixed positioning
+     or a tablist. Wrap instead of truncating or dropping destinations. */
+  :where([data-vf-side-nav][data-vf-layout="bottom"], vf-side-nav[data-vf-layout="bottom"]) {
+    border-block-start: 1px solid var(--vf-color-border);
+    background: var(--vf-color-surface);
+    padding: var(--vf-space-2xs);
+    padding-block-end: max(var(--vf-space-2xs), env(safe-area-inset-bottom, 0px));
+  }
+
+  :where([data-vf-side-nav][data-vf-layout="bottom"], vf-side-nav[data-vf-layout="bottom"]) > :where([data-vf-side-nav-list]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr));
+    align-items: stretch;
+    gap: var(--vf-space-2xs);
+  }
+
+  :where([data-vf-side-nav][data-vf-layout="bottom"], vf-side-nav[data-vf-layout="bottom"]) > :where([data-vf-side-nav-list]) > :where([data-vf-side-nav-item]) > :where([data-vf-side-nav-link]) {
+    flex-direction: column;
+    /* Align artwork at the same block-start inset even when labels wrap. */
+    justify-content: flex-start;
+    gap: var(--vf-navigation-item-gap, var(--vf-space-2xs));
+    min-block-size: max(44px, var(--vf-navigation-item-height, var(--_vf-navigation-size)));
+    block-size: 100%;
+    padding-inline: var(--vf-navigation-item-padding-inline, var(--vf-space-2xs));
+    border-inline-start-width: 1px;
+    border-block-start-width: var(--vf-navigation-current-indicator-width, .1875rem);
+    text-align: center;
+  }
+
+  :where([data-vf-side-nav][data-vf-layout="bottom"], vf-side-nav[data-vf-layout="bottom"]) > :where([data-vf-side-nav-list]) > :where([data-vf-side-nav-item]) > :where([data-vf-side-nav-link]) > :where([data-vf-side-nav-label]) {
+    flex: none;
+    max-inline-size: 100%;
+  }
+
+  :where([data-vf-side-nav][data-vf-layout="bottom"], vf-side-nav[data-vf-layout="bottom"]) > :where([data-vf-side-nav-list]) > :where([data-vf-side-nav-item]) > :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
+    border-inline-start-color: transparent;
+    border-block-start-color: var(--vf-navigation-current-indicator-color, var(--vf-color-focus-ring));
+  }
+
+  :where([data-vf-side-nav][data-vf-layout="bottom"][data-vf-variant="outlined"], vf-side-nav[data-vf-layout="bottom"][data-vf-variant="outlined"]) > :where([data-vf-side-nav-list]) > :where([data-vf-side-nav-item]) > :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
+    border-color: var(--vf-navigation-current-indicator-color, var(--vf-color-focus-ring));
+  }
+
+  :where([data-vf-side-nav][data-vf-layout="bottom"][data-vf-variant="filled"], vf-side-nav[data-vf-layout="bottom"][data-vf-variant="filled"]) > :where([data-vf-side-nav-list]) > :where([data-vf-side-nav-item]) > :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
+    border-block-start-color: currentColor;
   }
 
   @media (forced-colors: active) {
     :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
       border-color: CanvasText;
-      border-inline-start-width: .1875rem;
       outline: 1px solid CanvasText;
+    }
+
+    :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary, [data-vf-side-nav-branch-trigger]):focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :where([data-vf-side-nav-link]) { transition: none; }
+    :where([data-vf-side-nav-link], [data-vf-side-nav-branch] > summary, [data-vf-side-nav-branch-trigger]) { transition: none; }
   }
 }

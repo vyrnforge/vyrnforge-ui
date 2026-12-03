@@ -1,7 +1,17 @@
 # Branch retention
 
-Branch cleanup is repository maintenance automation. A branch becomes eligible when its head commit is at least 7 days old. Merge status, containment in the default branch, and unique commits do not affect eligibility: stale non-protected branches are removed.
+The repository cleanup removes an old branch **when it has no traceable GitHub Issue**. The stale threshold is seven days since the branch HEAD commit (not creation date). A closed pull request does **not** count as a GitHub Issue by itself. A stale branch without an issue can be deleted whether its commits were merged, squash-merged, unmerged, or ahead of the default branch. This is the explicit repository-maintenance policy adopted on 23 November 2026.
 
-The default branch, GitHub-protected branches, `release/*`, `hotfix/*`, and every same-repository branch currently used as either the head or base of an open pull request are protected. The executor refreshes open pull requests and rechecks the branch SHA immediately before removal so a newly opened PR or a branch that moved during the run is skipped.
+## Issue-link evidence
 
-The repository retention workflow runs daily and may also be dispatched manually. Each run handles at most 25 eligible branches and records branch results in the retention audit report. Repository rules remain an additional enforcement boundary.
+Cleanup checks all GitHub Issues, including closed issues, without treating pull requests as issues. The workflow token explicitly requires `issues: read`; if GitHub returns no real Issues, deletion fails closed instead of assuming every branch is orphaned. It preserves a branch when an existing issue is referenced in the branch name (for example `qa/...-1397`), in an issue title/body that includes the exact branch name, in a matching branch pull request's title/body, in the branch HEAD commit message, or when an issue explicitly references that pull request. Generic numeric text does not count unless its number resolves to a real GitHub Issue.
+
+An incomplete issue index or unavailable commit metadata **never** authorizes deletion. The issue index is refreshed before executing deletions.
+
+## Non-negotiable protection
+
+The default branch, GitHub-protected branches, `release/*`, `hotfix/*`, and same-repository heads/bases of open PRs remain protected. Open PRs and branch SHA are rechecked immediately before each removal. Deleted branch names and their precise HEAD SHAs are included in the cleanup JSON report for traceability; deleting a Git ref is not a guarantee that GitHub has purged all underlying objects, PR refs, logs, or commit history.
+
+The scheduled workflow runs daily, and successful pull-request merges also run the orphan-branch sweep. Each execution deletes at most 100 old untracked branches. GitHub repository rules remain an additional enforcement boundary.
+
+A manual `workflow_dispatch` defaults to `dry_run: true`, emitting a deletion plan without removing records. Scheduled and merged-PR-triggered execution both remove eligible orphan branches; merged PR history cleanup remains bounded separately.

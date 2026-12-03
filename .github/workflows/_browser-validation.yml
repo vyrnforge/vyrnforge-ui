@@ -41,16 +41,13 @@ jobs:
     name: prepare-shared-prerequisites
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    outputs:
+      build_artifact_id: ${{ steps.upload-build.outputs.artifact-id }}
     env:
       PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: ./.github/actions/validation-dependencies
       - name: Restore or create shared Playwright browser runtime
         id: browser-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -69,14 +66,20 @@ jobs:
           end=$(date +%s)
           echo "duration_seconds=$((end-start))" >> "$GITHUB_OUTPUT"
           exit "$status"
-      - name: Build shared browser prerequisites through Nx
+      - name: Build selected browser prerequisites through Nx
         id: build-prerequisite
+        env:
+          VF_BROWSER_SCOPES: ${{ inputs.scopes_json }}
         shell: bash
         run: |
           start=$(date +%s)
           set +e
-          pnpm build
+          projects=$(node tooling/testing/browser-build-projects.mjs)
           status=$?
+          if [ "$status" -eq 0 ]; then
+            pnpm exec nx run-many -t build --projects="$projects"
+            status=$?
+          fi
           end=$(date +%s)
           echo "duration_seconds=$((end-start))" >> "$GITHUB_OUTPUT"
           exit "$status"
@@ -92,11 +95,14 @@ jobs:
             exit 1
           fi
           tar -czf test-results/browser-prerequisites/package-build-outputs.tgz "${build_dirs[@]}"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - name: Upload exact-revision package build outputs
+        id: upload-build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.build-prerequisite.outcome == 'success'
         with:
-          name: browser-build-${{ inputs.revision }}-${{ inputs.artifact_suffix }}
+          name: browser-build-${{ inputs.revision }}-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
           path: test-results/browser-prerequisites/package-build-outputs.tgz
+          compression-level: 0
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
       - name: Record shared prerequisite metrics
@@ -142,7 +148,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
-          name: validation-metrics-browser-prerequisites-${{ inputs.artifact_suffix }}
+          name: validation-metrics-browser-prerequisites-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
           path: test-results/validation-metrics/browser-prerequisites.json
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
@@ -160,14 +166,10 @@ jobs:
       PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
       VF_COMPONENT_PORT: ${{ matrix.scope.port }}
       VF_COMPONENTS: ${{ matrix.scope.components }}
+      VF_COMPONENT_SPEC_FILES: ${{ toJSON(matrix.scope.files) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: ./.github/actions/validation-dependencies
       - name: Restore prepared Playwright browser runtime
         id: browser-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -175,10 +177,19 @@ jobs:
           path: .cache/ms-playwright
           key: vyrnforge-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ inputs.browser_profile }}
           fail-on-cache-miss: true
+      - name: Require the prepared build artifact ID
+        env:
+          BUILD_ARTIFACT_ID: ${{ needs.prepare.outputs.build_artifact_id }}
+        shell: bash
+        run: |
+          if ! [[ "$BUILD_ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo 'Missing or invalid producer build artifact ID.' >&2
+            exit 1
+          fi
       - name: Download exact-revision package build outputs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: browser-build-${{ inputs.revision }}-${{ inputs.artifact_suffix }}
+          artifact-ids: ${{ needs.prepare.outputs.build_artifact_id }}
           path: test-results/browser-prerequisites
       - name: Install runner browser dependencies
         id: browser-deps
@@ -223,6 +234,7 @@ jobs:
           VF_REVISION: ${{ inputs.revision }}
           VF_PORT: ${{ matrix.scope.port }}
           VF_COMPONENTS_SCOPE: ${{ matrix.scope.components }}
+          VF_BROWSER_SPEC_FILES: ${{ toJSON(matrix.scope.files) }}
           VF_BROWSER_DEPS_DURATION: ${{ steps.browser-deps.outputs.duration_seconds }}
           VF_BROWSER_DEPS_OUTCOME: ${{ steps.browser-deps.outcome }}
           VF_BUILD_RESTORE_DURATION: ${{ steps.build-restore.outputs.duration_seconds }}
@@ -242,6 +254,7 @@ jobs:
             revision: process.env.VF_REVISION,
             port: process.env.VF_PORT,
             components: (process.env.VF_COMPONENTS_SCOPE || '').split(',').filter(Boolean),
+            specFiles: JSON.parse(process.env.VF_BROWSER_SPEC_FILES || 'null'),
             cache: {
               browserRuntimeHit: process.env.VF_BROWSER_CACHE_HIT === 'true',
               buildArtifactRestored: process.env.VF_BUILD_RESTORE_OUTCOME === 'success',
@@ -257,14 +270,14 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
-          name: validation-metrics-browser-${{ matrix.scope.port }}-${{ inputs.artifact_suffix }}
+          name: validation-metrics-browser-${{ matrix.scope.port }}-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
           path: test-results/validation-metrics/browser-${{ matrix.scope.port }}.json
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
-          name: browser-evidence-${{ matrix.scope.port }}-${{ inputs.artifact_suffix }}
+          name: browser-evidence-${{ matrix.scope.port }}-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
           path: |
             test-results/playwright-report/${{ matrix.scope.port }}
             test-results/playwright-results/${{ matrix.scope.port }}

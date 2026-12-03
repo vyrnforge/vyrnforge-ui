@@ -1,3 +1,5 @@
+@import './tokens.css';
+@import './motion.css';
 @layer vyrnforge.components {
   :where(
     [data-vf-listbox-root],
@@ -27,14 +29,17 @@
     [data-vf-combobox-option],
     [data-vf-multi-select-option]
   ) {
-    min-block-size: 2.25rem;
+    min-block-size: var(--vf-control-height-sm);
     padding-block: var(--vf-space-sm);
     padding-inline: var(--vf-space-md);
     border: 0;
     border-radius: var(--vf-control-radius);
     background: transparent;
     color: inherit;
+    font: var(--vf-editor-value-font, var(--vf-font-weight-regular) var(--vf-control-font-size)/var(--vf-line-height-normal) var(--vf-control-font-family));
     text-align: start;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   :where(
@@ -56,12 +61,46 @@
     outline-offset: 1px;
   }
 
-  :where([data-vf-select-trigger], [data-vf-multi-select-trigger]) {
-    min-block-size: 2.5rem;
+  :where([data-vf-select-trigger], [data-vf-multi-select-trigger], [data-vf-combobox-input]) {
+    min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
     padding: 0 var(--vf-space-md);
-    border: 1px solid var(--vf-color-border);
-    border-radius: var(--vf-control-radius);
-    background: var(--vf-color-surface);
+    border: 1px solid var(--vf-editor-border-color, var(--vf-color-border));
+    border-radius: var(--vf-editor-radius, var(--vf-control-radius));
+    background: var(--vf-editor-background, var(--vf-color-surface));
     color: inherit;
+    font: var(--vf-editor-value-font, var(--vf-font-weight-regular) var(--vf-control-font-size)/var(--vf-line-height-normal) var(--vf-control-font-family));
+  }
+
+  :where([data-vf-combobox-input]) {
+    font: var(--vf-input-value-font, var(--vf-editor-value-font, var(--vf-font-weight-regular) var(--vf-control-font-size)/var(--vf-line-height-normal) var(--vf-control-font-family)));
+    letter-spacing: var(--vf-editor-value-letter-spacing, normal);
+  }
+
+  :where([data-vf-combobox-input])::placeholder {
+    font: var(--vf-input-placeholder-font, var(--vf-editor-placeholder-font, inherit));
+    letter-spacing: var(--vf-editor-placeholder-letter-spacing, inherit);
+  }
+
+  :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):hover:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]) { background: var(--vf-color-surface-hover); }
+  :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):active:not(:disabled):not([aria-disabled="true"]) { background: var(--vf-color-surface-pressed); }
+  :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):is(:disabled,[aria-disabled="true"]) { color: var(--vf-color-disabled-foreground); cursor: not-allowed; }
+  @media (forced-colors: active) {
+    :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option])[aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+    :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):focus-visible { outline-color: Highlight; }
+    :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):is(:disabled,[aria-disabled="true"]) { color: GrayText; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    :where([data-vf-select-content]:popover-open:not([data-vf-motion]),
+      [data-vf-combobox-content]:popover-open:not([data-vf-motion]),
+      [data-vf-multi-select-content]:popover-open:not([data-vf-motion])) {
+      animation: vf-motion-enter-reveal var(--vf-motion-duration-enter, 320ms) var(--vf-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+    }
+    :where([data-vf-listbox-option],
+      [data-vf-select-option],
+      [data-vf-combobox-option],
+      [data-vf-multi-select-option]) {
+      transition: background-color var(--vf-control-motion-duration, 120ms) var(--vf-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+        color var(--vf-control-motion-duration, 120ms) var(--vf-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import assert from 'node:assert/strict';
+import { assertMeaningfulIconSsr } from '../../../../../product/components/elemental-primitives/media/icon/test/ssr/icon-ssr-contract.mjs';
 import '@angular/compiler';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -11,9 +11,5 @@ Component({ selector: 'vf-icon-ssr-test', standalone: true, imports: [VfIconComp
 
 test('Angular Icon SSR emits the shared semantic SVG contract', async () => {
   const html = await renderApplication((context) => bootstrapApplication(AppComponent, { providers: [provideZonelessChangeDetection()] }, context), { document: '<!doctype html><html><body><vf-icon-ssr-test></vf-icon-ssr-test></body></html>' });
-  assert.match(html, /data-vf-icon/);
-  assert.match(html, /data-vf-variant="filled"/);
-  assert.match(html, /data-vf-shape="sharp"/);
-  assert.match(html, /role="img"/);
-  assert.match(html, /aria-label="Saved"/);
+  assertMeaningfulIconSsr(html);
 });

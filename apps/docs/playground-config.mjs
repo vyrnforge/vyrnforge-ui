@@ -1,0 +1,90 @@
+/**
+ * Documentation-only, framework-neutral field metadata.
+ * @typedef {string | boolean | number} Value
+ * @typedef {Record<string, Value>} Configuration
+ * @typedef {{key: string, label: string, description?: string, default: Value,
+ *   kind: 'text' | 'boolean' | 'number' | 'choice',
+ *   options?: readonly {value: string, label: string}[],
+ *   min?: number, max?: number, maxFor?: (config: Configuration) => number, step?: number,
+ *   available?: (config: Configuration) => boolean, hideWhenUnavailable?: boolean}} Field
+ * @typedef {{label: string, values: Configuration}} Preset
+ */
+
+/** @param {readonly Field[]} fields */
+export function defaultsFor(fields) {
+  return Object.fromEntries(fields.map(field => [field.key, field.default]));
+}
+
+/**
+ * Normalize the same configuration consumed by preview and source adapters.
+ * Inactive fields return to their defaults; a hidden value cannot leak into source.
+ * @param {readonly Field[]} fields
+ * @param {Configuration} values
+ * @returns {Configuration}
+ */
+export function normalizeConfiguration(fields, values) {
+  const result = defaultsFor(fields);
+  for (const field of fields) {
+    const value = values[field.key];
+    if (field.kind === 'choice') {
+      if (field.options?.some(option => option.value === value)) result[field.key] = value;
+    } else if (field.kind === 'boolean' && typeof value === 'boolean') {
+      result[field.key] = value;
+    } else if (field.kind === 'text' && typeof value === 'string') {
+      result[field.key] = value;
+    } else if (field.kind === 'number' && typeof value === 'number' && Number.isFinite(value)) {
+      result[field.key] = Math.min(field.max ?? Infinity, Math.max(field.min ?? -Infinity, value));
+    }
+  }
+  // Dependent numeric bounds are resolved after all authored fields have been read.
+  for (const field of fields) {
+    if (field.kind === 'number' && field.maxFor) {
+      const upper = Math.min(field.max ?? Infinity, field.maxFor(result));
+      const value = Number(result[field.key]);
+      result[field.key] = Math.max(field.min ?? -Infinity, Math.min(upper, field.step === 1 ? Math.round(value) : value));
+    }
+  }
+  // Only monotonic disabling is supported; dependencies must have valid defaults.
+  for (let pass = 0; pass < fields.length; pass++) {
+    let changed = false;
+    for (const field of fields) {
+      if (field.available && !field.available(result) && result[field.key] !== field.default) {
+        result[field.key] = field.default;
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+  return result;
+}
+
+/** @param {readonly Field[]} fields @param {Configuration} values @param {Configuration} patch */
+export function changeConfiguration(fields, values, patch) {
+  return normalizeConfiguration(fields, { ...values, ...patch });
+}
+
+/** Serialize authored strings as JSX expressions, not interpolated markup. */
+export function jsxText(value) {
+  return '{' + JSON.stringify(value) + '}';
+}
+
+/** Resolve declared groups against actual fields. Fail loudly on lost/duplicate keys.
+ * An unclassified field remains discoverable in Other; the field metadata is authoritative.
+ * @param {readonly Field[]} fields
+ * @param {readonly {label:string, keys:readonly string[]}[]} sections
+ */
+export function configurationGroups(fields, sections) {
+  const keys = new Set(fields.map(field => field.key));
+  if (keys.size !== fields.length) throw new Error('Duplicate inspector field key');
+  const seen = new Set();
+  const groups = sections.map((section, index) => {
+    for (const key of section.keys) {
+      if (!keys.has(key) || seen.has(key)) throw new Error('Invalid inspector field: ' + key);
+      seen.add(key);
+    }
+    return { id: 'group-' + index, label: section.label, keys: section.keys };
+  });
+  const other = fields.filter(field => !seen.has(field.key)).map(field => field.key);
+  if (other.length) groups.push({ id: 'other', label: 'Other', keys: other });
+  return groups;
+}

@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../tooling/testing/accessibility.mjs';
 
 test('Loading supports built-ins, presentation customization, placeholders, native progress, and custom authored content', async ({ page }) => {
+  test.skip((process.env.VF_COMPONENT_PORT || 'web') !== 'web', 'Native Web CSS fixture');
   await page.goto('/components/loading/web.html');
 
   for (const [id, animationName] of [
@@ -78,7 +79,7 @@ test('Loading supports built-ins, presentation customization, placeholders, nati
     };
   })).toEqual({
     radius: '12px',
-    backgroundImage: 'linear-gradient(90deg, rgb(225, 235, 255) 0%, rgb(190, 210, 250) 45%, rgb(225, 235, 255) 90%)',
+    backgroundImage: 'linear-gradient(90deg, rgb(225, 235, 255) 40%, rgb(190, 210, 250) 50%, rgb(225, 235, 255) 60%)',
   });
 
   expect(await avatar.evaluate((el) => {
@@ -124,6 +125,51 @@ test('Loading supports built-ins, presentation customization, placeholders, nati
   await expect(determinate).toBeVisible();
   await expect(page.locator('#spinner')).toBeVisible();
 
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
+  await expectNoAxeViolations(page);
+});
+
+test('React Loading projects native progress, decorative hooks and shared motion', async ({ page }) => {
+  test.skip(process.env.VF_COMPONENT_PORT !== 'react', 'React SSR presentation fixture');
+  await page.goto('/components/loading/react.html');
+  await expect(page.locator('#react-spinner')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('#react-spinner')).toHaveCSS('animation-name', 'vf-loading-spin');
+  await expect(page.locator('#react-placeholder')).toHaveAttribute('aria-hidden', 'true');
+  const progress = page.getByRole('progressbar', { name: 'Uploading file' });
+  await expect(progress).toHaveJSProperty('value', 48);
+  await expect(page.getByRole('progressbar', { name: 'Preparing import' })).not.toHaveAttribute('value');
+  await expect(page.locator('#react-custom svg')).toHaveCount(1);
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+  await expect(page.locator('#react-spinner')).toHaveCSS('animation-name', 'none');
+  const dots = page.locator('#react-dots');
+  await expect(dots).toBeVisible();
+  // The CSSOM property is not implemented in every engine. Verify the actual
+  // system foreground and decorative paint in addition to supported CSSOM.
+  const paint = await dots.evaluate(element => {
+    const probe = document.createElement('span');
+    probe.style.color = 'CanvasText';
+    document.body.append(probe);
+    const systemText = getComputedStyle(probe).color;
+    const style = getComputedStyle(element);
+    const result = { systemText, color: style.color, image: style.backgroundImage,
+      supportsAdjustment: CSS.supports('forced-color-adjust', 'none'),
+      adjustment: style.getPropertyValue('forced-color-adjust').trim() };
+    probe.remove();
+    return result;
+  });
+  expect(paint.color).toBe(paint.systemText);
+  expect(paint.image).not.toBe('none');
+  if (paint.supportsAdjustment) expect(paint.adjustment).toBe('none');
+  await expect(progress).toBeVisible();
+  await expectNoAxeViolations(page);
+});
+
+test('React named theme tokens reach components and preserve nested cascade', async ({ page }) => {
+  test.skip(process.env.VF_COMPONENT_PORT !== 'react', 'React theme authoring fixture');
+  await page.goto('/components/loading/react.html');
+  await expect(page.locator('#brand-spinner')).toHaveCSS('color', 'rgb(18, 52, 86)');
+  await expect(page.locator('#brand-spinner')).toHaveCSS('inline-size', '30px');
+  await expect(page.locator('#brand-skeleton')).toHaveCSS('background-color', 'rgb(51, 68, 85)');
+  await expect(page.locator('#brand-progress')).toHaveCSS('block-size', '8px');
+  await expect(page.locator('#nested-spinner')).toHaveCSS('color', 'rgb(101, 67, 33)');
+  await expect(page.locator('#nested-progress')).toHaveCSS('block-size', '16px');
 });

@@ -11,3 +11,5 @@ Publication is not currently enabled for the private rebuild. Release Readiness 
 The retired owner-local fragment parser and custom changelog renderer are not part of the release model. Historical `product/*/changes/` or package-local change-fragment files, where they still exist as provenance, must not be treated as current version intent. New release intent belongs in `.changeset/`.
 
 Validation selection belongs to `tooling/impact/`, durable package/release invariants belong to `tooling/verify/`, and package or product behavior remains with its owner. Release tooling composes maintained evidence; it does not become a second source of package or product truth.
+
+`pnpm verify:release` is the focused regression-plus-status command. Broad `pnpm check` already runs the repository-tooling regression suite; compose it with `pnpm changeset:status` rather than executing the same Changesets fixture tests twice.

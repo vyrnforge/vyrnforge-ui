@@ -1,0 +1,14 @@
+{
+  "id": "toggle-group/required",
+  "title": "Required alignment",
+  "description": "Keep one horizontal alignment selected while rejecting attempts to clear it.",
+  "defaultFramework": "react",
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "tsx",
+      "source": "react.tsx"
+    }
+  },
+  "documentationSection": "Required selection"
+}

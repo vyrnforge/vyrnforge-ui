@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { compileFrameworkDocumentation } from '../../tooling/docs/framework-documentation.mjs';
+import { compileFrameworkDocumentation, parseMarkdownDocument } from '../../tooling/docs/framework-documentation.mjs';
+import { discoverProductGraph } from '../../tooling/product/discover-product-graph.mjs';
 import { compileNativeDocumentation } from '../../tooling/docs/native-documentation.mjs';
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
 import { ReactReferencePage } from './react-reference.mjs';
@@ -13,23 +14,105 @@ const root = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const outRoot = path.join(root, 'dist/docs');
 const channel = process.env.VYRNFORGE_DOCS_CHANNEL || 'next';
 const reactRoot = path.join(outRoot, channel, 'react');
+const productGraph = discoverProductGraph(root);
 const reactModel = compileFrameworkDocumentation('react', root);
 const webModel = compileFrameworkDocumentation('native-web', root);
 const nativeModel = compileNativeDocumentation(root);
+const overlayGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/overlay.md'), 'utf8'));
+const motionGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/motion.md'), 'utf8'));
+const motionTokenNames = ['--vf-control-motion-duration', '--vf-motion-duration-enter', '--vf-motion-easing-standard',
+  '--vf-motion-duration-loading-spin', '--vf-motion-duration-loading-shimmer', '--vf-motion-easing-loading'];
+const motionTokenCSS = await readFile(path.join(root, 'packages/web/src/styles/tokens.css'), 'utf8');
+for (const name of motionTokenNames) {
+  if (!motionTokenCSS.includes(name + ':')) throw new Error('Motion utility references missing public runtime token: ' + name);
+}
+const motionComponentIds = ['button', 'switch', 'disclosure', 'tabs', 'toast'];
+for (const id of motionComponentIds) {
+  if (!reactModel.componentCatalog.find((entry) => entry.id === id)?.apiAvailable) {
+    throw new Error('Motion utility requires real public React component: ' + id);
+  }
+}
+const motionStyles = motionComponentIds.filter((id) => id !== 'button').map((id) =>
+  resolvePublicWebStyleAsset(webModel.packageManifest, '@vyrnforge/web/styles/' + id + '.css').assetPath);
+const overlayComponentIds = ['popover', 'tooltip', 'preview-card', 'dialog', 'alert-dialog', 'drawer'];
+for (const id of overlayComponentIds) {
+  if (!reactModel.componentCatalog.find((entry) => entry.id === id)?.apiAvailable ||
+      !webModel.packageManifest.exports?.['./styles/' + id + '.css']) {
+    throw new Error('Overlay utility requires a real public React component and canonical Web CSS: ' + id);
+  }
+}
+const overlayStyles = ['popover', 'tooltip', 'preview-card', 'dialog', 'drawer'].map((id) =>
+  resolvePublicWebStyleAsset(webModel.packageManifest, '@vyrnforge/web/styles/' + id + '.css').assetPath);
 const button = reactModel.componentCatalog.find((entry) => entry.id === 'button');
 if (!button?.showcaseAvailable || !button.apiAvailable || !button.frameworkContent) {
   throw new Error('React documentation pilot requires real public Button API, shared and React-authored content');
 }
 const buttonExamples = button.examples.slice().sort((a, b) => a.id.localeCompare(b.id));
 const basicExample = buttonExamples.find((entry) => entry.id === 'button/basic');
-if (buttonExamples.length !== 5 ||
+if (buttonExamples.length !== 8 ||
     !buttonExamples.every((entry) => entry.sourcePath.endsWith('/react.tsx') &&
       entry.source.includes("'@vyrnforge/react/button'"))) {
-  throw new Error('React Button guide needs five real product-owned runnable examples');
+  throw new Error('React Button guide needs eight standalone product-owned runnable examples');
 }
 if (!basicExample?.sourcePath.endsWith('/react.tsx')) {
   throw new Error('React documentation requires the checked-in executable Button example');
 }
+const toggle = reactModel.componentCatalog.find((entry) => entry.id === 'toggle-button');
+const toggleExamples = toggle?.examples.slice().sort((a, b) => a.id.localeCompare(b.id)) ?? [];
+if (!toggle?.showcaseAvailable || !toggle.apiAvailable || !toggle.sharedContent ||
+    !toggle.frameworkContent || toggleExamples.length !== 7 ||
+    !toggle.publicEntrypoints.includes('@vyrnforge/react/toggle-button') ||
+    !webModel.packageManifest.exports?.['./styles/toggle-button.css'] ||
+    toggleExamples[0]?.id !== 'toggle-button/basic' ||
+    !toggleExamples.every((entry) => entry.sourcePath.endsWith('/react.tsx') &&
+      entry.source.includes("'@vyrnforge/react/toggle-button'")))
+  throw new Error('React ToggleButton needs public API, canonical CSS and runnable source');
+
+const toggleGroup = reactModel.componentCatalog.find((entry) => entry.id === 'toggle-group');
+if (!toggleGroup?.showcaseAvailable || !toggleGroup.apiAvailable || !toggleGroup.frameworkContent ||
+    toggleGroup.examples.length !== 4 || !toggleGroup.publicEntrypoints.includes('@vyrnforge/react/toggle-group')) {
+  throw new Error('React ToggleGroup requires its real public API and four product-owned examples');
+}
+const toggleGroupSourcePath = path.join(root, path.dirname(path.dirname(toggleGroup.frameworkSourcePath)), 'index.ts');
+const toggleGroupSource = await readFile(toggleGroupSourcePath, 'utf8');
+const groupRootStart = toggleGroupSource.indexOf('export interface ToggleGroupRootProps');
+const groupRootEnd = toggleGroupSource.indexOf('function normalize(', groupRootStart);
+const groupItemStart = toggleGroupSource.indexOf('export interface ToggleGroupItemProps');
+const groupItemEnd = toggleGroupSource.indexOf('export const ToggleGroupItem', groupItemStart);
+if ([groupRootStart, groupRootEnd, groupItemStart, groupItemEnd].some((index) => index < 0)) {
+  throw new Error('React ToggleGroup public props are missing');
+}
+const toggleGroupTypes = toggleGroupSource.slice(groupRootStart, groupRootEnd).trim() + '\n\n' +
+  toggleGroupSource.slice(groupItemStart, groupItemEnd).trim();
+
+const buttonGroup = reactModel.patternCatalog.find((entry) => entry.id === 'button-group');
+if (!buttonGroup?.showcaseAvailable || !buttonGroup.guideOnly || buttonGroup.apiAvailable ||
+    buttonGroup.examples.length !== 6) throw new Error('Button Group requires a guide-only pattern with six real examples');
+
+const selectionIds = ['checkbox', 'radio', 'switch', 'slider', 'rating', 'checkbox-group', 'radio-group'];
+const selection = Object.fromEntries(await Promise.all(selectionIds.map(async (id) => {
+  const group = id.endsWith('-group');
+  const owner = (group ? reactModel.patternCatalog : reactModel.componentCatalog).find(entry => entry.id === id);
+  if (!owner?.showcaseAvailable || !owner.sharedContent || !owner.examples.length ||
+      (group ? !owner.guideOnly || owner.apiAvailable : !owner.apiAvailable || !owner.frameworkContent))
+    throw new Error('Missing native selection documentation contract for ' + id);
+  const publicSource = group ? null : await readFile(path.join(root,
+    path.dirname(path.dirname(owner.frameworkSourcePath)), 'index.ts'), 'utf8');
+  const publicTypes = group ? null : id === 'rating' ? publicSource.match(/export interface RatingProps[\s\S]*?\n}/)?.[0].trim() : publicSource.match(/export (?:interface|type) (?:Checkbox|Radio|Switch|Slider)Props[\s\S]*?(?=\nexport const)/)?.[0].trim();
+  if (!group && !publicTypes) throw new Error('Missing public selection props for ' + id);
+  return [id, { ...owner, publicTypes }];
+})));
+
+const togglePublicSourcePath = path.join(root,
+  path.dirname(path.dirname(toggle.frameworkSourcePath)), 'index.ts');
+const togglePublicSource = await readFile(togglePublicSourcePath, 'utf8');
+const toggleTypeStart = togglePublicSource.indexOf('export interface ToggleButtonProps');
+const toggleTypeEnd = togglePublicSource.indexOf('export const ToggleButton', toggleTypeStart);
+if (toggleTypeStart < 0 || toggleTypeEnd < 0 ||
+    !togglePublicSource.includes('forwardRef<HTMLButtonElement, ToggleButtonProps>'))
+  throw new Error('React ToggleButton public contract changed');
+const publicToggleTypes = togglePublicSource.slice(toggleTypeStart, toggleTypeEnd).trim();
+
 const layout = reactModel.componentCatalog.find((entry) => entry.id === 'layout');
 // Extend the existing bounded React pilot from real Product Graph owners.
 const typographyIds = ['text', 'code', 'kbd'];
@@ -76,7 +159,11 @@ if (layoutTypesStart < 0 || layoutTypesEnd < 0 ||
     !layoutPublicSource.includes('export const AutoGrid = AutoGridImpl')) {
   throw new Error('React Layout type contract changed; review the generated reference');
 }
-const publicLayoutTypes = layoutPublicSource.slice(layoutTypesStart, layoutTypesEnd).trim();
+const floatTypesStart = layoutPublicSource.indexOf('export type FloatPlacement');
+const floatTypesEnd = layoutPublicSource.indexOf('/** CSS-only placement', floatTypesStart);
+if (floatTypesStart < 0 || floatTypesEnd < 0) throw new Error('React Float public types are missing');
+const publicLayoutTypes = layoutPublicSource.slice(layoutTypesStart, layoutTypesEnd).trim() + '\n\n' +
+  layoutPublicSource.slice(floatTypesStart, floatTypesEnd).trim();
 const layoutExamples = layout.examples.sort((a, b) => a.id.localeCompare(b.id));
 const layoutSlugs = layoutExamples.map((example) => example.id.split('/')[1]);
 if (new Set(layoutSlugs).size !== 7 || !layoutSlugs.includes('basic')) {
@@ -93,7 +180,10 @@ if (publicTypesStart < 0 || publicTypesEnd < 0 ||
   !reactButtonSource.includes('forwardRef<HTMLButtonElement, ButtonProps>')) {
   throw new Error('React Button type contract changed; review the public documentation reference');
 }
-const publicButtonTypes = reactButtonSource.slice(publicTypesStart, publicTypesEnd).trim();
+const fabTypesStart = reactButtonSource.indexOf('export type FabShape');
+const fabTypesEnd = reactButtonSource.indexOf('export const Fab =', fabTypesStart);
+if (fabTypesStart < 0 || fabTypesEnd < 0) throw new Error('React FAB public contract changed');
+const publicButtonTypes = reactButtonSource.slice(publicTypesStart, publicTypesEnd).trim() + '\n\n' + reactButtonSource.slice(fabTypesStart, fabTypesEnd).trim();
 // Product Graph-derived Icon surface: no second catalog or parallel semantic contract.
 const icon = reactModel.componentCatalog.find((entry) => entry.id === 'icon');
 const iconExamples = icon?.examples.slice().sort((a, b) => a.id.localeCompare(b.id)) ?? [];
@@ -136,16 +226,17 @@ const publicIconTypes = iconPublicSource.slice(iconTypeStart, iconTypeEnd).trim(
 const list = reactModel.componentCatalog.find((entry) => entry.id === 'list');
 const listExamples = list?.examples.slice().sort((a, b) => a.id.localeCompare(b.id)) ?? [];
 if (!list?.showcaseAvailable || !list.apiAvailable || !list.sharedContent ||
-    !list.frameworkContent || listExamples.length !== 3 ||
+    !list.frameworkContent || listExamples.length !== 8 ||
     !list.publicEntrypoints.includes('@vyrnforge/react/list') ||
     !webModel.packageManifest.exports?.['./styles/list.css'] ||
-    !['list/rich', 'list/markers', 'list/actions'].every((id) =>
+    !['list/rich', 'list/markers', 'list/actions', 'list/gutters', 'list/density',
+      'list/nested', 'list/grouped', 'list/interactive'].every((id) =>
       listExamples.some((example) => example.id === id)) ||
     !listExamples.every((example) =>
       example.sourcePath.endsWith('/react.tsx') &&
       example.source.includes("'@vyrnforge/react/list'") &&
       example.source.includes("'@vyrnforge/web/styles/list.css'"))) {
-  throw new Error('React List needs public source, canonical Web CSS, and three runnable examples');
+  throw new Error('React List needs public source, canonical Web CSS, and eight runnable examples');
 }
 const listPublicSourcePath = path.join(root,
   path.dirname(path.dirname(list.frameworkSourcePath)), 'index.ts');
@@ -188,6 +279,74 @@ if (badgeTypeStart < 0 || badgeTypeEnd < 0 ||
   throw new Error('React Badge public type contract changed; review the API');
 }
 const publicBadgeTypes = badgePublicSource.slice(badgeTypeStart, badgeTypeEnd).trim();
+
+const feedbackIds = ['status-indicator', 'alert', 'dialog', 'alert-dialog', 'drawer', 'toast', 'tooltip', 'skeleton', 'progress'];
+const fieldIds = ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'];
+const fieldUnits = await Promise.all(fieldIds.map(async id => {
+  const unit = reactModel.componentCatalog.find(entry => entry.id === id);
+  if (!unit?.apiAvailable || !unit.showcaseAvailable || !unit.frameworkContent || !unit.examples.length ||
+      !unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) throw new Error('Missing React field owner: ' + id);
+  return { ...unit, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
+}));
+const navigationIds = ['side-nav', 'pagination', 'app-shell', 'tabs', 'menu'];
+const navigationUnits = await Promise.all(navigationIds.map(async id => {
+  const unit = reactModel.componentCatalog.find(entry => entry.id === id);
+  if (!unit?.apiAvailable || !unit.showcaseAvailable || !unit.frameworkContent || !unit.examples.length ||
+      !unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) throw new Error('Missing React navigation owner: ' + id);
+  // Expose the bounded AppShell navigation slice; other application workflows retain their existing evidence paths.
+  const examples = id === 'app-shell' ? await Promise.all(unit.examples.filter(example =>
+    ['app-shell/basic', 'app-shell/adaptive-workspace'].includes(example.id)).map(async example =>
+      example.id === 'app-shell/adaptive-workspace' ? { ...example,
+        source: (await readFile(path.join(root, path.dirname(example.sourcePath), 'workspace.tsx'), 'utf8')) + "\n// Save the companion CSS as example.css and import it in your application.\n",
+        styleSource: await readFile(path.join(root, path.dirname(example.sourcePath), 'example.css'), 'utf8') } : example)) : unit.examples;
+  if (id === 'app-shell' && examples.length !== 2) throw new Error('Missing basic or adaptive AppShell example');
+  const paginationSource = id === 'pagination' ? await readFile(path.join(root, path.dirname(examples[0].sourcePath), 'pagination-demo.tsx'), 'utf8') : undefined;
+  return { ...unit, examples: id === 'pagination' ? examples.map(example => ({ ...example, source: paginationSource })) : examples, paginationSource, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
+}));
+const feedbackPatternIds = ['banner', 'empty-state', 'inline-feedback', 'feedback-composition'];
+const feedbackUnits = await Promise.all(feedbackIds.map(async id => {
+  const unit = reactModel.componentCatalog.find(entry => entry.id === id);
+  if (!unit?.apiAvailable || !unit.showcaseAvailable || !unit.frameworkContent || !unit.examples.length ||
+      !unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) throw new Error('Missing React feedback owner: ' + id);
+  return { ...unit, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
+}));
+const feedbackPatterns = feedbackPatternIds.map(id => {
+  const unit = reactModel.patternCatalog.find(entry => entry.id === id);
+  if (!unit?.guideOnly || !unit.showcaseAvailable || unit.apiAvailable || !unit.examples.length) {
+    throw new Error('Missing React feedback composition guide: ' + id);
+  }
+  return unit;
+});
+const backdrop = reactModel.componentCatalog.find(entry => entry.id === 'backdrop');
+if (!backdrop?.apiAvailable || !backdrop.showcaseAvailable || !backdrop.frameworkContent || backdrop.examples.length !== 1) {
+  throw new Error('React Backdrop requires a public native CSS adapter and executable example');
+}
+const backdropPublicSourcePath = path.join(root, path.dirname(path.dirname(backdrop.frameworkSourcePath)), 'index.ts');
+const backdropData = { ...backdrop, publicTypes: await readFile(backdropPublicSourcePath, 'utf8') };
+const loading = reactModel.patternCatalog.find(entry => entry.id === 'loading');
+if (!loading?.apiAvailable || !loading.showcaseAvailable || !loading.frameworkContent ||
+    !loading.publicEntrypoints.includes('@vyrnforge/react/loading') ||
+    !webModel.packageManifest.exports?.['./styles/loading.css'] || loading.examples.length !== 1) {
+  throw new Error('React Loading requires a public pattern adapter, shared Web CSS and executable example');
+}
+const loadingPublicSourcePath = path.join(root, path.dirname(path.dirname(loading.frameworkSourcePath)), 'index.ts');
+const loadingData = { ...loading, publicTypes: await readFile(loadingPublicSourcePath, 'utf8') };
+
+const chip = reactModel.componentCatalog.find((entry) => entry.id === 'chip');
+const chipExamples = chip?.examples.slice().sort((a, b) => a.id.localeCompare(b.id)) ?? [];
+if (!chip?.showcaseAvailable || !chip.apiAvailable || !chip.sharedContent ||
+    !chip.frameworkContent || chipExamples.length !== 14 ||
+    !chip.publicEntrypoints.includes('@vyrnforge/react/chip') ||
+    !webModel.packageManifest.exports?.['./styles/chip.css']) {
+  throw new Error('React Chip requires its public product graph, canonical styling and fourteen focused examples');
+}
+const chipPublicSourcePath = path.join(root,
+  path.dirname(path.dirname(chip.frameworkSourcePath)), 'index.ts');
+const chipPublicSource = await readFile(chipPublicSourcePath, 'utf8');
+const chipTypeStart = chipPublicSource.indexOf('export type ChipTone');
+const chipTypeEnd = chipPublicSource.indexOf('/** Chip composes', chipTypeStart);
+if (chipTypeStart < 0 || chipTypeEnd < 0) throw new Error('Review Chip public types');
+const publicChipTypes = chipPublicSource.slice(chipTypeStart, chipTypeEnd).trim();
 
 // Avatar is a composition capability distinct from Image and AvatarFallback candidates.
 const avatar = reactModel.componentCatalog.find((entry) => entry.id === 'avatar');
@@ -273,13 +432,33 @@ const publicDividerTypes = dividerPublicSource.slice(dividerTypeStart, dividerTy
 
 const shellStyles = documentationShellStyleSpecifiers.map((specifier) =>
   resolvePublicWebStyleAsset(webModel.packageManifest, specifier).assetPath);
+// Playground CSS belongs to React guide pages only. Bundle relative public CSS imports
+// so an iframe or Native Web inline theme clone never resolves them against a document URL.
+const playgroundViews = new Set(['guide', 'selection-checkbox', 'selection-radio', 'selection-switch', 'selection-slider', 'selection-rating', 'avatar', 'badge', 'chip', 'toggle', 'divider', 'list', 'loading', 'backdrop', ...fieldIds, ...feedbackIds, ...navigationIds]);
+const playgroundStyles = ['checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'tabs', 'menu', 'pagination', 'popover', ...fieldIds, ...feedbackIds];
+const playgroundStyleAsset = '/assets/react-playground.css';
 // The Color studio alone needs these public controls; other docs pages do not
 // pay for unrelated component styles or invent docs-specific component skins.
 const themeStudioStyles = [
   '@vyrnforge/web/styles/color-picker.css',
+  '@vyrnforge/web/styles/textarea.css',
+  '@vyrnforge/web/styles/text-field.css',
+  '@vyrnforge/web/styles/number-field.css',
+  '@vyrnforge/web/styles/select.css',
+  '@vyrnforge/web/styles/combobox.css',
+  '@vyrnforge/web/styles/native-select.css',
+  '@vyrnforge/web/styles/skeleton.css',
+  '@vyrnforge/web/styles/loading.css',
+  '@vyrnforge/web/styles/radio.css',
+  '@vyrnforge/web/styles/alert.css',
+  '@vyrnforge/web/styles/progress.css',
+  '@vyrnforge/web/styles/tooltip.css',
   '@vyrnforge/web/styles/segmented-control.css',
   '@vyrnforge/web/styles/checkbox.css',
+  '@vyrnforge/web/styles/switch.css',
   '@vyrnforge/web/styles/slider.css',
+  '@vyrnforge/web/styles/rating.css',
+  '@vyrnforge/web/styles/toggle-button.css',
 ].map((specifier) =>
   resolvePublicWebStyleAsset(webModel.packageManifest, specifier).assetPath);
 
@@ -312,8 +491,41 @@ function linksFor(route) {
     darkMode: relative(dir, react + 'foundations/dark-mode/', true),
     rtl: relative(dir, react + 'foundations/right-to-left/', true),
     styling: relative(dir, react + 'foundations/styling/', true),
+    overlay: relative(dir, react + 'utilities/overlay/', true),
+    motion: relative(dir, react + 'utilities/motion/', true),
+    motionButton: relative(dir, react + 'components/button/', true),
+    overlayComponentSource: Object.fromEntries(overlayComponentIds.map((id) => {
+      const documented = reactModel.componentCatalog.find((entry) => entry.id === id);
+      const owner = productGraph.components.find((entry) => entry.unitId === id);
+      const authoringRoot = owner?.surfaces?.react?.authoringPaths?.[0];
+      if (!documented?.apiAvailable || !authoringRoot) {
+        throw new Error('Missing public React overlay implementation for ' + id);
+      }
+      return [id, 'https://github.com/vyrnforge/vyrnforge-ui/blob/main/' +
+        path.posix.join(authoringRoot, 'index.ts')];
+    })),
     self: relative(dir, react + route, true),
     guide: relative(dir, react + 'components/button/', true),
+    toggle: {
+      guide: relative(dir, react + toggle.showcaseRoute, true),
+      api: relative(dir, react + toggle.apiRoute, true),
+      example: relative(dir, react + 'examples/toggle-button/basic/', true),
+      examples: Object.fromEntries(toggleExamples.map((entry) => [entry.id, relative(dir, react + 'examples/' + entry.id + '/', true)])),
+    },
+    toggleGroup: {
+      guide: relative(dir, react + toggleGroup.showcaseRoute, true),
+      api: relative(dir, react + toggleGroup.apiRoute, true),
+      examples: Object.fromEntries(toggleGroup.examples.map((entry) => [entry.id, relative(dir, react + 'examples/' + entry.id + '/', true)])),
+    },
+    selection: Object.fromEntries(selectionIds.map(id => [id, {
+      guide: relative(dir, react + selection[id].showcaseRoute, true),
+      api: selection[id].apiRoute ? relative(dir, react + selection[id].apiRoute, true) : null,
+      examples: Object.fromEntries(selection[id].examples.map(entry => [entry.id, relative(dir, react + 'examples/' + entry.id + '/', true)])),
+    }])),
+    buttonGroup: {
+      guide: relative(dir, react + buttonGroup.showcaseRoute, true),
+      examples: Object.fromEntries(buttonGroup.examples.map((entry) => [entry.id, relative(dir, react + 'examples/' + entry.id + '/', true)])),
+    },
     api: relative(dir, react + 'api/components/button/', true),
     example: relative(dir, react + 'examples/button-basic/', true),
     buttonExamples: Object.fromEntries(buttonExamples.map((entry) => {
@@ -339,6 +551,26 @@ function linksFor(route) {
       guide: relative(dir, react + list.showcaseRoute, true),
       api: relative(dir, react + list.apiRoute, true),
       exampleBase: relative(dir, react + 'examples/list/', true),
+    },
+    ...Object.fromEntries([...fieldUnits, ...feedbackUnits, ...feedbackPatterns, ...navigationUnits].map(unit => [unit.id, {
+      guide: relative(dir, react + unit.showcaseRoute, true),
+      api: unit.apiRoute ? relative(dir, react + unit.apiRoute, true) : null,
+      exampleBase: relative(dir, react + 'examples/' + unit.id + '/', true),
+    }])),
+    backdrop: {
+      guide: relative(dir, react + backdrop.showcaseRoute, true),
+      api: relative(dir, react + backdrop.apiRoute, true),
+      exampleBase: relative(dir, react + 'examples/backdrop/', true),
+    },
+    loading: {
+      guide: relative(dir, react + loading.showcaseRoute, true),
+      api: relative(dir, react + loading.apiRoute, true),
+      exampleBase: relative(dir, react + 'examples/loading/', true),
+    },
+    chip: {
+      guide: relative(dir, react + chip.showcaseRoute, true),
+      api: relative(dir, react + chip.apiRoute, true),
+      exampleBase: relative(dir, react + 'examples/chip/', true),
     },
     badge: {
       guide: relative(dir, react + badge.showcaseRoute, true),
@@ -367,13 +599,13 @@ function linksFor(route) {
     }])),
     // The standalone React gallery has no Native Web gallery view. Route to
     // the Native Web gateway instead of constructing a nonexistent page.
-    native: relative(dir, native + ((route === 'icons/' ||
+    native: relative(dir, native + (route === toggleGroup.showcaseRoute && !nativeModel.showcasePages.some((page) => page.route === route) ? toggleGroup.apiRoute : ((route === 'icons/' ||
       (route.startsWith('foundations/') &&
-      !nativeModel.foundationPages.some((page) => page.route === route))) ? '' : route), true),
+      !nativeModel.foundationPages.some((page) => page.route === route))) ? '' : route)), true),
   };
 }
-async function verifyStyles(dir, extra = []) {
-  for (const name of [...shellStyles, ...extra, '/assets/docs.css']) {
+async function verifyStyles(dir, extra = [], { docsChrome = true } = {}) {
+  for (const name of [...shellStyles, ...extra, ...(docsChrome ? ['/assets/docs.css'] : [])]) {
     const target = path.resolve(outRoot, dir, relative(dir, name));
     const info = await stat(target).catch(() => null);
     if (!info?.isFile()) throw new Error('React documentation stylesheet missing: ' + name);
@@ -381,8 +613,12 @@ async function verifyStyles(dir, extra = []) {
 }
 async function writePage(route, page) {
   const dir = directory(route);
-  await verifyStyles(dir, route === 'icons/' ? iconExplorerStyles :
-    route === 'foundations/color/' ? themeStudioStyles : []);
+  const docsChrome = !route.startsWith('examples/');
+  if (!docsChrome && page.includes('docs.css')) {
+    throw new Error('Standalone React component examples must not depend on documentation CSS');
+  }
+  await verifyStyles(dir, docsChrome && route === 'icons/' ? iconExplorerStyles :
+    docsChrome && route === 'foundations/theme-builder/' ? themeStudioStyles : [], { docsChrome });
   const pageRoot = path.join(outRoot, dir);
   await mkdir(pageRoot, { recursive: true });
   await writeFile(path.join(pageRoot, 'index.html'), page);
@@ -390,6 +626,12 @@ async function writePage(route, page) {
 await mkdir(reactRoot, { recursive: true });
 await mkdir(path.join(outRoot, 'assets'), { recursive: true });
 
+await build({
+  stdin: { contents: playgroundStyles.map(id => '@import "@vyrnforge/web/styles/' + id + '.css";').join('\n'),
+    resolveDir: root, loader: 'css', sourcefile: 'react-playground.css' },
+  bundle: true, outfile: path.join(outRoot, 'assets/react-playground.css'), logLevel: 'silent',
+});
+await writeFile(path.join(outRoot, 'assets/react-app-shell-workspace.css'), navigationUnits.find(unit => unit.id === 'app-shell').examples.find(example => example.id === 'app-shell/adaptive-workspace').styleSource);
 await build({
   entryPoints: [path.join(root, 'apps/docs/react-hydrate.mjs')],
   bundle: true, platform: 'browser', format: 'esm', target: 'es2022',
@@ -523,11 +765,15 @@ for (const example of listExamples) {
 }
 
 
-for (const example of badgeExamples) {
-  const slug = example.id.slice('badge/'.length);
-  const asset = 'react-badge-' + slug;
+for (const example of [...badgeExamples, ...chipExamples, ...loading.examples, ...backdrop.examples, ...fieldUnits.flatMap(unit => unit.examples), ...feedbackUnits.flatMap(unit => unit.examples), ...feedbackPatterns.flatMap(unit => unit.examples), ...navigationUnits.flatMap(unit => unit.examples)]) {
+  const [component, slug] = example.id.split('/');
+  const asset = 'react-' + component + '-' + slug;
   await build({
-    entryPoints: [path.join(root, example.sourcePath)],
+    ...(['input', 'textarea'].includes(component) ? { stdin: {
+      contents: "import { createRoot } from 'react-dom/client'; import { createElement } from 'react'; import { Example } from " +
+        JSON.stringify('./' + path.relative(root, path.join(root, example.sourcePath))) + "; createRoot(document.querySelector('#root')).render(createElement(Example));",
+      resolveDir: root, sourcefile: 'field-example.tsx', loader: 'tsx',
+    } } : { entryPoints: [path.join(root, example.sourcePath)] }),
     bundle: true, platform: 'browser', format: 'iife', target: 'es2022',
     jsx: 'automatic', logLevel: 'silent',
     outfile: path.join(outRoot, 'assets', asset + '.js'),
@@ -535,7 +781,7 @@ for (const example of badgeExamples) {
   if (!(await stat(path.join(outRoot, 'assets', asset + '.css')).catch(() => null))?.isFile()) {
     throw new Error('React ' + example.id + ' must extract canonical browser CSS');
   }
-  const route = 'examples/badge/' + slug + '/';
+  const route = 'examples/' + component + '/' + slug + '/';
   const dir = directory(route);
   const styles = shellStyles.map((file) =>
     '<link rel="stylesheet" href="' + escapeHtml(relative(dir, file)) + '">').join('\n');
@@ -545,10 +791,18 @@ for (const example of badgeExamples) {
     styles + '<link rel="stylesheet" href="' +
     escapeHtml(relative(dir, 'assets/' + asset + '.css')) + '">' +
     '<style>body{margin:0;padding:1rem;min-width:0;overflow-wrap:anywhere}' +
-    '#root{min-width:0}</style></head><body><div id="root"></div><script src="' +
+    '#root{min-width:0}' + (component === 'chip' && slug !== 'playground' ? 'body{box-sizing:border-box;min-height:100vh;display:grid;align-items:center}#root{width:100%}' : '') +
+    (component === 'app-shell' && slug === 'adaptive-workspace' ? '@media(max-width:24rem){body{padding:0}}' : '') + '</style></head><body><div id="root"></div><script src="' +
     escapeHtml(relative(dir, 'assets/' + asset + '.js')) + '"></script></body></html>');
 }
 
+// Preserve the previous standalone playground URL without shipping a second implementation.
+const legacyChipPlayground = 'examples/chip/playground/';
+const chipPlaygroundDestination = relative(directory(legacyChipPlayground), channel + '/react/' + chip.showcaseRoute, true) + '#react-chip-playground';
+await writePage(legacyChipPlayground, '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+  '<title>Chip playground · VyrnForge</title><meta http-equiv="refresh" content="0;url=' +
+  escapeHtml(chipPlaygroundDestination) + '"></head><body><a href="' + escapeHtml(chipPlaygroundDestination) +
+  '">Open the Chip playground</a></body></html>');
 
 for (const example of avatarExamples) {
   const slug = example.id.slice('avatar/'.length);
@@ -656,24 +910,68 @@ for (const slug of layoutSlugs) {
     escapeHtml(relative(demoDir, 'assets/react-layout-examples.js')) + '"></script></body></html>');
 }
 
+// Render the checked-in ToggleButton React example with its canonical Web CSS.
+for (const entry of [...toggleExamples, ...toggleGroup.examples, ...buttonGroup.examples, ...selectionIds.flatMap(id => selection[id].examples)]) {
+  const asset = 'react-' + entry.id.replace('/', '-');
+  await build({
+    entryPoints: [path.join(root, entry.sourcePath)],
+    bundle: true, platform: 'browser', format: 'iife', target: 'es2022',
+    jsx: 'automatic', logLevel: 'silent',
+    outfile: path.join(outRoot, 'assets', asset + '.js'),
+  });
+  if (!(await stat(path.join(outRoot, 'assets', asset + '.css')).catch(() => null))?.isFile())
+    throw new Error('React ' + entry.id + ' must extract canonical Web CSS');
+  const route = 'examples/' + entry.id + '/';
+  const dir = directory(route);
+  const styles = shellStyles.map(file =>
+    '<link rel="stylesheet" href="' + escapeHtml(relative(dir, file)) + '">').join('');
+  await writePage(route, '<!doctype html><html lang="en" data-vf-theme="light"><head>' +
+    '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>React ' + escapeHtml(entry.title) + ' example · VyrnForge</title>' + styles +
+    '<link rel="stylesheet" href="' + escapeHtml(relative(dir, 'assets/' + asset + '.css')) + '">' +
+    '<style>body{margin:0;padding:1rem;min-width:0;overflow-wrap:anywhere}#root{min-width:0}</style>' +
+    (selectionIds.includes(entry.id.split('/')[0])
+      ? '<script>window.addEventListener("message",event=>{if(event.source===window.parent&&event.data?.type==="vf-selection-preview-theme"&&["light","dark"].includes(event.data.theme))document.documentElement.dataset.vfTheme=event.data.theme})</script>'
+      : '') +
+    '</head><body><div id="root"></div><script src="' +
+    escapeHtml(relative(dir, 'assets/' + asset + '.js')) + '"></script></body></html>');
+}
+
 const pageViews = [
   { route: '', view: 'home', title: 'React overview', description: 'VyrnForge React documentation pilot' },
   { route: 'foundations/tokens/', view: 'tokens', title: 'React design tokens',
     description: 'Shared semantic tokens, color roles and foundation scales in React' },
   { route: 'foundations/themes/', view: 'themes', title: 'React theming',
     description: 'Scoped themes and custom branded semantic tokens in React' },
-  { route: 'foundations/color/', view: 'color', title: 'React Theme Studio',
-    description: 'Interactive color palette studio with real VyrnForge component previews' },
-  { route: 'foundations/theme-builder/', view: 'builder', title: 'React Theme Builder',
-    description: 'Build and export light/dark semantic themes with the public Web theme API' },
+  { route: 'foundations/color/', view: 'color', title: 'Theme Studio migration',
+    description: 'Find the consolidated Theme Studio workspace' },
+  { route: 'foundations/theme-builder/', view: 'builder', title: 'React Theme Studio',
+    description: 'Customize, preview, import and export light/dark themes with typed React authoring' },
   { route: 'foundations/dark-mode/', view: 'dark-mode', title: 'React dark mode',
     description: 'Light, dark and system theme scopes with a live preview' },
   { route: 'foundations/right-to-left/', view: 'rtl', title: 'React right-to-left',
     description: 'Native direction, mixed content and bidirectional component preview' },
+  { route: 'utilities/overlay/', view: 'overlay', title: 'Overlay utility',
+    description: 'Shared overlay usage, customization and public React playground' },
+  { route: 'utilities/motion/', view: 'motion', title: 'Motion utility',
+    description: 'Shared motion, timing, easing, loading cadence and reduced-motion guidance' },
   { route: 'foundations/styling/', view: 'styling', title: 'React styling and CSS',
     description: 'Shared stylesheet loading, overrides and CSS customization in React' },
   { route: button.showcaseRoute, view: 'guide', title: 'React Button', description: 'Shared Button semantics and React usage' },
   { route: button.apiRoute, view: 'api', title: 'React Button API', description: 'Verified public React Button API' },
+  { route: buttonGroup.showcaseRoute, view: 'button-group', title: 'React Button Group', description: 'Compose independent related Button actions' },
+  { route: toggle.showcaseRoute, view: 'toggle', title: 'React ToggleButton',
+    description: 'Native pressed-state button and independently controlled state' },
+  { route: toggle.apiRoute, view: 'toggle-api', title: 'React ToggleButton API',
+    description: 'Source-backed ToggleButton types and pressed state' },
+  { route: toggleGroup.showcaseRoute, view: 'toggle-group', title: 'React ToggleGroup', description: 'Exclusive and multiple pressed choices' },
+  { route: toggleGroup.apiRoute, view: 'toggle-group-api', title: 'React ToggleGroup API', description: 'Source-backed ToggleGroup props' },
+  ...selectionIds.flatMap(id => [
+    { route: selection[id].showcaseRoute, view: 'selection-' + id, selectionTopic: id,
+      title: 'React ' + selection[id].title, description: 'Native selection and practical React composition' },
+    ...(selection[id].apiAvailable ? [{ route: selection[id].apiRoute, view: 'selection-' + id + '-api',
+      selectionTopic: id, title: 'React ' + selection[id].title + ' API', description: 'Source-backed native control API' }] : []),
+  ]),
   { route: layout.showcaseRoute, view: 'layout', title: 'React Layout', description: 'Flow and AutoGrid usage in React with shared Web CSS' },
   { route: layout.apiRoute, view: 'layout-api', title: 'React Layout API', description: 'Public React Flow and AutoGrid props and stylesheet' },
   { route: divider.showcaseRoute, view: 'divider', title: 'React Divider', description: 'Horizontal and vertical visual-only lines in React' },
@@ -700,6 +998,25 @@ const pageViews = [
     description: 'Rich semantic lists, native markers and composed actions' },
   { route: list.apiRoute, view: 'list-api', title: 'React List API',
     description: 'Source-backed React List and ListItem public props' },
+  ...fieldUnits.flatMap(unit => [
+    { route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: 'Native-backed field usage and customization' },
+    { route: unit.apiRoute, view: unit.id + '-api', title: 'React ' + unit.title + ' API', description: 'Source-backed React public API' },
+  ]),
+  ...navigationUnits.flatMap(unit => [
+    { route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: unit.id === 'tabs' ? 'Local panel selection and keyboard activation' : unit.id === 'menu' ? 'Command menus and nested actions' : 'Native destination navigation and customization' },
+    { route: unit.apiRoute, view: unit.id + '-api', title: 'React ' + unit.title + ' API', description: 'Source-backed navigation API' },
+  ]),
+  ...feedbackPatterns.map(unit => ({ route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: 'Feedback composition using existing native-backed components' })),
+  ...feedbackUnits.flatMap(unit => [
+    { route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: 'Native-first feedback presentation' },
+    { route: unit.apiRoute, view: unit.id + '-api', title: 'React ' + unit.title + ' API', description: 'Source-backed React public API' },
+  ]),
+  { route: backdrop.showcaseRoute, view: 'backdrop', title: 'React Backdrop', description: 'Decorative local scrim and native modal paint' },
+  { route: backdrop.apiRoute, view: 'backdrop-api', title: 'React Backdrop API', description: 'Source-backed native Backdrop presentation props' },
+  { route: loading.showcaseRoute, view: 'loading', title: 'React Loading', description: 'Indeterminate indicators and custom loading feedback' },
+  { route: loading.apiRoute, view: 'loading-api', title: 'React Loading API', description: 'Source-backed React Loading presentation parts' },
+  { route: chip.showcaseRoute, view: 'chip', title: 'React Chip', description: 'Compact labels, actions, filters and removal' },
+  { route: chip.apiRoute, view: 'chip-api', title: 'React Chip API', description: 'Source-backed React Chip props' },
   { route: badge.showcaseRoute, view: 'badge', title: 'React Badge',
     description: 'Noninteractive text, count and dot Badge examples' },
   { route: badge.apiRoute, view: 'badge-api', title: 'React Badge API',
@@ -736,6 +1053,13 @@ const pageData = {
   publicButtonTypes,
   examples: buttonExamples,
 };
+const toggleData = {
+  id: toggle.id, title: toggle.title,
+  sharedContent: toggle.sharedContent, frameworkContent: toggle.frameworkContent,
+  standardReferences: toggle.standardReferences,
+  publicEntrypoints: toggle.publicEntrypoints,
+  publicToggleTypes, examples: toggleExamples,
+};
 const layoutData = {
   id: layout.id,
   sharedContent: layout.sharedContent,
@@ -768,6 +1092,12 @@ const listData = {
   publicEntrypoints: list.publicEntrypoints,
   publicListTypes, examples: listExamples,
 };
+const chipData = {
+  id: chip.id, title: chip.title,
+  sharedContent: chip.sharedContent, frameworkContent: chip.frameworkContent,
+  standardReferences: chip.standardReferences, publicEntrypoints: chip.publicEntrypoints,
+  publicChipTypes, examples: chipExamples,
+};
 const badgeData = {
   id: badge.id, title: badge.title,
   sharedContent: badge.sharedContent, frameworkContent: badge.frameworkContent,
@@ -792,19 +1122,33 @@ const imageData = {
 for (const page of pageViews) {
   const dir = directory(page.route);
   const props = { view: page.view, links: linksFor(page.route), button: pageData,
+    toggle: page.view === 'toggle' || page.view === 'toggle-api' ? toggleData : null,
+    buttonGroup: page.view === 'button-group' ? buttonGroup : null,
+    selection: page.selectionTopic ? selection[page.selectionTopic] : null,
+    toggleGroup: ['toggle-group', 'toggle-group-api'].includes(page.view) ? { ...toggleGroup, publicTypes: toggleGroupTypes } : null,
     layout: (page.view === 'layout' || page.view === 'layout-api') ? layoutData : null,
     typography: page.topic ? typography[page.topic] : null,
     icon: page.view === 'icon' || page.view === 'icon-api' ? iconData : null,
     image: page.view === 'image' || page.view === 'image-api' ? imageData : null,
     avatar: page.view === 'avatar' || page.view === 'avatar-api' ? avatarData : null,
     list: page.view === 'list' || page.view === 'list-api' ? listData : null,
+    feedback: [...fieldUnits, ...feedbackUnits, ...feedbackPatterns, ...navigationUnits].find(unit => [unit.id, unit.id + '-api'].includes(page.view)) ?? null,
+    backdrop: ['backdrop', 'backdrop-api'].includes(page.view) ? backdropData : null,
+    loading: ['loading', 'loading-api'].includes(page.view) ? loadingData : null,
+    chip: page.view === 'chip' || page.view === 'chip-api' ? chipData : null,
     badge: page.view === 'badge' || page.view === 'badge-api' ? badgeData : null,
     divider: page.view === 'divider' || page.view === 'divider-api' ? dividerData : null,
+    overlayGuide: page.view === 'overlay' ? overlayGuide : null,
+    motionGuide: page.view === 'motion' ? motionGuide : null,
     requestedTopic: page.requestedTopic ?? null };
   const initialHtml = renderToString(createElement(ReactReferencePage, props));
   const serialized = JSON.stringify(props).replaceAll('<', '\\u003c');
-  const styles = [...shellStyles, ...(['color', 'builder'].includes(page.view) ? themeStudioStyles : []),
-    ...(page.view === 'icon-library' ? iconExplorerStyles : [])]
+  const styles = [...shellStyles, ...(playgroundViews.has(page.view) ? [playgroundStyleAsset] : []),
+    ...(['color', 'builder'].includes(page.view) ? themeStudioStyles : []),
+    ...(page.view === 'icon-library' ? iconExplorerStyles : []),
+    ...(page.view === 'overlay' ? overlayStyles : []),
+    ...(page.view === 'motion' ? motionStyles : []),
+    ...(page.view === 'app-shell' ? ['/assets/react-app-shell-workspace.css'] : [])]
     .map((asset) => '  <link rel="stylesheet" href="' +
       escapeHtml(relative(dir, asset)) + '">').join('\n');
   const pageHtml = '<!doctype html><html lang="en" data-vf-theme="light" data-vf-density="comfortable"><head>' +
@@ -825,9 +1169,16 @@ for (const page of pageViews) {
   await writePage(page.route, pageHtml);
 }
 await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
-  channel, framework: 'react', status: 'button-layout-typography-icon-image-divider-avatar-badge-list-pilot',
+  channel, framework: 'react', status: 'button-layout-typography-icon-image-divider-avatar-badge-list-chip-loading-backdrop-status-alert-feedback-pilot',
   source: 'Product Graph public React surface',
   routes: pageViews.map(({ route, view }) => ({ route, view })),
+  utilities: [
+    { id: 'overlay', route: 'utilities/overlay/',
+      source: 'documentation/utilities/overlay.md', publicComponents: overlayComponentIds },
+    { id: 'motion', route: 'utilities/motion/',
+      source: 'documentation/utilities/motion.md', publicComponents: motionComponentIds,
+      tokens: motionTokenNames },
+  ],
   layout: {
     guideOnly: layout.guideOnly,
     api: layout.apiAvailable,
@@ -864,6 +1215,42 @@ await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
     examples: listExamples.map((example) => ({
       id: example.id, sourcePath: example.sourcePath, title: example.title,
     })),
+  },
+  fields: fieldUnits.map(unit => ({
+    id: unit.id, guideRoute: unit.showcaseRoute, apiRoute: unit.apiRoute,
+    publicEntrypoints: unit.publicEntrypoints, frameworkSourcePath: unit.frameworkSourcePath,
+    examples: unit.examples.map(example => ({ id: example.id, sourcePath: example.sourcePath })),
+  })),
+  navigation: navigationUnits.map(unit => ({
+    id: unit.id, guideRoute: unit.showcaseRoute, apiRoute: unit.apiRoute,
+    publicEntrypoints: unit.publicEntrypoints, sharedSourcePath: unit.sharedSourcePath,
+    frameworkSourcePath: unit.frameworkSourcePath,
+    examples: unit.examples.map(({id, sourcePath}) => ({id, sourcePath})),
+  })),
+  feedback: [...feedbackUnits, ...feedbackPatterns].map(unit => ({
+    id: unit.id, guideRoute: unit.showcaseRoute, apiRoute: unit.apiRoute,
+    publicEntrypoints: unit.publicEntrypoints, sharedSourcePath: unit.sharedSourcePath,
+    frameworkSourcePath: unit.frameworkSourcePath,
+    examples: unit.examples.map(({id, sourcePath}) => ({id, sourcePath})),
+  })),
+  backdrop: {
+    guideRoute: backdrop.showcaseRoute, apiRoute: backdrop.apiRoute,
+    publicEntrypoints: backdrop.publicEntrypoints, sharedSourcePath: backdrop.sharedSourcePath,
+    frameworkSourcePath: backdrop.frameworkSourcePath,
+    examples: backdrop.examples.map(({id, sourcePath}) => ({id, sourcePath})),
+  },
+  loading: {
+    guideRoute: loading.showcaseRoute, apiRoute: loading.apiRoute,
+    publicEntrypoints: loading.publicEntrypoints, sharedSourcePath: loading.sharedSourcePath,
+    frameworkSourcePath: loading.frameworkSourcePath,
+    examples: loading.examples.map(({id, sourcePath}) => ({id, sourcePath})),
+  },
+  chip: {
+    guideRoute: chip.showcaseRoute, apiRoute: chip.apiRoute,
+    publicEntrypoints: chip.publicEntrypoints,
+    sharedSourcePath: chip.sharedSourcePath, frameworkSourcePath: chip.frameworkSourcePath,
+    publicSourcePath: path.relative(root, chipPublicSourcePath).replaceAll('\\', '/'),
+    examples: chipExamples.map((example) => ({ id: example.id, sourcePath: example.sourcePath, title: example.title })),
   },
   badge: {
     guideRoute: badge.showcaseRoute, apiRoute: badge.apiRoute,
@@ -905,6 +1292,29 @@ await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
       documentationSection: example.documentationSection, sourcePath: example.sourcePath,
     })),
   }])),
+  selection: Object.fromEntries(selectionIds.map(id => [id, {
+    guideRoute: selection[id].showcaseRoute, apiRoute: selection[id].apiRoute, guideOnly: selection[id].guideOnly,
+    publicEntrypoints: selection[id].publicEntrypoints, sharedSourcePath: selection[id].sharedSourcePath,
+    examples: selection[id].examples.map(({ id, sourcePath, documentationSection }) => ({ id, sourcePath, documentationSection })),
+  }])),
+  buttonGroup: {
+    guideRoute: buttonGroup.showcaseRoute, apiRoute: null, guideOnly: true,
+    publicEntrypoints: buttonGroup.publicEntrypoints, sharedSourcePath: buttonGroup.sharedSourcePath,
+    examples: buttonGroup.examples.map(({ id, sourcePath }) => ({ id, sourcePath })),
+  },
+  toggleGroup: {
+    guideRoute: toggleGroup.showcaseRoute, apiRoute: toggleGroup.apiRoute,
+    publicEntrypoints: toggleGroup.publicEntrypoints, sharedSourcePath: toggleGroup.sharedSourcePath,
+    examples: toggleGroup.examples.map(({ id, sourcePath }) => ({ id, sourcePath })),
+  },
+  toggle: {
+    guideRoute: toggle.showcaseRoute, apiRoute: toggle.apiRoute,
+    publicEntrypoints: toggle.publicEntrypoints,
+    sharedSourcePath: toggle.sharedSourcePath,
+    frameworkSourcePath: toggle.frameworkSourcePath,
+    publicSourcePath: path.relative(root, togglePublicSourcePath).replaceAll('\\', '/'),
+    examples: toggleExamples.map(example => ({ id: example.id, sourcePath: example.sourcePath })),
+  },
   button: {
     publicEntrypoints: button.publicEntrypoints,
     sharedSourcePath: button.sharedSourcePath,

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT === 'react' ? 'react' : 'web';
 
@@ -22,18 +22,21 @@ test('Badge augments a target and preserves its accessible name, keyboard focus 
   for (const element of await page.locator('[data-vf-badge-indicator]').all()) {
     await expect(element).toHaveAttribute('aria-hidden', 'true');
   }
-  // New sizing specimens precede the original count; check native tab order.
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Small, seven updates' })).toBeFocused();
-  for (let index = 0; index < 4; index += 1) {
+  // Prove the actual native sequence, not an incidental number of Tab presses.
+  for (const name of [
+    'Small, seven updates',
+    'Large, 42 updates',
+    'Small dot, active',
+    'Large dot, active',
+    'Inbox, 4 unread messages',
+  ]) {
     await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name, exact: true })).toBeFocused();
   }
-  await expect(page.getByRole('button', { name: 'Inbox, 4 unread messages' })).toBeFocused();
-  const a11y = await new AxeBuilder({ page }).analyze();
-  expect(a11y.violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
-test('Badge sizes remain compact and scale count and dot separately', async ({ page }) => {
+test('Badge scales count and dot separately and centers readable labels', async ({ page }) => {
   await page.goto('/components/badge/' + port + '.html');
   const dimensions = async (host) => page.locator(host + ' [data-vf-badge-indicator]')
     .evaluate(el => {
@@ -67,11 +70,7 @@ test('Badge sizes remain compact and scale count and dot separately', async ({ p
     });
   expect(neutral.border).not.toBe(neutral.background);
   await expect(page.getByRole('button', { name: 'Large, 42 updates' })).toBeVisible();
-});
-
-test('Badge text stays centered for one, two, capped and wrapped label values', async ({ page }) => {
-  await page.goto('/components/badge/' + port + '.html');
-
+  // Reuse the same static gallery for the related label geometry contract.
   for (const selector of ['#size-sm', '#size-lg', '#max', '#new-label']) {
     const result = await page.locator(selector + ' [data-vf-badge-indicator]').evaluate((el) => {
       const box = el.getBoundingClientRect();

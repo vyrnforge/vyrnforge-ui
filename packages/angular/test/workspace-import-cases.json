@@ -1,0 +1,139 @@
+[
+  {
+    "component": "accordion",
+    "export": "VfAccordionRootDirective"
+  },
+  {
+    "component": "alert-dialog",
+    "export": "VfAlertDialogRootDirective"
+  },
+  {
+    "component": "app-shell",
+    "export": "VfAppShellDirective",
+    "type": "function"
+  },
+  {
+    "component": "carousel",
+    "export": "VfCarouselRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "color-picker",
+    "export": "VfColorPickerRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "context-menu",
+    "export": "VfContextMenuRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "disclosure",
+    "export": "VfDisclosureRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "drawer",
+    "export": "VfDrawerRootDirective"
+  },
+  {
+    "component": "file-uploader",
+    "export": "VfFileUploaderRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "menu",
+    "export": "VfMenuRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "menubar",
+    "export": "VfMenubarRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "multi-select",
+    "export": "VfMultiSelectRootDirective"
+  },
+  {
+    "component": "number-field",
+    "export": "VfNumberFieldRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "otp-field",
+    "export": "VfOtpFieldRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "pagination",
+    "export": "VfPaginationRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "password-field",
+    "export": "VfPasswordFieldRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "popover",
+    "export": "VfPopoverRootDirective"
+  },
+  {
+    "component": "preview-card",
+    "export": "VfPreviewCardRootDirective"
+  },
+  {
+    "component": "range-slider",
+    "export": "VfRangeSliderRootDirective"
+  },
+  {
+    "component": "rating",
+    "export": "VfRatingRootDirective"
+  },
+  {
+    "component": "search-field",
+    "export": "VfSearchFieldRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "segmented-control",
+    "export": "VfSegmentedControlRootDirective"
+  },
+  {
+    "component": "select",
+    "export": "VfSelectRootDirective"
+  },
+  {
+    "component": "side-nav",
+    "export": "VfSideNavDirective",
+    "type": "function"
+  },
+  {
+    "component": "split-button",
+    "export": "VfSplitButtonRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "split-panel",
+    "export": "VfSplitPanelRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "tag-group",
+    "export": "VfTagGroupRootDirective"
+  },
+  {
+    "component": "toggle-group",
+    "export": "VfToggleGroupRootDirective"
+  },
+  {
+    "component": "toolbar",
+    "export": "VfToolbarRootDirective",
+    "type": "function"
+  },
+  {
+    "component": "tooltip",
+    "export": "VfTooltipRootDirective"
+  }
+]

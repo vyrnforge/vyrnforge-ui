@@ -1,7 +1,14 @@
 {
   "id": "toggle-group/basic",
-  "title": "Basic toggle group",
-  "description": "Toggle related formatting choices.",
+  "title": "Activity range",
+  "description": "Choose one labelled activity range or clear the choice to show all activity.",
   "defaultFramework": "react",
-  "frameworks": { "react": { "label": "React", "language": "tsx", "source": "react.tsx" } }
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "tsx",
+      "source": "react.tsx"
+    }
+  },
+  "documentationSection": "Exclusive selection"
 }

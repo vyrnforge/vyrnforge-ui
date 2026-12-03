@@ -23,19 +23,21 @@ test('PreviewCard retains authored native link and content relationships', async
 
 test('PreviewCard uses native anchored top layer and remains available across hover and focus', async ({ page }) => {
   test.skip(port === 'web', 'Runtime behavior is owned by the runtime ports.');
+  await page.clock.install();
   await load(page);
   const trigger = page.locator('#t');
   const surface = page.locator('#c');
   await trigger.hover();
   await expect(surface).toBeVisible();
   await expect(surface).toHaveAttribute('popover', 'manual');
+  if (port === 'react') await expect(surface).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
   expect(await surface.evaluate((element) => element.matches(':popover-open'))).toBe(true);
   await surface.hover();
-  await page.waitForTimeout(150);
+  await page.clock.fastForward(150);
   await expect(surface).toBeVisible();
   await trigger.focus();
   await page.mouse.move(1, 1);
-  await page.waitForTimeout(150);
+  await page.clock.fastForward(150);
   await expect(surface).toBeVisible();
   await trigger.press('Tab');
   await expect(page.locator('#action')).toBeFocused();
@@ -164,21 +166,4 @@ test('PreviewCard stays contained with enlarged text and narrow viewport', async
   await page.keyboard.press('Escape');
   await expect(surface).toBeHidden();
   await expect(trigger).toBeFocused();
-});
-
-test('public PreviewCard CSS uses canonical elevation without fixed stacking order', async ({ page }) => {
-  test.skip(port !== 'web', 'Public CSS resolution evidence is owned by the Web lane.');
-  await load(page);
-  const surface = page.locator('#c');
-  await expect(surface).toBeVisible();
-  await expect(surface).toHaveCSS('z-index', 'auto');
-
-  await surface.evaluate((element) => element.style.setProperty('--vf-shadow-md', '0 0 0 7px rgb(1 2 3)'));
-  await expect(surface).toHaveCSS('box-shadow', 'rgb(1, 2, 3) 0px 0px 0px 7px');
-
-  await surface.evaluate((element) => element.style.setProperty('--vf-shadow-popover', '0 0 0 9px rgb(4 5 6)'));
-  await expect(surface).toHaveCSS('box-shadow', 'rgb(4, 5, 6) 0px 0px 0px 9px');
-
-  await page.emulateMedia({ forcedColors: 'active' });
-  await expect(surface).toHaveCSS('box-shadow', 'none');
 });

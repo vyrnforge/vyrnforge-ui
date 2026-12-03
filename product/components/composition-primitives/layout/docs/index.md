@@ -1,6 +1,6 @@
 # Layout: Flow & AutoGrid
 
-Build responsive arrangements with two shared CSS recipes on the semantic HTML you already need. Flow covers vertical rhythm, one-line rows, and wrapped peers; AutoGrid distributes repeated items in equal intrinsic tracks. These are styling recipes at the shared foundation. React additionally provides simple `Flow` and `AutoGrid` components mapping typed props to those same CSS hooks; Angular, Vue and Elements do not require a framework layout runtime.
+Build responsive arrangements with shared CSS recipes on the semantic HTML you already need. Flow covers vertical rhythm, one-line rows, and wrapped peers; AutoGrid distributes repeated items in equal intrinsic tracks. These are styling recipes at the shared foundation. React additionally provides simple `Flow` and `AutoGrid` components mapping typed props to those same CSS hooks; Angular, Vue and Elements do not require a framework layout runtime.
 
 ## Choose a layout
 
@@ -65,7 +65,7 @@ Page-specific `max-inline-size`, logical inline margins and gutters remain appli
 
 ## Framework integration
 
-Import `@vyrnforge/web/styles/layout.css` in the consuming app. Native Web and Elements-using apps author semantic HTML with the same data attributes. React apps can use `Flow` and `AutoGrid` from `@vyrnforge/react/layout` with typed props and semantic `as` hosts; Angular and Vue apps use the canonical CSS attributes on authored native elements. The checked-in Page layout example includes Native Web, React, Angular, Vue, and Elements-app source variants. `@vyrnforge/react/layout` provides only the two React authoring components; `@vyrnforge/web/layout`, `@vyrnforge/angular/layout`, `@vyrnforge/vue/layout`, and Elements layout runtime do not exist. The React documentation app also has a dedicated Layout guide at `/next/react/components/layout/` using product-owned TSX examples. Other framework documentation renderers remain separate delivery scopes; example sources do not imply full Angular, Vue, or Elements documentation sites.
+Import `@vyrnforge/web/styles/layout.css` in the consuming app. Native Web and Elements-using apps author semantic HTML with the same data attributes. React apps can use `Flow` and `AutoGrid` from `@vyrnforge/react/layout` with typed props and semantic `as` hosts; Angular and Vue apps use the canonical CSS attributes on authored native elements. The checked-in Page layout example includes Native Web, React, Angular, Vue, and Elements-app source variants. `@vyrnforge/react/layout` provides Flow, AutoGrid and Float authoring components; `@vyrnforge/web/layout`, `@vyrnforge/angular/layout`, `@vyrnforge/vue/layout`, and Elements layout runtime do not exist. The React documentation app also has a dedicated Layout guide at `/next/react/components/layout/` using product-owned TSX examples. Other framework documentation renderers remain separate delivery scopes; example sources do not imply full Angular, Vue, or Elements documentation sites.
 
 ## Migration from older layout names
 
@@ -81,3 +81,9 @@ Import `@vyrnforge/web/styles/layout.css` in the consuming app. Native Web and E
 ## Accessibility, responsive behavior, and evidence
 
 Neither CSS recipe adds ARIA roles, a focus manager, browser event handlers, selection state, or form validation. Keep headings/labels/landmarks and source order meaningful. Prefer wrapping or intrinsic tracks to viewport-specific breakpoints; test narrow layouts, text enlargement, RTL, themes, compact/comfortable density, focus, and forced-colors. Explicit gap attributes do not change automatically with density. This guide documents the private rebuild's current main branch, not a published stable release or blanket accessibility certification. Independent review and visual acceptance for the layout replacement continue to be tracked under issue `#1418`.
+
+## Floating placement
+
+Float is a CSS-only recipe for a non-modal action or group anchored to a logical corner. Native markup uses `data-vf-float`, `data-vf-float-placement="bottom-end"` and `data-vf-float-strategy="absolute"` (default) or `fixed`. Apply `data-vf-float-safe-area` for fixed mobile safe-area compensation. Set `--vf-float-block-offset` and `--vf-float-inline-offset` when the default spacing token is insufficient. The containing block must be authored intentionally; transformed ancestors can establish fixed containing blocks. Use a positioned wrapper around a scroll region rather than placing a fixed action in the scrolling content. Use native sticky CSS when normal-flow sticky behavior is needed.
+
+The recipe does not portal, manage focus or collisions, or choose z-index. The application owns stacking, scroll padding, navigation clearance and keeping all focused content visible. Use ordinary semantic markup for multiple actions and Flow for gaps. Popover/Menu remain the owners of transient interaction.

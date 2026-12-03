@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 const trackCount = value => value.trim().split(/\s+/).filter(Boolean).length;
@@ -44,13 +44,10 @@ test('Flow and AutoGrid preserve native composition across application surfaces'
   for (const old of ['stack', 'inline', 'cluster', 'container', 'control-group', 'grid', 'aspect-ratio', 'field', 'fieldset', 'radio-group']) {
     await expect(page.locator(`[data-vf-${old}]`)).toHaveCount(0);
   }
-  if (port === 'elements') {
-    for (const tag of ['vf-stack', 'vf-inline', 'vf-cluster', 'vf-auto-grid', 'vf-container', 'vf-control-group']) {
-      await expect(page.locator(tag)).toHaveCount(0);
-    }
+  for (const tag of ['vf-stack', 'vf-inline', 'vf-cluster', 'vf-auto-grid', 'vf-container', 'vf-control-group']) {
+    await expect(page.locator(tag)).toHaveCount(0);
   }
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
+  await expectNoAxeViolations(page);
   await page.screenshot({ path: testInfo.outputPath(`layout-flow-${port}.png`), fullPage: true });
 });
 
@@ -266,10 +263,14 @@ test('default-first React form retains accessible relationships across actual-si
         await input.focus();
         await expect(input).toBeFocused();
         expect(await input.evaluate(node => getComputedStyle(node).outlineStyle)).not.toBe('none');
-        await page.screenshot({
-          path: testInfo.outputPath(`react-default-form-${theme}-${density}-${viewport.name}.png`),
-          fullPage: true,
-        });
+        // Keep representative narrow captures. All eight actual-size states
+        // still exercise the same relationships, geometry and focus above.
+        if (viewport.name === '320' && ((theme === 'light' && density === 'comfortable') || (theme === 'dark' && density === 'compact'))) {
+          await page.screenshot({
+            path: testInfo.outputPath(`react-default-form-${theme}-${density}-${viewport.name}.png`),
+            fullPage: true,
+          });
+        }
       }
     }
   }
@@ -290,15 +291,59 @@ test('default-first React form retains accessible relationships across actual-si
   await nestedInput.focus();
   // Run axe against normal rendered colors: Chromium forced-colors emulation paints
   // system colors that axe's computed-style contrast calculation does not observe.
-  const audit = await new AxeBuilder({ page }).analyze();
-  expect(audit.violations).toEqual([]);
+  await expectNoAxeViolations(page);
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(nestedInput).toBeFocused();
   expect(await nestedInput.evaluate(node => getComputedStyle(node).outlineStyle)).not.toBe('none');
-  const dimensions = await page.evaluate(() => ({
-    scroll: document.documentElement.scrollWidth,
-    client: document.documentElement.clientWidth,
-  }));
-  expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client);
+  const dimensions = await page.evaluate(() => {
+    const client = document.documentElement.clientWidth;
+    return {
+      scroll: document.documentElement.scrollWidth,
+      client,
+      overflowing: [...document.querySelectorAll('main, main *')].flatMap(element => {
+        const rect = element.getBoundingClientRect();
+        if (rect.left >= -1 && rect.right <= client + 1) return [];
+        return [{ element: element.id || element.tagName, left: rect.left, right: rect.right, width: rect.width }];
+      }),
+    };
+  });
+  expect(dimensions.scroll, JSON.stringify(dimensions.overflowing)).toBeLessThanOrEqual(dimensions.client);
+  expect(dimensions.overflowing).toEqual([]);
+  await expect(nestedInput).toHaveAttribute('aria-describedby', 'layout-react-email-help');
   await page.screenshot({ path: testInfo.outputPath('react-default-form-rtl-320-200pct-forced-colors.png'), fullPage: true });
+});
+
+test('Float supports logical corners within a positioned region and viewport', async ({ page }) => {
+  await page.goto(`/components/layout/${port}.html`);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.evaluate(() => {
+    const region = document.createElement('section');
+    region.id = 'float-region';
+    region.style.cssText = 'position:relative;width:240px;height:180px';
+    region.innerHTML = '<div id="floating" data-vf-float><button type="button">Add</button></div>';
+    document.body.append(region);
+  });
+  const floating = page.locator('#floating');
+  for (const direction of ['ltr', 'rtl']) {
+    for (const placement of ['top-start', 'top-end', 'bottom-start', 'bottom-end']) {
+      const geometry = await floating.evaluate((el, { direction, placement }) => {
+        const parent = el.parentElement;
+        parent.dir = direction;
+        el.setAttribute('data-vf-float-placement', placement);
+        const a = el.getBoundingClientRect(), b = parent.getBoundingClientRect();
+        return { left: a.left - b.left, right: b.right - a.right, top: a.top - b.top, bottom: b.bottom - a.bottom };
+      }, { direction, placement });
+      expect(geometry[placement.startsWith('top') ? 'top' : 'bottom']).toBeCloseTo(16, 0);
+      const left = direction === 'ltr' ? placement.endsWith('start') : placement.endsWith('end');
+      expect(geometry[left ? 'left' : 'right']).toBeCloseTo(16, 0);
+    }
+  }
+  await floating.evaluate(el => {
+    el.setAttribute('data-vf-float-strategy', 'fixed');
+    el.setAttribute('data-vf-float-placement', 'bottom-end');
+    el.setAttribute('data-vf-float-safe-area', '');
+    el.style.setProperty('--vf-float-block-offset', '24px');
+  });
+  await expect(floating).toHaveCSS('position', 'fixed');
+  await expect(floating).toHaveCSS('bottom', '24px');
 });

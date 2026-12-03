@@ -1,36 +1,47 @@
 import { describe, expect, test } from 'vitest';
 import * as catalog from '@vyrnforge/icons';
-import { cameraIcon } from '@vyrnforge/icons/camera';
-import { chevronDownIcon } from '@vyrnforge/icons/chevron-down';
-import { searchIcon } from '@vyrnforge/icons/search';
+import { readFileSync } from 'node:fs';
 import { arrowDownIcon } from '@vyrnforge/icons/arrow-down';
 import { arrowLeftIcon } from '@vyrnforge/icons/arrow-left';
 import { arrowRightIcon } from '@vyrnforge/icons/arrow-right';
 import { checkCircleIcon } from '@vyrnforge/icons/check-circle';
 import { microphoneOffIcon } from '@vyrnforge/icons/microphone-off';
 
-describe('@vyrnforge/icons catalog', () => {
-  test('exports every catalog entry as a complete shared IconDefinition', () => {
-    const definitions = Object.entries(catalog).filter(([name]) => name.endsWith('Icon'));
-    expect(definitions).toHaveLength(93);
+const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const iconNames = Object.keys(manifest.exports).filter((name) => name !== '.').map((name) => name.slice(2)).sort();
+const exportName = (name) => name.replace(/-([a-z])/g, (_, char) => char.toUpperCase()) + 'Icon';
 
-    for (const [exportName, icon] of definitions) {
-      expect(icon.name, exportName).toBeTruthy();
-      expect(icon.viewBox, exportName).toBeTruthy();
+describe('@vyrnforge/icons catalog', () => {
+  test('exports each declared icon subpath as the same complete root IconDefinition', async () => {
+    expect(iconNames.length).toBeGreaterThan(0);
+    expect(Object.keys(catalog).sort()).toEqual(iconNames.map(exportName).sort());
+
+    for (const name of iconNames) {
+      const key = exportName(name);
+      const icon = catalog[key];
+      const granular = await import('@vyrnforge/icons/' + name);
+      expect(Object.keys(granular), name).toEqual([key]);
+      expect(granular[key], name).toBe(icon);
+      expect(icon.name, key).toBe(name);
+      const viewBox = icon.viewBox.trim().split(/\s+/).map(Number);
+      expect(viewBox.length, key).toBe(4);
+      expect(viewBox.every(Number.isFinite), key).toBe(true);
+      expect(viewBox[2], key).toBeGreaterThan(0);
+      expect(viewBox[3], key).toBeGreaterThan(0);
 
       for (const variant of ['outlined', 'filled']) {
         for (const shape of ['rounded', 'sharp']) {
           const glyph = icon.variants[variant][shape];
-          expect(glyph.paths.length, exportName + ':' + variant + ':' + shape).toBeGreaterThan(0);
+          expect(glyph.paths.length, key + ':' + variant + ':' + shape).toBeGreaterThan(0);
           for (const path of glyph.paths) {
-            expect(path.d.trim(), exportName + ':' + variant + ':' + shape).not.toBe('');
+            expect(path.d.trim(), key + ':' + variant + ':' + shape).not.toBe('');
           }
         }
       }
     }
   });
 
-  test('cardinal arrowheads remain inside the 24-unit viewBox in rounded and sharp artwork', () => {
+  test('preserves the corrected cardinal arrowhead artwork in rounded and sharp variants', () => {
     const arrowheads = [
       [arrowDownIcon, 'M6 13l6 6 6-6'],
       [arrowLeftIcon, 'M11 6l-6 6 6 6'],
@@ -44,7 +55,7 @@ describe('@vyrnforge/icons catalog', () => {
     }
   });
 
-  test('outlined status circle is closed and disabled microphone remains within its viewBox', () => {
+  test('preserves corrected closed status-circle and microphone artwork', () => {
     expect(checkCircleIcon.variants.outlined.rounded.paths[1].d)
       .toBe('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z');
     for (const shape of ['rounded', 'sharp']) {
@@ -54,9 +65,4 @@ describe('@vyrnforge/icons catalog', () => {
     }
   });
 
-  test('granular subpaths expose the same reusable definition contract', () => {
-    expect(searchIcon.name).toBe('search');
-    expect(chevronDownIcon.name).toBe('chevron-down');
-    expect(cameraIcon.name).toBe('camera');
-  });
 });

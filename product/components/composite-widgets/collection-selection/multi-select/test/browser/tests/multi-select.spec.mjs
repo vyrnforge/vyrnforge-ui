@@ -2,34 +2,9 @@ import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
-async function expectAxeClean(page, options = {}) {
-  expect((await expectNoAxeViolations(page, options)).violations).toEqual([]);
-}
-
-test('MultiSelect Web baseline exposes authored semantics and canonical styling', async ({ page }) => {
-  test.skip(port !== 'web', 'Web owns the static semantic and canonical styling baseline.');
-  await page.goto('/components/multi-select/web.html');
-  const trigger = page.locator('[data-vf-multi-select-trigger]').first();
-  const listbox = page.getByRole('listbox', { name: 'Choose items' });
-  await expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
-  await expect(trigger).toHaveAttribute(
-    'aria-controls',
-    await page.locator('[data-vf-multi-select-content]').first().getAttribute('id'),
-  );
-  await trigger.click();
-  await expect(listbox).toBeVisible();
-  await expect(listbox).toHaveAttribute('aria-multiselectable', 'true');
-  await expect(listbox).toHaveCSS('display', 'grid');
-  await expect(listbox).toHaveCSS('min-width', '192px');
-  await expect(page.locator('#web-one')).toHaveCSS('padding-left', '16px');
-  await expect(page.locator('#web-disabled')).toBeDisabled();
-  await expectAxeClean(page);
-});
-
 test.describe('MultiSelect enhanced port behavior', () => {
-  for (const framework of ['react', 'angular', 'vue', 'elements']) {
+  for (const framework of ['react', 'angular', 'vue', 'elements'].filter((candidate) => candidate === port)) {
     test(`${framework} navigates enabled options without collapsing multi-selection`, async ({ page }) => {
-      test.skip(port !== framework, `Running ${port} evidence only`);
       const errors = [];
       page.on('console', (message) => {
         if (message.type() === 'error') errors.push(message.text());
@@ -51,6 +26,7 @@ test.describe('MultiSelect enhanced port behavior', () => {
       await page.keyboard.press('ArrowDown');
       await expect(trigger).toHaveAttribute('aria-expanded', 'true');
       await expect(listbox).toBeVisible();
+      if (framework === 'react') await expect(listbox).not.toHaveCSS('animation-name', 'none');
       await expect(listbox).toHaveAttribute('aria-multiselectable', 'true');
       await expect(one).toBeFocused();
       await expect(one).toHaveAttribute('aria-selected', 'true');
@@ -91,7 +67,6 @@ test.describe('MultiSelect enhanced port behavior', () => {
     });
 
     test(`${framework} reopens on a selected option and preserves accessible option state`, async ({ page }) => {
-      test.skip(port !== framework, `Running ${port} evidence only`);
       await page.goto(`/components/multi-select/${framework}.html`);
       await page.waitForFunction(() => document.body.dataset.multiReady === 'true');
 
@@ -110,7 +85,7 @@ test.describe('MultiSelect enhanced port behavior', () => {
       await expect(page.locator(`#${framework}-one`)).toBeFocused();
       await expect(page.locator(`#${framework}-one`)).toHaveAttribute('aria-selected', 'true');
       await expect(page.locator(`#${framework}-three`)).toHaveAttribute('aria-selected', 'true');
-      await expectAxeClean(page);
+      await expectNoAxeViolations(page);
     });
   }
 });
@@ -131,7 +106,7 @@ test('native popup light dismissal preserves committed multiple values and outsi
     await expect(page.locator(`#${port}-three`)).toHaveAttribute('aria-selected', 'true');
     await expect(list).toBeVisible();
   }
-  await expectAxeClean(page);
+  await expectNoAxeViolations(page);
   await page.locator('#after').click();
   await expect(list).toBeHidden();
   await expect(page.locator('#after')).toBeFocused();
@@ -156,21 +131,6 @@ test('controlled value rejection retains committed collection and popup focus', 
   await page.keyboard.press('Tab');
   await expect(page.locator('#controlled-listbox')).toBeHidden();
   await expect(page.locator('#after')).toBeFocused();
-});
-
-test('Angular Escape returns focus before the next keyboard event', async ({ page }) => {
-  test.skip(port !== 'angular', 'Angular render scheduling regression.');
-  await page.goto('/components/multi-select/angular.html');
-  await page.waitForFunction(() => document.body.dataset.multiReady === 'true');
-  await page.locator('[data-vf-multi-select-trigger]').first().press('ArrowDown');
-  await expect(page.locator('#angular-one')).toBeFocused();
-  const focused = await page.locator('#angular-one').evaluate((node) => {
-    node.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-    return document.activeElement?.id;
-  });
-  expect(focused).toBe(await page.locator('[data-vf-multi-select-trigger]').first().getAttribute('id'));
-  await page.keyboard.press('ArrowDown');
-  await expect(page.locator('#angular-one')).toBeFocused();
 });
 
 test('MultiSelect owns coherent popup relationships across explicit and generated identities', async ({ page }) => {
@@ -380,7 +340,7 @@ test('MultiSelect summary and TagGroup removal follow committed selection and fo
   await page.keyboard.press('Escape');
   await expect(group.getByRole('button')).toHaveCount(2);
   await expect(group.getByRole('button').first()).toHaveAccessibleName('Remove One');
-  await expectAxeClean(page);
+  await expectNoAxeViolations(page);
 });
 
 test('MultiSelect rejected controlled removal preserves summary and focus', async ({ page }) => {

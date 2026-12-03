@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 
@@ -74,8 +74,7 @@ test('Input preserves native form semantics and shared styling across ports', as
     .toBe('rgb(24, 24, 27)');
 
   
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('Input and native color subtype inherit comfortable/compact control rhythm without per-instance sizing', async ({ page }, testInfo) => {
@@ -128,4 +127,30 @@ test('compact Input preserves width and access at 320px with 200% text', async (
   expect(width.scroll).toBeLessThanOrEqual(width.client);
   await page.keyboard.press('Tab');
   await expect(page.locator('#readonly')).toBeFocused();
+});
+
+
+test('Input keeps disabled presentation authoritative when application invalid state remains', async ({ page }) => {
+  // Compare settled disabled paint, not an intermediate theme/media transition.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`/components/input/${port}.html`);
+  const disabled = page.locator('#disabled');
+  for (const forcedColors of ['none', 'active']) {
+    await page.emulateMedia({ forcedColors, reducedMotion: 'reduce' });
+    await expect.poll(() => page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(forcedColors === 'active');
+    const before = await disabled.evaluate((node) => getComputedStyle(node).borderColor);
+    await disabled.evaluate((node) => node.setAttribute('aria-invalid', 'true'));
+    await expect(disabled).toBeDisabled();
+    await expect(disabled).toHaveAttribute('aria-invalid', 'true');
+    await expect.poll(() => disabled.evaluate((node) => getComputedStyle(node).borderColor)).toBe(before);
+    await disabled.evaluate((node) => node.removeAttribute('aria-invalid'));
+  }
+});
+
+test('Input native reset restores the authored default value', async ({ page }) => {
+  await page.goto(`/components/input/${port}.html`);
+  const editable = page.locator('#editable');
+  await editable.fill('changed');
+  await page.locator('#form').evaluate((form) => form.reset());
+  await expect(editable).toHaveValue('alpha');
 });

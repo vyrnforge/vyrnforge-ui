@@ -1,0 +1,14 @@
+{
+  "id": "toggle-group/multiple",
+  "title": "Multiple team filters",
+  "description": "Coordinate an array of selected team filters; an empty selection shows every task.",
+  "defaultFramework": "react",
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "tsx",
+      "source": "react.tsx"
+    }
+  },
+  "documentationSection": "Multiple selection"
+}

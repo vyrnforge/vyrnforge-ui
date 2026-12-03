@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import { discoverProductGraph } from './tooling/product/discover-product-graph.mjs';
+import { otherPortSpecGlobs } from './tooling/testing/browser-spec-scope.mjs';
+import { productBrowserSpecFilters } from './tooling/testing/browser-file-selection.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 const selectedComponents = new Set(
@@ -27,10 +29,15 @@ const unselectedComponentSpecs =
         .map((owner) => `**/${owner.unitId}/test/browser/tests/**/*.spec.mjs`)
     : [];
 
+const selectedSpecFilters = productBrowserSpecFilters(JSON.parse(process.env.VF_COMPONENT_SPEC_FILES || 'null'), {
+  port,
+  selectedComponents,
+});
+
 export default defineConfig({
   testDir: './product',
-  testMatch: '*/test/browser/tests/**/*.spec.mjs',
-  testIgnore: [...new Set([...unsupportedComponentSpecs, ...unselectedComponentSpecs])],
+  testMatch: selectedSpecFilters.length ? selectedSpecFilters : '*/test/browser/tests/**/*.spec.mjs',
+  testIgnore: [...new Set([...unsupportedComponentSpecs, ...unselectedComponentSpecs, ...otherPortSpecGlobs(port)])],
   outputDir: `test-results/playwright-results/${port}`,
   snapshotPathTemplate: `{testDir}/{testFileDir}/__screenshots__/{arg}-{projectName}{ext}`,
   fullyParallel: false,
@@ -49,7 +56,7 @@ export default defineConfig({
   webServer: {
     command: 'node tooling/testing/prepare-browser-fixtures.mjs && node tooling/testing/browser-server.mjs',
     url: 'http://127.0.0.1:4173',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !process.env.CI && process.env.VF_BROWSER_FRESH_SERVER !== 'true',
     timeout: 60_000,
   },
   projects: Object.entries(browserDeviceNames).map(([name, deviceName]) => ({

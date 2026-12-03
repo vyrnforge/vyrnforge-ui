@@ -1,0 +1,13 @@
+{
+  "id": "side-nav/native-navigation",
+  "title": "Nested workspace navigation",
+  "description": "Native links, grouped destinations, artwork and independent disclosure.",
+  "defaultFramework": "native-web",
+  "frameworks": {
+    "native-web": {
+      "label": "Native Web",
+      "language": "html",
+      "source": "native-web.html"
+    }
+  }
+}

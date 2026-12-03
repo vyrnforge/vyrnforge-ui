@@ -2,27 +2,31 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { renderRuntimeTokens, renderThemeAuthoringData } from './render.mjs';
-import { darkThemeOverrides, runtimeTokenCompilation, runtimeTokenDefaults } from './source.mjs';
+import { componentThemeTokens, darkThemeOverrides, runtimeTokenCompilation, runtimeTokenDefaults } from './source.mjs';
 
 test('preserves current light, dark, and system runtime output semantics', () => {
   const css = renderRuntimeTokens();
 
-  assert.match(css, /:root,\n  \[data-vf-theme="light"\]/);
-  assert.match(css, /--vf-color-accent-background: #245edb;/);
-  assert.match(css, /--vf-color-border-required: #71717a;/);
-  assert.match(css, /--vf-font-family-display: var\(--vf-font-family-sans\);/);
-  assert.match(css, /\[data-vf-theme="dark"\][\s\S]*--vf-color-accent-background: #8db4ff;/);
-  assert.match(css, /\[data-vf-theme="dark"\][\s\S]*--vf-color-border-required: #a1a1aa;/);
-  assert.match(css, /\[data-vf-theme="system"\]/);
-  const systemLight = css.match(/\[data-vf-theme="system"\] \{\n    color-scheme: light;\n([\s\S]*?)\n  \}/)?.[1];
-  assert.ok(systemLight, 'system scope must emit a light fallback mapping');
-  for (const name of Object.keys(darkThemeOverrides)) {
-    assert.ok(Object.hasOwn(runtimeTokenDefaults, name), 'missing light value for ' + name);
-    assert.ok(systemLight.includes(name + ': ' + runtimeTokenDefaults[name] + ';'),
-      'system light scope must reset ' + name + ' inside dark ancestors');
-  }
-  assert.doesNotMatch(systemLight, /--vf-font-size-/, 'system must not reset non-theme scales');
-  assert.match(css, /@media \(prefers-color-scheme: dark\)/);
+  const declarations = (block, label) => {
+    assert.ok(block, label + ' must exist');
+    const entries = [...block.matchAll(/^\s*(--vf-[a-z0-9-]+): (.*);$/gm)].map(([, name, value]) => [name, value]);
+    assert.equal(new Set(entries.map(([name]) => name)).size, entries.length, label + ' must not duplicate tokens');
+    return Object.fromEntries(entries);
+  };
+  const light = declarations(css.match(/:root,\n  \[data-vf-theme="light"\] \{\n    color-scheme: light;\n([\s\S]*?)\n  \}/)?.[1], 'light');
+  const dark = declarations(css.match(/\[data-vf-theme="dark"\] \{\n    color-scheme: dark;\n([\s\S]*?)\n  \}/)?.[1], 'dark');
+  const systemLight = declarations(css.match(/\[data-vf-theme="system"\] \{\n    color-scheme: light;\n([\s\S]*?)\n  \}/)?.[1], 'system light');
+  const systemDark = declarations(css.match(/@media \(prefers-color-scheme: dark\) \{\n    \[data-vf-theme="system"\] \{\n      color-scheme: dark;\n([\s\S]*?)\n    \}/)?.[1], 'system dark');
+  assert.deepEqual(light, runtimeTokenDefaults);
+  assert.deepEqual(dark, darkThemeOverrides);
+  assert.deepEqual(systemDark, darkThemeOverrides);
+  assert.deepEqual(systemLight, Object.fromEntries(Object.keys(darkThemeOverrides).map((name) => [name, runtimeTokenDefaults[name]])));
+  // Keep the previously explicit default-role regression witnesses scoped.
+  assert.equal(light['--vf-color-accent-background'], '#245edb');
+  assert.equal(light['--vf-color-border-required'], '#71717a');
+  assert.equal(light['--vf-font-family-display'], 'var(--vf-font-family-sans)');
+  assert.equal(dark['--vf-color-accent-background'], '#8db4ff');
+  assert.equal(dark['--vf-color-border-required'], '#a1a1aa');
 });
 
 test('runtime CSS aliases preserve a validated authoring relationship', () => {
@@ -32,12 +36,50 @@ test('runtime CSS aliases preserve a validated authoring relationship', () => {
   assert.equal(runtimeTokenCompilation.cssValues['--vf-control-font-weight'], 'var(--vf-font-weight-semibold)');
 });
 
-test('generated theme authoring defaults match the canonical token source', () => {
+test('both tracked generated artifacts match canonical rendering and authoring data has exact roles', () => {
+  const css = readFileSync(new URL('../../packages/web/src/styles/tokens.css', import.meta.url), 'utf8');
   const generated = readFileSync(new URL('../../packages/web/src/theme/defaults.generated.ts', import.meta.url), 'utf8');
+  assert.equal(css, renderRuntimeTokens(), 'tracked runtime CSS must not drift');
   assert.equal(generated, renderThemeAuthoringData(), 'theme authoring defaults must not drift');
-  for (const token of Object.keys(darkThemeOverrides)) {
-    assert.ok(generated.includes(token));
-    assert.ok(generated.includes(runtimeTokenDefaults[token]));
-    assert.ok(generated.includes(darkThemeOverrides[token]));
+  const data = (name) => {
+    const match = generated.match(new RegExp('export const ' + name + ' = ([\\s\\S]*?) as const;'));
+    assert.ok(match, 'missing generated ' + name);
+    return JSON.parse(match[1]);
+  };
+  const roles = Object.keys(darkThemeOverrides);
+  assert.deepEqual(data('themeDefaults'), {
+    light: Object.fromEntries(roles.map((name) => [name, runtimeTokenDefaults[name]])),
+    dark: darkThemeOverrides,
+  });
+  assert.deepEqual(data('themeableColorRoles'), roles.map((name) => name.slice('--vf-color-'.length)));
+  assert.deepEqual(data('publicRuntimeTokens'), [...Object.keys(runtimeTokenDefaults), ...componentThemeTokens]);
+  assert.deepEqual(data('runtimeTokenAliases'), Object.fromEntries(Object.entries(runtimeTokenDefaults)
+    .flatMap(([name, value]) => {
+      const match = /^var\((--vf-[a-z0-9-]+)\)$/.exec(value);
+      return match ? [[name, match[1]]] : [];
+    })));
+});
+
+test('feedback colors have accessible default text and border contrast in both appearances', () => {
+  function luminance(hex) {
+    const channels = hex.slice(1).match(/../g).map((channel) => parseInt(channel, 16) / 255)
+      .map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  }
+  function contrast(a, b) {
+    const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  }
+  for (const theme of [runtimeTokenDefaults, { ...runtimeTokenDefaults, ...darkThemeOverrides }]) {
+    for (const tone of ['danger', 'success', 'warning', 'info']) {
+      const prefix = '--vf-color-' + tone;
+      const foreground = theme[prefix + '-foreground'];
+      const background = theme[prefix + '-background'];
+      const border = theme[prefix + '-border'];
+      for (const surface of [background, theme['--vf-color-surface']]) {
+        assert.ok(contrast(foreground, surface) >= 4.5, tone + ' text contrast');
+        assert.ok(contrast(border, surface) >= 3, tone + ' boundary contrast');
+      }
+    }
   }
 });

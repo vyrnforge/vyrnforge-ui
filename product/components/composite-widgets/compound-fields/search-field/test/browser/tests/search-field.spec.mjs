@@ -9,7 +9,7 @@ test('search field clears with authored naming and restores focus', async ({ pag
   await expect(page.locator('#search')).toHaveValue('');
   await expect(page.locator('#search')).toBeFocused();
 
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('clear preserves read-only and disabled inputs and respects canceled activation', async ({ page }) => {
@@ -86,6 +86,7 @@ test('STD-08 list explorer preserves committed criteria, history, IME, stale-res
 }) => {
   test.skip(port !== 'react', 'Representative STD-08 application integration is intentionally React-only.');
 
+  await page.clock.install();
   await page.goto('/components/search-field/data-explorer-react.html?q=forge&active=1&sort=updated');
   const query = page.getByLabel('Search projects');
   const active = page.getByLabel('Active only');
@@ -119,7 +120,9 @@ test('STD-08 list explorer preserves committed criteria, history, IME, stale-res
   await expect(page).toHaveURL(/q=forge/);
   await expect(page.getByRole('status')).toHaveText('1 project');
   await expect(page.getByRole('list', { name: 'Project results' })).toContainText('Forge beta');
-  await page.waitForTimeout(120);
+  // The older Atlas result is scheduled for 90 ms; advance past it.
+  await page.clock.fastForward(120);
+  await page.clock.fastForward(20);
   await expect(page.getByRole('list', { name: 'Project results' })).toContainText('Forge beta');
   await expect(page.getByRole('list', { name: 'Project results' })).not.toContainText('Atlas migration');
 
@@ -159,7 +162,7 @@ test('STD-08 list explorer preserves committed criteria, history, IME, stale-res
   await expect(page).not.toHaveURL(/[?&](q|active|mine|sort)=/);
   await expect(page.getByRole('status')).toHaveText('6 projects');
 
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('native form reset restores the initial search query without emitting a query intent', async ({ page }) => {
@@ -211,4 +214,17 @@ test('controlled query rejection and reset preserve the consumer value', async (
   await expect(page.locator('body')).toHaveAttribute('data-requested', '');
   await expect(input).toHaveValue('latest');
   await expect(input).toBeFocused();
+});
+
+test('canonical SearchField clear states work without documentation CSS', async ({ page }) => {
+  test.skip(port !== 'react', 'Public React fixture verifies the canonical Web CSS contract.');
+  await page.goto('/components/search-field/react.html');
+
+  const clear = page.locator('#clear');
+  await expect(clear).toHaveCSS('cursor', 'pointer');
+  await clear.focus();
+  await expect(clear).toHaveCSS('outline-style', 'solid');
+  await clear.evaluate((element) => element.setAttribute('disabled', ''));
+  await expect(clear).toHaveCSS('cursor', 'not-allowed');
+  await expect(page.locator('link[href*="docs.css"]')).toHaveCount(0);
 });

@@ -1,6 +1,9 @@
+@import '../../styles/tokens.css';
+@import '../menu/menu.css';
 @layer vyrnforge.components {
   [data-vf-menubar-root] {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--vf-space-xs);
     padding: var(--vf-space-xs);
@@ -9,15 +12,26 @@
     background: var(--vf-color-surface);
   }
   [data-vf-menubar-trigger] {
-    min-block-size: 2rem;
+    min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
+    font-family: var(--vf-control-font-family);
+    font-size: var(--vf-control-font-size);
     padding: 0 var(--vf-space-sm);
     border: 0;
     border-radius: var(--vf-control-radius);
     background: transparent;
     color: inherit;
   }
+  [data-vf-menubar-trigger][aria-expanded='true'],
   [data-vf-menubar-trigger]:hover,
   [data-vf-menubar-trigger]:focus-visible {
     background: var(--vf-color-surface-hover);
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    :where([data-vf-menubar-trigger]) {
+      transition:
+        color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
+        background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
+    }
   }
 }

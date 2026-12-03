@@ -4,61 +4,69 @@ Use Button for an immediate action or command. Use a link when the user intent i
 
 ## When to use
 
-- Use a button to submit, save, confirm, retry, open, close, toggle, or otherwise invoke an action.
-- Use visible action text that describes the result whenever space and context allow.
-- Use a link instead when activating the control navigates to another URL or route.
+Use Button for an immediate action such as Save, Cancel, Submit or Retry. Prefer a link for navigation.
+
+Choose a short, specific, visible label. See the separate Button Group guide to arrange related commands, or ToggleButton for a persistent on/off command.
 
 ## Native baseline
 
-A VyrnForge Button remains a native `<button>`. Add `data-vf-button` and the documented presentation attributes, then load the Button stylesheet from `@vyrnforge/web`.
+Every VyrnForge Button renders a real `<button>`. Browser activation, focus, disabled state and form submission remain native. Framework adapters provide idiomatic authoring, not a replacement interaction system.
 
-VyrnForge does not add JavaScript to reproduce native button activation, focus, disabled behavior, or form participation.
+Use an explicit `type` in forms: `submit` submits, `reset` resets and `button` performs a non-submit command.
 
 ## Variants
 
-Choose visual emphasis by the action's role, not by its keyboard or form behavior.
+Choose emphasis according to the action's priority:
 
-- `primary`: the principal action in the current decision area.
-- `secondary`: an alternative action alongside the principal one.
-- `ghost`: a lower-emphasis action.
+- `primary` for the main action in a decision area.
+- `secondary` for a supporting alternative.
+- `ghost` for a quieter command.
 
-Visual emphasis does not change the semantic meaning of the native button.
+Variants change appearance, not keyboard, focus or form semantics. Avoid making every nearby action primary.
 
 ## Sizes
 
-The baseline sizes are `sm`, `md`, and `lg`. Pick a size that fits the surrounding layout and remains accessible; size changes presentation, not native activation or form behavior.
+Use `sm`, `md` (default) or `lg` for the available space and hierarchy. Sizes affect the visible control, not its activation contract. Keep focus and pointer targets usable under zoom and compact density.
 
 ## States and async work
 
-Use the native `disabled` attribute when the action must not be available. Loading is a separate state: add `data-vf-loading` and `aria-busy="true"` while work associated with the action is in progress.
+Use native `disabled` when the action is unavailable. Use loading with `aria-busy="true"` while the application's work is in progress.
 
-Loading does not disable the control. If repeat activation must be prevented, set `disabled` explicitly in addition to the loading state. Application async orchestration, mutation completion, debouncing, and confirmation policy remain application responsibilities.
+**Loading does not automatically prevent repeat activation.** If that is required, explicitly disable the Button or guard the handler. Applications own async execution, error recovery, and confirmation policy.
+
+## Accessible icon actions
+
+Use `iconOnly` (React/Vue/Angular) or `data-vf-icon-only` (Native Web) on an ordinary Button for a square icon action. It retains `sm|md|lg` sizes, inherited density and the native button behavior; it is not a second IconButton component.
+
+Give every icon-only action a stable, localized accessible name using `aria-label` or `aria-labelledby`. Treat the icon as decorative. Prefer `ghost` for quiet toolbar actions and reserve `primary` for a genuinely primary action.
+
+An icon-only loading Button shows one centered busy indicator and keeps `aria-busy`; loading still does not disable activation. For an icon beside visible text, omit `iconOnly` and use normal Button padding.
 
 ## Forms
 
-Button preserves native form behavior. VyrnForge does not override the platform default `type`.
+Buttons retain native form participation. Inside a form, a Button without `type` defaults to **submit**. Prefer `type="submit"`, `type="reset"`, or `type="button"` explicitly to communicate intent; retain native `name`, `value` and `form` behavior.
 
-Inside a form, omitting `type` invokes the browser's default **submit** behavior. Use `type="submit"` for an intentional submit action, `type="reset"` for native reset, and `type="button"` for non-submit commands. Preserve native `name`, `value`, and `form` behavior; application code owns submission, validation and persistence.
+The demonstration uses a labeled Input and local handlers to show submit, reset and non-submit results. Those handlers are example application code; VyrnForge does not provide your validation, submission or persistence workflow.
 
-The **Native form actions** example demonstrates all three button types with a labeled Input and explicit submitter `name`/`value`. The Native Web documentation page loads both `@vyrnforge/web/styles/button.css` and `@vyrnforge/web/styles/input.css` for that composition; consumers using the Input styling hook must load its public stylesheet too. In the **documentation preview only**, the docs application prevents navigation and shows a local submit, reset, or “Inspect value” result. These demonstration handlers are application code, not part of VyrnForge Button. Copying this HTML to a consuming application requires its own submit and non-submit action handlers.
+## Density and target sizing
+
+Inherited `comfortable|compact` density affects medium control geometry, independently of `sm|md|lg` component size and theme. Compact must not compromise focus visibility, accessible names or target usability. There is no global `large` density.
+
+Check narrow layouts, 200% text, RTL, forced colors and reduced motion rather than treating a smaller target as automatically appropriate.
 
 ## Interaction and focus
 
-Pointer, Enter, and Space activation come from the browser. Focus remains native, and VyrnForge provides `:focus-visible` presentation rather than programmatically moving focus.
-
-Do not add custom keyboard handlers to recreate native button behavior.
+Enter, Space and pointer activation are native. Focus stays with the button; VyrnForge styles `:focus-visible` rather than introducing custom keyboard navigation. Do not add key handlers that recreate browser button behavior.
 
 ## Accessibility
 
-Keep a real `<button>` and provide an accessible name through visible content or an appropriate naming mechanism such as `aria-label` or `aria-labelledby`.
+Provide a clear accessible name through visible text or an explicit naming relationship. Keep the native button host and native `disabled` rather than adding a redundant role or using `aria-disabled` as a substitute.
 
-Do not add an explicit button role to a native button. Use native `disabled` rather than substituting `aria-disabled`. The loading indicator is decorative; `aria-busy="true"` communicates the busy state without replacing the button's accessible name.
+The loading indicator is decorative; `aria-busy="true"` communicates busy state without changing the Button's name. Check keyboard and focus-visible styling, contrast, forced colors and zoom. Automated checks do not replace human assistive-technology review.
 
 ## Styling and adaptation
 
-Canonical Button styling is owned by `@vyrnforge/web`. It supports theme inheritance, focus-visible presentation, forced colors, reduced motion, and logical-direction styling.
-
-Prefer the public VyrnForge tokens and supported hooks. Private custom properties prefixed with `--_vf-` are implementation details and are not customization API.
+The canonical stylesheet comes from `@vyrnforge/web`. Use supported public tokens and theme hooks; private `--_vf-` properties are not customization APIs. Styling preserves logical direction, forced colors and reduced-motion preferences.
 
 ## Framework availability
 
@@ -69,3 +77,15 @@ Documentation completeness and rollout may differ across frameworks. An implemen
 ## Contract and evidence boundaries
 
 Button has no built-in asynchronous operation, busy-state controller, form submission handler, or programmatic focus manager. Consumer code owns these concerns. The component's keyboard, form, accessibility, visual, and runtime expectations are defined by the canonical Button Contract; automated browser checks and component evidence prove only their tested revision and surfaces, not universal assistive-technology or production readiness.
+
+## Floating Action Button
+
+Use FAB for a prominent, spatially separated immediate command. It is an elevated Button presentation, not another interaction model. A standard FAB is icon-only; give it a localized accessible name. Extended FAB has visible text and optional decorative artwork. Use small (44px), medium (56px), or large (64px), rounded, round (circle or pill), or square shape. The shared CSS enforces a minimum 44px target even under compact density.
+
+Primary and secondary indicate emphasis. Accent is the default tone; neutral, success, danger, warning and info reuse semantic color pairs. Reserve semantic status tones for actions whose meaning warrants them. Loading remains independent of disabled; explicitly disable or guard an async action if repeated activation must be prevented.
+
+Placement is optional. Use Layout's Float recipe for viewport or positioned-container corners. Never cover a focused control or critical content: the application owns scroll clearance, sticky navigation and stacking. For a persistent action in a scrolling region, place Float outside the scrolling content within its positioned container. For inline sticky behavior use native CSS.
+
+Native Web uses `button[data-vf-button][data-vf-fab]`, with `data-vf-icon-only` for an icon-only action, `data-vf-fab-shape`, `data-vf-fab-tone` and existing size/variant hooks. Use explicit native type and busy attributes. React and Vue expose `Fab` from their Button entrypoints. Angular uses `button[vfButton]` with `fab`, `extended`, `shape` and `tone` inputs. Elements uses the same native button with shared CSS, not a custom activation element.
+
+Use the existing Tooltip for optional descriptions; it does not replace the accessible name. SpeedDial is outside this presentation contract.

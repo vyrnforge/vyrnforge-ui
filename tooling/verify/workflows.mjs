@@ -1,14 +1,19 @@
 import { readFile } from 'node:fs/promises';
+import { verifyWorkflowActionRefs } from './workflow-action-refs.mjs';
 
 const files = {
   pr: '.github/workflows/ci.yml',
   main: '.github/workflows/main.yml',
   targeted: '.github/workflows/_targeted-validation.yml',
   browser: '.github/workflows/_browser-validation.yml',
+  broad: '.github/workflows/_broad-validation.yml',
   scheduled: '.github/workflows/scheduled.yml',
   release: '.github/workflows/release.yml',
   docs: '.github/workflows/docs-pages.yml',
+  pagesPromotion: 'tooling/ci/pages-promotion.mjs',
+  dependencies: '.github/actions/validation-dependencies/action.yml',
   retention: '.github/workflows/actions-retention.yml',
+  retentionExecutor: 'tooling/ci/retention-cleanup.mjs',
   impact: 'tooling/impact/plan.mjs',
   impactClassify: 'tooling/impact/classify.mjs',
   impactHelpers: 'tooling/impact/helpers.mjs',
@@ -31,27 +36,10 @@ function requireReadOnlyContents(source, label) {
   forbidText(source, 'contents: write', `${label} must not mutate repository contents`);
 }
 
-function requireImmutableExternalActionRefs(source, label) {
-  for (const [index, line] of source.split('\n').entries()) {
-    const match = line.match(/^\s*uses:\s*([^\s#]+)(?:\s+#.*)?$/);
-    if (!match) continue;
-    const reference = match[1];
-    if (reference.startsWith('./')) continue;
-    const at = reference.lastIndexOf('@');
-    const revision = at >= 0 ? reference.slice(at + 1) : '';
-    if (!/^[0-9a-f]{40}$/i.test(revision)) {
-      throw new Error(
-        `workflow contract: ${label} external action on line ${index + 1} must be pinned to a full commit SHA: ${reference}`,
-      );
-    }
-  }
-}
+// Check every workflow and local action manifest, including new files.
+await verifyWorkflowActionRefs();
 
-for (const label of ['pr', 'main', 'targeted', 'browser', 'scheduled', 'release', 'docs', 'retention']) {
-  requireImmutableExternalActionRefs(sources[label], label);
-}
-
-for (const label of ['pr', 'main', 'targeted', 'browser', 'scheduled', 'release']) {
+for (const label of ['pr', 'main', 'targeted', 'browser', 'broad', 'scheduled', 'release']) {
   requireReadOnlyContents(sources[label], label);
   forbidText(sources[label], 'npm ci', `${label} must not use the retired npm workspace install path`);
   forbidText(sources[label], 'git push', `${label} validation must not mutate source refs`);
@@ -61,10 +49,14 @@ for (const label of ['pr', 'main', 'targeted', 'browser', 'scheduled', 'release'
   forbidText(sources[label], 'paths-ignore:', `${label} must not encode duplicate path-selection truth in workflow YAML`);
 }
 
-for (const label of ['targeted', 'browser', 'scheduled', 'release']) {
-  requireText(sources[label], 'pnpm install --frozen-lockfile --ignore-scripts', `${label} must install the committed pnpm dependency graph`);
+for (const label of ['targeted', 'browser', 'broad']) {
+  requireText(sources[label], 'uses: ./.github/actions/validation-dependencies', `${label} must use the shared locked dependency setup`);
+  forbidText(sources[label], 'pnpm install --frozen-lockfile', `${label} must not duplicate dependency installation policy`);
 }
-for (const label of ['targeted', 'scheduled', 'release']) {
+requireText(sources.dependencies, 'pnpm install --frozen-lockfile --ignore-scripts', 'shared setup must retain isolated frozen installs');
+requireText(sources.dependencies, 'pnpm store path', 'cache the actual pnpm store, not node_modules');
+requireText(sources.dependencies, "hashFiles('.node-version', 'package.json', 'pnpm-lock.yaml')", 'dependency cache must be tied to exact locked toolchain');
+for (const label of ['targeted', 'broad']) {
   requireText(sources[label], 'tooling/impact/plan.mjs', `${label} must use the shared semantic-impact model`);
 }
 
@@ -80,25 +72,54 @@ requireText(sources.main, 'push:', 'Main validation must run on push');
 requireText(sources.main, 'branches: [main]', 'Main validation must target the main branch');
 requireText(sources.main, 'uses: ./.github/workflows/_targeted-validation.yml', 'Main validation must delegate shared execution to the reusable targeted workflow');
 requireText(sources.main, 'mode: main', 'Main validation must request impact-scoped main mode');
-requireText(sources.main, 'github.event.before', 'Main validation must provide the merged-change base SHA');
+requireText(sources.main, 'node tooling/impact/main-baseline.mjs', 'Main must resolve an actually successful ancestor');
+requireText(sources.main, 'needs.baseline.outputs.base_sha', 'Main must use the last successful ancestor, not the previous push');
+requireText(sources.main, 'force_broad:', 'Missing main evidence must recover through broad validation');
+forbidText(sources.main, 'base_sha: ${{ github.event.before }}', 'A canceled or failed push must not become the validation baseline');
 requireText(sources.main, 'github.sha', 'Main validation must tie evidence to the validated commit');
 requireText(sources.main, 'main-gate:', 'Main validation must preserve the main-gate identity');
+requireText(sources.main, 'workflow_dispatch:', 'Main must support explicit broad recovery');
+requireText(sources.main, "if: github.ref == 'refs/heads/main'", 'manual recovery is restricted to main');
+requireText(sources.main, "VF_MAIN_BASELINE_EPOCH: '2'", 'cumulative main assurance must not inherit pre-epoch success');
 
 requireText(sources.targeted, 'workflow_call:', 'shared targeted validation must be reusable from PR/Main wrappers');
+requireText(sources.targeted, "needs.plan.outputs.config_formatting_required == 'true'", 'format checks must follow config ownership');
+requireText(sources.targeted, "needs.plan.outputs.compatibility_required == 'true'", 'compatibility check follows environment metadata inputs');
 requireText(sources.targeted, 'pnpm format:configs:check', 'targeted PR/Main validation must reject configuration-format drift before merge');
 requireText(sources.targeted, 'repository-contracts:', 'targeted validation must retain shared repository invariants');
 requireText(sources.targeted, 'components:', 'targeted validation must isolate component validation');
 requireText(sources.targeted, "needs.plan.outputs.components_required == 'true'", 'component execution must require a semantic impact selector');
 requireText(sources.targeted, 'pages:', 'targeted validation must have a distinct Reference Pages lane');
 requireText(sources.targeted, "needs.plan.outputs.docs_required == 'true'", 'Pages execution must require a docs impact selector');
-requireText(sources.targeted, 'pnpm exec nx run docs:lint && pnpm exec nx run docs:test', 'Pages lane must run documentation-owned lint/unit checks');
-requireText(sources.targeted, 'pnpm format:l5:check && pnpm lint:l5', 'component lane must check canonical L5 source quality');
-requireText(sources.targeted, 'nx affected -t lint,typecheck,test,build --exclude=docs', 'component affected execution must exclude the Pages application');
+requireText(sources.targeted, "needs.plan.outputs.docs_browser_required == 'true'", 'Documentation browser execution must follow selected evidence');
+requireText(sources.targeted, 'VF_DOCS_BROWSER_FILES: ${{ needs.plan.outputs.docs_browser_files }}', 'Documentation runner must consume the planned test-file scope');
+requireText(sources.targeted, "needs.plan.outputs.docs_deploy_required == 'true'", 'Test-only docs changes must not produce a deployment artifact');
+requireText(sources.targeted, 'pnpm exec nx run-many -t lint,test,build --projects=docs', 'Pages lane must run documentation-owned lint/unit/build in one Nx graph');
+forbidText(sources.targeted, 'run: pnpm build:docs', 'Pages lane must not repeat its documentation build');
+requireText(sources.targeted, "needs.plan.outputs.ssr_only_packages != 'null'", 'isolated SSR evidence must select its explicit executor');
+requireText(sources.targeted, "needs.plan.outputs.ssr_only_packages == 'null'", 'generic affected execution must not duplicate isolated SSR evidence');
+requireText(sources.targeted, 'VF_SSR_PACKAGES: ${{ needs.plan.outputs.ssr_only_packages }}', 'SSR executor must consume the planned package scope');
+requireText(sources.targeted, 'nx run-many -t lint,typecheck,test,build --projects="product-conformance,$projects" --skip-nx-cache', 'SSR helper evidence must execute consumer projects and conformance without stale cache reuse');
+requireText(sources.targeted, "needs.plan.outputs.composite_formatting_required == 'true'", 'composite formatting must follow its semantic owner');
+requireText(sources.targeted, 'pnpm format:l5:check', 'selected composite-widget formatting must be checked');
+forbidText(sources.targeted, 'pnpm lint:l5', 'product lint must run through Nx, not a second L5 lint pass');
+requireText(sources.targeted, 'nx run-many -t lint,typecheck,test,build --exclude=docs', 'repository-wide impact must execute broad non-Pages validation');
+requireText(sources.targeted, "needs.plan.outputs.repository_wide == 'true'", 'repository-wide evidence must not degrade to Nx affected');
+requireText(sources.targeted, 'nx affected -t lint,typecheck,test,build --exclude=docs,repository-tooling', 'component affected execution must exclude independently owned Pages and tooling evidence');
+requireText(sources.targeted, "needs.plan.outputs.component_lint_only == 'true'", 'browser-spec-only lint must follow its explicit impact selector');
+requireText(sources.targeted, "needs.plan.outputs.component_lint_only != 'true'", 'generic component tasks must not duplicate browser-spec-only execution');
+requireText(sources.targeted, 'nx affected -t lint --exclude=docs,repository-tooling', 'browser-spec-only changes retain product lint without duplicate tooling lint');
 requireText(sources.targeted, 'VF_RESULT_REPOSITORY:', 'shared repository evidence must have an independent status');
 requireText(sources.targeted, 'VF_RESULT_COMPONENTS:', 'component evidence must have an independent status');
-requireText(sources.targeted, 'pnpm verify:package-contracts', 'repository contracts must enforce private package/public-entrypoint invariants');
+requireText(sources.targeted, 'run: pnpm verify:contracts', 'targeted validation must consume the shared repository contract command');
+requireText(sources.targeted, 'run: pnpm changeset:status', 'release intent must retain current Changesets validation');
+forbidText(sources.targeted, 'run: pnpm verify:release', 'release intent must not duplicate tooling-owned regression tests');
 requireText(sources.targeted, 'pnpm verify:compatibility', 'repository contracts must enforce compatibility metadata alignment');
-requireText(sources.targeted, 'pnpm verify:validation', 'repository contracts must test validation-summary reporting');
+requireText(sources.targeted, 'VF_TOOLING_TEST_FILES:', 'targeted tooling execution must consume selected evidence');
+requireText(sources.targeted, 'pnpm exec nx run repository-tooling:test', 'tooling source changes must retain complete tooling evidence');
+requireText(sources.targeted, 'pnpm exec vitest run --project repository-tooling', 'isolated test changes must run selected Vitest evidence');
+forbidText(sources.targeted, 'run: pnpm verify:impact', 'impact sentinel must not duplicate selected tooling evidence');
+forbidText(sources.targeted, 'run: pnpm verify:validation', 'reporting tests must not duplicate selected tooling evidence');
 requireText(sources.targeted, 'package_artifact_packages', 'packed package selection must come from the semantic plan');
 requireText(sources.targeted, 'VF_PACKAGE_SCOPE', 'targeted packed-package verification must consume the planned package roots');
 requireText(sources.targeted, 'browser_scopes', 'targeted browser selection must include component-aware scopes');
@@ -109,19 +130,28 @@ requireText(sources.targeted, 'validation-metrics-', 'targeted validation must c
 requireText(sources.targeted, '--metrics-dir test-results/validation-metrics', 'targeted summaries must retain prerequisite/browser timing data');
 requireText(sources.targeted, 'tooling/validation/summarize.mjs', 'targeted validation must emit an execution/evidence summary');
 requireText(sources.targeted, 'validation-summary-', 'targeted validation must retain the evidence summary as an artifact');
-requireText(sources.targeted, 'vyrnforge-docs-next-${{ inputs.head_sha }}', 'Main-targeted docs must retain exact-head artifact lineage');
+requireText(sources.targeted, 'vyrnforge-docs-next-${{ inputs.head_sha }}-attempt-${{ github.run_attempt }}', 'Main-targeted docs must retain exact-head and producer-attempt artifact lineage');
 
 requireText(sources.browser, 'workflow_call:', 'browser execution must be a reusable evidence executor');
 requireText(sources.browser, 'fromJSON(inputs.scopes_json)', 'browser executor must consume planned component × port scopes');
 requireText(sources.browser, 'VF_COMPONENT_PORT', 'browser executor must retain per-port isolation');
 requireText(sources.browser, 'VF_COMPONENTS', 'browser executor must pass selected components to Playwright/fixture preparation');
+requireText(sources.browser, 'VF_COMPONENT_SPEC_FILES: ${{ toJSON(matrix.scope.files) }}', 'browser executor must pass exact planned files to Playwright without shell argument forwarding');
 requireText(sources.browser, 'uses: actions/cache@', 'browser prerequisite reuse must use the maintained cache action');
 requireText(sources.browser, '.cache/ms-playwright', 'browser binaries must use an explicit reusable cache path');
 requireText(sources.browser, 'browser-build-${{ inputs.revision }}-', 'shared browser build artifacts must be tied to the exact validated revision');
+requireText(sources.browser, 'build_artifact_id: ${{ steps.upload-build.outputs.artifact-id }}', 'browser build producer must expose the immutable artifact ID');
+requireText(sources.browser, 'artifact-ids: ${{ needs.prepare.outputs.build_artifact_id }}', 'browser lanes must download the exact producer artifact');
+requireText(sources.targeted, 'plan_artifact_id: ${{ steps.upload-plan.outputs.artifact-id }}', 'semantic plan producer must expose the immutable artifact ID');
+requireText(sources.targeted, 'artifact-ids: ${{ needs.plan.outputs.plan_artifact_id }}', 'selected evidence must consume the exact producer plan');
+requireText(sources.targeted, 'pattern: validation-metrics-*-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}', 'timing metrics must not merge different attempts');
 requireText(sources.browser, 'pnpm exec playwright install ${{ inputs.browsers }}', 'widest selected browser binaries must be prepared once');
 requireText(sources.browser, 'pnpm exec playwright install-deps ${{ inputs.browsers }}', 'isolated runners must still provision required OS browser dependencies');
 requireText(sources.browser, 'fail-on-cache-miss: true', 'browser lanes must fail closed if prepared prerequisites cannot be restored');
-requireText(sources.browser, 'pnpm build', 'shared browser prerequisites must be produced through the Nx build graph');
+requireText(sources.browser, 'node tooling/testing/browser-build-projects.mjs', 'browser build roots must derive from selected ports');
+requireText(sources.browser, 'pnpm exec nx run-many -t build --projects=', 'browser prerequisites must use the scoped Nx build graph');
+forbidText(sources.browser, 'pnpm build\n', 'browser prerequisite preparation must not build the full workspace');
+requireText(sources.targeted, 'needs.plan.outputs.tooling_test_files', 'retention and promotion regressions must share the tooling selection');
 requireText(sources.browser, 'package-build-outputs.tgz', 'browser lanes must restore immutable package build outputs instead of sharing Nx local cache state');
 forbidText(sources.browser, '.nx/cache', 'browser execution must not copy Nx local caches between machines');
 requireText(sources.browser, 'validation-metrics-browser-prerequisites-', 'browser prerequisite timing must be retained');
@@ -130,25 +160,48 @@ requireText(sources.browser, 'browser-evidence-${{ matrix.scope.port }}-', 'each
 
 requireText(sources.scheduled, 'schedule:', 'Scheduled assurance must have a schedule');
 requireText(sources.scheduled, 'workflow_dispatch:', 'Scheduled assurance must support manual execution');
-requireText(sources.scheduled, '--mode scheduled', 'Scheduled assurance must execute the scheduled broad tier through the shared model');
-requireText(sources.scheduled, 'pnpm verify:packages', 'Scheduled assurance must retain exhaustive packed-package/consumer evidence');
-requireText(sources.scheduled, 'browser_scopes', 'Scheduled assurance must expose the discovered broad component × port scopes');
-requireText(sources.scheduled, 'uses: ./.github/workflows/_browser-validation.yml', 'Scheduled browser evidence must use shared prerequisite-aware execution');
-requireText(sources.scheduled, 'chromium firefox webkit', 'Scheduled assurance must retain broad cross-browser evidence');
-requireText(sources.scheduled, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'Scheduled browser execution must consume discovered broad semantic scopes');
-
+requireText(sources.scheduled, "'.github/workflows/_broad-validation.yml'", 'shared broad changes must trigger scheduled assurance on main');
 requireText(sources.release, 'workflow_dispatch:', 'Release readiness must support manual execution');
 requireText(sources.release, "- 'v*'", 'Release readiness must run for release tags');
-requireText(sources.release, '--mode release', 'Release readiness must execute the release broad tier through the shared model');
-requireText(sources.release, 'pnpm verify:release', 'Release readiness must validate Changesets release intent');
-requireText(sources.release, 'pnpm verify:packages', 'Release readiness must retain exhaustive packed-package/API/consumer evidence');
-requireText(sources.release, 'pnpm build:docs', 'Release readiness must retain documentation evidence');
-requireText(sources.release, 'browser_scopes', 'Release readiness must expose the discovered broad component × port scopes');
-requireText(sources.release, 'uses: ./.github/workflows/_browser-validation.yml', 'Release browser evidence must use shared prerequisite-aware execution');
-requireText(sources.release, 'chromium firefox webkit', 'Release readiness must retain broad cross-browser evidence');
-requireText(sources.release, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'Release browser execution must consume discovered broad semantic scopes');
-requireText(sources.release, 'publication and required human AT/usability acceptance remain separate', 'Release readiness must state the private-rebuild machine/human evidence boundary');
+for (const label of ['scheduled', 'release']) {
+  requireText(sources[label], 'uses: ./.github/workflows/_broad-validation.yml', `${label} must use the single broad executor`);
+  requireText(sources[label], `mode: ${label}`, `${label} must preserve its semantic tier`);
+  forbidText(sources[label], 'pnpm ', `${label} must not duplicate executor commands`);
+}
+requireText(sources.broad, 'workflow_call:', 'Broad assurance must be reusable');
+requireText(sources.broad, 'scheduled|release)', 'Broad executor must reject non-broad modes');
+requireText(sources.broad, '--mode "$VF_BROAD_MODE" --files "" --head "$GITHUB_SHA"', 'Broad plan must record exact head and use exhaustive selection');
+requireText(sources.broad, 'pnpm verify:packages --all-public', 'Broad assurance must retain exhaustive packed-package/API/consumer evidence');
+requireText(sources.broad, 'uses: ./.github/workflows/_browser-validation.yml', 'Broad browser evidence must reuse shared prerequisites');
+requireText(sources.broad, 'chromium firefox webkit', 'Broad assurance must retain all engines');
+requireText(sources.broad, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'Broad browser execution must consume discovered scopes');
+requireText(sources.broad, "if: inputs.mode == 'release'\n        run: git diff --exit-code", 'Release readiness must retain the clean generated artifacts check');
+requireText(sources.broad, "if: inputs.mode == 'release'\n        run: echo", 'Release readiness must state its distinct boundary');
+requireText(sources.broad, 'publication and required human AT/usability acceptance remain separate', 'Release readiness must state the private-rebuild machine/human evidence boundary');
 
+// The same broad command already builds and checks docs in both workflows.
+const rootManifest = JSON.parse(await readFile('package.json', 'utf8'));
+const docsProject = JSON.parse(await readFile('apps/docs/project.json', 'utf8'));
+const checkCommands = (rootManifest.scripts?.check ?? '').split('&&').map((command) => command.trim());
+const contractCommands = (rootManifest.scripts?.['verify:contracts'] ?? '').split('&&').map((command) => command.trim());
+const requiredContracts = ['structure', 'testing-structure', 'boundaries', 'architecture', 'package-contracts', 'workflows'].map((name) => `pnpm verify:${name}`);
+if (!requiredContracts.every((command) => contractCommands.includes(command)) ||
+    contractCommands.length !== new Set(contractCommands).size || !checkCommands.includes('pnpm verify:contracts')) {
+  throw new Error('workflow contract: local and targeted validation must share all repository contracts without duplication');
+}
+if (!checkCommands.includes('nx run-many -t lint,typecheck,test,build') ||
+    docsProject.name !== 'docs' || !docsProject.targets?.lint || !docsProject.targets?.test ||
+    !docsProject.targets?.build) {
+  throw new Error('workflow contract: broad check must retain documentation lint, test and build evidence');
+}
+requireText(sources.broad, 'run: pnpm check', 'Broad executor must run the check including docs');
+requireText(sources.broad, 'run: pnpm changeset:status', 'Broad executor must validate current release intent');
+forbidText(sources.broad, 'run: pnpm verify:release', 'Broad executor must not repeat broad Nx release regression tests');
+forbidText(sources.broad, 'run: pnpm build:docs', 'Broad executor must not repeat the documentation build after broad check');
+const fullCommands = (rootManifest.scripts?.['validate:full'] ?? '').split('&&').map((command) => command.trim());
+if (JSON.stringify(fullCommands) !== JSON.stringify(['pnpm changeset:status', 'pnpm check', 'pnpm verify:packages --all-public', 'pnpm test:browser:all-ports'])) {
+  throw new Error('workflow contract: local full assurance must retain its broad evidence without a second docs build');
+}
 const impactSource = [sources.impact, sources.impactClassify, sources.impactHelpers].join('\n');
 for (const command of ["execFileSync('pnpm'", "execFileSync('nx'", "execFileSync('playwright'", 'spawn(', 'spawnSync(']) {
   forbidText(impactSource, command, 'semantic-impact tooling must classify evidence, not execute generic tasks or browser/package commands');
@@ -165,21 +218,63 @@ requireReadOnlyContents(sources.docs, 'Documentation Pages');
 requireText(sources.docs, 'workflow_run:', 'Documentation Pages must promote validated workflow output');
 requireText(sources.docs, 'Main Validation', 'Documentation Pages must consume Main Validation output');
 requireText(sources.docs, 'types: [completed]', 'Documentation Pages must wait for Main Validation completion');
-requireText(sources.docs, "run.conclusion !== 'success'", 'Documentation Pages must reject unsuccessful validation runs');
-requireText(sources.docs, 'run.head_sha !== expectedHeadSha', 'Documentation Pages must verify artifact commit lineage');
+requireText(sources.pagesPromotion, "run.conclusion !== 'success'", 'Documentation Pages must reject unsuccessful validation runs');
+requireText(sources.pagesPromotion, 'run.head_sha !== expectedHeadSha', 'Documentation Pages must verify artifact commit lineage');
 requireText(sources.docs, 'deploy-pages', 'Documentation Pages must deploy through the Pages deployment action');
-forbidText(sources.docs, 'actions/checkout@', 'Documentation Pages promotion must not rebuild from repository source');
+requireText(sources.docs, 'PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}', 'Pages artifacts must be unique per run attempt');
+const pagesUpload = sources.docs.split('\n      - name: Upload Pages artifact from validated docs\n')[1]?.split('\n      - name:')[0] ?? '';
+const pagesDeploy = sources.docs.split('\n      - name: Deploy validated documentation\n')[1]?.split('\n      - name:')[0] ?? '';
+requireText(pagesUpload, 'name: ${{ env.PAGES_ARTIFACT_NAME }}', 'Pages upload must use the attempt-specific artifact name');
+requireText(pagesUpload, 'id: upload', 'Pages upload must expose its exact immutable artifact ID');
+const pagesReady = sources.docs.split('\n      - name: Wait for exact Pages artifact readiness\n')[1]?.split('\n      - name:')[0] ?? '';
+requireText(pagesReady, 'UPLOADED_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}', 'Pages readiness must verify the uploaded artifact ID');
+requireText(pagesReady, 'node tooling/ci/pages-promotion.mjs wait-for-upload', 'Pages must verify artifact visibility before deployment');
+requireText(pagesReady, 'timeout-minutes: 3', 'Pages readiness must have a bounded step timeout');
+if (!(sources.docs.indexOf('name: Upload Pages artifact from validated docs') <
+    sources.docs.indexOf('name: Wait for exact Pages artifact readiness') &&
+    sources.docs.indexOf('name: Wait for exact Pages artifact readiness') <
+    sources.docs.indexOf('name: Deploy validated documentation'))) {
+  throw new Error('Pages readiness must run between upload and deployment');
+}
+forbidText(pagesReady, 'continue-on-error', 'Pages readiness must fail closed');
+requireText(pagesDeploy, 'artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}', 'Pages deployment must consume the same attempt-specific artifact');
+requireText(sources.docs, 'ref: ${{ github.workflow_sha }}', 'Pages may load only trusted promotion tooling from the workflow revision');
+requireText(sources.docs, 'persist-credentials: false', 'Pages tooling checkout must not retain credentials');
+requireText(sources.docs, 'group: vyrnforge-docs-pages-deploy', 'Pages deployment must serialize across all source revisions');
+requireText(sources.docs, 'cancel-in-progress: false', 'Pages must not interrupt an active deployment');
+requireText(sources.docs, 'node tooling/ci/pages-promotion.mjs promote', 'Pages must re-resolve freshness after deployment admission');
+requireText(sources.pagesPromotion, 'comparison.merge_base_commit?.sha === sha', 'Pages must verify revision ancestry');
+requireText(sources.pagesPromotion, 'const attempt = page.run_attempt', 'Pages must resolve the actual latest producer attempt, not the overall rerun attempt');
+requireText(sources.targeted, 'Upload validated documentation for promotion (attempt-scoped)', 'Main docs must declare attempt-aware producer identity');
+requireText(sources.pagesPromotion, 'Missing expected validated docs artifact or unproven skip', 'missing artifacts must not silently fall back to older deployments');
 forbidText(sources.docs, 'pnpm install', 'Documentation Pages promotion must not reinstall the toolchain');
 forbidText(sources.docs, 'pnpm build:docs', 'Documentation Pages promotion must not rebuild validated docs');
 
-requireText(sources.retention, 'contents: write', 'Repository Retention needs repository contents write access to delete stale branch refs');
+const runHistory = sources.retention.split('\n  run-history:\n')[1]?.split('\n  stale-branches:\n')[0];
+const branchHistory = sources.retention.split('\n  stale-branches:\n')[1];
+if (!runHistory || !branchHistory) throw new Error('workflow contract: retention must have independent run-history and stale-branches jobs');
+
 requireText(sources.retention, 'pull_request_target:', 'Repository Retention must react to merged pull requests');
 requireText(sources.retention, 'schedule:', 'Repository Retention must have periodic cleanup');
 requireText(sources.retention, 'workflow_dispatch:', 'Repository Retention must support manual cleanup');
-requireText(sources.retention, 'actions: write', 'Repository Retention needs narrowly scoped Actions write access');
-requireText(sources.retention, 'pull-requests: read', 'Repository Retention needs pull-request read access to protect active branch heads and bases');
-requireText(sources.retention, 'github.event.repository.default_branch', 'Repository Retention must execute trusted default-branch code');
-requireText(sources.retention, 'tooling/ci/retention-cleanup.mjs', 'Repository Retention must use the maintained cleanup implementation');
+requireText(runHistory, 'actions: write', 'Run-history cleanup requires Actions write access');
+requireText(runHistory, 'contents: read', 'Run-history cleanup must only read repository contents');
+forbidText(runHistory, 'contents: write', 'Run-history cleanup must not mutate repository branches');
+requireText(runHistory, 'pull-requests: read', 'Run-history cleanup must read merged PR history');
+forbidText(runHistory, 'issues: read', 'Run-history cleanup must not need issue-index privileges');
+requireText(runHistory, 'RETENTION_SCOPE: runs', 'Run-history job must request only run cleanup');
+requireText(runHistory, 'github.event.repository.default_branch', 'Run-history cleanup must use trusted default-branch code');
+requireText(runHistory, 'tooling/ci/retention-cleanup.mjs', 'Run-history job must use the maintained executor');
+requireText(branchHistory, 'contents: write', 'Branch cleanup requires repository ref write access');
+requireText(branchHistory, 'pull-requests: read', 'Branch cleanup must protect active pull requests');
+requireText(branchHistory, 'issues: read', 'Branch cleanup must check real GitHub Issues');
+forbidText(branchHistory, 'actions: write', 'Branch cleanup must not mutate workflow-run history');
+requireText(branchHistory, 'RETENTION_SCOPE: branches', 'Branch job must request only branch cleanup');
+requireText(branchHistory, 'github.event.repository.default_branch', 'Branch cleanup must use trusted default-branch code');
+requireText(branchHistory, 'tooling/ci/retention-cleanup.mjs', 'Branch job must use the maintained executor');
+requireText(sources.retentionExecutor, "scope === 'runs'", 'Run-history API calls must be gated by scope');
+requireText(sources.retentionExecutor, "scope === 'branches'", 'Stale-branch API calls must be gated by scope');
+requireText(sources.retentionExecutor, 'sweepRunHistory(', 'Run-history cleanup must refresh through the bounded sweeper');
 forbidText(sources.retention, 'pnpm install', 'Repository Retention must not install the product dependency graph');
 
 process.stdout.write('workflow contracts: immutable action refs, reusable targeted/browser validation, scoped evidence, measured prerequisite reuse, pnpm security, private rebuild posture, Nx ownership, broad safety nets, artifact lineage, and mutation boundaries ok\n');

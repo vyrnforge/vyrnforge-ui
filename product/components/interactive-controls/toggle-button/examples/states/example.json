@@ -1,0 +1,14 @@
+{
+  "id": "toggle-button/states",
+  "title": "Pressed and disabled states",
+  "description": "Compare editable and read-only bookmarks with saved and unsaved states.",
+  "defaultFramework": "react",
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "tsx",
+      "source": "react.tsx"
+    }
+  },
+  "documentationSection": "Pressed and disabled states"
+}

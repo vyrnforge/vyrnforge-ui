@@ -1,1 +1,18 @@
-{"id":"app-shell/basic","title":"Basic application shell","description":"Compose header, side navigation, and main content.","defaultFramework":"react","frameworks":{"react":{"label":"React","language":"tsx","source":"react.tsx"}}}
+{
+  "id": "app-shell/basic",
+  "title": "Basic application shell",
+  "description": "Compose header, side navigation, and main content.",
+  "defaultFramework": "react",
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "tsx",
+      "source": "react.tsx"
+    },
+    "native-web": {
+      "label": "Native Web",
+      "language": "html",
+      "source": "native-web.html"
+    }
+  }
+}

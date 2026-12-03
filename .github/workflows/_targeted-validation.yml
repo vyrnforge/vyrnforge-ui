@@ -11,6 +11,11 @@ on:
         description: Base revision for changed-path analysis
         required: true
         type: string
+      force_broad:
+        description: Main has no trustworthy successful ancestor; run broad assurance
+        required: false
+        default: false
+        type: boolean
       head_sha:
         description: Exact revision being validated
         required: true
@@ -38,14 +43,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
+      plan_artifact_id: ${{ steps.upload-plan.outputs.artifact-id }}
+      tooling_test_files: ${{ steps.plan.outputs.tooling_test_files }}
+      tooling_lint_required: ${{ steps.plan.outputs.tooling_lint_required }}
+      standalone_docs_tooling_lint_required: ${{ steps.plan.outputs.standalone_docs_tooling_lint_required }}
+      config_formatting_required: ${{ steps.plan.outputs.config_formatting_required }}
+      compatibility_required: ${{ steps.plan.outputs.compatibility_required }}
       components_required: ${{ steps.plan.outputs.components_required }}
+      component_lint_only: ${{ steps.plan.outputs.component_lint_only }}
+      ssr_only_packages: ${{ steps.plan.outputs.ssr_only_packages }}
       package_artifacts_required: ${{ steps.plan.outputs.package_artifacts_required }}
       package_artifact_packages: ${{ steps.plan.outputs.package_artifact_packages }}
       browser_required: ${{ steps.plan.outputs.browser_required }}
       browser_ports: ${{ steps.plan.outputs.browser_ports }}
       browser_scopes: ${{ steps.plan.outputs.browser_scopes }}
       docs_required: ${{ steps.plan.outputs.docs_required }}
+      docs_browser_required: ${{ steps.plan.outputs.docs_browser_required }}
+      docs_browser_files: ${{ steps.plan.outputs.docs_browser_files }}
+      docs_deploy_required: ${{ steps.plan.outputs.docs_deploy_required }}
       release_required: ${{ steps.plan.outputs.release_required }}
+      repository_wide: ${{ steps.plan.outputs.repository_wide }}
+      composite_formatting_required: ${{ steps.plan.outputs.composite_formatting_required }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -54,31 +72,23 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
-      - name: Compare approved responsibility migration against baseline
-        env:
-          BASE_SHA: ${{ inputs.base_sha }}
-        run: |
-          # Evidence only for the AD-16 v2 -> v3 transition; no runtime alias.
-          if git cat-file -e "$BASE_SHA:product/components/complex-ui/README.md" 2>/dev/null && test -f product/components/application-structures/README.md; then
-            baseline="$RUNNER_TEMP/vf-ownership-baseline"
-            git worktree add --detach "$baseline" "$BASE_SHA"
-            trap 'git worktree remove --force "$baseline"' EXIT
-            node tooling/product/compare-ownership-baseline.mjs "$baseline" "$PWD"
-          else
-            echo "No AD-16 ownership transition in this revision comparison."
-          fi
       - name: Record semantic impact
         id: plan
         env:
           BASE_SHA: ${{ inputs.base_sha }}
           HEAD_SHA: ${{ inputs.head_sha }}
+          FORCE_BROAD: ${{ inputs.force_broad }}
         run: |
           mkdir -p test-results
-          node tooling/impact/plan.mjs --mode "${{ inputs.mode }}" --base "$BASE_SHA" --head "$HEAD_SHA" --output test-results/semantic-impact.json --github-output "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+          args=()
+          if [ "$FORCE_BROAD" = true ]; then args+=(--force-broad); fi
+          node tooling/impact/plan.mjs --mode "${{ inputs.mode }}" --base "$BASE_SHA" --head "$HEAD_SHA" "${args[@]}" --output test-results/semantic-impact.json --github-output "$GITHUB_OUTPUT"
+      - name: Upload the semantic impact plan
+        id: upload-plan
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
-          name: semantic-impact-${{ inputs.artifact_suffix }}
+          name: semantic-impact-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
           path: test-results/semantic-impact.json
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
@@ -92,16 +102,36 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: ./.github/actions/validation-dependencies
       - name: Verify configuration formatting
+        if: needs.plan.outputs.config_formatting_required == 'true'
         run: pnpm format:configs:check
+      - name: Verify affected composite-widget formatting
+        if: needs.plan.outputs.composite_formatting_required == 'true'
+        run: pnpm format:l5:check
       - name: Verify repository contracts without component behavior suites
-        run: pnpm verify:structure && pnpm verify:testing-structure && pnpm verify:boundaries && pnpm verify:architecture && pnpm verify:impact && pnpm verify:package-contracts && pnpm verify:compatibility && pnpm verify:workflows && pnpm verify:validation
+        run: pnpm verify:contracts
+      - name: Verify environment compatibility metadata
+        if: needs.plan.outputs.compatibility_required == 'true'
+        run: pnpm verify:compatibility
+      - name: Lint changed repository tooling
+        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.tooling_lint_required == 'true'
+        run: pnpm exec nx run repository-tooling:lint
+      - name: Lint documentation tooling when no Pages lane is selected
+        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.standalone_docs_tooling_lint_required == 'true'
+        run: pnpm exec eslint tooling/docs --max-warnings=0
+      - name: Run selected repository tooling evidence once
+        if: needs.plan.outputs.repository_wide != 'true'
+        env:
+          VF_TOOLING_TEST_FILES: ${{ needs.plan.outputs.tooling_test_files }}
+        run: |
+          if [ "$VF_TOOLING_TEST_FILES" = null ]; then
+            pnpm exec nx run repository-tooling:test
+          else
+            filters=$(jq -er 'if type == "array" and length > 0 then .[] | strings else error("invalid tooling test scope") end' <<< "$VF_TOOLING_TEST_FILES")
+            mapfile -t files <<< "$filters"
+            pnpm exec vitest run --project repository-tooling "${files[@]}"
+          fi
 
   components:
     name: components
@@ -113,19 +143,29 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Verify canonical L5 component source quality
-        run: pnpm format:l5:check && pnpm lint:l5
-      - name: Run Nx affected component and library validation, excluding Pages
+      - uses: ./.github/actions/validation-dependencies
+      - name: Run full non-Pages Nx validation for repository-wide impact
+        if: needs.plan.outputs.repository_wide == 'true'
+        run: pnpm exec nx run-many -t lint,typecheck,test,build --exclude=docs
+      - name: Lint affected browser-spec-only product evidence
+        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only == 'true'
         env:
           NX_BASE: ${{ inputs.base_sha }}
           NX_HEAD: ${{ inputs.head_sha }}
-        run: pnpm exec nx affected -t lint,typecheck,test,build --exclude=docs --base="$NX_BASE" --head="$NX_HEAD"
+        run: pnpm exec nx affected -t lint --exclude=docs,repository-tooling --base="$NX_BASE" --head="$NX_HEAD"
+      - name: Run explicit SSR consumer projects and product conformance
+        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.ssr_only_packages != 'null'
+        env:
+          VF_SSR_PACKAGES: ${{ needs.plan.outputs.ssr_only_packages }}
+        run: |
+          projects=$(jq -er 'if type == "array" and length > 0 and all(.[]; . == "react" or . == "angular" or . == "vue") then map("@vyrnforge/" + .) | join(",") else error("invalid SSR consumer scope") end' <<< "$VF_SSR_PACKAGES")
+          pnpm exec nx run-many -t lint,typecheck,test,build --projects="product-conformance,$projects" --skip-nx-cache
+      - name: Run Nx affected component and library validation, excluding Pages
+        if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only != 'true' && needs.plan.outputs.ssr_only_packages == 'null'
+        env:
+          NX_BASE: ${{ inputs.base_sha }}
+          NX_HEAD: ${{ inputs.head_sha }}
+        run: pnpm exec nx affected -t lint,typecheck,test,build --exclude=docs,repository-tooling --base="$NX_BASE" --head="$NX_HEAD"
 
   package-artifacts:
     name: package-artifacts
@@ -137,12 +177,7 @@ jobs:
       VF_PACKAGE_SCOPE: ${{ needs.plan.outputs.package_artifact_packages }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: ./.github/actions/validation-dependencies
       - name: Verify selected packed package closure
         run: |
           mkdir -p test-results
@@ -151,7 +186,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
-          name: package-validation-${{ inputs.artifact_suffix }}
+          name: package-validation-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
           path: test-results/package-validation.log
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
@@ -166,13 +201,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
-      - run: pnpm verify:release
+      - uses: ./.github/actions/validation-dependencies
+      - name: Verify current release intent (regression tests owned by tooling validation)
+        run: pnpm changeset:status
 
   pages:
     name: pages
@@ -182,32 +213,28 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Lint and test the Reference Pages application
-        run: pnpm exec nx run docs:lint && pnpm exec nx run docs:test
-      - run: pnpm build:docs
-      - name: Verify framework documentation source preflight
-        run: pnpm exec vitest run --project repository-tooling tooling/docs/framework-documentation.test.mjs
-      - name: Run documentation browser evidence
+      - uses: ./.github/actions/validation-dependencies
+      - name: Lint, test and build Reference Pages in one Nx task graph
+        run: pnpm exec nx run-many -t lint,test,build --projects=docs
+      - name: Run selected documentation browser evidence
+        if: needs.plan.outputs.docs_browser_required == 'true'
+        env:
+          VF_DOCS_BROWSER_FILES: ${{ needs.plan.outputs.docs_browser_files }}
         run: node apps/docs/run-browser.mjs chromium
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: always()
+        if: always() && needs.plan.outputs.docs_browser_required == 'true'
         with:
-          name: docs-browser-${{ inputs.artifact_suffix }}
+          name: docs-browser-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
           path: |
             test-results/docs-playwright-results
             test-results/docs-playwright-report
           if-no-files-found: warn
           retention-days: ${{ inputs.retention_days }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: inputs.upload_docs_artifact
+      - name: Upload validated documentation for promotion (attempt-scoped)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: inputs.upload_docs_artifact && needs.plan.outputs.docs_deploy_required == 'true'
         with:
-          name: vyrnforge-docs-next-${{ inputs.head_sha }}
+          name: vyrnforge-docs-next-${{ inputs.head_sha }}-attempt-${{ github.run_attempt }}
           path: dist/docs
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
@@ -233,15 +260,24 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Require the producer plan artifact ID
+        env:
+          PLAN_ARTIFACT_ID: ${{ needs.plan.outputs.plan_artifact_id }}
+        shell: bash
+        run: |
+          if ! [[ "$PLAN_ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo 'Missing or invalid producer plan artifact ID.' >&2
+            exit 1
+          fi
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: semantic-impact-${{ inputs.artifact_suffix }}
+          artifact-ids: ${{ needs.plan.outputs.plan_artifact_id }}
           path: test-results
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: needs.plan.outputs.browser_required == 'true'
         continue-on-error: true
         with:
-          pattern: validation-metrics-*-${{ inputs.artifact_suffix }}
+          pattern: validation-metrics-*-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
           path: test-results/validation-metrics
           merge-multiple: true
       - name: Summarize and require selected evidence
@@ -257,7 +293,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
-          name: validation-summary-${{ inputs.artifact_suffix }}
+          name: validation-summary-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
           path: test-results/validation-summary
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}

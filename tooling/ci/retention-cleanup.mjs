@@ -5,7 +5,9 @@ import {
   planMergedPullRequestRunDeletions,
   planRunDeletions
 } from './retention.mjs';
-import { planBranchDeletions, protectedBranchNames } from './branch-retention.mjs';
+import { sweepRunHistory } from './run-retention-batches.mjs';
+import { linkedIssueNumbersForBranch, planBranchDeletions, protectedBranchNames } from './branch-retention.mjs';
+import { mapLimited, requestWithBackoff } from './github-api.mjs';
 
 const policy = JSON.parse(await readFile('tooling/ci/retention-policy.json', 'utf8'));
 const branchPolicy = JSON.parse(await readFile('tooling/ci/branch-retention-policy.json', 'utf8'));
@@ -17,6 +19,10 @@ const eventPath = process.env.GITHUB_EVENT_PATH;
 const requestedPullRequest = String(process.env.RETENTION_PR_NUMBER || '').trim();
 const outputPath = process.env.RETENTION_REPORT || 'test-results/actions-retention.json';
 const apiBase = process.env.GITHUB_API_URL || 'https://api.github.com';
+const dryRun = String(process.env.RETENTION_DRY_RUN || '').toLowerCase() === 'true';
+const scope = process.env.RETENTION_SCOPE;
+if (scope !== 'runs' && scope !== 'branches') throw new Error('RETENTION_SCOPE must be runs or branches');
+const DAY_MS = 86_400_000;
 
 if (!repository || !token) throw new Error('GITHUB_REPOSITORY and GITHUB_TOKEN are required');
 
@@ -28,7 +34,7 @@ const headers = {
 };
 
 async function githubResponse(endpoint, { method = 'GET' } = {}) {
-  return fetch(`${apiBase}/repos/${repository}${endpoint}`, { method, headers });
+  return requestWithBackoff(`${apiBase}/repos/${repository}${endpoint}`, { method, headers });
 }
 
 async function githubJson(endpoint) {
@@ -37,16 +43,16 @@ async function githubJson(endpoint) {
   return response.json();
 }
 
-async function listPages(endpoint, key = null, maxPages = 20) {
+async function listPages(endpoint, key = null, maxPages = 50) {
   const values = [];
   for (let page = 1; page <= maxPages; page += 1) {
     const separator = endpoint.includes('?') ? '&' : '?';
     const data = await githubJson(`${endpoint}${separator}per_page=100&page=${page}`);
     const pageValues = key ? data[key] || [] : data;
     values.push(...pageValues);
-    if (pageValues.length < 100) break;
+    if (pageValues.length < 100) return values;
   }
-  return values;
+  throw new Error(`GitHub API pagination incomplete for ${endpoint}: exceeded ${maxPages} pages`);
 }
 
 async function listWorkflowRuns() { return listPages('/actions/runs', 'workflow_runs'); }
@@ -61,16 +67,24 @@ async function requestedMergedPullRequest() {
   return pullRequest;
 }
 
+let closedPullRequestsCache;
+async function listClosedPullRequests() {
+  if (!closedPullRequestsCache) {
+    closedPullRequestsCache = await listPages('/pulls?state=closed&sort=updated&direction=desc');
+  }
+  return closedPullRequestsCache;
+}
 async function listMergedPullRequests() {
   const merged = new Map();
   const payload = await readEventPayload();
   if ((eventName === 'pull_request' || eventName === 'pull_request_target') && payload.pull_request?.merged) merged.set(Number(payload.pull_request.number), payload.pull_request);
-  const pullRequests = await listPages('/pulls?state=closed&sort=updated&direction=desc');
+  const pullRequests = await listClosedPullRequests();
   for (const pullRequest of pullRequests) if (pullRequest.merged_at) merged.set(Number(pullRequest.number), pullRequest);
   return [...merged.values()];
 }
 
 async function deleteWorkflowRun(runId) {
+  if (dryRun) return { id: runId, status: 'would-delete' };
   const endpoint = `/actions/runs/${runId}`;
   const response = await githubResponse(endpoint, { method: 'DELETE' });
   if (response.status === 204) return { id: runId, status: 'deleted' };
@@ -81,8 +95,9 @@ async function deleteWorkflowRun(runId) {
 function combinedPlan(mergedPlan, agePlan) {
   const deletionCap = Number(policy.maxDeletionsPerRun || 0);
   const deletionsById = new Map();
-  for (const deletion of mergedPlan.deletions) deletionsById.set(deletion.id, deletion);
-  for (const deletion of agePlan.deletions) if (!deletionsById.has(deletion.id)) deletionsById.set(deletion.id, deletion);
+  // Enforce the six-day age limit before pruning more recent superseded PR runs.
+  for (const deletion of agePlan.deletions) deletionsById.set(deletion.id, deletion);
+  for (const deletion of mergedPlan.deletions) if (!deletionsById.has(deletion.id)) deletionsById.set(deletion.id, deletion);
   const candidates = [...deletionsById.values()];
   return { mergedHistory: mergedPlan, ageBased: agePlan, candidateCount: candidates.length, deletionCap, deletions: candidates.slice(0, deletionCap), deferredByCap: Math.max(0, candidates.length - deletionCap) };
 }
@@ -90,34 +105,37 @@ function combinedPlan(mergedPlan, agePlan) {
 function encodeRef(name) { return name.split('/').map(encodeURIComponent).join('/'); }
 async function listOpenPullRequests() { return listPages('/pulls?state=open'); }
 
-async function aheadByDefault(defaultBranch, branchName) {
-  const response = await githubResponse(`/compare/${encodeURIComponent(defaultBranch)}...${encodeURIComponent(branchName)}`);
-  if (!response.ok) return null;
-  const comparison = await response.json();
-  return Number.isInteger(comparison.ahead_by) ? comparison.ahead_by : null;
-}
-
-async function branchRecords(defaultBranch, mergedPullRequests) {
-  const mergedIntoDefault = new Set(
-    mergedPullRequests
-      .filter((pullRequest) => pullRequest?.base?.ref === defaultBranch && pullRequest?.head?.repo?.full_name === repository && pullRequest?.head?.ref)
-      .map((pullRequest) => pullRequest.head.ref)
-  );
+async function branchRecords(defaultBranch, closedPullRequests, openPullRequests, issueEntries) {
+  if (!issueEntries.some((item) => Number.isInteger(item.number) && !item.pull_request)) {
+    throw new Error('GitHub Issue index is empty or incomplete; refusing branch deletion');
+  }
+  const allPullRequests = [...closedPullRequests, ...openPullRequests];
+  const protectedNames = protectedBranchNames(openPullRequests, { defaultBranch, repository });
+  const protectedPrefixes = branchPolicy.protectedPrefixes || [];
+  const explicitNames = new Set(branchPolicy.protectedBranches || []);
   const branches = await listPages('/branches');
-  return Promise.all(branches.map(async (branch) => {
-    const [commit, ahead] = await Promise.all([
-      githubJson(`/commits/${branch.commit.sha}`),
-      aheadByDefault(defaultBranch, branch.name)
-    ]);
-    return {
+
+  return mapLimited(branches, 2, async (branch) => {
+    const metadata = {
       name: branch.name,
       sha: branch.commit.sha,
       protected: branch.protected === true,
-      commitDate: commit.commit?.committer?.date ?? commit.commit?.author?.date ?? null,
-      aheadByDefault: ahead,
-      mergedPullRequest: mergedIntoDefault.has(branch.name)
+      issueNumbers: linkedIssueNumbersForBranch(branch.name, issueEntries, allPullRequests, { repository }),
+      commitDate: null
     };
-  }));
+    if (metadata.protected || protectedNames.has(branch.name) || explicitNames.has(branch.name) ||
+        protectedPrefixes.some((prefix) => branch.name.startsWith(prefix)) || metadata.issueNumbers.length) {
+      return metadata;
+    }
+
+    const commit = await githubJson(`/commits/${branch.commit.sha}`);
+    metadata.commitDate = commit.commit?.committer?.date ?? commit.commit?.author?.date ?? null;
+    metadata.issueNumbers = linkedIssueNumbersForBranch(branch.name, issueEntries, allPullRequests, {
+      repository, commitMessage: commit.commit?.message || ''
+    });
+    await new Promise((resolve) => { setTimeout(resolve, 150); });
+    return metadata;
+  });
 }
 
 async function branchRef(name) {
@@ -128,6 +146,7 @@ async function branchRef(name) {
 }
 
 async function deleteBranch(name) {
+  if (dryRun) return { name, status: 'would-delete' };
   const response = await githubResponse(`/git/refs/heads/${encodeRef(name)}`, { method: 'DELETE' });
   if (response.status === 204) return { name, status: 'deleted' };
   if (response.status === 404) return { name, status: 'already-absent' };
@@ -137,21 +156,36 @@ async function deleteBranch(name) {
 async function cleanupStaleBranches() {
   const repositoryInfo = await githubJson('');
   const defaultBranch = repositoryInfo.default_branch;
-  const [openPullRequests, mergedPullRequests] = await Promise.all([listOpenPullRequests(), listMergedPullRequests()]);
-  const branches = await branchRecords(defaultBranch, mergedPullRequests);
+  const openPullRequests = await listOpenPullRequests();
+  const closedPullRequests = await listClosedPullRequests();
+  // GitHub's Issues endpoint includes PRs; the linker filters PR records out.
+  // Exhaust pagination; partial issue data must not be treated as "no issue".
+  const issueEntries = await listPages('/issues?state=all');
+  const branches = await branchRecords(defaultBranch, closedPullRequests, openPullRequests, issueEntries);
   const plan = planBranchDeletions(branches, openPullRequests, branchPolicy, { defaultBranch, repository });
   const results = [];
 
+  // Re-read Issues before mutation so new issue associations protect their heads.
+  const freshIssueEntries = plan.deletions.length ? await listPages('/issues?state=all') : issueEntries;
+  if (!freshIssueEntries.some((item) => Number.isInteger(item.number) && !item.pull_request)) {
+    throw new Error('Current GitHub Issue index is empty; refusing branch deletion');
+  }
   for (const candidate of plan.deletions) {
     const freshOpenPullRequests = await listOpenPullRequests();
     const protectedNames = protectedBranchNames(freshOpenPullRequests, { defaultBranch, repository });
     if (protectedNames.has(candidate.name)) { results.push({ name: candidate.name, status: 'skipped', reason: 'open-pr-created-during-run' }); continue; }
+
+    const issueNumbers = linkedIssueNumbersForBranch(
+      candidate.name, freshIssueEntries, [...closedPullRequests, ...freshOpenPullRequests], { repository }
+    );
+    if (issueNumbers.length) { results.push({ name: candidate.name, status: 'skipped', reason: 'new-issue-link', issueNumbers }); continue; }
 
     const ref = await branchRef(candidate.name);
     if (!ref) { results.push({ name: candidate.name, status: 'already-absent' }); continue; }
     if (ref.object?.sha !== candidate.sha) { results.push({ name: candidate.name, status: 'skipped', reason: 'branch-moved-during-run' }); continue; }
 
     results.push(await deleteBranch(candidate.name));
+    if (!dryRun) await new Promise((resolve) => { setTimeout(resolve, 400); });
   }
 
   return {
@@ -169,38 +203,53 @@ async function writeReport(report) {
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
 }
 
-const report = { generatedAt: new Date().toISOString(), repository, trigger: eventName, mode: null, policy, plan: null, results: [], branchCleanup: null };
+const report = {
+  generatedAt: new Date().toISOString(),
+  repository,
+  trigger: eventName,
+  scope,
+  dryRun,
+  mode: null,
+  policy: scope === 'runs' ? policy : branchPolicy,
+  results: [],
+  branchCleanup: null
+};
 
 try {
-  const runs = await listWorkflowRuns();
-  const requested = await requestedMergedPullRequest();
-  if (requested) {
-    report.mode = 'merged-pull-request';
-    report.pullRequest = { number: requested.number, headBranch: requested.head?.ref || null, mergedAt: requested.merged_at || null };
-    report.plan = planMergedPullRequestRunDeletions(runs, policy, requested, { currentRunId });
-  } else {
-    const mergedPullRequests = await listMergedPullRequests();
-    const mergedPlan = planMergedPullRequestHistoryDeletions(runs, policy, mergedPullRequests, { currentRunId });
-    if (eventName === 'schedule' || eventName === 'workflow_dispatch') {
-      report.mode = 'merged-history-and-age-based';
-      const agePlan = planRunDeletions(runs, policy, { currentRunId, protectedRunIds: mergedPlan.protectedRunIds });
-      report.plan = combinedPlan(mergedPlan, agePlan);
-    } else {
-      report.mode = 'merged-pull-request-history';
-      report.plan = mergedPlan;
+  if (scope === 'runs') {
+    const requested = await requestedMergedPullRequest();
+    const mergedPullRequests = requested ? [] : await listMergedPullRequests();
+    report.mode = requested ? 'merged-pull-request' : 'merged-history-and-age-based';
+
+    const plan = (runs) => {
+      if (requested) return planMergedPullRequestRunDeletions(runs, policy, requested, { currentRunId });
+      const mergedPlan = planMergedPullRequestHistoryDeletions(runs, policy, mergedPullRequests, { currentRunId });
+      const agePlan = planRunDeletions(runs, policy, { currentRunId });
+      return combinedPlan(mergedPlan, agePlan);
+    };
+
+    const sweep = await sweepRunHistory({
+      listRuns: listWorkflowRuns,
+      plan,
+      deleteRun: deleteWorkflowRun,
+      dryRun,
+      maxBatches: Number(policy.maxBatchesPerExecution),
+    });
+    Object.assign(report, sweep);
+    if (sweep.failedRuns > 0) throw new Error(`${sweep.failedRuns} workflow-run deletion(s) failed`);
+    if (sweep.incomplete) {
+      throw new Error(`Run-history cleanup incomplete: ${sweep.remainingAgeExpired} age-expired, ${sweep.remainingCandidates} total candidates remain after ${sweep.batches.length} bounded batch(es)`);
+    }
+  } else if (scope === 'branches') {
+    report.mode = 'stale-branches';
+    report.branchCleanup = await cleanupStaleBranches();
+    if (report.branchCleanup.failedBranches > 0) {
+      throw new Error(`${report.branchCleanup.failedBranches} branch deletion(s) failed`);
     }
   }
 
-  for (const deletion of report.plan.deletions) report.results.push(await deleteWorkflowRun(deletion.id));
-  if (eventName === 'schedule' || eventName === 'workflow_dispatch') report.branchCleanup = await cleanupStaleBranches();
-
   report.completedAt = new Date().toISOString();
-  report.deletedRuns = report.results.filter((result) => result.status === 'deleted').length;
-  report.alreadyAbsentRuns = report.results.filter((result) => result.status === 'already-absent').length;
-  report.failedRuns = report.results.filter((result) => result.status === 'failed').length;
   await writeReport(report);
-  if (report.failedRuns > 0) throw new Error(`${report.failedRuns} workflow-run deletion(s) failed`);
-  if (report.branchCleanup?.failedBranches > 0) throw new Error(`${report.branchCleanup.failedBranches} branch deletion(s) failed`);
 } catch (error) {
   report.completedAt = new Date().toISOString();
   report.error = error instanceof Error ? error.message : String(error);

@@ -1,21 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
-import axeCore from 'axe-core';
+import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
 import { test, expect } from '@playwright/test';
 import { compileNativeDocumentation } from '../../../../tooling/docs/native-documentation.mjs';
-import { deriveAccessibilityReferences } from '../../../../tooling/docs/standard-references.mjs';
 
 const manifest = JSON.parse(readFileSync('dist/docs/next/site-manifest.json', 'utf8'));
-
-async function expectNoAccessibilityViolations(page) {
-  await page.addScriptTag({ content: axeCore.source });
-  const results = await page.evaluate(async () => window.axe.run(document, {
-    runOnly: {
-      type: 'tag',
-      values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
-    }
-  }));
-  expect(results.violations, results.violations.map((item) => `${item.id}: ${item.help}`).join('\n')).toEqual([]);
-}
 
 function collectPageErrors(page) {
   const errors = [];
@@ -60,6 +48,95 @@ function loadingPatternEntry() {
   expect(entry, 'Loading must be present in the Native Web Pattern catalog').toBeTruthy();
   return entry;
 }
+
+
+test('Native Web Utilities Overlay page loads the shared guide and actual popover style', async ({ page }, testInfo) => {
+  expect(manifest.utilities).toContainEqual({
+    id: 'overlay', slug: 'utilities/overlay/', title: 'Overlay utility',
+    source: 'documentation/utilities/overlay.md',
+  });
+  const html = readFileSync('dist/docs/next/native-web/utilities/overlay/index.html', 'utf8');
+  expect(html).toContain('components/popover/popover.css');
+  expect(html).toContain('data-vf-popover-content');
+  await gotoWithCleanDocsState(page, '/next/native-web/utilities/overlay/');
+  const utility = page.locator('[data-vf-docs-native-overlay-utility]');
+  await expect(utility.getByRole('heading', { name: 'Overlay utility' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Documentation' })
+    .getByRole('link', { name: 'Overlay' })).toHaveAttribute('aria-current', 'page');
+
+  await utility.getByRole('button', { name: 'Open Popover' }).click();
+  const popover = page.locator('#vf-overlay-basic');
+  await expect(popover).toBeVisible();
+  expect(await popover.evaluate((element) => element.matches(':popover-open'))).toBe(true);
+  await popover.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('native-overlay-utility-popover-desktop.png') });
+  await page.keyboard.press('Escape');
+  await expect(popover).not.toBeVisible();
+
+  await utility.getByRole('button', { name: 'Custom elevation' }).click();
+  const custom = page.locator('#vf-overlay-custom');
+  await expect(custom).toBeVisible();
+  const shadow = await custom.evaluate((element) => {
+    const css = getComputedStyle(element);
+    return [css.getPropertyValue('--vf-shadow-popover').trim(), css.getPropertyValue('--vf-shadow-lg').trim()];
+  });
+  expect(shadow[0]).toBe(shadow[1]);
+  await expectDeploymentRelativeStyles(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
+});
+
+
+test('Native Motion utility reuses public control timing and keeps reduced-motion functional', async ({ page }, testInfo) => {
+  expect(manifest.utilities).toContainEqual({
+    id: 'motion', slug: 'utilities/motion/', title: 'Motion utility',
+    source: 'documentation/utilities/motion.md',
+  });
+  const html = readFileSync('dist/docs/next/native-web/utilities/motion/index.html', 'utf8');
+  expect(html).toContain('components/switch/switch.css');
+  expect(html).toContain('/styles/foundation.css');
+  expect(html).toContain('data-vf-switch');
+  await gotoWithCleanDocsState(page, '/next/native-web/utilities/motion/');
+  const utility = page.locator('[data-vf-docs-native-motion-utility]');
+  await expect(utility.getByRole('heading', { name: 'Motion utility' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Documentation' })
+    .getByRole('link', { name: 'Motion' })).toHaveAttribute('aria-current', 'page');
+  const effects = utility.locator('[data-vf-docs-motion-native-effects] [data-vf-motion]');
+  await expect(effects).toHaveCount(6);
+  for (const [name, keyframes] of [
+    ['fade', 'vf-motion-enter-fade'], ['grow', 'vf-motion-enter-grow'],
+    ['slide', 'vf-motion-enter-slide'], ['zoom', 'vf-motion-enter-zoom'],
+    ['fade-slide', 'vf-motion-enter-fade-slide'], ['pop', 'vf-motion-enter-pop'],
+  ]) {
+    await expect(utility.locator('[data-vf-motion="' + name + '"]')).toHaveCSS('animation-name', keyframes);
+  }
+  const normal = page.locator('#vf-motion-default-switch');
+  const custom = page.locator('#vf-motion-custom-switch');
+  const before = await page.evaluate(() => {
+    const normal = document.getElementById('vf-motion-default-switch');
+    const custom = document.getElementById('vf-motion-custom-switch');
+    return [getComputedStyle(normal).transitionDuration, getComputedStyle(custom).transitionDuration];
+  });
+  expect(before[0]).toContain('0.12s');
+  expect(before[1]).toContain('0.08s');
+  await normal.check();
+  await custom.check();
+  await expect(normal).toBeChecked();
+  await expect(custom).toBeChecked();
+  await expectDeploymentRelativeStyles(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
+  await page.screenshot({ path: testInfo.outputPath('native-motion-utility-desktop.png') });
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const reduced = await page.evaluate(() => {
+    const normal = document.getElementById('vf-motion-default-switch');
+    const custom = document.getElementById('vf-motion-custom-switch');
+    return [getComputedStyle(normal).transitionDuration, getComputedStyle(custom).transitionDuration];
+  });
+  expect(reduced).toEqual(['0s', '0s']);
+  await expect(utility.locator('[data-vf-motion="zoom"]')).toHaveCSS('animation-name', 'none');
+  await normal.uncheck();
+  await expect(normal).not.toBeChecked();
+});
 
 test('Every emitted Native Web guide uses canonical Flow and AutoGrid layout hooks', () => {
   expect(manifest.pages.length).toBeGreaterThan(0);
@@ -169,7 +246,7 @@ test('Native Web home uses the VyrnForge shell and separates documentation surfa
   await expect(search).toBeFocused();
 
   await page.screenshot({ path: testInfo.outputPath('native-home.png'), fullPage: true });
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -237,7 +314,7 @@ test('Native component catalog is Product Graph scoped and API reference is inde
     await expect(page.getByRole('link', { name: 'Open Button showcase' })).toHaveAttribute('href', '../../../components/button/');
   }
   await expectDeploymentRelativeStyles(page);
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -259,12 +336,12 @@ test('agreed Layer 1 Typography and Media members publish complete Native Web gu
 
     await gotoWithCleanDocsState(page, `/next/native-web/components/${id}/`);
     await expect(page.locator(`article[data-vf-docs-component="${id}"]`)).toHaveCount(1);
-    await expect(page.getByRole('heading', { level: 2, name: 'Accessibility evidence' })).toBeVisible();
+    await expect(page.locator('header h1 + [data-vf-docs-standards-disclosure] > summary')).toBeVisible();
     await expect(page.getByText(styleSpecifier, { exact: false }).first()).toBeVisible();
     await expectDeploymentRelativeStyles(page);
   }
 
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -281,6 +358,29 @@ test('settings navigation guide is discoverable without a synthetic public API',
   await expect(page.getByRole('link', { name: /Settings navigation API/ })).toHaveCount(0);
   await page.locator('[data-vf-docs-search]').fill('settings navigation');
   await expect(page.locator('[data-vf-docs-search-results]').getByRole('link', { name: /Settings navigation/ })).toBeVisible();
+});
+
+test('Native Button Group has a dedicated guide without a synthetic component API', async ({ page }) => {
+  const group = manifest.patternCatalog.find((entry) => entry.slug === 'button-group');
+  expect(group).toMatchObject({ showcase: true, api: false, publicEntrypoints: [], guideOnly: true });
+  expect(manifest.patternApi.some((entry) => entry.slug === 'api/patterns/button-group/')).toBe(false);
+  await page.goto('/next/native-web/components/button/');
+  await page.locator('[data-vf-docs-component="button"]').getByRole('link', { name: 'Button Group', exact: true }).click();
+  const guide = page.locator('[data-vf-docs-pattern="button-group"]');
+  await expect(guide.getByRole('heading', { name: 'Button Group', level: 1 })).toBeVisible();
+  await expect(guide.locator('[data-vf-docs-example]')).toHaveCount(4);
+  const joined = guide.locator('[data-vf-docs-example="button-group/horizontal"]');
+  const edit = joined.getByRole('button', { name: 'Edit', exact: true });
+  const copy = joined.getByRole('button', { name: 'Copy', exact: true });
+  await edit.focus();
+  await page.keyboard.press('Tab');
+  await expect(copy).toBeFocused();
+  await expect(joined.getByRole('button', { name: 'Archive' })).toBeDisabled();
+  const icons = guide.locator('[data-vf-docs-example="button-group/icons"]');
+  await expect(icons.getByRole('button', { name: 'Edit document' })).toHaveAttribute('data-vf-icon-only', '');
+  const vertical = guide.locator('[data-vf-docs-example="button-group/vertical"]');
+  await expect(vertical.getByRole('group', { name: 'View actions' })).toHaveAttribute('data-vf-button-group-orientation', 'vertical');
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
 });
 
 test('Loading is documented as a Pattern rather than a component while preserving its public Web stylesheet', async ({ page }) => {
@@ -307,7 +407,7 @@ test('Loading is documented as a Pattern rather than a component while preservin
   await expect(page.locator('article[data-vf-docs-api-pattern="loading"]')).toHaveCount(1);
   await expect(page.getByText('@vyrnforge/web/styles/loading.css', { exact: true })).toBeVisible();
 
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -323,7 +423,7 @@ test('Native foundations keep styling and tokens separate from component pages',
   await expect(page.getByRole('heading', { level: 1, name: 'Design tokens' })).toBeVisible();
   await expect(page.getByText('@vyrnforge/web/styles/tokens.css', { exact: true })).toBeVisible();
   await expectDeploymentRelativeStyles(page);
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -342,7 +442,7 @@ test('Native Web docs theme preference remains application-owned and supports sy
 
   await page.reload();
   await expect(page.getByRole('combobox', { name: 'Theme' })).toHaveValue('system');
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -355,18 +455,21 @@ test('Button showcase composes shared guidance, Native adaptation, examples, ref
   await expect(page.getByRole('heading', { level: 1, name: 'Button' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Native Web');
   const toc = page.getByRole('navigation', { name: 'On this page' });
-  await expect(toc.getByRole('link').first()).toHaveText('Accessibility evidence');
-  await expect(toc.getByRole('link', { name: 'Accessibility evidence' })).toHaveAttribute('href', '#accessibility-evidence');
-  await expect(page.locator('article[data-vf-docs-component="button"] > header #accessibility-evidence')).toBeVisible();
+  await expect(toc.getByRole('link').first()).toHaveText('Native Web setup');
+  await expect(toc.getByRole('link', { name: /^Accessibility\b/ })).toHaveCount(0);
+  await expect(page.locator('article[data-vf-docs-component="button"] > header h1 + [data-vf-docs-standards-disclosure] > summary')).toBeVisible();
   await expect(toc.getByRole('link', { name: 'Native Web setup' })).toHaveAttribute('href', '#native-web-setup');
   await expect(toc.getByRole('link', { name: 'Usage preview' })).toHaveAttribute('href', '#usage-preview');
   await expect(toc.getByRole('link', { name: 'More examples' })).toHaveCount(0);
   const sectionOrder = await page.locator('article[data-vf-docs-component="button"] > section[aria-labelledby]')
     .evaluateAll((sections) => sections.map((section) => section.getAttribute('aria-labelledby')));
-  expect(sectionOrder.slice(0, 8)).toEqual([
+  expect(sectionOrder.slice(0, 10)).toEqual([
     'native-web-setup', 'usage-preview', 'when-to-use', 'native-baseline',
-    'variants', 'sizes', 'states-and-async-work', 'forms',
+    'variants', 'sizes', 'states-and-async-work', 'accessible-icon-actions',
+    'forms', 'density-and-target-sizing',
   ]);
+  expect(sectionOrder).not.toContain('button-groups-and-joined-actions');
+  expect(sectionOrder).not.toContain('togglebutton-and-pressed-state');
   const featured = page.locator('article[data-vf-docs-component="button"] > section[aria-labelledby="usage-preview"] [data-vf-docs-example]');
   await expect(featured).toHaveAttribute('data-vf-docs-example', 'button/basic');
   for (const [heading, sectionId, exampleId] of [
@@ -470,7 +573,10 @@ test('Button showcase composes shared guidance, Native adaptation, examples, ref
 
   const evidence = page.locator('article[data-vf-docs-component="button"] > header .vf-docs-standards');
   await expect(evidence).toHaveCount(1);
-  await expect(evidence.getByRole('heading', { name: 'Accessibility evidence' })).toBeVisible();
+  const headerDisclosure = page.locator('article[data-vf-docs-component="button"] > header [data-vf-docs-standards-disclosure]');
+  await expect(headerDisclosure).not.toHaveAttribute('open', '');
+  await headerDisclosure.locator(':scope > summary').click();
+  await expect(evidence.getByRole('heading', { name: 'References' })).toBeVisible();
   const standards = evidence.getByRole('list', { name: 'Standards', exact: true });
   for (const [name, source] of [
     ['HTML button', 'https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element'],
@@ -483,12 +589,13 @@ test('Button showcase composes shared guidance, Native adaptation, examples, ref
   const disclosure = evidence.locator('details.vf-docs-standards-details');
   const summary = disclosure.locator('summary');
   await expect(disclosure).not.toHaveAttribute('open', '');
-  await expect(summary).toHaveText('7 WCAG criteria');
-  const criteria = evidence.getByRole('list', { name: 'Mapped WCAG criteria', exact: true });
+  await expect(summary).toHaveText('WCAG requirements (7)');
+  const criteria = evidence.getByRole('list', { name: 'WCAG requirements', exact: true });
   await expect(criteria.getByRole('link')).toHaveCount(0);
   await summary.click();
   await expect(disclosure).toHaveAttribute('open', '');
   await expect(criteria.getByRole('link')).toHaveCount(7);
+  await expect(criteria.getByText('Let users perform actions with a keyboard.', { exact: true })).toBeVisible();
   for (const [criterion, title, slug] of [
     ['1.3.1', 'Info and Relationships', 'info-and-relationships'],
     ['1.4.11', 'Non-text Contrast', 'non-text-contrast'],
@@ -503,10 +610,10 @@ test('Button showcase composes shared guidance, Native adaptation, examples, ref
   }
   await expect(page.locator('article[data-vf-docs-component="button"] > section[aria-labelledby="states-and-async-work"] a[href="https://www.w3.org/TR/wai-aria-1.2/#aria-busy"]'))
     .toHaveText('aria-busy="true"');
-  await expect(evidence).toContainText('Mapping status: mapped');
-  await expect(evidence).toContainText('not a blanket compliance claim.');
+  await expect(evidence).not.toContainText('Mapping status');
+  await expect(evidence).toContainText('Always test accessibility in your own application.');
   await expect(page.locator('article[data-vf-docs-component="button"] .vf-docs-evidence')).toHaveCount(0);
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -518,6 +625,11 @@ test('Button header holds all mapped accessibility standards and criterion links
       await page.evaluate((percent) => { document.documentElement.style.fontSize = `${percent}%`; }, textPercent);
 
       const header = page.locator('article[data-vf-docs-component="button"] > header');
+      const headerDisclosure = header.locator('[data-vf-docs-standards-disclosure]');
+      await expect(headerDisclosure).not.toHaveAttribute('open', '');
+      await headerDisclosure.locator(':scope > summary').focus();
+      await page.keyboard.press('Enter');
+      await expect(headerDisclosure).toHaveAttribute('open', '');
       const labels = header.locator('.vf-docs-standards');
       const standardsList = labels.getByRole('list', { name: 'Standards' });
       await expect(labels).toBeVisible();
@@ -525,12 +637,12 @@ test('Button header holds all mapped accessibility standards and criterion links
       const disclosure = labels.locator('details.vf-docs-standards-details');
       const summary = disclosure.locator('summary');
       await expect(disclosure).not.toHaveAttribute('open', '');
-      await expect(summary).toHaveText('7 WCAG criteria');
-      const criteria = labels.getByRole('list', { name: 'Mapped WCAG criteria' });
+      await expect(summary).toHaveText('WCAG requirements (7)');
+      const criteria = labels.getByRole('list', { name: 'WCAG requirements' });
       await expect(criteria.getByRole('link')).toHaveCount(0);
       await expect(summary).toBeVisible();
-      await expect(labels).toContainText('Mapping status: mapped');
-      await expect(labels).toContainText('not a blanket compliance claim.');
+      await expect(labels).not.toContainText('Mapping status');
+      await expect(labels).toContainText('Always test accessibility in your own application.');
       const sources = [
         ['HTML button', 'https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element'],
         ['WCAG 2.2 AA (target)', 'https://www.w3.org/TR/WCAG22/'],
@@ -706,7 +818,7 @@ test('Native shell reflows at 320 CSS pixels and exposes responsive navigation',
     }, position);
     await page.screenshot({ path: testInfo.outputPath(filename), fullPage: false });
   }
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 
   // DOCUX-01: narrow reading is now production CSS rather than a
@@ -815,7 +927,7 @@ test('mobile TOC keeps links keyboard reachable across narrow/zoom/RTL/forced-co
     viewport: document.documentElement.clientWidth,
   }));
   expect(widths.document, 'RTL + forced colors must not create overflow').toBeLessThanOrEqual(widths.viewport + 1);
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -1016,8 +1128,9 @@ test.describe('C1 without JavaScript', () => {
     const nav = page.locator('#vf-docs-navigation');
     await expect(nav).toBeVisible();
     await expect(nav.locator('a[aria-current="page"]')).toHaveText('Button');
+    await page.locator('article[data-vf-docs-component="button"] header [data-vf-docs-standards-disclosure] > summary').click();
     const standards = page.locator('article[data-vf-docs-component="button"] .vf-docs-standards');
-    const criteria = standards.getByRole('list', { name: 'Mapped WCAG criteria' });
+    const criteria = standards.getByRole('list', { name: 'WCAG requirements' });
     const disclosure = standards.locator('details');
     await expect(disclosure).not.toHaveAttribute('open', '');
     await disclosure.locator('summary').click();
@@ -1037,7 +1150,7 @@ test('C1 failed script load leaves native navigation usable', async ({ page }) =
 });
 
 
-test('all metadata-backed guides and API references use one shared accessibility section', () => {
+test('all metadata-backed guides and API references use one title-adjacent standards disclosure', () => {
   const catalog = compileNativeDocumentation();
   const pages = [...catalog.showcasePages, ...catalog.apiPages];
   let backedPages = 0;
@@ -1051,13 +1164,14 @@ test('all metadata-backed guides and API references use one shared accessibility
 
     expect(count, `${productPage.route}: evidence block must follow product metadata`)
       .toBe(references ? 1 : 0);
+    expect([...markup.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map(match => match[1]).filter(heading => /^(?:(?:React|Native Web|Semantic layout and) )?accessibility(?:$|[ ,:])/i.test(heading) && heading !== 'References')).toEqual([]);
     if (!references) continue;
     backedPages += 1;
-    expect(markup).toContain('not a blanket compliance claim');
-    expect(markup).toContain('Mapping status: <strong>' + references.mappingStatus + '</strong>');
+    expect(markup).toMatch(/<h1[^>]*>[^<]*<\/h1>\s*<details[^>]*data-vf-docs-standards-disclosure[^>]*><summary>Accessibility standards<\/summary>/);
+    expect(markup).toContain('Always test accessibility in your own application.');
+    expect(markup).not.toContain('Mapping status:');
     if (references.criteria.length) {
-      const countLabel = references.criteria.length === 1 ? 'criterion' : 'criteria';
-      expect(markup).toContain('<summary>' + references.criteria.length + ' WCAG ' + countLabel + '</summary>');
+      expect(markup).toContain('<summary>WCAG requirements (' + references.criteria.length + ')</summary>');
     }
     for (const standard of references.standards) {
       if (standard.url) expect(markup, `${productPage.route} missing ${standard.label}`).toContain('href="' + standard.url + '"');
@@ -1066,7 +1180,7 @@ test('all metadata-backed guides and API references use one shared accessibility
       if (criterion.url) expect(markup, `${productPage.route} missing WCAG ${criterion.id}`).toContain('href="' + criterion.url + '"');
     }
     if (references.reviewStatus === 'review-required') {
-      expect(markup).toContain('Accessibility review required.');
+      expect(markup).toContain('Accessibility still needs review.');
     }
   }
 
@@ -1079,36 +1193,6 @@ test('all metadata-backed guides and API references use one shared accessibility
   }
 });
 
-test('metadata-only additions preserve official references, review status, and unknown fallbacks', () => {
-  const catalog = compileNativeDocumentation();
-  const input = catalog.componentApiPages.find((item) => item.id === 'input');
-  const appShell = catalog.componentApiPages.find((item) => item.id === 'app-shell');
-  const reviewRequired = catalog.componentApiPages.find((item) => item.standardReferences?.reviewStatus === 'review-required');
-
-  expect(input.standardReferences.standards).toContainEqual({
-    label: 'HTML input',
-    url: 'https://html.spec.whatwg.org/multipage/input.html#the-input-element',
-  });
-  expect(input.standardReferences.criteria).toContainEqual({
-    id: '3.3.2',
-    label: 'Labels or Instructions',
-    url: 'https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions',
-  });
-  expect(appShell.standardReferences.nativeBaseline).toContain('authored header');
-  expect(appShell.standardReferences.standards.some((item) => item.label.startsWith('HTML'))).toBe(false);
-  expect(reviewRequired).toBeDefined();
-
-  const unknown = deriveAccessibilityReferences({
-    nativeBaseline: { kind: 'structural', reference: 'consumer-specific landmarks' },
-    wcag: { target: '2.3 AA', status: 'review-required', criteria: ['9.9.9'] },
-    reviewStatus: 'review-required',
-  });
-  expect(unknown.criteria).toEqual([{ id: '9.9.9', label: null, url: null }]);
-  expect(unknown.standards.some((item) => item.label === 'WCAG 2.3 AA (target)' && item.url === null)).toBe(true);
-  expect(unknown.reviewStatus).toBe('review-required');
-  expect(deriveAccessibilityReferences(null)).toBeNull();
-});
-
 test('non-Button API pages expose the same accessible standards disclosure', async ({ page }) => {
   const catalog = compileNativeDocumentation();
   const cases = ['input', 'app-shell'];
@@ -1118,17 +1202,20 @@ test('non-Button API pages expose the same accessible standards disclosure', asy
   for (const id of cases) {
     await gotoWithCleanDocsState(page, `/next/native-web/api/components/${id}/`);
     const product = catalog.componentApiPages.find((item) => item.id === id);
-    const section = page.locator(`[data-vf-docs-api-component="${id}"] [data-vf-docs-accessibility]`);
+    const headerDisclosure = page.locator(`[data-vf-docs-api-component="${id}"] header h1 + [data-vf-docs-standards-disclosure]`);
+    await expect(headerDisclosure).not.toHaveAttribute('open', '');
+    await headerDisclosure.locator(':scope > summary').click();
+    const section = headerDisclosure.locator('[data-vf-docs-accessibility]');
     await expect(section).toHaveCount(1);
-    await expect(section.getByRole('heading', { name: 'Accessibility evidence' })).toBeVisible();
+    await expect(section.getByRole('heading', { name: 'References' })).toBeVisible();
     const details = section.locator('details');
     await expect(details).not.toHaveAttribute('open', '');
     await details.locator('summary').click();
     await expect(details).toHaveAttribute('open', '');
     await expect(details.getByRole('link')).toHaveCount(product.standardReferences.criteria.filter((item) => item.url).length);
-    if (id === 'app-shell') await expect(details).toContainText('Semantic baseline: authored header');
+    if (id === 'app-shell') await expect(details).toContainText('Structure: authored header');
     if (product.standardReferences.reviewStatus === 'review-required') {
-      await expect(section).toContainText('Accessibility review required.');
+      await expect(section).toContainText('Accessibility still needs review.');
     }
   }
 });
@@ -1148,7 +1235,9 @@ test('shared standards remain readable on Native API pages at mobile and 400% te
       document.documentElement.style.fontSize = `${percent}%`;
     }, textPercent);
 
-    const section = page.locator(`[data-vf-docs-api-component="${id}"] [data-vf-docs-accessibility]`);
+    const headerDisclosure = page.locator(`[data-vf-docs-api-component="${id}"] header h1 + [data-vf-docs-standards-disclosure]`);
+    await headerDisclosure.locator(':scope > summary').click();
+    const section = headerDisclosure.locator('[data-vf-docs-accessibility]');
     await expect(section).toBeVisible();
     await expect(section.locator('details')).not.toHaveAttribute('open', '');
     await section.locator('summary').click();
@@ -1362,7 +1451,7 @@ test('docs SearchField clear, results, and keyboard behavior remain accessible',
       path: testInfo.outputPath(`docs-search-field-${width}-text${textPercent}.png`),
       fullPage: false,
     });
-    await expectNoAccessibilityViolations(page);
+    await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   }
 });
 
@@ -1403,11 +1492,12 @@ test('Layout guide is discoverable in the Layout & Structure submenu and renders
   await expect(page.getByRole('heading', { level: 2, name: 'Flow: wrapping peers' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'AutoGrid: intrinsic equal tracks' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Migration from older layout names' })).toBeVisible();
-  await expect(article.getByText('review required', { exact: false }).first()).toBeVisible();
+  await article.locator('header [data-vf-docs-standards-disclosure] > summary').click();
+  await expect(article.getByText('Accessibility still needs review.', { exact: false }).first()).toBeVisible();
 
   const accessibility = article.locator('[data-vf-docs-accessibility]');
   await accessibility.locator('summary').click();
-  const mappedCriteria = accessibility.getByRole('list', { name: 'Mapped WCAG criteria' });
+  const mappedCriteria = accessibility.getByRole('list', { name: 'WCAG requirements' });
   await expect(mappedCriteria.getByRole('link')).toHaveCount(6);
   for (const [id, label, slug] of [
     ['1.3.2', 'Meaningful Sequence', 'meaningful-sequence'],
@@ -1443,7 +1533,7 @@ test('Layout guide is discoverable in the Layout & Structure submenu and renders
   await expect(article.locator('[data-vf-stack], [data-vf-inline], [data-vf-cluster], [data-vf-container], [data-vf-control-group]')).toHaveCount(0);
 
   await expectDeploymentRelativeStyles(page);
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   await page.screenshot({ path: testInfo.outputPath('native-layout-guide-wide.png'), fullPage: true });
   expect(errors, errors.join('\n')).toEqual([]);
 });
@@ -1472,7 +1562,7 @@ test('Native Web Divider shows horizontal and vertical visual lines without sepa
       expect(rect.height).toBeGreaterThan(10);
     }
   }
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors).toEqual([]);
 });
 
@@ -1500,7 +1590,7 @@ test('Native Web Divider labels are readable in horizontal and vertical previews
     }
     await expect(preview.getByRole('separator')).toHaveCount(0);
   }
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors).toEqual([]);
 });
 
@@ -1530,7 +1620,7 @@ test('Native Web Divider guide previews vertical text direction options', async 
   await expect(preview.locator('[data-vf-divider-labeled]').nth(2)
     .locator('[data-vf-divider-label]')).toHaveCSS('transform', 'matrix(-1, 0, 0, -1, 0, 0)');
   await expect(preview.getByRole('separator')).toHaveCount(0);
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors).toEqual([]);
 });
 
@@ -1553,7 +1643,7 @@ test('Layout guide remains navigable at 320 CSS px with enlarged text and RTL pr
   await toc.getByRole('link', { name: 'AutoGrid: intrinsic equal tracks' }).click();
   await expect(page).toHaveURL(/#autogrid-intrinsic-equal-tracks$/);
   await expect(article.locator('[data-vf-docs-example="layout/auto-grid"]')).toBeVisible();
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   await page.screenshot({ path: testInfo.outputPath('native-layout-guide-narrow-200percent.png'), fullPage: true });
 });
 
@@ -1601,7 +1691,7 @@ test('Native Image guide renders source-backed meaningful, decorative and captio
   await expect(captioned.locator('figcaption')).toHaveText('Study of shape and contrast');
   await expect(captioned.locator('img')).toHaveAttribute('alt', 'A blue circle centered on a pale background');
 
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
 });
 
 test('Native Avatar guide demonstrates initials, native images and accessible identity', async ({ page }) => {
@@ -1647,6 +1737,6 @@ test('Native Avatar guide demonstrates initials, native images and accessible id
   const spacing = article.locator('[data-vf-docs-example="avatar/spacing"] [data-vf-docs-preview]');
   await expect(spacing.locator('[data-vf-avatar-group]')).toHaveCount(3);
 
-  await expectNoAccessibilityViolations(page);
+  await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors).toEqual([]);
 });

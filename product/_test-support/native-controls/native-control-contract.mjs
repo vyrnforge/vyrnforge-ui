@@ -11,6 +11,9 @@ export function validateNativeControlContract(contract, componentId, file = `nat
   if (contract.assertBrowser !== undefined && typeof contract.assertBrowser !== 'function') {
     throw new Error(`${file} assertBrowser must be a function when provided`);
   }
+  if (contract.assertFocusPaint !== undefined && typeof contract.assertFocusPaint !== 'function') {
+    throw new Error(`${file} assertFocusPaint must be a function when provided`);
+  }
   if (contract.reducedMotion !== undefined && typeof contract.reducedMotion !== 'boolean') {
     throw new Error(`${file} reducedMotion must be a boolean when provided`);
   }

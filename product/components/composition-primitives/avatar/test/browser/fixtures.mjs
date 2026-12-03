@@ -40,9 +40,9 @@ export async function avatarReactStory({ client = false } = {}) {
     const [src, setSrc] = useState(photo);
     return h('section', { 'aria-label': 'Avatar source changes' },
       h(Avatar, { id: 'source-change', name: 'Alex Chen', src, initials: 'AC' }),
-      h('button', { id: 'break-source', type: 'button',
+      h('button', { id: 'break-source', type: 'button', style: { backgroundColor: 'var(--vf-color-surface)', color: 'var(--vf-color-text)', border: '1px solid var(--vf-color-border-required)' },
         onClick: () => setSrc('/__vyrnforge_missing_avatar.webp') }, 'Break image'),
-      h('button', { id: 'restore-source', type: 'button',
+      h('button', { id: 'restore-source', type: 'button', style: { backgroundColor: 'var(--vf-color-surface)', color: 'var(--vf-color-text)', border: '1px solid var(--vf-color-border-required)' },
         onClick: () => setSrc(photo) }, 'Restore image'));
   }
 
@@ -57,7 +57,7 @@ export async function avatarReactStory({ client = false } = {}) {
       h(Avatar, { name: 'Alex Chen' }),
       h(Avatar, { name: 'Maria García', initials: 'MG' }),
       h(Avatar, { name: 'Grace Hopper' })),
-      h('button', { id: 'increase-group-limit', type: 'button',
+      h('button', { id: 'increase-group-limit', type: 'button', style: { backgroundColor: 'var(--vf-color-surface)', color: 'var(--vf-color-text)', border: '1px solid var(--vf-color-border-required)' },
         onClick: () => setLimit(3) }, 'Show another member'));
   }
 

@@ -18,6 +18,7 @@ import { PropType } from 'vue';
 import { PublicProps } from 'vue';
 import { RendererElement } from 'vue';
 import { RendererNode } from 'vue';
+import type { SliderTooltipOptions } from '@vyrnforge/web/slider';
 import { TextVariant } from '@vyrnforge/web/text';
 import { VNode } from 'vue';
 
@@ -209,6 +210,10 @@ loading: {
 type: BooleanConstructor;
 default: boolean;
 };
+iconOnly: {
+type: BooleanConstructor;
+default: boolean;
+};
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -224,10 +229,15 @@ loading: {
 type: BooleanConstructor;
 default: boolean;
 };
+iconOnly: {
+type: BooleanConstructor;
+default: boolean;
+};
 }>> & Readonly<{}>, {
 variant: ButtonVariant;
 size: ButtonSize;
 loading: boolean;
+iconOnly: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
@@ -301,6 +311,10 @@ indeterminate: {
 type: BooleanConstructor;
 default: boolean;
 };
+size: {
+type: PropType<"sm" | "md" | "lg">;
+default: string;
+};
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -308,7 +322,12 @@ indeterminate: {
 type: BooleanConstructor;
 default: boolean;
 };
+size: {
+type: PropType<"sm" | "md" | "lg">;
+default: string;
+};
 }>> & Readonly<{}>, {
+size: "sm" | "md" | "lg";
 indeterminate: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
@@ -701,6 +720,74 @@ export interface DrawerRootProps extends DialogRootProps {
 export const DrawerTitle: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+
+// @public
+export const Fab: DefineComponent<ExtractPropTypes<    {
+variant: {
+type: PropType<"primary" | "secondary">;
+default: string;
+};
+size: {
+type: PropType<ButtonSize>;
+default: string;
+};
+loading: {
+type: BooleanConstructor;
+default: boolean;
+};
+extended: {
+type: BooleanConstructor;
+default: boolean;
+};
+shape: {
+type: PropType<FabShape>;
+default: string;
+};
+tone: {
+type: PropType<FabTone>;
+default: string;
+};
+}>, () => VNode<RendererNode, RendererElement, {
+[key: string]: any;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+variant: {
+type: PropType<"primary" | "secondary">;
+default: string;
+};
+size: {
+type: PropType<ButtonSize>;
+default: string;
+};
+loading: {
+type: BooleanConstructor;
+default: boolean;
+};
+extended: {
+type: BooleanConstructor;
+default: boolean;
+};
+shape: {
+type: PropType<FabShape>;
+default: string;
+};
+tone: {
+type: PropType<FabTone>;
+default: string;
+};
+}>> & Readonly<{}>, {
+variant: "primary" | "secondary";
+size: ButtonSize;
+loading: boolean;
+extended: boolean;
+shape: FabShape;
+tone: FabTone;
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+
+// @public (undocumented)
+export type FabShape = 'rounded' | 'round' | 'square';
+
+// @public (undocumented)
+export type FabTone = 'accent' | 'neutral' | 'success' | 'danger' | 'warning' | 'info';
 
 // @public (undocumented)
 export const FileInput: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
@@ -1211,8 +1298,8 @@ readOnly: BooleanConstructor;
 }>, {
 value: number | null;
 disabled: boolean;
-defaultValue: number | null;
 readOnly: boolean;
+defaultValue: number | null;
 step: number | "any";
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
@@ -1481,9 +1568,21 @@ export const PreviewCardTrigger: DefineComponent<    {}, () => VNode<RendererNod
 }>[], {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
-export const Radio: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
+export const Radio: DefineComponent<ExtractPropTypes<    {
+size: {
+type: PropType<"sm" | "md" | "lg">;
+default: string;
+};
+}>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+size: {
+type: PropType<"sm" | "md" | "lg">;
+default: string;
+};
+}>> & Readonly<{}>, {
+size: "sm" | "md" | "lg";
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
 export const RangeSliderRoot: DefineComponent<ExtractPropTypes<    {
@@ -1554,6 +1653,79 @@ defaultValue: readonly [number, number];
 max: number;
 min: number;
 step: number;
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+
+// @public
+export const Rating: DefineComponent<ExtractPropTypes<    {
+value: NumberConstructor;
+defaultValue: {
+type: NumberConstructor;
+default: number;
+};
+name: StringConstructor;
+max: {
+type: NumberConstructor;
+default: number;
+};
+precision: {
+type: PropType<1 | 0.5>;
+default: number;
+};
+size: {
+type: PropType<IconSize>;
+default: string;
+};
+icon: {
+type: PropType<IconDefinition>;
+default: () => IconDefinition;
+};
+readOnly: BooleanConstructor;
+disabled: BooleanConstructor;
+required: BooleanConstructor;
+clearable: BooleanConstructor;
+getItemLabel: PropType<(value: number) => string>;
+}>, () => VNode<RendererNode, RendererElement, {
+[key: string]: any;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:value"[], "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+value: NumberConstructor;
+defaultValue: {
+type: NumberConstructor;
+default: number;
+};
+name: StringConstructor;
+max: {
+type: NumberConstructor;
+default: number;
+};
+precision: {
+type: PropType<1 | 0.5>;
+default: number;
+};
+size: {
+type: PropType<IconSize>;
+default: string;
+};
+icon: {
+type: PropType<IconDefinition>;
+default: () => IconDefinition;
+};
+readOnly: BooleanConstructor;
+disabled: BooleanConstructor;
+required: BooleanConstructor;
+clearable: BooleanConstructor;
+getItemLabel: PropType<(value: number) => string>;
+}>> & Readonly<{
+"onUpdate:value"?: (...args: any[]) => any;
+}>, {
+size: IconSize;
+disabled: boolean;
+icon: IconDefinition;
+required: boolean;
+readOnly: boolean;
+defaultValue: number;
+max: number;
+clearable: boolean;
+precision: 1 | 0.5;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
@@ -1784,9 +1956,27 @@ export const SelectTrigger: DefineComponent<    {}, () => VNode<RendererNode, Re
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
-export const SideNav: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
+export const SideNav: DefineComponent<ExtractPropTypes<    {
+variant: PropType<"subtle" | "filled" | "outlined" | "minimal">;
+size: PropType<"sm" | "md" | "lg">;
+orientation: PropType<"vertical" | "horizontal">;
+collapsed: {
+type: BooleanConstructor;
+default: undefined;
+};
+}>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+variant: PropType<"subtle" | "filled" | "outlined" | "minimal">;
+size: PropType<"sm" | "md" | "lg">;
+orientation: PropType<"vertical" | "horizontal">;
+collapsed: {
+type: BooleanConstructor;
+default: undefined;
+};
+}>> & Readonly<{}>, {
+collapsed: boolean;
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
 export const SideNavGroup: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
@@ -1826,9 +2016,68 @@ export const SideNavList: DefineComponent<    {}, () => VNode<RendererNode, Rend
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
-export const Slider: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
+export const Slider: DefineComponent<ExtractPropTypes<    {
+size: {
+type: PropType<"sm" | "md" | "lg">;
+default: string;
+};
+orientation: {
+type: PropType<"horizontal" | "vertical">;
+default: string;
+};
+marks: {
+type: PropType<boolean | readonly {
+value: number;
+label?: string;
+}[]>;
+default: boolean;
+};
+tooltip: {
+type: PropType<boolean | SliderTooltipOptions>;
+default: undefined;
+};
+valueLabelDisplay: {
+type: PropType<"off" | "auto" | "always">;
+default: string;
+};
+formatValue: PropType<(value: number) => string>;
+}>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+size: {
+type: PropType<"sm" | "md" | "lg">;
+default: string;
+};
+orientation: {
+type: PropType<"horizontal" | "vertical">;
+default: string;
+};
+marks: {
+type: PropType<boolean | readonly {
+value: number;
+label?: string;
+}[]>;
+default: boolean;
+};
+tooltip: {
+type: PropType<boolean | SliderTooltipOptions>;
+default: undefined;
+};
+valueLabelDisplay: {
+type: PropType<"off" | "auto" | "always">;
+default: string;
+};
+formatValue: PropType<(value: number) => string>;
+}>> & Readonly<{}>, {
+size: "sm" | "md" | "lg";
+orientation: "horizontal" | "vertical";
+marks: boolean | readonly {
+value: number;
+label?: string;
+}[];
+tooltip: boolean | SliderTooltipOptions;
+valueLabelDisplay: "off" | "auto" | "always";
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
 export const SplitButtonAction: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
@@ -1913,9 +2162,79 @@ defaultSize: number;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
-export const Switch: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
+export const Switch: DefineComponent<ExtractPropTypes<    {
+size: {
+type: PropType<"sm" | "md" | "lg">;
+default: string;
+};
+shape: PropType<"pill" | "rounded" | "square">;
+variant: {
+type: PropType<"filled" | "outlined">;
+default: string;
+};
+color: {
+type: PropType<"accent" | "success" | "warning" | "info" | "danger">;
+default: string;
+};
+label: StringConstructor;
+labelPlacement: {
+type: PropType<"start" | "end">;
+default: string;
+};
+loading: BooleanConstructor;
+readOnly: BooleanConstructor;
+modelValue: {
+type: BooleanConstructor;
+default: undefined;
+};
+trackLabels: PropType<{
+checked?: string;
+unchecked?: string;
+}>;
+}>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:modelValue': (_value: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
+size: {
+type: PropType<"sm" | "md" | "lg">;
+default: string;
+};
+shape: PropType<"pill" | "rounded" | "square">;
+variant: {
+type: PropType<"filled" | "outlined">;
+default: string;
+};
+color: {
+type: PropType<"accent" | "success" | "warning" | "info" | "danger">;
+default: string;
+};
+label: StringConstructor;
+labelPlacement: {
+type: PropType<"start" | "end">;
+default: string;
+};
+loading: BooleanConstructor;
+readOnly: BooleanConstructor;
+modelValue: {
+type: BooleanConstructor;
+default: undefined;
+};
+trackLabels: PropType<{
+checked?: string;
+unchecked?: string;
+}>;
+}>> & Readonly<{
+"onUpdate:modelValue"?: (_value: boolean) => any;
+}>, {
+variant: "outlined" | "filled";
+size: "sm" | "md" | "lg";
+loading: boolean;
+modelValue: boolean;
+color: "accent" | "success" | "danger" | "warning" | "info";
+readOnly: boolean;
+labelPlacement: "start" | "end";
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
 export type TabsActivation = 'automatic' | 'manual';
@@ -1997,8 +2316,8 @@ default: string;
 onValueChange?: (...args: any[]) => any;
 }>, {
 orientation: TabsOrientation;
-activation: TabsActivation;
 dir: "ltr" | "rtl";
+activation: TabsActivation;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
@@ -2176,6 +2495,14 @@ defaultPressed: {
 type: BooleanConstructor;
 default: boolean;
 };
+size: {
+type: PropType<"sm" | "md" | "lg">;
+default: string;
+};
+iconOnly: {
+type: BooleanConstructor;
+default: boolean;
+};
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("update:pressed" | "pressedChange")[], "update:pressed" | "pressedChange", PublicProps, Readonly<ExtractPropTypes<    {
@@ -2187,10 +2514,20 @@ defaultPressed: {
 type: BooleanConstructor;
 default: boolean;
 };
+size: {
+type: PropType<"sm" | "md" | "lg">;
+default: string;
+};
+iconOnly: {
+type: BooleanConstructor;
+default: boolean;
+};
 }>> & Readonly<{
 "onUpdate:pressed"?: (...args: any[]) => any;
 onPressedChange?: (...args: any[]) => any;
 }>, {
+size: "sm" | "md" | "lg";
+iconOnly: boolean;
 pressed: boolean | undefined;
 defaultPressed: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
@@ -2276,9 +2613,30 @@ export const ToolbarSeparator: DefineComponent<    {}, () => VNode<RendererNode,
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
-export const TooltipContent: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
+export const TooltipContent: DefineComponent<ExtractPropTypes<    {
+size: {
+type: PropType<"sm" | "md" | "lg">;
+default: string;
+};
+arrow: {
+type: BooleanConstructor;
+default: boolean;
+};
+}>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+size: {
+type: PropType<"sm" | "md" | "lg">;
+default: string;
+};
+arrow: {
+type: BooleanConstructor;
+default: boolean;
+};
+}>> & Readonly<{}>, {
+size: "sm" | "md" | "lg";
+arrow: boolean;
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
 export const TooltipRoot: DefineComponent<ExtractPropTypes<    {

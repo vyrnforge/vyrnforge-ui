@@ -1,0 +1,14 @@
+{
+  "id": "toggle-button/icons",
+  "title": "Article actions",
+  "description": "Bookmark, favorite or pin an article independently using familiar icons.",
+  "defaultFramework": "react",
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "tsx",
+      "source": "react.tsx"
+    }
+  },
+  "documentationSection": "Icon-only toggles"
+}

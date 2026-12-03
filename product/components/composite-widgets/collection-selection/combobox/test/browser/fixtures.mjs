@@ -45,11 +45,20 @@ export const browserFixture = {
 
 export async function createReactStory() {
   const { createElement: h, Fragment, useEffect, useState } = await import('react');
-  const { ComboboxRoot, ComboboxInput, ComboboxContent, ComboboxOption } = await import('@vyrnforge/react/combobox');
+  const { Autocomplete, ComboboxRoot, ComboboxInput, ComboboxContent, ComboboxOption } =
+    await import('@vyrnforge/react/combobox');
   function App() {
     const [controlledValue, setControlledValue] = useState('react-key');
     const [controlledQuery, setControlledQuery] = useState('React');
     const [accept, setAccept] = useState(false);
+    const [advancedOptions, setAdvancedOptions] = useState(
+      ['Zulu', 'Alpha', 'Beta', 'Gamma', 'Delta'].map((label) => ({ value: label, label })),
+    );
+    const [advancedValue, setAdvancedValue] = useState('');
+    const [placement, setPlacement] = useState('bottom-start');
+    const [direction, setDirection] = useState('ltr');
+    const [createDraft, setCreateDraft] = useState('');
+    const [more, setMore] = useState(true);
     useEffect(ready, []);
     const combo = (prefix, rows, label, locale) =>
       h(
@@ -92,6 +101,107 @@ export async function createReactStory() {
         'button',
         { id: 'after', type: 'button', style: { position: 'fixed', right: '16px', bottom: '16px' } },
         'After',
+      ),
+      h(
+        'form',
+        { id: 'autocomplete-form', onSubmit: (event) => event.preventDefault() },
+        h(Autocomplete, {
+          id: 'country-auto',
+          label: 'Country autocomplete',
+          options: [
+            { value: 'id', label: 'Indonesia' },
+            { value: 'sg', label: 'Singapore' },
+            { value: 'my', label: 'Malaysia', disabled: true },
+          ],
+          name: 'country',
+          required: true,
+          labelPlacement: 'floating',
+          fullWidth: true,
+          clearable: true,
+          clearLabel: 'Clear country',
+          emptyText: 'No matches',
+          toggleLabel: 'Show countries',
+        }),
+        h(Autocomplete, {
+          label: 'Technology autocomplete',
+          options: ['React', 'Angular', 'Vue'],
+          multiple: true,
+          defaultValue: ['React'],
+          name: 'technology',
+          removeLabel: (label) => 'Remove ' + label,
+        }),
+        h(Autocomplete, {
+          label: 'Custom autocomplete',
+          options: ['React', 'Vue'],
+          freeSolo: true,
+          name: 'custom',
+          emptyText: 'No suggestions',
+        }),
+        h('button', { type: 'submit' }, 'Submit autocomplete'),
+        h('button', { type: 'reset' }, 'Reset autocomplete'),
+      ),
+      h(
+        'div',
+        { id: 'advanced-auto-fixture', style: { marginInline: 'auto', width: '220px', marginBlock: '160px' } },
+        h(Autocomplete, {
+          id: 'advanced-auto',
+          label: 'Advanced autocomplete',
+          options: advancedOptions,
+          value: advancedValue,
+          onValueChange: setAdvancedValue,
+          placement,
+          dir: direction,
+          fullWidth: true,
+          popupWidth: 'content',
+          minPopupWidth: '300px',
+          maxPopupWidth: '300px',
+          offset: '0px',
+          sortOptions: (a, b) => a.label.localeCompare(b.label),
+          limit: 2,
+          groupBy: (option) => option.label[0],
+          renderGroupLabel: (label) => h('span', { 'data-custom-heading': '' }, label),
+          renderOption: (option, state) =>
+            h(
+              'span',
+              {
+                'data-custom-row': '',
+                'data-highlighted': String(state.highlighted),
+                'data-selected': String(state.selected),
+              },
+              option.label,
+            ),
+          slotStyles: { option: { className: 'advanced-row' }, popup: { style: { borderRadius: '12px' } } },
+          renderFooter: (state) => 'Showing ' + state.shown + ' of ' + state.matched,
+          hasMore: more,
+          loadMoreLabel: 'Load additional options',
+          onLoadMore: () => {
+            setMore(false);
+            document.body.dataset.moreRequested = 'true';
+          },
+          creatable: true,
+          createLabel: (query) => 'Create "' + query + '"',
+          onCreateRequest: setCreateDraft,
+        }),
+        h('button', { type: 'button', onClick: () => setPlacement('bottom-end') }, 'Align end'),
+        h('button', { type: 'button', onClick: () => setPlacement('bottom-start') }, 'Align start'),
+        h('button', { type: 'button', onClick: () => setPlacement('top-start') }, 'Align top start'),
+        h('button', { type: 'button', onClick: () => setPlacement('top-end') }, 'Align top end'),
+        h('button', { type: 'button', onClick: () => setDirection('rtl') }, 'Direction RTL'),
+        createDraft && h('div', { role: 'status', id: 'create-draft' }, createDraft),
+        createDraft &&
+          h(
+            'button',
+            {
+              type: 'button',
+              onClick: () => {
+                setAdvancedOptions((old) => [...old, { value: createDraft, label: createDraft }]);
+                setAdvancedValue(createDraft);
+                setCreateDraft('');
+              },
+            },
+            'Approve new value',
+          ),
+        createDraft && h('button', { type: 'button', onClick: () => setCreateDraft('') }, 'Reject new value'),
       ),
       h('button', { id: 'accept-selection', type: 'button', onClick: () => setAccept(true) }, 'Accept selection'),
       h(

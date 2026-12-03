@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 
@@ -16,8 +16,7 @@ test.describe('Dialog Web semantic and styling contract', () => {
     await close.focus();
     expect(await close.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none');
 
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
@@ -28,11 +27,10 @@ test.describe('Dialog Web semantic and styling contract', () => {
 });
 
 test.describe('Dialog framework native modality and hydration', () => {
-  for (const framework of ['react', 'angular', 'vue', 'elements']) {
+  for (const framework of ['react', 'angular', 'vue', 'elements'].filter((candidate) => candidate === port)) {
     test(`${framework} uses showModal, Escape intent, close controls, backdrop dismissal, focus lifecycle, and hydrates cleanly`, async ({
       page,
     }) => {
-      test.skip(port !== framework, `Running ${port} evidence only`);
       const errors = [];
       page.on('console', (message) => {
         if (message.type() === 'error') errors.push(message.text());
@@ -58,8 +56,7 @@ test.describe('Dialog framework native modality and hydration', () => {
         }, framework),
       ).toBe(false);
 
-      const results = await new AxeBuilder({ page }).include(`#${framework}-dialog`).analyze();
-      expect(results.violations).toEqual([]);
+      await expectNoAxeViolations(page, { include: `#${framework}-dialog` });
 
       await page.keyboard.press('Escape');
       await expect(dialog).not.toHaveAttribute('open', '');
@@ -84,7 +81,6 @@ test.describe('Dialog framework native modality and hydration', () => {
     });
 
     test(`${framework} keeps nested dismissal scoped to the topmost modal`, async ({ page }) => {
-      test.skip(port !== framework, `Running ${port} evidence only`);
       await page.goto(`/components/dialog/${framework}.html`);
 
       const parentTrigger = page.locator(`#${framework}-parent-open`);
@@ -149,4 +145,52 @@ test('modal interior padding is not backdrop and rejected dismissal retains the 
   await expect(dialog).toHaveAttribute('open', '');
   await page.locator(`#${port}-close`).click();
   await expect(dialog).not.toHaveAttribute('open', '');
+});
+
+test('React Dialog enters using the shared recipe and never waits for an animation to close', async ({ page }) => {
+  test.skip(port !== 'react', 'React public component motion evidence.');
+  await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'none' });
+  await page.goto('/components/dialog/react.html');
+  const trigger = page.locator('#react-open');
+  const dialog = page.locator('#react-dialog');
+  await trigger.click();
+  await expect(dialog).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
+  await expect(dialog).toHaveCSS('animation-duration', '0.32s');
+  await expect(page.locator('#react-initial')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toHaveAttribute('open', '');
+  await expect(trigger).toBeFocused();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await trigger.click();
+  await expect(dialog).toHaveCSS('animation-name', 'none');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});
+
+test('Web structured regions preserve closed visibility, scrollable body and reachable footer', async ({ page }) => {
+  test.skip(port !== 'web', 'Web owns canonical anatomy styling.');
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.goto('/components/dialog/web.html');
+  const dialog = page.locator('#web-structured-dialog');
+  await expect(dialog).toBeHidden();
+  await dialog.evaluate((element) => {
+    element.dir = 'rtl';
+    element.showModal();
+  });
+  const body = dialog.locator('[data-vf-dialog-body]');
+  const footer = dialog.locator('[data-vf-dialog-footer]');
+  await expect(dialog).toBeVisible();
+  await expect(footer).toBeVisible();
+  await expect(footer).toHaveCSS('justify-content', 'flex-end');
+  expect(await body.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+  const bounds = await dialog.boundingBox();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(321);
+  await body.focus();
+  await page.keyboard.press('End');
+  await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await expect(footer).toBeVisible();
+  await dialog.evaluate((element) => element.close());
+  await expect(dialog).toBeHidden();
 });

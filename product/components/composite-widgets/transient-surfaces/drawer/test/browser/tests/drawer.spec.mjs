@@ -21,7 +21,7 @@ test('drawer public ports preserve native modality, naming, dismissal and focus'
   expect(await modal.evaluate((el) => !!el.ownerDocument.getElementById(el.getAttribute('aria-describedby')))).toBe(
     true,
   );
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
   await expect(modal).not.toHaveAttribute('open', '');
   await expect(trigger).toBeFocused();
@@ -127,5 +127,31 @@ test('Drawer opt-in backdrop dismissal remains distinct from clicking interior p
   await page.mouse.click(5, 5);
   await expect(modal).not.toHaveAttribute('open', '');
   await expect(page.locator('body')).toHaveAttribute('data-dismiss-reason', 'backdrop');
+  await expect(trigger).toBeFocused();
+});
+
+test('React Drawer animates content without moving its modal shell and dismisses during motion', async ({ page }) => {
+  test.skip(port !== 'react', 'React public component motion evidence.');
+  await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'none' });
+  const { modal, trigger } = await openFixture(page);
+  const title = modal.locator('[data-vf-dialog-title]');
+  await expect(modal).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
+  await expect(title).toHaveCSS('animation-name', 'vf-motion-enter-slide');
+  await expect(title).toHaveCSS('animation-duration', '0.32s');
+  const offset = (node) => getComputedStyle(node).getPropertyValue('--_vf-motion-slide-x').trim();
+  const logicalOffset = await modal.evaluate(offset);
+  await page.locator('html').evaluate((node) => {
+    node.dir = 'rtl';
+  });
+  expect(await modal.evaluate(offset)).not.toBe(logicalOffset);
+  await expect(modal).toHaveCSS('translate', 'none');
+  await page.keyboard.press('Escape');
+  await expect(modal).not.toHaveAttribute('open', '');
+  await expect(trigger).toBeFocused();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await trigger.click();
+  await expect(modal).toHaveCSS('animation-name', 'none');
+  await expect(title).toHaveCSS('animation-name', 'none');
+  await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
 });

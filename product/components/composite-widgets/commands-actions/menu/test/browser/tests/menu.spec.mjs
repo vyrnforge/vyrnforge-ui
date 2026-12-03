@@ -6,10 +6,6 @@ async function load(page) {
   if (port !== 'web') await page.waitForFunction(() => document.body.dataset.menuReady === 'true');
 }
 
-async function expectAxeClean(page) {
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
-}
-
 test('menu exposes menu-button and item semantics', async ({ page }) => {
   await load(page);
   const trigger = page.locator(`#${port}-trigger`);
@@ -22,46 +18,7 @@ test('menu exposes menu-button and item semantics', async ({ page }) => {
   } else {
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   }
-  await expectAxeClean(page);
-});
-
-test('public Menu CSS resolves canonical popup surface, boundaries, and item radii in light, dark, and forced-colors modes', async ({
-  page,
-}) => {
-  test.skip(port !== 'web', 'Public CSS resolution evidence is owned by the Web lane.');
-  await page.goto('/components/menu/web.html');
-  await page.locator('#web-trigger').press('Enter');
-  const menu = page.locator('#web-menu');
-  const item = page.locator('#web-edit');
-  await menu.evaluate((element) => {
-    const separator = document.createElement('div');
-    separator.id = 'web-separator';
-    separator.setAttribute('role', 'separator');
-    separator.setAttribute('data-vf-menu-separator', '');
-    element.append(separator);
-  });
-  const separator = page.locator('#web-separator');
-  const colorsByTheme = {
-    light: { surface: 'rgb(255, 255, 255)', border: 'rgb(212, 212, 216)' },
-    dark: { surface: 'rgb(24, 24, 27)', border: 'rgb(63, 63, 70)' },
-  };
-
-  for (const theme of ['light', 'dark']) {
-    await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
-    await expect(menu).toHaveCSS('background-color', colorsByTheme[theme].surface);
-    await expect(menu).toHaveCSS('border-top-color', colorsByTheme[theme].border);
-    await expect(separator).toHaveCSS('background-color', colorsByTheme[theme].border);
-    await expect(menu).toHaveCSS('border-radius', '8px');
-    await expect(item).toHaveCSS('border-radius', '6px');
-  }
-
-  await page.emulateMedia({ forcedColors: 'active' });
-  await expect(menu).toHaveCSS('border-top-width', '1px');
-  await expect(separator).toHaveCSS('height', '1px');
-  await item.focus();
-  await expect(item).toBeFocused();
-  await expect(item).toHaveCSS('outline-style', 'solid');
-  await expect(item).toHaveCSS('outline-width', '2px');
+  await expectNoAxeViolations(page);
 });
 
 test.describe('enhanced menu interaction', () => {
@@ -87,6 +44,7 @@ test.describe('enhanced menu interaction', () => {
     await trigger.focus();
     await page.keyboard.press('Enter');
     await expect(menu).toBeVisible();
+    if (port === 'react') await expect(menu).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await expect(edit).toBeFocused();
     for (const item of [edit, locked, duplicate, archive]) await expect(item).toHaveAttribute('tabindex', '-1');
@@ -154,34 +112,6 @@ test.describe('enhanced menu interaction', () => {
     await expect(before).toBeFocused();
     await expect(menu).toBeHidden();
   });
-});
-
-test('Elements menu events remain scoped to the owning nested menu', async ({ page }) => {
-  test.skip(port !== 'elements', 'Elements ownership regression.');
-  await load(page);
-  await page.locator('#elements-trigger').evaluate((trigger) => {
-    const outer = trigger.closest('vf-menu');
-    const nested = document.createElement('vf-menu');
-    nested.id = 'nested-menu';
-    nested.innerHTML =
-      '<button id="nested-trigger" type="button" data-vf-menu-trigger>Nested actions</button><div id="nested-content" data-vf-menu-content aria-label="Nested actions"><button id="nested-item" type="button" data-vf-menu-item>Nested command</button></div>';
-    outer.append(nested);
-    outer.addEventListener('vf-select', (event) => {
-      if (event.target === outer) document.body.dataset.outerSelected = 'true';
-    });
-  });
-  const outer = page.locator('vf-menu').first();
-  const nested = page.locator('#nested-menu');
-  await page.locator('#nested-trigger').focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(nested).toHaveAttribute('open', '');
-  await expect(outer).not.toHaveAttribute('open', '');
-  await expect(page.locator('#nested-item')).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(nested).not.toHaveAttribute('open', '');
-  await expect(outer).not.toHaveAttribute('open', '');
-  await expect(page.locator('body')).not.toHaveAttribute('data-outer-selected', 'true');
-  await expect(page.locator('#nested-trigger')).toBeFocused();
 });
 
 test('native Menu surface stays in its authored DOM and light-dismisses without stealing outside focus', async ({

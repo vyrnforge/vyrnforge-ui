@@ -1,24 +1,48 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const stripImports = (css) => css
-  .replace('@import "../../styles/tokens.css";\n', '')
-  .replace('@import "../../styles/loading-motion.css";\n', '')
-  .replace('@import "./tokens.css";\n', '');
-
 export const browserFixture = {
   component: 'loading',
   prepare: async ({ port }) => {
-    if (port !== 'web') return;
+    if (port === 'react') {
+      const { build } = await import('esbuild');
+      const React = await import('react');
+      const { renderToString } = await import('react-dom/server');
+      const { Loading, LoadingIndicator, LoadingPlaceholder, LoadingProgress, LoadingCustom } = await import('@vyrnforge/react/loading');
+      const { ThemeScope, createTheme, renderThemeCss } = await import('@vyrnforge/react');
+      const { Skeleton } = await import('@vyrnforge/react/skeleton');
+      const { Progress } = await import('@vyrnforge/react/progress');
+      const brand = createTheme({ name: 'feedback-brand', appearance: 'dark', tokens: { loading: { spinnerColor: '#123456', indicatorSize: '30px' }, skeleton: { color: '#334455', duration: '2s' }, progress: { size: '8px' } } });
+      const outDir = path.join(process.cwd(), 'dist/browser-fixtures/components/loading');
+      await mkdir(outDir, { recursive: true });
+      const h = React.createElement;
+      const markup = renderToString(h(Loading, { size: 'sm', 'aria-busy': true },
+        h(LoadingIndicator, { id: 'react-spinner' }), h(LoadingIndicator, { id: 'react-dots', variant: 'dots' }),
+        h(LoadingPlaceholder, { id: 'react-placeholder', shape: 'line' }),
+        h(LoadingProgress, { id: 'react-progress', value: 48, max: 100, 'aria-label': 'Uploading file' }),
+        h(LoadingProgress, { id: 'react-indeterminate', 'aria-label': 'Preparing import' }),
+        h(LoadingCustom, { id: 'react-custom', 'aria-hidden': true }, h('svg', { width: 16, height: 16 }))));
+      await build({ stdin: { contents: '@import "@vyrnforge/web/styles/loading.css";', loader: 'css', resolveDir: process.cwd() }, bundle: true, outfile: path.join(outDir, 'react-loading.css') });
+      const themed = renderToString(h(ThemeScope, { theme: brand.name },
+        h(Loading, { size: 'sm' }, h(LoadingIndicator, { id: 'brand-spinner' })),
+        h(Skeleton, { id: 'brand-skeleton', animation: 'none' }),
+        h(Progress, { id: 'brand-progress', 'aria-label': 'Brand progress', value: 50, max: 100 }),
+        h(ThemeScope, { tokens: { loading: { spinnerColor: '#654321' }, progress: { size: '16px' } } },
+          h(Loading, null, h(LoadingIndicator, { id: 'nested-spinner' })),
+          h(Progress, { id: 'nested-progress', 'aria-label': 'Nested progress', value: 50, max: 100 }))));
+      await writeFile(path.join(outDir, 'brand.css'), renderThemeCss(brand));
+      await writeFile(path.join(outDir, 'react.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>React Loading fixture</title><link rel="stylesheet" href="./react-loading.css"><link rel="stylesheet" href="./brand.css"></head><body><main><h1>Loading</h1>' + markup + themed + '<p role="status">Loading account summary</p></main></body></html>');
+      return true;
+    }
+    if (port !== 'web') return false;
 
     const root = process.cwd();
     const outDir = path.join(root, 'dist/browser-fixtures/components/loading');
     await mkdir(outDir, { recursive: true });
 
-    const tokensCss = await readFile(path.join(root, 'packages/web/dist/styles/tokens.css'), 'utf8');
-    const motionCss = stripImports(await readFile(path.join(root, 'packages/web/dist/styles/loading-motion.css'), 'utf8'));
-    const loadingCss = stripImports(await readFile(path.join(root, 'packages/web/dist/components/loading/loading.css'), 'utf8'));
-    const layoutCss = stripImports(await readFile(path.join(root, 'packages/web/dist/components/layout/layout.css'), 'utf8'));
+    const { build } = await import('esbuild');
+    await build({ stdin: { contents: '@import "@vyrnforge/web/styles/loading.css";\n@import "@vyrnforge/web/styles/layout.css";', loader: 'css', resolveDir: root }, bundle: true, outfile: path.join(outDir, 'loading-bundle.css') });
+    const loadingBundle = await readFile(path.join(outDir, 'loading-bundle.css'), 'utf8');
     const fixtureCss = `
       body { margin: 0; padding: 24px; background: var(--vf-color-surface); color: var(--vf-color-text); }
       #examples { max-inline-size: 44rem; }
@@ -31,7 +55,7 @@ export const browserFixture = {
 
     await writeFile(
       path.join(outDir, 'loading.css'),
-      `${tokensCss}\n${motionCss}\n${layoutCss}\n${loadingCss}\n${fixtureCss}`,
+      `${loadingBundle}\n${fixtureCss}`,
     );
 
     const body = `

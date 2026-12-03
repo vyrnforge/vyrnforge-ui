@@ -1,6 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { publicPackageNames } from './public-package-model.mjs';
+import { publicPackageNames } from '../package-model.mjs';
 
 const dependencyFields = ['dependencies', 'peerDependencies', 'optionalDependencies', 'devDependencies'];
 

@@ -1,14 +1,24 @@
-import { test } from 'vitest';
+import { afterEach, test } from 'vitest';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { discoverProductUnits, productPreparationProblems } from '../testing/discover-product-units.mjs';
+import { assertProductPreparation, discoverProductUnits, productPreparationProblems } from '../testing/discover-product-units.mjs';
+
+const temporaryRoots = [];
+function fixtureRoot(prefix) {
+  const root = mkdtempSync(path.join(os.tmpdir(), prefix));
+  temporaryRoots.push(root);
+  return root;
+}
+afterEach(() => {
+  for (const root of temporaryRoots.splice(0)) rmSync(root, { recursive: true, force: true });
+});
 
 function writer(root) { return (relativePath, content = '') => { const target = path.join(root, relativePath); mkdirSync(path.dirname(target), { recursive: true }); writeFileSync(target, content); }; }
 
 test('current Button is discovered from its canonical product unit', () => {
-  const { components } = discoverProductUnits();
+  const { components } = assertProductPreparation();
   const button = components.find((entry) => entry.component === 'button');
   assert.ok(button);
   assert.deepEqual(Object.keys(button.ports).sort(), ['angular', 'react', 'vue', 'web']);
@@ -22,11 +32,10 @@ test('current Button is discovered from its canonical product unit', () => {
   assert.equal(button.browser.fixture, 'product/components/interactive-controls/button/test/browser/fixtures.mjs');
   assert.equal(button.accessibilityPath, 'product/components/interactive-controls/button/accessibility.json');
   assert.ok(button.browser.paths.includes(button.accessibilityPath));
-  assert.deepEqual(productPreparationProblems(), []);
 });
 
 test('shared Web foundation stylesheet exports are not component products', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-foundation-style-discovery-'));
+  const root = fixtureRoot('vf-foundation-style-discovery-');
   const write = writer(root);
   write('package.json', JSON.stringify({ workspaces: ['packages/web'] }));
   write('packages/web/package.json', JSON.stringify({
@@ -48,7 +57,7 @@ test('shared Web foundation stylesheet exports are not component products', () =
 });
 
 test('a newly exposed component automatically requires its owned evidence', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-product-discovery-'));
+  const root = fixtureRoot('vf-product-discovery-');
   const write = writer(root);
   write('package.json', JSON.stringify({ workspaces: ['packages/core', 'packages/web', 'packages/react'] }));
   write('packages/core/package.json', JSON.stringify({ name: '@vyrnforge/core', exports: { '.': './dist/index.js' } }));
@@ -71,10 +80,28 @@ test('a newly exposed component automatically requires its owned evidence', () =
   assert.ok(problems.some((problem) => problem.includes('packages/react/test/components/tabs/api.types.ts')));
   assert.ok(problems.some((problem) => problem.includes('packages/react/test/components/tabs/ssr.test.mjs')));
   assert.ok(problems.some((problem) => problem.includes('product/components/composite-widgets/disclosure-view-switching/tabs/test/browser/fixtures.mjs')));
+  const registry = 'packages/react/test/workspace-import-cases.json';
+  const suite = 'packages/react/test/workspace-import.test.mjs';
+  write(registry, JSON.stringify([{ component: 'tabs', export: 'Tabs' }]));
+  assert.throws(() => discoverProductUnits(root), /Workspace import suite missing/);
+  write(suite, 'export {};');
+  const grouped = discoverProductUnits(root).components.find((entry) => entry.component === 'tabs');
+  assert.equal(grouped.ports.react.workspaceImport, suite);
+  assert.equal(grouped.ports.react.ssr, undefined);
+  assert.ok(!productPreparationProblems(root).some((problem) => problem.includes('/tabs/ssr.test.mjs')));
+  write(registry, JSON.stringify([{ component: 'tabs' }]));
+  assert.throws(() => discoverProductUnits(root), /Invalid or duplicate workspace import case/);
+  write(registry, JSON.stringify([{ component: 'unknown', export: 'Unknown' }]));
+  assert.throws(() => discoverProductUnits(root), /no public component owner/);
+  write(registry, JSON.stringify([{ component: 'tabs', export: 'Tabs' }, { component: 'tabs', export: 'Tabs' }]));
+  assert.throws(() => discoverProductUnits(root), /Invalid or duplicate workspace import case/);
+  write(registry, JSON.stringify([{ component: 'tabs', export: 'Tabs' }]));
+  write('packages/react/test/components/tabs/ssr.test.mjs', 'export {};');
+  assert.throws(() => discoverProductUnits(root), /Competing workspace import and component SSR evidence/);
 });
 
 test('component discovery rejects competing model and HTML primary documentation sources', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-product-doc-source-discovery-'));
+  const root = fixtureRoot('vf-product-doc-source-discovery-');
   const write = writer(root);
   write('package.json', JSON.stringify({ workspaces: ['packages/web'] }));
   write('packages/web/package.json', JSON.stringify({ name: '@vyrnforge/web', exports: { '.': './dist/index.js', './styles/button.css': './dist/components/button/button.css' } }));
@@ -91,7 +118,7 @@ test('component discovery rejects competing model and HTML primary documentation
 });
 
 test('native-html-first discovers Markdown docs without requiring placeholder pages for every component', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-native-doc-rollout-'));
+  const root = fixtureRoot('vf-native-doc-rollout-');
   const write = writer(root);
   write('package.json', JSON.stringify({ workspaces: ['packages/web'] }));
   write('documentation/site/registry.json', JSON.stringify({ mode: 'native-html-first', framework: 'native-web' }));
@@ -116,10 +143,16 @@ test('native-html-first discovers Markdown docs without requiring placeholder pa
   assert.equal(checkbox.documentationSource, null);
   const problems = productPreparationProblems(root);
   assert.ok(!problems.some((problem) => problem.includes('missing component documentation')));
+  write('product/components/interactive-controls/button/docs/index.html', '<h2>Legacy</h2>');
+  const conflicting = productPreparationProblems(root);
+  assert.ok(conflicting.some((problem) => problem.includes('unsupported legacy component documentation')));
+  assert.ok(conflicting.some((problem) => problem.includes('competing primary component documentation sources')));
+  write('documentation/site/registry.json', JSON.stringify({ mode: 'native-html-first-reset' }));
+  assert.ok(productPreparationProblems(root).some((problem) => problem.includes('retains component documentation during native-html-first-reset')));
 });
 
 test('package-owned capabilities are auto-discovered with inferred dependency edges', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-unit-discovery-'));
+  const root = fixtureRoot('vf-unit-discovery-');
   const write = writer(root);
   write('package.json', JSON.stringify({ workspaces: ['packages/core'] }));
   write('packages/core/package.json', JSON.stringify({ name: '@vyrnforge/core', exports: { '.': './dist/index.js' } }));
@@ -135,7 +168,7 @@ test('package-owned capabilities are auto-discovered with inferred dependency ed
 });
 
 test('component ports infer owned-unit dependencies from workspace public subpaths', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-public-unit-dependency-'));
+  const root = fixtureRoot('vf-public-unit-dependency-');
   const write = writer(root);
   write('package.json', JSON.stringify({ workspaces: ['packages/core', 'packages/react'] }));
   write('packages/core/package.json', JSON.stringify({
@@ -159,7 +192,7 @@ test('component ports infer owned-unit dependencies from workspace public subpat
 });
 
 test('aggregate and native-element Web styles stay outside component discovery', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-non-component-style-discovery-'));
+  const root = fixtureRoot('vf-non-component-style-discovery-');
   const write = writer(root);
   write('package.json', JSON.stringify({ workspaces: ['packages/web'] }));
   write('packages/web/package.json', JSON.stringify({

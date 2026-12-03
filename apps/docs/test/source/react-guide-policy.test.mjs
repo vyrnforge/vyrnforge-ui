@@ -1,0 +1,91 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, it, expect } from 'vitest';
+import ts from 'typescript';
+import { reactConsumerBlocks, reactConsumerSections } from '../../react-content-policy.mjs';
+
+function reactExampleFiles() {
+  const root = fileURLToPath(new URL('../../../../product/', import.meta.url));
+  const files = readdirSync(root, { recursive: true }).filter(name => /(?:^|[\\/])examples[\\/].*[\\/]react\.tsx$/.test(name));
+  expect(files.length).toBeGreaterThan(0);
+  return { root, files };
+}
+
+describe('React framework-locked consumer guidance', () => {
+  it('keeps shared semantics and styling while excluding Native Web HTML examples', () => {
+    const blocks = [
+      { type: 'paragraph', text: 'Behavior remains shared.' },
+      { type: 'code', language: 'html', text: '<div data-vf-motion="fade">Native</div>' },
+      { type: 'code', language: 'tsx', text: '<Motion effect="fade">React</Motion>' },
+      { type: 'code', language: 'css', text: '.custom { --vf-motion-duration-enter: 420ms; }' },
+    ];
+    expect(reactConsumerBlocks(blocks)).toEqual([blocks[0], blocks[2], blocks[3]]);
+  });
+
+  it('keeps shared sections but removes explicitly Native Web usage sections', () => {
+    const guide = { sections: [
+      { heading: 'Reusable entrance effects', blocks: [] },
+      { heading: 'Native Web usage', blocks: [] },
+      { heading: 'Native Web customization', blocks: [] },
+      { heading: 'Accessibility', blocks: [] },
+    ] };
+    expect(reactConsumerSections(guide).map(({ heading }) => heading))
+      .toEqual(['Reusable entrance effects', 'Accessibility']);
+  });
+});
+
+it('authored React examples use typed public tokens instead of literal Web variable names', () => {
+  const { root, files } = reactExampleFiles();
+  const violations = files.filter(name => /--vf-[a-z0-9-]+/.test(readFileSync(path.join(root, name), 'utf8')));
+  expect(violations).toEqual([]);
+});
+
+it('React-specific component and pattern guides use named tokens instead of literal Web variable names', () => {
+  const root = fileURLToPath(new URL('../../../../product/', import.meta.url));
+  const files = readdirSync(root, { recursive: true }).filter(name => /(?:^|[\\/])react[\\/]docs[\\/].*\.md$/.test(name));
+  expect(files.length).toBeGreaterThan(0);
+  const violations = files.filter(name => /--vf-[a-z0-9-]+/.test(readFileSync(path.join(root, name), 'utf8')));
+  expect(violations).toEqual([]);
+});
+
+it('React documentation uses public text, link, code and pressed controls in audited renderers', () => {
+  const files = ['react-reference.mjs', 'react-customization.mjs', 'react-theme-builder.mjs',
+    'react-theme-studio.mjs', 'react-overlay-utility.mjs', 'react-motion-utility.mjs',
+    'react-utility-content.mjs', 'react-playground-adapters.mjs', 'react-component-playground.mjs',
+    'react-icon-explorer.mjs'];
+  for (const file of files) {
+    const source = readFileSync('apps/docs/' + file, 'utf8');
+    // Native structure and raw SVG/decorative swatches remain intentional.
+    // Verify authored React calls, not the resulting native HTML.
+    expect(source, file).not.toMatch(/\bh\(\s*['"](?:p|h[1-6]|a|button|code|pre|input|textarea|select|img)['"]\s*,/);
+  }
+  for (const file of [
+    'product/components/interactive-controls/input/examples/profile-edit/react.tsx',
+    'product/components/composite-widgets/compound-fields/text-field/examples/form/react.tsx',
+  ]) {
+    expect(readFileSync(file, 'utf8'), file).not.toMatch(/<(?:p|h[1-6]|a|button|input|textarea|select|div)\b/);
+  }
+});
+
+
+
+it('authored React examples use public controls and links', () => {
+  const { root, files } = reactExampleFiles();
+  const disallowed = new Set(['a', 'button', 'input', 'textarea', 'select', 'img']);
+  const violations = [];
+  for (const name of files) {
+    const file = path.join(root, name);
+    const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const visit = node => {
+      if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+          ts.isIdentifier(node.tagName) && disallowed.has(node.tagName.text)) {
+        const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+        violations.push({ file: name, line, tag: node.tagName.text });
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+  expect(violations, 'Use public VyrnForge controls and links in consumer examples').toEqual([]);
+});

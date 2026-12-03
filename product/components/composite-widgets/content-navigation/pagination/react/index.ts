@@ -13,7 +13,7 @@ export const PaginationItem = forwardRef<HTMLAnchorElement, PaginationItemProps>
   return createElement('a', {
     ...props,
     ref,
-    'aria-current': current ? 'page' : undefined,
+    'aria-current': current ? 'page' : props['aria-current'],
     'data-vf-pagination-item': '',
   });
 });
