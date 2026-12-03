@@ -4,7 +4,7 @@ import { Icon } from '@vyrnforge/react/icon';
 import { chevronLeftIcon } from '@vyrnforge/icons/chevron-left';
 import { chevronRightIcon } from '@vyrnforge/icons/chevron-right';
 import { moreHorizontalIcon } from '@vyrnforge/icons/more-horizontal';
-import { closeIcon } from '@vyrnforge/icons/close';
+import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Button } from '@vyrnforge/react/button';
 import { Input } from '@vyrnforge/react/input';
 import { Flow } from '@vyrnforge/react/layout';
@@ -14,6 +14,8 @@ import { PaginationItem, PaginationNext, PaginationPrevious, PaginationRoot } fr
 export interface PaginationOptions {
   total: number;
   page: number;
+  pageSize: 'off' | '10' | '25' | '50' | '100';
+  itemCount: number;
   windowed: boolean;
   neighbors: string;
   firstLast: boolean;
@@ -27,6 +29,8 @@ export interface PaginationOptions {
 export const paginationDefaults: PaginationOptions = {
   total: 120,
   page: 50,
+  pageSize: 'off',
+  itemCount: 3000,
   windowed: true,
   neighbors: '1',
   firstLast: false,
@@ -50,13 +54,25 @@ export function pageWindow(total: number, current: number, radius: number, windo
   return sorted.flatMap((page, i) => (i && page - sorted[i - 1] === 2 ? [page - 1, page] : [page]));
 }
 
-export function pageHref(page: number, total: number) {
+export function resultPageCount(options: Pick<PaginationOptions, 'total' | 'pageSize' | 'itemCount'>) {
+  return options.pageSize === 'off' ? options.total : Math.max(1, Math.ceil(options.itemCount / Number(options.pageSize)));
+}
+
+// Reject the entire proposed edit rather than stripping characters or silently changing its meaning.
+// An empty field remains possible so the user can replace the current page.
+export function validPageDraft(value: string, total: number) {
+  return value === '' || (/^[0-9]+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) >= 1 && Number(value) <= total);
+}
+
+export function pageHref(page: number, total: number, pageSize: PaginationOptions['pageSize'] = 'off', itemCount = 0) {
+  if (pageSize !== 'off') return '?page=' + page + '&items=' + itemCount + '&size=' + pageSize;
   return '?page=' + page + (total === 10 ? '' : '&total=' + total);
 }
 
 interface PaginationDemoProps {
   options: PaginationOptions;
   onPageChange: (page: number) => void;
+  onPageSizeChange?: (size: PaginationOptions['pageSize']) => void;
   hrefFor?: (page: number) => string;
   landmark?: string;
 }
@@ -64,11 +80,12 @@ interface PaginationDemoProps {
 export function PaginationDemo({
   options,
   onPageChange,
-  hrefFor = (page) => pageHref(page, options.total),
+  onPageSizeChange,
+  hrefFor = (page) => pageHref(page, options.total, options.pageSize, options.itemCount),
   landmark = 'Result pages',
 }: PaginationDemoProps) {
-  const { total, page, neighbors, windowed, firstLast, boundaries, jump, presentation, navigation, appearance } =
-    options;
+  const { page, neighbors, windowed, firstLast, boundaries, jump, presentation, navigation, appearance, pageSize, itemCount } = options;
+  const total = resultPageCount(options);
   const input = useRef<HTMLInputElement>(null);
   const current = useRef<HTMLAnchorElement>(null);
   const leading = useRef<HTMLButtonElement>(null);
@@ -226,6 +243,7 @@ export function PaginationDemo({
               inputRef={input}
               editing={editing !== null}
               onCancel={cancel}
+              onDismiss={() => setEditing(null)}
               onSelect={(next) => select(next, true)}
             />
           </div>
@@ -233,9 +251,23 @@ export function PaginationDemo({
         {edge(PaginationNext, 'Next', page + 1)}
         {firstLast && edge(PaginationItem, 'Last', page === total ? total + 1 : total)}
       </PaginationRoot>
-      <Text as="p" role="status" variant="body-sm" tone="secondary">
-        Page {page} of {total}
-      </Text>
+      {pageSize === 'off' ? (
+        <Text as="p" role="status" variant="body-sm" tone="secondary">
+          Page {page} of {total}
+        </Text>
+      ) : (
+        <Flow direction="inline" align="center" justify="space-between" wrap="wrap" gap="sm" style={{ inlineSize: '100%', maxInlineSize: '30rem' }}>
+          <Text as="p" role="status" variant="body-sm" tone="secondary">
+            {itemCount === 0 ? '0 results' : ((page - 1) * Number(pageSize) + 1) + '–' + Math.min(page * Number(pageSize), itemCount) + ' of ' + itemCount}
+          </Text>
+          <Flow as="label" direction="inline" align="center" gap="xs">
+            <Text variant="body-sm" tone="secondary">Items per page</Text>
+            <NativeSelect value={pageSize} onChange={(event) => onPageSizeChange?.(event.currentTarget.value as PaginationOptions['pageSize'])}>
+              {['10', '25', '50', '100'].map((size) => <option key={size} value={size}>{size}</option>)}
+            </NativeSelect>
+          </Flow>
+        </Flow>
+      )}
     </Flow>
   );
 }
@@ -246,6 +278,7 @@ function JumpForm({
   inputRef,
   editing,
   onCancel,
+  onDismiss,
   onSelect,
 }: {
   total: number;
@@ -253,32 +286,40 @@ function JumpForm({
   inputRef: React.RefObject<HTMLInputElement | null>;
   editing: boolean;
   onCancel: () => void;
+  onDismiss: () => void;
   onSelect: (page: number) => void;
 }) {
   const id = useId();
   const [draft, setDraft] = useState(String(initial));
   const [error, setError] = useState(false);
+  const accepted = useRef(String(initial));
+  const composing = useRef(false);
+
+  function edit(value: string) {
+    if (validPageDraft(value, total)) {
+      accepted.current = value;
+      setDraft(value);
+      setError(false);
+    } else {
+      setDraft(accepted.current);
+      setError(true);
+    }
+  }
+
+  function reset() {
+    accepted.current = String(initial);
+    setDraft(accepted.current);
+    setError(false);
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const field = inputRef.current;
-    const value = field?.valueAsNumber;
-    if (
-      !field ||
-      !field.validity.valid ||
-      !/^\d+$/.test(field.value) ||
-      value === undefined ||
-      !Number.isSafeInteger(value) ||
-      value < 1 ||
-      value > total
-    ) {
+    if (composing.current || error || draft === '' || !validPageDraft(draft, total)) {
       setError(true);
       inputRef.current?.focus();
       return;
     }
-    setError(false);
-    setDraft(String(value));
-    onSelect(value);
+    onSelect(Number(draft));
   }
 
   return (
@@ -289,14 +330,15 @@ function JumpForm({
       onSubmit={submit}
       aria-label="Jump to a result page"
       onKeyDown={(event) => {
-        if (event.key !== 'Escape') return;
+        if (event.key !== 'Escape' || composing.current) return;
         event.preventDefault();
         if (editing) onCancel();
-        else {
-          setDraft(String(initial));
-          setError(false);
-          inputRef.current?.focus();
-        }
+        else reset();
+      }}
+      onBlur={(event) => {
+        if (event.currentTarget.contains(event.relatedTarget)) return;
+        if (editing) onDismiss();
+        else reset();
       }}
     >
       <Flow
@@ -311,48 +353,40 @@ function JumpForm({
         }}
       >
         <Text id={id + '-help'} variant="body-sm" tone="secondary">
-          Press Enter to jump
+          Enter to jump
         </Text>
         <Input
           ref={inputRef}
           id={id}
           aria-label="Go to page"
           name="page"
-          type="number"
+          type="text"
           inputMode="numeric"
           enterKeyHint="go"
-          min={1}
-          max={total}
-          step={1}
+          pattern="[0-9]+"
+          autoComplete="off"
           required
           value={draft}
           aria-invalid={error || undefined}
           aria-describedby={id + '-help' + (error ? ' ' + id + '-range' : '')}
           style={{
-            inlineSize: 'max(5rem, calc(' + String(total).length + 'ch + 2rem))',
+            inlineSize: 'max(4rem, calc(' + String(total).length + 'ch + 2rem))',
             maxInlineSize: '100%',
             fontVariantNumeric: 'tabular-nums',
           }}
+          onCompositionStart={() => { composing.current = true; }}
+          onCompositionEnd={(event) => {
+            composing.current = false;
+            edit(event.currentTarget.value);
+          }}
           onChange={(event) => {
-            setDraft(event.currentTarget.value);
-            setError(false);
+            if (composing.current) setDraft(event.currentTarget.value);
+            else edit(event.currentTarget.value);
           }}
         />
         <Text variant="body-sm" tone="secondary">
           / {total}
         </Text>
-        {editing && (
-          <Button
-            type="button"
-            variant="ghost"
-            iconOnly
-            aria-label="Cancel page jump"
-            title="Cancel"
-            onClick={onCancel}
-          >
-            <Icon icon={closeIcon} />
-          </Button>
-        )}
       </Flow>
       {error && (
         <Text as="p" id={id + '-range'} variant="body-sm" tone="danger" role="alert">
@@ -373,5 +407,9 @@ export function Example({
   landmark?: string;
 }) {
   const [page, setPage] = useState(initial.page);
-  return <PaginationDemo options={{ ...initial, page }} onPageChange={setPage} landmark={landmark} />;
+  const [pageSize, setPageSize] = useState(initial.pageSize);
+  return <PaginationDemo options={{ ...initial, page, pageSize }} onPageChange={setPage} onPageSizeChange={(size) => {
+    setPage(1);
+    setPageSize(size);
+  }} landmark={landmark} />;
 }
