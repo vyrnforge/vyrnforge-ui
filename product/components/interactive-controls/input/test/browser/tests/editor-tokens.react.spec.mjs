@@ -51,7 +51,17 @@ test('native editors and buttons compose at shared comfortable and compact sizes
         expect((await surface.boundingBox()).height).toBeCloseTo(height, 0);
       }
       const button = row.getByRole('button', { name: 'Apply' });
-      if (size === 'auto') expect((await button.boundingBox()).height).toBeCloseTo(height, 0);
+      const toggle = row.getByRole('button', { name: 'Pin' });
+      const switchTarget = row.getByRole('switch');
+      for (const control of [button, toggle, switchTarget]) {
+        expect((await control.boundingBox()).height, density + '/' + size).toBeCloseTo(height, 0);
+      }
+      for (const control of [button, toggle, row.locator('[data-vf-switch-presentation]')]) {
+        if (size === 'auto') await expect(control).not.toHaveAttribute('data-vf-size');
+        else await expect(control).toHaveAttribute('data-vf-size', size);
+      }
+      const track = row.locator('[data-vf-switch-track]');
+      expect((await track.boundingBox()).height).toBeCloseTo(size === 'sm' ? 20 : size === 'lg' ? 28 : 24, 0);
     }
     const popups = root.locator('[data-vf-select-content]');
     await expect(popups).toHaveCount(4);
@@ -75,6 +85,7 @@ test('native editors and buttons compose at shared comfortable and compact sizes
   const compact = page.locator('[data-geometry="compact"]');
   await compact.evaluate(el => { el.dir = 'rtl'; el.setAttribute('data-vf-theme', 'dark'); });
   await expect(compact.locator('[data-geometry-size="auto"] [data-vf-native-select]')).toHaveCSS('padding-inline-start', '8px');
+  await expect(compact.locator('[data-geometry-size="md"]').getByRole('button', { name: 'Apply' })).toHaveCSS('min-height', '40px');
   await compact.screenshot({ path: testInfo.outputPath('control-geometry-compact-rtl-dark.png'), animations: 'disabled' });
 });
 

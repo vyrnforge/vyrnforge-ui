@@ -13,7 +13,7 @@ import { connectSwitch } from '@vyrnforge/web/switch';
   },
 })
 export class VfSwitchDirective {
-  readonly size = input<'sm' | 'md' | 'lg'>('md');
+  readonly size = input<'sm' | 'md' | 'lg' | undefined>(undefined);
   readonly shape = input<'pill' | 'rounded' | 'square' | undefined>(undefined);
   readonly variant = input<'filled' | 'outlined'>('filled');
   readonly color = input<'accent' | 'success' | 'warning' | 'info' | 'danger'>('accent');
