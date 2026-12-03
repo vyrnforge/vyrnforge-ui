@@ -24,6 +24,7 @@ function readSnapshot(target, model) {
     icon: Boolean(target.querySelector('svg')),
     iconOnly: target.hasAttribute('data-vf-icon-only'),
     busy: target.hasAttribute('data-vf-loading'),
+    busyWidth: parseFloat(window.getComputedStyle(target, '::before').width) || 0,
     outline: computed.outlineStyle !== 'none' ? computed.outlineColor : null,
     rtl: computed.direction === 'rtl',
   };
@@ -87,8 +88,11 @@ function ButtonDiagram({ snapshot }) {
   const x = (320 - width) / 2, y = 75 - height / 2;
   const padding = Math.min(width / 3, (parseFloat(values['padding-inline-start']) || 0) * scale);
   const radius = Math.min(width / 2, height / 2, (parseFloat(values['border-top-left-radius']) || 0) * scale);
-  const artwork = snapshot?.icon || snapshot?.busy;
-  const label = snapshot?.iconOnly ? (snapshot.busy ? 'Busy' : 'Icon') : (snapshot?.label || 'Content');
+  const artwork = snapshot?.icon && !(snapshot?.iconOnly && snapshot?.busy);
+  const busySize = Math.min(height * .65, Math.max(6, (snapshot?.busyWidth || 10) * scale));
+  const busyX = snapshot?.iconOnly ? 160 : snapshot?.rtl ? x + width - padding - busySize / 2 : x + padding + busySize / 2;
+  const artworkX = snapshot?.iconOnly ? 160 : snapshot?.rtl ? x + width - padding - 5 - (snapshot?.busy ? busySize + 4 : 0) : x + padding + 5 + (snapshot?.busy ? busySize + 4 : 0);
+  const label = snapshot?.iconOnly ? '' : (snapshot?.label || 'Content');
   const shown = label.length > 20 ? label.slice(0, 19) + '…' : label;
   const fg = values.color || 'currentColor';
   const bg = values['background-color'] || 'transparent';
@@ -102,32 +106,37 @@ function ButtonDiagram({ snapshot }) {
       fill: 'none', stroke: snapshot?.outline || 'currentColor', strokeDasharray: snapshot?.outline ? undefined : '3 4', opacity: snapshot?.outline ? 1 : .6 }),
     h('rect', { x, y, width, height, rx: radius, fill: bg, stroke: border, strokeWidth: 1 }),
     h('path', { d: 'M' + (x + padding) + ' ' + y + ' V' + (y + height) + ' M' + (x + width - padding) + ' ' + y + ' V' + (y + height), stroke: fg, strokeDasharray: '2 3', opacity: .55 }),
-    artwork && !snapshot?.iconOnly ? h('rect', { x: snapshot?.rtl ? x + width - padding - 10 : x + padding, y: 70, width: 10, height: 10, rx: 2, stroke: fg, fill: 'none' }) : null,
-    h('text', { x: 160, y: 79, textAnchor: 'middle', fontSize: Math.min(12, Math.max(7, width / Math.max(8, shown.length) * 1.4)), fill: fg }, shown),
+    snapshot?.busy ? h('circle', { cx: busyX, cy: 75, r: busySize / 2 - 1, fill: 'none', stroke: fg, strokeWidth: 2, strokeDasharray: `${busySize * 1.9} ${busySize * 1.25}` }) : null,
+    artwork ? h('rect', { x: artworkX - 5, y: 70, width: 10, height: 10, rx: 2, stroke: fg, fill: 'none' }) : null,
+    shown ? h('text', { x: 160 + (snapshot?.rtl ? -1 : 1) * ((snapshot?.busy ? busySize / 2 : 0) + (artwork ? 6 : 0)), y: 79, textAnchor: 'middle', fontSize: Math.min(12, Math.max(7, width / Math.max(8, shown.length) * 1.4)), fill: fg }, shown) : null,
     marker(1, 18, 27, x + 2, y + 2),
     marker(2, 160, 17, 160, 67),
     marker(3, 18, 111, x + padding, y + height - 2),
     marker(4, 302, 27, x + width + 5, y - 3),
-    snapshot?.busy ? marker(5, 302, 111, x + width / 2, y + height) : null,
-    h('path', { d: 'M' + x + ' 133 H' + (x + width) + ' M' + x + ' 129 V137 M' + (x + width) + ' 129 V137', stroke: 'currentColor', fill: 'none', opacity: .7 }),
-    h('text', { x: 160, y: 151, textAnchor: 'middle', fill: 'currentColor', fontSize: 11 }, snapshot ? snapshot.width + ' × ' + snapshot.height + ' CSS px' : 'Live measurement after hydration'));
+    snapshot?.busy ? marker(5, 302, 111, busyX, 75) : null,
+    h('path', { d: 'M' + x + ' 133 H' + (x + width) + ' M' + x + ' 129 V137 M' + (x + width) + ' 129 V137', stroke: 'currentColor', fill: 'none', opacity: .7 }));
 }
 
 function StyleGroup({ group, snapshot }) {
+  const tokens = [...new Set(group.properties.flatMap(entry => entry.tokens))];
   return h(Flow, { gap: 'sm', style: panelStyle },
     h(Text, { as: 'h4', variant: 'heading-sm' }, group.group),
     h('dl', { style: { margin: 0, ...wrapStyle } },
-      ...group.properties.map(entry => h('div', { key: entry.property, style: { marginBlockEnd: 'var(--vf-space-sm)' } },
+      ...group.properties.map(entry => h('div', { key: entry.property, style: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.15fr)', gap: 'var(--vf-space-xs)', alignItems: 'baseline', paddingBlock: 'var(--vf-space-xs)' } },
         h('dt', null, h(Text, { as: 'span', variant: 'body-sm', tone: 'secondary' }, entry.label)),
-        h('dd', { style: { marginInlineStart: 0 } },
+        h('dd', { style: { marginInlineStart: 0, minInlineSize: 0 } },
           h(Flow, { direction: 'inline', align: 'center', wrap: 'wrap', gap: 'xs' },
             entry.property.endsWith('color') && snapshot?.properties[entry.property] ? h('span', { 'aria-hidden': true, style: { display: 'inline-block', inlineSize: '1rem', blockSize: '1rem', border: '1px solid currentColor', backgroundColor: snapshot.properties[entry.property] } }) : null,
-            h(Code, { 'data-vf-docs-atlas-property': entry.property, style: wrapStyle }, snapshot?.properties[entry.property] || '—')),
-          entry.tokens.length ? h('details', null,
-            h('summary', null, 'Related public tokens'),
-            h('ul', { style: { paddingInlineStart: '1.25rem' } }, ...entry.tokens.map(token => h('li', { key: token },
+            h(Code, { 'data-vf-docs-atlas-property': entry.property, style: wrapStyle }, snapshot?.properties[entry.property] || '—')))))),
+    tokens.length ? h('details', null,
+      h('summary', null, group.group + ' token references'),
+      h('dl', { style: { margin: 0, ...wrapStyle } }, ...group.properties.filter(entry => entry.tokens.length).map(entry =>
+        h('div', { key: entry.property, style: { marginBlockStart: 'var(--vf-space-sm)' } },
+          h('dt', null, h(Text, { as: 'span', variant: 'body-sm', tone: 'secondary' }, entry.label)),
+          h('dd', { style: { marginInlineStart: 0 } }, h('ul', { style: { paddingInlineStart: '1.25rem', marginBlock: 0 } },
+            ...entry.tokens.map(token => h('li', { key: token },
               h(Code, { style: wrapStyle }, token),
-              snapshot?.tokens[token] ? h(Text, { as: 'span', variant: 'body-sm', style: wrapStyle }, ' · ' + snapshot.tokens[token]) : null)))) : null)))));
+              snapshot?.tokens[token] ? h(Text, { as: 'span', variant: 'body-sm', style: wrapStyle }, ' · ' + snapshot.tokens[token]) : null)))))))) : null);
 }
 
 export function ComponentAtlas({ model, previewRegion, environment, relatedLinks }) {
@@ -147,9 +156,9 @@ export function ComponentAtlas({ model, previewRegion, environment, relatedLinks
         h(Flow, { as: 'ol', gap: 'sm', style: { margin: 0, paddingInlineStart: '1.5rem' } }, ...model.parts.map(part => h('li', { key: part.id },
           h(Text, { as: 'span', variant: 'body-sm' }, part.label + ' — ' + part.description)))))),
     h(Text, { as: 'h4', variant: 'heading-sm' }, 'Resolved styling'),
-    h(AutoGrid, { minItemSize: '15rem', gap: 'md' }, ...model.styles.map(group => h(StyleGroup, { key: group.group, group, snapshot }))),
+    h(AutoGrid, { minItemSize: '20rem', gap: 'md' }, ...model.styles.map(group => h(StyleGroup, { key: group.group, group, snapshot }))),
     h(Text, { as: 'h4', variant: 'heading-sm' }, 'Related product knowledge'),
-    h(AutoGrid, { minItemSize: '13rem', gap: 'sm' }, ...model.relationships.map(relation => h(Flow, { key: relation.target, gap: 'xs', style: panelStyle },
+    h(AutoGrid, { minItemSize: '18rem', gap: 'sm' }, ...model.relationships.map(relation => h(Flow, { key: relation.target, gap: 'xs', style: panelStyle },
       relatedLinks?.[relation.target] ? h(Link, { href: relatedLinks[relation.target] }, relation.label) : h(Text, { as: 'span' }, relation.label),
       h(Text, { variant: 'body-sm', tone: 'secondary' }, relation.type === 'alternativeTo' ? 'Alternative' : relation.type === 'composesWith' ? 'Composition' : 'Related'),
       h(Text, { variant: 'body-sm' }, relation.description)))),
