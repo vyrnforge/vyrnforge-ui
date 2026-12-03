@@ -1290,6 +1290,8 @@ test('shared Atlas resolves native input, Switch parts, repeated Tabs and native
     }
     if(id==='switch') {
       await atlas.getByRole('combobox',{name:'Atlas inspected part'}).selectOption('thumb:0');
+      await expect(atlas.locator('[data-vf-docs-atlas-measure="selected-part"]')).toHaveCount(1);
+      await expect(atlas.locator('.vf-docs-atlas-measure-label')).toHaveCount(0);
       await compare('[data-vf-switch-thumb]');
       await preview.getByRole('switch').press('Space');
       await expect(preview.getByRole('switch')).not.toBeChecked();
@@ -1302,6 +1304,8 @@ test('shared Atlas resolves native input, Switch parts, repeated Tabs and native
       await select.selectOption('list:0');
       await expect(atlas.locator('[data-vf-docs-atlas-measure^="layout-gap-"]')).toHaveCount(2);
       await select.selectOption('tab:1');
+      await expect(atlas.locator('[data-vf-docs-atlas-measure="selected-part"]')).toHaveCount(1);
+      await expect(atlas.locator('.vf-docs-atlas-measure-label')).toHaveCount(0);
       await preview.getByRole('tab',{name:'Billing'}).click();
       await expect(preview.getByRole('tab',{name:'Billing'})).toHaveAttribute('aria-selected','true');
       await expect(atlas.locator('[data-vf-docs-atlas-state]')).toContainText('selected');

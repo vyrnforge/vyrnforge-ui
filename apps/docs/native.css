@@ -2158,3 +2158,10 @@
   .vf-docs-atlas > * { min-inline-size:0; max-inline-size:100%; }
   .vf-docs-atlas [aria-label="Atlas inspected part"] { max-inline-size:100%; }
 }
+
+/* Keep measurements away from live event feedback and neighboring parts. */
+@layer vfdocs {
+  .vf-docs-atlas-canvas .vf-docs-playground-feedback:not(:empty) { margin-block-start: 3.5rem; }
+  .vf-docs-atlas-part-boundary { stroke:var(--vf-color-text); stroke-width:1; stroke-dasharray:3 2; }
+  @media (forced-colors:active) { .vf-docs-atlas-part-boundary { stroke:CanvasText; } }
+}

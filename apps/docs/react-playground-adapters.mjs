@@ -124,7 +124,7 @@ function ButtonPreview({ config, report }) {
     return h(Flow, { gap: 'sm', align: 'center', style: { inlineSize: '100%', minInlineSize: 0 } },
       config.placement === 'inline' ? atlasSpecimen(action) : h('div', { style: { position: 'relative', minBlockSize: '12rem', inlineSize: '100%', border: '1px solid currentColor' } },
         h(Float, { placement: config.placement, blockOffset: config.offset, inlineOffset: config.offset }, atlasSpecimen(action))),
-      h(Text, { role: 'status', variant: 'body-sm' }, count ? 'Activations: ' + count : ''));
+      h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, count ? 'Activations: ' + count : ''));
   }
   return h(Flow, { align: 'center', gap: 'sm', className: 'vf-docs-button-specimen' },
     atlasSpecimen(h(Button, { ...buttonProps(config), onClick: activate },
