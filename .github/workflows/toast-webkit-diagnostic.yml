@@ -1,0 +1,45 @@
+name: Toast controlled WebKit repeat diagnostic
+on:
+  pull_request:
+    branches:
+      - test/toast-controlled-click-stability-1668
+permissions:
+  contents: read
+jobs:
+  toast-webkit:
+    if: github.head_ref == 'qa/toast-controlled-webkit-1668'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: main-baseline
+            revision: f05cacc2d16834fbf9d6b02b4d7c07de3580ca20
+          - label: settled-fixture
+            revision: 77844fd02be1f793c409247c2bd5e745f524c745
+    name: WebKit repeat (${{ matrix.label }})
+    env:
+      VF_COMPONENT_PORT: react
+      VF_COMPONENTS: toast
+      VF_BROWSER_SCOPES: '[{"port":"react","components":"toast"}]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+      - uses: ./.github/actions/validation-dependencies
+      - name: Build only existing fixture prerequisites
+        run: |
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects"
+      - name: Install WebKit
+        run: pnpm exec playwright install --with-deps webkit
+      - name: Repeat controlled dismissal with no retries
+        run: pnpm exec playwright test --project=webkit --retries=0 --repeat-each=20 --workers=1 toast.spec.mjs --grep 'controlled close is intent until the owner commits it'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: toast-webkit-${{ matrix.label }}
+          path: test-results/playwright-results/react
+          retention-days: 5
