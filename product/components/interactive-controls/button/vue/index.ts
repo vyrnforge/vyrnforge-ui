@@ -9,7 +9,7 @@ export const Button = defineComponent({
   inheritAttrs: false,
   props: {
     variant: { type: String as PropType<ButtonVariant>, default: 'primary' },
-    size: { type: String as PropType<ButtonSize>, default: 'md' },
+    size: String as PropType<ButtonSize>,
     loading: { type: Boolean, default: false },
     iconOnly: { type: Boolean, default: false }
   },

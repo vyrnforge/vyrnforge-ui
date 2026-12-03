@@ -30,14 +30,18 @@
     --_vf-switch-size-offset: -0.5rem;
     --_vf-switch-height-offset: -0.25rem;
     --_vf-switch-thumb-offset: -0.25rem;
-    --_vf-switch-target: var(--_vf-density-control-height-sm, var(--vf-control-height-sm));
+    --_vf-switch-target: var(--vf-control-height-sm);
+  }
+
+  :where(input[data-vf-switch][data-vf-size="md"], [data-vf-switch-presentation][data-vf-size="md"], [data-vf-switch-presentation]:has(> input[data-vf-size="md"])) {
+    --_vf-switch-target: var(--vf-control-height-md);
   }
 
   :where(input[data-vf-switch][data-vf-size="lg"], [data-vf-switch-presentation][data-vf-size="lg"], [data-vf-switch-presentation]:has(> input[data-vf-size="lg"])) {
     --_vf-switch-size-offset: 0.5rem;
     --_vf-switch-height-offset: 0.25rem;
     --_vf-switch-thumb-offset: 0.25rem;
-    --_vf-switch-target: var(--_vf-density-control-height-lg, var(--vf-control-height-lg));
+    --_vf-switch-target: var(--vf-control-height-lg);
   }
 
   :where(input[data-vf-switch][data-vf-shape="rounded"], [data-vf-switch-presentation][data-vf-shape="rounded"], [data-vf-switch-presentation]:has(> input[data-vf-shape="rounded"])) {

@@ -6,7 +6,7 @@ export const Switch = defineComponent({
   name: 'VfSwitch',
   inheritAttrs: false,
   props: {
-    size: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'md' },
+    size: String as PropType<'sm' | 'md' | 'lg'>,
     shape: String as PropType<'pill' | 'rounded' | 'square'>,
     variant: { type: String as PropType<'filled' | 'outlined'>, default: 'filled' },
     color: { type: String as PropType<'accent' | 'success' | 'warning' | 'info' | 'danger'>, default: 'accent' },

@@ -17,7 +17,7 @@ export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
 }
 
 export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch({
-  size = 'md', shape, variant = 'filled', color = 'accent', label, labelPlacement = 'end',
+  size, shape, variant = 'filled', color = 'accent', label, labelPlacement = 'end',
   loading = false, readOnly = false, thumbArtwork, trackArtwork, trackLabels,
   onCheckedChange, onChange, onClickCapture, id, dir, disabled, ...props
 }, ref) {
