@@ -170,6 +170,9 @@ export function ComponentPlayground({ adapter, title, atlas, relatedLinks }) {
     h(adapter.Preview, { key: revision, config, update: adapter.studio ? (key, value) => { report('Preview value changed', { property: key }); update(key, value); } : update, report: adapter.studio ? report : undefined }));
   const canvas = h(DraftPreviewScope, { theme, className: 'vf-docs-playground-canvas' }, previewContent);
   return h('div', { className: 'vf-docs-playground', 'data-vf-docs-component-playground': title, ...(adapter.studio ? { 'data-vf-docs-component-studio': '' } : {}), 'data-vf-docs-playground-canvas-size': adapter.canvas },
+    atlas ? h(ComponentAtlas, { model: atlas, previewRegion, relatedLinks, config, update, ready,
+      direction: documentDirection,
+      environment: JSON.stringify([config, revision, previewTheme, previewDirection, previewWidth, themeMode, theme]) }) : null,
     adapter.studio ? h(Flow, { gap: 'sm', className: 'vf-docs-studio-toolbar' },
       h(Flow, { direction: 'inline', align: 'center', wrap: 'wrap', justify: 'space-between', gap: 'xs' },
         h(Text, { as: 'h3', variant: 'heading-sm' }, 'Scenarios'),
@@ -233,8 +236,6 @@ export function ComponentPlayground({ adapter, title, atlas, relatedLinks }) {
         h(Button, { type:'button', size:'sm', variant:'secondary', disabled:!ready, onClick:() => copy(true) }, 'Copy CSS'),
         h(CodeBlock, { ref:cssRegion, tabIndex:0, dir:'ltr', 'aria-label':'Companion CSS source' }, adapter.companionSource)) : null,
       h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, feedback)),
-    atlas ? h(ComponentAtlas, { model: atlas, previewRegion, relatedLinks,
-      environment: JSON.stringify([config, revision, previewTheme, previewDirection, previewWidth, themeMode, theme]) }) : null,
     adapter.studio ? h('details', { className: 'vf-docs-studio-events' },
       h('summary', null, 'Interaction inspector'),
       h(Flow, { gap: 'sm' },

@@ -228,5 +228,9 @@
       "label": "Layout",
       "description": "Compose actions and place floating actions without making Button a layout controller."
     }
-  ]
+  ],
+  "focusRule": {
+    "source": "web/button.css",
+    "selector": ":where([data-vf-button]:focus-visible)"
+  }
 }

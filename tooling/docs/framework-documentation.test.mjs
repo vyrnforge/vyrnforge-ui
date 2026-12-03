@@ -382,3 +382,10 @@ it('metadata-only additions preserve official references, review status, and unk
   expect(unknown.reviewStatus).toBe('review-required');
   expect(deriveAccessibilityReferences(null)).toBeNull();
 });
+
+// The focus reference describes the actual source rule, not a fabricated computed value.
+it('Button Atlas focus rule is derived from canonical Web CSS', () => {
+  const button = compileFrameworkDocumentation('react').componentCatalog.find(component => component.id === 'button');
+  expect(button.atlas.focusRule.declarations.outline).toBe('2px solid var(--vf-color-focus-ring)');
+  expect(button.atlas.focusRule.declarations['outline-offset']).toBe('2px');
+});

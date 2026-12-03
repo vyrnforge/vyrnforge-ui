@@ -3,6 +3,8 @@ import { Flow, AutoGrid } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Link } from '@vyrnforge/react/link';
 import { Code } from '@vyrnforge/react/code';
+import { Button } from '@vyrnforge/react/button';
+import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
 
 const panelStyle = { border: '1px solid var(--vf-color-border-required)', borderRadius: 'var(--vf-control-radius)', padding: 'var(--vf-space-md)', minInlineSize: 0 };
 const wrapStyle = { overflowWrap: 'anywhere', minInlineSize: 0 };
@@ -22,6 +24,8 @@ function readSnapshot(target, model) {
       target.hasAttribute('data-vf-loading') && 'loading'].filter(Boolean),
     label: target.textContent.trim(),
     icon: Boolean(target.querySelector('svg')),
+    iconTrailing: Boolean(target.lastElementChild?.matches('svg') && target.lastChild === target.lastElementChild),
+    focusColor: computed.getPropertyValue('--vf-color-focus-ring').trim(),
     iconOnly: target.hasAttribute('data-vf-icon-only'),
     busy: target.hasAttribute('data-vf-loading'),
     busyWidth: parseFloat(window.getComputedStyle(target, '::before').width) || 0,
@@ -78,89 +82,101 @@ function useSpecimen(model, previewRegion, environment) {
   return snapshot;
 }
 
-// Diagram is a schematic of measured geometry, not a second interactive Button
-// or a public DOM anatomy. The real preview remains the source of truth.
-function ButtonDiagram({ snapshot }) {
-  const values = snapshot?.properties ?? {};
-  const scale = snapshot ? Math.min(205 / Math.max(snapshot.width, 1), 62 / Math.max(snapshot.height, 1), 2) : 1;
-  const width = snapshot ? Math.max(1, snapshot.width * scale) : 170;
-  const height = snapshot ? Math.max(1, snapshot.height * scale) : 42;
-  const x = (320 - width) / 2, y = 75 - height / 2;
-  const padding = Math.min(width / 3, (parseFloat(values['padding-inline-start']) || 0) * scale);
-  const radius = Math.min(width / 2, height / 2, (parseFloat(values['border-top-left-radius']) || 0) * scale);
-  const artwork = snapshot?.icon && !(snapshot?.iconOnly && snapshot?.busy);
-  const busySize = Math.min(height * .65, Math.max(6, (snapshot?.busyWidth || 10) * scale));
-  const busyX = snapshot?.iconOnly ? 160 : snapshot?.rtl ? x + width - padding - busySize / 2 : x + padding + busySize / 2;
-  const artworkX = snapshot?.iconOnly ? 160 : snapshot?.rtl ? x + width - padding - 5 - (snapshot?.busy ? busySize + 4 : 0) : x + padding + 5 + (snapshot?.busy ? busySize + 4 : 0);
-  const label = snapshot?.iconOnly ? '' : (snapshot?.label || 'Content');
-  const shown = label.length > 20 ? label.slice(0, 19) + '…' : label;
-  const fg = values.color || 'currentColor';
-  const bg = values['background-color'] || 'transparent';
-  const border = values['border-top-color'] || 'currentColor';
-  const marker = (n, mx, my, tx, ty) => h('g', { key: n },
-    h('path', { d: 'M' + mx + ' ' + my + ' L' + tx + ' ' + ty, stroke: 'currentColor', fill: 'none', strokeWidth: 1 }),
-    h('circle', { cx: mx, cy: my, r: 9, fill: 'var(--vf-color-surface)', stroke: 'currentColor' }),
-    h('text', { x: mx, y: my + 3, textAnchor: 'middle', fontSize: 10, fill: 'currentColor' }, n));
-  return h('svg', { viewBox: '0 0 320 164', width: '100%', 'aria-hidden': true, style: { display: 'block', maxBlockSize: '16rem' } },
-    h('rect', { x: x - 5, y: y - 5, width: width + 10, height: height + 10, rx: radius + 5,
-      fill: 'none', stroke: snapshot?.outline || 'currentColor', strokeDasharray: snapshot?.outline ? undefined : '3 4', opacity: snapshot?.outline ? 1 : .6 }),
-    h('rect', { x, y, width, height, rx: radius, fill: bg, stroke: border, strokeWidth: 1 }),
-    h('path', { d: 'M' + (x + padding) + ' ' + y + ' V' + (y + height) + ' M' + (x + width - padding) + ' ' + y + ' V' + (y + height), stroke: fg, strokeDasharray: '2 3', opacity: .55 }),
-    snapshot?.busy ? h('circle', { cx: busyX, cy: 75, r: busySize / 2 - 1, fill: 'none', stroke: fg, strokeWidth: 2, strokeDasharray: `${busySize * 1.9} ${busySize * 1.25}` }) : null,
-    artwork ? h('rect', { x: artworkX - 5, y: 70, width: 10, height: 10, rx: 2, stroke: fg, fill: 'none' }) : null,
-    shown ? h('text', { x: 160 + (snapshot?.rtl ? -1 : 1) * ((snapshot?.busy ? busySize / 2 : 0) + (artwork ? 6 : 0)), y: 79, textAnchor: 'middle', fontSize: Math.min(12, Math.max(7, width / Math.max(8, shown.length) * 1.4)), fill: fg }, shown) : null,
-    marker(1, 18, 27, x + 2, y + 2),
-    marker(2, 160, 17, 160, 67),
-    marker(3, 18, 111, x + padding, y + height - 2),
-    marker(4, 302, 27, x + width + 5, y - 3),
-    snapshot?.busy ? marker(5, 302, 111, busyX, 75) : null,
-    h('path', { d: 'M' + x + ' 133 H' + (x + width) + ' M' + x + ' 129 V137 M' + (x + width) + ' 129 V137', stroke: 'currentColor', fill: 'none', opacity: .7 }));
+// Enlarged schematic using measured specimen geometry and resolved paint.
+// Annotation positions are documentation presentation, not public slots.
+function ButtonDiagram({ snapshot, active, expanded, focusRule }) {
+  const v = snapshot?.properties ?? {};
+  const scale = snapshot ? Math.min(280 / Math.max(snapshot.width, 1), 86 / Math.max(snapshot.height, 1), 3) : 1;
+  const w = snapshot ? Math.max(1, snapshot.width * scale) : 220;
+  const height = snapshot ? Math.max(1, snapshot.height * scale) : 64;
+  const x = 240 - w / 2, y = 150 - height / 2, right = x + w, bottom = y + height;
+  const pad = Math.min(w / 3, (parseFloat(v['padding-inline-start']) || 0) * scale);
+  const radius = Math.min(w / 2, height / 2, (parseFloat(v['border-top-left-radius']) || 0) * scale);
+  const ringOffset = Math.max(4, (parseFloat(focusRule?.declarations['outline-offset']) || 0) * scale);
+  const ringColor = snapshot?.focusColor || 'var(--vf-color-focus-ring)';
+  const foreground = v.color || 'currentColor';
+  const bg = v['background-color'] || 'var(--vf-color-accent-background)';
+  const border = v['border-top-color'] || 'currentColor';
+  const label = snapshot?.iconOnly ? '' : snapshot?.label || 'Save changes';
+  const shown = label.length > 24 ? label.slice(0, 23) + '…' : label;
+  const icon = snapshot?.icon && !(snapshot?.iconOnly && snapshot?.busy);
+  const iconSize = Math.min(height * .46, 28);
+  const leading = !snapshot?.rtl !== Boolean(snapshot?.iconTrailing);
+  const iconX = snapshot?.iconOnly ? 240 : leading ? x + pad + iconSize / 2 : right - pad - iconSize / 2;
+  const spinner = Math.min(height * .45, Math.max(9, (snapshot?.busyWidth || 10) * scale));
+  const spinnerX = snapshot?.iconOnly ? 240 : snapshot?.rtl ? right - pad - spinner / 2 : x + pad + spinner / 2;
+  const shift = (icon && !snapshot?.iconOnly ? (leading ? 1 : -1) * iconSize / 2 : 0) + (snapshot?.busy && !snapshot?.iconOnly ? (snapshot.rtl ? -1 : 1) * spinner / 2 : 0);
+  const textX = 240 + shift;
+  const callout = (key, labelText, tx, ty, points, anchor = 'start') => h('g', { key, className: 'vf-docs-atlas-callout', 'data-vf-docs-atlas-highlight': active === key ? '' : undefined },
+    h('polyline', { points, stroke: 'currentColor', strokeWidth: 1, fill: 'none' }),
+    h('text', { x: tx, y: ty, textAnchor: anchor, fontSize: 15, fill: 'currentColor' }, labelText));
+  return h('div', { className: 'vf-docs-atlas-canvas', 'data-vf-docs-atlas-expanded': expanded ? '' : undefined },
+    h('svg', { viewBox: '0 0 480 310', width: '100%', 'aria-hidden': true, className: 'vf-docs-atlas-diagram' },
+      h('rect', { x: x - ringOffset, y: y - ringOffset, width: w + 2 * ringOffset, height: height + 2 * ringOffset, rx: radius + ringOffset,
+        fill: 'none', stroke: ringColor, strokeWidth: active === 'Interaction' ? 2.5 : 1.5, strokeDasharray: '5 4' }),
+      h('rect', { x, y, width: w, height, rx: radius, fill: bg, stroke: border, strokeWidth: Math.max(1, (parseFloat(v['border-top-width']) || 1) * scale) }),
+      ...(active === 'Geometry' && pad > 0 ? [h('rect', { key: 'left', x: x+1, y: y+1, width: pad, height: Math.max(1,height-2), fill: foreground, fillOpacity: .13 }), h('rect', { key: 'right', x: right-pad-1, y: y+1, width: pad, height: Math.max(1,height-2), fill: foreground, fillOpacity: .13 })] : []),
+      snapshot?.busy ? h('circle', { cx: spinnerX, cy: 150, r: spinner/2, fill: 'none', stroke: foreground, strokeWidth: 2, strokeDasharray: spinner*1.9 + ' ' + spinner*1.25 }) : null,
+      icon ? h('path', { d: 'M3 2 H15 V20 L9 15 L3 20 Z', transform: 'translate(' + (iconX-iconSize/2+(snapshot?.busy && !snapshot?.iconOnly && leading === !snapshot.rtl ? (snapshot.rtl ? -1 : 1)*(spinner+4) : 0)) + ' ' + (150-iconSize/2) + ') scale(' + iconSize/22 + ')', stroke: foreground, strokeWidth: 1.6, fill: 'none', strokeLinejoin: 'round' }) : null,
+      shown ? h('text', { x: textX, y: 150, dy: '.35em', textAnchor: 'middle', fill: foreground, fontFamily: v['font-family'], fontWeight: v['font-weight'] || '600', fontSize: Math.min(22, Math.max(9, w / Math.max(8,shown.length)*1.35), (parseFloat(v['font-size'])||14)*scale) }, shown) : null,
+      callout('Surface', 'Surface / border', 18, 51, '82,59 ' + (x+Math.min(22,w/4)) + ',59 ' + (x+Math.min(22,w/4)) + ',' + y),
+      callout('Interaction', 'Focus-visible boundary', 240, 24, '240,34 240,' + (y-ringOffset), 'middle'),
+      callout('Radius', 'Radius', 461, 77, '436,85 436,' + (y+radius) + ' ' + right + ',' + (y+radius), 'end'),
+      callout('Geometry', 'Padding', 18, 251, '66,234 ' + (x+Math.max(3,pad/2)) + ',234 ' + (x+Math.max(3,pad/2)) + ',' + bottom),
+      callout('Typography', snapshot?.iconOnly ? (snapshot?.busy ? 'Loading indicator' : 'Icon') : 'Label', 461, 260, '414,243 ' + (snapshot?.iconOnly ? 240 : textX) + ',243 ' + (snapshot?.iconOnly ? 240 : textX) + ',' + (150+height*.25), 'end'),
+      snapshot?.busy && !snapshot?.iconOnly ? callout('Busy','Loading indicator',18,92,'95,97 '+spinnerX+',97 '+spinnerX+',150') : null,
+      h('path', { d: 'M' + x + ' ' + (bottom+14) + ' H' + right + ' M' + x + ' ' + (bottom+8) + ' V' + (bottom+20) + ' M' + right + ' ' + (bottom+8) + ' V' + (bottom+20), stroke: 'currentColor', fill: 'none', opacity: .65 }),
+      h('text', { x:240, y:291, fontSize:14, textAnchor:'middle', fill:'currentColor', opacity:.75 }, 'Measured component geometry')));
 }
 
-function StyleGroup({ group, snapshot }) {
-  const tokens = [...new Set(group.properties.flatMap(entry => entry.tokens))];
-  return h(Flow, { gap: 'sm', style: panelStyle },
-    h(Text, { as: 'h4', variant: 'heading-sm' }, group.group),
-    h('dl', { style: { margin: 0, ...wrapStyle } },
-      ...group.properties.map(entry => h('div', { key: entry.property, style: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.15fr)', gap: 'var(--vf-space-xs)', alignItems: 'baseline', paddingBlock: 'var(--vf-space-xs)' } },
-        h('dt', null, h(Text, { as: 'span', variant: 'body-sm', tone: 'secondary' }, entry.label)),
-        h('dd', { style: { marginInlineStart: 0, minInlineSize: 0 } },
-          h(Flow, { direction: 'inline', align: 'center', wrap: 'wrap', gap: 'xs' },
-            entry.property.endsWith('color') && snapshot?.properties[entry.property] ? h('span', { 'aria-hidden': true, style: { display: 'inline-block', inlineSize: '1rem', blockSize: '1rem', border: '1px solid currentColor', backgroundColor: snapshot.properties[entry.property] } }) : null,
-            h(Code, { 'data-vf-docs-atlas-property': entry.property, style: wrapStyle }, snapshot?.properties[entry.property] || '—')))))),
-    tokens.length ? h('details', null,
-      h('summary', null, group.group + ' token references'),
-      h('dl', { style: { margin: 0, ...wrapStyle } }, ...group.properties.filter(entry => entry.tokens.length).map(entry =>
-        h('div', { key: entry.property, style: { marginBlockStart: 'var(--vf-space-sm)' } },
-          h('dt', null, h(Text, { as: 'span', variant: 'body-sm', tone: 'secondary' }, entry.label)),
-          h('dd', { style: { marginInlineStart: 0 } }, h('ul', { style: { paddingInlineStart: '1.25rem', marginBlock: 0 } },
-            ...entry.tokens.map(token => h('li', { key: token },
-              h(Code, { style: wrapStyle }, token),
-              snapshot?.tokens[token] ? h(Text, { as: 'span', variant: 'body-sm', style: wrapStyle }, ' · ' + snapshot.tokens[token]) : null)))))))) : null);
+function StyleGroup({ group, snapshot, focusRule }) {
+  return h(Flow, { gap: 'sm', className: 'vf-docs-atlas-details' },
+    h(Text, { as:'h4', variant:'heading-sm' }, group.group === 'Interaction' ? 'Focus indication' : group.group === 'Geometry' ? 'Spacing and geometry' : group.group === 'Typography' ? 'Typography' : 'Surface styling'),
+    group.group === 'Interaction' && focusRule ? h('dl', { className:'vf-docs-atlas-table' },
+      ...[['Color', focusRule.declarations.outline.match(/var\((--vf-[^)]+)\)/)?.[1] ?? focusRule.declarations.outline], ['Outline', focusRule.declarations.outline.replace(/\s*var\([^)]+\)/,'')], ['Offset', focusRule.declarations['outline-offset']], ['Trigger', ':focus-visible']].map(([label,value]) => h('div',{key:label},h('dt',null,label),h('dd',null,h(Code,{style:wrapStyle},value))))) : null,
+    group.group === 'Interaction' ? h(Text, {variant:'body-sm',tone:'secondary'}, 'Declared CSS rule above; observed browser values below. The dashed diagram boundary is a schematic, not a simulated focus state.') : null,
+    h('dl', { className:'vf-docs-atlas-table', 'aria-label':'Observed CSS values' },
+      ...group.properties.map(entry => h('div', { key:entry.property },
+        h('dt',null,h(Text,{as:'span',variant:'body-sm',tone:'secondary'},entry.label)),
+        h('dd',null,h(Flow,{direction:'inline',align:'center',wrap:'wrap',justify:'end',gap:'xs'},
+          entry.property.endsWith('color') && snapshot?.properties[entry.property] ? h('span',{'aria-hidden':true,className:'vf-docs-atlas-swatch',style:{backgroundColor:snapshot.properties[entry.property]}}) : null,
+          h(Code,{'data-vf-docs-atlas-property':entry.property,style:wrapStyle},snapshot?.properties[entry.property] || '—')))))),
+    group.properties.some(entry=>entry.tokens.length) ? h('details', {className:'vf-docs-atlas-disclosure'},
+      h('summary',null,group.group+' token references'),
+      h('dl',{style:{margin:0,...wrapStyle}},...group.properties.filter(entry=>entry.tokens.length).map(entry=>h('div',{key:entry.property,style:{marginBlockStart:'var(--vf-space-sm)'}},
+        h('dt',null,entry.label),h('dd',{style:{marginInlineStart:0}},h('ul',{style:{paddingInlineStart:'1.25rem',marginBlock:0}},...entry.tokens.map(token=>h('li',{key:token},h(Code,{style:wrapStyle},token),snapshot?.tokens[token] ? h(Text,{as:'span',variant:'body-sm',style:wrapStyle},' · '+snapshot.tokens[token]) : null)))))))) : null);
 }
 
-export function ComponentAtlas({ model, previewRegion, environment, relatedLinks }) {
+export function ComponentAtlas({ model, previewRegion, environment, relatedLinks, config, update, ready, direction }) {
   const snapshot = useSpecimen(model, previewRegion, environment);
-  return h(Flow, { as: 'section', gap: 'md', id: 'react-' + model.unit.split(':').at(-1) + '-atlas', 'aria-label': 'Component Atlas', 'data-vf-docs-component-atlas': model.unit },
-    h(Text, { as: 'h3', variant: 'heading-sm' }, 'Component Atlas'),
-    h(Text, { as: 'p', variant: 'body-sm' }, 'Inspect the rendered preview above. Measurements reflect the browser cascade in the current theme and configuration; related tokens are source-backed candidates, not a computed cascade trace.'),
-    h(AutoGrid, { minItemSize: '16rem', gap: 'md' },
-      h(Flow, { gap: 'sm', style: panelStyle },
-        h(Text, { as: 'h4', variant: 'heading-sm' }, '2D anatomy'),
-        h(ButtonDiagram, { snapshot }),
-        h(Text, { variant: 'body-sm', 'data-vf-docs-atlas-size': '' }, snapshot ? snapshot.width + ' × ' + snapshot.height + ' CSS px' : 'Live size available after hydration.'),
-        h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Schematic · dashed outline marks the focus indication location; it is not a simulated focus state.'),
-        h(Text, { variant: 'body-sm', 'data-vf-docs-atlas-state': '' }, snapshot ? 'Observed: ' + (snapshot.states.join(', ') || 'resting') : 'Waiting for live measurement.')),
-      h(Flow, { gap: 'sm', style: panelStyle },
-        h(Text, { as: 'h4', variant: 'heading-sm' }, 'Visual parts'),
-        h(Flow, { as: 'ol', gap: 'sm', style: { margin: 0, paddingInlineStart: '1.5rem' } }, ...model.parts.map(part => h('li', { key: part.id },
-          h(Text, { as: 'span', variant: 'body-sm' }, part.label + ' — ' + part.description)))))),
-    h(Text, { as: 'h4', variant: 'heading-sm' }, 'Resolved styling'),
-    h(AutoGrid, { minItemSize: '20rem', gap: 'md' }, ...model.styles.map(group => h(StyleGroup, { key: group.group, group, snapshot }))),
-    h(Text, { as: 'h4', variant: 'heading-sm' }, 'Related product knowledge'),
-    h(AutoGrid, { minItemSize: '18rem', gap: 'sm' }, ...model.relationships.map(relation => h(Flow, { key: relation.target, gap: 'xs', style: panelStyle },
-      relatedLinks?.[relation.target] ? h(Link, { href: relatedLinks[relation.target] }, relation.label) : h(Text, { as: 'span' }, relation.label),
-      h(Text, { variant: 'body-sm', tone: 'secondary' }, relation.type === 'alternativeTo' ? 'Alternative' : relation.type === 'composesWith' ? 'Composition' : 'Related'),
-      h(Text, { variant: 'body-sm' }, relation.description)))),
-    h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Semantic relationships are authored guidance, not implementation dependency edges.'));
+  const [active,setActive] = useState('Surface');
+  const [expanded,setExpanded] = useState(false);
+  const variantKey = config.presentation === 'fab' ? 'fabVariant' : 'variant';
+  const choices = (name,key,values) => h(Flow,{direction:'inline',wrap:'wrap',gap:'xs',role:'group','aria-label':name},
+    ...values.map(([value,label])=>h(Button,{key:value,type:'button',size:'sm',variant:config[key]===value?'primary':'ghost','aria-pressed':config[key]===value,'aria-label':'Atlas '+label,disabled:!ready,onClick:()=>update(key,value)},label)));
+  const groups = ['Surface','Geometry','Typography','Interaction'].map(id=>model.styles.find(group=>group.group===id)).filter(Boolean);
+  const labels = {Surface:'Surface',Geometry:'Spacing',Typography:'Text',Interaction:'Focus'};
+  return h(Flow,{as:'section',gap:'md',className:'vf-docs-atlas',id:'react-'+model.unit.split(':').at(-1)+'-atlas','aria-label':'Component Atlas','data-vf-docs-component-atlas':model.unit},
+    h(Flow,{direction:'inline',align:'start',justify:'space-between',gap:'sm'},
+      h(Flow,{gap:'xs'},h(Text,{variant:'body-sm',tone:'secondary'},'Actions / Button'),h(Text,{as:'h3',variant:'heading-md'},'Button anatomy'),h(Text,{variant:'body-sm',tone:'secondary'},'Interactive action · Native button semantics')),
+      h(Button,{type:'button',size:'sm',variant:'ghost','aria-pressed':expanded,disabled:!ready,onClick:()=>setExpanded(old=>!old)},expanded?'Reduce canvas':'Expand canvas')),
+    h(Flow,{direction:'inline',wrap:'wrap',align:'center',gap:'md',className:'vf-docs-atlas-controls'},
+      choices('Atlas variant',variantKey,config.presentation==='fab'?[['primary','Primary'],['secondary','Secondary']]:[['primary','Primary'],['secondary','Secondary'],['ghost','Ghost']]),
+      choices('Atlas size','size',[['sm','SM'],['md','MD'],['lg','LG']]),
+      config.presentation!=='fab'?h(Button,{type:'button',size:'sm',variant:'ghost','aria-pressed':config.artwork==='icon','aria-label':'Atlas inline icon',disabled:!ready,onClick:()=>update('artwork',config.artwork==='icon'?'none':'icon')},'Icon'):null),
+    h(ButtonDiagram,{snapshot,active,expanded,focusRule:model.focusRule}),
+    h(Flow,{direction:'inline',wrap:'wrap',justify:'space-between',gap:'xs'},
+      h(Text,{variant:'body-sm','data-vf-docs-atlas-size':''},snapshot?snapshot.width+' × '+snapshot.height+' CSS px':'Live size available after hydration.'),
+      h(Text,{variant:'body-sm','data-vf-docs-atlas-state':''},snapshot?'Observed: '+(snapshot.states.join(', ')||'resting'):'Waiting for live measurement.')),
+    h(TabsRoot,{value:active,onValueChange:setActive,dir:direction,className:'vf-docs-atlas-tabs'},
+      h(TabsList,{'aria-label':'Atlas styling sections',className:'vf-docs-atlas-tablist'},...groups.map(group=>h(TabsTab,{key:group.group,value:group.group,disabled:!ready},labels[group.group]))),
+      ...groups.map(group=>h(TabsPanel,{key:group.group,value:group.group},h(StyleGroup,{group,snapshot,focusRule:model.focusRule})))),
+    h('details',{className:'vf-docs-atlas-disclosure'},h('summary',null,'Anatomy and interaction notes'),
+      h(Flow,{as:'ul',gap:'sm',style:{paddingInlineStart:'1.25rem'}},...model.parts.map(part=>h('li',{key:part.id},h(Text,{as:'span',variant:'body-sm'},part.label+' — '+part.description))))),
+    h(Text,{as:'h4',variant:'heading-sm'},'Related product knowledge'),
+    h(AutoGrid,{minItemSize:'16rem',gap:'sm'},...model.relationships.map(relation=>h(Flow,{key:relation.target,gap:'xs',style:panelStyle},
+      relatedLinks?.[relation.target]?h(Link,{href:relatedLinks[relation.target]},relation.label):h(Text,{as:'span'},relation.label),
+      h(Text,{variant:'body-sm',tone:'secondary'},relation.type==='alternativeTo'?'Alternative':relation.type==='composesWith'?'Composition':'Related'),
+      h(Text,{variant:'body-sm'},relation.description)))),
+    h(Text,{variant:'body-sm',tone:'secondary'},'Enlarged schematic from the live specimen in Component Studio. Related tokens are candidates, and semantic relationships are not import dependencies.'));
 }

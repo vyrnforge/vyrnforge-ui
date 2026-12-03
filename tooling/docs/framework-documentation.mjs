@@ -215,7 +215,25 @@ function atlasMetadata(root, component, graph) {
         !['composesWith', 'alternativeTo', 'relatedTo'].includes(relation.type) ||
         !nonempty(relation.label) || !nonempty(relation.description)) fail('invalid semantic relationship');
   }
-  return { ...model, sourcePath };
+  // A narrow source-backed rule reference for the schematic. Do not infer
+  // computed style or implement a general CSS parser here.
+  let focusRule = null;
+  if (model.focusRule) {
+    const { source, selector } = model.focusRule;
+    if (source !== 'web/' + component.unitId + '.css' ||
+        selector !== ':where(' + model.rootSelector.slice(0,-1) + ']:focus-visible)') fail('invalid focus rule reference');
+    const cssPath = path.join(component.facets.root, source);
+    if (!exists(root, cssPath)) fail('missing focus rule source');
+    const css = readFileSync(path.join(root, cssPath), 'utf8');
+    const marker = selector + ' {';
+    const first = css.indexOf(marker);
+    if (first < 0) fail('missing focus selector');
+    const body = css.slice(first + marker.length, css.indexOf('}', first + marker.length));
+    const declarations = Object.fromEntries([...body.matchAll(/\b(outline(?:-offset)?)\s*:\s*([^;]+);/g)].map(match => [match[1],match[2].trim()]));
+    if (!declarations.outline || !declarations['outline-offset']) fail('missing focus declarations');
+    focusRule = { sourcePath:cssPath, selector, declarations };
+  }
+  return { ...model, sourcePath, ...(focusRule ? {focusRule} : {}) };
 }
 
 function normalizeOwner(root, component, framework, graph) {

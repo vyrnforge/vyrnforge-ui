@@ -1091,7 +1091,16 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
   const atlas = playground.getByRole('region', { name: 'Component Atlas' });
   const specimen = playground.getByRole('region', { name: 'Button preview' }).locator('[data-vf-button]');
   const value = property => atlas.locator('[data-vf-docs-atlas-property="' + property + '"]');
-  await expect(atlas.getByText('2D anatomy', { exact: true })).toBeVisible();
+  await expect(atlas.getByRole('heading', { name:'Button anatomy' })).toBeVisible();
+  await atlas.getByRole('button', { name:'Atlas inline icon' }).click();
+  await expect(specimen.locator('svg')).toHaveCount(1);
+  await atlas.getByRole('button', { name:'Atlas LG' }).click();
+  await expect(specimen).toHaveAttribute('data-vf-size','lg');
+  await atlas.getByRole('button', { name:'Atlas Secondary' }).click();
+  await expect(specimen).toHaveAttribute('data-vf-variant','secondary');
+  await atlas.getByRole('button', {name:'Expand canvas'}).click();
+  await expect(atlas.locator('[data-vf-docs-atlas-expanded]')).toHaveCount(1);
+  await atlas.getByRole('button', {name:'Reduce canvas'}).click();
   await expect(value('background-color')).not.toHaveText('—');
   async function expectStyle(property) {
     await expect.poll(async () => (await value(property).textContent()) ===
@@ -1099,6 +1108,9 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
   }
   await expectStyle('background-color');
   await atlas.screenshot({ path: testInfo.outputPath('button-atlas-resting.png') });
+  await atlas.getByRole('tab', {name:'Focus',exact:true}).click();
+  await expect(atlas.getByRole('heading',{name:'Focus indication'})).toBeVisible();
+  await expect(atlas.getByText('2px solid',{exact:true})).toBeVisible();
   await specimen.focus();
   await specimen.press('Space');
   await expect(atlas.locator('[data-vf-docs-atlas-state]')).toContainText('focus-visible');
