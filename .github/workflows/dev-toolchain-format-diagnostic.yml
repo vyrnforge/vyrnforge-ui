@@ -1,0 +1,23 @@
+name: Development toolchain format diagnostic
+on:
+  pull_request:
+    branches:
+      - dependabot/npm_and_yarn/npm-development-minor-patch-8fecf7c0ee
+permissions:
+  contents: read
+jobs:
+  format:
+    if: github.head_ref == 'qa/dev-toolchain-format-1638'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ee2a5e7ff55ea428d0e3440e551fb24a0eafa4ea
+          persist-credentials: false
+      - uses: ./.github/actions/validation-dependencies
+      - name: Print exact formatter delta
+        run: |
+          pnpm exec prettier --version
+          pnpm exec prettier --write product/components/composite-widgets/collection-selection/multi-select/angular/index.ts
+          git diff -- product/components/composite-widgets/collection-selection/multi-select/angular/index.ts
