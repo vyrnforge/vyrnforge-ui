@@ -2,16 +2,25 @@ import { registerReactNativeControlSsrTest } from '../../../../../product/_test-
 await registerReactNativeControlSsrTest('checkbox');
 
 import { test } from 'vitest';
-import assert from 'node:assert/strict';
+import { assertSsrElement } from '../../../../../product/_test-support/ssr/assert-elements.mjs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Checkbox } from '@vyrnforge/react/checkbox';
 test('Checkbox visual size maps to shared native CSS without leaking numeric size', () => {
   for (const size of ['sm', 'md', 'lg']) {
     const html = renderToStaticMarkup(h(Checkbox, { size, name: 'choice', defaultChecked: true }));
-    assert.match(html, new RegExp('data-vf-size="' + size + '"'));
-    assert.doesNotMatch(html, /\ssize=/);
-    assert.match(html, /type="checkbox"/);
+    assertSsrElement(html, { tag: 'INPUT', attributes: { name: 'choice' } }, {
+      'data-vf-checkbox': true,
+      'data-vf-size': size,
+      size: null,
+      type: 'checkbox',
+      checked: true,
+    }, 'React Checkbox explicit ' + size);
   }
-  assert.match(renderToStaticMarkup(h(Checkbox)), /data-vf-size="md"/);
+  assertSsrElement(renderToStaticMarkup(h(Checkbox)), { tag: 'INPUT' }, {
+    'data-vf-checkbox': true,
+    'data-vf-size': 'md',
+    size: null,
+    type: 'checkbox',
+  }, 'React Checkbox omitted visual size');
 });
