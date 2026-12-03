@@ -1045,6 +1045,7 @@ for (const route of nativeRoutes) {
 }
 const pageData = {
   id: button.id,
+  atlas: button.atlas,
   title: button.title,
   publicEntrypoints: button.publicEntrypoints,
   sharedContent: button.sharedContent,
