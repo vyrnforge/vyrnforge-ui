@@ -225,6 +225,18 @@ requireText(sources.docs, 'PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }
 const pagesUpload = sources.docs.split('\n      - name: Upload Pages artifact from validated docs\n')[1]?.split('\n      - name:')[0] ?? '';
 const pagesDeploy = sources.docs.split('\n      - name: Deploy validated documentation\n')[1]?.split('\n      - name:')[0] ?? '';
 requireText(pagesUpload, 'name: ${{ env.PAGES_ARTIFACT_NAME }}', 'Pages upload must use the attempt-specific artifact name');
+requireText(pagesUpload, 'id: upload', 'Pages upload must expose its exact immutable artifact ID');
+const pagesReady = sources.docs.split('\n      - name: Wait for exact Pages artifact readiness\n')[1]?.split('\n      - name:')[0] ?? '';
+requireText(pagesReady, 'UPLOADED_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}', 'Pages readiness must verify the uploaded artifact ID');
+requireText(pagesReady, 'node tooling/ci/pages-promotion.mjs wait-for-upload', 'Pages must verify artifact visibility before deployment');
+requireText(pagesReady, 'timeout-minutes: 3', 'Pages readiness must have a bounded step timeout');
+if (!(sources.docs.indexOf('name: Upload Pages artifact from validated docs') <
+    sources.docs.indexOf('name: Wait for exact Pages artifact readiness') &&
+    sources.docs.indexOf('name: Wait for exact Pages artifact readiness') <
+    sources.docs.indexOf('name: Deploy validated documentation'))) {
+  throw new Error('Pages readiness must run between upload and deployment');
+}
+forbidText(pagesReady, 'continue-on-error', 'Pages readiness must fail closed');
 requireText(pagesDeploy, 'artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}', 'Pages deployment must consume the same attempt-specific artifact');
 requireText(sources.docs, 'ref: ${{ github.workflow_sha }}', 'Pages may load only trusted promotion tooling from the workflow revision');
 requireText(sources.docs, 'persist-credentials: false', 'Pages tooling checkout must not retain credentials');
