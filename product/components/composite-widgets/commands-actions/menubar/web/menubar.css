@@ -37,8 +37,12 @@
     outline-offset: 1px;
   }
   @media (forced-colors: active) {
-    [data-vf-menubar-trigger]:focus-visible { outline-color: Highlight; }
-    [data-vf-menubar-trigger]:disabled { color: GrayText; }
+    [data-vf-menubar-trigger]:focus-visible {
+      outline-color: Highlight;
+    }
+    [data-vf-menubar-trigger]:disabled {
+      color: GrayText;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {

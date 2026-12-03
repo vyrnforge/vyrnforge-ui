@@ -16,7 +16,9 @@ export function Example() {
           <MenubarTrigger>File</MenubarTrigger>
           <MenubarContent aria-label="File">
             <MenubarItem onSelect={() => setAction('Open')}>
-              <span data-vf-menu-leading="" aria-hidden="true"><Icon icon={folderIcon} /></span>
+              <span data-vf-menu-leading="" aria-hidden="true">
+                <Icon icon={folderIcon} />
+              </span>
               <span data-vf-menu-label="">Open</span>
             </MenubarItem>
             <MenuRoot>
@@ -34,13 +36,17 @@ export function Example() {
           <MenubarTrigger>Edit</MenubarTrigger>
           <MenubarContent aria-label="Edit">
             <MenubarItem onSelect={() => setAction('Rename')}>
-              <span data-vf-menu-leading="" aria-hidden="true"><Icon icon={editIcon} /></span>
+              <span data-vf-menu-leading="" aria-hidden="true">
+                <Icon icon={editIcon} />
+              </span>
               <span data-vf-menu-label="">Rename</span>
             </MenubarItem>
           </MenubarContent>
         </MenubarMenu>
       </MenubarRoot>
-      <Text role="status" variant="body-sm">{action ? action + ' requested' : 'Choose a command.'}</Text>
+      <Text role="status" variant="body-sm">
+        {action ? action + ' requested' : 'Choose a command.'}
+      </Text>
     </>
   );
 }

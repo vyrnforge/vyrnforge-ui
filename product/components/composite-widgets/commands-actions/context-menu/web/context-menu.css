@@ -28,6 +28,8 @@
     outline-offset: 1px;
   }
   @media (forced-colors: active) {
-    :where([data-vf-context-menu-trigger]):focus-visible { outline-color: Highlight; }
+    :where([data-vf-context-menu-trigger]):focus-visible {
+      outline-color: Highlight;
+    }
   }
 }

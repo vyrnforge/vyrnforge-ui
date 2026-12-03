@@ -3,7 +3,12 @@
 ## React setup
 
 ```tsx
-import { ContextMenuRoot, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from '@vyrnforge/react/context-menu';
+import {
+  ContextMenuRoot,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuItem,
+} from '@vyrnforge/react/context-menu';
 
 <ContextMenuRoot>
   <ContextMenuTrigger role="group" aria-label="Project file">
