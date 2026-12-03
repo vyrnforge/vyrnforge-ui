@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import assert from 'node:assert/strict';
+import { assertStructuredDialogSsr } from '../../../../../product/_test-support/ssr/structured-dialog.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { AlertDialogRoot, AlertDialogHeader, AlertDialogTitle, AlertDialogBody, AlertDialogFooter } from '@vyrnforge/react/alert-dialog';
@@ -12,7 +12,10 @@ test('React AlertDialog structured regions are SSR-safe', () => {
     createElement(AlertDialogBody, null, 'Content'),
     createElement(AlertDialogFooter, null, 'Actions'),
   ));
-  assert.match(html, /data-vf-dialog-header="" data-vf-dialog-divider=""/);
-  assert.match(html, /data-vf-dialog-footer=""/);
-  assert.doesNotMatch(html, /<dialog[^>]*\sopen(?:=|\s|>)/);
+  assertStructuredDialogSsr(html, {
+    'data-vf-open': true,
+    'data-vf-alert-dialog-root': true,
+    'data-vf-backdrop-dismiss': null,
+    role: 'alertdialog',
+  });
 });

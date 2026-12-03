@@ -10,14 +10,18 @@ import { normalizeConfiguration, defaultsFor, configurationGroups } from '../../
 import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../react-playground-adapters.mjs';
 
 import * as adapters from '../../react-playground-adapters.mjs';
-import { paginationDefaults, pageWindow } from '../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx';
+import { paginationDefaults, pageWindow, validPageDraft, resultPageCount } from '../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx';
 
 it('Pagination Studio uses the example defaults and bounds very large page windows', async () => {
   const source = await readFile(new URL('../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx', import.meta.url), 'utf8');
   const adapter = makePaginationPlayground(source);
   expect(defaultsFor(adapter.fields)).toEqual(paginationDefaults);
   expect(pageWindow(120, 50, 1, true)).toEqual([1, 49, 50, 51, 120]);
-  expect(adapter.presets).toHaveLength(4);
+  expect(adapter.presets).toHaveLength(5);
+  expect(resultPageCount({ total: 120, itemCount: 101, pageSize: '25' })).toBe(5);
+  expect(resultPageCount({ total: 120, itemCount: 0, pageSize: '25' })).toBe(1);
+  for (const value of ['', '1', '120']) expect(validPageDraft(value, 120)).toBe(true);
+  for (const value of ['0', '-1', '121', '1,2', '1.2', '1e2', 'abc']) expect(validPageDraft(value, 120)).toBe(false);
   expect(source).not.toContain('PopoverTrigger');
   expect(pageWindow(1000000, 500000, 2, false)).toEqual([1, 499998, 499999, 500000, 500001, 500002, 1000000]);
   expect(pageWindow(5, 3, 1, false)).toEqual([1, 2, 3, 4, 5]);
