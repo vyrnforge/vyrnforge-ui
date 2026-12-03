@@ -59,6 +59,13 @@ describe('React documentation compiler preflight', () => {
     const nativeButton = native.componentCatalog.find((component) => component.id === 'button');
     expect(button.sharedSourcePath).toBe(nativeButton.sharedSourcePath);
     expect(button.sharedContent).toEqual(nativeButton.sharedContent);
+    expect(button.atlas).toEqual(nativeButton.atlas);
+    expect(button.atlas.unit).toBe('component:button');
+    expect(button.atlas.rootSelector).toBe('[data-vf-button]');
+    expect(button.atlas.parts.map(part => part.id)).toEqual(['root', 'content', 'padding', 'focus', 'busy']);
+    expect(button.atlas.styles.flatMap(group => group.properties).map(entry => entry.property)).toContain('background-color');
+    expect(button.atlas.relationships.map(relation => relation.target)).toContain('pattern:button-group');
+    expect(JSON.parse(JSON.stringify(button.atlas))).toEqual(button.atlas);
 
     expect(button.frameworkSourcePath).toBe('product/components/interactive-controls/button/react/docs/index.md');
     expect(button.frameworkContent?.title).toBe('React Button');
