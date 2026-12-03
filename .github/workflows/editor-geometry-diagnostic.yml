@@ -1,7 +1,8 @@
-name: Native editor geometry diagnostic
+name: NativeSelect focused cross-engine verification
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - fix/native-select-intrinsic-geometry-1740
 permissions:
   contents: read
 jobs:
@@ -11,19 +12,21 @@ jobs:
     timeout-minutes: 15
     env:
       VF_COMPONENT_PORT: react
-      VF_COMPONENTS: input
-      VF_BROWSER_SCOPES: '[{"port":"react","components":"input"}]'
+      VF_COMPONENTS: input,native-select
+      VF_BROWSER_SCOPES: '[{"port":"react","components":"input,native-select"}]'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: 3cb1421cf46aadef12c9b3e5feb64f8ed1eb9503
           persist-credentials: false
       - uses: ./.github/actions/validation-dependencies
-      - name: Build existing fixture prerequisites
+      - name: Build selected fixture prerequisites
         run: |
           projects=$(node tooling/testing/browser-build-projects.mjs)
           pnpm exec nx run-many -t build --projects="$projects"
-      - name: Install WebKit
+      - name: Install the affected browser
         run: pnpm exec playwright install --with-deps webkit
-      - name: Measure intrinsic sizing without changing public CSS
+      - name: Run the affected WebKit geometry and NativeSelect specs
         run: |
-          pnpm exec playwright test --project=webkit --retries=0 --workers=1 editor-tokens.react.spec.mjs --grep 'QA only: inspect native editor'
+          pnpm exec playwright test --project=webkit --retries=0 --workers=1 --grep 'native editors and buttons compose'
+          pnpm exec playwright test --project=webkit --retries=0 --workers=1 native-select.spec.mjs
