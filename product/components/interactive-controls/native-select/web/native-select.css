@@ -30,9 +30,8 @@
     background: var(--vf-color-surface-hover);
   }
   :where(select[data-vf-native-select]:focus-visible) {
-    border-color: var(--vf-color-accent-background);
     outline: 2px solid var(--vf-color-focus-ring);
-    outline-offset: 2px;
+    outline-offset: 0;
   }
   :where(select[data-vf-native-select]:user-invalid, select[data-vf-native-select][aria-invalid='true']) {
     border-color: var(--vf-color-danger-border);
@@ -74,7 +73,7 @@
         [data-vf-editor-variant='underlined']
       ):focus-visible
   ) {
-    border-block-end-color: var(--vf-color-accent-background);
+    border-block-end-color: var(--vf-color-focus-ring);
   }
   :where(
     select[data-vf-native-select]:is([data-vf-editor-variant='filled'], [data-vf-editor-variant='underlined']):is(

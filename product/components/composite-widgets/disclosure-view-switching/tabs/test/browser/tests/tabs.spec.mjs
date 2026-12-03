@@ -11,7 +11,7 @@ test.describe('Tabs Web semantic and styling contract', () => {
     browserName,
   }) => {
     await page.goto('/components/tabs/web.html');
-    const root = page.locator('#web-tabs');
+    const frame = page.locator('#web-tabs-visual-frame');
     const selected = page.locator('#web-tabs-tab-overview');
     const disabled = page.locator('#web-tabs-tab-billing');
     await expect(selected).toHaveAttribute('aria-selected', 'true');
@@ -21,9 +21,16 @@ test.describe('Tabs Web semantic and styling contract', () => {
     await expect(disabled).toHaveAttribute('aria-disabled', 'true');
     await expect(disabled).not.toHaveAttribute('data-vf-disabled', '');
     await selected.focus();
-    expect(await selected.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#web-tabs-panel-overview')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(selected).toBeFocused();
+    await expect(selected).toHaveCSS('outline-style', 'solid');
+    await expect(selected).toHaveCSS('outline-width', '3px');
+    await expect(selected).toHaveCSS('outline-offset', '2px');
+    await expect(selected).toHaveCSS('outline-color', 'rgb(24, 24, 27)');
     if (browserName === 'chromium') {
-      await expect(root).toHaveScreenshot('tabs-focus-visible.png');
+      await expect(frame).toHaveScreenshot('tabs-focus-visible.png');
     }
 
     await expectNoAxeViolations(page);
@@ -38,7 +45,7 @@ test.describe('Tabs Web semantic and styling contract', () => {
     expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
     await expect(selected).toBeVisible();
     if (browserName === 'chromium') {
-      await expect(root).toHaveScreenshot('tabs-forced-colors-rtl.png');
+      await expect(frame).toHaveScreenshot('tabs-forced-colors-rtl.png');
     }
   });
 });

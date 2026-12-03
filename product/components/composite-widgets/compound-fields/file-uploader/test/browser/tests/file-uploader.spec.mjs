@@ -44,8 +44,8 @@ test('public FileUploader CSS resolves the canonical subtle surface and focus ri
   await page.goto('/components/file-uploader/web.html');
   const dropzone = page.locator('#dropzone');
   const expectedByTheme = {
-    light: { background: 'rgb(250, 250, 250)', focus: 'rgb(47, 111, 237)' },
-    dark: { background: 'rgb(9, 9, 11)', focus: 'rgb(141, 180, 255)' },
+    light: { background: 'rgb(250, 250, 250)', focus: 'rgb(24, 24, 27)' },
+    dark: { background: 'rgb(9, 9, 11)', focus: 'rgb(250, 250, 250)' },
   };
 
   for (const [theme, expected] of Object.entries(expectedByTheme)) {

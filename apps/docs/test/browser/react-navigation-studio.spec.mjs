@@ -132,6 +132,7 @@ test('React Pagination Studio uses one inline editor for any destination and ada
   await page.keyboard.press('Enter');
   await expect(input).toBeFocused();
   await expect(input).toHaveValue('50');
+  expect(await input.evaluate(el => [el.selectionStart, el.selectionEnd])).toEqual([0, 2]);
   await expect(input).toHaveAttribute('type', 'text');
   await expect(input).toHaveAttribute('data-vf-editor-size', 'sm');
   await expect(input).toHaveCSS('text-align', 'center');
@@ -167,6 +168,7 @@ test('React Pagination Studio uses one inline editor for any destination and ada
   await expect(before).toBeFocused();
   await expect(selected).toHaveAccessibleName('Page 50');
   await before.click();
+  expect(await input.evaluate(el => [el.selectionStart, el.selectionEnd])).toEqual([2, 2]);
   await input.fill('85');
   await input.press('Enter');
   await expect(selected).toHaveAccessibleName('Page 85');
