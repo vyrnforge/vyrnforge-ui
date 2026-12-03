@@ -1,46 +1,88 @@
-import { createElement as h, useEffect, useState } from 'react';
+import { createElement as h, useEffect, useRef, useState } from 'react';
 import { Flow, AutoGrid } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Link } from '@vyrnforge/react/link';
 import { Code } from '@vyrnforge/react/code';
 import { Button } from '@vyrnforge/react/button';
+import { Checkbox } from '@vyrnforge/react/checkbox';
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
 
 const panelStyle = { border: '1px solid var(--vf-color-border-required)', borderRadius: 'var(--vf-control-radius)', padding: 'var(--vf-space-md)', minInlineSize: 0 };
 const wrapStyle = { overflowWrap: 'anywhere', minInlineSize: 0 };
 const round = value => Math.round(value * 10) / 10;
 
-function readSnapshot(target, model) {
+const px = value => Number.parseFloat(value) || 0;
+const dimensions = box => box ? round(box.width) + ' × ' + round(box.height) + ' CSS px' : 'Not present';
+function relativeBox(rect, origin) {
+  return { x: round(rect.left-origin.x), y: round(rect.top-origin.y), width: round(rect.width), height: round(rect.height) };
+}
+
+// Text ranges are measured without inserting public slots or altering children.
+function labelBoxes(target, origin) {
+  const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  const boxes = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (!node.textContent.trim() || node.parentElement?.closest('svg,[aria-hidden="true"]')) continue;
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects()) {
+      if (rect.width && rect.height) boxes.push(relativeBox(rect,origin));
+    }
+  }
+  return boxes;
+}
+
+function unionBoxes(boxes) {
+  if (!boxes.length) return null;
+  const x = Math.min(...boxes.map(box=>box.x)), y = Math.min(...boxes.map(box=>box.y));
+  const right = Math.max(...boxes.map(box=>box.x+box.width)), bottom = Math.max(...boxes.map(box=>box.y+box.height));
+  return { x, y, width:round(right-x), height:round(bottom-y) };
+}
+
+function readSnapshot(target, model, stage) {
   const computed = window.getComputedStyle(target);
   const rect = target.getBoundingClientRect();
+  const stageRect = stage.getBoundingClientRect();
+  const origin = { x:stageRect.left+stage.clientLeft, y:stageRect.top+stage.clientTop };
+  const root = relativeBox(rect,origin);
   const properties = Object.fromEntries(model.styles.flatMap(group => group.properties.map(entry =>
     [entry.property, computed.getPropertyValue(entry.property).trim()])));
   const tokenNames = [...new Set(model.styles.flatMap(group => group.properties.flatMap(entry => entry.tokens)))];
+  const iconNode = target.querySelector('svg');
+  const iconRect = iconNode && window.getComputedStyle(iconNode).visibility !== 'hidden' ? iconNode.getBoundingClientRect() : null;
+  const icon = iconRect?.width && iconRect?.height ? relativeBox(iconRect,origin) : null;
+  const labels = labelBoxes(target,origin);
+  const label = unionBoxes(labels);
+  const gap = icon && label && (icon.x+icon.width <= label.x || label.x+label.width <= icon.x)
+    ? { x:Math.min(icon.x+icon.width,label.x+label.width), y:Math.max(icon.y,label.y),
+        width:round(Math.max(icon.x,label.x)-Math.min(icon.x+icon.width,label.x+label.width)),
+        height:round(Math.max(0,Math.min(icon.y+icon.height,label.y+label.height)-Math.max(icon.y,label.y))) } : null;
+  const sides = ['Top','Right','Bottom','Left'];
+  const padding = Object.fromEntries(sides.map(side=>[side.toLowerCase(),px(computed['padding'+side])]));
+  const border = Object.fromEntries(sides.map(side=>[side.toLowerCase(),px(computed['border'+side+'Width'])]));
+  const busy = target.hasAttribute('data-vf-loading');
+  const pseudo = busy ? window.getComputedStyle(target,'::before') : null;
   return {
-    width: round(rect.width), height: round(rect.height), properties,
+    width: root.width, height: root.height, root, stage:{width:stage.clientWidth,height:stage.clientHeight},
+    padding,border,icon,labels,label,gap,properties,
     tokens: Object.fromEntries(tokenNames.map(token => [token, computed.getPropertyValue(token).trim()])),
     states: [target.matches(':hover') && 'hover', target.matches(':active') && 'active',
       target.matches(':focus-visible') && 'focus-visible', target.matches(':disabled') && 'disabled',
-      target.hasAttribute('data-vf-loading') && 'loading'].filter(Boolean),
-    label: target.textContent.trim(),
-    icon: Boolean(target.querySelector('svg')),
-    iconTrailing: Boolean(target.lastElementChild?.matches('svg') && target.lastChild === target.lastElementChild),
+      busy && 'loading'].filter(Boolean),
     focusColor: computed.getPropertyValue('--vf-color-focus-ring').trim(),
     canvasBackground: computed.getPropertyValue('--vf-color-surface').trim(),
     canvasForeground: computed.getPropertyValue('--vf-color-text').trim(),
-    iconOnly: target.hasAttribute('data-vf-icon-only'),
-    busy: target.hasAttribute('data-vf-loading'),
-    busyWidth: parseFloat(window.getComputedStyle(target, '::before').width) || 0,
-    outline: computed.outlineStyle !== 'none' ? computed.outlineColor : null,
-    rtl: computed.direction === 'rtl',
+    busySize: pseudo ? { width:pseudo.width,height:pseudo.height } : null,
   };
 }
 
-function useSpecimen(model, previewRegion, environment) {
+function useSpecimen(model, previewRegion, stageRef, environment) {
   const [snapshot, setSnapshot] = useState(null);
   useEffect(() => {
     const region = previewRegion.current;
-    if (!region) return;
+    const stage = stageRef.current;
+    if (!region || !stage) return;
     let frame = 0;
     let disposed = false;
     const resize = new ResizeObserver(schedule);
@@ -54,18 +96,20 @@ function useSpecimen(model, previewRegion, environment) {
         target = next;
         if (target) resize.observe(target);
       }
-      const result = target ? readSnapshot(target, model) : null;
+      const result = target ? readSnapshot(target, model, stage) : null;
       setSnapshot(old => JSON.stringify(old) === JSON.stringify(result) ? old : result);
     }
     function schedule() {
       if (!disposed && !frame) frame = window.requestAnimationFrame(measure);
     }
     resize.observe(region);
+    resize.observe(stage);
     const mutation = new MutationObserver(schedule);
     mutation.observe(region, { subtree: true, attributes: true, childList: true, characterData: true });
     mutation.observe(document.documentElement, { attributes: true });
     const events = ['pointerover', 'pointerout', 'pointerdown', 'pointerup', 'focusin', 'focusout', 'keydown', 'keyup', 'transitionend', 'transitioncancel'];
     for (const name of events) region.addEventListener(name, schedule);
+    region.addEventListener('scroll', schedule, true);
     window.addEventListener('resize', schedule);
     const media = ['(prefers-color-scheme: dark)', '(prefers-reduced-motion: reduce)', '(forced-colors: active)'].map(query => window.matchMedia(query));
     for (const query of media) query.addEventListener('change', schedule);
@@ -77,58 +121,88 @@ function useSpecimen(model, previewRegion, environment) {
       resize.disconnect();
       mutation.disconnect();
       for (const name of events) region.removeEventListener(name, schedule);
+      region.removeEventListener('scroll', schedule, true);
       window.removeEventListener('resize', schedule);
       for (const query of media) query.removeEventListener('change', schedule);
     };
-  }, [model, previewRegion, environment]);
+  }, [model, previewRegion, stageRef, environment]);
   return snapshot;
 }
 
-// Enlarged schematic using measured specimen geometry and resolved paint.
-// Annotation positions are documentation presentation, not public slots.
-function ButtonDiagram({ snapshot, active, expanded, focusRule }) {
-  const v = snapshot?.properties ?? {};
-  const scale = snapshot ? Math.min(280 / Math.max(snapshot.width, 1), 86 / Math.max(snapshot.height, 1), 3) : 1;
-  const w = snapshot ? Math.max(1, snapshot.width * scale) : 220;
-  const height = snapshot ? Math.max(1, snapshot.height * scale) : 64;
-  const x = 240 - w / 2, y = 150 - height / 2, right = x + w, bottom = y + height;
-  const pad = Math.min(w / 3, (parseFloat(v['padding-inline-start']) || 0) * scale);
-  const radius = Math.min(w / 2, height / 2, (parseFloat(v['border-top-left-radius']) || 0) * scale);
-  const ringOffset = Math.max(4, (parseFloat(focusRule?.declarations['outline-offset']) || 0) * scale);
-  const ringColor = snapshot?.outline || snapshot?.focusColor || 'var(--vf-color-focus-ring)';
-  const foreground = v.color || 'var(--vf-color-accent-foreground)';
-  const bg = v['background-color'] || 'var(--vf-color-accent-background)';
-  const border = v['border-top-color'] || 'currentColor';
-  const label = snapshot?.iconOnly ? '' : snapshot?.label || 'Save changes';
-  const shown = label.length > 24 ? label.slice(0, 23) + '…' : label;
-  const icon = snapshot?.icon && !(snapshot?.iconOnly && snapshot?.busy);
-  const iconSize = Math.min(height * .46, 28);
-  const leading = !snapshot?.rtl !== Boolean(snapshot?.iconTrailing);
-  const iconX = snapshot?.iconOnly ? 240 : leading ? x + pad + iconSize / 2 : right - pad - iconSize / 2;
-  const spinner = Math.min(height * .45, Math.max(9, (snapshot?.busyWidth || 10) * scale));
-  const spinnerX = snapshot?.iconOnly ? 240 : snapshot?.rtl ? right - pad - spinner / 2 : x + pad + spinner / 2;
-  const shift = (icon && !snapshot?.iconOnly ? (leading ? 1 : -1) * iconSize / 2 : 0) + (snapshot?.busy && !snapshot?.iconOnly ? (snapshot.rtl ? -1 : 1) * spinner / 2 : 0);
-  const textX = 240 + shift;
-  const callout = (key, labelText, tx, ty, points, anchor = 'start') => h('g', { key, className: 'vf-docs-atlas-callout', 'data-vf-docs-atlas-highlight': active === key ? '' : undefined },
-    h('polyline', { points, stroke: 'currentColor', strokeWidth: 1, fill: 'none' }),
-    h('text', { x: tx, y: ty, textAnchor: anchor, fontSize: 15, fill: 'currentColor' }, labelText));
-  return h('div', { className: 'vf-docs-atlas-canvas', style: { '--vf-docs-atlas-canvas-bg':snapshot?.canvasBackground || undefined, '--vf-docs-atlas-canvas-fg':snapshot?.canvasForeground || undefined }, 'data-vf-docs-atlas-expanded': expanded ? '' : undefined },
-    h('svg', { viewBox: '0 0 480 310', width: '100%', 'aria-hidden': true, className: 'vf-docs-atlas-diagram' },
-      h('rect', { x: x - ringOffset, y: y - ringOffset, width: w + 2 * ringOffset, height: height + 2 * ringOffset, rx: radius + ringOffset,
-        fill: 'none', stroke: ringColor, strokeWidth: active === 'Interaction' ? 2.5 : 1.5, strokeDasharray: '5 4' }),
-      h('rect', { x, y, width: w, height, rx: radius, fill: bg, stroke: border, strokeWidth: Math.max(1, (parseFloat(v['border-top-width']) || 1) * scale) }),
-      ...(active === 'Geometry' && pad > 0 ? [h('rect', { key: 'left', x: x+1, y: y+1, width: pad, height: Math.max(1,height-2), fill: foreground, fillOpacity: .13 }), h('rect', { key: 'right', x: right-pad-1, y: y+1, width: pad, height: Math.max(1,height-2), fill: foreground, fillOpacity: .13 })] : []),
-      snapshot?.busy ? h('circle', { cx: spinnerX, cy: 150, r: spinner/2, fill: 'none', stroke: foreground, strokeWidth: 2, strokeDasharray: spinner*1.9 + ' ' + spinner*1.25 }) : null,
-      icon ? h('path', { d: 'M3 2 H15 V20 L9 15 L3 20 Z', transform: 'translate(' + (iconX-iconSize/2+(snapshot?.busy && !snapshot?.iconOnly && leading === !snapshot.rtl ? (snapshot.rtl ? -1 : 1)*(spinner+4) : 0)) + ' ' + (150-iconSize/2) + ') scale(' + iconSize/22 + ')', stroke: foreground, strokeWidth: 1.6, fill: 'none', strokeLinejoin: 'round' }) : null,
-      shown ? h('text', { x: textX, y: 150, dy: '.35em', textAnchor: 'middle', fill: foreground, fontFamily: v['font-family'], fontWeight: v['font-weight'] || '600', fontSize: Math.min(22, Math.max(9, w / Math.max(8,shown.length)*1.35), (parseFloat(v['font-size'])||14)*scale) }, shown) : null,
-      callout('Surface', 'Surface / border', 18, 51, '82,59 ' + (x+Math.min(22,w/4)) + ',59 ' + (x+Math.min(22,w/4)) + ',' + y),
-      callout('Interaction', 'Focus-visible boundary', 240, 24, '240,34 240,' + (y-ringOffset), 'middle'),
-      callout('Radius', 'Radius', 461, 77, '436,85 436,' + (y+radius) + ' ' + right + ',' + (y+radius), 'end'),
-      callout('Geometry', 'Padding', 18, 251, '66,234 ' + (x+Math.max(3,pad/2)) + ',234 ' + (x+Math.max(3,pad/2)) + ',' + bottom),
-      callout('Typography', snapshot?.iconOnly ? (snapshot?.busy ? 'Loading indicator' : 'Icon') : 'Label', 461, 260, '414,243 ' + (snapshot?.iconOnly ? 240 : textX) + ',243 ' + (snapshot?.iconOnly ? 240 : textX) + ',' + (150+height*.25), 'end'),
-      snapshot?.busy && !snapshot?.iconOnly ? callout('Busy','Loading indicator',18,92,'95,97 '+spinnerX+',97 '+spinnerX+',150') : null,
-      h('path', { d: 'M' + x + ' ' + (bottom+14) + ' H' + right + ' M' + x + ' ' + (bottom+8) + ' V' + (bottom+20) + ' M' + right + ' ' + (bottom+8) + ' V' + (bottom+20), stroke: 'currentColor', fill: 'none', opacity: .65 }),
-      h('text', { x:240, y:291, fontSize:14, textAnchor:'middle', fill:'currentColor', opacity:.75 }, 'Measured component geometry')));
+// The SVG only annotates a real React specimen. It never paints a replacement
+// surface, label, icon, spinner, or shadow. All coordinates are CSS pixels.
+function MeasurementOverlay({ snapshot, layers, focusRule }) {
+  if (!snapshot || !snapshot.stage.width || !snapshot.stage.height) return null;
+  const { root:r, padding:p, border:b, icon, labels, gap, stage, properties:v } = snapshot;
+  const x=r.x,y=r.y,w=r.width,height=r.height,right=x+w,bottom=y+height;
+  const inner={x:x+b.left,y:y+b.top,width:Math.max(0,w-b.left-b.right),height:Math.max(0,height-b.top-b.bottom)};
+  const box=(key,rect,layer,value)=>h('rect',{key,x:rect.x,y:rect.y,width:Math.max(0,rect.width),height:Math.max(0,rect.height),
+    'data-vf-docs-atlas-layer':layer,'data-vf-docs-atlas-measure':key,'data-vf-docs-atlas-value':value});
+  const text=(key,tx,ty,value,anchor='middle')=>h('text',{key,x:tx,y:ty,textAnchor:anchor,className:'vf-docs-atlas-measure-label'},value);
+  const line=(key,d)=>h('path',{key,d,className:'vf-docs-atlas-measure-line'});
+  const showLabels = stage.width >= 340 && x>=55 && right<=stage.width-55;
+  const focusWidth = snapshot.states.includes('focus-visible') ? px(v['outline-width']) : px(focusRule?.declarations.outline);
+  const focusOffset = snapshot.states.includes('focus-visible') ? px(v['outline-offset']) : px(focusRule?.declarations['outline-offset']);
+  const focusDistance = focusWidth/2+focusOffset;
+  const radius = Math.min(w/2,height/2,px(v['border-top-left-radius']));
+  const showVertical = showLabels && y>=55 && bottom+56<=stage.height;
+  const showWidth = x>=0 && right<=stage.width && bottom+56<=stage.height;
+  return h('svg',{viewBox:'0 0 '+stage.width+' '+stage.height, className:'vf-docs-atlas-overlay','aria-hidden':true,focusable:'false'},
+    layers.padding ? [
+      box('padding-top',{x:inner.x,y:inner.y,width:inner.width,height:p.top},'padding',p.top),
+      box('padding-bottom',{x:inner.x,y:inner.y+inner.height-p.bottom,width:inner.width,height:p.bottom},'padding',p.bottom),
+      box('padding-left',{x:inner.x,y:inner.y+p.top,width:p.left,height:inner.height-p.top-p.bottom},'padding',p.left),
+      box('padding-right',{x:inner.x+inner.width-p.right,y:inner.y+p.top,width:p.right,height:inner.height-p.top-p.bottom},'padding',p.right),
+      showVertical ? text('pt',x+w/2,y-25,'Top '+p.top+'px') : null,
+      showVertical ? line('ptl','M'+(x+w/2)+' '+(y-21)+' V'+(inner.y+p.top/2)) : null,
+      showLabels ? text('pl',x-8,y+height/2+4,p.left+'px','end') : null,
+      showLabels ? line('pll','M'+(x-5)+' '+(y+height/2)+' H'+(inner.x+p.left/2)) : null,
+      showLabels ? text('pr',right+8,y+height/2+4,p.right+'px','start') : null,
+      showLabels ? line('prl','M'+(right+5)+' '+(y+height/2)+' H'+(inner.x+inner.width-p.right/2)) : null,
+      showVertical ? text('pb',x+w/2,bottom+20,'Bottom '+p.bottom+'px') : null,
+      showVertical ? line('pbl','M'+(x+w/2)+' '+(bottom+10)+' V'+(inner.y+inner.height-p.bottom/2)) : null,
+    ] : null,
+    layers.gap && gap && gap.width>0 && gap.height>0 ? [
+      box('icon-label-gap',gap,'gap',gap.width),
+      showVertical ? line('gl','M'+(gap.x+gap.width/2)+' '+gap.y+' V'+(y-46)+' H'+(x+w/2)) : null,
+      showVertical ? text('gt',x+w/2,y-51,'Gap '+gap.width+'px') : null,
+    ] : null,
+    layers.border ? [
+      box('border-top',{x,y,width:w,height:b.top},'border',b.top),
+      box('border-bottom',{x,y:bottom-b.bottom,width:w,height:b.bottom},'border',b.bottom),
+      box('border-left',{x,y,width:b.left,height:height},'border',b.left),
+      box('border-right',{x:right-b.right,y,width:b.right,height:height},'border',b.right),
+      showLabels ? text('radius',right+6,y-8,'r '+v['border-top-left-radius'],'start') : null,
+    ] : null,
+    layers.content ? [
+      icon ? box('icon',icon,'content',dimensions(icon)) : null,
+      ...labels.map((label,index)=>box('label-'+index,label,'content',dimensions(label))),
+    ] : null,
+    layers.focus && focusWidth>0 ? h('rect',{x:x-focusDistance,y:y-focusDistance,width:w+focusDistance*2,height:height+focusDistance*2,rx:radius+focusDistance,
+      fill:'none',stroke:snapshot.focusColor || 'currentColor',strokeWidth:focusWidth,strokeDasharray:snapshot.states.includes('focus-visible')?undefined:'4 3','data-vf-docs-atlas-layer':'focus'}) : null,
+    layers.dimensions ? [
+      showWidth ? line('width','M'+x+' '+(bottom+31)+' V'+(bottom+41)+' M'+right+' '+(bottom+31)+' V'+(bottom+41)+' M'+x+' '+(bottom+36)+' H'+right) : null,
+      showWidth ? text('wt',x+w/2,bottom+53,round(w)+'px') : null,
+      showLabels ? line('height','M'+(right+27)+' '+y+' H'+(right+37)+' M'+(right+27)+' '+bottom+' H'+(right+37)+' M'+(right+32)+' '+y+' V'+bottom) : null,
+      showLabels ? h('text',{key:'ht',x:right+44,y:y+height/2,textAnchor:'middle',transform:'rotate(90 '+(right+44)+' '+(y+height/2)+')',className:'vf-docs-atlas-measure-label'},round(height)+'px') : null,
+    ] : null);
+}
+
+const overlayOptions = [['padding','Padding'],['gap','Content gap'],['border','Border / radius'],['dimensions','Dimensions'],['content','Icon / label bounds'],['focus','Focus boundary']];
+function MeasurementSummary({ snapshot }) {
+  const p=snapshot?.padding, b=snapshot?.border;
+  const rows=[
+    ['Border box',snapshot?dimensions(snapshot.root):'—'],
+    ['Padding top / bottom',p?p.top+' / '+p.bottom+' px':'—'],
+    ['Padding left / right',p?p.left+' / '+p.right+' px':'—'],
+    ['CSS content gap',snapshot?.properties['column-gap']||'—'],
+    ['Measured icon / label gap',snapshot?.gap?snapshot.gap.width+' px':'Not measurable in this configuration'],
+    ['Border top / right / bottom / left',b?[b.top,b.right,b.bottom,b.left].join(' / ')+' px':'—'],
+    ['Icon bounds',snapshot?dimensions(snapshot.icon):'—'],
+    ['Label bounds (text range)',snapshot?dimensions(snapshot.label):'—'],
+    ['Loading indicator (computed CSS)',snapshot?.busySize?snapshot.busySize.width+' × '+snapshot.busySize.height:'Not present'],
+  ];
+  return h('dl',{className:'vf-docs-atlas-table','aria-label':'Live geometry measurements'},...rows.map(([label,value])=>h('div',{key:label},h('dt',null,label),h('dd',null,h(Code,{style:wrapStyle,'data-vf-docs-atlas-metric':label},value)))));
 }
 
 function StyleGroup({ group, snapshot, focusRule }) {
@@ -136,7 +210,7 @@ function StyleGroup({ group, snapshot, focusRule }) {
     h(Text, { as:'h4', variant:'heading-sm' }, group.group === 'Interaction' ? 'Focus indication' : group.group === 'Geometry' ? 'Spacing and geometry' : group.group === 'Typography' ? 'Typography' : 'Surface styling'),
     group.group === 'Interaction' && focusRule ? h('dl', { className:'vf-docs-atlas-table' },
       ...[['Color', focusRule.declarations.outline.match(/var\((--vf-[^)]+)\)/)?.[1] ?? focusRule.declarations.outline], ['Outline', focusRule.declarations.outline.replace(/\s*var\([^)]+\)/,'')], ['Offset', focusRule.declarations['outline-offset']], ['Trigger', ':focus-visible']].map(([label,value]) => h('div',{key:label},h('dt',null,label),h('dd',null,h(Code,{style:wrapStyle},value))))) : null,
-    group.group === 'Interaction' ? h(Text, {variant:'body-sm',tone:'secondary'}, 'The dashed boundary illustrates the declared focus rule. Actual keyboard focus and computed values are inspected separately.') : null,
+    group.group === 'Interaction' ? h(Text, {variant:'body-sm',tone:'secondary'}, 'Enable the Focus boundary overlay to illustrate the declared focus rule. Actual keyboard focus and computed values are inspected separately.') : null,
     h(group.group === 'Interaction' ? 'details' : 'div', {className:'vf-docs-atlas-disclosure'},
       group.group === 'Interaction' ? h('summary',null,'Observed CSS values') : null,
       h('dl', { className:'vf-docs-atlas-table', 'aria-label':'Observed CSS values' },
@@ -151,9 +225,11 @@ function StyleGroup({ group, snapshot, focusRule }) {
         h('dt',null,entry.label),h('dd',{style:{marginInlineStart:0}},h('ul',{style:{paddingInlineStart:'1.25rem',marginBlock:0}},...entry.tokens.map(token=>h('li',{key:token},h(Code,{style:wrapStyle},token),snapshot?.tokens[token] ? h(Text,{as:'span',variant:'body-sm',style:wrapStyle},' · '+snapshot.tokens[token]) : null)))))))) : null);
 }
 
-export function ComponentAtlas({ model, previewRegion, environment, relatedLinks, config, update, ready, direction }) {
-  const snapshot = useSpecimen(model, previewRegion, environment);
-  const [active,setActive] = useState('Interaction');
+export function ComponentAtlas({ model, previewRegion, environment, relatedLinks, config, update, ready, direction, children }) {
+  const stageRef=useRef(null);
+  const snapshot = useSpecimen(model, previewRegion, stageRef, environment);
+  const [active,setActive] = useState('Geometry');
+  const [layers,setLayers]=useState({padding:true,gap:true,border:true,dimensions:true,content:false,focus:false});
   const [expanded,setExpanded] = useState(false);
   const variantKey = config.presentation === 'fab' ? 'fabVariant' : 'variant';
   const choices = (name,key,values) => h(Flow,{direction:'inline',wrap:'wrap',gap:'xs',role:'group','aria-label':name},
@@ -168,13 +244,19 @@ export function ComponentAtlas({ model, previewRegion, environment, relatedLinks
       choices('Atlas variant',variantKey,config.presentation==='fab'?[['primary','Primary'],['secondary','Secondary']]:[['primary','Primary'],['secondary','Secondary'],['ghost','Ghost']]),
       choices('Atlas size','size',[['sm','SM'],['md','MD'],['lg','LG']]),
       config.presentation!=='fab'?h(Button,{type:'button',size:'sm',variant:'ghost','aria-pressed':config.artwork==='icon','aria-label':'Atlas inline icon',disabled:!ready,onClick:()=>update('artwork',config.artwork==='icon'?'none':'icon')},'Icon'):null),
-    h(ButtonDiagram,{snapshot,active,expanded,focusRule:model.focusRule}),
+    h('div',{className:'vf-docs-atlas-canvas',ref:stageRef,style:{'--vf-docs-atlas-canvas-bg':snapshot?.canvasBackground||undefined,'--vf-docs-atlas-canvas-fg':snapshot?.canvasForeground||undefined},'data-vf-docs-atlas-expanded':expanded?'':undefined},
+      children,h(MeasurementOverlay,{snapshot,layers,focusRule:model.focusRule})),
+    h(Flow,{direction:'inline',wrap:'wrap',gap:'sm',role:'group','aria-label':'Measurement overlays'},
+      ...overlayOptions.map(([key,label])=>h('label',{key,className:'vf-docs-atlas-layer-toggle','data-vf-docs-atlas-toggle':key},
+        h(Checkbox,{checked:layers[key],disabled:!ready,onChange:event=>{ const checked=event.currentTarget.checked; setLayers(old=>({...old,[key]:checked})); }}),
+        h('span',null,label)))),
+    h(Text,{variant:'body-sm',tone:'secondary'},'Live React specimen · overlays measure the rendered Button without replacing its styling.'),
     h(Flow,{direction:'inline',wrap:'wrap',justify:'space-between',gap:'xs'},
       h(Text,{variant:'body-sm','data-vf-docs-atlas-size':''},snapshot?snapshot.width+' × '+snapshot.height+' CSS px':'Live size available after hydration.'),
       h(Text,{variant:'body-sm','data-vf-docs-atlas-state':''},snapshot?'Observed: '+(snapshot.states.join(', ')||'resting'):'Waiting for live measurement.')),
     h(TabsRoot,{value:active,onValueChange:setActive,dir:direction,className:'vf-docs-atlas-tabs'},
       h(TabsList,{'aria-label':'Atlas styling sections',className:'vf-docs-atlas-tablist'},...groups.map(group=>h(TabsTab,{key:group.group,value:group.group,disabled:!ready},labels[group.group]))),
-      ...groups.map(group=>h(TabsPanel,{key:group.group,value:group.group},h(StyleGroup,{group,snapshot,focusRule:model.focusRule})))),
+      ...groups.map(group=>h(TabsPanel,{key:group.group,value:group.group},group.group==='Geometry'?h(Flow,{gap:'md'},h(MeasurementSummary,{snapshot}),h('details',{className:'vf-docs-atlas-disclosure'},h('summary',null,'All spacing CSS values'),h(StyleGroup,{group,snapshot,focusRule:model.focusRule}))):h(StyleGroup,{group,snapshot,focusRule:model.focusRule})))),
     h('details',{className:'vf-docs-atlas-disclosure'},h('summary',null,'Anatomy and interaction notes'),
       h(Flow,{as:'ul',gap:'sm',style:{paddingInlineStart:'1.25rem'}},...model.parts.map(part=>h('li',{key:part.id},h(Text,{as:'span',variant:'body-sm'},part.label+' — '+part.description))))),
     h(Text,{as:'h4',variant:'heading-sm'},'Related product knowledge'),
@@ -182,5 +264,5 @@ export function ComponentAtlas({ model, previewRegion, environment, relatedLinks
       relatedLinks?.[relation.target]?h(Link,{href:relatedLinks[relation.target]},relation.label):h(Text,{as:'span'},relation.label),
       h(Text,{variant:'body-sm',tone:'secondary'},relation.type==='alternativeTo'?'Alternative':relation.type==='composesWith'?'Composition':'Related'),
       h(Text,{variant:'body-sm'},relation.description)))),
-    h(Text,{variant:'body-sm',tone:'secondary'},'Enlarged schematic from the live specimen in Component Studio. Related tokens are candidates, and semantic relationships are not import dependencies.'));
+    h(Text,{variant:'body-sm',tone:'secondary'},'The actual Studio component is rendered at its real size; the annotation layers are documentation-only. Related tokens are candidates, and semantic relationships are not import dependencies.'));
 }

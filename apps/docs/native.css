@@ -2036,10 +2036,27 @@
     background-image: linear-gradient(to right, color-mix(in srgb, currentColor 6%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, currentColor 6%, transparent) 1px, transparent 1px);
     background-size: 24px 24px;
   }
-  .vf-docs-atlas-diagram { display:block; inline-size:100%; block-size:auto; max-block-size:34rem; }
-  .vf-docs-atlas-canvas[data-vf-docs-atlas-expanded] .vf-docs-atlas-diagram { max-block-size:none; min-block-size:clamp(16rem,52vw,46rem); }
-  .vf-docs-atlas-callout { opacity:.82; }
-  .vf-docs-atlas-callout[data-vf-docs-atlas-highlight] { opacity:1; font-weight:600; }
+  .vf-docs-atlas-canvas { position:relative; isolation:isolate; max-inline-size:100%; }
+  .vf-docs-atlas-canvas .vf-docs-component-playground-preview { background:transparent; border:0; min-inline-size:0; }
+  .vf-docs-atlas-canvas .vf-docs-studio-viewport { background:transparent; border:0; min-block-size:15rem; }
+  .vf-docs-atlas-canvas[data-vf-docs-atlas-expanded] .vf-docs-studio-viewport { min-block-size:clamp(19rem,40vw,32rem); }
+  .vf-docs-atlas-overlay { position:absolute; inset:0; inline-size:100%; block-size:100%; pointer-events:none; overflow:hidden; }
+  .vf-docs-atlas-overlay [data-vf-docs-atlas-layer="padding"] { fill:var(--vf-color-success-background); fill-opacity:.62; stroke:var(--vf-color-success-foreground); stroke-width:.65; }
+  .vf-docs-atlas-overlay [data-vf-docs-atlas-layer="gap"] { fill:var(--vf-color-info-background); fill-opacity:.75; stroke:var(--vf-color-info-foreground); stroke-width:.65; }
+  .vf-docs-atlas-overlay [data-vf-docs-atlas-layer="border"] { fill:var(--vf-color-warning-foreground); }
+  .vf-docs-atlas-overlay [data-vf-docs-atlas-layer="content"] { fill:none; stroke:var(--vf-color-info-foreground); stroke-dasharray:3 2; stroke-width:1; }
+  .vf-docs-atlas-measure-line { stroke:currentColor; stroke-width:1; fill:none; opacity:.75; }
+  .vf-docs-atlas-measure-label { fill:currentColor; font-size:12px; font-weight:500; }
+  .vf-docs-atlas-layer-toggle { display:inline-flex; align-items:center; gap:var(--vf-space-xs); min-inline-size:0; max-inline-size:100%; overflow-wrap:anywhere; cursor:pointer; }
+  .vf-docs-atlas-layer-toggle > span { min-inline-size:0; }
+  .vf-docs-atlas-layer-toggle[data-vf-docs-atlas-toggle="padding"] > span { border-block-end:2px solid var(--vf-color-success-foreground); }
+  .vf-docs-atlas-layer-toggle[data-vf-docs-atlas-toggle="gap"] > span { border-block-end:2px solid var(--vf-color-info-foreground); }
+  .vf-docs-atlas-layer-toggle[data-vf-docs-atlas-toggle="border"] > span { border-block-end:2px solid var(--vf-color-warning-foreground); }
+  [data-vf-docs-has-atlas] .vf-docs-playground-workbench { grid-template-columns:minmax(0,1fr); }
+  [data-vf-docs-has-atlas] .vf-docs-playground-configuration { border-inline-start:0; border-block-start:1px solid var(--vf-color-border); }
+  @media (forced-colors:active) {
+    .vf-docs-atlas-overlay [data-vf-docs-atlas-layer] { fill:none; stroke:CanvasText; stroke-dasharray:2 2; }
+  }
   .vf-docs-atlas-tablist { flex-wrap:wrap; }
   .vf-docs-atlas-tabs [data-vf-tabs-panel] { padding-block:var(--vf-space-md); min-inline-size:0; }
   .vf-docs-atlas-table { margin:0; border:1px solid var(--vf-color-border); border-radius:var(--vf-radius-surface); min-inline-size:0; }
@@ -2081,4 +2098,21 @@
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 1px;
   }
+}
+
+/* The full-width Atlas inspector still uses native segmented choices. Make
+   the transparent native radio occupy the entire label hit area in this
+   documentation configuration only, rather than relying on a 1px target. */
+@layer vfdocs {
+  [data-vf-docs-has-atlas] .vf-docs-playground-configuration [data-vf-segmented-control-item] > input[type="radio"] {
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    z-index: 1;
+    cursor: pointer;
+  }
+  [data-vf-docs-has-atlas] .vf-docs-playground-configuration [data-vf-segmented-control-item] > input[type="radio"]:disabled { cursor: not-allowed; }
+  .vf-docs-atlas-table[aria-label="Live geometry measurements"] > div { padding-block: var(--vf-space-xs); }
+  .vf-docs-atlas-disclosure[open] > summary { margin-block-end: var(--vf-space-sm); }
 }
