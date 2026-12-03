@@ -25,4 +25,5 @@ jobs:
       - name: Install WebKit
         run: pnpm exec playwright install --with-deps webkit
       - name: Measure intrinsic sizing without changing public CSS
-        run: pnpm exec playwright test --project=webkit --retries=0 --workers=1 editor-tokens.react.spec.mjs --grep 'QA only: inspect native editor'
+        run: |
+          pnpm exec playwright test --project=webkit --retries=0 --workers=1 editor-tokens.react.spec.mjs --grep 'QA only: inspect native editor'
