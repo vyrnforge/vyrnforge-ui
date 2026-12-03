@@ -77,3 +77,23 @@ test('native editors and buttons compose at shared comfortable and compact sizes
   await expect(compact.locator('[data-geometry-size="auto"] [data-vf-native-select]')).toHaveCSS('padding-inline-start', '8px');
   await compact.screenshot({ path: testInfo.outputPath('control-geometry-compact-rtl-dark.png'), animations: 'disabled' });
 });
+
+
+test('QA only: inspect native editor intrinsic geometry across densities', async ({ page }) => {
+  await page.goto('/components/input/react-token-audit.html');
+  await expect(page.locator('[data-geometry-size="auto"] [data-vf-native-select]').first()).toBeVisible();
+  const results = await page.locator('[data-geometry]').evaluateAll((roots) => roots.flatMap(root => Array.from(root.querySelectorAll('[data-geometry-size]')).map(row => ({
+    density: root.dataset.geometry,
+    size: row.dataset.geometrySize,
+    controls: Array.from(row.querySelectorAll('[data-vf-input], [data-vf-native-select], [data-vf-text-field-control], [data-vf-select-control], [data-vf-button]')).map(el => {
+      const measure = () => { const s=getComputedStyle(el);return { height: el.getBoundingClientRect().height, minHeight:s.minHeight, paddingTop:s.paddingTop,paddingBottom:s.paddingBottom,lineHeight:s.lineHeight,fontSize:s.fontSize,appearance:s.appearance,boxSizing:s.boxSizing,display:s.display }; };
+      const before=measure();
+      const saved=el.getAttribute('style');
+      el.style.paddingBlock='0px';
+      const noPadding=measure();
+      if(saved===null)el.removeAttribute('style');else el.setAttribute('style',saved);
+      return {tag:el.tagName,name:el.getAttribute('aria-label'),before,noPadding};
+    })
+  }))));
+  console.log('EDITOR-GEOMETRY ' + JSON.stringify(results));
+});
