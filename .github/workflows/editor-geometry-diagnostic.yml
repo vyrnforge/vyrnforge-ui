@@ -1,11 +1,12 @@
 name: Native editor geometry diagnostic
 on:
-  push:
-    branches: [qa/editor-geometry-webkit-1740]
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:
   geometry:
+    if: github.head_ref == 'qa/editor-geometry-webkit-1740'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
