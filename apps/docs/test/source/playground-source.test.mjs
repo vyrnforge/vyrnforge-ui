@@ -60,7 +60,7 @@ it('Generated playground examples typecheck and bundle against installed public 
     [pagination, { jump: 'static', appearance: 'outlined', navigation: 'text', firstLast: true }],
     [pagination, { total: 5, page: 2, windowed: false, presentation: 'numbered', boundaries: 'omit' }],
     [appShell, {}], [appShell, { navigation:'bottom',header:false,footer:false }], [appShell,{railSide:'end',railWidth:'18rem',gap:'1rem',mobileBelow:40,expandedFrom:60}], [appShell,{navigation:'none',scroll:'flow',headerLabel:'<Team>{x}'}],
-    ...['tabsPlayground', 'menuPlayground'].flatMap(name => {
+    ...['tabsPlayground', 'menuPlayground', 'menubarPlayground', 'contextMenuPlayground'].flatMap(name => {
       const adapter = adapters[name];
       return [[adapter, {}], ...adapter.presets.map(preset => [adapter, preset.values])];
     }),

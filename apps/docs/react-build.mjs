@@ -288,7 +288,7 @@ const fieldUnits = await Promise.all(fieldIds.map(async id => {
       !unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) throw new Error('Missing React field owner: ' + id);
   return { ...unit, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
 }));
-const navigationIds = ['side-nav', 'pagination', 'app-shell', 'tabs', 'menu'];
+const navigationIds = ['side-nav', 'pagination', 'app-shell', 'tabs', 'menu', 'menubar', 'context-menu'];
 const navigationUnits = await Promise.all(navigationIds.map(async id => {
   const unit = reactModel.componentCatalog.find(entry => entry.id === id);
   if (!unit?.apiAvailable || !unit.showcaseAvailable || !unit.frameworkContent || !unit.examples.length ||
@@ -435,7 +435,7 @@ const shellStyles = documentationShellStyleSpecifiers.map((specifier) =>
 // Playground CSS belongs to React guide pages only. Bundle relative public CSS imports
 // so an iframe or Native Web inline theme clone never resolves them against a document URL.
 const playgroundViews = new Set(['guide', 'selection-checkbox', 'selection-radio', 'selection-switch', 'selection-slider', 'selection-rating', 'avatar', 'badge', 'chip', 'toggle', 'divider', 'list', 'loading', 'backdrop', ...fieldIds, ...feedbackIds, ...navigationIds]);
-const playgroundStyles = ['checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'tabs', 'menu', 'pagination', 'popover', ...fieldIds, ...feedbackIds];
+const playgroundStyles = ['checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'tabs', 'menu', 'menubar', 'context-menu', 'pagination', 'popover', ...fieldIds, ...feedbackIds];
 const playgroundStyleAsset = '/assets/react-playground.css';
 // The Color studio alone needs these public controls; other docs pages do not
 // pay for unrelated component styles or invent docs-specific component skins.
@@ -1003,7 +1003,7 @@ const pageViews = [
     { route: unit.apiRoute, view: unit.id + '-api', title: 'React ' + unit.title + ' API', description: 'Source-backed React public API' },
   ]),
   ...navigationUnits.flatMap(unit => [
-    { route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: unit.id === 'tabs' ? 'Local panel selection and keyboard activation' : unit.id === 'menu' ? 'Command menus and nested actions' : 'Native destination navigation and customization' },
+    { route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: unit.id === 'tabs' ? 'Local panel selection and keyboard activation' : ['menu', 'menubar', 'context-menu'].includes(unit.id) ? 'Command menus and contextual actions' : 'Native destination navigation and customization' },
     { route: unit.apiRoute, view: unit.id + '-api', title: 'React ' + unit.title + ' API', description: 'Source-backed navigation API' },
   ]),
   ...feedbackPatterns.map(unit => ({ route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: 'Feedback composition using existing native-backed components' })),
