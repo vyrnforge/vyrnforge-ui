@@ -121,7 +121,7 @@ function StyleGroup({ group, snapshot }) {
         h('dd', { style: { marginInlineStart: 0 } },
           h(Flow, { direction: 'inline', align: 'center', wrap: 'wrap', gap: 'xs' },
             entry.property.endsWith('color') && snapshot?.properties[entry.property] ? h('span', { 'aria-hidden': true, style: { display: 'inline-block', inlineSize: '1rem', blockSize: '1rem', border: '1px solid currentColor', backgroundColor: snapshot.properties[entry.property] } }) : null,
-            h('code', { 'data-vf-code': '', style: wrapStyle }, snapshot?.properties[entry.property] || '—')),
+            h('code', { 'data-vf-code': '', 'data-vf-docs-atlas-property': entry.property, style: wrapStyle }, snapshot?.properties[entry.property] || '—')),
           entry.tokens.length ? h('details', null,
             h('summary', null, 'Related public tokens'),
             h('ul', { style: { paddingInlineStart: '1.25rem' } }, ...entry.tokens.map(token => h('li', { key: token },
@@ -138,6 +138,7 @@ export function ComponentAtlas({ model, previewRegion, environment, relatedLinks
       h(Flow, { gap: 'sm', style: panelStyle },
         h(Text, { as: 'h4', variant: 'heading-sm' }, '2D anatomy'),
         h(ButtonDiagram, { snapshot }),
+        h(Text, { variant: 'body-sm', 'data-vf-docs-atlas-size': '' }, snapshot ? snapshot.width + ' × ' + snapshot.height + ' CSS px' : 'Live size available after hydration.'),
         h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Schematic · dashed outline marks the focus indication location; it is not a simulated focus state.'),
         h(Text, { variant: 'body-sm', 'data-vf-docs-atlas-state': '' }, snapshot ? 'Observed: ' + (snapshot.states.join(', ') || 'resting') : 'Waiting for live measurement.')),
       h(Flow, { gap: 'sm', style: panelStyle },
@@ -149,7 +150,7 @@ export function ComponentAtlas({ model, previewRegion, environment, relatedLinks
     h(Text, { as: 'h4', variant: 'heading-sm' }, 'Related product knowledge'),
     h(AutoGrid, { minItemSize: '13rem', gap: 'sm' }, ...model.relationships.map(relation => h(Flow, { key: relation.target, gap: 'xs', style: panelStyle },
       relatedLinks?.[relation.target] ? h(Link, { href: relatedLinks[relation.target] }, relation.label) : h(Text, { as: 'span' }, relation.label),
-      h(Text, { variant: 'body-sm', tone: 'secondary' }, relation.type === 'alternativeTo' ? 'Alternative' : 'Composition'),
+      h(Text, { variant: 'body-sm', tone: 'secondary' }, relation.type === 'alternativeTo' ? 'Alternative' : relation.type === 'composesWith' ? 'Composition' : 'Related'),
       h(Text, { variant: 'body-sm' }, relation.description)))),
     h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Semantic relationships are authored guidance, not implementation dependency edges.'));
 }
