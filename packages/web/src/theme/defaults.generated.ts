@@ -29,7 +29,7 @@ export const themeDefaults = {
     "--vf-color-info-foreground": "#075985",
     "--vf-color-info-background": "#f0f9ff",
     "--vf-color-info-border": "#0369a1",
-    "--vf-color-focus-ring": "#2f6fed",
+    "--vf-color-focus-ring": "#18181b",
     "--vf-color-disabled-background": "#f4f4f5",
     "--vf-color-disabled-foreground": "#a1a1aa",
     "--vf-color-disabled-border": "#e4e4e7"
@@ -63,7 +63,7 @@ export const themeDefaults = {
     "--vf-color-info-foreground": "#bae6fd",
     "--vf-color-info-background": "#082f49",
     "--vf-color-info-border": "#38bdf8",
-    "--vf-color-focus-ring": "#8db4ff",
+    "--vf-color-focus-ring": "#fafafa",
     "--vf-color-disabled-background": "#27272a",
     "--vf-color-disabled-foreground": "#71717a",
     "--vf-color-disabled-border": "#3f3f46"

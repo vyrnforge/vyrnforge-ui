@@ -5,8 +5,8 @@ test('public Listbox CSS resolves canonical compact spacing, radius, and focus r
   const listbox = page.locator('#web-list');
   const option = page.locator('#web-one');
   const focusRingByTheme = {
-    light: 'rgb(47, 111, 237)',
-    dark: 'rgb(141, 180, 255)',
+    light: 'rgb(24, 24, 27)',
+    dark: 'rgb(250, 250, 250)',
   };
 
   for (const theme of ['light', 'dark']) {

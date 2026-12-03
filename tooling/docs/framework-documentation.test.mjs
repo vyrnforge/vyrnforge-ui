@@ -387,5 +387,5 @@ it('metadata-only additions preserve official references, review status, and unk
 it('Button Atlas focus rule is derived from canonical Web CSS', () => {
   const button = compileFrameworkDocumentation('react').componentCatalog.find(component => component.id === 'button');
   expect(button.atlas.focusRule.declarations.outline).toBe('2px solid var(--vf-color-focus-ring)');
-  expect(button.atlas.focusRule.declarations['outline-offset']).toBe('2px');
+  expect(button.atlas.focusRule.declarations['outline-offset']).toBe('1px');
 });
