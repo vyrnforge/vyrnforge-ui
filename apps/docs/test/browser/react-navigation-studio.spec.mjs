@@ -391,3 +391,43 @@ test('React ContextMenu Studio supports keyboard, right click and a visible alte
   await expect(menu).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('context-menu-dark-mobile.png'), animations: 'disabled' });
 });
+
+
+test('React Tabs Studio supports shared scrolling, pill sizing and vertical layout', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/next/react/components/tabs/');
+  const studio = studioFor(page, 'tabs');
+  const preview = previewFor(studio);
+  await studio.getByRole('button', { name: 'Scrollable tabs', exact: true }).click();
+  await studio.getByRole('combobox', { name: 'Preview width' }).selectOption('320');
+  const list = preview.getByRole('tablist');
+  const overview = preview.getByRole('tab', { name: 'Account overview' });
+  const security = preview.getByRole('tab', { name: 'Security and access' });
+  await expect(list).toHaveAttribute('data-vf-tabs-overflow', 'scroll');
+  await expect(overview).toHaveCSS('min-height', '48px');
+  expect(await list.evaluate(node => node.scrollWidth > node.clientWidth)).toBe(true);
+  await overview.focus();
+  await page.keyboard.press('End');
+  await expect(security).toBeFocused();
+  await expect(security).toHaveAttribute('aria-selected', 'true');
+  expect(await security.evaluate(node => {
+    const tab = node.getBoundingClientRect(), bounds = node.parentElement.getBoundingClientRect();
+    return tab.left >= bounds.left && tab.right <= bounds.right;
+  })).toBe(true);
+  await expect(sourceFor(studio)).toContainText('data-vf-tabs-overflow="scroll"');
+  await page.screenshot({ path: testInfo.outputPath('tabs-scroll-narrow.png'), animations: 'disabled' });
+  await studio.getByRole('button', { name: 'Pill tabs', exact: true }).click();
+  await studio.getByRole('combobox', { name: 'Preview appearance' }).selectOption('dark');
+  const selected = preview.getByRole('tab', { name: 'Overview' });
+  await expect(list).toHaveAttribute('data-vf-tabs-appearance', 'pill');
+  await expect(selected).toHaveCSS('min-height', '40px');
+  await expect(selected).toHaveCSS('background-color', 'rgb(11, 31, 77)');
+  await page.screenshot({ path: testInfo.outputPath('tabs-pill-dark.png'), animations: 'disabled' });
+  await studio.getByRole('button', { name: 'Vertical tabs', exact: true }).click();
+  await studio.getByRole('combobox', { name: 'Preview width' }).selectOption('fluid');
+  await expect(list).toHaveAttribute('aria-orientation', 'vertical');
+  const panel = preview.getByRole('tabpanel');
+  const listBox = await list.boundingBox(), panelBox = await panel.boundingBox();
+  expect(panelBox.x).toBeGreaterThanOrEqual(listBox.x + listBox.width);
+  await preview.screenshot({ path: testInfo.outputPath('tabs-vertical-side.png'), animations: 'disabled' });
+});

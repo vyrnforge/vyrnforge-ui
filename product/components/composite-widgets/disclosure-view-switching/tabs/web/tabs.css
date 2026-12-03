@@ -90,6 +90,86 @@
     outline-offset: 2px;
   }
 
+  /* Optional presentation, independent of selection and orientation semantics. */
+  :where([data-vf-tabs-list][data-vf-tabs-overflow='wrap'][data-vf-orientation='horizontal']) {
+    flex-wrap: wrap;
+  }
+
+  :where([data-vf-tabs-list][data-vf-tabs-overflow='scroll'][data-vf-orientation='horizontal']) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    box-sizing: border-box;
+    /* Keep the existing 3px outline and 2px offset inside the scrollport. */
+    padding: 5px;
+    scroll-padding-inline: 5px;
+  }
+
+  :where([data-vf-tabs-list][data-vf-tabs-overflow='scroll'][data-vf-orientation='horizontal'] > [data-vf-tabs-tab]) {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  :where([data-vf-tabs-list][data-vf-tabs-size='sm'] > [data-vf-tabs-tab]) {
+    min-block-size: var(--vf-control-height-sm);
+    padding: var(--vf-space-xs) var(--vf-space-sm);
+    font-size: var(--vf-control-font-size);
+  }
+
+  :where([data-vf-tabs-list][data-vf-tabs-size='md'] > [data-vf-tabs-tab]) {
+    min-block-size: var(--vf-control-height-md);
+    padding: var(--vf-space-sm) var(--vf-space-md);
+    font-size: var(--vf-control-font-size);
+  }
+
+  :where([data-vf-tabs-list][data-vf-tabs-size='lg'] > [data-vf-tabs-tab]) {
+    min-block-size: var(--vf-control-height-lg);
+    padding: var(--vf-space-sm) var(--vf-space-md);
+    font-size: var(--vf-control-font-size);
+  }
+
+  :where([data-vf-tabs-list][data-vf-tabs-appearance='pill']) {
+    border: 0;
+  }
+
+  :where([data-vf-tabs-list][data-vf-tabs-appearance='pill'] > [data-vf-tabs-tab]) {
+    border: 1px solid transparent;
+    border-radius: var(--vf-control-radius);
+  }
+
+  :where([data-vf-tabs-list][data-vf-tabs-appearance='pill'] > [data-vf-tabs-tab][aria-selected='true']) {
+    background: var(--vf-color-accent-subtle);
+    border-color: currentColor;
+  }
+
+  :where([data-vf-tabs-list][data-vf-tabs-appearance='pill'] > [data-vf-tabs-tab][aria-selected='true'])::after {
+    display: none;
+  }
+
+  :where([data-vf-tabs-root][data-vf-orientation='vertical'][data-vf-tabs-layout='side']) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--vf-space-md);
+  }
+
+  :where([data-vf-tabs-root][data-vf-orientation='vertical'][data-vf-tabs-layout='side'] > [data-vf-tabs-list]) {
+    flex: 0 1 auto;
+    max-inline-size: 100%;
+  }
+
+  :where([data-vf-tabs-root][data-vf-orientation='vertical'][data-vf-tabs-layout='side'] > [data-vf-tabs-panel]) {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+  }
+
+  :where([data-vf-tabs-tab] > [data-vf-tabs-label]) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--vf-space-sm);
+    vertical-align: middle;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     :where([data-vf-tabs-tab]) {
       transition: none;
@@ -106,6 +186,10 @@
     }
     :where([data-vf-tabs-tab][aria-selected='true']) {
       color: Highlight;
+    }
+    :where([data-vf-tabs-list][data-vf-tabs-appearance='pill'] > [data-vf-tabs-tab][aria-selected='true']) {
+      background: Canvas;
+      border-color: Highlight;
     }
     :where([data-vf-tabs-tab]:disabled),
     :where([data-vf-tabs-tab][aria-disabled='true']) {
