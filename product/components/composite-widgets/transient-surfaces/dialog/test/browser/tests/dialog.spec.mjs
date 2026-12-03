@@ -15,7 +15,9 @@ test.describe('Dialog Web semantic and styling contract', () => {
     const close = dialog.locator('[data-vf-dialog-close]');
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
-    expect(await dialog.evaluate(element => parseFloat(getComputedStyle(element).animationDuration))).toBeGreaterThan(0);
+    expect(await dialog.evaluate((element) => parseFloat(getComputedStyle(element).animationDuration))).toBeGreaterThan(
+      0,
+    );
     await page.keyboard.press('Tab');
     await expect(close).toBeFocused();
     await expect(close).toHaveCSS('outline-style', 'solid');
