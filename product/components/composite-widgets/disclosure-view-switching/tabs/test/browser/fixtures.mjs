@@ -1,4 +1,5 @@
 const webTabs = `
+<div style="padding: 6px" id="web-tabs-visual-frame">
 <div id="web-tabs" data-vf-tabs-root data-vf-orientation="horizontal" data-vf-activation="automatic">
   <div role="tablist" aria-label="Account sections" aria-orientation="horizontal" data-vf-tabs-list data-vf-orientation="horizontal">
     <button id="web-tabs-tab-overview" type="button" role="tab" tabindex="0" aria-selected="true" aria-controls="web-tabs-panel-overview" data-vf-tabs-tab data-vf-value="overview">Overview</button>
@@ -8,6 +9,7 @@ const webTabs = `
   <div id="web-tabs-panel-overview" role="tabpanel" tabindex="0" aria-labelledby="web-tabs-tab-overview" data-vf-tabs-panel>Overview panel</div>
   <div id="web-tabs-panel-billing" role="tabpanel" tabindex="0" aria-labelledby="web-tabs-tab-billing" data-vf-tabs-panel hidden>Billing panel</div>
   <div id="web-tabs-panel-security" role="tabpanel" tabindex="0" aria-labelledby="web-tabs-tab-security" data-vf-tabs-panel hidden>Security panel</div>
+</div>
 </div>`;
 
 export const browserFixture = {

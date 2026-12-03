@@ -5,7 +5,7 @@ export const browserFixture = {
   ports: {
     web: {
       body: `
-      <section data-visual-matrix aria-label="Button visual states">
+      <section data-visual-matrix aria-label="Button visual states" style="padding: 6px">
         <button data-vf-button data-vf-variant="primary" data-vf-size="sm">Primary small</button>
         <button data-vf-button data-vf-variant="secondary" data-vf-size="md">Secondary medium</button>
         <button data-vf-button data-vf-variant="ghost" data-vf-size="lg">Ghost large</button>

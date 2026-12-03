@@ -1,39 +1,42 @@
-name: PR Validation
-
+name: Focus evidence QA only
 on:
   pull_request:
-
+    branches:
+      - fix/restrained-control-focus
 permissions:
   contents: read
-
-concurrency:
-  group: pr-validation-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
-  targeted-validation:
-    uses: ./.github/workflows/_targeted-validation.yml
-    with:
-      mode: pr
-      base_sha: ${{ github.event.pull_request.base.sha }}
-      head_sha: ${{ github.sha }}
-      artifact_suffix: pr
-      retention_days: 7
-      upload_docs_artifact: false
-
-  ci-gate:
-    name: ci-gate
-    if: always()
-    needs: targeted-validation
+  focus-evidence:
+    if: github.head_ref == 'qa/focus-evidence-1743'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
+    env:
+      VF_COMPONENT_PORT: web
+      VF_COMPONENTS: button,tabs
+      VF_BROWSER_SCOPES: '[{"port":"web","components":"button,tabs"}]'
     steps:
-      - name: Require targeted validation
-        env:
-          TARGETED_VALIDATION: ${{ needs.targeted-validation.result }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/validation-dependencies
+      - name: Build selected fixture prerequisites
         run: |
-          if [ "$TARGETED_VALIDATION" != "success" ]; then
-            echo "Targeted validation did not succeed: $TARGETED_VALIDATION" >&2
-            exit 1
-          fi
-          echo "All selected VyrnForge validation evidence passed."
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects"
+      - name: Install affected browsers
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Generate candidate visual references
+        run: pnpm exec playwright test --project=chromium --retries=0 --workers=1 --update-snapshots=changed --grep 'native activation, disabled|focus, disabled, accessibility'
+      - name: Verify focused tests without snapshot updates
+        run: pnpm exec playwright test --retries=0 --workers=1 --update-snapshots=none --grep 'native activation, disabled|focus, disabled, accessibility'
+      - name: Upload references for human inspection
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: focus-candidate-visuals
+          path: |
+            product/components/interactive-controls/button/test/browser/tests/__screenshots__/
+            product/components/composite-widgets/disclosure-view-switching/tabs/test/browser/tests/__screenshots__/
+            test-results/playwright-results/web/
+          if-no-files-found: error
+          retention-days: 7

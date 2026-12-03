@@ -85,10 +85,20 @@ test.describe('Button real-browser contract', () => {
     await page.locator('#reset').click();
     await expect(page.locator('input[name="field"]')).toHaveValue('changed');
 
-    await page.locator('body').press('Tab');
-    const focused = page.locator(':focus');
-    await expect(focused).toBeVisible();
-    expect(await focused.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none');
+    await page.locator('#reset').focus();
+    await page.keyboard.press('Tab');
+    const plain = page.locator('#plain');
+    await expect(plain).toBeFocused();
+    await expect(plain).toHaveCSS('outline-style', 'solid');
+    await expect(plain).toHaveCSS('outline-width', '2px');
+    await expect(plain).toHaveCSS('outline-offset', '1px');
+    await expect(plain).toHaveCSS('outline-color', 'rgb(24, 24, 27)');
+
+    // Capture a known focused Button inside the padded visual matrix.
+    await small.focus();
+    await expect(small).toBeFocused();
+    await expect(small).toHaveCSS('outline-style', 'solid');
+    await expect(small).toHaveCSS('outline-width', '2px');
 
     await expectNoAxeViolations(page);
 
@@ -127,10 +137,14 @@ test.describe('Button real-browser contract', () => {
     expect(await busy.evaluate((element) => getComputedStyle(element, '::before').animationName)).toBe('none');
 
     await page.setViewportSize({ width: 320, height: 680 });
-    const iconMatrix = await page.locator('#icon-specimens').evaluate(el => ({
+    const iconSpecimens = page.locator('#icon-specimens');
+    await iconSpecimens.evaluate(el => { el.hidden = false; });
+    await expect(iconSpecimens.getByRole('button', { name: 'Search', exact: true })).toBeVisible();
+    const iconMatrix = await iconSpecimens.evaluate(el => ({
       width: el.scrollWidth,
       available: el.clientWidth,
     }));
+    expect(iconMatrix.available).toBeGreaterThan(0);
     expect(iconMatrix.width).toBeLessThanOrEqual(iconMatrix.available + 1);
     // Forced colors must work without relying on reduced-motion preferences.
     await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'active' });
