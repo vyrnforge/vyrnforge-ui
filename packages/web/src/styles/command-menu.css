@@ -104,11 +104,11 @@
     cursor: pointer;
   }
 
-  :where([data-vf-menu-item], [data-vf-context-menu-item])[aria-disabled='true'] {
-    color: var(--vf-color-text-muted);
+  :where([data-vf-menu-item], [data-vf-context-menu-item]):is(:disabled, [aria-disabled='true']) {
+    color: var(--vf-color-disabled-foreground);
     cursor: not-allowed;
   }
-  :where([data-vf-menu-item], [data-vf-context-menu-item])[data-vf-menu-tone='danger']:not([aria-disabled='true']) {
+  :where([data-vf-menu-item], [data-vf-context-menu-item])[data-vf-menu-tone='danger']:not(:disabled):not([aria-disabled='true']) {
     color: var(--vf-color-danger-foreground);
   }
   :where([data-vf-menu-leading], [data-vf-menu-trailing]) {
@@ -126,6 +126,10 @@
     color: var(--vf-color-text-muted);
     font-size: var(--vf-font-size-sm);
   }
+  :where([data-vf-menu-item], [data-vf-context-menu-item]):is(:disabled, [aria-disabled='true'])
+    :where([data-vf-menu-leading], [data-vf-menu-label], [data-vf-menu-description], [data-vf-menu-trailing]) {
+    color: inherit;
+  }
   :where([data-vf-menu-item][aria-haspopup='menu'])::after {
     content: '';
     flex: none;
@@ -139,12 +143,12 @@
   :where([data-vf-menu-item][aria-haspopup='menu']:dir(rtl))::after {
     transform: rotate(-45deg);
   }
-  :where([data-vf-menu-item][aria-expanded='true']) {
+  :where([data-vf-menu-item][aria-expanded='true']:not(:disabled):not([aria-disabled='true'])) {
     background: var(--vf-color-surface-hover);
   }
 
-  :where([data-vf-menu-item], [data-vf-context-menu-item]):hover,
-  :where([data-vf-menu-item], [data-vf-context-menu-item]):focus-visible {
+  :where([data-vf-menu-item], [data-vf-context-menu-item]):not(:disabled):not([aria-disabled='true']):hover,
+  :where([data-vf-menu-item], [data-vf-context-menu-item]):not(:disabled):not([aria-disabled='true']):focus-visible {
     background: var(--vf-color-surface-hover);
   }
 
@@ -156,6 +160,10 @@
   @media (forced-colors: active) {
     :where([data-vf-menu-content], [data-vf-context-menu-content], [data-vf-split-button-content]) {
       box-shadow: none;
+    }
+
+    :where([data-vf-menu-item], [data-vf-context-menu-item]):is(:disabled, [aria-disabled='true']) {
+      color: GrayText;
     }
 
     :where([data-vf-menu-item], [data-vf-context-menu-item]):focus-visible {
