@@ -158,6 +158,7 @@
     border-radius: inherit;
     color: inherit;
     text-align: start;
+    font: inherit;
     letter-spacing: var(--vf-editor-value-letter-spacing, normal);
     cursor: pointer;
   }

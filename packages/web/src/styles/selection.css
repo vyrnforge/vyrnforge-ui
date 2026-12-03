@@ -61,7 +61,9 @@
     outline-offset: 1px;
   }
 
-  :where([data-vf-select-trigger], [data-vf-multi-select-trigger], [data-vf-combobox-input]) {
+  /* The composed Select shell owns its trigger geometry and paint, even when
+     another component imports this shared stylesheet after Select. */
+  :where([data-vf-select-trigger]:not([data-vf-select-control] > [data-vf-select-trigger]), [data-vf-multi-select-trigger], [data-vf-combobox-input]) {
     min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
     padding: 0 var(--vf-space-md);
     border: 1px solid var(--vf-editor-border-color, var(--vf-color-border));
