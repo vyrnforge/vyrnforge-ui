@@ -311,3 +311,16 @@ test('merged PR final evidence is eligible for age cleanup once expired', () => 
   const agePlan = planRunDeletions(runs, productionPolicy, { now });
   assert.deepEqual(agePlan.deletions.map((item) => item.id), [10]);
 });
+
+test('retention triggers only trusted default-branch integration, daily recovery and explicit manual dispatch', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/actions-retention.yml', import.meta.url), 'utf8');
+  const triggerBlock = workflow.slice(workflow.indexOf('on:\n'), workflow.indexOf('\nconcurrency:'));
+  assert.match(triggerBlock, /^  push:\n    branches: \[main\]$/m);
+  assert.match(triggerBlock, /^  schedule:\n    - cron:/m);
+  assert.match(triggerBlock, /^  workflow_dispatch:$/m);
+  assert.match(triggerBlock, /dry_run:[\s\S]*?default: true/);
+  assert.doesNotMatch(triggerBlock, /^  pull_request(?:_target)?:/m);
+  const guard = "if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)";
+  assert.equal(workflow.split(guard).length - 1, 2);
+  assert.equal(categoryForRun(run(1, { path: '.github/workflows/actions-retention.yml', event: 'push', branch: 'main' })), 'retention');
+});
