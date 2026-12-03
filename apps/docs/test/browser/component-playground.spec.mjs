@@ -1083,3 +1083,47 @@ test('SideNav Playground bottom layout uses the native presentation and generate
   await playground.screenshot({ path, animations: 'disabled' });
   await testInfo.attach('side-nav-bottom-playground', { path, contentType: 'image/png' });
 });
+
+test('Button Atlas measures the actual Studio specimen and exports the shared model', async ({ page, request }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/next/react/components/button/');
+  const playground = page.locator('[data-vf-docs-component-playground="Button"]');
+  const atlas = playground.getByRole('region', { name: 'Component Atlas' });
+  const specimen = playground.getByRole('region', { name: 'Button preview' }).locator('[data-vf-button]');
+  const value = property => atlas.locator('[data-vf-docs-atlas-property="' + property + '"]');
+  await expect(atlas.getByText('2D anatomy', { exact: true })).toBeVisible();
+  await expect(value('background-color')).not.toHaveText('—');
+  async function expectStyle(property) {
+    await expect.poll(async () => ({
+      rendered: (await specimen.evaluate((node, key) => getComputedStyle(node).getPropertyValue(key).trim(), property)),
+      atlas: await value(property).textContent(),
+    })).toEqual(expect.objectContaining({ rendered: expect.any(String), atlas: expect.any(String) }));
+    await expect.poll(async () => (await value(property).textContent()) ===
+      await specimen.evaluate((node, key) => getComputedStyle(node).getPropertyValue(key).trim(), property)).toBe(true);
+  }
+  await expectStyle('background-color');
+  await playground.getByRole('tab', { name: 'All properties' }).click();
+  await playground.getByRole('radio', { name: 'secondary', exact: true }).check();
+  await playground.getByRole('radio', { name: 'lg', exact: true }).check();
+  await expect(specimen).toHaveAttribute('data-vf-size', 'lg');
+  await expectStyle('padding-inline-start');
+  await expectStyle('background-color');
+  await playground.getByRole('combobox', { name: 'Preview appearance' }).selectOption('dark');
+  await expectStyle('background-color');
+  await playground.getByRole('button', { name: 'Busy and disabled' }).click();
+  await expect(atlas.locator('[data-vf-docs-atlas-state]')).toContainText('disabled');
+  await expect(atlas.locator('[data-vf-docs-atlas-state]')).toContainText('loading');
+  await expectStyle('color');
+  await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
+  await expect(atlas.getByRole('link', { name: 'Button Group' })).toHaveAttribute('href', /patterns\/button-group/);
+  const response = await request.get('/next/react/components/button/atlas.json');
+  expect(response.ok()).toBe(true);
+  const payload = await response.json();
+  expect(payload.schemaVersion).toBe(1);
+  expect(payload.atlas.unit).toBe('component:button');
+  expect(payload.atlas.relationships.map(relation => relation.target)).toContain('component:icon');
+  await atlas.screenshot({ path: testInfo.outputPath('button-atlas-desktop.png') });
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await atlas.screenshot({ path: testInfo.outputPath('button-atlas-mobile.png') });
+});
