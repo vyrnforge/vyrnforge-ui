@@ -1,9 +1,9 @@
 name: Scheduled Assurance
 
 on:
-  # Revalidate broad assurance when its own orchestration changes on main.
+  # QA-only trigger; exact source baseline 4f0b326b. Never merge this branch.
   push:
-    branches: [main]
+    branches: [qa/broad-assurance-toast-1668]
     paths:
       - '.github/workflows/scheduled.yml'
       - '.github/workflows/_broad-validation.yml'
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: scheduled-assurance
+  group: qa-broad-assurance-toast-1668
   cancel-in-progress: true
 
 jobs:
