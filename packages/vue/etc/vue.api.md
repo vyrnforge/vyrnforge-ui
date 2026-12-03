@@ -769,8 +769,8 @@ default: string;
 };
 }>> & Readonly<{}>, {
 variant: "primary" | "secondary";
-size: ButtonSize;
 loading: boolean;
+size: ButtonSize;
 extended: boolean;
 shape: FabShape;
 tone: FabTone;
