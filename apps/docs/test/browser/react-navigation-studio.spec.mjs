@@ -242,7 +242,9 @@ test('React Pagination Studio uses one inline editor for any destination and ada
   await preview.screenshot({ path: testInfo.outputPath('react-pagination-inline-editor-rtl.png'), animations: 'disabled' });
   await page.keyboard.press('Escape');
   await expect(before).toBeFocused();
-  await studio.getByRole('radio', { name: 'static', exact: true }).check();
+  const staticOption = studio.getByRole('radio', { name: 'static', exact: true });
+  await staticOption.locator('..').click();
+  await expect(staticOption).toBeChecked();
   await expect(nav.locator('[data-vf-pagination-ellipsis]')).toHaveCount(2);
   await expect(nav.getByRole('button', { name: /^Jump to any page/ })).toHaveCount(0);
   await studio.getByRole('spinbutton', { name: 'Total pages', exact: true }).fill('5');
