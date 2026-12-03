@@ -133,6 +133,10 @@ test('React Pagination Studio uses one inline editor for any destination and ada
   await expect(input).toBeFocused();
   await expect(input).toHaveValue('50');
   await expect(input).toHaveAttribute('type', 'text');
+  await expect(input).toHaveAttribute('data-vf-editor-size', 'sm');
+  await expect(input).toHaveCSS('text-align', 'center');
+  await expect(input).toHaveCSS('min-height', '32px');
+  expect((await input.boundingBox()).height).toBeLessThanOrEqual((await previous.boundingBox()).height);
   await expect(input).toHaveAttribute('inputmode', 'numeric');
   await expect(input).toHaveAttribute('pattern', '[0-9]+');
   await expect(input).toHaveAttribute('enterkeyhint', 'go');
@@ -254,6 +258,9 @@ test('React Pagination Studio uses one inline editor for any destination and ada
   await expect(nav.getByRole('link', { name: /^Page / })).toHaveCount(5);
   await studio.getByRole('button', { name: 'Items per page', exact: true }).click();
   const size = preview.getByRole('combobox', { name: 'Items per page', exact: true });
+  await expect(size).toHaveAttribute('data-vf-editor-size', 'sm');
+  await expect(size).toHaveCSS('min-height', '32px');
+  await expect(size).toHaveCSS('padding-inline-end', '8px');
   await expect(status).toHaveText('1–25 of 3000');
   await expect(nav.getByRole('link', { name: 'Page 120', exact: true })).toBeVisible();
   await size.selectOption('100');

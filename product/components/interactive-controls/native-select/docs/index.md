@@ -7,3 +7,5 @@ Use the native HTML select for browser-owned selection and form participation. P
 ## Appearance and accessibility
 
 Shared editor appearance and control tokens define outlined, filled, underlined, semantic sm/md/lg sizing and full width. Keep native size independent of visual size. Omitted visual size follows inherited default density. The picker itself remains browser-owned. Framework integrations expose idiomatic APIs; React is the first new convenience surface. New presentation and cross-port regression evidence are required before promotion.
+
+For compact inline compositions, use the small visual size; native single-select indicators reserve their own space. Omitted sizing inherits both control height and editor padding. Explicit sizes use the shared editor inset rhythm. The browser retains native option presentation and form semantics.
