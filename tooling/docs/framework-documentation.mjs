@@ -181,7 +181,44 @@ function accessibilityEvidence(root, component) {
   return { sourcePath, value: readJson(root, sourcePath) };
 }
 
-function normalizeOwner(root, component, framework) {
+// Optional, portable presentation annotations. These describe semantic parts and
+// token candidates, not a public slot API or the result of the browser cascade.
+function atlasMetadata(root, component, graph) {
+  const sourcePath = component.facets.docs && path.join(component.facets.docs, 'atlas.json');
+  if (!exists(root, sourcePath)) return null;
+  const model = readJson(root, sourcePath);
+  const fail = message => { throw new Error(component.id + ' atlas: ' + message); };
+  const nonempty = value => typeof value === 'string' && value.trim().length > 0;
+  if (model.schemaVersion !== 1 || model.unit !== component.id ||
+      !/^\[data-vf-[a-z0-9-]+\]$/.test(model.rootSelector) ||
+      !Array.isArray(model.parts) || !model.parts.length ||
+      !Array.isArray(model.styles) || !model.styles.length ||
+      !Array.isArray(model.relationships)) fail('invalid schema or owner');
+  const parts = new Set();
+  for (const part of model.parts) {
+    if (!nonempty(part.id) || parts.has(part.id) || !nonempty(part.label) || !nonempty(part.description)) fail('invalid part');
+    parts.add(part.id);
+  }
+  const properties = new Set();
+  for (const group of model.styles) {
+    if (!nonempty(group.group) || !Array.isArray(group.properties) || !group.properties.length) fail('invalid style group');
+    for (const entry of group.properties) {
+      if (!nonempty(entry.label) || !/^[a-z][a-z-]+$/.test(entry.property) ||
+          properties.has(entry.property) || !Array.isArray(entry.tokens) ||
+          entry.tokens.some(token => !/^--vf-[a-z0-9-]+$/.test(token))) fail('invalid style property or token');
+      properties.add(entry.property);
+    }
+  }
+  const units = new Set([...graph.components, ...graph.patterns].map(owner => owner.id));
+  for (const relation of model.relationships) {
+    if (!units.has(relation.target) || relation.target === model.unit ||
+        !['composesWith', 'alternativeTo', 'relatedTo'].includes(relation.type) ||
+        !nonempty(relation.label) || !nonempty(relation.description)) fail('invalid semantic relationship');
+  }
+  return { ...model, sourcePath };
+}
+
+function normalizeOwner(root, component, framework, graph) {
   const surface = component.surfaces[framework.surface];
   const apiAvailable = Boolean(surface?.publicEntrypoints.length);
   // Framework-authored examples may consume shared Web CSS directly even
@@ -232,6 +269,7 @@ function normalizeOwner(root, component, framework) {
     accessibilityPath: accessibility.sourcePath,
     accessibility: accessibility.value,
     standardReferences: deriveAccessibilityReferences(accessibility.value),
+    atlas: atlasMetadata(root, component, graph),
     showcaseAvailable: Boolean(shared.content && (guideOnly || examples.length)),
     apiAvailable,
     showcaseRoute: component.kind === 'pattern'
@@ -254,7 +292,7 @@ export function compileFrameworkDocumentation(frameworkId, root = repoRoot) {
   }
 
   const publicCatalog = [...graph.components, ...graph.patterns]
-    .map((owner) => normalizeOwner(root, owner, framework))
+    .map((owner) => normalizeOwner(root, owner, framework, graph))
     .filter(Boolean)
     .sort((left, right) => left.title.localeCompare(right.title));
 
