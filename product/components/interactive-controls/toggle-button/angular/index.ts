@@ -14,7 +14,7 @@ import { Directive, ElementRef, HostListener, booleanAttribute, inject, input, m
 })
 export class VfToggleButtonDirective {
   readonly pressed = model(false);
-  readonly size = input<'sm' | 'md' | 'lg'>('md');
+  readonly size = input<'sm' | 'md' | 'lg' | undefined>(undefined);
   readonly type = input<'button' | 'submit' | 'reset'>('button');
   readonly iconOnly = input(false, { transform: booleanAttribute });
   private readonly element = inject<ElementRef<HTMLButtonElement>>(ElementRef);

@@ -26,7 +26,7 @@ Variants change appearance, not keyboard, focus or form semantics. Avoid making 
 
 ## Sizes
 
-Use `sm`, `md` (default) or `lg` for the available space and hierarchy. Sizes affect the visible control, not its activation contract. Keep focus and pointer targets usable under zoom and compact density.
+Omit `size` to follow inherited density, or choose explicit `sm`, `md` or `lg` for nominal 32, 40 or 48 CSS pixel minimums at the default font scale. Sizes affect the visible control, not its activation contract. Keep focus and pointer targets usable under zoom and compact density.
 
 ## States and async work
 
@@ -36,7 +36,7 @@ Use native `disabled` when the action is unavailable. Use loading with `aria-bus
 
 ## Accessible icon actions
 
-Use `iconOnly` (React/Vue/Angular) or `data-vf-icon-only` (Native Web) on an ordinary Button for a square icon action. It retains `sm|md|lg` sizes, inherited density and the native button behavior; it is not a second IconButton component.
+Use `iconOnly` (React/Vue/Angular) or `data-vf-icon-only` (Native Web) on an ordinary Button for a square icon action. It retains explicit `sm|md|lg` sizes, inherited density when size is omitted, and the native button behavior; it is not a second IconButton component.
 
 Give every icon-only action a stable, localized accessible name using `aria-label` or `aria-labelledby`. Treat the icon as decorative. Prefer `ghost` for quiet toolbar actions and reserve `primary` for a genuinely primary action.
 
@@ -50,7 +50,7 @@ The demonstration uses a labeled Input and local handlers to show submit, reset 
 
 ## Density and target sizing
 
-Inherited `comfortable|compact` density affects medium control geometry, independently of `sm|md|lg` component size and theme. Compact must not compromise focus visibility, accessible names or target usability. There is no global `large` density.
+Inherited `comfortable|compact` density affects omitted-size geometry (40 or 32 CSS px nominally), independently of explicit `sm|md|lg` and theme. Native Web omits `data-vf-size` for inherited sizing; the framework adapters emit that marker only for an explicit size (FAB retains its independent default). Existing explicit `md` in compact scopes now stays medium; omit it to inherit compact geometry. Angular size signals may return `undefined` for omitted size. Compact must not compromise focus visibility, accessible names or target usability. There is no global `large` density.
 
 Check narrow layouts, 200% text, RTL, forced colors and reduced motion rather than treating a smaller target as automatically appropriate.
 

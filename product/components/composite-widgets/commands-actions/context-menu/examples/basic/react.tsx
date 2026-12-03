@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { useId, useState } from 'react';
+import { colors, tokens } from '@vyrnforge/react';
 import {
   ContextMenuRoot,
   ContextMenuTrigger,
@@ -24,9 +25,9 @@ export function Example() {
           aria-describedby={hintId}
           aria-controls={menuId}
           style={{
-            padding: 'var(--vf-space-md)',
-            border: '1px solid var(--vf-color-border-required)',
-            borderRadius: 'var(--vf-radius-surface)',
+            padding: tokens.space.md,
+            border: '1px solid ' + colors.borderRequired,
+            borderRadius: tokens.radius.surface,
           }}
         >
           <Text>Project file</Text>

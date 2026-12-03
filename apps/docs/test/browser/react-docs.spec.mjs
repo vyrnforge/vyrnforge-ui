@@ -719,6 +719,13 @@ test('React Button, Button Group and ToggleButton keep demonstrations on their r
   const density = page.frameLocator('iframe[title="React Density example"]');
   await density.getByRole('combobox', { name: 'Density' }).selectOption('compact');
   await expect(density.locator('[data-vf-density="compact"]')).toHaveCount(1);
+  for (const [size, height] of [['auto', 32], ['sm', 32], ['md', 40], ['lg', 48]]) {
+    const row = density.locator('[data-density-size="' + size + '"]');
+    for (const control of [row.getByRole('button', { name: 'Apply' }), row.getByRole('button', { name: 'Pin' }), row.getByRole('textbox'), row.getByRole('combobox')]) {
+      await expect(control).toHaveCSS('min-height', height + 'px');
+    }
+    await expect(row.getByRole('switch')).toHaveCSS('height', height + 'px');
+  }
 });
 
 test('React Button guide keeps all demos visible, source optional and navigation available without JavaScript', async ({

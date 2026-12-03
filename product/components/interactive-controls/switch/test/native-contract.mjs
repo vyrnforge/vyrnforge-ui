@@ -66,6 +66,23 @@ export default {
 
     }
 
+    // Frameworks with enhanced hosts preserve omitted size and inherit density.
+    // Bare native/Angular inputs deliberately retain their painted-track geometry.
+    const host = control.locator('xpath=parent::*[@data-vf-switch-presentation]');
+    await expect(control).not.toHaveAttribute('data-vf-size');
+    if (await host.count()) {
+      await expect(host).not.toHaveAttribute('data-vf-size');
+      for (const density of ['comfortable', 'compact']) {
+        await page.locator('html').evaluate((el, value) => { el.dataset.vfDensity = value; }, density);
+        await expect(host).toHaveCSS('min-height', density === 'compact' ? '32px' : '40px');
+        for (const [size, height] of [['sm', 32], ['md', 40], ['lg', 48]]) {
+          await host.evaluate((el, value) => { el.dataset.vfSize = value; }, size);
+          expect((await control.boundingBox()).height).toBeCloseTo(height, 0);
+        }
+        await host.evaluate(el => { delete el.dataset.vfSize; });
+      }
+      await page.locator('html').evaluate(el => { delete el.dataset.vfDensity; });
+    }
     const box = await control.boundingBox();
     // Test lock without relying on aria-disabled's automation restrictions.
     await control.evaluate(element => {

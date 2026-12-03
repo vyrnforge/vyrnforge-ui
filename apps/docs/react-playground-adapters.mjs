@@ -1769,7 +1769,7 @@ function ContextMenuPreview({ config, update, report }) {
   return h(Flow, { gap: 'sm', style: { inlineSize: '100%', maxInlineSize: '32rem' } },
     h(ContextMenuRoot, { open: config.open, onOpenChange: open => { report?.('onOpenChange', { open }); update('open', open); } },
       h(ContextMenuTrigger, { role: 'group', 'aria-label': targetName, 'aria-describedby': hintId, 'aria-controls': menuId,
-        style: { padding: 'var(--vf-space-md)', border: '1px solid var(--vf-color-border-required)', borderRadius: 'var(--vf-radius-surface)' } },
+        style: { padding: tokens.space.md, border: '1px solid ' + colors.borderRequired, borderRadius: tokens.radius.surface } },
         h(Text, null, targetName), h(Text, { id: hintId, variant: 'body-sm', tone: 'secondary' }, 'Right-click or press Shift+F10.')),
       h(ContextMenuContent, { id: menuId, 'aria-label': 'File commands' },
         ...actions.slice(0, 3).map(row), config.separator ? h(MenuSeparator) : null, ...actions.slice(3).map(row))),
@@ -1787,12 +1787,12 @@ export const contextMenuPlayground = {
   source(config) {
     const imports = [importLine('ContextMenuRoot, ContextMenuTrigger, ContextMenuContent, ContextMenuItem', 'context-menu'),
       importLine('MenuRoot, MenuTrigger, MenuContent, MenuItem' + (config.separator ? ', MenuSeparator' : ''), 'menu'),
-      importLine('Flow', 'layout'), importLine('Text', 'text'), "import '@vyrnforge/react/button';", "import { useId, useState } from 'react';"];
+      importLine('Flow', 'layout'), importLine('Text', 'text'), "import { colors, tokens } from '@vyrnforge/react';", "import '@vyrnforge/react/button';", "import { useId, useState } from 'react';"];
     const actions = ['open', 'edit', 'copy', 'archive', ...(config.danger ? ['delete'] : [])];
     const name = label(config, 'Project file');
     const row = action => commandStudioSourceRow(config, 'ContextMenuItem', action, imports);
     const context = markup('ContextMenuRoot', ['open={open}', 'onOpenChange={setOpen}'], [
-      markup('ContextMenuTrigger', ['role="group"', 'aria-label=' + quoted(name), 'aria-describedby={hintId}', 'aria-controls={menuId}', 'style={{ padding: "var(--vf-space-md)", border: "1px solid var(--vf-color-border-required)", borderRadius: "var(--vf-radius-surface)" }}'],
+      markup('ContextMenuTrigger', ['role="group"', 'aria-label=' + quoted(name), 'aria-describedby={hintId}', 'aria-controls={menuId}', 'style={{ padding: tokens.space.md, border: "1px solid " + colors.borderRequired, borderRadius: tokens.radius.surface }}'],
         [markup('Text', [], content(name)), markup('Text', ['id={hintId}', 'variant="body-sm"', 'tone="secondary"'], 'Right-click or press Shift+F10.')].join('\n')),
       markup('ContextMenuContent', ['id={menuId}', 'aria-label="File commands"'], [...actions.slice(0,3).map(row), config.separator ? markup('MenuSeparator', []) : '', ...actions.slice(3).map(row)].filter(Boolean).join('\n'))].join('\n'));
     const fallback = markup('MenuRoot', [], [
