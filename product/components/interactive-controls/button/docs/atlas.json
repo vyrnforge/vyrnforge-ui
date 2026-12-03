@@ -46,13 +46,30 @@
           ]
         },
         {
-          "label": "Inline padding",
+          "label": "Padding inline start",
           "property": "padding-inline-start",
-          "tokens": []
+          "tokens": [
+            "--vf-fab-padding-inline"
+          ]
         },
         {
-          "label": "Block padding",
+          "label": "Padding inline end",
+          "property": "padding-inline-end",
+          "tokens": [
+            "--vf-fab-padding-inline"
+          ]
+        },
+        {
+          "label": "Padding block start",
           "property": "padding-block-start",
+          "tokens": [
+            "--vf-space-xs",
+            "--vf-space-sm"
+          ]
+        },
+        {
+          "label": "Padding block end",
+          "property": "padding-block-end",
           "tokens": [
             "--vf-space-xs",
             "--vf-space-sm"
@@ -67,8 +84,50 @@
           ]
         },
         {
-          "label": "Corner radius",
+          "label": "Top left radius",
           "property": "border-top-left-radius",
+          "tokens": [
+            "--vf-control-radius",
+            "--vf-fab-radius"
+          ]
+        },
+        {
+          "label": "Minimum inline size",
+          "property": "min-inline-size",
+          "tokens": []
+        },
+        {
+          "label": "Row gap",
+          "property": "row-gap",
+          "tokens": [
+            "--vf-space-sm",
+            "--vf-fab-gap"
+          ]
+        },
+        {
+          "label": "Box sizing",
+          "property": "box-sizing",
+          "tokens": []
+        },
+        {
+          "label": "Top right radius",
+          "property": "border-top-right-radius",
+          "tokens": [
+            "--vf-control-radius",
+            "--vf-fab-radius"
+          ]
+        },
+        {
+          "label": "Bottom left radius",
+          "property": "border-bottom-left-radius",
+          "tokens": [
+            "--vf-control-radius",
+            "--vf-fab-radius"
+          ]
+        },
+        {
+          "label": "Bottom right radius",
+          "property": "border-bottom-right-radius",
           "tokens": [
             "--vf-control-radius",
             "--vf-fab-radius"
@@ -121,6 +180,31 @@
             "--vf-fab-shadow",
             "--vf-shadow-md"
           ]
+        },
+        {
+          "label": "Border style",
+          "property": "border-top-style",
+          "tokens": []
+        },
+        {
+          "label": "Opacity",
+          "property": "opacity",
+          "tokens": []
+        },
+        {
+          "label": "Right border width",
+          "property": "border-right-width",
+          "tokens": []
+        },
+        {
+          "label": "Bottom border width",
+          "property": "border-bottom-width",
+          "tokens": []
+        },
+        {
+          "label": "Left border width",
+          "property": "border-left-width",
+          "tokens": []
         }
       ]
     },
@@ -158,6 +242,21 @@
           "tokens": [
             "--vf-line-height-tight"
           ]
+        },
+        {
+          "label": "Letter spacing",
+          "property": "letter-spacing",
+          "tokens": []
+        },
+        {
+          "label": "Text alignment",
+          "property": "text-align",
+          "tokens": []
+        },
+        {
+          "label": "Text transform",
+          "property": "text-transform",
+          "tokens": []
         }
       ]
     },
@@ -199,6 +298,21 @@
           "tokens": [
             "--vf-motion-easing-standard"
           ]
+        },
+        {
+          "label": "Cursor",
+          "property": "cursor",
+          "tokens": []
+        },
+        {
+          "label": "Transition properties",
+          "property": "transition-property",
+          "tokens": []
+        },
+        {
+          "label": "Transition delay",
+          "property": "transition-delay",
+          "tokens": []
         }
       ]
     }
