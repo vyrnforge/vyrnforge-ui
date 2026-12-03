@@ -15,7 +15,10 @@
     --_vf-text-field-padding: var(--_vf-density-input-padding-block, 0.4375rem);
     --_vf-text-field-base-surface: var(--vf-editor-background, var(--vf-color-surface));
     --_vf-text-field-background: var(--_vf-text-field-base-surface);
-    --_vf-text-field-inline-padding: var(--_vf-density-editor-padding-inline, calc(var(--vf-space-sm) + var(--vf-space-xs)));
+    --_vf-text-field-inline-padding: var(
+      --_vf-density-editor-padding-inline,
+      calc(var(--vf-space-sm) + var(--vf-space-xs))
+    );
   }
   :where([data-vf-text-field][hidden]) {
     display: none;

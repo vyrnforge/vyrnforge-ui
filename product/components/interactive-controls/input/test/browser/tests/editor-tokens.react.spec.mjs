@@ -43,9 +43,24 @@ test('native editors and buttons compose at shared comfortable and compact sizes
         await expect(editor).toHaveCSS('padding-inline-start', inset + 'px');
         expect((await editor.boundingBox()).height).toBeCloseTo(height, 0);
       }
+      for (const [surface, editor] of [
+        [row.locator('[data-vf-text-field-control]'), row.locator('[data-vf-text-field-value]')],
+        [row.locator('[data-vf-select-control]'), row.locator('[data-vf-select-trigger]')],
+      ]) {
+        await expect(editor).toHaveCSS('padding-inline-start', inset + 'px');
+        expect((await surface.boundingBox()).height).toBeCloseTo(height, 0);
+      }
       const button = row.getByRole('button', { name: 'Apply' });
       if (size === 'auto') expect((await button.boundingBox()).height).toBeCloseTo(height, 0);
     }
     await root.screenshot({ path: testInfo.outputPath('control-geometry-' + density + '.png'), animations: 'disabled' });
+    const native = root.locator('[data-geometry-size="sm"] [data-vf-native-select]');
+    await native.focus();
+    await expect(native).toBeFocused();
   }
+  await page.setViewportSize({ width: 320, height: 900 });
+  const compact = page.locator('[data-geometry="compact"]');
+  await compact.evaluate(el => { el.dir = 'rtl'; el.setAttribute('data-vf-theme', 'dark'); });
+  await expect(compact.locator('[data-geometry-size="auto"] [data-vf-native-select]')).toHaveCSS('padding-inline-start', '8px');
+  await compact.screenshot({ path: testInfo.outputPath('control-geometry-compact-rtl-dark.png'), animations: 'disabled' });
 });
