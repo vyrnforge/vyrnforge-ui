@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import { assertInitialListboxSsr } from '../../../../../product/components/composite-widgets/collection-selection/listbox/test/ssr/contract.mjs';
+import { assertInitialListboxSsr } from '../../../../../product/components/composite-widgets/collection-selection/listbox/test/ssr/listbox-ssr-contract.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ListboxOption, ListboxRoot } from '@vyrnforge/react/listbox';

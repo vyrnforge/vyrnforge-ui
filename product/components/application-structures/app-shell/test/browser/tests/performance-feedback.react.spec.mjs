@@ -38,7 +38,7 @@ test('STD-24 records list/page-change measurements without a flaky timing gate',
   await attachJson(testInfo, 'performance-diagnostics', metrics);
 
   
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('STD-24 delayed save exposes pending state and does not fabricate success', async ({ page }) => {

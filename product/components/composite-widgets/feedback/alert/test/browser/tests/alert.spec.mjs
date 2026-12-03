@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT === 'react' ? 'react' : 'web';
 test('alert preserves visible meaning and shared semantic paint', async ({ page }) => {
   await page.goto('/components/alert/' + port + '.html');
@@ -30,7 +30,7 @@ test('alert preserves visible meaning and shared semantic paint', async ({ page 
       }, tone);
       await expect(el).toHaveCSS('color', expected);
     }
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await expectNoAxeViolations(page);
   }
   await page.setViewportSize({ width: 320, height: 640 });
   await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });

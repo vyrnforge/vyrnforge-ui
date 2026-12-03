@@ -50,6 +50,12 @@ import { folderIcon } from '@vyrnforge/icons/folder';
 import { settingsIcon } from '@vyrnforge/icons/settings';
 import { Text } from '@vyrnforge/react/text';
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
+import { editIcon } from '@vyrnforge/icons/edit';
+import { copyIcon } from '@vyrnforge/icons/copy';
+import { downloadIcon } from '@vyrnforge/icons/download';
+import { moreHorizontalIcon } from '@vyrnforge/icons/more-horizontal';
+import { chevronDownIcon } from '@vyrnforge/icons/chevron-down';
+import { fileIcon } from '@vyrnforge/icons/file';
 import { MenuRoot, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from '@vyrnforge/react/menu';
 import { jsxText } from './playground-config.mjs';
 
@@ -1583,33 +1589,55 @@ export const tabsPlayground = {
 };
 
 const menuPlacements = ['bottom-start', 'bottom-end', 'top-start', 'top-end', 'left-start', 'right-start', 'top', 'bottom', 'left', 'right', 'left-end', 'right-end'];
-const menuActionItems = [['edit', 'Edit'], ['duplicate', 'Duplicate'], ['archive', 'Archive']];
+const menuActionItems = [
+  ['edit', 'Edit', editIcon, 'editIcon', 'edit', 'Rename or update project details'],
+  ['duplicate', 'Duplicate', copyIcon, 'copyIcon', 'copy', 'Create a separate copy'],
+  ['archive', 'Archive', folderIcon, 'folderIcon', 'folder', 'Move out of active projects'],
+  ['delete', 'Delete', trashIcon, 'trashIcon', 'trash', 'Request deletion'],
+];
+const exportItems = [
+  ['csv', 'CSV', fileIcon, 'fileIcon', 'file', 'Comma-separated data'],
+  ['pdf', 'PDF', fileIcon, 'fileIcon', 'file', 'Portable document'],
+];
 function MenuPreview({ config, update, report }) {
   const [lastAction, setLastAction] = useState('');
   const name = label(config, 'Actions');
   const select = action => { setLastAction(action); report?.('onSelect', { action }); };
-  const item = ([value, title]) => h(MenuItem, { key: value, disabled: value === 'archive' && config.disabledArchive, onSelect: () => select(value) }, title);
-  return h(Flow, { gap: 'sm', align: 'center' },
-    h(MenuRoot, { placement: config.placement, open: config.open,
-      onOpenChange: open => { report?.('onOpenChange', { open }); update('open', open); } },
-      h(MenuTrigger, { 'data-vf-button': '', 'data-vf-variant': 'secondary', disabled: config.disabledTrigger }, name),
-      h(MenuContent, { 'aria-label': name },
-        ...menuActionItems.slice(0, 2).map(item),
-        config.submenu ? h(MenuRoot, { placement: 'right-start' },
-          h(MenuTrigger, null, 'Export'),
-          h(MenuContent, { 'aria-label': 'Export options' },
-            h(MenuItem, { onSelect: () => select('csv') }, 'CSV'),
-            h(MenuItem, { onSelect: () => select('pdf') }, 'PDF'))) : null,
-        config.separator ? h(MenuSeparator) : null, item(menuActionItems[2]))),
+  const art = icon => config.artwork ? h('span', { 'data-vf-menu-leading': '', 'aria-hidden': true }, h(Icon, { icon })) : null;
+  const item = ([value, title, icon, , , description]) => h(MenuItem, { key: value, 'aria-label': title,
+    'data-vf-text-value': title, 'aria-description': config.descriptions ? description : undefined, 'data-vf-menu-tone': value === 'delete' ? 'danger' : undefined,
+    disabled: value === 'archive' && config.disabledArchive, onSelect: () => select(value) },
+    art(icon), h('span', { 'data-vf-menu-label': '' }, title,
+      config.descriptions ? h('span', { 'data-vf-menu-description': '' }, description) : null));
+  return h(Flow, { gap: 'sm', style: { maxInlineSize: '28rem', inlineSize: '100%' } },
+    h(Flow, { direction: 'inline', align: 'center', justify: 'space-between', wrap: 'wrap', gap: 'sm',
+      style: { border: '1px solid var(--vf-color-border)', borderRadius: 'var(--vf-radius-surface)', padding: 'var(--vf-space-md)' } },
+      h(Flow, { direction: 'inline', align: 'center', gap: 'sm' },
+        h(Icon, { icon: folderIcon }), h(Flow, { gap: 'xs' }, h(Text, null, 'Project files'), h(Text, { tone: 'secondary', variant: 'body-sm' }, 'Example workspace'))),
+      h(MenuRoot, { placement: config.placement, open: config.open,
+        onOpenChange: open => { report?.('onOpenChange', { open }); update('open', open); } },
+        h(MenuTrigger, { 'data-vf-button': '', 'data-vf-variant': 'secondary', 'data-vf-icon-only': config.trigger === 'icon' ? '' : undefined,
+          'aria-label': name, title: config.trigger === 'icon' ? name : undefined, disabled: config.disabledTrigger },
+          config.trigger === 'icon' ? h(Icon, { icon: moreHorizontalIcon }) : name,
+          config.trigger === 'chevron' ? h(Icon, { icon: chevronDownIcon }) : null),
+        h(MenuContent, { 'aria-label': name, style: { minInlineSize: 'min(' + config.width + 'rem, calc(100vw - 1rem))' } },
+          ...menuActionItems.slice(0, 2).map(item),
+          config.submenu ? h(MenuRoot, null,
+            h(MenuTrigger, { 'aria-label': 'Export', 'data-vf-text-value': 'Export' }, art(downloadIcon), h('span', { 'data-vf-menu-label': '' }, 'Export')),
+            h(MenuContent, { 'aria-label': 'Export options' }, ...exportItems.map(item))) : null,
+          config.separator ? h(MenuSeparator) : null, item(menuActionItems[2]), config.danger ? item(menuActionItems[3]) : null))),
     h(Text, { role: 'status', variant: 'body-sm' }, lastAction ? 'Selected action: ' + lastAction : 'Choose an action. No external action is executed.'));
 }
 export const menuPlayground = {
   studio: true,
-  sections: [{ label: 'Presentation', keys: ['label', 'placement', 'separator', 'submenu'] },
+  sections: [{ label: 'Presentation', keys: ['label', 'trigger', 'placement', 'width', 'artwork', 'descriptions', 'separator', 'submenu', 'danger'] },
     { label: 'State', keys: ['open', 'disabledTrigger', 'disabledArchive', 'controlled'] }],
   presets: [{ label: 'Nested submenu', values: { submenu: true } }, { label: 'Disabled action', values: { disabledArchive: true } },
+    { label: 'Row actions', values: { trigger: 'icon', submenu: true } }, { label: 'Rich commands', values: { descriptions: true, danger: true, submenu: true, width: '16' } },
     { label: 'Top placement', values: { placement: 'top-start' } }, { label: 'Controlled open', values: { controlled: true } }],
-  fields: [text('label', 'Trigger label', 'Actions'), choice('placement', 'Preferred placement', 'bottom-start', menuPlacements),
+  fields: [text('label', 'Trigger label', 'Actions'), choice('trigger', 'Trigger appearance', 'chevron', ['text', 'chevron', 'icon']),
+    choice('placement', 'Preferred placement', 'bottom-start', menuPlacements), choice('width', 'Minimum menu width (rem)', '12', ['10', '12', '16']),
+    { ...bool('artwork', 'Leading icons'), default: true }, bool('descriptions', 'Descriptions'), bool('danger', 'Destructive example'),
     { ...bool('separator', 'Separator'), default: true }, bool('submenu', 'Nested submenu'),
     { ...bool('open', 'Open'), available: c => !c.disabledTrigger, hideWhenUnavailable: true },
     bool('disabledTrigger', 'Disable trigger'), bool('disabledArchive', 'Disable Archive'), bool('controlled', 'Controlled usage source')],
@@ -1619,15 +1647,23 @@ export const menuPlayground = {
     const imports = [importLine('MenuRoot, MenuTrigger, MenuContent, MenuItem' + (config.separator ? ', MenuSeparator' : ''), 'menu'), "import '@vyrnforge/react/button';"];
     const setup = config.controlled ? ['const [open, setOpen] = useState(' + config.open + ');'] : [];
     if (config.controlled) imports.push("import { useState } from 'react';");
-    const item = ([value, title]) => markup('MenuItem', [flag('disabled', value === 'archive' && config.disabledArchive),
-      'onSelect={() => onAction("' + value + '")}'], title);
-    const nested = config.submenu ? markup('MenuRoot', ['placement="right-start"'], [
-      markup('MenuTrigger', [], 'Export'), markup('MenuContent', ['aria-label="Export options"'], [item(['csv', 'CSV']), item(['pdf', 'PDF'])].join('\n'))].join('\n')) : '';
-    const items = [...menuActionItems.slice(0, 2).map(item), nested, config.separator ? markup('MenuSeparator', []) : '', item(menuActionItems[2])].filter(Boolean);
+    const icon = (symbol, path) => { imports.push(...iconImports(symbol, path)); return '<Icon icon={' + symbol + '} />'; };
+    const art = (symbol, path) => config.artwork ? markup('span', ['data-vf-menu-leading=""', 'aria-hidden="true"'], icon(symbol, path)) : '';
+    const item = ([value, title, , symbol, path, description]) => markup('MenuItem', ['aria-label=' + quoted(title), 'data-vf-text-value=' + quoted(title), config.descriptions ? 'aria-description=' + quoted(description) : '',
+      value === 'delete' ? 'data-vf-menu-tone="danger"' : '', flag('disabled', value === 'archive' && config.disabledArchive),
+      'onSelect={() => onAction("' + value + '")}'], [art(symbol, path), markup('span', ['data-vf-menu-label=""'], [title,
+        config.descriptions ? markup('span', ['data-vf-menu-description=""'], description) : ''].filter(Boolean).join('\n'))].filter(Boolean).join('\n'));
+    const nested = config.submenu ? markup('MenuRoot', [], [
+      markup('MenuTrigger', ['aria-label="Export"', 'data-vf-text-value="Export"'], [art('downloadIcon', 'download'), markup('span', ['data-vf-menu-label=""'], 'Export')].filter(Boolean).join('\n')),
+      markup('MenuContent', ['aria-label="Export options"'], exportItems.map(item).join('\n'))].join('\n')) : '';
+    const items = [...menuActionItems.slice(0, 2).map(item), nested, config.separator ? markup('MenuSeparator', []) : '', item(menuActionItems[2]), config.danger ? item(menuActionItems[3]) : ''].filter(Boolean);
+    const trigger = config.trigger === 'icon' ? icon('moreHorizontalIcon', 'more-horizontal') : [content(name),
+      config.trigger === 'chevron' ? icon('chevronDownIcon', 'chevron-down') : ''].filter(Boolean).join('\n');
     const jsx = markup('MenuRoot', [attribute('placement', config.placement, 'bottom-start'),
       config.controlled ? 'open={open}' : flag('defaultOpen', config.open), config.controlled ? 'onOpenChange={setOpen}' : ''],
-      [markup('MenuTrigger', ['data-vf-button=""', 'data-vf-variant="secondary"', flag('disabled', config.disabledTrigger)], content(name)),
-        markup('MenuContent', ['aria-label=' + quoted(name)], items.join('\n'))].join('\n'));
+      [markup('MenuTrigger', ['data-vf-button=""', 'data-vf-variant="secondary"', config.trigger === 'icon' ? 'data-vf-icon-only=""' : '',
+        'aria-label=' + quoted(name), config.trigger === 'icon' ? 'title=' + quoted(name) : '', flag('disabled', config.disabledTrigger)], trigger),
+        markup('MenuContent', ['aria-label=' + quoted(name), 'style={{ minInlineSize: "min(' + config.width + 'rem, calc(100vw - 1rem))" }}'], items.join('\n'))].join('\n'));
     return snippet(imports, jsx, { setup, signature: '{ onAction }: { onAction: (action: string) => void }' });
   },
 };

@@ -9,7 +9,6 @@ import {
   broadModes,
   broadWorkflowPaths,
   docsPackageDependencies,
-  graphicsDocsInput,
   evidenceOrder,
   modes,
   narrowWorkflowEvidence,
@@ -35,7 +34,7 @@ import {
   reverseDependents,
   tokenOrThemePath,
 } from './helpers.mjs';
-import { findBrowserSupportOwners } from './test-support.mjs';
+import { findBrowserSupportOwners, isolatedSsrProjects } from './test-support.mjs';
 
 export function createSemanticImpact(paths, options = {}) {
   const mode = options.mode ?? 'pr';
@@ -52,6 +51,7 @@ export function createSemanticImpact(paths, options = {}) {
     reasons: new Map(),
     unknownPaths: new Set(),
     browserOnlySupportPaths: new Set(),
+    ssrOnlyPackages: null,
     repositoryWide: false,
   };
   addReason(state.reasons, 'evidence:architecture', 'repository invariants are always part of validation');
@@ -60,6 +60,16 @@ export function createSemanticImpact(paths, options = {}) {
   if (broadModes.has(mode) || options.forceBroad) {
     broaden(state, discovery, options.forceBroad ? 'No trustworthy successful main ancestor; broad recovery is required' : `${mode} is an explicit broad safety-net tier`);
     selectReferencedPatternEvidence(state, discovery, paths);
+    return finishImpact(paths, mode, discovery, state);
+  }
+
+  const ssrOnlyPackages = isolatedSsrProjects(discovery, paths);
+  if (ssrOnlyPackages) {
+    state.ssrOnlyPackages = ssrOnlyPackages;
+    for (const port of ssrOnlyPackages) {
+      state.packages.add(port);
+      addReason(state.reasons, 'package:' + port, 'direct owner-local SSR contract consumer; execute explicit package tests');
+    }
     return finishImpact(paths, mode, discovery, state);
   }
 
@@ -119,15 +129,6 @@ function classifyPath(state, discovery, filePath) {
     }
     return;
   }
-  // Graphics is a private evaluation package, not an eighth public port.
-  // Every candidate change must select its actual packed-consumer verifier.
-  if (filePath.startsWith('packages/graphics/') || filePath === '.github/workflows/graphics-candidate.yml') {
-    state.packages.add('graphics');
-    addReason(state.reasons, 'package:graphics', 'private graphics candidate changed', filePath);
-    addPackageArtifactEvidence(state, ['graphics'], 'private candidate build, packed consumer and browser evidence required', filePath);
-    if (graphicsDocsInput(filePath)) addEvidence(state, 'docs', 'private graphics source is a declared documentation build input', filePath);
-    return;
-  }
   // Vitest's declared package-local test files are evidence, not runtime
   // inputs. Helpers/configuration/visual specs retain ordinary classification.
   const testPackage = /^packages\/([^/]+)\/test\/(?:[^/]+\/)*[^/]+\.test\.mjs$/.exec(filePath)?.[1];
@@ -182,7 +183,7 @@ function classifyPath(state, discovery, filePath) {
     classified = true;
   } else if (filePath.startsWith('tooling/verify/')) {
     addEvidence(state, 'architecture', 'repository verifier changed', filePath);
-    if (/\/(?:api-reports|package-artifacts|package-contracts|package-boundaries|package-scope(?:\.test)?)\.mjs$/.test(filePath)) {
+    if (/\/(?:api-reports|package-artifacts|package-contracts|package-boundaries|package-scope(?:\.test)?|package-export-targets(?:\.test)?)\.mjs$/.test(filePath)) {
       addPackageArtifactEvidence(
         state,
         discovery.packages.map((item) => item.name),
@@ -250,6 +251,18 @@ function classifyPath(state, discovery, filePath) {
   }
 
   const packageName = packageFromPath(filePath);
+  // Historical archive paths retain their existing repository-only classification.
+  if (filePath.startsWith('packages/legacy/archive/')) {
+    addEvidence(state, 'architecture', 'historical archive is not a current package or documentation input', filePath);
+    return;
+  }
+  // Deleted or unregistered package roots are not valid build targets.
+  // Preserve fail-closed broad evidence without inventing a package scope.
+  if (packageName && !packageDefinition(packageName)) {
+    state.unknownPaths.add(filePath);
+    broaden(state, discovery, 'unregistered package path requires broad assurance', filePath);
+    return;
+  }
   if (packageName && docsPackageDependencies.has(packageName)) {
     addEvidence(state, 'docs', `${packageName} is a declared dependency of the Reference docs application`, filePath);
   }
@@ -365,7 +378,7 @@ function finishImpact(paths, mode, discovery, state) {
   const docsSourceTest = /^apps\/docs\/test\/source\/(?:[\w-]+\/)*[\w.-]+\.test\.mjs$/;
   const docsTestOnly = !state.repositoryWide && paths.length > 0 && paths.every((file) =>
     docsBrowserSpec.test(file) || docsSourceTest.test(file));
-  let docsBrowserFiles = docsTestOnly ? [...new Set(paths.filter((file) => docsBrowserSpec.test(file)))].sort() : null;
+  const docsBrowserFiles = docsTestOnly ? [...new Set(paths.filter((file) => docsBrowserSpec.test(file)))].sort() : null;
   const referenceDocsRequired = state.evidence.has('docs');
   // Isolated Playwright specs and proven browser-only support are not inputs
   // of product Vitest or conformance type tests. Keep lint, repository
@@ -378,27 +391,6 @@ function finishImpact(paths, mode, discovery, state) {
       return owned?.area === 'product'
         && /^test\/browser\/tests\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/.test(filePath.slice(owned.root.length));
     });
-  // Broad PR/Main recovery includes the private candidate, not public release scope.
-  if (state.repositoryWide && !broadModes.has(mode)) {
-    state.packages.add('graphics');
-    state.packageArtifactPackages.add('graphics');
-    addReason(state.reasons, 'package:graphics', 'broad PR/Main assurance includes the private candidate');
-  }
-  const graphicsCandidateRequired = state.packageArtifactPackages.has('graphics');
-  const graphicsPreviewRequired = !broadModes.has(mode) && (state.repositoryWide || paths.some((file) =>
-    graphicsDocsInput(file) || file === '.github/workflows/graphics-candidate.yml' ||
-    file.startsWith('documentation/graphics/') ||
-    file === 'apps/docs/test/browser/graphics-docs.spec.mjs' ||
-    (file.startsWith('apps/docs/') && !docsBrowserSpec.test(file) && !docsSourceTest.test(file) && !file.endsWith('.md'))) ||
-    (referenceDocsRequired && [...state.packages].some((name) => docsPackageDependencies.has(name))));
-  // Preview is a documentation consumer: run its extra typed and visual
-  // evidence in Pages, not in a second job building and testing the same site.
-  if (graphicsPreviewRequired) {
-    const previewSpec = 'apps/docs/test/browser/graphics-docs.spec.mjs';
-    addEvidence(state, 'docs', 'Graphics preview requires the shared documentation build and browser execution');
-    if (!referenceDocsRequired) docsBrowserFiles = [previewSpec];
-    else if (docsBrowserFiles !== null) docsBrowserFiles = [...new Set([...docsBrowserFiles, previewSpec])].sort();
-  }
   const docsRequired = state.evidence.has('docs');
   const semanticEvidence = ordered(state.evidence, evidenceOrder);
   const browserPorts = ordered(state.browserPorts, preferredPortOrder);
@@ -442,6 +434,7 @@ function finishImpact(paths, mode, discovery, state) {
     browserPorts,
     browserScopes,
     browserSpecFiles,
+    ssrOnlyPackages: state.ssrOnlyPackages,
     docsBrowserFiles,
     packageArtifactPackages,
     unknownPaths: [...state.unknownPaths].sort(),
@@ -455,9 +448,6 @@ function finishImpact(paths, mode, discovery, state) {
       configFormattingRequired: state.repositoryWide || paths.includes('tooling/testing/angular-vitest.setup.mjs'),
       compatibilityRequired: state.repositoryWide || paths.some((filePath) =>
         ['tooling/verify/compatibility.mjs', 'tooling/testing/compatibility/support-status.json'].includes(filePath)),
-      validationReportingRequired: state.repositoryWide || paths.some((filePath) => filePath.startsWith('tooling/validation/')),
-      retentionRequired: state.repositoryWide || paths.some((filePath) =>
-        filePath === '.github/workflows/actions-retention.yml' || isRetentionTooling(filePath)),
       // Component execution is independent of Reference page evidence. In
       // particular owner-local docs/examples may name a component without
       // changing its implementation or requiring its unit/browser suite.
@@ -473,8 +463,6 @@ function finishImpact(paths, mode, discovery, state) {
       docsRequired,
       docsBrowserRequired: docsRequired && (docsBrowserFiles === null || docsBrowserFiles.length > 0),
       docsDeployRequired: referenceDocsRequired && !docsTestOnly,
-      graphicsCandidateRequired,
-      graphicsPreviewRequired,
       releaseRequired: state.evidence.has('release'),
       // Keep the existing formatting policy, but do not scan all composite
       // widgets for changes that cannot affect their authored source.

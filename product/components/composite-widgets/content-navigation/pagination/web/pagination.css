@@ -11,11 +11,13 @@
   :where([data-vf-pagination-item], [data-vf-pagination-previous], [data-vf-pagination-next]) {
     box-sizing: border-box;
     align-items: center;
-    border: 1px solid var(--vf-color-border);
+    border: 1px solid transparent;
     border-radius: var(--vf-navigation-item-radius, var(--vf-control-radius));
     color: inherit;
     display: inline-flex;
     justify-content: center;
+    gap: var(--vf-space-xs);
+    font-variant-numeric: tabular-nums;
     min-block-size: var(
       --vf-navigation-item-height,
       calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + 0.25rem)
@@ -39,7 +41,7 @@
     a[href][data-vf-pagination-next]:hover
   ) {
     background: var(--vf-color-surface-hover);
-    border-color: var(--vf-color-border-strong);
+    border-color: transparent;
   }
 
   :where(
@@ -51,6 +53,106 @@
     border-color: transparent;
   }
 
+  :where([data-vf-pagination-appearance='outlined'])
+    :where([data-vf-pagination-item], [data-vf-pagination-previous], [data-vf-pagination-next]):not(
+      [aria-current='page']
+    )[href] {
+    border-color: var(--vf-color-border);
+  }
+
+  :where([data-vf-pagination-directional]:dir(rtl)) {
+    transform: scaleX(-1);
+  }
+
+  :where([data-vf-pagination-range]) {
+    min-block-size: var(
+      --vf-navigation-item-height,
+      calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + 0.25rem)
+    );
+    min-inline-size: var(
+      --vf-navigation-item-height,
+      calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + 0.25rem)
+    );
+  }
+
+  :where([data-vf-pagination-range][aria-expanded='true']) {
+    background: var(--vf-color-surface-hover);
+  }
+
+  :where([data-vf-pagination-presentation]) {
+    container: vf-pagination / inline-size;
+    inline-size: 100%;
+  }
+  :where([data-vf-pagination-numbered], [data-vf-pagination-compact]) {
+    flex: 1 1 10rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: var(
+      --vf-navigation-item-height,
+      calc(var(--_vf-density-control-height-md, var(--vf-control-height-md)) + 0.25rem)
+    );
+  }
+
+  :where([data-vf-pagination-numbered]) {
+    display: contents;
+  }
+
+  @container vf-pagination (min-width: 26.001rem) {
+    :where([data-vf-pagination-numbered]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--vf-navigation-item-gap, var(--vf-space-xs));
+    }
+  }
+  :where([data-vf-pagination-compact]) {
+    display: none;
+  }
+
+  :where([data-vf-pagination-compact]) :where(input[type='number']) {
+    appearance: textfield;
+  }
+
+  :where([data-vf-pagination-compact]) :where(input[type='number'])::-webkit-inner-spin-button,
+  :where([data-vf-pagination-compact]) :where(input[type='number'])::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  :where([data-vf-pagination-presentation='compact']) > :where([data-vf-pagination-numbered]) {
+    display: none;
+  }
+  :where([data-vf-pagination-presentation='compact']) > :where([data-vf-pagination-compact]) {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  @container vf-pagination (max-width: 26rem) {
+    :where([data-vf-pagination-presentation='adaptive']) > :where([data-vf-pagination-numbered]):not(:focus-within) {
+      display: none;
+    }
+    :where([data-vf-pagination-presentation='adaptive']) > :where([data-vf-pagination-compact]) {
+      display: block;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+    :where([data-vf-pagination-presentation='adaptive'])
+      > :where([data-vf-pagination-numbered]:focus-within)
+      + :where([data-vf-pagination-compact]) {
+      display: none;
+    }
+  }
+
+  @container vf-pagination (min-width: 26.001rem) {
+    :where([data-vf-pagination-presentation='adaptive'])
+      > :where([data-vf-pagination-numbered]):has(+ [data-vf-pagination-compact]:focus-within) {
+      display: none;
+    }
+    :where([data-vf-pagination-presentation='adaptive']) > :where([data-vf-pagination-compact]:focus-within) {
+      display: block;
+    }
+  }
   :where([data-vf-pagination-ellipsis]) {
     padding-inline: var(--vf-space-xs);
     color: var(--vf-color-text-muted);

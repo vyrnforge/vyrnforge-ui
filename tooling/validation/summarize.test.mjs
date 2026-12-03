@@ -10,6 +10,7 @@ const script = path.resolve('tooling/validation/summarize.mjs');
 function plan(overrides = {}) {
   return {
     mode: 'pr',
+    headRevision: 'abc123',
     changedPaths: ['packages/react/src/components/button/index.ts'],
     components: ['button'],
     packages: ['react'],
@@ -68,6 +69,7 @@ test('summary records selected and skipped evidence without inventing package va
   assert.equal(report.schemaVersion, 2);
   assert.equal(report.revision, 'abc123');
   assert.deepEqual(report.productImpact.toolingTestFiles, ['tooling/impact/']);
+  assert.deepEqual(report.productImpact.maintenanceChecks, { configFormatting: true, compatibility: true });
   assert.deepEqual(report.productImpact.browserScopes, [{ port: 'react', components: ['button'] }]);
   assert.equal(report.validation.evidence.find((item) => item.id === 'browser').disposition, 'pass');
   assert.equal(report.validation.evidence.find((item) => item.id === 'package-artifacts').disposition, 'not-selected');
@@ -132,7 +134,7 @@ test('summary rejects executor metrics from a different revision', () => withTem
     metrics: [{ name: 'browser-test', durationSeconds: 10, result: 'success' }],
   })}\n`);
   const result = spawnSync(process.execPath, [script, '--plan', planPath, '--metrics-dir', metricsDir, '--output-dir', outputDir], {
-    env: passingEnvironment('expected-revision'),
+    env: passingEnvironment(),
     encoding: 'utf8',
   });
   assert.notEqual(result.status, 0);
@@ -145,7 +147,7 @@ test('summary is still written and exits non-zero when required evidence fails',
   writeFileSync(planPath, `${JSON.stringify(plan(), null, 2)}\n`);
   const result = spawnSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], {
     env: {
-      ...passingEnvironment('def456'),
+      ...passingEnvironment(),
       VF_RESULT_BROWSER: 'failure',
     },
     encoding: 'utf8',
@@ -205,31 +207,16 @@ test('required component lane failure is never mistaken for an allowed Pages-onl
 }));
 
 
-test('required private graphics evidence cannot be skipped or treated as public browser success', () => withTemp((directory) => {
+test('summary fails closed on a mismatched or missing producer plan revision', () => withTemp((directory) => {
   const planPath = path.join(directory, 'plan.json');
   const outputDir = path.join(directory, 'out');
-  const graphics = plan();
-  graphics.selectors.graphicsPreviewRequired = true;
-  graphics.selectors.docsRequired = true;
-  writeFileSync(planPath, JSON.stringify(graphics));
-  const result = spawnSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], {
-    env: { ...passingEnvironment(), VF_RESULT_GRAPHICS: 'skipped' }, encoding: 'utf8',
-  });
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /graphics-preview=skipped/);
-  const report = JSON.parse(readFileSync(path.join(outputDir, 'validation-summary.json'), 'utf8'));
-  assert.equal(report.validation.evidence.find((entry) => entry.id === 'graphics-preview').disposition, 'fail');
-  assert.equal(report.validation.evidence.find((entry) => entry.id === 'graphics').disposition, 'not-selected');
-  execFileSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], {
-    env: { ...passingEnvironment(), VF_RESULT_DOCS: 'success', VF_RESULT_GRAPHICS: 'skipped' }, stdio: 'pipe',
-  });
-  const passing = JSON.parse(readFileSync(path.join(outputDir, 'validation-summary.json'), 'utf8'));
-  assert.equal(passing.validation.evidence.find((entry) => entry.id === 'graphics-preview').disposition, 'pass');
-  graphics.selectors.graphicsCandidateRequired = true;
-  writeFileSync(planPath, JSON.stringify(graphics));
-  const candidate = spawnSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], {
-    env: { ...passingEnvironment(), VF_RESULT_DOCS: 'success', VF_RESULT_GRAPHICS: 'skipped' }, encoding: 'utf8',
-  });
-  assert.notEqual(candidate.status, 0);
-  assert.match(candidate.stderr, /graphics=skipped/);
+  for (const headRevision of ['stale-revision', undefined]) {
+    writeFileSync(planPath, JSON.stringify(plan({ headRevision })));
+    const result = spawnSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], {
+      env: passingEnvironment(),
+      encoding: 'utf8',
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /semantic impact plan revision mismatch/);
+  }
 }));

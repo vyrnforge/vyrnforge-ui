@@ -91,6 +91,6 @@ test.describe('STD-14 notification and feedback selection', () => {
     await emit(page, 'job-failed');
     await emit(page, 'outage-started');
     await emit(page, 'security-notice');
-    expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+    await expectNoAxeViolations(page);
   });
 });

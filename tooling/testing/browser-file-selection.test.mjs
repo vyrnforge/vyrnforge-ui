@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { productBrowserSpecFilters } from './browser-file-selection.mjs';
 import { createSemanticImpact } from '../impact/plan.mjs';
+import { impactProductView } from '../product/product-graph-view.mjs';
+
+// These cases classify a stable repository snapshot. Filesystem discovery is
+// independently tested; do not reconstruct the same graph for every scenario.
+const discovery = impactProductView();
+const planFor = (paths, options = {}) => createSemanticImpact(paths, { discovery, ...options });
 
 const root = 'product/components/application-structures/app-shell/test/browser/tests/';
 const privacy = root + 'privacy.react.spec.mjs';
@@ -11,12 +17,12 @@ const options = { port: 'react', selectedComponents: new Set(['app-shell']), exi
 
 test('isolated existing browser specs retain fixture owners and narrow actual file collection per port', () => {
   for (const mode of ['pr', 'main', 'local']) {
-    const plan = createSemanticImpact([privacy], { mode });
+    const plan = planFor([privacy], { mode });
     assert.deepEqual(plan.browserScopes, [{ port: 'react', components: ['app-shell'] }]);
     assert.deepEqual(plan.browserSpecFiles, { react: [privacy] });
     assert.equal(plan.selectors.componentLintOnly, true);
   }
-  const mixedPorts = createSemanticImpact([privacy, app]);
+  const mixedPorts = planFor([privacy, app]);
   for (const scope of mixedPorts.browserScopes) {
     assert.deepEqual(mixedPorts.browserSpecFiles[scope.port], scope.port === 'react' ? [app, privacy] : [app]);
   }
@@ -24,10 +30,10 @@ test('isolated existing browser specs retain fixture owners and narrow actual fi
 
 test('missing/deleted spec, mixed fixture/contract/source/helper, unknown owner and broad plans retain full selected suites', () => {
   for (const paths of [[root + 'deleted.react.spec.mjs'], [privacy, root + 'deleted.spec.mjs'], [privacy, 'product/components/application-structures/app-shell/test/browser/fixtures.mjs'], [privacy, 'product/_test-support/native-controls/native-control-ssr.mjs'], [privacy, 'unknown/file']]) {
-    assert.equal(createSemanticImpact(paths).browserSpecFiles, null);
+    assert.equal(planFor(paths).browserSpecFiles, null);
   }
   for (const options of [{ mode: 'scheduled' }, { mode: 'release' }, { mode: 'main', forceBroad: true }]) {
-    assert.equal(createSemanticImpact([privacy], options).browserSpecFiles, null);
+    assert.equal(planFor([privacy], options).browserSpecFiles, null);
   }
 });
 

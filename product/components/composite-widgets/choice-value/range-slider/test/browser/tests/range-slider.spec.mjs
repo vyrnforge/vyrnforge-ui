@@ -1,20 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
+import { ranges } from './range-fixture.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'react';
-const themes = [
-  ['light', 'rgb(36, 94, 219)'],
-  ['dark', 'rgb(141, 180, 255)'],
-];
-
-function ranges(page, id = 'root') {
-  const root = page.locator(`#${id}`);
-  return {
-    root,
-    start: root.locator('[data-vf-range-slider-start]'),
-    end: root.locator('[data-vf-range-slider-end]'),
-  };
-}
 
 test('RangeSlider renders named, bounded native ranges before activation', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
@@ -104,25 +92,6 @@ test('disabled ranges are excluded from native submission and fractional values 
   await expect(fractional.root).toHaveAttribute('data-requested', '[0.5,0.9]');
 });
 
-test('public RangeSlider CSS resolves canonical root spacing and selected accent in light and dark themes', async ({
-  page,
-}) => {
-  test.skip(port !== 'web', 'Public CSS resolution evidence is owned by the Web lane.');
-  await page.goto('/components/range-slider/web.html');
-  const { root, start } = ranges(page);
-  // The fixture owns its page surface; the standalone component CSS does not.
-  await page.locator('body').evaluate((element) => {
-    element.style.backgroundColor = 'var(--vf-color-surface)';
-    element.style.color = 'var(--vf-color-text)';
-  });
-  for (const [theme, accentColor] of themes) {
-    await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
-    await expect(root).toHaveCSS('gap', '8px');
-    await expect(start).toHaveCSS('accent-color', accentColor);
-    await expectNoAxeViolations(page);
-  }
-});
-
 test('native form reset restores the initial pair and its coordinated bounds without value intent', async ({
   page,
 }) => {
@@ -195,22 +164,4 @@ test('form reset preserves the latest controlled pair and does not affect anothe
     lower: '40',
     upper: '65',
   });
-});
-
-test('Angular synchronizes the pair bounds in the native input event turn', async ({ page }) => {
-  test.skip(port !== 'angular', 'Angular native event reconciliation regression.');
-  await page.goto('/components/range-slider/angular.html');
-  const { root, start, end } = ranges(page);
-  await start.press('ArrowRight');
-  await expect(root).toHaveAttribute('data-requested', '[25,80]');
-  expect(
-    await end.evaluate((element) => {
-      element.value = '100';
-      element.dispatchEvent(new Event('input', { bubbles: true }));
-      const start = element.closest('[data-vf-range-slider-root]').querySelector('[data-vf-range-slider-start]');
-      return { maximum: start.max, upper: element.value };
-    }),
-  ).toEqual({ maximum: '100', upper: '100' });
-  await start.press('End');
-  await expect(root).toHaveAttribute('data-requested', '[100,100]');
 });

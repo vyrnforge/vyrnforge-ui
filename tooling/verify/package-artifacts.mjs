@@ -3,13 +3,13 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { packageDefinition, publicPackageNames } from './public-package-model.mjs';
+import { packageDefinition, publicPackageNames } from '../package-model.mjs';
 import { selectVerificationPackages } from './package-scope.mjs';
+import { flattenExportTargets } from './package-export-targets.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const outputRoot = path.join(root, 'tmp/package-validation');
 const tarballRoot = path.join(outputRoot, 'tarballs');
-const privateCandidateVerifiers = Object.freeze({ graphics: 'packages/graphics/tests/verify-candidate.mjs' });
 const rootManifest = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
 
 function run(command, args, options = {}) {
@@ -47,14 +47,6 @@ function rootVersion(name) {
     throw new Error(`Packed consumer requires a pinned root dependency version for ${name}`);
   }
   return version;
-}
-
-function flattenExportTargets(value, targets = []) {
-  if (typeof value === 'string') targets.push(value);
-  else if (value && typeof value === 'object') {
-    for (const nested of Object.values(value)) flattenExportTargets(nested, targets);
-  }
-  return targets;
 }
 
 function publicModuleSpecifiers(manifest) {
@@ -102,17 +94,8 @@ function releaseManifest(manifest) {
   return result;
 }
 
-const requestedPackages = selectVerificationPackages({ privatePackages: Object.keys(privateCandidateVerifiers), label: 'packed-package' });
-// Private candidates have real package-owned verification, never a public release closure.
-const privateCandidates = requestedPackages.filter((name) => Object.hasOwn(privateCandidateVerifiers, name));
-for (const name of privateCandidates) {
-  run(process.execPath, [privateCandidateVerifiers[name]]);
-}
-const validationPackages = packageDependencyClosure(requestedPackages.filter((name) => publicPackageNames.includes(name)));
-if (validationPackages.length === 0) {
-  console.log(`Validated private candidate packages: ${privateCandidates.join(', ')}. Public package topology unchanged.`);
-  process.exit(0);
-}
+const requestedPackages = selectVerificationPackages({ label: 'packed-package' });
+const validationPackages = packageDependencyClosure(requestedPackages);
 
 rmSync(outputRoot, { recursive: true, force: true });
 mkdirSync(tarballRoot, { recursive: true });

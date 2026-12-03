@@ -15,7 +15,7 @@ The Product Graph discovers component owners under `product/components/<responsi
 - Product-owned surfaces without an intentional package projection fail closed; Core is not inferred from component symmetry.
 - Unprojected product drafts are excluded from distributable package projection.
 - Independent hand-maintained inventories should be replaced only after the graph proves equivalent discovery and validation.
-- `tooling/testing/discover-product-units.mjs` is shared discovery plumbing beneath this boundary; repository consumers should depend on the Product Graph rather than import that scanner directly.
+- `tooling/testing/discover-product-units.mjs` is shared discovery plumbing beneath this boundary; repository consumers should depend on the Product Graph rather than import that scanner directly. Discovery and preparation validation use one snapshot, including Markdown documentation and explicit rollout-mode policy. No separate legacy discovery facade or repeated filesystem discovery is required.
 
 ## Package builds
 

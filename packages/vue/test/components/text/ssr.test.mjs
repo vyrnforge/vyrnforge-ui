@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import assert from 'node:assert/strict';
+import { assertTextSsr } from '../../../../../product/components/elemental-primitives/typography/text/test/ssr/text-ssr-contract.mjs';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { Text } from '@vyrnforge/vue/text';
@@ -14,11 +14,5 @@ test('Vue Text preserves approved native semantics and typography roles during S
     ])
   }));
 
-  assert.match(html, /<h3[^>]*id="section-title"/);
-  assert.match(html, /data-vf-text-variant="title-md"/);
-  assert.match(html, /<blockquote[^>]*cite="https:\/\/example\.com\/source"/);
-  assert.match(html, /data-vf-text-variant="body-lg"/);
-  assert.match(html, /<time[^>]*datetime="2026-11-10"/);
-  assert.match(html, /data-vf-text-variant="caption"/);
-  assert.match(html, /<mark[^>]*data-vf-text/);
+  assertTextSsr(html, { headingTag: 'H3', headingId: 'section-title', headingVariant: 'title-md' });
 });

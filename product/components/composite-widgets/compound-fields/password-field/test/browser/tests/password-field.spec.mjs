@@ -45,7 +45,7 @@ test('password field uses authored state labels without changing credential valu
   await expect(password).toHaveAttribute('data-identity-probe', 'original');
   await expect(password).toHaveAttribute('autocomplete', 'current-password');
 
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('framework visibility requests preserve committed state and default visibility', async ({ page }) => {
@@ -142,5 +142,5 @@ test('STD-15 representative session recovery preserves task context', async ({ p
   await expect(note).toHaveValue('Unsaved identity workflow draft');
   await expect(page.getByText('Profile note saved by the example service.', { exact: true })).toHaveCount(0);
 
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });

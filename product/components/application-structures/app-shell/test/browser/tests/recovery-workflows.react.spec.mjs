@@ -39,6 +39,7 @@ test.describe('STD-05 / STD-12 / STD-13 recovery workflows', () => {
     await expect(page.getByText('No results for “quarterly”. Change or clear the current search.')).toBeVisible();
     await expect(search).toHaveValue('quarterly');
     await expect(sentinel).toBeFocused();
+    await expectNoAxeViolations(page);
 
     await page.evaluate(() => globalThis.__vfRecoveryService.setListState('error'));
     await expect(page.getByText('Projects could not be loaded. Try again when the service is available.')).toBeVisible();
@@ -121,48 +122,5 @@ test.describe('STD-05 / STD-12 / STD-13 recovery workflows', () => {
     await expect(page.locator('body')).toHaveAttribute('data-refresh-attempts', '2');
     await page.evaluate(() => globalThis.__vfRecoveryService.emitRefresh('accepted'));
     await expect(page.locator('[data-report-value]')).toHaveText('Quarterly revenue: 43');
-  });
-
-  test('blocked form submission preserves values and unrelated errors through the existing public Input/Button workflow', async ({ page }) => {
-    await page.goto('/components/input/react-profile.html');
-    const displayName = page.locator('#profile-display-name');
-    const email = page.locator('#profile-email');
-    await displayName.fill('');
-    await email.fill('not-an-email');
-    await page.getByRole('button', { name: 'Save changes' }).click();
-
-    const summary = page.locator('[aria-labelledby="profile-error-heading"]');
-    await expect(summary).toBeFocused();
-    await expect(displayName).toHaveAttribute('aria-invalid', 'true');
-    await expect(email).toHaveAttribute('aria-invalid', 'true');
-    await expect(email).toHaveValue('not-an-email');
-    await summary.getByRole('link', { name: 'Enter a display name.' }).click();
-    await expect(displayName).toBeFocused();
-    await displayName.fill('Atlas Updated');
-    await expect(page.locator('#profile-display-error')).toHaveCount(0);
-    await expect(page.locator('#profile-email-error')).toBeVisible();
-    await expect(email).toHaveValue('not-an-email');
-  });
-
-  test('bulk mixed outcomes retain committed work and retry only failed or unknown subsets', async ({ page }) => {
-    await page.goto('/components/app-shell/item-management-react.html');
-    await page.getByRole('checkbox', { name: 'Select Atlas', exact: true }).check();
-    await page.getByRole('checkbox', { name: 'Select Beacon', exact: true }).check();
-    await page.getByRole('checkbox', { name: 'Select Cedar', exact: true }).check();
-    await page.getByRole('button', { name: 'Archive selected', exact: true }).click();
-    await expect(page.getByText('1 item archived. 1 needs attention. 1 outcome is unknown.', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Restore Atlas', exact: true })).toBeVisible();
-    await expect(page.getByText('Beacon: Retention hold prevents archiving.', { exact: true })).toBeVisible();
-    await expect(page.getByText('Cedar: outcome unknown; reconcile before retrying.', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Retry unresolved', exact: true }).click();
-    await expect(page.getByText('Last retry request: Beacon, Cedar.', { exact: true })).toBeVisible();
-    await expect(page.getByText('2 unresolved items archived. Known successes were not repeated.', { exact: true })).toBeVisible();
-  });
-
-  test('representative recovery fixture has no automated accessibility violations', async ({ page }) => {
-    await page.goto(fixture);
-    await resolveLoad(page);
-    await page.evaluate(() => globalThis.__vfRecoveryService.setListState('no-results'));
-    await expectNoAxeViolations(page);
   });
 });

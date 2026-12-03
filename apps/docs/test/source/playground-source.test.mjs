@@ -10,23 +10,22 @@ import { normalizeConfiguration, defaultsFor, configurationGroups } from '../../
 import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../react-playground-adapters.mjs';
 
 import * as adapters from '../../react-playground-adapters.mjs';
-import { paginationDefaults, pageWindow, rangeDestinations } from '../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx';
+import { paginationDefaults, pageWindow, validPageDraft, resultPageCount } from '../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx';
 
 it('Pagination Studio uses the example defaults and bounds very large page windows', async () => {
   const source = await readFile(new URL('../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx', import.meta.url), 'utf8');
   const adapter = makePaginationPlayground(source);
   expect(defaultsFor(adapter.fields)).toEqual(paginationDefaults);
-  expect(pageWindow(120, 50, 2, true)).toEqual([1, 48, 49, 50, 51, 52, 120]);
+  expect(pageWindow(120, 50, 1, true)).toEqual([1, 49, 50, 51, 120]);
+  expect(adapter.presets).toHaveLength(5);
+  expect(resultPageCount({ total: 120, itemCount: 101, pageSize: '25' })).toBe(5);
+  expect(resultPageCount({ total: 120, itemCount: 0, pageSize: '25' })).toBe(1);
+  for (const value of ['', '1', '120']) expect(validPageDraft(value, 120)).toBe(true);
+  for (const value of ['0', '-1', '121', '1,2', '1.2', '1e2', 'abc']) expect(validPageDraft(value, 120)).toBe(false);
+  expect(source).not.toContain('PopoverTrigger');
   expect(pageWindow(1000000, 500000, 2, false)).toEqual([1, 499998, 499999, 500000, 500001, 500002, 1000000]);
   expect(pageWindow(5, 3, 1, false)).toEqual([1, 2, 3, 4, 5]);
   expect(pageWindow(1, 1, 2, true)).toEqual([1]);
-  expect(rangeDestinations(4, 7)).toEqual([4, 5, 6, 7]);
-  const samples = rangeDestinations(2, 999999);
-  expect(samples).toHaveLength(12);
-  expect(samples[0]).toBe(2);
-  expect(samples.at(-1)).toBe(999999);
-  expect(new Set(samples).size).toBe(12);
-  expect(pageWindow(5, 1, 2, true)).toEqual([1, 2, 3, 4, 5]);
   expect(normalizeConfiguration(adapter.fields, { ...paginationDefaults, total: 10000, windowed: false }).windowed).toBe(true);
 });
 
@@ -58,6 +57,8 @@ it('Generated playground examples typecheck and bundle against installed public 
   const scenarios = [
     [pagination, {}], ...pagination.presets.map(preset => [pagination, preset.values]),
     [pagination, { total: 1000000, page: 500000, windowed: false }],
+    [pagination, { jump: 'static', appearance: 'outlined', navigation: 'text', firstLast: true }],
+    [pagination, { total: 5, page: 2, windowed: false, presentation: 'numbered', boundaries: 'omit' }],
     [appShell, {}], [appShell, { navigation:'bottom',header:false,footer:false }], [appShell,{railSide:'end',railWidth:'18rem',gap:'1rem',mobileBelow:40,expandedFrom:60}], [appShell,{navigation:'none',scroll:'flow',headerLabel:'<Team>{x}'}],
     ...['tabsPlayground', 'menuPlayground'].flatMap(name => {
       const adapter = adapters[name];

@@ -1,5 +1,6 @@
 import { test } from 'vitest';
-import assert from 'node:assert/strict';
+import { assertInitialDialogSsr } from '../../../../../product/components/composite-widgets/transient-surfaces/dialog/test/ssr/dialog-ssr-contract.mjs';
+import { assertStructuredDialogSsr } from '../../../../../product/_test-support/ssr/structured-dialog.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DialogBody, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogRoot, DialogTitle } from '@vyrnforge/react/dialog';
@@ -14,18 +15,7 @@ test('React Dialog SSR exposes intent and relationships without claiming native 
     createElement(DialogClose, null, 'Close'),
   ));
 
-  assert.match(html, /^<dialog\b/);
-  assert.match(html, /id="profile-dialog"/);
-  assert.match(html, /data-vf-dialog-root=""/);
-  assert.match(html, /data-vf-open=""/);
-  assert.match(html, /aria-labelledby="profile-dialog-title"/);
-  assert.match(html, /aria-describedby="profile-dialog-description"/);
-  assert.match(html, /id="profile-dialog-title"[^>]*data-vf-dialog-title=""/);
-  assert.match(html, /id="profile-dialog-description"[^>]*data-vf-dialog-description=""/);
-  assert.match(html, /data-vf-dialog-body=""/);
-  assert.match(html, /data-vf-dialog-close=""/);
-  assert.doesNotMatch(html, /<dialog[^>]*\sopen(?:=|\s|>)/);
-  assert.doesNotMatch(html, /aria-modal=/);
+  assertInitialDialogSsr(html);
 });
 
 test('structured Dialog regions preserve authored attributes and native SSR visibility', () => {
@@ -38,8 +28,5 @@ test('structured Dialog regions preserve authored attributes and native SSR visi
     createElement(DialogBody, null, 'Content'),
     createElement(DialogFooter, null, createElement(DialogClose, null, 'Close')),
   ));
-  assert.match(html, /data-vf-dialog-header="" data-vf-dialog-divider=""/);
-  assert.match(html, /class="custom-header"/);
-  assert.match(html, /data-vf-dialog-footer=""/);
-  assert.doesNotMatch(html, /<dialog[^>]*\sopen(?:=|\s|>)/);
+  assertStructuredDialogSsr(html, { 'data-vf-open': null }, { class: 'custom-header' });
 });

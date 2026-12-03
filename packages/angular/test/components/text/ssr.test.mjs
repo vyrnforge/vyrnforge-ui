@@ -1,5 +1,5 @@
 import { test } from 'vitest';
-import assert from 'node:assert/strict';
+import { assertTextSsr } from '../../../../../product/components/elemental-primitives/typography/text/test/ssr/text-ssr-contract.mjs';
 import '@angular/compiler';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -25,11 +25,5 @@ test('Angular Text decorates approved authored native elements during SSR', asyn
     { document: '<!doctype html><html><body><vf-text-ssr-test></vf-text-ssr-test></body></html>' }
   );
 
-  assert.match(html, /<h2[^>]*id="title"/);
-  assert.match(html, /data-vf-text-variant="heading-md"/);
-  assert.match(html, /<blockquote[^>]*cite="https:\/\/example\.com\/source"/);
-  assert.match(html, /data-vf-text-variant="body-lg"/);
-  assert.match(html, /<time[^>]*datetime="2026-11-10"/);
-  assert.match(html, /data-vf-text-variant="caption"/);
-  assert.match(html, /<mark[^>]*data-vf-text/);
+  assertTextSsr(html, { headingTag: 'H2', headingId: 'title', headingVariant: 'heading-md' });
 });

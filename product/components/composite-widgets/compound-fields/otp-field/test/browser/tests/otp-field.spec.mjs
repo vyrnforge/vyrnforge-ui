@@ -27,7 +27,7 @@ test('one native labelled input preserves full-code editing and form value', asy
   await input.fill('5931');
   await expect(input).toHaveValue('5931');
   if (port !== 'web') await expect(page.locator('body')).toHaveAttribute('data-otp-value', '5931');
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 test('native clipboard paste enters the whole code without focus redistribution', async ({
   page,

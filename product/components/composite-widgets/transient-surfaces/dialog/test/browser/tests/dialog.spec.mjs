@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 
@@ -16,8 +16,7 @@ test.describe('Dialog Web semantic and styling contract', () => {
     await close.focus();
     expect(await close.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none');
 
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
@@ -28,11 +27,10 @@ test.describe('Dialog Web semantic and styling contract', () => {
 });
 
 test.describe('Dialog framework native modality and hydration', () => {
-  for (const framework of ['react', 'angular', 'vue', 'elements']) {
+  for (const framework of ['react', 'angular', 'vue', 'elements'].filter((candidate) => candidate === port)) {
     test(`${framework} uses showModal, Escape intent, close controls, backdrop dismissal, focus lifecycle, and hydrates cleanly`, async ({
       page,
     }) => {
-      test.skip(port !== framework, `Running ${port} evidence only`);
       const errors = [];
       page.on('console', (message) => {
         if (message.type() === 'error') errors.push(message.text());
@@ -58,8 +56,7 @@ test.describe('Dialog framework native modality and hydration', () => {
         }, framework),
       ).toBe(false);
 
-      const results = await new AxeBuilder({ page }).include(`#${framework}-dialog`).analyze();
-      expect(results.violations).toEqual([]);
+      await expectNoAxeViolations(page, { include: `#${framework}-dialog` });
 
       await page.keyboard.press('Escape');
       await expect(dialog).not.toHaveAttribute('open', '');
@@ -84,7 +81,6 @@ test.describe('Dialog framework native modality and hydration', () => {
     });
 
     test(`${framework} keeps nested dismissal scoped to the topmost modal`, async ({ page }) => {
-      test.skip(port !== framework, `Running ${port} evidence only`);
       await page.goto(`/components/dialog/${framework}.html`);
 
       const parentTrigger = page.locator(`#${framework}-parent-open`);
