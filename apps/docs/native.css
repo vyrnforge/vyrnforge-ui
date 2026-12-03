@@ -2031,7 +2031,8 @@
     min-inline-size: 0; overflow: hidden;
     border: 1px solid var(--vf-color-border);
     border-radius: var(--vf-radius-surface);
-    background-color: var(--vf-color-surface);
+    background-color: var(--vf-docs-atlas-canvas-bg, var(--vf-color-surface));
+    color: var(--vf-docs-atlas-canvas-fg, var(--vf-color-text));
     background-image: linear-gradient(to right, color-mix(in srgb, currentColor 6%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, currentColor 6%, transparent) 1px, transparent 1px);
     background-size: 24px 24px;
   }
@@ -2049,5 +2050,5 @@
   .vf-docs-atlas-swatch { display:inline-block; inline-size:1rem; block-size:1rem; border:1px solid currentColor; flex:none; }
   .vf-docs-atlas-disclosure { overflow-wrap:anywhere; }
   .vf-docs-atlas-disclosure > summary { cursor:pointer; }
-  @media (forced-colors:active) { .vf-docs-atlas-canvas { background-image:none; border-color:CanvasText; } }
+  @media (forced-colors:active) { .vf-docs-atlas-canvas { background-image:none; background-color:Canvas; color:CanvasText; border-color:CanvasText; } }
 }

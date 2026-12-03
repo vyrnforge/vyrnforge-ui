@@ -26,6 +26,8 @@ function readSnapshot(target, model) {
     icon: Boolean(target.querySelector('svg')),
     iconTrailing: Boolean(target.lastElementChild?.matches('svg') && target.lastChild === target.lastElementChild),
     focusColor: computed.getPropertyValue('--vf-color-focus-ring').trim(),
+    canvasBackground: computed.getPropertyValue('--vf-color-surface').trim(),
+    canvasForeground: computed.getPropertyValue('--vf-color-text').trim(),
     iconOnly: target.hasAttribute('data-vf-icon-only'),
     busy: target.hasAttribute('data-vf-loading'),
     busyWidth: parseFloat(window.getComputedStyle(target, '::before').width) || 0,
@@ -93,8 +95,8 @@ function ButtonDiagram({ snapshot, active, expanded, focusRule }) {
   const pad = Math.min(w / 3, (parseFloat(v['padding-inline-start']) || 0) * scale);
   const radius = Math.min(w / 2, height / 2, (parseFloat(v['border-top-left-radius']) || 0) * scale);
   const ringOffset = Math.max(4, (parseFloat(focusRule?.declarations['outline-offset']) || 0) * scale);
-  const ringColor = snapshot?.focusColor || 'var(--vf-color-focus-ring)';
-  const foreground = v.color || 'currentColor';
+  const ringColor = snapshot?.outline || snapshot?.focusColor || 'var(--vf-color-focus-ring)';
+  const foreground = v.color || 'var(--vf-color-accent-foreground)';
   const bg = v['background-color'] || 'var(--vf-color-accent-background)';
   const border = v['border-top-color'] || 'currentColor';
   const label = snapshot?.iconOnly ? '' : snapshot?.label || 'Save changes';
@@ -110,7 +112,7 @@ function ButtonDiagram({ snapshot, active, expanded, focusRule }) {
   const callout = (key, labelText, tx, ty, points, anchor = 'start') => h('g', { key, className: 'vf-docs-atlas-callout', 'data-vf-docs-atlas-highlight': active === key ? '' : undefined },
     h('polyline', { points, stroke: 'currentColor', strokeWidth: 1, fill: 'none' }),
     h('text', { x: tx, y: ty, textAnchor: anchor, fontSize: 15, fill: 'currentColor' }, labelText));
-  return h('div', { className: 'vf-docs-atlas-canvas', 'data-vf-docs-atlas-expanded': expanded ? '' : undefined },
+  return h('div', { className: 'vf-docs-atlas-canvas', style: { '--vf-docs-atlas-canvas-bg':snapshot?.canvasBackground || undefined, '--vf-docs-atlas-canvas-fg':snapshot?.canvasForeground || undefined }, 'data-vf-docs-atlas-expanded': expanded ? '' : undefined },
     h('svg', { viewBox: '0 0 480 310', width: '100%', 'aria-hidden': true, className: 'vf-docs-atlas-diagram' },
       h('rect', { x: x - ringOffset, y: y - ringOffset, width: w + 2 * ringOffset, height: height + 2 * ringOffset, rx: radius + ringOffset,
         fill: 'none', stroke: ringColor, strokeWidth: active === 'Interaction' ? 2.5 : 1.5, strokeDasharray: '5 4' }),
@@ -134,13 +136,15 @@ function StyleGroup({ group, snapshot, focusRule }) {
     h(Text, { as:'h4', variant:'heading-sm' }, group.group === 'Interaction' ? 'Focus indication' : group.group === 'Geometry' ? 'Spacing and geometry' : group.group === 'Typography' ? 'Typography' : 'Surface styling'),
     group.group === 'Interaction' && focusRule ? h('dl', { className:'vf-docs-atlas-table' },
       ...[['Color', focusRule.declarations.outline.match(/var\((--vf-[^)]+)\)/)?.[1] ?? focusRule.declarations.outline], ['Outline', focusRule.declarations.outline.replace(/\s*var\([^)]+\)/,'')], ['Offset', focusRule.declarations['outline-offset']], ['Trigger', ':focus-visible']].map(([label,value]) => h('div',{key:label},h('dt',null,label),h('dd',null,h(Code,{style:wrapStyle},value))))) : null,
-    group.group === 'Interaction' ? h(Text, {variant:'body-sm',tone:'secondary'}, 'Declared CSS rule above; observed browser values below. The dashed diagram boundary is a schematic, not a simulated focus state.') : null,
-    h('dl', { className:'vf-docs-atlas-table', 'aria-label':'Observed CSS values' },
+    group.group === 'Interaction' ? h(Text, {variant:'body-sm',tone:'secondary'}, 'The dashed boundary illustrates the declared focus rule. Actual keyboard focus and computed values are inspected separately.') : null,
+    h(group.group === 'Interaction' ? 'details' : 'div', {className:'vf-docs-atlas-disclosure'},
+      group.group === 'Interaction' ? h('summary',null,'Observed CSS values') : null,
+      h('dl', { className:'vf-docs-atlas-table', 'aria-label':'Observed CSS values' },
       ...group.properties.map(entry => h('div', { key:entry.property },
         h('dt',null,h(Text,{as:'span',variant:'body-sm',tone:'secondary'},entry.label)),
         h('dd',null,h(Flow,{direction:'inline',align:'center',wrap:'wrap',justify:'end',gap:'xs'},
           entry.property.endsWith('color') && snapshot?.properties[entry.property] ? h('span',{'aria-hidden':true,className:'vf-docs-atlas-swatch',style:{backgroundColor:snapshot.properties[entry.property]}}) : null,
-          h(Code,{'data-vf-docs-atlas-property':entry.property,style:wrapStyle},snapshot?.properties[entry.property] || '—')))))),
+          h(Code,{'data-vf-docs-atlas-property':entry.property,style:wrapStyle},snapshot?.properties[entry.property] || '—'))))))),
     group.properties.some(entry=>entry.tokens.length) ? h('details', {className:'vf-docs-atlas-disclosure'},
       h('summary',null,group.group+' token references'),
       h('dl',{style:{margin:0,...wrapStyle}},...group.properties.filter(entry=>entry.tokens.length).map(entry=>h('div',{key:entry.property,style:{marginBlockStart:'var(--vf-space-sm)'}},
@@ -149,7 +153,7 @@ function StyleGroup({ group, snapshot, focusRule }) {
 
 export function ComponentAtlas({ model, previewRegion, environment, relatedLinks, config, update, ready, direction }) {
   const snapshot = useSpecimen(model, previewRegion, environment);
-  const [active,setActive] = useState('Surface');
+  const [active,setActive] = useState('Interaction');
   const [expanded,setExpanded] = useState(false);
   const variantKey = config.presentation === 'fab' ? 'fabVariant' : 'variant';
   const choices = (name,key,values) => h(Flow,{direction:'inline',wrap:'wrap',gap:'xs',role:'group','aria-label':name},

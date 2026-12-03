@@ -525,7 +525,7 @@ function buttonUsageGuide(button, links) {
   ];
   const playgroundSection = { id: 'react-button-playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([playgroundSection, ...(button.atlas ? [{ id: 'react-button-atlas', heading: 'Component Atlas' }] : []), ...sections]),
+    guideToc([playgroundSection, ...sections]),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-component': 'button' },
       guideHeader(button.sharedContent, 'React · Components · Actions', button.standardReferences),

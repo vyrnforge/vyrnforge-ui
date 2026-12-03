@@ -217,6 +217,8 @@ test('Playground source is component-first, without preview-only scaffolding', a
   const button = page.locator('[data-vf-docs-component-playground="Button"]');
   await button.getByRole('tab', { name: 'All properties' }).click();
   const code = button.getByRole('region', { name: 'Generated React usage' });
+  await expect(code).toContainText('bookmarkIcon');
+  await button.getByRole('button', { name: 'Reset playground' }).click();
   await expect(code).toHaveText("import { Button } from '@vyrnforge/react/button'; <Button type=\"button\">Save changes</Button>");
   await expect(code).not.toContainText(/Flow|Text|useState|Activations/);
   await button.getByRole('radio', { name: 'secondary' }).check();
@@ -1092,8 +1094,15 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
   const specimen = playground.getByRole('region', { name: 'Button preview' }).locator('[data-vf-button]');
   const value = property => atlas.locator('[data-vf-docs-atlas-property="' + property + '"]');
   await expect(atlas.getByRole('heading', { name:'Button anatomy' })).toBeVisible();
+  await expect(specimen.locator('svg')).toHaveCount(1);
+  await expect(specimen).toHaveAttribute('data-vf-size','lg');
+  await expect(atlas.getByRole('tab',{name:'Focus',exact:true})).toHaveAttribute('aria-selected','true');
+  await atlas.getByRole('button', { name:'Atlas inline icon' }).click();
+  await expect(specimen.locator('svg')).toHaveCount(0);
   await atlas.getByRole('button', { name:'Atlas inline icon' }).click();
   await expect(specimen.locator('svg')).toHaveCount(1);
+  await atlas.getByRole('button', {name:'Atlas SM'}).click();
+  await expect(specimen).toHaveAttribute('data-vf-size','sm');
   await atlas.getByRole('button', { name:'Atlas LG' }).click();
   await expect(specimen).toHaveAttribute('data-vf-size','lg');
   await atlas.getByRole('button', { name:'Atlas Secondary' }).click();
@@ -1101,15 +1110,22 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
   await atlas.getByRole('button', {name:'Expand canvas'}).click();
   await expect(atlas.locator('[data-vf-docs-atlas-expanded]')).toHaveCount(1);
   await atlas.getByRole('button', {name:'Reduce canvas'}).click();
+  await atlas.getByRole('tab',{name:'Surface',exact:true}).click();
+  await expect(value('background-color')).toBeVisible();
   await expect(value('background-color')).not.toHaveText('—');
   async function expectStyle(property) {
     await expect.poll(async () => (await value(property).textContent()) ===
       await specimen.evaluate((node, key) => getComputedStyle(node).getPropertyValue(key).trim(), property)).toBe(true);
   }
   await expectStyle('background-color');
-  await atlas.screenshot({ path: testInfo.outputPath('button-atlas-resting.png') });
+  await atlas.getByRole('button',{name:'Atlas Primary'}).click();
+  await playground.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
+  await atlas.getByRole('tab',{name:'Focus',exact:true}).click();
+  await expect(atlas.locator('.vf-docs-atlas-canvas')).toBeVisible();
+  await atlas.screenshot({ path: testInfo.outputPath('button-atlas-reference.png'), animations:'disabled' });
   await atlas.getByRole('tab', {name:'Focus',exact:true}).click();
   await expect(atlas.getByRole('heading',{name:'Focus indication'})).toBeVisible();
+  await atlas.getByText('Observed CSS values',{exact:true}).click();
   await expect(atlas.getByText('2px solid',{exact:true})).toBeVisible();
   await specimen.focus();
   await specimen.press('Space');
@@ -1120,7 +1136,9 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
   await playground.getByRole('radio', { name: 'secondary', exact: true }).check();
   await playground.getByRole('radio', { name: 'lg', exact: true }).check();
   await expect(specimen).toHaveAttribute('data-vf-size', 'lg');
+  await atlas.getByRole('tab',{name:'Spacing',exact:true}).click();
   await expectStyle('padding-inline-start');
+  await atlas.getByRole('tab',{name:'Surface',exact:true}).click();
   await expectStyle('background-color');
   await playground.getByRole('combobox', { name: 'Preview appearance' }).selectOption('dark');
   await expectStyle('background-color');
@@ -1128,6 +1146,7 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
   await expect(atlas.locator('[data-vf-docs-atlas-state]')).toContainText('disabled');
   await expect(atlas.locator('[data-vf-docs-atlas-state]')).toContainText('loading');
   await expectStyle('color');
+  await atlas.getByRole('tab',{name:'Focus',exact:true}).click();
   await expectStyle('outline-style');
   await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
   await expect(atlas.getByRole('link', { name: 'Button Group' })).toHaveAttribute('href', /patterns\/button-group/);

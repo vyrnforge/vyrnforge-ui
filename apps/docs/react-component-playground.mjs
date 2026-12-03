@@ -66,6 +66,7 @@ function ConfigurationField({ field, config, update, disabled }) {
  * @typedef {{fields: readonly import('./playground-config.mjs').Field[],
  *   presets?: readonly import('./playground-config.mjs').Preset[],
  *   studio?: boolean,
+ *   atlasPreset?: import('./playground-config.mjs').Preset,
  *   canvas?: 'wide',
  *   companionSource?: string,
  *   sections?: readonly { label: string, keys: readonly string[] }[],
@@ -75,7 +76,7 @@ function ConfigurationField({ field, config, update, disabled }) {
  */
 export function ComponentPlayground({ adapter, title, atlas, relatedLinks }) {
   const id = useId();
-  const [config, setConfig] = useState(() => defaultsFor(adapter.fields));
+  const [config, setConfig] = useState(() => normalizeConfiguration(adapter.fields, { ...defaultsFor(adapter.fields), ...(atlas ? adapter.atlasPreset?.values : {}) }));
   const [revision, setRevision] = useState(0);
   const [ready, setReady] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -89,7 +90,7 @@ export function ComponentPlayground({ adapter, title, atlas, relatedLinks }) {
   const [previewDirection, setPreviewDirection] = useState('inherit');
   const [documentDirection, setDocumentDirection] = useState('ltr');
   const [events, setEvents] = useState([]);
-  const [scenario, setScenario] = useState('Default');
+  const [scenario, setScenario] = useState(atlas ? adapter.atlasPreset?.label ?? 'Default' : 'Default');
   const nextEvent = useRef(0);
   const previewRegion = useRef(null);
   const sourceRegion = useRef(null);
