@@ -16,7 +16,7 @@ async function writeClient(outDir, fileName, source, root) {
 async function writeSharedStyles({ componentId, contract, outDir, root }) {
   // Bundle the actual projected CSS dependency graph instead of concatenating
   // component files whose nested imports resolve relative to a different path.
-  const styles = ['styles/tokens.css', ...(contract.styleDependencies ?? []).map(id => 'components/' + id + '/' + id + '.css'), 'components/' + componentId + '/' + componentId + '.css'];
+  const styles = ['styles/tokens.css', 'styles/foundation.css', ...(contract.styleDependencies ?? []).map(id => 'components/' + id + '/' + id + '.css'), 'components/' + componentId + '/' + componentId + '.css'];
   await build({
     stdin: {
       contents: styles.map(file => '@import "./' + file + '";').join('\n'),

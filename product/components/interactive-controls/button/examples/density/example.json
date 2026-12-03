@@ -1,7 +1,7 @@
 {
   "id": "button/density",
   "title": "Density",
-  "description": "Comfortable and compact density affect inherited sizing without changing semantics.",
+  "description": "Compare inherited and explicit sizes across Button, ToggleButton, Input, NativeSelect and Switch in comfortable and compact density.",
   "defaultFramework": "react",
   "frameworks": {
     "react": {

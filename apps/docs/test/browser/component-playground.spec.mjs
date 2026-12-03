@@ -744,6 +744,7 @@ test('FAB playground renders the real preset and generates independent placement
   await playground.getByRole('checkbox', { name: 'Extended FAB' }).check();
   await expect(fab).not.toHaveAttribute('data-vf-icon-only', '');
   await expect(code).toContainText('extended');
+  await playground.getByRole('button', { name:'Magnification 1×',exact:true }).click();
   await page.setViewportSize({ width: 320, height: 800 });
   await expect(fab).toBeVisible();
   await expect.poll(async () => (await fab.boundingBox())?.height ?? 0).toBe(56);
@@ -1215,4 +1216,51 @@ test('Button Atlas retains intrinsic specimen access without document overflow a
   await canvas.press('ArrowRight');
   await expect.poll(() => canvas.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
   await expect(specimen).toBeEnabled();
+});
+
+
+test('Button Atlas magnifies the real specimen and geometry without changing original CSS metrics', async ({ page }, testInfo) => {
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/next/react/components/button/');
+  const playground=page.locator('[data-vf-docs-component-playground="Button"]');
+  const atlas=playground.getByRole('region',{name:'Component Atlas'});
+  const specimen=atlas.getByRole('region',{name:'Button preview'}).locator('[data-vf-button]');
+  const zoom=atlas.locator('[data-vf-docs-atlas-magnification]');
+  const actual=atlas.locator('[data-vf-docs-atlas-size]');
+  const pad=atlas.locator('[data-vf-docs-atlas-measure="padding-left"]');
+  const measure=()=>specimen.evaluate(node=>{
+    const rect=node.getBoundingClientRect(), css=getComputedStyle(node), icon=node.querySelector('svg').getBoundingClientRect();
+    return {width:rect.width,height:rect.height,iconWidth:icon.width,padding:css.paddingLeft,font:css.fontSize,border:css.borderTopWidth,radius:css.borderTopLeftRadius};
+  });
+  await expect(zoom).toHaveAttribute('data-vf-docs-atlas-magnification','2');
+  await expect(specimen).toHaveCount(1);
+  await expect.poll(async()=>Number(await pad.getAttribute('width'))).toBe(await specimen.evaluate(node=>parseFloat(getComputedStyle(node).paddingLeft)*2));
+  const doubled=await measure();
+  const originalSize=await actual.textContent();
+  const source=await playground.getByRole('region',{name:'Generated React usage'}).textContent();
+  await atlas.getByRole('button',{name:'Magnification 1×',exact:true}).click();
+  await expect(zoom).toHaveAttribute('data-vf-docs-atlas-magnification','1');
+  await expect.poll(async()=>Math.abs((await measure()).width*2-doubled.width)).toBeLessThan(0.25);
+  const base=await measure();
+  for (const property of ['width','height','iconWidth']) expect(doubled[property]).toBeCloseTo(base[property]*2,0);
+  for (const property of ['padding','font','border','radius']) expect(doubled[property]).toBe(base[property]);
+  await expect(actual).toHaveText(originalSize);
+  await expect(playground.getByRole('region',{name:'Generated React usage'})).toHaveText(source);
+  await atlas.getByRole('button',{name:'Magnification 1.5×',exact:true}).click();
+  await expect.poll(async()=>Math.abs((await measure()).height-base.height*1.5)).toBeLessThan(0.25);
+  await expect(actual).toHaveText(originalSize);
+  await atlas.getByRole('button',{name:'Magnification 2×',exact:true}).click();
+  await expect.poll(async()=>Math.abs((await measure()).height-base.height*2)).toBeLessThan(0.25);
+  await specimen.click();
+  await expect(atlas.getByRole('region',{name:'Button preview'}).getByRole('status')).toHaveText('Activations: 1');
+  await atlas.screenshot({path:testInfo.outputPath('button-atlas-2x.png'),animations:'disabled'});
+  await atlas.getByRole('button',{name:'Magnification 3×',exact:true}).click();
+  await expect.poll(async()=>Math.abs((await measure()).width-base.width*Number(await zoom.getAttribute('data-vf-docs-atlas-magnification')))).toBeLessThan(0.5);
+  await atlas.getByRole('button',{name:'Magnification fit',exact:true}).click();
+  await page.setViewportSize({width:375,height:900});
+  await expect.poll(async()=>Number(await zoom.getAttribute('data-vf-docs-atlas-magnification'))).toBeLessThan(2);
+  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  await expect(actual).toHaveText(originalSize);
+  await expect(specimen).toBeVisible();
+  await atlas.screenshot({path:testInfo.outputPath('button-atlas-fit-mobile.png'),animations:'disabled'});
 });

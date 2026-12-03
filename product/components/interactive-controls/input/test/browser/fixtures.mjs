@@ -61,7 +61,7 @@ import { Input, Textarea, TextField, ThemeScope, createTheme, renderThemeCss, to
   NumberFieldRoot, NumberFieldInput, PasswordFieldRoot, PasswordFieldInput,
   SearchFieldRoot, SearchFieldInput, ColorPickerRoot, ColorPickerTextInput,
   OTPFieldRoot, OTPFieldInput, ComboboxRoot, ComboboxInput, ComboboxContent,
-  NativeSelect, FileInput, Button, Select } from '@vyrnforge/react';
+  NativeSelect, FileInput, Button, Select, ToggleButton, Switch } from '@vyrnforge/react';
 import '@vyrnforge/web/styles/foundation.css';
 const roles = { editor: { radius: '11px', background: '#f2f3f4', borderColor: '#234567',
   valueFont: '400 18px/1.5 monospace', placeholderFont: '400 14px/1.5 monospace' } };
@@ -92,7 +92,9 @@ const geometry = (density) => h('section', { 'data-vf-density': density, 'data-g
     h(NativeSelect, { fieldSize: size, 'aria-label': 'Items per page' }, h('option', null, '100')),
     h(TextField, { fieldSize: size, label: 'Name', defaultValue: 'Example' }),
     h(Select, { fieldSize: size, label: 'Status', defaultValue: 'active', options: [{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }] }),
-    h(Button, { size, type: 'button' }, 'Apply'))));
+    h(Button, { size, type: 'button' }, 'Apply'),
+    h(ToggleButton, { size }, 'Pin'),
+    h(Switch, { size, 'aria-label': 'Enabled' }))));
 createRoot(document.querySelector('#audit')).render(h('main', null,
   h(ThemeScope, { id:'central', theme:theme.name }, fields()),
   h(ThemeScope, { id:'local', tokens:roles }, fields()),

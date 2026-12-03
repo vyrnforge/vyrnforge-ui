@@ -15,7 +15,7 @@ export const ToggleButton = defineComponent({
   props: {
     pressed: { type: Boolean as PropType<boolean | undefined>, default: undefined },
     defaultPressed: { type: Boolean, default: false },
-    size: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'md' },
+    size: String as PropType<'sm' | 'md' | 'lg'>,
     iconOnly: { type: Boolean, default: false },
   },
   emits: ['update:pressed', 'pressedChange'],
