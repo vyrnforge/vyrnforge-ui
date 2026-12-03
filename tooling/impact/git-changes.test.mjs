@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { changedPathsFromGit, changedPathsFromLocal } from './git-changes.mjs';
+import { changedPathsFromGit, changedPathsFromLocal, resolvePrValidationBase } from './git-changes.mjs';
 import { selectMainBaseline } from './main-baseline.mjs';
 
 test('committed and staged ownership renames include both deletion and addition', () => {
@@ -88,6 +88,44 @@ test('Git change discovery retains exact committed, staged, unstaged and untrack
     git('add', '-A');
     git('commit', '-qm', 'remaining paths');
     assert.deepEqual(changedPathsFromGit(base, git('rev-parse', 'HEAD'), root).sort(), [committed, staged, unstaged, untracked].sort());
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('PR validation selects the actual synthetic merge target, not a stale event base', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-impact-pr-base-'));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  try {
+    git('init', '-q', '-b', 'main');
+    git('config', 'user.name', 'VyrnForge test');
+    git('config', 'user.email', 'test@example.invalid');
+    writeFileSync(path.join(root, 'baseline.mjs'), 'baseline');
+    git('add', '.');
+    git('commit', '-qm', 'baseline');
+    const eventBase = git('rev-parse', 'HEAD');
+    git('checkout', '-qb', 'candidate');
+    writeFileSync(path.join(root, 'component.test.mjs'), 'candidate test');
+    git('add', '.');
+    git('commit', '-qm', 'candidate');
+    const prHead = git('rev-parse', 'HEAD');
+    git('checkout', '-q', 'main');
+    writeFileSync(path.join(root, 'unrelated-runtime.mjs'), 'new main');
+    git('add', '.');
+    git('commit', '-qm', 'independent main update');
+    const actualBase = git('rev-parse', 'HEAD');
+    git('merge', '--no-ff', '-qm', 'synthetic PR merge', 'candidate');
+    const mergeHead = git('rev-parse', 'HEAD');
+    assert.deepEqual(changedPathsFromGit(eventBase, mergeHead, root).sort(), ['component.test.mjs', 'unrelated-runtime.mjs']);
+    assert.equal(resolvePrValidationBase(eventBase, mergeHead, prHead, root), actualBase);
+    assert.equal(resolvePrValidationBase(actualBase, mergeHead, prHead, root), actualBase);
+    assert.deepEqual(changedPathsFromGit(actualBase, mergeHead, root), ['component.test.mjs']);
+    assert.throws(() => resolvePrValidationBase(eventBase, mergeHead, actualBase, root), /two-parent synthetic merge/);
+    assert.throws(() => resolvePrValidationBase(prHead, mergeHead, prHead, root), /not an ancestor/);
+    assert.throws(() => resolvePrValidationBase('main', mergeHead, prHead, root), /exact event base/);
+    assert.throws(() => resolvePrValidationBase(eventBase, prHead, prHead, root), /checkout does not match/);
+    git('checkout', '--detach', '-q', prHead);
+    assert.throws(() => resolvePrValidationBase(eventBase, prHead, prHead, root), /two-parent synthetic merge/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

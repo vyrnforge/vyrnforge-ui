@@ -23,6 +23,29 @@ function git(args, cwd) {
   }).trim();
 }
 
+// GitHub PR validation checks out the synthetic merge, not the branch head.
+// The event's base SHA can lag the merge's actual target parent when main
+// advances concurrently. Require proven merge lineage before narrowing.
+export function resolvePrValidationBase(eventBase, mergeHead, prHead, cwd = process.cwd()) {
+  const validSha = value => typeof value === 'string' && /^[0-9a-f]{40}$/.test(value);
+  if (![eventBase, mergeHead, prHead].every(validSha)) {
+    throw new Error('PR validation requires exact event base, merge and PR-head SHAs');
+  }
+  if (git(['rev-parse', 'HEAD'], cwd) !== mergeHead) {
+    throw new Error('PR validation checkout does not match the supplied merge SHA');
+  }
+  const [commit, actualBase, actualPrHead, ...otherParents] = git(['rev-list', '--parents', '-n', '1', mergeHead], cwd).split(/\s+/);
+  if (commit !== mergeHead || !actualBase || actualPrHead !== prHead || otherParents.length) {
+    throw new Error('PR validation expected a two-parent synthetic merge with the event PR head as second parent');
+  }
+  try {
+    git(['merge-base', '--is-ancestor', eventBase, actualBase], cwd);
+  } catch {
+    throw new Error('PR validation event base is not an ancestor of the actual merge base; require a fresh valid event');
+  }
+  return actualBase;
+}
+
 function resolvableRef(ref, cwd) {
   try {
     git(['rev-parse', '--verify', ref], cwd);

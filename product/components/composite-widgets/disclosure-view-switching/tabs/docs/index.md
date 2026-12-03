@@ -13,3 +13,15 @@ Provide meaningful labels and corresponding panel content. Keep one selected ena
 ## Native Web
 
 The public Web stylesheet provides the tab presentation. Native markup requires authored interaction and relationship management for a functional ARIA tab interface; static styling alone is not a managed runtime. Provide readable alternative content when script is unavailable. Framework-managed implementations own their documented keyboard and selection behavior.
+
+## Presentation and responsive layout
+
+The default underline treatment and existing geometry remain unchanged. Opt into shared CSS presentation hooks on the list:
+
+- `data-vf-tabs-overflow="wrap"` allows horizontal tabs to wrap. `data-vf-tabs-overflow="scroll"` keeps them on one scrollable row with room for focus indication. Native scrolling keeps keyboard-focused tabs reachable; the consumer is responsible for revealing an externally selected offscreen tab when focus does not move.
+- `data-vf-tabs-appearance="pill"` uses a selected surface and border rather than an underline. Selection still comes from aria-selected, never from a separate visual state.
+- `data-vf-tabs-size="sm|md|lg"` opts into explicit shared control minimum heights (32, 40, 48 CSS px at the default root font size). Content can grow; explicit size does not follow inherited density.
+- Set `data-vf-tabs-layout="side"` on a vertical root to place the list beside its panel when space permits. The layout wraps without changing semantic orientation.
+- Compose decorative artwork and a text label in a span with `data-vf-tabs-label`. Keep a meaningful accessible tab name. Do not nest interactive controls inside tabs.
+
+The styling hooks work with the canonical DOM across ports. They do not introduce navigation, overflow menus, scroll-arrow controls, virtualization, or a new keyboard model.

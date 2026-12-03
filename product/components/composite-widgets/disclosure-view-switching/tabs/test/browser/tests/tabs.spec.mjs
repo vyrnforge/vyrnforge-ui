@@ -193,3 +193,37 @@ test('controlled automatic Tabs preserves committed selection and unique relatio
   await expect(first).toHaveAttribute('aria-selected', 'true');
   await expectNoAxeViolations(page, { include: `#${port}-controlled-tabs` });
 });
+
+test('optional Tabs scroll, size, selection and forced colors', async ({ page }) => {
+  test.skip(port !== 'web', 'Shared CSS presentation evidence.');
+  await page.goto('/components/tabs/web.html');
+  const root = page.locator('#web-tabs');
+  const list = root.getByRole('tablist');
+  const selected = root.getByRole('tab', { name: 'Overview' });
+  const security = root.getByRole('tab', { name: 'Security' });
+  await root.evaluate((element) => {
+    element.style.inlineSize = '160px';
+  });
+  await list.evaluate((element) => {
+    element.setAttribute('data-vf-tabs-overflow', 'scroll');
+    element.setAttribute('data-vf-tabs-size', 'lg');
+    element.setAttribute('data-vf-tabs-appearance', 'pill');
+  });
+  await expect(selected).toHaveCSS('min-height', '48px');
+  await expect(selected).toHaveCSS('border-top-width', '1px');
+  await expect(selected).toHaveCSS('border-top-color', 'rgb(36, 94, 219)');
+  expect(await list.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  await security.focus();
+  await expect(security).toBeFocused();
+  expect(
+    await security.evaluate((element) => {
+      const tab = element.getBoundingClientRect();
+      const bounds = element.parentElement.getBoundingClientRect();
+      return tab.left >= bounds.left && tab.right <= bounds.right;
+    }),
+  ).toBe(true);
+  await expect(selected).toHaveAttribute('aria-selected', 'true');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(selected).toHaveCSS('border-top-width', '1px');
+  await expect(security).toHaveCSS('outline-width', '3px');
+});
