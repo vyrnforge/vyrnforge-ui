@@ -529,7 +529,9 @@ function buttonUsageGuide(button, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-component': 'button' },
       guideHeader(button.sharedContent, 'React · Components · Actions', button.standardReferences),
-      guidePart(playgroundSection, [h(ComponentPlayground, { adapter: buttonPlayground, title: 'Button' })]),
+      guidePart(playgroundSection, [h(ComponentPlayground, { adapter: buttonPlayground, title: 'Button', atlas: button.atlas,
+        relatedLinks: { 'component:icon': links.icon.guide, 'component:toggle-button': links.toggle.guide,
+          'pattern:button-group': links.buttonGroup.guide, 'component:layout': links.layout } })]),
       guidePart(sections[0], [
         ...guideBlocks(button.frameworkContent, 'React setup'),
         h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
