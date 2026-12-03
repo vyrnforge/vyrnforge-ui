@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { resolvePromotion } from './pages-promotion.mjs';
+import { resolvePromotion, waitForPagesUpload } from './pages-promotion.mjs';
 
 const sha = (letter) => letter.repeat(40);
 const [old, latest, testOnly, divergent] = ['a', 'b', 'c', 'd'].map(sha);
@@ -96,4 +96,58 @@ it('does not promote artifacts left by a failed or skipped producer and rejects 
   await expect(resolvePromotion(fixture({ history, artifacts, producerAttempts: { 2: 2 } }), request)).rejects.toThrow(/Legacy docs upload was rerun/);
   const retained = await resolvePromotion(fixture({ history, artifacts }), request);
   expect(retained.artifact.id).toBe(102);
+});
+
+const uploadRequest = { runId: '50', runAttempt: '2', uploadedId: '123', name: 'github-pages-50-2' };
+const uploaded = { id: 123, name: uploadRequest.name, expired: false, size_in_bytes: 42 };
+const inventory = (artifacts) => ({ artifacts, total_count: artifacts.length });
+const quiet = { wait: async () => {}, log: () => {} };
+
+it('waits for the exact freshly uploaded Pages artifact and confirms stable visibility', async () => {
+  const responses = [[], [uploaded], [], [uploaded], [uploaded]];
+  const waits = [];
+  const seen = [];
+  const selected = await waitForPagesUpload(async (path) => {
+    expect(path).toBe('/actions/runs/50/artifacts?per_page=100&name=github-pages-50-2');
+    seen.push(path);
+    return inventory(responses.shift());
+  }, uploadRequest, { ...quiet, wait: async (ms) => waits.push(ms) });
+  expect(selected).toEqual(uploaded);
+  expect(seen).toHaveLength(5);
+  expect(waits).toEqual([1000, 2000, 4000, 8000]);
+});
+
+it('does not require a long fixed delay when Pages upload is already visible', async () => {
+  const waits = [];
+  await waitForPagesUpload(async () => inventory([uploaded]), uploadRequest, {
+    ...quiet, wait: async (ms) => waits.push(ms),
+  });
+  expect(waits).toEqual([1000]);
+});
+
+it('bounds missing Pages upload polling and never accepts a previous attempt', async () => {
+  const waits = [];
+  let calls = 0;
+  await expect(waitForPagesUpload(async () => {
+    calls++;
+    return inventory([{ ...uploaded, name: 'github-pages-50-1' }]);
+  }, uploadRequest, { ...quiet, wait: async (ms) => waits.push(ms) })).rejects.toThrow(/consistently visible/);
+  expect(calls).toBe(8);
+  expect(waits.reduce((total, ms) => total + ms, 0)).toBe(63000);
+});
+
+it('fails immediately for wrong IDs, duplicate names, expired or empty artifacts, incomplete inventory and API errors', async () => {
+  for (const result of [
+    inventory([{ ...uploaded, id: 456 }]),
+    inventory([uploaded, uploaded]),
+    inventory([{ ...uploaded, expired: true }]),
+    inventory([{ ...uploaded, size_in_bytes: 0 }]),
+    { artifacts: [uploaded], total_count: 2 },
+  ]) {
+    let calls = 0;
+    await expect(waitForPagesUpload(async () => { calls++; return result; }, uploadRequest, quiet)).rejects.toThrow();
+    expect(calls).toBe(1);
+  }
+  await expect(waitForPagesUpload(async () => { throw new Error('403'); }, uploadRequest, quiet)).rejects.toThrow('403');
+  await expect(waitForPagesUpload(async () => inventory([uploaded]), { ...uploadRequest, runAttempt: '1' }, quiet)).rejects.toThrow(/Invalid/);
 });

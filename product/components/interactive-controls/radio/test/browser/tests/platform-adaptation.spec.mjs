@@ -29,6 +29,7 @@ test.describe('STD-25 platform-adaptable selection and confirmation', () => {
     await expect(unavailable).toBeDisabled();
     await expect(standard).toHaveAttribute('name', 'deliverySpeed');
     await expect(express).toHaveAttribute('name', 'deliverySpeed');
+    await expectNoAxeViolations(page);
 
     await express.check();
     await expect(express).toBeChecked();
@@ -40,10 +41,5 @@ test.describe('STD-25 platform-adaptable selection and confirmation', () => {
 
     await page.getByRole('button', { name: 'Confirm delivery speed' }).click();
     await expect(status).toHaveText('Confirmed: express.');
-  });
-
-  test('has no automated accessibility violations in the representative state', async ({ page }) => {
-    await openPlatformFixture(page);
-    await expectNoAxeViolations(page);
   });
 });
