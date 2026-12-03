@@ -311,3 +311,7 @@ test('merged PR final evidence is eligible for age cleanup once expired', () => 
   const agePlan = planRunDeletions(runs, productionPolicy, { now });
   assert.deepEqual(agePlan.deletions.map((item) => item.id), [10]);
 });
+
+test('main-push retention runs retain their maintenance category, not Main validation', () => {
+  assert.equal(categoryForRun(run(1, { path: '.github/workflows/actions-retention.yml', event: 'push', branch: 'main' })), 'retention');
+});
