@@ -557,9 +557,11 @@ function buttonUsageGuide(button, links) {
         h(Flow, { as: 'ul', gap: 'sm', key: 'related', className: 'vf-docs-related-links' },
           h('li', null, h(Link, { href: links.api },
             'View Button public React API')),
-          h('li', null, h(Link, { href: links.layout }, 'Layout')),
-          h('li', null, h(Link, { href: links.toggle.guide }, 'ToggleButton')),
-          h('li', null, h(Link, { href: links.buttonGroup.guide }, 'Button Group'))),
+          ...(button.atlas ? [h('li', { key: 'atlas' }, h(Link, { href: '#react-button-playground' }, 'Explore related components in the Atlas'))] : [
+            h('li', { key: 'layout' }, h(Link, { href: links.layout }, 'Layout')),
+            h('li', { key: 'toggle' }, h(Link, { href: links.toggle.guide }, 'ToggleButton')),
+            h('li', { key: 'group' }, h(Link, { href: links.buttonGroup.guide }, 'Button Group')),
+          ])),
       ])));
 }
 
