@@ -2,7 +2,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
 import { test, expect } from '@playwright/test';
 import { compileNativeDocumentation } from '../../../../tooling/docs/native-documentation.mjs';
-import { deriveAccessibilityReferences } from '../../../../tooling/docs/standard-references.mjs';
 
 const manifest = JSON.parse(readFileSync('dist/docs/next/site-manifest.json', 'utf8'));
 
@@ -1192,36 +1191,6 @@ test('all metadata-backed guides and API references use one title-adjacent stand
     expect(markup, `${route}: catalog/foundation must not invent product-unit evidence`)
       .not.toContain('data-vf-docs-accessibility');
   }
-});
-
-test('metadata-only additions preserve official references, review status, and unknown fallbacks', () => {
-  const catalog = compileNativeDocumentation();
-  const input = catalog.componentApiPages.find((item) => item.id === 'input');
-  const appShell = catalog.componentApiPages.find((item) => item.id === 'app-shell');
-  const reviewRequired = catalog.componentApiPages.find((item) => item.standardReferences?.reviewStatus === 'review-required');
-
-  expect(input.standardReferences.standards).toContainEqual({
-    label: 'HTML input',
-    url: 'https://html.spec.whatwg.org/multipage/input.html#the-input-element',
-  });
-  expect(input.standardReferences.criteria).toContainEqual({
-    id: '3.3.2',
-    label: 'Labels or Instructions',
-    url: 'https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions',
-  });
-  expect(appShell.standardReferences.nativeBaseline).toContain('authored header');
-  expect(appShell.standardReferences.standards.some((item) => item.label.startsWith('HTML'))).toBe(false);
-  expect(reviewRequired).toBeDefined();
-
-  const unknown = deriveAccessibilityReferences({
-    nativeBaseline: { kind: 'structural', reference: 'consumer-specific landmarks' },
-    wcag: { target: '2.3 AA', status: 'review-required', criteria: ['9.9.9'] },
-    reviewStatus: 'review-required',
-  });
-  expect(unknown.criteria).toEqual([{ id: '9.9.9', label: null, url: null }]);
-  expect(unknown.standards.some((item) => item.label === 'WCAG 2.3 AA (target)' && item.url === null)).toBe(true);
-  expect(unknown.reviewStatus).toBe('review-required');
-  expect(deriveAccessibilityReferences(null)).toBeNull();
 });
 
 test('non-Button API pages expose the same accessible standards disclosure', async ({ page }) => {

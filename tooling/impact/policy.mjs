@@ -22,6 +22,7 @@ export const broadInfrastructure = new Set([
 export const broadWorkflowPaths = new Set([
   '.github/workflows/_targeted-validation.yml',
   '.github/workflows/_browser-validation.yml',
+  '.github/workflows/_broad-validation.yml',
   '.github/workflows/ci.yml',
   '.github/workflows/main.yml',
   '.github/workflows/scheduled.yml',
@@ -65,16 +66,3 @@ export const docsPackageDependencies = new Set(
     .map((dependency) => /^@vyrnforge\/([^/]+)$/.exec(dependency)?.[1])
     .filter(Boolean),
 );
-
-// Derive the private graphics docs consumer from the Nx docs project inputs.
-const graphicsDocsInputs = (docsProject.namedInputs?.default ?? [])
-  .filter((entry) => typeof entry === 'string' && entry.startsWith('{workspaceRoot}/packages/graphics/'))
-  .map((entry) => entry.slice('{workspaceRoot}/'.length));
-
-export function graphicsDocsInput(filePath) {
-  if (!filePath.startsWith('packages/graphics/')) return false;
-  if (!graphicsDocsInputs.length) return true;
-  return graphicsDocsInputs.some((input) => input.endsWith('/**/*')
-    ? filePath.startsWith(input.slice(0, -4))
-    : input.includes('*') || input === filePath);
-}

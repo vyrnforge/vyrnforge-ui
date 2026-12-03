@@ -21,12 +21,12 @@ describe('documentation browser evidence selection', () => {
     const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
     const listed = execFileSync(pnpm, ['exec', ...docsBrowserArgs(['chromium']), '--list'], {
       encoding: 'utf8',
-      env: { ...process.env, VF_DOCS_BROWSER_FILES: JSON.stringify(['apps/docs/test/browser/graphics-docs.spec.mjs']), CI: 'true' },
+      env: { ...process.env, VF_DOCS_BROWSER_FILES: JSON.stringify([spec]), CI: 'true' },
       timeout: 25_000,
     });
-    expect(listed).toMatch(/graphics-docs\.spec\.mjs:\d+/);
+    expect(listed).toMatch(/component-playground\.spec\.mjs:\d+/);
     expect(listed).toMatch(/Total: [1-9]\d* tests? in 1 file/);
-    expect(listed).not.toMatch(/(?:react-docs|native-docs|component-playground)\.spec\.mjs:\d+/);
+    expect(listed).not.toMatch(/(?:react-docs|native-docs|adaptive-workspace)\.spec\.mjs:\d+/);
   });
   it('keeps full-suite execution for broad plans or deleted specs', () => {
     expect(docsBrowserFilters(null)).toEqual([]);

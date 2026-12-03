@@ -62,7 +62,8 @@ if (conformanceConfig.compilerOptions?.noEmit !== true ||
   throw new Error('cross-port conformance must typecheck all component-owned public API type assertions');
 }
 
-const impact = createSemanticImpact(['nx.json', 'tooling/verify/package-artifacts.mjs']);
+const browserOwnership = impactProductView();
+const impact = createSemanticImpact(['nx.json', 'tooling/verify/package-artifacts.mjs'], { discovery: browserOwnership });
 if (impact.orchestration !== 'nx') throw new Error('Nx must remain the only task orchestrator');
 if (!impact.repositoryWide || !impact.semanticEvidence.includes('package-artifacts') || !impact.semanticEvidence.includes('browser')) {
   throw new Error('semantic impact classification must retain repository-wide package and browser evidence');
@@ -80,12 +81,12 @@ async function collectBrowserSpecs(directory, include = (target) => /\.spec\.mjs
 }
 
 const legacyAxePatterns = [
+  /['"]@axe-core\/playwright['"]/,
   /axeCore\.source/,
   /(?:globalThis|window)\.axe(?:\.|\b)/,
   /page\.addScriptTag\(\{\s*content:\s*axeCore/,
 ];
 const productBrowserSpecs = await collectBrowserSpecs('product');
-const browserOwnership = impactProductView();
 for (const file of productBrowserSpecs) {
   const relative = file.split(path.sep).join('/');
   const port = browserSpecPort(relative);
@@ -105,7 +106,7 @@ for (const file of [
   if (legacyAxePatterns.some((pattern) => pattern.test(source))) legacyAxeFiles.push(file.split(path.sep).join('/'));
 }
 if (legacyAxeFiles.length) {
-  throw new Error(`legacy raw axe injection remains in browser evidence:\n${legacyAxeFiles.map((file) => `- ${file}`).join('\n')}\nUse @axe-core/playwright through browser-owned test code instead.`);
+  throw new Error(`noncanonical direct axe usage remains in browser evidence:\n${legacyAxeFiles.map((file) => `- ${file}`).join('\n')}\nUse expectNoAxeViolations from tooling/testing/accessibility.mjs instead.`);
 }
 
 const discovery = assertProductPreparation();

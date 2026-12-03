@@ -21,7 +21,7 @@ test('drawer public ports preserve native modality, naming, dismissal and focus'
   expect(await modal.evaluate((el) => !!el.ownerDocument.getElementById(el.getAttribute('aria-describedby')))).toBe(
     true,
   );
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
   await expect(modal).not.toHaveAttribute('open', '');
   await expect(trigger).toBeFocused();

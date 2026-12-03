@@ -1,20 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
+import { expectNoPageInlineOverflow, attachViewportScreenshot } from '../../../../../../../tooling/testing/responsive-evidence.mjs';
 const port = process.env.VF_COMPONENT_PORT || 'react';
-
-async function expectNoPageInlineOverflow(page) {
-  const overflow = await page.evaluate(() => ({
-    clientWidth: document.documentElement.clientWidth,
-    scrollWidth: document.documentElement.scrollWidth,
-  }));
-  expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth + 1);
-}
-
-async function attachScreenshot(page, testInfo, name) {
-  const path = testInfo.outputPath(`${name}.png`);
-  await page.screenshot({ path, fullPage: true });
-  await testInfo.attach(name, { path, contentType: 'image/png' });
-}
 
 test('STD-23 keeps AI output draft-only, preserves edits through failure, and ignores stale generation', async ({ page }, testInfo) => {
   test.skip(port !== 'react', 'STD-23 representative consumer evidence is intentionally verified through the React public AppShell entrypoint.');
@@ -62,10 +49,10 @@ test('STD-23 keeps AI output draft-only, preserves edits through failure, and ig
   await expect(draft).toHaveValue(/No refund or account change has been performed/);
 
   await expectNoPageInlineOverflow(page);
-  await attachScreenshot(page, testInfo, 'ai-assisted-reply-wide');
+  await attachViewportScreenshot(page, testInfo, 'ai-assisted-reply-wide');
 
   
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('STD-23 cancellation does not allow a late generation to overwrite the current draft', async ({ page }) => {
@@ -113,8 +100,8 @@ test('STD-23 requires explicit review before send and preserves the draft throug
   await expect(draft).toHaveValue(reviewedDraft);
 
   await expectNoPageInlineOverflow(page);
-  await attachScreenshot(page, testInfo, 'ai-assisted-reply-reflow-320');
+  await attachViewportScreenshot(page, testInfo, 'ai-assisted-reply-reflow-320');
 
   
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });

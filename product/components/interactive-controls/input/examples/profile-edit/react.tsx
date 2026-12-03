@@ -3,7 +3,7 @@ import { Flow } from '@vyrnforge/react/layout';
 import { Link } from '@vyrnforge/react/link';
 import { Checkbox } from '@vyrnforge/react/checkbox';
 import { ToggleButton } from '@vyrnforge/react/toggle-button';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Button } from '@vyrnforge/react/button';
 import { Input } from '@vyrnforge/react/input';
@@ -99,7 +99,16 @@ export function Example() {
   const [pending, setPending] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const summaryRef = useRef<HTMLDivElement>(null);
+  const focusSummaryRequested = useRef(false);
   const t = copy[locale];
+
+  // Focus the committed summary once after an explicit submission failure.
+  // Editing a field may clear errors, but must not move focus back here.
+  useLayoutEffect(() => {
+    if (!focusSummaryRequested.current) return;
+    focusSummaryRequested.current = false;
+    summaryRef.current?.focus();
+  }, [errors]);
 
   function change<K extends keyof Profile>(key: K, value: Profile[K]) {
     setProfile((current) => ({ ...current, [key]: value }));
@@ -130,8 +139,8 @@ export function Example() {
     const form = event.currentTarget;
     const next = validate(form);
     if (Object.keys(next).length) {
+      focusSummaryRequested.current = true;
       setErrors(next);
-      requestAnimationFrame(() => summaryRef.current?.focus());
       return;
     }
 
@@ -139,9 +148,9 @@ export function Example() {
     setStatus('');
     await new Promise((resolve) => setTimeout(resolve, 250));
     if (profile.email.toLowerCase() === 'taken@example.com') {
+      focusSummaryRequested.current = true;
       setErrors({ email: t.emailTaken });
       setPending(false);
-      requestAnimationFrame(() => summaryRef.current?.focus());
       return;
     }
     setPending(false);

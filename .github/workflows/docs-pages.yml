@@ -66,6 +66,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Reruns keep earlier artifacts under the same workflow run ID.
+    # Upload and deploy must select only this attempt's artifact.
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -94,12 +98,22 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - name: Upload Pages artifact from validated docs
+        id: upload
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: dist/docs
+      - name: Wait for exact Pages artifact readiness
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPLOADED_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: node tooling/ci/pages-promotion.mjs wait-for-upload
       - name: Deploy validated documentation
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
       - name: Record deployed source revision
         env:
           SOURCE_RUN: ${{ steps.fresh.outputs.run_id }}

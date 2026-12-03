@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 const trackCount = value => value.trim().split(/\s+/).filter(Boolean).length;
@@ -44,13 +44,10 @@ test('Flow and AutoGrid preserve native composition across application surfaces'
   for (const old of ['stack', 'inline', 'cluster', 'container', 'control-group', 'grid', 'aspect-ratio', 'field', 'fieldset', 'radio-group']) {
     await expect(page.locator(`[data-vf-${old}]`)).toHaveCount(0);
   }
-  if (port === 'elements') {
-    for (const tag of ['vf-stack', 'vf-inline', 'vf-cluster', 'vf-auto-grid', 'vf-container', 'vf-control-group']) {
-      await expect(page.locator(tag)).toHaveCount(0);
-    }
+  for (const tag of ['vf-stack', 'vf-inline', 'vf-cluster', 'vf-auto-grid', 'vf-container', 'vf-control-group']) {
+    await expect(page.locator(tag)).toHaveCount(0);
   }
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
+  await expectNoAxeViolations(page);
   await page.screenshot({ path: testInfo.outputPath(`layout-flow-${port}.png`), fullPage: true });
 });
 
@@ -294,8 +291,7 @@ test('default-first React form retains accessible relationships across actual-si
   await nestedInput.focus();
   // Run axe against normal rendered colors: Chromium forced-colors emulation paints
   // system colors that axe's computed-style contrast calculation does not observe.
-  const audit = await new AxeBuilder({ page }).analyze();
-  expect(audit.violations).toEqual([]);
+  await expectNoAxeViolations(page);
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(nestedInput).toBeFocused();
   expect(await nestedInput.evaluate(node => getComputedStyle(node).outlineStyle)).not.toBe('none');

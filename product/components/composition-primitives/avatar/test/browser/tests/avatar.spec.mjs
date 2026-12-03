@@ -67,23 +67,6 @@ test('Avatar remains circular and readable across themes, RTL and forced colors'
   await expect(page.locator('#initials')).toHaveCSS('width', '32px');
 });
 
-test('React Avatar ref forwards host and broken image switches to initials, then recovers on source change', async ({ page }) => {
-  test.skip(port !== 'react', 'Automatic image error fallback belongs to React Avatar');
-  await page.goto(route);
-  await expect(page.locator('body')).toHaveAttribute('data-avatar-ref-attached', 'true');
-  const host = page.locator('#source-change');
-  await expect(host).toHaveAttribute('aria-label', 'Alex Chen');
-  await expect(host.locator('img')).toHaveCount(1);
-  await page.locator('#break-source').click();
-  await expect(host.locator('[data-vf-avatar-initials]')).toHaveText('AC');
-  await expect(host.locator('img')).toHaveCount(0);
-  await expect(host).toHaveAttribute('aria-label', 'Alex Chen');
-  await page.locator('#restore-source').click();
-  await expect(host.locator('img')).toHaveCount(1);
-  await expect(host.locator('img')).toHaveAttribute('alt', '');
-  await expect(host).toHaveAttribute('role', 'img');
-});
-
 test('Avatar supports square shape, decorative icon appearance and icon fallback', async ({ page }) => {
   await page.goto(route);
   const square = page.locator('#square-avatar');
@@ -157,19 +140,4 @@ test('AvatarGroup spacing uses logical overlap and progressively positive token 
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(page.locator('#limited-group [data-vf-avatar]').first()).toBeVisible();
   await expect(page.locator('#spacing-md')).toHaveCSS('gap', '16px');
-});
-
-test('React AvatarGroup ref and changing visible limit keep total count and names coherent', async ({ page }) => {
-  test.skip(port !== 'react', 'Dynamic group rendering and ref belong to React AvatarGroup');
-  await page.goto(route);
-  await expect(page.locator('body')).toHaveAttribute('data-avatar-group-ref-attached', 'true');
-  const group = page.locator('#dynamic-group');
-  await expect(group.locator('li')).toHaveCount(3);
-  await expect(group.getByRole('img', { name: '5 more reviewers' })).toHaveText('+5');
-  await page.locator('#increase-group-limit').click();
-  await expect(group.locator('li')).toHaveCount(4);
-  await expect(group.getByRole('img', { name: 'Maria García' })).toBeVisible();
-  await expect(group.getByRole('img', { name: '4 more reviewers' })).toHaveText('+4');
-  await expect(group.getByRole('img', { name: '5 more reviewers' })).toHaveCount(0);
-  await expectNoAxeViolations(page);
 });

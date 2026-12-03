@@ -8,7 +8,7 @@ test('tag group exposes native list and individually named removal actions', asy
   await expect(page.getByRole('list', { name: 'Selected tags' })).toBeVisible();
   await expect(page.getByRole('listitem')).toHaveCount(3);
   await expect(page.getByRole('button', { name: 'Remove Design' })).toHaveAttribute('type', 'button');
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('runtime removal follows committed DOM changes and preserves adjacent or external focus', async ({ page }) => {

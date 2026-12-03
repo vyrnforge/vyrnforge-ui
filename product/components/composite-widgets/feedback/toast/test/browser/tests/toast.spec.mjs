@@ -25,7 +25,7 @@ test('uses polite real output with authored English and localized naming', async
   if (port !== 'web') await expect(page.locator('#sibling-b-close')).toHaveAccessibleName('Close notification');
   await expect(page.locator('body')).not.toContainText('Dismiss notification');
 
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('public Toast CSS preserves surface, token rhythm, elevation, close focus and forced-colors boundaries', async ({

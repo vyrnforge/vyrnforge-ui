@@ -108,7 +108,7 @@ test('toolbar updates the roving stop when availability changes', async ({ page 
 
 test('toolbar has no automated accessibility violations', async ({ page }) => {
   await openFixture(page);
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('toolbar does not consume canceled navigation or keys from unowned controls', async ({ page }) => {

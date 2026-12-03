@@ -119,7 +119,7 @@ test('F-01 real AppShell mount releases optional navigation track and restores i
     }
     if (width === 640 || width === 320) await capture(page, info, 'rail-hidden-' + width);
   }
-  expect((await expectNoAxeViolations(page)).violations).toEqual([]);
+  await expectNoAxeViolations(page);
 });
 
 test('F-01 preserves explicit cap, constrained container, custom tokens and RTL', async ({ page }, info) => {

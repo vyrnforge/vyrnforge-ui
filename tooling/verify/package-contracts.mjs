@@ -4,20 +4,13 @@ import {
   allowedInternalDependencies,
   frameworkPortNames,
   publicPackageNames,
-} from './public-package-model.mjs';
+} from '../package-model.mjs';
+import { flattenExportTargets } from './package-export-targets.mjs';
 
 const root = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
 const productGraph = assertProductGraph();
 const packageManifests = new Map(productGraph.packages.map((pkg) => [pkg.id, pkg.manifest]));
 const publishMarkers = ['changeset publish', 'npm publish', 'pnpm publish'];
-
-function flattenExportTargets(value, targets = []) {
-  if (typeof value === 'string') targets.push(value);
-  else if (value && typeof value === 'object') {
-    for (const nested of Object.values(value)) flattenExportTargets(nested, targets);
-  }
-  return targets;
-}
 
 function assertPrivateRebuildManifest(manifest, label) {
   if (manifest.private !== true) throw new Error(`${label} must remain private during the rebuild`);

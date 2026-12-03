@@ -29,7 +29,7 @@ shared styles, relevant test infrastructure, and unknown/global paths select
 `componentsRequired`; `apps/docs/**`, `documentation/**`,
 `tooling/docs/**`, and owner-local component `docs/**` or `examples/**`
 do not select component unit/lint/browser evidence by themselves. Pages
-validation still runs docs lint/test/build and its own browser evidence;
+validation runs docs lint/test/build in one Nx task graph and its own browser evidence;
 builds of its real package dependencies remain allowed prerequisites.
 
 Common repository structure and workflow checks remain on every PR/Main change. Targeted changes run one selected tooling evidence scope; repository-wide changes execute the complete non-Pages Nx target graph (including the full repository-tooling project) instead of an affected-only command. Composite-widget formatting follows its owner, including owner-local documentation changes; ESLint is executed through the existing Nx targets. Component and documentation evidence can both
@@ -43,7 +43,11 @@ Targeted CI serializes component-aware browser scopes for the selected port lane
 
 When `VF_COMPONENTS` is unset, browser execution remains broad. Scheduled/release validation intentionally uses that behavior.
 
-The two repository-private native-control browser registration modules (spec registration and fixture preparation) are eligible for the same lint-plus-browser path as isolated browser specs. Their direct source references must resolve to discovered component browser owners and the expected registration boundary. Missing, unexpected or failed discovery retains broad validation. This is a bounded static registration convention, not a general import graph: SSR, shared contracts, adapters and unknown support paths remain conservative. Mixed runtime or configuration changes retain their independent validation.
+The two repository-private native-control browser registration modules (spec registration and fixture preparation) are eligible for the same lint-plus-browser path as isolated browser specs. Their direct source references must resolve to discovered component browser owners and the expected registration boundary. Missing, unexpected or failed discovery retains broad validation. This is a bounded static registration convention, not a general import graph: shared contracts, adapters and unknown support paths remain conservative unless a separately proven evidence-only selection applies. Mixed runtime or configuration changes retain their independent validation.
+
+## Isolated owner-local SSR contracts
+
+Existing `test/ssr/<owner>-ssr-contract.mjs` modules qualify for explicit package selection only if all direct literal references match the graph-declared SSR witness files. A change set may also include existing graph-declared SSR test files. Missing, deleted, mixed, indirect or unexpected references retain conservative selection. The CI executor runs the selected package projects plus product conformance with Nx task-cache reuse disabled. This is not a generic import-graph analysis, and local affected execution does not claim the same specialized guarantee. Broad recovery, scheduled and release modes remain broad.
 
 ## Package scopes
 
@@ -69,10 +73,6 @@ Main resolves the nearest strict first-parent ancestor with successful completed
 
 Isolated documentation test edits do not change deployable output. Source-only test edits select docs lint/unit/build but omit browser execution; browser-spec edits select only the changed specs, discovered by the docs Playwright test directory. Deleted specs fall back to the full remaining suite, and mixed, runtime, shared-helper, configuration, unknown, and broad changes retain full docs browser evidence. Test-only plans do not create a Pages promotion artifact. The plan and validation summary report the selection. No product behavior or human acceptance gate is removed.
 
-### Private Graphics candidate evidence
-
-The Graphics candidate is not a public framework port. PR/Main selection invokes its existing workflow through the shared targeted gate: packed candidate verification owns build/unit/type/consumer/Chromium evidence, Firefox and WebKit run only for selected candidate changes, and private docs preview is independent. Declared Graphics docs inputs select the normal docs consumer; unrelated docs tests do not select Graphics jobs. Shared docs runtime and declared docs package dependencies conservatively select the private preview. Broad PR/Main recovery includes Graphics; scheduled/public release tiers preserve the separate private-candidate boundary. No private preview artifact is promoted or published.
-
 ### Shared dependency setup and ordered Pages promotion
 
 Validation workflows use one local composite action to restore the exact OS/architecture/Node/lockfile-keyed pnpm download store, then perform an isolated frozen, script-disabled install. No node_modules or Nx cache is transferred. Cache misses remain valid and package integrity remains checked by pnpm. This reduces repeated downloads, not the requirement for isolated installation.
@@ -89,7 +89,6 @@ Main supports an explicitly broad manual run on main only. The cumulative baseli
 
 Isolated known owner `test/browser/tests/**/*.spec.mjs` edits retain affected Nx lint (the product lint checks browser source), repository structure/contracts, scoped fixture preparation and real-browser evidence. Product Vitest discovers support/capability unit tests and conformance TypeScript includes only public API type fixtures, neither consumes these Playwright spec files. Do not rerun generic conformance unit/typecheck and all-port build prerequisites solely for those browser specs. Mixed changes, fixture/helper edits, contract/runtime inputs, unknown ownership, package/owned-unit impact and explicit broad safety nets retain existing generic tasks. The gate still requires both the selected lint and browser jobs; a missing selector defaults to generic execution.
 
-Private Graphics preview is a documentation consumer, not a separate documentation executor. Preview selection requires the shared Pages build and graphics spec (union with existing docs scope), typed example and generated-consumer checks, and retained visual review artifacts. Preview-only workflow changes do not authorize Pages promotion. Private candidate packed and Firefox/WebKit checks remain independent; scheduled/release policy is unchanged.
 
 Browser-only shared CSS evidence helpers use the same bounded reference discovery as native-control registrations. A qualified spec contributes only its supported port; a fixture or unqualified spec contributes all supported ports. Mixed/unknown/unresolved references broaden conservatively.
 
@@ -102,3 +101,7 @@ Local `check` and targeted CI consume the same `verify:contracts` command. Packa
 ### Tooling evidence selection
 
 PR/Main targeted assurance runs repository tooling tests exactly once in the repository-contract lane. The impact sentinel is retained; independent docs, release, retention and promotion regressions are selected there. Existing isolated tooling test files select their own evidence without triggering product or deployment jobs. Tooling source/helper changes use the full tooling project conservatively; deleted evidence and unknown changes retain broad assurance. Targeted generic Nx component tasks exclude repository tooling because the contract lane owns it. Broad Nx executes the complete tooling project once.
+
+Scheduled and release callers delegate to one `_broad-validation.yml` executor. The mode controls the explicit broad tier and release-specific checks, not product selection. Changes to that shared executor are known repository-wide infrastructure impact. Local full assurance retains its existing explicit command.
+
+Impact classification tests use the existing injected discovery view to share one read-only repository snapshot per suite; a real default-path classification and synthetic independent fixtures remain. Test selection and validation summaries use `toolingTestFiles` as the executable evidence source. The obsolete retention/reporting boolean selectors are removed because they no longer correspond to independent CI jobs and can disagree with actual broad tooling selection.
