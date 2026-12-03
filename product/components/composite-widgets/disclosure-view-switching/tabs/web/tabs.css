@@ -99,6 +99,7 @@
     min-inline-size: 0;
     max-inline-size: 100%;
     overflow-x: auto;
+    box-sizing: border-box;
     /* Keep the existing 3px outline and 2px offset inside the scrollport. */
     padding: 5px;
     scroll-padding-inline: 5px;

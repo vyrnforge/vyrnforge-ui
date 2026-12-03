@@ -194,8 +194,7 @@ test('controlled automatic Tabs preserves committed selection and unique relatio
   await expectNoAxeViolations(page, { include: `#${port}-controlled-tabs` });
 });
 
-
-test('optional Tabs presentation preserves scroll access, explicit sizes, selection and forced colors', async ({ page }) => {
+test('optional Tabs scroll, size, selection and forced colors', async ({ page }) => {
   test.skip(port !== 'web', 'Shared CSS presentation evidence.');
   await page.goto('/components/tabs/web.html');
   const root = page.locator('#web-tabs');
