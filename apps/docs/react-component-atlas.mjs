@@ -41,6 +41,28 @@ function unionBoxes(boxes) {
   return { x, y, width:round(right-x), height:round(bottom-y) };
 }
 
+function layoutSeparations(target,computed,origin) {
+  if (!['flex','inline-flex'].includes(computed.display)) return [];
+  const horizontal = computed.flexDirection.startsWith('row') === computed.writingMode.startsWith('horizontal');
+  const axisGap = px(computed[computed.flexDirection.startsWith('row')?'columnGap':'rowGap']);
+  if (!axisGap) return [];
+  const boxes = [...target.children].filter(node=>{
+    const style=getComputedStyle(node);
+    return !['absolute','fixed'].includes(style.position) && style.visibility!=='hidden' && node.getClientRects().length;
+  }).map(node=>relativeBox(node.getBoundingClientRect(),origin)).filter(box=>box.width>0&&box.height>0);
+  const result=[];
+  for(let index=1;index<boxes.length;index++){
+    const a=boxes[index-1],b=boxes[index];
+    const [first,second]=horizontal?(a.x<=b.x?[a,b]:[b,a]):(a.y<=b.y?[a,b]:[b,a]);
+    const crossStart=horizontal?Math.max(a.y,b.y):Math.max(a.x,b.x);
+    const crossEnd=horizontal?Math.min(a.y+a.height,b.y+b.height):Math.min(a.x+a.width,b.x+b.width);
+    const distance=horizontal?second.x-first.x-first.width:second.y-first.y-first.height;
+    // Wrapped or overlapping children do not define a measurable same-line separation.
+    if(distance>0 && crossEnd>crossStart)result.push(horizontal?{x:first.x+first.width,y:crossStart,width:distance,height:crossEnd-crossStart,distance}:{x:crossStart,y:first.y+first.height,width:crossEnd-crossStart,height:distance,distance});
+  }
+  return result;
+}
+
 function readSnapshot(target, model, stage, owner) {
   const computed = window.getComputedStyle(target);
   const rect = target.getBoundingClientRect();
@@ -81,7 +103,7 @@ function readSnapshot(target, model, stage, owner) {
   return {
     width: round(rect.width/scale), height: round(rect.height/scale), scale, available, root, stage:{width:stage.clientWidth,height:stage.clientHeight},
     specimen: wrapperRect ? {width:round(wrapperRect.width/ownerScale),height:round(wrapperRect.height/ownerScale)} : null,
-    topLayer, padding,border,margin,icon,labels,label,gap,properties,
+    topLayer, padding,border,margin,icon,labels,label,gap,layoutGaps:gap?[]:layoutSeparations(target,computed,origin),properties,
     tokens: Object.fromEntries(tokenNames.map(token => [token, computed.getPropertyValue(token).trim()])),
     states: [stateTarget.matches(':hover') && 'hover', stateTarget.matches(':active') && 'active',
       stateTarget.matches(':focus-visible') && 'focus-visible',
@@ -134,7 +156,7 @@ function useSpecimen(model, previewRegion, stageRef, environment, selectedPart) 
       targets = next;
       const rootSnapshot = owner ? readSnapshot(owner,model,stage,owner) : null;
       const measured = selected?.node && owner ? (selected.node === owner ? rootSnapshot : readSnapshot(selected.node,model,stage,owner)) : null;
-      const result = rootSnapshot ? {rootSnapshot,measured,parts:parts.map(({key,label,node})=>({key,label,available:Boolean(node)}))} : null;
+      const result = rootSnapshot ? {rootSnapshot,measured,selectedPart,parts:parts.map(({key,label,node})=>({key,label,available:Boolean(node)}))} : null;
       setSnapshot(old => JSON.stringify(old) === JSON.stringify(result) ? old : result);
     }
     function schedule() {
@@ -187,7 +209,7 @@ function MeasurementOverlay({ snapshot, layers, focusRule }) {
   const text=(key,tx,ty,value,anchor='middle')=>h('text',{key,x:tx,y:ty,textAnchor:anchor,className:'vf-docs-atlas-measure-label'},value);
   const line=(key,d)=>h('path',{key,d,className:'vf-docs-atlas-measure-line'});
   const showLabels = stage.width >= 340 && x>=55 && right<=stage.width-55;
-  const focusWidth = scale * (snapshot.states.includes('focus-visible') ? px(v['outline-width']) : px(focusRule?.declarations.outline));
+  const focusWidth = scale * (snapshot.states.includes('focus-visible') && v['outline-style']!=='none' ? px(v['outline-width']) : px(focusRule?.declarations.outline));
   const focusOffset = scale * (snapshot.states.includes('focus-visible') ? px(v['outline-offset']) : px(focusRule?.declarations['outline-offset']));
   const focusDistance = focusWidth/2+focusOffset;
   const radius = Math.min(w/2,height/2,px(v['border-top-left-radius'])*scale);
@@ -214,6 +236,7 @@ function MeasurementOverlay({ snapshot, layers, focusRule }) {
       showVertical ? line('gl','M'+(gap.x+gap.width/2)+' '+gap.y+' V'+(y-46)+' H'+(x+w/2)) : null,
       showVertical ? text('gt',x+w/2,y-51,'Gap '+round(gap.width/scale)+'px') : null,
     ] : null,
+    layers.gap ? snapshot.layoutGaps.map((rect,index)=>box('layout-gap-'+index,rect,'gap',round(rect.distance/scale))) : null,
     layers.border ? [
       box('border-top',{x,y,width:w,height:b.top},'border',snapshot.border.top),
       box('border-bottom',{x,y:bottom-b.bottom,width:w,height:b.bottom},'border',snapshot.border.bottom),
@@ -244,6 +267,7 @@ function MeasurementSummary({ snapshot, model }) {
     ['Padding left / right',p?p.left+' / '+p.right+' px':'—'],
     ['Margin top / right / bottom / left',snapshot?Object.values(snapshot.margin).join(' / ')+' px':'—'],
     ['CSS content gap',snapshot?.properties['column-gap']||'—'],
+    ['Observed adjacent-child separation',snapshot?.layoutGaps.length?snapshot.layoutGaps.map(rect=>round(rect.distance/snapshot.scale)+' px').join(' / '):'Not measurable'],
     ['Measured icon / label gap',snapshot?.gap?round(snapshot.gap.width/snapshot.scale)+' px':'Not measurable in this configuration'],
     ['Border top / right / bottom / left',b?[b.top,b.right,b.bottom,b.left].join(' / ')+' px':'—'],
     ['Icon bounds',snapshot?dimensions(snapshot.icon,snapshot.scale):'—'],
@@ -259,8 +283,8 @@ function StyleGroup({ group, snapshot, focusRule }) {
     group.group === 'Interaction' && focusRule ? h('dl', { className:'vf-docs-atlas-table' },
       ...[['Color', focusRule.declarations.outline.match(/var\((--vf-[^)]+)\)/)?.[1] ?? focusRule.declarations.outline], ['Outline', focusRule.declarations.outline.replace(/\s*var\([^)]+\)/,'')], ['Offset', focusRule.declarations['outline-offset']], ['Trigger', ':focus-visible']].map(([label,value]) => h('div',{key:label},h('dt',null,label),h('dd',null,h(Code,{style:wrapStyle},value))))) : null,
     group.group === 'Interaction' && focusRule ? h(Text, {variant:'body-sm',tone:'secondary'}, 'Enable the Focus boundary overlay to illustrate the declared focus rule. Actual keyboard focus and computed values are inspected separately.') : null,
-    h(group.group === 'Interaction' ? 'details' : 'div', {className:'vf-docs-atlas-disclosure'},
-      group.group === 'Interaction' ? h('summary',null,'Observed CSS values') : null,
+    h(group.group === 'Interaction' && focusRule ? 'details' : 'div', {className:'vf-docs-atlas-disclosure'},
+      group.group === 'Interaction' && focusRule ? h('summary',null,'Observed CSS values') : null,
       h('dl', { className:'vf-docs-atlas-table', 'aria-label':'Observed CSS values' },
       ...group.properties.map(entry => h('div', { key:entry.property },
         h('dt',null,h(Text,{as:'span',variant:'body-sm',tone:'secondary'},entry.label)),
@@ -277,7 +301,7 @@ export function ComponentAtlas({ model, title, previewRegion, environment, relat
   const stageRef=useRef(null);
   const [selectedPart,setSelectedPart]=useState('root');
   const inspection = useSpecimen(model, previewRegion, stageRef, environment, selectedPart);
-  const snapshot = inspection?.measured;
+  const snapshot = inspection?.selectedPart===selectedPart ? inspection.measured : null;
   const rootSnapshot = inspection?.rootSnapshot;
   const focusRule = selectedPart==='root' ? model.focusRule : null;
   const [active,setActive] = useState('Geometry');
@@ -321,7 +345,7 @@ export function ComponentAtlas({ model, title, previewRegion, environment, relat
     h('div',{className:'vf-docs-atlas-canvas',ref:stageRef,style:{'--vf-docs-atlas-canvas-bg':rootSnapshot?.canvasBackground||undefined,'--vf-docs-atlas-canvas-fg':rootSnapshot?.canvasForeground||undefined,...zoomStyle},'data-vf-docs-atlas-expanded':expanded?'':undefined},
       children,h(MeasurementOverlay,{snapshot,layers,focusRule})),
     h(Flow,{direction:'inline',wrap:'wrap',gap:'sm',role:'group','aria-label':'Measurement overlays'},
-      ...overlayOptions.filter(([key])=>model.content==='inline'||!['gap','content'].includes(key)).map(([key,label])=>h('label',{key,className:'vf-docs-atlas-layer-toggle','data-vf-docs-atlas-toggle':key},
+      ...overlayOptions.filter(([key])=>model.content==='inline'||key!=='content').map(([key,label])=>h('label',{key,className:'vf-docs-atlas-layer-toggle','data-vf-docs-atlas-toggle':key},
         h(Checkbox,{checked:layers[key],disabled:!ready,onChange:event=>{ const checked=event.currentTarget.checked; setLayers(old=>({...old,[key]:checked})); }}),
         h('span',null,label)))),
     h(Text,{variant:'body-sm',tone:'secondary'},snapshot?.topLayer ? 'Native top-layer surface: live values below; canvas annotations are not drawn over the popup.' : !snapshot && rootSnapshot ? 'Selected part is not currently visible. Open or reveal it in the live preview.' : 'Live React specimen · values report original CSS pixels.'),

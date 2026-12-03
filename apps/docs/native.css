@@ -2151,3 +2151,10 @@
   .vf-docs-atlas-canvas [data-vf-docs-atlas-reservation] { max-inline-size:none; }
   .vf-docs-atlas-canvas .vf-docs-playground-canvas { align-items:safe center; }
 }
+
+/* Use the actual preview box as the scroll container; do not allow a full-width
+   field or repeated-part selector to enlarge the docs page. */
+@layer vfdocs {
+  .vf-docs-atlas > * { min-inline-size:0; max-inline-size:100%; }
+  .vf-docs-atlas [aria-label="Atlas inspected part"] { max-inline-size:100%; }
+}

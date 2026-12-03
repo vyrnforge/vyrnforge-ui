@@ -483,7 +483,7 @@ function linksFor(route) {
   const native = channel + '/native-web/';
   return {
     channel,
-    atlasRelations: Object.fromEntries([...reactModel.componentCatalog,...reactModel.patternCatalog].filter(unit=>unit.showcaseAvailable && unit.showcaseRoute).map(unit=>[(unit.guideOnly && reactModel.patternCatalog.includes(unit)?'pattern:':'component:')+unit.id,relative(dir,react+unit.showcaseRoute,true)])),
+    atlasRelations: Object.fromEntries([['component',reactModel.componentCatalog],['pattern',reactModel.patternCatalog]].flatMap(([kind,units])=>units.filter(unit=>unit.showcaseAvailable && unit.showcaseRoute).map(unit=>[kind+':'+unit.id,relative(dir,react+unit.showcaseRoute,true)]))),
     home: relative(dir, react, true),
     tokens: relative(dir, react + 'foundations/tokens/', true),
     themes: relative(dir, react + 'foundations/themes/', true),

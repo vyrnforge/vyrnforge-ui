@@ -1267,6 +1267,7 @@ test('Button Atlas magnifies the real specimen and geometry without changing ori
 
 
 test('shared Atlas resolves native input, Switch parts, repeated Tabs and native popup from metadata', async ({page,request},testInfo) => {
+  test.setTimeout(90_000);
   await page.setViewportSize({width:1440,height:1000});
   for (const id of ['input','switch','tabs','combobox']) {
     await page.goto('/next/react/components/'+id+'/');
@@ -1298,6 +1299,8 @@ test('shared Atlas resolves native input, Switch parts, repeated Tabs and native
     if(id==='tabs') {
       const select=atlas.getByRole('combobox',{name:'Atlas inspected part'});
       await expect(select.locator('option[value^="tab:"]')).toHaveCount(3);
+      await select.selectOption('list:0');
+      await expect(atlas.locator('[data-vf-docs-atlas-measure^="layout-gap-"]')).toHaveCount(2);
       await select.selectOption('tab:1');
       await preview.getByRole('tab',{name:'Billing'}).click();
       await expect(preview.getByRole('tab',{name:'Billing'})).toHaveAttribute('aria-selected','true');
@@ -1311,7 +1314,9 @@ test('shared Atlas resolves native input, Switch parts, repeated Tabs and native
       await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
       await expect(atlas.getByText(/Native top-layer surface:/)).toBeVisible();
       await expect(atlas.locator('.vf-docs-atlas-overlay')).toHaveCount(0);
+      await atlas.screenshot({path:testInfo.outputPath('combobox-shared-atlas-open.png'),animations:'disabled'});
       await preview.getByRole('combobox',{name:'Country'}).press('Escape');
+      await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText('Selected part not visible');
     }
     const response=await request.get('/next/react/components/'+id+'/atlas.json');
     expect(response.ok()).toBe(true);
