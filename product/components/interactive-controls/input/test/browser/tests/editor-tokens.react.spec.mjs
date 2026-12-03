@@ -53,6 +53,19 @@ test('native editors and buttons compose at shared comfortable and compact sizes
       const button = row.getByRole('button', { name: 'Apply' });
       if (size === 'auto') expect((await button.boundingBox()).height).toBeCloseTo(height, 0);
     }
+    const popups = root.locator('[data-vf-select-content]');
+    await expect(popups).toHaveCount(4);
+    for (const popup of await popups.all()) {
+      await expect(popup).toBeHidden();
+      await expect(popup).toHaveCSS('display', 'none');
+    }
+    const trigger = root.locator('[data-geometry-size="md"] [data-vf-select-trigger]');
+    const popup = root.locator('[data-geometry-size="md"] [data-vf-select-content]');
+    await trigger.click();
+    await expect(popup).toBeVisible();
+    await expect(popup).toHaveCSS('display', 'grid');
+    await page.keyboard.press('Escape');
+    await expect(popup).toBeHidden();
     await root.screenshot({ path: testInfo.outputPath('control-geometry-' + density + '.png'), animations: 'disabled' });
     const native = root.locator('[data-geometry-size="sm"] [data-vf-native-select]');
     await native.focus();

@@ -7,12 +7,21 @@
     [data-vf-combobox-content],
     [data-vf-multi-select-content]
   ) {
-    display: grid;
     gap: var(--vf-space-xs);
     padding: var(--vf-space-xs);
     border: 1px solid var(--vf-color-border);
     border-radius: var(--vf-control-radius);
     background: var(--vf-color-surface);
+  }
+
+  /* A shared import must never override the native closed-popover state. */
+  :where(
+    [data-vf-listbox-root],
+    [data-vf-select-content],
+    [data-vf-combobox-content],
+    [data-vf-multi-select-content]
+  ):where(:not([hidden])):where(:not([popover]), :popover-open) {
+    display: grid;
   }
 
   :where(

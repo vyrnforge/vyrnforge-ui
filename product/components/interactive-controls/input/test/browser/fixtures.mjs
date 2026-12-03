@@ -86,7 +86,7 @@ const fields = () => [
   h(FileInput, { key:'file', ...props('file') }),
   h(Input, { key:'instance', ...props('instance'), style:tokenStyle({ input:{ valueFont:'400 20px/1.5 monospace' } }) })
 ];
-const geometry = (density) => h('section', { 'data-vf-density': density, 'data-geometry': density, style: { display: 'grid', gap: '8px' } },
+const geometry = (density) => h('section', { 'data-vf-density': density, 'data-geometry': density, style: { display: 'grid', gap: '8px', padding: '8px', background: 'var(--vf-color-surface)', color: 'var(--vf-color-text)' } },
   ...[undefined, 'sm', 'md', 'lg'].map(size => h('div', { key: size || 'auto', 'data-geometry-size': size || 'auto', style: { display: 'flex', alignItems: 'flex-end', flexWrap: 'wrap', gap: '8px' } },
     h(Input, { fieldSize: size, 'aria-label': 'Page', defaultValue: '50', style: { inlineSize: '5rem' } }),
     h(NativeSelect, { fieldSize: size, 'aria-label': 'Items per page' }, h('option', null, '100')),
