@@ -327,6 +327,7 @@
       border-color: ButtonText;
       color: ButtonText;
       forced-color-adjust: auto;
+      transition: none;
     }
 
     :where([data-vf-button][data-vf-fab]) { box-shadow: none; }

@@ -181,7 +181,15 @@ test('Web structured regions preserve closed visibility, scrollable body and rea
   const footer = dialog.locator('[data-vf-dialog-footer]');
   await expect(dialog).toBeVisible();
   await expect(footer).toBeVisible();
-  await expect(footer).toHaveCSS('justify-content', 'flex-end');
+  // Equivalent computed serialization differs across browser versions.
+  await expect(footer).toHaveCSS('justify-content', /^(flex|flow)-end$/);
+  const endAlignment = await footer.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const child = element.firstElementChild.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return Math.abs(child.left - rect.left - parseFloat(style.paddingLeft) - parseFloat(style.borderLeftWidth)) < 1;
+  });
+  expect(endAlignment).toBe(true);
   expect(await body.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
   const bounds = await dialog.boundingBox();
   expect(bounds.x).toBeGreaterThanOrEqual(0);

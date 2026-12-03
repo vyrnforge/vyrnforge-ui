@@ -465,8 +465,7 @@ export class VfMultiSelectFormControlComponent {
     <div vfTagGroupRoot [attr.aria-label]="label()">
       @for (item of selected(); track item.value) {
         <div vfTagGroupItem>
-          <span>{{ item.label }}</span
-          ><button
+          <span>{{ item.label }}</span><button
             vfTagGroupRemove
             [label]="item.removeLabel"
             [disabled]="root.disabled()"
