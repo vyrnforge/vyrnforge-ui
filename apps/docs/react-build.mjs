@@ -297,7 +297,7 @@ const navigationUnits = await Promise.all(navigationIds.map(async id => {
   const examples = id === 'app-shell' ? await Promise.all(unit.examples.filter(example =>
     ['app-shell/basic', 'app-shell/adaptive-workspace'].includes(example.id)).map(async example =>
       example.id === 'app-shell/adaptive-workspace' ? { ...example,
-        source: (await readFile(path.join(root, path.dirname(example.sourcePath), 'workspace.tsx'), 'utf8')) + "\n// Save the companion CSS as example.css and import it in your application.\n",
+        source: (await readFile(path.join(root, path.dirname(example.sourcePath), 'workspace.tsx'), 'utf8')) + "\n// In your browser entrypoint import '@vyrnforge/web/styles.css' and the companion example.css.\n",
         styleSource: await readFile(path.join(root, path.dirname(example.sourcePath), 'example.css'), 'utf8') } : example)) : unit.examples;
   if (id === 'app-shell' && examples.length !== 2) throw new Error('Missing basic or adaptive AppShell example');
   const paginationSource = id === 'pagination' ? await readFile(path.join(root, path.dirname(examples[0].sourcePath), 'pagination-demo.tsx'), 'utf8') : undefined;
@@ -435,7 +435,7 @@ const shellStyles = documentationShellStyleSpecifiers.map((specifier) =>
 // Playground CSS belongs to React guide pages only. Bundle relative public CSS imports
 // so an iframe or Native Web inline theme clone never resolves them against a document URL.
 const playgroundViews = new Set(['guide', 'selection-checkbox', 'selection-radio', 'selection-switch', 'selection-slider', 'selection-rating', 'avatar', 'badge', 'chip', 'toggle', 'divider', 'list', 'loading', 'backdrop', ...fieldIds, ...feedbackIds, ...navigationIds]);
-const playgroundStyles = ['checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'tabs', 'menu', 'menubar', 'context-menu', 'pagination', 'popover', ...fieldIds, ...feedbackIds];
+const playgroundStyles = ['checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'disclosure', 'tabs', 'menu', 'menubar', 'context-menu', 'pagination', 'popover', ...fieldIds, ...feedbackIds];
 const playgroundStyleAsset = '/assets/react-playground.css';
 // The Color studio alone needs these public controls; other docs pages do not
 // pay for unrelated component styles or invent docs-specific component skins.

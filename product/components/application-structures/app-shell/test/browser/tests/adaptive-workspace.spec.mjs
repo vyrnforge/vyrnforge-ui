@@ -5,7 +5,9 @@ test('Adaptive workspace preserves destinations, draft, focus and reflow', async
   test.skip(!['web', 'react'].includes(port), 'Native Web and React application compositions');
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.setViewportSize({ width: 1200, height: 800 });
+  // Constrain the body independently of the standalone workspace's full-height presentation.
+  // Stay above the short-viewport reflow threshold so bounded scrolling is the contract under test.
+  await page.setViewportSize({ width: 1200, height: 500 });
   await page.goto('/components/app-shell/adaptive-workspace-' + (port === 'web' ? 'native' : 'react') + '.html');
   await expect.poll(() => errors).toEqual([]);
   const shell = page.locator('[data-adaptive-shell]');
@@ -22,6 +24,7 @@ test('Adaptive workspace preserves destinations, draft, focus and reflow', async
   const footerTop = (await footer.boundingBox()).y;
   await expect.poll(() => body.evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true);
   await body.evaluate(node => { node.scrollTop = node.scrollHeight; });
+  await expect.poll(() => body.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
   expect((await header.boundingBox()).y).toBeCloseTo(headerTop, 0);
   expect((await footer.boundingBox()).y).toBeCloseTo(footerTop, 0);
   await body.evaluate(node => { node.scrollTop = 0; });

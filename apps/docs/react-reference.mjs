@@ -950,7 +950,7 @@ function appShellUsage(unit, links) {
       'data-vf-docs-react-app-shell': '' },
       guideHeader(unit.sharedContent, 'React · Layout & Structure', unit.standardReferences),
       guidePart(sections[0], [
-        h(Text, { as: 'p' }, 'Choose a scenario or customize the shell. Resize the same workspace, change its appearance or direction, and copy the generated React source with its companion CSS.'),
+        h(Text, { as: 'p' }, 'Review projects, inspect live local review progress, explore report recovery states and adjust appearance or density in Settings. Resize the same workspace and copy its generated React source with companion CSS.'),
         h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: makeAppShellPlayground(adaptive), title: 'AppShell' }),
         h(Link, { href: links['app-shell'].exampleBase + 'adaptive-workspace/' }, 'Open full adaptive workspace'),
       ]),
@@ -961,7 +961,7 @@ function appShellUsage(unit, links) {
       guidePart(sections[2], guideSubsections(unit.sharedContent,
         ['Anatomy', 'Optional regions'], 'react-app-shell-anatomy')),
       guidePart(sections[3], guideSubsections(unit.sharedContent,
-        ['Compact and responsive navigation', 'Adaptive workspace composition'], 'react-app-shell-navigation')),
+        ['Compact and responsive navigation', 'Adaptive workspace composition', 'Integrated project navigation'], 'react-app-shell-navigation')),
       guidePart(sections[4], [
         ...guideBlocks(unit.frameworkContent, 'React tokens'),
         ...guideBlocks(unit.frameworkContent, 'Responsive workspace'),
