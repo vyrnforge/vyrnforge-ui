@@ -185,7 +185,9 @@ export function ComponentPlayground({ adapter, title, measurements, componentRel
   const canvas = h(DraftPreviewScope, { theme, className: 'vf-docs-playground-canvas', ...(measurements ? {role:'region','aria-label':title+' specimen canvas',tabIndex:0}: {}) }, previewContent);
   const previewSection = h(Flow, { as: 'section', ref: previewRegion, className: 'vf-docs-component-playground-preview',
         gap: 'sm', 'aria-label': title + ' preview' },
-        h(Text, { as: 'h3', variant: 'body-sm', tone: 'secondary' }, 'Preview'),
+        h(Text, { as: 'h3', variant: 'body-sm', ...(measurements
+          ? { style: { color: 'var(--vf-docs-measurement-canvas-fg, var(--vf-color-text))' } }
+          : { tone: 'secondary' }) }, 'Preview'),
         adapter.studio ? h(ThemeScope, { theme: previewTheme === 'inherit' ? undefined : previewTheme,
           dir: previewDirection === 'inherit' ? undefined : previewDirection, className: 'vf-docs-studio-viewport',
           style: { inlineSize: previewWidth === 'fluid' ? '100%' : previewWidth + 'px' } }, canvas) : canvas);

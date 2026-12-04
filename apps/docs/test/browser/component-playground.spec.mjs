@@ -1223,6 +1223,18 @@ test('Intrinsic Checkbox and Avatar measurements retain CSS geometry at real mag
     await playground.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
     await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
     await expect(size).toHaveText(cssSize);
+    const heading=playground.getByRole('region',{name:/ preview$/}).getByRole('heading',{name:'Preview',exact:true});
+    await expect.poll(()=>heading.evaluate(node=>getComputedStyle(node).color)).toBe(await measurements.locator('.vf-docs-measurement-canvas').evaluate(node=>getComputedStyle(node).color));
+    if(id==='checkbox'){
+      await specimen.focus();
+      await expect.poll(()=>specimen.evaluate(node=>{
+        const text=node.closest('label').querySelector(':scope > [data-vf-text]');
+        const a=node.getBoundingClientRect(), b=text.getBoundingClientRect(), css=getComputedStyle(node);
+        const gap=Math.max(a.left-b.right,b.left-a.right);
+        const scale=a.width/parseFloat(css.width);
+        return gap >= (parseFloat(css.outlineWidth)+Math.max(0,parseFloat(css.outlineOffset)))*scale;
+      })).toBe(true);
+    }
     await measurements.screenshot({path:testInfo.outputPath(id+'-intrinsic-measurements-mobile-rtl-dark.png'),animations:'disabled'});
   }
 });
