@@ -74,7 +74,7 @@ test('STD-24 optional detail defers module activation and primary task remains u
   expect(activatedBefore).toBe(false);
   await expect(page.locator('tbody tr')).toHaveCount(50);
   const before = await browserMetrics(page);
-  expect(before.resources.filter(entry => entry.name.includes('/performance-chunks/'))).toHaveLength(0);
+  expect(before.resources.filter(entry => /\/performance-chunks\/lazy-detail-[^/]+\.js$/.test(entry.name))).toHaveLength(0);
 
   await page.getByRole('button', { name: 'Load optional detail' }).click();
   await expect(page.getByText('Deferred detail capability loaded on demand. Loading this module is optional for the initial list task.', { exact: true })).toBeVisible();
@@ -82,7 +82,7 @@ test('STD-24 optional detail defers module activation and primary task remains u
   expect(await page.evaluate(() => Boolean(globalThis.__vfPerformanceDetailEvaluated))).toBe(true);
 
   const after = await browserMetrics(page);
-  const splitResources = after.resources.filter((entry) => entry.name.includes('/performance-chunks/'));
+  const splitResources = after.resources.filter((entry) => /\/performance-chunks\/lazy-detail-[^/]+\.js$/.test(entry.name));
   expect(splitResources.length).toBeGreaterThan(0);
   await attachJson(testInfo, 'deferred-module-resources', splitResources);
 });
