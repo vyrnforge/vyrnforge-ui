@@ -1391,9 +1391,11 @@ test('Atlas default overview annotates meaningful live relationships without sel
     }
     if(id==='combobox'){
       const relationships=atlas.getByRole('region',{name:'Component relationships'});
-      for(const target of ['chip','icon','loading','tag-group','text-field']) {
-        const hrefs=await relationships.getByRole('link').evaluateAll(links=>links.map(link=>new URL(link.href).pathname));
-        expect(hrefs.filter(href=>href.endsWith('/components/'+target+'/'))).toHaveLength(1);
+      const hrefs=await relationships.getByRole('link').evaluateAll(links=>links.map(link=>new URL(link.href).pathname));
+      for(const target of ['components/chip','components/icon','patterns/loading','components/tag-group','components/text-field']) {
+        const matched=hrefs.filter(href=>href.endsWith('/'+target+'/'));
+        expect(matched).toHaveLength(1);
+        expect((await page.request.get(matched[0])).ok()).toBe(true);
       }
       const preview=atlas.getByRole('region',{name:/ preview$/});
       const field=preview.locator('[data-vf-text-field-control]');
