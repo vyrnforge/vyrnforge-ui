@@ -3241,6 +3241,23 @@ test('Studio contextual categories show inherited values, relevant specimens and
   await expect(preview.getByRole('button', { name: 'primary', exact: true })).toHaveCSS('font-family', /Georgia/);
   await nav.getByRole('button', { name: 'Sizing & density', exact: true }).click();
   await expect(preview.locator('[data-vf-docs-context-preview="sizing"]')).toBeVisible();
+  const sizing = preview.locator('[data-vf-docs-context-preview="sizing"]');
+  const density = studio.getByRole('radiogroup', { name: 'Preview density' });
+  for (const [profile, automatic] of [['Comfortable', 40], ['Compact', 32]]) {
+    await density.getByRole('radio', { name: profile, exact: true }).check();
+    for (const [size, expected] of [['auto', automatic], ['sm', 32], ['md', 40], ['lg', 48]]) {
+      const row = sizing.locator('[data-vf-docs-control-size="' + size + '"]');
+      for (const selector of ['[data-vf-text-field-control]', '[data-vf-select-control]', 'select', '[data-vf-button]']) {
+        const controls = row.locator(selector);
+        await expect(controls.first()).toBeVisible();
+        for (const control of await controls.all()) {
+          await expect.poll(async () => Math.round((await control.boundingBox()).height)).toBe(expected);
+        }
+      }
+    }
+  }
+  await sizing.screenshot({ path: testInfo.outputPath('theme-studio-mixed-compact.png'), animations: 'disabled' });
+  await density.getByRole('radio', { name: 'Comfortable', exact: true }).check();
   await studio.getByLabel('Medium control height').selectOption('3rem');
   await expect.poll(() => preview.evaluate(node => getComputedStyle(node).getPropertyValue('--vf-control-height-md').trim())).toBe('3rem');
   await nav.getByRole('button', { name: 'Components', exact: true }).click();
