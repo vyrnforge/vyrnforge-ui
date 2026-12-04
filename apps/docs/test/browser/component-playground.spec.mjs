@@ -1449,7 +1449,7 @@ test('Native overlay measurement targets remain real, including closed modal cap
       const trigger=preview.locator('['+hook+']').first();
       if(id==='tooltip')await trigger.focus();
       else if(id==='context-menu')await trigger.click({button:'right'});
-      else if(id==='menubar')await preview.getByRole('button',{name:'File',exact:true}).click();
+      else if(id==='menubar'){const file=preview.getByRole('menuitem',{name:'File',exact:true});await file.focus();await file.press('ArrowDown');}
       else await trigger.click();
       const surface=preview.locator('['+popup+']:popover-open').first();
       await expect(surface).toBeVisible();
