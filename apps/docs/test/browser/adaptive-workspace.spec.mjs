@@ -154,8 +154,12 @@ test('React workspace integrates destination navigation, local tabs, table actio
   await expect(table).toBeVisible();
   await expectProjectControlGeometry(shell, 40);
   const toolbar = shell.locator('[data-workspace-records] .table-toolbar');
-  const labels = toolbar.locator('label');
-  const visibleLabelFonts = await labels.evaluateAll(nodes => nodes.filter(node => node.getClientRects().length > 0).map(node => getComputedStyle(node).font));
+  const labels = toolbar.locator('[data-workspace-search] > label, [data-vf-select-label], [data-vf-text-field-label]');
+  await expect(labels).toHaveCount(3);
+  const visibleLabelFonts = await labels.evaluateAll(nodes => nodes.map(node => {
+    const style = getComputedStyle(node);
+    return [style.fontFamily, style.fontSize, style.fontWeight, style.lineHeight, style.letterSpacing].join('|');
+  }));
   expect(new Set(visibleLabelFonts).size).toBe(1);
   const pageHeading = shell.locator('[data-adaptive-panel="projects"] [data-workspace-page-heading]');
   await expect(pageHeading.getByRole('menubar', { name: 'Project commands' })).toBeVisible();
@@ -168,9 +172,9 @@ test('React workspace integrates destination navigation, local tabs, table actio
   await page.keyboard.press('Escape');
   await expect(detailsButton).toBeFocused();
   await table.getByRole('checkbox', { name: 'Select Atlas', exact: true }).check();
-  await shell.getByRole('button', { name: 'Mark selected on this page reviewed' }).click();
+  await shell.getByRole('button', { name: 'Mark reviewed — selected records on this page' }).click();
   await expect(table.getByRole('row').filter({ hasText: 'Atlas' })).toContainText('Reviewed');
-  await table.getByRole('button', { name: 'Beacon actions' }).click();
+  await table.getByRole('button', { name: 'More actions for Beacon' }).click();
   const menu = shell.getByRole('menu', { name: 'Beacon actions' });
   await expect(menu.getByRole('menuitem', { name: 'Archive' })).toHaveAttribute('aria-disabled', 'true');
   await menu.getByRole('menuitem', { name: 'Mark reviewed' }).click();

@@ -212,6 +212,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
       const id = readRoute() ?? 'home';
       if (id === currentRef.current) return;
       pendingFocus.current = { kind: 'heading' };
+      setCommand('');
       setCurrent(id);
       setOpen(false);
     };
@@ -236,6 +237,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
       restoreFocus();
       return;
     }
+    if (id !== current) setCommand('');
     setCurrent(id);
     setOpen(false);
   }
@@ -563,11 +565,11 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
 
           <div data-workspace-selection="">
             <Text as="p" role="status" aria-live="polite" variant="body-sm">{pageSelectionMessage}</Text>
-            {embedded && pageSelected.length > 0 ? <Button type="button" aria-label="Mark selected on this page reviewed" onClick={runBulkAction}>Mark reviewed</Button> : null}
+            {embedded && pageSelected.length > 0 ? <Button type="button" aria-label="Mark reviewed — selected records on this page" onClick={runBulkAction}>Mark reviewed</Button> : null}
           </div>
 
-          {embedded ? <Text as="p" variant="body-sm" tone="secondary" id={filterId + '-scroll'} data-workspace-scroll-hint="">Scroll horizontally to see all table columns.</Text> : null}
-          <div className="table-scroll" role="region" aria-label="Record table" aria-describedby={embedded ? filterId + '-scroll' : undefined} tabIndex={0}>
+          {embedded ? <Text as="p" variant="body-sm" tone="secondary" data-workspace-scroll-hint="">Scroll horizontally to see all table columns.</Text> : null}
+          <div className="table-scroll" role="region" aria-label="Record table" tabIndex={0}>
             <table>
               <caption>{'Records available for review'}</caption>
               <thead>
@@ -614,7 +616,7 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
                     <td>
                           {embedded ? <Button type="button" variant="ghost" size="sm" aria-label={'Details for ' + row.name} onClick={() => setDetails(row)}>Details</Button> : null}
                           <MenuRoot>
-                            <MenuTrigger data-vf-button="" data-vf-variant={embedded ? "ghost" : "secondary"} data-vf-size={embedded ? "sm" : undefined} aria-label={row.name + ' actions'}>{embedded ? 'More' : 'Actions'}</MenuTrigger>
+                            <MenuTrigger data-vf-button="" data-vf-variant={embedded ? "ghost" : "secondary"} data-vf-size={embedded ? "sm" : undefined} aria-label={embedded ? 'More actions for ' + row.name : row.name + ' actions'}>{embedded ? 'More' : 'Actions'}</MenuTrigger>
                             <MenuContent aria-label={row.name + ' actions'}>
                               <MenuItem onSelect={() => toggleRow(row.id, true)}>Select record</MenuItem>
                               <MenuItem onSelect={() => setReviewed(current => new Set([...current, row.id]))}>Mark reviewed</MenuItem>
