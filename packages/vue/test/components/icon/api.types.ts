@@ -21,3 +21,8 @@ const variants: IconVariant[] = ['outlined', 'filled'];
 const shapes: IconShape[] = ['rounded', 'sharp'];
 const sizes: IconSize[] = ['sm', 'md', 'lg'];
 void [component, customIcon, variants, shapes, sizes];
+
+const valid1: InstanceType<typeof Icon>['$props'] = { icon: customIcon, variant: 'filled', shape: 'sharp', size: 'lg' };
+// @ts-expect-error icon definition is required.
+const invalid1: InstanceType<typeof Icon>['$props'] = { variant: 'filled' };
+void [valid1, invalid1];

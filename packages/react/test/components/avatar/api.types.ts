@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import { createElement, createRef } from 'react';
 import {
   Avatar, AvatarGroup,
   type AvatarProps, type AvatarSize, type AvatarAppearance, type AvatarShape,
@@ -36,8 +36,12 @@ const spacing: AvatarGroupSpacing[] = ['overlap', 'none', 'sm', 'md', 'lg'];
 const appearances: AvatarAppearance[] = ['image', 'letter', 'icon'];
 const shapes: AvatarShape[] = ['rounded', 'square'];
 const allSizes: AvatarSize[] = ['sm', 'md', 'lg'];
-const nativeSpanRef: Ref<HTMLSpanElement> | undefined = undefined;
-const nativeListRef: Ref<HTMLUListElement> | undefined = undefined;
+const nativeSpanRef = createElement(Avatar, { ...initials, ref: createRef<HTMLSpanElement>() });
+const nativeListRef = createElement(AvatarGroup, { ...group, ref: createRef<HTMLUListElement>() });
+// @ts-expect-error Avatar refs are native HTML, not SVG.
+void createElement(Avatar, { ...initials, ref: createRef<SVGSVGElement>() });
+// @ts-expect-error AvatarGroup exposes a native list, not a button.
+void createElement(AvatarGroup, { ...group, ref: createRef<HTMLButtonElement>() });
 // @ts-expect-error avatar requires authored accessible name
 const missingName: AvatarProps = { src: '/photo.png' };
 // @ts-expect-error only documented token size values are supported

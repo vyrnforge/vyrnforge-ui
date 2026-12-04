@@ -9,3 +9,8 @@ const interactive: TextElement = 'a';
 const legacy: TextVariant = 'body';
 
 void [component, elements, variants, interactive, legacy];
+
+const valid1: InstanceType<typeof Text>['$props'] = { as: 'blockquote', variant: 'body-md' };
+// @ts-expect-error interactive hosts are outside Text.
+const invalid1: InstanceType<typeof Text>['$props'] = { as: 'a' };
+void [valid1, invalid1];
