@@ -826,7 +826,7 @@ function nativeFieldAdapter(multiline) {
     },
   };
 }
-export const inputPlayground = { ...nativeFieldAdapter(false), atlasControls: () => ['variant','fieldSize'] };
+export const inputPlayground = { ...nativeFieldAdapter(false), atlasZoom:'2', atlasControls: () => ['variant','fieldSize'] };
 export const textareaPlayground = nativeFieldAdapter(true);
 function textFieldProps(config) {
   return {
@@ -1415,6 +1415,7 @@ const switchLength = (key, title, value, min, max) => ({
 });
 export const switchPlayground = {
   studio: true,
+  atlasZoom: 'fit',
   atlasControls: () => ['variant','size'],
   sections: [{"label":"Appearance","keys":["size","shape","variant","color"]},{"label":"Content","keys":["label","visibleLabel","labelPlacement","artwork","artworkPlacement","checkedLabel","uncheckedLabel"]},{"label":"State","keys":["checked","disabled","readOnly","loading","required"]},{"label":"Theme","keys":["customGeometry","trackWidth","trackHeight","thumbSize","trackRadius","thumbRadius"]}],
   fields: [text('label', 'Label', 'Notifications'),
@@ -1591,7 +1592,7 @@ function TabsPreview({ config, update, report }) {
 }
 export const tabsPlayground = {
   studio: true,
-  atlasControls: () => ['orientation','activation'],
+  atlasControls: () => ['orientation','appearance','size'],
   sections: [{ label: 'Presentation', keys: ['orientation', 'appearance', 'size', 'overflow', 'side', 'artwork', 'longLabels'] },
     { label: 'Behavior', keys: ['activation', 'direction'] }, { label: 'Selection', keys: ['selected', 'disabledBilling', 'controlled'] }],
   presets: [{ label: 'Manual activation', values: { activation: 'manual' } }, { label: 'Vertical tabs', values: { orientation: 'vertical', side: true } },

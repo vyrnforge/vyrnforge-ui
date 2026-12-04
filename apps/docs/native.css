@@ -2165,3 +2165,20 @@
   .vf-docs-atlas-part-boundary { stroke:var(--vf-color-text); stroke-width:1; stroke-dasharray:3 2; }
   @media (forced-colors:active) { .vf-docs-atlas-part-boundary { stroke:CanvasText; } }
 }
+
+/* Shared Atlas visual workbench. Native layouts retain their sizing and
+   positioning; intrinsic specimens use the common magnifier. */
+@layer vfdocs {
+  .vf-docs-atlas-frame { min-inline-size:0; border:1px solid var(--vf-color-border); border-radius:var(--vf-radius-surface); background:var(--vf-color-surface); }
+  .vf-docs-atlas-partbar,.vf-docs-atlas-readout { padding:var(--vf-space-sm) var(--vf-space-md); }
+  .vf-docs-atlas-partbar { border-block-end:1px solid var(--vf-color-border); }
+  .vf-docs-atlas-frame .vf-docs-atlas-canvas { border:0; border-radius:0; padding-block-end:var(--vf-docs-atlas-surface-room,0px); }
+  .vf-docs-atlas-readout { border-block-start:1px solid var(--vf-color-border); }
+  .vf-docs-atlas-metric-strip > div { display:flex; flex-wrap:wrap; gap:var(--vf-space-xs); align-items:baseline; min-inline-size:0; }
+  .vf-docs-atlas-metric-strip code { overflow-wrap:anywhere; }
+  .vf-docs-atlas-canvas[data-vf-docs-atlas-native]:not([data-vf-docs-atlas-expanded]) .vf-docs-studio-viewport { min-block-size:8rem; }
+  .vf-docs-atlas-pick-surface { position:absolute; inset:0; z-index:2; cursor:crosshair; background:transparent; touch-action:manipulation; }
+  .vf-docs-atlas-part-boundary { stroke:var(--vf-color-info-foreground); stroke-width:1.5; stroke-dasharray:4 2; }
+  .vf-docs-atlas-tokens { min-inline-size:0; }
+  @media (forced-colors:active) { .vf-docs-atlas-part-boundary { stroke:CanvasText; } }
+}

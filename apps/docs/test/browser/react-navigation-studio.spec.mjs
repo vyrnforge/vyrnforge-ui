@@ -62,6 +62,9 @@ test('React Menu Studio executes real nested commands and disabled command suppr
   const archive = menu.getByRole('menuitem', { name: 'Archive' });
   await expect(archive).toBeFocused();
   await expect(archive).toHaveAttribute('aria-disabled', 'true');
+  await expect(archive).toHaveCSS('color', 'rgb(161, 161, 170)');
+  await expect(archive).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await page.screenshot({ path: testInfo.outputPath('menu-disabled-light.png'), animations: 'disabled' });
   await page.keyboard.press('Enter');
   await expect(menu).toBeVisible();
   await page.keyboard.press('Escape');
@@ -430,4 +433,35 @@ test('React Tabs Studio supports shared scrolling, pill sizing and vertical layo
   const listBox = await list.boundingBox(), panelBox = await panel.boundingBox();
   expect(panelBox.x).toBeGreaterThanOrEqual(listBox.x + listBox.width);
   await preview.screenshot({ path: testInfo.outputPath('tabs-vertical-side.png'), animations: 'disabled' });
+});
+
+
+test('disabled contextual and menubar commands remain distinct in dark mode', async ({ page }, testInfo) => {
+  await page.goto('/next/react/components/context-menu/');
+  let studio = studioFor(page, 'context-menu');
+  let preview = previewFor(studio);
+  await studio.getByRole('button', { name: 'Disabled action', exact: true }).click();
+  await studio.getByRole('combobox', { name: 'Preview appearance' }).selectOption('dark');
+  await preview.getByRole('group', { name: 'Project file' }).press('Shift+F10');
+  let menu = preview.getByRole('menu', { name: 'File commands' });
+  let archive = menu.getByRole('menuitem', { name: 'Archive' });
+  await page.keyboard.press('End');
+  await expect(archive).toBeFocused();
+  await expect(archive).toHaveCSS('color', 'rgb(113, 113, 122)');
+  await expect(archive).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(archive).toHaveCSS('outline-style', 'solid');
+  await page.screenshot({ path: testInfo.outputPath('context-menu-disabled-dark.png'), animations: 'disabled' });
+  await page.goto('/next/react/components/menubar/');
+  studio = studioFor(page, 'menubar');
+  preview = previewFor(studio);
+  await studio.getByRole('button', { name: 'Disabled commands', exact: true }).click();
+  await studio.getByRole('combobox', { name: 'Preview appearance' }).selectOption('dark');
+  await preview.getByRole('menuitem', { name: 'File', exact: true }).press('ArrowDown');
+  menu = preview.getByRole('menu', { name: 'File', exact: true });
+  archive = menu.getByRole('menuitem', { name: 'Archive' });
+  await page.keyboard.press('End');
+  await expect(archive).toBeFocused();
+  await expect(archive).toHaveCSS('color', 'rgb(113, 113, 122)');
+  await expect(archive).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await page.screenshot({ path: testInfo.outputPath('menubar-disabled-dark.png'), animations: 'disabled' });
 });
