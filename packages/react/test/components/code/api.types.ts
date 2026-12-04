@@ -1,11 +1,15 @@
-import type { Ref } from 'react';
+import { createElement, createRef } from 'react';
 import type { CodeProps, CodeBlockProps } from '@vyrnforge/react/code';
 import { Code, CodeBlock } from '@vyrnforge/react/code';
 
 const inline: CodeProps = { id: 'install', title: 'Install command', variant: 'body-sm', dir: 'ltr' };
 const block: CodeBlockProps = { id: 'example', 'aria-label': 'Example command', tabIndex: 0 };
-const inlineRef: Ref<HTMLElement> | undefined = undefined;
-const blockRef: Ref<HTMLPreElement> | undefined = undefined;
+const inlineRef = createElement(Code, { ...inline, ref: createRef<HTMLElement>() });
+const blockRef = createElement(CodeBlock, { ...block, ref: createRef<HTMLPreElement>() });
+// @ts-expect-error Code ref belongs to native HTML, not SVG.
+void createElement(Code, { ...inline, ref: createRef<SVGSVGElement>() });
+// @ts-expect-error CodeBlock exposes a pre element, not an image.
+void createElement(CodeBlock, { ...block, ref: createRef<HTMLImageElement>() });
 const render = [Code, CodeBlock];
 
 // @ts-expect-error Code only accepts shared Text variants
