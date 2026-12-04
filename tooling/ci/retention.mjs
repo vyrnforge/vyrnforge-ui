@@ -117,16 +117,26 @@ function belongsToPullRequest(run, pullRequest) {
   if (!mergedPullRequestCleanupCategories.has(category)) return false;
 
   const pullRequestNumber = Number(pullRequest?.number);
-  if (Number.isFinite(pullRequestNumber) && pullRequestNumbersForRun(run).includes(pullRequestNumber)) return true;
+  const links = [...new Set(pullRequestNumbersForRun(run))];
+  // A branch name is reusable. Explicit associations take precedence, and
+  // a run shared by multiple PRs is not safe to prune early.
+  if (links.length > 0) return links.length === 1 && links[0] === pullRequestNumber;
 
   const headBranch = pullRequest?.head?.ref;
   if (!headBranch || run.head_branch !== headBranch) return false;
 
   const expectedRepository = pullRequest?.head?.repo?.full_name;
   const actualRepository = run.head_repository?.full_name;
-  if (expectedRepository && actualRepository && expectedRepository !== actualRepository) return false;
-
-  return true;
+  if (!expectedRepository || expectedRepository !== actualRepository) return false;
+  // For unlinked runs require exact revision and a creation time within the
+  // merged PR's lifetime. Ambiguous history remains eligible for age cleanup.
+  const headSha = pullRequest?.head?.sha;
+  const created = Date.parse(run.created_at || '');
+  const opened = Date.parse(pullRequest.created_at || '');
+  const merged = Date.parse(pullRequest.merged_at || '');
+  return /^[a-f0-9]{40}$/.test(headSha || '') && run.head_sha === headSha &&
+    Number.isFinite(created) && Number.isFinite(opened) && Number.isFinite(merged) &&
+    created >= opened && created <= merged;
 }
 
 export function planMergedPullRequestRunDeletions(runs, policy, pullRequest, { currentRunId, deletionCap = policy.maxDeletionsPerRun } = {}) {
@@ -189,6 +199,7 @@ export function planMergedPullRequestHistoryDeletions(runs, policy, pullRequests
   }
 
   const candidates = [...deletionsById.values()]
+    .filter((run) => !protectedIds.has(normalizedRunId(run.id)))
     .sort((a, b) => Date.parse(a.updatedAt || a.createdAt) - Date.parse(b.updatedAt || b.createdAt) || Number(a.id) - Number(b.id));
 
   return {

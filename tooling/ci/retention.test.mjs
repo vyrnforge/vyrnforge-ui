@@ -38,7 +38,8 @@ function run(id, {
   status = 'completed',
   pr = null,
   branch = 'feature/example',
-  repository = 'vyrnforge/vyrnforge-ui'
+  repository = 'vyrnforge/vyrnforge-ui',
+  sha = 'a'.repeat(40)
 } = {}) {
   const updated = new Date(now.getTime() - days * 86_400_000).toISOString();
   return {
@@ -50,6 +51,7 @@ function run(id, {
     status,
     conclusion,
     head_branch: branch,
+    head_sha: sha,
     head_repository: { full_name: repository },
     pull_requests: pr ? [{ number: pr }] : [],
     created_at: updated,
@@ -61,9 +63,11 @@ function run(id, {
 function pullRequest(number, branch = `feature/${number}`) {
   return {
     number,
+    created_at: new Date(now.getTime() - 100 * 86_400_000).toISOString(),
     merged_at: now.toISOString(),
     head: {
       ref: branch,
+      sha: 'a'.repeat(40),
       repo: { full_name: 'vyrnforge/vyrnforge-ui' }
     }
   };
@@ -199,7 +203,7 @@ test('merged PR cleanup never deletes main or docs runs even when GitHub associa
   assert.ok(result.deletions.every((item) => item.id !== 8 && item.id !== 7));
 });
 
-test('merged PR cleanup can fall back to head branch and repository when PR links are absent', () => {
+test('merged PR cleanup requires matching branch, repository, SHA and lifetime when PR links are absent', () => {
   const mergedPolicy = { ...policy, maxDeletionsPerRun: 100 };
   const pr = pullRequest(890, 'feat/button-vertical-slice');
   const runs = [
@@ -314,4 +318,23 @@ test('merged PR final evidence is eligible for age cleanup once expired', () => 
 
 test('main-push retention runs retain their maintenance category, not Main validation', () => {
   assert.equal(categoryForRun(run(1, { path: '.github/workflows/actions-retention.yml', event: 'push', branch: 'main' })), 'retention');
+});
+
+
+test('early cleanup does not infer ownership from a reused branch or ambiguous PR links', () => {
+  const pr = pullRequest(890, 'feature/reused');
+  const runs = [
+    run(10, { days: 1, pr: 890, branch: pr.head.ref }),
+    run(9, { days: 2, pr: 890, branch: pr.head.ref, conclusion: 'failure' }),
+    run(8, { days: 1, pr: 891, branch: pr.head.ref, conclusion: 'failure' }),
+    run(7, { days: -1, branch: pr.head.ref, conclusion: 'failure' }),
+    run(6, { days: 1, branch: pr.head.ref, sha: 'b'.repeat(40), conclusion: 'failure' }),
+    run(5, { days: 1, branch: pr.head.ref, repository: undefined, conclusion: 'failure' }),
+    { ...run(4, { days: 1, branch: pr.head.ref, conclusion: 'failure' }), head_repository: null },
+    { ...run(3, { days: 1, branch: pr.head.ref }), pull_requests: [{ number: 890 }, { number: 891 }] }
+  ];
+  // The exact unlinked revision within the PR lifetime is still eligible.
+  const result = planMergedPullRequestHistoryDeletions(runs, { ...policy, maxDeletionsPerRun: 100 }, [pr]);
+  assert.deepEqual(result.protectedRunIds, [10]);
+  assert.deepEqual(new Set(result.deletions.map((item) => item.id)), new Set([9, 5]));
 });
