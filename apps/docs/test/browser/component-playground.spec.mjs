@@ -217,6 +217,8 @@ test('Playground source is component-first, without preview-only scaffolding', a
   const button = page.locator('[data-vf-docs-component-playground="Button"]');
   await button.getByRole('tab', { name: 'All properties' }).click();
   const code = button.getByRole('region', { name: 'Generated React usage' });
+  await expect(code).not.toContainText('bookmarkIcon');
+  await button.getByRole('button', { name: 'With icon', exact: true }).click();
   await expect(code).toContainText('bookmarkIcon');
   await button.getByRole('button', { name: 'Reset playground' }).click();
   await expect(code).toHaveText("import { Button } from '@vyrnforge/react/button'; <Button type=\"button\">Save changes</Button>");
@@ -744,7 +746,7 @@ test('FAB playground renders the real preset and generates independent placement
   await playground.getByRole('checkbox', { name: 'Extended FAB' }).check();
   await expect(fab).not.toHaveAttribute('data-vf-icon-only', '');
   await expect(code).toContainText('extended');
-  await playground.getByRole('button', { name:'Magnification 1×',exact:true }).click();
+  await expect(playground.getByRole('button', { name:'Magnification 1×',exact:true })).toHaveCount(0);
   await page.setViewportSize({ width: 320, height: 800 });
   await expect(fab).toBeVisible();
   await expect.poll(async () => (await fab.boundingBox())?.height ?? 0).toBe(56);
@@ -1105,9 +1107,16 @@ test('Component relationships replace the anatomy workspace and keep a single li
     const payload=await response.json();
     expect(payload.unit).toBe('component:'+id);
     expect(payload).not.toHaveProperty('atlas');
-    const hrefs=await relationships.getByRole('link').evaluateAll(links=>links.map(link=>new URL(link.href).pathname));
+    const hrefs=await relationships.getByRole('link').evaluateAll(links=>links.map(link=>link.href));
     expect(hrefs).toHaveLength(payload.componentRelations.length);
-    for(const href of hrefs) expect((await request.get(href)).ok()).toBe(true);
+    for(const href of hrefs) {
+      const url=new URL(href);
+      if(url.origin===new URL(page.url()).origin) expect((await request.get(url.pathname)).ok(), href).toBe(true);
+      else {
+        expect(url.origin).toBe('https://github.com');
+        expect(url.pathname).toMatch(/^\/vyrnforge\/vyrnforge-ui\/tree\/main\/product\/(?:components|patterns)\/.+\/(?:react|web)\/$/);
+      }
+    }
     if(id==='button'){
       expect(payload.componentRelations).toEqual([]);
       await expect(relationships.getByRole('link')).toHaveCount(0);
@@ -1115,7 +1124,8 @@ test('Component relationships replace the anatomy workspace and keep a single li
     }
     if(id==='combobox'){
       expect(payload.componentRelations.map(edge=>edge.target).sort()).toEqual(['component:chip','component:icon','component:tag-group','component:text-field','pattern:loading']);
-      for(const target of ['components/chip','components/icon','patterns/loading','components/tag-group','components/text-field']) expect(hrefs.filter(href=>href.endsWith('/'+target+'/'))).toHaveLength(1);
+      for(const target of ['components/chip','components/icon','patterns/loading','components/text-field']) expect(hrefs.filter(href=>href.endsWith('/'+target+'/'))).toHaveLength(1);
+      expect(hrefs.filter(href=>href.endsWith('/tag-group/') || href.endsWith('/tag-group/react/'))).toHaveLength(1);
       const editor=playground.getByRole('region',{name:'Combobox preview'}).getByRole('combobox',{name:'Country'});
       await editor.click();
       await expect(page.getByRole('listbox',{name:'Country'})).toBeVisible();
