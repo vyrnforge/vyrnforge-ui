@@ -483,8 +483,8 @@ function linksFor(route) {
   const native = channel + '/native-web/';
   return {
     channel,
-    measurements: reactModel.componentCatalog.find(unit => unit.showcaseRoute === route)?.measurements ?? null,
-    componentRelations: reactModel.componentCatalog.find(unit => unit.showcaseRoute === route)?.componentRelations ?? null,
+    measurements: reactModel.publicCatalog.find(unit => unit.showcaseRoute === route)?.measurements ?? null,
+    componentRelations: reactModel.publicCatalog.find(unit => unit.showcaseRoute === route)?.componentRelations ?? null,
     componentRelationLinks: Object.fromEntries(reactModel.publicCatalog.flatMap(unit => {
       const target = unit.showcaseAvailable && renderedRoutes.has(unit.showcaseRoute) ? unit.showcaseRoute :
         unit.apiAvailable && renderedRoutes.has(unit.apiRoute) ? unit.apiRoute : null;
@@ -1181,12 +1181,12 @@ for (const page of pageViews) {
 }
 // Publish the same portable model that the React guide consumes. The pilot
 // is channel/package-version scoped; a repository-wide revisioned bundle is separate.
-const relationshipUnits = reactModel.componentCatalog.filter(unit=>unit.showcaseAvailable && pageViews.some(page=>page.route===unit.showcaseRoute));
+const relationshipUnits = reactModel.publicCatalog.filter(unit=>unit.showcaseAvailable && pageViews.some(page=>page.route===unit.showcaseRoute));
 for (const unit of relationshipUnits) {
   await writeFile(path.join(reactRoot, unit.showcaseRoute, 'relationships.json'), JSON.stringify({
     schemaVersion: 1, channel, framework: 'react',
     packageName: reactModel.packageName, packageVersion: reactModel.packageManifest.version,
-    unit: 'component:'+unit.id,
+    unit: unit.kind+':'+unit.id,
     componentRelations: unit.componentRelations,
   }, null, 2) + '\n');
 }
