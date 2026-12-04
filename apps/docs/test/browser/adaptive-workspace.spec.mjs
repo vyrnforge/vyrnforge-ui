@@ -114,3 +114,41 @@ test('React adaptive workspace example transitions between rail and bottom navig
   await testInfo.attach('react-adaptive-shell-mobile', { path: mobile, contentType: 'image/png' });
   expect(errors).toEqual([]);
 });
+
+
+test('React workspace integrates destination navigation, local tabs, table actions and command menus', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/next/react/components/app-shell/');
+  await page.getByRole('link', { name: 'Open full adaptive workspace', exact: true }).click();
+  const shell = page.locator('[data-adaptive-shell]');
+  await shell.getByRole('link', { name: 'Projects', exact: true }).click();
+  await expect(shell.getByRole('heading', { name: 'Projects', exact: true })).toBeFocused();
+  await expect(shell.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Projects');
+  const table = shell.getByRole('table', { name: 'Records available for review' });
+  await expect(table).toBeVisible();
+  await table.getByRole('checkbox', { name: 'Select Atlas', exact: true }).check();
+  await shell.getByRole('button', { name: 'Mark selected on this page reviewed' }).click();
+  await expect(table.getByRole('row').filter({ hasText: 'Atlas' })).toContainText('Reviewed');
+  await table.getByRole('button', { name: 'Beacon actions' }).click();
+  const menu = shell.getByRole('menu', { name: 'Beacon actions' });
+  await expect(menu.getByRole('menuitem', { name: 'Archive' })).toHaveAttribute('aria-disabled', 'true');
+  await menu.getByRole('menuitem', { name: 'Mark reviewed' }).click();
+  await expect(table.getByRole('row').filter({ hasText: 'Beacon' })).toContainText('Reviewed');
+  await shell.getByRole('tab', { name: 'Activity' }).click();
+  await expect(shell.getByRole('tabpanel')).toContainText('Plan the next milestone');
+  await shell.getByRole('tab', { name: 'Records' }).click();
+  await expect(table.getByRole('row').filter({ hasText: 'Atlas' })).toContainText('Reviewed');
+  await shell.getByRole('textbox', { name: 'Filter by name' }).fill('not a project');
+  await expect(table).toContainText('No records match the current filter.');
+  await shell.getByRole('button', { name: 'Reset filter' }).click();
+  const desktop = testInfo.outputPath('integrated-projects-desktop.png');
+  await shell.screenshot({ path: desktop, animations: 'disabled' });
+  await testInfo.attach('integrated-projects-desktop', { path: desktop, contentType: 'image/png' });
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(shell).toHaveAttribute('data-adaptive-mode', 'mobile');
+  await expect(table).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2)).toBe(true);
+  const mobile = testInfo.outputPath('integrated-projects-mobile.png');
+  await shell.screenshot({ path: mobile, animations: 'disabled' });
+  await testInfo.attach('integrated-projects-mobile', { path: mobile, contentType: 'image/png' });
+});
