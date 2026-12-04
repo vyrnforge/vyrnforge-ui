@@ -314,7 +314,7 @@ function OverviewOverlay({ snapshot, facts, layers }) {
   if(!snapshot||!facts?.length)return null;
   const {width,height}=snapshot.stage;
   const visible=facts.map((fact,index)=>({...fact,index:index+1})).filter(fact=>fact.rect&&fact.rect.x>=0&&fact.rect.y>=0&&fact.rect.x+fact.rect.width<=width+1&&fact.rect.y+fact.rect.height<=height+1);
-  const isEnabled=fact=>fact.kind==='padding'?layers.padding:fact.kind==='gap'?layers.gap:fact.kind==='focus'?layers.focus||fact.highlight==='none':fact.kind==='box'?layers.border:fact.kind==='travel'?layers.dimensions:true;
+  const isEnabled=fact=>fact.kind==='padding'?layers.padding:fact.kind==='gap'?layers.gap:fact.kind==='focus'?layers.focus:fact.kind==='box'?layers.border:fact.kind==='content'?layers.content:fact.kind==='travel'?layers.dimensions:true;
   const outlines=visible.filter(fact=>!fact.topLayer&&isEnabled(fact)).map(fact=>{
     const r=fact.rect, common={key:fact.id,'data-vf-docs-atlas-overview-shape':fact.id,className:'vf-docs-atlas-overview-shape','data-kind':fact.highlight};
     if(fact.highlight==='none')return null;
@@ -340,7 +340,7 @@ function OverviewOverlay({ snapshot, facts, layers }) {
   const calls=[];
   if(width>=448){
     for(const lane of ['above','below']){
-      const list=visible.filter(f=>f.lane===lane).sort((a,b)=>(a.rect.x+a.rect.width/2)-(b.rect.x+b.rect.width/2));
+      const list=visible.filter(f=>f.lane===lane&&isEnabled(f)).sort((a,b)=>(a.rect.x+a.rect.width/2)-(b.rect.x+b.rect.width/2));
       const slot=width/Math.max(1,list.length);
       if(slot<105)continue;
       const y=lane==='above'?20:height-35;
@@ -488,7 +488,7 @@ export function ComponentAtlas({ model, title, previewRegion, environment, relat
   const rootSnapshot = inspection?.rootSnapshot;
   const focusRule = selectedPart==='root' ? model.focusRule : null;
   const [active,setActive] = useState('Geometry');
-  const [layers,setLayers]=useState({padding:true,margin:false,gap:true,border:true,dimensions:true,content:false,focus:false});
+  const [layers,setLayers]=useState({padding:true,margin:false,gap:true,border:true,dimensions:true,content:Boolean(model.overview?.some(note=>note.kind==='content')),focus:Boolean(model.overview?.some(note=>note.kind==='focus'))});
   const [expanded,setExpanded] = useState(false);
   const [zoom,setZoom] = useState(adapter.atlasZoom ?? 'fit');
   // Fit inside the real Studio viewport, not the browser window. Never shrink
@@ -561,9 +561,9 @@ export function ComponentAtlas({ model, title, previewRegion, environment, relat
 
     overview?h(OverviewReadout,{facts}):null,
     h(Flow,{direction:'inline',wrap:'wrap',gap:'sm',role:'group','aria-label':'Measurement overlays'},
-      ...overlayOptions.filter(([key])=>model.content==='inline'||key!=='content').map(([key,label])=>h('label',{key,className:'vf-docs-atlas-layer-toggle','data-vf-docs-atlas-toggle':key},
+      ...overlayOptions.filter(([key])=>model.content==='inline'||model.overview?.some(note=>note.kind==='content')||key!=='content').map(([key,label])=>h('label',{key,className:'vf-docs-atlas-layer-toggle','data-vf-docs-atlas-toggle':key},
         h(Checkbox,{checked:layers[key],disabled:!ready,onChange:event=>{ const checked=event.currentTarget.checked; setLayers(old=>({...old,[key]:checked})); }}),
-        h('span',null,label)))),
+        h('span',null,key==='content'&&model.content!=='inline'?'Content bounds':label)))),
     h(Text,{variant:'body-sm',tone:'secondary'},snapshot?.topLayer ? 'Native top-layer surface: live values below; canvas annotations are not drawn over the popup.' : !snapshot && rootSnapshot ? 'Selected part is not currently visible. Open or reveal it in the live preview.' : selectedPart!=='root' ? 'Selected part highlighted in the live component. Labels appear where there is room; exact values remain in the inspector.' : overview?'Anatomy overview · select a part for deeper inspection. Padding is top / right / bottom / left. Values are original CSS pixels.':'Live React specimen · values report original CSS pixels.'),
     partModel?.tokens?.length ? h('details',{className:'vf-docs-atlas-disclosure vf-docs-atlas-tokens'},
       h('summary',null,'Source-backed '+partModel.label.toLowerCase()+' token references'),
