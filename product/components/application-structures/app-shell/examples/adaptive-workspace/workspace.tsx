@@ -14,6 +14,8 @@ import { Button } from '@vyrnforge/react/button';
 import { Input } from '@vyrnforge/react/input';
 import { Text } from '@vyrnforge/react/text';
 import { StatusIndicator } from '@vyrnforge/react/status-indicator';
+import { Progress } from '@vyrnforge/react/progress';
+import { AutoGrid, Flow } from '@vyrnforge/react/layout';
 import { SvgIcon } from '@vyrnforge/react/icon';
 import { Checkbox } from '@vyrnforge/react/checkbox';
 import { Link } from '@vyrnforge/react/link';
@@ -128,6 +130,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
   const [open, setOpen] = useState(false);
   const [focusLabel, setFocusLabel] = useState<Destination | null>(null);
   const [draft, setDraft] = useState('');
+  const [reviewedRecords, setReviewedRecords] = useState<Set<number>>(() => new Set());
   const [command, setCommand] = useState('');
   const [reportState, setReportState] = useState<'ready' | 'loading' | 'error' | 'empty'>('ready');
   const [appearance, setAppearance] = useState<'inherit' | 'light' | 'dark' | 'system'>('inherit');
@@ -291,7 +294,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
       dir={direction === 'inherit' ? undefined : direction}
       data-vf-density={density === 'inherit' ? undefined : density}
       style={{ inlineSize: '100%', minInlineSize: 0 }}>
-    <AppShell ref={rootRef} data-adaptive-shell="" data-adaptive-mode={mode} data-adaptive-reflow={reflow}
+    <AppShell ref={rootRef} data-adaptive-shell="" data-workspace-reference="" data-adaptive-mode={mode} data-adaptive-reflow={reflow}
       data-workspace-flow={options.scroll === 'flow' ? '' : undefined} data-workspace-embedded={embedded ? '' : undefined}
       data-workspace-full={!embedded ? '' : undefined}
       data-workspace-rail-side={options.railSide}
@@ -301,8 +304,9 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
       } })}>
       {options.header ? <AppShellHeader data-adaptive-header="">
         <div data-adaptive-header-copy="">
-          <Text as="strong" variant="label-md">{options.headerLabel || "Workspace"}</Text>
-          <Text as="span" data-adaptive-caption="">Current: {labelFor(current)}</Text>
+          <span data-workspace-mark="" aria-hidden="true"><SvgIcon viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75}><path d="M4 6l8 12 8-12M9 6l3 5 3-5" strokeLinecap="round" strokeLinejoin="round" /></SvgIcon></span>
+          <Text as="strong" variant="title-sm">{options.headerLabel || "Workspace"}</Text>
+          <Text as="span" data-adaptive-caption=""><span data-vf-visually-hidden="">Current: </span>{labelFor(current)}</Text>
           <Text as="span" data-adaptive-focus-label="" hidden={mode !== 'compact' || focusLabel === null}>
             {focusLabel === null ? '' : 'Navigation: ' + labelFor(focusLabel)}
           </Text>
@@ -311,7 +315,13 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
       </AppShellHeader> : null}
       <AppShellBody data-adaptive-body="">
         <AppShellNavigation data-adaptive-rail="" hidden={!rail}>
-          {rail ? navigation('rail') : null}
+          {rail ? <>
+            <div data-workspace-rail-identity="" hidden={mode === 'compact'}>
+              <Text as="strong" variant="label-md">Project review</Text>
+              <Text as="span" variant="caption" tone="secondary">Local workspace</Text>
+            </div>
+            {navigation('rail')}
+          </> : null}
         </AppShellNavigation>
         <MainRegion {...(embedded ? { 'data-vf-app-shell-main': '', role: 'region', 'aria-label': 'Workspace content' } : {})}>
           {!options.header ? opener : null}
@@ -329,6 +339,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                   <Text as="h2" variant="heading-md" id={hrefFor(item.id).slice(1)} tabIndex={-1}>{item.label}</Text>
                   <Text as="p" variant="body-sm" tone="secondary">{item.description}</Text>
                 </div>
+                {item.id === 'home' ? <a data-vf-button="" data-vf-variant="primary" href={hrefFor('projects')} onClick={event => navigate(event, 'projects')}>Review projects <SvgIcon viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75}><path d="M5 12h14m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></SvgIcon></a> : null}
                 {item.id === 'projects' ? <div data-workspace-commands="">
                 <MenubarRoot aria-label="Project commands">
                   <MenubarMenu>
@@ -360,7 +371,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                     <TabsTab value="records">Records</TabsTab>
                     <TabsTab value="activity">Activity</TabsTab>
                   </TabsList>
-                  <TabsPanel value="records"><RecordManagement embedded /></TabsPanel>
+                  <TabsPanel value="records"><RecordManagement embedded reviewState={{ reviewed: reviewedRecords, setReviewed: setReviewedRecords }} /></TabsPanel>
                   <TabsPanel value="activity">
                     <ul data-adaptive-activity="">{activity.map(task => <li key={task}>{task}</li>)}</ul>
                   </TabsPanel>
@@ -413,21 +424,61 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                   setAppearance('inherit'); setDensity('inherit'); setDirection('inherit'); setNavigationPreference(null);
                 }}>Reset workspace preferences</Button>
               </div> : null}
-              {item.id === 'home' ? <>
-                <dl data-workspace-summary="" aria-label="Project overview">
-                  {[['Total projects', RECORDS.length], ['Active', RECORDS.filter(row => row.status === 'Active').length], ['Pending', RECORDS.filter(row => row.status === 'Pending').length]].map(([label, count]) => (
-                    <div key={String(label)}><dt>{label}</dt><dd>{count}</dd></div>
-                  ))}
-                </dl>
-                <div data-workspace-note="">
-                <div data-adaptive-draft="">
-                  <label htmlFor={prefix + "-note"}>Draft note</label>
-                  <Input id={prefix + "-note"} value={draft} onChange={event => setDraft(event.currentTarget.value)} />
+              {item.id === 'home' ? <Flow gap="lg">
+                <section data-workspace-review-summary="" aria-labelledby={prefix + '-review-title'}>
+                  <Flow gap="md">
+                    <Flow direction="inline" align="baseline" justify="space-between" wrap="wrap">
+                      <Text as="h3" variant="title-lg" id={prefix + '-review-title'}>Review progress</Text>
+                      <Text as="span" variant="body-sm" tone="secondary">Local review cycle</Text>
+                    </Flow>
+                    <Flow direction="inline" align="baseline" wrap="wrap" gap="xs">
+                      <Text as="strong" variant="display-sm" data-workspace-progress-value="">{reviewedRecords.size}</Text>
+                      <Text as="span" variant="body-md" tone="secondary">of {RECORDS.length} projects reviewed</Text>
+                    </Flow>
+                    <Progress aria-label="Projects reviewed" value={reviewedRecords.size} max={RECORDS.length} />
+                    <Text as="p" variant="body-sm" tone="secondary">{RECORDS.length - reviewedRecords.size} projects remaining. Review records to update this progress.</Text>
+                  </Flow>
+                  <AutoGrid gap="sm" minItemSize="8rem" data-workspace-metrics="">
+                    {(['Active', 'Pending', 'Paused'] as const).map(status => (
+                      <div key={status} data-workspace-metric="">
+                        <StatusIndicator severity={status === 'Active' ? 'success' : status === 'Pending' ? 'warning' : undefined}>{status}</StatusIndicator>
+                        <Text as="strong" variant="heading-md">{RECORDS.filter(row => row.status === status).length}</Text>
+                      </div>
+                    ))}
+                  </AutoGrid>
+                </section>
+                <div data-workspace-overview-grid="">
+                  <section data-workspace-content-section="" aria-labelledby={prefix + '-queue-title'}>
+                    <Flow direction="inline" align="baseline" justify="space-between" wrap="wrap">
+                      <Text as="h3" variant="title-lg" id={prefix + '-queue-title'}>Next to review</Text>
+                      <Link href={hrefFor('projects')} onClick={event => navigate(event, 'projects')}>View all projects</Link>
+                    </Flow>
+                    {RECORDS.every(row => reviewedRecords.has(row.id)) ? <Text as="p" tone="secondary">All projects have been reviewed.</Text> :
+                      <ul data-workspace-queue="">
+                        {RECORDS.filter(row => !reviewedRecords.has(row.id)).slice(0, 4).map(row => (
+                          <li key={row.id}>
+                            <span data-workspace-record-mark="" aria-hidden="true">{row.name.slice(0, 1)}</span>
+                            <Flow gap="none"><Text as="strong" variant="label-md">{row.name}</Text><Text as="span" variant="caption" tone="secondary">{row.description}</Text></Flow>
+                            <StatusIndicator severity={row.status === 'Active' ? 'success' : row.status === 'Pending' ? 'warning' : undefined}>{row.status}</StatusIndicator>
+                          </li>
+                        ))}
+                      </ul>}
+                  </section>
+                  <section data-workspace-content-section="" aria-labelledby={prefix + '-note-title'}>
+                    <Text as="h3" variant="title-lg" id={prefix + '-note-title'}>Working notes</Text>
+                    <Text as="p" variant="body-sm" tone="secondary">Keep a note while reviewing records or navigating to another view.</Text>
+                    <div data-adaptive-draft="">
+                      <label htmlFor={prefix + "-note"}>Draft note</label>
+                      <Input id={prefix + "-note"} placeholder="Add a reminder…" value={draft} onChange={event => setDraft(event.currentTarget.value)} />
+                    </div>
+                    <Text as="p" variant="caption" tone="secondary">Drafts are kept only in this local example.</Text>
+                  </section>
                 </div>
-                </div>
-                <Text as="h3" variant="heading-md">Workspace activity</Text>
-                <ul data-adaptive-activity="">{activity.map(task => <li key={task}>{task}</li>)}</ul>
-              </> : null}
+                <section data-workspace-content-section="" aria-labelledby={prefix + '-activity-title'}>
+                  <Text as="h3" variant="title-lg" id={prefix + '-activity-title'}>Workspace activity</Text>
+                  <ul data-adaptive-activity="">{activity.map(task => <li key={task}>{task}</li>)}</ul>
+                </section>
+              </Flow> : null}
             </section>
           ))}
         </MainRegion>
@@ -448,33 +499,37 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
 
 // Reusable application-owned composition shared with the standalone table example.
 type Status = 'Active' | 'Paused' | 'Pending';
-type RecordRow = { id: number; name: string; status: Status };
+type RecordRow = { id: number; name: string; status: Status; description: string };
 type SortKey = 'name' | 'status';
 type SortDirection = 'ascending' | 'descending';
 
 const PAGE_SIZE = 5;
 const RECORDS: RecordRow[] = [
-  { id: 1, name: 'Atlas', status: 'Active' },
-  { id: 2, name: 'Beacon', status: 'Paused' },
-  { id: 3, name: 'Cedar', status: 'Pending' },
-  { id: 4, name: 'Delta', status: 'Active' },
-  { id: 5, name: 'Ember', status: 'Paused' },
-  { id: 6, name: 'Fjord', status: 'Pending' },
-  { id: 7, name: 'Grove', status: 'Active' },
-  { id: 8, name: 'Harbor', status: 'Paused' },
-  { id: 9, name: 'Indigo', status: 'Pending' },
-  { id: 10, name: 'Juniper', status: 'Active' },
-  { id: 11, name: 'Keystone', status: 'Paused' },
-  { id: 12, name: 'Lumen', status: 'Pending' },
+  { id: 1, name: 'Atlas', status: 'Active', description: 'Design system audit' },
+  { id: 2, name: 'Beacon', status: 'Paused', description: 'Customer portal' },
+  { id: 3, name: 'Cedar', status: 'Pending', description: 'Accessibility review' },
+  { id: 4, name: 'Delta', status: 'Active', description: 'Platform integration' },
+  { id: 5, name: 'Ember', status: 'Paused', description: 'Research workspace' },
+  { id: 6, name: 'Fjord', status: 'Pending', description: 'Release preparation' },
+  { id: 7, name: 'Grove', status: 'Active', description: 'Design operations' },
+  { id: 8, name: 'Harbor', status: 'Paused', description: 'Service dashboard' },
+  { id: 9, name: 'Indigo', status: 'Pending', description: 'Content migration' },
+  { id: 10, name: 'Juniper', status: 'Active', description: 'Developer experience' },
+  { id: 11, name: 'Keystone', status: 'Paused', description: 'Reporting refresh' },
+  { id: 12, name: 'Lumen', status: 'Pending', description: 'Navigation research' },
 ];
 
-export function RecordManagement({ embedded = false }: { embedded?: boolean } = {}) {
+type ReviewState = { reviewed: Set<number>; setReviewed: React.Dispatch<React.SetStateAction<Set<number>>> };
+
+export function RecordManagement({ embedded = false, reviewState }: { embedded?: boolean; reviewState?: ReviewState } = {}) {
   const filterId = useId();
   const [statusFilter, setStatusFilter] = useState<Status | ''>('');
   const [recordFilter, setRecordFilter] = useState('');
   const [details, setDetails] = useState<RecordRow | null>(null);
   const [query, setQuery] = React.useState('');
-  const [reviewed, setReviewed] = React.useState<Set<number>>(() => new Set());
+  const [localReviewed, setLocalReviewed] = React.useState<Set<number>>(() => new Set());
+  const reviewed = reviewState?.reviewed ?? localReviewed;
+  const setReviewed = reviewState?.setReviewed ?? setLocalReviewed;
   const [sortKey, setSortKey] = React.useState<SortKey>('name');
   const [sortDirection, setSortDirection] = React.useState<SortDirection>('ascending');
   const [page, setPage] = React.useState(1);
@@ -537,7 +592,7 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
     : `${pageSelected.length} selected on this page. Off-page results are not selected by the page selection control.`;
 
   return (
-    <div className="table-example-main" data-workspace-records="">
+    <div className="table-example-main" data-workspace-records="" data-workspace-integrated={embedded ? '' : undefined}>
           {!embedded ? <header>
             <Text as="h1" variant="heading-md">Native table management</Text>
             <Text as="p">Filter, sort, select and review records using a semantic table. Open Actions, or focus a record name and press Shift+F10.</Text>
@@ -571,7 +626,7 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
           {embedded ? <Text as="p" variant="body-sm" tone="secondary" data-workspace-scroll-hint="">Scroll horizontally to see all table columns.</Text> : null}
           <div className="table-scroll" role="region" aria-label="Record table" tabIndex={0}>
             <table>
-              <caption>{'Records available for review'}</caption>
+              <caption data-vf-visually-hidden={embedded ? '' : undefined}>Records available for review</caption>
               <thead>
                 <tr>
                   <th scope="col" className="selection-cell">
@@ -595,6 +650,7 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
                       Status{sortKey === 'status' ? embedded ? <span aria-hidden="true">{sortDirection === 'ascending' ? '↑' : '↓'}</span> : `, ${sortDirection}` : null}
                     </Button>
                   </th>
+                  {embedded ? <th scope="col">Review</th> : null}
                   <th scope="col">Actions</th>
                 </tr>
               </thead>
@@ -604,7 +660,12 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
                     <td className="selection-cell"><Checkbox aria-label={`Select ${row.name}`} checked={selected.has(row.id)} onChange={(event) => toggleRow(row.id, event.currentTarget.checked)} /></td>
                     <th scope="row">
                       <ContextMenuRoot>
-                        <ContextMenuTrigger role="group" aria-label={row.name + ' context commands'} title="Right-click or press Shift+F10 for record commands">{row.name}</ContextMenuTrigger>
+                        <ContextMenuTrigger role="group" aria-label={row.name + ' context commands'} title="Right-click or press Shift+F10 for record commands">
+                          {embedded ? <div data-workspace-record-identity="">
+                            <span data-workspace-record-mark="" aria-hidden="true">{row.name.slice(0, 1)}</span>
+                            <span data-workspace-record-copy=""><Text as="strong" variant="label-md">{row.name}</Text><Text as="span" variant="caption" tone="secondary">{row.description}</Text></span>
+                          </div> : row.name}
+                        </ContextMenuTrigger>
                         <ContextMenuContent aria-label={row.name + ' context menu'}>
                           <ContextMenuItem onSelect={() => toggleRow(row.id, true)}>Select record</ContextMenuItem>
                           <ContextMenuItem onSelect={() => setReviewed(current => new Set([...current, row.id]))}>Mark reviewed</ContextMenuItem>
@@ -612,7 +673,8 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
                         </ContextMenuContent>
                       </ContextMenuRoot>
                     </th>
-                    <td>{embedded ? <StatusIndicator severity={row.status === 'Active' ? 'success' : row.status === 'Pending' ? 'warning' : undefined}>{row.status}</StatusIndicator> : row.status}{reviewed.has(row.id) ? ' · Reviewed' : ''}</td>
+                    <td>{embedded ? <StatusIndicator severity={row.status === 'Active' ? 'success' : row.status === 'Pending' ? 'warning' : undefined}>{row.status}</StatusIndicator> : row.status}{!embedded && reviewed.has(row.id) ? ' · Reviewed' : ''}</td>
+                    {embedded ? <td><Text as="span" variant="body-sm" tone={reviewed.has(row.id) ? 'primary' : 'secondary'}>{reviewed.has(row.id) ? 'Reviewed' : 'To review'}</Text></td> : null}
                     <td>
                           {embedded ? <Button type="button" variant="ghost" size="sm" aria-label={'Details for ' + row.name} onClick={() => setDetails(row)}>Details</Button> : null}
                           <MenuRoot>
@@ -626,7 +688,7 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
                     </td>
                   </tr>
                 ))}
-                {pageRows.length === 0 ? <tr><td colSpan={4}>No records match the current filter.</td></tr> : null}
+                {pageRows.length === 0 ? <tr><td colSpan={embedded ? 5 : 4} data-workspace-empty="">No records match the current filter.</td></tr> : null}
               </tbody>
             </table>
           </div>
@@ -636,17 +698,23 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
             <Text as="span" role="status" aria-live="polite" variant="body-sm">{actionStatus}</Text>
           </div>
 
+          <div data-workspace-table-footer="">
+          {embedded ? <Text as="span" variant="body-sm" tone="secondary">{sorted.length ? (safePage - 1) * PAGE_SIZE + 1 : 0}–{Math.min(safePage * PAGE_SIZE, sorted.length)} of {sorted.length} projects</Text> : null}
           <PaginationRoot aria-label="Record pages">
             <PaginationPrevious href={safePage > 1 ? '#previous' : undefined} aria-label="Previous page" aria-disabled={safePage === 1 || undefined} onClick={(event) => { event.preventDefault(); if (safePage > 1) setPage(safePage - 1); }}>Previous</PaginationPrevious>
             <Text as="span" aria-live="polite">Page {safePage} of {pageCount}</Text>
             <PaginationNext href={safePage < pageCount ? '#next' : undefined} aria-label="Next page" aria-disabled={safePage === pageCount || undefined} onClick={(event) => { event.preventDefault(); if (safePage < pageCount) setPage(safePage + 1); }}>Next</PaginationNext>
           </PaginationRoot>
+          </div>
 
           {embedded ? <DialogRoot open={details !== null} onOpenChange={open => { if (!open) setDetails(null); }}>
             <DialogHeader><DialogTitle>Project details</DialogTitle></DialogHeader>
             <DialogBody>
-              {details ? <><Text as="p">{details.name}</Text><Text as="p">Status: {details.status}</Text>
-                <Text as="p">{reviewed.has(details.id) ? 'Reviewed' : 'Not reviewed'}</Text></> : null}
+              {details ? <Flow gap="md">
+                <Flow direction="inline" align="center" gap="sm"><span data-workspace-record-mark="" aria-hidden="true">{details.name.slice(0, 1)}</span><Flow gap="xs"><Text as="strong" variant="title-lg">{details.name}</Text><Text as="p" variant="body-sm" tone="secondary">{details.description}</Text></Flow></Flow>
+                <dl data-workspace-detail-fields=""><div><dt>Status</dt><dd>{details.status}</dd></div><div><dt>Review</dt><dd>{reviewed.has(details.id) ? 'Reviewed' : 'To review'}</dd></div></dl>
+                <Button type="button" disabled={reviewed.has(details.id)} onClick={() => setReviewed(current => new Set([...current, details.id]))}>{reviewed.has(details.id) ? 'Reviewed' : 'Mark reviewed'}</Button>
+              </Flow> : null}
             </DialogBody>
             <DialogFooter><DialogClose data-vf-button="" data-vf-variant="secondary">Close details</DialogClose></DialogFooter>
           </DialogRoot> : null}

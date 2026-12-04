@@ -428,3 +428,162 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Reference application target: purposeful task hierarchy. This is consumer layout,
+   not a new theme or private component skin; all paint uses the public semantic roles. */
+[data-workspace-reference] [data-adaptive-header] {
+  padding-block: var(--vf-space-sm);
+  padding-inline: var(--vf-space-md);
+}
+[data-workspace-reference] [data-adaptive-header-copy] {
+  align-items: center;
+  gap: var(--vf-space-sm);
+}
+[data-workspace-mark] {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2rem;
+  block-size: 2rem;
+  color: var(--vf-color-accent-foreground);
+  background: var(--vf-color-accent-background);
+  border-radius: var(--vf-control-radius);
+}
+[data-workspace-mark] svg { inline-size: 1.25rem; block-size: 1.25rem; }
+[data-workspace-reference] [data-adaptive-caption] {
+  border-inline-start: 1px solid var(--vf-color-border);
+  padding-inline-start: var(--vf-space-sm);
+}
+[data-workspace-reference] [data-workspace-rail-identity] {
+  display: grid;
+  gap: var(--vf-space-2xs);
+  padding: var(--vf-space-sm);
+  padding-block-end: var(--vf-space-lg);
+}
+[data-workspace-reference] [data-adaptive-body] {
+  padding-block: 0;
+  padding-inline: 0 var(--vf-app-shell-gutter, var(--vf-space-md));
+}
+[data-workspace-reference][data-workspace-rail-side="end"] [data-adaptive-body] {
+  padding-inline: var(--vf-app-shell-gutter, var(--vf-space-md)) 0;
+}
+[data-workspace-reference] [data-vf-app-shell-main] {
+  min-inline-size: 0;
+  padding-block: var(--vf-app-shell-block-padding, var(--vf-space-md));
+  padding-inline: var(--vf-app-shell-gutter, var(--vf-space-md)) 0;
+}
+[data-workspace-reference][data-workspace-rail-side="end"] [data-vf-app-shell-main] { padding-inline: 0 var(--vf-app-shell-gutter, var(--vf-space-md)); }
+[data-workspace-reference]:is([data-adaptive-mode="mobile"],[data-adaptive-mode="drawer"],[data-adaptive-mode="none"]) [data-adaptive-body] { padding-inline: 0; }
+[data-workspace-reference]:is([data-adaptive-mode="mobile"],[data-adaptive-mode="drawer"],[data-adaptive-mode="none"]) [data-vf-app-shell-main] { padding-inline: var(--vf-app-shell-gutter, var(--vf-space-md)); }
+[data-workspace-reference] [data-adaptive-panel] {
+  max-inline-size: 78rem;
+  margin-inline: auto;
+}
+[data-workspace-reference] [data-workspace-page-heading] { margin-block-end: var(--vf-space-lg); }
+[data-workspace-review-summary] {
+  display: grid;
+  gap: var(--vf-space-lg);
+  padding: var(--vf-space-lg);
+  border: 1px solid var(--vf-color-border);
+  border-radius: var(--vf-radius-surface);
+}
+[data-workspace-progress-value] { font-variant-numeric: tabular-nums; }
+[data-workspace-metric] {
+  display: grid;
+  gap: var(--vf-space-sm);
+  padding: var(--vf-space-md);
+  background: var(--vf-color-surface-subtle);
+  border-radius: var(--vf-radius-surface);
+}
+[data-workspace-overview-grid] {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--vf-space-md);
+}
+[data-workspace-content-section] {
+  display: grid;
+  align-content: start;
+  gap: var(--vf-space-md);
+  padding: var(--vf-space-lg);
+  border: 1px solid var(--vf-color-border);
+  border-radius: var(--vf-radius-surface);
+  min-inline-size: 0;
+}
+[data-workspace-queue] {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+[data-workspace-queue] > li {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  gap: var(--vf-space-sm);
+  align-items: center;
+  min-inline-size: 0;
+  padding-block: var(--vf-space-sm);
+}
+[data-workspace-queue] > li + li { border-block-start: 1px solid var(--vf-color-border); }
+[data-workspace-record-mark] {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--vf-control-radius);
+  color: var(--vf-color-text-muted);
+  background: var(--vf-color-surface-hover);
+  font: var(--vf-font-weight-semibold) var(--vf-font-size-sm)/var(--vf-line-height-tight) var(--vf-font-family-sans);
+}
+[data-workspace-reference] [data-workspace-integrated] { gap: var(--vf-space-sm); }
+[data-workspace-reference] [data-workspace-integrated] table { min-inline-size: 44rem; }
+[data-workspace-reference] [data-workspace-integrated] th,
+[data-workspace-reference] [data-workspace-integrated] td { padding-block: var(--vf-space-sm); }
+[data-workspace-reference] [data-workspace-integrated] thead th {
+  font-size: var(--vf-font-size-sm);
+  font-weight: var(--vf-font-weight-medium);
+  color: var(--vf-color-text-muted);
+}
+[data-workspace-reference] [data-workspace-integrated] tbody tr:hover:not(:has(input:checked)) { background: var(--vf-color-surface-subtle); }
+[data-workspace-reference] [data-workspace-integrated] td:last-child { white-space: nowrap; text-align: end; }
+[data-workspace-record-identity] {
+  display: flex;
+  gap: var(--vf-space-sm);
+  align-items: center;
+}
+[data-workspace-record-copy] { display: grid; gap: var(--vf-space-2xs); min-inline-size: 0; }
+[data-workspace-reference] [data-workspace-integrated] [data-workspace-empty] {
+  text-align: center;
+  padding-block: var(--vf-space-xl);
+  color: var(--vf-color-text-muted);
+}
+[data-workspace-table-footer] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--vf-space-sm);
+}
+[data-workspace-detail-fields] {
+  display: grid;
+  gap: var(--vf-space-sm);
+  margin: 0;
+}
+[data-workspace-detail-fields] > div { display: flex; justify-content: space-between; gap: var(--vf-space-md); }
+[data-workspace-detail-fields] dt { color: var(--vf-color-text-muted); }
+[data-workspace-detail-fields] dd { margin: 0; }
+[data-workspace-reference] [data-vf-app-shell-main] { container: vf-workspace-main / inline-size; }
+@container vf-workspace-main (max-width: 36rem) {
+  [data-workspace-overview-grid] { grid-template-columns: minmax(0, 1fr); }
+  [data-workspace-content-section], [data-workspace-review-summary] { padding: var(--vf-space-md); }
+}
+@container vf-workspace-main (max-width: 22rem) {
+  [data-workspace-queue] > li { grid-template-columns: auto minmax(0,1fr); }
+  [data-workspace-queue] > li > :last-child { grid-column: 2; }
+}
+@container vf-workspace-records (max-width: 44rem) {
+  [data-workspace-scroll-hint] { display: block; }
+}
+@media (forced-colors: active) {
+  [data-workspace-mark], [data-workspace-record-mark] { border: 1px solid CanvasText; }
+}

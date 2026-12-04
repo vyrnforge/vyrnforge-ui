@@ -179,6 +179,15 @@ test('React workspace integrates destination navigation, local tabs, table actio
   await expect(menu.getByRole('menuitem', { name: 'Archive' })).toHaveAttribute('aria-disabled', 'true');
   await menu.getByRole('menuitem', { name: 'Mark reviewed' }).click();
   await expect(table.getByRole('row').filter({ hasText: 'Beacon' })).toContainText('Reviewed');
+  await shell.getByRole('navigation', { name: 'Workspace destinations', exact: true }).getByRole('link', { name: 'Overview' }).click();
+  await expect(shell.getByRole('progressbar', { name: 'Projects reviewed' })).toHaveAttribute('value', '2');
+  await expect(shell.locator('[data-workspace-queue]')).not.toContainText('Atlas');
+  await expect(shell.locator('[data-workspace-queue]')).not.toContainText('Beacon');
+  const overview = testInfo.outputPath('reference-overview-light.png');
+  await shell.screenshot({ path: overview, animations: 'disabled' });
+  await testInfo.attach('reference-overview-light', { path: overview, contentType: 'image/png' });
+  await shell.getByRole('link', { name: 'Review projects' }).click();
+  await expect(table.getByRole('row').filter({ hasText: 'Atlas' })).toContainText('Reviewed');
   const contextTrigger = table.getByRole('group', { name: 'Cedar context commands' });
   await contextTrigger.focus();
   await page.keyboard.press('Shift+F10');
@@ -216,6 +225,11 @@ test('React workspace integrates destination navigation, local tabs, table actio
   await shell.getByRole('combobox', { name: 'Density', exact: true }).selectOption('compact');
   await shell.getByRole('combobox', { name: 'Direction', exact: true }).selectOption('rtl');
   await expect(shell).toHaveCSS('direction', 'rtl');
+  await shell.getByRole('navigation', { name: 'Workspace destinations', exact: true }).getByRole('link', { name: 'Overview' }).click();
+  await expect(shell.getByRole('progressbar', { name: 'Projects reviewed' })).toHaveAttribute('value', '2');
+  const darkOverview = testInfo.outputPath('reference-overview-dark-rtl.png');
+  await shell.screenshot({ path: darkOverview, animations: 'disabled' });
+  await testInfo.attach('reference-overview-dark-rtl', { path: darkOverview, contentType: 'image/png' });
   await shell.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(table.getByRole('row').filter({ hasText: 'Atlas' })).toContainText('Reviewed');
   await expectProjectControlGeometry(shell, 32);
