@@ -68,7 +68,7 @@ export function createSemanticImpact(paths, options = {}) {
     state.ssrOnlyPackages = ssrOnlyPackages;
     for (const port of ssrOnlyPackages) {
       state.packages.add(port);
-      addReason(state.reasons, 'package:' + port, 'direct owner-local SSR contract consumer; execute explicit package tests');
+      addReason(state.reasons, 'package:' + port, 'proven isolated SSR evidence consumer; execute explicit package and product conformance tests');
     }
     return finishImpact(paths, mode, discovery, state);
   }
