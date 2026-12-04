@@ -1,8 +1,9 @@
 import * as React from 'react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
-import { tokenStyle } from '@vyrnforge/react';
+import { ThemeScope, tokenStyle } from '@vyrnforge/react';
 import { AppShell, AppShellHeader, AppShellBody, AppShellNavigation, AppShellMain, AppShellFooter } from '@vyrnforge/react/app-shell';
-import { SideNav, SideNavList, SideNavItem, SideNavLink } from '@vyrnforge/react/side-nav';
+import { SideNav, SideNavGroup, SideNavGroupLabel, SideNavList, SideNavItem, SideNavLink } from '@vyrnforge/react/side-nav';
+import { NativeSelect } from '@vyrnforge/react/native-select';
 import { DrawerRoot, DrawerTitle, DrawerBody, DrawerClose } from '@vyrnforge/react/drawer';
 import { Button } from '@vyrnforge/react/button';
 import { Input } from '@vyrnforge/react/input';
@@ -122,6 +123,11 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
   const [focusLabel, setFocusLabel] = useState<Destination | null>(null);
   const [draft, setDraft] = useState('');
   const [command, setCommand] = useState('');
+  const [appearance, setAppearance] = useState<'inherit' | 'light' | 'dark' | 'system'>('inherit');
+  const [density, setDensity] = useState<'inherit' | 'comfortable' | 'compact'>('inherit');
+  const [direction, setDirection] = useState<'inherit' | 'ltr' | 'rtl'>('inherit');
+  const [navigationPreference, setNavigationPreference] = useState<WorkspaceOptions['navigation'] | null>(null);
+  const navigationMode = embedded ? options.navigation : navigationPreference ?? options.navigation;
   const currentRef = useRef(current);
   currentRef.current = current;
 
@@ -155,12 +161,12 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
       const width = root.clientWidth / rem;
       // Application preference never forces a rail into unusably narrow space.
       const adaptive: Mode = width < options.mobileBelow ? 'mobile' : width < options.expandedFrom ? 'compact' : 'expanded';
-      const next: Mode = options.navigation === 'none' ? 'none' :
-        options.navigation === 'drawer' ? 'drawer' :
-        options.navigation === 'bottom' ? 'mobile' :
+      const next: Mode = navigationMode === 'none' ? 'none' :
+        navigationMode === 'drawer' ? 'drawer' :
+        navigationMode === 'bottom' ? 'mobile' :
         adaptive === 'mobile' ? 'mobile' :
-        options.navigation === 'compact' ? 'compact' :
-        options.navigation === 'rail' ? 'expanded' : adaptive;
+        navigationMode === 'compact' ? 'compact' :
+        navigationMode === 'rail' ? 'expanded' : adaptive;
       setReflow(width < 14 ? 'narrow' : !embedded && window.innerHeight < 26 * rem ? 'short' : undefined);
       if (next === modeRef.current) return;
       const active = root.ownerDocument.activeElement;
@@ -187,7 +193,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
       window.removeEventListener('resize', syncSize);
       dialog?.removeEventListener('close', afterClose);
     };
-  }, [options.navigation, options.mobileBelow, options.expandedFrom, embedded]);
+  }, [navigationMode, options.mobileBelow, options.expandedFrom, embedded]);
 
   useLayoutEffect(() => {
     restoreFocus();
@@ -230,12 +236,9 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
     const mobile = surface === 'bottom';
     const modal = surface === 'drawer';
     const items = mobile ? destinations.filter(item => item.primary) : destinations;
-    return (
-      <SideNav aria-label={modal ? 'All workspace destinations' : 'Workspace destinations'}
-        data-adaptive-nav={modal ? undefined : ''} collapsed={compact} layout={mobile ? 'bottom' : 'standard'}
-        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocusLabel(null); }}>
+    const list = (group: readonly typeof destinations[number][]) => (
         <SideNavList>
-          {items.map(item => (
+          {group.map(item => (
             <SideNavItem key={item.id}>
               <SideNavLink href={hrefFor(item.id)} title={item.label} current={current === item.id}
                 data-adaptive-destination={item.id} ref={modal && current === item.id ? drawerInitialFocusRef : undefined}
@@ -247,6 +250,21 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
             </SideNavItem>
           ))}
         </SideNavList>
+    );
+    return (
+      <SideNav aria-label={modal ? 'All workspace destinations' : 'Workspace destinations'}
+        data-adaptive-nav={modal ? undefined : ''} collapsed={compact} layout={mobile ? 'bottom' : 'standard'}
+        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocusLabel(null); }}>
+        {mobile ? list(items) : <>
+          <SideNavGroup>
+            <SideNavGroupLabel data-vf-visually-hidden={compact ? '' : undefined}>Workspace</SideNavGroupLabel>
+            {list(items.filter(item => item.primary))}
+          </SideNavGroup>
+          <SideNavGroup>
+            <SideNavGroupLabel data-vf-visually-hidden={compact ? '' : undefined}>Management</SideNavGroupLabel>
+            {list(items.filter(item => !item.primary))}
+          </SideNavGroup>
+        </>}
       </SideNav>
     );
   }
@@ -258,6 +276,10 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
     aria-controls={drawerId} aria-expanded={open} onClick={() => { setOpen(true); report?.('Drawer opened'); }}>All destinations</Button>;
 
   return (
+    <ThemeScope theme={appearance === 'inherit' ? undefined : appearance}
+      dir={direction === 'inherit' ? undefined : direction}
+      data-vf-density={density === 'inherit' ? undefined : density}
+      style={{ inlineSize: '100%', minInlineSize: 0 }}>
     <AppShell ref={rootRef} data-adaptive-shell="" data-adaptive-mode={mode} data-adaptive-reflow={reflow}
       data-workspace-flow={options.scroll === 'flow' ? '' : undefined} data-workspace-embedded={embedded ? '' : undefined}
       data-workspace-rail-side={options.railSide}
@@ -326,6 +348,36 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                   </TabsPanel>
                 </TabsRoot>
               </> : null}
+              {item.id === 'settings' ? <div data-workspace-settings="">
+                <label>Appearance
+                  <NativeSelect value={appearance} onChange={event => setAppearance(event.currentTarget.value as typeof appearance)}>
+                    <option value="inherit">Inherit appearance</option>
+                    <option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option>
+                  </NativeSelect>
+                </label>
+                <label>Density
+                  <NativeSelect value={density} onChange={event => setDensity(event.currentTarget.value as typeof density)}>
+                    <option value="inherit">Inherit density</option>
+                    <option value="comfortable">Comfortable</option><option value="compact">Compact</option>
+                  </NativeSelect>
+                </label>
+                <label>Direction
+                  <NativeSelect value={direction} onChange={event => setDirection(event.currentTarget.value as typeof direction)}>
+                    <option value="inherit">Inherit direction</option>
+                    <option value="ltr">Left to right</option><option value="rtl">Right to left</option>
+                  </NativeSelect>
+                </label>
+                {!embedded ? <label>Navigation preference
+                  <NativeSelect value={navigationMode} onChange={event => setNavigationPreference(event.currentTarget.value as WorkspaceOptions['navigation'])}>
+                    <option value="adaptive">Adaptive</option><option value="rail">Expanded rail</option>
+                    <option value="compact">Compact rail</option><option value="bottom">Bottom navigation</option>
+                    <option value="drawer">Drawer</option>
+                  </NativeSelect>
+                </label> : <Text variant="body-sm" tone="secondary">Use Studio configuration to choose the navigation and preview width.</Text>}
+                <Button type="button" variant="secondary" onClick={() => {
+                  setAppearance('inherit'); setDensity('inherit'); setDirection('inherit'); setNavigationPreference(null);
+                }}>Reset workspace preferences</Button>
+              </div> : null}
               {item.id === 'home' ? <>
                 <div data-adaptive-draft="">
                   <label htmlFor={prefix + "-note"}>Draft note</label>
@@ -348,6 +400,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
         <DrawerClose>Close navigation</DrawerClose>
       </DrawerRoot>
     </AppShell>
+    </ThemeScope>
   );
 }
 
@@ -433,7 +486,7 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
     <div className="table-example-main" data-workspace-records="">
           <header>
             <Text as={embedded ? 'h3' : 'h1'} variant="heading-md">{embedded ? 'Project records' : 'Native table management'}</Text>
-            <Text as="p">Filter, sort, select and review records using a semantic table.</Text>
+            <Text as="p">Filter, sort, select and review records using a semantic table. Open Actions, or focus a record name and press Shift+F10.</Text>
           </header>
 
           <div className="table-toolbar">
@@ -442,7 +495,6 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
               <SearchFieldInput id={filterId} />
               <SearchFieldClear aria-label="Clear filter" />
             </SearchFieldRoot>
-            <Button type="button" variant="secondary" onClick={() => { setQuery(''); setPage(1); }}>Reset filter</Button>
           </div>
 
           <Text as="p" role="status" aria-live="polite">{pageSelectionMessage}</Text>
@@ -477,11 +529,18 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
                 {pageRows.map((row) => (
                   <tr key={row.id}>
                     <td className="selection-cell"><Checkbox aria-label={`Select ${row.name}`} checked={selected.has(row.id)} onChange={(event) => toggleRow(row.id, event.currentTarget.checked)} /></td>
-                    <th scope="row">{row.name}</th>
+                    <th scope="row">
+                      <ContextMenuRoot>
+                        <ContextMenuTrigger role="group" aria-label={row.name + ' context commands'}>{row.name}</ContextMenuTrigger>
+                        <ContextMenuContent aria-label={row.name + ' context menu'}>
+                          <ContextMenuItem onSelect={() => toggleRow(row.id, true)}>Select record</ContextMenuItem>
+                          <ContextMenuItem onSelect={() => setReviewed(current => new Set([...current, row.id]))}>Mark reviewed</ContextMenuItem>
+                          <ContextMenuItem disabled>Archive</ContextMenuItem>
+                        </ContextMenuContent>
+                      </ContextMenuRoot>
+                    </th>
                     <td>{row.status}{reviewed.has(row.id) ? ' · Reviewed' : ''}</td>
                     <td>
-                      <ContextMenuRoot>
-                        <ContextMenuTrigger role="group" aria-label={row.name + ' context commands'}>
                           <MenuRoot>
                             <MenuTrigger data-vf-button="" data-vf-variant="secondary" aria-label={row.name + ' actions'}>Actions</MenuTrigger>
                             <MenuContent aria-label={row.name + ' actions'}>
@@ -490,13 +549,6 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
                               <MenuItem disabled>Archive</MenuItem>
                             </MenuContent>
                           </MenuRoot>
-                        </ContextMenuTrigger>
-                        <ContextMenuContent aria-label={row.name + ' context menu'}>
-                          <ContextMenuItem onSelect={() => toggleRow(row.id, true)}>Select record</ContextMenuItem>
-                          <ContextMenuItem onSelect={() => setReviewed(current => new Set([...current, row.id]))}>Mark reviewed</ContextMenuItem>
-                          <ContextMenuItem disabled>Archive</ContextMenuItem>
-                        </ContextMenuContent>
-                      </ContextMenuRoot>
                     </td>
                   </tr>
                 ))}
