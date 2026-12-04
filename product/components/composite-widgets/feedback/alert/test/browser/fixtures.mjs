@@ -8,7 +8,12 @@ export const browserFixture = {
     if (!['web', 'react'].includes(port)) return false;
     const outDir = path.join(process.cwd(), 'dist/browser-fixtures/components/alert');
     await mkdir(outDir, { recursive: true });
-    await prepareStyles({ root: process.cwd(), outDir, component: 'fixture', styles: ["components/alert/alert.css","components/button/button.css"] });
+    await prepareStyles({
+      root: process.cwd(),
+      outDir,
+      component: 'fixture',
+      styles: ['components/alert/alert.css', 'components/button/button.css'],
+    });
     let body =
       '<div data-vf-feedback data-vf-feedback-severity="critical" data-vf-alert data-vf-alert-variant="subtle" id="static"><div data-vf-alert-message>Service unavailable</div></div><div data-vf-feedback data-vf-feedback-severity="success" data-vf-alert data-vf-alert-variant="outlined" id="dynamic"><div data-vf-alert-message role="status">Saved</div><div data-vf-alert-actions><button type="button" data-vf-button data-vf-variant="secondary">Details</button></div></div>';
     if (port === 'react') {
