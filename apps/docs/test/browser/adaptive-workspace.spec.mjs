@@ -202,7 +202,7 @@ test('React workspace integrates destination navigation, local tabs, table actio
   await shell.getByRole('searchbox', { name: 'Filter by name' }).fill('not a project');
   await expect(table).toContainText('No records match the current filter.');
   await shell.getByRole('button', { name: 'Clear filter' }).click();
-  await shell.getByRole('combobox', { name: 'Status', exact: true }).click();
+  await shell.getByRole('button', { name: /^Status All statuses$/ }).click();
   await shell.getByRole('option', { name: 'Active', exact: true }).click();
   await expect(table.getByRole('row').filter({ hasText: 'Beacon' })).toHaveCount(0);
   await shell.getByRole('button', { name: 'Reset filters' }).click();
