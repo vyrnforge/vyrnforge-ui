@@ -13,7 +13,19 @@ import { ThemeScope } from '@vyrnforge/react';
 import { defaultsFor, changeConfiguration, normalizeConfiguration, configurationGroups } from './playground-config.mjs';
 import { savedTheme, themeDefinitions } from './react-theme-authoring.mjs';
 import { DraftPreviewScope } from './react-theme-studio.mjs';
-import { ComponentAtlas } from './react-component-atlas.mjs';
+import { Link } from '@vyrnforge/react/link';
+
+function ComponentRelationships({ relations, links, id }) {
+  return h(Flow, { as: 'section', className: 'vf-docs-component-relationships', gap: 'sm', id, 'aria-label': 'Component relationships' },
+    h(Text, { as: 'h3', variant: 'heading-sm' }, 'Component relationships'),
+    relations.length ? h(Flow, { gap: 'sm' },
+      h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Reused library components and patterns in this implementation.'),
+      h(AutoGrid, { as: 'ul', minItemSize: '12rem', gap: 'sm', className: 'vf-docs-component-relationship-list' }, ...relations.map(relation =>
+        h(Flow, { as: 'li', key: relation.target, gap: 'xs' },
+          links[relation.target] ? h(Link, { href: links[relation.target] }, relation.label) : h(Text, { as: 'span' }, relation.label),
+          h(Text, { variant: 'body-sm', tone: 'secondary' }, relation.target.startsWith('pattern:') ? 'Reusable pattern' : 'Reused component'))))) :
+      h(Text, { variant: 'body-sm', tone: 'secondary' }, 'No direct references to other VyrnForge components were resolved.'));
+}
 
 function ConfigurationField({ field, config, update, disabled }) {
   const id = useId();
@@ -66,17 +78,16 @@ function ConfigurationField({ field, config, update, disabled }) {
  * @typedef {{fields: readonly import('./playground-config.mjs').Field[],
  *   presets?: readonly import('./playground-config.mjs').Preset[],
  *   studio?: boolean,
- *   atlasPreset?: import('./playground-config.mjs').Preset,
  *   canvas?: 'wide',
  *   companionSource?: string,
  *   sections?: readonly { label: string, keys: readonly string[] }[],
  *   Preview: import('react').ComponentType<{config: Configuration, update: (key: string, value: string | boolean | number) => void, report?: (name: string, payload?: Record<string, unknown>) => void}>,
  *   source: (config: Configuration) => string}} Adapter
- * @param {{adapter: Adapter, title: string, atlas?: object, relatedLinks?: Record<string, string>}} props
+ * @param {{adapter: Adapter, title: string, componentRelations?: {target: string, label: string, ports: string[]}[] | null, relatedLinks?: Record<string, string>}} props
  */
-export function ComponentPlayground({ adapter, title, atlas, relatedLinks }) {
+export function ComponentPlayground({ adapter, title, componentRelations, relatedLinks = {} }) {
   const id = useId();
-  const [config, setConfig] = useState(() => normalizeConfiguration(adapter.fields, { ...defaultsFor(adapter.fields), ...(atlas ? adapter.atlasPreset?.values : {}) }));
+  const [config, setConfig] = useState(() => normalizeConfiguration(adapter.fields, defaultsFor(adapter.fields)));
   const [revision, setRevision] = useState(0);
   const [ready, setReady] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -90,9 +101,8 @@ export function ComponentPlayground({ adapter, title, atlas, relatedLinks }) {
   const [previewDirection, setPreviewDirection] = useState('inherit');
   const [documentDirection, setDocumentDirection] = useState('ltr');
   const [events, setEvents] = useState([]);
-  const [scenario, setScenario] = useState(atlas ? adapter.atlasPreset?.label ?? 'Default' : 'Default');
+  const [scenario, setScenario] = useState('Default');
   const nextEvent = useRef(0);
-  const previewRegion = useRef(null);
   const sourceRegion = useRef(null);
   const cssRegion = useRef(null);
   const copyRequest = useRef(0);
@@ -169,17 +179,14 @@ export function ComponentPlayground({ adapter, title, atlas, relatedLinks }) {
       disabled: !ready, onClick: () => restore(preset.values, preset.label) }, preset.label))) : null;
   const previewContent = h(Flow, { gap: 'sm', align: 'center', justify: 'center', style: { inlineSize: '100%' } },
     h(adapter.Preview, { key: revision, config, update: adapter.studio ? (key, value) => { report('Preview value changed', { property: key }); update(key, value); } : update, report: adapter.studio ? report : undefined }));
-  const canvas = h(DraftPreviewScope, { theme, className: 'vf-docs-playground-canvas', ...(atlas ? { role: 'region', 'aria-label': title + ' specimen canvas', tabIndex: 0 } : {}) }, previewContent);
-  const previewSection = h(Flow, { as: 'section', ref: previewRegion, className: 'vf-docs-component-playground-preview',
+  const canvas = h(DraftPreviewScope, { theme, className: 'vf-docs-playground-canvas' }, previewContent);
+  const previewSection = h(Flow, { as: 'section', className: 'vf-docs-component-playground-preview',
         gap: 'sm', 'aria-label': title + ' preview' },
         h(Text, { as: 'h3', variant: 'body-sm', tone: 'secondary' }, 'Preview'),
         adapter.studio ? h(ThemeScope, { theme: previewTheme === 'inherit' ? undefined : previewTheme,
           dir: previewDirection === 'inherit' ? undefined : previewDirection, className: 'vf-docs-studio-viewport',
           style: { inlineSize: previewWidth === 'fluid' ? '100%' : previewWidth + 'px' } }, canvas) : canvas);
-  return h('div', { className: 'vf-docs-playground', ...(atlas ? { 'data-vf-docs-has-atlas': '' } : {}), 'data-vf-docs-component-playground': title, ...(adapter.studio ? { 'data-vf-docs-component-studio': '' } : {}), 'data-vf-docs-playground-canvas-size': adapter.canvas },
-    atlas ? h(ComponentAtlas, { model: atlas, title, adapter, previewRegion, relatedLinks, config, update, ready,
-      direction: documentDirection,
-      environment: JSON.stringify([config, revision, previewTheme, previewDirection, previewWidth, themeMode, theme]) }, previewSection) : null,
+  return h('div', { className: 'vf-docs-playground', 'data-vf-docs-component-playground': title, ...(adapter.studio ? { 'data-vf-docs-component-studio': '' } : {}), 'data-vf-docs-playground-canvas-size': adapter.canvas },
     adapter.studio ? h(Flow, { gap: 'sm', className: 'vf-docs-studio-toolbar' },
       h(Flow, { direction: 'inline', align: 'center', wrap: 'wrap', justify: 'space-between', gap: 'xs' },
         h(Text, { as: 'h3', variant: 'heading-sm' }, 'Scenarios'),
@@ -194,7 +201,7 @@ export function ComponentPlayground({ adapter, title, atlas, relatedLinks }) {
           onChange: event => adapter.fields.some(f => f.key === 'direction') ? update('direction', event.currentTarget.value) : setPreviewDirection(event.currentTarget.value) },
           ...[...(adapter.fields.some(f => f.key === 'direction') ? [] : [['inherit','Page direction']]),['ltr','Left to right'],['rtl','Right to left']].map(([value,label]) => h('option',{key:value,value},label))))) : null,
     h('div', { className: 'vf-docs-playground-workbench' },
-      atlas ? null : previewSection,
+      previewSection,
       h(Flow, { as: 'section', className: 'vf-docs-playground-configuration', gap: 'md', 'aria-labelledby': id + '-config' },
         h(Flow, { direction: 'inline', align: 'center', justify: 'space-between', wrap: 'wrap', gap: 'xs' },
           h(Text, { as: 'h3', id: id + '-config', variant: 'heading-sm' }, 'Configuration'),
@@ -226,6 +233,7 @@ export function ComponentPlayground({ adapter, title, atlas, relatedLinks }) {
           h(Text, { as: 'span', variant: 'body-sm', tone: 'secondary' }, 'Presets'),
           ...adapter.presets.map(preset => h(Button, { key: preset.label, type: 'button', variant: 'secondary', size: 'sm',
             disabled: !ready, onClick: () => restore(preset.values) }, preset.label))) : null)),
+    componentRelations ? h(ComponentRelationships, { relations: componentRelations, links: relatedLinks, id: id + '-relationships' }) : null,
     h(Flow, { as: 'section', className: 'vf-docs-playground-source', gap: 'sm', 'aria-labelledby': id + '-source' },
       h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', justify: 'space-between', gap: 'xs' },
         h(Text, { as: 'h3', id: id + '-source', variant: 'heading-sm' }, 'React usage'),
