@@ -174,7 +174,7 @@ function isFile(root, relativePath) {
 // package layout (e.g. Drawer -> ../dialog/index.js), not in product folders.
 // Walk only the surfaces reached by the real example; keep usage separate
 // from package projection and the existing owned-unit dependency model.
-function patternUsageClosure(root, components, manifests, directUsage) {
+function patternUsageClosure(root, components, manifests, directUsage, { directOnly = false } = {}) {
   const surfaces = components.flatMap((component) => Object.values(component.surfaces)
     .filter((surface) => surface.projectionPath && surface.authoringPaths.length)
     .map((surface) => ({ component: component.unitId, port: surface.target, surface })));
@@ -189,7 +189,10 @@ function patternUsageClosure(root, components, manifests, directUsage) {
     const manifest = manifests.get(match[1]);
     const entry = manifest?.exports?.[match[2] ? './' + match[2] : '.'];
     const target = typeof entry === 'string' ? entry : entry?.import ?? entry?.default ?? entry?.types;
-    if (typeof target !== 'string') throw new Error('Unresolved pattern usage import: ' + specifier);
+    if (typeof target !== 'string') {
+      if (directOnly) return null;
+      throw new Error('Unresolved pattern usage import: ' + specifier);
+    }
     return 'packages/' + match[1] + '/' + target.replace(/^\.\//, '').replace(/^dist\//, 'src/');
   };
 
@@ -226,14 +229,17 @@ function patternUsageClosure(root, components, manifests, directUsage) {
           if (specifier.startsWith('.')) projected = path.posix.normalize(path.posix.join(path.posix.dirname(projectedFile), specifier));
           else if (specifier.startsWith('@vyrnforge/')) projected = publicTarget(specifier);
           else continue;
+          if (!projected) continue;
           const dependency = projectedOwner(projected);
           if (dependency) {
             const suffix = projected.slice(dependency.surface.projectionPath.length);
             if (!dependency.surface.authoringPaths.some((directory) => sourceExists(directory + suffix))) {
               throw new Error('Unresolved pattern usage source: ' + specifier + ' from ' + file);
             }
-            queue.push({ component: dependency.component, port: dependency.port });
-          } else {
+            if (directOnly) {
+              if (dependency.component !== edge.component) result.set(dependency.component + ':' + dependency.port, { component: dependency.component, port: dependency.port });
+            } else queue.push({ component: dependency.component, port: dependency.port });
+          } else if (!directOnly) {
             // Shared package files and Core capabilities remain covered by
             // existing package/owned-unit fanout; an unknown internal import
             // must not silently narrow the task evidence.
@@ -248,6 +254,25 @@ function patternUsageClosure(root, components, manifests, directUsage) {
     }
   }
   return [...result.values()].sort((a, b) => (a.component + ':' + a.port).localeCompare(b.component + ':' + b.port));
+}
+
+// Documentation reports direct resolved source references only. Keep this
+// separate from transitive pattern evidence, examples and authoring suggestions.
+export function directComponentReferences(root, graph, owner, port) {
+  if (!owner.surfaces[port]?.projectionPath || !owner.surfaces[port]?.authoringPaths.length) return [];
+  const manifests = new Map(graph.packages.map(pkg => [pkg.id, pkg.manifest]));
+  const reusableOwners = [...graph.components, ...graph.patterns.filter(pattern => pattern.publicEntrypoints.length)];
+  const edges = patternUsageClosure(root, reusableOwners, manifests, [{ component: owner.unitId, port }], { directOnly: true });
+  const targets = new Map();
+  for (const edge of edges) {
+    if (edge.component === owner.unitId) continue;
+    const component = reusableOwners.find(candidate => candidate.unitId === edge.component);
+    if (!component) continue;
+    const entry = targets.get(component.id) ?? { target: component.id, label: component.name, ports: [] };
+    if (!entry.ports.includes(edge.port)) entry.ports.push(edge.port);
+    targets.set(component.id, entry);
+  }
+  return [...targets.values()].sort((left, right) => left.target.localeCompare(right.target));
 }
 
 function resolvePatternReferences(root, metadata, components, manifests, patternId) {
