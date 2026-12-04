@@ -78,13 +78,12 @@ function ConfigurationField({ field, config, update, disabled }) {
  * @typedef {{fields: readonly import('./playground-config.mjs').Field[],
  *   presets?: readonly import('./playground-config.mjs').Preset[],
  *   studio?: boolean,
- *   atlasPreset?: import('./playground-config.mjs').Preset,
  *   canvas?: 'wide',
  *   companionSource?: string,
  *   sections?: readonly { label: string, keys: readonly string[] }[],
  *   Preview: import('react').ComponentType<{config: Configuration, update: (key: string, value: string | boolean | number) => void, report?: (name: string, payload?: Record<string, unknown>) => void}>,
  *   source: (config: Configuration) => string}} Adapter
- * @param {{adapter: Adapter, title: string, componentRelations?: object[], relatedLinks?: Record<string, string>}} props
+ * @param {{adapter: Adapter, title: string, componentRelations?: {target: string, label: string, ports: string[]}[] | null, relatedLinks?: Record<string, string>}} props
  */
 export function ComponentPlayground({ adapter, title, componentRelations, relatedLinks = {} }) {
   const id = useId();
