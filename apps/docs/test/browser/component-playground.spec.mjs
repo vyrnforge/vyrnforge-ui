@@ -1179,7 +1179,8 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
   await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
   const relationships=atlas.getByRole('region',{name:'Component relationships'});
   await expect(relationships.getByText('No direct references to other VyrnForge components were resolved.')).toBeVisible();
-  await expect(relationships.getByRole('link',{name:'Icon',exact:true})).toHaveAttribute('href', /components\/icon/);
+  const iconHref=await relationships.getByRole('link',{name:'Icon',exact:true}).getAttribute('href');
+  expect(new URL(iconHref,page.url()).pathname).toMatch(/\/react\/(?:api\/)?components\/icon\/$/);
   await expect(atlas.getByText('Anatomy and interaction notes',{exact:true})).toHaveCount(0);
   await expect(relationships.getByRole('link',{name:'Button Group',exact:true})).toHaveCount(0);
   await expect(page.getByRole('link',{name:'Button Group',exact:true}).filter({hasNot:relationships}).first()).toHaveAttribute('href', /patterns\/button-group/);
@@ -1390,7 +1391,10 @@ test('Atlas default overview annotates meaningful live relationships without sel
     }
     if(id==='combobox'){
       const relationships=atlas.getByRole('region',{name:'Component relationships'});
-      for(const target of ['chip','icon','loading','tag-group','text-field']) await expect(relationships.locator('a[href$="components/'+target+'/"]')).toHaveCount(1);
+      for(const target of ['chip','icon','loading','tag-group','text-field']) {
+        const hrefs=await relationships.getByRole('link').evaluateAll(links=>links.map(link=>new URL(link.href).pathname));
+        expect(hrefs.filter(href=>href.endsWith('/components/'+target+'/'))).toHaveLength(1);
+      }
       const preview=atlas.getByRole('region',{name:/ preview$/});
       const field=preview.locator('[data-vf-text-field-control]');
       const editor=preview.getByRole('combobox',{name:'Country'});
