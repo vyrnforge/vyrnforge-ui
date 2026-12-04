@@ -8,7 +8,8 @@ test.describe('STD-06 profile form workflow', () => {
     const response = await page.goto('/components/input/react-profile.html');
     expect(response?.status()).toBe(200);
     try {
-      await expect(page.locator('#profile-display-name')).toBeAttached({ timeout: 2000 });
+      await expect(page.locator('#profile-display-name')).toBeAttached();
+      expect(pageErrors).toEqual([]);
     } catch {
       const body = await page.locator('body').innerText();
       throw new Error(`Profile fixture did not mount. pageErrors=${JSON.stringify(pageErrors)} body=${JSON.stringify(body)}`);
