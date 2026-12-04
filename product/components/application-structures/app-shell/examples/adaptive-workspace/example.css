@@ -264,3 +264,54 @@
   outline: 2px solid var(--vf-color-focus-ring);
   outline-offset: 2px;
 }
+
+/* Full consumer workspace uses available viewport rather than a specimen-height cap.
+   Native Web example and embedded Studio retain their existing bounds. */
+[data-adaptive-shell][data-workspace-full]:not([data-workspace-flow]):not([data-adaptive-reflow]) {
+  block-size: max(22rem, calc(100dvh - 2rem));
+}
+@media (max-width: 24rem) {
+  [data-adaptive-shell][data-workspace-full]:not([data-workspace-flow]):not([data-adaptive-reflow]) {
+    block-size: max(22rem, 100dvh);
+  }
+}
+[data-adaptive-panel="projects"] > h2 {
+  margin-block-end: var(--vf-space-sm);
+}
+[data-workspace-command-status] {
+  margin-block: var(--vf-space-xs);
+  color: var(--vf-color-text-muted);
+}
+[data-workspace-command-status]:empty {
+  margin: 0;
+}
+[data-workspace-records] [data-workspace-search] {
+  display: grid;
+  gap: var(--vf-space-xs);
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+[data-workspace-records] .table-toolbar {
+  align-items: end;
+}
+[data-workspace-records] [data-workspace-selection] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--vf-space-xs);
+}
+[data-workspace-records] [data-workspace-selection] > p {
+  margin: 0;
+}
+[data-adaptive-shell] [data-workspace-records] [data-workspace-selection] + .table-scroll {
+  margin-block-start: 0;
+}
+@media (max-width: 30rem) {
+  [data-workspace-records] .table-toolbar {
+    align-items: stretch;
+  }
+  [data-workspace-records] [data-workspace-search] {
+    flex: 0 1 auto;
+  }
+}

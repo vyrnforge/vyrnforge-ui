@@ -184,7 +184,18 @@ test('React workspace integrates destination navigation, local tabs, table actio
   await expect(table).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2)).toBe(true);
   await expectNoAxeViolations(page, { include: '[data-adaptive-shell]' });
+  await table.getByRole('row').filter({ hasText: 'Atlas' }).scrollIntoViewIfNeeded();
   const mobile = testInfo.outputPath('integrated-projects-mobile.png');
   await shell.screenshot({ path: mobile, animations: 'disabled' });
   await testInfo.attach('integrated-projects-mobile', { path: mobile, contentType: 'image/png' });
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await expect(shell.getByRole('navigation', { name: 'Workspace destinations', exact: true }).getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
+  await shell.getByRole('button', { name: 'All destinations' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(shell.getByRole('dialog', { name: 'All workspace destinations' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(shell.getByRole('button', { name: 'All destinations' })).toBeFocused();
+  const forced = testInfo.outputPath('integrated-projects-mobile-forced-colors.png');
+  await shell.screenshot({ path: forced, animations: 'disabled' });
+  await testInfo.attach('integrated-projects-mobile-forced-colors', { path: forced, contentType: 'image/png' });
 });

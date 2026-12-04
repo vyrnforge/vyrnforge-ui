@@ -290,6 +290,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
       style={{ inlineSize: '100%', minInlineSize: 0 }}>
     <AppShell ref={rootRef} data-adaptive-shell="" data-adaptive-mode={mode} data-adaptive-reflow={reflow}
       data-workspace-flow={options.scroll === 'flow' ? '' : undefined} data-workspace-embedded={embedded ? '' : undefined}
+      data-workspace-full={!embedded ? '' : undefined}
       data-workspace-rail-side={options.railSide}
       style={tokenStyle({ appShell: {
         navigationInlineSize: mode === 'compact' ? '4rem' : options.railWidth,
@@ -321,7 +322,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                 </ol>
               </nav> : null}
               <Text as="h2" variant="heading-lg" id={hrefFor(item.id).slice(1)} tabIndex={-1}>{item.label}</Text>
-              <Text as="p">{item.description}</Text>
+              {item.id !== 'projects' ? <Text as="p">{item.description}</Text> : null}
               {item.id === 'projects' ? <>
                 <MenubarRoot aria-label="Project commands">
                   <MenubarMenu>
@@ -344,7 +345,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                     </MenubarContent>
                   </MenubarMenu>
                 </MenubarRoot>
-                <Text as="p" role="status" variant="body-sm">{command || 'Project commands are local to this example.'}</Text>
+                <Text as="p" role="status" variant="body-sm" data-workspace-command-status="">{command}</Text>
                 <TabsRoot id={prefix + '-project-tabs'} defaultValue="records">
                   <TabsList aria-label="Project views">
                     <TabsTab value="records">Records</TabsTab>
@@ -365,7 +366,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                 </label>
                 <Text as="p" variant="body-sm" tone="secondary">Choose a simulated data state. No network request is made.</Text>
                 {reportState === 'loading' ? <div role="status"><Loading><LoadingIndicator variant="spinner" /></Loading> Loading reports…</div>
-                  : reportState === 'error' ? <Alert severity="error" heading="Reports could not be loaded"
+                  : reportState === 'error' ? <Alert severity="error" announcement="polite" heading="Reports could not be loaded"
                     actions={<Button type="button" variant="secondary" onClick={() => setReportState('ready')}>Retry</Button>}>
                     Simulated request failure. Your project data is unchanged.
                   </Alert>
@@ -511,21 +512,25 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
       : `${pageSelected.length} selected row${pageSelected.length === 1 ? '' : 's'} on this page marked reviewed by the fake application action.`);
   }
 
-  const pageSelectionMessage = `${pageSelected.length} selected on this page. Off-page results are not selected by the page selection control.`;
+  const pageSelectionMessage = embedded
+    ? `${pageSelected.length} selected on this page${selected.size > pageSelected.length ? ' · ' + selected.size + ' across pages' : ''}.`
+    : `${pageSelected.length} selected on this page. Off-page results are not selected by the page selection control.`;
 
   return (
     <div className="table-example-main" data-workspace-records="">
-          <header>
-            <Text as={embedded ? 'h3' : 'h1'} variant="heading-md">{embedded ? 'Project records' : 'Native table management'}</Text>
+          {!embedded ? <header>
+            <Text as="h1" variant="heading-md">Native table management</Text>
             <Text as="p">Filter, sort, select and review records using a semantic table. Open Actions, or focus a record name and press Shift+F10.</Text>
-          </header>
+          </header> : null}
 
           <div className="table-toolbar">
-            <SearchFieldRoot value={query} onValueChange={value => { setQuery(value); setPage(1); }}>
+            <div data-workspace-search="">
               <label htmlFor={filterId}>Filter by name</label>
-              <SearchFieldInput id={filterId} />
-              <SearchFieldClear aria-label="Clear filter" />
-            </SearchFieldRoot>
+              <SearchFieldRoot value={query} onValueChange={value => { setQuery(value); setPage(1); }}>
+                <SearchFieldInput id={filterId} />
+                <SearchFieldClear aria-label="Clear filter" />
+              </SearchFieldRoot>
+            </div>
             {embedded ? <>
               <Select label="Status" value={statusFilter} onValueChange={value => { setStatusFilter(value as Status | ''); setPage(1); }}
                 options={(['Active', 'Paused', 'Pending'] as const).map(value => ({ value, label: value }))}
@@ -538,11 +543,14 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
             </> : null}
           </div>
 
-          <Text as="p" role="status" aria-live="polite">{pageSelectionMessage}</Text>
+          <div data-workspace-selection="">
+            <Text as="p" role="status" aria-live="polite" variant="body-sm">{pageSelectionMessage}</Text>
+            {embedded ? <Button type="button" variant="secondary" disabled={pageSelected.length === 0} onClick={runBulkAction}>Mark selected on this page reviewed</Button> : null}
+          </div>
 
           <div className="table-scroll" role="region" aria-label="Record table" tabIndex={0}>
             <table>
-              <caption>Records available for review</caption>
+              <caption>{'Records available for review'}</caption>
               <thead>
                 <tr>
                   <th scope="col" className="selection-cell">
@@ -573,7 +581,7 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
                     <td className="selection-cell"><Checkbox aria-label={`Select ${row.name}`} checked={selected.has(row.id)} onChange={(event) => toggleRow(row.id, event.currentTarget.checked)} /></td>
                     <th scope="row">
                       <ContextMenuRoot>
-                        <ContextMenuTrigger role="group" aria-label={row.name + ' context commands'}>{row.name}</ContextMenuTrigger>
+                        <ContextMenuTrigger role="group" aria-label={row.name + ' context commands'} title="Right-click or press Shift+F10 for record commands">{row.name}</ContextMenuTrigger>
                         <ContextMenuContent aria-label={row.name + ' context menu'}>
                           <ContextMenuItem onSelect={() => toggleRow(row.id, true)}>Select record</ContextMenuItem>
                           <ContextMenuItem onSelect={() => setReviewed(current => new Set([...current, row.id]))}>Mark reviewed</ContextMenuItem>
@@ -601,8 +609,8 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
           </div>
 
           <div className="table-actions">
-            <Button type="button" disabled={pageSelected.length === 0} onClick={runBulkAction}>Mark selected on this page reviewed</Button>
-            <Text as="span" role="status" aria-live="polite">{actionStatus}</Text>
+            {!embedded ? <Button type="button" disabled={pageSelected.length === 0} onClick={runBulkAction}>Mark selected on this page reviewed</Button> : null}
+            <Text as="span" role="status" aria-live="polite" variant="body-sm">{actionStatus}</Text>
           </div>
 
           <PaginationRoot aria-label="Record pages">
