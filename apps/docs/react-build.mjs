@@ -483,7 +483,15 @@ function linksFor(route) {
   const native = channel + '/native-web/';
   return {
     channel,
-    atlasRelations: Object.fromEntries([['component',reactModel.componentCatalog],['pattern',reactModel.patternCatalog]].flatMap(([kind,units])=>units.filter(unit=>unit.showcaseAvailable && unit.showcaseRoute).map(unit=>[kind+':'+unit.id,relative(dir,react+unit.showcaseRoute,true)]))),
+    componentRelations: reactModel.componentCatalog.find(unit => unit.showcaseRoute === route)?.componentRelations ?? null,
+    componentRelationLinks: Object.fromEntries(reactModel.publicCatalog.flatMap(unit => {
+      const target = unit.showcaseAvailable && renderedRoutes.has(unit.showcaseRoute) ? unit.showcaseRoute :
+        unit.apiAvailable && renderedRoutes.has(unit.apiRoute) ? unit.apiRoute : null;
+      if (target) return [[unit.kind+':'+unit.id, relative(dir, react+target, true)]];
+      const owner = productGraph.units.find(candidate => candidate.id === unit.kind+':'+unit.id);
+      const source = owner?.surfaces?.react?.authoringPaths?.[0] ?? owner?.facets?.root;
+      return source ? [[unit.kind+':'+unit.id, 'https://github.com/vyrnforge/vyrnforge-ui/tree/main/'+source]] : [];
+    })),
     home: relative(dir, react, true),
     tokens: relative(dir, react + 'foundations/tokens/', true),
     themes: relative(dir, react + 'foundations/themes/', true),
@@ -1046,7 +1054,7 @@ for (const route of nativeRoutes) {
 }
 const pageData = {
   id: button.id,
-  atlas: button.atlas,
+  componentRelations: button.componentRelations,
   title: button.title,
   publicEntrypoints: button.publicEntrypoints,
   sharedContent: button.sharedContent,
@@ -1172,19 +1180,20 @@ for (const page of pageViews) {
 }
 // Publish the same portable model that the React guide consumes. The pilot
 // is channel/package-version scoped; a repository-wide revisioned bundle is separate.
-const atlasUnits = reactModel.componentCatalog.filter(unit=>unit.atlas && pageViews.some(page=>page.route===unit.showcaseRoute));
-for (const unit of atlasUnits) {
-  await writeFile(path.join(reactRoot, unit.showcaseRoute, 'atlas.json'), JSON.stringify({
+const relationshipUnits = reactModel.componentCatalog.filter(unit=>unit.showcaseAvailable && pageViews.some(page=>page.route===unit.showcaseRoute));
+for (const unit of relationshipUnits) {
+  await writeFile(path.join(reactRoot, unit.showcaseRoute, 'relationships.json'), JSON.stringify({
     schemaVersion: 1, channel, framework: 'react',
     packageName: reactModel.packageName, packageVersion: reactModel.packageManifest.version,
-    atlas: unit.atlas,
+    unit: 'component:'+unit.id,
+    componentRelations: unit.componentRelations,
   }, null, 2) + '\n');
 }
 await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
   channel, framework: 'react', status: 'button-layout-typography-icon-image-divider-avatar-badge-list-chip-loading-backdrop-status-alert-feedback-pilot',
   source: 'Product Graph public React surface',
   routes: pageViews.map(({ route, view }) => ({ route, view })),
-  atlases: atlasUnits.map(unit=>({id:unit.id,route:unit.showcaseRoute+'atlas.json'})),
+  relationships: relationshipUnits.map(unit=>({id:unit.id,route:unit.showcaseRoute+'relationships.json'})),
   utilities: [
     { id: 'overlay', route: 'utilities/overlay/',
       source: 'documentation/utilities/overlay.md', publicComponents: overlayComponentIds },
@@ -1333,7 +1342,7 @@ await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
     sharedSourcePath: button.sharedSourcePath,
     frameworkSourcePath: button.frameworkSourcePath,
     executableExampleSource: basicExample.sourcePath,
-    atlasRoute: button.atlas ? button.showcaseRoute + 'atlas.json' : null,
+    relationshipsRoute: button.showcaseRoute + 'relationships.json',
     examples: buttonExamples.map((example) => ({ id: example.id, sourcePath: example.sourcePath })),
   },
 }, null, 2) + '\n');

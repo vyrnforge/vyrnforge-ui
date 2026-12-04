@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { bundleClient, prepareBrowserFixture, validateBrowserFixtureModule } from './browser-fixtures.mjs';
+import { bundleClient, prepareBrowserFixture, prepareStyles, validateBrowserFixtureModule } from './browser-fixtures.mjs';
 
 const roots = [];
 
@@ -58,6 +58,28 @@ describe('browser fixture infrastructure', () => {
     expect(css).toMatch(/display:\s*block;/);
     expect(css).toMatch(/padding:\s*16px;/);
     expect(css).not.toContain('@import');
+  });
+
+  test('custom fixtures preserve declared CSS entry order and nested projected dependencies', async () => {
+    const root = await fixtureRoot();
+    const outDir = path.join(root, 'custom');
+    await mkdir(outDir, { recursive: true });
+    await writeFile(path.join(root, 'packages/web/dist/styles/first.css'), '[data-first]{color:red;}');
+    await writeFile(path.join(root, 'packages/web/dist/styles/last.css'), '[data-last]{color:blue;}');
+    const options = {
+      root, outDir, component: 'example',
+      styles: ['styles/first.css', 'components/example/example.css', 'styles/last.css'],
+    };
+    expect(await prepareStyles(options)).toBe('example.css');
+    const css = await readFile(path.join(outDir, 'example.css'), 'utf8');
+    expect(css).toMatch(/padding:\s*16px;/);
+    expect(css).toMatch(/--vf-test:\s*1;/);
+    expect(css).not.toContain('@import');
+    const order = ['[data-first]', 'display:', '[data-last]'].map((part) => css.indexOf(part));
+    expect(order.every((index) => index >= 0)).toBe(true);
+    expect(order[0]).toBeLessThan(order[1]);
+    expect(order[1]).toBeLessThan(order[2]);
+    await expect(prepareStyles({ ...options, styles: ['styles/missing.css'] })).rejects.toThrow();
   });
 
   test('scoped client bundling ignores unused sibling stories but rejects reachable sibling imports', async () => {
