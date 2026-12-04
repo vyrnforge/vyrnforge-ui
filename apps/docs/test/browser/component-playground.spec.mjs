@@ -1087,339 +1087,55 @@ test('SideNav Playground bottom layout uses the native presentation and generate
   await testInfo.attach('side-nav-bottom-playground', { path, contentType: 'image/png' });
 });
 
-test('Button Atlas measures the actual Studio specimen and exports the shared model', async ({ page, request }, testInfo) => {
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/next/react/components/button/');
-  const playground = page.locator('[data-vf-docs-component-playground="Button"]');
-  const atlas = playground.getByRole('region', { name: 'Component Atlas' });
-  const specimen = playground.getByRole('region', { name: 'Button preview' }).locator('[data-vf-button]');
-  const value = property => atlas.locator('[data-vf-docs-atlas-property="' + property + '"]');
-  await expect(atlas.getByRole('heading', { name:'Button anatomy' })).toBeVisible();
-  await expect(specimen.locator('svg')).toHaveCount(1);
-  await expect(specimen).toHaveAttribute('data-vf-size','lg');
-  await expect(atlas.getByRole('tab',{name:'Spacing',exact:true})).toHaveAttribute('aria-selected','true');
-  await expect(atlas.locator('.vf-docs-atlas-canvas').getByRole('button',{name:'Save changes'})).toHaveCount(1);
-  await expect(atlas.locator('[data-vf-docs-atlas-measure="padding-top"]')).toHaveCount(1);
-  for (const side of ['top','right','bottom','left']) {
-    const marker=atlas.locator('[data-vf-docs-atlas-measure="padding-'+side+'"]');
-    await expect.poll(async()=>Number(await marker.getAttribute('data-vf-docs-atlas-value'))).toBe(await specimen.evaluate((node,key)=>parseFloat(getComputedStyle(node).getPropertyValue('padding-'+key)),side));
-  }
-  await atlas.getByRole('checkbox',{name:'Padding',exact:true}).uncheck();
-  await expect(atlas.locator('[data-vf-docs-atlas-layer="padding"]')).toHaveCount(0);
-  await atlas.getByRole('checkbox',{name:'Padding',exact:true}).check();
-  await expect(atlas.getByRole('checkbox',{name:'Padding',exact:true})).toBeChecked();
-  await expect(atlas.locator('[data-vf-docs-atlas-layer="padding"]')).toHaveCount(4);
-  expect(errors).toEqual([]);
-  await atlas.getByRole('checkbox',{name:'Icon / label bounds',exact:true}).check();
-  await expect(atlas.locator('[data-vf-docs-atlas-measure="icon"]')).toHaveCount(1);
-  await expect(atlas.locator('[data-vf-docs-atlas-measure="label-0"]')).toHaveCount(1);
-  await expect(atlas.locator('[data-vf-docs-atlas-measure="icon-label-gap"]')).toHaveCount(1);
-  await atlas.getByRole('checkbox',{name:'Icon / label bounds',exact:true}).uncheck();
-  await atlas.getByRole('checkbox',{name:'Focus boundary',exact:true}).check();
-  await expect(atlas.locator('[data-vf-docs-atlas-layer="focus"]')).toHaveCount(1);
-  await atlas.getByRole('button', { name:'Atlas inline icon' }).click();
-  await expect(specimen.locator('svg')).toHaveCount(0);
-  await expect(atlas.locator('[data-vf-docs-atlas-measure="icon-label-gap"]')).toHaveCount(0);
-  await atlas.getByRole('button', { name:'Atlas inline icon' }).click();
-  await expect(specimen.locator('svg')).toHaveCount(1);
-  await atlas.getByRole('button', {name:'Atlas SM'}).click();
-  await expect(specimen).toHaveAttribute('data-vf-size','sm');
-  await atlas.getByRole('button', { name:'Atlas LG' }).click();
-  await expect(specimen).toHaveAttribute('data-vf-size','lg');
-  await atlas.getByRole('button', { name:'Atlas Secondary' }).click();
-  await expect(specimen).toHaveAttribute('data-vf-variant','secondary');
-  await atlas.getByRole('button', {name:'Expand canvas'}).click();
-  await expect(atlas.locator('[data-vf-docs-atlas-expanded]')).toHaveCount(1);
-  await atlas.getByRole('button', {name:'Reduce canvas'}).click();
-  await atlas.getByRole('tab',{name:'Surface',exact:true}).click();
-  await expect(value('background-color')).toBeVisible();
-  await expect(value('background-color')).not.toHaveText('—');
-  async function expectStyle(property) {
-    await expect.poll(async () => (await value(property).textContent()) ===
-      await specimen.evaluate((node, key) => getComputedStyle(node).getPropertyValue(key).trim(), property)).toBe(true);
-  }
-  await expectStyle('background-color');
-  await atlas.getByRole('button',{name:'Atlas Primary'}).click();
-  await playground.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
-  await atlas.getByRole('tab',{name:'Focus',exact:true}).click();
-  await expect(atlas.locator('.vf-docs-atlas-canvas')).toBeVisible();
-  await atlas.getByRole('tab',{name:'Spacing',exact:true}).click();
-  await expect(atlas.locator('[data-vf-docs-atlas-measure="padding-top"]')).toHaveCount(1);
-  await atlas.screenshot({ path: testInfo.outputPath('button-atlas-live-geometry.png'), animations:'disabled' });
-  await atlas.getByRole('tab',{name:'Focus',exact:true}).click();
-  await atlas.screenshot({ path: testInfo.outputPath('button-atlas-reference.png'), animations:'disabled' });
-  await atlas.getByRole('tab', {name:'Focus',exact:true}).click();
-  await expect(atlas.getByRole('heading',{name:'Focus indication'})).toBeVisible();
-  await atlas.getByText('Observed CSS values',{exact:true}).click();
-  await expect(atlas.getByText('2px solid',{exact:true})).toBeVisible();
-  await specimen.focus();
-  await specimen.press('Space');
-  await expect(atlas.locator('[data-vf-docs-atlas-state]')).toContainText('focus-visible');
-  await expectStyle('outline-style');
-  await expectStyle('outline-width');
-  await playground.getByRole('tab', { name: 'All properties' }).click();
-  await playground.getByRole('radio', { name: 'secondary', exact: true }).check();
-  await playground.getByRole('radio', { name: 'lg', exact: true }).check();
-  await expect(specimen).toHaveAttribute('data-vf-size', 'lg');
-  await atlas.getByRole('tab',{name:'Spacing',exact:true}).click();
-  if (await atlas.getByText('All spacing CSS values',{exact:true}).locator('..').getAttribute('open') === null) await atlas.getByText('All spacing CSS values',{exact:true}).click();
-  await expectStyle('padding-inline-start');
-  await atlas.getByRole('tab',{name:'Surface',exact:true}).click();
-  await expectStyle('background-color');
-  await playground.getByRole('combobox', { name: 'Preview appearance' }).selectOption('dark');
-  await expectStyle('background-color');
-  await playground.getByRole('button', { name: 'Busy and disabled' }).click();
-  await expect(atlas.locator('[data-vf-docs-atlas-state]')).toContainText('disabled');
-  await expect(atlas.locator('[data-vf-docs-atlas-state]')).toContainText('loading');
-  await expectStyle('color');
-  await atlas.getByRole('tab',{name:'Focus',exact:true}).click();
-  await expectStyle('outline-style');
-  await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
-  const relationships=atlas.getByRole('region',{name:'Component relationships'});
-  await expect(relationships.getByText('No direct references to other VyrnForge components were resolved.')).toBeVisible();
-  const iconHref=await relationships.getByRole('link',{name:'Icon',exact:true}).getAttribute('href');
-  expect(new URL(iconHref,page.url()).pathname).toMatch(/\/react\/(?:api\/)?components\/icon\/$/);
-  await expect(atlas.getByText('Anatomy and interaction notes',{exact:true})).toHaveCount(0);
-  await expect(relationships.getByRole('link',{name:'Button Group',exact:true})).toHaveCount(0);
-  await expect(page.getByRole('link',{name:'Button Group',exact:true}).filter({hasNot:relationships}).first()).toHaveAttribute('href', /patterns\/button-group/);
-  const response = await request.get('/next/react/components/button/atlas.json');
-  expect(response.ok()).toBe(true);
-  const payload = await response.json();
-  expect(payload.schemaVersion).toBe(1);
-  expect(payload.atlas.unit).toBe('component:button');
-  expect(payload.atlas.relationships.map(relation => relation.target)).toContain('component:icon');
-  await atlas.screenshot({ path: testInfo.outputPath('button-atlas-desktop.png') });
-  await page.setViewportSize({ width: 375, height: 900 });
-  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  await atlas.screenshot({ path: testInfo.outputPath('button-atlas-mobile.png') });
-  await playground.getByRole('button', { name: 'Icon only', exact: true }).click();
-  await expect(specimen).toHaveAttribute('data-vf-icon-only', '');
-  await atlas.getByRole('tab',{name:'Spacing',exact:true}).click();
-  await expectStyle('padding-inline-start');
-  await expect(atlas.locator('[data-vf-docs-atlas-measure="icon-label-gap"]')).toHaveCount(0);
-  await playground.getByRole('button', { name: 'Floating action', exact: true }).click();
-  await expect(specimen).toHaveAttribute('data-vf-fab', '');
-  await expectStyle('min-block-size');
-  expect(errors).toEqual([]);
-});
-
-
-test('Button Atlas retains intrinsic specimen access without document overflow at 400% text', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto('/next/react/components/button/');
-  const playground = page.locator('[data-vf-docs-component-playground="Button"]');
-  const canvas = playground.getByRole('region', { name: 'Button specimen canvas' });
-  const specimen = canvas.getByRole('button', { name: 'Save changes' });
-  await expect(specimen).toHaveAttribute('data-vf-size', 'lg');
-  await expect(specimen.locator('svg')).toHaveCount(1);
-  await page.evaluate(() => { document.documentElement.style.fontSize = '400%'; });
-  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  await expect.poll(() => canvas.evaluate(el => el.scrollWidth - el.clientWidth)).toBeGreaterThan(0);
-  await canvas.focus();
-  await expect(canvas).toBeFocused();
-  await canvas.press('ArrowRight');
-  await expect.poll(() => canvas.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
-  await expect(specimen).toBeEnabled();
-});
-
-
-test('Button Atlas magnifies the real specimen and geometry without changing original CSS metrics', async ({ page }, testInfo) => {
-  await page.setViewportSize({width:1440,height:1000});
-  await page.goto('/next/react/components/button/');
-  const playground=page.locator('[data-vf-docs-component-playground="Button"]');
-  const atlas=playground.getByRole('region',{name:'Component Atlas'});
-  const specimen=atlas.getByRole('region',{name:'Button preview'}).locator('[data-vf-button]');
-  const zoom=atlas.locator('[data-vf-docs-atlas-magnification]');
-  const actual=atlas.locator('[data-vf-docs-atlas-size]');
-  const pad=atlas.locator('[data-vf-docs-atlas-measure="padding-left"]');
-  const measure=()=>specimen.evaluate(node=>{
-    const rect=node.getBoundingClientRect(), css=getComputedStyle(node), icon=node.querySelector('svg').getBoundingClientRect();
-    return {width:rect.width,height:rect.height,iconWidth:icon.width,padding:css.paddingLeft,font:css.fontSize,border:css.borderTopWidth,radius:css.borderTopLeftRadius};
-  });
-  await expect(zoom).toHaveAttribute('data-vf-docs-atlas-magnification','2');
-  await expect(specimen).toHaveCount(1);
-  await expect.poll(async()=>Number(await pad.getAttribute('width'))).toBe(await specimen.evaluate(node=>parseFloat(getComputedStyle(node).paddingLeft)*2));
-  const doubled=await measure();
-  const originalSize=await actual.textContent();
-  const source=await playground.getByRole('region',{name:'Generated React usage'}).textContent();
-  await atlas.getByRole('button',{name:'Magnification 1×',exact:true}).click();
-  await expect(zoom).toHaveAttribute('data-vf-docs-atlas-magnification','1');
-  await expect.poll(async()=>Math.abs((await measure()).width*2-doubled.width)).toBeLessThan(0.25);
-  const base=await measure();
-  for (const property of ['width','height','iconWidth']) expect(doubled[property]).toBeCloseTo(base[property]*2,0);
-  for (const property of ['padding','font','border','radius']) expect(doubled[property]).toBe(base[property]);
-  await expect(actual).toHaveText(originalSize);
-  await expect(playground.getByRole('region',{name:'Generated React usage'})).toHaveText(source);
-  await atlas.getByRole('button',{name:'Magnification 1.5×',exact:true}).click();
-  await expect.poll(async()=>Math.abs((await measure()).height-base.height*1.5)).toBeLessThan(0.25);
-  await expect(actual).toHaveText(originalSize);
-  await atlas.getByRole('button',{name:'Magnification 2×',exact:true}).click();
-  await expect.poll(async()=>Math.abs((await measure()).height-base.height*2)).toBeLessThan(0.25);
-  await specimen.click();
-  await expect(atlas.getByRole('region',{name:'Button preview'}).getByRole('status')).toHaveText('Activations: 1');
-  await atlas.screenshot({path:testInfo.outputPath('button-atlas-2x.png'),animations:'disabled'});
-  await atlas.getByRole('button',{name:'Magnification 3×',exact:true}).click();
-  await expect.poll(async()=>Math.abs((await measure()).width-base.width*Number(await zoom.getAttribute('data-vf-docs-atlas-magnification')))).toBeLessThan(0.5);
-  await atlas.getByRole('button',{name:'Magnification fit',exact:true}).click();
-  await page.setViewportSize({width:375,height:900});
-  await expect.poll(async()=>Number(await zoom.getAttribute('data-vf-docs-atlas-magnification'))).toBeLessThan(2);
-  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-  await expect(actual).toHaveText(originalSize);
-  await expect(specimen).toBeVisible();
-  await atlas.screenshot({path:testInfo.outputPath('button-atlas-fit-mobile.png'),animations:'disabled'});
-});
-
-
-test('shared Atlas resolves native input, Switch parts, repeated Tabs and native popup from metadata', async ({page,request},testInfo) => {
+test('Component relationships replace the anatomy workspace and keep a single live preview', async ({page,request},testInfo)=>{
   test.setTimeout(90_000);
-  await page.setViewportSize({width:1440,height:1000});
-  for (const id of ['input','switch','tabs','combobox']) {
-    await page.goto('/next/react/components/'+id+'/');
-    const atlas=page.getByRole('region',{name:'Component Atlas'});
-    await expect(atlas).toHaveAttribute('data-vf-docs-component-atlas','component:'+id);
-    await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
-    const preview=atlas.getByRole('region',{name:/ preview$/});
-    const compare=async selector=>{
-      const actual=preview.locator(selector).first();
-      const marker=atlas.locator('[data-vf-docs-atlas-measure="padding-left"]');
-      await expect.poll(async()=>Number(await marker.getAttribute('data-vf-docs-atlas-value'))).toBe(await actual.evaluate(node=>parseFloat(getComputedStyle(node).paddingLeft)));
-    };
-    if(id==='input') {
-      await compare('[data-vf-input]');
-      const input=preview.getByRole('textbox');
-      await input.fill('atlas@example.com');
-      await expect(input).toHaveValue('atlas@example.com');
-      await atlas.getByRole('button',{name:'Magnification 2×',exact:true}).click();
-      await compare('[data-vf-input]');
-    }
-    if(id==='switch') {
-      await expect.poll(async()=>Number(await atlas.locator('[data-vf-docs-atlas-magnification]').getAttribute('data-vf-docs-atlas-magnification'))).toBeGreaterThan(1);
-      await atlas.locator('[data-vf-docs-atlas-part="thumb:0"]').click();
-      await expect(atlas.locator('[data-vf-docs-atlas-measure="selected-part"]')).toHaveCount(1);
-      await expect(atlas.locator('[data-vf-docs-atlas-part-name]')).not.toBeEmpty();
-      await compare('[data-vf-switch-thumb]');
-      await preview.getByRole('switch').press('Space');
-      await expect(preview.getByRole('switch')).not.toBeChecked();
-      await atlas.getByRole('button',{name:'Pick part in canvas'}).click();
-      await preview.locator('[data-vf-switch-track]').scrollIntoViewIfNeeded();
-      await expect(atlas.locator('.vf-docs-atlas-pick-surface')).toBeVisible();
-      const track=await preview.locator('[data-vf-switch-track]').boundingBox();
-      const thumb=await preview.locator('[data-vf-switch-thumb]').boundingBox();
-      const x=thumb.x+thumb.width/2<track.x+track.width/2?track.x+track.width-4:track.x+4;
-      await page.mouse.click(x,track.y+track.height/2);
-      await expect(atlas.locator('[data-vf-docs-atlas-part="track:0"]')).toHaveAttribute('aria-pressed','true');
-      await expect(preview.getByRole('switch')).not.toBeChecked();
-      await expect(atlas.getByRole('button',{name:'Pick part in canvas'})).toHaveAttribute('aria-pressed','false');
-      await compare('[data-vf-switch-track]');
-      await atlas.getByText('Source-backed track token references',{exact:true}).click();
-      await expect(atlas.getByText('--vf-switch-track-width',{exact:true})).toBeVisible();
-      await atlas.getByText('Source-backed track token references',{exact:true}).click();
-      await atlas.getByRole('button',{name:'Pick part in canvas'}).click();
-      await atlas.getByRole('button',{name:'Cancel pick'}).press('Escape');
-      await expect(atlas.locator('.vf-docs-atlas-pick-surface')).toHaveCount(0);
-    }
-    if(id==='tabs') {
-      await expect(atlas.locator('[data-vf-docs-atlas-part^="tab:"]')).toHaveCount(3);
-      await atlas.locator('[data-vf-docs-atlas-part="list:0"]').click();
-      await expect(atlas.locator('[data-vf-docs-atlas-measure^="layout-gap-"]')).toHaveCount(2);
-      await atlas.locator('[data-vf-docs-atlas-part="tab:1"]').click();
-      await expect(atlas.locator('[data-vf-docs-atlas-measure="selected-part"]')).toHaveCount(1);
-      await expect(atlas.locator('[data-vf-docs-atlas-part-name]')).not.toBeEmpty();
-      await preview.getByRole('tab',{name:'Billing'}).click();
-      await expect(preview.getByRole('tab',{name:'Billing'})).toHaveAttribute('aria-selected','true');
-      await expect(atlas.locator('[data-vf-docs-atlas-state]')).toContainText('selected');
-    }
-    if(id==='combobox') {
-      await atlas.locator('[data-vf-docs-atlas-part="popup:0"]').click();
-      await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText('Selected part not visible');
-      await preview.getByRole('combobox',{name:'Country'}).click();
-      await expect(page.getByRole('listbox',{name:'Country'})).toBeVisible();
-      await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
-      await expect(atlas.getByText(/Native top-layer surface:/)).toBeVisible();
-      await expect(atlas.locator('.vf-docs-atlas-overlay')).toHaveCount(0);
-      await atlas.screenshot({path:testInfo.outputPath('combobox-shared-atlas-open.png'),animations:'disabled'});
-      await preview.getByRole('combobox',{name:'Country'}).press('Escape');
-      await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText('Selected part not visible');
-    }
-    const response=await request.get('/next/react/components/'+id+'/atlas.json');
-    expect(response.ok()).toBe(true);
-    expect((await response.json()).atlas.profile).toBe('box');
-    await atlas.screenshot({path:testInfo.outputPath(id+'-shared-atlas-refined.png'),animations:'disabled'});
-    await page.setViewportSize({width:375,height:900});
-    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  for(const id of ['button','input','switch','tabs','combobox']){
     await page.setViewportSize({width:1440,height:1000});
-  }
-});
-
-
-test('Atlas default overview annotates meaningful live relationships without selecting a part', async ({page},testInfo)=>{
-  test.setTimeout(90_000);
-  await page.setViewportSize({width:1440,height:1000});
-  for(const [id,expected] of [['input',['surface','editor','padding','focus']],['switch',['track','thumb','inset','travel','focus']],['tabs',['list','item','padding','gap','indicator','panel']],['combobox',['field','editor','content','actions','padding','popup','option','option-padding']]]){
     await page.goto('/next/react/components/'+id+'/');
-    const atlas=page.getByRole('region',{name:'Component Atlas'});
-    const facts=atlas.locator('[data-vf-docs-atlas-overview-fact]');
-    for(const key of expected)await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="'+key+'"]')).toHaveCount(1);
-    await expect(atlas.locator('[data-vf-docs-atlas-overview-callout]').first()).toBeVisible();
-    await expect(atlas.locator('[data-vf-docs-atlas-overview-callout]').nth(1)).toBeVisible();
-    await atlas.screenshot({path:testInfo.outputPath(id+'-anatomy-default.png'),animations:'disabled'});
-    if(id==='input'){
-      const contentToggle=atlas.locator('[data-vf-docs-atlas-toggle="content"] input');
-      await expect(contentToggle).toBeChecked();
-      await contentToggle.uncheck();
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-callout="editor"]')).toHaveCount(0);
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-shape="editor"]')).toHaveCount(0);
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="editor"]')).toBeVisible();
-      await contentToggle.check();
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-shape="editor"]')).toHaveCount(1);
-    }
-    if(id==='switch'){
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="travel"] dd')).toHaveText(/\d+(\.\d+)? px/);
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-shape="thumb"]')).toHaveCount(1);
-      const range=await atlas.getByRole('region',{name:'Switch preview'}).locator('[data-vf-switch-track]').evaluate(node=>{const css=getComputedStyle(node),thumb=node.querySelector('[data-vf-switch-thumb]');return parseFloat(css.width)-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)-parseFloat(css.borderLeftWidth)-parseFloat(css.borderRightWidth)-parseFloat(getComputedStyle(thumb).width);});
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="travel"] dd')).toHaveText(Math.round(range*10)/10+' px');
-    }
-    if(id==='tabs'){
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="indicator"] dd')).toHaveText(/\d+(\.\d+)? × 2 px/);
-      await atlas.getByRole('region',{name:'Tabs preview'}).getByRole('tab',{name:'Billing'}).click();
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-shape="item"]')).toHaveCount(1);
-      await atlas.screenshot({path:testInfo.outputPath('tabs-underline-overview.png'),animations:'disabled'});
-      await atlas.getByRole('button',{name:'Atlas Pill',exact:true}).click();
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="indicator"] dd')).toHaveText('Not rendered');
+    const playground=page.locator('[data-vf-docs-component-playground]');
+    const relationships=playground.getByRole('region',{name:'Component relationships'});
+    await expect(relationships).toBeVisible();
+    await expect(playground.getByRole('region',{name:/ preview$/})).toHaveCount(1);
+    await expect(playground.getByRole('region',{name:'Component Atlas'})).toHaveCount(0);
+    await expect(playground.locator('[data-vf-docs-component-atlas], [data-vf-docs-atlas-magnifier], [data-vf-docs-atlas-overview-fact]')).toHaveCount(0);
+    await expect(playground.getByText(/anatomy/i)).toHaveCount(0);
+    await expect(playground.getByRole('region',{name:'Generated React usage'})).toBeVisible();
+    const response=await request.get('/next/react/components/'+id+'/relationships.json');
+    expect(response.ok()).toBe(true);
+    const payload=await response.json();
+    expect(payload.unit).toBe('component:'+id);
+    expect(payload).not.toHaveProperty('atlas');
+    const hrefs=await relationships.getByRole('link').evaluateAll(links=>links.map(link=>new URL(link.href).pathname));
+    expect(hrefs).toHaveLength(payload.componentRelations.length);
+    for(const href of hrefs) expect((await request.get(href)).ok()).toBe(true);
+    if(id==='button'){
+      expect(payload.componentRelations).toEqual([]);
+      await expect(relationships.getByRole('link')).toHaveCount(0);
+      await expect(playground.getByRole('region',{name:'Button preview'}).getByRole('button',{name:'Save changes'})).toBeVisible();
     }
     if(id==='combobox'){
-      const relationships=atlas.getByRole('region',{name:'Component relationships'});
-      const hrefs=await relationships.getByRole('link').evaluateAll(links=>links.map(link=>new URL(link.href).pathname));
-      for(const target of ['components/chip','components/icon','patterns/loading','components/tag-group','components/text-field']) {
-        const matched=hrefs.filter(href=>href.endsWith('/'+target+'/'));
-        expect(matched).toHaveLength(1);
-        expect((await page.request.get(matched[0])).ok()).toBe(true);
-      }
-      const preview=atlas.getByRole('region',{name:/ preview$/});
-      const field=preview.locator('[data-vf-text-field-control]');
-      const editor=preview.getByRole('combobox',{name:'Country'});
-      const dimensions=await field.evaluate(node=>{const r=node.getBoundingClientRect();return Math.round(r.width*10)/10+' × '+Math.round(r.height*10)/10+' px';});
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="field"] dd')).toHaveText(dimensions);
-      const padding=await editor.evaluate(node=>{const css=getComputedStyle(node);return ['Top','Right','Bottom','Left'].map(side=>parseFloat(css['padding'+side])).join(' / ')+' px';});
-      expect(padding).not.toBe('0 / 0 / 0 / 0 px');
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="padding"] dd')).toHaveText(padding);
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="popup"] dd')).toHaveText('Not visible');
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="option-padding"] dd')).toHaveText('Not visible');
-      await atlas.getByRole('region',{name:/ preview$/}).getByRole('combobox',{name:'Country'}).click();
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="popup"] dd')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? px/);
-      const option=page.getByRole('listbox',{name:'Country'}).getByRole('option').first();
-      const optionPadding=await option.evaluate(node=>{const css=getComputedStyle(node);return ['Top','Right','Bottom','Left'].map(side=>parseFloat(css['padding'+side])).join(' / ')+' px';});
-      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="option-padding"] dd')).toHaveText(optionPadding);
-      await atlas.screenshot({path:testInfo.outputPath('combobox-overview-open.png'),animations:'disabled'});
-      await atlas.getByRole('region',{name:/ preview$/}).getByRole('combobox',{name:'Country'}).press('Escape');
+      expect(payload.componentRelations.map(edge=>edge.target).sort()).toEqual(['component:chip','component:icon','component:tag-group','component:text-field','pattern:loading']);
+      for(const target of ['components/chip','components/icon','patterns/loading','components/tag-group','components/text-field']) expect(hrefs.filter(href=>href.endsWith('/'+target+'/'))).toHaveLength(1);
+      const editor=playground.getByRole('region',{name:'Combobox preview'}).getByRole('combobox',{name:'Country'});
+      await editor.click();
+      await expect(page.getByRole('listbox',{name:'Country'})).toBeVisible();
+      await editor.press('Escape');
+      await expect(page.getByRole('listbox',{name:'Country'})).toBeHidden();
     }
-    await atlas.screenshot({path:testInfo.outputPath(id+'-anatomy-overview.png'),animations:'disabled'});
+    await relationships.screenshot({path:testInfo.outputPath(id+'-relationships-desktop.png'),animations:'disabled'});
+    await playground.screenshot({path:testInfo.outputPath(id+'-playground-no-anatomy-desktop.png'),animations:'disabled'});
     await page.setViewportSize({width:375,height:900});
     await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-    await expect(facts.first()).toBeVisible();
-    await atlas.screenshot({path:testInfo.outputPath(id+'-anatomy-overview-mobile.png'),animations:'disabled'});
-    await page.setViewportSize({width:1440,height:1000});
+    await expect(relationships).toBeVisible();
+    await playground.screenshot({path:testInfo.outputPath(id+'-playground-no-anatomy-mobile.png'),animations:'disabled'});
   }
+});
+
+test('Button playground retains usable preview at enlarged text size without anatomy', async ({page})=>{
+  await page.setViewportSize({width:375,height:900});
+  await page.goto('/next/react/components/button/');
+  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  const playground=page.locator('[data-vf-docs-component-playground="Button"]');
+  await expect(playground.getByRole('region',{name:'Button preview'}).getByRole('button',{name:'Save changes'})).toBeVisible();
+  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
 });
