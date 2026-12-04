@@ -620,3 +620,72 @@
   transform-origin: center;
   transform-box: fill-box;
 }
+
+/* Application-owned alternate presentation: one data/selection/sort model,
+   native table on wide screens and an explicitly labeled list on narrow screens. */
+[data-workspace-record-tools] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--vf-space-sm);
+}
+[data-workspace-view-control] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--vf-space-xs);
+  min-inline-size: 0;
+}
+[data-workspace-view-control] select { max-inline-size: 100%; }
+[data-workspace-list-selection] {
+  display: flex;
+  align-items: center;
+  gap: var(--vf-space-sm);
+  margin-block-end: var(--vf-space-sm);
+}
+[data-workspace-record-list] {
+  display: grid;
+  gap: var(--vf-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-workspace-record-card] {
+  display: grid;
+  gap: var(--vf-space-sm);
+  padding: var(--vf-space-sm);
+  border: 1px solid var(--vf-color-border);
+  border-radius: var(--vf-radius-surface);
+  background: var(--vf-color-surface);
+  min-inline-size: 0;
+}
+[data-workspace-record-card][data-workspace-record-selected] {
+  background: var(--vf-color-accent-subtle);
+  border-color: var(--vf-color-border-required);
+}
+[data-workspace-record-card-heading] {
+  display: flex;
+  align-items: start;
+  gap: var(--vf-space-sm);
+}
+[data-workspace-record-card-fields] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--vf-space-sm);
+  margin: 0;
+  font-size: var(--vf-font-size-sm);
+}
+[data-workspace-record-card-fields] dt { color: var(--vf-color-text-muted); }
+[data-workspace-record-card-fields] dd { margin: var(--vf-space-2xs) 0 0; }
+[data-workspace-record-card-actions] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--vf-space-xs);
+  border-block-start: 1px solid var(--vf-color-border);
+  padding-block-start: var(--vf-space-xs);
+}
+@container vf-workspace-records (max-width: 26rem) {
+  [data-workspace-view-control] { flex: 1 1 7rem; display: grid; }
+  [data-workspace-view-control] select { inline-size: 100%; }
+}

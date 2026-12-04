@@ -529,6 +529,17 @@ export function RecordManagement({ embedded = false, compactFilters = false, rev
   const [statusFilter, setStatusFilter] = useState<Status | ''>('');
   const [recordFilter, setRecordFilter] = useState('');
   const [details, setDetails] = useState<RecordRow | null>(null);
+  const [viewPreference, setViewPreference] = useState<'auto' | 'list' | 'table'>('auto');
+  const [recordView, setRecordView] = useState<'list' | 'table'>(compactFilters && embedded ? 'list' : 'table');
+  const viewRegion = useRef<HTMLDivElement>(null);
+  const viewControl = useRef<HTMLSelectElement>(null);
+  useLayoutEffect(() => {
+    const next = !embedded ? 'table' : viewPreference === 'auto' ? (compactFilters ? 'list' : 'table') : viewPreference;
+    if (next === recordView || details) return;
+    // Keep focus on a stable public control when the presentation changes.
+    if (viewRegion.current?.contains(viewRegion.current.ownerDocument.activeElement)) viewControl.current?.focus({ preventScroll: true });
+    setRecordView(next);
+  }, [embedded, compactFilters, viewPreference, recordView, details]);
   const [query, setQuery] = React.useState('');
   const [filtersExpanded, setFiltersExpanded] = useState(false);
   const [filterFocused, setFilterFocused] = useState(false);
@@ -606,6 +617,19 @@ export function RecordManagement({ embedded = false, compactFilters = false, rev
       : `${filtered.length} project${filtered.length === 1 ? '' : 's'}`)
     : `${pageSelected.length} selected on this page. Off-page results are not selected by the page selection control.`;
 
+  const recordActions = (row: RecordRow) => (
+    <>
+      {embedded ? <Button type="button" variant="ghost" size="sm" aria-label={'Details for ' + row.name} onClick={() => setDetails(row)}>Details</Button> : null}
+                          <MenuRoot>
+                            <MenuTrigger data-vf-button="" data-vf-variant={embedded ? "ghost" : "secondary"} data-vf-size={embedded ? "sm" : undefined} aria-label={embedded ? 'More actions for ' + row.name : row.name + ' actions'}>{embedded ? 'More' : 'Actions'}</MenuTrigger>
+                            <MenuContent aria-label={row.name + ' actions'}>
+                              <MenuItem onSelect={() => toggleRow(row.id, true)}>Select record</MenuItem>
+                              <MenuItem onSelect={() => setReviewed(current => new Set([...current, row.id]))}>Mark reviewed</MenuItem>
+                              <MenuItem disabled>Archive</MenuItem>
+                            </MenuContent>
+                          </MenuRoot>
+    </>
+  );
   const toolbar = (
     <div className="table-toolbar">
             <div data-workspace-search="">
@@ -656,6 +680,44 @@ export function RecordManagement({ embedded = false, compactFilters = false, rev
             {embedded && pageSelected.length > 0 ? <Button type="button" aria-label="Mark reviewed — selected records on this page" onClick={runBulkAction}>Mark reviewed</Button> : null}
           </div>
 
+          {embedded ? <div data-workspace-record-tools="">
+            <label data-workspace-view-control=""><Text as="span" variant="body-sm">View</Text>
+              <NativeSelect ref={viewControl} value={viewPreference} fieldSize="sm" onChange={event => setViewPreference(event.currentTarget.value as typeof viewPreference)}>
+                <option value="auto">Automatic ({compactFilters ? 'list' : 'table'})</option>
+                <option value="list">List</option>
+                <option value="table">Table</option>
+              </NativeSelect>
+            </label>
+            {recordView === 'list' ? <label data-workspace-view-control=""><Text as="span" variant="body-sm">Sort by</Text>
+              <NativeSelect value={sortKey + ':' + sortDirection} fieldSize="sm" onChange={event => {
+                const [key, direction] = event.currentTarget.value.split(':') as [SortKey, SortDirection];
+                setSortKey(key); setSortDirection(direction); setPage(1);
+              }}>
+                <option value="name:ascending">Name A–Z</option><option value="name:descending">Name Z–A</option>
+                <option value="status:ascending">Status A–Z</option><option value="status:descending">Status Z–A</option>
+              </NativeSelect>
+            </label> : null}
+          </div> : null}
+          <div ref={viewRegion} data-workspace-record-presentation={recordView}>
+          {embedded && recordView === 'list' ? <section aria-label="Project records">
+            <div data-workspace-list-selection="">
+              <Checkbox aria-label="Select all rows on this page" disabled={pageRows.length === 0} checked={allPageSelected} indeterminate={somePageSelected} onChange={event => togglePage(event.currentTarget.checked)} />
+              <Text as="span" variant="body-sm" tone="secondary">Select this page</Text>
+            </div>
+            {pageRows.length ? <ul data-workspace-record-list="" aria-label="Project list">
+              {pageRows.map(row => <li key={row.id} data-workspace-record-card="" data-workspace-record-selected={selected.has(row.id) ? '' : undefined}>
+                <div data-workspace-record-card-heading="">
+                  <Checkbox aria-label={'Select ' + row.name} checked={selected.has(row.id)} onChange={event => toggleRow(row.id, event.currentTarget.checked)} />
+                  <div data-workspace-record-copy=""><Text as="strong" variant="title-sm">{row.name}</Text><Text as="span" variant="body-sm" tone="secondary">{row.description}</Text></div>
+                </div>
+                <dl data-workspace-record-card-fields="">
+                  <div><dt>Status</dt><dd><StatusIndicator severity={row.status === 'Active' ? 'success' : row.status === 'Pending' ? 'warning' : undefined}>{row.status}</StatusIndicator></dd></div>
+                  <div><dt>Review</dt><dd>{reviewed.has(row.id) ? 'Reviewed' : 'To review'}</dd></div>
+                </dl>
+                <div data-workspace-record-card-actions="">{recordActions(row)}</div>
+              </li>)}
+            </ul> : <Text as="p" data-workspace-empty="">No records match the current filter.</Text>}
+          </section> : <>
           {embedded ? <Text as="p" variant="body-sm" tone="secondary" data-workspace-scroll-hint="">Scroll horizontally to see all table columns.</Text> : null}
           <div className="table-scroll" role="region" aria-label="Record table" tabIndex={0}>
             <table>
@@ -709,21 +771,15 @@ export function RecordManagement({ embedded = false, compactFilters = false, rev
                     <td>{embedded ? <StatusIndicator severity={row.status === 'Active' ? 'success' : row.status === 'Pending' ? 'warning' : undefined}>{row.status}</StatusIndicator> : row.status}{!embedded && reviewed.has(row.id) ? ' · Reviewed' : ''}</td>
                     {embedded ? <td><Text as="span" variant="body-sm" tone={reviewed.has(row.id) ? undefined : 'secondary'}>{reviewed.has(row.id) ? 'Reviewed' : 'To review'}</Text></td> : null}
                     <td>
-                          {embedded ? <Button type="button" variant="ghost" size="sm" aria-label={'Details for ' + row.name} onClick={() => setDetails(row)}>Details</Button> : null}
-                          <MenuRoot>
-                            <MenuTrigger data-vf-button="" data-vf-variant={embedded ? "ghost" : "secondary"} data-vf-size={embedded ? "sm" : undefined} aria-label={embedded ? 'More actions for ' + row.name : row.name + ' actions'}>{embedded ? 'More' : 'Actions'}</MenuTrigger>
-                            <MenuContent aria-label={row.name + ' actions'}>
-                              <MenuItem onSelect={() => toggleRow(row.id, true)}>Select record</MenuItem>
-                              <MenuItem onSelect={() => setReviewed(current => new Set([...current, row.id]))}>Mark reviewed</MenuItem>
-                              <MenuItem disabled>Archive</MenuItem>
-                            </MenuContent>
-                          </MenuRoot>
+                      {recordActions(row)}
                     </td>
                   </tr>
                 ))}
                 {pageRows.length === 0 ? <tr><td colSpan={embedded ? 5 : 4} data-workspace-empty="">No records match the current filter.</td></tr> : null}
               </tbody>
             </table>
+          </div>
+          </>}
           </div>
 
           <div className="table-actions">

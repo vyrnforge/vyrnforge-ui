@@ -27,14 +27,25 @@ test('STD-24 records list/page-change measurements without a flaky timing gate',
   await expect(page.getByRole('heading', { name: 'Measured performance without fake certainty' })).toBeVisible();
   await expect(page.getByText('2,000 records · 50 per page', { exact: true })).toBeVisible();
   await expect(page.locator('tbody tr')).toHaveCount(50);
-  await expect(page.getByRole('status').filter({ hasText: 'Showing records 1–50 of 2000' })).toBeVisible();
+  const status = page.locator('#list-status');
+  await expect(status).toContainText('Showing records 1–50 of 2000');
+  await expect(status).toContainText('Rendered page 1 in');
+  const initial = (await browserMetrics(page)).measures.filter(entry => entry.name === 'vf-list-render');
+  expect(initial).toHaveLength(1);
 
   await page.getByRole('button', { name: 'Next page' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Showing records 51–100 of 2000' })).toBeVisible();
-  await expect(page.locator('tbody tr').first()).toContainText('51');
+  await expect(status).toContainText('Showing records 51–100 of 2000');
+  await expect(status).toContainText('Rendered page 2 in');
+  const rows = page.locator('tbody tr');
+  await expect(rows).toHaveCount(50);
+  await expect(rows.first().getByRole('cell').first()).toHaveText('51');
+  await expect(rows.last().getByRole('cell').first()).toHaveText('100');
 
   const metrics = await browserMetrics(page);
-  expect(metrics.measures.some((entry) => entry.name === 'vf-list-render' && Number.isFinite(entry.duration))).toBe(true);
+  const measures = metrics.measures.filter(entry => entry.name === 'vf-list-render');
+  expect(measures).toHaveLength(initial.length + 1);
+  expect(Number.isFinite(measures.at(-1).duration)).toBe(true);
+  expect(measures.at(-1).duration).toBeGreaterThanOrEqual(0);
   await attachJson(testInfo, 'performance-diagnostics', metrics);
 
   
@@ -61,6 +72,9 @@ test('STD-24 optional detail defers module activation and primary task remains u
   await page.goto('/components/app-shell/performance-feedback-react.html');
   const activatedBefore = await page.evaluate(() => Boolean(globalThis.__vfPerformanceDetailEvaluated));
   expect(activatedBefore).toBe(false);
+  await expect(page.locator('tbody tr')).toHaveCount(50);
+  const before = await browserMetrics(page);
+  expect(before.resources.filter(entry => /\/performance-chunks\/lazy-detail-[^/]+\.js$/.test(entry.name))).toHaveLength(0);
 
   await page.getByRole('button', { name: 'Load optional detail' }).click();
   await expect(page.getByText('Deferred detail capability loaded on demand. Loading this module is optional for the initial list task.', { exact: true })).toBeVisible();
@@ -68,7 +82,7 @@ test('STD-24 optional detail defers module activation and primary task remains u
   expect(await page.evaluate(() => Boolean(globalThis.__vfPerformanceDetailEvaluated))).toBe(true);
 
   const after = await browserMetrics(page);
-  const splitResources = after.resources.filter((entry) => entry.name.includes('/performance-chunks/'));
+  const splitResources = after.resources.filter((entry) => /\/performance-chunks\/lazy-detail-[^/]+\.js$/.test(entry.name));
   expect(splitResources.length).toBeGreaterThan(0);
   await attachJson(testInfo, 'deferred-module-resources', splitResources);
 });

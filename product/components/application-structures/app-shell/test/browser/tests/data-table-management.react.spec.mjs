@@ -15,6 +15,8 @@ test.describe('STD-09 native table management', () => {
     const nameSort = nameHeader.getByRole('button');
     await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
     await expect(nameSort).toHaveAccessibleName(/Name, ascending/);
+    const rows = table.getByRole('rowheader');
+    await expect(rows).toHaveText(['Atlas', 'Beacon', 'Cedar', 'Delta', 'Ember']);
     await expectNoAxeViolations(page);
     const contextTrigger = table.getByRole('group', { name: 'Atlas context commands' });
     await contextTrigger.focus();
@@ -27,6 +29,7 @@ test.describe('STD-09 native table management', () => {
     await expect(nameHeader).toHaveAttribute('aria-sort', 'descending');
     await expect(nameSort).toHaveAccessibleName(/Name, descending/);
     await expect(nameSort).toBeFocused();
+    await expect(rows).toHaveText(['Lumen', 'Keystone', 'Juniper', 'Indigo', 'Harbor']);
 
     await page.getByRole('checkbox', { name: 'Select Lumen' }).check();
     const pageSelector = page.getByRole('checkbox', { name: 'Select all rows on this page' });
@@ -36,6 +39,9 @@ test.describe('STD-09 native table management', () => {
 
     await pageSelector.check();
     await expect(pageSelector).toBeChecked();
+    for (const name of ['Lumen', 'Keystone', 'Juniper', 'Indigo', 'Harbor']) {
+      await expect(table.getByRole('checkbox', { name: `Select ${name}`, exact: true })).toBeChecked();
+    }
     await expect(page.getByRole('status').filter({ hasText: 'selected on this page' })).toContainText('5 selected on this page');
 
     const bulk = page.getByRole('button', { name: 'Mark selected on this page reviewed' });
@@ -48,6 +54,14 @@ test.describe('STD-09 native table management', () => {
     await expect(next).toBeFocused();
     await expect(page.getByText(/Page 2 of 3/)).toBeVisible();
     await expect(page.getByRole('status').filter({ hasText: 'selected on this page' })).toContainText('0 selected on this page');
+    await expect(rows).toHaveText(['Grove', 'Fjord', 'Ember', 'Delta', 'Cedar']);
+    await expect(pageSelector).not.toBeChecked();
+    await expect(table.locator('tbody').getByRole('checkbox', { checked: true })).toHaveCount(0);
+    await expect(bulk).toBeDisabled();
+    await page.getByRole('link', { name: 'Previous page' }).click();
+    await expect(rows).toHaveText(['Lumen', 'Keystone', 'Juniper', 'Indigo', 'Harbor']);
+    await expect(pageSelector).toBeChecked();
+    await expect(table.locator('tbody').getByRole('checkbox', { checked: true })).toHaveCount(5);
   });
 
   test('keeps the task accessible at 320 CSS pixels without page-level horizontal overflow', async ({ page }) => {
