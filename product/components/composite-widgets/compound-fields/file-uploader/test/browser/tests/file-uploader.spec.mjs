@@ -14,7 +14,7 @@ async function emit(page, attemptId, event) {
   await page.evaluate(({ id, next }) => globalThis.__vfImportService.emit(id, next), { id: attemptId, next: event });
 }
 
-test('file uploader keyboard activation and native file selection expose selected files accessibly', async ({ page }) => {
+test('file uploader keyboard and native selection expose files accessibly', async ({ page }) => {
   for (const [key, name] of [
     ['Enter', 'enter.txt'],
     [' ', 'space.txt'],
