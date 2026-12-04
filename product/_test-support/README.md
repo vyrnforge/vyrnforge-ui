@@ -7,3 +7,5 @@ This directory contains repository-private support shared by multiple product ow
 - `performance/` owns representative product bundle selections and their reviewed baselines.
 
 Owner-scoped support may depend on generic repository testing mechanisms, but generic `tooling/` must not encode these product concepts or depend on this directory.
+
+- `types/` contains compile-only assertions for closed, shared semantic literal unions. Product conformance imports these assertions; per-package native API usage and entrypoint resolution remain independent compiler evidence.

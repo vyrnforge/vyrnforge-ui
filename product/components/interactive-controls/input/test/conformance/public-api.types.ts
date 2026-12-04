@@ -1,3 +1,4 @@
+import type { ExactUnion } from '../../../../../_test-support/types/exact-union.js';
 import type { InputType as WebInputType } from '@vyrnforge/web/input';
 import type { InputType as ReactInputType } from '@vyrnforge/react/input';
 import type { InputType as AngularInputType } from '@vyrnforge/angular/input';
@@ -7,7 +8,8 @@ type ReactInput = typeof import('@vyrnforge/react/input').Input;
 type AngularInput = typeof import('@vyrnforge/angular/input').VfInputDirective;
 type VueInput = typeof import('@vyrnforge/vue/input').Input;
 
-const types: [WebInputType, ReactInputType, AngularInputType, VueInputType] = ['number', 'date', 'color', 'url'];
+type NativeInputType = 'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number' | 'date' | 'time' | 'datetime-local' | 'month' | 'week' | 'color';
+const types: [ExactUnion<WebInputType, NativeInputType>, ExactUnion<ReactInputType, NativeInputType>, ExactUnion<AngularInputType, NativeInputType>, ExactUnion<VueInputType, NativeInputType>] = [true, true, true, true];
 const reactInput: ReactInput | undefined = undefined;
 const angularInput: AngularInput | undefined = undefined;
 const vueInput: VueInput | undefined = undefined;
