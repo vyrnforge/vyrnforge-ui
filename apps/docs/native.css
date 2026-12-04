@@ -2050,8 +2050,12 @@
   @container (max-width: 24rem) {
     .vf-docs-component-playground-preview { padding-inline: min(var(--vf-space-md), 4%); }
     .vf-docs-studio-viewport { padding-inline: min(var(--vf-space-sm), 4%); }
-    .vf-docs-playground-canvas { padding-inline: min(var(--vf-space-sm), 4%); overflow: auto; }
+    .vf-docs-playground-canvas { padding-inline: min(var(--vf-space-sm), 4%); overflow: auto; position: relative; max-inline-size: 100%; }
     .vf-docs-playground-canvas > [data-vf-flow] { align-items: safe center; }
     .vf-docs-button-specimen { min-inline-size: max-content; }
+    .vf-docs-studio-toolbar, .vf-docs-component-relationships { padding-inline: min(var(--vf-space-md), 4%); overflow-wrap: anywhere; }
+    .vf-docs-studio-toolbar [data-vf-button] { white-space: normal; max-inline-size: 100%; overflow-wrap: anywhere; }
+    .vf-docs-studio-toolbar [data-vf-native-select] { min-inline-size: 0; max-inline-size: 100%; }
+    .vf-docs-component-relationships > * { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
   }
 }
