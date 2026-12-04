@@ -34,8 +34,14 @@ const quoteProps: ReactTextProps<'blockquote'> = {
   variant: 'body-lg',
 };
 
-// @ts-expect-error disabled variants are removed from every typed port.
+// @ts-expect-error disabled variants are removed from the Web vocabulary.
 const disabledWeb: WebVariant = 'heading-xs';
+// @ts-expect-error the disabled variant is removed from React.
+const disabledReact: ReactVariant = 'heading-xs';
+// @ts-expect-error the disabled variant is removed from Angular.
+const disabledAngular: AngularVariant = 'heading-xs';
+// @ts-expect-error the disabled variant is removed from Vue.
+const disabledVue: VueVariant = 'heading-xs';
 // @ts-expect-error legacy unsized aliases are no longer built-in variants.
 const legacyAlias: WebVariant = 'body';
 // @ts-expect-error interactive elements are not Text semantic hosts.
@@ -52,6 +58,9 @@ void [
   timeProps,
   quoteProps,
   disabledWeb,
+  disabledReact,
+  disabledAngular,
+  disabledVue,
   legacyAlias,
   interactiveHost,
   unknownReact,

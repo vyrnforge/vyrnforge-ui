@@ -1,3 +1,4 @@
+import type { ExactUnion } from '../../../../../../_test-support/types/exact-union.js';
 import type { TabsActivation as ReactActivation, TabsOrientation as ReactOrientation } from '@vyrnforge/react/tabs';
 import type {
   TabsActivation as AngularActivation,
@@ -9,16 +10,19 @@ import type {
   TabsOrientation as ElementsOrientation,
 } from '@vyrnforge/elements/tabs';
 
-const orientations: [ReactOrientation, AngularOrientation, VueOrientation, ElementsOrientation] = [
-  'horizontal',
-  'vertical',
-  'horizontal',
-  'vertical',
-];
-const activations: [ReactActivation, AngularActivation, VueActivation, ElementsActivation] = [
-  'automatic',
-  'manual',
-  'automatic',
-  'manual',
-];
+// Every port must expose the full closed semantic union, not just one sample.
+type Orientation = 'horizontal' | 'vertical';
+type Activation = 'automatic' | 'manual';
+const orientations: [
+  ExactUnion<ReactOrientation, Orientation>,
+  ExactUnion<AngularOrientation, Orientation>,
+  ExactUnion<VueOrientation, Orientation>,
+  ExactUnion<ElementsOrientation, Orientation>,
+] = [true, true, true, true];
+const activations: [
+  ExactUnion<ReactActivation, Activation>,
+  ExactUnion<AngularActivation, Activation>,
+  ExactUnion<VueActivation, Activation>,
+  ExactUnion<ElementsActivation, Activation>,
+] = [true, true, true, true];
 void [orientations, activations];
