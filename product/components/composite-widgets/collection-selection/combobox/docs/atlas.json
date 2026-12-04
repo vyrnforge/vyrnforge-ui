@@ -8,7 +8,17 @@
       "id": "root",
       "label": "Field",
       "description": "Composed editable selection field.",
-      "tokens": ["--vf-color-text"]
+      "tokens": [
+        "--vf-color-text"
+      ]
+    },
+    {
+      "id": "control",
+      "label": "Control surface",
+      "description": "Actual TextField control surface and border; the outer field also contains the label.",
+      "target": {
+        "selector": "[data-vf-text-field-control]"
+      }
     },
     {
       "id": "input",
@@ -25,7 +35,11 @@
       "target": {
         "selector": "[data-vf-combobox-actions]"
       },
-      "tokens": ["--vf-space-xs", "--vf-control-radius", "--vf-color-surface-hover"]
+      "tokens": [
+        "--vf-space-xs",
+        "--vf-control-radius",
+        "--vf-color-surface-hover"
+      ]
     },
     {
       "id": "popup",
@@ -36,7 +50,12 @@
         "scope": "preview",
         "surface": "top-layer"
       },
-      "tokens": ["--vf-color-surface-elevated", "--vf-shadow-popover", "--vf-shadow-md", "--vf-space-xs"]
+      "tokens": [
+        "--vf-color-surface-elevated",
+        "--vf-shadow-popover",
+        "--vf-shadow-md",
+        "--vf-space-xs"
+      ]
     },
     {
       "id": "option",
@@ -48,7 +67,9 @@
         "repeat": true,
         "surface": "top-layer"
       },
-      "tokens": ["--vf-color-focus-ring"]
+      "tokens": [
+        "--vf-color-focus-ring"
+      ]
     }
   ],
   "relationships": [
@@ -77,7 +98,7 @@
     {
       "id": "field",
       "label": "Field / border",
-      "part": "root",
+      "part": "control",
       "kind": "box",
       "lane": "above"
     },
@@ -89,6 +110,13 @@
       "lane": "above"
     },
     {
+      "id": "content",
+      "label": "Editor content area",
+      "part": "input",
+      "kind": "content",
+      "lane": "above"
+    },
+    {
       "id": "actions",
       "label": "Trigger / actions",
       "part": "actions",
@@ -97,8 +125,8 @@
     },
     {
       "id": "padding",
-      "label": "Field padding",
-      "part": "root",
+      "label": "Editor padding",
+      "part": "input",
       "kind": "padding",
       "lane": "below"
     },
@@ -114,6 +142,13 @@
       "label": "Option",
       "part": "option",
       "kind": "box",
+      "lane": "below"
+    },
+    {
+      "id": "option-padding",
+      "label": "Option padding",
+      "part": "option",
+      "kind": "padding",
       "lane": "below"
     }
   ]
