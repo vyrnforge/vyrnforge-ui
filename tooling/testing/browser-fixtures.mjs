@@ -229,6 +229,10 @@ export function validateBrowserFixtureModule({ fixturePath, fixtureModule, compo
     }
   }
 
+  if (definition.includeFoundation !== undefined && typeof definition.includeFoundation !== 'boolean') {
+    throw new Error(`${fixturePath} browserFixture.includeFoundation must be a boolean.`);
+  }
+
   if (definition.prepare !== undefined) {
     if (typeof definition.prepare !== 'function') {
       throw new Error(`${fixturePath} browserFixture.prepare must be a function when provided.`);
@@ -262,7 +266,10 @@ export async function prepareBrowserFixture({ root, fixturePath, fixtureModule, 
 
   const outDir = path.join(root, 'dist/browser-fixtures/components', definition.component);
   await mkdir(outDir, { recursive: true });
-  const stylesheet = await prepareStyles({ root, outDir, component: definition.component });
+  const stylesheet = await prepareStyles({
+    root, outDir, component: definition.component,
+    ...(definition.includeFoundation ? { styles: ['styles/foundation.css', 'components/' + definition.component + '/' + definition.component + '.css'] } : {}),
+  });
   await prepare({ root, outDir, definition, stylesheet, config, fixtureModule, fixturePath });
   return true;
 }
