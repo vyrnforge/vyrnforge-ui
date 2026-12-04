@@ -8,8 +8,8 @@ const inlineRef = createElement(Code, { ...inline, ref: createRef<HTMLElement>()
 const blockRef = createElement(CodeBlock, { ...block, ref: createRef<HTMLPreElement>() });
 // @ts-expect-error Code ref belongs to native HTML, not SVG.
 void createElement(Code, { ...inline, ref: createRef<SVGSVGElement>() });
-// @ts-expect-error CodeBlock exposes a pre element, not an image.
-void createElement(CodeBlock, { ...block, ref: createRef<HTMLImageElement>() });
+// @ts-expect-error CodeBlock ref belongs to native HTML, not SVG.
+void createElement(CodeBlock, { ...block, ref: createRef<SVGSVGElement>() });
 const render = [Code, CodeBlock];
 
 // @ts-expect-error Code only accepts shared Text variants
