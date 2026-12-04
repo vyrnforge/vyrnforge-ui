@@ -8,14 +8,18 @@ test('React Avatar ref forwards host and broken image switches to initials, then
   await expect(page.locator('body')).toHaveAttribute('data-avatar-ref-attached', 'true');
   const host = page.locator('#source-change');
   await expect(host).toHaveAttribute('aria-label', 'Alex Chen');
-  await expect(host.locator('img')).toHaveCount(1);
+  const image = host.locator('img');
+  await expect(image).toHaveCount(1);
+  const loaded = () => image.evaluate((node) => ({ complete: node.complete, width: node.naturalWidth, height: node.naturalHeight }));
+  await expect.poll(loaded).toEqual({ complete: true, width: 96, height: 96 });
   await page.locator('#break-source').click();
   await expect(host.locator('[data-vf-avatar-initials]')).toHaveText('AC');
   await expect(host.locator('img')).toHaveCount(0);
   await expect(host).toHaveAttribute('aria-label', 'Alex Chen');
   await page.locator('#restore-source').click();
-  await expect(host.locator('img')).toHaveCount(1);
-  await expect(host.locator('img')).toHaveAttribute('alt', '');
+  await expect(image).toHaveCount(1);
+  await expect.poll(loaded).toEqual({ complete: true, width: 96, height: 96 });
+  await expect(image).toHaveAttribute('alt', '');
   await expect(host).toHaveAttribute('role', 'img');
 });
 
