@@ -201,7 +201,8 @@ function CheckboxPreview({ config, update }) {
   // Keep the wrapper phrasing-only when the real input is nested in a label.
   const specimen = measurementSpecimen(control, 'span');
   if (config.presentation === 'standalone') return specimen;
-  return h(Flow, { as: 'label', direction: 'inline', align: 'center', gap: 'sm' }, specimen,
+  return h(Flow, { as: 'label', direction: 'inline', align: 'center', gap: 'sm',
+    style: { columnGap: 'calc(var(--vf-space-xs) + var(--vf-space-xs) * var(--vf-docs-measurement-zoom, 1))', maxInlineSize: '100%' } }, specimen,
     config.presentation === 'icon label' ? h(Icon, { icon: tagIcon }) : null,
     rich ? h('span', { 'data-vf-flow': '', 'data-vf-flow-direction': 'block', 'data-vf-flow-gap': 'xs' },
       h(Text, { as: 'span', id: labelId }, name),

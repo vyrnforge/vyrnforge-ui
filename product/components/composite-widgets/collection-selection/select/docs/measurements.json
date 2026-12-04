@@ -8,11 +8,7 @@
       "id": "root",
       "label": "Select field",
       "description": "Real composed selection field.",
-      "tokens": [
-        "--vf-editor-radius",
-        "--vf-control-height-md",
-        "--vf-text-field-label-font"
-      ]
+      "tokens": ["--vf-editor-radius", "--vf-control-height-md", "--vf-text-field-label-font"]
     },
     {
       "id": "control",

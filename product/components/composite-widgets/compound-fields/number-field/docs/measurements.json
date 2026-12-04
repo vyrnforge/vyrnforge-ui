@@ -8,9 +8,7 @@
       "id": "root",
       "label": "Number field",
       "description": "Real numeric field including its shared editor and optional step actions.",
-      "tokens": [
-        "--vf-space-xs"
-      ]
+      "tokens": ["--vf-space-xs"]
     },
     {
       "id": "control",

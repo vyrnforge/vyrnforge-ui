@@ -108,7 +108,7 @@ function readSnapshot(target, model, stage, owner) {
       stateTarget.matches(':focus-visible') && 'focus-visible',
       (stateTarget.matches(':disabled') || stateTarget.getAttribute('aria-disabled') === 'true') && 'disabled',
       (stateTarget.matches(':checked') || stateTarget.getAttribute('aria-checked') === 'true') && 'checked',
-      stateTarget.matches(':indeterminate') && 'mixed',
+      stateTarget.matches('input[type="checkbox"]:indeterminate') && 'mixed',
       stateTarget.getAttribute('aria-pressed') === 'true' && 'pressed',
       stateTarget.getAttribute('aria-expanded') === 'true' && 'expanded',
       stateTarget.getAttribute('aria-selected') === 'true' && 'selected',
