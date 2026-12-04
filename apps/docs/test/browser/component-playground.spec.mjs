@@ -1158,7 +1158,7 @@ test('Button measures the real box model independently of the component relation
   const measurements=playground.getByRole('region',{name:'Live measurements'});
   const specimen=playground.getByRole('region',{name:'Button preview'}).locator('[data-vf-button]');
   await expect(measurements.getByRole('heading',{name:'Button measurements'})).toBeVisible();
-  await expect(measurements.locator('[data-vf-docs-measurement-size]')).toHaveText(/\\d+(\\.\\d+)? × \\d+(\\.\\d+)? CSS px/);
+  await expect(measurements.locator('[data-vf-docs-measurement-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
   for(const side of ['top','right','bottom','left']) {
     const marker=measurements.locator('[data-vf-docs-measurement-measure="padding-'+side+'"]');
     await expect.poll(async()=>Number(await marker.getAttribute('data-vf-docs-measurement-value'))).toBe(await specimen.evaluate((node,key)=>parseFloat(getComputedStyle(node).getPropertyValue('padding-'+key)),side));
