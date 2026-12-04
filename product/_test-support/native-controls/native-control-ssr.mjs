@@ -33,7 +33,7 @@ export async function registerVueNativeControlSsrTest(componentId) {
     const Component = module[contract.exportName];
     const props = { id: 'control', ...vueInitialProps(contract.props) };
     const app = createSSRApp({ render: () => contract.select
-      ? h(Component, props, () => [h('option', { value: 'one' }, 'One'), h('option', { value: 'two' }, 'Two')])
+      ? h(Component, props, () => [h('option', { value: 'one', selected: props.value === 'one' }, 'One'), h('option', { value: 'two', selected: props.value === 'two' }, 'Two')])
       : h(Component, props, contract.content === undefined ? undefined : () => contract.content) });
     const html = await renderToString(app);
     assertNativeControlSsrMarkup(html, contract);
