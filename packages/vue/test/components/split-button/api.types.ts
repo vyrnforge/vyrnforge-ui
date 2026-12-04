@@ -1,1 +1,3 @@
-import * as api from '@vyrnforge/vue/split-button'; void api;
+import { SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem } from '@vyrnforge/vue/split-button';
+
+void [SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem];

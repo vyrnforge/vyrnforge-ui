@@ -16,6 +16,12 @@ test.describe('STD-09 native table management', () => {
     await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
     await expect(nameSort).toHaveAccessibleName(/Name, ascending/);
     await expectNoAxeViolations(page);
+    const contextTrigger = table.getByRole('group', { name: 'Atlas context commands' });
+    await contextTrigger.focus();
+    await page.keyboard.press('Shift+F10');
+    await expect(page.getByRole('menu', { name: 'Atlas context menu' }).getByRole('menuitem', { name: 'Archive' })).toHaveAttribute('aria-disabled', 'true');
+    await page.keyboard.press('Escape');
+    await expect(contextTrigger).toBeFocused();
 
     await nameSort.click();
     await expect(nameHeader).toHaveAttribute('aria-sort', 'descending');

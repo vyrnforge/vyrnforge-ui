@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
 
 test('Native AppShell guide runs the adaptive workspace and exposes every destination', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 800 });
@@ -47,7 +48,7 @@ test('React adaptive workspace example transitions between rail and bottom navig
   await expect(page).toHaveURL(/\/components\/app-shell\/$/);
   await width.selectOption('1024');
   await expect(previewShell).toHaveAttribute('data-adaptive-mode', 'expanded');
-  await previewShell.getByRole('link', { name: 'Overview' }).click();
+  await previewShell.getByRole('navigation', { name: 'Workspace destinations', exact: true }).getByRole('link', { name: 'Overview' }).click();
   await expect(draft).toHaveValue('Keep the guide draft');
   const code = studio.getByRole('region', { name: 'Generated React usage' });
   await studio.getByRole('tab', { name: 'Header & footer' }).click();
@@ -126,6 +127,11 @@ test('React workspace integrates destination navigation, local tabs, table actio
   await expect(shell.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Projects');
   const table = shell.getByRole('table', { name: 'Records available for review' });
   await expect(table).toBeVisible();
+  const detailsButton = table.getByRole('button', { name: 'Details for Atlas' });
+  await detailsButton.click();
+  await expect(shell.getByRole('dialog', { name: 'Project details' })).toContainText('Atlas');
+  await page.keyboard.press('Escape');
+  await expect(detailsButton).toBeFocused();
   await table.getByRole('checkbox', { name: 'Select Atlas', exact: true }).check();
   await shell.getByRole('button', { name: 'Mark selected on this page reviewed' }).click();
   await expect(table.getByRole('row').filter({ hasText: 'Atlas' })).toContainText('Reviewed');
@@ -148,6 +154,14 @@ test('React workspace integrates destination navigation, local tabs, table actio
   await shell.getByRole('searchbox', { name: 'Filter by name' }).fill('not a project');
   await expect(table).toContainText('No records match the current filter.');
   await shell.getByRole('button', { name: 'Clear filter' }).click();
+  await shell.getByRole('link', { name: 'Reports', exact: true }).click();
+  const reportState = shell.getByRole('combobox', { name: 'Report scenario' });
+  await reportState.selectOption('loading');
+  await expect(shell.getByRole('status').filter({ hasText: 'Loading reports' })).toBeVisible();
+  await reportState.selectOption('error');
+  await expect(shell.getByText('Reports could not be loaded')).toBeVisible();
+  await shell.getByRole('button', { name: 'Retry' }).click();
+  await expect(shell.getByText('Project activity summary')).toBeVisible();
   await shell.getByRole('link', { name: 'Settings', exact: true }).click();
   await shell.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark');
   await shell.getByRole('combobox', { name: 'Density', exact: true }).selectOption('compact');
@@ -161,6 +175,7 @@ test('React workspace integrates destination navigation, local tabs, table actio
   await shell.getByRole('link', { name: 'Settings', exact: true }).click();
   await shell.getByRole('button', { name: 'Reset workspace preferences' }).click();
   await shell.getByRole('link', { name: 'Projects', exact: true }).click();
+  await expectNoAxeViolations(page, { include: '[data-adaptive-shell]' });
   const desktop = testInfo.outputPath('integrated-projects-desktop.png');
   await shell.screenshot({ path: desktop, animations: 'disabled' });
   await testInfo.attach('integrated-projects-desktop', { path: desktop, contentType: 'image/png' });
@@ -168,6 +183,7 @@ test('React workspace integrates destination navigation, local tabs, table actio
   await expect(shell).toHaveAttribute('data-adaptive-mode', 'mobile');
   await expect(table).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2)).toBe(true);
+  await expectNoAxeViolations(page, { include: '[data-adaptive-shell]' });
   const mobile = testInfo.outputPath('integrated-projects-mobile.png');
   await shell.screenshot({ path: mobile, animations: 'disabled' });
   await testInfo.attach('integrated-projects-mobile', { path: mobile, contentType: 'image/png' });

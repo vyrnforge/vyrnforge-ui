@@ -1,4 +1,4 @@
-import { createElement, type Ref } from 'react';
+import { createElement, createRef } from 'react';
 import {
   Badge, type BadgeProps, type BadgeTone, type BadgeSize,
   type BadgeVariant, type BadgeOverlap, type BadgeAnchorOrigin,
@@ -18,7 +18,9 @@ const largeCount: BadgeProps = { children: child, badgeContent: 12, size: 'lg' }
 const largeDot: BadgeProps = { children: child, variant: 'dot', size: 'lg' };
 const variant: BadgeVariant = 'standard';
 const overlap: BadgeOverlap = 'rectangular';
-const ref: Ref<HTMLSpanElement> | undefined = undefined;
+const ref = createElement(Badge, { ...count, ref: createRef<HTMLSpanElement>() });
+// @ts-expect-error Badge wraps its child in native HTML, not SVG.
+void createElement(Badge, { ...count, ref: createRef<SVGSVGElement>() });
 
 // @ts-expect-error Badge needs a wrapped target
 const withoutTarget: BadgeProps = { badgeContent: 4 };

@@ -252,3 +252,15 @@
   display: grid;
   gap: var(--vf-space-xs);
 }
+
+[data-workspace-records] .table-toolbar > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+[data-workspace-records] td:last-child > * + * {
+  margin-inline-start: var(--vf-space-xs);
+}
+[data-workspace-records] [data-vf-context-menu-trigger]:focus-visible {
+  outline: 2px solid var(--vf-color-focus-ring);
+  outline-offset: 2px;
+}

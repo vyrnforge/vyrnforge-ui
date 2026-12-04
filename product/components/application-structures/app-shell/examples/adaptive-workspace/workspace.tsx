@@ -4,6 +4,11 @@ import { ThemeScope, tokenStyle } from '@vyrnforge/react';
 import { AppShell, AppShellHeader, AppShellBody, AppShellNavigation, AppShellMain, AppShellFooter } from '@vyrnforge/react/app-shell';
 import { SideNav, SideNavGroup, SideNavGroupLabel, SideNavList, SideNavItem, SideNavLink } from '@vyrnforge/react/side-nav';
 import { NativeSelect } from '@vyrnforge/react/native-select';
+import { Select } from '@vyrnforge/react/select';
+import { Autocomplete } from '@vyrnforge/react/combobox';
+import { DialogRoot, DialogHeader, DialogTitle, DialogBody, DialogFooter, DialogClose } from '@vyrnforge/react/dialog';
+import { Alert } from '@vyrnforge/react/alert';
+import { Loading, LoadingIndicator } from '@vyrnforge/react/loading';
 import { DrawerRoot, DrawerTitle, DrawerBody, DrawerClose } from '@vyrnforge/react/drawer';
 import { Button } from '@vyrnforge/react/button';
 import { Input } from '@vyrnforge/react/input';
@@ -118,11 +123,12 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
   const pendingFocus = useRef<FocusRequest | null>(null);
   const [mode, setMode] = useState<Mode>('expanded');
   const [reflow, setReflow] = useState<'narrow' | 'short' | undefined>();
-  const [current, setCurrent] = useState<Destination>(() => readRoute() ?? 'home');
+  const [current, setCurrent] = useState<Destination>('home');
   const [open, setOpen] = useState(false);
   const [focusLabel, setFocusLabel] = useState<Destination | null>(null);
   const [draft, setDraft] = useState('');
   const [command, setCommand] = useState('');
+  const [reportState, setReportState] = useState<'ready' | 'loading' | 'error' | 'empty'>('ready');
   const [appearance, setAppearance] = useState<'inherit' | 'light' | 'dark' | 'system'>('inherit');
   const [density, setDensity] = useState<'inherit' | 'comfortable' | 'compact'>('inherit');
   const [direction, setDirection] = useState<'inherit' | 'ltr' | 'rtl'>('inherit');
@@ -134,7 +140,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
   function restoreFocus() {
     const root = rootRef.current;
     const request = pendingFocus.current;
-    if (!root || !request || root.querySelector('dialog')?.open) return;
+    if (!root || !request || root.querySelector<HTMLDialogElement>('[id="' + drawerId + '"]')?.open) return;
     pendingFocus.current = null;
     const heading = root.querySelector<HTMLElement>('[data-adaptive-panel="' + currentRef.current + '"] h2');
     if (request.kind === 'heading') {
@@ -155,7 +161,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const dialog = root.querySelector('dialog');
+    const dialog = root.querySelector<HTMLDialogElement>('[id="' + drawerId + '"]');
     const syncSize = () => {
       const rem = Number.parseFloat(getComputedStyle(root.ownerDocument.documentElement).fontSize);
       const width = root.clientWidth / rem;
@@ -202,12 +208,14 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
   useEffect(() => {
     if (embedded) return;
     const read = () => {
-      const id = readRoute();
-      if (!id || id === currentRef.current) return;
+      const id = readRoute() ?? 'home';
+      if (id === currentRef.current) return;
       pendingFocus.current = { kind: 'heading' };
       setCurrent(id);
       setOpen(false);
     };
+    const initial = readRoute();
+    if (initial) setCurrent(initial);
     window.addEventListener('popstate', read);
     window.addEventListener('hashchange', read);
     return () => {
@@ -348,6 +356,23 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                   </TabsPanel>
                 </TabsRoot>
               </> : null}
+              {item.id === 'reports' ? <div data-workspace-settings="">
+                <label>Report scenario
+                  <NativeSelect value={reportState} onChange={event => setReportState(event.currentTarget.value as typeof reportState)}>
+                    <option value="ready">Populated</option><option value="loading">Loading</option>
+                    <option value="error">Error</option><option value="empty">Empty</option>
+                  </NativeSelect>
+                </label>
+                <Text as="p" variant="body-sm" tone="secondary">Choose a simulated data state. No network request is made.</Text>
+                {reportState === 'loading' ? <div role="status"><Loading><LoadingIndicator variant="spinner" /></Loading> Loading reports…</div>
+                  : reportState === 'error' ? <Alert severity="error" heading="Reports could not be loaded"
+                    actions={<Button type="button" variant="secondary" onClick={() => setReportState('ready')}>Retry</Button>}>
+                    Simulated request failure. Your project data is unchanged.
+                  </Alert>
+                  : reportState === 'empty' ? <Text as="p" role="status">No reports are available.</Text>
+                  : <ul data-adaptive-activity=""><li>Project activity summary</li><li>Record review summary</li></ul>}
+              </div> : null}
+              {item.id === 'inbox' ? <ul data-adaptive-activity=""><li>Project assignments are ready for review.</li><li>Check the next milestone in Projects.</li></ul> : null}
               {item.id === 'settings' ? <div data-workspace-settings="">
                 <label>Appearance
                   <NativeSelect value={appearance} onChange={event => setAppearance(event.currentTarget.value as typeof appearance)}>
@@ -428,6 +453,9 @@ const RECORDS: RecordRow[] = [
 
 export function RecordManagement({ embedded = false }: { embedded?: boolean } = {}) {
   const filterId = useId();
+  const [statusFilter, setStatusFilter] = useState<Status | ''>('');
+  const [recordFilter, setRecordFilter] = useState('');
+  const [details, setDetails] = useState<RecordRow | null>(null);
   const [query, setQuery] = React.useState('');
   const [reviewed, setReviewed] = React.useState<Set<number>>(() => new Set());
   const [sortKey, setSortKey] = React.useState<SortKey>('name');
@@ -436,7 +464,10 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
   const [selected, setSelected] = React.useState<Set<number>>(() => new Set());
   const [actionStatus, setActionStatus] = React.useState('No bulk action has run.');
 
-  const filtered = React.useMemo(() => RECORDS.filter((record) => record.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())), [query]);
+  const filtered = React.useMemo(() => RECORDS.filter((record) =>
+    record.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()) &&
+    (!statusFilter || record.status === statusFilter) &&
+    (!recordFilter || record.name === recordFilter)), [query, statusFilter, recordFilter]);
   const sorted = React.useMemo(() => [...filtered].sort((a, b) => {
     const comparison = a[sortKey].localeCompare(b[sortKey]);
     return sortDirection === 'ascending' ? comparison : -comparison;
@@ -495,6 +526,16 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
               <SearchFieldInput id={filterId} />
               <SearchFieldClear aria-label="Clear filter" />
             </SearchFieldRoot>
+            {embedded ? <>
+              <Select label="Status" value={statusFilter} onValueChange={value => { setStatusFilter(value as Status | ''); setPage(1); }}
+                options={(['Active', 'Paused', 'Pending'] as const).map(value => ({ value, label: value }))}
+                placeholder="All statuses" clearable clearLabel="Clear status filter" />
+              <Autocomplete label="Find a record" options={RECORDS.map(row => row.name)} value={recordFilter}
+                onValueChange={value => { setRecordFilter(value); setPage(1); }} emptyText="No matching records" />
+              <Button type="button" variant="secondary" onClick={() => {
+                setQuery(''); setStatusFilter(''); setRecordFilter(''); setPage(1);
+              }}>Reset filters</Button>
+            </> : null}
           </div>
 
           <Text as="p" role="status" aria-live="polite">{pageSelectionMessage}</Text>
@@ -506,6 +547,7 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
                 <tr>
                   <th scope="col" className="selection-cell">
                     <Checkbox
+                      disabled={pageRows.length === 0}
                       aria-label="Select all rows on this page"
                       checked={allPageSelected}
                       indeterminate={somePageSelected}
@@ -541,6 +583,7 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
                     </th>
                     <td>{row.status}{reviewed.has(row.id) ? ' · Reviewed' : ''}</td>
                     <td>
+                          {embedded ? <Button type="button" variant="secondary" aria-label={'Details for ' + row.name} onClick={() => setDetails(row)}>Details</Button> : null}
                           <MenuRoot>
                             <MenuTrigger data-vf-button="" data-vf-variant="secondary" aria-label={row.name + ' actions'}>Actions</MenuTrigger>
                             <MenuContent aria-label={row.name + ' actions'}>
@@ -563,11 +606,19 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
           </div>
 
           <PaginationRoot aria-label="Record pages">
-            <PaginationPrevious href="#previous" aria-label="Previous page" aria-disabled={safePage === 1 || undefined} onClick={(event) => { event.preventDefault(); if (safePage > 1) setPage(safePage - 1); }}>Previous</PaginationPrevious>
+            <PaginationPrevious href={safePage > 1 ? '#previous' : undefined} aria-label="Previous page" aria-disabled={safePage === 1 || undefined} onClick={(event) => { event.preventDefault(); if (safePage > 1) setPage(safePage - 1); }}>Previous</PaginationPrevious>
             <Text as="span" aria-live="polite">Page {safePage} of {pageCount}</Text>
-            <PaginationNext href="#next" aria-label="Next page" aria-disabled={safePage === pageCount || undefined} onClick={(event) => { event.preventDefault(); if (safePage < pageCount) setPage(safePage + 1); }}>Next</PaginationNext>
+            <PaginationNext href={safePage < pageCount ? '#next' : undefined} aria-label="Next page" aria-disabled={safePage === pageCount || undefined} onClick={(event) => { event.preventDefault(); if (safePage < pageCount) setPage(safePage + 1); }}>Next</PaginationNext>
           </PaginationRoot>
 
+          {embedded ? <DialogRoot open={details !== null} onOpenChange={open => { if (!open) setDetails(null); }}>
+            <DialogHeader><DialogTitle>Project details</DialogTitle></DialogHeader>
+            <DialogBody>
+              {details ? <><Text as="p">{details.name}</Text><Text as="p">Status: {details.status}</Text>
+                <Text as="p">{reviewed.has(details.id) ? 'Reviewed' : 'Not reviewed'}</Text></> : null}
+            </DialogBody>
+            <DialogFooter><DialogClose data-vf-button="" data-vf-variant="secondary">Close details</DialogClose></DialogFooter>
+          </DialogRoot> : null}
           <aside className="grid-decision-note" hidden={embedded}>
             <Text as="h2" variant="heading-md">Why this is not a data grid</Text>
             <Text as="p">The task uses ordinary controls inside a semantic table. It does not require spreadsheet-style two-dimensional focus, cell editing, range selection, or author-managed arrow-key navigation.</Text>

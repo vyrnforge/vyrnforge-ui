@@ -1,4 +1,4 @@
-import { createElement, type Ref } from 'react';
+import { createElement, createRef } from 'react';
 import {
   List, ListItem,
   type ListProps, type ListItemProps, type ListElement,
@@ -26,8 +26,13 @@ const variant: ListVariant = 'divided';
 const size: ListSize = 'md';
 const spacing: ListSpacing = 'none';
 const marker: ListMarker = 'auto';
-const listRef: Ref<HTMLUListElement | HTMLOListElement> | undefined = undefined;
-const itemRef: Ref<HTMLLIElement> | undefined = undefined;
+const listRef = createElement(List, { ...semantic, ref: createRef<HTMLUListElement>() });
+const orderedRef = createElement(List, { ...ordered, ref: createRef<HTMLOListElement>() });
+const itemRef = createElement(ListItem, { ...row, ref: createRef<HTMLLIElement>() });
+// @ts-expect-error List exposes native ul or ol, not a button.
+void createElement(List, { ...semantic, ref: createRef<HTMLButtonElement>() });
+// @ts-expect-error ListItem ref belongs to li, not a button.
+void createElement(ListItem, { ...row, ref: createRef<HTMLButtonElement>() });
 
 // @ts-expect-error List must remain native ul or ol
 const wrongHost: ListProps = { as: 'div' };
@@ -56,7 +61,7 @@ const wrongLoading: ListItemProps = { loading: true };
 
 void [List, ListItem, RootList, RootListItem, semantic, ordered, bordered, row,
   kind, variant, size, spacing, marker, gutter, indent, dividerInset,
-  listRef, itemRef, wrongHost, wrongRole,
+  listRef, orderedRef, itemRef, wrongHost, wrongRole,
   wrongItemRole, wrongVariant, wrongSize, wrongSpacing, wrongMarker,
   wrongGutter, wrongIndent, wrongInset, wrongSelected, wrongLoading];
 
