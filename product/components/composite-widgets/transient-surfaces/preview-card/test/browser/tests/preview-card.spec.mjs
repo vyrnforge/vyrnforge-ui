@@ -15,7 +15,14 @@ test('PreviewCard retains authored native link and content relationships', async
     await expect(page.getByRole('link', { name: 'Profile', exact: true })).toHaveAttribute('href', '#profile');
     await expect(page.locator('#t')).toHaveAttribute('aria-controls', 'c');
     await expect(page.locator('#c')).toHaveAttribute('aria-label', 'Profile preview');
-    if (port !== 'web') await expect(page.locator('#c')).toBeHidden();
+    if (port !== 'web') {
+      await expect(page.locator('#t')).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.locator('#c')).toBeHidden();
+      await expect.poll(() => page.locator('#c').evaluate((el) => el.matches(':popover-open'))).toBe(false);
+    } else {
+      await expect(page.locator('#t')).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.getByRole('region', { name: 'Profile preview' })).toBeVisible();
+    }
   } finally {
     await context.close();
   }
@@ -62,7 +69,9 @@ test('Controlled PreviewCard requests open without overriding committed value', 
   const trigger = page.getByRole('link', { name: 'Controlled preview' });
   await trigger.focus();
   await expect(page.locator('body')).toHaveAttribute('data-preview-request', 'true');
-  await expect(page.locator('#controlled-content')).toBeHidden();
+  const surface = page.locator('#controlled-content');
+  await expect(surface).toBeHidden();
+  await expect.poll(() => surface.evaluate((el) => el.matches(':popover-open'))).toBe(false);
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 });
 
