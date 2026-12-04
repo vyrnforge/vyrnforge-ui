@@ -1297,6 +1297,8 @@ test('shared Atlas resolves native input, Switch parts, repeated Tabs and native
       await preview.getByRole('switch').press('Space');
       await expect(preview.getByRole('switch')).not.toBeChecked();
       await atlas.getByRole('button',{name:'Pick part in canvas'}).click();
+      await preview.locator('[data-vf-switch-track]').scrollIntoViewIfNeeded();
+      await expect(atlas.locator('.vf-docs-atlas-pick-surface')).toBeVisible();
       const track=await preview.locator('[data-vf-switch-track]').boundingBox();
       const thumb=await preview.locator('[data-vf-switch-thumb]').boundingBox();
       const x=thumb.x+thumb.width/2<track.x+track.width/2?track.x+track.width-4:track.x+4;
@@ -1305,6 +1307,12 @@ test('shared Atlas resolves native input, Switch parts, repeated Tabs and native
       await expect(preview.getByRole('switch')).not.toBeChecked();
       await expect(atlas.getByRole('button',{name:'Pick part in canvas'})).toHaveAttribute('aria-pressed','false');
       await compare('[data-vf-switch-track]');
+      await atlas.getByText('Source-backed track token references',{exact:true}).click();
+      await expect(atlas.getByText('--vf-switch-track-width',{exact:true})).toBeVisible();
+      await atlas.getByText('Source-backed track token references',{exact:true}).click();
+      await atlas.getByRole('button',{name:'Pick part in canvas'}).click();
+      await atlas.getByRole('button',{name:'Cancel pick'}).press('Escape');
+      await expect(atlas.locator('.vf-docs-atlas-pick-surface')).toHaveCount(0);
     }
     if(id==='tabs') {
       await expect(atlas.locator('[data-vf-docs-atlas-part^="tab:"]')).toHaveCount(3);
