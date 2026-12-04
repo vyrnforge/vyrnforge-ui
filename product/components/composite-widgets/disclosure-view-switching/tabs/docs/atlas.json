@@ -16,10 +16,7 @@
       "target": {
         "selector": "[data-vf-tabs-list]"
       },
-      "tokens": [
-        "--vf-color-border",
-        "--vf-control-radius"
-      ]
+      "tokens": ["--vf-color-border", "--vf-control-radius"]
     },
     {
       "id": "tab",
@@ -49,10 +46,7 @@
         "selector": "[data-vf-tabs-panel]",
         "repeat": true
       },
-      "tokens": [
-        "--vf-motion-duration-enter",
-        "--vf-motion-easing-standard"
-      ]
+      "tokens": ["--vf-motion-duration-enter", "--vf-motion-easing-standard"]
     },
     {
       "id": "indicator",
