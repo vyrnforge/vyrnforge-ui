@@ -714,10 +714,11 @@ test('shared native SSR support selects the explicit SSR consumers and product c
     for (const options of [{ mode: 'scheduled' }, { mode: 'release' }, { mode: 'main', forceBroad: true }]) {
       assert.equal(planFor([helper], options).repositoryWide, true);
     }
-    for (const mixed of ['apps/docs/native.css', support + 'native-control-contract.mjs', 'unknown/file']) {
+    for (const mixed of ['apps/docs/native.css', support + 'native-control-contract.mjs', 'unknown/file', 'product/components/application-structures/app-shell/test/browser/tests/privacy.react.spec.mjs']) {
       const plan = planFor([helper, mixed]);
       assert.equal(plan.ssrOnlyPackages, null);
       assert.equal(plan.repositoryWide, true);
+      assert.equal(plan.browserSpecFiles, null);
     }
   }
 });
