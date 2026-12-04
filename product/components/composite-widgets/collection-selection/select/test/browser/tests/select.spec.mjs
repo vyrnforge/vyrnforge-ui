@@ -121,7 +121,8 @@ test('native popup stays in authored DOM and light-dismisses without committing 
   await trigger.press('Enter');
   await expect(list).toBeVisible();
   expect(await list.evaluate((node) => node.matches(':popover-open') && !!node.closest('main'))).toBe(true);
-  await expectNoAxeViolations(page);
+  // Web's identical open fixture is already scanned by the semantic baseline.
+  if (port !== 'web') await expectNoAxeViolations(page);
   if (port !== 'web') {
     await expect(page.locator(`#${port}-one`)).toBeFocused();
     await page.keyboard.press('ArrowDown');

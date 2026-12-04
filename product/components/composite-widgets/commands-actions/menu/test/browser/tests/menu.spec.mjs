@@ -6,21 +6,6 @@ async function load(page) {
   if (port !== 'web') await page.waitForFunction(() => document.body.dataset.menuReady === 'true');
 }
 
-test('menu exposes menu-button and item semantics', async ({ page }) => {
-  await load(page);
-  const trigger = page.locator(`#${port}-trigger`);
-  await expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
-  if (port === 'web') {
-    await expect(trigger).toHaveAttribute('popovertarget', 'web-menu');
-    await expect(page.locator('#web-menu')).toBeHidden();
-    await trigger.click();
-    await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();
-  } else {
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-  }
-  await expectNoAxeViolations(page);
-});
-
 test.describe('enhanced menu interaction', () => {
   test.skip(port === 'web', 'Native Web owns semantic/style baseline; framework ports own enhanced menu behavior.');
 
@@ -41,6 +26,10 @@ test.describe('enhanced menu interaction', () => {
     const duplicate = page.locator(`#${port}-duplicate`);
     const archive = page.locator(`#${port}-archive`);
 
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).toBeHidden();
+    await expectNoAxeViolations(page);
     await trigger.focus();
     await page.keyboard.press('Enter');
     await expect(menu).toBeVisible();
@@ -120,8 +109,14 @@ test('native Menu surface stays in its authored DOM and light-dismisses without 
   await load(page);
   const trigger = page.locator(`#${port}-trigger`);
   const menu = page.locator(`#${port}-menu`);
+  if (port === 'web') {
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
+    await expect(trigger).toHaveAttribute('popovertarget', 'web-menu');
+    await expect(menu).toBeHidden();
+  }
   await trigger.click();
   await expect(menu).toBeVisible();
+  if (port === 'web') await expect(page.getByRole('menu', { name: 'Actions' })).toBeVisible();
   expect(await menu.evaluate((node) => node.matches(':popover-open') && !!node.closest('main'))).toBe(true);
   await expectNoAxeViolations(page);
   const anchor = await trigger.boundingBox();

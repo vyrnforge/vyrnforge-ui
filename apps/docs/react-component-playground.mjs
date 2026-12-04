@@ -177,7 +177,7 @@ export function ComponentPlayground({ adapter, title, atlas, relatedLinks }) {
           dir: previewDirection === 'inherit' ? undefined : previewDirection, className: 'vf-docs-studio-viewport',
           style: { inlineSize: previewWidth === 'fluid' ? '100%' : previewWidth + 'px' } }, canvas) : canvas);
   return h('div', { className: 'vf-docs-playground', ...(atlas ? { 'data-vf-docs-has-atlas': '' } : {}), 'data-vf-docs-component-playground': title, ...(adapter.studio ? { 'data-vf-docs-component-studio': '' } : {}), 'data-vf-docs-playground-canvas-size': adapter.canvas },
-    atlas ? h(ComponentAtlas, { model: atlas, previewRegion, relatedLinks, config, update, ready,
+    atlas ? h(ComponentAtlas, { model: atlas, title, adapter, previewRegion, relatedLinks, config, update, ready,
       direction: documentDirection,
       environment: JSON.stringify([config, revision, previewTheme, previewDirection, previewWidth, themeMode, theme]) }, previewSection) : null,
     adapter.studio ? h(Flow, { gap: 'sm', className: 'vf-docs-studio-toolbar' },

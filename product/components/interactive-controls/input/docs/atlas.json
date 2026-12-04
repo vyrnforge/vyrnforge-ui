@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:input",
+  "rootSelector": "[data-vf-input]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Native input",
+      "description": "The actual editor owns its native value, focus and form behavior."
+    },
+    {
+      "id": "value",
+      "label": "Editor text",
+      "description": "The browser paints the value and placeholder; there is no separate DOM label rectangle."
+    }
+  ],
+  "relationships": [
+    {
+      "target": "component:text-field",
+      "label": "TextField",
+      "description": "Use for a complete composed field with adornments and feedback.",
+      "type": "relatedTo"
+    },
+    {
+      "target": "component:textarea",
+      "label": "Textarea",
+      "description": "Alternative for multiline editing.",
+      "type": "alternativeTo"
+    }
+  ],
+  "content": "none"
+}

@@ -39,11 +39,26 @@ test.describe('Tabs Web semantic and styling contract', () => {
       document.documentElement.dir = 'rtl';
     });
     expect(await selected.evaluate((element) => getComputedStyle(element).direction)).toBe('rtl');
+    expect(
+      await selected.evaluate((element) =>
+        getComputedStyle(element)
+          .transitionDuration.split(',')
+          .some((duration) => Number.parseFloat(duration) > 0),
+      ),
+    ).toBe(true);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    expect(await selected.evaluate((element) => getComputedStyle(element).transitionDuration)).toBe('0s');
+    expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
+    await expect(selected).toHaveCSS('transition-duration', '0s');
     await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
     expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
     await expect(selected).toBeVisible();
+    await expect(selected).toBeFocused();
+    await expect(selected).toHaveCSS('outline-style', 'solid');
+    await expect(selected).toHaveCSS('outline-width', '3px');
+    await expect(selected).toHaveCSS('transition-duration', '0s');
+    const selectedColor = await selected.evaluate((element) => getComputedStyle(element).color);
+    await expect(selected).toHaveCSS('outline-color', selectedColor);
+    await expect(disabled).not.toHaveCSS('color', selectedColor);
     if (browserName === 'chromium') {
       await expect(frame).toHaveScreenshot('tabs-forced-colors-rtl.png');
     }

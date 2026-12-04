@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:combobox",
+  "rootSelector": "[data-vf-combobox-field]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Field",
+      "description": "Composed editable selection field."
+    },
+    {
+      "id": "input",
+      "label": "Editor",
+      "description": "Native input owns query editing and keyboard focus.",
+      "target": {
+        "selector": "[data-vf-combobox-input]"
+      }
+    },
+    {
+      "id": "actions",
+      "label": "Actions",
+      "description": "Optional clear and popup controls.",
+      "target": {
+        "selector": "[data-vf-combobox-actions]"
+      }
+    },
+    {
+      "id": "popup",
+      "label": "Popup",
+      "description": "Native popover retains its own top-layer positioning. Open it to inspect live values.",
+      "target": {
+        "selector": "[data-vf-combobox-content]",
+        "scope": "preview",
+        "surface": "top-layer"
+      }
+    },
+    {
+      "id": "option",
+      "label": "Option",
+      "description": "Visible choices are measured in their native popup.",
+      "target": {
+        "selector": "[data-vf-combobox-option]",
+        "scope": "preview",
+        "repeat": true,
+        "surface": "top-layer"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "target": "component:input",
+      "label": "Input",
+      "description": "Related native editing semantics.",
+      "type": "relatedTo"
+    },
+    {
+      "target": "component:select",
+      "label": "Select",
+      "description": "Alternative when editable query is unnecessary.",
+      "type": "alternativeTo"
+    },
+    {
+      "target": "component:listbox",
+      "label": "Listbox",
+      "description": "Related option selection semantics.",
+      "type": "relatedTo"
+    }
+  ],
+  "content": "none",
+  "stateSelector": "[data-vf-combobox-input]"
+}
