@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 test('granular CSS loads without reset in both import orders and permits consumer overrides', async ({ page }) => {
   await page.goto('/components/layout/web.html');
   const block = page.locator('#stack');
-  for (const order of [['tokens-only.css', 'layout-only.css'], ['layout-only.css', 'tokens-only.css']]) {
+  for (const order of [['granular/styles/tokens.css', 'granular/components/layout/layout.css'], ['granular/components/layout/layout.css', 'granular/styles/tokens.css']]) {
     await page.evaluate((files) => {
       for (const node of Array.from(document.querySelectorAll('link[rel="stylesheet"]'))) node.remove();
       for (const file of files) {
@@ -16,6 +16,8 @@ test('granular CSS loads without reset in both import orders and permits consume
       }
     }, order);
     await page.waitForFunction(() => document.styleSheets.length >= 2 && Array.from(document.querySelectorAll('link[rel="stylesheet"]')).every(node => node.sheet));
+    const imports = await page.evaluate(() => Array.from(document.styleSheets).flatMap(sheet => Array.from(sheet.cssRules).filter(rule => rule instanceof CSSImportRule).map(rule => ({ href: rule.href, loaded: Boolean(rule.styleSheet?.cssRules.length) }))));
+    expect(imports).toContainEqual({ href: '../../styles/tokens.css', loaded: true });
     await expect(block).toHaveCSS('gap', '24px');
     await expect(page.locator('#auto-grid')).toHaveCSS('display', 'grid');
     await block.evaluate(node => { node.style.setProperty('--vf-space-lg', '2.5rem'); });

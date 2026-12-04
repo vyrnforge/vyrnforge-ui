@@ -1,5 +1,6 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { appendFile, copyFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { prepareStyles } from '../../../../../../tooling/testing/browser-fixtures.mjs';
 
 export const browserFixture = {
   component: 'layout',
@@ -7,15 +8,6 @@ export const browserFixture = {
     const root = process.cwd();
     const outDir = path.join(root, 'dist/browser-fixtures/components/layout');
     await mkdir(outDir, { recursive: true });
-    const tokens = await readFile(path.join(root, 'packages/web/dist/styles/tokens.css'), 'utf8');
-    const layout = (await readFile(path.join(root, 'packages/web/dist/components/layout/layout.css'), 'utf8'))
-      .replace(/^@import\s+["'][^"']+["'];\s*$/gm, '');
-    const foundation = (await readFile(path.join(root, 'packages/web/dist/styles/foundation.css'), 'utf8'))
-      .replace(/^@import\s+["'][^"']+["'];\s*$/gm, '');
-    const stripImports = css => css.replace(/^@import\s+["'][^"']+["'];\s*$/gm, '');
-    const input = (await readFile(path.join(root, 'packages/web/dist/styles/form-controls.css'), 'utf8')) + '\n' + stripImports(await readFile(path.join(root, 'packages/web/dist/components/input/input.css'), 'utf8'));
-    const text = stripImports(await readFile(path.join(root, 'packages/web/dist/components/text/text.css'), 'utf8'));
-    const typography = stripImports(await readFile(path.join(root, 'packages/web/dist/styles/internal/typography-roles.css'), 'utf8'));
     const fixtureCss = `
       html { font-size: 16px; }
       body { margin: 0; padding: 24px; --vf-auto-grid-min-item-size: 9rem; font-family: sans-serif; }
@@ -27,9 +19,19 @@ export const browserFixture = {
       #controls > input { min-inline-size: 0; flex: 1 1 auto; }
       button { min-inline-size: 6rem; }
     `;
-    await writeFile(path.join(outDir, 'layout.css'), `${tokens}\n${foundation}\n${layout}\n${fixtureCss}`);
-    await writeFile(path.join(outDir, 'tokens-only.css'), tokens);
-    await writeFile(path.join(outDir, 'layout-only.css'), `${layout}\n${fixtureCss}`);
+    await prepareStyles({ root, outDir, component: 'layout', styles: ['styles/tokens.css', 'styles/foundation.css', 'components/layout/layout.css'] });
+    await appendFile(path.join(outDir, 'layout.css'), fixtureCss);
+    if (port === 'web') {
+      // Test real granular projected entrypoints, with their relative imports intact.
+      // The two links deliberately load in opposite orders without the reset.
+      const granular = path.join(outDir, 'granular');
+      for (const file of ['styles/tokens.css', 'components/layout/layout.css']) {
+        const target = path.join(granular, file);
+        await mkdir(path.dirname(target), { recursive: true });
+        await copyFile(path.join(root, 'packages/web/dist', file), target);
+      }
+      await appendFile(path.join(granular, 'components/layout/layout.css'), fixtureCss);
+    }
     const page = (body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="./layout.css"><title>Layout CSS recipe fixture</title></head><body>${body}</body></html>`;
     const cards = ['A', 'B', 'C', 'D'];
     const native = `<main id="container"><section id="stack" data-vf-flow data-vf-flow-gap="lg" data-vf-flow-align="start" aria-labelledby="heading">
@@ -73,7 +75,8 @@ export const browserFixture = {
             h('label', { htmlFor: 'layout-react-email' }, 'Contact email'),
             h(Input, { id: 'layout-react-email', name: 'email', type: 'email', 'aria-describedby': 'layout-react-email-help' }),
             h(Text, { as: 'p', id: 'layout-react-email-help' }, 'Used for account notifications.')))));
-      await writeFile(path.join(outDir, 'react-form.css'), `${tokens}\n${typography}\n${foundation}\n${layout}\n${input}\n${text}\n${fixtureCss}\nbody { background: var(--vf-color-surface); color: var(--vf-color-text); }\n#container > h1 { overflow-wrap: anywhere; }`);
+      await prepareStyles({ root, outDir, component: 'react-form', styles: ['styles/tokens.css', 'styles/internal/typography-roles.css', 'styles/foundation.css', 'components/layout/layout.css', 'styles/form-controls.css', 'components/input/input.css', 'components/text/text.css'] });
+      await appendFile(path.join(outDir, 'react-form.css'), `${fixtureCss}\nbody { background: var(--vf-color-surface); color: var(--vf-color-text); }\n#container > h1 { overflow-wrap: anywhere; }`);
       await writeFile(path.join(outDir, 'react-form.html'),
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="./react-form.css"><title>Default-first React form</title></head><body>' + formMarkup + '</body></html>');
     }
