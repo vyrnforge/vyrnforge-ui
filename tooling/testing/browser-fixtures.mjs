@@ -51,7 +51,10 @@ function storyExport(module, exportName, fixturePath, port) {
   return story;
 }
 
-async function prepareStyles({ root, outDir, component, includeFoundation = false }) {
+export async function prepareStyles({
+  root, outDir, component,
+  styles = ['styles/tokens.css', 'components/' + component + '/' + component + '.css'],
+}) {
   const stylesheet = `${component}.css`;
   // Resolve imports relative to the projected Web package, including private family styles.
   // Concatenating CSS would put component @imports after rules, making them invalid.
@@ -60,7 +63,7 @@ async function prepareStyles({ root, outDir, component, includeFoundation = fals
       resolveDir: path.join(root, 'packages/web/dist'),
       sourcefile: `${component}-fixture.css`,
       loader: 'css',
-      contents: `@import "./styles/tokens.css";\n${includeFoundation ? '@import "./styles/foundation.css";\n' : ''}@import "./components/${component}/${component}.css";`,
+      contents: styles.map((file) => '@import "./' + file + '";').join('\n'),
     },
     bundle: true,
     outfile: path.join(outDir, stylesheet),
@@ -263,7 +266,10 @@ export async function prepareBrowserFixture({ root, fixturePath, fixtureModule, 
 
   const outDir = path.join(root, 'dist/browser-fixtures/components', definition.component);
   await mkdir(outDir, { recursive: true });
-  const stylesheet = await prepareStyles({ root, outDir, component: definition.component, includeFoundation: definition.includeFoundation });
+  const stylesheet = await prepareStyles({
+    root, outDir, component: definition.component,
+    ...(definition.includeFoundation ? { styles: ['styles/foundation.css', 'components/' + definition.component + '/' + definition.component + '.css'] } : {}),
+  });
   await prepare({ root, outDir, definition, stylesheet, config, fixtureModule, fixturePath });
   return true;
 }
