@@ -188,7 +188,9 @@ function overviewFacts(model,parts,origin) {
       if(css.display==='none'||['none','normal'].includes(css.content)){
         rect=null;value='Not rendered';
       }else if(css.position==='absolute'&&css.transform==='none'&&width!==null&&height!==null&&(left!==null||right!==null)&&(top!==null||bottom!==null)){
-        rect={x:m.rect.x+(left??(m.rect.width-right-width)),y:m.rect.y+(top??(m.rect.height-bottom-height)),width,height};
+        const border=m.border.map(value=>value*m.scale);
+        const containing={x:m.rect.x+border[3],y:m.rect.y+border[0],width:m.rect.width-border[1]-border[3],height:m.rect.height-border[0]-border[2]};
+        rect={x:containing.x+(left??(containing.width-right-width)),y:containing.y+(top??(containing.height-bottom-height)),width,height};
         value=dimensions(rect,m.scale).replace(' CSS px',' px');
       }else{rect=null;value='CSS pseudo-element';}
       highlight='indicator';shape=null;
@@ -317,6 +319,7 @@ function OverviewOverlay({ snapshot, facts, layers }) {
     const r=fact.rect, common={key:fact.id,'data-vf-docs-atlas-overview-shape':fact.id,className:'vf-docs-atlas-overview-shape','data-kind':fact.highlight};
     if(fact.highlight==='none')return null;
     if(fact.highlight==='padding'){
+      if(fact.part==='root')return null; // already painted by MeasurementOverlay
       const o=fact.outer,p=fact.padding,b=fact.border,s=fact.scale;
       const inner={x:o.x+b[3]*s,y:o.y+b[0]*s,width:Math.max(0,o.width-(b[1]+b[3])*s),height:Math.max(0,o.height-(b[0]+b[2])*s)};
       const q=fact.content;
@@ -335,22 +338,23 @@ function OverviewOverlay({ snapshot, facts, layers }) {
     return fact.shape?h('path',{...common,d:roundedOutline(r,fact.shape,fact.scale)}):h('rect',{...common,x:r.x,y:r.y,width:r.width,height:r.height});
   });
   const calls=[];
-  if(width>=420){
+  if(width>=448){
     for(const lane of ['above','below']){
       const list=visible.filter(f=>f.lane===lane).sort((a,b)=>(a.rect.x+a.rect.width/2)-(b.rect.x+b.rect.width/2));
       const slot=width/Math.max(1,list.length);
       if(slot<105)continue;
-      const y=lane==='above'?20:height-35, rail=lane==='above'?y+31:y-7;
+      const y=lane==='above'?20:height-35;
       list.forEach((fact,i)=>{
         const x=slot*(i+.5),r=fact.rect,ax=r.x+r.width/2,ay=lane==='above'?r.y:r.y+r.height;
+        const rail=lane==='above'?y+31+i*2:y-7-i*2;
         if(lane==='above'?ay<rail+4:ay>rail-4)return;
         // Keep callouts outside the native popup; its own top-layer painting
         // may cover the leader. Readout always reports exact visible values.
         calls.push(h('g',{key:fact.id,'data-vf-docs-atlas-overview-callout':fact.id,className:'vf-docs-atlas-overview-callout'},
           h('path',{d:'M'+x+' '+(lane==='above'?y+23:y-4)+' V'+rail+' H'+ax+' V'+ay}),
           h('circle',{cx:ax,cy:ay,r:2.5}),
-          h('text',{x,y,textAnchor:'middle',textLength:fact.label.length*7>slot-18?slot-18:undefined,lengthAdjust:'spacingAndGlyphs'},fact.index+'. '+fact.label),
-          h('text',{x,y:y+14,textAnchor:'middle',className:'vf-docs-atlas-overview-value'},fact.value)));
+          h('text',{x,y,textAnchor:'middle',textLength:(fact.label.length+3)*6.4>slot-18?slot-18:undefined,lengthAdjust:'spacing'},fact.index+'. '+fact.label),
+          h('text',{x,y:y+14,textAnchor:'middle',className:'vf-docs-atlas-overview-value',textLength:fact.value.length*5.8>slot-18?slot-18:undefined,lengthAdjust:'spacing'},fact.value)));
       });
     }
   }
@@ -538,7 +542,7 @@ export function ComponentAtlas({ model, title, previewRegion, environment, relat
           h(Text,{as:'span',variant:'label-md'},'Anatomy'),
           h(Button,{type:'button',size:'sm',variant:picking?'secondary':'ghost','aria-pressed':picking,disabled:!ready||!inspection,onClick:()=>setPicking(old=>!old),onKeyDown:event=>{if(event.key==='Escape')setPicking(false);}},picking?'Cancel pick':'Pick part in canvas')),
         parts.length<=8 ? h(Flow,{direction:'inline',wrap:'wrap',gap:'xs',role:'group','aria-label':'Atlas inspected parts'},
-          ...parts.map(part=>h(Button,{key:part.key,type:'button',size:'sm',variant:selectedPart===part.key?'primary':'secondary','aria-pressed':selectedPart===part.key,'data-vf-docs-atlas-part':part.key,disabled:!ready,onClick:()=>pickPart(part.key)},part.label))) : h(NativeSelect,{'aria-label':'Atlas inspected part',value:selectedPart,disabled:!ready,onChange:event=>pickPart(event.currentTarget.value)},
+          ...parts.map(part=>h(Button,{key:part.key,type:'button',size:'sm',variant:selectedPart===part.key?'primary':'secondary','aria-pressed':selectedPart===part.key,'data-vf-docs-atlas-part':part.key,disabled:!ready,onClick:()=>pickPart(part.key)},part.key==='root'&&model.overview?'Overview':part.label))) : h(NativeSelect,{'aria-label':'Atlas inspected part',value:selectedPart,disabled:!ready,onChange:event=>pickPart(event.currentTarget.value)},
             ...(!selected?[h('option',{key:selectedPart,value:selectedPart},'Selected part (not visible)')]:[]),
             ...parts.map(part=>h('option',{key:part.key,value:part.key},part.label))),
         picking?h(Text,{variant:'body-sm',tone:'secondary'},'Select a visible part in the canvas. Picking temporarily pauses pointer interaction; use the part buttons for keyboard access.'):null) : null,
@@ -560,7 +564,7 @@ export function ComponentAtlas({ model, title, previewRegion, environment, relat
       ...overlayOptions.filter(([key])=>model.content==='inline'||key!=='content').map(([key,label])=>h('label',{key,className:'vf-docs-atlas-layer-toggle','data-vf-docs-atlas-toggle':key},
         h(Checkbox,{checked:layers[key],disabled:!ready,onChange:event=>{ const checked=event.currentTarget.checked; setLayers(old=>({...old,[key]:checked})); }}),
         h('span',null,label)))),
-    h(Text,{variant:'body-sm',tone:'secondary'},snapshot?.topLayer ? 'Native top-layer surface: live values below; canvas annotations are not drawn over the popup.' : !snapshot && rootSnapshot ? 'Selected part is not currently visible. Open or reveal it in the live preview.' : selectedPart!=='root' ? 'Selected part highlighted in the live component. Labels appear where there is room; exact values remain in the inspector.' : overview?'Anatomy overview · multiple live parts; choose a part for deeper inspection. Values are original CSS pixels.':'Live React specimen · values report original CSS pixels.'),
+    h(Text,{variant:'body-sm',tone:'secondary'},snapshot?.topLayer ? 'Native top-layer surface: live values below; canvas annotations are not drawn over the popup.' : !snapshot && rootSnapshot ? 'Selected part is not currently visible. Open or reveal it in the live preview.' : selectedPart!=='root' ? 'Selected part highlighted in the live component. Labels appear where there is room; exact values remain in the inspector.' : overview?'Anatomy overview · select a part for deeper inspection. Padding is top / right / bottom / left. Values are original CSS pixels.':'Live React specimen · values report original CSS pixels.'),
     partModel?.tokens?.length ? h('details',{className:'vf-docs-atlas-disclosure vf-docs-atlas-tokens'},
       h('summary',null,'Source-backed '+partModel.label.toLowerCase()+' token references'),
       h(Text,{variant:'body-sm',tone:'secondary'},'Candidate tokens referenced by the component stylesheet; values are resolved in the selected part, not proof of the winning cascade.'),

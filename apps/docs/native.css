@@ -2210,3 +2210,8 @@
   }
   @media (forced-colors:active) { .vf-docs-atlas-overview-shape { fill:none; stroke:CanvasText; } }
 }
+
+@layer vfdocs {
+  .vf-docs-atlas-overview-callout text { paint-order:stroke fill; stroke:var(--vf-docs-atlas-canvas-bg,var(--vf-color-surface)); stroke-width:2px; stroke-linejoin:round; }
+  .vf-docs-atlas-overview-callout circle { stroke:var(--vf-docs-atlas-canvas-bg,var(--vf-color-surface)); stroke-width:1px; }
+}

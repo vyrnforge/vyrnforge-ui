@@ -1361,11 +1361,14 @@ test('Atlas default overview annotates meaningful live relationships without sel
     if(id==='switch'){
       await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="travel"] dd')).toHaveText(/\d+(\.\d+)? px/);
       await expect(atlas.locator('[data-vf-docs-atlas-overview-shape="thumb"]')).toHaveCount(1);
+      const range=await atlas.getByRole('region',{name:'Switch preview'}).locator('[data-vf-switch-track]').evaluate(node=>{const css=getComputedStyle(node),thumb=node.querySelector('[data-vf-switch-thumb]');return parseFloat(css.width)-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)-parseFloat(css.borderLeftWidth)-parseFloat(css.borderRightWidth)-parseFloat(getComputedStyle(thumb).width);});
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="travel"] dd')).toHaveText(Math.round(range*10)/10+' px');
     }
     if(id==='tabs'){
       await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="indicator"] dd')).toHaveText(/\d+(\.\d+)? × 2 px/);
       await atlas.getByRole('region',{name:'Tabs preview'}).getByRole('tab',{name:'Billing'}).click();
       await expect(atlas.locator('[data-vf-docs-atlas-overview-shape="item"]')).toHaveCount(1);
+      await atlas.screenshot({path:testInfo.outputPath('tabs-underline-overview.png'),animations:'disabled'});
       await atlas.getByRole('button',{name:'Atlas Pill',exact:true}).click();
       await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="indicator"] dd')).toHaveText('Not rendered');
     }
@@ -1380,6 +1383,7 @@ test('Atlas default overview annotates meaningful live relationships without sel
     await page.setViewportSize({width:375,height:900});
     await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
     await expect(facts.first()).toBeVisible();
+    await atlas.screenshot({path:testInfo.outputPath(id+'-anatomy-overview-mobile.png'),animations:'disabled'});
     await page.setViewportSize({width:1440,height:1000});
   }
 });
