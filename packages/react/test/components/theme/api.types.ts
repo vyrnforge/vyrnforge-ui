@@ -2,6 +2,7 @@ import type { ColorRole, TextTone, ThemeColorOverrides, ThemeMotionOverrides, Th
 import { colors, tokens, ThemeScope } from '@vyrnforge/react';
 import type { TextProps } from '@vyrnforge/react/text';
 import type { IconProps, SvgIconProps } from '@vyrnforge/react/icon';
+import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 
 const role: ColorRole = 'primary';
 const tone: TextTone = 'danger';
@@ -14,7 +15,7 @@ const invalidMotion: ThemeMotionOverrides = { speed: 'slow' };
 void invalidMotion;
 const heading: TextProps<'h2'> = { as: 'h2', tone: 'secondary', variant: 'heading-md' };
 const icon: SvgIconProps = { tone: 'accent', size: 'lg' };
-const catalogIcon: IconProps = { icon: { name: 'a', viewBox: '0 0 24 24', variants: {} } as IconProps['icon'], tone: 'danger' };
+const catalogIcon: IconProps = { icon: bookmarkIcon, tone: 'danger' };
 // @ts-expect-error unknown semantic color roles must be rejected
 const invalid: ColorRole = 'rainbow';
 // @ts-expect-error text tones cannot be arbitrary CSS strings

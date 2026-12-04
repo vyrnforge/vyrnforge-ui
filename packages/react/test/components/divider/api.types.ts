@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import { createElement, createRef } from 'react';
 import {
   Divider,
   type DividerOrientation,
@@ -24,7 +24,9 @@ const reversedVerticalDirection: RootDividerTextDirection = 'bottom-to-top';
 const horizontalVerticalDirection: DividerProps = {
   orientation: 'vertical', textDirection: 'horizontal', children: 'OR',
 };
-const ref: Ref<HTMLSpanElement> | undefined = undefined;
+const ref = createElement(Divider, { ...defaultProps, ref: createRef<HTMLSpanElement>() });
+// @ts-expect-error Divider ref is native HTML, not SVG.
+void createElement(Divider, { ...defaultProps, ref: createRef<SVGSVGElement>() });
 // @ts-expect-error orientation is deliberately limited
 const invalid: DividerProps = { orientation: 'diagonal' };
 // @ts-expect-error text alignment has three logical options
