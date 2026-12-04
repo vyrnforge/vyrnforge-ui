@@ -128,7 +128,7 @@ test('Loading supports built-ins, presentation customization, placeholders, nati
   await expectNoAxeViolations(page);
 });
 
-test('React Loading projects native progress, decorative hooks and shared motion', async ({ page }) => {
+test('React Loading projects native progress, decorative hooks, named tokens and shared motion', async ({ page }) => {
   test.skip(process.env.VF_COMPONENT_PORT !== 'react', 'React SSR presentation fixture');
   await page.goto('/components/loading/react.html');
   await expect(page.locator('#react-spinner')).toHaveAttribute('aria-hidden', 'true');
@@ -138,6 +138,14 @@ test('React Loading projects native progress, decorative hooks and shared motion
   await expect(progress).toHaveJSProperty('value', 48);
   await expect(page.getByRole('progressbar', { name: 'Preparing import' })).not.toHaveAttribute('value');
   await expect(page.locator('#react-custom svg')).toHaveCount(1);
+  // Assert named token projection in the same ordinary-color fixture before changing media.
+  await expect(page.locator('#brand-spinner')).toHaveCSS('color', 'rgb(18, 52, 86)');
+  await expect(page.locator('#brand-spinner')).toHaveCSS('inline-size', '30px');
+  await expect(page.locator('#brand-skeleton')).toHaveCSS('background-color', 'rgb(51, 68, 85)');
+  await expect(page.locator('#brand-progress')).toHaveCSS('block-size', '8px');
+  await expect(page.locator('#nested-spinner')).toHaveCSS('color', 'rgb(101, 67, 33)');
+  await expect(page.locator('#nested-progress')).toHaveCSS('block-size', '16px');
+
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
   await expect(page.locator('#react-spinner')).toHaveCSS('animation-name', 'none');
   const dots = page.locator('#react-dots');
@@ -161,15 +169,4 @@ test('React Loading projects native progress, decorative hooks and shared motion
   if (paint.supportsAdjustment) expect(paint.adjustment).toBe('none');
   await expect(progress).toBeVisible();
   await expectNoAxeViolations(page);
-});
-
-test('React named theme tokens reach components and preserve nested cascade', async ({ page }) => {
-  test.skip(process.env.VF_COMPONENT_PORT !== 'react', 'React theme authoring fixture');
-  await page.goto('/components/loading/react.html');
-  await expect(page.locator('#brand-spinner')).toHaveCSS('color', 'rgb(18, 52, 86)');
-  await expect(page.locator('#brand-spinner')).toHaveCSS('inline-size', '30px');
-  await expect(page.locator('#brand-skeleton')).toHaveCSS('background-color', 'rgb(51, 68, 85)');
-  await expect(page.locator('#brand-progress')).toHaveCSS('block-size', '8px');
-  await expect(page.locator('#nested-spinner')).toHaveCSS('color', 'rgb(101, 67, 33)');
-  await expect(page.locator('#nested-progress')).toHaveCSS('block-size', '16px');
 });
