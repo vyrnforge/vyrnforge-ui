@@ -316,7 +316,7 @@ function OverviewOverlay({ snapshot, facts, layers }) {
   const visible=facts.map((fact,index)=>({...fact,index:index+1})).filter(fact=>fact.rect&&fact.rect.x>=0&&fact.rect.y>=0&&fact.rect.x+fact.rect.width<=width+1&&fact.rect.y+fact.rect.height<=height+1);
   const isEnabled=fact=>fact.kind==='padding'?layers.padding:fact.kind==='gap'?layers.gap:fact.kind==='focus'?layers.focus:fact.kind==='box'?layers.border:fact.kind==='content'?layers.content:fact.kind==='travel'?layers.dimensions:true;
   const outlines=visible.filter(fact=>!fact.topLayer&&isEnabled(fact)).map(fact=>{
-    const r=fact.rect, common={key:fact.id,'data-vf-docs-atlas-overview-shape':fact.id,className:'vf-docs-atlas-overview-shape','data-kind':fact.highlight};
+    const r=fact.rect, common={key:'shape:'+fact.id,'data-vf-docs-atlas-overview-shape':fact.id,className:'vf-docs-atlas-overview-shape','data-kind':fact.highlight};
     if(fact.highlight==='none')return null;
     if(fact.highlight==='padding'){
       if(fact.part==='root')return null; // already painted by MeasurementOverlay
@@ -325,7 +325,7 @@ function OverviewOverlay({ snapshot, facts, layers }) {
       const q=fact.content;
       const d='M'+inner.x+' '+inner.y+' h'+inner.width+' v'+inner.height+' h'+(-inner.width)+' Z M'+q.x+' '+q.y+' h'+q.width+' v'+q.height+' h'+(-q.width)+' Z';
       const id=clipId+'-'+fact.id;
-      return h('g',{key:fact.id},h('defs',null,h('clipPath',{id},h('path',{d:roundedOutline(o,fact.shape,fact.scale)}))),h('path',{...common,d,fillRule:'evenodd',clipPath:'url(#'+id+')'}));
+      return h('g',{key:'shape:'+fact.id},h('defs',null,h('clipPath',{id},h('path',{d:roundedOutline(o,fact.shape,fact.scale)}))),h('path',{...common,d,fillRule:'evenodd',clipPath:'url(#'+id+')'}));
     }
     if(fact.highlight==='travel'){
       return h('g',common,h('path',{d:'M'+r.x+' '+(r.y-4)+' v8 M'+(r.x+r.width)+' '+(r.y-4)+' v8 M'+r.x+' '+r.y+' h'+r.width}));
@@ -350,7 +350,7 @@ function OverviewOverlay({ snapshot, facts, layers }) {
         if(lane==='above'?ay<rail+4:ay>rail-4)return;
         // Keep callouts outside the native popup; its own top-layer painting
         // may cover the leader. Readout always reports exact visible values.
-        calls.push(h('g',{key:fact.id,'data-vf-docs-atlas-overview-callout':fact.id,className:'vf-docs-atlas-overview-callout'},
+        calls.push(h('g',{key:'callout:'+fact.id,'data-vf-docs-atlas-overview-callout':fact.id,className:'vf-docs-atlas-overview-callout'},
           h('path',{d:'M'+x+' '+(lane==='above'?y+23:y-4)+' V'+rail+' H'+ax+' V'+ay}),
           h('circle',{cx:ax,cy:ay,r:2.5}),
           h('text',{x,y,textAnchor:'middle',textLength:(fact.label.length+3)*6.4>slot-18?slot-18:undefined,lengthAdjust:'spacing'},fact.index+'. '+fact.label),
@@ -577,7 +577,7 @@ export function ComponentAtlas({ model, title, previewRegion, environment, compo
       h(Text,{variant:'body-sm',tone:'secondary'},'Direct component references in this framework’s implementation. Conditional features may not render every referenced component in the current preview.'),
       componentRelations.length ? h(AutoGrid,{minItemSize:'12rem',gap:'sm'},...componentRelations.map(relation=>h(Flow,{key:relation.target,gap:'xs',style:panelStyle},
         relatedLinks?.[relation.target]?h(Link,{href:relatedLinks[relation.target]},relation.label):h(Text,{as:'span'},relation.label+' (guide unavailable)'),
-        h(Text,{variant:'body-sm',tone:'secondary'},'Implementation reference · '+relation.ports.join(', '))))) : h(Text,{variant:'body-sm',tone:'secondary'},'No direct references to other VyrnForge components were resolved.'),
+        h(Text,{variant:'body-sm',tone:'secondary'},(relation.target.startsWith('pattern:')?'Reusable pattern':'Implementation reference')+' · '+relation.ports.join(', '))))) : h(Text,{variant:'body-sm',tone:'secondary'},'No direct references to other VyrnForge components were resolved.'),
       model.relationships.some(relation=>relation.type==='composesWith'&&relation.target.startsWith('component:')&&!componentRelations.some(edge=>edge.target===relation.target))?h(Flow,{gap:'xs'},
         h(Text,{as:'h5',variant:'heading-xs'},'Optional composition'),
         h(Flow,{as:'ul',gap:'xs'},...model.relationships.filter(relation=>relation.type==='composesWith'&&relation.target.startsWith('component:')&&!componentRelations.some(edge=>edge.target===relation.target)).map(relation=>h('li',{key:relation.target},
