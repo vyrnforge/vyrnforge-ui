@@ -261,11 +261,12 @@ function patternUsageClosure(root, components, manifests, directUsage, { directO
 export function directComponentReferences(root, graph, owner, port) {
   if (!owner.surfaces[port]?.projectionPath || !owner.surfaces[port]?.authoringPaths.length) return [];
   const manifests = new Map(graph.packages.map(pkg => [pkg.id, pkg.manifest]));
-  const edges = patternUsageClosure(root, graph.components, manifests, [{ component: owner.unitId, port }], { directOnly: true });
+  const reusableOwners = [...graph.components, ...graph.patterns.filter(pattern => pattern.publicEntrypoints.length)];
+  const edges = patternUsageClosure(root, reusableOwners, manifests, [{ component: owner.unitId, port }], { directOnly: true });
   const targets = new Map();
   for (const edge of edges) {
     if (edge.component === owner.unitId) continue;
-    const component = graph.components.find(candidate => candidate.unitId === edge.component);
+    const component = reusableOwners.find(candidate => candidate.unitId === edge.component);
     if (!component) continue;
     const entry = targets.get(component.id) ?? { target: component.id, label: component.name, ports: [] };
     if (!entry.ports.includes(edge.port)) entry.ports.push(edge.port);
