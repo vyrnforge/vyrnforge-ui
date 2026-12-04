@@ -99,7 +99,7 @@ export const workspaceDefaults: WorkspaceOptions = {
   "header": true,
   "headerLabel": "Workspace",
   "footer": true,
-  "footerLabel": "Workspace status · Drafts remain in this example.",
+  "footerLabel": "Local preview · No live data",
   "scroll": "bounded",
   "railWidth": "14rem",
   "gap": "1rem",
@@ -322,12 +322,12 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                   <li><span aria-hidden="true">/ </span><span aria-current="page">{item.label}</span></li>
                 </ol>
               </nav> : null}
-              <div data-workspace-page-heading="">
-                <Text as="h2" variant="heading-lg" id={hrefFor(item.id).slice(1)} tabIndex={-1}>{item.label}</Text>
-                <Text as="p" variant="body-sm" tone="secondary">{item.description}</Text>
-              </div>
-              {item.id === 'projects' ? <>
-                <div data-workspace-commands="">
+              <header data-workspace-page-heading="">
+                <div data-workspace-heading-copy="">
+                  <Text as="h2" variant="heading-md" id={hrefFor(item.id).slice(1)} tabIndex={-1}>{item.label}</Text>
+                  <Text as="p" variant="body-sm" tone="secondary">{item.description}</Text>
+                </div>
+                {item.id === 'projects' ? <div data-workspace-commands="">
                 <MenubarRoot aria-label="Project commands">
                   <MenubarMenu>
                     <MenubarTrigger>File</MenubarTrigger>
@@ -349,7 +349,9 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                     </MenubarContent>
                   </MenubarMenu>
                 </MenubarRoot>
-                </div>
+                </div> : null}
+              </header>
+              {item.id === 'projects' ? <>
                 <Text as="p" role="status" variant="body-sm" data-workspace-command-status="">{command}</Text>
                 <TabsRoot id={prefix + '-project-tabs'} defaultValue="records">
                   <TabsList aria-label="Project views">
@@ -521,7 +523,9 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
     if (pageSelected.length) setReviewed(current => new Set([...current, ...pageSelected.map(row => row.id)]));
     setActionStatus(pageSelected.length === 0
       ? 'No rows were changed because this page has no selection.'
-      : `${pageSelected.length} selected row${pageSelected.length === 1 ? '' : 's'} on this page marked reviewed by the fake application action.`);
+      : embedded
+        ? `${pageSelected.length} project${pageSelected.length === 1 ? '' : 's'} marked reviewed.`
+        : `${pageSelected.length} selected row${pageSelected.length === 1 ? '' : 's'} on this page marked reviewed by the fake application action.`);
   }
 
   const pageSelectionMessage = embedded
@@ -559,10 +563,11 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
 
           <div data-workspace-selection="">
             <Text as="p" role="status" aria-live="polite" variant="body-sm">{pageSelectionMessage}</Text>
-            {embedded && pageSelected.length > 0 ? <Button type="button" onClick={runBulkAction}>Mark selected on this page reviewed</Button> : null}
+            {embedded && pageSelected.length > 0 ? <Button type="button" aria-label="Mark selected on this page reviewed" onClick={runBulkAction}>Mark reviewed</Button> : null}
           </div>
 
-          <div className="table-scroll" role="region" aria-label="Record table" tabIndex={0}>
+          {embedded ? <Text as="p" variant="body-sm" tone="secondary" id={filterId + '-scroll'} data-workspace-scroll-hint="">Scroll horizontally to see all table columns.</Text> : null}
+          <div className="table-scroll" role="region" aria-label="Record table" aria-describedby={embedded ? filterId + '-scroll' : undefined} tabIndex={0}>
             <table>
               <caption>{'Records available for review'}</caption>
               <thead>
@@ -577,13 +582,15 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
                     />
                   </th>
                   <th scope="col" aria-sort={sortKey === 'name' ? sortDirection : undefined}>
-                    <Button type="button" variant={embedded ? "ghost" : "secondary"} size={embedded ? "sm" : undefined} onClick={() => toggleSort('name')}>
-                      Name{sortKey === 'name' ? `, ${sortDirection}` : ''}
+                    <Button type="button" variant={embedded ? "ghost" : "secondary"} size={embedded ? "sm" : undefined}
+                      aria-label={embedded ? 'Name' + (sortKey === 'name' ? ', ' + sortDirection : '') : undefined} onClick={() => toggleSort('name')}>
+                      Name{sortKey === 'name' ? embedded ? <span aria-hidden="true">{sortDirection === 'ascending' ? '↑' : '↓'}</span> : `, ${sortDirection}` : null}
                     </Button>
                   </th>
                   <th scope="col" aria-sort={sortKey === 'status' ? sortDirection : undefined}>
-                    <Button type="button" variant={embedded ? "ghost" : "secondary"} size={embedded ? "sm" : undefined} onClick={() => toggleSort('status')}>
-                      Status{sortKey === 'status' ? `, ${sortDirection}` : ''}
+                    <Button type="button" variant={embedded ? "ghost" : "secondary"} size={embedded ? "sm" : undefined}
+                      aria-label={embedded ? 'Status' + (sortKey === 'status' ? ', ' + sortDirection : '') : undefined} onClick={() => toggleSort('status')}>
+                      Status{sortKey === 'status' ? embedded ? <span aria-hidden="true">{sortDirection === 'ascending' ? '↑' : '↓'}</span> : `, ${sortDirection}` : null}
                     </Button>
                   </th>
                   <th scope="col">Actions</th>
@@ -607,7 +614,7 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
                     <td>
                           {embedded ? <Button type="button" variant="ghost" size="sm" aria-label={'Details for ' + row.name} onClick={() => setDetails(row)}>Details</Button> : null}
                           <MenuRoot>
-                            <MenuTrigger data-vf-button="" data-vf-variant={embedded ? "ghost" : "secondary"} data-vf-size={embedded ? "sm" : undefined} aria-label={row.name + ' actions'}>Actions</MenuTrigger>
+                            <MenuTrigger data-vf-button="" data-vf-variant={embedded ? "ghost" : "secondary"} data-vf-size={embedded ? "sm" : undefined} aria-label={row.name + ' actions'}>{embedded ? 'More' : 'Actions'}</MenuTrigger>
                             <MenuContent aria-label={row.name + ' actions'}>
                               <MenuItem onSelect={() => toggleRow(row.id, true)}>Select record</MenuItem>
                               <MenuItem onSelect={() => setReviewed(current => new Set([...current, row.id]))}>Mark reviewed</MenuItem>
