@@ -16,6 +16,42 @@ test('STD-22 trend distinguishes missing and estimated data and preserves an exa
   await expect(page.locator('[data-status="missing"]')).toHaveCount(1);
   await expect(page.locator('[data-status="estimated"]')).toHaveCount(1);
   await expect(page.locator('.viz-uncertainty')).toHaveCount(1);
+  const trend = page.getByRole('img', { name: /Weekly completion rate trend/ });
+  await expect(trend).toBeVisible();
+  // Verify the SVG actually omits the missing observation and connects only
+  // the observed points, rather than trusting the authored data attributes.
+  const geometry = await trend.evaluate((svg) => {
+    const points = (selector) => {
+      const list = svg.querySelector(selector).points;
+      return Array.from({ length: list.numberOfItems }, (_, index) => {
+        const point = list.getItem(index);
+        return [point.x, point.y];
+      });
+    };
+    const observed = Array.from(svg.querySelectorAll('.viz-observed-point'), point => [point.cx.baseVal.value, point.cy.baseVal.value]);
+    const missing = svg.querySelector('.viz-missing-marker line');
+    const estimated = svg.querySelector('.viz-estimated-point');
+    const uncertainty = svg.querySelector('.viz-uncertainty');
+    return {
+      before: points('[data-segment="before-gap"]'),
+      after: points('[data-segment="after-gap"]'),
+      observed,
+      missingX: (missing.x1.baseVal.value + missing.x2.baseVal.value) / 2,
+      estimateY: estimated.cy.baseVal.value,
+      uncertaintyY: [uncertainty.y1.baseVal.value, uncertainty.y2.baseVal.value],
+      observedDash: getComputedStyle(svg.querySelector('.viz-observed-line')).strokeDasharray,
+      estimatedDash: getComputedStyle(svg.querySelector('.viz-estimated-line')).strokeDasharray,
+    };
+  });
+  expect(geometry.observed).toHaveLength(6);
+  expect(geometry.before).toEqual(geometry.observed.slice(0, 2));
+  expect(geometry.after).toEqual(geometry.observed.slice(2));
+  expect(geometry.before[1][0]).toBeLessThan(geometry.missingX);
+  expect(geometry.after[0][0]).toBeGreaterThan(geometry.missingX);
+  expect(geometry.uncertaintyY[0]).toBeLessThan(geometry.estimateY);
+  expect(geometry.uncertaintyY[1]).toBeGreaterThan(geometry.estimateY);
+  expect(geometry.observedDash).toBe('none');
+  expect(geometry.estimatedDash).not.toBe('none');
 
   const dashboardBox = await page.locator('.viz-dashboard').boundingBox();
   expect(dashboardBox?.width).toBeGreaterThan(900);
@@ -55,7 +91,23 @@ test('STD-22 categorical comparison uses a zero-based magnitude encoding and loc
 
   await expect(page.locator('[data-example-locale="de-DE"]')).toHaveCount(1);
   await expect(page.getByRole('heading', { name: 'Completed orders by channel' })).toBeVisible();
-  await expect(page.locator('.viz-bars')).toHaveAttribute('data-scale-min', '0');
+  const bars = page.locator('.viz-bars');
+  await expect(bars).toHaveAttribute('data-scale-min', '0');
+  await expect(bars.locator('.viz-zero-label')).toHaveText('0');
+  const rows = bars.locator('.viz-bar-row');
+  await expect(rows).toHaveCount(4);
+  const widths = await rows.evaluateAll(nodes => nodes.map(node => ({
+    name: node.querySelector('.viz-bar-label').textContent,
+    track: node.querySelector('.viz-bar-track').clientWidth,
+    bar: node.querySelector('.viz-bar').getBoundingClientRect().width,
+  })));
+  const expected = [['Web', 1248], ['Partner', 936], ['Retail', 812], ['Phone', 504]];
+  for (const [index, [name, value]] of expected.entries()) {
+    expect(widths[index].name).toBe(name);
+    expect(widths[index].track).toBeGreaterThan(0);
+    expect(widths[index].bar).toBeGreaterThan(0);
+    expect(Math.abs(widths[index].bar - widths[index].track * value / 1248)).toBeLessThanOrEqual(1);
+  }
   await expect(page.getByText('Web leads with 1.248 completed orders, followed by Partner at 936.', { exact: true })).toBeVisible();
 
   const comparisonTable = page.getByRole('table', { name: 'Completed order counts by channel' });

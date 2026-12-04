@@ -5,6 +5,9 @@ const port = process.env.VF_COMPONENT_PORT || 'react';
 const fixture = '/components/app-shell/notification-feedback-react.html';
 
 async function emit(page, event) {
+  // A loaded JS module is not proof that the React effect subscribed.
+  // Wait for the actual fake-service listener before emitting once.
+  await expect.poll(() => page.evaluate(() => globalThis.__vfNotificationService?.isSubscribed() ?? false)).toBe(true);
   await page.evaluate((next) => globalThis.__vfNotificationService.emit(next), event);
 }
 
@@ -84,13 +87,15 @@ test.describe('STD-14 notification and feedback selection', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('alert')).toHaveCount(0);
     await expect(focusTarget).toBeFocused();
-  });
 
-  test('representative channel composition has no automated accessibility violations', async ({ page }) => {
-    await page.goto(fixture);
+    // Retain the combined-channel accessibility state on the same fixture.
+    // Assert all event deliveries first so a lost event cannot make axe vacuous.
     await emit(page, 'job-failed');
     await emit(page, 'outage-started');
-    await emit(page, 'security-notice');
+    await expect(page.locator('#job-failure-toast')).toBeVisible();
+    await expect(page.locator('[data-job-record]')).toBeVisible();
+    await expect(page.locator('[data-outage-banner]')).toBeVisible();
+    await expect(page.locator('[data-security-banner]')).toBeVisible();
     await expectNoAxeViolations(page);
   });
 });
