@@ -1459,3 +1459,42 @@ test('Native overlay measurement targets remain real, including closed modal cap
     });
   }
 });
+
+test('New guide Studios measure their public specimens, not documentation chrome',async({page},testInfo)=>{
+  test.setTimeout(150_000);
+  for(const [id,hook] of [['text','data-vf-text'],['code','data-vf-code'],['kbd','data-vf-kbd'],['icon','data-vf-icon'],['image','data-vf-image'],['layout','data-vf-flow'],['toggle-group','data-vf-toggle-group-root']]){
+    await page.setViewportSize({width:1440,height:1000});
+    await page.goto('/next/react/components/'+id+'/');
+    const studio=page.locator('[data-vf-docs-component-playground]');
+    const inspector=studio.getByRole('region',{name:'Live measurements'});
+    const preview=studio.locator('[data-vf-docs-specimen-content]');
+    const specimen=preview.locator('['+hook+']').first();
+    await expect(specimen).toBeVisible();
+    await expect(inspector.locator('[data-vf-docs-measurement-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
+    await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/'+id);
+    await expect(studio.getByRole('region',{name:'Component relationships'})).toBeVisible();
+    if(id==='text'){
+      await studio.getByRole('button',{name:'Heading',exact:true}).click();
+      await expect(preview.locator('h2[data-vf-text]')).toBeVisible();
+    }
+    if(id==='image'){
+      await expect.poll(()=>specimen.evaluate(el=>el.complete&&el.naturalWidth>0)).toBe(true);
+      await studio.getByRole('button',{name:'Decorative',exact:true}).click();
+      await expect(specimen).toHaveAttribute('alt','');
+    }
+    if(id==='layout'){
+      await studio.getByRole('button',{name:'Intrinsic grid',exact:true}).click();
+      await expect(preview.locator('[data-vf-auto-grid]')).toBeVisible();
+    }
+    if(id==='toggle-group'){
+      await preview.getByRole('button',{name:'week',exact:true}).click();
+      await expect(preview.getByRole('button',{name:'week',exact:true})).toHaveAttribute('aria-pressed','true');
+    }
+    await inspector.screenshot({path:testInfo.outputPath(id+'-guide-studio-desktop.png'),animations:'disabled'});
+    await page.setViewportSize({width:375,height:900});
+    await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
+    await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await inspector.screenshot({path:testInfo.outputPath(id+'-guide-studio-mobile-rtl-dark.png'),animations:'disabled'});
+  }
+});
