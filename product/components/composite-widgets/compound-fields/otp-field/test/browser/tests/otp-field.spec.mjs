@@ -28,6 +28,12 @@ test('one native labelled input preserves full-code editing and form value', asy
   await expect(input).toHaveValue('5931');
   if (port !== 'web') await expect(page.locator('body')).toHaveAttribute('data-otp-value', '5931');
   await expectNoAxeViolations(page);
+  // Exercise the actual rendered port's shared CSS on the same fixture.
+  for (const theme of ['light', 'dark']) {
+    await page.locator('html').evaluate((el, value) => el.setAttribute('data-vf-theme', value), theme);
+    await expect(page.locator('#code-root')).toHaveCSS('gap', '8px');
+    await expect(input).toHaveCSS('border-top-left-radius', '6px');
+  }
 });
 test('native clipboard paste enters the whole code without focus redistribution', async ({
   page,
@@ -79,14 +85,6 @@ test('Elements property updates and nested roots are isolated', async ({ page })
   await input.fill('9012');
   await expect(page.locator('body')).toHaveAttribute('data-otp-value-count', '1');
   await expect(page.locator('#nested')).toHaveValue('5678');
-});
-test('public CSS uses canonical gap and input radius in both themes', async ({ page }) => {
-  const input = await openFixture(page);
-  for (const theme of ['light', 'dark']) {
-    await page.locator('html').evaluate((el, value) => el.setAttribute('data-vf-theme', value), theme);
-    await expect(page.locator('#code-root')).toHaveCSS('gap', '8px');
-    await expect(input).toHaveCSS('border-top-left-radius', '6px');
-  }
 });
 
 test('native OTPField reset restores initial text and preserves the latest controlled code', async ({ page }) => {

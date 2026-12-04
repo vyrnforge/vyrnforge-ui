@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
+import { assertDisabledInvalidPaint, assertEditorKeyboardFocus } from '../../../../../../_test-support/browser-css/editor-state-evidence.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 
@@ -65,16 +66,21 @@ test('Input preserves native form semantics and shared styling across ports', as
   const invalidBorder = await appInvalid.evaluate((input) => getComputedStyle(input).borderColor);
   expect(invalidBorder).not.toBe(normalBorder);
 
-  await editable.focus();
-  expect(await editable.evaluate((input) => getComputedStyle(input).outlineStyle)).not.toBe('none');
+  await assertEditorKeyboardFocus(page, editable);
 
   await page.locator('html').evaluate((html) => html.setAttribute('data-vf-theme', 'dark'));
   await expect
     .poll(() => editable.evaluate((input) => getComputedStyle(input).backgroundColor))
     .toBe('rgb(24, 24, 27)');
 
-  
   await expectNoAxeViolations(page);
+  // Reset the actually edited native fields without loading the same fixture again.
+  await page.locator('#form').evaluate((form) => form.reset());
+  await expect(editable).toHaveValue('alpha');
+  await expect(quantity).toHaveValue('2');
+  const resetData = await page.locator('#form').evaluate((form) => Object.fromEntries(new FormData(form)));
+  expect(resetData.editable).toBe('alpha');
+  expect(resetData.quantity).toBe('2');
 });
 
 test('Input and native color subtype inherit comfortable/compact control rhythm without per-instance sizing', async ({ page }, testInfo) => {
@@ -131,26 +137,7 @@ test('compact Input preserves width and access at 320px with 200% text', async (
 
 
 test('Input keeps disabled presentation authoritative when application invalid state remains', async ({ page }) => {
-  // Compare settled disabled paint, not an intermediate theme/media transition.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`/components/input/${port}.html`);
-  const disabled = page.locator('#disabled');
-  for (const forcedColors of ['none', 'active']) {
-    await page.emulateMedia({ forcedColors, reducedMotion: 'reduce' });
-    await expect.poll(() => page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(forcedColors === 'active');
-    const before = await disabled.evaluate((node) => getComputedStyle(node).borderColor);
-    await disabled.evaluate((node) => node.setAttribute('aria-invalid', 'true'));
-    await expect(disabled).toBeDisabled();
-    await expect(disabled).toHaveAttribute('aria-invalid', 'true');
-    await expect.poll(() => disabled.evaluate((node) => getComputedStyle(node).borderColor)).toBe(before);
-    await disabled.evaluate((node) => node.removeAttribute('aria-invalid'));
-  }
-});
-
-test('Input native reset restores the authored default value', async ({ page }) => {
-  await page.goto(`/components/input/${port}.html`);
-  const editable = page.locator('#editable');
-  await editable.fill('changed');
-  await page.locator('#form').evaluate((form) => form.reset());
-  await expect(editable).toHaveValue('alpha');
+  await assertDisabledInvalidPaint(page, page.locator('#editable'), page.locator('#disabled'));
 });
