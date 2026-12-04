@@ -1,5 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { readSsrOpeningTags } from '../../../../../product/_test-support/ssr/markup.mjs';
+import { assertSsrAttributes, requireSsrElement } from '../../../../../product/_test-support/ssr/assert-elements.mjs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Code, CodeBlock } from '@vyrnforge/react/code';
@@ -15,29 +17,32 @@ test('Code preserves native inline semantics and HTML attributes without extra l
     id: 'command', lang: 'en', dir: 'ltr', className: 'consumer-code',
     title: 'CLI command', 'aria-label': 'Install command',
   }, 'pnpm test'));
-  assert.match(markup, /^<code /);
-  assert.match(markup, /data-vf-code=""/);
-  assert.match(markup, /id="command"/);
-  assert.match(markup, /class="consumer-code"/);
-  assert.match(markup, /aria-label="Install command"/);
+  const elements = readSsrOpeningTags(markup);
+  assert.equal(elements.length, 1);
+  const host = requireSsrElement(elements, { tag: 'CODE', attributes: { id: 'command' } }, 'Code');
+  assertSsrAttributes(host, {
+    'data-vf-code': true, lang: 'en', dir: 'ltr', class: 'consumer-code', title: 'CLI command',
+    'aria-label': 'Install command', 'data-vf-text': null, role: null, tabindex: null,
+  }, 'Code');
   assert.match(markup, />pnpm test<\/code>$/);
-  assert.doesNotMatch(markup, /data-vf-text/);
-  assert.doesNotMatch(markup, /role=|tabindex=/);
 });
 
 test('Code composes explicit native Text hooks only when requested', () => {
   const markup = renderToStaticMarkup(h(Code, { variant: 'body-lg' }, 'const x = 1'));
-  assert.match(markup, /data-vf-code=""/);
-  assert.match(markup, /data-vf-text=""/);
-  assert.match(markup, /data-vf-text-variant="body-lg"/);
-  assert.doesNotMatch(markup, /\svariant=/);
+  const elements = readSsrOpeningTags(markup);
+  assert.equal(elements.length, 1);
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'CODE' }, 'Composed Code'), {
+    'data-vf-code': true, 'data-vf-text': true, 'data-vf-text-variant': 'body-lg', variant: null,
+  }, 'Composed Code');
 });
 
 test('CodeBlock preserves pre > code semantics, native props and text order', () => {
   const markup = renderToStaticMarkup(h(CodeBlock, { id: 'block', dir: 'ltr', 'aria-label': 'Example' }, 'pnpm build\npnpm test'));
-  assert.match(markup, /^<pre /);
-  assert.match(markup, /data-vf-code-block=""/);
-  assert.match(markup, /aria-label="Example"/);
+  const elements = readSsrOpeningTags(markup);
+  assert.deepEqual(elements.map(({ tag }) => tag), ['PRE', 'CODE']);
+  assertSsrAttributes(elements[0], {
+    id: 'block', dir: 'ltr', 'data-vf-code-block': true, 'aria-label': 'Example', role: null, contenteditable: null,
+  }, 'CodeBlock');
+  assertSsrAttributes(elements[1], { role: null, contenteditable: null }, 'CodeBlock code');
   assert.match(markup, /<code>pnpm build\npnpm test<\/code><\/pre>$/);
-  assert.doesNotMatch(markup, /role=|button|contenteditable=/);
 });

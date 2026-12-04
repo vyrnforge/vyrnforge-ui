@@ -1,5 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { readSsrOpeningTags } from '../../../../../product/_test-support/ssr/markup.mjs';
+import { assertSsrAttributes, requireSsrElement } from '../../../../../product/_test-support/ssr/assert-elements.mjs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Kbd } from '@vyrnforge/react/kbd';
@@ -13,17 +15,21 @@ test('Kbd retains native input-notation semantics without an interaction model',
   const markup = renderToStaticMarkup(h(Kbd, {
     id: 'key', className: 'consumer-key', dir: 'ltr', title: 'Enter key',
   }, 'Enter'));
-  assert.match(markup, /^<kbd /);
-  assert.match(markup, /data-vf-kbd=""/);
-  assert.match(markup, /class="consumer-key"/);
+  const elements = readSsrOpeningTags(markup);
+  assert.equal(elements.length, 1);
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'KBD' }, 'Kbd'), {
+    id: 'key', class: 'consumer-key', dir: 'ltr', title: 'Enter key', 'data-vf-kbd': true,
+    role: null, tabindex: null, 'data-vf-text': null,
+  }, 'Kbd');
   assert.match(markup, />Enter<\/kbd>$/);
-  assert.doesNotMatch(markup, /role=|tabindex=|data-vf-text/);
 });
 
 test('Kbd can compose the canonical Text variant without becoming interactive', () => {
   const markup = renderToStaticMarkup(h(Kbd, { variant: 'body-sm' }, 'Shift'));
-  assert.match(markup, /data-vf-kbd=""/);
-  assert.match(markup, /data-vf-text=""/);
-  assert.match(markup, /data-vf-text-variant="body-sm"/);
-  assert.doesNotMatch(markup, /\svariant=/);
+  const elements = readSsrOpeningTags(markup);
+  assert.equal(elements.length, 1);
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'KBD' }, 'Composed Kbd'), {
+    'data-vf-kbd': true, 'data-vf-text': true, 'data-vf-text-variant': 'body-sm', variant: null,
+    role: null, tabindex: null,
+  }, 'Composed Kbd');
 });
