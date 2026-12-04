@@ -16,7 +16,7 @@
     min-inline-size: 0;
     border-block-end: 1px solid var(--vf-color-border);
     background: var(--vf-color-surface);
-    box-shadow: var(--vf-shadow-sm);
+    /* In-flow application chrome is flat; semantic elevation belongs to floating surfaces. */
   }
 
   :where([data-vf-app-shell-body], vf-app-shell-body) {

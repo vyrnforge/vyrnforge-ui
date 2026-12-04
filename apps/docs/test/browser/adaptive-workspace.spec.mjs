@@ -1,6 +1,22 @@
 import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
 
+
+async function expectProjectControlGeometry(shell, expected) {
+  const controls = [
+    shell.locator('[data-workspace-records] [data-vf-search-field-input]'),
+    shell.locator('[data-workspace-records] [data-vf-select-control]'),
+    shell.locator('[data-workspace-records] [data-vf-combobox-field] [data-vf-text-field-control]'),
+    shell.getByRole('button', { name: 'Reset filters' }),
+  ];
+  for (const control of controls) {
+    await expect(control).toBeVisible();
+    await expect.poll(async () => Math.round((await control.boundingBox()).height)).toBe(expected);
+  }
+  await expect(shell.locator('[data-workspace-records] [data-vf-select-content]')).not.toBeVisible();
+  await expect(shell.locator('[data-workspace-records] [data-vf-combobox-content]')).not.toBeVisible();
+}
+
 test('Native AppShell guide runs the adaptive workspace and exposes every destination', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/next/native-web/components/app-shell/');
@@ -127,6 +143,7 @@ test('React workspace integrates destination navigation, local tabs, table actio
   await expect(shell.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Projects');
   const table = shell.getByRole('table', { name: 'Records available for review' });
   await expect(table).toBeVisible();
+  await expectProjectControlGeometry(shell, 40);
   const detailsButton = table.getByRole('button', { name: 'Details for Atlas' });
   await detailsButton.click();
   await expect(shell.getByRole('dialog', { name: 'Project details' })).toContainText('Atlas');
@@ -169,6 +186,7 @@ test('React workspace integrates destination navigation, local tabs, table actio
   await expect(shell).toHaveCSS('direction', 'rtl');
   await shell.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(table.getByRole('row').filter({ hasText: 'Atlas' })).toContainText('Reviewed');
+  await expectProjectControlGeometry(shell, 32);
   const dark = testInfo.outputPath('integrated-projects-dark-rtl-compact.png');
   await shell.screenshot({ path: dark, animations: 'disabled' });
   await testInfo.attach('integrated-projects-dark-rtl-compact', { path: dark, contentType: 'image/png' });

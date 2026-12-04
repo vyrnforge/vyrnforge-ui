@@ -13,6 +13,7 @@ import { DrawerRoot, DrawerTitle, DrawerBody, DrawerClose } from '@vyrnforge/rea
 import { Button } from '@vyrnforge/react/button';
 import { Input } from '@vyrnforge/react/input';
 import { Text } from '@vyrnforge/react/text';
+import { StatusIndicator } from '@vyrnforge/react/status-indicator';
 import { SvgIcon } from '@vyrnforge/react/icon';
 import { Checkbox } from '@vyrnforge/react/checkbox';
 import { Link } from '@vyrnforge/react/link';
@@ -29,7 +30,7 @@ const destinations = [
     "label": "Overview",
     "path": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
     "primary": true,
-    "description": "Keep an unfinished note while resizing."
+    "description": "Review your projects, incoming work and upcoming milestones."
   },
   {
     "id": "projects",
@@ -50,7 +51,7 @@ const destinations = [
     "label": "Reports",
     "path": "M4 20V10h4v10 M10 20V4h4v16 M16 20v-7h4v7",
     "primary": false,
-    "description": "Open reports through All destinations when space is constrained."
+    "description": "Monitor project activity and record review progress."
   },
   {
     "id": "settings",
@@ -321,9 +322,12 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                   <li><span aria-hidden="true">/ </span><span aria-current="page">{item.label}</span></li>
                 </ol>
               </nav> : null}
-              <Text as="h2" variant="heading-lg" id={hrefFor(item.id).slice(1)} tabIndex={-1}>{item.label}</Text>
-              {item.id !== 'projects' ? <Text as="p">{item.description}</Text> : null}
+              <div data-workspace-page-heading="">
+                <Text as="h2" variant="heading-lg" id={hrefFor(item.id).slice(1)} tabIndex={-1}>{item.label}</Text>
+                <Text as="p" variant="body-sm" tone="secondary">{item.description}</Text>
+              </div>
               {item.id === 'projects' ? <>
+                <div data-workspace-commands="">
                 <MenubarRoot aria-label="Project commands">
                   <MenubarMenu>
                     <MenubarTrigger>File</MenubarTrigger>
@@ -345,6 +349,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                     </MenubarContent>
                   </MenubarMenu>
                 </MenubarRoot>
+                </div>
                 <Text as="p" role="status" variant="body-sm" data-workspace-command-status="">{command}</Text>
                 <TabsRoot id={prefix + '-project-tabs'} defaultValue="records">
                   <TabsList aria-label="Project views">
@@ -405,9 +410,16 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                 }}>Reset workspace preferences</Button>
               </div> : null}
               {item.id === 'home' ? <>
+                <dl data-workspace-summary="" aria-label="Project overview">
+                  {[['Total projects', RECORDS.length], ['Active', RECORDS.filter(row => row.status === 'Active').length], ['Pending', RECORDS.filter(row => row.status === 'Pending').length]].map(([label, count]) => (
+                    <div key={String(label)}><dt>{label}</dt><dd>{count}</dd></div>
+                  ))}
+                </dl>
+                <div data-workspace-note="">
                 <div data-adaptive-draft="">
                   <label htmlFor={prefix + "-note"}>Draft note</label>
                   <Input id={prefix + "-note"} value={draft} onChange={event => setDraft(event.currentTarget.value)} />
+                </div>
                 </div>
                 <Text as="h3" variant="heading-md">Workspace activity</Text>
                 <ul data-adaptive-activity="">{activity.map(task => <li key={task}>{task}</li>)}</ul>
@@ -463,7 +475,7 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
   const [sortDirection, setSortDirection] = React.useState<SortDirection>('ascending');
   const [page, setPage] = React.useState(1);
   const [selected, setSelected] = React.useState<Set<number>>(() => new Set());
-  const [actionStatus, setActionStatus] = React.useState('No bulk action has run.');
+  const [actionStatus, setActionStatus] = React.useState(embedded ? '' : 'No bulk action has run.');
 
   const filtered = React.useMemo(() => RECORDS.filter((record) =>
     record.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()) &&
@@ -513,7 +525,9 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
   }
 
   const pageSelectionMessage = embedded
-    ? `${pageSelected.length} selected on this page${selected.size > pageSelected.length ? ' · ' + selected.size + ' across pages' : ''}.`
+    ? (pageSelected.length > 0 || selected.size > 0
+      ? `${pageSelected.length} selected on this page${selected.size > pageSelected.length ? ' · ' + selected.size + ' across pages' : ''}.`
+      : `${filtered.length} project${filtered.length === 1 ? '' : 's'}`)
     : `${pageSelected.length} selected on this page. Off-page results are not selected by the page selection control.`;
 
   return (
@@ -527,15 +541,15 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
             <div data-workspace-search="">
               <label htmlFor={filterId}>Filter by name</label>
               <SearchFieldRoot value={query} onValueChange={value => { setQuery(value); setPage(1); }}>
-                <SearchFieldInput id={filterId} />
+                <SearchFieldInput id={filterId} placeholder="Search projects" />
                 <SearchFieldClear aria-label="Clear filter" />
               </SearchFieldRoot>
             </div>
             {embedded ? <>
-              <Select label="Status" value={statusFilter} onValueChange={value => { setStatusFilter(value as Status | ''); setPage(1); }}
+              <Select label="Status" fullWidth value={statusFilter} onValueChange={value => { setStatusFilter(value as Status | ''); setPage(1); }}
                 options={(['Active', 'Paused', 'Pending'] as const).map(value => ({ value, label: value }))}
                 placeholder="All statuses" clearable clearLabel="Clear status filter" />
-              <Autocomplete label="Find a record" options={RECORDS.map(row => row.name)} value={recordFilter}
+              <Autocomplete label="Find a record" fullWidth placeholder="Choose a project" options={RECORDS.map(row => row.name)} value={recordFilter}
                 onValueChange={value => { setRecordFilter(value); setPage(1); }} emptyText="No matching records" />
               <Button type="button" variant="secondary" onClick={() => {
                 setQuery(''); setStatusFilter(''); setRecordFilter(''); setPage(1);
@@ -545,7 +559,7 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
 
           <div data-workspace-selection="">
             <Text as="p" role="status" aria-live="polite" variant="body-sm">{pageSelectionMessage}</Text>
-            {embedded ? <Button type="button" variant="secondary" disabled={pageSelected.length === 0} onClick={runBulkAction}>Mark selected on this page reviewed</Button> : null}
+            {embedded && pageSelected.length > 0 ? <Button type="button" onClick={runBulkAction}>Mark selected on this page reviewed</Button> : null}
           </div>
 
           <div className="table-scroll" role="region" aria-label="Record table" tabIndex={0}>
@@ -563,12 +577,12 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
                     />
                   </th>
                   <th scope="col" aria-sort={sortKey === 'name' ? sortDirection : undefined}>
-                    <Button type="button" variant="secondary" onClick={() => toggleSort('name')}>
+                    <Button type="button" variant={embedded ? "ghost" : "secondary"} size={embedded ? "sm" : undefined} onClick={() => toggleSort('name')}>
                       Name{sortKey === 'name' ? `, ${sortDirection}` : ''}
                     </Button>
                   </th>
                   <th scope="col" aria-sort={sortKey === 'status' ? sortDirection : undefined}>
-                    <Button type="button" variant="secondary" onClick={() => toggleSort('status')}>
+                    <Button type="button" variant={embedded ? "ghost" : "secondary"} size={embedded ? "sm" : undefined} onClick={() => toggleSort('status')}>
                       Status{sortKey === 'status' ? `, ${sortDirection}` : ''}
                     </Button>
                   </th>
@@ -589,11 +603,11 @@ export function RecordManagement({ embedded = false }: { embedded?: boolean } = 
                         </ContextMenuContent>
                       </ContextMenuRoot>
                     </th>
-                    <td>{row.status}{reviewed.has(row.id) ? ' · Reviewed' : ''}</td>
+                    <td>{embedded ? <StatusIndicator severity={row.status === 'Active' ? 'success' : row.status === 'Pending' ? 'warning' : undefined}>{row.status}</StatusIndicator> : row.status}{reviewed.has(row.id) ? ' · Reviewed' : ''}</td>
                     <td>
-                          {embedded ? <Button type="button" variant="secondary" aria-label={'Details for ' + row.name} onClick={() => setDetails(row)}>Details</Button> : null}
+                          {embedded ? <Button type="button" variant="ghost" size="sm" aria-label={'Details for ' + row.name} onClick={() => setDetails(row)}>Details</Button> : null}
                           <MenuRoot>
-                            <MenuTrigger data-vf-button="" data-vf-variant="secondary" aria-label={row.name + ' actions'}>Actions</MenuTrigger>
+                            <MenuTrigger data-vf-button="" data-vf-variant={embedded ? "ghost" : "secondary"} data-vf-size={embedded ? "sm" : undefined} aria-label={row.name + ' actions'}>Actions</MenuTrigger>
                             <MenuContent aria-label={row.name + ' actions'}>
                               <MenuItem onSelect={() => toggleRow(row.id, true)}>Select record</MenuItem>
                               <MenuItem onSelect={() => setReviewed(current => new Set([...current, row.id]))}>Mark reviewed</MenuItem>

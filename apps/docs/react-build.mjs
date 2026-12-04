@@ -297,7 +297,7 @@ const navigationUnits = await Promise.all(navigationIds.map(async id => {
   const examples = id === 'app-shell' ? await Promise.all(unit.examples.filter(example =>
     ['app-shell/basic', 'app-shell/adaptive-workspace'].includes(example.id)).map(async example =>
       example.id === 'app-shell/adaptive-workspace' ? { ...example,
-        source: (await readFile(path.join(root, path.dirname(example.sourcePath), 'workspace.tsx'), 'utf8')) + "\n// Save the companion CSS as example.css and import it in your application.\n",
+        source: (await readFile(path.join(root, path.dirname(example.sourcePath), 'workspace.tsx'), 'utf8')) + "\n// In your browser entrypoint import '@vyrnforge/web/styles.css' and the companion example.css.\n",
         styleSource: await readFile(path.join(root, path.dirname(example.sourcePath), 'example.css'), 'utf8') } : example)) : unit.examples;
   if (id === 'app-shell' && examples.length !== 2) throw new Error('Missing basic or adaptive AppShell example');
   const paginationSource = id === 'pagination' ? await readFile(path.join(root, path.dirname(examples[0].sourcePath), 'pagination-demo.tsx'), 'utf8') : undefined;

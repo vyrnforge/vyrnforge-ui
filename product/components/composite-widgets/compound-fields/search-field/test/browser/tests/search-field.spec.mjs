@@ -231,3 +231,29 @@ test('canonical SearchField clear states work without documentation CSS', async 
   await expect(clear).toHaveCSS('cursor', 'not-allowed');
   await expect(page.locator('link[href*="docs.css"]')).toHaveCount(0);
 });
+
+
+test('search boundaries share the semantic editor role and keyboard focus in light and dark', async ({ page }, testInfo) => {
+  test.skip(!['web', 'react'].includes(port), 'Native and React public styles are explicitly loaded in these fixtures.');
+  await page.goto(`/components/search-field/${port}.html`);
+  const input = page.locator('#search');
+  const clear = page.locator('#clear');
+  for (const theme of ['light', 'dark']) {
+    await page.locator('html').evaluate((node, value) => node.setAttribute('data-vf-theme', value), theme);
+    const expected = theme === 'light' ? 'rgb(113, 113, 122)' : 'rgb(161, 161, 170)';
+    await expect(input).toHaveCSS('border-top-color', expected);
+    await expect(clear).toHaveCSS('border-top-color', expected);
+    await page.keyboard.press('Tab');
+    await input.focus();
+    await expect(input).toHaveCSS('outline-width', '2px');
+    await expect(input).toHaveCSS('outline-style', 'solid');
+    const height = await input.evaluate(node => node.getBoundingClientRect().height);
+    expect(Math.abs(height - await clear.evaluate(node => node.getBoundingClientRect().height))).toBeLessThanOrEqual(1);
+    if (testInfo.project.name === 'chromium') {
+      await page.locator('#search-form').screenshot({ path: testInfo.outputPath(`search-boundary-${port}-${theme}.png`), animations: 'disabled' });
+    }
+  }
+  await page.locator('html').evaluate(node => node.style.setProperty('--vf-editor-border-color', 'rgb(30, 100, 200)'));
+  await expect(input).toHaveCSS('border-top-color', 'rgb(30, 100, 200)');
+  await expect(clear).toHaveCSS('border-top-color', 'rgb(30, 100, 200)');
+});
