@@ -484,7 +484,14 @@ function linksFor(route) {
   return {
     channel,
     componentRelations: reactModel.componentCatalog.find(unit => unit.showcaseRoute === route)?.componentRelations ?? null,
-    componentRelationLinks: Object.fromEntries([['component',reactModel.componentCatalog],['pattern',reactModel.patternCatalog]].flatMap(([kind,units])=>units.filter(unit=>unit.showcaseAvailable && unit.showcaseRoute || unit.apiAvailable && unit.apiRoute).map(unit=>[kind+':'+unit.id,relative(dir,react+(unit.showcaseAvailable ? unit.showcaseRoute : unit.apiRoute),true)]))),
+    componentRelationLinks: Object.fromEntries(reactModel.publicCatalog.flatMap(unit => {
+      const target = unit.showcaseAvailable && renderedRoutes.has(unit.showcaseRoute) ? unit.showcaseRoute :
+        unit.apiAvailable && renderedRoutes.has(unit.apiRoute) ? unit.apiRoute : null;
+      if (target) return [[unit.kind+':'+unit.id, relative(dir, react+target, true)]];
+      const owner = productGraph.units.find(candidate => candidate.id === unit.kind+':'+unit.id);
+      const source = owner?.surfaces?.react?.authoringPaths?.[0] ?? owner?.facets?.root;
+      return source ? [[unit.kind+':'+unit.id, 'https://github.com/vyrnforge/vyrnforge-ui/tree/main/'+source]] : [];
+    })),
     home: relative(dir, react, true),
     tokens: relative(dir, react + 'foundations/tokens/', true),
     themes: relative(dir, react + 'foundations/themes/', true),
