@@ -1177,7 +1177,12 @@ test('Button Atlas measures the actual Studio specimen and exports the shared mo
   await atlas.getByRole('tab',{name:'Focus',exact:true}).click();
   await expectStyle('outline-style');
   await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
-  await expect(atlas.getByRole('link', { name: 'Button Group' })).toHaveAttribute('href', /patterns\/button-group/);
+  const relationships=atlas.getByRole('region',{name:'Component relationships'});
+  await expect(relationships.getByText('No direct references to other VyrnForge components were resolved.')).toBeVisible();
+  await expect(relationships.getByRole('link',{name:'Icon',exact:true})).toHaveAttribute('href', /components\/icon/);
+  await expect(atlas.getByText('Anatomy and interaction notes',{exact:true})).toHaveCount(0);
+  await expect(relationships.getByRole('link',{name:'Button Group',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('link',{name:'Button Group',exact:true}).filter({hasNot:relationships}).first()).toHaveAttribute('href', /patterns\/button-group/);
   const response = await request.get('/next/react/components/button/atlas.json');
   expect(response.ok()).toBe(true);
   const payload = await response.json();
@@ -1384,6 +1389,8 @@ test('Atlas default overview annotates meaningful live relationships without sel
       await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="indicator"] dd')).toHaveText('Not rendered');
     }
     if(id==='combobox'){
+      const relationships=atlas.getByRole('region',{name:'Component relationships'});
+      for(const target of ['chip','icon','loading','tag-group','text-field']) await expect(relationships.locator('a[href$="components/'+target+'/"]')).toHaveCount(1);
       const preview=atlas.getByRole('region',{name:/ preview$/});
       const field=preview.locator('[data-vf-text-field-control]');
       const editor=preview.getByRole('combobox',{name:'Country'});
