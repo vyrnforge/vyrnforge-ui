@@ -17,8 +17,8 @@ type VueRootProps = InstanceType<typeof import('@vyrnforge/vue/combobox').Combob
 const vueRootProps: VueRootProps = { locale: 'tr' };
 void vueRootProps;
 
-const elementsLocaleAttribute: string = 'locale';
-void elementsLocaleAttribute;
+// Elements accepts an authored HTML attribute, not a typed locale prop.
+// Its actual language-dependent filtering is covered by the browser scenario.
 
 import { Autocomplete, type AutocompleteProps, type AutocompleteFreeValue } from '@vyrnforge/react/combobox';
 const options = [
