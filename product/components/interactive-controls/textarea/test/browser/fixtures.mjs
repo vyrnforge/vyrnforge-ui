@@ -1,5 +1,6 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { prepareStyles } from '../../../../../../tooling/testing/browser-fixtures.mjs';
 
 export const browserFixture = {
   component: 'textarea',
@@ -8,10 +9,7 @@ export const browserFixture = {
     const outDir = path.join(root, 'dist/browser-fixtures/components/textarea');
     await mkdir(outDir, { recursive: true });
 
-    const tokensCss = await readFile(path.join(root, 'packages/web/dist/styles/tokens.css'), 'utf8');
-    const formControlsCss = await readFile(path.join(root, 'packages/web/dist/styles/form-controls.css'), 'utf8');
-    const textareaCss = (await readFile(path.join(root, 'packages/web/dist/components/textarea/textarea.css'), 'utf8')).replace(/^@import\s+["'][^"']+["'];\s*$/gm, '');
-    await writeFile(path.join(outDir, 'textarea.css'), `${tokensCss}\n${formControlsCss}\n${textareaCss}`);
+    await prepareStyles({ root, outDir, component: 'textarea', styles: ['styles/tokens.css','styles/form-controls.css','components/textarea/textarea.css'] });
 
     const fields = `
   <form id="form">
