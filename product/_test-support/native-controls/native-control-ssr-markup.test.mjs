@@ -2,12 +2,12 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { assertNativeControlSsrMarkup } from './native-control-ssr-markup.mjs';
 
-const contract = { id: 'switch', semantics: { tag: 'INPUT', type: 'checkbox', role: 'switch' } };
-const valid = '<input id="control" type="checkbox" role="switch" data-vf-switch="">';
+const valid = '<input id="control" type="checkbox" role="switch" data-vf-switch="" name="enabled">';
+const contract = { id: 'switch', markup: valid, semantics: { tag: 'INPUT', type: 'checkbox', role: 'switch' } };
 
 test('SSR oracle accepts a native control with its semantics and actual styling hook on the same element', () => {
   assert.doesNotThrow(() => assertNativeControlSsrMarkup(valid, contract));
-  assert.doesNotThrow(() => assertNativeControlSsrMarkup("<main><input role='switch' id='control' title='a > b' data-vf-switch type='checkbox'></main>", contract));
+  assert.doesNotThrow(() => assertNativeControlSsrMarkup("<main><input role='switch' id='control' title='a > b' data-vf-switch type='checkbox' name='enabled'></main>", contract));
 });
 
 test('SSR oracle rejects semantics or styling hooks supplied by sibling elements instead of the control', () => {
@@ -32,6 +32,33 @@ test('SSR oracle rejects missing and duplicate controls rather than passing an u
 test('SSR oracle supports existing owner-declared hooks and optional semantic axes', () => {
   assert.doesNotThrow(() => assertNativeControlSsrMarkup(
     '<a id="control" data-vf-link href="#target">Link</a>',
-    { id: 'link', hook: 'data-vf-link', semantics: { tag: 'A' } },
+    { id: 'link', hook: 'data-vf-link', markup: '<a id="control" data-vf-link href="#target">Link</a>', semantics: { tag: 'A' } },
   ));
+});
+
+
+test('SSR oracle rejects dropped, misplaced or altered authored attributes and false checked state', () => {
+  for (const html of [
+    valid.replace(' name="enabled"', ''),
+    valid.replace(' name="enabled"', '') + '<input name="enabled">',
+    valid.replace('enabled', 'wrong'),
+    valid.replace('>', ' checked>'),
+  ]) {
+    assert.throws(() => assertNativeControlSsrMarkup(html, contract), /switch SSR control/);
+  }
+});
+
+test('SSR oracle checks authored select options and selected state rather than the select value attribute', () => {
+  const markup = '<select id="control" data-vf-native-select name="choice" required><option value="one">One</option><option value="two" selected>Two</option></select>';
+  const select = { id: 'native-select', markup, semantics: { tag: 'SELECT' }, select: true };
+  assert.doesNotThrow(() => assertNativeControlSsrMarkup(markup, select));
+  for (const html of [
+    markup.replace(' required', ''),
+    markup.replace(' selected', ''),
+    markup.replace(' selected', '').replace('value="one"', 'value="one" selected'),
+    markup.replace('value="two"', 'value="other"'),
+    markup.replace(' selected', '').replace('<select ', '<select value="two" '),
+  ]) {
+    assert.throws(() => assertNativeControlSsrMarkup(html, select), /native-select SSR control/);
+  }
 });
