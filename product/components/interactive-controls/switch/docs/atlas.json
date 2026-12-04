@@ -7,7 +7,11 @@
     {
       "id": "root",
       "label": "Switch presentation",
-      "description": "The visual presentation surrounds the native checkbox."
+      "description": "The visual presentation surrounds the native checkbox.",
+      "tokens": [
+        "--vf-switch-label-gap",
+        "--vf-control-height-md"
+      ]
     },
     {
       "id": "track",
@@ -15,7 +19,16 @@
       "description": "The visible track expresses the current state.",
       "target": {
         "selector": "[data-vf-switch-track]"
-      }
+      },
+      "tokens": [
+        "--vf-switch-track-width",
+        "--vf-switch-track-height",
+        "--vf-switch-track-padding",
+        "--vf-switch-track-radius",
+        "--vf-switch-checked-track-color",
+        "--vf-switch-unchecked-track-color",
+        "--vf-switch-track-border-color"
+      ]
     },
     {
       "id": "thumb",
@@ -23,7 +36,15 @@
       "description": "The thumb moves along the track.",
       "target": {
         "selector": "[data-vf-switch-thumb]"
-      }
+      },
+      "tokens": [
+        "--vf-switch-thumb-size",
+        "--vf-switch-thumb-radius",
+        "--vf-switch-thumb-color",
+        "--vf-switch-checked-thumb-color",
+        "--vf-switch-thumb-shadow",
+        "--vf-switch-thumb-border-color"
+      ]
     },
     {
       "id": "label",
@@ -32,7 +53,10 @@
       "target": {
         "selector": "[data-vf-switch-label-text]",
         "scope": "preview"
-      }
+      },
+      "tokens": [
+        "--vf-color-text"
+      ]
     }
   ],
   "relationships": [

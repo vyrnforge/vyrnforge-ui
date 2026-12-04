@@ -15,7 +15,11 @@
       "description": "Groups and arranges the tab controls.",
       "target": {
         "selector": "[data-vf-tabs-list]"
-      }
+      },
+      "tokens": [
+        "--vf-color-border",
+        "--vf-control-radius"
+      ]
     },
     {
       "id": "tab",
@@ -24,7 +28,18 @@
       "target": {
         "selector": "[data-vf-tabs-tab]",
         "repeat": true
-      }
+      },
+      "tokens": [
+        "--vf-control-height-md",
+        "--vf-control-font-size",
+        "--vf-control-font-family",
+        "--vf-control-font-weight",
+        "--vf-space-sm",
+        "--vf-space-md",
+        "--vf-color-accent-background",
+        "--vf-color-accent-subtle",
+        "--vf-color-focus-ring"
+      ]
     },
     {
       "id": "panel",
@@ -33,7 +48,11 @@
       "target": {
         "selector": "[data-vf-tabs-panel]",
         "repeat": true
-      }
+      },
+      "tokens": [
+        "--vf-motion-duration-enter",
+        "--vf-motion-easing-standard"
+      ]
     },
     {
       "id": "indicator",

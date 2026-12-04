@@ -1289,29 +1289,36 @@ test('shared Atlas resolves native input, Switch parts, repeated Tabs and native
       await compare('[data-vf-input]');
     }
     if(id==='switch') {
-      await atlas.getByRole('combobox',{name:'Atlas inspected part'}).selectOption('thumb:0');
+      await expect.poll(async()=>Number(await atlas.locator('[data-vf-docs-atlas-magnification]').getAttribute('data-vf-docs-atlas-magnification'))).toBeGreaterThan(1);
+      await atlas.locator('[data-vf-docs-atlas-part="thumb:0"]').click();
       await expect(atlas.locator('[data-vf-docs-atlas-measure="selected-part"]')).toHaveCount(1);
-      await expect(atlas.locator('.vf-docs-atlas-measure-label')).toHaveCount(0);
+      await expect(atlas.locator('[data-vf-docs-atlas-part-name]')).not.toBeEmpty();
       await compare('[data-vf-switch-thumb]');
       await preview.getByRole('switch').press('Space');
       await expect(preview.getByRole('switch')).not.toBeChecked();
-      await atlas.getByRole('combobox',{name:'Atlas inspected part'}).selectOption('track:0');
+      await atlas.getByRole('button',{name:'Pick part in canvas'}).click();
+      const track=await preview.locator('[data-vf-switch-track]').boundingBox();
+      const thumb=await preview.locator('[data-vf-switch-thumb]').boundingBox();
+      const x=thumb.x+thumb.width/2<track.x+track.width/2?track.x+track.width-4:track.x+4;
+      await page.mouse.click(x,track.y+track.height/2);
+      await expect(atlas.locator('[data-vf-docs-atlas-part="track:0"]')).toHaveAttribute('aria-pressed','true');
+      await expect(preview.getByRole('switch')).not.toBeChecked();
+      await expect(atlas.getByRole('button',{name:'Pick part in canvas'})).toHaveAttribute('aria-pressed','false');
       await compare('[data-vf-switch-track]');
     }
     if(id==='tabs') {
-      const select=atlas.getByRole('combobox',{name:'Atlas inspected part'});
-      await expect(select.locator('option[value^="tab:"]')).toHaveCount(3);
-      await select.selectOption('list:0');
+      await expect(atlas.locator('[data-vf-docs-atlas-part^="tab:"]')).toHaveCount(3);
+      await atlas.locator('[data-vf-docs-atlas-part="list:0"]').click();
       await expect(atlas.locator('[data-vf-docs-atlas-measure^="layout-gap-"]')).toHaveCount(2);
-      await select.selectOption('tab:1');
+      await atlas.locator('[data-vf-docs-atlas-part="tab:1"]').click();
       await expect(atlas.locator('[data-vf-docs-atlas-measure="selected-part"]')).toHaveCount(1);
-      await expect(atlas.locator('.vf-docs-atlas-measure-label')).toHaveCount(0);
+      await expect(atlas.locator('[data-vf-docs-atlas-part-name]')).not.toBeEmpty();
       await preview.getByRole('tab',{name:'Billing'}).click();
       await expect(preview.getByRole('tab',{name:'Billing'})).toHaveAttribute('aria-selected','true');
       await expect(atlas.locator('[data-vf-docs-atlas-state]')).toContainText('selected');
     }
     if(id==='combobox') {
-      await atlas.getByRole('combobox',{name:'Atlas inspected part'}).selectOption('popup:0');
+      await atlas.locator('[data-vf-docs-atlas-part="popup:0"]').click();
       await expect(atlas.locator('[data-vf-docs-atlas-size]')).toHaveText('Selected part not visible');
       await preview.getByRole('combobox',{name:'Country'}).click();
       await expect(page.getByRole('listbox',{name:'Country'})).toBeVisible();
@@ -1325,7 +1332,7 @@ test('shared Atlas resolves native input, Switch parts, repeated Tabs and native
     const response=await request.get('/next/react/components/'+id+'/atlas.json');
     expect(response.ok()).toBe(true);
     expect((await response.json()).atlas.profile).toBe('box');
-    await atlas.screenshot({path:testInfo.outputPath(id+'-shared-atlas.png'),animations:'disabled'});
+    await atlas.screenshot({path:testInfo.outputPath(id+'-shared-atlas-refined.png'),animations:'disabled'});
     await page.setViewportSize({width:375,height:900});
     await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
     await page.setViewportSize({width:1440,height:1000});
