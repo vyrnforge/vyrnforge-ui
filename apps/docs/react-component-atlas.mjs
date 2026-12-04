@@ -580,8 +580,8 @@ export function ComponentAtlas({ model, title, previewRegion, environment, compo
         h(Text,{variant:'body-sm',tone:'secondary'},(relation.target.startsWith('pattern:')?'Reusable pattern':'Implementation reference')+' · '+relation.ports.join(', '))))) : h(Text,{variant:'body-sm',tone:'secondary'},'No direct references to other VyrnForge components were resolved.'),
       model.relationships.some(relation=>relation.type==='composesWith'&&relation.target.startsWith('component:')&&!componentRelations.some(edge=>edge.target===relation.target))?h(Flow,{gap:'xs'},
         h(Text,{as:'h5',variant:'heading-xs'},'Optional composition'),
-        h(Flow,{as:'ul',gap:'xs'},...model.relationships.filter(relation=>relation.type==='composesWith'&&relation.target.startsWith('component:')&&!componentRelations.some(edge=>edge.target===relation.target)).map(relation=>h('li',{key:relation.target},
+        h(Flow,{as:'ul',gap:'sm'},...model.relationships.filter(relation=>relation.type==='composesWith'&&relation.target.startsWith('component:')&&!componentRelations.some(edge=>edge.target===relation.target)).map(relation=>h('li',{key:relation.target},h(Flow,{gap:'xs'},
           relatedLinks?.[relation.target]?h(Link,{href:relatedLinks[relation.target]},relation.label):h(Text,{as:'span'},relation.label),
-          h(Text,{variant:'body-sm',tone:'secondary'},relation.description))))):null),
+          h(Text,{variant:'body-sm',tone:'secondary'},relation.description)))))):null),
     h(Text,{variant:'body-sm',tone:'secondary'},'Magnification and measurement layers are documentation-only; component size props, tokens and generated usage remain unchanged. Token references are candidates.'));
 }
