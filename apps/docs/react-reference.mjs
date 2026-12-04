@@ -533,7 +533,7 @@ function buttonUsageGuide(button, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-component': 'button' },
       guideHeader(button.sharedContent, 'React · Components · Actions', button.standardReferences),
-      guidePart(playgroundSection, [h(ComponentPlayground, { adapter: buttonPlayground, title: 'Button', atlas: button.atlas,
+      guidePart(playgroundSection, [h(ComponentPlayground, { adapter: buttonPlayground, title: 'Button', atlas: button.atlas, componentRelations: button.componentRelations,
         relatedLinks: links.atlasRelations })]),
       guidePart(sections[0], [
         ...guideBlocks(button.frameworkContent, 'React setup'),
@@ -560,7 +560,8 @@ function buttonUsageGuide(button, links) {
         h(Flow, { as: 'ul', gap: 'sm', key: 'related', className: 'vf-docs-related-links' },
           h('li', null, h(Link, { href: links.api },
             'View Button public React API')),
-          ...(button.atlas ? [h('li', { key: 'atlas' }, h(Link, { href: '#react-button-atlas' }, 'Explore related components in the Atlas'))] : [
+          ...(button.atlas ? [h('li', { key: 'atlas' }, h(Link, { href: '#react-button-atlas' }, 'Explore component relationships in the Atlas')),
+            h('li', { key: 'group' }, h(Link, { href: links.buttonGroup.guide }, 'Button Group'))] : [
             h('li', { key: 'layout' }, h(Link, { href: links.layout }, 'Layout')),
             h('li', { key: 'toggle' }, h(Link, { href: links.toggle.guide }, 'ToggleButton')),
             h('li', { key: 'group' }, h(Link, { href: links.buttonGroup.guide }, 'Button Group')),
@@ -671,7 +672,7 @@ function selectionGuide(unit, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-selection': unit.id },
       guideHeader(unit.sharedContent, unit.guideOnly ? 'React · Patterns · Forms' : 'React · Components · Forms', unit.standardReferences),
-      ...(adapter ? [guidePart(playgroundSection, [h(ComponentPlayground, { adapter, title: unit.title, atlas: unit.atlas, relatedLinks: links.atlasRelations })])] : []),
+      ...(adapter ? [guidePart(playgroundSection, [h(ComponentPlayground, { adapter, title: unit.title, atlas: unit.atlas, componentRelations: unit.componentRelations, relatedLinks: links.atlasRelations })])] : []),
       ...(unit.frameworkContent ? [guidePart(sections[0], guideBlocks(unit.frameworkContent, 'React setup'))] : []),
       ...topics.map(section => guidePart(section, [
         ...renderBlocks(section.blocks),
@@ -996,11 +997,11 @@ function feedbackUsage(unit, links, adapter) {
     guideToc(sections),
     h('article', { className: 'vf-docs-article', ['data-vf-docs-react-' + unit.id]: '' },
       guideHeader(unit.sharedContent, ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'].includes(unit.id) ? 'React · Components · Forms' : ['side-nav', 'pagination', 'app-shell', 'tabs', 'menu', 'menubar', 'context-menu'].includes(unit.id) ? 'React · Navigation' : 'React · Feedback', unit.standardReferences),
-      adapter?.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(ComponentPlayground, { adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title, atlas: unit.atlas, relatedLinks: links.atlasRelations })]) : null,
+      adapter?.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(ComponentPlayground, { adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title, atlas: unit.atlas, componentRelations: unit.componentRelations, relatedLinks: links.atlasRelations })]) : null,
       guidePart(sections.find(section => section.id === prefix + '-setup'),
         unit.frameworkContent ? [...renderBlocks(unit.frameworkContent.intro), ...guideBlocks(unit.frameworkContent, 'React setup')] :
           guideBlocks(unit.sharedContent, 'React composition')),
-      adapter && !adapter.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(ComponentPlayground, { adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title, atlas: unit.atlas, relatedLinks: links.atlasRelations })]) : null,
+      adapter && !adapter.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(ComponentPlayground, { adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title, atlas: unit.atlas, componentRelations: unit.componentRelations, relatedLinks: links.atlasRelations })]) : null,
       guidePart(sections.find(section => section.id === prefix + '-examples'), unit.examples.map(example => compactExample(example, links, unit.id))),
       hasReactTokens ? guidePart(sections.find(section => section.id === prefix + '-tokens'), guideBlocks(unit.frameworkContent, 'React tokens')) : null,
       unit.id === 'combobox' ? guidePart(sections.find(section => section.id === prefix + '-configuration'),
