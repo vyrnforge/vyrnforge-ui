@@ -7,14 +7,19 @@ async function load(page) {
   if (port !== 'web') await page.waitForFunction(() => document.body.dataset.listboxReady === 'true');
 }
 
-test('listbox exposes authored naming and selection semantics', async ({ page }) => {
-  await load(page);
+async function assertListboxSemantics(page) {
   await expect(page.getByRole('listbox', { name: 'Choose an item' })).toBeVisible();
   await expect(page.locator(`#${port}-one`)).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator(`#${port}-disabled`)).toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByRole('listbox', { name: 'Choose several' })).toHaveAttribute('aria-multiselectable', 'true');
   // The empty-state semantic contract remains under review; scan populated listboxes without disabling rules.
   await expectNoAxeViolations(page, { include: [`#${port}-list`, `#${port}-multi`] });
+}
+
+test('Web listbox exposes authored naming and selection semantics', async ({ page }) => {
+  test.skip(port !== 'web', 'Runtime semantics are checked before keyboard interaction.');
+  await load(page);
+  await assertListboxSemantics(page);
 });
 
 test.describe('enhanced listbox interaction', () => {
@@ -23,13 +28,14 @@ test.describe('enhanced listbox interaction', () => {
     'Native Web owns semantic/style baseline; framework ports own enhanced composite focus and selection behavior.',
   );
 
-  test('has one Tab stop and moves focus without implicitly changing selection', async ({ page }) => {
+  test('single and multi-select listboxes preserve focus and selection independently', async ({ page }) => {
     const errors = [];
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text());
     });
     page.on('pageerror', (error) => errors.push(error.message));
     await load(page);
+    await assertListboxSemantics(page);
 
     const before = page.locator('#before');
     const listbox = page.getByRole('listbox', { name: 'Choose an item' });
@@ -67,23 +73,16 @@ test.describe('enhanced listbox interaction', () => {
 
     await page.keyboard.press('Tab');
     await expect(multiOne).toBeFocused();
-    expect(errors.filter((error) => /hydration|mismatch|uncaught|error/i.test(error))).toEqual([]);
-  });
-
-  test('multi-select keeps selection independent from focus and toggles with Space', async ({ page }) => {
-    await load(page);
-    const one = page.locator(`#${port}-multi-one`);
-    const three = page.locator(`#${port}-multi-three`);
-
-    await one.focus();
-    await expect(one).toHaveAttribute('aria-selected', 'true');
+    const multiThree = page.locator(`#${port}-multi-three`);
+    await expect(multiOne).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('ArrowDown');
-    await expect(three).toBeFocused();
-    await expect(one).toHaveAttribute('aria-selected', 'true');
-    await expect(three).toHaveAttribute('aria-selected', 'false');
+    await expect(multiThree).toBeFocused();
+    await expect(multiOne).toHaveAttribute('aria-selected', 'true');
+    await expect(multiThree).toHaveAttribute('aria-selected', 'false');
     await page.keyboard.press('Space');
-    await expect(one).toHaveAttribute('aria-selected', 'true');
-    await expect(three).toHaveAttribute('aria-selected', 'true');
+    await expect(multiOne).toHaveAttribute('aria-selected', 'true');
+    await expect(multiThree).toHaveAttribute('aria-selected', 'true');
+    expect(errors.filter((error) => /hydration|mismatch|uncaught|error/i.test(error))).toEqual([]);
   });
 });
 
