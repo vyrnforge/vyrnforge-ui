@@ -233,7 +233,7 @@ test('canonical SearchField clear states work without documentation CSS', async 
 });
 
 test('search uses semantic boundaries and focus', async ({ page }, testInfo) => {
-  test.skip(!['web', 'react'].includes(port), 'Native and React public styles are explicitly loaded in these fixtures.');
+  test.skip(!['web', 'react'].includes(port), 'Native and React public styles are loaded in these fixtures.');
   await page.goto(`/components/search-field/${port}.html`);
   const input = page.locator('#search');
   const clear = page.locator('#clear');

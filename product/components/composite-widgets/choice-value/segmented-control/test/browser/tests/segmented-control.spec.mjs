@@ -69,11 +69,8 @@ test('SegmentedControl uses native radios, one Tab entry, disabled skip, indepen
   await expect(empty.getByRole('radio', { name: 'List' })).toBeFocused();
   await page.keyboard.press('Space');
   await expect(empty.getByRole('radio', { name: 'List' })).toBeChecked();
-  await expectAxe(page);
-});
-async function expectAxe(page) {
   await expectNoAxeViolations(page);
-}
+});
 test('controlled rejection restores committed native checked value', async ({ page }) => {
   test.skip(port === 'web' || port === 'elements', 'Native authored groups do not own controlled state.');
   await load(page);

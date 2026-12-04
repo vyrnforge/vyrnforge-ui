@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../tooling/testing/accessibility.mjs';
+import { assertDisabledInvalidPaint, assertEditorKeyboardFocus } from '../../../../../../_test-support/browser-css/editor-state-evidence.mjs';
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 
@@ -69,8 +70,7 @@ test('Textarea preserves native multiline form semantics and shared styling acro
   const invalidBorder = await appInvalid.evaluate((textarea) => getComputedStyle(textarea).borderColor);
   expect(invalidBorder).not.toBe(normalBorder);
 
-  await editable.focus();
-  expect(await editable.evaluate((textarea) => getComputedStyle(textarea).outlineStyle)).not.toBe('none');
+  await assertEditorKeyboardFocus(page, editable);
 
   await page.locator('html').evaluate((html) => html.setAttribute('data-vf-theme', 'dark'));
   await expect
@@ -83,20 +83,9 @@ test('Textarea preserves native multiline form semantics and shared styling acro
 
 
 test('Textarea keeps disabled presentation authoritative when application invalid state remains', async ({ page }) => {
-  // Compare settled disabled paint, not an intermediate theme/media transition.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`/components/textarea/${port}.html`);
-  const disabled = page.locator('#disabled');
-  for (const forcedColors of ['none', 'active']) {
-    await page.emulateMedia({ forcedColors, reducedMotion: 'reduce' });
-    await expect.poll(() => page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(forcedColors === 'active');
-    const before = await disabled.evaluate((node) => getComputedStyle(node).borderColor);
-    await disabled.evaluate((node) => node.setAttribute('aria-invalid', 'true'));
-    await expect(disabled).toBeDisabled();
-    await expect(disabled).toHaveAttribute('aria-invalid', 'true');
-    await expect.poll(() => disabled.evaluate((node) => getComputedStyle(node).borderColor)).toBe(before);
-    await disabled.evaluate((node) => node.removeAttribute('aria-invalid'));
-  }
+  await assertDisabledInvalidPaint(page, page.locator('#editable'), page.locator('#disabled'));
 });
 
 test('Textarea retains native rows and cols without overflowing a narrow RTL container', async ({ page }, testInfo) => {

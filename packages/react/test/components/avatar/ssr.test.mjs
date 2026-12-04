@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { assertSsrAttributes, requireSsrElement } from '../../../../../product/_test-support/ssr/assert-elements.mjs';
 import { readSsrOpeningTags } from '../../../../../product/_test-support/ssr/markup.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -10,10 +11,11 @@ test('Avatar initials SSR uses native accessible image-like host with determinis
   const html = renderToStaticMarkup(createElement(Avatar, {
     id: 'ada', name: 'Ada Lovelace', className: 'person', size: 'sm',
   }));
-  assert.match(html, /<span[^>]*role="img"[^>]*aria-label="Ada Lovelace"/);
-  assert.match(html, /data-vf-avatar=""/);
-  assert.match(html, /data-vf-avatar-size="sm"/);
-  assert.match(html, /data-vf-avatar-initials=""/);
+  const elements = readSsrOpeningTags(html);
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'SPAN', attributes: { 'data-vf-avatar': true } }, 'Avatar'), {
+    id: 'ada', class: 'person', role: 'img', 'aria-label': 'Ada Lovelace', 'data-vf-avatar-size': 'sm', tabindex: null,
+  }, 'Avatar');
+  requireSsrElement(elements, { attributes: { 'data-vf-avatar-initials': true } }, 'Initials');
   assert.match(html, />AL<\/span>/);
   assert.doesNotMatch(html, /<img|tabindex=|src=/);
   assert.match(html, /id="ada"/);
@@ -24,9 +26,11 @@ test('Avatar SSR includes native decorative image and retains a visible initials
     name: 'Alex Chen', src: '/alex.webp', initials: 'AC', size: 'lg',
     loading: 'lazy', decoding: 'async', srcSet: '/alex-2x.webp 2x', sizes: '48px',
   }));
-  assert.match(html, /role="img"/);
-  assert.match(html, /aria-label="Alex Chen"/);
-  assert.match(html, /data-vf-avatar-initials=""/);
+  const elements = readSsrOpeningTags(html);
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'SPAN', attributes: { 'data-vf-avatar': true } }, 'Avatar image host'), {
+    role: 'img', 'aria-label': 'Alex Chen', 'data-vf-avatar-size': 'lg',
+  }, 'Avatar image host');
+  requireSsrElement(elements, { attributes: { 'data-vf-avatar-initials': true } }, 'Image fallback');
   assert.match(html, />AC<\/span>/);
   const images = readSsrOpeningTags(html).filter(({ tag }) => tag === 'IMG');
   assert.equal(images.length, 1);
@@ -44,7 +48,9 @@ test('Avatar accessible identity does not double-announce image and initials', (
   const html = renderToStaticMarkup(createElement(RootAvatar, {
     name: 'Maria García', initials: 'MG', decorative: true,
   }));
-  assert.match(html, /aria-hidden="true"/);
+  assertSsrAttributes(requireSsrElement(readSsrOpeningTags(html), { tag: 'SPAN', attributes: { 'data-vf-avatar': true } }, 'Decorative Avatar'), {
+    'aria-hidden': 'true', role: null, 'aria-label': null,
+  }, 'Decorative Avatar');
   assert.doesNotMatch(html, /role="img"|aria-label=/);
   assert.match(html, />MG<\/span>/);
 });
@@ -62,10 +68,11 @@ test('Avatar icon appearance uses one named host and decorative icon content', a
     name: 'Anonymous member', appearance: 'icon', shape: 'square',
     icon: createElement('svg', { viewBox: '0 0 24 24' }, createElement('circle', { cx: 12, cy: 12, r: 8 })),
   }));
-  assert.match(html, /data-vf-avatar-appearance="icon"/);
-  assert.match(html, /data-vf-avatar-shape="square"/);
-  assert.match(html, /data-vf-avatar-icon=""/);
-  assert.match(html, /aria-label="Anonymous member"/);
+  const elements = readSsrOpeningTags(html);
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'SPAN', attributes: { 'data-vf-avatar': true } }, 'Icon Avatar'), {
+    'data-vf-avatar-appearance': 'icon', 'data-vf-avatar-shape': 'square', role: 'img', 'aria-label': 'Anonymous member',
+  }, 'Icon Avatar');
+  requireSsrElement(elements, { attributes: { 'data-vf-avatar-icon': true } }, 'Avatar icon');
   assert.doesNotMatch(html, /data-vf-avatar-image|data-vf-avatar-initials/);
 });
 
@@ -94,10 +101,9 @@ test('AvatarGroup SSR has a labeled native list, size inheritance and localized 
     createElement(Avatar, { key: 'alex', name: 'Alex Chen', size: 'sm' }),
     createElement(Avatar, { key: 'maria', name: 'Maria García' }),
   ]));
-  assert.match(html, /^<ul\b/);
-  assert.match(html, /role="list"/);
-  assert.match(html, /aria-label="Review team"/);
-  assert.match(html, /data-vf-avatar-group-spacing="md"/);
+  assertSsrAttributes(requireSsrElement(readSsrOpeningTags(html), { tag: 'UL', attributes: { id: 'reviewers' } }, 'AvatarGroup'), {
+    role: 'list', 'aria-label': 'Review team', 'data-vf-avatar-group-spacing': 'md',
+  }, 'AvatarGroup');
   assert.equal((html.match(/<li\b/g) ?? []).length, 3);
   const avatars = readSsrOpeningTags(html).filter(({ attributes }) => attributes.has('data-vf-avatar') && attributes.has('aria-label'));
   const ada = avatars.find(({ attributes }) => attributes.get('aria-label') === 'Ada Lovelace');
