@@ -2190,6 +2190,11 @@
     padding-block-start: 56px;
     padding-block-end: calc(58px + var(--vf-docs-atlas-surface-room,0px));
   }
+  /* Overview lanes already reserve annotation space; do not reserve the
+     full single-part inspector's internal vertical margins a second time. */
+  .vf-docs-atlas-canvas[data-vf-docs-atlas-overview]:not([data-vf-docs-atlas-native]):not([data-vf-docs-atlas-expanded]) .vf-docs-studio-viewport {
+    min-block-size: max(9rem, calc(var(--vf-docs-atlas-reserved-height, 48px) + 3rem));
+  }
   .vf-docs-atlas-overview-overlay { position:absolute; inset:0; inline-size:100%; block-size:100%; pointer-events:none; overflow:hidden; color:var(--vf-docs-atlas-canvas-fg,var(--vf-color-text)); }
   .vf-docs-atlas-overview-shape { fill:none; stroke:var(--vf-color-info-foreground); stroke-width:1.2; stroke-dasharray:4 3; }
   .vf-docs-atlas-overview-shape[data-kind="content"] { fill:var(--vf-color-info-background); fill-opacity:.15; stroke-dasharray:3 3; }
