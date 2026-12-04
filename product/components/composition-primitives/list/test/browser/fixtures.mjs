@@ -1,5 +1,6 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { prepareStyles } from '../../../../../../tooling/testing/browser-fixtures.mjs';
 
 export const browserFixture = {
   component: 'list',
@@ -8,19 +9,12 @@ export const browserFixture = {
     const base = process.cwd();
     const out = path.join(base, 'dist/browser-fixtures/components/list');
     await mkdir(out, { recursive: true });
+    await prepareStyles({ root: base, outDir: out, component: 'list', styles: ['styles/tokens.css', 'styles/foundation.css', 'components/list/list.css'] });
     const css = [];
-    for (const file of [
-      'packages/web/dist/styles/tokens.css',
-      'packages/web/dist/styles/foundation.css',
-      'packages/web/dist/components/list/list.css',
-    ]) {
-      css.push((await readFile(path.join(base, file), 'utf8'))
-        .replace(/^@import\s+["'][^"']+["'];\s*$/gm, ''));
-    }
     css.push('body {padding:1rem;font-family:sans-serif; margin:0;}');
     css.push('.list-specimen{max-inline-size:24rem;}');
     css.push('.list-test-scroller{max-block-size:8rem;overflow-y:auto;max-inline-size:24rem;}');
-    await writeFile(path.join(out, 'list.css'), css.join('\n'));
+    await appendFile(path.join(out, 'list.css'), '\n' + css.join('\n'));
 
     const row = (name, suffix) =>
       '<li data-vf-list-item><div data-vf-list-item-layout>' +
