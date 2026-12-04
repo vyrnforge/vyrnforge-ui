@@ -103,6 +103,13 @@ function buttonProps(config) {
   return { type: 'button', variant: config.variant, size: config.size, disabled: config.disabled, loading: config.loading,
     ...(config.artwork === 'icon only' ? { iconOnly: true, 'aria-label': label(config, 'Save changes') } : {}) };
 }
+// Documentation-only layout reservation. The transformed inner wrapper
+// magnifies the single live component without changing its own CSS or props.
+function measurementSpecimen(action) {
+  return h('div',{'data-vf-docs-measurement-reservation':''},
+    h('div',{'data-vf-docs-measurement-magnifier':''},action));
+}
+
 function ButtonPreview({ config, report }) {
   const [count, setCount] = useState(0);
   const activate = () => { setCount(n => n + 1); report?.('onClick', { presentation: config.presentation }); };
@@ -115,18 +122,23 @@ function ButtonPreview({ config, report }) {
       config.trailing && config.extended ? name : null, h(Icon, { icon: bookmarkIcon }),
       !config.trailing && config.extended ? name : null);
     return h(Flow, { gap: 'sm', align: 'center', style: { inlineSize: '100%', minInlineSize: 0 } },
-      config.placement === 'inline' ? action : h('div', { style: { position: 'relative', minBlockSize: '12rem', inlineSize: '100%', border: '1px solid currentColor' } },
-        h(Float, { placement: config.placement, blockOffset: config.offset, inlineOffset: config.offset }, action)),
+      config.placement === 'inline' ? measurementSpecimen(action) : h('div', { style: { position: 'relative', minBlockSize: '12rem', inlineSize: '100%', border: '1px solid currentColor' } },
+        h(Float, { placement: config.placement, blockOffset: config.offset, inlineOffset: config.offset }, measurementSpecimen(action))),
       h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, count ? 'Activations: ' + count : ''));
   }
   return h(Flow, { align: 'center', gap: 'sm', className: 'vf-docs-button-specimen' },
-    h(Button, { ...buttonProps(config), onClick: activate },
+    measurementSpecimen(h(Button, { ...buttonProps(config), onClick: activate },
       config.artwork !== 'none' ? h(Icon, { icon: bookmarkIcon }) : null,
-      config.artwork !== 'icon only' ? label(config, 'Save changes') : null),
+      config.artwork !== 'icon only' ? label(config, 'Save changes') : null)),
     h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, count ? 'Activations: ' + count : ''));
 }
+const buttonIconPreset = { label: 'With icon', values: { artwork: 'icon', size: 'lg' } };
 export const buttonPlayground = {
   studio: true,
+  measurementPreset: buttonIconPreset,
+  measurementZoom: '2',
+  measurementControls: config => [config.presentation==='fab'?'fabVariant':'variant','size'],
+  measurementToggles: config => config.presentation==='fab'?[]:[{key:'artwork',on:'icon',off:'none',label:'Icon',accessibleLabel:'Measurement inline icon'}],
   sections: [
     { label: 'Appearance', keys: ['presentation','variant','fabVariant','size','shape','tone','extended'] },
     { label: 'Content', keys: ['label','artwork','trailing'] },
@@ -146,7 +158,7 @@ export const buttonPlayground = {
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
     bool('disabled', 'Disabled'), bool('loading', 'Loading'),
     { ...choice('artwork', 'Artwork', 'none', ['none', 'icon', 'icon only']), hideWhenUnavailable: true, available: c => c.presentation === 'button' }],
-  presets: [{ label: 'With icon', values: { artwork: 'icon', size: 'lg' } }, { label: 'Icon only', values: { artwork: 'icon only', label: 'Bookmark' } }, { label: 'Busy and disabled', values: { loading: true, disabled: true } }, { label: 'Floating action', values: { presentation: 'fab', placement: 'bottom-end', label: 'Save bookmark' } }, { label: 'Extended FAB', values: { presentation: 'fab', extended: true, label: 'Create project' } }],
+  presets: [buttonIconPreset, { label: 'Icon only', values: { artwork: 'icon only', label: 'Bookmark' } }, { label: 'Busy and disabled', values: { loading: true, disabled: true } }, { label: 'Floating action', values: { presentation: 'fab', placement: 'bottom-end', label: 'Save bookmark' } }, { label: 'Extended FAB', values: { presentation: 'fab', extended: true, label: 'Create project' } }],
   Preview: ButtonPreview,
   source(config) {
     if (config.presentation === 'fab') {
@@ -800,7 +812,7 @@ function nativeFieldAdapter(multiline) {
       const control = h(Component, { ...fieldProps(config), id, key: JSON.stringify([config.type, config.initial]), onChange: event => report?.('onChange', { length: event.currentTarget.value.length }) });
       return h(Flow, { gap: 'xs', style: { maxInlineSize: '100%', inlineSize: config.fullWidth ? '100%' : undefined } },
         h('label', { htmlFor: id }, h(Text, { variant: 'label-md' }, label(config, name))),
-        control);
+        !multiline && !config.fullWidth ? measurementSpecimen(control) : control);
     },
     source(config) {
       const control = markup(name, ['id="field"', attribute('placeholder', config.placeholder, ''), attribute('defaultValue', config.initial, ''),
@@ -814,7 +826,7 @@ function nativeFieldAdapter(multiline) {
     },
   };
 }
-export const inputPlayground = nativeFieldAdapter(false);
+export const inputPlayground = { ...nativeFieldAdapter(false), measurementZoom:'2', measurementControls: () => ['variant','fieldSize'] };
 export const textareaPlayground = nativeFieldAdapter(true);
 function textFieldProps(config) {
   return {
@@ -1269,6 +1281,7 @@ function AutocompletePreview({ config, report }) {
 }
 export const autocompletePlayground = {
   studio: true,
+  measurementControls: () => ['variant','fieldSize'],
   sections: [
     { label: 'Appearance', keys: ['fieldSize','variant','fullWidth','labelPlacement','leadingIcon'] },
     { label: 'Field', keys: ['label','placeholder','initial','description','error','required','disabled','readOnly'] },
@@ -1394,7 +1407,7 @@ function SwitchPreview({ config, update }) {
     ...(artwork && config.artworkPlacement === 'track' ? { trackArtwork: artwork } : {}),
     ...(config.artwork === 'state labels' ? { trackLabels: { checked: config.checkedLabel, unchecked: config.uncheckedLabel } } : {}),
   });
-  return config.customGeometry ? h(ThemeScope, { tokens: { switch: switchGeometry(config) } }, control) : control;
+  return measurementSpecimen(config.customGeometry ? h(ThemeScope, { tokens: { switch: switchGeometry(config) } }, control) : control);
 }
 const switchLength = (key, title, value, min, max) => ({
   kind: 'number', key, label: title, default: value, min, max, step: 1,
@@ -1402,6 +1415,8 @@ const switchLength = (key, title, value, min, max) => ({
 });
 export const switchPlayground = {
   studio: true,
+  measurementZoom: 'fit',
+  measurementControls: () => ['variant','size'],
   sections: [{"label":"Appearance","keys":["size","shape","variant","color"]},{"label":"Content","keys":["label","visibleLabel","labelPlacement","artwork","artworkPlacement","checkedLabel","uncheckedLabel"]},{"label":"State","keys":["checked","disabled","readOnly","loading","required"]},{"label":"Theme","keys":["customGeometry","trackWidth","trackHeight","thumbSize","trackRadius","thumbRadius"]}],
   fields: [text('label', 'Label', 'Notifications'),
     { ...bool('visibleLabel', 'Visible label'), default: true },
@@ -1577,6 +1592,7 @@ function TabsPreview({ config, update, report }) {
 }
 export const tabsPlayground = {
   studio: true,
+  measurementControls: () => ['orientation','appearance','size'],
   sections: [{ label: 'Presentation', keys: ['orientation', 'appearance', 'size', 'overflow', 'side', 'artwork', 'longLabels'] },
     { label: 'Behavior', keys: ['activation', 'direction'] }, { label: 'Selection', keys: ['selected', 'disabledBilling', 'controlled'] }],
   presets: [{ label: 'Manual activation', values: { activation: 'manual' } }, { label: 'Vertical tabs', values: { orientation: 'vertical', side: true } },

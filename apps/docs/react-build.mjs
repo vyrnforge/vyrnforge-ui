@@ -483,6 +483,7 @@ function linksFor(route) {
   const native = channel + '/native-web/';
   return {
     channel,
+    measurements: reactModel.componentCatalog.find(unit => unit.showcaseRoute === route)?.measurements ?? null,
     componentRelations: reactModel.componentCatalog.find(unit => unit.showcaseRoute === route)?.componentRelations ?? null,
     componentRelationLinks: Object.fromEntries(reactModel.publicCatalog.flatMap(unit => {
       const target = unit.showcaseAvailable && renderedRoutes.has(unit.showcaseRoute) ? unit.showcaseRoute :
