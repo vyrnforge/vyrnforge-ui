@@ -232,7 +232,7 @@ test('canonical SearchField clear states work without documentation CSS', async 
   await expect(page.locator('link[href*="docs.css"]')).toHaveCount(0);
 });
 
-test('search boundaries share the semantic editor role and keyboard focus in light and dark', async ({ page }, testInfo) => {
+test('search uses semantic boundaries and focus', async ({ page }, testInfo) => {
   test.skip(!['web', 'react'].includes(port), 'Native and React public styles are explicitly loaded in these fixtures.');
   await page.goto(`/components/search-field/${port}.html`);
   const input = page.locator('#search');
@@ -256,7 +256,8 @@ test('search boundaries share the semantic editor role and keyboard focus in lig
       });
     }
   }
-  await page.locator('html').evaluate((node) => node.style.setProperty('--vf-editor-border-color', 'rgb(30, 100, 200)'));
+  const html = page.locator('html');
+  await html.evaluate((node) => node.style.setProperty('--vf-editor-border-color', 'rgb(30, 100, 200)'));
   await expect(input).toHaveCSS('border-top-color', 'rgb(30, 100, 200)');
   await expect(clear).toHaveCSS('border-top-color', 'rgb(30, 100, 200)');
 });
