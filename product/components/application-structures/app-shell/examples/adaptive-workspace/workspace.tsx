@@ -445,7 +445,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                 <ul role="list" data-workspace-inbox-list="" aria-label="Workspace updates">
                   {inboxItems.map(message => <li key={message.id} data-workspace-inbox-row="" data-workspace-unread={!readMessages.has(message.id) ? '' : undefined}>
                     <div data-workspace-inbox-copy="">
-                      <Flow direction="inline" align="center" gap="xs" wrap="wrap"><Text as="strong" variant="title-sm">{message.title}</Text><StatusIndicator severity={!readMessages.has(message.id) ? 'info' : undefined}>{readMessages.has(message.id) ? 'Read' : 'Unread'}</StatusIndicator></Flow>
+                      <Flow direction="inline" align="center" gap="xs" wrap="wrap"><Text as="strong" variant="title-sm">{message.title}</Text><StatusIndicator severity={!readMessages.has(message.id) ? 'informational' : undefined}>{readMessages.has(message.id) ? 'Read' : 'Unread'}</StatusIndicator></Flow>
                       <Text as="span" variant="caption" tone="secondary">{message.category}</Text>
                       <Text as="p" variant="body-sm">{message.description}</Text>
                     </div>
