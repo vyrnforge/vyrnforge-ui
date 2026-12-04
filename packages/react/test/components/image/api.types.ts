@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import { createElement, createRef } from 'react';
 import { Image, type ImageProps } from '@vyrnforge/react/image';
 
 const native: ImageProps = {
@@ -18,7 +18,9 @@ const native: ImageProps = {
   'aria-describedby': 'image-description',
 };
 const decorative: ImageProps = { src: '/assets/background.webp', alt: '', className: 'image' };
-const imageRef: Ref<HTMLImageElement> | undefined = undefined;
+const imageRef = createElement(Image, { ...native, ref: createRef<HTMLImageElement>() });
+// @ts-expect-error Image ref belongs to img, not a button.
+void createElement(Image, { ...native, ref: createRef<HTMLButtonElement>() });
 // @ts-expect-error img is a void element and cannot accept children
 const withChildren: ImageProps = { src: '/assets/photo.webp', children: 'not valid' };
 // @ts-expect-error native image loading accepts only supported values

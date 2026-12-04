@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import { createRef } from 'react';
 import type { AutoGridProps, FlowProps, LayoutElement, LayoutGap, FlowAlign, FlowDirection, FlowJustify, FlowWrap } from '@vyrnforge/react/layout';
 import { AutoGrid, Flow } from '@vyrnforge/react/layout';
 
@@ -14,7 +14,12 @@ const form: FlowProps<'form'> = { as: 'form', onSubmit: (event) => event.prevent
 const label: FlowProps<'label'> = { as: 'label', htmlFor: 'email' };
 const list: AutoGridProps<'ul'> = { as: 'ul', gap: 'lg', minItemSize: '12rem', role: 'list' };
 const main: AutoGridProps<'main'> = { as: 'main', id: 'dashboard', style: { marginInline: 'auto' } };
-const navRef: Ref<HTMLElement> | undefined = undefined;
+const navRef = Flow<'nav'>({ ...nav, ref: createRef<HTMLElement>() });
+const listRef = AutoGrid<'ul'>({ ...list, ref: createRef<HTMLUListElement>() });
+// @ts-expect-error explicit form host requires its native ref.
+void Flow<'form'>({ ...form, ref: createRef<HTMLButtonElement>() });
+// @ts-expect-error explicit ul host requires its native ref.
+void AutoGrid<'ul'>({ ...list, ref: createRef<HTMLButtonElement>() });
 const renderFlow = Flow;
 const renderGrid = AutoGrid;
 
@@ -33,5 +38,5 @@ const inputType: FlowProps<'nav'> = { as: 'nav', type: 'email' };
 // @ts-expect-error no generic surface variants
 const unsupportedLayout: FlowProps = { columns: 3 };
 
-void [element, nav, form, label, list, main, navRef, renderFlow, renderGrid,
+void [element, nav, form, label, list, main, navRef, listRef, renderFlow, renderGrid,
   unsupportedHost, invalidTag, badGap, badWrap, badSize, inputType, unsupportedLayout];
