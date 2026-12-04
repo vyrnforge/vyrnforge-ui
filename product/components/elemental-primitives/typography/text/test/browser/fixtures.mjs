@@ -1,11 +1,6 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-
-const stripFoundationImports = (css) => css
-  .replace('@import "../../styles/tokens.css";\n', '')
-  .replace('@import "../../styles/internal/typography-roles.css";\n', '')
-  .replace('@import "./tokens.css";\n', '')
-  .replace('@import "./internal/typography-roles.css";\n', '');
+import { prepareStyles } from '../../../../../../../tooling/testing/browser-fixtures.mjs';
 
 export const browserFixture = {
   component: 'text',
@@ -14,24 +9,20 @@ export const browserFixture = {
     const outDir = path.join(root, 'dist/browser-fixtures/components/text');
     await mkdir(outDir, { recursive: true });
 
-    const tokensCss = await readFile(path.join(root, 'packages/web/dist/styles/tokens.css'), 'utf8');
-    const textCss = stripFoundationImports(await readFile(path.join(root, 'packages/web/dist/components/text/text.css'), 'utf8'));
-    const typographyRolesCss = stripFoundationImports(await readFile(path.join(root, 'packages/web/dist/styles/internal/typography-roles.css'), 'utf8'));
-    const nativeElementsCss = stripFoundationImports(await readFile(path.join(root, 'packages/web/dist/styles/native-elements.css'), 'utf8'));
-    const compositionComponents = port === 'web'
-      ? ['button', 'link', 'code', 'kbd']
-      : port === 'react'
-        ? ['button', 'link', 'code', 'kbd']
-        : [];
-    const compositionCss = await Promise.all(compositionComponents.map(async (component) =>
-      stripFoundationImports(await readFile(path.join(root, `packages/web/dist/components/${component}/${component}.css`), 'utf8'))
-    ));
-    const customCss = '[data-vf-text][data-vf-text-variant="poster"] { font-size: 2.625rem; font-weight: 700; }';
-
-    // Component CSS intentionally appears before Text CSS here. The canonical
-    // layer order must keep component presentation above the typography foundation
-    // regardless of stylesheet import order.
-    await writeFile(path.join(outDir, 'text.css'), `${tokensCss}\n${typographyRolesCss}\n${nativeElementsCss}\n${compositionCss.join('\n')}\n${textCss}\n${customCss}`);
+    const compositionComponents = ['web', 'react'].includes(port) ? ['button', 'link', 'code', 'kbd'] : [];
+    // Component CSS intentionally precedes Text CSS. Resolve the real projected
+    // imports while preserving the layer-order and custom consumer role witness.
+    await prepareStyles({
+      root, outDir, component: 'text',
+      styles: [
+        'styles/tokens.css',
+        'styles/internal/typography-roles.css',
+        'styles/native-elements.css',
+        ...compositionComponents.map((component) => 'components/' + component + '/' + component + '.css'),
+        'components/text/text.css',
+      ],
+    });
+    await appendFile(path.join(outDir, 'text.css'), '\n[data-vf-text][data-vf-text-variant="poster"] { font-size: 2.625rem; font-weight: 700; }\n');
 
     const page = (body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="./text.css"><title>Text fixture</title></head><body><main><h1>Text fixture</h1>${body}</main></body></html>`;
 

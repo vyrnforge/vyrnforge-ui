@@ -1,5 +1,6 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { prepareStyles } from '../../../../../../tooling/testing/browser-fixtures.mjs';
 
 export const browserFixture = {
   component: 'divider',
@@ -8,9 +9,7 @@ export const browserFixture = {
     const root = process.cwd();
     const output = path.join(root, 'dist/browser-fixtures/components/divider');
     await mkdir(output, { recursive: true });
-    const tokens = await readFile(path.join(root, 'packages/web/dist/styles/tokens.css'), 'utf8');
-    const divider = (await readFile(path.join(root, 'packages/web/dist/components/divider/divider.css'), 'utf8'))
-      .replace(/^@import\s+["'][^"']+["'];\s*$/gm, '');
+    await prepareStyles({ root, outDir: output, component: 'divider' });
     const fixtureCss = [
       'body { padding: 24px; font-family: sans-serif; background: var(--vf-color-surface); color: var(--vf-color-text); }',
       '#horizontal-container { inline-size: min(100%,16rem); }',
@@ -19,7 +18,7 @@ export const browserFixture = {
       '#labeled-vertical { display:flex; align-items:center; gap:2rem; min-block-size:12rem; }',
       '#text-directions { display:flex; align-items:center; gap:2rem; min-block-size:13rem; }',
     ].join('\n');
-    await writeFile(path.join(output, 'divider.css'), tokens + '\n' + divider + '\n' + fixtureCss);
+    await appendFile(path.join(output, 'divider.css'), '\n' + fixtureCss + '\n');
 
     const aligns = ['start', 'center', 'end'];
     const labelText = (align) => align === 'center' ? 'OR' : align === 'start' ? 'Start' : 'End';
