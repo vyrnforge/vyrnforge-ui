@@ -290,14 +290,17 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
   const rail = mode === 'expanded' || mode === 'compact';
   const hasDrawer = mode === 'mobile' || mode === 'drawer';
   const opener = <Button ref={openerRef} type="button" variant="secondary" data-adaptive-more="" hidden={!hasDrawer}
-    aria-controls={drawerId} aria-expanded={open} onClick={() => { setOpen(true); report?.('Drawer opened'); }}>All destinations</Button>;
+    iconOnly={narrowWorkspace} aria-label="All destinations" title="All destinations"
+    aria-controls={drawerId} aria-expanded={open} onClick={() => { setOpen(true); report?.('Drawer opened'); }}>
+      {narrowWorkspace ? <SvgIcon viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75}><path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" /></SvgIcon> : 'All destinations'}
+    </Button>;
 
   return (
     <ThemeScope theme={appearance === 'inherit' ? undefined : appearance}
       dir={direction === 'inherit' ? undefined : direction}
       data-vf-density={density === 'inherit' ? undefined : density}
       style={{ inlineSize: '100%', minInlineSize: 0 }}>
-    <AppShell ref={rootRef} data-adaptive-shell="" data-workspace-reference="" data-adaptive-mode={mode} data-adaptive-reflow={reflow}
+    <AppShell ref={rootRef} data-adaptive-shell="" data-workspace-reference="" data-adaptive-mode={mode} data-adaptive-reflow={reflow} data-workspace-narrow={narrowWorkspace ? '' : undefined}
       data-workspace-flow={options.scroll === 'flow' ? '' : undefined} data-workspace-embedded={embedded ? '' : undefined}
       data-workspace-full={!embedded ? '' : undefined}
       data-workspace-rail-side={options.railSide}
@@ -704,7 +707,7 @@ export function RecordManagement({ embedded = false, compactFilters = false, rev
               <Checkbox aria-label="Select all rows on this page" disabled={pageRows.length === 0} checked={allPageSelected} indeterminate={somePageSelected} onChange={event => togglePage(event.currentTarget.checked)} />
               <Text as="span" variant="body-sm" tone="secondary">Select this page</Text>
             </div>
-            {pageRows.length ? <ul data-workspace-record-list="" aria-label="Project list">
+            {pageRows.length ? <ul role="list" data-workspace-record-list="" aria-label="Project list">
               {pageRows.map(row => <li key={row.id} data-workspace-record-card="" data-workspace-record-selected={selected.has(row.id) ? '' : undefined}>
                 <div data-workspace-record-card-heading="">
                   <Checkbox aria-label={'Select ' + row.name} checked={selected.has(row.id)} onChange={event => toggleRow(row.id, event.currentTarget.checked)} />

@@ -689,3 +689,24 @@
   [data-workspace-view-control] { flex: 1 1 7rem; display: grid; }
   [data-workspace-view-control] select { inline-size: 100%; }
 }
+
+/* Narrow header: keep the navigation action available without a second chrome row. */
+[data-workspace-reference][data-workspace-narrow] [data-adaptive-header-copy] {
+  flex: 1 1 8rem;
+}
+[data-workspace-reference][data-workspace-narrow] [data-adaptive-caption] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+}
+[data-workspace-reference][data-workspace-narrow] [data-workspace-page-heading] {
+  margin-block-end: var(--vf-space-md);
+}
+[data-workspace-reference][data-workspace-narrow] [data-workspace-commands] {
+  justify-content: flex-start;
+}

@@ -268,6 +268,11 @@ test('React workspace integrates destination navigation, local tabs, table actio
   await expect(shell).toHaveAttribute('data-adaptive-mode', 'mobile');
   const projectList = shell.getByRole('list', { name: 'Project list' });
   await expect(projectList).toBeVisible();
+  const opener = shell.getByRole('button', { name: 'All destinations' });
+  await expect(opener).toHaveAttribute('data-vf-icon-only', '');
+  const openerBounds = await opener.boundingBox();
+  expect(openerBounds.width).toBeGreaterThanOrEqual(40);
+  expect(openerBounds.height).toBeGreaterThanOrEqual(40);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2)).toBe(true);
   await expectNoAxeViolations(page, { include: '[data-adaptive-shell]' });
   await expect(shell.locator('[data-workspace-scroll-hint]')).toHaveCount(0);
