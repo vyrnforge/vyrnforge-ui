@@ -62,3 +62,10 @@ test('SSR oracle checks authored select options and selected state rather than t
     assert.throws(() => assertNativeControlSsrMarkup(html, select), /native-select SSR control/);
   }
 });
+
+test('SSR oracle preserves authored button type when the semantic metadata only names its tag', () => {
+  const markup = '<button id="control" data-vf-toggle-button type="button" aria-pressed="false">Toggle</button>';
+  const toggle = { id: 'toggle-button', markup, semantics: { tag: 'BUTTON' } };
+  assert.doesNotThrow(() => assertNativeControlSsrMarkup(markup, toggle));
+  assert.throws(() => assertNativeControlSsrMarkup(markup.replace('type="button"', 'type="submit"'), toggle), /toggle-button SSR control/);
+});

@@ -22,7 +22,7 @@ export function assertNativeControlSsrMarkup(html, contract) {
   const expectedControls = expected.filter(({ attributes }) => attributes.get('id') === 'control');
   assert.equal(expectedControls.length, 1, label + ' fixture must author exactly one control');
   const authored = expectedControls[0].attributes;
-  const preserved = Object.fromEntries([...authored].filter(([name]) => name !== 'id' && name !== 'type' && name !== 'role' && name !== hook).map(([name, value]) => [name, value === '' ? true : value]));
+  const preserved = Object.fromEntries([...authored].filter(([name]) => name !== 'id' && !(name === 'type' && contract.semantics.type) && !(name === 'role' && contract.semantics.role) && name !== hook).map(([name, value]) => [name, value === '' ? true : value]));
   if (['checkbox', 'radio'].includes(contract.semantics.type) && !authored.has('checked')) preserved.checked = null;
   assertSsrAttributes(control, preserved, label);
 
