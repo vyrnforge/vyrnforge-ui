@@ -479,7 +479,7 @@ function StyleGroup({ group, snapshot, focusRule }) {
         h('dt',null,entry.label),h('dd',{style:{marginInlineStart:0}},h('ul',{style:{paddingInlineStart:'1.25rem',marginBlock:0}},...entry.tokens.map(token=>h('li',{key:token},h(Code,{style:wrapStyle},token),snapshot?.tokens[token] ? h(Text,{as:'span',variant:'body-sm',style:wrapStyle},' · '+snapshot.tokens[token]) : null)))))))) : null);
 }
 
-export function ComponentAtlas({ model, title, previewRegion, environment, relatedLinks, config, update, ready, direction, adapter, children }) {
+export function ComponentAtlas({ model, title, previewRegion, environment, componentRelations = [], relatedLinks, config, update, ready, direction, adapter, children }) {
   const stageRef=useRef(null);
   const [selectedPart,setSelectedPart]=useState('root');
   const [picking,setPicking]=useState(false);
@@ -572,12 +572,16 @@ export function ComponentAtlas({ model, title, previewRegion, environment, relat
     h(TabsRoot,{value:active,onValueChange:setActive,dir:direction,className:'vf-docs-atlas-tabs'},
       h(TabsList,{'aria-label':'Atlas styling sections',className:'vf-docs-atlas-tablist'},...groups.map(group=>h(TabsTab,{key:group.group,value:group.group,disabled:!ready},labels[group.group] ?? group.group))),
       ...groups.map(group=>h(TabsPanel,{key:group.group,value:group.group},group.group==='Geometry'?h(Flow,{gap:'md'},h(MeasurementSummary,{snapshot,model}),h('details',{className:'vf-docs-atlas-disclosure'},h('summary',null,'All spacing CSS values'),h(StyleGroup,{group,snapshot,focusRule}))):h(StyleGroup,{group,snapshot,focusRule})))),
-    h('details',{className:'vf-docs-atlas-disclosure'},h('summary',null,'Anatomy and interaction notes'),
-      h(Flow,{as:'ul',gap:'sm',style:{paddingInlineStart:'1.25rem'}},...model.parts.map(part=>h('li',{key:part.id},h(Text,{as:'span',variant:'body-sm'},part.label+' — '+part.description))))),
-    h(Text,{as:'h4',variant:'heading-sm'},'Related product knowledge'),
-    h(AutoGrid,{minItemSize:'16rem',gap:'sm'},...model.relationships.map(relation=>h(Flow,{key:relation.target,gap:'xs',style:panelStyle},
-      relatedLinks?.[relation.target]?h(Link,{href:relatedLinks[relation.target]},relation.label):h(Text,{as:'span'},relation.label),
-      h(Text,{variant:'body-sm',tone:'secondary'},relation.type==='alternativeTo'?'Alternative':relation.type==='composesWith'?'Composition':'Related'),
-      h(Text,{variant:'body-sm'},relation.description)))),
-    h(Text,{variant:'body-sm',tone:'secondary'},'Magnification and annotation layers are documentation-only; component size props, tokens and generated usage remain unchanged. Related tokens are candidates, and semantic relationships are not import dependencies.'));
+    h(Flow,{as:'section',gap:'sm','aria-label':'Component relationships'},
+      h(Text,{as:'h4',variant:'heading-sm'},'Component relationships'),
+      h(Text,{variant:'body-sm',tone:'secondary'},'Direct component references in this framework’s implementation. Conditional features may not render every referenced component in the current preview.'),
+      componentRelations.length ? h(AutoGrid,{minItemSize:'12rem',gap:'sm'},...componentRelations.map(relation=>h(Flow,{key:relation.target,gap:'xs',style:panelStyle},
+        relatedLinks?.[relation.target]?h(Link,{href:relatedLinks[relation.target]},relation.label):h(Text,{as:'span'},relation.label+' (guide unavailable)'),
+        h(Text,{variant:'body-sm',tone:'secondary'},'Implementation reference · '+relation.ports.join(', '))))) : h(Text,{variant:'body-sm',tone:'secondary'},'No direct references to other VyrnForge components were resolved.'),
+      model.relationships.some(relation=>relation.type==='composesWith'&&relation.target.startsWith('component:')&&!componentRelations.some(edge=>edge.target===relation.target))?h(Flow,{gap:'xs'},
+        h(Text,{as:'h5',variant:'heading-xs'},'Optional composition'),
+        h(Flow,{as:'ul',gap:'xs'},...model.relationships.filter(relation=>relation.type==='composesWith'&&relation.target.startsWith('component:')&&!componentRelations.some(edge=>edge.target===relation.target)).map(relation=>h('li',{key:relation.target},
+          relatedLinks?.[relation.target]?h(Link,{href:relatedLinks[relation.target]},relation.label):h(Text,{as:'span'},relation.label),
+          h(Text,{variant:'body-sm',tone:'secondary'},relation.description))))):null),
+    h(Text,{variant:'body-sm',tone:'secondary'},'Magnification and measurement layers are documentation-only; component size props, tokens and generated usage remain unchanged. Token references are candidates.'));
 }
