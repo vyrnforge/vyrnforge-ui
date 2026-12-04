@@ -13,7 +13,7 @@ const expectedThemeColors = {
   },
 };
 
-test('public SplitButton CSS resolves canonical accent, border, and control radius in light and dark themes', async ({
+test('public SplitButton CSS resolves canonical accent, border, control radius and logical joined corners', async ({
   page,
 }) => {
   await page.goto('/components/split-button/web.html');
@@ -32,13 +32,13 @@ test('public SplitButton CSS resolves canonical accent, border, and control radi
     await expect(trigger).toHaveCSS('border-top-left-radius', '0px');
     await expect(trigger).toHaveCSS('border-top-right-radius', '6px');
   }
-});
 
-test('SplitButton joined corners follow the document direction', async ({ page }) => {
-  await page.goto('/components/split-button/web.html');
-  await page.locator('html').evaluate((element) => element.setAttribute('dir', 'rtl'));
-  const action = page.locator('#action');
-  const trigger = page.locator('#trigger');
+  // Preserve the independent light-theme RTL corner check without reloading
+  // the same authored controls after the light/dark matrix.
+  await page.locator('html').evaluate((element) => {
+    element.setAttribute('data-vf-theme', 'light');
+    element.setAttribute('dir', 'rtl');
+  });
   await expect(action).toHaveCSS('border-top-left-radius', '0px');
   await expect(action).toHaveCSS('border-top-right-radius', '6px');
   await expect(trigger).toHaveCSS('border-top-left-radius', '6px');
