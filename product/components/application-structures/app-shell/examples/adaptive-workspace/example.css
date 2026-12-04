@@ -587,3 +587,36 @@
 @media (forced-colors: active) {
   [data-workspace-mark], [data-workspace-record-mark] { border: 1px solid CanvasText; }
 }
+
+/* Narrow task layout: existing Disclosure owns expanded state and semantics.
+   At wide widths it is simply an open layout container, with no extra chrome. */
+[data-workspace-filter-disclosure]:not([data-workspace-filter-compact]) {
+  border: 0;
+  background: transparent;
+}
+[data-workspace-filter-disclosure]:not([data-workspace-filter-compact]) > [data-vf-disclosure-panel] {
+  border: 0;
+  padding: 0;
+  animation: none;
+}
+[data-workspace-filter-disclosure] > [data-vf-disclosure-trigger] {
+  font-family: var(--vf-control-font-family);
+  font-size: var(--vf-control-font-size);
+  font-weight: var(--vf-font-weight-medium);
+  min-block-size: var(--vf-control-height-md);
+}
+[data-workspace-filter-disclosure] > [data-vf-disclosure-trigger] svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+[data-workspace-filter-disclosure][data-vf-open] > [data-vf-disclosure-trigger] svg {
+  transform: rotate(180deg);
+}
+[data-workspace-reference] [data-workspace-integrated] thead th:last-child {
+  text-align: end;
+}
+[data-workspace-reference]:dir(rtl) [data-workspace-direction-arrow] {
+  transform: scaleX(-1);
+  transform-origin: center;
+  transform-box: fill-box;
+}

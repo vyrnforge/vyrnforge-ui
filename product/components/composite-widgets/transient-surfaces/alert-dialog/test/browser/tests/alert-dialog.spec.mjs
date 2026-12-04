@@ -19,12 +19,15 @@ async function openFixture(page) {
 test('alert-dialog public ports preserve native modality, naming, dismissal and focus', async ({ page }) => {
   const { modal, trigger } = await openFixture(page);
   if (port === 'react') await expect(modal).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
-  expect(await modal.evaluate((el) => !!el.ownerDocument.getElementById(el.getAttribute('aria-describedby')))).toBe(
-    true,
-  );
+  await expect(modal).toHaveAccessibleDescription('Review the consequences before confirming.');
+  // An open attribute alone does not prove native modality or outside inertness.
+  await trigger.evaluate((element) => element.focus());
+  await expect(trigger).not.toBeFocused();
+  await expect(page.locator('#close')).toBeFocused();
   await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
   await expect(modal).not.toHaveAttribute('open', '');
+  await expect.poll(() => modal.evaluate((el) => el.matches(':modal'))).toBe(false);
   await expect(trigger).toBeFocused();
   if (port !== 'web') await expect(page.locator('body')).toHaveAttribute('data-dismiss-reason', 'escape');
   await trigger.click();
@@ -41,9 +44,11 @@ test('alert-dialog controlled rejection keeps committed native modality', async 
   });
   await page.keyboard.press('Escape');
   await expect(modal).toHaveAttribute('open', '');
+  await expect.poll(() => modal.evaluate((el) => el.matches(':modal'))).toBe(true);
   await expect(page.locator('body')).toHaveAttribute('data-dismiss-reason', 'escape');
   await page.locator('#close').click();
   await expect(modal).toHaveAttribute('open', '');
+  await expect.poll(() => modal.evaluate((el) => el.matches(':modal'))).toBe(true);
   await page.locator('body').evaluate((body) => {
     delete body.dataset.rejectClose;
   });

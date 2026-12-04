@@ -15,6 +15,7 @@ import { Input } from '@vyrnforge/react/input';
 import { Text } from '@vyrnforge/react/text';
 import { StatusIndicator } from '@vyrnforge/react/status-indicator';
 import { Progress } from '@vyrnforge/react/progress';
+import { DisclosureRoot, DisclosureTrigger, DisclosurePanel } from '@vyrnforge/react/disclosure';
 import { AutoGrid, Flow } from '@vyrnforge/react/layout';
 import { SvgIcon } from '@vyrnforge/react/icon';
 import { Checkbox } from '@vyrnforge/react/checkbox';
@@ -125,6 +126,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
   const modeRef = useRef<Mode>('expanded');
   const pendingFocus = useRef<FocusRequest | null>(null);
   const [mode, setMode] = useState<Mode>('expanded');
+  const [narrowWorkspace, setNarrowWorkspace] = useState(false);
   const [reflow, setReflow] = useState<'narrow' | 'short' | undefined>();
   const [current, setCurrent] = useState<Destination>('home');
   const [open, setOpen] = useState(false);
@@ -169,6 +171,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
     const syncSize = () => {
       const rem = Number.parseFloat(getComputedStyle(root.ownerDocument.documentElement).fontSize);
       const width = root.clientWidth / rem;
+      setNarrowWorkspace(width < options.mobileBelow);
       // Application preference never forces a rail into unusably narrow space.
       const adaptive: Mode = width < options.mobileBelow ? 'mobile' : width < options.expandedFrom ? 'compact' : 'expanded';
       const next: Mode = navigationMode === 'none' ? 'none' :
@@ -339,7 +342,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                   <Text as="h2" variant="heading-md" id={hrefFor(item.id).slice(1)} tabIndex={-1}>{item.label}</Text>
                   <Text as="p" variant="body-sm" tone="secondary">{item.description}</Text>
                 </div>
-                {item.id === 'home' ? <a data-vf-button="" data-vf-variant="primary" href={hrefFor('projects')} onClick={event => navigate(event, 'projects')}>Review projects <SvgIcon viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75}><path d="M5 12h14m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></SvgIcon></a> : null}
+                {item.id === 'home' ? <a data-vf-button="" data-vf-variant="primary" href={hrefFor('projects')} onClick={event => navigate(event, 'projects')}>Review projects <SvgIcon viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75}><path data-workspace-direction-arrow="" d="M5 12h14m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></SvgIcon></a> : null}
                 {item.id === 'projects' ? <div data-workspace-commands="">
                 <MenubarRoot aria-label="Project commands">
                   <MenubarMenu>
@@ -371,7 +374,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                     <TabsTab value="records">Records</TabsTab>
                     <TabsTab value="activity">Activity</TabsTab>
                   </TabsList>
-                  <TabsPanel value="records"><RecordManagement embedded reviewState={{ reviewed: reviewedRecords, setReviewed: setReviewedRecords }} /></TabsPanel>
+                  <TabsPanel value="records"><RecordManagement embedded compactFilters={narrowWorkspace} reviewState={{ reviewed: reviewedRecords, setReviewed: setReviewedRecords }} /></TabsPanel>
                   <TabsPanel value="activity">
                     <ul data-adaptive-activity="">{activity.map(task => <li key={task}>{task}</li>)}</ul>
                   </TabsPanel>
@@ -521,12 +524,24 @@ const RECORDS: RecordRow[] = [
 
 type ReviewState = { reviewed: Set<number>; setReviewed: React.Dispatch<React.SetStateAction<Set<number>>> };
 
-export function RecordManagement({ embedded = false, reviewState }: { embedded?: boolean; reviewState?: ReviewState } = {}) {
+export function RecordManagement({ embedded = false, compactFilters = false, reviewState }: { embedded?: boolean; compactFilters?: boolean; reviewState?: ReviewState } = {}) {
   const filterId = useId();
   const [statusFilter, setStatusFilter] = useState<Status | ''>('');
   const [recordFilter, setRecordFilter] = useState('');
   const [details, setDetails] = useState<RecordRow | null>(null);
   const [query, setQuery] = React.useState('');
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
+  const [filterFocused, setFilterFocused] = useState(false);
+  const filterTrigger = useRef<HTMLButtonElement>(null);
+  const filterTriggerFocused = useRef(false);
+  const filterPanel = useRef<HTMLDivElement>(null);
+  const filterCount = Number(Boolean(query.trim())) + Number(Boolean(statusFilter)) + Number(Boolean(recordFilter));
+  useLayoutEffect(() => {
+    if (!compactFilters && filterTriggerFocused.current) {
+      filterPanel.current?.querySelector<HTMLInputElement>('[data-vf-search-field-input]')?.focus();
+      filterTriggerFocused.current = false;
+    }
+  }, [compactFilters]);
   const [localReviewed, setLocalReviewed] = React.useState<Set<number>>(() => new Set());
   const reviewed = reviewState?.reviewed ?? localReviewed;
   const setReviewed = reviewState?.setReviewed ?? setLocalReviewed;
@@ -591,14 +606,8 @@ export function RecordManagement({ embedded = false, reviewState }: { embedded?:
       : `${filtered.length} project${filtered.length === 1 ? '' : 's'}`)
     : `${pageSelected.length} selected on this page. Off-page results are not selected by the page selection control.`;
 
-  return (
-    <div className="table-example-main" data-workspace-records="" data-workspace-integrated={embedded ? '' : undefined}>
-          {!embedded ? <header>
-            <Text as="h1" variant="heading-md">Native table management</Text>
-            <Text as="p">Filter, sort, select and review records using a semantic table. Open Actions, or focus a record name and press Shift+F10.</Text>
-          </header> : null}
-
-          <div className="table-toolbar">
+  const toolbar = (
+    <div className="table-toolbar">
             <div data-workspace-search="">
               <label htmlFor={filterId}>Filter by name</label>
               <SearchFieldRoot value={query} onValueChange={value => { setQuery(value); setPage(1); }}>
@@ -617,6 +626,30 @@ export function RecordManagement({ embedded = false, reviewState }: { embedded?:
               }}>Reset filters</Button>
             </> : null}
           </div>
+  );
+
+  return (
+    <div className="table-example-main" data-workspace-records="" data-workspace-integrated={embedded ? '' : undefined}>
+          {!embedded ? <header>
+            <Text as="h1" variant="heading-md">Native table management</Text>
+            <Text as="p">Filter, sort, select and review records using a semantic table. Open Actions, or focus a record name and press Shift+F10.</Text>
+          </header> : null}
+
+          {embedded ? <DisclosureRoot data-workspace-filter-disclosure="" data-workspace-filter-compact={compactFilters ? '' : undefined}
+            open={!compactFilters || filtersExpanded || filterFocused} onOpenChange={setFiltersExpanded}>
+            <DisclosureTrigger ref={filterTrigger} hidden={!compactFilters}
+              onFocus={() => { filterTriggerFocused.current = true; }}
+              onBlur={() => { if (compactFilters) filterTriggerFocused.current = false; }}>
+              <span>Filters{filterCount > 0 ? ' · ' + filterCount + ' active' : ''}</span>
+              <SvgIcon viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75}><path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" /></SvgIcon>
+            </DisclosureTrigger>
+            <DisclosurePanel ref={filterPanel}
+              onFocusCapture={() => setFilterFocused(true)}
+              onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFilterFocused(false); }}>
+              {toolbar}
+            </DisclosurePanel>
+          </DisclosureRoot> : toolbar}
+
 
           <div data-workspace-selection="">
             <Text as="p" role="status" aria-live="polite" variant="body-sm">{pageSelectionMessage}</Text>
@@ -674,7 +707,7 @@ export function RecordManagement({ embedded = false, reviewState }: { embedded?:
                       </ContextMenuRoot>
                     </th>
                     <td>{embedded ? <StatusIndicator severity={row.status === 'Active' ? 'success' : row.status === 'Pending' ? 'warning' : undefined}>{row.status}</StatusIndicator> : row.status}{!embedded && reviewed.has(row.id) ? ' · Reviewed' : ''}</td>
-                    {embedded ? <td><Text as="span" variant="body-sm" tone={reviewed.has(row.id) ? 'primary' : 'secondary'}>{reviewed.has(row.id) ? 'Reviewed' : 'To review'}</Text></td> : null}
+                    {embedded ? <td><Text as="span" variant="body-sm" tone={reviewed.has(row.id) ? undefined : 'secondary'}>{reviewed.has(row.id) ? 'Reviewed' : 'To review'}</Text></td> : null}
                     <td>
                           {embedded ? <Button type="button" variant="ghost" size="sm" aria-label={'Details for ' + row.name} onClick={() => setDetails(row)}>Details</Button> : null}
                           <MenuRoot>
