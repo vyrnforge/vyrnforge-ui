@@ -11,13 +11,14 @@ async function openContextMenu(page) {
   await expect(page.locator(item('open'))).toBeFocused();
 }
 
-test.beforeEach(async ({ page }) => {
+async function load(page) {
   await page.goto(`/components/context-menu/${port}.html`);
   if (port !== 'web') await page.waitForFunction(() => document.body.dataset.contextReady === 'true');
-});
+}
 
 test('native Web authored surface uses browser top layer and light dismissal', async ({ page }) => {
   test.skip(port !== 'web', 'Web native markup baseline; no simulated managed menu.');
+  await load(page);
   const menu = page.locator('#menu');
   await expect(menu).toBeHidden();
   await menu.evaluate((node) => node.showPopover({ source: document.querySelector('#target') }));
@@ -30,6 +31,7 @@ test('native Web authored surface uses browser top layer and light dismissal', a
 
 test('context invocation navigates focusable disabled commands without activation', async ({ page }) => {
   test.skip(port === 'web', 'Managed runtime evidence.');
+  await load(page);
   await openContextMenu(page);
   await expect(page.locator(item('disabled'))).toHaveAttribute('aria-disabled', 'true');
   await page.keyboard.press('ArrowDown');
@@ -53,6 +55,7 @@ test('context invocation navigates focusable disabled commands without activatio
 
 test('Escape and keyboard invocation restore the invoking context', async ({ page }) => {
   test.skip(port === 'web', 'Managed runtime evidence.');
+  await load(page);
   await page.locator('#target').press('Shift+F10');
   await expect(page.locator(item('open'))).toBeFocused();
   await page.keyboard.press('Escape');
@@ -67,6 +70,7 @@ test('Escape and keyboard invocation restore the invoking context', async ({ pag
 
 test('enabled selection dismisses and restores focus', async ({ page }) => {
   test.skip(port === 'web', 'Managed runtime evidence.');
+  await load(page);
   await openContextMenu(page);
   await page.locator(item('rename')).click();
   await expect(page.locator('#menu')).toBeHidden();
@@ -76,6 +80,7 @@ test('enabled selection dismisses and restores focus', async ({ page }) => {
 
 test('native light dismissal preserves outside focus', async ({ page }) => {
   test.skip(port === 'web', 'Managed runtime evidence.');
+  await load(page);
   await openContextMenu(page);
   await page.locator('#after').click();
   await expect(page.locator('#menu')).toBeHidden();
@@ -84,6 +89,7 @@ test('native light dismissal preserves outside focus', async ({ page }) => {
 
 test('controlled framework ContextMenu reconciles rejected light dismissal', async ({ page }) => {
   test.skip(port === 'web' || port === 'elements', 'Controlled framework contract.');
+  await load(page);
   await page.locator('#controlled-target').press('Shift+F10');
   await expect(page.locator('#controlled-item')).toBeFocused();
   await page.locator('#after').click();
@@ -94,6 +100,7 @@ test('controlled framework ContextMenu reconciles rejected light dismissal', asy
 
 test('secondary-button gesture opens after release without self-dismissal', async ({ page }) => {
   test.skip(port === 'web', 'Managed runtime evidence.');
+  await load(page);
   const target = page.locator('#target');
   const box = await target.boundingBox();
   if (!box) throw new Error('Missing context target.');
@@ -107,6 +114,7 @@ test('secondary-button gesture opens after release without self-dismissal', asyn
 
 test('context trigger has visible neutral focus and preserves forced colors', async ({ page }) => {
   test.skip(port !== 'web', 'Shared public CSS evidence.');
+  await load(page);
   const target = page.locator('#target');
   await page.locator('#before').focus();
   await page.keyboard.press('Tab');
