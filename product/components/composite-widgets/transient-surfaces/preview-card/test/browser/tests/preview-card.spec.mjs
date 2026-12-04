@@ -69,8 +69,9 @@ test('Controlled PreviewCard requests open without overriding committed value', 
   const trigger = page.getByRole('link', { name: 'Controlled preview' });
   await trigger.focus();
   await expect(page.locator('body')).toHaveAttribute('data-preview-request', 'true');
-  await expect(page.locator('#controlled-content')).toBeHidden();
-  await expect.poll(() => page.locator('#controlled-content').evaluate((el) => el.matches(':popover-open'))).toBe(false);
+  const surface = page.locator('#controlled-content');
+  await expect(surface).toBeHidden();
+  await expect.poll(() => surface.evaluate((el) => el.matches(':popover-open'))).toBe(false);
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 });
 
