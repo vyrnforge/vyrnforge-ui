@@ -13,7 +13,7 @@ export const appShellFields = [
   boolean('header','Show header',true),
   { ...text('headerLabel','Header text','Workspace'), available: c => c.header },
   boolean('footer','Show footer status',true,'Primary bottom navigation stays available independently of status text.'),
-  { ...text('footerLabel','Footer text','Workspace status · Drafts remain in this example.'), available: c => c.footer },
+  { ...text('footerLabel','Footer text','Local preview · No live data'), available: c => c.footer },
   choice('scroll','Workspace scrolling','bounded',['bounded','flow'],'A bounded shell keeps its chrome in place; flow scrolls with the page.'),
   choice('railWidth','Rail width','14rem',['12rem','14rem','16rem','18rem','20rem']),
   choice('gap','Region gap','1rem',['0','0.5rem','0.75rem','1rem','1.5rem']),
