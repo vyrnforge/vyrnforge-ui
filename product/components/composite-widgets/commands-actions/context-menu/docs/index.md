@@ -13,3 +13,5 @@ Use the same Menu row hooks for artwork, labels, descriptions and trailing suppl
 ## Native Web
 
 The CSS and native popover provide presentation and browser dismissal, not the managed context invocation and keyboard model. Use a managed adapter or author and validate the required behavior. The consumer owns command execution, permission policy and confirmation.
+
+Disabled commands use the shared disabled foreground for the complete row, without enabled hover paint. They retain a visible keyboard focus outline; their inability to execute is unchanged.
