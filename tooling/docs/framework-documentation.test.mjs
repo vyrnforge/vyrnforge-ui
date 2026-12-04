@@ -387,3 +387,14 @@ it('projects direct framework component references without conflating authoring 
   expect(combo.componentRelations.every(edge=>edge.ports.includes('react'))).toBe(true);
   expect(JSON.parse(JSON.stringify(combo.componentRelations))).toEqual(combo.componentRelations);
 });
+
+it('compiles portable live measurement models separately from direct component references',()=>{
+  const react=documentationModel('react'), native=documentationModel('native-web');
+  for(const id of ['button','input','switch','tabs','combobox']) {
+    const unit=react.componentCatalog.find(entry=>entry.id===id);
+    expect(unit.measurements).toEqual(native.componentCatalog.find(entry=>entry.id===id).measurements);
+    expect(unit.measurements.unit).toBe('component:'+id);
+    expect(unit.measurements).not.toHaveProperty('relationships');
+    expect(unit.measurements.styles.length).toBeGreaterThan(0);
+  }
+});
