@@ -242,6 +242,9 @@ test('search uses semantic boundaries and focus', async ({ page }, testInfo) => 
     const expected = theme === 'light' ? 'rgb(113, 113, 122)' : 'rgb(161, 161, 170)';
     await expect(input).toHaveCSS('border-top-color', expected);
     await expect(clear).toHaveCSS('border-top-color', expected);
+    const family = await input.evaluate((node) => getComputedStyle(node).fontFamily);
+    await expect(clear).toHaveCSS('font-family', family);
+    await expect(clear).toHaveCSS('font-size', '15px');
     await page.keyboard.press('Tab');
     await input.focus();
     await expect(input).toHaveCSS('outline-width', '2px');

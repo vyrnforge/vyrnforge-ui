@@ -18,7 +18,8 @@
     border-start-end-radius: var(--vf-control-radius);
     border-end-end-radius: var(--vf-control-radius);
     cursor: pointer;
-    font: inherit;
+    font: var(--vf-control-font-weight) var(--vf-control-font-size)/var(--vf-line-height-tight)
+      var(--vf-control-font-family);
     padding-inline: var(--vf-space-sm);
   }
 

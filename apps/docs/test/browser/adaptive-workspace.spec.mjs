@@ -11,7 +11,9 @@ async function expectProjectControlGeometry(shell, expected) {
   ];
   for (const control of controls) {
     await expect(control).toBeVisible();
-    await expect.poll(async () => Math.round((await control.boundingBox()).height)).toBe(expected);
+    await expect.poll(async () => Math.round((await control.boundingBox()).height), {
+      message: `Rendered ${await control.getAttribute('data-vf-text-field-control') === '' ? 'composed Autocomplete editor' : await control.getAttribute('data-vf-select-control') === '' ? 'Select editor' : await control.getAttribute('data-vf-search-field-input') === '' ? 'SearchField editor' : 'Reset action'} height`,
+    }).toBe(expected);
   }
   await expect(shell.locator('[data-workspace-records] [data-vf-select-content]')).not.toBeVisible();
   await expect(shell.locator('[data-workspace-records] [data-vf-combobox-content]')).not.toBeVisible();
