@@ -51,7 +51,7 @@ function storyExport(module, exportName, fixturePath, port) {
   return story;
 }
 
-async function prepareStyles({ root, outDir, component }) {
+async function prepareStyles({ root, outDir, component, includeFoundation = false }) {
   const stylesheet = `${component}.css`;
   // Resolve imports relative to the projected Web package, including private family styles.
   // Concatenating CSS would put component @imports after rules, making them invalid.
@@ -60,7 +60,7 @@ async function prepareStyles({ root, outDir, component }) {
       resolveDir: path.join(root, 'packages/web/dist'),
       sourcefile: `${component}-fixture.css`,
       loader: 'css',
-      contents: `@import "./styles/tokens.css";\n@import "./components/${component}/${component}.css";`,
+      contents: `@import "./styles/tokens.css";\n${includeFoundation ? '@import "./styles/foundation.css";\n' : ''}@import "./components/${component}/${component}.css";`,
     },
     bundle: true,
     outfile: path.join(outDir, stylesheet),
@@ -226,6 +226,10 @@ export function validateBrowserFixtureModule({ fixturePath, fixtureModule, compo
     }
   }
 
+  if (definition.includeFoundation !== undefined && typeof definition.includeFoundation !== 'boolean') {
+    throw new Error(`${fixturePath} browserFixture.includeFoundation must be a boolean.`);
+  }
+
   if (definition.prepare !== undefined) {
     if (typeof definition.prepare !== 'function') {
       throw new Error(`${fixturePath} browserFixture.prepare must be a function when provided.`);
@@ -259,7 +263,7 @@ export async function prepareBrowserFixture({ root, fixturePath, fixtureModule, 
 
   const outDir = path.join(root, 'dist/browser-fixtures/components', definition.component);
   await mkdir(outDir, { recursive: true });
-  const stylesheet = await prepareStyles({ root, outDir, component: definition.component });
+  const stylesheet = await prepareStyles({ root, outDir, component: definition.component, includeFoundation: definition.includeFoundation });
   await prepare({ root, outDir, definition, stylesheet, config, fixtureModule, fixturePath });
   return true;
 }

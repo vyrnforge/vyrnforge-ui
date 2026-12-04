@@ -17,6 +17,7 @@ async function fixtureRoot() {
   await mkdir(path.join(root, 'packages/web/dist/styles'), { recursive: true });
   await writeFile(path.join(root, 'packages/web/dist/styles/tokens.css'), ':root{--vf-test:1;}');
   await writeFile(path.join(root, 'packages/web/dist/styles/family.css'), '[data-example]{padding:16px;}');
+  await writeFile(path.join(root, 'packages/web/dist/styles/foundation.css'), '[data-vf-density=compact]{--_vf-test-density:32px;}');
   await writeFile(
     path.join(root, 'packages/web/dist/components/example/example.css'),
     '@import "../../styles/tokens.css";\n@import "../../styles/family.css";\n[data-example]{display:block;}',
@@ -58,6 +59,21 @@ describe('browser fixture infrastructure', () => {
     expect(css).toMatch(/display:\s*block;/);
     expect(css).toMatch(/padding:\s*16px;/);
     expect(css).not.toContain('@import');
+    expect(css).not.toContain('--_vf-test-density');
+
+    // Only fixtures exercising inherited foundation axes opt in; default
+    // granular component fixtures remain independent of foundation.css.
+    fixtureModule.browserFixture.includeFoundation = true;
+    await expect(prepareBrowserFixture({
+      root,
+      fixturePath: path.join(root, 'product/example/test/browser/fixtures.mjs'),
+      fixtureModule,
+      port: 'web',
+      component: 'example',
+    })).resolves.toBe(true);
+    const composedCss = await readFile(path.join(root, 'dist/browser-fixtures/components/example/example.css'), 'utf8');
+    expect(composedCss).toMatch(/--_vf-test-density:\s*32px;/);
+    expect(composedCss).not.toContain('@import');
   });
 
   test('scoped client bundling ignores unused sibling stories but rejects reachable sibling imports', async () => {
