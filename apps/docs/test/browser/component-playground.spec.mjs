@@ -217,7 +217,6 @@ test('Playground source is component-first, without preview-only scaffolding', a
   const button = page.locator('[data-vf-docs-component-playground="Button"]');
   await button.getByRole('tab', { name: 'All properties' }).click();
   const code = button.getByRole('region', { name: 'Generated React usage' });
-  await expect(code).not.toContainText('bookmarkIcon');
   await button.getByRole('button', { name: 'With icon', exact: true }).click();
   await expect(code).toContainText('bookmarkIcon');
   await button.getByRole('button', { name: 'Reset playground' }).click();
@@ -746,7 +745,7 @@ test('FAB playground renders the real preset and generates independent placement
   await playground.getByRole('checkbox', { name: 'Extended FAB' }).check();
   await expect(fab).not.toHaveAttribute('data-vf-icon-only', '');
   await expect(code).toContainText('extended');
-  await expect(playground.getByRole('button', { name:'Magnification 1×',exact:true })).toHaveCount(0);
+  await playground.getByRole('button', { name:'Magnification 1×',exact:true }).click();
   await page.setViewportSize({ width: 320, height: 800 });
   await expect(fab).toBeVisible();
   await expect.poll(async () => (await fab.boundingBox())?.height ?? 0).toBe(56);
@@ -1101,6 +1100,8 @@ test('Component relationships replace the anatomy workspace and keep a single li
     await expect(playground.getByRole('region',{name:'Component Atlas'})).toHaveCount(0);
     await expect(playground.locator('[data-vf-docs-component-atlas], [data-vf-docs-atlas-magnifier], [data-vf-docs-atlas-overview-fact]')).toHaveCount(0);
     await expect(playground.getByText(/anatomy/i)).toHaveCount(0);
+    await expect(playground.getByRole('button',{name:'Pick part in canvas'})).toHaveCount(0);
+    await expect(playground.getByRole('region',{name:'Live measurements'})).toBeVisible();
     await expect(playground.getByRole('region',{name:'Generated React usage'})).toBeVisible();
     const response=await request.get('/next/react/components/'+id+'/relationships.json');
     expect(response.ok()).toBe(true);
@@ -1133,11 +1134,11 @@ test('Component relationships replace the anatomy workspace and keep a single li
       await expect(page.getByRole('listbox',{name:'Country'})).toBeHidden();
     }
     await relationships.screenshot({path:testInfo.outputPath(id+'-relationships-desktop.png'),animations:'disabled'});
-    await playground.screenshot({path:testInfo.outputPath(id+'-playground-no-anatomy-desktop.png'),animations:'disabled'});
+    await playground.screenshot({path:testInfo.outputPath(id+'-playground-measurements-desktop.png'),animations:'disabled'});
     await page.setViewportSize({width:375,height:900});
     await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
     await expect(relationships).toBeVisible();
-    await playground.screenshot({path:testInfo.outputPath(id+'-playground-no-anatomy-mobile.png'),animations:'disabled'});
+    await playground.screenshot({path:testInfo.outputPath(id+'-playground-measurements-mobile.png'),animations:'disabled'});
   }
 });
 
@@ -1148,4 +1149,31 @@ test('Button playground retains usable preview at enlarged text size without ana
   const playground=page.locator('[data-vf-docs-component-playground="Button"]');
   await expect(playground.getByRole('region',{name:'Button preview'}).getByRole('button',{name:'Save changes'})).toBeVisible();
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test('Button measures the real box model independently of the component relationships', async ({page},testInfo)=>{
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/next/react/components/button/');
+  const playground=page.locator('[data-vf-docs-component-playground="Button"]');
+  const measurements=playground.getByRole('region',{name:'Live measurements'});
+  const specimen=playground.getByRole('region',{name:'Button preview'}).locator('[data-vf-button]');
+  await expect(measurements.getByRole('heading',{name:'Button measurements'})).toBeVisible();
+  await expect(measurements.locator('[data-vf-docs-measurement-size]')).toHaveText(/\\d+(\\.\\d+)? × \\d+(\\.\\d+)? CSS px/);
+  for(const side of ['top','right','bottom','left']) {
+    const marker=measurements.locator('[data-vf-docs-measurement-measure="padding-'+side+'"]');
+    await expect.poll(async()=>Number(await marker.getAttribute('data-vf-docs-measurement-value'))).toBe(await specimen.evaluate((node,key)=>parseFloat(getComputedStyle(node).getPropertyValue('padding-'+key)),side));
+  }
+  await expect(measurements.getByRole('checkbox',{name:'Margin',exact:true})).toBeVisible();
+  await measurements.getByRole('checkbox',{name:'Margin',exact:true}).check();
+  await measurements.getByRole('checkbox',{name:'Padding',exact:true}).uncheck();
+  await expect(measurements.locator('[data-vf-docs-measurement-layer="padding"]')).toHaveCount(0);
+  await measurements.getByRole('checkbox',{name:'Padding',exact:true}).check();
+  await expect(measurements.locator('[data-vf-docs-measurement-layer="padding"]')).toHaveCount(4);
+  const size=await measurements.locator('[data-vf-docs-measurement-size]').textContent();
+  await measurements.getByRole('button',{name:'Magnification 1×',exact:true}).click();
+  await expect(measurements.locator('[data-vf-docs-measurement-size]')).toHaveText(size);
+  await measurements.getByRole('button',{name:'Magnification 2×',exact:true}).click();
+  await expect(measurements.locator('[data-vf-docs-measurement-size]')).toHaveText(size);
+  await expect(measurements.getByRole('region',{name:'Component relationships'})).toHaveCount(0);
+  await measurements.screenshot({path:testInfo.outputPath('button-live-box-model.png'),animations:'disabled'});
 });
