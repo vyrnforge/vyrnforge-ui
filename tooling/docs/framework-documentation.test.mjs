@@ -404,3 +404,12 @@ it('compiles shared Atlas profiles and semantic part targets without framework-s
   expect(react.componentCatalog.find(entry=>entry.id==='tabs').atlas.parts.find(part=>part.id==='tab').target.repeat).toBe(true);
   expect(react.componentCatalog.find(entry=>entry.id==='combobox').atlas.parts.find(part=>part.id==='popup').target.surface).toBe('top-layer');
 });
+
+
+it('retains source-backed Atlas part token candidates in the portable model', () => {
+  const react=documentationModel('react');
+  const thumb=react.componentCatalog.find(unit=>unit.id==='switch').atlas.parts.find(part=>part.id==='thumb');
+  expect(thumb.tokens).toContain('--vf-switch-thumb-size');
+  const tab=react.componentCatalog.find(unit=>unit.id==='tabs').atlas.parts.find(part=>part.id==='tab');
+  expect(tab.tokens).toContain('--vf-control-height-md');
+});
