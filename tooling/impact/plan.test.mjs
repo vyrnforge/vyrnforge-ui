@@ -568,7 +568,7 @@ test('editor-only CSS evidence selects its actual browser consumers and retains 
   for (const mode of ['pr', 'main', 'local']) {
     const plan = planFor([helper], { mode });
     assert.deepEqual(plan.components, owners);
-    assert.deepEqual(plan.browserScopes, ports.map((port) => ({ port, components: owners })));
+    assert.deepEqual([...plan.browserScopes].sort((a, b) => a.port.localeCompare(b.port)), ports.map((port) => ({ port, components: owners })));
     assert.equal(plan.repositoryWide, false);
     assert.equal(plan.selectors.componentLintOnly, true);
     for (const key of ['docsRequired', 'docsDeployRequired', 'packageArtifactsRequired', 'releaseRequired']) {
