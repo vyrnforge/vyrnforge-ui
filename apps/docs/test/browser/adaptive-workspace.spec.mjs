@@ -62,7 +62,7 @@ test('React adaptive workspace example transitions between rail and bottom navig
   await expect(draft).toHaveValue('Keep the guide draft');
   await previewShell.getByRole('link', { name: 'Projects', exact: true }).click();
   const filterGrid = previewShell.locator('[data-workspace-records] .table-toolbar');
-  const filters = previewShell.getByRole('button', { name: 'Filters', exact: true });
+  const filters = previewShell.getByRole('button', { name: /^Filters(?: · \d+ active)?$/ });
   await expect(filters).toHaveAttribute('aria-expanded', 'false');
   await expect(filterGrid).toBeHidden();
   await filters.click();
