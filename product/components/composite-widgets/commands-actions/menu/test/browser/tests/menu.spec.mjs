@@ -143,3 +143,47 @@ test('controlled framework Menu rejects native light dismissal without changing 
   await expect(page.locator('#controlled-trigger')).toHaveAttribute('aria-expanded', 'true');
   expect(await surface.evaluate((node) => node.matches(':popover-open'))).toBe(true);
 });
+
+test('disabled command rows use shared disabled paint without enabled hover', async ({ page }) => {
+  test.skip(port !== 'web', 'Shared Web CSS presentation evidence.');
+  await load(page);
+  await page.locator('#web-trigger').click();
+  const locked = page.locator('#web-locked');
+  const enabled = page.locator('#web-edit');
+  await locked.evaluate((node) => {
+    node.setAttribute('data-vf-menu-tone', 'danger');
+    node.innerHTML =
+      '<span data-vf-menu-leading aria-hidden="true">+</span><span data-vf-menu-label>Locked<span data-vf-menu-description>Unavailable</span></span><span data-vf-menu-trailing>Ctrl+L</span>';
+  });
+  for (const [theme, foreground] of [
+    ['light', 'rgb(161, 161, 170)'],
+    ['dark', 'rgb(113, 113, 122)'],
+  ]) {
+    await page.locator('html').evaluate((node, value) => node.setAttribute('data-vf-theme', value), theme);
+    await locked.hover();
+    await expect(locked).toHaveCSS('color', foreground);
+    await expect(locked).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(locked).toHaveCSS('cursor', 'not-allowed');
+    for (const hook of ['leading', 'label', 'description', 'trailing']) {
+      await expect(locked.locator('[data-vf-menu-' + hook + ']')).toHaveCSS('color', foreground);
+    }
+    await enabled.hover();
+    await expect(enabled).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await page.keyboard.press('Shift');
+    await locked.focus();
+    await expect(locked).toHaveCSS('outline-width', '2px');
+    await expect(locked).toHaveCSS('outline-style', 'solid');
+    await expect(locked).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  }
+  await page.emulateMedia({ forcedColors: 'active' });
+  const gray = await locked.evaluate((node) => {
+    const probe = document.createElement('span');
+    probe.style.color = 'GrayText';
+    node.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect(locked).toHaveCSS('color', gray);
+  await expect(locked).toHaveCSS('outline-style', 'solid');
+});

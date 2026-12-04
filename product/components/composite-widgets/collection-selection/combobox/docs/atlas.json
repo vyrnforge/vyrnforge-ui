@@ -7,7 +7,8 @@
     {
       "id": "root",
       "label": "Field",
-      "description": "Composed editable selection field."
+      "description": "Composed editable selection field.",
+      "tokens": ["--vf-color-text"]
     },
     {
       "id": "input",
@@ -23,7 +24,8 @@
       "description": "Optional clear and popup controls.",
       "target": {
         "selector": "[data-vf-combobox-actions]"
-      }
+      },
+      "tokens": ["--vf-space-xs", "--vf-control-radius", "--vf-color-surface-hover"]
     },
     {
       "id": "popup",
@@ -33,7 +35,8 @@
         "selector": "[data-vf-combobox-content]",
         "scope": "preview",
         "surface": "top-layer"
-      }
+      },
+      "tokens": ["--vf-color-surface-elevated", "--vf-shadow-popover", "--vf-shadow-md", "--vf-space-xs"]
     },
     {
       "id": "option",
@@ -44,7 +47,8 @@
         "scope": "preview",
         "repeat": true,
         "surface": "top-layer"
-      }
+      },
+      "tokens": ["--vf-color-focus-ring"]
     }
   ],
   "relationships": [

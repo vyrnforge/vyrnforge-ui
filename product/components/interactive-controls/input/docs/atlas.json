@@ -7,7 +7,13 @@
     {
       "id": "root",
       "label": "Native input",
-      "description": "The actual editor owns its native value, focus and form behavior."
+      "description": "The actual editor owns its native value, focus and form behavior.",
+      "tokens": [
+        "--vf-input-value-font",
+        "--vf-input-placeholder-font",
+        "--vf-control-font-size",
+        "--vf-control-font-family"
+      ]
     },
     {
       "id": "value",

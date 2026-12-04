@@ -211,6 +211,13 @@ function atlasMetadata(root, component, graph) {
         !['root','preview'].includes(part.target.scope ?? 'root') ||
         (part.target.repeat !== undefined && typeof part.target.repeat !== 'boolean') ||
         (part.target.surface !== undefined && part.target.surface !== 'top-layer'))) fail('invalid inspection target');
+    if(part.tokens !== undefined) {
+      if(!Array.isArray(part.tokens)||part.tokens.some(token=>typeof token!=='string'||!/^--vf-[a-z0-9-]+$/.test(token))||new Set(part.tokens).size!==part.tokens.length) fail('invalid part tokens');
+      const cssPath=path.join(component.facets.root,'web',component.unitId+'.css');
+      if(!exists(root,cssPath)) fail('missing part token source');
+      const css=readFileSync(path.join(root,cssPath),'utf8');
+      if(part.tokens.some(token=>!new RegExp('var\\(\\s*'+token+'(?=\\s*[,\\)])').test(css))) fail('part token not referenced by component stylesheet');
+    }
     parts.add(part.id);
   }
   const properties = new Set();
