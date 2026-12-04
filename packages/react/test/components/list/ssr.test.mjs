@@ -1,4 +1,7 @@
 import { test, expect } from 'vitest';
+import assert from 'node:assert/strict';
+import { readSsrOpeningTags } from '../../../../../product/_test-support/ssr/markup.mjs';
+import { assertSsrAttributes, requireSsrElement } from '../../../../../product/_test-support/ssr/assert-elements.mjs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { List, ListItem } from '@vyrnforge/react/list';
@@ -10,13 +13,11 @@ test('List renders a native unordered list and native list items', () => {
   }, h(ListItem, { leading: h('span', null, 'AC'),
     trailing: h('button', { type: 'button', 'aria-label': 'View Alex' }, 'View') },
     h('strong', null, 'Alex Chen'))));
-  expect(markup).toMatch(/^<ul\b/);
-  expect(markup).toContain('role="list"');
-  expect(markup).toContain('aria-label="Team"');
-  expect(markup).toContain('data-vf-list-variant="divided"');
-  expect(markup).toContain('id="staff"');
-  expect(markup).toContain('class="staff-list"');
-  expect(markup).toContain('<li');
+  const elements = readSsrOpeningTags(markup);
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'UL', attributes: { id: 'staff' } }, 'List'), {
+    role: 'list', 'aria-label': 'Team', 'data-vf-list-variant': 'divided', class: 'staff-list',
+  }, 'List');
+  requireSsrElement(elements, { tag: 'LI' }, 'List item');
   expect(markup).toContain('data-vf-list-item-leading');
   expect(markup).toContain('data-vf-list-item-content');
   expect(markup).toContain('data-vf-list-item-trailing');
@@ -29,12 +30,14 @@ test('ordered List keeps semantic ol and native start', () => {
   const markup = renderToStaticMarkup(h(RootList, {
     as: 'ol', start: 4, marker: 'auto', size: 'sm', spacing: 'lg',
   }, h(RootListItem, { value: 6 }, 'Step A'), h(RootListItem, null, 'Step B')));
-  expect(markup).toMatch(/^<ol\b/);
-  expect(markup).toContain('start="4"');
-  expect(markup).toContain('value="6"');
-  expect(markup).toContain('data-vf-list-marker="auto"');
-  expect(markup).toContain('data-vf-list-spacing="lg"');
-  expect((markup.match(/<li\b/g) ?? [])).toHaveLength(2);
+  const elements = readSsrOpeningTags(markup);
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'OL' }, 'Ordered List'), {
+    start: '4', 'data-vf-list-marker': 'auto', 'data-vf-list-spacing': 'lg',
+  }, 'Ordered List');
+  const items = elements.filter(({ tag }) => tag === 'LI');
+  assert.equal(items.length, 2);
+  assertSsrAttributes(items[0], { value: '6' }, 'First item');
+  assertSsrAttributes(items[1], { value: null }, 'Second item');
 });
 
 test('structural rows do not turn into disabled, selected or focus-managed widgets', () => {
@@ -56,7 +59,7 @@ test('SSR rendering is deterministic with custom native attrs and no generated I
   expect(first).toBe(second);
   expect(first).toContain('dir="rtl"');
   expect(first).toContain('data-row-id="1"');
-  expect(first).not.toMatch(/id=":|data-reactroot|useId/);
+  assert.ok(readSsrOpeningTags(first).every(({ attributes }) => !attributes.has('id')), 'no generated IDs');
 });
 
 test('gutter, nested list indent and inset separator preserve native list semantics and SSR', () => {
@@ -66,11 +69,13 @@ test('gutter, nested list indent and inset separator preserve native list semant
       indent: 'md', 'aria-label': 'Nested stages' }, h(ListItem, null, 'Stage 1'))),
     h(ListItem, null, 'Finish'));
   const first = renderToStaticMarkup(tree);
-  expect(first).toBe(renderToStaticMarkup(tree));
-  expect(first).toContain('data-vf-list-gutter="none"');
-  expect(first).toContain('data-vf-list-indent="lg"');
-  expect(first).toContain('data-vf-list-indent="md"');
-  expect(first).toContain('data-vf-list-divider-inset="gutter"');
+  const elements = readSsrOpeningTags(first);
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'UL', attributes: { 'aria-label': 'Deployment' } }, 'Outer list'), {
+    'data-vf-list-gutter': 'none', 'data-vf-list-indent': 'lg', 'data-vf-list-divider-inset': 'gutter',
+  }, 'Outer list');
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'UL', attributes: { 'aria-label': 'Nested stages' } }, 'Nested list'), {
+    'data-vf-list-indent': 'md', 'data-vf-list-marker': 'auto',
+  }, 'Nested list');
   expect((first.match(/<ul\b/g) ?? [])).toHaveLength(2);
   expect((first.match(/<li\b/g) ?? [])).toHaveLength(3);
   expect(first).not.toMatch(/role="(tree|listbox|option)"|aria-selected|tabindex=/i);

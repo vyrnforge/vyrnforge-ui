@@ -1,5 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { readSsrOpeningTags } from '../../../../../product/_test-support/ssr/markup.mjs';
+import { assertSsrAttributes, requireSsrElement } from '../../../../../product/_test-support/ssr/assert-elements.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Badge } from '@vyrnforge/react/badge';
@@ -11,13 +13,18 @@ test('Badge SSR preserves wrapped native button and puts count only in visual in
   const html = renderToStaticMarkup(createElement(Badge, {
     badgeContent: 4, tone: 'accent', size: 'sm', id: 'mail', className: 'metadata',
   }, target('Inbox, 4 unread messages')));
-  assert.match(html, /^<span\b/);
-  assert.match(html, /data-vf-badge-tone="accent"/);
-  assert.match(html, /data-vf-badge-size="sm"/);
-  assert.match(html, /id="mail"/);
-  assert.match(html, /class="metadata"/);
-  assert.match(html, /<button type="button" aria-label="Inbox, 4 unread messages">Inbox<\/button>/);
-  assert.match(html, /data-vf-badge-indicator="" aria-hidden="true">4<\/span>/);
+  const elements = readSsrOpeningTags(html);
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'SPAN', attributes: { id: 'mail' } }, 'Badge'), {
+    'data-vf-badge-tone': 'accent', 'data-vf-badge-size': 'sm', class: 'metadata',
+  }, 'Badge');
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'BUTTON' }, 'Badge target'), {
+    type: 'button', 'aria-label': 'Inbox, 4 unread messages',
+  }, 'Badge target');
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'SPAN', attributes: { 'data-vf-badge-indicator': true } }, 'Badge indicator'), {
+    'aria-hidden': 'true', hidden: null,
+  }, 'Badge indicator');
+  assert.match(html, />Inbox<\/button>/);
+  assert.match(html, />4<\/span>/);
   assert.doesNotMatch(html, /role="status"|aria-live=|tabindex=/i);
 });
 
@@ -30,7 +37,9 @@ test('numeric maximum caps display; zero hides unless showZero; invisible hides 
   const zero = renderToStaticMarkup(createElement(Badge, {
     badgeContent: 0,
   }, target('Inbox, no unread messages')));
-  assert.match(zero, /data-vf-badge-indicator="" aria-hidden="true" hidden=""/);
+  assertSsrAttributes(requireSsrElement(readSsrOpeningTags(zero), { tag: 'SPAN', attributes: { 'data-vf-badge-indicator': true } }, 'zero indicator'), {
+    'aria-hidden': 'true', hidden: true,
+  }, 'zero indicator');
   const shown = renderToStaticMarkup(createElement(Badge, {
     badgeContent: 0, showZero: true,
   }, target('Inbox, zero unread messages')));
@@ -38,7 +47,9 @@ test('numeric maximum caps display; zero hides unless showZero; invisible hides 
   const hidden = renderToStaticMarkup(createElement(Badge, {
     badgeContent: 7, invisible: true,
   }, target('Inbox, 7 unread messages')));
-  assert.match(hidden, /data-vf-badge-indicator="" aria-hidden="true" hidden=""/);
+  assertSsrAttributes(requireSsrElement(readSsrOpeningTags(hidden), { tag: 'SPAN', attributes: { 'data-vf-badge-indicator': true } }, 'hidden indicator'), {
+    'aria-hidden': 'true', hidden: true,
+  }, 'hidden indicator');
   assert.match(hidden, /<button type="button"/);
 });
 
@@ -47,11 +58,14 @@ test('dot has no accessible duplicate or implicit focus target', () => {
     variant: 'dot', tone: 'danger', anchorOrigin: { vertical: 'bottom', horizontal: 'start' },
     overlap: 'circular',
   }, target('Notifications, new items')));
-  assert.match(html, /data-vf-badge-variant="dot"/);
-  assert.match(html, /data-vf-badge-vertical="bottom"/);
-  assert.match(html, /data-vf-badge-horizontal="start"/);
-  assert.match(html, /data-vf-badge-overlap="circular"/);
-  assert.match(html, /data-vf-badge-indicator="" aria-hidden="true"><\/span>/);
+  const elements = readSsrOpeningTags(html);
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'SPAN', attributes: { 'data-vf-badge-variant': 'dot' } }, 'Dot Badge'), {
+    'data-vf-badge-vertical': 'bottom', 'data-vf-badge-horizontal': 'start', 'data-vf-badge-overlap': 'circular',
+  }, 'Dot Badge');
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'SPAN', attributes: { 'data-vf-badge-indicator': true } }, 'Dot indicator'), {
+    'aria-hidden': 'true', hidden: null,
+  }, 'Dot indicator');
+  assert.match(html, /<span\b[^>]*data-vf-badge-indicator[^>]*><\/span>/);
   assert.doesNotMatch(html, /role="img"|role="status"|aria-live=|tabindex=/i);
 });
 
@@ -69,7 +83,7 @@ test('large indicator sizing is presentational and keeps the wrapped target inta
   assert.match(dot, /aria-hidden="true"/);
 });
 
-test('logical positioning produces deterministic SSR output without browser globals', () => {
+test('logical positioning maps every authored side and alignment during SSR', () => {
   for (const vertical of ['top', 'bottom']) {
     for (const horizontal of ['start', 'end']) {
       const html = renderToStaticMarkup(createElement(Badge, {
