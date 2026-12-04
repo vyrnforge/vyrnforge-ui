@@ -425,3 +425,14 @@ it('compiles semantic anatomy overview annotations with part references', () => 
   }
   expect(react.componentCatalog.find(entry=>entry.id==='switch').atlas.overview.find(note=>note.kind==='travel').relatedPart).toBe('thumb');
 });
+
+
+it('projects direct framework component references without conflating authoring suggestions', () => {
+  const react=documentationModel('react');
+  const button=react.componentCatalog.find(entry=>entry.id==='button');
+  const combo=react.componentCatalog.find(entry=>entry.id==='combobox');
+  expect(button.componentRelations).toEqual([]);
+  expect(combo.componentRelations.map(edge=>edge.target).sort()).toEqual(['component:chip','component:icon','component:loading','component:tag-group','component:text-field']);
+  expect(combo.componentRelations.every(edge=>edge.ports.includes('react'))).toBe(true);
+  expect(JSON.parse(JSON.stringify(combo.componentRelations))).toEqual(combo.componentRelations);
+});
