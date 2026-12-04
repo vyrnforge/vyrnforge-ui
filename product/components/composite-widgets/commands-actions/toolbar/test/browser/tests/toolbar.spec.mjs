@@ -17,6 +17,7 @@ async function openFixture(page) {
 test('Web surface preserves static toolbar semantics and shared styling', async ({ page }) => {
   test.skip(runtimePort, 'The Web package owns shared Toolbar CSS; framework ports own roving-focus runtime behavior.');
   const errors = await openFixture(page);
+  await expectNoAxeViolations(page);
   await expect(page.locator('#toolbar')).toHaveAttribute('role', 'toolbar');
   await expect(page.locator('#toolbar')).toHaveAttribute('aria-label', 'Formatting');
   await expect(page.locator('#toolbar')).toHaveAttribute('aria-orientation', 'horizontal');
@@ -56,6 +57,7 @@ test('public Toolbar CSS resolves canonical spacing, control radius, and separat
 test('toolbar exposes one roving tab stop and preserves the last focused item', async ({ page }) => {
   test.skip(!runtimePort, 'Roving focus is owned by framework/Elements runtime surfaces, not @vyrnforge/web CSS.');
   const errors = await openFixture(page);
+  await expectNoAxeViolations(page);
   await expect(page.locator('#toolbar')).toHaveAttribute('role', 'toolbar');
   await expect(page.locator('#toolbar')).toHaveAttribute('aria-orientation', 'horizontal');
   await expect(page.locator('#italic')).toHaveAttribute('tabindex', '-1');
@@ -104,11 +106,6 @@ test('toolbar updates the roving stop when availability changes', async ({ page 
   await page.locator('#italic').evaluate((element) => element.setAttribute('disabled', ''));
   await expect.poll(() => page.locator('#bold').getAttribute('tabindex')).toBe('0');
   await expect(page.locator('#italic')).toHaveAttribute('tabindex', '-1');
-});
-
-test('toolbar has no automated accessibility violations', async ({ page }) => {
-  await openFixture(page);
-  await expectNoAxeViolations(page);
 });
 
 test('toolbar does not consume canceled navigation or keys from unowned controls', async ({ page }) => {

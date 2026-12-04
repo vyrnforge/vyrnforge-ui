@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:switch",
+  "rootSelector": "[data-vf-switch-presentation]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Switch presentation",
+      "description": "The visual presentation surrounds the native checkbox."
+    },
+    {
+      "id": "track",
+      "label": "Track",
+      "description": "The visible track expresses the current state.",
+      "target": {
+        "selector": "[data-vf-switch-track]"
+      }
+    },
+    {
+      "id": "thumb",
+      "label": "Thumb",
+      "description": "The thumb moves along the track.",
+      "target": {
+        "selector": "[data-vf-switch-thumb]"
+      }
+    },
+    {
+      "id": "label",
+      "label": "Visible label",
+      "description": "Optional label associated with the native switch.",
+      "target": {
+        "selector": "[data-vf-switch-label-text]",
+        "scope": "preview"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "target": "component:checkbox",
+      "label": "Checkbox",
+      "description": "Alternative for checkbox selection semantics.",
+      "type": "alternativeTo"
+    },
+    {
+      "target": "component:icon",
+      "label": "Icon",
+      "description": "Optional authored state artwork.",
+      "type": "composesWith"
+    }
+  ],
+  "content": "none",
+  "stateSelector": "[data-vf-switch]"
+}

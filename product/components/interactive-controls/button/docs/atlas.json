@@ -346,5 +346,7 @@
   "focusRule": {
     "source": "web/button.css",
     "selector": ":where([data-vf-button]:focus-visible)"
-  }
+  },
+  "content": "inline",
+  "loadingPseudo": "::before"
 }
