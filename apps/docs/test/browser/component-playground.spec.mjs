@@ -1295,3 +1295,58 @@ test('Family measurement profiles preserve real native layout and conditional ta
     await inspector.screenshot({path:testInfo.outputPath(id+'-family-measurements-mobile-rtl-dark.png'),animations:'disabled'});
   }
 });
+
+
+test('Field measurement profiles follow real editors, step controls and popup lifecycle', async ({page},testInfo)=>{
+  test.setTimeout(120_000);
+  const geometry=node=>{const r=node.getBoundingClientRect();return Math.round(r.width*10)/10+' × '+Math.round(r.height*10)/10+' px';};
+  const padding=node=>{const c=getComputedStyle(node);return [c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(v=>parseFloat(v)||0).join(' / ')+' px';};
+  for(const [id,root,editor,boxFact,paddingFact] of [
+    ['textarea','data-vf-textarea','data-vf-textarea','surface','padding'],
+    ['native-select','data-vf-native-select','data-vf-native-select','surface','padding'],
+    ['text-field','data-vf-text-field','data-vf-text-field-value','editor','editor-padding'],
+    ['number-field','data-vf-number-field-root','data-vf-number-field-input','editor','padding'],
+    ['select','data-vf-select-field','data-vf-select-trigger','trigger','padding'],
+  ]){
+    await page.setViewportSize({width:1440,height:1000});
+    await page.goto('/next/react/components/'+id+'/');
+    const studio=page.locator('[data-vf-docs-component-playground]');
+    const inspector=studio.getByRole('region',{name:'Live measurements'});
+    const preview=studio.getByRole('region',{name:/ preview$/});
+    const target=preview.locator('['+editor+']').first();
+    const fact=name=>inspector.locator('[data-vf-docs-measurement-overview-fact="'+name+'"] dd');
+    await expect(preview.locator('['+root+']')).toHaveCount(1);
+    await expect(studio.getByRole('region',{name:'Component relationships'})).toBeVisible();
+    await expect(inspector.locator('[data-vf-docs-measurement-magnification]')).toHaveAttribute('data-vf-docs-measurement-magnification','1');
+    await expect(fact(boxFact)).toHaveText(await target.evaluate(geometry));
+    await expect(fact(paddingFact)).toHaveText(await target.evaluate(padding));
+    if(id==='textarea'){
+      await studio.getByRole('button',{name:'Auto-expanding notes',exact:true}).click();
+      await target.fill('One\nTwo\nThree\nFour\nFive');
+      await expect(fact(boxFact)).toHaveText(await target.evaluate(geometry));
+    }else if(id==='number-field'){
+      await studio.getByRole('button',{name:'Decimal temperature',exact:true}).click();
+      const increment=preview.locator('[data-vf-number-field-increment]');
+      await expect(fact('increment')).toHaveText(await increment.evaluate(geometry));
+      await increment.click();
+      await expect(target).toHaveValue('-2.4');
+    }else if(id==='text-field'){
+      await studio.getByRole('button',{name:'Invalid',exact:true}).click();
+      await expect(fact('error')).toHaveText(await preview.locator('[data-vf-text-field-error]').evaluate(geometry));
+    }else if(id==='select'){
+      await expect(fact('popup')).toHaveText('Not visible');
+      await target.click();
+      const popup=preview.locator('[data-vf-select-content]').first();
+      await expect(popup).toBeVisible();
+      await expect(fact('popup')).toHaveText(await popup.evaluate(geometry));
+      await target.press('Escape');
+      await expect(fact('popup')).toHaveText('Not visible');
+    }
+    await inspector.screenshot({path:testInfo.outputPath(id+'-field-measurements-desktop.png'),animations:'disabled'});
+    await page.setViewportSize({width:375,height:900});
+    await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
+    await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await inspector.screenshot({path:testInfo.outputPath(id+'-field-measurements-mobile-rtl-dark.png'),animations:'disabled'});
+  }
+});

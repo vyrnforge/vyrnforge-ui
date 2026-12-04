@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:number-field",
+  "rootSelector": "[data-vf-number-field-root]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Number field",
+      "description": "Real numeric field including its shared editor and optional step actions.",
+      "tokens": [
+        "--vf-space-xs"
+      ]
+    },
+    {
+      "id": "control",
+      "label": "Control surface",
+      "description": "Shared TextField surface.",
+      "target": {
+        "selector": "[data-vf-text-field-control]"
+      }
+    },
+    {
+      "id": "editor",
+      "label": "Native numeric editor",
+      "description": "Actual native number input.",
+      "target": {
+        "selector": "[data-vf-number-field-input]"
+      }
+    },
+    {
+      "id": "label",
+      "label": "Field label",
+      "description": "Actual label.",
+      "target": {
+        "selector": "[data-vf-text-field-label]"
+      }
+    },
+    {
+      "id": "increment",
+      "label": "Increment action",
+      "description": "Real optional native button target.",
+      "target": {
+        "selector": "[data-vf-number-field-increment]"
+      }
+    },
+    {
+      "id": "decrement",
+      "label": "Decrement action",
+      "description": "Real optional native button target.",
+      "target": {
+        "selector": "[data-vf-number-field-decrement]"
+      }
+    },
+    {
+      "id": "error",
+      "label": "Validation feedback",
+      "description": "Actual rendered error.",
+      "target": {
+        "selector": "[data-vf-text-field-error]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Control surface",
+      "part": "control",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "editor",
+      "label": "Numeric editor",
+      "part": "editor",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "label",
+      "label": "Field label",
+      "part": "label",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Editor padding",
+      "part": "editor",
+      "kind": "padding",
+      "lane": "below"
+    },
+    {
+      "id": "increment",
+      "label": "Increment action",
+      "part": "increment",
+      "kind": "box",
+      "lane": "below"
+    },
+    {
+      "id": "decrement",
+      "label": "Decrement action",
+      "part": "decrement",
+      "kind": "box",
+      "lane": "below"
+    },
+    {
+      "id": "error",
+      "label": "Validation feedback",
+      "part": "error",
+      "kind": "box",
+      "lane": "below"
+    }
+  ],
+  "stateSelector": "[data-vf-number-field-input]"
+}

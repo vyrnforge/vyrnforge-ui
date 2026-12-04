@@ -835,7 +835,7 @@ function nativeFieldAdapter(multiline) {
   };
 }
 export const inputPlayground = { ...nativeFieldAdapter(false), measurementZoom:'2', measurementControls: () => ['variant','fieldSize'] };
-export const textareaPlayground = nativeFieldAdapter(true);
+export const textareaPlayground = { ...nativeFieldAdapter(true), measurementControls: () => ['variant','fieldSize'] };
 function textFieldProps(config) {
   return {
     label: label(config, 'Text field'), placeholder: config.placeholder, description: config.description || undefined,
@@ -851,6 +851,7 @@ function textFieldProps(config) {
 }
 export const textFieldPlayground = {
   studio: true,
+  measurementControls: () => ['variant','fieldSize'],
   sections: [
     { label: 'Appearance', keys: ['variant','labelPlacement','fieldSize','textAlign','fullWidth'] },
     { label: 'Content', keys: ['label','placeholder','description','prefix','suffix','leadingIcon'] },
@@ -1050,6 +1051,7 @@ function NumberFieldPreview({ config, report }) {
 
 export const numberFieldPlayground = {
   studio: true,
+  measurementControls: () => ['variant','fieldSize'],
   sections: [{"label":"Appearance","keys":["variant","labelPlacement","fieldSize","textAlign","fullWidth","rtl"]},{"label":"Content","keys":["label","placeholder","description","prefix","suffix"]},{"label":"Number","keys":["initial","min","max","step","stepControls","controlled"]},{"label":"State","keys":["error","required","disabled","readOnly"]}],
   fields: [
     text('label', 'Label', 'Quantity'), text('initial', 'Initial value', '1'),
@@ -1160,6 +1162,7 @@ const selectionAttributes = config => [
 ];
 export const nativeSelectPlayground = {
   studio: true,
+  measurementControls: () => ['variant','fieldSize'],
   sections: [{"label":"Appearance","keys":["fieldSize","variant","fullWidth"]},{"label":"Content","keys":["label","placeholder","initial"]},{"label":"State","keys":["required","disabled","invalid"]}],
   fields: collectionFields,
   presets: [{"label":"Selected country","values":{"initial":"id"}},{"label":"Invalid field","values":{"invalid":true}}],
@@ -1180,6 +1183,7 @@ export const nativeSelectPlayground = {
 };
 export const selectPlayground = {
   studio: true,
+  measurementControls: () => ['variant','fieldSize'],
   sections: [{"label":"Appearance","keys":["fieldSize","variant","fullWidth","labelPlacement","leadingIcon"]},{"label":"Content","keys":["label","placeholder","initial","description","error"]},{"label":"Options","keys":["rich","grouped","clearable"]},{"label":"Popup","keys":["popupWidth","placement"]},{"label":"State","keys":["required","disabled","invalid","readOnly"]}],
   fields: [...collectionFields, choice('labelPlacement', 'Label placement', 'outside', ['outside', 'floating']), bool('clearable', 'Clearable'), bool('readOnly', 'Read-only'),
     bool('leadingIcon', 'Leading icon'), bool('rich', 'Rich options'), bool('grouped', 'Group options'),

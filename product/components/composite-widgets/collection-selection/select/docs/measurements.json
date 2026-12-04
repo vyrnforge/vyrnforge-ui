@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:select",
+  "rootSelector": "[data-vf-select-field]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Select field",
+      "description": "Real composed selection field.",
+      "tokens": [
+        "--vf-editor-radius",
+        "--vf-control-height-md",
+        "--vf-text-field-label-font"
+      ]
+    },
+    {
+      "id": "control",
+      "label": "Control surface",
+      "description": "Actual border and surface.",
+      "target": {
+        "selector": "[data-vf-select-control]"
+      }
+    },
+    {
+      "id": "trigger",
+      "label": "Native trigger",
+      "description": "Actual trigger with keyboard and focus behavior.",
+      "target": {
+        "selector": "[data-vf-select-trigger]"
+      }
+    },
+    {
+      "id": "label",
+      "label": "Field label",
+      "description": "Actual associated label.",
+      "target": {
+        "selector": "[data-vf-select-label]"
+      }
+    },
+    {
+      "id": "clear",
+      "label": "Clear action",
+      "description": "Optional clear button.",
+      "target": {
+        "selector": "[data-vf-select-clear]"
+      }
+    },
+    {
+      "id": "popup",
+      "label": "Popup surface",
+      "description": "Native popup stays in its own top layer.",
+      "target": {
+        "selector": "[data-vf-select-content]",
+        "scope": "preview",
+        "surface": "top-layer"
+      }
+    },
+    {
+      "id": "option",
+      "label": "Option",
+      "description": "Visible option in the actual popup.",
+      "target": {
+        "selector": "[data-vf-select-option]",
+        "scope": "preview",
+        "repeat": true,
+        "surface": "top-layer"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Control surface",
+      "part": "control",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "trigger",
+      "label": "Trigger",
+      "part": "trigger",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "label",
+      "label": "Field label",
+      "part": "label",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "clear",
+      "label": "Clear action",
+      "part": "clear",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Trigger padding",
+      "part": "trigger",
+      "kind": "padding",
+      "lane": "below"
+    },
+    {
+      "id": "popup",
+      "label": "Popup surface",
+      "part": "popup",
+      "kind": "box",
+      "lane": "below"
+    },
+    {
+      "id": "option",
+      "label": "Option",
+      "part": "option",
+      "kind": "box",
+      "lane": "below"
+    },
+    {
+      "id": "option-padding",
+      "label": "Option padding",
+      "part": "option",
+      "kind": "padding",
+      "lane": "below"
+    }
+  ],
+  "stateSelector": "[data-vf-select-trigger]"
+}
