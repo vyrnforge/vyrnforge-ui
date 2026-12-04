@@ -35,5 +35,35 @@
       "type": "alternativeTo"
     }
   ],
-  "content": "none"
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Field / border",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "editor",
+      "label": "Text content area",
+      "part": "root",
+      "kind": "content",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Internal padding",
+      "part": "root",
+      "kind": "padding",
+      "lane": "below"
+    },
+    {
+      "id": "focus",
+      "label": "Focus boundary",
+      "part": "root",
+      "kind": "focus",
+      "lane": "below"
+    }
+  ]
 }

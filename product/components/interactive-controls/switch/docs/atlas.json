@@ -69,5 +69,50 @@
     }
   ],
   "content": "none",
-  "stateSelector": "[data-vf-switch]"
+  "stateSelector": "[data-vf-switch]",
+  "overview": [
+    {
+      "id": "track",
+      "label": "Track / surface",
+      "part": "track",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "thumb",
+      "label": "Thumb",
+      "part": "thumb",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "label",
+      "label": "Visible label",
+      "part": "label",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "inset",
+      "label": "Track inset",
+      "part": "track",
+      "kind": "padding",
+      "lane": "below"
+    },
+    {
+      "id": "travel",
+      "label": "Thumb travel range",
+      "part": "track",
+      "relatedPart": "thumb",
+      "kind": "travel",
+      "lane": "below"
+    },
+    {
+      "id": "focus",
+      "label": "Focus boundary",
+      "part": "track",
+      "kind": "focus",
+      "lane": "below"
+    }
+  ]
 }

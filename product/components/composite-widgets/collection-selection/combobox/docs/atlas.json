@@ -72,5 +72,49 @@
     }
   ],
   "content": "none",
-  "stateSelector": "[data-vf-combobox-input]"
+  "stateSelector": "[data-vf-combobox-input]",
+  "overview": [
+    {
+      "id": "field",
+      "label": "Field / border",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "editor",
+      "label": "Editor",
+      "part": "input",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "actions",
+      "label": "Trigger / actions",
+      "part": "actions",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Field padding",
+      "part": "root",
+      "kind": "padding",
+      "lane": "below"
+    },
+    {
+      "id": "popup",
+      "label": "Popup surface",
+      "part": "popup",
+      "kind": "box",
+      "lane": "below"
+    },
+    {
+      "id": "option",
+      "label": "Option",
+      "part": "option",
+      "kind": "box",
+      "lane": "below"
+    }
+  ]
 }

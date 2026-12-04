@@ -413,3 +413,15 @@ it('retains source-backed Atlas part token candidates in the portable model', ()
   const tab=react.componentCatalog.find(unit=>unit.id==='tabs').atlas.parts.find(part=>part.id==='tab');
   expect(tab.tokens).toContain('--vf-control-height-md');
 });
+
+
+it('compiles semantic anatomy overview annotations with part references', () => {
+  const react=documentationModel('react'),native=documentationModel('native-web');
+  for(const id of ['input','switch','tabs','combobox']){
+    const unit=react.componentCatalog.find(entry=>entry.id===id);
+    expect(unit.atlas.overview.length).toBeGreaterThanOrEqual(4);
+    expect(unit.atlas.overview).toEqual(native.componentCatalog.find(entry=>entry.id===id).atlas.overview);
+    for(const note of unit.atlas.overview)expect(unit.atlas.parts.some(part=>part.id===note.part)).toBe(true);
+  }
+  expect(react.componentCatalog.find(entry=>entry.id==='switch').atlas.overview.find(note=>note.kind==='travel').relatedPart).toBe('thumb');
+});

@@ -1346,3 +1346,40 @@ test('shared Atlas resolves native input, Switch parts, repeated Tabs and native
     await page.setViewportSize({width:1440,height:1000});
   }
 });
+
+
+test('Atlas default overview annotates meaningful live relationships without selecting a part', async ({page},testInfo)=>{
+  test.setTimeout(90_000);
+  await page.setViewportSize({width:1440,height:1000});
+  for(const [id,expected] of [['input',['surface','editor','padding','focus']],['switch',['track','thumb','inset','travel','focus']],['tabs',['list','item','padding','gap','indicator','panel']],['combobox',['field','editor','actions','padding','popup','option']]]){
+    await page.goto('/next/react/components/'+id+'/');
+    const atlas=page.getByRole('region',{name:'Component Atlas'});
+    const facts=atlas.locator('[data-vf-docs-atlas-overview-fact]');
+    for(const key of expected)await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="'+key+'"]')).toHaveCount(1);
+    await expect(atlas.locator('[data-vf-docs-atlas-overview-callout]').first()).toBeVisible();
+    await expect(atlas.locator('[data-vf-docs-atlas-overview-callout]').nth(1)).toBeVisible();
+    if(id==='switch'){
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="travel"] dd')).toHaveText(/\d+(\.\d+)? px/);
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-shape="thumb"]')).toHaveCount(1);
+    }
+    if(id==='tabs'){
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="indicator"] dd')).toHaveText(/\d+(\.\d+)? × 2 px/);
+      await atlas.getByRole('region',{name:'Tabs preview'}).getByRole('tab',{name:'Billing'}).click();
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-shape="item"]')).toHaveCount(1);
+      await atlas.getByRole('button',{name:'Atlas Pill',exact:true}).click();
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="indicator"] dd')).toHaveText('Not rendered');
+    }
+    if(id==='combobox'){
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="popup"] dd')).toHaveText('Not visible');
+      await atlas.getByRole('region',{name:/ preview$/}).getByRole('combobox',{name:'Country'}).click();
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="popup"] dd')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? px/);
+      await atlas.screenshot({path:testInfo.outputPath('combobox-overview-open.png'),animations:'disabled'});
+      await atlas.getByRole('region',{name:/ preview$/}).getByRole('combobox',{name:'Country'}).press('Escape');
+    }
+    await atlas.screenshot({path:testInfo.outputPath(id+'-anatomy-overview.png'),animations:'disabled'});
+    await page.setViewportSize({width:375,height:900});
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await expect(facts.first()).toBeVisible();
+    await page.setViewportSize({width:1440,height:1000});
+  }
+});

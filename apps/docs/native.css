@@ -2182,3 +2182,31 @@
   .vf-docs-atlas-tokens { min-inline-size:0; }
   @media (forced-colors:active) { .vf-docs-atlas-part-boundary { stroke:CanvasText; } }
 }
+
+/* Anatomy overview: reserved external annotation lanes and a compact
+   textual equivalent. No change to the real component's dimensions. */
+@layer vfdocs {
+  .vf-docs-atlas-canvas[data-vf-docs-atlas-overview] {
+    padding-block-start: 56px;
+    padding-block-end: calc(58px + var(--vf-docs-atlas-surface-room,0px));
+  }
+  .vf-docs-atlas-overview-overlay { position:absolute; inset:0; inline-size:100%; block-size:100%; pointer-events:none; overflow:hidden; color:var(--vf-docs-atlas-canvas-fg,var(--vf-color-text)); }
+  .vf-docs-atlas-overview-shape { fill:none; stroke:var(--vf-color-info-foreground); stroke-width:1.2; stroke-dasharray:4 3; }
+  .vf-docs-atlas-overview-shape[data-kind="content"] { fill:var(--vf-color-info-background); fill-opacity:.15; stroke-dasharray:3 3; }
+  .vf-docs-atlas-overview-shape[data-kind="padding"] { fill:var(--vf-color-success-background); fill-opacity:.55; stroke:var(--vf-color-success-foreground); stroke-width:.65; }
+  .vf-docs-atlas-overview-shape[data-kind="gap"],.vf-docs-atlas-overview-shape[data-kind="indicator"] { fill:var(--vf-color-info-background); fill-opacity:.7; stroke:var(--vf-color-info-foreground); stroke-dasharray:none; }
+  .vf-docs-atlas-overview-shape[data-kind="travel"] { stroke:var(--vf-color-text); stroke-dasharray:none; }
+  .vf-docs-atlas-overview-callout path { fill:none; stroke:currentColor; stroke-width:.85; opacity:.65; }
+  .vf-docs-atlas-overview-callout circle { fill:currentColor; }
+  .vf-docs-atlas-overview-callout text { fill:currentColor; font-size:12px; font-weight:600; }
+  .vf-docs-atlas-overview-callout .vf-docs-atlas-overview-value { font-size:11px; font-weight:400; opacity:.85; }
+  .vf-docs-atlas-overview-readout { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap:var(--vf-space-xs); margin:0; }
+  .vf-docs-atlas-overview-readout > div { min-inline-size:0; padding:var(--vf-space-sm); border:1px solid var(--vf-color-border); border-radius:var(--vf-control-radius); }
+  .vf-docs-atlas-overview-readout dt { display:flex; align-items:center; gap:var(--vf-space-xs); overflow-wrap:anywhere; font-weight:600; }
+  .vf-docs-atlas-overview-readout dd { margin:var(--vf-space-2xs) 0 0; overflow-wrap:anywhere; }
+  .vf-docs-atlas-overview-number { color:var(--vf-color-text-muted); font-variant-numeric:tabular-nums; }
+  @container (max-width: 28rem) {
+    .vf-docs-atlas-canvas[data-vf-docs-atlas-overview] { padding-block-start:0; padding-block-end:var(--vf-docs-atlas-surface-room,0px); }
+  }
+  @media (forced-colors:active) { .vf-docs-atlas-overview-shape { fill:none; stroke:CanvasText; } }
+}

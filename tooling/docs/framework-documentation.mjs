@@ -220,6 +220,21 @@ function atlasMetadata(root, component, graph) {
     }
     parts.add(part.id);
   }
+  if (model.overview !== undefined) {
+    const ids=new Set();
+    if(!Array.isArray(model.overview)||!model.overview.length||model.overview.length>8) fail('invalid overview');
+    for(const note of model.overview) {
+      if(!note||!nonempty(note.id)||!nonempty(note.label)||note.label.length>32||ids.has(note.id)||
+         !parts.has(note.part)||!['box','content','padding','gap','focus','travel','indicator'].includes(note.kind)||
+         !['above','below'].includes(note.lane)||
+         (note.match!==undefined&&note.match!=='selected')||
+         (note.relatedPart!==undefined&&!parts.has(note.relatedPart))||
+         (note.kind==='travel'&&!note.relatedPart)) fail('invalid overview annotation');
+      if(note.part!=='root'&&!model.parts.find(part=>part.id===note.part)?.target) fail('overview requires inspectable part');
+      ids.add(note.id);
+    }
+    for(const lane of ['above','below']) if(model.overview.filter(note=>note.lane===lane).length>4) fail('overview lane too dense');
+  }
   const properties = new Set();
   for (const group of model.styles) {
     if (!nonempty(group.group) || !Array.isArray(group.properties) || !group.properties.length) fail('invalid style group');

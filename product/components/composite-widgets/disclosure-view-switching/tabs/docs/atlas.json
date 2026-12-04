@@ -68,5 +68,52 @@
       "type": "alternativeTo"
     }
   ],
-  "content": "none"
+  "content": "none",
+  "overview": [
+    {
+      "id": "list",
+      "label": "Tab list",
+      "part": "list",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "item",
+      "label": "Active tab",
+      "part": "tab",
+      "match": "selected",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Item padding",
+      "part": "tab",
+      "match": "selected",
+      "kind": "padding",
+      "lane": "above"
+    },
+    {
+      "id": "gap",
+      "label": "Inter-item gap",
+      "part": "list",
+      "kind": "gap",
+      "lane": "below"
+    },
+    {
+      "id": "indicator",
+      "label": "Selection indicator",
+      "part": "tab",
+      "match": "selected",
+      "kind": "indicator",
+      "lane": "below"
+    },
+    {
+      "id": "panel",
+      "label": "Content panel",
+      "part": "panel",
+      "kind": "box",
+      "lane": "below"
+    }
+  ]
 }
