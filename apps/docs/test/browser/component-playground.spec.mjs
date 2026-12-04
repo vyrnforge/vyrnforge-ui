@@ -1351,13 +1351,24 @@ test('shared Atlas resolves native input, Switch parts, repeated Tabs and native
 test('Atlas default overview annotates meaningful live relationships without selecting a part', async ({page},testInfo)=>{
   test.setTimeout(90_000);
   await page.setViewportSize({width:1440,height:1000});
-  for(const [id,expected] of [['input',['surface','editor','padding','focus']],['switch',['track','thumb','inset','travel','focus']],['tabs',['list','item','padding','gap','indicator','panel']],['combobox',['field','editor','actions','padding','popup','option']]]){
+  for(const [id,expected] of [['input',['surface','editor','padding','focus']],['switch',['track','thumb','inset','travel','focus']],['tabs',['list','item','padding','gap','indicator','panel']],['combobox',['field','editor','content','actions','padding','popup','option','option-padding']]]){
     await page.goto('/next/react/components/'+id+'/');
     const atlas=page.getByRole('region',{name:'Component Atlas'});
     const facts=atlas.locator('[data-vf-docs-atlas-overview-fact]');
     for(const key of expected)await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="'+key+'"]')).toHaveCount(1);
     await expect(atlas.locator('[data-vf-docs-atlas-overview-callout]').first()).toBeVisible();
     await expect(atlas.locator('[data-vf-docs-atlas-overview-callout]').nth(1)).toBeVisible();
+    await atlas.screenshot({path:testInfo.outputPath(id+'-anatomy-default.png'),animations:'disabled'});
+    if(id==='input'){
+      const contentToggle=atlas.locator('[data-vf-docs-atlas-toggle="content"] input');
+      await expect(contentToggle).toBeChecked();
+      await contentToggle.uncheck();
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-callout="editor"]')).toHaveCount(0);
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-shape="editor"]')).toHaveCount(0);
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="editor"]')).toBeVisible();
+      await contentToggle.check();
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-shape="editor"]')).toHaveCount(1);
+    }
     if(id==='switch'){
       await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="travel"] dd')).toHaveText(/\d+(\.\d+)? px/);
       await expect(atlas.locator('[data-vf-docs-atlas-overview-shape="thumb"]')).toHaveCount(1);
@@ -1373,9 +1384,21 @@ test('Atlas default overview annotates meaningful live relationships without sel
       await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="indicator"] dd')).toHaveText('Not rendered');
     }
     if(id==='combobox'){
+      const preview=atlas.getByRole('region',{name:/ preview$/});
+      const field=preview.locator('[data-vf-text-field-control]');
+      const editor=preview.getByRole('combobox',{name:'Country'});
+      const dimensions=await field.evaluate(node=>{const r=node.getBoundingClientRect();return Math.round(r.width*10)/10+' × '+Math.round(r.height*10)/10+' px';});
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="field"] dd')).toHaveText(dimensions);
+      const padding=await editor.evaluate(node=>{const css=getComputedStyle(node);return ['Top','Right','Bottom','Left'].map(side=>parseFloat(css['padding'+side])).join(' / ')+' px';});
+      expect(padding).not.toBe('0 / 0 / 0 / 0 px');
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="padding"] dd')).toHaveText(padding);
       await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="popup"] dd')).toHaveText('Not visible');
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="option-padding"] dd')).toHaveText('Not visible');
       await atlas.getByRole('region',{name:/ preview$/}).getByRole('combobox',{name:'Country'}).click();
       await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="popup"] dd')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? px/);
+      const option=page.getByRole('listbox',{name:'Country'}).getByRole('option').first();
+      const optionPadding=await option.evaluate(node=>{const css=getComputedStyle(node);return ['Top','Right','Bottom','Left'].map(side=>parseFloat(css['padding'+side])).join(' / ')+' px';});
+      await expect(atlas.locator('[data-vf-docs-atlas-overview-fact="option-padding"] dd')).toHaveText(optionPadding);
       await atlas.screenshot({path:testInfo.outputPath('combobox-overview-open.png'),animations:'disabled'});
       await atlas.getByRole('region',{name:/ preview$/}).getByRole('combobox',{name:'Country'}).press('Escape');
     }
