@@ -483,7 +483,7 @@ function linksFor(route) {
   const native = channel + '/native-web/';
   return {
     channel,
-    atlasRelations: Object.fromEntries([['component',reactModel.componentCatalog],['pattern',reactModel.patternCatalog]].flatMap(([kind,units])=>units.filter(unit=>unit.showcaseAvailable && unit.showcaseRoute).map(unit=>[kind+':'+unit.id,relative(dir,react+unit.showcaseRoute,true)]))),
+    atlasRelations: Object.fromEntries([['component',reactModel.componentCatalog],['pattern',reactModel.patternCatalog]].flatMap(([kind,units])=>units.filter(unit=>unit.showcaseAvailable && unit.showcaseRoute || unit.apiAvailable && unit.apiRoute).map(unit=>[kind+':'+unit.id,relative(dir,react+(unit.showcaseAvailable ? unit.showcaseRoute : unit.apiRoute),true)]))),
     home: relative(dir, react, true),
     tokens: relative(dir, react + 'foundations/tokens/', true),
     themes: relative(dir, react + 'foundations/themes/', true),
@@ -1047,6 +1047,7 @@ for (const route of nativeRoutes) {
 const pageData = {
   id: button.id,
   atlas: button.atlas,
+  componentRelations: button.componentRelations,
   title: button.title,
   publicEntrypoints: button.publicEntrypoints,
   sharedContent: button.sharedContent,
@@ -1178,6 +1179,7 @@ for (const unit of atlasUnits) {
     schemaVersion: 1, channel, framework: 'react',
     packageName: reactModel.packageName, packageVersion: reactModel.packageManifest.version,
     atlas: unit.atlas,
+    componentRelations: unit.componentRelations,
   }, null, 2) + '\n');
 }
 await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
