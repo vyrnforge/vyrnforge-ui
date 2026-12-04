@@ -51,7 +51,10 @@ function storyExport(module, exportName, fixturePath, port) {
   return story;
 }
 
-async function prepareStyles({ root, outDir, component }) {
+export async function prepareStyles({
+  root, outDir, component,
+  styles = ['styles/tokens.css', 'components/' + component + '/' + component + '.css'],
+}) {
   const stylesheet = `${component}.css`;
   // Resolve imports relative to the projected Web package, including private family styles.
   // Concatenating CSS would put component @imports after rules, making them invalid.
@@ -60,7 +63,7 @@ async function prepareStyles({ root, outDir, component }) {
       resolveDir: path.join(root, 'packages/web/dist'),
       sourcefile: `${component}-fixture.css`,
       loader: 'css',
-      contents: `@import "./styles/tokens.css";\n@import "./components/${component}/${component}.css";`,
+      contents: styles.map((file) => '@import "./' + file + '";').join('\n'),
     },
     bundle: true,
     outfile: path.join(outDir, stylesheet),
