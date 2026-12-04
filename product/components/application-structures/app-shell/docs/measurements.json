@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:app-shell",
+  "rootSelector": "[data-vf-app-shell]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Application shell",
+      "description": "Actual composed workspace layout.",
+      "tokens": [
+        "--vf-app-shell-max-inline-size",
+        "--vf-app-shell-gap",
+        "--vf-app-shell-gutter",
+        "--vf-app-shell-navigation-inline-size"
+      ]
+    },
+    {
+      "id": "header",
+      "label": "Header",
+      "description": "Actual shell header.",
+      "target": {
+        "selector": "[data-vf-app-shell-header]"
+      }
+    },
+    {
+      "id": "body",
+      "label": "Body",
+      "description": "Actual shell layout region.",
+      "target": {
+        "selector": "[data-vf-app-shell-body]"
+      }
+    },
+    {
+      "id": "nav",
+      "label": "Navigation",
+      "description": "Actual shell navigation region.",
+      "target": {
+        "selector": "[data-vf-app-shell-navigation]"
+      }
+    },
+    {
+      "id": "main",
+      "label": "Main content",
+      "description": "Actual shell content region.",
+      "target": {
+        "selector": "[data-vf-app-shell-main]"
+      }
+    },
+    {
+      "id": "footer",
+      "label": "Footer",
+      "description": "Actual shell footer.",
+      "target": {
+        "selector": "[data-vf-app-shell-footer]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "shell",
+      "label": "Shell bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "header",
+      "label": "Header",
+      "part": "header",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "nav",
+      "label": "Navigation",
+      "part": "nav",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "main",
+      "label": "Main content",
+      "part": "main",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "footer",
+      "label": "Footer",
+      "part": "footer",
+      "kind": "box",
+      "lane": "below"
+    },
+    {
+      "id": "gap",
+      "label": "Body gap",
+      "part": "body",
+      "kind": "gap",
+      "lane": "below"
+    },
+    {
+      "id": "padding",
+      "label": "Main padding",
+      "part": "main",
+      "kind": "padding",
+      "lane": "below"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:pagination",
+  "rootSelector": "[data-vf-pagination-root]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Pagination",
+      "description": "Actual responsive page navigation.",
+      "tokens": ["--vf-navigation-item-gap", "--vf-navigation-item-height", "--vf-navigation-item-radius"]
+    },
+    {
+      "id": "item",
+      "label": "Page item",
+      "description": "Actual first numbered control.",
+      "target": {
+        "selector": "[data-vf-pagination-item]",
+        "repeat": true
+      }
+    },
+    {
+      "id": "previous",
+      "label": "Previous control",
+      "description": "Actual previous-page target.",
+      "target": {
+        "selector": "[data-vf-pagination-previous]"
+      }
+    },
+    {
+      "id": "next",
+      "label": "Next control",
+      "description": "Actual next-page target.",
+      "target": {
+        "selector": "[data-vf-pagination-next]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Pagination bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "item",
+      "label": "First page item",
+      "part": "item",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "previous",
+      "label": "Previous target",
+      "part": "previous",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "next",
+      "label": "Next target",
+      "part": "next",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "gap",
+      "label": "Control gap",
+      "part": "root",
+      "kind": "gap",
+      "lane": "below"
+    }
+  ]
+}

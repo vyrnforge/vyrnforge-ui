@@ -194,6 +194,7 @@ function measurementMetadata(root, component) {
   const model = { ...authored, styles: authored.styles ?? measurementProfiles[authored.profile] };
   const hook = value => typeof value === 'string' && /^\[data-vf-[a-z0-9-]+\]$/.test(value);
   if (model.stateSelector !== undefined && !hook(model.stateSelector)) fail('invalid state selector');
+  if (model.capture !== undefined && model.capture !== 'modal') fail('invalid capture mode');
   if (model.content !== undefined && !['inline','none'].includes(model.content)) fail('invalid content inspection mode');
   if (model.loadingPseudo !== undefined && model.loadingPseudo !== '::before') fail('unsupported loading pseudo-element');
   const nonempty = value => typeof value === 'string' && value.trim().length > 0;
@@ -224,11 +225,11 @@ function measurementMetadata(root, component) {
     if(!Array.isArray(model.overview)||!model.overview.length||model.overview.length>8) fail('invalid overview');
     for(const note of model.overview) {
       if(!note||!nonempty(note.id)||!nonempty(note.label)||note.label.length>32||ids.has(note.id)||
-         !parts.has(note.part)||!['box','content','padding','gap','focus','travel','indicator','pseudo-box'].includes(note.kind)||
+         !parts.has(note.part)||!['box','content','padding','gap','focus','travel','indicator','pseudo-box','viewport','offset'].includes(note.kind)||
          !['above','below'].includes(note.lane)||
          (note.match!==undefined&&!['selected','checked'].includes(note.match))||
          (note.relatedPart!==undefined&&!parts.has(note.relatedPart))||
-         (note.kind==='travel'&&!note.relatedPart)||
+         (['travel','offset'].includes(note.kind)&&!note.relatedPart)||
          (note.kind==='pseudo-box' ? !['::before','::after'].includes(note.pseudo) : note.pseudo!==undefined)) fail('invalid overview annotation');
       if(note.part!=='root'&&!model.parts.find(part=>part.id===note.part)?.target) fail('overview requires inspectable part');
       ids.add(note.id);

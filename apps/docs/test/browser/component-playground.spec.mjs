@@ -1363,3 +1363,99 @@ test('Field measurement profiles follow real editors, step controls and popup li
     await inspector.screenshot({path:testInfo.outputPath(id+'-field-measurements-mobile-rtl-dark.png'),animations:'disabled'});
   }
 });
+
+
+// Check actual component instances and observed DOM geometry. These do not
+// replace the owner-specific behavior and accessibility suites.
+async function assertNativeMeasurement(page,id,hook,testInfo,route='components',before){
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/next/react/'+route+'/'+id+'/');
+  const studio=page.locator('[data-vf-docs-component-playground]');
+  const inspector=studio.getByRole('region',{name:'Live measurements'});
+  const preview=studio.getByRole('region',{name:/ preview$/});
+  const specimen=preview.locator('['+hook+']').first();
+  if(before)await before(studio,preview,inspector);
+  await expect(specimen).toBeVisible();
+  await expect(studio.getByRole('region',{name:'Component relationships'})).toBeVisible();
+  await expect(inspector.locator('[data-vf-docs-measurement-magnification]')).toHaveAttribute('data-vf-docs-measurement-magnification','1');
+  await expect.poll(async()=>({
+    measured:await inspector.locator('[data-vf-docs-measurement-size]').textContent(),
+    actual:await specimen.evaluate(node=>{const r=node.getBoundingClientRect();return Math.round(r.width*10)/10+' × '+Math.round(r.height*10)/10+' CSS px';})
+  })).toEqual(expect.objectContaining({measured:expect.stringMatching(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/),actual:expect.stringMatching(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/)}));
+  await expect.poll(async()=>{
+    const actual=await specimen.evaluate(node=>{const r=node.getBoundingClientRect();return Math.round(r.width*10)/10+' × '+Math.round(r.height*10)/10+' CSS px';});
+    return (await inspector.locator('[data-vf-docs-measurement-size]').textContent())===actual;
+  }).toBe(true);
+  await inspector.screenshot({path:testInfo.outputPath(id+'-native-measurement-desktop.png'),animations:'disabled'});
+  await page.setViewportSize({width:375,height:900});
+  await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
+  await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
+  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  await inspector.screenshot({path:testInfo.outputPath(id+'-native-measurement-mobile.png'),animations:'disabled'});
+}
+
+test('Native collection and composition measurement rollout',async({page},testInfo)=>{
+  test.setTimeout(150_000);
+  for(const [id,hook] of [['slider','data-vf-slider'],['rating','data-vf-rating-root'],['divider','data-vf-divider'],['list','data-vf-list'],['side-nav','data-vf-side-nav'],['pagination','data-vf-pagination-root'],['app-shell','data-vf-app-shell']]){
+    await assertNativeMeasurement(page,id,hook,testInfo);
+  }
+});
+test('Native feedback and loading measurement rollout',async({page},testInfo)=>{
+  test.setTimeout(150_000);
+  for(const [id,hook] of [['skeleton','data-vf-skeleton'],['progress','data-vf-progress'],['backdrop','data-vf-backdrop'],['status-indicator','data-vf-status-indicator'],['alert','data-vf-alert']]){
+    await assertNativeMeasurement(page,id,hook,testInfo);
+  }
+  await assertNativeMeasurement(page,'loading','data-vf-loading',testInfo,'patterns');
+  await assertNativeMeasurement(page,'toast','data-vf-toast-root',testInfo,'components',async(studio,preview)=>{
+    await studio.getByRole('button',{name:'Persistent notification',exact:true}).click();
+    await preview.getByRole('button',{name:'Show notification'}).click();
+  });
+});
+test('Native overlay measurement targets remain real, including closed modal capture',async({page},testInfo)=>{
+  test.setTimeout(150_000);
+  for(const id of ['dialog','alert-dialog','drawer']){
+    await page.setViewportSize({width:1440,height:1000});
+    await page.goto('/next/react/components/'+id+'/');
+    const studio=page.locator('[data-vf-docs-component-playground]');
+    const inspector=studio.getByRole('region',{name:'Live measurements'});
+    const preview=studio.getByRole('region',{name:/ preview$/});
+    const readout=inspector.locator('[data-vf-docs-measurement-size]');
+    await expect(readout).toHaveText('Specimen not visible');
+    const trigger=preview.getByRole('button',{name:'Open '+id.replace('-',' ')});
+    await trigger.click();
+    const modal=preview.locator('[data-vf-'+id+'-root]');
+    await expect(modal).toBeVisible();
+    await expect.poll(()=>modal.evaluate(node=>node.matches(':modal'))).toBe(true);
+    const dimensions=await modal.evaluate(node=>{const r=node.getBoundingClientRect();return Math.round(r.width*10)/10+' × '+Math.round(r.height*10)/10+' CSS px';});
+    await expect(readout).toHaveText(dimensions);
+    await page.screenshot({path:testInfo.outputPath(id+'-actual-native-open.png'),animations:'disabled'});
+    await modal.getByRole('button',{name:id==='alert-dialog'?'Cancel':'Close',exact:true}).click();
+    await expect(modal).toBeHidden();
+    await expect(readout).toHaveText('Last open: '+dimensions);
+    await expect(inspector.locator('[data-vf-docs-measurement-state]')).toContainText('not live');
+    await expect(trigger).toBeFocused();
+    await inspector.screenshot({path:testInfo.outputPath(id+'-last-observed-geometry.png'),animations:'disabled'});
+    await page.setViewportSize({width:375,height:900});
+    await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
+    await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await trigger.click();
+    await expect(modal).toBeVisible();
+    await page.screenshot({path:testInfo.outputPath(id+'-actual-native-mobile.png'),animations:'disabled'});
+    await modal.getByRole('button',{name:id==='alert-dialog'?'Cancel':'Close',exact:true}).click();
+  }
+  for(const [id,hook,popup] of [['tooltip','data-vf-tooltip-trigger','data-vf-tooltip-content'],['menu','data-vf-menu-trigger','data-vf-menu-content'],['context-menu','data-vf-context-menu-trigger','data-vf-context-menu-content'],['menubar','data-vf-menubar-root','data-vf-menu-content']]){
+    await assertNativeMeasurement(page,id,hook,testInfo,'components',async(studio,preview,inspector)=>{
+      const trigger=preview.locator('['+hook+']').first();
+      if(id==='tooltip')await trigger.focus();
+      else if(id==='context-menu')await trigger.click({button:'right'});
+      else if(id==='menubar')await preview.getByRole('button',{name:'File',exact:true}).click();
+      else await trigger.click();
+      const surface=preview.locator('['+popup+']:popover-open').first();
+      await expect(surface).toBeVisible();
+      await expect(inspector.locator('[data-vf-docs-measurement-overview-fact="popup"] dd')).not.toHaveText('Not visible');
+      await page.screenshot({path:testInfo.outputPath(id+'-actual-open-popup.png'),animations:'disabled'});
+      await page.keyboard.press('Escape');
+    });
+  }
+});
