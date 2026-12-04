@@ -64,6 +64,11 @@ const destinations = [
     "description": "Adjust workspace preferences."
   }
 ] as const;
+const inboxItems = [
+  { id: 'assignments', title: 'Project assignments', description: 'Project assignments are ready for review.', destination: 'projects', action: 'Open projects', category: 'Projects' },
+  { id: 'milestone', title: 'Next milestone', description: 'Check the next milestone in Projects.', destination: 'projects', action: 'Review records', category: 'Planning' },
+  { id: 'reports', title: 'Review summary', description: 'See the current review totals and project status breakdown.', destination: 'reports', action: 'Open reports', category: 'Reports' },
+] as const;
 const activity = [
   "Review workspace overview",
   "Check project assignments",
@@ -133,6 +138,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
   const [focusLabel, setFocusLabel] = useState<Destination | null>(null);
   const [draft, setDraft] = useState('');
   const [reviewedRecords, setReviewedRecords] = useState<Set<number>>(() => new Set());
+  const [readMessages, setReadMessages] = useState<Set<string>>(() => new Set());
   const [command, setCommand] = useState('');
   const [reportState, setReportState] = useState<'ready' | 'loading' | 'error' | 'empty'>('ready');
   const [appearance, setAppearance] = useState<'inherit' | 'light' | 'dark' | 'system'>('inherit');
@@ -383,53 +389,118 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                   </TabsPanel>
                 </TabsRoot>
               </> : null}
-              {item.id === 'reports' ? <div data-workspace-settings="">
-                <label>Report scenario
-                  <NativeSelect value={reportState} onChange={event => setReportState(event.currentTarget.value as typeof reportState)}>
-                    <option value="ready">Populated</option><option value="loading">Loading</option>
-                    <option value="error">Error</option><option value="empty">Empty</option>
-                  </NativeSelect>
-                </label>
-                <Text as="p" variant="body-sm" tone="secondary">Choose a simulated data state. No network request is made.</Text>
-                {reportState === 'loading' ? <div role="status"><Loading><LoadingIndicator variant="spinner" /></Loading> Loading reports…</div>
-                  : reportState === 'error' ? <Alert severity="error" announcement="polite" heading="Reports could not be loaded"
-                    actions={<Button type="button" variant="secondary" onClick={() => setReportState('ready')}>Retry</Button>}>
-                    Simulated request failure. Your project data is unchanged.
-                  </Alert>
-                  : reportState === 'empty' ? <Text as="p" role="status">No reports are available.</Text>
-                  : <ul data-adaptive-activity=""><li>Project activity summary</li><li>Record review summary</li></ul>}
-              </div> : null}
-              {item.id === 'inbox' ? <ul data-adaptive-activity=""><li>Project assignments are ready for review.</li><li>Check the next milestone in Projects.</li></ul> : null}
-              {item.id === 'settings' ? <div data-workspace-settings="">
-                <label>Appearance
-                  <NativeSelect value={appearance} onChange={event => setAppearance(event.currentTarget.value as typeof appearance)}>
-                    <option value="inherit">Inherit appearance</option>
-                    <option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option>
-                  </NativeSelect>
-                </label>
-                <label>Density
-                  <NativeSelect value={density} onChange={event => setDensity(event.currentTarget.value as typeof density)}>
-                    <option value="inherit">Inherit density</option>
-                    <option value="comfortable">Comfortable</option><option value="compact">Compact</option>
-                  </NativeSelect>
-                </label>
-                <label>Direction
-                  <NativeSelect value={direction} onChange={event => setDirection(event.currentTarget.value as typeof direction)}>
-                    <option value="inherit">Inherit direction</option>
-                    <option value="ltr">Left to right</option><option value="rtl">Right to left</option>
-                  </NativeSelect>
-                </label>
-                {!embedded ? <label>Navigation preference
-                  <NativeSelect value={navigationMode} onChange={event => setNavigationPreference(event.currentTarget.value as WorkspaceOptions['navigation'])}>
-                    <option value="adaptive">Adaptive</option><option value="rail">Expanded rail</option>
-                    <option value="compact">Compact rail</option><option value="bottom">Bottom navigation</option>
-                    <option value="drawer">Drawer</option>
-                  </NativeSelect>
-                </label> : <Text variant="body-sm" tone="secondary">Use Studio configuration to choose the navigation and preview width.</Text>}
-                <Button type="button" variant="secondary" onClick={() => {
-                  setAppearance('inherit'); setDensity('inherit'); setDirection('inherit'); setNavigationPreference(null);
-                }}>Reset workspace preferences</Button>
-              </div> : null}
+              {item.id === 'reports' ? <Flow gap="lg" data-workspace-report="">
+                <section data-workspace-content-section="" aria-labelledby={prefix + '-report-controls'}>
+                  <div data-workspace-section-heading="">
+                    <div><Text as="h3" variant="title-lg" id={prefix + '-report-controls'}>Report preview</Text>
+                    <Text as="p" variant="body-sm" tone="secondary">Choose a simulated data state. No network request is made.</Text></div>
+                    <label data-workspace-preference-control="">Report scenario
+                      <NativeSelect value={reportState} onChange={event => setReportState(event.currentTarget.value as typeof reportState)}>
+                        <option value="ready">Populated</option><option value="loading">Loading</option>
+                        <option value="error">Error</option><option value="empty">Empty</option>
+                      </NativeSelect>
+                    </label>
+                  </div>
+                </section>
+                <section data-workspace-content-section="" aria-labelledby={prefix + '-report-results'} aria-busy={reportState === 'loading' || undefined}>
+                  <Text as="h3" variant="title-lg" id={prefix + '-report-results'}>Project activity summary</Text>
+                  {reportState === 'loading' ? <div data-workspace-report-state="" role="status"><Loading><LoadingIndicator variant="spinner" /></Loading><Text as="p">Loading reports…</Text><Text as="p" variant="body-sm" tone="secondary">Preparing the simulated report.</Text></div>
+                    : reportState === 'error' ? <Alert severity="error" announcement="polite" heading="Reports could not be loaded"
+                      actions={<Button type="button" variant="secondary" onClick={() => setReportState('ready')}>Retry</Button>}>
+                      Simulated request failure. Your project data is unchanged.
+                    </Alert>
+                    : reportState === 'empty' ? <div data-workspace-report-state="">
+                      <Text as="p" role="status">No reports are available.</Text>
+                      <Text as="p" variant="body-sm" tone="secondary">The empty scenario contains no report data.</Text>
+                      <Button type="button" variant="secondary" onClick={() => setReportState('ready')}>Show local report</Button>
+                    </div>
+                    : <Flow gap="lg">
+                      <AutoGrid minItemSize="8rem" gap="sm">
+                        {([['Projects', RECORDS.length], ['Reviewed', reviewedRecords.size], ['Remaining', RECORDS.length - reviewedRecords.size]] as const).map(([label, value]) => <div key={label} data-workspace-metric=""><Text as="span" variant="body-sm" tone="secondary">{label}</Text><Text as="strong" variant="heading-md" data-workspace-report-metric={label}>{value}</Text></div>)}
+                      </AutoGrid>
+                      <section aria-labelledby={prefix + '-report-review'} data-workspace-report-breakdown="">
+                        <Text as="h4" variant="title-sm" id={prefix + '-report-review'}>Record review summary</Text>
+                        <Progress aria-label="Report review completion" value={reviewedRecords.size} max={RECORDS.length} />
+                        <Text as="p" variant="body-sm" tone="secondary">{reviewedRecords.size} of {RECORDS.length} local projects reviewed.</Text>
+                      </section>
+                      <section aria-labelledby={prefix + '-report-status'} data-workspace-report-breakdown="">
+                        <Text as="h4" variant="title-sm" id={prefix + '-report-status'}>Projects by status</Text>
+                        <dl data-workspace-report-distribution="">
+                          {(['Active', 'Pending', 'Paused'] as const).map(status => {
+                            const total = RECORDS.filter(row => row.status === status).length;
+                            const count = RECORDS.filter(row => row.status === status && reviewedRecords.has(row.id)).length;
+                            return <div key={status}><dt><StatusIndicator severity={status === 'Active' ? 'success' : status === 'Pending' ? 'warning' : undefined}>{status}</StatusIndicator></dt>
+                              <dd><Progress aria-label={status + ' project reviews'} value={count} max={total} /><Text as="span" variant="body-sm">{count} / {total} reviewed</Text></dd></div>;
+                          })}
+                        </dl>
+                      </section>
+                    </Flow>}
+                </section>
+              </Flow> : null}
+              {item.id === 'inbox' ? <section data-workspace-content-section="" aria-labelledby={prefix + '-inbox-heading'}>
+                <div data-workspace-section-heading="">
+                  <div><Text as="h3" variant="title-lg" id={prefix + '-inbox-heading'}>Workspace updates</Text><Text as="p" role="status" variant="body-sm" tone="secondary">{inboxItems.length - readMessages.size} unread · {inboxItems.length} messages</Text></div>
+                  <Button type="button" variant="secondary" onClick={() => setReadMessages(new Set(inboxItems.map(message => message.id)))}>Mark all read</Button>
+                </div>
+                <ul role="list" data-workspace-inbox-list="" aria-label="Workspace updates">
+                  {inboxItems.map(message => <li key={message.id} data-workspace-inbox-row="" data-workspace-unread={!readMessages.has(message.id) ? '' : undefined}>
+                    <div data-workspace-inbox-copy="">
+                      <Flow direction="inline" align="center" gap="xs" wrap="wrap"><Text as="strong" variant="title-sm">{message.title}</Text><StatusIndicator severity={!readMessages.has(message.id) ? 'info' : undefined}>{readMessages.has(message.id) ? 'Read' : 'Unread'}</StatusIndicator></Flow>
+                      <Text as="span" variant="caption" tone="secondary">{message.category}</Text>
+                      <Text as="p" variant="body-sm">{message.description}</Text>
+                    </div>
+                    <div data-workspace-inbox-actions="">
+                      <Link href={hrefFor(message.destination)} onClick={event => navigate(event, message.destination)}>{message.action}</Link>
+                      <Button type="button" variant="ghost" size="sm" aria-label={(readMessages.has(message.id) ? 'Mark unread: ' : 'Mark read: ') + message.title}
+                        onClick={() => setReadMessages(current => { const next = new Set(current); if (next.has(message.id)) next.delete(message.id); else next.add(message.id); return next; })}>
+                        {readMessages.has(message.id) ? 'Mark unread' : 'Mark read'}
+                      </Button>
+                    </div>
+                  </li>)}
+                </ul>
+                <Text as="p" variant="body-sm" tone="secondary">Messages and read state remain in this local example.</Text>
+              </section> : null}
+              {item.id === 'settings' ? <Flow gap="lg" data-workspace-preferences="">
+                <section data-workspace-content-section="" aria-labelledby={prefix + '-appearance-heading'}>
+                  <div><Text as="h3" variant="title-lg" id={prefix + '-appearance-heading'}>Appearance and layout</Text>
+                    <Text as="p" variant="body-sm" tone="secondary">Changes apply immediately to this workspace.</Text></div>
+                  <div data-workspace-preference-row="">
+                    <div><label htmlFor={prefix + '-appearance'}>Appearance</label><Text as="p" id={prefix + '-appearance-help'} variant="body-sm" tone="secondary">Choose a color theme or follow the inherited setting.</Text></div>
+                    <NativeSelect id={prefix + '-appearance'} aria-describedby={prefix + '-appearance-help'} value={appearance} onChange={event => setAppearance(event.currentTarget.value as typeof appearance)}>
+                      <option value="inherit">Inherit appearance</option><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option>
+                    </NativeSelect>
+                  </div>
+                  <div data-workspace-preference-row="">
+                    <div><label htmlFor={prefix + '-density'}>Density</label><Text as="p" id={prefix + '-density-help'} variant="body-sm" tone="secondary">Adjust inherited control geometry without shrinking body text.</Text></div>
+                    <NativeSelect id={prefix + '-density'} aria-describedby={prefix + '-density-help'} value={density} onChange={event => setDensity(event.currentTarget.value as typeof density)}>
+                      <option value="inherit">Inherit density</option><option value="comfortable">Comfortable</option><option value="compact">Compact</option>
+                    </NativeSelect>
+                  </div>
+                  <div data-workspace-preference-row="">
+                    <div><label htmlFor={prefix + '-direction'}>Direction</label><Text as="p" id={prefix + '-direction-help'} variant="body-sm" tone="secondary">Choose the logical reading direction.</Text></div>
+                    <NativeSelect id={prefix + '-direction'} aria-describedby={prefix + '-direction-help'} value={direction} onChange={event => setDirection(event.currentTarget.value as typeof direction)}>
+                      <option value="inherit">Inherit direction</option><option value="ltr">Left to right</option><option value="rtl">Right to left</option>
+                    </NativeSelect>
+                  </div>
+                </section>
+                <section data-workspace-content-section="" aria-labelledby={prefix + '-navigation-heading'}>
+                  <Text as="h3" variant="title-lg" id={prefix + '-navigation-heading'}>Navigation</Text>
+                  {!embedded ? <div data-workspace-preference-row="">
+                    <div><label htmlFor={prefix + '-navigation'}>Navigation preference</label><Text as="p" id={prefix + '-navigation-help'} variant="body-sm" tone="secondary">Choose how destinations are shown when space allows.</Text></div>
+                    <NativeSelect id={prefix + '-navigation'} aria-describedby={prefix + '-navigation-help'} value={navigationMode} onChange={event => setNavigationPreference(event.currentTarget.value as WorkspaceOptions['navigation'])}>
+                      <option value="adaptive">Adaptive</option><option value="rail">Expanded rail</option><option value="compact">Compact rail</option><option value="bottom">Bottom navigation</option><option value="drawer">Drawer</option>
+                    </NativeSelect>
+                  </div> : <Text variant="body-sm" tone="secondary">Use Studio configuration to choose the navigation and preview width.</Text>}
+                </section>
+                <section data-workspace-content-section="" aria-labelledby={prefix + '-reset-heading'}>
+                  <div data-workspace-section-heading="">
+                    <div><Text as="h3" variant="title-lg" id={prefix + '-reset-heading'}>Restore defaults</Text><Text as="p" variant="body-sm" tone="secondary">Reset appearance, density, direction and navigation. Project reviews and messages are unchanged.</Text></div>
+                    <Button type="button" variant="secondary" onClick={() => {
+                      setAppearance('inherit'); setDensity('inherit'); setDirection('inherit'); setNavigationPreference(null);
+                    }}>Reset workspace preferences</Button>
+                  </div>
+                </section>
+              </Flow> : null}
               {item.id === 'home' ? <Flow gap="lg">
                 <section data-workspace-review-summary="" aria-labelledby={prefix + '-review-title'}>
                   <Flow gap="md">
@@ -686,7 +757,7 @@ export function RecordManagement({ embedded = false, compactFilters = false, rev
           {embedded ? <div data-workspace-record-tools="">
             <label data-workspace-view-control=""><Text as="span" variant="body-sm">View</Text>
               <NativeSelect ref={viewControl} value={viewPreference} fieldSize="sm" onChange={event => setViewPreference(event.currentTarget.value as typeof viewPreference)}>
-                <option value="auto">Automatic ({compactFilters ? 'list' : 'table'})</option>
+                <option value="auto">Auto</option>
                 <option value="list">List</option>
                 <option value="table">Table</option>
               </NativeSelect>
