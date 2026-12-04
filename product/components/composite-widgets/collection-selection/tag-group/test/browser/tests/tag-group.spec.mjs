@@ -2,19 +2,18 @@ import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
-test('tag group exposes native list and individually named removal actions', async ({ page }) => {
-  await page.goto(`/components/tag-group/${port}.html`);
-  if (port === 'elements') await expect(page.locator('body')).toHaveAttribute('data-tag-ready', 'true');
+async function assertTagGroupSemantics(page) {
   await expect(page.getByRole('list', { name: 'Selected tags' })).toBeVisible();
   await expect(page.getByRole('listitem')).toHaveCount(3);
   await expect(page.getByRole('button', { name: 'Remove Design' })).toHaveAttribute('type', 'button');
   await expectNoAxeViolations(page);
-});
+}
 
 test('runtime removal follows committed DOM changes and preserves adjacent or external focus', async ({ page }) => {
   test.skip(port === 'web', 'Native Web owns the authored list/button and styling baseline.');
   await page.goto(`/components/tag-group/${port}.html`);
   if (port === 'elements') await expect(page.locator('body')).toHaveAttribute('data-tag-ready', 'true');
+  await assertTagGroupSemantics(page);
   const body = page.locator('body');
   const remove = page.locator('#remove');
   await remove.focus();
@@ -52,6 +51,7 @@ test('runtime removal follows committed DOM changes and preserves adjacent or ex
 test('public TagGroup CSS resolves canonical spacing and subtle surface in light and dark themes', async ({ page }) => {
   test.skip(port !== 'web', 'Public CSS resolution evidence is owned by the Web lane.');
   await page.goto('/components/tag-group/web.html');
+  await assertTagGroupSemantics(page);
   const root = page.locator('#root');
   const tag = page.locator('#tag');
   const backgroundByTheme = {

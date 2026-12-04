@@ -2,14 +2,6 @@ import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
-test('color picker synchronizes accessible inputs', async ({ page }) => {
-  await page.goto(`/components/color-picker/${port}.html`);
-  if (port !== 'web') await expect(page.locator('body')).toHaveAttribute('data-color-ready', 'true');
-  await page.locator('#text').fill('#ff0000');
-  await expect(page.locator('#color')).toHaveValue('#ff0000');
-  await expectNoAxeViolations(page);
-});
-
 test('public ColorPicker CSS resolves canonical spacing and control radius in light and dark themes', async ({
   page,
 }) => {
@@ -52,6 +44,9 @@ test('ColorPicker preserves invalid drafts and synchronizes complete hex and nat
     await expect(body).toHaveAttribute('data-color-value', '#112233');
     await expect(body).toHaveAttribute('data-color-value-count', '2');
   }
+  await text.fill('#ff0000');
+  await expect(color).toHaveValue('#ff0000');
+  await expectNoAxeViolations(page);
 });
 
 test('ColorPicker controlled owner rejects requests and synchronizes externally committed color', async ({ page }) => {
