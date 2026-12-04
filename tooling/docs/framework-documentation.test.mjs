@@ -390,7 +390,7 @@ it('projects direct framework component references without conflating authoring 
 
 it('compiles portable live measurement models separately from direct component references',()=>{
   const react=documentationModel('react'), native=documentationModel('native-web');
-  for(const id of ['button','input','switch','tabs','combobox','checkbox','avatar']) {
+  for(const id of ['button','input','switch','tabs','combobox','checkbox','avatar','radio','badge','chip','toggle-button']) {
     const unit=react.componentCatalog.find(entry=>entry.id===id);
     expect(unit.measurements).toEqual(native.componentCatalog.find(entry=>entry.id===id).measurements);
     expect(unit.measurements.unit).toBe('component:'+id);

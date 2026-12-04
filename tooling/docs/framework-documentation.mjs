@@ -226,7 +226,7 @@ function measurementMetadata(root, component) {
       if(!note||!nonempty(note.id)||!nonempty(note.label)||note.label.length>32||ids.has(note.id)||
          !parts.has(note.part)||!['box','content','padding','gap','focus','travel','indicator','pseudo-box'].includes(note.kind)||
          !['above','below'].includes(note.lane)||
-         (note.match!==undefined&&note.match!=='selected')||
+         (note.match!==undefined&&!['selected','checked'].includes(note.match))||
          (note.relatedPart!==undefined&&!parts.has(note.relatedPart))||
          (note.kind==='travel'&&!note.relatedPart)||
          (note.kind==='pseudo-box' ? !['::before','::after'].includes(note.pseudo) : note.pseudo!==undefined)) fail('invalid overview annotation');

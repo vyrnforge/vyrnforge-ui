@@ -1226,3 +1226,72 @@ test('Intrinsic Checkbox and Avatar measurements retain CSS geometry at real mag
     await measurements.screenshot({path:testInfo.outputPath(id+'-intrinsic-measurements-mobile-rtl-dark.png'),animations:'disabled'});
   }
 });
+
+
+test('Family measurement profiles preserve real native layout and conditional targets', async ({page},testInfo)=>{
+  test.setTimeout(90_000);
+  const formatBox=node=>{const r=node.getBoundingClientRect();return Math.round(r.width*10)/10+' × '+Math.round(r.height*10)/10+' px';};
+  const routes=['radio','badge','chip','toggle-button'];
+  for(const id of routes){
+    await page.setViewportSize({width:1440,height:1000});
+    await page.goto('/next/react/components/'+id+'/');
+    const studio=page.locator('[data-vf-docs-component-playground]');
+    const inspector=studio.getByRole('region',{name:'Live measurements'});
+    const preview=studio.getByRole('region',{name:/ preview$/});
+    const readout=inspector.locator('[data-vf-docs-measurement-size]');
+    const fact=name=>inspector.locator('[data-vf-docs-measurement-overview-fact="'+name+'"] dd');
+    await expect(studio.getByRole('region',{name:/ preview$/})).toHaveCount(1);
+    await expect(studio.getByRole('region',{name:'Component relationships'})).toBeVisible();
+    await expect(readout).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
+    await studio.getByRole('tab',{name:'All properties'}).click();
+    if(id==='radio'){
+      const standard=preview.getByRole('radio',{name:'Standard'});
+      const express=preview.getByRole('radio',{name:'Express'});
+      await expect(fact('target')).toHaveText(await standard.evaluate(formatBox));
+      await standard.focus();await standard.press('ArrowRight');await expect(express).toBeChecked();
+      await expect(fact('checked')).toHaveText(await express.evaluate(formatBox));
+      await studio.getByRole('radio',{name:'none',exact:true}).check();
+      await expect(fact('checked')).toHaveText('No checked option');
+      await page.emulateMedia({forcedColors:'active'});
+      await expect(fact('indicator')).toHaveText('Not rendered');
+      await page.emulateMedia({forcedColors:'none'});
+    }else if(id==='badge'){
+      const indicator=preview.locator('[data-vf-badge-indicator]');
+      await expect(fact('indicator')).toHaveText(await indicator.evaluate(formatBox));
+      await studio.getByRole('button',{name:'Status dot',exact:true}).click();
+      await expect(fact('indicator')).toHaveText(await indicator.evaluate(formatBox));
+      await studio.getByRole('tab',{name:'All properties'}).click();
+      await studio.getByRole('checkbox',{name:'Invisible',exact:true}).check();
+      await expect(indicator).toBeHidden();await expect(fact('indicator')).toHaveText('Not visible');
+      await studio.getByRole('checkbox',{name:'Invisible',exact:true}).uncheck();
+      await expect(fact('indicator')).toHaveText(await indicator.evaluate(formatBox));
+    }else if(id==='chip'){
+      await studio.getByRole('button',{name:'Removable avatar',exact:true}).click();
+      const remove=preview.getByRole('button',{name:'Remove Engineering'});
+      await expect(fact('remove')).toHaveText(await remove.evaluate(formatBox));
+      await remove.click();
+      await expect(readout).toHaveText('Specimen not visible');
+      await expect(preview.getByRole('button',{name:'Restore'})).toBeFocused();
+      await preview.getByRole('button',{name:'Restore'}).click();
+      await expect(fact('remove')).toHaveText(await remove.evaluate(formatBox));
+    }else{
+      const toggle=preview.getByRole('button',{name:'Bookmark article'});
+      await inspector.getByRole('button',{name:'Magnification 1×',exact:true}).click();
+      await expect(readout).toHaveText((await toggle.evaluate(formatBox)).replace(' px',' CSS px'));
+      const unscaled=await readout.textContent();
+      await inspector.getByRole('button',{name:'Magnification 2×',exact:true}).click();
+      await expect(readout).toHaveText(unscaled);
+      await toggle.focus();await toggle.press('Space');
+      await expect(toggle).toHaveAttribute('aria-pressed','true');
+      await expect(inspector.locator('[data-vf-docs-measurement-state]')).toContainText('pressed');
+      await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('defaultPressed');
+    }
+    if(id!=='toggle-button')await expect(inspector.locator('[data-vf-docs-measurement-magnification]')).toHaveAttribute('data-vf-docs-measurement-magnification','1');
+    await inspector.screenshot({path:testInfo.outputPath(id+'-family-measurements-desktop.png'),animations:'disabled'});
+    await page.setViewportSize({width:375,height:900});
+    await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
+    await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await inspector.screenshot({path:testInfo.outputPath(id+'-family-measurements-mobile-rtl-dark.png'),animations:'disabled'});
+  }
+});

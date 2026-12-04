@@ -109,6 +109,7 @@ function readSnapshot(target, model, stage, owner) {
       (stateTarget.matches(':disabled') || stateTarget.getAttribute('aria-disabled') === 'true') && 'disabled',
       (stateTarget.matches(':checked') || stateTarget.getAttribute('aria-checked') === 'true') && 'checked',
       stateTarget.matches(':indeterminate') && 'mixed',
+      stateTarget.getAttribute('aria-pressed') === 'true' && 'pressed',
       stateTarget.getAttribute('aria-expanded') === 'true' && 'expanded',
       stateTarget.getAttribute('aria-selected') === 'true' && 'selected',
       busy && 'loading'].filter(Boolean),
@@ -137,7 +138,7 @@ function resolveParts(model, region, owner) {
 // The overview resolves semantic references to the existing live DOM. It is
 // not a second specimen, synthetic focus state or public component contract.
 function overviewFacts(model,parts,origin) {
-  const resolve=(id,match)=>parts.find(part=>(part.key===id||part.key.startsWith(id+':'))&&part.node&&(!match||part.node.getAttribute('aria-selected')==='true'))?.node;
+  const resolve=(id,match)=>parts.find(part=>(part.key===id||part.key.startsWith(id+':'))&&part.node&&(!match||(match==='checked'?part.node.matches(':checked'):part.node.getAttribute('aria-selected')==='true')))?.node;
   const facts=[];
   const measure=node=>{
     const css=getComputedStyle(node), rect=relativeBox(node.getBoundingClientRect(),origin);
@@ -152,7 +153,7 @@ function overviewFacts(model,parts,origin) {
   };
   for(const note of model.overview??[]) {
     const node=resolve(note.part,note.match);
-    if(!node){facts.push({...note,value:'Not visible',rect:null});continue;}
+    if(!node){facts.push({...note,value:note.match==='checked'?'No checked option':note.match==='selected'?'No selected item':'Not visible',rect:null});continue;}
     const m=measure(node);
     let rect=m.rect,value=dimensions(rect,m.scale).replace(' CSS px',' px'),highlight='outline',shape=m.radii;
     let extras={};
@@ -236,7 +237,7 @@ function useSpecimen(model, previewRegion, stageRef, environment, selectedPart) 
       // Do not infer a popup's size or move it into the canvas.
       const previewBottom=region.getBoundingClientRect().bottom-origin.y;
       const surfaceRoom=Math.min(320,Math.max(0,...partBoxes.filter(part=>part.topLayer&&part.box).map(part=>Math.ceil(part.box.y+part.box.height-previewBottom+16))));
-      const result = rootSnapshot ? {rootSnapshot,measured,selectedPart,parts:partBoxes,surfaceRoom,overview:overviewFacts(model,parts,origin)} : null;
+      const result = {rootSnapshot,measured,selectedPart,parts:partBoxes,surfaceRoom,overview:rootSnapshot?overviewFacts(model,parts,origin):[]};
       setSnapshot(old => JSON.stringify(old) === JSON.stringify(result) ? old : result);
     }
     function schedule() {
@@ -539,12 +540,12 @@ export function ComponentMeasurements({ model, title, previewRegion, environment
       h(Flow,{gap:'xs',className:'vf-docs-measurement-readout'},
         h(Flow,{direction:'inline',wrap:'wrap',align:'center',justify:'space-between',gap:'xs'},
           h(Text,{as:'span',variant:'heading-sm','data-vf-docs-measurement-part-name':''},title),
-          h(Text,{as:'span',variant:'heading-sm','data-vf-docs-measurement-size':''},snapshot?snapshot.width+' × '+snapshot.height+' CSS px':rootSnapshot?'Selected part not visible':'Live size available after hydration.')),
-        h(Text,{variant:'body-sm','data-vf-docs-measurement-state':''},snapshot?'Observed: '+(snapshot.states.join(', ')||'resting'):'Waiting for live measurement.'),
+          h(Text,{as:'span',variant:'heading-sm','data-vf-docs-measurement-size':''},snapshot?snapshot.width+' × '+snapshot.height+' CSS px':inspection?'Specimen not visible':'Live size available after hydration.')),
+        h(Text,{variant:'body-sm','data-vf-docs-measurement-state':''},snapshot?'Observed: '+(snapshot.states.join(', ')||'resting'):inspection?'No visible measurement target in this configuration.':'Waiting for live measurement.'),
         snapshot?h(Flow,{direction:'inline',wrap:'wrap',gap:'sm',className:'vf-docs-measurement-metric-strip'},
           ...[['Padding',snapshot.padding.top+' / '+snapshot.padding.right+' / '+snapshot.padding.bottom+' / '+snapshot.padding.left+' px'],['Margin',snapshot.margin.top+' / '+snapshot.margin.right+' / '+snapshot.margin.bottom+' / '+snapshot.margin.left+' px'],['Radius',snapshot.properties['border-top-left-radius']||'—'],['Border',snapshot.properties['border-top-width']||'—'],['Gap',snapshot.properties['column-gap']||'—']].map(([label,value])=>h('div',{key:label},h(Text,{variant:'body-sm',tone:'secondary'},label),h(Code,null,value)))):null)),
 
-    overview?h(OverviewReadout,{facts}):null,
+    overview&&facts.length?h(OverviewReadout,{facts}):null,
     h(Flow,{direction:'inline',wrap:'wrap',gap:'sm',role:'group','aria-label':'Measurement overlays'},
       ...overlayOptions.filter(([key])=>model.content==='inline'||model.overview?.some(note=>note.kind==='content')||key!=='content').map(([key,label])=>h('label',{key,className:'vf-docs-measurement-layer-toggle','data-vf-docs-measurement-toggle':key},
         h(Checkbox,{checked:layers[key],disabled:!ready,onChange:event=>{ const checked=event.currentTarget.checked; setLayers(old=>({...old,[key]:checked})); }}),

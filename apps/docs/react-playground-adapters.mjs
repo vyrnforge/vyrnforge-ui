@@ -475,13 +475,15 @@ export const chipPlayground = {
 
 const toggleLabel = config => label(config, 'Bookmark article');
 function TogglePreview({ config, update }) {
-  return h(ToggleButton, { pressed: config.pressed, size: config.size, disabled: config.disabled,
+  return measurementSpecimen(h(ToggleButton, { pressed: config.pressed, size: config.size, disabled: config.disabled,
     onPressedChange: pressed => update('pressed', pressed),
     ...(config.iconOnly ? { iconOnly: true, 'aria-label': toggleLabel(config) } : {}) },
-    config.iconOnly ? h(Icon, { icon: bookmarkIcon, variant: config.pressed ? 'filled' : 'outlined' }) : toggleLabel(config));
+    config.iconOnly ? h(Icon, { icon: bookmarkIcon, variant: config.pressed ? 'filled' : 'outlined' }) : toggleLabel(config)));
 }
 export const togglePlayground = {
   studio: true,
+  measurementZoom: '2',
+  measurementControls: () => ['size'],
   sections: [{"label":"Appearance","keys":["size","iconOnly","label"]},{"label":"State","keys":["pressed","disabled"]}],
   fields: [text('label', 'Label', 'Bookmark article'), choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
     bool('pressed', 'Pressed'), bool('disabled', 'Disabled'), bool('iconOnly', 'Icon only')],
