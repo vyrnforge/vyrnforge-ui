@@ -13,3 +13,8 @@ const components = [DialogRoot, DialogTitle, DialogDescription, DialogBody, Dial
 // @ts-expect-error Unsupported dismissal reasons are not public API.
 const invalidReason: DialogDismissReason = 'outside-click';
 void [root, reasons, accept, components, invalidReason];
+
+const valid1: InstanceType<typeof DialogRoot>['$props'] = { ...root, modelValue: true };
+// @ts-expect-error model value is boolean.
+const invalid1: InstanceType<typeof DialogRoot>['$props'] = { modelValue: 'open' };
+void [valid1, invalid1];

@@ -12,3 +12,8 @@ void ToastViewport;
 void ToastTitle;
 void ToastDescription;
 void ToastClose;
+
+const valid1: InstanceType<typeof ToastRoot>['$props'] = { open: true, duration: 5000 };
+// @ts-expect-error duration is numeric.
+const invalid1: InstanceType<typeof ToastRoot>['$props'] = { duration: '5000' };
+void [valid1, invalid1];
