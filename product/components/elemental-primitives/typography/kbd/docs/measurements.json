@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:kbd",
+  "rootSelector": "[data-vf-kbd]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Key label",
+      "description": "Measured bounds of the actual rendered public component.",
+      "tokens": ["--vf-font-family-mono", "--vf-color-border-strong"]
+    }
+  ],
+  "content": "inline",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Key label",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    }
+  ]
+}

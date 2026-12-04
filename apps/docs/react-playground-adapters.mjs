@@ -43,7 +43,7 @@ import { chevronRightIcon } from '@vyrnforge/icons/chevron-right';
 import { Icon } from '@vyrnforge/react/icon';
 import { userIcon } from '@vyrnforge/icons/user';
 import { infoIcon } from '@vyrnforge/icons/info';
-import { Flow, Float } from '@vyrnforge/react/layout';
+import { AutoGrid, Flow, Float } from '@vyrnforge/react/layout';
 import { SideNav, SideNavGroup, SideNavGroupLabel, SideNavList, SideNavItem, SideNavLink, SideNavBranch, SideNavBranchTrigger, SideNavBranchContent } from '@vyrnforge/react/side-nav';
 import { homeIcon } from '@vyrnforge/icons/home';
 import { folderIcon } from '@vyrnforge/icons/folder';
@@ -1856,4 +1856,71 @@ export const contextMenuPlayground = {
     return snippet(imports, markup('Flow', ['gap="sm"'], [context, fallback].join('\n')), {
       setup: ['const [open, setOpen] = useState(' + config.open + ');', 'const menuId = useId();', 'const hintId = useId();'], signature: '{ onAction }: { onAction: (action: string) => void }' });
   },
+};
+
+import { Image } from '@vyrnforge/react/image';
+import { Code, CodeBlock } from '@vyrnforge/react/code';
+import { Kbd } from '@vyrnforge/react/kbd';
+import { ToggleGroupRoot, ToggleGroupItem } from '@vyrnforge/react/toggle-group';
+
+const typeVariants = ['display-lg','display-md','display-sm','heading-lg','heading-md','heading-sm','heading-xs','title-lg','title-md','title-sm','body-lg','body-md','body-sm','label-lg','label-md','label-sm','caption','overline'];
+export const textPlayground = {
+  studio: true,
+  sections: [{label:'Typography',keys:['as','variant','tone','label']}],
+  fields: [choice('as','Semantic element','p',['p','span','h2','h3','strong','em','blockquote']), choice('variant','Visual role','body-md',typeVariants),choice('tone','Tone','primary',['primary','secondary','accent','danger']),text('label','Content','Readable content')],
+  presets: [{label:'Heading',values:{as:'h2',variant:'heading-lg'}},{label:'Caption',values:{as:'span',variant:'caption',tone:'secondary'}}],
+  Preview: ({config:c}) => h(Text,{as:c.as,variant:c.variant,tone:c.tone},label(c,'Readable content')),
+  source: c => snippet([importLine('Text','text')],markup('Text',[attribute('as',c.as),attribute('variant',c.variant),attribute('tone',c.tone)],content(label(c,'Readable content')))),
+};
+export const codePlayground = {
+  studio:true,
+  sections:[{label:'Content',keys:['label','block']}],
+  fields:[text('label','Code','npm run build'),bool('block','Block presentation')],
+  presets:[{label:'Inline command',values:{block:false}},{label:'Code block',values:{block:true}}],
+  Preview:({config:c})=>h(Flow,{gap:'sm',style:{inlineSize:'100%',minInlineSize:0}},h(Code,null,label(c,'npm run build')),c.block?h(CodeBlock,null,label(c,'npm run build')):null),
+  source:c=>snippet([importLine(c.block?'Code, CodeBlock':'Code','code')],c.block?'<>'+'\n'+indent(markup('Code',[],content(label(c,'npm run build'))),2)+'\n'+indent(markup('CodeBlock',[],content(label(c,'npm run build'))),2)+'\n</>':markup('Code',[],content(label(c,'npm run build')))),
+};
+export const kbdPlayground = {
+  studio:true,measurementZoom:'2',
+  sections:[{label:'Content',keys:['label']}],
+  fields:[text('label','Key label','Ctrl')],
+  presets:[{label:'Enter',values:{label:'Enter'}},{label:'Escape',values:{label:'Esc'}}],
+  Preview:({config:c})=>measurementSpecimen(h(Kbd,null,label(c,'Ctrl'))),
+  source:c=>snippet([importLine('Kbd','kbd')],markup('Kbd',[],content(label(c,'Ctrl')))),
+};
+const studioIcons = {bookmark:[bookmarkIcon,'bookmarkIcon'],heart:[heartIcon,'heartIcon'],check:[checkIcon,'checkIcon'],user:[userIcon,'userIcon']};
+export const iconPlayground = {
+  studio:true,measurementZoom:'3',measurementControls:()=>['size'],
+  sections:[{label:'Appearance',keys:['icon','size','variant','shape','tone']},{label:'Accessibility',keys:['label']}],
+  fields:[choice('icon','Icon','bookmark',Object.keys(studioIcons)),choice('size','Size','md',['sm','md','lg']),choice('variant','Variant','outlined',['outlined','filled']),choice('shape','Shape','rounded',['rounded','sharp']),choice('tone','Tone','primary',['primary','secondary','accent','danger']),text('label','Accessible label','Bookmark')],
+  presets:[{label:'Filled heart',values:{icon:'heart',variant:'filled',label:'Favorite'}},{label:'Decorative check',values:{icon:'check',label:'',tone:'accent'}}],
+  Preview:({config:c})=>measurementSpecimen(h(Icon,{icon:studioIcons[c.icon][0],size:c.size,variant:c.variant,shape:c.shape,tone:c.tone,label:c.label.trim()||undefined})),
+  source:c=>snippet(iconImports(studioIcons[c.icon][1],c.icon),markup('Icon',['icon={'+studioIcons[c.icon][1]+'}',attribute('size',c.size),attribute('variant',c.variant),attribute('shape',c.shape),attribute('tone',c.tone),c.label.trim()?attribute('label',c.label.trim()):''])),
+};
+const studioImageSource = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320' viewBox='0 0 640 320'%3E%3Crect width='640' height='320' fill='%23c4d6e8'/%3E%3Ccircle cx='495' cy='96' r='45' fill='%23f3dc91'/%3E%3Cpath d='M0 260 210 100 410 265 500 195 640 295V320H0Z' fill='%235b8071'/%3E%3C/svg%3E";
+export const imagePlayground = {
+  studio:true,
+  sections:[{label:'Image',keys:['width','label','loading','decoding']}],
+  fields:[choice('width','Intrinsic width','320',['160','320','640']),text('label','Alternative text','Illustration of green hills beneath a yellow sun'),choice('loading','Loading','eager',['eager','lazy']),choice('decoding','Decoding','async',['async','sync','auto'])],
+  presets:[{label:'Full size',values:{width:'640'}},{label:'Decorative',values:{label:''}}],
+  Preview:({config:c})=>h(Image,{src:studioImageSource,alt:c.label,width:Number(c.width),height:Number(c.width)/2,loading:c.loading,decoding:c.decoding}),
+  source:c=>snippet([importLine('Image','image')],markup('Image',[attribute('src',studioImageSource),attribute('alt',c.label),'width={'+c.width+'}','height={'+Number(c.width)/2+'}',attribute('loading',c.loading),attribute('decoding',c.decoding)])),
+};
+const layoutChildren = () => ['First','Second','Third'].map(name=>h(Button,{key:name,variant:'secondary'},name));
+export const layoutPlayground = {
+  studio:true,canvas:'wide',
+  sections:[{label:'Layout',keys:['mode','gap','direction','wrap','align','justify','minItemSize']}],
+  fields:[choice('mode','Layout','flow',['flow','grid']),choice('gap','Gap','md',['none','xs','sm','md','lg','xl','2xl','3xl']),choice('direction','Direction','inline',['inline','block']),choice('wrap','Wrap','wrap',['wrap','nowrap']),choice('align','Alignment','center',['start','center','end','stretch','baseline']),choice('justify','Distribution','start',['start','center','end','space-between']),choice('minItemSize','Minimum grid item','8rem',['6rem','8rem','12rem'])],
+  presets:[{label:'Vertical rhythm',values:{direction:'block',gap:'lg'}},{label:'Intrinsic grid',values:{mode:'grid',gap:'sm'}}],
+  Preview:({config:c})=>h(Flow,{direction:c.direction,wrap:c.wrap,gap:c.gap,align:c.align,justify:c.justify,style:{inlineSize:'100%',minInlineSize:0}},c.mode==='grid'?h(AutoGrid,{gap:c.gap,minItemSize:c.minItemSize,style:{inlineSize:'100%',minInlineSize:0}},layoutChildren()):layoutChildren()),
+  source:c=>{const buttons=['First','Second','Third'].map(v=>markup('Button',[attribute('variant','secondary')],v)).join('\n');return snippet([importLine(c.mode==='grid'?'Flow, AutoGrid':'Flow','layout'),importLine('Button','button')],markup('Flow',[attribute('direction',c.direction),attribute('wrap',c.wrap),attribute('gap',c.gap),attribute('align',c.align),attribute('justify',c.justify)],c.mode==='grid'?markup('AutoGrid',[attribute('gap',c.gap),attribute('minItemSize',c.minItemSize)],buttons):buttons));},
+};
+const groupValues = c => c.selected.split(',').map(v=>v.trim()).filter(v=>['day','week','month'].includes(v));
+export const toggleGroupPlayground = {
+  studio:true,
+  sections:[{label:'Selection',keys:['type','selected','disabled']}],
+  fields:[choice('type','Selection type','single',['single','multiple']),text('selected','Selected values','day'),bool('disabled','Disable month')],
+  presets:[{label:'Multiple values',values:{type:'multiple',selected:'day,week'}},{label:'Disabled choice',values:{disabled:true}}],
+  Preview:({config:c,update,report})=>h(ToggleGroupRoot,{type:c.type,value:c.type==='single'?(groupValues(c)[0]??''):groupValues(c),'aria-label':'Period',onValueChange:v=>{update('selected',Array.isArray(v)?v.join(','):v);report?.('onValueChange',v);}},['day','week','month'].map(v=>h(ToggleGroupItem,{key:v,value:v,disabled:v==='month'&&c.disabled},v))),
+  source:c=>snippet([importLine('ToggleGroupRoot, ToggleGroupItem','toggle-group')],markup('ToggleGroupRoot',[attribute('type',c.type),'defaultValue={'+JSON.stringify(c.type==='single'?(groupValues(c)[0]??''):groupValues(c))+'}',attribute('aria-label','Period')],['day','week','month'].map(v=>markup('ToggleGroupItem',[attribute('value',v),flag('disabled',v==='month'&&c.disabled)],v)).join('\n'))),
 };

@@ -232,8 +232,9 @@ function useSpecimen(model, previewRegion, stageRef, environment, selectedPart) 
       frame = 0;
       if (disposed) return;
       // A closed/hidden real surface must not be reported as a zero-size specimen.
-      const owner = [...region.querySelectorAll(model.rootSelector)].find(node => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden');
-      const parts = owner ? resolveParts(model,region,owner) : [];
+      const specimenScope = region.querySelector('[data-vf-docs-specimen-content]') ?? region;
+      const owner = [...specimenScope.querySelectorAll(model.rootSelector)].find(node => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden');
+      const parts = owner ? resolveParts(model,specimenScope,owner) : [];
       const selected = parts.find(part=>part.key===selectedPart);
       const next = new Set([owner, selected?.node, owner?.closest('[data-vf-docs-measurement-magnifier]'),...parts.map(part=>part.node)].filter(Boolean));
       for (const node of targets) if (!next.has(node)) resize.unobserve(node);

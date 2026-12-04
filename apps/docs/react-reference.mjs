@@ -20,7 +20,7 @@ import { MotionUtility } from './react-motion-utility.mjs';
 import { ComponentPlayground } from './react-component-playground.mjs';
 import { makePaginationPlayground } from './react-pagination-playground.mjs';
 import { makeAppShellPlayground } from './react-app-shell-playground.mjs';
-import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, skeletonPlayground, progressPlayground, backdropPlayground, statusIndicatorPlayground, alertPlayground, dialogPlayground, alertDialogPlayground, drawerPlayground, toastPlayground, tooltipPlayground, inputPlayground, textareaPlayground, textFieldPlayground, numberFieldPlayground, nativeSelectPlayground, selectPlayground, autocompletePlayground, sideNavPlayground, tabsPlayground, menuPlayground, menubarPlayground, contextMenuPlayground } from './react-playground-adapters.mjs';
+import { textPlayground, codePlayground, kbdPlayground, iconPlayground, imagePlayground, layoutPlayground, toggleGroupPlayground, buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, skeletonPlayground, progressPlayground, backdropPlayground, statusIndicatorPlayground, alertPlayground, dialogPlayground, alertDialogPlayground, drawerPlayground, toastPlayground, tooltipPlayground, inputPlayground, textareaPlayground, textFieldPlayground, numberFieldPlayground, nativeSelectPlayground, selectPlayground, autocompletePlayground, sideNavPlayground, tabsPlayground, menuPlayground, menubarPlayground, contextMenuPlayground } from './react-playground-adapters.mjs';
 
 function slug(value) {
   return String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -309,13 +309,15 @@ function layoutGuide(layout, links) {
     { id: 'react-layout-guidelines', heading: 'Usage guidelines' },
     { id: 'react-layout-reference', heading: 'Related components and API' },
   ];
+  const playgroundSection = { id: 'react-layout-playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc(sections, {
+    guideToc([playgroundSection,...sections], {
       label: 'Layout', examples: examples, getId: (example) => 'react-layout-example-' + example.id.split('/')[1],
     }),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-layout': '' },
       guideHeader(content, 'React · Layout & Structure · Flow & AutoGrid', layout.standardReferences),
+      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: layoutPlayground, title: 'Layout' })]),
       guidePart(sections[0], [
         ...guideBlocks(layout.frameworkContent, 'React installation and first use'),
         h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
@@ -436,13 +438,15 @@ function typographyUsageGuide(unit, links) {
   const guidance = id === 'text'
     ? ['When to use', 'When not to use', 'Native baseline', 'Visual roles']
     : ['When to use', 'When not to use', 'Native baseline', 'Visual styling'];
+  const playgroundSection = { id: 'react-typography-playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc(sections, {
+    guideToc([playgroundSection,...sections], {
       label: unit.title, examples: unit.examples, getId: (example) => 'react-typography-' + id + '-' + example.id.slice(id.length + 1),
     }),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-typography': id },
       guideHeader(unit.sharedContent, 'React · Typography', unit.standardReferences),
+      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: ({text:textPlayground,code:codePlayground,kbd:kbdPlayground})[id], title: unit.title })]),
       guidePart(sections[0], [
         ...guideBlocks(unit.frameworkContent, 'React setup'),
         h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
@@ -626,11 +630,11 @@ function toggleUsage(toggle, links, group = false) {
   const sections = [{ id: prefix + 'setup', heading: 'Get started' }, ...topics];
   const playgroundSection = { id: prefix + 'playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc(group ? sections : [playgroundSection, ...sections]),
+    guideToc([playgroundSection, ...sections]),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       [group ? 'data-vf-docs-react-toggle-group' : 'data-vf-docs-react-toggle']: '' },
       guideHeader(toggle.sharedContent, 'React · Components · Actions', toggle.standardReferences),
-      ...(!group ? [guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: togglePlayground, title: 'ToggleButton' })])] : []),
+      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: group ? toggleGroupPlayground : togglePlayground, title: group ? 'ToggleGroup' : 'ToggleButton' })]),
       guidePart(sections[0], [
         ...guideBlocks(toggle.frameworkContent, 'React setup'),
         ...(group ? guideBlocks(toggle.frameworkContent, 'Selection state') : []),
@@ -769,13 +773,15 @@ function iconUsage(icon, links) {
     { id: 'react-icon-guidelines', heading: 'Usage guidelines' },
     { id: 'react-icon-related', heading: 'Related components and API' },
   ];
+  const playgroundSection = { id: 'react-icon-playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc(sections, {
+    guideToc([playgroundSection,...sections], {
       label: 'Icon', examples: examples, getId: (example) => 'react-icon-example-' + example.id.slice('icon/'.length),
     }),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-icon': '' },
       guideHeader(icon.sharedContent, 'React · Media', icon.standardReferences),
+      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: iconPlayground, title: 'Icon' })]),
       guidePart(sections[0], [
         ...guideBlocks(icon.frameworkContent, 'React setup'),
         ...guideBlocks(icon.frameworkContent, 'Simple custom SVG'),
@@ -1227,13 +1233,15 @@ function imageUsage(image, links) {
     { id: 'react-image-guidelines', heading: 'Usage guidelines' },
     { id: 'react-image-related', heading: 'Related components and API' },
   ];
+  const playgroundSection = { id: 'react-image-playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc(sections, {
+    guideToc([playgroundSection,...sections], {
       label: 'Image', examples: examples, getId: (example) => 'react-image-example-' + example.id.slice('image/'.length),
     }),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-image': '' },
       guideHeader(image.sharedContent, 'React · Media', image.standardReferences),
+      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: imagePlayground, title: 'Image' })]),
       guidePart(sections[0], [
         ...guideBlocks(image.frameworkContent, 'React setup'),
         h(Text, { as: 'p', key: 'setup' }, 'See ', h(Link, { href: links.home },
