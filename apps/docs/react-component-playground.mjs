@@ -14,6 +14,7 @@ import { defaultsFor, changeConfiguration, normalizeConfiguration, configuration
 import { savedTheme, themeDefinitions } from './react-theme-authoring.mjs';
 import { DraftPreviewScope } from './react-theme-studio.mjs';
 import { Link } from '@vyrnforge/react/link';
+import { ComponentMeasurements } from './react-component-measurements.mjs';
 
 function ComponentRelationships({ relations, links, id }) {
   return h(Flow, { as: 'section', className: 'vf-docs-component-relationships', gap: 'sm', id, 'aria-label': 'Component relationships' },
@@ -78,16 +79,17 @@ function ConfigurationField({ field, config, update, disabled }) {
  * @typedef {{fields: readonly import('./playground-config.mjs').Field[],
  *   presets?: readonly import('./playground-config.mjs').Preset[],
  *   studio?: boolean,
+ *   measurementPreset?: import('./playground-config.mjs').Preset,
  *   canvas?: 'wide',
  *   companionSource?: string,
  *   sections?: readonly { label: string, keys: readonly string[] }[],
  *   Preview: import('react').ComponentType<{config: Configuration, update: (key: string, value: string | boolean | number) => void, report?: (name: string, payload?: Record<string, unknown>) => void}>,
  *   source: (config: Configuration) => string}} Adapter
- * @param {{adapter: Adapter, title: string, componentRelations?: {target: string, label: string, ports: string[]}[] | null, relatedLinks?: Record<string, string>}} props
+ * @param {{adapter: Adapter, title: string, measurements?: object | null, componentRelations?: {target: string, label: string, ports: string[]}[] | null, relatedLinks?: Record<string, string>}} props
  */
-export function ComponentPlayground({ adapter, title, componentRelations, relatedLinks = {} }) {
+export function ComponentPlayground({ adapter, title, measurements, componentRelations, relatedLinks = {} }) {
   const id = useId();
-  const [config, setConfig] = useState(() => normalizeConfiguration(adapter.fields, defaultsFor(adapter.fields)));
+  const [config, setConfig] = useState(() => normalizeConfiguration(adapter.fields, { ...defaultsFor(adapter.fields), ...(measurements ? adapter.measurementPreset?.values : {}) }));
   const [revision, setRevision] = useState(0);
   const [ready, setReady] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -101,8 +103,9 @@ export function ComponentPlayground({ adapter, title, componentRelations, relate
   const [previewDirection, setPreviewDirection] = useState('inherit');
   const [documentDirection, setDocumentDirection] = useState('ltr');
   const [events, setEvents] = useState([]);
-  const [scenario, setScenario] = useState('Default');
+  const [scenario, setScenario] = useState(measurements ? adapter.measurementPreset?.label ?? 'Default' : 'Default');
   const nextEvent = useRef(0);
+  const previewRegion = useRef(null);
   const sourceRegion = useRef(null);
   const cssRegion = useRef(null);
   const copyRequest = useRef(0);
@@ -179,14 +182,16 @@ export function ComponentPlayground({ adapter, title, componentRelations, relate
       disabled: !ready, onClick: () => restore(preset.values, preset.label) }, preset.label))) : null;
   const previewContent = h(Flow, { gap: 'sm', align: 'center', justify: 'center', style: { inlineSize: '100%' } },
     h(adapter.Preview, { key: revision, config, update: adapter.studio ? (key, value) => { report('Preview value changed', { property: key }); update(key, value); } : update, report: adapter.studio ? report : undefined }));
-  const canvas = h(DraftPreviewScope, { theme, className: 'vf-docs-playground-canvas' }, previewContent);
-  const previewSection = h(Flow, { as: 'section', className: 'vf-docs-component-playground-preview',
+  const canvas = h(DraftPreviewScope, { theme, className: 'vf-docs-playground-canvas', ...(measurements ? {role:'region','aria-label':title+' specimen canvas',tabIndex:0}: {}) }, previewContent);
+  const previewSection = h(Flow, { as: 'section', ref: previewRegion, className: 'vf-docs-component-playground-preview',
         gap: 'sm', 'aria-label': title + ' preview' },
         h(Text, { as: 'h3', variant: 'body-sm', tone: 'secondary' }, 'Preview'),
         adapter.studio ? h(ThemeScope, { theme: previewTheme === 'inherit' ? undefined : previewTheme,
           dir: previewDirection === 'inherit' ? undefined : previewDirection, className: 'vf-docs-studio-viewport',
           style: { inlineSize: previewWidth === 'fluid' ? '100%' : previewWidth + 'px' } }, canvas) : canvas);
-  return h('div', { className: 'vf-docs-playground', 'data-vf-docs-component-playground': title, ...(adapter.studio ? { 'data-vf-docs-component-studio': '' } : {}), 'data-vf-docs-playground-canvas-size': adapter.canvas },
+  return h('div', { className: 'vf-docs-playground', ...(measurements ? {'data-vf-docs-has-measurement':''} : {}), 'data-vf-docs-component-playground': title, ...(adapter.studio ? { 'data-vf-docs-component-studio': '' } : {}), 'data-vf-docs-playground-canvas-size': adapter.canvas },
+    measurements ? h(ComponentMeasurements, { model: measurements, title, adapter, previewRegion, config, update, ready, direction: documentDirection,
+      environment: JSON.stringify([config, revision, previewTheme, previewDirection, previewWidth, themeMode, theme]) }, previewSection) : null,
     adapter.studio ? h(Flow, { gap: 'sm', className: 'vf-docs-studio-toolbar' },
       h(Flow, { direction: 'inline', align: 'center', wrap: 'wrap', justify: 'space-between', gap: 'xs' },
         h(Text, { as: 'h3', variant: 'heading-sm' }, 'Scenarios'),
@@ -201,7 +206,7 @@ export function ComponentPlayground({ adapter, title, componentRelations, relate
           onChange: event => adapter.fields.some(f => f.key === 'direction') ? update('direction', event.currentTarget.value) : setPreviewDirection(event.currentTarget.value) },
           ...[...(adapter.fields.some(f => f.key === 'direction') ? [] : [['inherit','Page direction']]),['ltr','Left to right'],['rtl','Right to left']].map(([value,label]) => h('option',{key:value,value},label))))) : null,
     h('div', { className: 'vf-docs-playground-workbench' },
-      previewSection,
+      measurements ? null : previewSection,
       h(Flow, { as: 'section', className: 'vf-docs-playground-configuration', gap: 'md', 'aria-labelledby': id + '-config' },
         h(Flow, { direction: 'inline', align: 'center', justify: 'space-between', wrap: 'wrap', gap: 'xs' },
           h(Text, { as: 'h3', id: id + '-config', variant: 'heading-sm' }, 'Configuration'),

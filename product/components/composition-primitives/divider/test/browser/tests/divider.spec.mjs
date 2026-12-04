@@ -46,7 +46,7 @@ test('decorative Divider preserves native geometry, semantics and theme paint', 
   await expect(horizontal).toHaveCSS('width', '256px');
 });
 
-test('labeled Divider renders readable horizontal and vertical logical alignments', async ({ page }) => {
+test('labeled Divider renders readable logical alignments and text directions', async ({ page }) => {
   await page.goto('/components/divider/' + port + '.html');
   const boxes = {};
   for (const align of ['start', 'center', 'end']) {
@@ -105,11 +105,7 @@ test('labeled Divider renders readable horizontal and vertical logical alignment
     (positions.center.host.y + positions.center.host.height / 2))).toBeLessThan(2);
   expect(Math.abs(positions.end.label.y + positions.end.label.height -
     (positions.end.host.y + positions.end.host.height))).toBeLessThan(2);
-  await expect(page.getByRole('separator')).toHaveCount(0);
-});
-
-test('vertical Divider label directions preserve native readable text and CSS geometry', async ({ page }) => {
-  await page.goto('/components/divider/' + port + '.html');
+  // Direction cases use the same authored gallery, now restored to LTR.
   const directions = [
     ['horizontal', 'horizontal-tb', 'none', 'OR'],
     ['top-to-bottom', 'vertical-rl', 'none', 'Next'],

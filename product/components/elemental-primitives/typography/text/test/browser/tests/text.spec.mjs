@@ -3,7 +3,7 @@ import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/a
 
 const port = process.env.VF_COMPONENT_PORT || 'web';
 
-test('Text preserves native semantics and shared typography across ports', async ({ page }) => {
+test('Text preserves native semantics, shared typography and local token scope across ports', async ({ page }) => {
   await page.goto(`/components/text/${port}.html`);
 
   const heading = page.locator('#heading');
@@ -46,10 +46,9 @@ test('Text preserves native semantics and shared typography across ports', async
 
   
   await expectNoAxeViolations(page);
-});
 
-test('Text resolves scoped typography at its consumer without changing sibling scopes', async ({ page }) => {
-  await page.goto(`/components/text/${port}.html`);
+  // Apply the scoped authoring scenario only after baseline semantics and
+  // accessibility have been checked on the same actual port fixture.
   await page.locator('#body').evaluate(node => {
     const scope = document.createElement('section');
     scope.setAttribute('data-vf-theme', 'local-type');

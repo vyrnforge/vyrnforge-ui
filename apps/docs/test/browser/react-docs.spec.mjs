@@ -3230,6 +3230,16 @@ test('Studio contextual categories show inherited values, relevant specimens and
   const studio = page.locator('[data-vf-docs-theme-builder]');
   const nav = studio.getByRole('navigation', { name: 'Customize theme' });
   const preview = studio.locator('[data-vf-docs-theme-preview="light"]');
+  // Capture the actual inherited baseline before this test deliberately selects Georgia.
+  await nav.getByRole('button', { name: 'Sizing & density', exact: true }).click();
+  for (const mode of ['light', 'dark']) {
+    const scene = studio.locator('[data-vf-docs-theme-preview="' + mode + '"] [data-vf-docs-context-preview="sizing"]');
+    await expect(scene).toBeVisible();
+    await expect(scene.getByRole('button', { name: 'Apply', exact: true }).first()).toHaveCSS('font-family', /system-ui/);
+    const path = testInfo.outputPath('theme-studio-default-' + mode + '.png');
+    await scene.screenshot({ path, animations: 'disabled' });
+    await testInfo.attach('theme-studio-default-' + mode, { path, contentType: 'image/png' });
+  }
   await nav.getByRole('button', { name: 'Typography', exact: true }).click();
   await expect(preview.locator('[data-vf-docs-context-preview="typography"]')).toBeVisible();
   await expect(studio.getByLabel('Base text size').locator('option[value=""]')).toContainText('Inherited');
@@ -3256,7 +3266,7 @@ test('Studio contextual categories show inherited values, relevant specimens and
       }
     }
   }
-  await sizing.screenshot({ path: testInfo.outputPath('theme-studio-mixed-compact.png'), animations: 'disabled' });
+  await sizing.screenshot({ path: testInfo.outputPath('theme-studio-custom-georgia-compact.png'), animations: 'disabled' });
   await density.getByRole('radio', { name: 'Comfortable', exact: true }).check();
   await studio.getByLabel('Medium control height').selectOption('3rem');
   await expect.poll(() => preview.evaluate(node => getComputedStyle(node).getPropertyValue('--vf-control-height-md').trim())).toBe('3rem');
