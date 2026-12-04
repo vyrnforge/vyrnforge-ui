@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { discoverProductGraph } from '../product/discover-product-graph.mjs';
+import { discoverProductGraph, directComponentReferences } from '../product/discover-product-graph.mjs';
 import { deriveAccessibilityReferences } from './standard-references.mjs';
 import { atlasProfiles } from './atlas-profiles.mjs';
 
@@ -298,6 +298,7 @@ function normalizeOwner(root, component, framework, graph) {
   }
   const accessibility = accessibilityEvidence(root, component);
   const group = component.documentationGroup ?? 'components';
+  const atlas = atlasMetadata(root, component, graph);
 
   return {
     id: component.unitId,
@@ -323,7 +324,8 @@ function normalizeOwner(root, component, framework, graph) {
     accessibilityPath: accessibility.sourcePath,
     accessibility: accessibility.value,
     standardReferences: deriveAccessibilityReferences(accessibility.value),
-    atlas: atlasMetadata(root, component, graph),
+    atlas,
+    componentRelations: atlas && component.kind === 'component' ? directComponentReferences(root, graph, component, framework.surface) : [],
     showcaseAvailable: Boolean(shared.content && (guideOnly || examples.length)),
     apiAvailable,
     showcaseRoute: component.kind === 'pattern'
