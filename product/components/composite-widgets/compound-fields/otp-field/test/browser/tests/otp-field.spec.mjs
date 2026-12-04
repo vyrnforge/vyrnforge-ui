@@ -87,7 +87,6 @@ test('Elements property updates and nested roots are isolated', async ({ page })
   await expect(page.locator('#nested')).toHaveValue('5678');
 });
 
-
 test('native OTPField reset restores initial text and preserves the latest controlled code', async ({ page }) => {
   const input = await openFixture(page);
   const body = page.locator('body');
