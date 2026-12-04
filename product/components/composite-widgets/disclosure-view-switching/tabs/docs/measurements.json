@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:tabs",
+  "rootSelector": "[data-vf-tabs-root]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Tabs root",
+      "description": "Owns the local selection context."
+    },
+    {
+      "id": "list",
+      "label": "Tab list",
+      "description": "Groups and arranges the tab controls.",
+      "target": {
+        "selector": "[data-vf-tabs-list]"
+      },
+      "tokens": ["--vf-color-border", "--vf-control-radius"]
+    },
+    {
+      "id": "tab",
+      "label": "Tab item",
+      "description": "Each real tab can be inspected separately.",
+      "target": {
+        "selector": "[data-vf-tabs-tab]",
+        "repeat": true
+      },
+      "tokens": [
+        "--vf-control-height-md",
+        "--vf-control-font-size",
+        "--vf-control-font-family",
+        "--vf-control-font-weight",
+        "--vf-space-sm",
+        "--vf-space-md",
+        "--vf-color-accent-background",
+        "--vf-color-accent-subtle",
+        "--vf-color-focus-ring"
+      ]
+    },
+    {
+      "id": "panel",
+      "label": "Visible panel",
+      "description": "Only the currently visible panel has layout bounds.",
+      "target": {
+        "selector": "[data-vf-tabs-panel]",
+        "repeat": true
+      },
+      "tokens": ["--vf-motion-duration-enter", "--vf-motion-easing-standard"]
+    },
+    {
+      "id": "indicator",
+      "label": "Selection indicator",
+      "description": "The selected tab uses a CSS pseudo-element; no independent DOM rectangle is asserted."
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "list",
+      "label": "Tab list",
+      "part": "list",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "item",
+      "label": "Active tab",
+      "part": "tab",
+      "match": "selected",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Item padding",
+      "part": "tab",
+      "match": "selected",
+      "kind": "padding",
+      "lane": "above"
+    },
+    {
+      "id": "gap",
+      "label": "Inter-item gap",
+      "part": "list",
+      "kind": "gap",
+      "lane": "below"
+    },
+    {
+      "id": "indicator",
+      "label": "Selection indicator",
+      "part": "tab",
+      "match": "selected",
+      "kind": "indicator",
+      "lane": "below"
+    },
+    {
+      "id": "panel",
+      "label": "Content panel",
+      "part": "panel",
+      "kind": "box",
+      "lane": "below"
+    }
+  ]
+}

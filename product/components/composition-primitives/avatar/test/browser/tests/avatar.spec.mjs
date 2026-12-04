@@ -25,14 +25,17 @@ test('Avatar shows accessible initials, native image and distinct sizes', async 
   await expect(img).toHaveAttribute('loading', 'eager');
   await expect(img).toHaveAttribute('decoding', 'async');
   await expect(img).toHaveCSS('object-fit', 'cover');
+  await expect.poll(() => img.evaluate((node) => ({ complete: node.complete, width: node.naturalWidth, height: node.naturalHeight })))
+    .toEqual({ complete: true, width: 96, height: 96 });
   const large = await photo.boundingBox();
   expect(large.width).toBeCloseTo(48, 1);
   expect(large.height).toBeCloseTo(48, 1);
   await expect(photo).toHaveCSS('border-radius', '50%');
   await expect(page.locator('#native-fallback [data-vf-avatar-initials]')).toHaveText('MG');
   await expect(page.locator('#native-fallback')).toHaveAttribute('aria-label', 'Maria García');
-  // Group specimens reuse identities; labels need not be globally unique.
-  await expect(page.getByRole('img', { name: 'Ada Lovelace' }).first()).toBeVisible();
+  // Assert the named specimen, not any repeated identity in the gallery.
+  await expect(initials).toHaveAccessibleName('Ada Lovelace');
+  await expect(initials).toBeVisible();
   await expect(page.locator('#decorative')).toHaveAttribute('aria-hidden', 'true');
   await expect(page.locator('#decorative')).not.toHaveAttribute('role');
   await expect(page.locator('#decorative-line')).toContainText('Ada Lovelace');
@@ -92,7 +95,7 @@ test('Avatar supports square shape, decorative icon appearance and icon fallback
   await expect(fallback.locator('img')).toHaveCount(0);
 });
 
-test('AvatarGroup is a labeled native list with limited members and an accessible +N total', async ({ page }) => {
+test('AvatarGroup preserves native list semantics, limited members and logical spacing', async ({ page }) => {
   await page.goto(route);
   const group = page.locator('#limited-group');
   await expect(group).toHaveJSProperty('tagName', 'UL');
@@ -114,10 +117,8 @@ test('AvatarGroup is a labeled native list with limited members and an accessibl
   }
   const width = await group.locator(':scope > li').first().boundingBox();
   expect(width.width).toBeCloseTo(48, 1);
-});
 
-test('AvatarGroup spacing uses logical overlap and progressively positive token gap', async ({ page }) => {
-  await page.goto(route);
+  // The static group gallery is unchanged after its semantic checks.
   async function edgeDistance(id) {
     const items = page.locator('#spacing-' + id + ' > li');
     const first = await items.nth(0).boundingBox();
