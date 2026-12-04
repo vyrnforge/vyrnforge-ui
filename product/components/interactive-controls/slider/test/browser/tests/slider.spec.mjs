@@ -32,16 +32,33 @@ test('Slider labels fit a narrow native presentation without changing ticks', as
   const control = page.locator('#control');
   await expect(control).toHaveAttribute('data-vf-slider-enhanced', '');
   const host = control.locator('..');
-  await host.evaluate(element => { element.style.inlineSize = '90px'; });
-  await expect.poll(() => host.evaluate(element => {
+  const marks = host.locator('[data-vf-slider-mark]');
+  const labels = host.locator('[data-vf-slider-mark-label]');
+  await expect(marks).toHaveCount(3);
+  await expect(labels).toHaveText(['0', '50', '100']);
+  const readLabels = () => host.evaluate(element => {
     const bounds = element.getBoundingClientRect();
-    const rects = Array.from(element.querySelectorAll('[data-vf-slider-mark-label]'))
+    const visible = Array.from(element.querySelectorAll('[data-vf-slider-mark-label]'))
       .filter(label => getComputedStyle(label).visibility !== 'hidden')
-      .map(label => label.getBoundingClientRect()).sort((a, b) => a.left - b.left);
-    return rects.every((rect, index) => rect.left >= bounds.left - 0.5 && rect.right <= bounds.right + 0.5 &&
-      (!index || rect.left >= rects[index - 1].right));
-  })).toBe(true);
-  await expect(host.locator('[data-vf-slider-mark]')).toHaveCount(3);
+      .map(label => ({ text: label.textContent, rect: label.getBoundingClientRect() }));
+    const rects = visible.map(({ rect }) => rect).sort((a, b) => a.left - b.left);
+    return {
+      labels: visible.map(({ text }) => text),
+      fits: rects.length > 0 && rects.every((rect, index) => rect.width > 0 && rect.height > 0 &&
+        rect.left >= bounds.left - 0.5 && rect.right <= bounds.right + 0.5 &&
+        (!index || rect.left >= rects[index - 1].right)),
+    };
+  });
+  await host.evaluate(element => { element.style.inlineSize = '90px'; });
+  await expect.poll(async () => {
+    const state = await readLabels();
+    return { endpoints: state.labels.includes('0') && state.labels.includes('100'), fits: state.fits };
+  }).toEqual({ endpoints: true, fits: true });
+  await expect(marks).toHaveCount(3);
+  // Widen the same live control: collision suppression must be reversible.
+  await host.evaluate(element => { element.style.inlineSize = '240px'; });
+  await expect.poll(readLabels).toEqual({ labels: ['0', '50', '100'], fits: true });
+  await expect(marks).toHaveCount(3);
 });
 
 test('Slider tooltip stays anchored at native thumb positions, including endpoints', async ({ page }, testInfo) => {
