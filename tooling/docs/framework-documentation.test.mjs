@@ -59,13 +59,6 @@ describe('React documentation compiler preflight', () => {
     const nativeButton = native.componentCatalog.find((component) => component.id === 'button');
     expect(button.sharedSourcePath).toBe(nativeButton.sharedSourcePath);
     expect(button.sharedContent).toEqual(nativeButton.sharedContent);
-    expect(button.atlas).toEqual(nativeButton.atlas);
-    expect(button.atlas.unit).toBe('component:button');
-    expect(button.atlas.rootSelector).toBe('[data-vf-button]');
-    expect(button.atlas.parts.map(part => part.id)).toEqual(['root', 'content', 'padding', 'focus', 'busy']);
-    expect(button.atlas.styles.flatMap(group => group.properties).map(entry => entry.property)).toContain('background-color');
-    expect(button.atlas.relationships.map(relation => relation.target)).toContain('pattern:button-group');
-    expect(JSON.parse(JSON.stringify(button.atlas))).toEqual(button.atlas);
 
     expect(button.frameworkSourcePath).toBe('product/components/interactive-controls/button/react/docs/index.md');
     expect(button.frameworkContent?.title).toBe('React Button');
@@ -383,55 +376,13 @@ it('metadata-only additions preserve official references, review status, and unk
   expect(deriveAccessibilityReferences(null)).toBeNull();
 });
 
-// The focus reference describes the actual source rule, not a fabricated computed value.
-it('Button Atlas focus rule is derived from canonical Web CSS', () => {
-  const button = compileFrameworkDocumentation('react').componentCatalog.find(component => component.id === 'button');
-  expect(button.atlas.focusRule.declarations.outline).toBe('2px solid var(--vf-color-focus-ring)');
-  expect(button.atlas.focusRule.declarations['outline-offset']).toBe('1px');
-});
-
-
-it('compiles shared Atlas profiles and semantic part targets without framework-specific models', () => {
-  const react=documentationModel('react'), native=documentationModel('native-web');
-  for (const id of ['input','switch','tabs','combobox']) {
-    const unit=react.componentCatalog.find(entry=>entry.id===id);
-    const sibling=native.componentCatalog.find(entry=>entry.id===id);
-    expect(unit.atlas.profile).toBe('box');
-    expect(unit.atlas).toEqual(sibling.atlas);
-    expect(unit.atlas.styles.flatMap(group=>group.properties).map(entry=>entry.property)).toContain('padding-inline-start');
-    expect(JSON.parse(JSON.stringify(unit.atlas))).toEqual(unit.atlas);
-  }
-  expect(react.componentCatalog.find(entry=>entry.id==='tabs').atlas.parts.find(part=>part.id==='tab').target.repeat).toBe(true);
-  expect(react.componentCatalog.find(entry=>entry.id==='combobox').atlas.parts.find(part=>part.id==='popup').target.surface).toBe('top-layer');
-});
-
-
-it('retains source-backed Atlas part token candidates in the portable model', () => {
-  const react=documentationModel('react');
-  const thumb=react.componentCatalog.find(unit=>unit.id==='switch').atlas.parts.find(part=>part.id==='thumb');
-  expect(thumb.tokens).toContain('--vf-switch-thumb-size');
-  const tab=react.componentCatalog.find(unit=>unit.id==='tabs').atlas.parts.find(part=>part.id==='tab');
-  expect(tab.tokens).toContain('--vf-control-height-md');
-});
-
-
-it('compiles semantic anatomy overview annotations with part references', () => {
-  const react=documentationModel('react'),native=documentationModel('native-web');
-  for(const id of ['input','switch','tabs','combobox']){
-    const unit=react.componentCatalog.find(entry=>entry.id===id);
-    expect(unit.atlas.overview.length).toBeGreaterThanOrEqual(4);
-    expect(unit.atlas.overview).toEqual(native.componentCatalog.find(entry=>entry.id===id).atlas.overview);
-    for(const note of unit.atlas.overview)expect(unit.atlas.parts.some(part=>part.id===note.part)).toBe(true);
-  }
-  expect(react.componentCatalog.find(entry=>entry.id==='switch').atlas.overview.find(note=>note.kind==='travel').relatedPart).toBe('thumb');
-});
-
-
 it('projects direct framework component references without conflating authoring suggestions', () => {
   const react=documentationModel('react');
   const button=react.componentCatalog.find(entry=>entry.id==='button');
   const combo=react.componentCatalog.find(entry=>entry.id==='combobox');
   expect(button.componentRelations).toEqual([]);
+  expect(button).not.toHaveProperty('atlas');
+  expect(combo).not.toHaveProperty('atlas');
   expect(combo.componentRelations.map(edge=>edge.target).sort()).toEqual(['component:chip','component:icon','component:tag-group','component:text-field','pattern:loading']);
   expect(combo.componentRelations.every(edge=>edge.ports.includes('react'))).toBe(true);
   expect(JSON.parse(JSON.stringify(combo.componentRelations))).toEqual(combo.componentRelations);
