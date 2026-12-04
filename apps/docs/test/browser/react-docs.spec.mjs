@@ -3247,7 +3247,7 @@ test('Studio contextual categories show inherited values, relevant specimens and
     await density.getByRole('radio', { name: profile, exact: true }).check();
     for (const [size, expected] of [['auto', automatic], ['sm', 32], ['md', 40], ['lg', 48]]) {
       const row = sizing.locator('[data-vf-docs-control-size="' + size + '"]');
-      for (const selector of ['[data-vf-text-field-control]', '[data-vf-select-control]', 'select', '[data-vf-button]']) {
+      for (const selector of ['[data-vf-text-field-control]', '[data-vf-select-control]', '[data-vf-native-select]', '[data-vf-button]']) {
         const controls = row.locator(selector);
         await expect(controls.first()).toBeVisible();
         for (const control of await controls.all()) {
