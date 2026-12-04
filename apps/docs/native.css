@@ -2023,88 +2023,22 @@
   }
 }
 
-/* Component Atlas: application-owned technical drawing, using shared theme tokens. */
+/* Documentation-owned component relationships and Studio hit areas. */
 @layer vfdocs {
-  .vf-docs-atlas { padding: var(--vf-space-md); border-block-end: 1px solid var(--vf-color-border); min-inline-size: 0; }
-  .vf-docs-atlas-controls { padding-block: var(--vf-space-xs); }
-  .vf-docs-atlas-canvas {
-    min-inline-size: 0; overflow: hidden;
+  .vf-docs-component-relationships {
+    border-block-start: 1px solid var(--vf-color-border);
+    padding: var(--vf-space-md);
+    min-inline-size: 0;
+  }
+  .vf-docs-component-relationship-list { list-style: none; padding: 0; margin: 0; }
+  .vf-docs-component-relationship-list > li {
+    min-inline-size: 0;
+    padding: var(--vf-space-sm);
     border: 1px solid var(--vf-color-border);
     border-radius: var(--vf-radius-surface);
-    background-color: var(--vf-docs-atlas-canvas-bg, var(--vf-color-surface));
-    color: var(--vf-docs-atlas-canvas-fg, var(--vf-color-text));
-    background-image: linear-gradient(to right, color-mix(in srgb, currentColor 6%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, currentColor 6%, transparent) 1px, transparent 1px);
-    background-size: 24px 24px;
+    overflow-wrap: anywhere;
   }
-  .vf-docs-atlas-canvas { position:relative; isolation:isolate; max-inline-size:100%; }
-  .vf-docs-atlas-canvas .vf-docs-component-playground-preview { background:transparent; border:0; min-inline-size:0; }
-  .vf-docs-atlas-canvas .vf-docs-studio-viewport { background:transparent; border:0; min-block-size:15rem; }
-  .vf-docs-atlas-canvas[data-vf-docs-atlas-expanded] .vf-docs-studio-viewport { min-block-size:clamp(19rem,40vw,32rem); }
-  .vf-docs-atlas-overlay { position:absolute; inset:0; inline-size:100%; block-size:100%; pointer-events:none; overflow:hidden; }
-  .vf-docs-atlas-overlay [data-vf-docs-atlas-layer="padding"] { fill:var(--vf-color-success-background); fill-opacity:.62; stroke:var(--vf-color-success-foreground); stroke-width:.65; }
-  .vf-docs-atlas-overlay [data-vf-docs-atlas-layer="gap"] { fill:var(--vf-color-info-background); fill-opacity:.75; stroke:var(--vf-color-info-foreground); stroke-width:.65; }
-  .vf-docs-atlas-overlay [data-vf-docs-atlas-layer="border"] { fill:var(--vf-color-warning-foreground); }
-  .vf-docs-atlas-overlay [data-vf-docs-atlas-layer="content"] { fill:none; stroke:var(--vf-color-info-foreground); stroke-dasharray:3 2; stroke-width:1; }
-  .vf-docs-atlas-measure-line { stroke:currentColor; stroke-width:1; fill:none; opacity:.75; }
-  .vf-docs-atlas-measure-label { fill:currentColor; font-size:12px; font-weight:500; }
-  .vf-docs-atlas-layer-toggle { display:inline-flex; align-items:center; gap:var(--vf-space-xs); min-inline-size:0; max-inline-size:100%; overflow-wrap:anywhere; cursor:pointer; }
-  .vf-docs-atlas-layer-toggle > span { min-inline-size:0; }
-  .vf-docs-atlas-layer-toggle[data-vf-docs-atlas-toggle="padding"] > span { border-block-end:2px solid var(--vf-color-success-foreground); }
-  .vf-docs-atlas-layer-toggle[data-vf-docs-atlas-toggle="gap"] > span { border-block-end:2px solid var(--vf-color-info-foreground); }
-  .vf-docs-atlas-layer-toggle[data-vf-docs-atlas-toggle="border"] > span { border-block-end:2px solid var(--vf-color-warning-foreground); }
-  [data-vf-docs-has-atlas] .vf-docs-playground-workbench { grid-template-columns:minmax(0,1fr); }
-  [data-vf-docs-has-atlas] .vf-docs-playground-configuration { border-inline-start:0; border-block-start:1px solid var(--vf-color-border); }
-  @media (forced-colors:active) {
-    .vf-docs-atlas-overlay [data-vf-docs-atlas-layer] { fill:none; stroke:CanvasText; stroke-dasharray:2 2; }
-  }
-  .vf-docs-atlas-tablist { flex-wrap:wrap; }
-  .vf-docs-atlas-tabs [data-vf-tabs-panel] { padding-block:var(--vf-space-md); min-inline-size:0; }
-  .vf-docs-atlas-table { margin:0; border:1px solid var(--vf-color-border); border-radius:var(--vf-radius-surface); min-inline-size:0; }
-  .vf-docs-atlas-table > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); align-items:baseline; gap:var(--vf-space-sm); padding:var(--vf-space-sm); }
-  .vf-docs-atlas-table > div + div { border-block-start:1px solid var(--vf-color-border); }
-  .vf-docs-atlas-table dd { margin:0; min-inline-size:0; text-align:end; overflow-wrap:anywhere; }
-  .vf-docs-atlas-table dt { min-inline-size:0; overflow-wrap:anywhere; }
-  .vf-docs-atlas-swatch { display:inline-block; inline-size:1rem; block-size:1rem; border:1px solid currentColor; flex:none; }
-  .vf-docs-atlas-disclosure { overflow-wrap:anywhere; }
-  .vf-docs-atlas-disclosure > summary { cursor:pointer; }
-  @media (forced-colors:active) { .vf-docs-atlas-canvas { background-image:none; background-color:Canvas; color:CanvasText; border-color:CanvasText; } }
-}
-
-/* At extreme text enlargement the real Button can exceed the available
-   preview width. Keep its intrinsic geometry inspectable inside a local
-   scroll area, without overflowing the documentation page or resizing the
-   public component. */
-@layer vfdocs {
-  @container (max-width: 24rem) {
-    [data-vf-docs-has-atlas] .vf-docs-component-playground-preview {
-      padding-inline: min(var(--vf-space-md), 4%);
-    }
-    [data-vf-docs-has-atlas] .vf-docs-studio-viewport {
-      padding-inline: min(var(--vf-space-sm), 4%);
-    }
-    [data-vf-docs-has-atlas] .vf-docs-playground-canvas {
-      padding-inline: min(var(--vf-space-sm), 4%);
-      overflow: auto;
-      position: relative;
-    }
-    [data-vf-docs-has-atlas] .vf-docs-playground-canvas > [data-vf-flow] {
-      align-items: safe center;
-    }
-    [data-vf-docs-has-atlas] .vf-docs-button-specimen {
-      min-inline-size: max-content;
-    }
-  }
-  [data-vf-docs-has-atlas] .vf-docs-playground-canvas:focus-visible {
-    outline: 2px solid var(--vf-color-focus-ring);
-    outline-offset: 1px;
-  }
-}
-
-/* The full-width Atlas inspector still uses native segmented choices. Make
-   the transparent native radio occupy the entire label hit area in this
-   documentation configuration only, rather than relying on a 1px target. */
-@layer vfdocs {
-  [data-vf-docs-has-atlas] .vf-docs-playground-configuration [data-vf-segmented-control-item] > input[type="radio"] {
+  [data-vf-docs-component-studio] .vf-docs-playground-configuration [data-vf-segmented-control-item] > input[type="radio"] {
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
@@ -2112,111 +2046,12 @@
     z-index: 1;
     cursor: pointer;
   }
-  [data-vf-docs-has-atlas] .vf-docs-playground-configuration [data-vf-segmented-control-item] > input[type="radio"]:disabled { cursor: not-allowed; }
-  .vf-docs-atlas-table[aria-label="Live geometry measurements"] > div { padding-block: var(--vf-space-xs); }
-  .vf-docs-atlas-disclosure[open] > summary { margin-block-end: var(--vf-space-sm); }
-}
-
-/* Atlas-only magnification. Layout space is reserved for the transformed
-   specimen, so its original metrics and the page's reflow remain independent. */
-@layer vfdocs {
-  .vf-docs-atlas-canvas [data-vf-docs-atlas-reservation] {
-    display:grid;
-    place-items:center;
-    inline-size:var(--vf-docs-atlas-reserved-width, max-content);
-    block-size:var(--vf-docs-atlas-reserved-height, max-content);
-    flex:none;
+  [data-vf-docs-component-studio] .vf-docs-playground-configuration [data-vf-segmented-control-item] > input[type="radio"]:disabled { cursor: not-allowed; }
+  @container (max-width: 24rem) {
+    .vf-docs-component-playground-preview { padding-inline: min(var(--vf-space-md), 4%); }
+    .vf-docs-studio-viewport { padding-inline: min(var(--vf-space-sm), 4%); }
+    .vf-docs-playground-canvas { padding-inline: min(var(--vf-space-sm), 4%); overflow: auto; }
+    .vf-docs-playground-canvas > [data-vf-flow] { align-items: safe center; }
+    .vf-docs-button-specimen { min-inline-size: max-content; }
   }
-  .vf-docs-atlas-canvas [data-vf-docs-atlas-magnifier] {
-    display:inline-flex;
-    inline-size:max-content;
-    block-size:max-content;
-    transform:scale(var(--vf-docs-atlas-zoom, 1));
-    transform-origin:center;
-  }
-  .vf-docs-atlas-canvas .vf-docs-playground-canvas { overflow:auto; }
-  .vf-docs-atlas-canvas .vf-docs-component-playground-preview > h3 {
-    color:var(--vf-docs-atlas-canvas-fg, var(--vf-color-text));
-  }
-  .vf-docs-atlas-canvas .vf-docs-studio-viewport {
-    min-block-size: max(15rem, calc(var(--vf-docs-atlas-reserved-height, 48px) + 8rem));
-  }
-  .vf-docs-atlas-canvas[data-vf-docs-atlas-expanded] .vf-docs-studio-viewport {
-    min-block-size: max(clamp(19rem,40vw,32rem), calc(var(--vf-docs-atlas-reserved-height, 48px) + 8rem));
-  }
-}
-
-@layer vfdocs {
-  .vf-docs-atlas-overlay [data-vf-docs-atlas-layer="margin"] { fill:var(--vf-color-warning-background); fill-opacity:.32; stroke:var(--vf-color-warning-foreground); stroke-dasharray:3 2; }
-  .vf-docs-atlas-canvas [data-vf-docs-atlas-reservation] { max-inline-size:none; }
-  .vf-docs-atlas-canvas .vf-docs-playground-canvas { align-items:safe center; }
-}
-
-/* Use the actual preview box as the scroll container; do not allow a full-width
-   field or repeated-part selector to enlarge the docs page. */
-@layer vfdocs {
-  .vf-docs-atlas > * { min-inline-size:0; max-inline-size:100%; }
-  .vf-docs-atlas [aria-label="Atlas inspected part"] { max-inline-size:100%; }
-}
-
-/* Keep measurements away from live event feedback and neighboring parts. */
-@layer vfdocs {
-  .vf-docs-atlas-canvas .vf-docs-playground-feedback:not(:empty) { margin-block-start: 3.5rem; }
-  .vf-docs-atlas-part-boundary { stroke:var(--vf-color-text); stroke-width:1; stroke-dasharray:3 2; }
-  @media (forced-colors:active) { .vf-docs-atlas-part-boundary { stroke:CanvasText; } }
-}
-
-/* Shared Atlas visual workbench. Native layouts retain their sizing and
-   positioning; intrinsic specimens use the common magnifier. */
-@layer vfdocs {
-  .vf-docs-atlas-frame { min-inline-size:0; border:1px solid var(--vf-color-border); border-radius:var(--vf-radius-surface); background:var(--vf-color-surface); }
-  .vf-docs-atlas-partbar,.vf-docs-atlas-readout { padding:var(--vf-space-sm) var(--vf-space-md); }
-  .vf-docs-atlas-partbar { border-block-end:1px solid var(--vf-color-border); }
-  .vf-docs-atlas-frame .vf-docs-atlas-canvas { border:0; border-radius:0; padding-block-end:var(--vf-docs-atlas-surface-room,0px); }
-  .vf-docs-atlas-readout { border-block-start:1px solid var(--vf-color-border); }
-  .vf-docs-atlas-metric-strip > div { display:flex; flex-wrap:wrap; gap:var(--vf-space-xs); align-items:baseline; min-inline-size:0; }
-  .vf-docs-atlas-metric-strip code { overflow-wrap:anywhere; }
-  .vf-docs-atlas-canvas[data-vf-docs-atlas-native]:not([data-vf-docs-atlas-expanded]) .vf-docs-studio-viewport { min-block-size:8rem; }
-  .vf-docs-atlas-pick-surface { position:absolute; inset:0; z-index:2; cursor:crosshair; background:transparent; touch-action:manipulation; }
-  .vf-docs-atlas-part-boundary { stroke:var(--vf-color-info-foreground); stroke-width:1.5; stroke-dasharray:4 2; }
-  .vf-docs-atlas-tokens { min-inline-size:0; }
-  @media (forced-colors:active) { .vf-docs-atlas-part-boundary { stroke:CanvasText; } }
-}
-
-/* Anatomy overview: reserved external annotation lanes and a compact
-   textual equivalent. No change to the real component's dimensions. */
-@layer vfdocs {
-  .vf-docs-atlas-canvas[data-vf-docs-atlas-overview] {
-    padding-block-start: 56px;
-    padding-block-end: calc(58px + var(--vf-docs-atlas-surface-room,0px));
-  }
-  /* Overview lanes already reserve annotation space; do not reserve the
-     full single-part inspector's internal vertical margins a second time. */
-  .vf-docs-atlas-canvas[data-vf-docs-atlas-overview]:not([data-vf-docs-atlas-native]):not([data-vf-docs-atlas-expanded]) .vf-docs-studio-viewport {
-    min-block-size: max(9rem, calc(var(--vf-docs-atlas-reserved-height, 48px) + 3rem));
-  }
-  .vf-docs-atlas-overview-overlay { position:absolute; inset:0; inline-size:100%; block-size:100%; pointer-events:none; overflow:hidden; color:var(--vf-docs-atlas-canvas-fg,var(--vf-color-text)); }
-  .vf-docs-atlas-overview-shape { fill:none; stroke:var(--vf-color-info-foreground); stroke-width:1.2; stroke-dasharray:4 3; }
-  .vf-docs-atlas-overview-shape[data-kind="content"] { fill:var(--vf-color-info-background); fill-opacity:.15; stroke-dasharray:3 3; }
-  .vf-docs-atlas-overview-shape[data-kind="padding"] { fill:var(--vf-color-success-background); fill-opacity:.55; stroke:var(--vf-color-success-foreground); stroke-width:.65; }
-  .vf-docs-atlas-overview-shape[data-kind="gap"],.vf-docs-atlas-overview-shape[data-kind="indicator"] { fill:var(--vf-color-info-background); fill-opacity:.7; stroke:var(--vf-color-info-foreground); stroke-dasharray:none; }
-  .vf-docs-atlas-overview-shape[data-kind="travel"] { stroke:var(--vf-color-text); stroke-dasharray:none; }
-  .vf-docs-atlas-overview-callout path { fill:none; stroke:currentColor; stroke-width:.85; opacity:.65; }
-  .vf-docs-atlas-overview-callout circle { fill:currentColor; }
-  .vf-docs-atlas-overview-callout text { fill:currentColor; font-size:12px; font-weight:600; }
-  .vf-docs-atlas-overview-callout .vf-docs-atlas-overview-value { font-size:11px; font-weight:400; opacity:.85; }
-  .vf-docs-atlas-overview-readout { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap:var(--vf-space-xs); margin:0; }
-  .vf-docs-atlas-overview-readout > div { min-inline-size:0; padding:var(--vf-space-sm); border:1px solid var(--vf-color-border); border-radius:var(--vf-control-radius); }
-  .vf-docs-atlas-overview-readout dt { display:flex; align-items:center; gap:var(--vf-space-xs); overflow-wrap:anywhere; font-weight:600; }
-  .vf-docs-atlas-overview-readout dd { margin:var(--vf-space-2xs) 0 0; overflow-wrap:anywhere; }
-  .vf-docs-atlas-overview-number { color:var(--vf-color-text-muted); font-variant-numeric:tabular-nums; }
-  @container (max-width: 28rem) {
-    .vf-docs-atlas-canvas[data-vf-docs-atlas-overview] { padding-block-start:0; padding-block-end:var(--vf-docs-atlas-surface-room,0px); }
-  }
-  @media (forced-colors:active) { .vf-docs-atlas-overview-shape { fill:none; stroke:CanvasText; } }
-}
-
-@layer vfdocs {
-  .vf-docs-atlas-overview-callout text { paint-order:stroke fill; stroke:var(--vf-docs-atlas-canvas-bg,var(--vf-color-surface)); stroke-width:2px; stroke-linejoin:round; }
-  .vf-docs-atlas-overview-callout circle { stroke:var(--vf-docs-atlas-canvas-bg,var(--vf-color-surface)); stroke-width:1px; }
 }
