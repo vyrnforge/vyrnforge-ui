@@ -1177,3 +1177,52 @@ test('Button measures the real box model independently of the component relation
   await expect(measurements.getByRole('region',{name:'Component relationships'})).toHaveCount(0);
   await measurements.screenshot({path:testInfo.outputPath('button-live-box-model.png'),animations:'disabled'});
 });
+
+
+test('Intrinsic Checkbox and Avatar measurements retain CSS geometry at real magnification', async ({page},testInfo)=>{
+  for(const id of ['checkbox','avatar']){
+    await page.setViewportSize({width:1440,height:1000});
+    await page.goto('/next/react/components/'+id+'/');
+    const playground=page.locator('[data-vf-docs-component-playground]');
+    const measurements=playground.getByRole('region',{name:'Live measurements'});
+    const specimen=playground.getByRole('region',{name:/ preview$/}).locator('[data-vf-'+id+']');
+    await expect(specimen).toHaveCount(1);
+    await expect(playground.getByRole('region',{name:'Component relationships'})).toBeVisible();
+    await expect(playground.getByText(/anatomy/i)).toHaveCount(0);
+    const size=measurements.locator('[data-vf-docs-measurement-size]');
+    await measurements.getByRole('button',{name:'Measurement SM',exact:true}).click();
+    const cssSize=await specimen.evaluate(node=>{
+      const css=getComputedStyle(node);return parseFloat(css.width)+' × '+parseFloat(css.height)+' CSS px';
+    });
+    await expect(size).toHaveText(cssSize);
+    for(const factor of [1,2]){
+      await measurements.getByRole('button',{name:'Magnification '+factor+'×',exact:true}).click();
+      await expect(measurements.locator('[data-vf-docs-measurement-magnification]')).toHaveAttribute('data-vf-docs-measurement-magnification',String(factor));
+      await expect.poll(()=>specimen.evaluate(node=>{
+        const r=node.getBoundingClientRect(), css=getComputedStyle(node);
+        return Math.round(r.width/parseFloat(css.width)*100)/100;
+      })).toBe(factor);
+      await expect(size).toHaveText(cssSize);
+    }
+    if(id==='checkbox'){
+      const indicator=measurements.locator('[data-vf-docs-measurement-overview-fact="indicator"] dd');
+      await expect(indicator).toHaveText(await specimen.evaluate(node=>{
+        const css=getComputedStyle(node,'::before');return css.width+' × '+css.height+' (CSS)';
+      }));
+      await expect(measurements.locator('[data-vf-docs-measurement-overview-shape="indicator"]')).toHaveCount(0);
+      await specimen.focus();await specimen.press('Space');await expect(specimen).toBeChecked();
+      await expect(playground.getByRole('region',{name:'Generated React usage'})).toContainText('defaultChecked');
+    }else{
+      await expect(measurements.locator('[data-vf-docs-measurement-overview-fact="initials"]')).not.toContainText('Not visible');
+      await measurements.getByRole('button',{name:'Measurement Square',exact:true}).click();
+      await expect(specimen).toHaveCSS('border-top-left-radius','0px');
+    }
+    await measurements.screenshot({path:testInfo.outputPath(id+'-intrinsic-measurements-desktop.png'),animations:'disabled'});
+    await page.setViewportSize({width:375,height:900});
+    await playground.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
+    await playground.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await expect(size).toHaveText(cssSize);
+    await measurements.screenshot({path:testInfo.outputPath(id+'-intrinsic-measurements-mobile-rtl-dark.png'),animations:'disabled'});
+  }
+});

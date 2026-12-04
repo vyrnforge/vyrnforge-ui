@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:checkbox",
+  "rootSelector": "[data-vf-checkbox]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Native checkbox target",
+      "description": "The native input owns the actual pointer and keyboard target. Its painted indicator is a generated CSS box.",
+      "tokens": [
+        "--vf-space-lg",
+        "--vf-space-xs",
+        "--vf-color-accent-foreground",
+        "--vf-color-focus-ring"
+      ]
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "target",
+      "label": "Native hit target",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "indicator",
+      "label": "Painted indicator (CSS)",
+      "part": "root",
+      "kind": "pseudo-box",
+      "pseudo": "::before",
+      "lane": "above"
+    },
+    {
+      "id": "focus",
+      "label": "Focus boundary",
+      "part": "root",
+      "kind": "focus",
+      "lane": "below"
+    }
+  ]
+}

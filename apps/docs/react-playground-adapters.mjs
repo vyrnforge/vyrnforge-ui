@@ -105,9 +105,9 @@ function buttonProps(config) {
 }
 // Documentation-only layout reservation. The transformed inner wrapper
 // magnifies the single live component without changing its own CSS or props.
-function measurementSpecimen(action) {
-  return h('div',{'data-vf-docs-measurement-reservation':''},
-    h('div',{'data-vf-docs-measurement-magnifier':''},action));
+function measurementSpecimen(action, as = 'div') {
+  return h(as,{'data-vf-docs-measurement-reservation':''},
+    h(as,{'data-vf-docs-measurement-magnifier':''},action));
 }
 
 function ButtonPreview({ config, report }) {
@@ -198,8 +198,10 @@ function CheckboxPreview({ config, update }) {
     ...(config.presentation === 'standalone' ? { 'aria-label': name } : {}),
     ...(rich ? { 'aria-labelledby': labelId, 'aria-describedby': descriptionId } : {}),
     onChange: e => update('selection', e.currentTarget.checked ? 'checked' : 'unchecked') });
-  if (config.presentation === 'standalone') return control;
-  return h(Flow, { as: 'label', direction: 'inline', align: 'center', gap: 'sm' }, control,
+  // Keep the wrapper phrasing-only when the real input is nested in a label.
+  const specimen = measurementSpecimen(control, 'span');
+  if (config.presentation === 'standalone') return specimen;
+  return h(Flow, { as: 'label', direction: 'inline', align: 'center', gap: 'sm' }, specimen,
     config.presentation === 'icon label' ? h(Icon, { icon: tagIcon }) : null,
     rich ? h('span', { 'data-vf-flow': '', 'data-vf-flow-direction': 'block', 'data-vf-flow-gap': 'xs' },
       h(Text, { as: 'span', id: labelId }, name),
@@ -208,6 +210,8 @@ function CheckboxPreview({ config, update }) {
 }
 export const checkboxPlayground = {
   studio: true,
+  measurementZoom: '2',
+  measurementControls: () => ['size'],
   sections: [{"label":"Appearance","keys":["size","presentation"]},{"label":"Content","keys":["label"]},{"label":"State","keys":["selection","disabled","required"]}],
   fields: [text('label', 'Label', 'Include a gift receipt'),
     choice('presentation', 'Presentation', 'label', ['standalone', 'label', 'icon label', 'label and description']),
@@ -321,11 +325,13 @@ function avatarProps(config) {
 }
 function AvatarPreview({ config }) {
   const props = avatarProps(config);
-  return h(Flow, { align: 'center', gap: 'sm' }, h(Avatar, props),
+  return h(Flow, { align: 'center', gap: 'sm' }, measurementSpecimen(h(Avatar, props)),
     config.decorative ? h(Text, null, props.name) : null);
 }
 export const avatarPlayground = {
   studio: true,
+  measurementZoom: '2',
+  measurementControls: () => ['size', 'shape'],
   sections: [{"label":"Appearance","keys":["appearance","size","shape"]},{"label":"Identity","keys":["label","initials","decorative"]}],
   fields: [text('label', 'Name', 'Ada Lovelace'),
     choice('appearance', 'Appearance', 'letter', ['letter', 'icon']),

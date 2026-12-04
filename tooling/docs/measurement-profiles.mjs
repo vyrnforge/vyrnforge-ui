@@ -16,6 +16,16 @@ export const measurementProfiles = Object.freeze({
         "tokens": []
       },
       {
+        "label": "Maximum block size",
+        "property": "max-block-size",
+        "tokens": []
+      },
+      {
+        "label": "Maximum inline size",
+        "property": "max-inline-size",
+        "tokens": []
+      },
+      {
         "label": "Padding inline start",
         "property": "padding-inline-start",
         "tokens": []

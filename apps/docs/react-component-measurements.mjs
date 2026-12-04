@@ -108,6 +108,7 @@ function readSnapshot(target, model, stage, owner) {
       stateTarget.matches(':focus-visible') && 'focus-visible',
       (stateTarget.matches(':disabled') || stateTarget.getAttribute('aria-disabled') === 'true') && 'disabled',
       (stateTarget.matches(':checked') || stateTarget.getAttribute('aria-checked') === 'true') && 'checked',
+      stateTarget.matches(':indeterminate') && 'mixed',
       stateTarget.getAttribute('aria-expanded') === 'true' && 'expanded',
       stateTarget.getAttribute('aria-selected') === 'true' && 'selected',
       busy && 'loading'].filter(Boolean),
@@ -177,6 +178,14 @@ function overviewFacts(model,parts,origin) {
       const observed=m.css.outlineStyle!=='none'&&px(m.css.outlineWidth)>0;
       value=observed?m.css.outlineWidth+' / '+m.css.outlineOffset:'On keyboard focus';
       highlight=observed?'focus':'none';extras={offset:observed?(px(m.css.outlineOffset)+px(m.css.outlineWidth)/2)*m.scale:0};
+    }else if(note.kind==='pseudo-box'){
+      // A generated box has no DOMRect. Report computed lengths only; never
+      // draw a guessed rectangle or treat these as measured DOM dimensions.
+      const css=getComputedStyle(node,note.pseudo);
+      const length=v=>/^(?:\d+(?:\.\d+)?|\.\d+)px$/.test(v);
+      rect=null;shape=null;highlight='none';
+      value=css.display==='none'||['none','normal'].includes(css.content)?'Not rendered':
+        length(css.width)&&length(css.height)?`${css.width} × ${css.height} (CSS)`:'Computed size unavailable';
     }else if(note.kind==='indicator'){
       const css=getComputedStyle(node,'::after');
       const length=v=>/^-?\d+(\.\d+)?px$/.test(v)?parseFloat(v)*m.scale:null;

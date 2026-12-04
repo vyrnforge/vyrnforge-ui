@@ -224,11 +224,12 @@ function measurementMetadata(root, component) {
     if(!Array.isArray(model.overview)||!model.overview.length||model.overview.length>8) fail('invalid overview');
     for(const note of model.overview) {
       if(!note||!nonempty(note.id)||!nonempty(note.label)||note.label.length>32||ids.has(note.id)||
-         !parts.has(note.part)||!['box','content','padding','gap','focus','travel','indicator'].includes(note.kind)||
+         !parts.has(note.part)||!['box','content','padding','gap','focus','travel','indicator','pseudo-box'].includes(note.kind)||
          !['above','below'].includes(note.lane)||
          (note.match!==undefined&&note.match!=='selected')||
          (note.relatedPart!==undefined&&!parts.has(note.relatedPart))||
-         (note.kind==='travel'&&!note.relatedPart)) fail('invalid overview annotation');
+         (note.kind==='travel'&&!note.relatedPart)||
+         (note.kind==='pseudo-box' ? !['::before','::after'].includes(note.pseudo) : note.pseudo!==undefined)) fail('invalid overview annotation');
       if(note.part!=='root'&&!model.parts.find(part=>part.id===note.part)?.target) fail('overview requires inspectable part');
       ids.add(note.id);
     }
