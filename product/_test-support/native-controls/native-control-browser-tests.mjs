@@ -52,6 +52,9 @@ export async function defineNativeControlBrowserTests(componentId) {
 
   test(`${componentId}/${port} preserves native semantics, focus, styling, and accessibility`, async ({ page }) => {
     await page.goto(`/components/${componentId}/${port}.html`);
+    if (port === 'angular' && contract.hydrate) {
+      await expect(page.locator('html')).toHaveAttribute('data-vf-angular-hydrated', 'true');
+    }
     const control = page.locator('#control');
     await expect(control).toHaveJSProperty('tagName', contract.semantics.tag);
     if (contract.semantics.type) await expect(control).toHaveAttribute('type', contract.semantics.type);
@@ -70,6 +73,9 @@ export async function defineNativeControlBrowserTests(componentId) {
   if (contract.reducedMotion) {
     test(`${componentId}/${port} honors reduced motion`, async ({ page }) => {
       await page.goto(`/components/${componentId}/${port}.html`);
+      if (port === 'angular' && contract.hydrate) {
+        await expect(page.locator('html')).toHaveAttribute('data-vf-angular-hydrated', 'true');
+      }
       await expectReducedMotionPaint(page, [{ target: page.locator('#control'), label: componentId + ' control' }]);
     });
   }
