@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   categoryForRun,
+  planCombinedRunDeletions,
   planMergedPullRequestHistoryDeletions,
   planMergedPullRequestRunDeletions,
   planRunDeletions
@@ -337,4 +338,24 @@ test('early cleanup does not infer ownership from a reused branch or ambiguous P
   const result = planMergedPullRequestHistoryDeletions(runs, { ...policy, maxDeletionsPerRun: 100 }, [pr]);
   assert.deepEqual(result.protectedRunIds, [10]);
   assert.deepEqual(new Set(result.deletions.map((item) => item.id)), new Set([9, 5]));
+});
+
+
+test('combined retention counts the full deduplicated union before capping deletions', () => {
+  const production = JSON.parse(readFileSync(new URL('./retention-policy.json', import.meta.url), 'utf8'));
+  const pr = pullRequest(890, 'feature/combined');
+  const runs = [
+    run(1, { days: 9, pr: 890, branch: pr.head.ref, conclusion: 'failure' }),
+    run(2, { days: 8, pr: 890, branch: pr.head.ref, conclusion: 'failure' }),
+    run(3, { days: 7, conclusion: 'failure' }),
+    run(4, { days: 1, pr: 890, branch: pr.head.ref }),
+    run(5, { days: 2, pr: 890, branch: pr.head.ref, conclusion: 'failure' }),
+    run(6, { days: 3, pr: 890, branch: pr.head.ref, conclusion: 'failure' }),
+  ];
+  const result = planCombinedRunDeletions(runs, { ...production, maxDeletionsPerRun: 2 }, [pr], { now });
+  assert.equal(result.ageBased.candidateCount, 3);
+  assert.equal(result.mergedHistory.candidateCount, 4);
+  assert.equal(result.candidateCount, 5);
+  assert.equal(result.deferredByCap, 3);
+  assert.deepEqual(result.deletions.map(item => item.id), [1, 2]);
 });
