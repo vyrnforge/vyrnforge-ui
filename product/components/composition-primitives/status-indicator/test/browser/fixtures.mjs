@@ -1,13 +1,13 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { build } from 'esbuild';
+import { prepareStyles } from '../../../../../../tooling/testing/browser-fixtures.mjs';
 export const browserFixture = {
   component: 'status-indicator',
   prepare: async ({port}) => {
     if (!['web','react'].includes(port)) return false;
     const outDir = path.join(process.cwd(), 'dist/browser-fixtures/components/status-indicator');
     await mkdir(outDir,{recursive:true});
-    await build({stdin:{contents:'@import "@vyrnforge/web/styles/status-indicator.css";',loader:'css',resolveDir:process.cwd()},bundle:true,outfile:path.join(outDir,'fixture.css')});
+    await prepareStyles({ root: process.cwd(), outDir, component: 'fixture', styles: ["components/status-indicator/status-indicator.css"] });
     let body = ['informational','success','warning','error','critical'].map(t => '<span id="'+t+'" data-vf-feedback data-vf-feedback-severity="'+t+'" data-vf-status-indicator><span data-vf-status-indicator-dot aria-hidden="true"></span>'+t+'</span>').join(' ');
     if (port === 'react') {
       const {createElement:h} = await import('react');
