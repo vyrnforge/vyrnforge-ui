@@ -94,7 +94,7 @@ export async function listCompletePages(get, endpoint, { key = null, maxPages = 
 /** Retry an unstable inventory from page one; never use a partial or deduplicated snapshot. */
 export async function readStableInventory(get, endpoint, {
   maxAttempts = 3,
-  wait = (milliseconds) => new Promise(resolve => setTimeout(resolve, milliseconds)),
+  wait = (milliseconds) => new Promise(resolve => { setTimeout(resolve, milliseconds); }),
   ...options
 } = {}) {
   if (!Number.isSafeInteger(maxAttempts) || maxAttempts < 1) throw new Error('maxAttempts must be positive');
