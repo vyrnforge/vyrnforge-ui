@@ -1,7 +1,7 @@
 name: Scheduled Assurance
 
 on:
-  # Revalidate broad assurance when its own orchestration changes on main.
+  # QA-only exact-candidate push trigger; the production scheduled workflow remains unchanged.
   push:
     branches: [qa/1633-final-cross-engine-assurance-v2]
     paths:
