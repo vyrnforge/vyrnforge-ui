@@ -618,9 +618,7 @@ function linksFor(route) {
     }])),
     // The standalone React gallery has no Native Web gallery view. Route to
     // the Native Web gateway instead of constructing a nonexistent page.
-    native: relative(dir, native + (route === toggleGroup.showcaseRoute && !nativeModel.showcasePages.some((page) => page.route === route) ? toggleGroup.apiRoute : ((route === 'icons/' ||
-      (route.startsWith('foundations/') &&
-      !nativeModel.foundationPages.some((page) => page.route === route))) ? '' : route)), true),
+    native: relative(dir, native + (nativeRoutes.has(route) ? route : nativeRoutes.has('api/' + route) ? 'api/' + route : ''), true),
   };
 }
 async function verifyStyles(dir, extra = [], { docsChrome = true } = {}) {
