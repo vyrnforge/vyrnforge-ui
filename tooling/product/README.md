@@ -23,7 +23,7 @@ Each public package build creates an ignored `.vf-projection/<package>/` staging
 
 Component IDs and public package subpaths remain stable when an accepted concept changes source ownership. Retired abstractions are removed deliberately rather than preserved through projection.
 
-Nx includes product metadata and each package’s component source directories in its inputs so affected selection and cached tasks follow the projection.
+Nx includes product metadata and projection tooling for all projected packages, component and published pattern sources for their owning ports, and canonical capability sources for Core. Web token generation and Angular APF normalization are also explicit inputs. Documentation includes pattern guidance and examples, and its build key includes the documentation channel. The affected-project regression exercises these source and tool edges; it is not a cache replay or timing benchmark.
 
 ## Ownership migration provenance
 

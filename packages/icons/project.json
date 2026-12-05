@@ -4,6 +4,9 @@
   "sourceRoot": "packages/icons/src",
   "projectType": "library",
   "tags": ["scope:public", "platform:icons"],
+  "namedInputs": {
+    "default": ["productGraphInputs"]
+  },
   "targets": {
     "build": {
       "executor": "nx:run-commands",
