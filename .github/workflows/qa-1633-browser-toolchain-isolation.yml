@@ -42,7 +42,7 @@ jobs:
           git diff -- package.json pnpm-lock.yaml
           pnpm list -w --depth 0 @playwright/test @axe-core/playwright axe-core
           pnpm exec playwright --version
-          node -e "console.log(JSON.stringify(require('playwright-core/browsers.json'), null, 2))"
+          pnpm exec playwright install --dry-run firefox webkit
       - name: Install diagnostic engines
         run: pnpm exec playwright install --with-deps firefox webkit
       - name: Reproduce original Web and Angular assertions without modification
