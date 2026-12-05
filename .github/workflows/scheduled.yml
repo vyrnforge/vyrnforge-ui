@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/scheduled.yml'
       - '.github/workflows/_broad-validation.yml'
+      - 'tooling/ci/github-api.mjs'
   workflow_dispatch:
 
 permissions:
@@ -33,6 +34,7 @@ jobs:
         run: pnpm exec nx run-many -t build --projects=@vyrnforge/core,@vyrnforge/web,@vyrnforge/react,@vyrnforge/angular,@vyrnforge/vue,@vyrnforge/elements
       - name: Capture current public representative bundles
         run: |
+          set -o pipefail
           mkdir -p test-results
           node product/_test-support/performance/measure-representative-bundles.mjs --capture | tee test-results/representative-bundles.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
