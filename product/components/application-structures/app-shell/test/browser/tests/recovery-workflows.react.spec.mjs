@@ -4,12 +4,18 @@ import { expectNoAxeViolations } from '../../../../../../../tooling/testing/acce
 const port = process.env.VF_COMPONENT_PORT || 'react';
 const fixture = '/components/app-shell/recovery-workflows-react.html';
 
+async function waitForSubscription(page, channel) {
+  await expect.poll(() => page.evaluate((name) => globalThis.__vfRecoveryService?.isSubscribed(name) ?? false, channel)).toBe(true);
+}
+
 async function resolveLoad(page, value = 'Atlas') {
+  await waitForSubscription(page, 'load');
   await page.evaluate((next) => globalThis.__vfRecoveryService.resolveLoad(next), value);
   await expect(page.getByLabel('Display name')).toHaveValue(value);
 }
 
 async function emitSave(page, attemptId, event) {
+  await waitForSubscription(page, 'save');
   await page.evaluate(({ id, next }) => globalThis.__vfRecoveryService.emitSave(id, next), { id: attemptId, next: event });
 }
 
@@ -31,7 +37,13 @@ test.describe('STD-05 / STD-12 / STD-13 recovery workflows', () => {
 
     const sentinel = page.locator('#focus-sentinel');
     await sentinel.focus();
+    await waitForSubscription(page, 'list');
+    await page.evaluate(() => globalThis.__vfRecoveryService.setListState('ready'));
+    const projects = page.getByRole('region', { name: 'Projects', exact: true });
+    await expect(projects.getByRole('listitem')).toHaveText(['Atlas', 'Beacon']);
+    await expect(sentinel).toBeFocused();
     await page.evaluate(() => globalThis.__vfRecoveryService.setListState('empty'));
+    await expect(projects.getByRole('listitem')).toHaveCount(0);
     await expect(page.getByText('No projects yet. Create a project to get started.')).toBeVisible();
     await expect(sentinel).toBeFocused();
 
@@ -113,6 +125,7 @@ test.describe('STD-05 / STD-12 / STD-13 recovery workflows', () => {
     await refresh.focus();
     await refresh.click();
     await expect(page.locator('[data-report-value]')).toHaveText('Quarterly revenue: 42');
+    await waitForSubscription(page, 'refresh');
     await page.evaluate(() => globalThis.__vfRecoveryService.emitRefresh('failed'));
     await expect(page.locator('[data-report-value]')).toHaveText('Quarterly revenue: 42');
     await expect(page.locator('[data-stale-state]')).toHaveText('Stale — last updated 10:00.');
@@ -122,5 +135,7 @@ test.describe('STD-05 / STD-12 / STD-13 recovery workflows', () => {
     await expect(page.locator('body')).toHaveAttribute('data-refresh-attempts', '2');
     await page.evaluate(() => globalThis.__vfRecoveryService.emitRefresh('accepted'));
     await expect(page.locator('[data-report-value]')).toHaveText('Quarterly revenue: 43');
+    await expect(page.locator('[data-stale-state]')).toHaveCount(0);
+    await expect(page.getByRole('status').filter({ hasText: 'Refresh completed' })).toHaveText('Refresh completed at 10:05.');
   });
 });

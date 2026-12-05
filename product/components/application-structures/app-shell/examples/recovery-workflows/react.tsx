@@ -40,6 +40,9 @@ function createRecoveryService() {
       listListener = listener;
       return () => { if (listListener === listener) listListener = undefined; };
     },
+    isSubscribed(channel: 'load' | 'save' | 'refresh' | 'list') {
+      return Boolean({ load: loadListener, save: saveListener, refresh: refreshListener, list: listListener }[channel]);
+    },
     resolveLoad(value: string) {
       loadListener?.(value);
     },
