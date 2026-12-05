@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:backdrop",
+  "rootSelector": "[data-vf-backdrop]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Local scrim",
+      "description": "Actual decorative scrim over its authored containing block."
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Scrim bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "position",
+      "label": "Viewport position",
+      "part": "root",
+      "kind": "viewport",
+      "lane": "below"
+    }
+  ]
+}

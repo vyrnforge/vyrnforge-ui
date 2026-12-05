@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:side-nav",
+  "rootSelector": "[data-vf-side-nav]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Navigation",
+      "description": "Actual responsive navigation surface.",
+      "tokens": [
+        "--vf-navigation-item-gap",
+        "--vf-navigation-item-height",
+        "--vf-navigation-item-padding-inline",
+        "--vf-navigation-item-radius"
+      ]
+    },
+    {
+      "id": "list",
+      "label": "Navigation list",
+      "description": "First actual navigation list.",
+      "target": {
+        "selector": "[data-vf-side-nav-list]",
+        "repeat": true
+      }
+    },
+    {
+      "id": "link",
+      "label": "Navigation link",
+      "description": "Actual first destination.",
+      "target": {
+        "selector": "[data-vf-side-nav-link]",
+        "repeat": true
+      }
+    },
+    {
+      "id": "label",
+      "label": "Link label",
+      "description": "Actual visible destination label.",
+      "target": {
+        "selector": "[data-vf-side-nav-label]",
+        "repeat": true
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Navigation bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "link",
+      "label": "First link",
+      "part": "link",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "label",
+      "label": "First label",
+      "part": "label",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "gap",
+      "label": "List gap",
+      "part": "list",
+      "kind": "gap",
+      "lane": "below"
+    },
+    {
+      "id": "padding",
+      "label": "Link padding",
+      "part": "link",
+      "kind": "padding",
+      "lane": "below"
+    }
+  ]
+}

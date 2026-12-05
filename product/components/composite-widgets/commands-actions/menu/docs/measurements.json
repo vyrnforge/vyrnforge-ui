@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:menu",
+  "rootSelector": "[data-vf-menu-trigger]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Menu trigger",
+      "description": "Actual primary menu trigger."
+    },
+    {
+      "id": "popup",
+      "label": "Menu surface",
+      "description": "First open native menu surface.",
+      "target": {
+        "selector": "[data-vf-menu-content]",
+        "scope": "preview",
+        "surface": "top-layer"
+      }
+    },
+    {
+      "id": "item",
+      "label": "Menu item",
+      "description": "First visible item.",
+      "target": {
+        "selector": "[data-vf-menu-item]",
+        "scope": "preview",
+        "surface": "top-layer",
+        "repeat": true
+      }
+    },
+    {
+      "id": "separator",
+      "label": "Separator",
+      "description": "Actual optional separator.",
+      "target": {
+        "selector": "[data-vf-menu-separator]",
+        "scope": "preview",
+        "surface": "top-layer"
+      },
+      "tokens": ["--vf-space-sm", "--vf-color-border"]
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "trigger",
+      "label": "Trigger bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "popup",
+      "label": "Menu surface",
+      "part": "popup",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "item",
+      "label": "First item",
+      "part": "item",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Menu padding",
+      "part": "popup",
+      "kind": "padding",
+      "lane": "below"
+    },
+    {
+      "id": "offset",
+      "label": "Anchor offset (x/y)",
+      "part": "popup",
+      "kind": "offset",
+      "lane": "below",
+      "relatedPart": "root"
+    }
+  ]
+}

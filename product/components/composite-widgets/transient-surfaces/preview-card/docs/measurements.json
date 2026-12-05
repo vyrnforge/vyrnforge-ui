@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:preview-card",
+  "rootSelector": "[data-vf-preview-card-trigger]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Trigger",
+      "description": "Actual rendered DOM border box."
+    },
+    {
+      "id": "surface",
+      "label": "Preview surface",
+      "description": "Actual visible component part.",
+      "target": {
+        "selector": "[data-vf-preview-card-content]",
+        "scope": "preview",
+        "surface": "top-layer"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "root-size",
+      "label": "Trigger bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "surface",
+      "label": "Preview surface",
+      "part": "surface",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Root padding",
+      "part": "root",
+      "kind": "padding",
+      "lane": "below"
+    }
+  ]
+}

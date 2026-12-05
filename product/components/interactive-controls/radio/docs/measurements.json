@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:radio",
+  "rootSelector": "[data-vf-radio]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "First native radio",
+      "description": "The first option is the representative native hit target.",
+      "tokens": [
+        "--vf-space-lg",
+        "--vf-space-xs",
+        "--vf-color-focus-ring"
+      ]
+    },
+    {
+      "id": "option",
+      "label": "Native radio option",
+      "description": "Real radio options remain in their original native group.",
+      "target": {
+        "selector": "[data-vf-radio]",
+        "scope": "preview",
+        "repeat": true
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "target",
+      "label": "First option hit target",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "indicator",
+      "label": "First indicator (CSS)",
+      "part": "root",
+      "kind": "pseudo-box",
+      "lane": "above",
+      "pseudo": "::before"
+    },
+    {
+      "id": "checked",
+      "label": "Checked option",
+      "part": "option",
+      "kind": "box",
+      "lane": "below",
+      "match": "checked"
+    },
+    {
+      "id": "focus",
+      "label": "First option focus",
+      "part": "root",
+      "kind": "focus",
+      "lane": "below"
+    }
+  ]
+}

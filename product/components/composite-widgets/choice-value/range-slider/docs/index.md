@@ -1,0 +1,11 @@
+# RangeSlider
+
+A pair of named native range inputs for a bounded numeric interval.
+
+## When to use
+
+Use a range slider for minimum and maximum values of the same interval. Values are normalized to the provided minimum, maximum and positive step; neither endpoint can cross the other.
+
+## Accessibility
+
+Give both endpoints distinct accessible names. Each native input supports keyboard adjustment. Use startName and endName when submitting the endpoints in a form.

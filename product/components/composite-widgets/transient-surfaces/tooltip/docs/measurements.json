@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:tooltip",
+  "rootSelector": "[data-vf-tooltip-trigger]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Actual anchor",
+      "description": "Real focusable tooltip trigger."
+    },
+    {
+      "id": "popup",
+      "label": "Tooltip surface",
+      "description": "Actual native top-layer tooltip.",
+      "target": {
+        "selector": "[data-vf-tooltip-content]",
+        "scope": "preview",
+        "surface": "top-layer"
+      },
+      "tokens": ["--vf-tooltip-offset", "--vf-tooltip-max-width", "--vf-tooltip-radius", "--vf-tooltip-background"]
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "anchor",
+      "label": "Trigger bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "popup",
+      "label": "Tooltip surface",
+      "part": "popup",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Tooltip padding",
+      "part": "popup",
+      "kind": "padding",
+      "lane": "below"
+    },
+    {
+      "id": "offset",
+      "label": "Anchor offset (x/y)",
+      "part": "popup",
+      "kind": "offset",
+      "lane": "below",
+      "relatedPart": "root"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:alert",
+  "rootSelector": "[data-vf-alert]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Alert surface",
+      "description": "Actual composed message.",
+      "tokens": ["--vf-space-md", "--vf-space-sm", "--vf-radius-surface"]
+    },
+    {
+      "id": "icon",
+      "label": "Icon",
+      "description": "Optional actual alert icon.",
+      "target": {
+        "selector": "[data-vf-alert-icon]"
+      }
+    },
+    {
+      "id": "message",
+      "label": "Message",
+      "description": "Actual message content.",
+      "target": {
+        "selector": "[data-vf-alert-message]"
+      }
+    },
+    {
+      "id": "dismiss",
+      "label": "Dismiss action",
+      "description": "Optional real dismiss button.",
+      "target": {
+        "selector": "[data-vf-alert-dismiss]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Alert bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "icon",
+      "label": "Icon bounds",
+      "part": "icon",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "message",
+      "label": "Message bounds",
+      "part": "message",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Surface padding",
+      "part": "root",
+      "kind": "padding",
+      "lane": "below"
+    },
+    {
+      "id": "gap",
+      "label": "Content gap",
+      "part": "root",
+      "kind": "gap",
+      "lane": "below"
+    },
+    {
+      "id": "dismiss",
+      "label": "Dismiss target",
+      "part": "dismiss",
+      "kind": "box",
+      "lane": "below"
+    }
+  ]
+}
