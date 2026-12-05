@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { mapLimited, requestWithBackoff } from './github-api.mjs';
+import { listCompletePages, mapLimited, requestWithBackoff } from './github-api.mjs';
 
 function response(status, message = '', headers = {}) {
   return {
@@ -71,5 +71,29 @@ describe('GitHub API retry and concurrency', () => {
     });
     expect(mapped).toEqual([2, 4, 6, 8, 10]);
     expect(peak).toBeLessThanOrEqual(2);
+  });
+});
+
+
+describe('complete destructive-operation inventories', () => {
+  const items = Array.from({ length: 100 }, (_, i) => ({ id: i + 1 }));
+  test('collects all keyed records and verifies declared total', async () => {
+    const pages = [{ total_count: 101, workflow_runs: items }, { total_count: 101, workflow_runs: [{ id: 101 }] }];
+    expect(await listCompletePages(async () => pages.shift(), '/actions/runs', { key: 'workflow_runs' })).toHaveLength(101);
+  });
+  test('rejects missing, short, changing and duplicate keyed inventories', async () => {
+    for (const pages of [
+      [{ total_count: 0 }],
+      [{ total_count: 2, workflow_runs: [{ id: 1 }] }],
+      [{ total_count: 101, workflow_runs: items }, { total_count: 102, workflow_runs: [{ id: 101 }] }],
+      [{ total_count: 101, workflow_runs: items }, { total_count: 101, workflow_runs: [{ id: 1 }] }],
+    ]) {
+      await expect(listCompletePages(async () => pages.shift(), '/actions/runs', { key: 'workflow_runs' })).rejects.toThrow();
+    }
+  });
+  test('array endpoints use stable identity and reject a truncated page budget', async () => {
+    expect(await listCompletePages(async () => [{ name: 'main' }], '/branches', { identity: item => item.name })).toEqual([{ name: 'main' }]);
+    await expect(listCompletePages(async () => items, '/issues', { maxPages: 1 })).rejects.toThrow(/pagination incomplete/);
+    await expect(listCompletePages(async () => [{ id: 1 }, { id: 1 }], '/issues')).rejects.toThrow(/repeated/);
   });
 });

@@ -1,13 +1,12 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
-  planMergedPullRequestHistoryDeletions,
-  planMergedPullRequestRunDeletions,
-  planRunDeletions
+  planCombinedRunDeletions,
+  planMergedPullRequestRunDeletions
 } from './retention.mjs';
 import { sweepRunHistory } from './run-retention-batches.mjs';
 import { linkedIssueNumbersForBranch, planBranchDeletions, protectedBranchNames } from './branch-retention.mjs';
-import { mapLimited, requestWithBackoff } from './github-api.mjs';
+import { listCompletePages, mapLimited, requestWithBackoff } from './github-api.mjs';
 
 const policy = JSON.parse(await readFile('tooling/ci/retention-policy.json', 'utf8'));
 const branchPolicy = JSON.parse(await readFile('tooling/ci/branch-retention-policy.json', 'utf8'));
@@ -43,16 +42,8 @@ async function githubJson(endpoint) {
   return response.json();
 }
 
-async function listPages(endpoint, key = null, maxPages = 50) {
-  const values = [];
-  for (let page = 1; page <= maxPages; page += 1) {
-    const separator = endpoint.includes('?') ? '&' : '?';
-    const data = await githubJson(`${endpoint}${separator}per_page=100&page=${page}`);
-    const pageValues = key ? data[key] || [] : data;
-    values.push(...pageValues);
-    if (pageValues.length < 100) return values;
-  }
-  throw new Error(`GitHub API pagination incomplete for ${endpoint}: exceeded ${maxPages} pages`);
+async function listPages(endpoint, key = null) {
+  return listCompletePages(githubJson, endpoint, { key, identity: endpoint === '/branches' ? item => item.name : item => item.id });
 }
 
 async function listWorkflowRuns() { return listPages('/actions/runs', 'workflow_runs'); }
@@ -90,16 +81,6 @@ async function deleteWorkflowRun(runId) {
   if (response.status === 204) return { id: runId, status: 'deleted' };
   if (response.status === 404) return { id: runId, status: 'already-absent' };
   return { id: runId, status: 'failed', httpStatus: response.status, error: await response.text() };
-}
-
-function combinedPlan(mergedPlan, agePlan) {
-  const deletionCap = Number(policy.maxDeletionsPerRun || 0);
-  const deletionsById = new Map();
-  // Enforce the six-day age limit before pruning more recent superseded PR runs.
-  for (const deletion of agePlan.deletions) deletionsById.set(deletion.id, deletion);
-  for (const deletion of mergedPlan.deletions) if (!deletionsById.has(deletion.id)) deletionsById.set(deletion.id, deletion);
-  const candidates = [...deletionsById.values()];
-  return { mergedHistory: mergedPlan, ageBased: agePlan, candidateCount: candidates.length, deletionCap, deletions: candidates.slice(0, deletionCap), deferredByCap: Math.max(0, candidates.length - deletionCap) };
 }
 
 function encodeRef(name) { return name.split('/').map(encodeURIComponent).join('/'); }
@@ -223,9 +204,7 @@ try {
 
     const plan = (runs) => {
       if (requested) return planMergedPullRequestRunDeletions(runs, policy, requested, { currentRunId });
-      const mergedPlan = planMergedPullRequestHistoryDeletions(runs, policy, mergedPullRequests, { currentRunId });
-      const agePlan = planRunDeletions(runs, policy, { currentRunId });
-      return combinedPlan(mergedPlan, agePlan);
+      return planCombinedRunDeletions(runs, policy, mergedPullRequests, { currentRunId });
     };
 
     const sweep = await sweepRunHistory({
