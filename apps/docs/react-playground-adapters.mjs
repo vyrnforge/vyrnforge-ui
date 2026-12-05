@@ -1987,3 +1987,104 @@ export const additionalGuidePlaygrounds={
     source:c=>snippet([importLine(c.separator?'ToolbarRoot, ToolbarButton, ToolbarSeparator':'ToolbarRoot, ToolbarButton','toolbar')],markup('ToolbarRoot',['aria-label="Formatting"',attribute('orientation',c.orientation)], [markup('ToolbarButton',[],'Bold'),markup('ToolbarButton',[flag('disabled',c.disabled)],'Italic'),c.separator?markup('ToolbarSeparator',[]):'',markup('ToolbarButton',[],'Link')].filter(Boolean).join('\n'))),
   },
 };
+
+import { ColorPickerRoot, ColorPickerInput, ColorPickerTextInput, ColorPickerSwatch } from '@vyrnforge/react/color-picker';
+import { FileUploaderRoot, FileUploaderInput, FileUploaderDropzone, FileUploaderList } from '@vyrnforge/react/file-uploader';
+import { OTPFieldRoot, OTPFieldInput } from '@vyrnforge/react/otp-field';
+import { PasswordFieldRoot, PasswordFieldInput, PasswordFieldToggle } from '@vyrnforge/react/password-field';
+import { SearchFieldRoot, SearchFieldInput, SearchFieldClear } from '@vyrnforge/react/search-field';
+import { CarouselRoot, CarouselViewport, CarouselSlide, CarouselPrevious, CarouselNext } from '@vyrnforge/react/carousel';
+import { AccordionRoot, AccordionItem, AccordionHeader, AccordionTrigger, AccordionPanel } from '@vyrnforge/react/accordion';
+import { DisclosureRoot, DisclosureTrigger, DisclosurePanel } from '@vyrnforge/react/disclosure';
+import { SplitPanelRoot, SplitPanelPane, SplitPanelResizeHandle } from '@vyrnforge/react/split-panel';
+import { PopoverRoot, PopoverTrigger, PopoverContent } from '@vyrnforge/react/popover';
+import { PreviewCardRoot, PreviewCardTrigger, PreviewCardContent } from '@vyrnforge/react/preview-card';
+import { FileInput } from '@vyrnforge/react/file-input';
+import { Link } from '@vyrnforge/react/link';
+
+const fieldFrame={inlineSize:'100%',minInlineSize:0,maxInlineSize:'24rem'};
+const demoColor=c=>/^#[0-9a-f]{6}$/i.test(c.color)?c.color.toLowerCase():'#3366ff';
+const placementOptions=['bottom-start','bottom-end','top-start','top-end','left','right'];
+const fileAttrs=c=>[flag('multiple',c.multiple),flag('disabled',c.disabled),c.accept==='any'?'':attribute('accept',c.accept)];
+const fileProps=c=>({multiple:c.multiple,disabled:c.disabled,accept:c.accept==='any'?undefined:c.accept});
+const fileFields=[bool('multiple','Multiple files'),choice('accept','File hint','any',['any','.txt','image/*']),bool('disabled','Disabled')];
+const reportFiles=(report,files)=>report?.('onFilesChange',{count:files.length});
+const nativeFileSource=c=>markup('FileInput',['aria-label="Choose files"',...fileAttrs(c),'style={{ maxInlineSize: "100%" }}']);
+const disclosureChildren=c=>markup('DisclosureTrigger',[],content(label(c,'Details')))+'\n'+markup('DisclosurePanel',[],content(c.message||'Additional information.'));
+const accordionSections=['Overview','Details'];
+const accordionValue=c=>{const values=c.selected.split(',').map(v=>v.trim()).filter(v=>accordionSections.includes(v));return c.mode==='multiple'?[...new Set(values)]:values[0]??'';};
+const slideLabels=['First slide','Second slide','Third slide'];
+const slideCount=c=>Number(c.count);
+const carouselIndex=c=>Math.max(0,Math.min(slideCount(c)-1,Number(c.index)));
+function carouselNodes(c){return slideLabels.slice(0,slideCount(c)).map((v,i)=>h(CarouselSlide,{key:v,'aria-label':(i+1)+' of '+slideCount(c)},v));}
+function PreviewCardStudio({config:c,report,update}){
+  const id=useId();
+  return h(Flow,{gap:'sm'},h(PreviewCardRoot,{open:c.open,placement:c.placement,openDelay:Number(c.delay),closeDelay:150,onOpenChange:v=>{update('open',v);report?.('onOpenChange',{open:v});}},h(PreviewCardTrigger,null,h(Link,{href:'#'+id},label(c,'Profile'))),h(PreviewCardContent,null,c.message||'Profile preview')),h(Text,{as:'p',id,variant:'body-sm'},'Profile destination'));
+}
+Object.assign(additionalGuidePlaygrounds,{
+  'color-picker':{
+    studio:true,fields:[text('color','Hex color','#3366ff'),bool('disabled','Disabled'),{...bool('swatch','Show swatch'),default:true}],sections:[{label:'Color',keys:['color','swatch']},{label:'State',keys:['disabled']}],presets:[{label:'Warm color',values:{color:'#c2410c'}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(ColorPickerRoot,{value:demoColor(c),disabled:c.disabled,style:fieldFrame,onValueChange:v=>{update('color',v);report?.('onValueChange',{value:v});}},h(ColorPickerInput,{'aria-label':'Choose color'}),h(ColorPickerTextInput,{'aria-label':'Color value'}),c.swatch?h(ColorPickerSwatch):null),
+    source:c=>snippet([importLine('ColorPickerRoot, ColorPickerInput, ColorPickerTextInput'+(c.swatch?', ColorPickerSwatch':''),'color-picker')],markup('ColorPickerRoot',[attribute('defaultValue',demoColor(c)),flag('disabled',c.disabled)],[markup('ColorPickerInput',['aria-label="Choose color"']),markup('ColorPickerTextInput',['aria-label="Color value"']),c.swatch?markup('ColorPickerSwatch',[]):''].filter(Boolean).join('\n'))),
+  },
+  'file-uploader':{
+    studio:true,fields:[...fileFields,text('label','Dropzone label','Choose or drop files')],sections:[{label:'Acquisition',keys:['multiple','accept','disabled','label']}],presets:[{label:'Multiple text files',values:{multiple:true,accept:'.txt'}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,report})=>h(FileUploaderRoot,{style:fieldFrame,onFilesChange:f=>reportFiles(report,f)},h(FileUploaderDropzone,null,label(c,'Choose or drop files')),h(FileUploaderInput,{'aria-label':'Choose files',...fileProps(c),style:{maxInlineSize:'100%'}}),h(FileUploaderList)),
+    source:c=>snippet([importLine('FileUploaderRoot, FileUploaderDropzone, FileUploaderInput, FileUploaderList','file-uploader')],markup('FileUploaderRoot',[],[markup('FileUploaderDropzone',[],content(label(c,'Choose or drop files'))),markup('FileUploaderInput',['aria-label="Choose files"',...fileAttrs(c),'style={{ maxInlineSize: "100%" }}']),markup('FileUploaderList',[])].join('\n'))),
+  },
+  'otp-field':{
+    studio:true,fields:[choice('length','Code length','6',['4','6','8']),bool('disabled','Disabled'),bool('readOnly','Read only'),bool('required','Required')],sections:[{label:'Input',keys:['length','disabled','readOnly','required']}],presets:[{label:'Four digit code',values:{length:'4'}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,report})=>h(OTPFieldRoot,{key:c.length,length:Number(c.length),disabled:c.disabled,onValueChange:v=>report?.('onValueChange',{length:v.length}),style:fieldFrame},h(OTPFieldInput,{'aria-label':'Example verification code',placeholder:'Example code',readOnly:c.readOnly,required:c.required,style:{inlineSize:'100%'}})),
+    source:c=>snippet([importLine('OTPFieldRoot, OTPFieldInput','otp-field')],markup('OTPFieldRoot',['length={'+c.length+'}',flag('disabled',c.disabled)],markup('OTPFieldInput',['aria-label="Example verification code"','placeholder="Example code"',flag('readOnly',c.readOnly),flag('required',c.required)]))),
+  },
+  'password-field':{
+    studio:true,fields:[bool('visible','Visible'),bool('disabled','Disabled'),bool('readOnly','Read only'),choice('autocomplete','Autocomplete','current-password',['current-password','new-password'])],sections:[{label:'Input',keys:['visible','disabled','readOnly','autocomplete']}],presets:[{label:'Visible example',values:{visible:true}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(PasswordFieldRoot,{visible:c.visible,disabled:c.disabled,onVisibleChange:v=>{update('visible',v);report?.('onVisibleChange',{visible:v});},style:fieldFrame},h(PasswordFieldInput,{'aria-label':'Example password',placeholder:'Example only',autoComplete:c.autocomplete,readOnly:c.readOnly}),h(PasswordFieldToggle,{showLabel:'Show password',hideLabel:'Hide password'})),
+    source:c=>snippet([importLine('PasswordFieldRoot, PasswordFieldInput, PasswordFieldToggle','password-field')],markup('PasswordFieldRoot',[flag('defaultVisible',c.visible),flag('disabled',c.disabled)],markup('PasswordFieldInput',['aria-label="Example password"','placeholder="Example only"',attribute('autoComplete',c.autocomplete),flag('readOnly',c.readOnly)])+'\n'+markup('PasswordFieldToggle',['showLabel="Show password"','hideLabel="Hide password"']))),
+  },
+  'search-field':{
+    studio:true,fields:[text('query','Search query','forge'),text('placeholder','Placeholder','Search projects'),bool('disabled','Disabled'),{...bool('clear','Clear action'),default:true}],sections:[{label:'Search',keys:['query','placeholder','disabled','clear']}],presets:[{label:'Empty query',values:{query:''}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(SearchFieldRoot,{'aria-label':'Project search',value:c.query,style:fieldFrame,onValueChange:v=>{update('query',v);report?.('onValueChange',{value:v});}},h(SearchFieldInput,{'aria-label':'Search projects',placeholder:c.placeholder,disabled:c.disabled}),c.clear?h(SearchFieldClear,{'aria-label':'Clear search',disabled:c.disabled}):null),
+    source:c=>snippet([importLine('SearchFieldRoot, SearchFieldInput'+(c.clear?', SearchFieldClear':''),'search-field')],markup('SearchFieldRoot',[attribute('defaultValue',c.query),'aria-label="Project search"'],markup('SearchFieldInput',['aria-label="Search projects"',attribute('placeholder',c.placeholder),flag('disabled',c.disabled)])+(c.clear?'\n'+markup('SearchFieldClear',['aria-label="Clear search"',flag('disabled',c.disabled)]):''))),
+  },
+  carousel:{
+    studio:true,canvas:'wide',fields:[choice('count','Slide count','3',['2','3']),num('index','Active index',0,0,2)],sections:[{label:'Slides',keys:['count','index']}],presets:[{label:'Last slide',values:{index:2}},{label:'Two slides',values:{count:'2',index:0}}],
+    Preview:({config:c,update,report})=>h(CarouselRoot,{'aria-label':'Featured items',index:carouselIndex(c),style:fieldFrame,onIndexChange:v=>{update('index',v);report?.('onIndexChange',{index:v});}},h(CarouselViewport,null,...carouselNodes(c)),h(CarouselPrevious,null,'Previous'),h(CarouselNext,null,'Next')),
+    source:c=>snippet([importLine('CarouselRoot, CarouselViewport, CarouselSlide, CarouselPrevious, CarouselNext','carousel')],markup('CarouselRoot',['aria-label="Featured items"','defaultIndex={'+carouselIndex(c)+'}'],markup('CarouselViewport',[],slideLabels.slice(0,slideCount(c)).map((v,i)=>markup('CarouselSlide',[attribute('aria-label',(i+1)+' of '+slideCount(c))],v)).join('\n'))+'\n'+markup('CarouselPrevious',[],'Previous')+'\n'+markup('CarouselNext',[],'Next'))),
+  },
+  accordion:{
+    studio:true,fields:[choice('mode','Mode','single',['single','multiple']),text('selected','Open sections','Overview'),bool('collapsible','Collapsible'),bool('disabled','Disable Details')],sections:[{label:'Behavior',keys:['mode','selected','collapsible','disabled']}],presets:[{label:'Both sections open',values:{mode:'multiple',selected:'Overview, Details'}},{label:'Collapsible',values:{collapsible:true}}],
+    Preview:({config:c,update,report})=>h(AccordionRoot,{type:c.mode,value:accordionValue(c),collapsible:c.collapsible,style:fieldFrame,onValueChange:v=>{update('selected',Array.isArray(v)?v.join(', '):v);report?.('onValueChange',{value:v});}},...accordionSections.map(v=>h(AccordionItem,{key:v,value:v,disabled:c.disabled&&v==='Details'},h(AccordionHeader,{level:4},h(AccordionTrigger,null,v)),h(AccordionPanel,null,v+' content.')))),
+    source:c=>snippet([importLine('AccordionRoot, AccordionItem, AccordionHeader, AccordionTrigger, AccordionPanel','accordion')],markup('AccordionRoot',[attribute('type',c.mode),'defaultValue={'+JSON.stringify(accordionValue(c))+'}',flag('collapsible',c.collapsible)],accordionSections.map(v=>markup('AccordionItem',[attribute('value',v),flag('disabled',c.disabled&&v==='Details')],markup('AccordionHeader',['level={4}'],markup('AccordionTrigger',[],v))+'\n'+markup('AccordionPanel',[],v+' content.'))).join('\n'))),
+  },
+  disclosure:{
+    studio:true,fields:[text('label','Trigger label','Details'),text('message','Panel content','Additional information.'),bool('open','Open'),bool('disabled','Disabled')],sections:[{label:'Disclosure',keys:['label','message','open','disabled']}],presets:[{label:'Expanded',values:{open:true}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(DisclosureRoot,{open:c.open,disabled:c.disabled,style:fieldFrame,onOpenChange:v=>{update('open',v);report?.('onOpenChange',{open:v});}},h(DisclosureTrigger,null,label(c,'Details')),h(DisclosurePanel,null,c.message||'Additional information.')),
+    source:c=>snippet([importLine('DisclosureRoot, DisclosureTrigger, DisclosurePanel','disclosure')],markup('DisclosureRoot',[flag('defaultOpen',c.open),flag('disabled',c.disabled)],disclosureChildren(c))),
+  },
+  'split-panel':{
+    studio:true,canvas:'wide',fields:[num('size','Primary pane (%)',50,10,90)],sections:[{label:'Layout',keys:['size']}],presets:[{label:'Compact primary',values:{size:25}},{label:'Wide primary',values:{size:75}}],
+    Preview:({config:c,update,report})=>h(SplitPanelRoot,{size:c.size,style:{inlineSize:'100%',minInlineSize:0},onSizeChange:v=>{update('size',v);report?.('onSizeChange',{size:v});}},h(SplitPanelPane,{id:'studio-primary-pane'},'Primary'),h(SplitPanelResizeHandle,{'aria-label':'Primary pane','aria-controls':'studio-primary-pane'}),h(SplitPanelPane,null,'Secondary')),
+    source:c=>snippet([importLine('SplitPanelRoot, SplitPanelPane, SplitPanelResizeHandle','split-panel')],markup('SplitPanelRoot',['defaultSize={'+c.size+'}'],markup('SplitPanelPane',['id="primary-pane"'],'Primary')+'\n'+markup('SplitPanelResizeHandle',['aria-label="Primary pane"','aria-controls="primary-pane"'])+'\n'+markup('SplitPanelPane',[],'Secondary'))),
+  },
+  popover:{
+    studio:true,fields:[text('label','Trigger label','Open details'),text('message','Popup content','Additional information.'),choice('placement','Placement','bottom-start',placementOptions),bool('open','Open')],sections:[{label:'Popover',keys:['label','message','placement','open']}],presets:[{label:'Open above',values:{open:true,placement:'top-start'}}],
+    Preview:({config:c,update,report})=>h(PopoverRoot,{open:c.open,placement:c.placement,onOpenChange:v=>{update('open',v);report?.('onOpenChange',{open:v});}},h(PopoverTrigger,null,label(c,'Open details')),h(PopoverContent,{'aria-label':'Details'},c.message||'Additional information.')),
+    source:c=>snippet([importLine('PopoverRoot, PopoverTrigger, PopoverContent','popover')],markup('PopoverRoot',[attribute('placement',c.placement),flag('defaultOpen',c.open)],markup('PopoverTrigger',[],content(label(c,'Open details')))+'\n'+markup('PopoverContent',['aria-label="Details"'],content(c.message||'Additional information.')))),
+  },
+  'preview-card':{
+    studio:true,fields:[text('label','Link label','Profile'),text('message','Preview content','Profile preview'),choice('placement','Placement','bottom-start',placementOptions),choice('delay','Open delay (ms)','200',['0','200','500']),bool('open','Open')],sections:[{label:'Preview',keys:['label','message','placement','delay','open']}],presets:[{label:'Immediate preview',values:{delay:'0'}},{label:'Open above',values:{open:true,placement:'top-start'}}],
+    Preview:PreviewCardStudio,
+    source:c=>snippet([importLine('PreviewCardRoot, PreviewCardTrigger, PreviewCardContent','preview-card'),importLine('Link','link')],'<>'+'\n'+indent(markup('PreviewCardRoot',[attribute('placement',c.placement),'openDelay={'+c.delay+'}','closeDelay={150}',flag('defaultOpen',c.open)],markup('PreviewCardTrigger',[],markup('Link',['href="#profile"'],content(label(c,'Profile'))))+'\n'+markup('PreviewCardContent',[],content(c.message||'Profile preview'))),2)+'\n  <p id="profile">Profile destination</p>\n</>'),
+  },
+  'file-input':{
+    studio:true,fields:fileFields,sections:[{label:'Input',keys:['multiple','accept','disabled']}],presets:[{label:'Multiple text files',values:{multiple:true,accept:'.txt'}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,report})=>h(FileInput,{'aria-label':'Choose files',...fileProps(c),style:{maxInlineSize:'100%'},onChange:e=>reportFiles(report,Array.from(e.currentTarget.files??[]))}),
+    source:c=>snippet([importLine('FileInput','file-input')],nativeFileSource(c)),
+  },
+  link:{
+    studio:true,fields:[text('label','Link text','Read details')],sections:[{label:'Content',keys:['label']}],presets:[{label:'Descriptive text',values:{label:'View project details'}}],
+    Preview:({config:c,report})=>h(Flow,{gap:'sm'},h(Link,{href:'#studio-link-destination',onClick:()=>report?.('onClick',{destination:'local fragment'})},label(c,'Read details')),h(Text,{as:'p',id:'studio-link-destination',variant:'body-sm'},'A local destination.')),
+    source:c=>snippet([importLine('Link','link')],'<>'+ '\n'+indent(markup('Link',['href="#details"'],content(label(c,'Read details'))),2)+'\n  <p id="details">A local destination.</p>\n</>'),
+  },
+});

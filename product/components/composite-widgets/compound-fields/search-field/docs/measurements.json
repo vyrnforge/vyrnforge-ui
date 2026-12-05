@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:search-field",
+  "rootSelector": "[data-vf-search-field-root]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Root surface",
+      "description": "Actual rendered DOM border box."
+    },
+    {
+      "id": "input",
+      "label": "Search input",
+      "description": "Actual visible component part.",
+      "target": {
+        "selector": "[data-vf-search-field-input]"
+      }
+    },
+    {
+      "id": "clear",
+      "label": "Clear action",
+      "description": "Actual visible component part.",
+      "target": {
+        "selector": "[data-vf-search-field-clear]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "root-size",
+      "label": "Root bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "input",
+      "label": "Search input",
+      "part": "input",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "clear",
+      "label": "Clear action",
+      "part": "clear",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Root padding",
+      "part": "root",
+      "kind": "padding",
+      "lane": "below"
+    }
+  ]
+}

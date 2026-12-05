@@ -935,7 +935,7 @@ function compactExample(example, links, component = 'badge', topicHeading = '') 
     h('iframe', { className: 'vf-docs-react-example-frame',
       title: 'React ' + example.title + ' ' + componentTitle + ' example',
       src: links[component].exampleBase + slug + '/',
-      sandbox: ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox','multi-select'].includes(component) ? 'allow-scripts allow-forms' : 'allow-scripts', loading: slug === 'basic' ? 'eager' : 'lazy',
+      sandbox: ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox','multi-select','file-uploader','password-field','otp-field','search-field','file-input'].includes(component) ? 'allow-scripts allow-forms' : 'allow-scripts', loading: slug === 'basic' ? 'eager' : 'lazy',
       ...(component === 'chip' ? { 'data-vf-docs-example-id': example.id } : {}) }),
     h('details', { className: 'vf-docs-source-disclosure' },
       h('summary', null, 'View React TSX source'),

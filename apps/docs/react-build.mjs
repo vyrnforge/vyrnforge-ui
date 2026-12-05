@@ -788,8 +788,8 @@ for (const example of [...additionalUnits.flatMap(unit=>unit.examples), ...badge
   const [component, slug] = example.id.split('/');
   const asset = 'react-' + component + '-' + slug;
   await build({
-    ...(['input', 'textarea',...additionalIds].includes(component) ? { stdin: {
-      contents: (additionalIds.includes(component)?'import '+JSON.stringify('@vyrnforge/web/styles/'+component+'.css')+'; ':'')+"import { createRoot } from 'react-dom/client'; import { createElement } from 'react'; import { Example } from " +
+    ...(['input', 'textarea'].includes(component) || (additionalIds.includes(component)&&!example.source.includes('createRoot(')) ? { stdin: {
+      contents: (additionalIds.includes(component)?'import '+JSON.stringify('@vyrnforge/web/styles/'+component+'.css')+'; ':'')+"import { createRoot } from 'react-dom/client'; import { createElement } from 'react'; import " +(additionalIds.includes(component)&&/export\s+default\b/.test(example.source)?'Example':'{ Example }')+" from " +
         JSON.stringify('./' + path.relative(root, path.join(root, example.sourcePath))) + "; createRoot(document.querySelector('#root')).render(createElement(Example));",
       resolveDir: root, sourcefile: 'field-example.tsx', loader: 'tsx',
     } } : { entryPoints: [path.join(root, example.sourcePath)] }),
