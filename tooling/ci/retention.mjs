@@ -214,3 +214,20 @@ export function planMergedPullRequestHistoryDeletions(runs, policy, pullRequests
     deferredByCap: Math.max(0, candidates.length - deletionCap)
   };
 }
+
+/** Count the complete union before enforcing the single deletion cap. */
+export function planCombinedRunDeletions(runs, policy, pullRequests, options = {}) {
+  const deletionCap = policy.maxDeletionsPerRun;
+  const uncapped = { ...policy, maxDeletionsPerRun: Number.MAX_SAFE_INTEGER };
+  const age = planRunDeletions(runs, uncapped, options);
+  const merged = planMergedPullRequestHistoryDeletions(runs, uncapped, pullRequests, options);
+  const candidates = new Map();
+  // Age expiry has priority, including the final successful merged-PR run.
+  for (const run of age.deletions) candidates.set(normalizedRunId(run.id), run);
+  for (const run of merged.deletions) if (!candidates.has(normalizedRunId(run.id))) candidates.set(normalizedRunId(run.id), run);
+  const bound = plan => ({ ...plan, deletionCap, deletions: plan.deletions.slice(0, deletionCap), deferredByCap: Math.max(0, plan.candidateCount - deletionCap) });
+  return {
+    mergedHistory: bound(merged), ageBased: bound(age), candidateCount: candidates.size, deletionCap,
+    deletions: [...candidates.values()].slice(0, deletionCap), deferredByCap: Math.max(0, candidates.size - deletionCap)
+  };
+}
