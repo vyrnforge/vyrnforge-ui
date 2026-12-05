@@ -1,0 +1,66 @@
+name: QA 1633 browser toolchain isolation
+on:
+  push:
+    branches: [qa/1633-browser-toolchain-isolation]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qa-1633-browser-toolchain-isolation
+  cancel-in-progress: true
+jobs:
+  reproduce:
+    name: isolation-${{ matrix.variant }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [current, previous-axe, previous-playwright, previous-both]
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/validation-dependencies
+      - name: Build exact integration source using locked dependencies
+        env:
+          VF_BROWSER_SCOPES: '[{"port":"web"},{"port":"angular"}]'
+        run: pnpm exec nx run-many -t build --projects="$(node tooling/testing/browser-build-projects.mjs)"
+      - name: Isolate diagnostic dependency variables (ephemeral checkout only)
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          set -euo pipefail
+          case "$VARIANT" in
+            current) ;;
+            previous-axe) pnpm add -Dw --save-exact --ignore-scripts @axe-core/playwright@4.14.0 axe-core@4.14.0 ;;
+            previous-playwright) pnpm add -Dw --save-exact --ignore-scripts @playwright/test@1.64.1 ;;
+            previous-both) pnpm add -Dw --save-exact --ignore-scripts @axe-core/playwright@4.14.0 axe-core@4.14.0 @playwright/test@1.64.1 ;;
+            *) exit 1 ;;
+          esac
+          git rev-parse HEAD
+          git diff -- package.json pnpm-lock.yaml
+          pnpm list -w --depth 0 @playwright/test @axe-core/playwright axe-core
+          pnpm exec playwright --version
+          node -e "console.log(JSON.stringify(require('playwright-core/browsers.json'), null, 2))"
+      - name: Install diagnostic engines
+        run: pnpm exec playwright install --with-deps firefox webkit
+      - name: Reproduce original Web and Angular assertions without modification
+        shell: bash
+        run: |
+          set +e
+          VF_COMPONENT_PORT=web VF_COMPONENTS=multi-select,select,menu,dialog,alert-dialog,popover pnpm exec playwright test --project=firefox --project=webkit --workers=2 --retries=0
+          web_status=$?
+          VF_COMPONENT_PORT=angular VF_COMPONENTS=select pnpm exec playwright test --project=webkit --workers=2 --retries=0
+          angular_status=$?
+          echo "Web exit: $web_status; Angular exit: $angular_status"
+          if [ "$web_status" -ne 0 ] || [ "$angular_status" -ne 0 ]; then exit 1; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: diagnostic-${{ matrix.variant }}-${{ github.run_id }}
+          path: |
+            test-results/playwright-report
+            test-results/playwright-results
+          if-no-files-found: warn
+          retention-days: 14
