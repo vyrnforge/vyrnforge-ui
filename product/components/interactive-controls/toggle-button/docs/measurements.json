@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:toggle-button",
+  "rootSelector": "[data-vf-toggle-button]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Native toggle button",
+      "description": "The real native Button-family control exposes persistent aria-pressed state.",
+      "tokens": [
+        "--vf-color-accent-subtle",
+        "--vf-color-accent-background",
+        "--vf-color-border-required"
+      ]
+    }
+  ],
+  "content": "inline",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Toggle surface",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "content",
+      "label": "Content bounds",
+      "part": "root",
+      "kind": "content",
+      "lane": "above"
+    },
+    {
+      "id": "focus",
+      "label": "Focus boundary",
+      "part": "root",
+      "kind": "focus",
+      "lane": "below"
+    }
+  ]
+}

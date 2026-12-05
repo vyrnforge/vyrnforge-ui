@@ -38,7 +38,24 @@ test.describe('Dialog Web semantic and styling contract', () => {
     await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
     expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
     await expect(dialog).toHaveCSS('animation-name', 'none');
-    await expect(dialog).toHaveCSS('forced-color-adjust', 'auto');
+    // Some engines match the media query without implementing this CSSOM property.
+    // Always require the observable system-color border and focus paint.
+    const paint = await dialog.evaluate((element) => {
+      const probe = document.createElement('span');
+      probe.style.cssText = 'border: 1px solid CanvasText; outline: 3px solid Highlight';
+      element.append(probe);
+      const reference = getComputedStyle(probe);
+      const result = {
+        border: reference.borderTopColor,
+        focus: reference.outlineColor,
+        supportsAdjustment: CSS.supports('forced-color-adjust', 'auto'),
+      };
+      probe.remove();
+      return result;
+    });
+    if (paint.supportsAdjustment) await expect(dialog).toHaveCSS('forced-color-adjust', 'auto');
+    await expect(dialog).toHaveCSS('border-top-color', paint.border);
+    await expect(close).toHaveCSS('outline-color', paint.focus);
     await expect(dialog).toHaveCSS('border-style', 'solid');
     await expect(dialog).toHaveCSS('border-width', '1px');
     await expect(close).toBeFocused();

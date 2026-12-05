@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:menubar",
+  "rootSelector": "[data-vf-menubar-root]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Menubar",
+      "description": "Actual command bar.",
+      "tokens": ["--vf-space-xs", "--vf-radius-surface", "--vf-control-height-md"]
+    },
+    {
+      "id": "trigger",
+      "label": "Command trigger",
+      "description": "Actual first trigger.",
+      "target": {
+        "selector": "[data-vf-menubar-trigger]",
+        "repeat": true
+      }
+    },
+    {
+      "id": "popup",
+      "label": "Menu surface",
+      "description": "Actual open menu surface.",
+      "target": {
+        "selector": "[data-vf-menu-content]",
+        "scope": "preview",
+        "surface": "top-layer"
+      }
+    },
+    {
+      "id": "item",
+      "label": "Menu item",
+      "description": "Actual first open item.",
+      "target": {
+        "selector": "[data-vf-menu-item]",
+        "scope": "preview",
+        "surface": "top-layer",
+        "repeat": true
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "bar",
+      "label": "Menubar bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "trigger",
+      "label": "First trigger",
+      "part": "trigger",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "popup",
+      "label": "Open menu",
+      "part": "popup",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "gap",
+      "label": "Bar gap",
+      "part": "root",
+      "kind": "gap",
+      "lane": "below"
+    },
+    {
+      "id": "item",
+      "label": "First menu item",
+      "part": "item",
+      "kind": "box",
+      "lane": "below"
+    },
+    {
+      "id": "padding",
+      "label": "Menu padding",
+      "part": "popup",
+      "kind": "padding",
+      "lane": "below"
+    }
+  ]
+}

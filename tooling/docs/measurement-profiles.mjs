@@ -16,6 +16,16 @@ export const measurementProfiles = Object.freeze({
         "tokens": []
       },
       {
+        "label": "Maximum block size",
+        "property": "max-block-size",
+        "tokens": []
+      },
+      {
+        "label": "Maximum inline size",
+        "property": "max-inline-size",
+        "tokens": []
+      },
+      {
         "label": "Padding inline start",
         "property": "padding-inline-start",
         "tokens": []
@@ -63,6 +73,26 @@ export const measurementProfiles = Object.freeze({
       {
         "label": "Row gap",
         "property": "row-gap",
+        "tokens": []
+      },
+      {
+        "label": "Display",
+        "property": "display",
+        "tokens": []
+      },
+      {
+        "label": "Position",
+        "property": "position",
+        "tokens": []
+      },
+      {
+        "label": "Overflow X",
+        "property": "overflow-x",
+        "tokens": []
+      },
+      {
+        "label": "Overflow Y",
+        "property": "overflow-y",
         "tokens": []
       },
       {
@@ -220,6 +250,16 @@ export const measurementProfiles = Object.freeze({
         "property": "transition-delay",
         "tokens": []
       }
+    ]
+  },
+  {
+    "group": "Motion",
+    "properties": [
+      { "label": "Animation name", "property": "animation-name", "tokens": [] },
+      { "label": "Animation duration", "property": "animation-duration", "tokens": [] },
+      { "label": "Animation timing", "property": "animation-timing-function", "tokens": [] },
+      { "label": "Animation iteration count", "property": "animation-iteration-count", "tokens": [] },
+      { "label": "Animation play state", "property": "animation-play-state", "tokens": [] }
     ]
   }
 ]

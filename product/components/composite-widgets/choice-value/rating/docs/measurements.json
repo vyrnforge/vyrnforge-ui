@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:rating",
+  "rootSelector": "[data-vf-rating-root]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Rating group",
+      "description": "Actual enhanced rating root.",
+      "tokens": ["--vf-rating-gap", "--vf-rating-filled-color", "--vf-rating-empty-color", "--vf-color-focus-ring"]
+    },
+    {
+      "id": "star",
+      "label": "Rating item",
+      "description": "Actual star/heart container.",
+      "target": {
+        "selector": "[data-vf-rating-star]",
+        "repeat": true
+      }
+    },
+    {
+      "id": "artwork",
+      "label": "Artwork",
+      "description": "Real icon container.",
+      "target": {
+        "selector": "[data-vf-rating-artwork]",
+        "repeat": true
+      }
+    },
+    {
+      "id": "choice",
+      "label": "Choice target",
+      "description": "Real choice region in editable mode.",
+      "target": {
+        "selector": "[data-vf-rating-option]",
+        "repeat": true
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "group",
+      "label": "Rating group",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "star",
+      "label": "First rating item",
+      "part": "star",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "artwork",
+      "label": "First artwork",
+      "part": "artwork",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "gap",
+      "label": "Item gap",
+      "part": "root",
+      "kind": "gap",
+      "lane": "below"
+    },
+    {
+      "id": "choice",
+      "label": "Choice target",
+      "part": "choice",
+      "kind": "box",
+      "lane": "below"
+    }
+  ]
+}

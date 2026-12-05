@@ -390,11 +390,14 @@ it('projects direct framework component references without conflating authoring 
 
 it('compiles portable live measurement models separately from direct component references',()=>{
   const react=documentationModel('react'), native=documentationModel('native-web');
-  for(const id of ['button','input','switch','tabs','combobox']) {
+  for(const id of ['button','input','switch','tabs','combobox','checkbox','avatar','radio','badge','chip','toggle-button','textarea','text-field','number-field','native-select','select','slider','rating','divider','list','skeleton','progress','backdrop','status-indicator','alert','toast','dialog','alert-dialog','drawer','tooltip','menu','context-menu','menubar','side-nav','pagination','app-shell','text','code','kbd','icon','image','layout','toggle-group','range-slider','segmented-control','listbox','multi-select','tag-group','split-button','toolbar',"color-picker","file-uploader","otp-field","password-field","search-field","carousel","accordion","disclosure","split-panel","popover","preview-card","file-input","link"]) {
     const unit=react.componentCatalog.find(entry=>entry.id===id);
     expect(unit.measurements).toEqual(native.componentCatalog.find(entry=>entry.id===id).measurements);
     expect(unit.measurements.unit).toBe('component:'+id);
     expect(unit.measurements).not.toHaveProperty('relationships');
     expect(unit.measurements.styles.length).toBeGreaterThan(0);
   }
+  const loading=react.patternCatalog.find(entry=>entry.id==='loading');
+  expect(loading.measurements.unit).toBe('pattern:loading');
+  expect(loading.measurements).toEqual(native.patternCatalog.find(entry=>entry.id==='loading').measurements);
 });

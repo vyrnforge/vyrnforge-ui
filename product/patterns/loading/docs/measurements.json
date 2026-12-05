@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "unit": "pattern:loading",
+  "rootSelector": "[data-vf-loading]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Loading scope",
+      "description": "Actual loading presentation scope.",
+      "tokens": ["--vf-loading-color", "--vf-loading-indicator-size"]
+    },
+    {
+      "id": "indicator",
+      "label": "Indicator",
+      "description": "Real built-in indicator.",
+      "target": {
+        "selector": "[data-vf-loading-indicator]"
+      },
+      "tokens": ["--vf-loading-spinner-duration", "--vf-loading-indicator-thickness"]
+    },
+    {
+      "id": "custom",
+      "label": "Custom artwork",
+      "description": "Actual custom artwork container.",
+      "target": {
+        "selector": "[data-vf-loading-custom]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "scope",
+      "label": "Loading scope",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "indicator",
+      "label": "Indicator box",
+      "part": "indicator",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "custom",
+      "label": "Custom artwork",
+      "part": "custom",
+      "kind": "box",
+      "lane": "below"
+    }
+  ]
+}
