@@ -15,6 +15,9 @@ function createNotificationService() {
       listener = next;
       return () => { if (listener === next) listener = undefined; };
     },
+    isSubscribed() {
+      return listener !== undefined;
+    },
     emit(event: NotificationEvent) {
       listener?.(event);
     },

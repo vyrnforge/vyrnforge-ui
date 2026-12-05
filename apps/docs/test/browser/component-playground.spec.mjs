@@ -1477,7 +1477,16 @@ test('New guide Studios measure their public specimens, not documentation chrome
       await studio.getByRole('button',{name:'Heading',exact:true}).click();
       await expect(preview.locator('h2[data-vf-text]')).toBeVisible();
     }
+    if(id==='icon'){
+      await inspector.getByRole('button',{name:'Magnification 1×',exact:true}).click();
+      await expect.poll(()=>specimen.evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(0);
+      const size=await specimen.evaluate(el=>{const r=el.getBoundingClientRect();return Math.round(r.width*10)/10+' × '+Math.round(r.height*10)/10+' CSS px';});
+      await expect(inspector.locator('[data-vf-docs-measurement-size]')).toHaveText(size);
+      await inspector.getByRole('button',{name:'Magnification 3×',exact:true}).click();
+      await expect(inspector.locator('[data-vf-docs-measurement-size]')).toHaveText(size);
+    }
     if(id==='image'){
+      await specimen.scrollIntoViewIfNeeded();
       await expect.poll(()=>specimen.evaluate(el=>el.complete&&el.naturalWidth>0)).toBe(true);
       await studio.getByRole('button',{name:'Decorative',exact:true}).click();
       await expect(specimen).toHaveAttribute('alt','');
