@@ -18,8 +18,14 @@ test.describe('Dialog Web semantic and styling contract', () => {
     expect(await dialog.evaluate((element) => parseFloat(getComputedStyle(element).animationDuration))).toBeGreaterThan(
       0,
     );
-    await page.keyboard.press('Tab');
+    // Native scroll containers may enter sequential focus navigation before the close button.
+    // Require actual keyboard reachability, without assuming the first Tab's target.
+    for (let step = 0; step < 4; step++) {
+      await page.keyboard.press('Tab');
+      if (await close.evaluate((element) => element === document.activeElement)) break;
+    }
     await expect(close).toBeFocused();
+    await expect.poll(() => close.evaluate((element) => element.matches(':focus-visible'))).toBe(true);
     await expect(close).toHaveCSS('outline-style', 'solid');
     await expect(close).toHaveCSS('outline-width', '3px');
 
