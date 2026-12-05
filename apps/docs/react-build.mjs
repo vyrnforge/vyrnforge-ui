@@ -9,6 +9,7 @@ import { discoverProductGraph } from '../../tooling/product/discover-product-gra
 import { compileNativeDocumentation } from '../../tooling/docs/native-documentation.mjs';
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
 import { ReactReferencePage } from './react-reference.mjs';
+import { additionalGuidePlaygrounds } from './react-playground-adapters.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const outRoot = path.join(root, 'dist/docs');
@@ -280,6 +281,13 @@ if (badgeTypeStart < 0 || badgeTypeEnd < 0 ||
 }
 const publicBadgeTypes = badgePublicSource.slice(badgeTypeStart, badgeTypeEnd).trim();
 
+const additionalIds = Object.keys(additionalGuidePlaygrounds);
+const additionalUnits = await Promise.all(additionalIds.map(async id => {
+  const unit=reactModel.componentCatalog.find(entry=>entry.id===id);
+  const owner=productGraph.components.find(entry=>entry.unitId===id);
+  if(!unit?.apiAvailable||!unit.showcaseAvailable||!unit.frameworkContent||!unit.measurements||!unit.examples.length||!owner?.surfaces.react?.authoringPaths?.[0]||!webModel.packageManifest.exports?.['./styles/'+id+'.css'])throw new Error('Additional Studio requires real owner, guide, examples, profile and public CSS: '+id);
+  return {...unit,publicTypes:await readFile(path.join(root,owner.surfaces.react.authoringPaths[0],'index.ts'),'utf8')};
+}));
 const feedbackIds = ['status-indicator', 'alert', 'dialog', 'alert-dialog', 'drawer', 'toast', 'tooltip', 'skeleton', 'progress'];
 const fieldIds = ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'];
 const fieldUnits = await Promise.all(fieldIds.map(async id => {
@@ -434,8 +442,8 @@ const shellStyles = documentationShellStyleSpecifiers.map((specifier) =>
   resolvePublicWebStyleAsset(webModel.packageManifest, specifier).assetPath);
 // Playground CSS belongs to React guide pages only. Bundle relative public CSS imports
 // so an iframe or Native Web inline theme clone never resolves them against a document URL.
-const playgroundViews = new Set(['layout','typography','icon','image','toggle-group','guide', 'selection-checkbox', 'selection-radio', 'selection-switch', 'selection-slider', 'selection-rating', 'avatar', 'badge', 'chip', 'toggle', 'divider', 'list', 'loading', 'backdrop', ...fieldIds, ...feedbackIds, ...navigationIds]);
-const playgroundStyles = ['image','toggle-group','checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'tabs', 'menu', 'menubar', 'context-menu', 'pagination', 'popover', ...fieldIds, ...feedbackIds];
+const playgroundViews = new Set([...additionalIds,'layout','typography','icon','image','toggle-group','guide', 'selection-checkbox', 'selection-radio', 'selection-switch', 'selection-slider', 'selection-rating', 'avatar', 'badge', 'chip', 'toggle', 'divider', 'list', 'loading', 'backdrop', ...fieldIds, ...feedbackIds, ...navigationIds]);
+const playgroundStyles = [...new Set([...additionalIds,'image','toggle-group','checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'tabs', 'menu', 'menubar', 'context-menu', 'pagination', 'popover', ...fieldIds, ...feedbackIds])];
 const playgroundStyleAsset = '/assets/react-playground.css';
 // The Color studio alone needs these public controls; other docs pages do not
 // pay for unrelated component styles or invent docs-specific component skins.
@@ -562,7 +570,8 @@ function linksFor(route) {
       api: relative(dir, react + list.apiRoute, true),
       exampleBase: relative(dir, react + 'examples/list/', true),
     },
-    ...Object.fromEntries([...fieldUnits, ...feedbackUnits, ...feedbackPatterns, ...navigationUnits].map(unit => [unit.id, {
+    additionalGuides: additionalUnits.map(unit=>({id:unit.id,title:unit.title,group:unit.group,guide:relative(dir,react+unit.showcaseRoute,true),api:relative(dir,react+unit.apiRoute,true)})),
+    ...Object.fromEntries([...additionalUnits, ...fieldUnits, ...feedbackUnits, ...feedbackPatterns, ...navigationUnits].map(unit => [unit.id, {
       guide: relative(dir, react + unit.showcaseRoute, true),
       api: unit.apiRoute ? relative(dir, react + unit.apiRoute, true) : null,
       exampleBase: relative(dir, react + 'examples/' + unit.id + '/', true),
@@ -775,12 +784,12 @@ for (const example of listExamples) {
 }
 
 
-for (const example of [...badgeExamples, ...chipExamples, ...loading.examples, ...backdrop.examples, ...fieldUnits.flatMap(unit => unit.examples), ...feedbackUnits.flatMap(unit => unit.examples), ...feedbackPatterns.flatMap(unit => unit.examples), ...navigationUnits.flatMap(unit => unit.examples)]) {
+for (const example of [...additionalUnits.flatMap(unit=>unit.examples), ...badgeExamples, ...chipExamples, ...loading.examples, ...backdrop.examples, ...fieldUnits.flatMap(unit => unit.examples), ...feedbackUnits.flatMap(unit => unit.examples), ...feedbackPatterns.flatMap(unit => unit.examples), ...navigationUnits.flatMap(unit => unit.examples)]) {
   const [component, slug] = example.id.split('/');
   const asset = 'react-' + component + '-' + slug;
   await build({
-    ...(['input', 'textarea'].includes(component) ? { stdin: {
-      contents: "import { createRoot } from 'react-dom/client'; import { createElement } from 'react'; import { Example } from " +
+    ...(['input', 'textarea',...additionalIds].includes(component) ? { stdin: {
+      contents: (additionalIds.includes(component)?'import '+JSON.stringify('@vyrnforge/web/styles/'+component+'.css')+'; ':'')+"import { createRoot } from 'react-dom/client'; import { createElement } from 'react'; import { Example } from " +
         JSON.stringify('./' + path.relative(root, path.join(root, example.sourcePath))) + "; createRoot(document.querySelector('#root')).render(createElement(Example));",
       resolveDir: root, sourcefile: 'field-example.tsx', loader: 'tsx',
     } } : { entryPoints: [path.join(root, example.sourcePath)] }),
@@ -1008,6 +1017,7 @@ const pageViews = [
     description: 'Rich semantic lists, native markers and composed actions' },
   { route: list.apiRoute, view: 'list-api', title: 'React List API',
     description: 'Source-backed React List and ListItem public props' },
+  ...additionalUnits.flatMap(unit=>[{route:unit.showcaseRoute,view:unit.id,title:'React '+unit.title,description:'Public component usage and live Studio'},{route:unit.apiRoute,view:unit.id+'-api',title:'React '+unit.title+' API',description:'Source-backed React public API'}]),
   ...fieldUnits.flatMap(unit => [
     { route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: 'Native-backed field usage and customization' },
     { route: unit.apiRoute, view: unit.id + '-api', title: 'React ' + unit.title + ' API', description: 'Source-backed React public API' },
@@ -1143,7 +1153,7 @@ for (const page of pageViews) {
     image: page.view === 'image' || page.view === 'image-api' ? imageData : null,
     avatar: page.view === 'avatar' || page.view === 'avatar-api' ? avatarData : null,
     list: page.view === 'list' || page.view === 'list-api' ? listData : null,
-    feedback: [...fieldUnits, ...feedbackUnits, ...feedbackPatterns, ...navigationUnits].find(unit => [unit.id, unit.id + '-api'].includes(page.view)) ?? null,
+    feedback: [...additionalUnits, ...fieldUnits, ...feedbackUnits, ...feedbackPatterns, ...navigationUnits].find(unit => [unit.id, unit.id + '-api'].includes(page.view)) ?? null,
     backdrop: ['backdrop', 'backdrop-api'].includes(page.view) ? backdropData : null,
     loading: ['loading', 'loading-api'].includes(page.view) ? loadingData : null,
     chip: page.view === 'chip' || page.view === 'chip-api' ? chipData : null,
@@ -1239,6 +1249,7 @@ await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
       id: example.id, sourcePath: example.sourcePath, title: example.title,
     })),
   },
+  additionalGuides: additionalUnits.map(unit=>({id:unit.id,guideRoute:unit.showcaseRoute,apiRoute:unit.apiRoute,publicEntrypoints:unit.publicEntrypoints,frameworkSourcePath:unit.frameworkSourcePath,sharedSourcePath:unit.sharedSourcePath,examples:unit.examples.map(({id,sourcePath})=>({id,sourcePath}))})),
   fields: fieldUnits.map(unit => ({
     id: unit.id, guideRoute: unit.showcaseRoute, apiRoute: unit.apiRoute,
     publicEntrypoints: unit.publicEntrypoints, frameworkSourcePath: unit.frameworkSourcePath,

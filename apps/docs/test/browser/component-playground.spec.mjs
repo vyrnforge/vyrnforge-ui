@@ -1507,3 +1507,31 @@ test('New guide Studios measure their public specimens, not documentation chrome
     await inspector.screenshot({path:testInfo.outputPath(id+'-guide-studio-mobile-rtl-dark.png'),animations:'disabled'});
   }
 });
+
+test('New selection and command guides use real native targets and generated usage',async({page},testInfo)=>{
+  test.setTimeout(150_000);
+  for(const [id,hook] of [['range-slider','data-vf-range-slider-root'],['segmented-control','data-vf-segmented-control-root'],['listbox','data-vf-listbox-root'],['multi-select','data-vf-multi-select-trigger'],['tag-group','data-vf-tag-group-root'],['split-button','data-vf-split-button-root'],['toolbar','data-vf-toolbar-root']]){
+    await page.setViewportSize({width:1440,height:1000});
+    await page.goto('/next/react/components/'+id+'/');
+    const studio=page.locator('[data-vf-docs-component-playground]');
+    const inspector=studio.getByRole('region',{name:'Live measurements'});
+    const specimen=studio.locator('[data-vf-docs-specimen-content]');
+    const target=specimen.locator('['+hook+']').first();
+    await expect(target).toBeVisible();
+    await expect.poll(async()=>{const actual=await target.evaluate(el=>{const r=el.getBoundingClientRect();return Math.round(r.width*10)/10+' × '+Math.round(r.height*10)/10+' CSS px';});return (await inspector.locator('[data-vf-docs-measurement-size]').textContent())===actual;}).toBe(true);
+    await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/'+id);
+    if(id==='range-slider'){const lower=specimen.getByRole('slider',{name:'Minimum price'});await lower.focus();await lower.press('ArrowRight');await expect(lower).toHaveValue('25');}
+    if(id==='segmented-control'){await specimen.getByRole('radio',{name:'Grid'}).check();await expect(specimen.getByRole('radio',{name:'Grid'})).toBeChecked();}
+    if(id==='listbox'){await specimen.getByRole('option',{name:'React'}).focus();await page.keyboard.press('ArrowDown');await page.keyboard.press('Space');await expect(specimen.getByRole('option',{name:'Vue'})).toHaveAttribute('aria-selected','true');}
+    if(id==='multi-select'){await specimen.getByRole('button',{name:'Choose frameworks'}).click();await expect(specimen.getByRole('listbox')).toBeVisible();await expect(inspector.locator('[data-vf-docs-measurement-overview-fact="popup"] dd')).not.toHaveText('Not visible');await page.keyboard.press('Escape');}
+    if(id==='tag-group'){await specimen.getByRole('button',{name:'Remove Design'}).click();await expect(specimen.getByRole('button',{name:'Remove Design'})).toHaveCount(0);}
+    if(id==='split-button'){await specimen.getByRole('button',{name:'More save options'}).click();await expect(specimen.getByRole('menuitem',{name:'Save as copy'})).toBeVisible();await page.keyboard.press('Escape');}
+    if(id==='toolbar'){await specimen.getByRole('button',{name:'Bold'}).focus();await page.keyboard.press('ArrowRight');await expect(specimen.getByRole('button',{name:'Italic'})).toBeFocused();}
+    await inspector.screenshot({path:testInfo.outputPath(id+'-additional-guide-desktop.png'),animations:'disabled'});
+    await page.setViewportSize({width:375,height:900});
+    await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
+    await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await inspector.screenshot({path:testInfo.outputPath(id+'-additional-guide-mobile.png'),animations:'disabled'});
+  }
+});

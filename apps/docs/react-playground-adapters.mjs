@@ -1924,3 +1924,66 @@ export const toggleGroupPlayground = {
   Preview:({config:c,update,report})=>h(ToggleGroupRoot,{type:c.type,value:c.type==='single'?(groupValues(c)[0]??''):groupValues(c),'aria-label':'Period',onValueChange:v=>{update('selected',Array.isArray(v)?v.join(','):v);report?.('onValueChange',v);}},['day','week','month'].map(v=>h(ToggleGroupItem,{key:v,value:v,disabled:v==='month'&&c.disabled},v))),
   source:c=>snippet([importLine('ToggleGroupRoot, ToggleGroupItem','toggle-group')],markup('ToggleGroupRoot',[attribute('type',c.type),'defaultValue={'+JSON.stringify(c.type==='single'?(groupValues(c)[0]??''):groupValues(c))+'}',attribute('aria-label','Period')],['day','week','month'].map(v=>markup('ToggleGroupItem',[attribute('value',v),flag('disabled',v==='month'&&c.disabled)],v)).join('\n'))),
 };
+
+import { RangeSliderRoot } from '@vyrnforge/react/range-slider';
+import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/segmented-control';
+import { ListboxRoot, ListboxOption } from '@vyrnforge/react/listbox';
+import { MultiSelectRoot, MultiSelectTrigger, MultiSelectContent, MultiSelectOption } from '@vyrnforge/react/multi-select';
+import { TagGroupRoot, TagGroupItem, TagGroupRemove } from '@vyrnforge/react/tag-group';
+import { SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem } from '@vyrnforge/react/split-button';
+import { ToolbarRoot, ToolbarButton, ToolbarSeparator } from '@vyrnforge/react/toolbar';
+
+const num = (key,label,value,min,max)=>({kind:'number',key,label,default:value,min,max,step:1});
+const selectOptions=['React','Vue','Angular'];
+const normalizedSelection=c=>[...new Set(c.selected.split(',').map(v=>v.trim()).filter(v=>selectOptions.includes(v)))];
+const optionsMarkup=(component,options,disabled)=>options.map(v=>markup(component,[attribute('value',v),flag('disabled',disabled&&v==='Vue')],v)).join('\n');
+function listboxValue(c){const values=normalizedSelection(c);return c.mode==='multiple'?values:values[0]??'';}
+const tagsFor=c=>[...new Set(c.tags.split(',').map(v=>v.trim()).filter(Boolean))].slice(0,8);
+function TagStudio({config:c,report,update}){
+  return h(TagGroupRoot,{'aria-label':'Project tags'},...tagsFor(c).map(v=>h(TagGroupItem,{key:v},v,c.removable?h(TagGroupRemove,{label:'Remove '+v,onClick:()=>{update('tags',tagsFor(c).filter(x=>x!==v).join(', '));report?.('onRemove',{value:v});}},'×'):null)));
+}
+export const additionalGuidePlaygrounds={
+  'range-slider':{
+    studio:true,fields:[num('start','Lower value',20,0,100),num('end','Upper value',80,0,100),choice('step','Step','5',['1','5','10']),bool('disabled','Disabled')],
+    sections:[{label:'Range',keys:['start','end','step']},{label:'State',keys:['disabled']}],
+    presets:[{label:'Narrow range',values:{start:40,end:60}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(RangeSliderRoot,{value:[Math.min(c.start,c.end),Math.max(c.start,c.end)],min:0,max:100,step:Number(c.step),startLabel:'Minimum price',endLabel:'Maximum price',disabled:c.disabled,style:{inlineSize:'100%'},onValueChange:v=>{update('start',v[0]);update('end',v[1]);report?.('onValueChange',{value:v});}}),
+    source:c=>snippet([importLine('RangeSliderRoot','range-slider')],markup('RangeSliderRoot',['defaultValue={'+JSON.stringify([Math.min(c.start,c.end),Math.max(c.start,c.end)])+'}','step={'+c.step+'}','startLabel="Minimum price"','endLabel="Maximum price"',flag('disabled',c.disabled),'style={{ inlineSize: "100%" }}'])),
+  },
+  'segmented-control':{
+    studio:true,fields:[choice('selected','Selected view','List',['List','Grid']),bool('disabled','Disable Grid')],
+    sections:[{label:'Selection',keys:['selected','disabled']}],presets:[{label:'Grid selected',values:{selected:'Grid'}},{label:'Disabled Grid',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(SegmentedControlRoot,{value:c.selected,'aria-label':'View',onValueChange:v=>{update('selected',v);report?.('onValueChange',{value:v});}},...['List','Grid'].map(v=>h(SegmentedControlItem,{key:v,value:v,disabled:c.disabled&&v==='Grid'},v))),
+    source:c=>snippet([importLine('SegmentedControlRoot, SegmentedControlItem','segmented-control')],markup('SegmentedControlRoot',[attribute('defaultValue',c.selected),'aria-label="View"'],['List','Grid'].map(v=>markup('SegmentedControlItem',[attribute('value',v),flag('disabled',c.disabled&&v==='Grid')],v)).join('\n'))),
+  },
+  listbox:{
+    studio:true,fields:[choice('mode','Selection mode','single',['single','multiple']),text('selected','Selected values','React'),bool('disabled','Disable Vue')],
+    sections:[{label:'Selection',keys:['mode','selected','disabled']}],presets:[{label:'Multiple selection',values:{mode:'multiple',selected:'React, Angular'}},{label:'Disabled option',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(ListboxRoot,{selectionMode:c.mode,value:listboxValue(c),'aria-label':'Frameworks',style:{inlineSize:'100%',maxInlineSize:'18rem'},onValueChange:v=>{update('selected',Array.isArray(v)?v.join(', '):v);report?.('onValueChange',{value:v});}},...selectOptions.map(v=>h(ListboxOption,{key:v,value:v,disabled:c.disabled&&v==='Vue'},v))),
+    source:c=>snippet([importLine('ListboxRoot, ListboxOption','listbox')],markup('ListboxRoot',[attribute('selectionMode',c.mode),'defaultValue={'+JSON.stringify(listboxValue(c))+'}','aria-label="Frameworks"','style={{ inlineSize: "100%", maxInlineSize: "18rem" }}'],optionsMarkup('ListboxOption',selectOptions,c.disabled))),
+  },
+  'multi-select':{
+    studio:true,fields:[text('selected','Selected values','React'),text('label','Trigger label','Choose frameworks'),bool('disabled','Disable control'),bool('disableOption','Disable Vue')],
+    sections:[{label:'Selection',keys:['selected','label']},{label:'State',keys:['disabled','disableOption']}],presets:[{label:'Two selections',values:{selected:'React, Angular'}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(MultiSelectRoot,{value:normalizedSelection(c),disabled:c.disabled,onValueChange:v=>{update('selected',v.join(', '));report?.('onValueChange',{value:v});}},h(MultiSelectTrigger,null,label(c,'Choose frameworks')),h(MultiSelectContent,{'aria-label':'Frameworks'},...selectOptions.map(v=>h(MultiSelectOption,{key:v,value:v,disabled:c.disableOption&&v==='Vue'},v)))),
+    source:c=>snippet([importLine('MultiSelectRoot, MultiSelectTrigger, MultiSelectContent, MultiSelectOption','multi-select')],markup('MultiSelectRoot',['defaultValue={'+JSON.stringify(normalizedSelection(c))+'}',flag('disabled',c.disabled)],markup('MultiSelectTrigger',[],content(label(c,'Choose frameworks')))+'\n'+markup('MultiSelectContent',['aria-label="Frameworks"'],optionsMarkup('MultiSelectOption',selectOptions,c.disableOption)))),
+  },
+  'tag-group':{
+    studio:true,fields:[text('tags','Tags (comma separated)','Design, Engineering, Research'),{...bool('removable','Allow removal'),default:true}],
+    sections:[{label:'Content',keys:['tags','removable']}],presets:[{label:'Read-only tags',values:{removable:false}},{label:'One tag',values:{tags:'Design'}}],
+    Preview:TagStudio,
+    source:c=>snippet([importLine(c.removable?'TagGroupRoot, TagGroupItem, TagGroupRemove':'TagGroupRoot, TagGroupItem','tag-group'),...(c.removable?["import { useState } from 'react';"]:[])],c.removable?markup('TagGroupRoot',['aria-label="Project tags"'],'{tags.map(tag => <TagGroupItem key={tag}>{tag}<TagGroupRemove label={"Remove " + tag} onClick={() => setTags(tags.filter(value => value !== tag))}>×</TagGroupRemove></TagGroupItem>)}'):markup('TagGroupRoot',['aria-label="Project tags"'],tagsFor(c).map(v=>markup('TagGroupItem',[],content(v))).join('\n')),c.removable?{setup:['const [tags, setTags] = useState('+JSON.stringify(tagsFor(c))+');']}:{}),
+  },
+  'split-button':{
+    studio:true,fields:[text('label','Primary action','Save'),bool('disabled','Disable primary action'),bool('disableMenu','Disable menu trigger')],
+    sections:[{label:'Content',keys:['label']},{label:'State',keys:['disabled','disableMenu']}],presets:[{label:'Primary disabled',values:{disabled:true}},{label:'Menu disabled',values:{disableMenu:true}}],
+    Preview:({config:c,report})=>h(SplitButtonRoot,null,h(SplitButtonAction,{disabled:c.disabled,onClick:()=>report?.('onClick',{action:'save'})},label(c,'Save')),h(SplitButtonTrigger,{'aria-label':'More save options',disabled:c.disableMenu},'▾'),h(SplitButtonContent,{'aria-label':'Save options'},h(SplitButtonItem,{onSelect:()=>report?.('onSelect',{action:'copy'})},'Save as copy'))),
+    source:c=>snippet([importLine('SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem','split-button')],markup('SplitButtonRoot',[],markup('SplitButtonAction',[flag('disabled',c.disabled)],content(label(c,'Save')))+'\n'+markup('SplitButtonTrigger',['aria-label="More save options"',flag('disabled',c.disableMenu)],'▾')+'\n'+markup('SplitButtonContent',['aria-label="Save options"'],markup('SplitButtonItem',[],'Save as copy')))),
+  },
+  toolbar:{
+    studio:true,fields:[choice('orientation','Orientation','horizontal',['horizontal','vertical']),bool('disabled','Disable Italic'),{...bool('separator','Separator'),default:true}],
+    sections:[{label:'Appearance',keys:['orientation','separator']},{label:'State',keys:['disabled']}],presets:[{label:'Vertical toolbar',values:{orientation:'vertical'}},{label:'Disabled command',values:{disabled:true}}],
+    Preview:({config:c,report})=>h(ToolbarRoot,{'aria-label':'Formatting',orientation:c.orientation},h(ToolbarButton,{onClick:()=>report?.('onClick',{action:'bold'})},'Bold'),h(ToolbarButton,{disabled:c.disabled,onClick:()=>report?.('onClick',{action:'italic'})},'Italic'),c.separator?h(ToolbarSeparator):null,h(ToolbarButton,{onClick:()=>report?.('onClick',{action:'link'})},'Link')),
+    source:c=>snippet([importLine(c.separator?'ToolbarRoot, ToolbarButton, ToolbarSeparator':'ToolbarRoot, ToolbarButton','toolbar')],markup('ToolbarRoot',['aria-label="Formatting"',attribute('orientation',c.orientation)], [markup('ToolbarButton',[],'Bold'),markup('ToolbarButton',[flag('disabled',c.disabled)],'Italic'),c.separator?markup('ToolbarSeparator',[]):'',markup('ToolbarButton',[],'Link')].filter(Boolean).join('\n'))),
+  },
+};
