@@ -1,5 +1,7 @@
 {
   "schemaVersion": 1,
+  "status": "historical-not-comparable",
+  "measurementScope": "Raw distribution entrypoints, different JS selection shapes and minified owner CSS without resolved import closure. Not a current public consumer budget or CI timing baseline.",
   "components": {
     "button": {
       "css": {

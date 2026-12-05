@@ -16,7 +16,10 @@ export function selectVerificationPackages({
     throw new Error(`Missing ${label} --packages value`);
   }
   const raw = index === -1 ? environmentScope ?? '' : args[index + 1];
-  if (!raw.trim()) return [...publicPackageNames];
+  if (!raw.trim()) {
+    if (index !== -1) throw new Error(`Invalid empty ${label} package scope entry`);
+    return [...publicPackageNames];
+  }
   const names = raw.split(',').map((name) => name.trim());
   if (names.some((name) => !name)) throw new Error(`Invalid empty ${label} package scope entry`);
   const allowed = new Set(publicPackageNames);

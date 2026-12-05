@@ -26,3 +26,17 @@ test('Nx follows responsibility-based sources into their package targets and doc
   assert.ok(!react.includes('@vyrnforge/vue'));
 
 }, 30000);
+
+test('Nx includes canonical capability, published pattern and projection-tool inputs', () => {
+  for (const [file, expected] of [
+    ['product/capabilities/collection-navigation/core/index.ts', '@vyrnforge/core'],
+    ['product/patterns/loading/react/index.ts', '@vyrnforge/react'],
+    ['product/patterns/loading/web/loading.css', '@vyrnforge/web'],
+    ['product/patterns/button-group/docs/index.md', 'docs'],
+    ['tooling/product/build-projected-package.mjs', '@vyrnforge/icons'],
+    ['tooling/tokens/generate.mjs', '@vyrnforge/web'],
+    ['tooling/packaging/normalize-angular-apf-output.mjs', '@vyrnforge/angular'],
+  ]) {
+    assert.ok(affectedBy(file).includes(expected), `${file} must affect ${expected}`);
+  }
+}, 90000);
