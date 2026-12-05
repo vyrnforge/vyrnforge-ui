@@ -1,7 +1,7 @@
 name: Scheduled Assurance
 
 on:
-  # QA-only trigger for the corrected cross-engine integration candidate.
+  # QA-only: rerun the production assurance executor on the corrected integration.
   push:
     branches: [qa/1633-final-cross-engine-assurance]
     paths:
