@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:text",
+  "rootSelector": "[data-vf-text]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Text element",
+      "description": "Measured bounds of the actual rendered public component.",
+      "tokens": ["--vf-color-text"]
+    }
+  ],
+  "content": "inline",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Text element",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    }
+  ]
+}

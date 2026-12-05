@@ -2257,3 +2257,16 @@
   .vf-docs-measurement-overview-callout text { paint-order:stroke fill; stroke:var(--vf-docs-measurement-canvas-bg,var(--vf-color-surface)); stroke-width:2px; stroke-linejoin:round; }
   .vf-docs-measurement-overview-callout circle { stroke:var(--vf-docs-measurement-canvas-bg,var(--vf-color-surface)); stroke-width:1px; }
 }
+
+/* Inspector tabs must remain legible with the OS high-contrast palette. */
+@layer vfdocs {
+  @media (forced-colors: active) {
+    .vf-docs-studio-tabs > [data-vf-tabs-tab][aria-selected="true"],
+    .vf-docs-measurement-tablist > [data-vf-tabs-tab][aria-selected="true"] {
+      forced-color-adjust: none;
+      background-color: Canvas;
+      color: CanvasText;
+      outline-color: CanvasText;
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:disclosure",
+  "rootSelector": "[data-vf-disclosure-root]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Root surface",
+      "description": "Actual rendered DOM border box."
+    },
+    {
+      "id": "trigger",
+      "label": "Disclosure trigger",
+      "description": "Actual visible component part.",
+      "target": {
+        "selector": "[data-vf-disclosure-trigger]"
+      }
+    },
+    {
+      "id": "panel",
+      "label": "Visible panel",
+      "description": "Actual visible component part.",
+      "target": {
+        "selector": "[data-vf-disclosure-panel]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "root-size",
+      "label": "Root bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "trigger",
+      "label": "Disclosure trigger",
+      "part": "trigger",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "panel",
+      "label": "Visible panel",
+      "part": "panel",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Root padding",
+      "part": "root",
+      "kind": "padding",
+      "lane": "below"
+    }
+  ]
+}

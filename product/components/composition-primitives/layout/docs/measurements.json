@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:layout",
+  "rootSelector": "[data-vf-flow]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Flow container",
+      "description": "Measured bounds of the actual rendered public component.",
+      "tokens": ["--vf-space-md", "--vf-space-sm"]
+    },
+    {
+      "id": "grid",
+      "label": "AutoGrid",
+      "description": "Actual rendered child bounds.",
+      "target": {
+        "selector": "[data-vf-auto-grid]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Flow container",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "grid",
+      "label": "AutoGrid",
+      "part": "grid",
+      "kind": "box",
+      "lane": "below"
+    },
+    {
+      "id": "gap",
+      "label": "Layout gap",
+      "part": "root",
+      "kind": "gap",
+      "lane": "below"
+    }
+  ]
+}

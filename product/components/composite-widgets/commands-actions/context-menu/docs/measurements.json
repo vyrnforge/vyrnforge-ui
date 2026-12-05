@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:context-menu",
+  "rootSelector": "[data-vf-context-menu-trigger]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Context target",
+      "description": "Actual context area.",
+      "tokens": ["--vf-color-focus-ring"]
+    },
+    {
+      "id": "popup",
+      "label": "Context menu",
+      "description": "Actual native context popup.",
+      "target": {
+        "selector": "[data-vf-context-menu-content]",
+        "scope": "preview",
+        "surface": "top-layer"
+      }
+    },
+    {
+      "id": "item",
+      "label": "Context item",
+      "description": "First visible context item.",
+      "target": {
+        "selector": "[data-vf-context-menu-item]",
+        "scope": "preview",
+        "surface": "top-layer",
+        "repeat": true
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "target",
+      "label": "Context target",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "popup",
+      "label": "Context menu",
+      "part": "popup",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "item",
+      "label": "First item",
+      "part": "item",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Menu padding",
+      "part": "popup",
+      "kind": "padding",
+      "lane": "below"
+    },
+    {
+      "id": "position",
+      "label": "Viewport position",
+      "part": "popup",
+      "kind": "viewport",
+      "lane": "below"
+    }
+  ]
+}

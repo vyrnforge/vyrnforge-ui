@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:list",
+  "rootSelector": "[data-vf-list]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "List",
+      "description": "Actual list container.",
+      "tokens": ["--vf-space-md", "--vf-space-sm", "--vf-space-lg", "--vf-radius-surface"]
+    },
+    {
+      "id": "item",
+      "label": "List item",
+      "description": "First rendered list item.",
+      "target": {
+        "selector": "[data-vf-list-item]",
+        "repeat": true
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "list",
+      "label": "List bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "item",
+      "label": "First item",
+      "part": "item",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Item padding",
+      "part": "item",
+      "kind": "padding",
+      "lane": "below"
+    },
+    {
+      "id": "gap",
+      "label": "List gap",
+      "part": "root",
+      "kind": "gap",
+      "lane": "below"
+    }
+  ]
+}
