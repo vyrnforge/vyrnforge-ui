@@ -147,7 +147,15 @@ requireText(sources.targeted, 'artifact-ids: ${{ needs.plan.outputs.plan_artifac
 requireText(sources.targeted, 'pattern: validation-metrics-*-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}', 'timing metrics must not merge different attempts');
 requireText(sources.browser, 'pnpm exec playwright install ${{ inputs.browsers }}', 'widest selected browser binaries must be prepared once');
 requireText(sources.browser, 'pnpm exec playwright install-deps ${{ inputs.browsers }}', 'isolated runners must still provision required OS browser dependencies');
-requireText(sources.browser, 'fail-on-cache-miss: true', 'browser lanes must fail closed if prepared prerequisites cannot be restored');
+// The cache is an optimization; the exact build artifact and locked browser execution remain mandatory.
+const browserConsumer = sources.browser.slice(sources.browser.indexOf('  browser:\n'));
+requireText(browserConsumer, 'uses: actions/cache/restore@', 'browser consumers must restore only, avoiding competing cache publication');
+requireText(browserConsumer, "if: steps.browser-cache.outputs.cache-hit != 'true'", 'browser runtime recovery must be conditional on cache miss');
+requireText(browserConsumer, 'pnpm exec playwright install ${{ inputs.browsers }}', 'cache miss must reinstall the locked selected engines');
+requireText(browserConsumer, 'id: browser-runtime-recovery', 'runtime recovery must retain its own evidence');
+requireText(browserConsumer, "name: 'browser-runtime-recovery'", 'runtime recovery cost must be reported');
+forbidText(browserConsumer, 'fail-on-cache-miss: true', 'cache absence must not block exact locked browser provisioning');
+forbidText(browserConsumer, 'continue-on-error:', 'browser provisioning and evidence must fail closed on real errors');
 requireText(sources.browser, 'node tooling/testing/browser-build-projects.mjs', 'browser build roots must derive from selected ports');
 requireText(sources.browser, 'pnpm exec nx run-many -t build --projects=', 'browser prerequisites must use the scoped Nx build graph');
 forbidText(sources.browser, 'pnpm build\n', 'browser prerequisite preparation must not build the full workspace');
