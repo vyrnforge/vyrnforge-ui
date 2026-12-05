@@ -1,13 +1,13 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { build } from 'esbuild';
+import { prepareStyles } from '../../../../../../tooling/testing/browser-fixtures.mjs';
 export const browserFixture = {
   component: 'backdrop',
   prepare: async ({ port }) => {
     if (!['web', 'react'].includes(port)) return false;
     const outDir = path.join(process.cwd(), 'dist/browser-fixtures/components/backdrop');
     await mkdir(outDir, { recursive: true });
-    await build({ stdin: { contents: '@import "@vyrnforge/web/styles/backdrop.css";\n@import "@vyrnforge/web/styles/dialog.css";\n@import "@vyrnforge/web/styles/button.css";', loader: 'css', resolveDir: process.cwd() }, bundle: true, outfile: path.join(outDir, 'backdrop.css') });
+    await prepareStyles({ root: process.cwd(), outDir, component: 'backdrop', styles: ["components/backdrop/backdrop.css","components/dialog/dialog.css","components/button/button.css"] });
     let scrim = '<div id="scrim" data-vf-backdrop aria-hidden="true"></div>';
     if (port === 'react') {
       const { createElement: h } = await import('react');
