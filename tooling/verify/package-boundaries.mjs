@@ -1,19 +1,11 @@
-import { readdir, readFile } from 'node:fs/promises';
-import path from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { discoverProductGraph } from '../product/discover-product-graph.mjs';
+import { projectedSourceFiles, assertPackageSource } from './projected-source-files.mjs';
 import { publicPackageNames } from '../package-model.mjs';
 
 const dependencyFields = ['dependencies', 'peerDependencies', 'optionalDependencies', 'devDependencies'];
 
-async function walk(directory) {
-  const entries = await readdir(directory, { withFileTypes: true });
-  const files = [];
-  for (const entry of entries) {
-    const full = path.join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...(await walk(full)));
-    else if (/\.(?:[cm]?[jt]sx?)$/.test(entry.name)) files.push(full);
-  }
-  return files;
-}
+const graph = discoverProductGraph();
 
 for (const name of publicPackageNames) {
   const workspace = `packages/${name}`;
@@ -27,25 +19,9 @@ for (const name of publicPackageNames) {
     }
   }
 
-  const srcDir = path.resolve(workspace, 'src');
-  for (const file of await walk(srcDir)) {
-    const source = await readFile(file, 'utf8');
-    const imports = [
-      ...source.matchAll(/(?:from\s+|import\s*\()\s*['"](@vyrnforge\/[a-z0-9-]+)/g),
-    ].map((match) => match[1]);
-    for (const dependency of imports) {
-      if (!allowed.has(dependency) && dependency !== manifest.name) {
-        throw new Error(`${file} imports undeclared internal package ${dependency}`);
-      }
-    }
-    if (
-      name === 'core' &&
-      /\b(?:window|document|HTMLElement|Element|CustomEvent|customElements)\b/.test(source)
-    ) {
-      throw new Error(
-        `${file} references a DOM/browser global; @vyrnforge/core must remain DOM-free`,
-      );
-    }
+  for (const file of await projectedSourceFiles(process.cwd(), name, graph)) {
+    if (!/\.(?:[cm]?[jt]sx?)$/.test(file)) continue;
+    assertPackageSource({ file, source: await readFile(file, 'utf8'), name, allowed, packageName: manifest.name });
   }
 }
 
