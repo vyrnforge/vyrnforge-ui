@@ -81,10 +81,17 @@ export function tokenOrThemePath(filePath) {
     || filePath.startsWith('tooling/tokens/');
 }
 
+// Explicit current ownership: github-api is consumed only by retention-cleanup
+// and its own tests. New CI infrastructure is broad until ownership is reviewed.
+const retentionToolingPaths = new Set([
+  'README.md', 'README.branch-retention.md', 'branch-retention-policy.json',
+  'branch-retention.mjs', 'branch-retention.test.mjs', 'github-api.mjs', 'github-api.test.mjs',
+  'retention-cleanup.mjs', 'retention-policy.json', 'retention.mjs', 'retention.test.mjs',
+  'run-retention-batches.mjs', 'run-retention-batches.test.mjs',
+].map(name => 'tooling/ci/' + name));
+
 export function isRetentionTooling(filePath) {
-  if (!filePath.startsWith('tooling/ci/')) return false;
-  const name = filePath.slice('tooling/ci/'.length);
-  return /^(?:README(?:\.branch-retention)?\.md|(?:branch-)?retention(?:-cleanup|-policy)?\.(?:mjs|json)|retention-policy\.json|[\w-]*retention[\w-]*\.test\.mjs)$/.test(name);
+  return retentionToolingPaths.has(filePath);
 }
 
 export function addEvidence(state, evidence, because, filePath = null) {
