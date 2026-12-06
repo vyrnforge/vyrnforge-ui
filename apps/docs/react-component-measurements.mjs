@@ -384,9 +384,10 @@ function OverviewReadout({ facts, historical = false, layers, selected, setSelec
   return h('dl',{className:'vf-docs-measurement-overview-readout','aria-label':historical?'Last observed open geometry by area':'Live geometry measurements by area'},
     ...facts.map((fact,index)=>{
       const interactive=!historical&&fact.rect&&!fact.topLayer&&fact.highlight!=='none'&&measurementFactEnabled(fact,layers);
-      const label=h('span',{className:'vf-docs-measurement-overview-number','aria-hidden':true},String(index+1));
+      // The visible index is part of the accessible name, including for speech input.
+      const label=h('span',{className:'vf-docs-measurement-overview-number'},String(index+1)+' ');
       return h('div',{key:fact.id,'data-vf-docs-measurement-overview-fact':fact.id},
-        h('dt',null,interactive?h(Button,{type:'button',size:'sm',variant:'ghost',className:'vf-docs-measurement-fact-button','aria-label':'Highlight '+fact.label,'aria-pressed':selected===fact.id,
+        h('dt',null,interactive?h(Button,{type:'button',size:'sm',variant:'ghost',className:'vf-docs-measurement-fact-button','aria-pressed':selected===fact.id,
           onClick:()=>setSelected(old=>old===fact.id?null:fact.id),
           onPointerEnter:()=>setHovered(fact.id),onPointerLeave:()=>setHovered(null),
           onFocus:()=>setFocused(fact.id),onBlur:()=>setFocused(null)},label,fact.label):h('span',{className:'vf-docs-measurement-fact-static'},label,fact.label)),
