@@ -1,7 +1,7 @@
 name: Scheduled Assurance
 
 on:
-  # QA-only: validate final integrated Dialog system-color evidence and current main.
+  # QA-only: validate deterministic Toast timer evidence across all engines.
   push:
     branches: [qa/1633-final-cross-engine-assurance]
     paths:
