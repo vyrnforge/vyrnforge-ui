@@ -122,7 +122,9 @@ test('known docs promotion workflow has narrow docs ownership', () => {
 });
 
 test('known repository retention workflow and tooling do not select unrelated product evidence', () => {
-  for (const file of ['.github/workflows/actions-retention.yml', 'tooling/ci/retention-cleanup.mjs']) {
+  for (const file of ['.github/workflows/actions-retention.yml', 'tooling/ci/retention-cleanup.mjs',
+    'tooling/ci/github-api.mjs', 'tooling/ci/github-api.test.mjs', 'tooling/ci/run-retention-batches.mjs',
+    'tooling/ci/run-retention-batches.test.mjs']) {
     const impact = planFor([file]);
     assert.equal(impact.repositoryWide, false);
     assert.equal(impact.selectors.docsRequired, false);
@@ -824,5 +826,17 @@ test('shared native SSR discovery fails closed on missing, unexpected and non-st
     assert.equal(find(), null);
   } finally {
     rmSync(repositoryRoot, { recursive: true, force: true });
+  }
+});
+
+
+test('unknown CI helpers and shared CI promotion infrastructure still fail closed to broad evidence', () => {
+  for (const file of ['tooling/ci/new-retention-helper.mjs', 'tooling/ci/new-retention-helper.test.mjs', 'tooling/ci/pages-promotion.mjs']) {
+    const impact = planFor([file]);
+    assert.equal(impact.repositoryWide, true, file);
+    assert.equal(impact.selectors.browserRequired, true, file);
+    assert.equal(impact.selectors.packageArtifactsRequired, true, file);
+    assert.equal(impact.selectors.docsRequired, true, file);
+    assert.equal(impact.toolingTestFiles, null, file);
   }
 });

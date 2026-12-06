@@ -418,9 +418,9 @@ function finishImpact(paths, mode, discovery, state) {
     ...(state.evidence.has('release') ? ['tooling/release/changesets.test.mjs'] : []),
     ...(paths.includes('.github/workflows/docs-pages.yml') ? ['tooling/ci/pages-promotion.test.mjs'] : []),
     ...(paths.includes('.github/workflows/actions-retention.yml')
-      ? ['tooling/ci/github-api.test.mjs', ...readdirSync('tooling/ci')
+      ? readdirSync('tooling/ci')
         .map((name) => `tooling/ci/${name}`)
-        .filter((file) => toolingTestPattern.test(file) && isRetentionTooling(file))]
+        .filter((file) => toolingTestPattern.test(file) && isRetentionTooling(file))
       : []),
   ])].sort();
 

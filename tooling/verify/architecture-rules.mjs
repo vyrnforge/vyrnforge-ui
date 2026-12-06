@@ -1,5 +1,6 @@
-import { readdir, readFile } from 'node:fs/promises';
-import path from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { discoverProductGraph } from '../product/discover-product-graph.mjs';
+import { projectedSourceFiles, assertFrameworkSource } from './projected-source-files.mjs';
 import { readPnpmWorkspacePaths } from '../workspaces.mjs';
 import {
   frameworkPortNames,
@@ -49,38 +50,10 @@ if (!webCss.startsWith(expectedLayerOrder)) {
   throw new Error('@vyrnforge/web must own the canonical documented cascade-layer order');
 }
 
-async function walk(directory) {
-  const entries = await readdir(directory, { withFileTypes: true });
-  const files = [];
-  for (const entry of entries) {
-    const full = path.join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...(await walk(full)));
-    else files.push(full);
-  }
-  return files;
-}
-
+const graph = discoverProductGraph();
 for (const port of frameworkPortNames) {
-  const files = await walk(`packages/${port}/src`);
-  for (const file of files) {
-    if (file.endsWith('.css')) {
-      throw new Error(
-        `${file} defines port-local CSS; canonical component styling belongs to @vyrnforge/web`,
-      );
-    }
-    if (!/\.(?:[cm]?[jt]sx?)$/.test(file)) continue;
-    const source = await readFile(file, 'utf8');
-    if (/\bimport\s+['"][^'"]+\.css['"]/.test(source)) {
-      throw new Error(`${file} imports CSS directly; public CSS consumption must remain explicit`);
-    }
-    if (
-      /\bcustomElements\.define\s*\(/.test(source) &&
-      !file.includes(`${path.sep}register${path.sep}`)
-    ) {
-      throw new Error(
-        `${file} registers a Custom Element outside an explicit register/* entrypoint`,
-      );
-    }
+  for (const file of await projectedSourceFiles(process.cwd(), port, graph)) {
+    assertFrameworkSource(file, /\.(?:[cm]?[jt]sx?)$/.test(file) ? await readFile(file, 'utf8') : '');
   }
 }
 

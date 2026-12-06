@@ -169,8 +169,13 @@ test('disabled command rows use shared disabled paint without enabled hover', as
     }
     await enabled.hover();
     await expect(enabled).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await page.keyboard.press('Shift');
+    // Establish keyboard modality through an actual sequential focus move before testing a roving item.
+    await page.locator('#before').focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#web-trigger')).toBeFocused();
     await locked.focus();
+    await expect(locked).toBeFocused();
+    await expect.poll(() => locked.evaluate((node) => node.matches(':focus-visible'))).toBe(true);
     await expect(locked).toHaveCSS('outline-width', '2px');
     await expect(locked).toHaveCSS('outline-style', 'solid');
     await expect(locked).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');

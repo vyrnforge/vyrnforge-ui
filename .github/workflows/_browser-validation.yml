@@ -172,11 +172,23 @@ jobs:
       - uses: ./.github/actions/validation-dependencies
       - name: Restore prepared Playwright browser runtime
         id: browser-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cache/ms-playwright
           key: vyrnforge-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ inputs.browser_profile }}
-          fail-on-cache-miss: true
+      # Cache publication can race or expire. Reinstall the same locked engines, never skip evidence.
+      - name: Recover locked Playwright browser runtime on cache miss
+        id: browser-runtime-recovery
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          start=$(date +%s)
+          set +e
+          pnpm exec playwright install ${{ inputs.browsers }}
+          status=$?
+          end=$(date +%s)
+          echo "duration_seconds=$((end-start))" >> "$GITHUB_OUTPUT"
+          exit "$status"
       - name: Require the prepared build artifact ID
         env:
           BUILD_ARTIFACT_ID: ${{ needs.prepare.outputs.build_artifact_id }}
@@ -242,6 +254,8 @@ jobs:
           VF_BROWSER_TEST_DURATION: ${{ steps.browser-test.outputs.duration_seconds }}
           VF_BROWSER_TEST_OUTCOME: ${{ steps.browser-test.outcome }}
           VF_BROWSER_CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
+          VF_BROWSER_RECOVERY_DURATION: ${{ steps.browser-runtime-recovery.outputs.duration_seconds }}
+          VF_BROWSER_RECOVERY_OUTCOME: ${{ steps.browser-runtime-recovery.outcome }}
         shell: bash
         run: |
           mkdir -p test-results/validation-metrics
@@ -260,6 +274,7 @@ jobs:
               buildArtifactRestored: process.env.VF_BUILD_RESTORE_OUTCOME === 'success',
             },
             metrics: [
+              { name: 'browser-runtime-recovery', durationSeconds: process.env.VF_BROWSER_CACHE_HIT === 'true' ? 0 : duration(process.env.VF_BROWSER_RECOVERY_DURATION), result: process.env.VF_BROWSER_CACHE_HIT === 'true' ? 'reused' : (process.env.VF_BROWSER_RECOVERY_OUTCOME || 'unknown') },
               { name: 'browser-runner-dependencies', durationSeconds: duration(process.env.VF_BROWSER_DEPS_DURATION), result: process.env.VF_BROWSER_DEPS_OUTCOME || 'unknown' },
               { name: 'build-artifact-restore', durationSeconds: duration(process.env.VF_BUILD_RESTORE_DURATION), result: process.env.VF_BUILD_RESTORE_OUTCOME || 'unknown' },
               { name: 'browser-test', durationSeconds: duration(process.env.VF_BROWSER_TEST_DURATION), result: process.env.VF_BROWSER_TEST_OUTCOME || 'unknown' },
