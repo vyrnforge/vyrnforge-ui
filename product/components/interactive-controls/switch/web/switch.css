@@ -248,9 +248,6 @@
     inline-size: var(--_vf-switch-width);
     margin: 0;
     padding: var(--_vf-switch-padding);
-    transition:
-      background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      border-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
   :where(input[data-vf-switch]:not([data-vf-switch-presentation] > input))::before,
@@ -266,10 +263,7 @@
     place-items: center;
     inline-size: var(--_vf-switch-thumb);
     transform: translateX(0);
-    transition:
-      background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      border-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      transform var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
+    transition: transform var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
   :where(input[data-vf-switch]:hover:not(:disabled):not([aria-readonly="true"]):not([aria-busy="true"]):not([aria-disabled="true"]):not(:checked):not([data-vf-switch-presentation] > input)),
@@ -337,7 +331,6 @@
     background: var(--vf-color-surface);
     border-color: transparent;
   }
-
 
   :where(input[data-vf-switch][data-vf-variant="outlined"]:checked:not(:disabled):not([data-vf-switch-presentation] > input),
          :is([data-vf-switch-presentation][data-vf-variant="outlined"], [data-vf-switch-presentation]:has(> input[data-vf-variant="outlined"])) > input:checked:not(:disabled) + [data-vf-switch-track]) {

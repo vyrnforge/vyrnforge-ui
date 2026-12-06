@@ -44,9 +44,6 @@
     border-radius: 50%;
     background: var(--_vf-radio-fill);
     pointer-events: none;
-    transition:
-      background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      border-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
   :where(input[data-vf-radio])::after {
     content: "";

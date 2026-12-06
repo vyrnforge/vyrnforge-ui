@@ -34,9 +34,6 @@
     min-block-size: 2.5rem;
     padding: var(--_vf-tabs-tab-padding-block) var(--_vf-tabs-tab-padding-inline);
     position: relative;
-    transition:
-      background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
   :where([data-vf-tabs-tab]:hover:not(:disabled):not([aria-disabled='true'])) {
