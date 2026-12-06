@@ -56,9 +56,11 @@ test('live root and nested theme changes commit paired action paint without inte
       const style = getComputedStyle(button);
       return [style.color, style.backgroundColor, style.borderTopColor];
     };
-    const settle = () => new Promise((resolve) => {
-      requestAnimationFrame(() => requestAnimationFrame(resolve));
-    });
+    async function settle() {
+      await new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      });
+    }
     const results = [];
     for (const target of [root, scope]) {
       target.dataset.vfTheme = 'light';
