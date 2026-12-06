@@ -235,6 +235,7 @@ test('ordinary rerender and callback identity changes do not restart the timer d
   await fixtureCommand(page, '#timer-open');
   await page.clock.runFor(250);
   await fixtureCommand(page, '#timer-rerender');
+  await expect(page.locator('#timer-toast')).toHaveAttribute('data-fixture-rerender', /\d+/);
   await page.clock.runFor(500);
   expect(await requests(page, 'timerRequests')).toBe(0);
   await page.clock.runFor(300);
