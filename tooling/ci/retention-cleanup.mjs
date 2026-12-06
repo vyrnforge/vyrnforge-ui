@@ -1,13 +1,12 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
-  planMergedPullRequestHistoryDeletions,
-  planMergedPullRequestRunDeletions,
-  planRunDeletions
+  planCombinedRunDeletions,
+  planMergedPullRequestRunDeletions
 } from './retention.mjs';
 import { sweepRunHistory } from './run-retention-batches.mjs';
 import { linkedIssueNumbersForBranch, planBranchDeletions, protectedBranchNames } from './branch-retention.mjs';
-import { mapLimited, requestWithBackoff } from './github-api.mjs';
+import { readStableInventory, mapLimited, requestWithBackoff } from './github-api.mjs';
 
 const policy = JSON.parse(await readFile('tooling/ci/retention-policy.json', 'utf8'));
 const branchPolicy = JSON.parse(await readFile('tooling/ci/branch-retention-policy.json', 'utf8'));
@@ -43,16 +42,8 @@ async function githubJson(endpoint) {
   return response.json();
 }
 
-async function listPages(endpoint, key = null, maxPages = 50) {
-  const values = [];
-  for (let page = 1; page <= maxPages; page += 1) {
-    const separator = endpoint.includes('?') ? '&' : '?';
-    const data = await githubJson(`${endpoint}${separator}per_page=100&page=${page}`);
-    const pageValues = key ? data[key] || [] : data;
-    values.push(...pageValues);
-    if (pageValues.length < 100) return values;
-  }
-  throw new Error(`GitHub API pagination incomplete for ${endpoint}: exceeded ${maxPages} pages`);
+async function listPages(endpoint, key = null) {
+  return readStableInventory(githubJson, endpoint, { key, identity: endpoint === '/branches' ? item => item.name : item => item.id });
 }
 
 async function listWorkflowRuns() { return listPages('/actions/runs', 'workflow_runs'); }
@@ -70,7 +61,7 @@ async function requestedMergedPullRequest() {
 let closedPullRequestsCache;
 async function listClosedPullRequests() {
   if (!closedPullRequestsCache) {
-    closedPullRequestsCache = await listPages('/pulls?state=closed&sort=updated&direction=desc');
+    closedPullRequestsCache = await listPages('/pulls?state=closed&sort=created&direction=asc');
   }
   return closedPullRequestsCache;
 }
@@ -92,18 +83,8 @@ async function deleteWorkflowRun(runId) {
   return { id: runId, status: 'failed', httpStatus: response.status, error: await response.text() };
 }
 
-function combinedPlan(mergedPlan, agePlan) {
-  const deletionCap = Number(policy.maxDeletionsPerRun || 0);
-  const deletionsById = new Map();
-  // Enforce the six-day age limit before pruning more recent superseded PR runs.
-  for (const deletion of agePlan.deletions) deletionsById.set(deletion.id, deletion);
-  for (const deletion of mergedPlan.deletions) if (!deletionsById.has(deletion.id)) deletionsById.set(deletion.id, deletion);
-  const candidates = [...deletionsById.values()];
-  return { mergedHistory: mergedPlan, ageBased: agePlan, candidateCount: candidates.length, deletionCap, deletions: candidates.slice(0, deletionCap), deferredByCap: Math.max(0, candidates.length - deletionCap) };
-}
-
 function encodeRef(name) { return name.split('/').map(encodeURIComponent).join('/'); }
-async function listOpenPullRequests() { return listPages('/pulls?state=open'); }
+async function listOpenPullRequests() { return listPages('/pulls?state=open&sort=created&direction=asc'); }
 
 async function branchRecords(defaultBranch, closedPullRequests, openPullRequests, issueEntries) {
   if (!issueEntries.some((item) => Number.isInteger(item.number) && !item.pull_request)) {
@@ -160,13 +141,13 @@ async function cleanupStaleBranches() {
   const closedPullRequests = await listClosedPullRequests();
   // GitHub's Issues endpoint includes PRs; the linker filters PR records out.
   // Exhaust pagination; partial issue data must not be treated as "no issue".
-  const issueEntries = await listPages('/issues?state=all');
+  const issueEntries = await listPages('/issues?state=all&sort=created&direction=asc');
   const branches = await branchRecords(defaultBranch, closedPullRequests, openPullRequests, issueEntries);
   const plan = planBranchDeletions(branches, openPullRequests, branchPolicy, { defaultBranch, repository });
   const results = [];
 
   // Re-read Issues before mutation so new issue associations protect their heads.
-  const freshIssueEntries = plan.deletions.length ? await listPages('/issues?state=all') : issueEntries;
+  const freshIssueEntries = plan.deletions.length ? await listPages('/issues?state=all&sort=created&direction=asc') : issueEntries;
   if (!freshIssueEntries.some((item) => Number.isInteger(item.number) && !item.pull_request)) {
     throw new Error('Current GitHub Issue index is empty; refusing branch deletion');
   }
@@ -223,9 +204,7 @@ try {
 
     const plan = (runs) => {
       if (requested) return planMergedPullRequestRunDeletions(runs, policy, requested, { currentRunId });
-      const mergedPlan = planMergedPullRequestHistoryDeletions(runs, policy, mergedPullRequests, { currentRunId });
-      const agePlan = planRunDeletions(runs, policy, { currentRunId });
-      return combinedPlan(mergedPlan, agePlan);
+      return planCombinedRunDeletions(runs, policy, mergedPullRequests, { currentRunId });
     };
 
     const sweep = await sweepRunHistory({

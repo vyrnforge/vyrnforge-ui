@@ -43,7 +43,7 @@ import { chevronRightIcon } from '@vyrnforge/icons/chevron-right';
 import { Icon } from '@vyrnforge/react/icon';
 import { userIcon } from '@vyrnforge/icons/user';
 import { infoIcon } from '@vyrnforge/icons/info';
-import { Flow, Float } from '@vyrnforge/react/layout';
+import { AutoGrid, Flow, Float } from '@vyrnforge/react/layout';
 import { SideNav, SideNavGroup, SideNavGroupLabel, SideNavList, SideNavItem, SideNavLink, SideNavBranch, SideNavBranchTrigger, SideNavBranchContent } from '@vyrnforge/react/side-nav';
 import { homeIcon } from '@vyrnforge/icons/home';
 import { folderIcon } from '@vyrnforge/icons/folder';
@@ -57,6 +57,8 @@ import { moreHorizontalIcon } from '@vyrnforge/icons/more-horizontal';
 import { chevronDownIcon } from '@vyrnforge/icons/chevron-down';
 import { fileIcon } from '@vyrnforge/icons/file';
 import { MenuRoot, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from '@vyrnforge/react/menu';
+import { MenubarRoot, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem } from '@vyrnforge/react/menubar';
+import { ContextMenuRoot, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from '@vyrnforge/react/context-menu';
 import { jsxText } from './playground-config.mjs';
 
 const text = (key, label, value) => ({ kind: 'text', key, label, default: value });
@@ -101,6 +103,13 @@ function buttonProps(config) {
   return { type: 'button', variant: config.variant, size: config.size, disabled: config.disabled, loading: config.loading,
     ...(config.artwork === 'icon only' ? { iconOnly: true, 'aria-label': label(config, 'Save changes') } : {}) };
 }
+// Documentation-only layout reservation. The transformed inner wrapper
+// magnifies the single live component without changing its own CSS or props.
+function measurementSpecimen(action, as = 'div') {
+  return h(as,{'data-vf-docs-measurement-reservation':''},
+    h(as,{'data-vf-docs-measurement-magnifier':''},action));
+}
+
 function ButtonPreview({ config, report }) {
   const [count, setCount] = useState(0);
   const activate = () => { setCount(n => n + 1); report?.('onClick', { presentation: config.presentation }); };
@@ -113,18 +122,23 @@ function ButtonPreview({ config, report }) {
       config.trailing && config.extended ? name : null, h(Icon, { icon: bookmarkIcon }),
       !config.trailing && config.extended ? name : null);
     return h(Flow, { gap: 'sm', align: 'center', style: { inlineSize: '100%', minInlineSize: 0 } },
-      config.placement === 'inline' ? action : h('div', { style: { position: 'relative', minBlockSize: '12rem', inlineSize: '100%', border: '1px solid currentColor' } },
-        h(Float, { placement: config.placement, blockOffset: config.offset, inlineOffset: config.offset }, action)),
-      h(Text, { role: 'status', variant: 'body-sm' }, count ? 'Activations: ' + count : ''));
+      config.placement === 'inline' ? measurementSpecimen(action) : h('div', { style: { position: 'relative', minBlockSize: '12rem', inlineSize: '100%', border: '1px solid currentColor' } },
+        h(Float, { placement: config.placement, blockOffset: config.offset, inlineOffset: config.offset }, measurementSpecimen(action))),
+      h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, count ? 'Activations: ' + count : ''));
   }
-  return h(Flow, { align: 'center', gap: 'sm' },
-    h(Button, { ...buttonProps(config), onClick: activate },
+  return h(Flow, { align: 'center', gap: 'sm', className: 'vf-docs-button-specimen' },
+    measurementSpecimen(h(Button, { ...buttonProps(config), onClick: activate },
       config.artwork !== 'none' ? h(Icon, { icon: bookmarkIcon }) : null,
-      config.artwork !== 'icon only' ? label(config, 'Save changes') : null),
+      config.artwork !== 'icon only' ? label(config, 'Save changes') : null)),
     h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, count ? 'Activations: ' + count : ''));
 }
+const buttonIconPreset = { label: 'With icon', values: { artwork: 'icon', size: 'lg' } };
 export const buttonPlayground = {
   studio: true,
+  measurementPreset: buttonIconPreset,
+  measurementZoom: '2',
+  measurementControls: config => [config.presentation==='fab'?'fabVariant':'variant','size'],
+  measurementToggles: config => config.presentation==='fab'?[]:[{key:'artwork',on:'icon',off:'none',label:'Icon',accessibleLabel:'Measurement inline icon'}],
   sections: [
     { label: 'Appearance', keys: ['presentation','variant','fabVariant','size','shape','tone','extended'] },
     { label: 'Content', keys: ['label','artwork','trailing'] },
@@ -144,7 +158,7 @@ export const buttonPlayground = {
     choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
     bool('disabled', 'Disabled'), bool('loading', 'Loading'),
     { ...choice('artwork', 'Artwork', 'none', ['none', 'icon', 'icon only']), hideWhenUnavailable: true, available: c => c.presentation === 'button' }],
-  presets: [{ label: 'Icon only', values: { artwork: 'icon only', label: 'Bookmark' } }, { label: 'Busy and disabled', values: { loading: true, disabled: true } }, { label: 'Floating action', values: { presentation: 'fab', placement: 'bottom-end', label: 'Save bookmark' } }, { label: 'Extended FAB', values: { presentation: 'fab', extended: true, label: 'Create project' } }],
+  presets: [buttonIconPreset, { label: 'Icon only', values: { artwork: 'icon only', label: 'Bookmark' } }, { label: 'Busy and disabled', values: { loading: true, disabled: true } }, { label: 'Floating action', values: { presentation: 'fab', placement: 'bottom-end', label: 'Save bookmark' } }, { label: 'Extended FAB', values: { presentation: 'fab', extended: true, label: 'Create project' } }],
   Preview: ButtonPreview,
   source(config) {
     if (config.presentation === 'fab') {
@@ -184,8 +198,11 @@ function CheckboxPreview({ config, update }) {
     ...(config.presentation === 'standalone' ? { 'aria-label': name } : {}),
     ...(rich ? { 'aria-labelledby': labelId, 'aria-describedby': descriptionId } : {}),
     onChange: e => update('selection', e.currentTarget.checked ? 'checked' : 'unchecked') });
-  if (config.presentation === 'standalone') return control;
-  return h(Flow, { as: 'label', direction: 'inline', align: 'center', gap: 'sm' }, control,
+  // Keep the wrapper phrasing-only when the real input is nested in a label.
+  const specimen = measurementSpecimen(control, 'span');
+  if (config.presentation === 'standalone') return specimen;
+  return h(Flow, { as: 'label', direction: 'inline', align: 'center', gap: 'sm',
+    style: { columnGap: 'calc(var(--vf-space-xs) + var(--vf-space-xs) * var(--vf-docs-measurement-zoom, 1))', maxInlineSize: '100%' } }, specimen,
     config.presentation === 'icon label' ? h(Icon, { icon: tagIcon }) : null,
     rich ? h('span', { 'data-vf-flow': '', 'data-vf-flow-direction': 'block', 'data-vf-flow-gap': 'xs' },
       h(Text, { as: 'span', id: labelId }, name),
@@ -194,6 +211,8 @@ function CheckboxPreview({ config, update }) {
 }
 export const checkboxPlayground = {
   studio: true,
+  measurementZoom: '2',
+  measurementControls: () => ['size'],
   sections: [{"label":"Appearance","keys":["size","presentation"]},{"label":"Content","keys":["label"]},{"label":"State","keys":["selection","disabled","required"]}],
   fields: [text('label', 'Label', 'Include a gift receipt'),
     choice('presentation', 'Presentation', 'label', ['standalone', 'label', 'icon label', 'label and description']),
@@ -307,11 +326,13 @@ function avatarProps(config) {
 }
 function AvatarPreview({ config }) {
   const props = avatarProps(config);
-  return h(Flow, { align: 'center', gap: 'sm' }, h(Avatar, props),
+  return h(Flow, { align: 'center', gap: 'sm' }, measurementSpecimen(h(Avatar, props)),
     config.decorative ? h(Text, null, props.name) : null);
 }
 export const avatarPlayground = {
   studio: true,
+  measurementZoom: '2',
+  measurementControls: () => ['size', 'shape'],
   sections: [{"label":"Appearance","keys":["appearance","size","shape"]},{"label":"Identity","keys":["label","initials","decorative"]}],
   fields: [text('label', 'Name', 'Ada Lovelace'),
     choice('appearance', 'Appearance', 'letter', ['letter', 'icon']),
@@ -455,13 +476,15 @@ export const chipPlayground = {
 
 const toggleLabel = config => label(config, 'Bookmark article');
 function TogglePreview({ config, update }) {
-  return h(ToggleButton, { pressed: config.pressed, size: config.size, disabled: config.disabled,
+  return measurementSpecimen(h(ToggleButton, { pressed: config.pressed, size: config.size, disabled: config.disabled,
     onPressedChange: pressed => update('pressed', pressed),
     ...(config.iconOnly ? { iconOnly: true, 'aria-label': toggleLabel(config) } : {}) },
-    config.iconOnly ? h(Icon, { icon: bookmarkIcon, variant: config.pressed ? 'filled' : 'outlined' }) : toggleLabel(config));
+    config.iconOnly ? h(Icon, { icon: bookmarkIcon, variant: config.pressed ? 'filled' : 'outlined' }) : toggleLabel(config)));
 }
 export const togglePlayground = {
   studio: true,
+  measurementZoom: '2',
+  measurementControls: () => ['size'],
   sections: [{"label":"Appearance","keys":["size","iconOnly","label"]},{"label":"State","keys":["pressed","disabled"]}],
   fields: [text('label', 'Label', 'Bookmark article'), choice('size', 'Size', 'md', ['sm', 'md', 'lg']),
     bool('pressed', 'Pressed'), bool('disabled', 'Disabled'), bool('iconOnly', 'Icon only')],
@@ -795,9 +818,10 @@ function nativeFieldAdapter(multiline) {
       bool('disabled', 'Disabled'), bool('readOnly', 'Read-only'), bool('required', 'Required'), bool('invalid', 'Invalid')],
     Preview({ config, report }) {
       const id = useId();
+      const control = h(Component, { ...fieldProps(config), id, key: JSON.stringify([config.type, config.initial]), onChange: event => report?.('onChange', { length: event.currentTarget.value.length }) });
       return h(Flow, { gap: 'xs', style: { maxInlineSize: '100%', inlineSize: config.fullWidth ? '100%' : undefined } },
         h('label', { htmlFor: id }, h(Text, { variant: 'label-md' }, label(config, name))),
-        h(Component, { ...fieldProps(config), id, key: JSON.stringify([config.type, config.initial]), onChange: event => report?.('onChange', { length: event.currentTarget.value.length }) }));
+        !multiline && !config.fullWidth ? measurementSpecimen(control) : control);
     },
     source(config) {
       const control = markup(name, ['id="field"', attribute('placeholder', config.placeholder, ''), attribute('defaultValue', config.initial, ''),
@@ -811,8 +835,8 @@ function nativeFieldAdapter(multiline) {
     },
   };
 }
-export const inputPlayground = nativeFieldAdapter(false);
-export const textareaPlayground = nativeFieldAdapter(true);
+export const inputPlayground = { ...nativeFieldAdapter(false), measurementZoom:'2', measurementControls: () => ['variant','fieldSize'] };
+export const textareaPlayground = { ...nativeFieldAdapter(true), measurementControls: () => ['variant','fieldSize'] };
 function textFieldProps(config) {
   return {
     label: label(config, 'Text field'), placeholder: config.placeholder, description: config.description || undefined,
@@ -828,6 +852,7 @@ function textFieldProps(config) {
 }
 export const textFieldPlayground = {
   studio: true,
+  measurementControls: () => ['variant','fieldSize'],
   sections: [
     { label: 'Appearance', keys: ['variant','labelPlacement','fieldSize','textAlign','fullWidth'] },
     { label: 'Content', keys: ['label','placeholder','description','prefix','suffix','leadingIcon'] },
@@ -1027,6 +1052,7 @@ function NumberFieldPreview({ config, report }) {
 
 export const numberFieldPlayground = {
   studio: true,
+  measurementControls: () => ['variant','fieldSize'],
   sections: [{"label":"Appearance","keys":["variant","labelPlacement","fieldSize","textAlign","fullWidth","rtl"]},{"label":"Content","keys":["label","placeholder","description","prefix","suffix"]},{"label":"Number","keys":["initial","min","max","step","stepControls","controlled"]},{"label":"State","keys":["error","required","disabled","readOnly"]}],
   fields: [
     text('label', 'Label', 'Quantity'), text('initial', 'Initial value', '1'),
@@ -1137,6 +1163,7 @@ const selectionAttributes = config => [
 ];
 export const nativeSelectPlayground = {
   studio: true,
+  measurementControls: () => ['variant','fieldSize'],
   sections: [{"label":"Appearance","keys":["fieldSize","variant","fullWidth"]},{"label":"Content","keys":["label","placeholder","initial"]},{"label":"State","keys":["required","disabled","invalid"]}],
   fields: collectionFields,
   presets: [{"label":"Selected country","values":{"initial":"id"}},{"label":"Invalid field","values":{"invalid":true}}],
@@ -1157,6 +1184,7 @@ export const nativeSelectPlayground = {
 };
 export const selectPlayground = {
   studio: true,
+  measurementControls: () => ['variant','fieldSize'],
   sections: [{"label":"Appearance","keys":["fieldSize","variant","fullWidth","labelPlacement","leadingIcon"]},{"label":"Content","keys":["label","placeholder","initial","description","error"]},{"label":"Options","keys":["rich","grouped","clearable"]},{"label":"Popup","keys":["popupWidth","placement"]},{"label":"State","keys":["required","disabled","invalid","readOnly"]}],
   fields: [...collectionFields, choice('labelPlacement', 'Label placement', 'outside', ['outside', 'floating']), bool('clearable', 'Clearable'), bool('readOnly', 'Read-only'),
     bool('leadingIcon', 'Leading icon'), bool('rich', 'Rich options'), bool('grouped', 'Group options'),
@@ -1266,6 +1294,7 @@ function AutocompletePreview({ config, report }) {
 }
 export const autocompletePlayground = {
   studio: true,
+  measurementControls: () => ['variant','fieldSize'],
   sections: [
     { label: 'Appearance', keys: ['fieldSize','variant','fullWidth','labelPlacement','leadingIcon'] },
     { label: 'Field', keys: ['label','placeholder','initial','description','error','required','disabled','readOnly'] },
@@ -1391,7 +1420,7 @@ function SwitchPreview({ config, update }) {
     ...(artwork && config.artworkPlacement === 'track' ? { trackArtwork: artwork } : {}),
     ...(config.artwork === 'state labels' ? { trackLabels: { checked: config.checkedLabel, unchecked: config.uncheckedLabel } } : {}),
   });
-  return config.customGeometry ? h(ThemeScope, { tokens: { switch: switchGeometry(config) } }, control) : control;
+  return measurementSpecimen(config.customGeometry ? h(ThemeScope, { tokens: { switch: switchGeometry(config) } }, control) : control);
 }
 const switchLength = (key, title, value, min, max) => ({
   kind: 'number', key, label: title, default: value, min, max, step: 1,
@@ -1399,6 +1428,8 @@ const switchLength = (key, title, value, min, max) => ({
 });
 export const switchPlayground = {
   studio: true,
+  measurementZoom: 'fit',
+  measurementControls: () => ['variant','size'],
   sections: [{"label":"Appearance","keys":["size","shape","variant","color"]},{"label":"Content","keys":["label","visibleLabel","labelPlacement","artwork","artworkPlacement","checkedLabel","uncheckedLabel"]},{"label":"State","keys":["checked","disabled","readOnly","loading","required"]},{"label":"Theme","keys":["customGeometry","trackWidth","trackHeight","thumbSize","trackRadius","thumbRadius"]}],
   fields: [text('label', 'Label', 'Notifications'),
     { ...bool('visibleLabel', 'Visible label'), default: true },
@@ -1554,21 +1585,40 @@ export const sideNavPlayground = {
   },
 };
 
-const accountTabs = [['overview', 'Overview'], ['billing', 'Billing'], ['security', 'Security']];
+const accountTabs = [
+  ['overview', 'Overview', homeIcon, 'homeIcon', 'home', 'Account overview'],
+  ['billing', 'Billing', fileIcon, 'fileIcon', 'file', 'Billing and invoices'],
+  ['security', 'Security', settingsIcon, 'settingsIcon', 'settings', 'Security and access'],
+];
 function TabsPreview({ config, update, report }) {
   return h(TabsRoot, { value: config.selected, orientation: config.orientation, activation: config.activation, dir: config.direction,
+    'data-vf-tabs-layout': config.orientation === 'vertical' && config.side ? 'side' : undefined,
+    style: { inlineSize: '100%', minInlineSize: 0 },
     onValueChange: value => { report?.('onValueChange', { value }); update('selected', value); } },
-    h(TabsList, { 'aria-label': 'Account sections', style: { flexWrap: 'wrap' } },
-      ...accountTabs.map(([value, name]) => h(TabsTab, { key: value, value, disabled: value === 'billing' && config.disabledBilling }, name))),
+    h(TabsList, { 'aria-label': 'Account sections',
+      'data-vf-tabs-overflow': config.orientation === 'horizontal' ? config.overflow : undefined,
+      'data-vf-tabs-appearance': config.appearance === 'pill' ? 'pill' : undefined,
+      'data-vf-tabs-size': config.size === 'default' ? undefined : config.size },
+      ...accountTabs.map(([value, name, icon, , , longName]) => h(TabsTab, { key: value, value, disabled: value === 'billing' && config.disabledBilling },
+        config.artwork ? h('span', { 'data-vf-tabs-label': '' }, h(Icon, { icon }), config.longLabels ? longName : name) : config.longLabels ? longName : name))),
     ...accountTabs.map(([value, name]) => h(TabsPanel, { key: value, value }, name + ' settings')));
 }
 export const tabsPlayground = {
   studio: true,
-  sections: [{ label: 'Behavior', keys: ['orientation', 'activation', 'direction'] }, { label: 'Selection', keys: ['selected', 'disabledBilling', 'controlled'] }],
-  presets: [{ label: 'Manual activation', values: { activation: 'manual' } }, { label: 'Vertical tabs', values: { orientation: 'vertical' } },
+  measurementControls: () => ['orientation','appearance','size'],
+  sections: [{ label: 'Presentation', keys: ['orientation', 'appearance', 'size', 'overflow', 'side', 'artwork', 'longLabels'] },
+    { label: 'Behavior', keys: ['activation', 'direction'] }, { label: 'Selection', keys: ['selected', 'disabledBilling', 'controlled'] }],
+  presets: [{ label: 'Manual activation', values: { activation: 'manual' } }, { label: 'Vertical tabs', values: { orientation: 'vertical', side: true } },
     { label: 'Disabled tab', values: { disabledBilling: true } }, { label: 'RTL tabs', values: { direction: 'rtl' } },
+    { label: 'Scrollable tabs', values: { overflow: 'scroll', longLabels: true, artwork: true, size: 'lg' } },
+    { label: 'Pill tabs', values: { appearance: 'pill', artwork: true, size: 'md' } },
     { label: 'Controlled selection', values: { controlled: true } }],
   fields: [choice('orientation', 'Orientation', 'horizontal', ['horizontal', 'vertical']),
+    choice('appearance', 'Appearance', 'underline', ['underline', 'pill']),
+    choice('size', 'Size', 'default', ['default', 'sm', 'md', 'lg']),
+    { ...choice('overflow', 'Horizontal overflow', 'wrap', ['wrap', 'scroll']), available: c => c.orientation === 'horizontal', hideWhenUnavailable: true },
+    { ...bool('side', 'Side-by-side layout'), available: c => c.orientation === 'vertical', hideWhenUnavailable: true },
+    bool('artwork', 'Leading icons'), bool('longLabels', 'Long labels'),
     choice('activation', 'Activation', 'automatic', ['automatic', 'manual']),
     choice('direction', 'Direction', 'ltr', ['ltr', 'rtl']),
     choice('selected', 'Selected tab', 'overview', ['overview', 'billing', 'security']),
@@ -1579,12 +1629,21 @@ export const tabsPlayground = {
     const imports = [importLine('TabsRoot, TabsList, TabsTab, TabsPanel', 'tabs')];
     const setup = config.controlled ? ['const [value, setValue] = useState(' + JSON.stringify(config.selected) + ');'] : [];
     if (config.controlled) imports.push("import { useState } from 'react';");
-    const list = markup('TabsList', ['aria-label="Account sections"', 'style={{ flexWrap: "wrap" }}'], accountTabs.map(([value, name]) =>
-      markup('TabsTab', ['value="' + value + '"', flag('disabled', value === 'billing' && config.disabledBilling)], name)).join('\n'));
+    const list = markup('TabsList', ['aria-label="Account sections"',
+      config.orientation === 'horizontal' ? 'data-vf-tabs-overflow=' + quoted(config.overflow) : '',
+      config.appearance === 'pill' ? 'data-vf-tabs-appearance="pill"' : '',
+      config.size !== 'default' ? 'data-vf-tabs-size=' + quoted(config.size) : ''], accountTabs.map(([value, name, , symbol, path, longName]) => {
+      if (config.artwork) imports.push(...iconImports(symbol, path));
+      const title = config.longLabels ? longName : name;
+      return markup('TabsTab', ['value="' + value + '"', flag('disabled', value === 'billing' && config.disabledBilling)],
+        config.artwork ? markup('span', ['data-vf-tabs-label=""'], '<Icon icon={' + symbol + '} />\n' + title) : title);
+    }).join('\n'));
     const panels = accountTabs.map(([value, name]) => markup('TabsPanel', ['value="' + value + '"'], name + ' settings'));
     return snippet(imports, markup('TabsRoot', [config.controlled ? 'value={value}' : 'defaultValue="' + config.selected + '"',
       config.controlled ? 'onValueChange={setValue}' : '', attribute('orientation', config.orientation, 'horizontal'),
-      attribute('activation', config.activation, 'automatic'), attribute('dir', config.direction, 'ltr')], [list, ...panels].join('\n')), { setup });
+      attribute('activation', config.activation, 'automatic'), attribute('dir', config.direction, 'ltr'),
+      config.orientation === 'vertical' && config.side ? 'data-vf-tabs-layout="side"' : '',
+      'style={{ inlineSize: "100%", minInlineSize: 0 }}'], [list, ...panels].join('\n')), { setup });
   },
 };
 
@@ -1668,3 +1727,364 @@ export const menuPlayground = {
   },
 };
 
+
+const commandStudioItems = {
+  open: ['Open', folderIcon, 'folderIcon', 'folder', 'Open the project', 'Ctrl+O'],
+  edit: ['Rename', editIcon, 'editIcon', 'edit', 'Change the project name', 'F2'],
+  copy: ['Duplicate', copyIcon, 'copyIcon', 'copy', 'Create a copy', 'Ctrl+D'],
+  archive: ['Archive', fileIcon, 'fileIcon', 'file', 'Move to archive', ''],
+  delete: ['Delete', trashIcon, 'trashIcon', 'trash', 'Remove the project', 'Del'],
+  csv: ['CSV', downloadIcon, 'downloadIcon', 'download', 'Export as CSV', ''],
+  pdf: ['PDF', fileIcon, 'fileIcon', 'file', 'Export as PDF', ''],
+};
+function commandStudioRow(config, Part, action, select) {
+  const [title, icon, , , description, shortcut] = commandStudioItems[action];
+  return h(Part, { key: action, 'aria-label': title, 'data-vf-text-value': title,
+    'aria-description': config.descriptions ? description : undefined,
+    disabled: action === 'archive' && config.disabledArchive,
+    'data-vf-menu-tone': action === 'delete' ? 'danger' : undefined,
+    onSelect: () => select(action) },
+    config.artwork ? h('span', { 'data-vf-menu-leading': '', 'aria-hidden': true }, h(Icon, { icon })) : null,
+    h('span', { 'data-vf-menu-label': '' }, title,
+      config.descriptions ? h('span', { 'data-vf-menu-description': '' }, description) : null),
+    config.shortcuts && shortcut ? h('span', { 'data-vf-menu-trailing': '', 'aria-hidden': true }, shortcut) : null);
+}
+function commandStudioSourceRow(config, part, action, imports) {
+  const [title, , symbol, path, description, shortcut] = commandStudioItems[action];
+  if (config.artwork) imports.push(...iconImports(symbol, path));
+  return markup(part, ['aria-label=' + quoted(title), 'data-vf-text-value=' + quoted(title),
+    config.descriptions ? 'aria-description=' + quoted(description) : '',
+    flag('disabled', action === 'archive' && config.disabledArchive),
+    action === 'delete' ? 'data-vf-menu-tone="danger"' : '', 'onSelect={() => onAction("' + action + '")}'],
+    [config.artwork ? markup('span', ['data-vf-menu-leading=""', 'aria-hidden="true"'], '<Icon icon={' + symbol + '} />') : '',
+      markup('span', ['data-vf-menu-label=""'], [title, config.descriptions ? markup('span', ['data-vf-menu-description=""'], description) : ''].filter(Boolean).join('\n')),
+      config.shortcuts && shortcut ? markup('span', ['data-vf-menu-trailing=""', 'aria-hidden="true"'], shortcut) : ''].filter(Boolean).join('\n'));
+}
+const commandFields = [
+  { ...bool('artwork', 'Leading icons'), default: true },
+  bool('descriptions', 'Descriptions'), bool('shortcuts', 'Shortcut labels'),
+  { ...bool('separator', 'Separator'), default: true }, bool('danger', 'Destructive example'),
+  bool('disabledArchive', 'Disable Archive'),
+];
+const commandSections = [
+  { label: 'Presentation', keys: ['artwork', 'descriptions', 'shortcuts', 'separator', 'danger'] },
+  { label: 'State', keys: ['disabledArchive'] },
+];
+function MenubarPreview({ config, report }) {
+  const [action, setAction] = useState('');
+  const select = value => { setAction(value); report?.('onSelect', { action: value }); };
+  const row = value => commandStudioRow(config, MenubarItem, value, select);
+  const group = (name, children, disabled = false) => h(MenubarMenu, { key: name },
+    h(MenubarTrigger, { disabled }, name),
+    h(MenubarContent, { 'aria-label': name }, children));
+  return h(Flow, { gap: 'sm', style: { inlineSize: '100%', maxInlineSize: '32rem' } },
+    h(MenubarRoot, { 'aria-label': 'Workspace commands', dir: config.direction },
+      group('File', [row('open'), config.submenu ? h(MenuRoot, { key: 'export' },
+        h(MenuTrigger, { 'data-vf-text-value': 'Export' }, h('span', { 'data-vf-menu-label': '' }, 'Export')),
+        h(MenuContent, { 'aria-label': 'Export options' }, row('csv'), row('pdf'))) : null,
+        config.separator ? h(MenuSeparator, { key: 'separator' }) : null, row('archive')]),
+      group('Edit', [row('edit'), row('copy'), config.danger ? row('delete') : null], config.disabledEdit)),
+    h(Text, { role: 'status', variant: 'body-sm' }, action ? 'Selected action: ' + action : 'Choose a command. Shortcut labels are illustrative.'));
+}
+export const menubarPlayground = {
+  studio: true,
+  sections: [{ label: 'Presentation', keys: [...commandSections[0].keys, 'submenu', 'direction'] },
+    { label: 'State', keys: ['disabledArchive', 'disabledEdit'] }],
+  fields: [...commandFields, { ...bool('submenu', 'Nested export menu'), default: true },
+    choice('direction', 'Command direction', 'ltr', ['ltr', 'rtl']), bool('disabledEdit', 'Disable Edit group')],
+  presets: [{ label: 'Rich commands', values: { descriptions: true, shortcuts: true, danger: true } },
+    { label: 'Disabled commands', values: { disabledArchive: true, disabledEdit: true } },
+    { label: 'RTL menubar', values: { direction: 'rtl' } }],
+  Preview: MenubarPreview,
+  source(config) {
+    const imports = [importLine('MenubarRoot, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem', 'menubar')];
+    const menuParts = [...(config.submenu ? ['MenuRoot', 'MenuTrigger', 'MenuContent'] : []), ...(config.separator ? ['MenuSeparator'] : [])];
+    if (menuParts.length) imports.push(importLine(menuParts.join(', '), 'menu'));
+    const row = action => commandStudioSourceRow(config, 'MenubarItem', action, imports);
+    const nested = config.submenu ? markup('MenuRoot', [], [
+      markup('MenuTrigger', ['data-vf-text-value="Export"'], markup('span', ['data-vf-menu-label=""'], 'Export')),
+      markup('MenuContent', ['aria-label="Export options"'], [row('csv'), row('pdf')].join('\n'))].join('\n')) : '';
+    const group = (name, children, disabled = false) => markup('MenubarMenu', [], [
+      markup('MenubarTrigger', [flag('disabled', disabled)], name),
+      markup('MenubarContent', ['aria-label=' + quoted(name)], children.filter(Boolean).join('\n'))].join('\n'));
+    const jsx = markup('MenubarRoot', ['aria-label="Workspace commands"', attribute('dir', config.direction, 'ltr')], [
+      group('File', [row('open'), nested, config.separator ? markup('MenuSeparator', []) : '', row('archive')]),
+      group('Edit', [row('edit'), row('copy'), config.danger ? row('delete') : ''], config.disabledEdit)].join('\n'));
+    return snippet(imports, jsx, { signature: '{ onAction }: { onAction: (action: string) => void }' });
+  },
+};
+function ContextMenuPreview({ config, update, report }) {
+  const [action, setAction] = useState('');
+  const menuId = useId();
+  const hintId = useId();
+  const select = value => { setAction(value); report?.('onSelect', { action: value }); };
+  const row = value => commandStudioRow(config, ContextMenuItem, value, select);
+  const actions = ['open', 'edit', 'copy', 'archive', ...(config.danger ? ['delete'] : [])];
+  const targetName = label(config, 'Project file');
+  return h(Flow, { gap: 'sm', style: { inlineSize: '100%', maxInlineSize: '32rem' } },
+    h(ContextMenuRoot, { open: config.open, onOpenChange: open => { report?.('onOpenChange', { open }); update('open', open); } },
+      h(ContextMenuTrigger, { role: 'group', 'aria-label': targetName, 'aria-describedby': hintId, 'aria-controls': menuId,
+        style: { padding: tokens.space.md, border: '1px solid ' + colors.borderRequired, borderRadius: tokens.radius.surface } },
+        h(Flow, { gap: 'xs' }, h(Text, null, targetName), h(Text, { id: hintId, variant: 'body-sm', tone: 'secondary' }, 'Right-click or press Shift+F10.'))),
+      h(ContextMenuContent, { id: menuId, 'aria-label': 'File commands' },
+        ...actions.slice(0, 3).map(row), config.separator ? h(MenuSeparator) : null, ...actions.slice(3).map(row))),
+    h(MenuRoot, null, h(MenuTrigger, { 'data-vf-button': '', 'data-vf-variant': 'secondary' }, 'File actions'),
+      h(MenuContent, { 'aria-label': 'File actions' }, ...actions.map(value => commandStudioRow(config, MenuItem, value, select)))),
+    h(Text, { role: 'status', variant: 'body-sm' }, action ? 'Selected action: ' + action : 'Use either action surface. No external action is executed.'));
+}
+export const contextMenuPlayground = {
+  studio: true,
+  sections: [{ label: 'Presentation', keys: ['label', ...commandSections[0].keys] }, { label: 'State', keys: ['disabledArchive', 'open'] }],
+  fields: [text('label', 'Context label', 'Project file'), ...commandFields, bool('open', 'Open')],
+  presets: [{ label: 'Rich file actions', values: { descriptions: true, shortcuts: true, danger: true } },
+    { label: 'Disabled action', values: { disabledArchive: true } }, { label: 'Open context menu', values: { open: true } }],
+  Preview: ContextMenuPreview,
+  source(config) {
+    const imports = [importLine('ContextMenuRoot, ContextMenuTrigger, ContextMenuContent, ContextMenuItem', 'context-menu'),
+      importLine('MenuRoot, MenuTrigger, MenuContent, MenuItem' + (config.separator ? ', MenuSeparator' : ''), 'menu'),
+      importLine('Flow', 'layout'), importLine('Text', 'text'), "import { colors, tokens } from '@vyrnforge/react';", "import '@vyrnforge/react/button';", "import { useId, useState } from 'react';"];
+    const actions = ['open', 'edit', 'copy', 'archive', ...(config.danger ? ['delete'] : [])];
+    const name = label(config, 'Project file');
+    const row = action => commandStudioSourceRow(config, 'ContextMenuItem', action, imports);
+    const context = markup('ContextMenuRoot', ['open={open}', 'onOpenChange={setOpen}'], [
+      markup('ContextMenuTrigger', ['role="group"', 'aria-label=' + quoted(name), 'aria-describedby={hintId}', 'aria-controls={menuId}', 'style={{ padding: tokens.space.md, border: "1px solid " + colors.borderRequired, borderRadius: tokens.radius.surface }}'],
+        markup('Flow', ['gap="xs"'], [markup('Text', [], content(name)), markup('Text', ['id={hintId}', 'variant="body-sm"', 'tone="secondary"'], 'Right-click or press Shift+F10.')].join('\n'))),
+      markup('ContextMenuContent', ['id={menuId}', 'aria-label="File commands"'], [...actions.slice(0,3).map(row), config.separator ? markup('MenuSeparator', []) : '', ...actions.slice(3).map(row)].filter(Boolean).join('\n'))].join('\n'));
+    const fallback = markup('MenuRoot', [], [
+      markup('MenuTrigger', ['data-vf-button=""', 'data-vf-variant="secondary"'], 'File actions'),
+      markup('MenuContent', ['aria-label="File actions"'], actions.map(action => commandStudioSourceRow(config, 'MenuItem', action, imports)).join('\n'))].join('\n'));
+    return snippet(imports, markup('Flow', ['gap="sm"'], [context, fallback].join('\n')), {
+      setup: ['const [open, setOpen] = useState(' + config.open + ');', 'const menuId = useId();', 'const hintId = useId();'], signature: '{ onAction }: { onAction: (action: string) => void }' });
+  },
+};
+
+import { Image } from '@vyrnforge/react/image';
+import { Code, CodeBlock } from '@vyrnforge/react/code';
+import { Kbd } from '@vyrnforge/react/kbd';
+import { ToggleGroupRoot, ToggleGroupItem } from '@vyrnforge/react/toggle-group';
+
+const typeVariants = ['display-lg','display-md','display-sm','heading-lg','heading-md','heading-sm','heading-xs','title-lg','title-md','title-sm','body-lg','body-md','body-sm','label-lg','label-md','label-sm','caption','overline'];
+export const textPlayground = {
+  studio: true,
+  sections: [{label:'Typography',keys:['as','variant','tone','label']}],
+  fields: [choice('as','Semantic element','p',['p','span','h2','h3','strong','em','blockquote']), choice('variant','Visual role','body-md',typeVariants),choice('tone','Tone','primary',['primary','secondary','accent','danger']),text('label','Content','Readable content')],
+  presets: [{label:'Heading',values:{as:'h2',variant:'heading-lg'}},{label:'Caption',values:{as:'span',variant:'caption',tone:'secondary'}}],
+  Preview: ({config:c}) => h(Text,{as:c.as,variant:c.variant,tone:c.tone},label(c,'Readable content')),
+  source: c => snippet([importLine('Text','text')],markup('Text',[attribute('as',c.as),attribute('variant',c.variant),attribute('tone',c.tone)],content(label(c,'Readable content')))),
+};
+export const codePlayground = {
+  studio:true,
+  sections:[{label:'Content',keys:['label','block']}],
+  fields:[text('label','Code','npm run build'),bool('block','Block presentation')],
+  presets:[{label:'Inline command',values:{block:false}},{label:'Code block',values:{block:true}}],
+  Preview:({config:c})=>h(Flow,{gap:'sm',style:{inlineSize:'100%',minInlineSize:0}},h(Code,null,label(c,'npm run build')),c.block?h(CodeBlock,null,label(c,'npm run build')):null),
+  source:c=>snippet([importLine(c.block?'Code, CodeBlock':'Code','code')],c.block?'<>'+'\n'+indent(markup('Code',[],content(label(c,'npm run build'))),2)+'\n'+indent(markup('CodeBlock',[],content(label(c,'npm run build'))),2)+'\n</>':markup('Code',[],content(label(c,'npm run build')))),
+};
+export const kbdPlayground = {
+  studio:true,measurementZoom:'2',
+  sections:[{label:'Content',keys:['label']}],
+  fields:[text('label','Key label','Ctrl')],
+  presets:[{label:'Enter',values:{label:'Enter'}},{label:'Escape',values:{label:'Esc'}}],
+  Preview:({config:c})=>measurementSpecimen(h(Kbd,null,label(c,'Ctrl'))),
+  source:c=>snippet([importLine('Kbd','kbd')],markup('Kbd',[],content(label(c,'Ctrl')))),
+};
+const studioIcons = {bookmark:[bookmarkIcon,'bookmarkIcon'],heart:[heartIcon,'heartIcon'],check:[checkIcon,'checkIcon'],user:[userIcon,'userIcon']};
+export const iconPlayground = {
+  studio:true,measurementZoom:'3',measurementControls:()=>['size'],
+  sections:[{label:'Appearance',keys:['icon','size','variant','shape','tone']},{label:'Accessibility',keys:['label']}],
+  fields:[choice('icon','Icon','bookmark',Object.keys(studioIcons)),choice('size','Size','md',['sm','md','lg']),choice('variant','Variant','outlined',['outlined','filled']),choice('shape','Shape','rounded',['rounded','sharp']),choice('tone','Tone','primary',['primary','secondary','accent','danger']),text('label','Accessible label','Bookmark')],
+  presets:[{label:'Filled heart',values:{icon:'heart',variant:'filled',label:'Favorite'}},{label:'Decorative check',values:{icon:'check',label:'',tone:'accent'}}],
+  Preview:({config:c})=>measurementSpecimen(h(Icon,{icon:studioIcons[c.icon][0],size:c.size,variant:c.variant,shape:c.shape,tone:c.tone,label:c.label.trim()||undefined})),
+  source:c=>snippet(iconImports(studioIcons[c.icon][1],c.icon),markup('Icon',['icon={'+studioIcons[c.icon][1]+'}',attribute('size',c.size),attribute('variant',c.variant),attribute('shape',c.shape),attribute('tone',c.tone),c.label.trim()?attribute('label',c.label.trim()):''])),
+};
+const studioImageSource = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320' viewBox='0 0 640 320'%3E%3Crect width='640' height='320' fill='%23c4d6e8'/%3E%3Ccircle cx='495' cy='96' r='45' fill='%23f3dc91'/%3E%3Cpath d='M0 260 210 100 410 265 500 195 640 295V320H0Z' fill='%235b8071'/%3E%3C/svg%3E";
+export const imagePlayground = {
+  studio:true,
+  sections:[{label:'Image',keys:['width','label','loading','decoding']}],
+  fields:[choice('width','Intrinsic width','320',['160','320','640']),text('label','Alternative text','Illustration of green hills beneath a yellow sun'),choice('loading','Loading','eager',['eager','lazy']),choice('decoding','Decoding','async',['async','sync','auto'])],
+  presets:[{label:'Full size',values:{width:'640'}},{label:'Decorative',values:{label:''}}],
+  Preview:({config:c})=>h(Image,{src:studioImageSource,alt:c.label,width:Number(c.width),height:Number(c.width)/2,loading:c.loading,decoding:c.decoding}),
+  source:c=>snippet([importLine('Image','image')],markup('Image',[attribute('src',studioImageSource),attribute('alt',c.label),'width={'+c.width+'}','height={'+Number(c.width)/2+'}',attribute('loading',c.loading),attribute('decoding',c.decoding)])),
+};
+const layoutChildren = () => ['First','Second','Third'].map(name=>h(Button,{key:name,variant:'secondary'},name));
+export const layoutPlayground = {
+  studio:true,canvas:'wide',
+  sections:[{label:'Layout',keys:['mode','gap','direction','wrap','align','justify','minItemSize']}],
+  fields:[choice('mode','Layout','flow',['flow','grid']),choice('gap','Gap','md',['none','xs','sm','md','lg','xl','2xl','3xl']),choice('direction','Direction','inline',['inline','block']),choice('wrap','Wrap','wrap',['wrap','nowrap']),choice('align','Alignment','center',['start','center','end','stretch','baseline']),choice('justify','Distribution','start',['start','center','end','space-between']),choice('minItemSize','Minimum grid item','8rem',['6rem','8rem','12rem'])],
+  presets:[{label:'Vertical rhythm',values:{direction:'block',gap:'lg'}},{label:'Intrinsic grid',values:{mode:'grid',gap:'sm'}}],
+  Preview:({config:c})=>h(Flow,{direction:c.direction,wrap:c.wrap,gap:c.gap,align:c.align,justify:c.justify,style:{inlineSize:'100%',minInlineSize:0}},c.mode==='grid'?h(AutoGrid,{gap:c.gap,minItemSize:c.minItemSize,style:{inlineSize:'100%',minInlineSize:0}},layoutChildren()):layoutChildren()),
+  source:c=>{const buttons=['First','Second','Third'].map(v=>markup('Button',[attribute('variant','secondary')],v)).join('\n');return snippet([importLine(c.mode==='grid'?'Flow, AutoGrid':'Flow','layout'),importLine('Button','button')],markup('Flow',[attribute('direction',c.direction),attribute('wrap',c.wrap),attribute('gap',c.gap),attribute('align',c.align),attribute('justify',c.justify)],c.mode==='grid'?markup('AutoGrid',[attribute('gap',c.gap),attribute('minItemSize',c.minItemSize)],buttons):buttons));},
+};
+const groupValues = c => c.selected.split(',').map(v=>v.trim()).filter(v=>['day','week','month'].includes(v));
+export const toggleGroupPlayground = {
+  studio:true,
+  sections:[{label:'Selection',keys:['type','selected','disabled']}],
+  fields:[choice('type','Selection type','single',['single','multiple']),text('selected','Selected values','day'),bool('disabled','Disable month')],
+  presets:[{label:'Multiple values',values:{type:'multiple',selected:'day,week'}},{label:'Disabled choice',values:{disabled:true}}],
+  Preview:({config:c,update,report})=>h(ToggleGroupRoot,{type:c.type,value:c.type==='single'?(groupValues(c)[0]??''):groupValues(c),'aria-label':'Period',onValueChange:v=>{update('selected',Array.isArray(v)?v.join(','):v);report?.('onValueChange',v);}},['day','week','month'].map(v=>h(ToggleGroupItem,{key:v,value:v,disabled:v==='month'&&c.disabled},v))),
+  source:c=>snippet([importLine('ToggleGroupRoot, ToggleGroupItem','toggle-group')],markup('ToggleGroupRoot',[attribute('type',c.type),'defaultValue={'+JSON.stringify(c.type==='single'?(groupValues(c)[0]??''):groupValues(c))+'}',attribute('aria-label','Period')],['day','week','month'].map(v=>markup('ToggleGroupItem',[attribute('value',v),flag('disabled',v==='month'&&c.disabled)],v)).join('\n'))),
+};
+
+import { RangeSliderRoot } from '@vyrnforge/react/range-slider';
+import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/segmented-control';
+import { ListboxRoot, ListboxOption } from '@vyrnforge/react/listbox';
+import { MultiSelectRoot, MultiSelectTrigger, MultiSelectContent, MultiSelectOption } from '@vyrnforge/react/multi-select';
+import { TagGroupRoot, TagGroupItem, TagGroupRemove } from '@vyrnforge/react/tag-group';
+import { SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem } from '@vyrnforge/react/split-button';
+import { ToolbarRoot, ToolbarButton, ToolbarSeparator } from '@vyrnforge/react/toolbar';
+
+const num = (key,label,value,min,max)=>({kind:'number',key,label,default:value,min,max,step:1});
+const selectOptions=['React','Vue','Angular'];
+const normalizedSelection=c=>[...new Set(c.selected.split(',').map(v=>v.trim()).filter(v=>selectOptions.includes(v)))];
+const optionsMarkup=(component,options,disabled)=>options.map(v=>markup(component,[attribute('value',v),flag('disabled',disabled&&v==='Vue')],v)).join('\n');
+function listboxValue(c){const values=normalizedSelection(c);return c.mode==='multiple'?values:values[0]??'';}
+const tagsFor=c=>[...new Set(c.tags.split(',').map(v=>v.trim()).filter(Boolean))].slice(0,8);
+function TagStudio({config:c,report,update}){
+  return h(TagGroupRoot,{'aria-label':'Project tags'},...tagsFor(c).map(v=>h(TagGroupItem,{key:v},v,c.removable?h(TagGroupRemove,{label:'Remove '+v,onClick:()=>{update('tags',tagsFor(c).filter(x=>x!==v).join(', '));report?.('onRemove',{value:v});}},'×'):null)));
+}
+export const additionalGuidePlaygrounds={
+  'range-slider':{
+    studio:true,fields:[num('start','Lower value',20,0,100),num('end','Upper value',80,0,100),choice('step','Step','5',['1','5','10']),bool('disabled','Disabled')],
+    sections:[{label:'Range',keys:['start','end','step']},{label:'State',keys:['disabled']}],
+    presets:[{label:'Narrow range',values:{start:40,end:60}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(RangeSliderRoot,{value:[Math.min(c.start,c.end),Math.max(c.start,c.end)],min:0,max:100,step:Number(c.step),startLabel:'Minimum price',endLabel:'Maximum price',disabled:c.disabled,style:{inlineSize:'100%'},onValueChange:v=>{update('start',v[0]);update('end',v[1]);report?.('onValueChange',{value:v});}}),
+    source:c=>snippet([importLine('RangeSliderRoot','range-slider')],markup('RangeSliderRoot',['defaultValue={'+JSON.stringify([Math.min(c.start,c.end),Math.max(c.start,c.end)])+'}','step={'+c.step+'}','startLabel="Minimum price"','endLabel="Maximum price"',flag('disabled',c.disabled),'style={{ inlineSize: "100%" }}'])),
+  },
+  'segmented-control':{
+    studio:true,fields:[choice('selected','Selected view','List',['List','Grid']),bool('disabled','Disable Grid')],
+    sections:[{label:'Selection',keys:['selected','disabled']}],presets:[{label:'Grid selected',values:{selected:'Grid'}},{label:'Disabled Grid',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(SegmentedControlRoot,{value:c.selected,'aria-label':'View',onValueChange:v=>{update('selected',v);report?.('onValueChange',{value:v});}},...['List','Grid'].map(v=>h(SegmentedControlItem,{key:v,value:v,disabled:c.disabled&&v==='Grid'},v))),
+    source:c=>snippet([importLine('SegmentedControlRoot, SegmentedControlItem','segmented-control')],markup('SegmentedControlRoot',[attribute('defaultValue',c.selected),'aria-label="View"'],['List','Grid'].map(v=>markup('SegmentedControlItem',[attribute('value',v),flag('disabled',c.disabled&&v==='Grid')],v)).join('\n'))),
+  },
+  listbox:{
+    studio:true,fields:[choice('mode','Selection mode','single',['single','multiple']),text('selected','Selected values','React'),bool('disabled','Disable Vue')],
+    sections:[{label:'Selection',keys:['mode','selected','disabled']}],presets:[{label:'Multiple selection',values:{mode:'multiple',selected:'React, Angular'}},{label:'Disabled option',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(ListboxRoot,{selectionMode:c.mode,value:listboxValue(c),'aria-label':'Frameworks',style:{inlineSize:'100%',maxInlineSize:'18rem'},onValueChange:v=>{update('selected',Array.isArray(v)?v.join(', '):v);report?.('onValueChange',{value:v});}},...selectOptions.map(v=>h(ListboxOption,{key:v,value:v,disabled:c.disabled&&v==='Vue'},v))),
+    source:c=>snippet([importLine('ListboxRoot, ListboxOption','listbox')],markup('ListboxRoot',[attribute('selectionMode',c.mode),'defaultValue={'+JSON.stringify(listboxValue(c))+'}','aria-label="Frameworks"','style={{ inlineSize: "100%", maxInlineSize: "18rem" }}'],optionsMarkup('ListboxOption',selectOptions,c.disabled))),
+  },
+  'multi-select':{
+    studio:true,fields:[text('selected','Selected values','React'),text('label','Trigger label','Choose frameworks'),bool('disabled','Disable control'),bool('disableOption','Disable Vue')],
+    sections:[{label:'Selection',keys:['selected','label']},{label:'State',keys:['disabled','disableOption']}],presets:[{label:'Two selections',values:{selected:'React, Angular'}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(MultiSelectRoot,{value:normalizedSelection(c),disabled:c.disabled,onValueChange:v=>{update('selected',v.join(', '));report?.('onValueChange',{value:v});}},h(MultiSelectTrigger,null,label(c,'Choose frameworks')),h(MultiSelectContent,{'aria-label':'Frameworks'},...selectOptions.map(v=>h(MultiSelectOption,{key:v,value:v,disabled:c.disableOption&&v==='Vue'},v)))),
+    source:c=>snippet([importLine('MultiSelectRoot, MultiSelectTrigger, MultiSelectContent, MultiSelectOption','multi-select')],markup('MultiSelectRoot',['defaultValue={'+JSON.stringify(normalizedSelection(c))+'}',flag('disabled',c.disabled)],markup('MultiSelectTrigger',[],content(label(c,'Choose frameworks')))+'\n'+markup('MultiSelectContent',['aria-label="Frameworks"'],optionsMarkup('MultiSelectOption',selectOptions,c.disableOption)))),
+  },
+  'tag-group':{
+    studio:true,fields:[text('tags','Tags (comma separated)','Design, Engineering, Research'),{...bool('removable','Allow removal'),default:true}],
+    sections:[{label:'Content',keys:['tags','removable']}],presets:[{label:'Read-only tags',values:{removable:false}},{label:'One tag',values:{tags:'Design'}}],
+    Preview:TagStudio,
+    source:c=>snippet([importLine(c.removable?'TagGroupRoot, TagGroupItem, TagGroupRemove':'TagGroupRoot, TagGroupItem','tag-group'),...(c.removable?["import { useState } from 'react';"]:[])],c.removable?markup('TagGroupRoot',['aria-label="Project tags"'],'{tags.map(tag => <TagGroupItem key={tag}>{tag}<TagGroupRemove label={"Remove " + tag} onClick={() => setTags(tags.filter(value => value !== tag))}>×</TagGroupRemove></TagGroupItem>)}'):markup('TagGroupRoot',['aria-label="Project tags"'],tagsFor(c).map(v=>markup('TagGroupItem',[],content(v))).join('\n')),c.removable?{setup:['const [tags, setTags] = useState('+JSON.stringify(tagsFor(c))+');']}:{}),
+  },
+  'split-button':{
+    studio:true,fields:[text('label','Primary action','Save'),bool('disabled','Disable primary action'),bool('disableMenu','Disable menu trigger')],
+    sections:[{label:'Content',keys:['label']},{label:'State',keys:['disabled','disableMenu']}],presets:[{label:'Primary disabled',values:{disabled:true}},{label:'Menu disabled',values:{disableMenu:true}}],
+    Preview:({config:c,report})=>h(SplitButtonRoot,null,h(SplitButtonAction,{disabled:c.disabled,onClick:()=>report?.('onClick',{action:'save'})},label(c,'Save')),h(SplitButtonTrigger,{'aria-label':'More save options',disabled:c.disableMenu},'▾'),h(SplitButtonContent,{'aria-label':'Save options'},h(SplitButtonItem,{onSelect:()=>report?.('onSelect',{action:'copy'})},'Save as copy'))),
+    source:c=>snippet([importLine('SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem','split-button')],markup('SplitButtonRoot',[],markup('SplitButtonAction',[flag('disabled',c.disabled)],content(label(c,'Save')))+'\n'+markup('SplitButtonTrigger',['aria-label="More save options"',flag('disabled',c.disableMenu)],'▾')+'\n'+markup('SplitButtonContent',['aria-label="Save options"'],markup('SplitButtonItem',[],'Save as copy')))),
+  },
+  toolbar:{
+    studio:true,fields:[choice('orientation','Orientation','horizontal',['horizontal','vertical']),bool('disabled','Disable Italic'),{...bool('separator','Separator'),default:true}],
+    sections:[{label:'Appearance',keys:['orientation','separator']},{label:'State',keys:['disabled']}],presets:[{label:'Vertical toolbar',values:{orientation:'vertical'}},{label:'Disabled command',values:{disabled:true}}],
+    Preview:({config:c,report})=>h(ToolbarRoot,{'aria-label':'Formatting',orientation:c.orientation},h(ToolbarButton,{onClick:()=>report?.('onClick',{action:'bold'})},'Bold'),h(ToolbarButton,{disabled:c.disabled,onClick:()=>report?.('onClick',{action:'italic'})},'Italic'),c.separator?h(ToolbarSeparator):null,h(ToolbarButton,{onClick:()=>report?.('onClick',{action:'link'})},'Link')),
+    source:c=>snippet([importLine(c.separator?'ToolbarRoot, ToolbarButton, ToolbarSeparator':'ToolbarRoot, ToolbarButton','toolbar')],markup('ToolbarRoot',['aria-label="Formatting"',attribute('orientation',c.orientation)], [markup('ToolbarButton',[],'Bold'),markup('ToolbarButton',[flag('disabled',c.disabled)],'Italic'),c.separator?markup('ToolbarSeparator',[]):'',markup('ToolbarButton',[],'Link')].filter(Boolean).join('\n'))),
+  },
+};
+
+import { ColorPickerRoot, ColorPickerInput, ColorPickerTextInput, ColorPickerSwatch } from '@vyrnforge/react/color-picker';
+import { FileUploaderRoot, FileUploaderInput, FileUploaderDropzone, FileUploaderList } from '@vyrnforge/react/file-uploader';
+import { OTPFieldRoot, OTPFieldInput } from '@vyrnforge/react/otp-field';
+import { PasswordFieldRoot, PasswordFieldInput, PasswordFieldToggle } from '@vyrnforge/react/password-field';
+import { SearchFieldRoot, SearchFieldInput, SearchFieldClear } from '@vyrnforge/react/search-field';
+import { CarouselRoot, CarouselViewport, CarouselSlide, CarouselPrevious, CarouselNext } from '@vyrnforge/react/carousel';
+import { AccordionRoot, AccordionItem, AccordionHeader, AccordionTrigger, AccordionPanel } from '@vyrnforge/react/accordion';
+import { DisclosureRoot, DisclosureTrigger, DisclosurePanel } from '@vyrnforge/react/disclosure';
+import { SplitPanelRoot, SplitPanelPane, SplitPanelResizeHandle } from '@vyrnforge/react/split-panel';
+import { PopoverRoot, PopoverTrigger, PopoverContent } from '@vyrnforge/react/popover';
+import { PreviewCardRoot, PreviewCardTrigger, PreviewCardContent } from '@vyrnforge/react/preview-card';
+import { FileInput } from '@vyrnforge/react/file-input';
+import { Link } from '@vyrnforge/react/link';
+
+const fieldFrame={inlineSize:'100%',minInlineSize:0,maxInlineSize:'24rem'};
+const demoColor=c=>/^#[0-9a-f]{6}$/i.test(c.color)?c.color.toLowerCase():'#3366ff';
+const placementOptions=['bottom-start','bottom-end','top-start','top-end','left','right'];
+const fileAttrs=c=>[flag('multiple',c.multiple),flag('disabled',c.disabled),c.accept==='any'?'':attribute('accept',c.accept)];
+const fileProps=c=>({multiple:c.multiple,disabled:c.disabled,accept:c.accept==='any'?undefined:c.accept});
+const fileFields=[bool('multiple','Multiple files'),choice('accept','File hint','any',['any','.txt','image/*']),bool('disabled','Disabled')];
+const reportFiles=(report,files)=>report?.('onFilesChange',{count:files.length});
+const nativeFileSource=c=>markup('FileInput',['aria-label="Choose files"',...fileAttrs(c),'style={{ maxInlineSize: "100%" }}']);
+const disclosureChildren=c=>markup('DisclosureTrigger',[],content(label(c,'Details')))+'\n'+markup('DisclosurePanel',[],content(c.message||'Additional information.'));
+const accordionSections=['Overview','Details'];
+const accordionValue=c=>{const values=c.selected.split(',').map(v=>v.trim()).filter(v=>accordionSections.includes(v));return c.mode==='multiple'?[...new Set(values)]:values[0]??'';};
+const slideLabels=['First slide','Second slide','Third slide'];
+const slideCount=c=>Number(c.count);
+const carouselIndex=c=>Math.max(0,Math.min(slideCount(c)-1,Number(c.index)));
+function carouselNodes(c){return slideLabels.slice(0,slideCount(c)).map((v,i)=>h(CarouselSlide,{key:v,'aria-label':(i+1)+' of '+slideCount(c)},v));}
+function PreviewCardStudio({config:c,report,update}){
+  const id=useId();
+  return h(Flow,{gap:'sm'},h(PreviewCardRoot,{open:c.open,placement:c.placement,openDelay:Number(c.delay),closeDelay:150,onOpenChange:v=>{update('open',v);report?.('onOpenChange',{open:v});}},h(PreviewCardTrigger,null,h(Link,{href:'#'+id},label(c,'Profile'))),h(PreviewCardContent,null,c.message||'Profile preview')),h(Text,{as:'p',id,variant:'body-sm'},'Profile destination'));
+}
+Object.assign(additionalGuidePlaygrounds,{
+  'color-picker':{
+    studio:true,fields:[text('color','Hex color','#3366ff'),bool('disabled','Disabled'),{...bool('swatch','Show swatch'),default:true}],sections:[{label:'Color',keys:['color','swatch']},{label:'State',keys:['disabled']}],presets:[{label:'Warm color',values:{color:'#c2410c'}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(ColorPickerRoot,{value:demoColor(c),disabled:c.disabled,style:fieldFrame,onValueChange:v=>{update('color',v);report?.('onValueChange',{value:v});}},h(ColorPickerInput,{'aria-label':'Choose color'}),h(ColorPickerTextInput,{'aria-label':'Color value'}),c.swatch?h(ColorPickerSwatch):null),
+    source:c=>snippet([importLine('ColorPickerRoot, ColorPickerInput, ColorPickerTextInput'+(c.swatch?', ColorPickerSwatch':''),'color-picker')],markup('ColorPickerRoot',[attribute('defaultValue',demoColor(c)),flag('disabled',c.disabled)],[markup('ColorPickerInput',['aria-label="Choose color"']),markup('ColorPickerTextInput',['aria-label="Color value"']),c.swatch?markup('ColorPickerSwatch',[]):''].filter(Boolean).join('\n'))),
+  },
+  'file-uploader':{
+    studio:true,fields:[...fileFields,text('label','Dropzone label','Choose or drop files')],sections:[{label:'Acquisition',keys:['multiple','accept','disabled','label']}],presets:[{label:'Multiple text files',values:{multiple:true,accept:'.txt'}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,report})=>h(FileUploaderRoot,{style:fieldFrame,onFilesChange:f=>reportFiles(report,f)},h(FileUploaderDropzone,null,label(c,'Choose or drop files')),h(FileUploaderInput,{'aria-label':'Choose files',...fileProps(c),style:{maxInlineSize:'100%'}}),h(FileUploaderList)),
+    source:c=>snippet([importLine('FileUploaderRoot, FileUploaderDropzone, FileUploaderInput, FileUploaderList','file-uploader')],markup('FileUploaderRoot',[],[markup('FileUploaderDropzone',[],content(label(c,'Choose or drop files'))),markup('FileUploaderInput',['aria-label="Choose files"',...fileAttrs(c),'style={{ maxInlineSize: "100%" }}']),markup('FileUploaderList',[])].join('\n'))),
+  },
+  'otp-field':{
+    studio:true,fields:[choice('length','Code length','6',['4','6','8']),bool('disabled','Disabled'),bool('readOnly','Read only'),bool('required','Required')],sections:[{label:'Input',keys:['length','disabled','readOnly','required']}],presets:[{label:'Four digit code',values:{length:'4'}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,report})=>h(OTPFieldRoot,{key:c.length,length:Number(c.length),disabled:c.disabled,onValueChange:v=>report?.('onValueChange',{length:v.length}),style:fieldFrame},h(OTPFieldInput,{'aria-label':'Example verification code',placeholder:'Example code',readOnly:c.readOnly,required:c.required,style:{inlineSize:'100%'}})),
+    source:c=>snippet([importLine('OTPFieldRoot, OTPFieldInput','otp-field')],markup('OTPFieldRoot',['length={'+c.length+'}',flag('disabled',c.disabled)],markup('OTPFieldInput',['aria-label="Example verification code"','placeholder="Example code"',flag('readOnly',c.readOnly),flag('required',c.required)]))),
+  },
+  'password-field':{
+    studio:true,fields:[bool('visible','Visible'),bool('disabled','Disabled'),bool('readOnly','Read only'),choice('autocomplete','Autocomplete','current-password',['current-password','new-password'])],sections:[{label:'Input',keys:['visible','disabled','readOnly','autocomplete']}],presets:[{label:'Visible example',values:{visible:true}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(PasswordFieldRoot,{visible:c.visible,disabled:c.disabled,onVisibleChange:v=>{update('visible',v);report?.('onVisibleChange',{visible:v});},style:fieldFrame},h(PasswordFieldInput,{'aria-label':'Example password',placeholder:'Example only',autoComplete:c.autocomplete,readOnly:c.readOnly}),h(PasswordFieldToggle,{showLabel:'Show password',hideLabel:'Hide password'})),
+    source:c=>snippet([importLine('PasswordFieldRoot, PasswordFieldInput, PasswordFieldToggle','password-field')],markup('PasswordFieldRoot',[flag('defaultVisible',c.visible),flag('disabled',c.disabled)],markup('PasswordFieldInput',['aria-label="Example password"','placeholder="Example only"',attribute('autoComplete',c.autocomplete),flag('readOnly',c.readOnly)])+'\n'+markup('PasswordFieldToggle',['showLabel="Show password"','hideLabel="Hide password"']))),
+  },
+  'search-field':{
+    studio:true,fields:[text('query','Search query','forge'),text('placeholder','Placeholder','Search projects'),bool('disabled','Disabled'),{...bool('clear','Clear action'),default:true}],sections:[{label:'Search',keys:['query','placeholder','disabled','clear']}],presets:[{label:'Empty query',values:{query:''}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(SearchFieldRoot,{'aria-label':'Project search',value:c.query,style:fieldFrame,onValueChange:v=>{update('query',v);report?.('onValueChange',{value:v});}},h(SearchFieldInput,{'aria-label':'Search projects',placeholder:c.placeholder,disabled:c.disabled}),c.clear?h(SearchFieldClear,{'aria-label':'Clear search',disabled:c.disabled}):null),
+    source:c=>snippet([importLine('SearchFieldRoot, SearchFieldInput'+(c.clear?', SearchFieldClear':''),'search-field')],markup('SearchFieldRoot',[attribute('defaultValue',c.query),'aria-label="Project search"'],markup('SearchFieldInput',['aria-label="Search projects"',attribute('placeholder',c.placeholder),flag('disabled',c.disabled)])+(c.clear?'\n'+markup('SearchFieldClear',['aria-label="Clear search"',flag('disabled',c.disabled)]):''))),
+  },
+  carousel:{
+    studio:true,canvas:'wide',fields:[choice('count','Slide count','3',['2','3']),num('index','Active index',0,0,2)],sections:[{label:'Slides',keys:['count','index']}],presets:[{label:'Last slide',values:{index:2}},{label:'Two slides',values:{count:'2',index:0}}],
+    Preview:({config:c,update,report})=>h(CarouselRoot,{'aria-label':'Featured items',index:carouselIndex(c),style:fieldFrame,onIndexChange:v=>{update('index',v);report?.('onIndexChange',{index:v});}},h(CarouselViewport,null,...carouselNodes(c)),h(CarouselPrevious,null,'Previous'),h(CarouselNext,null,'Next')),
+    source:c=>snippet([importLine('CarouselRoot, CarouselViewport, CarouselSlide, CarouselPrevious, CarouselNext','carousel')],markup('CarouselRoot',['aria-label="Featured items"','defaultIndex={'+carouselIndex(c)+'}'],markup('CarouselViewport',[],slideLabels.slice(0,slideCount(c)).map((v,i)=>markup('CarouselSlide',[attribute('aria-label',(i+1)+' of '+slideCount(c))],v)).join('\n'))+'\n'+markup('CarouselPrevious',[],'Previous')+'\n'+markup('CarouselNext',[],'Next'))),
+  },
+  accordion:{
+    studio:true,fields:[choice('mode','Mode','single',['single','multiple']),text('selected','Open sections','Overview'),bool('collapsible','Collapsible'),bool('disabled','Disable Details')],sections:[{label:'Behavior',keys:['mode','selected','collapsible','disabled']}],presets:[{label:'Both sections open',values:{mode:'multiple',selected:'Overview, Details'}},{label:'Collapsible',values:{collapsible:true}}],
+    Preview:({config:c,update,report})=>h(AccordionRoot,{type:c.mode,value:accordionValue(c),collapsible:c.collapsible,style:fieldFrame,onValueChange:v=>{update('selected',Array.isArray(v)?v.join(', '):v);report?.('onValueChange',{value:v});}},...accordionSections.map(v=>h(AccordionItem,{key:v,value:v,disabled:c.disabled&&v==='Details'},h(AccordionHeader,{level:4},h(AccordionTrigger,null,v)),h(AccordionPanel,null,v+' content.')))),
+    source:c=>snippet([importLine('AccordionRoot, AccordionItem, AccordionHeader, AccordionTrigger, AccordionPanel','accordion')],markup('AccordionRoot',[attribute('type',c.mode),'defaultValue={'+JSON.stringify(accordionValue(c))+'}',flag('collapsible',c.collapsible)],accordionSections.map(v=>markup('AccordionItem',[attribute('value',v),flag('disabled',c.disabled&&v==='Details')],markup('AccordionHeader',['level={4}'],markup('AccordionTrigger',[],v))+'\n'+markup('AccordionPanel',[],v+' content.'))).join('\n'))),
+  },
+  disclosure:{
+    studio:true,fields:[text('label','Trigger label','Details'),text('message','Panel content','Additional information.'),bool('open','Open'),bool('disabled','Disabled')],sections:[{label:'Disclosure',keys:['label','message','open','disabled']}],presets:[{label:'Expanded',values:{open:true}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,update,report})=>h(DisclosureRoot,{open:c.open,disabled:c.disabled,style:fieldFrame,onOpenChange:v=>{update('open',v);report?.('onOpenChange',{open:v});}},h(DisclosureTrigger,null,label(c,'Details')),h(DisclosurePanel,null,c.message||'Additional information.')),
+    source:c=>snippet([importLine('DisclosureRoot, DisclosureTrigger, DisclosurePanel','disclosure')],markup('DisclosureRoot',[flag('defaultOpen',c.open),flag('disabled',c.disabled)],disclosureChildren(c))),
+  },
+  'split-panel':{
+    studio:true,canvas:'wide',fields:[num('size','Primary pane (%)',50,10,90)],sections:[{label:'Layout',keys:['size']}],presets:[{label:'Compact primary',values:{size:25}},{label:'Wide primary',values:{size:75}}],
+    Preview:({config:c,update,report})=>h(SplitPanelRoot,{size:c.size,style:{inlineSize:'100%',minInlineSize:0},onSizeChange:v=>{update('size',v);report?.('onSizeChange',{size:v});}},h(SplitPanelPane,{id:'studio-primary-pane'},'Primary'),h(SplitPanelResizeHandle,{'aria-label':'Primary pane','aria-controls':'studio-primary-pane'}),h(SplitPanelPane,null,'Secondary')),
+    source:c=>snippet([importLine('SplitPanelRoot, SplitPanelPane, SplitPanelResizeHandle','split-panel')],markup('SplitPanelRoot',['defaultSize={'+c.size+'}'],markup('SplitPanelPane',['id="primary-pane"'],'Primary')+'\n'+markup('SplitPanelResizeHandle',['aria-label="Primary pane"','aria-controls="primary-pane"'])+'\n'+markup('SplitPanelPane',[],'Secondary'))),
+  },
+  popover:{
+    studio:true,fields:[text('label','Trigger label','Open details'),text('message','Popup content','Additional information.'),choice('placement','Placement','bottom-start',placementOptions),bool('open','Open')],sections:[{label:'Popover',keys:['label','message','placement','open']}],presets:[{label:'Open above',values:{open:true,placement:'top-start'}}],
+    Preview:({config:c,update,report})=>h(PopoverRoot,{open:c.open,placement:c.placement,onOpenChange:v=>{update('open',v);report?.('onOpenChange',{open:v});}},h(PopoverTrigger,null,label(c,'Open details')),h(PopoverContent,{'aria-label':'Details'},c.message||'Additional information.')),
+    source:c=>snippet([importLine('PopoverRoot, PopoverTrigger, PopoverContent','popover')],markup('PopoverRoot',[attribute('placement',c.placement),flag('defaultOpen',c.open)],markup('PopoverTrigger',[],content(label(c,'Open details')))+'\n'+markup('PopoverContent',['aria-label="Details"'],content(c.message||'Additional information.')))),
+  },
+  'preview-card':{
+    studio:true,fields:[text('label','Link label','Profile'),text('message','Preview content','Profile preview'),choice('placement','Placement','bottom-start',placementOptions),choice('delay','Open delay (ms)','200',['0','200','500']),bool('open','Open')],sections:[{label:'Preview',keys:['label','message','placement','delay','open']}],presets:[{label:'Immediate preview',values:{delay:'0'}},{label:'Open above',values:{open:true,placement:'top-start'}}],
+    Preview:PreviewCardStudio,
+    source:c=>snippet([importLine('PreviewCardRoot, PreviewCardTrigger, PreviewCardContent','preview-card'),importLine('Link','link')],'<>'+'\n'+indent(markup('PreviewCardRoot',[attribute('placement',c.placement),'openDelay={'+c.delay+'}','closeDelay={150}',flag('defaultOpen',c.open)],markup('PreviewCardTrigger',[],markup('Link',['href="#profile"'],content(label(c,'Profile'))))+'\n'+markup('PreviewCardContent',[],content(c.message||'Profile preview'))),2)+'\n  <p id="profile">Profile destination</p>\n</>'),
+  },
+  'file-input':{
+    studio:true,fields:fileFields,sections:[{label:'Input',keys:['multiple','accept','disabled']}],presets:[{label:'Multiple text files',values:{multiple:true,accept:'.txt'}},{label:'Disabled',values:{disabled:true}}],
+    Preview:({config:c,report})=>h(FileInput,{'aria-label':'Choose files',...fileProps(c),style:{maxInlineSize:'100%'},onChange:e=>reportFiles(report,Array.from(e.currentTarget.files??[]))}),
+    source:c=>snippet([importLine('FileInput','file-input')],nativeFileSource(c)),
+  },
+  link:{
+    studio:true,fields:[text('label','Link text','Read details')],sections:[{label:'Content',keys:['label']}],presets:[{label:'Descriptive text',values:{label:'View project details'}}],
+    Preview:({config:c,report})=>h(Flow,{gap:'sm'},h(Link,{href:'#studio-link-destination',onClick:()=>report?.('onClick',{destination:'local fragment'})},label(c,'Read details')),h(Text,{as:'p',id:'studio-link-destination',variant:'body-sm'},'A local destination.')),
+    source:c=>snippet([importLine('Link','link')],'<>'+ '\n'+indent(markup('Link',['href="#details"'],content(label(c,'Read details'))),2)+'\n  <p id="details">A local destination.</p>\n</>'),
+  },
+});

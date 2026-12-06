@@ -1,5 +1,6 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { prepareStyles } from '../../../../../../tooling/testing/browser-fixtures.mjs';
 
 export const browserFixture = {
   component: 'badge',
@@ -8,10 +9,8 @@ export const browserFixture = {
     const root = process.cwd();
     const target = path.join(root, 'dist/browser-fixtures/components/badge');
     await mkdir(target, { recursive: true });
-    const tokens = await readFile(path.join(root, 'packages/web/dist/styles/tokens.css'), 'utf8');
-    const badge = (await readFile(path.join(root, 'packages/web/dist/components/badge/badge.css'), 'utf8'))
-      .replace(/^@import\s+["'][^"']+["'];\s*$/gm, '');
-    await writeFile(path.join(target, 'badge.css'), tokens + '\n' + badge +
+    await prepareStyles({ root, outDir: target, component: 'badge' });
+    await appendFile(path.join(target, 'badge.css'),
       '\nmain{display:flex;flex-wrap:wrap;align-items:center;gap:1.5rem;padding:1rem;min-inline-size:0;box-sizing:border-box}' +
       '\nmain>h1{flex-basis:100%;overflow-wrap:anywhere;min-inline-size:0}' +
       '\nmain button{max-inline-size:100%;overflow-wrap:anywhere;white-space:normal}' +

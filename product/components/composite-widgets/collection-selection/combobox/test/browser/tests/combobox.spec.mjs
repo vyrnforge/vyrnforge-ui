@@ -7,16 +7,9 @@ async function load(page) {
   if (port !== 'web') await page.waitForFunction(() => document.body.dataset.comboReady === 'true');
 }
 
-test('combobox exposes the editable input/listbox relationship', async ({ page }) => {
-  await load(page);
-  const input = page.getByRole('combobox', { name: 'Framework', exact: true });
+async function assertOpenCombobox(page, input) {
   await expect(input).toBeVisible();
   await expect(input).toHaveAttribute('aria-autocomplete', 'list');
-  await input.focus();
-  if (port === 'web')
-    await page
-      .locator('#web-listbox')
-      .evaluate((node) => node.showPopover({ source: document.querySelector('#web-input') }));
   const controls = await input.getAttribute('aria-controls');
   expect(controls).toBeTruthy();
   await expect(page.locator(`#${controls}`)).toHaveAttribute('role', 'listbox');
@@ -30,13 +23,20 @@ test('combobox exposes the editable input/listbox relationship', async ({ page }
   ).toBe(true);
   await expect(page.locator(`#${port}-angular`)).toHaveAttribute('aria-disabled', 'true');
   await expectNoAxeViolations(page);
+}
 
-  // Native Web owns the shared styling baseline; reuse the open fixture.
-  if (port === 'web') {
-    for (const theme of ['light', 'dark']) {
-      await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
-      await expect(input).toHaveCSS('border-radius', '6px');
-    }
+test('Web combobox exposes authored relationships and canonical styling', async ({ page }) => {
+  test.skip(port !== 'web', 'Runtime relationships are verified in the navigation scenario.');
+  await load(page);
+  const input = page.getByRole('combobox', { name: 'Framework', exact: true });
+  await input.focus();
+  await page
+    .locator('#web-listbox')
+    .evaluate((node) => node.showPopover({ source: document.querySelector('#web-input') }));
+  await assertOpenCombobox(page, input);
+  for (const theme of ['light', 'dark']) {
+    await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
+    await expect(input).toHaveCSS('border-radius', '6px');
   }
 });
 
@@ -60,6 +60,7 @@ test.describe('enhanced combobox interaction', () => {
     const next = page.locator(`#${port}-vue`);
 
     await input.focus();
+    await assertOpenCombobox(page, input);
     await expect(first).toHaveAttribute('tabindex', '-1');
     await expect(disabled).toHaveAttribute('tabindex', '-1');
     await expect(next).toHaveAttribute('tabindex', '-1');

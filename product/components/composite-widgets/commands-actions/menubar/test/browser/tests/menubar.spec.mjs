@@ -2,12 +2,11 @@ import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
-test('menubar exposes authored name and menuitem roles', async ({ page }) => {
-  await page.goto(`/components/menubar/${port}.html`);
+async function assertMenubarSemantics(page) {
   await expect(page.getByRole('menubar', { name: 'Application commands' })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'File' })).toHaveAttribute('aria-haspopup', 'menu');
   await expectNoAxeViolations(page);
-});
+}
 
 test('runtime menubar manages one tab stop, logical arrows, edges and disabled triggers', async ({ page }) => {
   test.skip(port === 'web', 'Web owns the authored semantic and styling baseline.');
@@ -16,6 +15,7 @@ test('runtime menubar manages one tab stop, logical arrows, edges and disabled t
   const file = page.locator('#file');
   const edit = page.locator('#edit');
   const view = page.locator('#view');
+  await assertMenubarSemantics(page);
   await expect(edit).toHaveAttribute('tabindex', '-1');
   await expect(file).toHaveAttribute('tabindex', '0');
   await expect(page.locator('#unavailable')).toHaveAttribute('tabindex', '-1');
@@ -58,6 +58,7 @@ test('public Menubar CSS resolves canonical surface, border, spacing, and geomet
 }) => {
   test.skip(port !== 'web', 'Public CSS resolution evidence is owned by the Web lane.');
   await page.goto('/components/menubar/web.html');
+  await assertMenubarSemantics(page);
   const bar = page.locator('#bar');
   const file = page.locator('#file');
   const colorsByTheme = {
@@ -78,8 +79,16 @@ test('public Menubar CSS resolves canonical surface, border, spacing, and geomet
     await expect(file).toHaveCSS('border-radius', '6px');
   }
 
+  await page.locator('#before').focus();
+  await page.keyboard.press('Tab');
+  await expect(file).toBeFocused();
+  await expect(file).toHaveCSS('outline-style', 'solid');
+  await expect(file).toHaveCSS('outline-width', '2px');
+  await expect(file).toHaveCSS('outline-color', 'rgb(250, 250, 250)');
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(bar).toHaveCSS('border-top-width', '1px');
+  await expect(file).toHaveCSS('outline-style', 'solid');
+  await expect(file).toHaveCSS('outline-width', '2px');
 });
 
 test('open menubar switches to adjacent menu in logical direction and restores its trigger on Escape', async ({

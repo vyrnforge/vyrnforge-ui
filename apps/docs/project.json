@@ -13,7 +13,10 @@
       "{workspaceRoot}/tooling/docs/**/*.mjs",
       "{workspaceRoot}/product/components/**/docs/**/*",
       "{workspaceRoot}/product/components/**/examples/**/*",
-      "{workspaceRoot}/product/components/**/accessibility.json"
+      "{workspaceRoot}/product/components/**/accessibility.json",
+      "{workspaceRoot}/product/patterns/**/docs/**/*",
+      "{workspaceRoot}/product/patterns/**/examples/**/*",
+      "{workspaceRoot}/product/patterns/**/accessibility.json"
     ]
   },
   "implicitDependencies": [
@@ -27,6 +30,7 @@
       "dependsOn": [
         "^build"
       ],
+      "inputs": ["production", "^production", {"env": "VYRNFORGE_DOCS_CHANNEL"}],
       "outputs": [
         "{workspaceRoot}/dist/docs"
       ],

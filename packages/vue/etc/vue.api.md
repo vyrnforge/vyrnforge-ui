@@ -202,10 +202,7 @@ variant: {
 type: PropType<ButtonVariant>;
 default: string;
 };
-size: {
-type: PropType<ButtonSize>;
-default: string;
-};
+size: PropType<ButtonSize>;
 loading: {
 type: BooleanConstructor;
 default: boolean;
@@ -221,10 +218,7 @@ variant: {
 type: PropType<ButtonVariant>;
 default: string;
 };
-size: {
-type: PropType<ButtonSize>;
-default: string;
-};
+size: PropType<ButtonSize>;
 loading: {
 type: BooleanConstructor;
 default: boolean;
@@ -235,7 +229,6 @@ default: boolean;
 };
 }>> & Readonly<{}>, {
 variant: ButtonVariant;
-size: ButtonSize;
 loading: boolean;
 iconOnly: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
@@ -776,8 +769,8 @@ default: string;
 };
 }>> & Readonly<{}>, {
 variant: "primary" | "secondary";
-size: ButtonSize;
 loading: boolean;
+size: ButtonSize;
 extended: boolean;
 shape: FabShape;
 tone: FabTone;
@@ -2163,10 +2156,7 @@ defaultSize: number;
 
 // @public (undocumented)
 export const Switch: DefineComponent<ExtractPropTypes<    {
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
+size: PropType<"sm" | "md" | "lg">;
 shape: PropType<"pill" | "rounded" | "square">;
 variant: {
 type: PropType<"filled" | "outlined">;
@@ -2196,10 +2186,7 @@ unchecked?: string;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
 'update:modelValue': (_value: boolean) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
+size: PropType<"sm" | "md" | "lg">;
 shape: PropType<"pill" | "rounded" | "square">;
 variant: {
 type: PropType<"filled" | "outlined">;
@@ -2228,7 +2215,6 @@ unchecked?: string;
 "onUpdate:modelValue"?: (_value: boolean) => any;
 }>, {
 variant: "outlined" | "filled";
-size: "sm" | "md" | "lg";
 loading: boolean;
 modelValue: boolean;
 color: "accent" | "success" | "danger" | "warning" | "info";
@@ -2495,10 +2481,7 @@ defaultPressed: {
 type: BooleanConstructor;
 default: boolean;
 };
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
+size: PropType<"sm" | "md" | "lg">;
 iconOnly: {
 type: BooleanConstructor;
 default: boolean;
@@ -2514,10 +2497,7 @@ defaultPressed: {
 type: BooleanConstructor;
 default: boolean;
 };
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
+size: PropType<"sm" | "md" | "lg">;
 iconOnly: {
 type: BooleanConstructor;
 default: boolean;
@@ -2526,7 +2506,6 @@ default: boolean;
 "onUpdate:pressed"?: (...args: any[]) => any;
 onPressedChange?: (...args: any[]) => any;
 }>, {
-size: "sm" | "md" | "lg";
 iconOnly: boolean;
 pressed: boolean | undefined;
 defaultPressed: boolean;

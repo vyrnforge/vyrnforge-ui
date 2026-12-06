@@ -5,7 +5,7 @@ export const browserFixture = {
   ports: {
     web: {
       body: `
-      <section data-visual-matrix aria-label="Button visual states">
+      <section data-visual-matrix aria-label="Button visual states" style="padding: 6px">
         <button data-vf-button data-vf-variant="primary" data-vf-size="sm">Primary small</button>
         <button data-vf-button data-vf-variant="secondary" data-vf-size="md">Secondary medium</button>
         <button data-vf-button data-vf-variant="ghost" data-vf-size="lg">Ghost large</button>
@@ -175,7 +175,7 @@ export async function createAngularStory({ client }) {
     selector: 'vf-button-test',
     standalone: true,
     imports: [VfButtonDirective],
-    template: '<button vfButton loading aria-busy="false" id="angular-button" (click)="activated()">Angular action</button><button vfButton aria-busy="false" id="angular-consumer-busy">Angular status</button><button vfButton disabled id="angular-disabled" (click)="disabledActivated()">Angular disabled</button><button vfButton iconOnly variant="ghost" type="button" id="angular-icon-only" aria-label="Search" (click)="iconActivated()"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"></svg></button><form id="angular-form" (submit)="formSubmitted($event)"><label for="angular-field">Field</label><input id="angular-field" name="field" value="changed"><button vfButton id="angular-submit">Submit</button><button vfButton type="reset" id="angular-reset">Reset</button><button vfButton type="button" id="angular-plain">Plain</button></form><button vfButton fab size="lg" shape="round" loading type="button" id="angular-fab" aria-label="Floating bookmark"><svg aria-hidden="true"></svg></button><button vfButton fab extended variant="secondary" type="button" id="angular-fab-extended">Create project</button>',
+    template: '<button vfButton loading aria-busy="false" id="angular-button" (click)="activated()">Angular action</button><button vfButton aria-busy="false" id="angular-consumer-busy">Angular status</button><button vfButton disabled id="angular-disabled" (click)="disabledActivated()">Angular disabled</button><button vfButton iconOnly size="md" variant="ghost" type="button" id="angular-icon-only" aria-label="Search" (click)="iconActivated()"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"></svg></button><form id="angular-form" (submit)="formSubmitted($event)"><label for="angular-field">Field</label><input id="angular-field" name="field" value="changed"><button vfButton id="angular-submit">Submit</button><button vfButton type="reset" id="angular-reset">Reset</button><button vfButton type="button" id="angular-plain">Plain</button></form><button vfButton fab size="lg" shape="round" loading type="button" id="angular-fab" aria-label="Floating bookmark"><svg aria-hidden="true"></svg></button><button vfButton fab extended variant="secondary" type="button" id="angular-fab-extended">Create project</button>',
   })(ButtonTestApp);
 
   return ButtonTestApp;

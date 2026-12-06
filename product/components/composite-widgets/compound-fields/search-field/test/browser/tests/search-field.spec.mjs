@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
-test('search field clears with authored naming and restores focus', async ({ page }) => {
+test('Web search field clears with authored naming and restores focus', async ({ page }) => {
+  test.skip(port !== 'web', 'Runtime clear semantics are covered in the guarded activation scenario.');
   await page.goto(`/components/search-field/${port}.html`);
   await expect(page.locator('#clear')).toHaveAccessibleName('Clear query');
   await page.locator('#clear').click();
@@ -17,6 +18,7 @@ test('clear preserves read-only and disabled inputs and respects canceled activa
   await page.goto(`/components/search-field/${port}.html`);
   const input = page.locator('#search');
   const clear = page.locator('#clear');
+  await expect(clear).toHaveAccessibleName('Clear query');
   await expect(input).toHaveValue('forge');
 
   await input.evaluate((element) => {
@@ -44,6 +46,7 @@ test('clear preserves read-only and disabled inputs and respects canceled activa
   await clear.click();
   await expect(input).toHaveValue('');
   await expect(input).toBeFocused();
+  await expectNoAxeViolations(page);
 });
 
 test('public SearchField styles avoid duplicate native and authored clear controls', async ({ page }, testInfo) => {
@@ -58,9 +61,9 @@ test('public SearchField styles avoid duplicate native and authored clear contro
   const response = await page.request.get('/components/search-field/react.css');
   expect(response.ok()).toBe(true);
   const css = await response.text();
-  expect(css).toContain('::-webkit-search-cancel-button');
-  expect(css).toContain('[data-vf-search-field-clear]');
-  expect(css).toMatch(/display:\s*none/);
+  expect(css).toMatch(
+    /:where\(\[data-vf-search-field-root\]:has\(\[data-vf-search-field-clear\]\)\)\s+\[data-vf-search-field-input\]::-webkit-search-cancel-button\s*\{\s*display:\s*none\s*;?\s*\}/,
+  );
 
   await input.fill('canonical');
   await page.screenshot({ path: testInfo.outputPath('search-field-single-clear.png'), fullPage: false });

@@ -1,5 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { readSsrOpeningTags } from '../../../../../product/_test-support/ssr/markup.mjs';
+import { assertSsrAttributes, requireSsrElement } from '../../../../../product/_test-support/ssr/assert-elements.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Divider } from '@vyrnforge/react/divider';
@@ -9,16 +11,13 @@ test('plain Divider keeps the exact decorative native span contract', () => {
   const html = renderToStaticMarkup(createElement(Divider, {
     id: 'rule', className: 'consumer-line', 'data-testid': 'visual-rule',
   }));
-  assert.match(html, /^<span\b/);
-  assert.match(html, /aria-hidden="true"/);
-  assert.match(html, /data-vf-divider=""/);
-  assert.match(html, /data-vf-divider-orientation="horizontal"/);
-  assert.match(html, /class="consumer-line"/);
-  assert.match(html, /id="rule"/);
-  assert.match(html, /data-testid="visual-rule"/);
-  assert.doesNotMatch(html, /data-vf-divider-labeled|data-vf-divider-align|data-vf-divider-label/);
-  assert.doesNotMatch(html, /role=|tabindex=|aria-orientation=/i);
-  assert.doesNotMatch(html, /<hr|<div/i);
+  const elements = readSsrOpeningTags(html);
+  assert.equal(elements.length, 1);
+  assertSsrAttributes(requireSsrElement(elements, { tag: 'SPAN', attributes: { id: 'rule' } }, 'Decorative Divider'), {
+    'aria-hidden': 'true', 'data-vf-divider': true, 'data-vf-divider-orientation': 'horizontal',
+    class: 'consumer-line', 'data-testid': 'visual-rule', 'data-vf-divider-labeled': null,
+    'data-vf-divider-align': null, 'data-vf-divider-label': null, role: null, tabindex: null, 'aria-orientation': null,
+  }, 'Decorative Divider');
 });
 
 test('unlabeled vertical Divider and blank text retain decorative semantics', () => {
@@ -35,9 +34,12 @@ test('labeled Divider exposes native readable text and configured logical alignm
       const html = renderToStaticMarkup(createElement(Divider, {
         orientation, textAlign, children: '<OR&>',
       }));
-      assert.match(html, new RegExp('data-vf-divider-orientation="' + orientation + '"'));
-      assert.match(html, new RegExp('data-vf-divider-align="' + textAlign + '"'));
-      assert.match(html, /data-vf-divider-labeled=""/);
+      const elements = readSsrOpeningTags(html);
+      assertSsrAttributes(requireSsrElement(elements, { tag: 'SPAN', attributes: { 'data-vf-divider': true } }, 'Labeled Divider'), {
+        'data-vf-divider-orientation': orientation, 'data-vf-divider-align': textAlign, 'data-vf-divider-labeled': true,
+        'aria-hidden': null, role: null, tabindex: null, 'aria-orientation': null,
+      }, 'Labeled Divider');
+      requireSsrElement(elements, { tag: 'SPAN', attributes: { 'data-vf-divider-label': true } }, 'Divider label');
       assert.match(html, /<span data-vf-divider-label="">&lt;OR&amp;&gt;<\/span>/);
       assert.doesNotMatch(html, /aria-hidden=|role=|aria-orientation=|tabindex=/i);
     }

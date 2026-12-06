@@ -9,19 +9,58 @@ test.describe('Dialog Web semantic and styling contract', () => {
   test('dialog styling remains usable with focus, reduced motion, forced colors, and accessibility', async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'none' });
     await page.goto('/components/dialog/web.html');
     const dialog = page.locator('#web-dialog');
     const close = dialog.locator('[data-vf-dialog-close]');
     await expect(dialog).toBeVisible();
-    await close.focus();
-    expect(await close.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none');
+    await expect(dialog).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
+    expect(await dialog.evaluate((element) => parseFloat(getComputedStyle(element).animationDuration))).toBeGreaterThan(
+      0,
+    );
+    // Native scroll containers may enter sequential focus navigation before the close button.
+    // Require actual keyboard reachability, without assuming the first Tab's target.
+    for (let step = 0; step < 4; step++) {
+      await page.keyboard.press('Tab');
+      if (await close.evaluate((element) => element === document.activeElement)) break;
+    }
+    await expect(close).toBeFocused();
+    await expect.poll(() => close.evaluate((element) => element.matches(':focus-visible'))).toBe(true);
+    await expect(close).toHaveCSS('outline-style', 'solid');
+    await expect(close).toHaveCSS('outline-width', '3px');
 
     await expectNoAxeViolations(page);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
+    await expect(dialog).toHaveCSS('animation-name', 'none');
+    await expect(dialog).toBeVisible();
     await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
     expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+    await expect(dialog).toHaveCSS('animation-name', 'none');
+    // Some engines match the media query without implementing this CSSOM property.
+    // Always require the observable system-color border and focus paint.
+    const paint = await dialog.evaluate((element) => {
+      const probe = document.createElement('span');
+      probe.style.cssText = 'border: 1px solid CanvasText; outline: 3px solid Highlight';
+      element.append(probe);
+      const reference = getComputedStyle(probe);
+      const result = {
+        border: reference.borderTopColor,
+        focus: reference.outlineColor,
+        supportsAdjustment: CSS.supports('forced-color-adjust', 'auto'),
+      };
+      probe.remove();
+      return result;
+    });
+    if (paint.supportsAdjustment) await expect(dialog).toHaveCSS('forced-color-adjust', 'auto');
+    await expect(dialog).toHaveCSS('border-top-color', paint.border);
+    await expect(close).toHaveCSS('outline-color', paint.focus);
+    await expect(dialog).toHaveCSS('border-style', 'solid');
+    await expect(dialog).toHaveCSS('border-width', '1px');
+    await expect(close).toBeFocused();
+    await expect(close).toHaveCSS('outline-style', 'solid');
+    await expect(close).toHaveCSS('outline-width', '3px');
     await expect(dialog).toBeVisible();
   });
 });

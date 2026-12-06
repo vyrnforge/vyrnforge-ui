@@ -1,3 +1,4 @@
+import type { ExactUnion } from '../../../../../../_test-support/types/exact-union.js';
 import { defineIcon, type IconDefinition } from '@vyrnforge/web/icon';
 import type { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import type { IconVariant as ReactVariant, IconShape as ReactShape, IconSize as ReactSize } from '@vyrnforge/react/icon';
@@ -23,7 +24,10 @@ const customDefinition: IconDefinition = defineIcon({
     paths: [{ d: 'M12 3 21 12 12 21 3 12 12 3Z', fill: 'currentColor' }],
   },
 });
-const variants: [ReactVariant, AngularVariant, VueVariant, ElementsVariant] = ['outlined', 'filled', 'outlined', 'filled'];
-const shapes: [ReactShape, AngularShape, VueShape, ElementsShape] = ['rounded', 'sharp', 'rounded', 'sharp'];
-const sizes: [ReactSize, AngularSize, VueSize, ElementsSize] = ['sm', 'md', 'lg', 'md'];
+type Variant = 'outlined' | 'filled';
+type Shape = 'rounded' | 'sharp';
+type Size = 'sm' | 'md' | 'lg';
+const variants: [ExactUnion<ReactVariant, Variant>, ExactUnion<AngularVariant, Variant>, ExactUnion<VueVariant, Variant>, ExactUnion<ElementsVariant, Variant>] = [true, true, true, true];
+const shapes: [ExactUnion<ReactShape, Shape>, ExactUnion<AngularShape, Shape>, ExactUnion<VueShape, Shape>, ExactUnion<ElementsShape, Shape>] = [true, true, true, true];
+const sizes: [ExactUnion<ReactSize, Size>, ExactUnion<AngularSize, Size>, ExactUnion<VueSize, Size>, ExactUnion<ElementsSize, Size>] = [true, true, true, true];
 void [compatibleDefinition, customDefinition, variants, shapes, sizes];

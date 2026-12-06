@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:image",
+  "rootSelector": "[data-vf-image]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Rendered image",
+      "description": "Measured bounds of the actual rendered public component.",
+      "tokens": ["--vf-radius-surface"]
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Rendered image",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    }
+  ]
+}

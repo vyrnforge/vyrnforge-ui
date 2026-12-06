@@ -15,6 +15,9 @@ test('Popover relationship is present in server markup and the native surface st
     await expect(page.locator('#t')).toHaveAttribute('aria-controls', 'c');
     await expect(page.locator('#c')).toBeHidden();
     await expect(page.locator('#c')).toHaveAttribute('aria-labelledby', 'popover-title');
+    await expect(page.locator('#popover-title')).toHaveText('Popover details');
+    await expect(page.locator('#popover-title')).toHaveCount(1);
+    await expect.poll(() => page.locator('#c').evaluate((el) => el.matches(':popover-open'))).toBe(false);
   } finally {
     await context.close();
   }
@@ -35,6 +38,7 @@ test('Popover opens accessibly using native top layer and preserves authored nam
   await expectNoAxeViolations(page);
   await page.locator('#outside').click();
   await expect(dialog).toBeHidden();
+  await expect.poll(() => page.locator('#c').evaluate((el) => el.matches(':popover-open'))).toBe(false);
   if (port !== 'web') await expect(page.locator('#outside')).toBeFocused();
   if (port !== 'web') await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 });

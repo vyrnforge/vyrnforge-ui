@@ -129,7 +129,7 @@
     border-radius: 0;
   }
   :where([data-vf-select-control]:focus-within, [data-vf-select-control]:has([aria-expanded='true'])) {
-    border-block-end-color: var(--vf-color-accent-background);
+    border-block-end-color: var(--vf-color-focus-ring);
   }
   :where([data-vf-select-control][data-vf-select-invalid]) {
     border-color: var(--vf-color-danger-border);
@@ -167,7 +167,7 @@
   }
   :where([data-vf-select-trigger]:focus-visible, [data-vf-select-clear]:focus-visible) {
     outline: 2px solid var(--vf-color-focus-ring);
-    outline-offset: 2px;
+    outline-offset: 0;
   }
   :where([data-vf-select-value]) {
     flex: 1 1 auto;
@@ -348,8 +348,7 @@
     [data-vf-select-label-placement='floating']
       > [data-vf-select-control]:is(:focus-within, :has([aria-expanded='true']))
   ) {
-    --_vf-select-label-color: var(--vf-color-accent-background);
-    --_vf-select-outline-border: var(--vf-color-accent-background);
+    --_vf-select-outline-border: var(--vf-color-focus-ring);
   }
   :where([data-vf-select-control]:is(:focus-within, :has([aria-expanded='true'])) > [data-vf-select-outline]) {
     border-width: 2px;

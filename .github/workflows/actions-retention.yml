@@ -3,8 +3,10 @@ name: Repository Retention Cleanup
 on:
   schedule:
     - cron: '41 4 * * *'
-  pull_request_target:
-    types: [closed]
+  # A protected main push represents integration, without the unreliable
+  # closed-PR target-event startup path. Daily recovery remains independent.
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       pull_request:
@@ -23,7 +25,7 @@ concurrency:
 
 jobs:
   run-history:
-    if: github.event_name != 'pull_request_target' || github.event.pull_request.merged == true
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -60,7 +62,7 @@ jobs:
           retention-days: 5
 
   stale-branches:
-    if: github.event_name != 'pull_request_target' || github.event.pull_request.merged == true
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

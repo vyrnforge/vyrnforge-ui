@@ -21,6 +21,10 @@ test('Image preserves native semantics, responsive ratio and authored presentati
   await expect(image).toHaveAttribute('fetchpriority', 'low');
   await expect(image).toHaveAttribute('referrerpolicy', 'no-referrer');
   await expect(image).toHaveAttribute('sizes', '16px');
+  // The explicit dimensions alone can mask a missing or broken source.
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate((node) => ({ complete: node.complete, width: node.naturalWidth, height: node.naturalHeight })))
+    .toEqual({ complete: true, width: 8, height: 8 });
 
   expect(await image.evaluate((el) => getComputedStyle(el).display)).toBe('block');
   expect(await image.evaluate((el) => getComputedStyle(el).maxInlineSize)).toBe('100%');
@@ -30,6 +34,8 @@ test('Image preserves native semantics, responsive ratio and authored presentati
   await expect(responsive).toHaveAttribute('width', '640');
   await expect(responsive).toHaveAttribute('height', '320');
   await expect(responsive).toHaveAttribute('alt', 'Pale blue rectangle');
+  await expect.poll(() => responsive.evaluate((node) => ({ complete: node.complete, width: node.naturalWidth, height: node.naturalHeight })))
+    .toEqual({ complete: true, width: 640, height: 320 });
 
   const dimensions = await responsive.evaluate((el) => {
     const rect = el.getBoundingClientRect();
@@ -49,5 +55,9 @@ test('Image preserves native semantics, responsive ratio and authored presentati
   await expect(figure).toHaveJSProperty('tagName', 'FIGURE');
   await expect(figure.locator('img')).toHaveAttribute('alt', 'Blue circle on a light background');
   await expect(figure.locator('figcaption')).toHaveText('Simple geometric study');
+  for (const target of [decorative, figure.locator('img')]) {
+    await expect.poll(() => target.evaluate((node) => ({ complete: node.complete, width: node.naturalWidth, height: node.naturalHeight })))
+      .toEqual({ complete: true, width: 40, height: 20 });
+  }
   await expectNoAxeViolations(page);
 });

@@ -14,16 +14,7 @@ async function emit(page, attemptId, event) {
   await page.evaluate(({ id, next }) => globalThis.__vfImportService.emit(id, next), { id: attemptId, next: event });
 }
 
-test('file uploader exposes selected files accessibly', async ({ page }) => {
-  await page.goto(fixture);
-  await page
-    .locator('#input')
-    .setInputFiles({ name: 'example.txt', mimeType: 'text/plain', buffer: Buffer.from('ok') });
-  await expect(page.getByText('example.txt')).toBeVisible();
-  await expectNoAxeViolations(page);
-});
-
-test('file uploader dropzone activates the native file input from Enter and Space', async ({ page }) => {
+test('file uploader keyboard and native selection expose files accessibly', async ({ page }) => {
   for (const [key, name] of [
     ['Enter', 'enter.txt'],
     [' ', 'space.txt'],
@@ -35,6 +26,11 @@ test('file uploader dropzone activates the native file input from Enter and Spac
     await chooser.setFiles({ name, mimeType: 'text/plain', buffer: Buffer.from('ok') });
     await expect(page.getByText(name)).toBeVisible();
   }
+  await page
+    .locator('#input')
+    .setInputFiles({ name: 'example.txt', mimeType: 'text/plain', buffer: Buffer.from('ok') });
+  await expect(page.getByText('example.txt')).toBeVisible();
+  await expectNoAxeViolations(page);
 });
 
 test('public FileUploader CSS resolves the canonical subtle surface and focus ring in light and dark themes', async ({
@@ -44,8 +40,8 @@ test('public FileUploader CSS resolves the canonical subtle surface and focus ri
   await page.goto('/components/file-uploader/web.html');
   const dropzone = page.locator('#dropzone');
   const expectedByTheme = {
-    light: { background: 'rgb(250, 250, 250)', focus: 'rgb(47, 111, 237)' },
-    dark: { background: 'rgb(9, 9, 11)', focus: 'rgb(141, 180, 255)' },
+    light: { background: 'rgb(250, 250, 250)', focus: 'rgb(24, 24, 27)' },
+    dark: { background: 'rgb(9, 9, 11)', focus: 'rgb(250, 250, 250)' },
   };
 
   for (const [theme, expected] of Object.entries(expectedByTheme)) {

@@ -147,7 +147,15 @@ requireText(sources.targeted, 'artifact-ids: ${{ needs.plan.outputs.plan_artifac
 requireText(sources.targeted, 'pattern: validation-metrics-*-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}', 'timing metrics must not merge different attempts');
 requireText(sources.browser, 'pnpm exec playwright install ${{ inputs.browsers }}', 'widest selected browser binaries must be prepared once');
 requireText(sources.browser, 'pnpm exec playwright install-deps ${{ inputs.browsers }}', 'isolated runners must still provision required OS browser dependencies');
-requireText(sources.browser, 'fail-on-cache-miss: true', 'browser lanes must fail closed if prepared prerequisites cannot be restored');
+// The cache is an optimization; the exact build artifact and locked browser execution remain mandatory.
+const browserConsumer = sources.browser.slice(sources.browser.indexOf('  browser:\n'));
+requireText(browserConsumer, 'uses: actions/cache/restore@', 'browser consumers must restore only, avoiding competing cache publication');
+requireText(browserConsumer, "if: steps.browser-cache.outputs.cache-hit != 'true'", 'browser runtime recovery must be conditional on cache miss');
+requireText(browserConsumer, 'pnpm exec playwright install ${{ inputs.browsers }}', 'cache miss must reinstall the locked selected engines');
+requireText(browserConsumer, 'id: browser-runtime-recovery', 'runtime recovery must retain its own evidence');
+requireText(browserConsumer, "name: 'browser-runtime-recovery'", 'runtime recovery cost must be reported');
+forbidText(browserConsumer, 'fail-on-cache-miss: true', 'cache absence must not block exact locked browser provisioning');
+forbidText(browserConsumer, 'continue-on-error:', 'browser provisioning and evidence must fail closed on real errors');
 requireText(sources.browser, 'node tooling/testing/browser-build-projects.mjs', 'browser build roots must derive from selected ports');
 requireText(sources.browser, 'pnpm exec nx run-many -t build --projects=', 'browser prerequisites must use the scoped Nx build graph');
 forbidText(sources.browser, 'pnpm build\n', 'browser prerequisite preparation must not build the full workspace');
@@ -254,7 +262,13 @@ const runHistory = sources.retention.split('\n  run-history:\n')[1]?.split('\n  
 const branchHistory = sources.retention.split('\n  stale-branches:\n')[1];
 if (!runHistory || !branchHistory) throw new Error('workflow contract: retention must have independent run-history and stale-branches jobs');
 
-requireText(sources.retention, 'pull_request_target:', 'Repository Retention must react to merged pull requests');
+requireText(sources.retention, 'push:\n    branches: [main]', 'Repository Retention must react to trusted main integration');
+forbidText(sources.retention, 'pull_request_target:', 'Repository Retention must not use the unreliable closed-PR target trigger');
+requireText(sources.retention, 'dry_run:', 'Repository Retention must offer manual dry-run cleanup');
+requireText(sources.retention, 'default: true', 'Repository Retention manual cleanup must default to dry-run');
+for (const job of [runHistory, branchHistory]) {
+  requireText(job, "if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)", 'Repository Retention jobs must require the trusted default branch');
+}
 requireText(sources.retention, 'schedule:', 'Repository Retention must have periodic cleanup');
 requireText(sources.retention, 'workflow_dispatch:', 'Repository Retention must support manual cleanup');
 requireText(runHistory, 'actions: write', 'Run-history cleanup requires Actions write access');

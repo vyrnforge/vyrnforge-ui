@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { build } from 'esbuild';
+import { prepareStyles } from '../../../tooling/testing/browser-fixtures.mjs';
 import { loadNativeControlContract } from './native-control-contract.mjs';
 
 const supportedPorts = new Set(['web', 'react', 'angular', 'vue']);
@@ -16,16 +17,8 @@ async function writeClient(outDir, fileName, source, root) {
 async function writeSharedStyles({ componentId, contract, outDir, root }) {
   // Bundle the actual projected CSS dependency graph instead of concatenating
   // component files whose nested imports resolve relative to a different path.
-  const styles = ['styles/tokens.css', ...(contract.styleDependencies ?? []).map(id => 'components/' + id + '/' + id + '.css'), 'components/' + componentId + '/' + componentId + '.css'];
-  await build({
-    stdin: {
-      contents: styles.map(file => '@import "./' + file + '";').join('\n'),
-      resolveDir: path.join(root, 'packages/web/dist'),
-      loader: 'css',
-    },
-    bundle: true,
-    outfile: path.join(outDir, componentId + '.css'),
-  });
+  const styles = ['styles/tokens.css', 'styles/foundation.css', ...(contract.styleDependencies ?? []).map(id => 'components/' + id + '/' + id + '.css'), 'components/' + componentId + '/' + componentId + '.css'];
+  await prepareStyles({ root, outDir, component: componentId, styles });
 }
 
 export async function buildNativeControlBrowserFixture(componentId, port) {

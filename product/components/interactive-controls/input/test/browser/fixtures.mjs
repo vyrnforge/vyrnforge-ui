@@ -1,5 +1,6 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { prepareStyles } from '../../../../../../tooling/testing/browser-fixtures.mjs';
 import { build } from 'esbuild';
 
 export const browserFixture = {
@@ -9,12 +10,7 @@ export const browserFixture = {
     const outDir = path.join(root, 'dist/browser-fixtures/components/input');
     await mkdir(outDir, { recursive: true });
 
-    const tokensCss = await readFile(path.join(root, 'packages/web/dist/styles/tokens.css'), 'utf8');
-    const formControlsCss = await readFile(path.join(root, 'packages/web/dist/styles/form-controls.css'), 'utf8');
-    const inputCss = (await readFile(path.join(root, 'packages/web/dist/components/input/input.css'), 'utf8')).replace(/^@import\s+["'][^"']+["'];\s*$/gm, '');
-    const foundationCss = (await readFile(path.join(root, 'packages/web/dist/styles/foundation.css'), 'utf8'))
-      .replace(/^@import\s+["'][^"']+["'];\s*$/gm, '');
-    await writeFile(path.join(outDir, 'input.css'), `${tokensCss}\n${formControlsCss}\n${foundationCss}\n${inputCss}`);
+    await prepareStyles({ root, outDir, component: 'input', styles: ['styles/tokens.css','styles/form-controls.css','styles/foundation.css','components/input/input.css'] });
 
     const fields = `
   <form id="form">
@@ -61,7 +57,7 @@ import { Input, Textarea, TextField, ThemeScope, createTheme, renderThemeCss, to
   NumberFieldRoot, NumberFieldInput, PasswordFieldRoot, PasswordFieldInput,
   SearchFieldRoot, SearchFieldInput, ColorPickerRoot, ColorPickerTextInput,
   OTPFieldRoot, OTPFieldInput, ComboboxRoot, ComboboxInput, ComboboxContent,
-  NativeSelect, FileInput, Button, Select } from '@vyrnforge/react';
+  NativeSelect, FileInput, Button, Select, ToggleButton, Switch } from '@vyrnforge/react';
 import '@vyrnforge/web/styles/foundation.css';
 const roles = { editor: { radius: '11px', background: '#f2f3f4', borderColor: '#234567',
   valueFont: '400 18px/1.5 monospace', placeholderFont: '400 14px/1.5 monospace' } };
@@ -92,7 +88,9 @@ const geometry = (density) => h('section', { 'data-vf-density': density, 'data-g
     h(NativeSelect, { fieldSize: size, 'aria-label': 'Items per page' }, h('option', null, '100')),
     h(TextField, { fieldSize: size, label: 'Name', defaultValue: 'Example' }),
     h(Select, { fieldSize: size, label: 'Status', defaultValue: 'active', options: [{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }] }),
-    h(Button, { size, type: 'button' }, 'Apply'))));
+    h(Button, { size, type: 'button' }, 'Apply'),
+    h(ToggleButton, { size }, 'Pin'),
+    h(Switch, { size, 'aria-label': 'Enabled' }))));
 createRoot(document.querySelector('#audit')).render(h('main', null,
   h(ThemeScope, { id:'central', theme:theme.name }, fields()),
   h(ThemeScope, { id:'local', tokens:roles }, fields()),

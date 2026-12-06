@@ -117,16 +117,26 @@ function belongsToPullRequest(run, pullRequest) {
   if (!mergedPullRequestCleanupCategories.has(category)) return false;
 
   const pullRequestNumber = Number(pullRequest?.number);
-  if (Number.isFinite(pullRequestNumber) && pullRequestNumbersForRun(run).includes(pullRequestNumber)) return true;
+  const links = [...new Set(pullRequestNumbersForRun(run))];
+  // A branch name is reusable. Explicit associations take precedence, and
+  // a run shared by multiple PRs is not safe to prune early.
+  if (links.length > 0) return links.length === 1 && links[0] === pullRequestNumber;
 
   const headBranch = pullRequest?.head?.ref;
   if (!headBranch || run.head_branch !== headBranch) return false;
 
   const expectedRepository = pullRequest?.head?.repo?.full_name;
   const actualRepository = run.head_repository?.full_name;
-  if (expectedRepository && actualRepository && expectedRepository !== actualRepository) return false;
-
-  return true;
+  if (!expectedRepository || expectedRepository !== actualRepository) return false;
+  // For unlinked runs require exact revision and a creation time within the
+  // merged PR's lifetime. Ambiguous history remains eligible for age cleanup.
+  const headSha = pullRequest?.head?.sha;
+  const created = Date.parse(run.created_at || '');
+  const opened = Date.parse(pullRequest.created_at || '');
+  const merged = Date.parse(pullRequest.merged_at || '');
+  return /^[a-f0-9]{40}$/.test(headSha || '') && run.head_sha === headSha &&
+    Number.isFinite(created) && Number.isFinite(opened) && Number.isFinite(merged) &&
+    created >= opened && created <= merged;
 }
 
 export function planMergedPullRequestRunDeletions(runs, policy, pullRequest, { currentRunId, deletionCap = policy.maxDeletionsPerRun } = {}) {
@@ -189,6 +199,7 @@ export function planMergedPullRequestHistoryDeletions(runs, policy, pullRequests
   }
 
   const candidates = [...deletionsById.values()]
+    .filter((run) => !protectedIds.has(normalizedRunId(run.id)))
     .sort((a, b) => Date.parse(a.updatedAt || a.createdAt) - Date.parse(b.updatedAt || b.createdAt) || Number(a.id) - Number(b.id));
 
   return {
@@ -201,5 +212,22 @@ export function planMergedPullRequestHistoryDeletions(runs, policy, pullRequests
     deletionCap,
     deletions: candidates.slice(0, deletionCap),
     deferredByCap: Math.max(0, candidates.length - deletionCap)
+  };
+}
+
+/** Count the complete union before enforcing the single deletion cap. */
+export function planCombinedRunDeletions(runs, policy, pullRequests, options = {}) {
+  const deletionCap = policy.maxDeletionsPerRun;
+  const uncapped = { ...policy, maxDeletionsPerRun: Number.MAX_SAFE_INTEGER };
+  const age = planRunDeletions(runs, uncapped, options);
+  const merged = planMergedPullRequestHistoryDeletions(runs, uncapped, pullRequests, options);
+  const candidates = new Map();
+  // Age expiry has priority, including the final successful merged-PR run.
+  for (const run of age.deletions) candidates.set(normalizedRunId(run.id), run);
+  for (const run of merged.deletions) if (!candidates.has(normalizedRunId(run.id))) candidates.set(normalizedRunId(run.id), run);
+  const bound = plan => ({ ...plan, deletionCap, deletions: plan.deletions.slice(0, deletionCap), deferredByCap: Math.max(0, plan.candidateCount - deletionCap) });
+  return {
+    mergedHistory: bound(merged), ageBased: bound(age), candidateCount: candidates.size, deletionCap,
+    deletions: [...candidates.values()].slice(0, deletionCap), deferredByCap: Math.max(0, candidates.size - deletionCap)
   };
 }

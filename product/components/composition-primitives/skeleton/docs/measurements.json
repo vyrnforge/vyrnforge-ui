@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:skeleton",
+  "rootSelector": "[data-vf-skeleton]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Skeleton",
+      "description": "Actual placeholder, not a synthetic content representation.",
+      "tokens": ["--vf-skeleton-color", "--vf-skeleton-radius", "--vf-skeleton-duration"]
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Placeholder bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Placeholder padding",
+      "part": "root",
+      "kind": "padding",
+      "lane": "below"
+    }
+  ]
+}

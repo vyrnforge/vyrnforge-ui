@@ -11,7 +11,7 @@ test.describe('Tabs Web semantic and styling contract', () => {
     browserName,
   }) => {
     await page.goto('/components/tabs/web.html');
-    const root = page.locator('#web-tabs');
+    const frame = page.locator('#web-tabs-visual-frame');
     const selected = page.locator('#web-tabs-tab-overview');
     const disabled = page.locator('#web-tabs-tab-billing');
     await expect(selected).toHaveAttribute('aria-selected', 'true');
@@ -21,9 +21,16 @@ test.describe('Tabs Web semantic and styling contract', () => {
     await expect(disabled).toHaveAttribute('aria-disabled', 'true');
     await expect(disabled).not.toHaveAttribute('data-vf-disabled', '');
     await selected.focus();
-    expect(await selected.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#web-tabs-panel-overview')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(selected).toBeFocused();
+    await expect(selected).toHaveCSS('outline-style', 'solid');
+    await expect(selected).toHaveCSS('outline-width', '3px');
+    await expect(selected).toHaveCSS('outline-offset', '2px');
+    await expect(selected).toHaveCSS('outline-color', 'rgb(24, 24, 27)');
     if (browserName === 'chromium') {
-      await expect(root).toHaveScreenshot('tabs-focus-visible.png');
+      await expect(frame).toHaveScreenshot('tabs-focus-visible.png');
     }
 
     await expectNoAxeViolations(page);
@@ -32,13 +39,28 @@ test.describe('Tabs Web semantic and styling contract', () => {
       document.documentElement.dir = 'rtl';
     });
     expect(await selected.evaluate((element) => getComputedStyle(element).direction)).toBe('rtl');
+    expect(
+      await selected.evaluate((element) =>
+        getComputedStyle(element)
+          .transitionDuration.split(',')
+          .some((duration) => Number.parseFloat(duration) > 0),
+      ),
+    ).toBe(true);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    expect(await selected.evaluate((element) => getComputedStyle(element).transitionDuration)).toBe('0s');
+    expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
+    await expect(selected).toHaveCSS('transition-duration', '0s');
     await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
     expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
     await expect(selected).toBeVisible();
+    await expect(selected).toBeFocused();
+    await expect(selected).toHaveCSS('outline-style', 'solid');
+    await expect(selected).toHaveCSS('outline-width', '3px');
+    await expect(selected).toHaveCSS('transition-duration', '0s');
+    const selectedColor = await selected.evaluate((element) => getComputedStyle(element).color);
+    await expect(selected).toHaveCSS('outline-color', selectedColor);
+    await expect(disabled).not.toHaveCSS('color', selectedColor);
     if (browserName === 'chromium') {
-      await expect(root).toHaveScreenshot('tabs-forced-colors-rtl.png');
+      await expect(frame).toHaveScreenshot('tabs-forced-colors-rtl.png');
     }
   });
 });
@@ -185,4 +207,38 @@ test('controlled automatic Tabs preserves committed selection and unique relatio
   await expect(page.locator('body')).toHaveAttribute('data-controlled-count', '2');
   await expect(first).toHaveAttribute('aria-selected', 'true');
   await expectNoAxeViolations(page, { include: `#${port}-controlled-tabs` });
+});
+
+test('optional Tabs scroll, size, selection and forced colors', async ({ page }) => {
+  test.skip(port !== 'web', 'Shared CSS presentation evidence.');
+  await page.goto('/components/tabs/web.html');
+  const root = page.locator('#web-tabs');
+  const list = root.getByRole('tablist');
+  const selected = root.getByRole('tab', { name: 'Overview' });
+  const security = root.getByRole('tab', { name: 'Security' });
+  await root.evaluate((element) => {
+    element.style.inlineSize = '160px';
+  });
+  await list.evaluate((element) => {
+    element.setAttribute('data-vf-tabs-overflow', 'scroll');
+    element.setAttribute('data-vf-tabs-size', 'lg');
+    element.setAttribute('data-vf-tabs-appearance', 'pill');
+  });
+  await expect(selected).toHaveCSS('min-height', '48px');
+  await expect(selected).toHaveCSS('border-top-width', '1px');
+  await expect(selected).toHaveCSS('border-top-color', 'rgb(36, 94, 219)');
+  expect(await list.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  await security.focus();
+  await expect(security).toBeFocused();
+  expect(
+    await security.evaluate((element) => {
+      const tab = element.getBoundingClientRect();
+      const bounds = element.parentElement.getBoundingClientRect();
+      return tab.left >= bounds.left && tab.right <= bounds.right;
+    }),
+  ).toBe(true);
+  await expect(selected).toHaveAttribute('aria-selected', 'true');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(selected).toHaveCSS('border-top-width', '1px');
+  await expect(security).toHaveCSS('outline-width', '3px');
 });

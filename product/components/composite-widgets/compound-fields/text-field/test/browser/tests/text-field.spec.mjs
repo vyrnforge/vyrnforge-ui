@@ -62,7 +62,23 @@ test('TextField keeps native labels, editing, descriptions, reset, and focus', a
     }
   }
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
-  await email.focus();
+  await expect.poll(() => page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+  // Use an otherwise valid editor to isolate focus paint from the authored email error.
+  await page.keyboard.press('Tab');
+  await notes.focus();
+  await expect(notes).toBeFocused();
+  await expect.poll(() => notes.evaluate((el) => el.matches(':focus-visible'))).toBe(true);
+  const control = page.locator('[data-vf-text-field-control]').filter({ has: notes });
+  await expect(control).toHaveCSS('outline-style', 'solid');
+  await expect(control).toHaveCSS('outline-width', '2px');
+  const outlineColor = await control.evaluate((el) => getComputedStyle(el).outlineColor);
+  expect(outlineColor).not.toBe('rgba(0, 0, 0, 0)');
+  await expect(notes).toHaveAccessibleName('Notes');
+  await expect(notes).toHaveValue('Original notes');
+  await expect(email).toHaveAttribute('aria-invalid', 'true');
+  await expect(email).toHaveAccessibleDescription(
+    'External instruction. Use your work address. Choose another address.',
+  );
   await page.screenshot({ path: testInfo.outputPath('text-field-' + port + '-rtl-forced-colors.png'), fullPage: true });
 });
 
@@ -108,7 +124,21 @@ test('floating label follows native focus, value and reset without replacing the
     });
   }
   await page.emulateMedia({ forcedColors: 'active' });
+  await expect.poll(() => page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+  const outline = field.locator('[data-vf-text-field-outline]');
+  await editor.blur();
+  await expect(outline).toHaveCSS('border-top-width', '1px');
+  await expect(legend).toHaveCSS('max-inline-size', '0px');
+  await page.keyboard.press('Tab');
+  await editor.focus();
   await expect(editor).toBeFocused();
+  await expect(editor).toHaveAccessibleName('Floating email');
+  await expect(outline).toHaveCSS('border-top-width', '2px');
+  await expect(outline).toHaveCSS('border-top-style', 'solid');
+  const borderColor = await outline.evaluate((el) => getComputedStyle(el).borderTopColor);
+  expect(borderColor).not.toBe('rgba(0, 0, 0, 0)');
+  await expect(legend).not.toHaveCSS('max-inline-size', '0px');
+  await expect.poll(() => editor.evaluate((el) => getComputedStyle(el, '::placeholder').opacity)).toBe('1');
   await field.screenshot({ path: testInfo.outputPath('floating-field-' + port + '-forced-colors.png') });
 });
 

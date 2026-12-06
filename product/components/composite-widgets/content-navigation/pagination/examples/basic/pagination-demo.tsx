@@ -109,6 +109,7 @@ export function PaginationDemo({
   const trailing = useRef<HTMLButtonElement>(null);
   const [editing, setEditing] = useState<'leading' | 'trailing' | null>(null);
   const pendingFocus = useRef<'editor' | 'current' | 'leading' | 'trailing' | null>(null);
+  const selectEditorText = useRef(false);
   const layout = jump === 'static' ? 'numbered' : editing ? 'compact' : presentation;
   const pages = pageWindow(total, page, Number(neighbors), windowed);
 
@@ -118,7 +119,9 @@ export function PaginationDemo({
     if (!target) return;
     if (target === 'editor' && input.current?.getClientRects().length) {
       input.current.focus();
-      input.current.select();
+      if (selectEditorText.current) input.current.select();
+      else input.current.setSelectionRange(input.current.value.length, input.current.value.length);
+      selectEditorText.current = false;
       return;
     }
     const trigger = target === 'leading' ? leading.current : target === 'trailing' ? trailing.current : null;
@@ -131,7 +134,8 @@ export function PaginationDemo({
     if (jump === 'static') setEditing(null);
   }, [jump]);
 
-  function begin(side: 'leading' | 'trailing') {
+  function begin(side: 'leading' | 'trailing', keyboard: boolean) {
+    selectEditorText.current = keyboard;
     pendingFocus.current = 'editor';
     setEditing(side);
   }
@@ -229,7 +233,7 @@ export function PaginationDemo({
                           : 'Jump to any page, after current page'
                       }
                       title="Jump to any page"
-                      onClick={() => begin(side)}
+                      onClick={(event) => begin(side, event.detail === 0)}
                     >
                       <Icon icon={moreHorizontalIcon} />
                     </Button>

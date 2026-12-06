@@ -454,7 +454,7 @@ export class VfButtonDirective {
     // (undocumented)
     readonly shape: InputSignal<FabShape>;
     // (undocumented)
-    readonly size: InputSignal<ButtonSize>;
+    readonly size: InputSignal<ButtonSize | undefined>;
     // (undocumented)
     readonly tone: InputSignal<FabTone>;
     // (undocumented)
@@ -3403,7 +3403,7 @@ export class VfSwitchDirective {
     // (undocumented)
     readonly shape: InputSignal<"pill" | "rounded" | "square" | undefined>;
     // (undocumented)
-    readonly size: InputSignal<"sm" | "md" | "lg">;
+    readonly size: InputSignal<"sm" | "md" | "lg" | undefined>;
     // (undocumented)
     readonly variant: InputSignal<"filled" | "outlined">;
     // (undocumented)
@@ -3737,7 +3737,7 @@ export class VfToggleButtonDirective {
     // (undocumented)
     readonly pressed: ModelSignal<boolean>;
     // (undocumented)
-    readonly size: InputSignal<"sm" | "md" | "lg">;
+    readonly size: InputSignal<"sm" | "md" | "lg" | undefined>;
     // (undocumented)
     readonly type: InputSignal<"button" | "submit" | "reset">;
     // (undocumented)

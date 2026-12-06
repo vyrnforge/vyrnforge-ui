@@ -1,7 +1,7 @@
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createSemanticImpact } from './classify.mjs';
-import { changedPathsFromGit, changedPathsFromLocal } from './git-changes.mjs';
+import { changedPathsFromGit, changedPathsFromLocal, resolvePrValidationBase } from './git-changes.mjs';
 import { broadModes, modes } from './policy.mjs';
 
 export { createSemanticImpact } from './classify.mjs';
@@ -23,6 +23,7 @@ function emitGithubOutputs(plan, outputPath) {
     files: plan.browserSpecFiles?.[scope.port] ?? null,
   }));
   const lines = [
+    `base_revision=${plan.baseRevision ?? ''}`,
     `tooling_test_files=${JSON.stringify(plan.toolingTestFiles)}`,
     `tooling_lint_required=${plan.selectors.toolingLintRequired}`,
     `standalone_docs_tooling_lint_required=${plan.selectors.standaloneDocsToolingLintRequired}`,
@@ -53,6 +54,12 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const filesArg = arg('--files');
   const forceBroad = hasArg('--force-broad');
   if (forceBroad && mode !== 'main') throw new Error('--force-broad is reserved for main baseline recovery');
+  let base = arg('--base');
+  const head = arg('--head');
+  if (hasArg('--pr-head')) {
+    if (mode !== 'pr' || filesArg !== undefined) throw new Error('--pr-head requires Git-based PR validation');
+    base = resolvePrValidationBase(base, head, arg('--pr-head'));
+  }
   let paths;
   if (filesArg !== undefined) {
     paths = filesArg.split(',').map((value) => value.trim()).filter(Boolean);
@@ -61,12 +68,12 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
   } else if (mode === 'local' && !arg('--base') && !arg('--head')) {
     paths = changedPathsFromLocal(arg('--local-base'));
   } else {
-    paths = changedPathsFromGit(arg('--base'), arg('--head'));
+    paths = changedPathsFromGit(base, head);
   }
 
   const plan = createSemanticImpact(paths, { mode, forceBroad });
-  plan.baseRevision = forceBroad ? null : arg('--base') ?? null;
-  plan.headRevision = arg('--head') ?? null;
+  plan.baseRevision = forceBroad ? null : base ?? null;
+  plan.headRevision = head ?? null;
   const serialized = `${JSON.stringify(plan, null, 2)}\n`;
   const output = arg('--output');
   if (output) writeFileSync(output, serialized);

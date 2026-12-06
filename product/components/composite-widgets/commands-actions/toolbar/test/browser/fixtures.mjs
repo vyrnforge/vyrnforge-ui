@@ -1,5 +1,6 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { prepareStyles } from '../../../../../../../tooling/testing/browser-fixtures.mjs';
 import { build } from 'esbuild';
 
 export const browserFixture = {
@@ -9,12 +10,8 @@ export const browserFixture = {
     const outDir = path.join(root, 'dist/browser-fixtures/components/toolbar');
     await mkdir(outDir, { recursive: true });
 
-    const toolbarCss = await readFile(path.join(root, 'packages/web/dist/components/toolbar/toolbar.css'), 'utf8');
-    const tokenCss = await readFile(path.join(root, 'packages/web/dist/styles/tokens.css'), 'utf8');
-    await writeFile(
-      path.join(outDir, 'toolbar.css'),
-      `${tokenCss}\n${toolbarCss.replace('@import "../../styles/tokens.css";', '')}`,
-    );
+    await prepareStyles({ root, outDir, component: 'toolbar' });
+
     const page = (body, script = '') =>
       `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="./toolbar.css"><title>Toolbar fixture</title></head><body><main><h1>Toolbar browser fixture</h1>${body}</main>${script}</body></html>`;
 

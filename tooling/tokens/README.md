@@ -19,3 +19,7 @@ Use the public `--vf-color-{success,warning,info,danger}-{foreground,background,
 The notification selection standard defines informational, success, warning, error and critical as semantic meanings. Informational maps to info paint; error and critical may share danger paint and must be distinguishable by authored wording/icon/context, not a separate palette or automatic assertive announcement. These tokens are visual roles, not an operation state machine or live-region policy. Forced-colors remains the responsibility of rendered consumers; use system colors and retain non-color cues. Custom themes are responsible for their own contrast. React aliases map directly to canonical Web variables; component-specific tone expansion is separate work.
 
 Default foreground/surface and foreground/tint pairs meet 4.5:1; default borders against the surface and tint meet 3:1 in light and dark. Tests cover these specific pairs, not arbitrary theme values or rendered component accessibility.
+
+## Focus appearance
+
+Default `--vf-color-focus-ring` is a high-contrast neutral rather than an action accent. Themes may override the existing focus role; primary actions and semantic selection retain accent roles. Use visible focus for keyboard navigation and native editing, and avoid detached duplicate editor boundaries. Preserve validation, selected state, and system Highlight in forced colors. Native picker and text-selection colors remain platform-owned.

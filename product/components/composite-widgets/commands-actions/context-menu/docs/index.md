@@ -1,0 +1,17 @@
+# ContextMenu
+
+Expose commands associated with a particular region or object. ContextMenu is not destination navigation. Provide an ordinary visible action surface as well, especially for touch users and discoverability.
+
+## Anatomy and behavior
+
+The managed trigger opens the named command menu on right-click or ContextMenu/Shift+F10. The existing surface is anchored to the invoking element, not the exact pointer coordinates. Arrow Up and Down, Home and End, and typeahead move through commands. Disabled items remain focusable but cannot execute. Escape dismisses and restores the invoking region; outside dismissal preserves outside focus. The browser owns top-layer behavior and collision fallback.
+
+## Command presentation
+
+Use the same Menu row hooks for artwork, labels, descriptions and trailing supplemental text; use danger tone for destructive commands. Shortcut labels do not register shortcuts. Do not place interactive controls inside command items. The current ContextMenu contract exposes flat commands, not nested or checked/radio items. Use Menu or another appropriate composition when those requirements differ.
+
+## Native Web
+
+The CSS and native popover provide presentation and browser dismissal, not the managed context invocation and keyboard model. Use a managed adapter or author and validate the required behavior. The consumer owns command execution, permission policy and confirmation.
+
+Disabled commands use the shared disabled foreground for the complete row, without enabled hover paint. They retain a visible keyboard focus outline; their inability to execute is unchanged.

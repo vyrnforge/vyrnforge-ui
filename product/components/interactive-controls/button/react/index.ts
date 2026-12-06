@@ -15,7 +15,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
     variant = 'primary',
-    size = 'md',
+    size,
     loading = false,
     iconOnly = false,
     children,
@@ -51,13 +51,14 @@ export interface FabProps extends Omit<ButtonProps, 'variant' | 'iconOnly'> {
 }
 
 export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
-  { shape = 'rounded', tone = 'accent', extended = false, type = 'button', ...props },
+  { shape = 'rounded', tone = 'accent', extended = false, type = 'button', size = 'md', ...props },
   ref
 ) {
   return createElement(Button, {
     ...props,
     ref,
     type,
+    size,
     iconOnly: !extended,
     'data-vf-fab': '',
     'data-vf-fab-shape': shape,

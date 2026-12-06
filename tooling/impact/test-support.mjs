@@ -13,11 +13,12 @@ const browserSupportKinds = new Map([
   [supportRoot + 'native-control-browser-fixture.mjs', 'fixture'],
   ['product/_test-support/browser-css/anchor-placement-evidence.mjs', 'spec'],
   ['product/_test-support/browser-css/medium-inline-inset-evidence.mjs', 'spec'],
+  ['product/_test-support/browser-css/editor-state-evidence.mjs', 'spec'],
 ]);
 
 // This is an intentionally bounded evidence relationship, not a generic
 // JavaScript import graph. Only the existing browser registration modules
-// qualify; adapters, contracts, SSR helpers and unknown files fail closed.
+// qualify here; adapters, shared browser/SSR contracts and unknown files fail closed.
 export function resolveBrowserSupportOwners(discovery, filePath, references) {
   const kind = browserSupportKinds.get(filePath);
   if (!kind || !references.length) return null;
@@ -40,24 +41,32 @@ export function resolveBrowserSupportOwners(discovery, filePath, references) {
   return [...owners].map(([component, ports]) => ({ component, ports: [...ports].sort() }));
 }
 
-export function findBrowserSupportOwners(discovery, filePath) {
-  if (!browserSupportKinds.has(filePath) || !existsSync(path.join(root, filePath))) return null;
-  let references;
+// Only a direct conventional static import in a qualified evidence owner is
+// sufficient to narrow. Comments, dynamic references and unexpected consumers
+// remain broad. Search all textual tracked and untracked files.
+function hasStaticRelativeImport(repositoryRoot, reference, target) {
+  const relative = path.posix.relative(path.posix.dirname(reference), target);
+  const specifier = relative.startsWith('.') ? relative : './' + relative;
+  const source = readFileSync(path.join(repositoryRoot, reference), 'utf8');
+  const imports = [...source.matchAll(/^[ \t]*import[ \t]+[^\r\n;]+[ \t]+from[ \t]+(['"])([^'"\r\n]+)\1[ \t]*;?[ \t]*$/gm)];
+  return imports.some((match) => match[2] === specifier);
+}
+
+export function findBrowserSupportOwners(discovery, filePath, { repositoryRoot = root } = {}) {
+  if (!browserSupportKinds.has(filePath) || !existsSync(path.join(repositoryRoot, filePath))) return null;
   try {
-    // Include working-tree and untracked source references for local plans.
-    // Unexpected consumers, no consumers and failed discovery all broaden.
-    references = execFileSync('git', [
-      'grep', '-z', '-l', '-F', '--untracked', '-e', path.basename(filePath, '.mjs'), '--',
-      '*.mjs', '*.cjs', '*.js', '*.jsx', '*.ts', '*.tsx', '*.mts', '*.cts',
-      '*.vue', '*.html', '*.json', '*.yml', '*.yaml',
-    ], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+    const references = execFileSync('git', [
+      'grep', '-I', '-z', '-l', '-F', '--untracked', '-e', path.basename(filePath, '.mjs'),
+    ], { cwd: repositoryRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
       .split('\0')
       .filter((reference) => reference && reference !== 'tooling/impact/test-support.mjs'
         && reference !== 'tooling/impact/plan.test.mjs');
+    const owners = resolveBrowserSupportOwners(discovery, filePath, references);
+    if (!owners || !references.every((reference) => hasStaticRelativeImport(repositoryRoot, reference, filePath))) return null;
+    return owners;
   } catch {
     return null;
   }
-  return resolveBrowserSupportOwners(discovery, filePath, references);
 }
 
 // Only owner-local, distinctly named SSR contracts with a complete, direct
@@ -87,26 +96,76 @@ export function findOwnerSsrPackages(discovery, filePath, { repositoryRoot = roo
       .filter((reference) => reference && reference !== 'tooling/impact/plan.test.mjs');
     const packages = resolveOwnerSsrPackages(discovery, filePath, references);
     if (!packages) return null;
-    // Only the existing conventional, single-line static import qualifies.
-    // Other import forms or unresolved references retain generic assurance.
-    for (const reference of references) {
-      const specifier = path.posix.relative(path.posix.dirname(reference), filePath);
-      const source = readFileSync(path.join(repositoryRoot, reference), 'utf8');
-      const imports = [...source.matchAll(/^[ \t]*import[ \t]+[^\r\n;]+[ \t]+from[ \t]+(['"])([^'"\r\n]+)\1[ \t]*;?[ \t]*$/gm)];
-      if (!imports.some((match) => match[2] === specifier)) return null;
-    }
+    if (!references.every((reference) => hasStaticRelativeImport(repositoryRoot, reference, filePath))) return null;
     return packages;
   } catch {
     return null;
   }
 }
 
+// The native SSR registrar and its markup oracle have a bounded, independent
+// evidence closure. The browser registrar, fixture, adapters and mixed native
+// contracts are deliberately not included.
+const nativeSsrRegistrar = supportRoot + 'native-control-ssr.mjs';
+const nativeSsrOracle = supportRoot + 'native-control-ssr-markup.mjs';
+const nativeSsrOracleTest = supportRoot + 'native-control-ssr-markup.test.mjs';
+const nativeSsrOwners = ['checkbox', 'file-input', 'link', 'native-select', 'radio', 'slider', 'switch', 'toggle-button'];
+const nativeSsrPaths = new Set([nativeSsrRegistrar, nativeSsrOracle, nativeSsrOracleTest]);
+
+function staticConsumerPaths(filePath, expected, repositoryRoot) {
+  // Search the literal stem as well as extension-qualified references, while
+  // distinguishing the registrar from the similarly named markup oracle.
+  const stem = path.basename(filePath, '.mjs');
+  if (!/^[a-z0-9-]+$/.test(stem)) return false;
+  const references = execFileSync('git', [
+    'grep', '-I', '-E', '-z', '-l', '--untracked', '-e', stem + '([^[:alnum:]_-]|$)',
+  ], { cwd: repositoryRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+    .split('\0')
+    .filter((reference) => reference && reference !== 'tooling/impact/test-support.mjs'
+      && reference !== 'tooling/impact/plan.test.mjs');
+  if (references.length !== expected.size || references.some((reference) => !expected.has(reference))) return false;
+  return references.every((reference) => hasStaticRelativeImport(repositoryRoot, reference, filePath));
+}
+
+export function findNativeSsrPackages(discovery, filePath, { repositoryRoot = root } = {}) {
+  if (!nativeSsrPaths.has(filePath)) return null;
+  try {
+    if ([...nativeSsrPaths].some((file) => !existsSync(path.join(repositoryRoot, file)))) return null;
+    const expected = new Map();
+    for (const id of nativeSsrOwners) {
+      const component = discovery.components.find((candidate) => candidate.component === id);
+      for (const port of ssrPortNames) {
+        const witness = component?.ports[port]?.ssr;
+        if (!witness || expected.has(witness)) return null;
+        expected.set(witness, port);
+      }
+    }
+    if (!staticConsumerPaths(nativeSsrRegistrar, expected, repositoryRoot)) return null;
+    if (!staticConsumerPaths(nativeSsrOracle, new Set([nativeSsrRegistrar, nativeSsrOracleTest]), repositoryRoot)) return null;
+    // The oracle self-test is executable product conformance evidence, not
+    // a reusable module. Do not narrow if another source consumes it.
+    try {
+      const references = execFileSync('git', [
+        'grep', '-I', '-z', '-l', '-F', '--untracked', '-e', path.basename(nativeSsrOracleTest, '.mjs'),
+      ], { cwd: repositoryRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+        .split('\0').filter((reference) => reference && reference !== 'tooling/impact/test-support.mjs'
+          && reference !== 'tooling/impact/plan.test.mjs');
+      if (references.length) return null;
+    } catch (error) {
+      if (error.status !== 1) return null;
+    }
+    return [...new Set(expected.values())].sort();
+  } catch {
+    return null;
+  }
+}
+
 export function isolatedSsrProjects(discovery, paths) {
-  if (!paths.some((filePath) => /\/test\/ssr\/[\w-]+-ssr-contract\.mjs$/.test(filePath))) return null;
+  if (!paths.some((filePath) => nativeSsrPaths.has(filePath) || /\/test\/ssr\/[\w-]+-ssr-contract\.mjs$/.test(filePath))) return null;
   const packages = new Set();
   let hasHelper = false;
   for (const filePath of paths) {
-    const owners = findOwnerSsrPackages(discovery, filePath);
+    const owners = findNativeSsrPackages(discovery, filePath) ?? findOwnerSsrPackages(discovery, filePath);
     if (owners) {
       hasHelper = true;
       for (const port of owners) packages.add(port);

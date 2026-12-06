@@ -478,7 +478,7 @@ test('All React guide pages compose with canonical Flow and AutoGrid, not local 
     await expect(guide).toHaveAttribute('data-vf-flow-gap', '2xl');
     const sections = guide.locator(':scope > section[data-vf-flow][data-vf-flow-gap="md"]');
     await expect(sections, id + ' must preserve authored concept sections')
-      .toHaveCount(id === 'button' ? 11 : ['avatar', 'divider'].includes(id) ? 5 : 4);
+      .toHaveCount(id === 'button' ? 11 : 5);
     const toc = page.locator('nav.vf-docs-toc ol[data-vf-flow]');
     await expect(toc).toHaveCount(1);
     const jumpLinks = page.locator('aside.vf-docs-toc-region nav.vf-docs-toc-examples ol[data-vf-flow]');
@@ -719,6 +719,13 @@ test('React Button, Button Group and ToggleButton keep demonstrations on their r
   const density = page.frameLocator('iframe[title="React Density example"]');
   await density.getByRole('combobox', { name: 'Density' }).selectOption('compact');
   await expect(density.locator('[data-vf-density="compact"]')).toHaveCount(1);
+  for (const [size, height] of [['auto', 32], ['sm', 32], ['md', 40], ['lg', 48]]) {
+    const row = density.locator('[data-density-size="' + size + '"]');
+    for (const control of [row.getByRole('button', { name: 'Apply' }), row.getByRole('button', { name: 'Pin' }), row.getByRole('textbox'), row.getByRole('combobox')]) {
+      await expect(control).toHaveCSS('min-height', height + 'px');
+    }
+    await expect(row.getByRole('switch')).toHaveCSS('height', height + 'px');
+  }
 });
 
 test('React Button guide keeps all demos visible, source optional and navigation available without JavaScript', async ({
@@ -1356,7 +1363,9 @@ test('React Layout at 320px / 200% text is readable in RTL, dark theme and force
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
   // The real embedded example must honor the same OS palette, not merely the outer shell.
-  const primary = page.frameLocator('iframe[title="React Page layout example"]').getByRole('button', { name: 'Edit profile' });
+  const frame = page.locator('iframe[title="React Page layout example"]');
+  await frame.scrollIntoViewIfNeeded();
+  const primary = frame.contentFrame().getByRole('button', { name: 'Edit profile' });
   await expect(primary).toHaveCSS('transition-duration', '0s');
   const systemColors = await primary.evaluate((element) => {
     const reference = element.ownerDocument.createElement('span');
@@ -1518,7 +1527,7 @@ test('React Typography remains readable at 320px, 200 percent text, RTL and forc
 
 test('Button, Layout, Code and Kbd use one task-first guide hierarchy and separate API navigation', async ({ page }) => {
   const expected = [
-    'Get started', 'Examples', 'Usage guidelines',
+    'Playground', 'Get started', 'Examples', 'Usage guidelines',
     'Related components and API',
   ];
   for (const id of ['button', 'layout', 'code', 'kbd']) {
@@ -1561,9 +1570,9 @@ test('React Icon uses product-owned SVG examples and public source-backed API', 
   await expect(page.getByRole('navigation', { name: 'Documentation' })
     .getByRole('link', { name: 'Icon', exact: true })).toHaveAttribute('aria-current', 'page');
   expect(await guide.locator(':scope > section > h2').allTextContents()).toEqual([
-    'Get started', 'Examples', 'Usage guidelines', 'Related components and API',
+    'Playground', 'Get started', 'Examples', 'Usage guidelines', 'Related components and API',
   ]);
-  await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(4);
+  await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(5);
   await expect(guide.getByText('Accessibility standards')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Icon examples' }).getByRole('link')).toHaveCount(8);
   await expect(guide.locator('[data-vf-docs-react-icon-explorer]')).toHaveCount(0);
@@ -1571,6 +1580,7 @@ test('React Icon uses product-owned SVG examples and public source-backed API', 
     .getByRole('link', { name: 'VyrnForge Icons' })).toHaveAttribute('href', '../../icons/');
 
   const basic = guide.locator('[data-vf-docs-react-icon-example="icon/basic"]');
+  await basic.locator('iframe').scrollIntoViewIfNeeded();
   await expect(basic.locator('iframe').contentFrame().getByRole('img', { name: 'Bookmark' })).toBeVisible();
 
   const variants = guide.locator('[data-vf-docs-react-icon-example="icon/variants"] iframe');
@@ -1895,7 +1905,7 @@ test('Code and Kbd task-first guides preserve reflow, RTL, forced colors and bas
     await page.emulateMedia({ forcedColors: 'active' });
     const guide = page.locator('[data-vf-docs-react-typography="' + id + '"]');
     await expect(guide.getByRole('heading', { name: 'Accessibility', level: 2 })).toHaveCount(0);
-    await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(4);
+    await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(5);
     const width = await page.evaluate(() => ({
       scroll: document.documentElement.scrollWidth,
       viewport: document.documentElement.clientWidth,
@@ -1920,11 +1930,11 @@ test('React Text guide teaches every public type role with real TSX previews and
   expect(searchWidth, 'Desktop docs search must remain readable alongside framework and theme controls')
     .toBeGreaterThan(150);
   expect(await guide.locator(':scope > section > h2').allTextContents()).toEqual([
-    'Get started', 'Examples', 'Usage guidelines',
+    'Playground', 'Get started', 'Examples', 'Usage guidelines',
     'Related components and API',
   ]);
   const toc = page.getByRole('navigation', { name: 'On this page' });
-  await expect(toc.getByRole('link')).toHaveCount(4);
+  await expect(toc.getByRole('link')).toHaveCount(5);
   await expect(toc.getByRole('link', { name: 'Usage guidelines' }))
     .toHaveAttribute('href', '#react-typography-guidelines');
   await expect(guide.getByRole('heading', { name: 'When to use' })).toHaveCount(1);
@@ -2228,13 +2238,14 @@ test('React Image guide uses shared native CSS, source-backed examples and a dis
   await expect(page.getByRole('navigation', { name: 'Documentation' })
     .getByRole('link', { name: 'Image', exact: true })).toHaveAttribute('aria-current', 'page');
   expect(await guide.locator(':scope > section > h2').allTextContents()).toEqual([
-    'Get started', 'Examples', 'Usage guidelines', 'Related components and API',
+    'Playground', 'Get started', 'Examples', 'Usage guidelines', 'Related components and API',
   ]);
-  await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(4);
+  await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(5);
   await expect(page.getByRole('navigation', { name: 'Image examples' }).getByRole('link')).toHaveCount(4);
   await expect(guide.getByText('Accessibility standards')).toBeVisible();
 
   const basic = guide.locator('[data-vf-docs-react-image-example="image/basic"] iframe');
+  await basic.scrollIntoViewIfNeeded();
   await expect(basic.contentFrame().locator('img[data-vf-image]'))
     .toHaveAttribute('alt', 'Illustration of green hills beneath a yellow sun');
 

@@ -1,7 +1,8 @@
+import { measurementProfiles } from './measurement-profiles.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { discoverProductGraph } from '../product/discover-product-graph.mjs';
+import { discoverProductGraph, directComponentReferences } from '../product/discover-product-graph.mjs';
 import { deriveAccessibilityReferences } from './standard-references.mjs';
 
 const repoRoot = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
@@ -181,7 +182,92 @@ function accessibilityEvidence(root, component) {
   return { sourcePath, value: readJson(root, sourcePath) };
 }
 
-function normalizeOwner(root, component, framework) {
+// Optional, portable presentation annotations. These describe semantic parts and
+// token candidates, not a public slot API or the result of the browser cascade.
+function measurementMetadata(root, component) {
+  const sourcePath = component.facets.docs && path.join(component.facets.docs, 'measurements.json');
+  if (!exists(root, sourcePath)) return null;
+  const authored = readJson(root, sourcePath);
+  const fail = message => { throw new Error(component.id + ' measurement: ' + message); };
+  if (authored.profile !== undefined && !Object.hasOwn(measurementProfiles, authored.profile)) fail('unknown inspection profile');
+  if (authored.profile !== undefined && authored.styles !== undefined) fail('choose profile or explicit styles');
+  const model = { ...authored, styles: authored.styles ?? measurementProfiles[authored.profile] };
+  const hook = value => typeof value === 'string' && /^\[data-vf-[a-z0-9-]+\]$/.test(value);
+  if (model.stateSelector !== undefined && !hook(model.stateSelector)) fail('invalid state selector');
+  if (model.capture !== undefined && model.capture !== 'modal') fail('invalid capture mode');
+  if (model.content !== undefined && !['inline','none'].includes(model.content)) fail('invalid content inspection mode');
+  if (model.loadingPseudo !== undefined && model.loadingPseudo !== '::before') fail('unsupported loading pseudo-element');
+  const nonempty = value => typeof value === 'string' && value.trim().length > 0;
+  if (model.schemaVersion !== 1 || model.unit !== component.id ||
+      !/^\[data-vf-[a-z0-9-]+\]$/.test(model.rootSelector) ||
+      !Array.isArray(model.parts) || !model.parts.length ||
+      !Array.isArray(model.styles) || !model.styles.length) fail('invalid schema or owner');
+  const parts = new Set();
+  for (const part of model.parts) {
+    if (!nonempty(part.id) || parts.has(part.id) || !nonempty(part.label) || !nonempty(part.description)) fail('invalid part');
+    if (part.id === 'root' && part.target) fail('root is implicit');
+    if (!/^[a-z][a-z0-9-]*$/.test(part.id)) fail('invalid part identity');
+    if (part.target && (!hook(part.target.selector) ||
+        !['root','preview'].includes(part.target.scope ?? 'root') ||
+        (part.target.repeat !== undefined && typeof part.target.repeat !== 'boolean') ||
+        (part.target.surface !== undefined && part.target.surface !== 'top-layer'))) fail('invalid inspection target');
+    if(part.tokens !== undefined) {
+      if(!Array.isArray(part.tokens)||part.tokens.some(token=>typeof token!=='string'||!/^--vf-[a-z0-9-]+$/.test(token))||new Set(part.tokens).size!==part.tokens.length) fail('invalid part tokens');
+      const cssPath=path.join(component.facets.root,'web',component.unitId+'.css');
+      if(!exists(root,cssPath)) fail('missing part token source');
+      const css=readFileSync(path.join(root,cssPath),'utf8');
+      if(part.tokens.some(token=>!new RegExp('var\\(\\s*'+token+'(?=\\s*[,\\)])').test(css))) fail('part token not referenced by component stylesheet');
+    }
+    parts.add(part.id);
+  }
+  if (model.overview !== undefined) {
+    const ids=new Set();
+    if(!Array.isArray(model.overview)||!model.overview.length||model.overview.length>8) fail('invalid overview');
+    for(const note of model.overview) {
+      if(!note||!nonempty(note.id)||!nonempty(note.label)||note.label.length>32||ids.has(note.id)||
+         !parts.has(note.part)||!['box','content','padding','gap','focus','travel','indicator','pseudo-box','viewport','offset'].includes(note.kind)||
+         !['above','below'].includes(note.lane)||
+         (note.match!==undefined&&!['selected','checked'].includes(note.match))||
+         (note.relatedPart!==undefined&&!parts.has(note.relatedPart))||
+         (['travel','offset'].includes(note.kind)&&!note.relatedPart)||
+         (note.kind==='pseudo-box' ? !['::before','::after'].includes(note.pseudo) : note.pseudo!==undefined)) fail('invalid overview annotation');
+      if(note.part!=='root'&&!model.parts.find(part=>part.id===note.part)?.target) fail('overview requires inspectable part');
+      ids.add(note.id);
+    }
+    for(const lane of ['above','below']) if(model.overview.filter(note=>note.lane===lane).length>4) fail('overview lane too dense');
+  }
+  const properties = new Set();
+  for (const group of model.styles) {
+    if (!nonempty(group.group) || !Array.isArray(group.properties) || !group.properties.length) fail('invalid style group');
+    for (const entry of group.properties) {
+      if (!nonempty(entry.label) || !/^[a-z][a-z-]+$/.test(entry.property) ||
+          properties.has(entry.property) || !Array.isArray(entry.tokens) ||
+          entry.tokens.some(token => !/^--vf-[a-z0-9-]+$/.test(token))) fail('invalid style property or token');
+      properties.add(entry.property);
+    }
+  }
+  // A narrow source-backed rule reference for the schematic. Do not infer
+  // computed style or implement a general CSS parser here.
+  let focusRule = null;
+  if (model.focusRule) {
+    const { source, selector } = model.focusRule;
+    if (source !== 'web/' + component.unitId + '.css' ||
+        selector !== ':where(' + model.rootSelector.slice(0,-1) + ']:focus-visible)') fail('invalid focus rule reference');
+    const cssPath = path.join(component.facets.root, source);
+    if (!exists(root, cssPath)) fail('missing focus rule source');
+    const css = readFileSync(path.join(root, cssPath), 'utf8');
+    const marker = selector + ' {';
+    const first = css.indexOf(marker);
+    if (first < 0) fail('missing focus selector');
+    const body = css.slice(first + marker.length, css.indexOf('}', first + marker.length));
+    const declarations = Object.fromEntries([...body.matchAll(/\b(outline(?:-offset)?)\s*:\s*([^;]+);/g)].map(match => [match[1],match[2].trim()]));
+    if (!declarations.outline || !declarations['outline-offset']) fail('missing focus declarations');
+    focusRule = { sourcePath:cssPath, selector, declarations };
+  }
+  return { ...model, title: component.title ?? component.name ?? component.unitId, sourcePath, ...(focusRule ? {focusRule} : {}) };
+}
+
+function normalizeOwner(root, component, framework, graph) {
   const surface = component.surfaces[framework.surface];
   const apiAvailable = Boolean(surface?.publicEntrypoints.length);
   // Framework-authored examples may consume shared Web CSS directly even
@@ -232,6 +318,8 @@ function normalizeOwner(root, component, framework) {
     accessibilityPath: accessibility.sourcePath,
     accessibility: accessibility.value,
     standardReferences: deriveAccessibilityReferences(accessibility.value),
+    measurements: measurementMetadata(root, component),
+    componentRelations: component.kind === 'component' && apiAvailable ? directComponentReferences(root, graph, component, framework.surface) : [],
     showcaseAvailable: Boolean(shared.content && (guideOnly || examples.length)),
     apiAvailable,
     showcaseRoute: component.kind === 'pattern'
@@ -254,7 +342,7 @@ export function compileFrameworkDocumentation(frameworkId, root = repoRoot) {
   }
 
   const publicCatalog = [...graph.components, ...graph.patterns]
-    .map((owner) => normalizeOwner(root, owner, framework))
+    .map((owner) => normalizeOwner(root, owner, framework, graph))
     .filter(Boolean)
     .sort((left, right) => left.title.localeCompare(right.title));
 

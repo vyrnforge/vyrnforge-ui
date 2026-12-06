@@ -9,6 +9,7 @@ import { discoverProductGraph } from '../../tooling/product/discover-product-gra
 import { compileNativeDocumentation } from '../../tooling/docs/native-documentation.mjs';
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
 import { ReactReferencePage } from './react-reference.mjs';
+import { additionalGuidePlaygrounds } from './react-playground-adapters.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const outRoot = path.join(root, 'dist/docs');
@@ -280,6 +281,13 @@ if (badgeTypeStart < 0 || badgeTypeEnd < 0 ||
 }
 const publicBadgeTypes = badgePublicSource.slice(badgeTypeStart, badgeTypeEnd).trim();
 
+const additionalIds = Object.keys(additionalGuidePlaygrounds);
+const additionalUnits = await Promise.all(additionalIds.map(async id => {
+  const unit=reactModel.componentCatalog.find(entry=>entry.id===id);
+  const owner=productGraph.components.find(entry=>entry.unitId===id);
+  if(!unit?.apiAvailable||!unit.showcaseAvailable||!unit.frameworkContent||!unit.measurements||!unit.examples.length||!owner?.surfaces.react?.authoringPaths?.[0]||!webModel.packageManifest.exports?.['./styles/'+id+'.css'])throw new Error('Additional Studio requires real owner, guide, examples, profile and public CSS: '+id);
+  return {...unit,publicTypes:await readFile(path.join(root,owner.surfaces.react.authoringPaths[0],'index.ts'),'utf8')};
+}));
 const feedbackIds = ['status-indicator', 'alert', 'dialog', 'alert-dialog', 'drawer', 'toast', 'tooltip', 'skeleton', 'progress'];
 const fieldIds = ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'];
 const fieldUnits = await Promise.all(fieldIds.map(async id => {
@@ -288,7 +296,7 @@ const fieldUnits = await Promise.all(fieldIds.map(async id => {
       !unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) throw new Error('Missing React field owner: ' + id);
   return { ...unit, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
 }));
-const navigationIds = ['side-nav', 'pagination', 'app-shell', 'tabs', 'menu'];
+const navigationIds = ['side-nav', 'pagination', 'app-shell', 'tabs', 'menu', 'menubar', 'context-menu'];
 const navigationUnits = await Promise.all(navigationIds.map(async id => {
   const unit = reactModel.componentCatalog.find(entry => entry.id === id);
   if (!unit?.apiAvailable || !unit.showcaseAvailable || !unit.frameworkContent || !unit.examples.length ||
@@ -434,8 +442,8 @@ const shellStyles = documentationShellStyleSpecifiers.map((specifier) =>
   resolvePublicWebStyleAsset(webModel.packageManifest, specifier).assetPath);
 // Playground CSS belongs to React guide pages only. Bundle relative public CSS imports
 // so an iframe or Native Web inline theme clone never resolves them against a document URL.
-const playgroundViews = new Set(['guide', 'selection-checkbox', 'selection-radio', 'selection-switch', 'selection-slider', 'selection-rating', 'avatar', 'badge', 'chip', 'toggle', 'divider', 'list', 'loading', 'backdrop', ...fieldIds, ...feedbackIds, ...navigationIds]);
-const playgroundStyles = ['checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'tabs', 'menu', 'pagination', 'popover', ...fieldIds, ...feedbackIds];
+const playgroundViews = new Set([...additionalIds,'layout','typography','icon','image','toggle-group','guide', 'selection-checkbox', 'selection-radio', 'selection-switch', 'selection-slider', 'selection-rating', 'avatar', 'badge', 'chip', 'toggle', 'divider', 'list', 'loading', 'backdrop', ...fieldIds, ...feedbackIds, ...navigationIds]);
+const playgroundStyles = [...new Set([...additionalIds,'image','toggle-group','checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'tabs', 'menu', 'menubar', 'context-menu', 'pagination', 'popover', ...fieldIds, ...feedbackIds])];
 const playgroundStyleAsset = '/assets/react-playground.css';
 // The Color studio alone needs these public controls; other docs pages do not
 // pay for unrelated component styles or invent docs-specific component skins.
@@ -483,6 +491,16 @@ function linksFor(route) {
   const native = channel + '/native-web/';
   return {
     channel,
+    measurements: reactModel.publicCatalog.find(unit => unit.showcaseRoute === route)?.measurements ?? null,
+    componentRelations: reactModel.publicCatalog.find(unit => unit.showcaseRoute === route)?.componentRelations ?? null,
+    componentRelationLinks: Object.fromEntries(reactModel.publicCatalog.flatMap(unit => {
+      const target = unit.showcaseAvailable && renderedRoutes.has(unit.showcaseRoute) ? unit.showcaseRoute :
+        unit.apiAvailable && renderedRoutes.has(unit.apiRoute) ? unit.apiRoute : null;
+      if (target) return [[unit.kind+':'+unit.id, relative(dir, react+target, true)]];
+      const owner = productGraph.units.find(candidate => candidate.id === unit.kind+':'+unit.id);
+      const source = owner?.surfaces?.react?.authoringPaths?.[0] ?? owner?.facets?.root;
+      return source ? [[unit.kind+':'+unit.id, 'https://github.com/vyrnforge/vyrnforge-ui/tree/main/'+source]] : [];
+    })),
     home: relative(dir, react, true),
     tokens: relative(dir, react + 'foundations/tokens/', true),
     themes: relative(dir, react + 'foundations/themes/', true),
@@ -552,7 +570,8 @@ function linksFor(route) {
       api: relative(dir, react + list.apiRoute, true),
       exampleBase: relative(dir, react + 'examples/list/', true),
     },
-    ...Object.fromEntries([...fieldUnits, ...feedbackUnits, ...feedbackPatterns, ...navigationUnits].map(unit => [unit.id, {
+    additionalGuides: additionalUnits.map(unit=>({id:unit.id,title:unit.title,group:unit.group,guide:relative(dir,react+unit.showcaseRoute,true),api:relative(dir,react+unit.apiRoute,true)})),
+    ...Object.fromEntries([...additionalUnits, ...fieldUnits, ...feedbackUnits, ...feedbackPatterns, ...navigationUnits].map(unit => [unit.id, {
       guide: relative(dir, react + unit.showcaseRoute, true),
       api: unit.apiRoute ? relative(dir, react + unit.apiRoute, true) : null,
       exampleBase: relative(dir, react + 'examples/' + unit.id + '/', true),
@@ -599,9 +618,7 @@ function linksFor(route) {
     }])),
     // The standalone React gallery has no Native Web gallery view. Route to
     // the Native Web gateway instead of constructing a nonexistent page.
-    native: relative(dir, native + (route === toggleGroup.showcaseRoute && !nativeModel.showcasePages.some((page) => page.route === route) ? toggleGroup.apiRoute : ((route === 'icons/' ||
-      (route.startsWith('foundations/') &&
-      !nativeModel.foundationPages.some((page) => page.route === route))) ? '' : route)), true),
+    native: relative(dir, native + (nativeRoutes.has(route) ? route : nativeRoutes.has('api/' + route) ? 'api/' + route : ''), true),
   };
 }
 async function verifyStyles(dir, extra = [], { docsChrome = true } = {}) {
@@ -765,12 +782,12 @@ for (const example of listExamples) {
 }
 
 
-for (const example of [...badgeExamples, ...chipExamples, ...loading.examples, ...backdrop.examples, ...fieldUnits.flatMap(unit => unit.examples), ...feedbackUnits.flatMap(unit => unit.examples), ...feedbackPatterns.flatMap(unit => unit.examples), ...navigationUnits.flatMap(unit => unit.examples)]) {
+for (const example of [...additionalUnits.flatMap(unit=>unit.examples), ...badgeExamples, ...chipExamples, ...loading.examples, ...backdrop.examples, ...fieldUnits.flatMap(unit => unit.examples), ...feedbackUnits.flatMap(unit => unit.examples), ...feedbackPatterns.flatMap(unit => unit.examples), ...navigationUnits.flatMap(unit => unit.examples)]) {
   const [component, slug] = example.id.split('/');
   const asset = 'react-' + component + '-' + slug;
   await build({
-    ...(['input', 'textarea'].includes(component) ? { stdin: {
-      contents: "import { createRoot } from 'react-dom/client'; import { createElement } from 'react'; import { Example } from " +
+    ...(['input', 'textarea'].includes(component) || (additionalIds.includes(component)&&!example.source.includes('createRoot(')) ? { stdin: {
+      contents: (additionalIds.includes(component)?'import '+JSON.stringify('@vyrnforge/web/styles/'+component+'.css')+'; ':'')+"import { createRoot } from 'react-dom/client'; import { createElement } from 'react'; import " +(additionalIds.includes(component)&&/export\s+default\b/.test(example.source)?'Example':'{ Example }')+" from " +
         JSON.stringify('./' + path.relative(root, path.join(root, example.sourcePath))) + "; createRoot(document.querySelector('#root')).render(createElement(Example));",
       resolveDir: root, sourcefile: 'field-example.tsx', loader: 'tsx',
     } } : { entryPoints: [path.join(root, example.sourcePath)] }),
@@ -998,12 +1015,13 @@ const pageViews = [
     description: 'Rich semantic lists, native markers and composed actions' },
   { route: list.apiRoute, view: 'list-api', title: 'React List API',
     description: 'Source-backed React List and ListItem public props' },
+  ...additionalUnits.flatMap(unit=>[{route:unit.showcaseRoute,view:unit.id,title:'React '+unit.title,description:'Public component usage and live Studio'},{route:unit.apiRoute,view:unit.id+'-api',title:'React '+unit.title+' API',description:'Source-backed React public API'}]),
   ...fieldUnits.flatMap(unit => [
     { route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: 'Native-backed field usage and customization' },
     { route: unit.apiRoute, view: unit.id + '-api', title: 'React ' + unit.title + ' API', description: 'Source-backed React public API' },
   ]),
   ...navigationUnits.flatMap(unit => [
-    { route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: unit.id === 'tabs' ? 'Local panel selection and keyboard activation' : unit.id === 'menu' ? 'Command menus and nested actions' : 'Native destination navigation and customization' },
+    { route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: unit.id === 'tabs' ? 'Local panel selection and keyboard activation' : ['menu', 'menubar', 'context-menu'].includes(unit.id) ? 'Command menus and contextual actions' : 'Native destination navigation and customization' },
     { route: unit.apiRoute, view: unit.id + '-api', title: 'React ' + unit.title + ' API', description: 'Source-backed navigation API' },
   ]),
   ...feedbackPatterns.map(unit => ({ route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: 'Feedback composition using existing native-backed components' })),
@@ -1045,6 +1063,7 @@ for (const route of nativeRoutes) {
 }
 const pageData = {
   id: button.id,
+  componentRelations: button.componentRelations,
   title: button.title,
   publicEntrypoints: button.publicEntrypoints,
   sharedContent: button.sharedContent,
@@ -1132,7 +1151,7 @@ for (const page of pageViews) {
     image: page.view === 'image' || page.view === 'image-api' ? imageData : null,
     avatar: page.view === 'avatar' || page.view === 'avatar-api' ? avatarData : null,
     list: page.view === 'list' || page.view === 'list-api' ? listData : null,
-    feedback: [...fieldUnits, ...feedbackUnits, ...feedbackPatterns, ...navigationUnits].find(unit => [unit.id, unit.id + '-api'].includes(page.view)) ?? null,
+    feedback: [...additionalUnits, ...fieldUnits, ...feedbackUnits, ...feedbackPatterns, ...navigationUnits].find(unit => [unit.id, unit.id + '-api'].includes(page.view)) ?? null,
     backdrop: ['backdrop', 'backdrop-api'].includes(page.view) ? backdropData : null,
     loading: ['loading', 'loading-api'].includes(page.view) ? loadingData : null,
     chip: page.view === 'chip' || page.view === 'chip-api' ? chipData : null,
@@ -1168,10 +1187,22 @@ for (const page of pageViews) {
     '</body></html>';
   await writePage(page.route, pageHtml);
 }
+// Publish the same portable model that the React guide consumes. The pilot
+// is channel/package-version scoped; a repository-wide revisioned bundle is separate.
+const relationshipUnits = reactModel.publicCatalog.filter(unit=>unit.showcaseAvailable && pageViews.some(page=>page.route===unit.showcaseRoute));
+for (const unit of relationshipUnits) {
+  await writeFile(path.join(reactRoot, unit.showcaseRoute, 'relationships.json'), JSON.stringify({
+    schemaVersion: 1, channel, framework: 'react',
+    packageName: reactModel.packageName, packageVersion: reactModel.packageManifest.version,
+    unit: unit.kind+':'+unit.id,
+    componentRelations: unit.componentRelations,
+  }, null, 2) + '\n');
+}
 await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
   channel, framework: 'react', status: 'button-layout-typography-icon-image-divider-avatar-badge-list-chip-loading-backdrop-status-alert-feedback-pilot',
   source: 'Product Graph public React surface',
   routes: pageViews.map(({ route, view }) => ({ route, view })),
+  relationships: relationshipUnits.map(unit=>({id:unit.id,route:unit.showcaseRoute+'relationships.json'})),
   utilities: [
     { id: 'overlay', route: 'utilities/overlay/',
       source: 'documentation/utilities/overlay.md', publicComponents: overlayComponentIds },
@@ -1216,6 +1247,7 @@ await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
       id: example.id, sourcePath: example.sourcePath, title: example.title,
     })),
   },
+  additionalGuides: additionalUnits.map(unit=>({id:unit.id,guideRoute:unit.showcaseRoute,apiRoute:unit.apiRoute,publicEntrypoints:unit.publicEntrypoints,frameworkSourcePath:unit.frameworkSourcePath,sharedSourcePath:unit.sharedSourcePath,examples:unit.examples.map(({id,sourcePath})=>({id,sourcePath}))})),
   fields: fieldUnits.map(unit => ({
     id: unit.id, guideRoute: unit.showcaseRoute, apiRoute: unit.apiRoute,
     publicEntrypoints: unit.publicEntrypoints, frameworkSourcePath: unit.frameworkSourcePath,
@@ -1320,6 +1352,7 @@ await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
     sharedSourcePath: button.sharedSourcePath,
     frameworkSourcePath: button.frameworkSourcePath,
     executableExampleSource: basicExample.sourcePath,
+    relationshipsRoute: button.showcaseRoute + 'relationships.json',
     examples: buttonExamples.map((example) => ({ id: example.id, sourcePath: example.sourcePath })),
   },
 }, null, 2) + '\n');

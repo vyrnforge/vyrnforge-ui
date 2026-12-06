@@ -375,3 +375,29 @@ it('metadata-only additions preserve official references, review status, and unk
   expect(unknown.reviewStatus).toBe('review-required');
   expect(deriveAccessibilityReferences(null)).toBeNull();
 });
+
+it('projects direct framework component references without conflating authoring suggestions', () => {
+  const react=documentationModel('react');
+  const button=react.componentCatalog.find(entry=>entry.id==='button');
+  const combo=react.componentCatalog.find(entry=>entry.id==='combobox');
+  expect(button.componentRelations).toEqual([]);
+  expect(button).not.toHaveProperty('atlas');
+  expect(combo).not.toHaveProperty('atlas');
+  expect(combo.componentRelations.map(edge=>edge.target).sort()).toEqual(['component:chip','component:icon','component:tag-group','component:text-field','pattern:loading']);
+  expect(combo.componentRelations.every(edge=>edge.ports.includes('react'))).toBe(true);
+  expect(JSON.parse(JSON.stringify(combo.componentRelations))).toEqual(combo.componentRelations);
+});
+
+it('compiles portable live measurement models separately from direct component references',()=>{
+  const react=documentationModel('react'), native=documentationModel('native-web');
+  for(const id of ['button','input','switch','tabs','combobox','checkbox','avatar','radio','badge','chip','toggle-button','textarea','text-field','number-field','native-select','select','slider','rating','divider','list','skeleton','progress','backdrop','status-indicator','alert','toast','dialog','alert-dialog','drawer','tooltip','menu','context-menu','menubar','side-nav','pagination','app-shell','text','code','kbd','icon','image','layout','toggle-group','range-slider','segmented-control','listbox','multi-select','tag-group','split-button','toolbar',"color-picker","file-uploader","otp-field","password-field","search-field","carousel","accordion","disclosure","split-panel","popover","preview-card","file-input","link"]) {
+    const unit=react.componentCatalog.find(entry=>entry.id===id);
+    expect(unit.measurements).toEqual(native.componentCatalog.find(entry=>entry.id===id).measurements);
+    expect(unit.measurements.unit).toBe('component:'+id);
+    expect(unit.measurements).not.toHaveProperty('relationships');
+    expect(unit.measurements.styles.length).toBeGreaterThan(0);
+  }
+  const loading=react.patternCatalog.find(entry=>entry.id==='loading');
+  expect(loading.measurements.unit).toBe('pattern:loading');
+  expect(loading.measurements).toEqual(native.patternCatalog.find(entry=>entry.id==='loading').measurements);
+});

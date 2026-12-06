@@ -1,13 +1,23 @@
 export default {
   id: 'switch', exportName: 'Switch', angularName: 'VfSwitchDirective',
   markup: '<label for="control">Enabled</label><input id="control" name="enabled" type="checkbox" role="switch" data-vf-switch>',
-  angular: '<label for="control">Enabled</label><input id="control" name="enabled" vfSwitch>', props: { name: 'enabled' }, hydrate: true, webConnector: 'connectSwitch', reducedMotion: true,
+  angular: '<label for="control">Enabled</label><input id="control" name="enabled" vfSwitch>', props: { name: 'enabled' }, hydrate: true, webConnector: 'connectSwitch',
   semantics: { tag: 'INPUT', type: 'checkbox', role: 'switch' },
   async assertFocusPaint({ control, expectOutline }) {
     const track = control.locator('xpath=following-sibling::*[1][@data-vf-switch-track]');
     await expectOutline(await track.count() ? track : control);
   },
-  async assertBrowser({ page, control, expect }) {
+  async assertBrowser({ page, control, expect, expectReducedMotion }) {
+    const motionTrack = control.locator('xpath=following-sibling::*[1][@data-vf-switch-track]');
+    await expectReducedMotion(await motionTrack.count()
+      ? [
+          { target: motionTrack, label: 'enhanced switch track' },
+          { target: motionTrack.locator('[data-vf-switch-thumb]'), label: 'enhanced switch thumb' },
+        ]
+      : [
+          { target: control, label: 'bare switch track' },
+          { target: control, pseudo: '::before', label: 'bare switch thumb' },
+        ]);
     if ((process.env.VF_COMPONENT_PORT || 'web') === 'web') {
       // The injected native markup exercises shared Web CSS, not framework rendering.
       await page.locator('#form').evaluate((form) => {
@@ -22,6 +32,10 @@ export default {
       const enhanced = page.locator('#enhanced-switch');
       const track = enhanced.locator('xpath=following-sibling::*');
       const thumb = track.locator('[data-vf-switch-thumb]');
+      await expectReducedMotion([
+        { target: track, label: 'native enhanced switch track' },
+        { target: thumb, label: 'native enhanced switch thumb' },
+      ]);
       // Geometry follows shared density independently of the painted track.
       const targetBox = await enhanced.boundingBox();
       const trackBox = await track.boundingBox();
@@ -66,6 +80,23 @@ export default {
 
     }
 
+    // Frameworks with enhanced hosts preserve omitted size and inherit density.
+    // Bare native/Angular inputs deliberately retain their painted-track geometry.
+    const host = control.locator('xpath=parent::*[@data-vf-switch-presentation]');
+    await expect(control).not.toHaveAttribute('data-vf-size');
+    if (await host.count()) {
+      await expect(host).not.toHaveAttribute('data-vf-size');
+      for (const density of ['comfortable', 'compact']) {
+        await page.locator('html').evaluate((el, value) => { el.dataset.vfDensity = value; }, density);
+        await expect(host).toHaveCSS('min-height', density === 'compact' ? '32px' : '40px');
+        for (const [size, height] of [['sm', 32], ['md', 40], ['lg', 48]]) {
+          await host.evaluate((el, value) => { el.dataset.vfSize = value; }, size);
+          expect((await control.boundingBox()).height).toBeCloseTo(height, 0);
+        }
+        await host.evaluate(el => { delete el.dataset.vfSize; });
+      }
+      await page.locator('html').evaluate(el => { delete el.dataset.vfDensity; });
+    }
     const box = await control.boundingBox();
     // Test lock without relying on aria-disabled's automation restrictions.
     await control.evaluate(element => {

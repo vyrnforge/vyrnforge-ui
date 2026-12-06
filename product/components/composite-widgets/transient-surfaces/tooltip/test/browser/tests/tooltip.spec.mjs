@@ -2,12 +2,10 @@ import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
-test('tooltip relationship is accessible', async ({ page }) => {
-  await page.goto(`/components/tooltip/${port}.html`);
-  if (port !== 'web') {
-    await page.waitForFunction(() => document.body.dataset.tooltipReady === 'true');
-    await page.getByRole('button', { name: 'Info' }).focus();
-  }
+test('Web tooltip exposes its authored accessible description', async ({ page }) => {
+  test.skip(port !== 'web', 'Runtime accessibility is verified in the public interaction scenario.');
+  await page.goto('/components/tooltip/web.html');
+  await expect(page.getByRole('button', { name: 'Info' })).toHaveAccessibleDescription('More information');
   await expect(page.getByRole('tooltip')).toBeVisible();
   await expectNoAxeViolations(page);
 });
@@ -78,6 +76,8 @@ test('Public Tooltip persists across hover and focus until Escape', async ({ pag
   await page.locator('#outside').focus();
   await trigger.focus();
   await expect(tooltip).toBeVisible();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAccessibleDescription('Additional context More information');
   await expectNoAxeViolations(page);
 });
 

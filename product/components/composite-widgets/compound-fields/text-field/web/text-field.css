@@ -158,9 +158,6 @@
   :where([data-vf-text-field-status='success'] > [data-vf-text-field-control]) {
     --_vf-field-border-default: var(--vf-color-success-border);
   }
-  :where([data-vf-text-field]:has([data-vf-text-field-value]:focus)) {
-    --_vf-text-field-label-color: var(--vf-color-accent-background);
-  }
   :where([data-vf-text-field]:has([data-vf-text-field-value]:is(:user-invalid, [aria-invalid='true']))) {
     --_vf-text-field-label-color: var(--vf-color-danger-foreground);
   }

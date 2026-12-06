@@ -68,7 +68,7 @@ export function createSemanticImpact(paths, options = {}) {
     state.ssrOnlyPackages = ssrOnlyPackages;
     for (const port of ssrOnlyPackages) {
       state.packages.add(port);
-      addReason(state.reasons, 'package:' + port, 'direct owner-local SSR contract consumer; execute explicit package tests');
+      addReason(state.reasons, 'package:' + port, 'proven isolated SSR evidence consumer; execute explicit package and product conformance tests');
     }
     return finishImpact(paths, mode, discovery, state);
   }
@@ -418,9 +418,9 @@ function finishImpact(paths, mode, discovery, state) {
     ...(state.evidence.has('release') ? ['tooling/release/changesets.test.mjs'] : []),
     ...(paths.includes('.github/workflows/docs-pages.yml') ? ['tooling/ci/pages-promotion.test.mjs'] : []),
     ...(paths.includes('.github/workflows/actions-retention.yml')
-      ? ['tooling/ci/github-api.test.mjs', ...readdirSync('tooling/ci')
+      ? readdirSync('tooling/ci')
         .map((name) => `tooling/ci/${name}`)
-        .filter((file) => toolingTestPattern.test(file) && isRetentionTooling(file))]
+        .filter((file) => toolingTestPattern.test(file) && isRetentionTooling(file))
       : []),
   ])].sort();
 

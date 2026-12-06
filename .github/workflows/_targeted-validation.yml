@@ -44,6 +44,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       plan_artifact_id: ${{ steps.upload-plan.outputs.artifact-id }}
+      base_revision: ${{ steps.plan.outputs.base_revision }}
       tooling_test_files: ${{ steps.plan.outputs.tooling_test_files }}
       tooling_lint_required: ${{ steps.plan.outputs.tooling_lint_required }}
       standalone_docs_tooling_lint_required: ${{ steps.plan.outputs.standalone_docs_tooling_lint_required }}
@@ -77,12 +78,15 @@ jobs:
         env:
           BASE_SHA: ${{ inputs.base_sha }}
           HEAD_SHA: ${{ inputs.head_sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MODE: ${{ inputs.mode }}
           FORCE_BROAD: ${{ inputs.force_broad }}
         run: |
           mkdir -p test-results
           args=()
           if [ "$FORCE_BROAD" = true ]; then args+=(--force-broad); fi
-          node tooling/impact/plan.mjs --mode "${{ inputs.mode }}" --base "$BASE_SHA" --head "$HEAD_SHA" "${args[@]}" --output test-results/semantic-impact.json --github-output "$GITHUB_OUTPUT"
+          if [ "$MODE" = pr ]; then args+=(--pr-head "$PR_HEAD_SHA"); fi
+          node tooling/impact/plan.mjs --mode "$MODE" --base "$BASE_SHA" --head "$HEAD_SHA" "${args[@]}" --output test-results/semantic-impact.json --github-output "$GITHUB_OUTPUT"
       - name: Upload the semantic impact plan
         id: upload-plan
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -150,7 +154,7 @@ jobs:
       - name: Lint affected browser-spec-only product evidence
         if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only == 'true'
         env:
-          NX_BASE: ${{ inputs.base_sha }}
+          NX_BASE: ${{ needs.plan.outputs.base_revision }}
           NX_HEAD: ${{ inputs.head_sha }}
         run: pnpm exec nx affected -t lint --exclude=docs,repository-tooling --base="$NX_BASE" --head="$NX_HEAD"
       - name: Run explicit SSR consumer projects and product conformance
@@ -163,7 +167,7 @@ jobs:
       - name: Run Nx affected component and library validation, excluding Pages
         if: needs.plan.outputs.repository_wide != 'true' && needs.plan.outputs.component_lint_only != 'true' && needs.plan.outputs.ssr_only_packages == 'null'
         env:
-          NX_BASE: ${{ inputs.base_sha }}
+          NX_BASE: ${{ needs.plan.outputs.base_revision }}
           NX_HEAD: ${{ inputs.head_sha }}
         run: pnpm exec nx affected -t lint,typecheck,test,build --exclude=docs,repository-tooling --base="$NX_BASE" --head="$NX_HEAD"
 
@@ -203,6 +207,8 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/validation-dependencies
       - name: Verify current release intent (regression tests owned by tooling validation)
+        env:
+          CHANGESETS_BASE_REF: ${{ inputs.mode == 'pr' && needs.plan.outputs.base_revision || '' }}
         run: pnpm changeset:status
 
   pages:
