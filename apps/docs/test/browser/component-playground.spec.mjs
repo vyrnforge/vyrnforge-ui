@@ -1586,6 +1586,35 @@ test('Shared measurement leaders avoid crossings and retain accessible readouts 
       expect(leadersConflict(routes[i].segment,routes[j].segment,5.9),routes[i].id+' / '+routes[j].id).toBe(false);
     }
     for(const route of routes)await expect(inspector.locator('[data-vf-docs-measurement-overview-fact="'+route.id+'"] dd')).not.toBeEmpty();
+    // Check actual painted text/marker bounds and leader paths against the
+    // Preview heading, not its full-width containing block. Reflow may
+    // schedule a measurement frame after the viewport/theme change.
+    await expect(inspector.locator('.vf-docs-component-playground-preview > h3')).toBeVisible();
+    await expect.poll(async()=>{
+      const painted=await inspector.evaluate(region=>{
+        const heading=region.querySelector('.vf-docs-component-playground-preview > h3');
+        const range=document.createRange();
+        range.selectNodeContents(heading);
+        const bounds=rect=>({x:rect.left,y:rect.top,width:rect.width,height:rect.height});
+        return {
+          heading:[...range.getClientRects()].map(bounds),
+          callouts:[...region.querySelectorAll('[data-vf-docs-measurement-overview-callout]')].map(group=>{
+            const path=group.querySelector('path'),matrix=path.getScreenCTM();
+            const screen=p=>{const q=new DOMPoint(p.x,p.y).matrixTransform(matrix);return {x:q.x,y:q.y};};
+            return {id:group.getAttribute('data-vf-docs-measurement-overview-callout'),
+              segment:[screen(path.getPointAtLength(0)),screen(path.getPointAtLength(path.getTotalLength()))],
+              labels:[...group.querySelectorAll('text,.vf-docs-measurement-callout-marker rect')].map(node=>bounds(node.getBoundingClientRect()))};
+          })
+        };
+      });
+      const overlap=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
+      return painted.callouts.filter(callout=>painted.heading.some(r=>{
+        const a={x:r.x,y:r.y},b={x:r.x+r.width,y:r.y},c={x:r.x+r.width,y:r.y+r.height},d={x:r.x,y:r.y+r.height};
+        const inside=p=>p.x>=a.x&&p.x<=c.x&&p.y>=a.y&&p.y<=c.y;
+        return callout.labels.some(label=>overlap(label,r))||callout.segment.some(inside)||
+          [[a,b],[b,c],[c,d],[d,a]].some(edge=>leadersConflict(edge,callout.segment,.1));
+      })).map(callout=>callout.id);
+    }).toEqual([]);
     return routes;
   }
   for(const id of ids){
