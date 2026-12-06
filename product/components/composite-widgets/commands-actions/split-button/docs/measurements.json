@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:split-button",
+  "rootSelector": "[data-vf-split-button-root]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Root surface",
+      "description": "Actual rendered DOM border box."
+    },
+    {
+      "id": "action",
+      "label": "Primary action",
+      "description": "Actual rendered part when visible.",
+      "target": {
+        "selector": "[data-vf-split-button-action]"
+      }
+    },
+    {
+      "id": "trigger",
+      "label": "Menu trigger",
+      "description": "Actual rendered part when visible.",
+      "target": {
+        "selector": "[data-vf-split-button-trigger]"
+      }
+    },
+    {
+      "id": "popup",
+      "label": "Menu surface",
+      "description": "Actual rendered part when visible.",
+      "target": {
+        "selector": "[data-vf-menu-content]",
+        "scope": "preview",
+        "surface": "top-layer"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Root bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "action",
+      "label": "Primary action",
+      "part": "action",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "trigger",
+      "label": "Menu trigger",
+      "part": "trigger",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "popup",
+      "label": "Menu surface",
+      "part": "popup",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Root padding",
+      "part": "root",
+      "kind": "padding",
+      "lane": "below"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:progress",
+  "rootSelector": "[data-vf-progress]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Native progress",
+      "description": "Actual native progress element; browser paint is not a separate DOM box.",
+      "tokens": ["--vf-progress-color", "--vf-progress-track-color", "--vf-progress-size", "--vf-progress-radius"]
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Native progress bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Progress padding",
+      "part": "root",
+      "kind": "padding",
+      "lane": "below"
+    }
+  ]
+}

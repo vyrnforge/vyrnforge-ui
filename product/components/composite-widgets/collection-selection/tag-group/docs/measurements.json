@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:tag-group",
+  "rootSelector": "[data-vf-tag-group-root]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Root surface",
+      "description": "Actual rendered DOM border box."
+    },
+    {
+      "id": "item",
+      "label": "First tag",
+      "description": "Actual rendered part when visible.",
+      "target": {
+        "selector": "[data-vf-tag-group-item]"
+      }
+    },
+    {
+      "id": "remove",
+      "label": "Remove action",
+      "description": "Actual rendered part when visible.",
+      "target": {
+        "selector": "[data-vf-tag-group-remove]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Root bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "item",
+      "label": "First tag",
+      "part": "item",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "remove",
+      "label": "Remove action",
+      "part": "remove",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Root padding",
+      "part": "root",
+      "kind": "padding",
+      "lane": "below"
+    }
+  ]
+}

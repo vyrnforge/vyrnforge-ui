@@ -6,7 +6,7 @@ import path from 'node:path';
 import { test } from 'vitest';
 import { createSemanticImpact } from './plan.mjs';
 import { impactProductView } from '../product/product-graph-view.mjs';
-import { resolveBrowserSupportOwners, resolveOwnerSsrPackages, findOwnerSsrPackages, findNativeSsrPackages } from './test-support.mjs';
+import { resolveBrowserSupportOwners, findBrowserSupportOwners, resolveOwnerSsrPackages, findOwnerSsrPackages, findNativeSsrPackages } from './test-support.mjs';
 import { browserSpecPort, otherPortSpecGlobs } from '../testing/browser-spec-scope.mjs';
 
 // These cases classify a stable repository snapshot. Filesystem discovery is
@@ -122,7 +122,9 @@ test('known docs promotion workflow has narrow docs ownership', () => {
 });
 
 test('known repository retention workflow and tooling do not select unrelated product evidence', () => {
-  for (const file of ['.github/workflows/actions-retention.yml', 'tooling/ci/retention-cleanup.mjs']) {
+  for (const file of ['.github/workflows/actions-retention.yml', 'tooling/ci/retention-cleanup.mjs',
+    'tooling/ci/github-api.mjs', 'tooling/ci/github-api.test.mjs', 'tooling/ci/run-retention-batches.mjs',
+    'tooling/ci/run-retention-batches.test.mjs']) {
     const impact = planFor([file]);
     assert.equal(impact.repositoryWide, false);
     assert.equal(impact.selectors.docsRequired, false);
@@ -561,6 +563,60 @@ test('browser support discovery rejects missing and non-browser consumers', () =
 
 
 
+test('editor-only CSS evidence selects its actual browser consumers and retains broad fallback', () => {
+  const helper = 'product/_test-support/browser-css/editor-state-evidence.mjs';
+  const owners = ['input', 'textarea'];
+  const ports = ['angular', 'react', 'vue', 'web'];
+  for (const mode of ['pr', 'main', 'local']) {
+    const plan = planFor([helper], { mode });
+    assert.deepEqual(plan.components, owners);
+    assert.deepEqual([...plan.browserScopes].sort((a, b) => a.port.localeCompare(b.port)), ports.map((port) => ({ port, components: owners })));
+    assert.equal(plan.repositoryWide, false);
+    assert.equal(plan.selectors.componentLintOnly, true);
+    for (const key of ['docsRequired', 'docsDeployRequired', 'packageArtifactsRequired', 'releaseRequired']) {
+      assert.equal(plan.selectors[key], false, key);
+    }
+  }
+  for (const options of [{ mode: 'scheduled' }, { mode: 'release' }, { mode: 'main', forceBroad: true }]) {
+    assert.equal(planFor([helper], options).repositoryWide, true);
+  }
+});
+
+test('browser support discovery verifies real Git references and fails closed on unresolved imports', () => {
+  const repositoryRoot = mkdtempSync(path.join(tmpdir(), 'vf-browser-support-'));
+  const helper = 'product/_test-support/browser-css/editor-state-evidence.mjs';
+  const owner = 'product/components/interactive-controls/example/';
+  const component = { component: 'example', root: owner, ports: { web: { browser: true }, react: { browser: true } } };
+  const fake = { components: [component] };
+  const witness = owner + 'test/browser/tests/example.web.spec.mjs';
+  const relative = path.posix.relative(path.posix.dirname(witness), helper);
+  const write = (file, content) => {
+    mkdirSync(path.dirname(path.join(repositoryRoot, file)), { recursive: true });
+    writeFileSync(path.join(repositoryRoot, file), content);
+  };
+  const find = () => findBrowserSupportOwners(fake, helper, { repositoryRoot });
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: repositoryRoot });
+    write(helper, 'export const witness = 1;');
+    assert.equal(find(), null, 'no consumers');
+    write(witness, "import { witness } from '" + relative + "';\n");
+    assert.deepEqual(find(), [{ component, ports: ['web'] }]);
+    write('unexpected-consumer.sh', 'echo editor-state-evidence.mjs\n');
+    assert.equal(find(), null, 'untracked non-JS reference');
+    rmSync(path.join(repositoryRoot, 'unexpected-consumer.sh'));
+    write(witness, "// from '" + relative + "'\n");
+    assert.equal(find(), null, 'comment is not an import');
+    write(witness, "await import('" + relative + "');\n");
+    assert.equal(find(), null, 'dynamic reference is not a proven static import');
+    write(witness, "import { witness } from './editor-state-evidence.mjs';\n");
+    assert.equal(find(), null, 'wrong relative path');
+    rmSync(path.join(repositoryRoot, helper));
+    assert.equal(find(), null, 'missing helper');
+  } finally {
+    rmSync(repositoryRoot, { recursive: true, force: true });
+  }
+});
+
 test('shared Web CSS evidence helpers use only the ports of their real qualified spec owners', () => {
   for (const [file, owners] of [
     ['anchor-placement-evidence.mjs', ['popover', 'preview-card', 'tooltip']],
@@ -770,5 +826,17 @@ test('shared native SSR discovery fails closed on missing, unexpected and non-st
     assert.equal(find(), null);
   } finally {
     rmSync(repositoryRoot, { recursive: true, force: true });
+  }
+});
+
+
+test('unknown CI helpers and shared CI promotion infrastructure still fail closed to broad evidence', () => {
+  for (const file of ['tooling/ci/new-retention-helper.mjs', 'tooling/ci/new-retention-helper.test.mjs', 'tooling/ci/pages-promotion.mjs']) {
+    const impact = planFor([file]);
+    assert.equal(impact.repositoryWide, true, file);
+    assert.equal(impact.selectors.browserRequired, true, file);
+    assert.equal(impact.selectors.packageArtifactsRequired, true, file);
+    assert.equal(impact.selectors.docsRequired, true, file);
+    assert.equal(impact.toolingTestFiles, null, file);
   }
 });

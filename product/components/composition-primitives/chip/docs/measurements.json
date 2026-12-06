@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:chip",
+  "rootSelector": "[data-vf-chip]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Chip surface",
+      "description": "The actual outer Chip surface includes the primary and optional removal action.",
+      "tokens": [
+        "--vf-control-height-sm",
+        "--vf-control-height-md",
+        "--vf-color-surface-pressed",
+        "--vf-font-size-sm",
+        "--vf-space-2xs"
+      ]
+    },
+    {
+      "id": "primary",
+      "label": "Primary content",
+      "description": "Actual primary text, link, or button region.",
+      "target": {
+        "selector": "[data-vf-chip-primary]"
+      }
+    },
+    {
+      "id": "label",
+      "label": "Label container",
+      "description": "Real content bounds may grow or wrap.",
+      "target": {
+        "selector": "[data-vf-chip-label]"
+      }
+    },
+    {
+      "id": "remove",
+      "label": "Removal target",
+      "description": "The actual square native removal button, not the smaller painted mark.",
+      "target": {
+        "selector": "[data-vf-chip-remove]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Chip surface",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "primary",
+      "label": "Primary content",
+      "part": "primary",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "label",
+      "label": "Label container",
+      "part": "label",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Primary padding",
+      "part": "primary",
+      "kind": "padding",
+      "lane": "below"
+    },
+    {
+      "id": "remove",
+      "label": "Removal target",
+      "part": "remove",
+      "kind": "box",
+      "lane": "below"
+    },
+    {
+      "id": "focus",
+      "label": "Primary focus",
+      "part": "primary",
+      "kind": "focus",
+      "lane": "below"
+    }
+  ],
+  "stateSelector": "[data-vf-chip-primary]"
+}

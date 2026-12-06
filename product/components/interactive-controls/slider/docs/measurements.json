@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:slider",
+  "rootSelector": "[data-vf-slider]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Native range input",
+      "description": "Native range input owns the actual geometry; browser-painted track and thumb are not asserted as separate DOM rectangles.",
+      "tokens": ["--vf-slider-track-size", "--vf-slider-thumb-size", "--vf-slider-fill-color", "--vf-color-focus-ring"]
+    },
+    {
+      "id": "marks",
+      "label": "Marks container",
+      "description": "Optional actual presentation marks.",
+      "target": {
+        "selector": "[data-vf-slider-marks]",
+        "scope": "preview"
+      }
+    },
+    {
+      "id": "mark",
+      "label": "Mark",
+      "description": "Actual mark when configured.",
+      "target": {
+        "selector": "[data-vf-slider-mark]",
+        "scope": "preview",
+        "repeat": true
+      }
+    },
+    {
+      "id": "value",
+      "label": "Value tooltip",
+      "description": "Actual value tooltip when shown.",
+      "target": {
+        "selector": "[data-vf-slider-value]",
+        "scope": "preview",
+        "surface": "top-layer"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "target",
+      "label": "Native range target",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "marks",
+      "label": "Marks container",
+      "part": "marks",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "mark",
+      "label": "First mark",
+      "part": "mark",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "focus",
+      "label": "Focus boundary",
+      "part": "root",
+      "kind": "focus",
+      "lane": "below"
+    },
+    {
+      "id": "value",
+      "label": "Value tooltip",
+      "part": "value",
+      "kind": "box",
+      "lane": "below"
+    }
+  ]
+}

@@ -22,9 +22,11 @@ test('Adaptive workspace preserves destinations, draft, focus and reflow', async
   const footerTop = (await footer.boundingBox()).y;
   await expect.poll(() => body.evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true);
   await body.evaluate(node => { node.scrollTop = node.scrollHeight; });
+  await expect.poll(() => body.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
   expect((await header.boundingBox()).y).toBeCloseTo(headerTop, 0);
   expect((await footer.boundingBox()).y).toBeCloseTo(footerTop, 0);
   await body.evaluate(node => { node.scrollTop = 0; });
+  await expect.poll(() => body.evaluate(node => node.scrollTop)).toBe(0);
   await draft.fill('Keep this draft');
   await draft.focus();
   await page.setViewportSize({ width: 760, height: 800 });

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:split-panel",
+  "rootSelector": "[data-vf-split-panel-root]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Root surface",
+      "description": "Actual rendered DOM border box."
+    },
+    {
+      "id": "pane",
+      "label": "First pane",
+      "description": "Actual visible component part.",
+      "target": {
+        "selector": "[data-vf-split-panel-pane]"
+      }
+    },
+    {
+      "id": "handle",
+      "label": "Resize handle",
+      "description": "Actual visible component part.",
+      "target": {
+        "selector": "[data-vf-split-panel-handle]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "root-size",
+      "label": "Root bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "pane",
+      "label": "First pane",
+      "part": "pane",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "handle",
+      "label": "Resize handle",
+      "part": "handle",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Root padding",
+      "part": "root",
+      "kind": "padding",
+      "lane": "below"
+    }
+  ]
+}

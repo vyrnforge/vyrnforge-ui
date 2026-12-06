@@ -1,1 +1,13 @@
-{"id":"file-input/basic","title":"Native file input","description":"Browser-owned file selection without upload workflow behavior.","defaultFramework":"native-web","frameworks":{"native-web":{"label":"Native Web","language":"html","source":"native-web.html"}}}
+{
+  "id": "file-input/basic",
+  "title": "Native file input",
+  "description": "Choose local files with native browser behavior.",
+  "defaultFramework": "react",
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "tsx",
+      "source": "react.tsx"
+    }
+  }
+}

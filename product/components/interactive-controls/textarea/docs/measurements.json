@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:textarea",
+  "rootSelector": "[data-vf-textarea]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Native textarea",
+      "description": "Real editor size, wrapping and autosize; content area excludes border and padding.",
+      "tokens": [
+        "--vf-textarea-value-font",
+        "--vf-textarea-placeholder-font",
+        "--vf-textarea-min-rows",
+        "--vf-textarea-max-rows"
+      ]
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Editor surface",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "content",
+      "label": "Editor content area",
+      "part": "root",
+      "kind": "content",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Editor padding",
+      "part": "root",
+      "kind": "padding",
+      "lane": "below"
+    },
+    {
+      "id": "focus",
+      "label": "Focus boundary",
+      "part": "root",
+      "kind": "focus",
+      "lane": "below"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:toggle-group",
+  "rootSelector": "[data-vf-toggle-group-root]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Toggle group",
+      "description": "Measured bounds of the actual rendered public component."
+    },
+    {
+      "id": "item",
+      "label": "First toggle",
+      "description": "Actual rendered child bounds.",
+      "target": {
+        "selector": "[data-vf-toggle-group-item]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Toggle group",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "item",
+      "label": "First toggle",
+      "part": "item",
+      "kind": "box",
+      "lane": "below"
+    },
+    {
+      "id": "gap",
+      "label": "Layout gap",
+      "part": "root",
+      "kind": "gap",
+      "lane": "below"
+    }
+  ]
+}

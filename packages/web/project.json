@@ -10,7 +10,9 @@
   "namedInputs": {
     "default": [
       "productGraphInputs",
-      "{workspaceRoot}/product/components/**/web/**/*"
+      "{workspaceRoot}/product/components/**/web/**/*",
+      "{workspaceRoot}/product/patterns/**/web/**/*",
+      "{workspaceRoot}/tooling/tokens/**/*.mjs"
     ]
   },
   "targets": {

@@ -8,8 +8,10 @@ test('Bottom navigation destinations keep equal row geometry when current page c
   const nav = playground.getByRole('region', { name: 'SideNav preview' }).getByRole('navigation', { name: 'Workspace' });
   // Component Studio (#1627) exposes the same configuration through a preset.
   const preset = playground.getByRole('button', { name: 'Bottom navigation', exact: true });
-  if (await preset.count()) await preset.click();
-  else await playground.getByRole('radiogroup', { name: 'Layout', exact: true }).getByText('bottom', { exact: true }).click();
+  await preset.click();
+  const viewport = playground.locator('.vf-docs-studio-viewport');
+  const appearance = playground.getByRole('combobox', { name: 'Preview appearance' });
+  const direction = playground.getByRole('combobox', { name: 'Preview direction' });
   await expect(nav).toHaveAttribute('data-vf-layout', 'bottom');
   await expect(playground.getByRole('region', { name: 'Generated React usage' })).toContainText('layout="bottom"');
   const measure = () => nav.getByRole('link').evaluateAll(links => links.map(link => {
@@ -22,11 +24,13 @@ test('Bottom navigation destinations keep equal row geometry when current page c
   for (const width of [1440, 480, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const mode of ['light', 'dark']) {
-      const appearance = playground.getByRole('combobox', { name: 'Preview appearance' });
-      if (await appearance.count()) await appearance.selectOption(mode);
-      else await page.locator('#vf-react-theme').selectOption(mode);
+      await appearance.selectOption(mode);
+      await expect(viewport).toHaveAttribute('data-vf-theme', mode);
+      await expect(nav).toHaveCSS('color-scheme', mode);
       for (const dir of ['ltr', 'rtl']) {
-        await page.locator('html').evaluate((root, direction) => { root.dir = direction; }, dir);
+        await direction.selectOption(dir);
+        await expect(viewport).toHaveAttribute('dir', dir);
+        await expect(nav).toHaveCSS('direction', dir);
         await nav.getByRole('link', { name: 'Overview' }).click();
         const initial = await measure();
         expect(initial).toHaveLength(3);
@@ -57,10 +61,10 @@ test('Bottom navigation destinations keep equal row geometry when current page c
   }
   await nav.screenshot({ path: testInfo.outputPath('bottom-navigation-equal-geometry-mobile.png'), animations: 'disabled' });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.locator('html').evaluate(root => { root.dir = 'ltr'; });
-  const appearance = playground.getByRole('combobox', { name: 'Preview appearance' });
-  if (await appearance.count()) await appearance.selectOption('light');
-  else await page.locator('#vf-react-theme').selectOption('light');
+  await direction.selectOption('ltr');
+  await appearance.selectOption('light');
+  await expect(nav).toHaveCSS('direction', 'ltr');
+  await expect(nav).toHaveCSS('color-scheme', 'light');
   await nav.screenshot({ path: testInfo.outputPath('bottom-navigation-equal-geometry-desktop.png'), animations: 'disabled' });
 });
 

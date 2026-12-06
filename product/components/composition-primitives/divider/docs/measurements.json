@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:divider",
+  "rootSelector": "[data-vf-divider]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Divider",
+      "description": "Actual separator including any label.",
+      "tokens": ["--vf-color-border", "--vf-space-sm"]
+    },
+    {
+      "id": "label",
+      "label": "Visible label",
+      "description": "Actual optional label; native generated lines are not fabricated.",
+      "target": {
+        "selector": "[data-vf-divider-label]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Divider bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "label",
+      "label": "Label bounds",
+      "part": "label",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "gap",
+      "label": "Content gap",
+      "part": "root",
+      "kind": "gap",
+      "lane": "below"
+    }
+  ]
+}

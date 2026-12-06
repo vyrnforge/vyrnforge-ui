@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:carousel",
+  "rootSelector": "[data-vf-carousel-root]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Root surface",
+      "description": "Actual rendered DOM border box."
+    },
+    {
+      "id": "viewport",
+      "label": "Viewport",
+      "description": "Actual visible component part.",
+      "target": {
+        "selector": "[data-vf-carousel-viewport]"
+      }
+    },
+    {
+      "id": "slide",
+      "label": "Visible slide",
+      "description": "Actual visible component part.",
+      "target": {
+        "selector": "[data-vf-carousel-slide]"
+      }
+    },
+    {
+      "id": "next",
+      "label": "Next control",
+      "description": "Actual visible component part.",
+      "target": {
+        "selector": "[data-vf-carousel-next]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "root-size",
+      "label": "Root bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "viewport",
+      "label": "Viewport",
+      "part": "viewport",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "slide",
+      "label": "Visible slide",
+      "part": "slide",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "next",
+      "label": "Next control",
+      "part": "next",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Root padding",
+      "part": "root",
+      "kind": "padding",
+      "lane": "below"
+    }
+  ]
+}
