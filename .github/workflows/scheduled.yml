@@ -1,9 +1,9 @@
 name: Scheduled Assurance
 
 on:
-  # Revalidate broad assurance when its own orchestration changes on main.
+  # QA-only: exercise atomic semantic paint across the complete browser matrix.
   push:
-    branches: [main]
+    branches: [qa/1806-full-assurance]
     paths:
       - '.github/workflows/scheduled.yml'
       - '.github/workflows/_broad-validation.yml'
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: scheduled-assurance
+  group: qa-1806-full-assurance
   cancel-in-progress: true
 
 jobs:
