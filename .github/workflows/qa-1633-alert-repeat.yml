@@ -1,0 +1,28 @@
+name: QA 1633 Alert theme contrast repetitions
+on:
+  push:
+    branches: [qa/1633-alert-theme-repeat]
+    paths: ['.github/workflows/qa-1633-alert-repeat.yml']
+permissions:
+  contents: read
+jobs:
+  repeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        port: [web, react]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/validation-dependencies
+      - name: Build public runtime
+        env:
+          VF_COMPONENT_PORT: ${{ matrix.port }}
+        run: pnpm exec nx run-many -t build --projects="$(node --input-type=module -e 'import {browserBuildProjects} from "./tooling/testing/browser-build-projects.mjs"; console.log(browserBuildProjects([{port:process.env.VF_COMPONENT_PORT}]).join(","))')"
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Repeat settled-state Alert contrast without retries
+        env:
+          VF_COMPONENT_PORT: ${{ matrix.port }}
+          VF_COMPONENTS: alert
+        run: pnpm exec playwright test alert.spec.mjs --repeat-each=10 --retries=0
