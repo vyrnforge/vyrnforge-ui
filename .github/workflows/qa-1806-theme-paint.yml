@@ -1,0 +1,28 @@
+name: QA 1806 theme paint baseline
+on:
+  push:
+    branches: [qa/1806-theme-paint-baseline]
+    paths: ['.github/workflows/qa-1806-theme-paint.yml']
+permissions:
+  contents: read
+jobs:
+  contrast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        port: [web, react]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/validation-dependencies
+      - name: Build public runtime
+        env:
+          VF_BROWSER_SCOPES: '[{"port":"${{ matrix.port }}"}]'
+        run: pnpm exec nx run-many -t build --projects="$(node tooling/testing/browser-build-projects.mjs)"
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Exercise theme changes without retries
+        env:
+          VF_COMPONENT_PORT: ${{ matrix.port }}
+          VF_COMPONENTS: alert
+        run: pnpm exec playwright test alert.spec.mjs --grep "live root and nested theme" --retries=0
