@@ -13,7 +13,37 @@ async function waitForClient(page) {
 }
 
 async function flushScheduledRender(page) {
-  await page.clock.fastForward(20);
+  // Advance scheduled framework work without skipping intermediate callbacks.
+  await page.clock.runFor(20);
+}
+
+async function startTimedFixture(page) {
+  // Install before navigation and freeze time before any fixture timer can start.
+  const origin = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time: origin });
+  await page.clock.pauseAt(new Date(origin.getTime() + 1000));
+  await page.goto(fixture);
+  // Angular's hydration can require scheduled frame work. Keep this bounded and
+  // advance only virtual time, rather than relying on runner wall-clock speed.
+  for (let step = 0; step < 10; step++) {
+    if ((await page.locator('body').getAttribute('data-controlled-requests')) === '0') break;
+    await flushScheduledRender(page);
+  }
+  await waitForClient(page);
+}
+
+async function fixtureCommand(page, id) {
+  // These buttons change fixture-owned state; native activation has its own tests.
+  await page.locator(id).dispatchEvent('click');
+  await flushScheduledRender(page);
+}
+
+async function movePointerTo(page, locator) {
+  await expect(locator).toBeVisible();
+  const bounds = await locator.boundingBox();
+  expect(bounds).not.toBeNull();
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await expect.poll(() => locator.evaluate((element) => element.matches(':hover'))).toBe(true);
 }
 
 test('uses polite real output with authored English and localized naming', async ({ page }) => {
@@ -150,137 +180,115 @@ test('showing a dynamic status does not move focus', async ({ page }) => {
 
 test('timer starts only after committed open and rejected timeout fires once per cycle', async ({ page }) => {
   test.skip(port === 'web', 'Web fixture is static CSS/semantic evidence only.');
-  await page.clock.install();
-  await page.goto(fixture);
-  await waitForClient(page);
+  await startTimedFixture(page);
   await expect(page.locator('#timer-toast')).toBeHidden();
-  await page.locator('#timer-open').click();
-  await flushScheduledRender(page);
+  await fixtureCommand(page, '#timer-open');
   await expect(page.locator('#timer-toast')).toBeVisible();
-  await page.clock.fastForward(800);
+  await page.clock.runFor(800);
   expect(await requests(page, 'timerRequests')).toBe(0);
-  await page.clock.fastForward(250);
+  await page.clock.runFor(250);
   await expect.poll(() => requests(page, 'timerRequests')).toBe(1);
   await expect(page.locator('#timer-toast')).toBeVisible();
-  await page.clock.fastForward(5000);
+  await page.clock.runFor(5000);
   expect(await requests(page, 'timerRequests')).toBe(1);
-  await page.locator('#timer-force-close').click();
-  await flushScheduledRender(page);
+  await fixtureCommand(page, '#timer-force-close');
   await expect(page.locator('#timer-toast')).toBeHidden();
-  await page.locator('#timer-force-open').click();
-  await flushScheduledRender(page);
+  await fixtureCommand(page, '#timer-force-open');
   await expect(page.locator('#timer-toast')).toBeVisible();
-  await page.clock.fastForward(1050);
+  await page.clock.runFor(1050);
   await expect.poll(() => requests(page, 'timerRequests')).toBe(2);
 });
 
 test('duration changes restart the active cycle and persistent or invalid values cancel timing', async ({ page }) => {
   test.skip(port === 'web', 'Web fixture is static CSS/semantic evidence only.');
-  await page.clock.install();
-  await page.goto(fixture);
-  await waitForClient(page);
+  await startTimedFixture(page);
   const toast = page.locator('#timer-toast');
-  await page.locator('#timer-open').click();
-  await flushScheduledRender(page);
+  await fixtureCommand(page, '#timer-open');
   await expect(toast).toBeVisible();
-  await page.clock.fastForward(250);
-  await page.locator('#timer-duration-500').click();
-  await flushScheduledRender(page);
-  await page.clock.fastForward(350);
+  await page.clock.runFor(250);
+  await fixtureCommand(page, '#timer-duration-500');
+  await page.clock.runFor(350);
   expect(await requests(page, 'timerRequests')).toBe(0);
-  await page.clock.fastForward(200);
+  await page.clock.runFor(200);
   await expect.poll(() => requests(page, 'timerRequests')).toBe(1);
 
-  await page.locator('#timer-force-close').click();
-  await flushScheduledRender(page);
+  await fixtureCommand(page, '#timer-force-close');
   await expect(toast).toBeHidden();
-  await page.locator('#timer-force-open').click();
-  await flushScheduledRender(page);
+  await fixtureCommand(page, '#timer-force-open');
   await expect(toast).toBeVisible();
-  await page.locator('#timer-duration-zero').click();
-  await flushScheduledRender(page);
-  await page.clock.fastForward(5000);
+  await fixtureCommand(page, '#timer-duration-zero');
+  await page.clock.runFor(5000);
   expect(await requests(page, 'timerRequests')).toBe(1);
 
-  await page.locator('#timer-duration-negative').click();
-  await flushScheduledRender(page);
-  await page.clock.fastForward(5000);
+  await fixtureCommand(page, '#timer-duration-negative');
+  await page.clock.runFor(5000);
   expect(await requests(page, 'timerRequests')).toBe(1);
 
-  await page.locator('#timer-duration-nonfinite').click();
-  await flushScheduledRender(page);
-  await page.clock.fastForward(5000);
+  await fixtureCommand(page, '#timer-duration-nonfinite');
+  await page.clock.runFor(5000);
   expect(await requests(page, 'timerRequests')).toBe(1);
 });
 
 test('ordinary rerender and callback identity changes do not restart the timer deadline', async ({ page }) => {
   test.skip(port === 'web', 'Web fixture is static CSS/semantic evidence only.');
-  await page.clock.install();
-  await page.goto(fixture);
-  await waitForClient(page);
-  await page.locator('#timer-open').click();
-  await flushScheduledRender(page);
-  await page.clock.fastForward(250);
-  // The fixture intentionally renders many simultaneous toasts; bypass pointer actionability so geometry cannot consume fake-clock time.
-  await page.evaluate(() => document.querySelector('#timer-rerender').click());
-  await flushScheduledRender(page);
-  await page.clock.fastForward(500);
+  await startTimedFixture(page);
+  await fixtureCommand(page, '#timer-open');
+  await page.clock.runFor(250);
+  await fixtureCommand(page, '#timer-rerender');
+  await page.clock.runFor(500);
   expect(await requests(page, 'timerRequests')).toBe(0);
-  await page.clock.fastForward(300);
+  await page.clock.runFor(300);
   await expect.poll(() => requests(page, 'timerRequests')).toBe(1);
 });
 
 test('hover and focus pause independently; duration replacement stays paused and resumes fresh', async ({ page }) => {
   test.skip(port === 'web', 'Web fixture is static CSS/semantic evidence only.');
-  await page.clock.install();
-  await page.goto(fixture);
-  await waitForClient(page);
-  await page.locator('#timer-open').click();
-  await flushScheduledRender(page);
-  await page.clock.fastForward(250);
+  await startTimedFixture(page);
+  // Remove the unrelated expiring toast before testing pointer persistence. Its
+  // disappearance would otherwise reflow the fixed stack under a stationary pointer.
+  await fixtureCommand(page, '#teardown-toggle');
+  await expect(page.locator('#teardown-toast')).toBeHidden();
+  await fixtureCommand(page, '#timer-open');
+  await page.clock.runFor(250);
   const toast = page.locator('#timer-toast');
-  await toast.hover();
-  await page.clock.fastForward(1000);
+  await movePointerTo(page, toast);
+  await page.clock.runFor(1000);
   expect(await requests(page, 'timerRequests')).toBe(0);
   await page.locator('#timer-close').focus();
-  await page.locator('#timer-duration-500').dispatchEvent('click');
-  await flushScheduledRender(page);
-  await page.clock.fastForward(1000);
+  await expect(page.locator('#timer-close')).toBeFocused();
+  await fixtureCommand(page, '#timer-duration-500');
+  await page.clock.runFor(1000);
   expect(await requests(page, 'timerRequests')).toBe(0);
-  await page.locator('#outside-focus').hover();
-  await page.clock.fastForward(1000);
+  await movePointerTo(page, page.locator('#outside-focus'));
+  await expect.poll(() => toast.evaluate((element) => element.matches(':hover'))).toBe(false);
+  await page.clock.runFor(1000);
   expect(await requests(page, 'timerRequests')).toBe(0);
   await page.locator('#outside-focus').focus();
-  await page.clock.fastForward(350);
+  await expect(page.locator('#outside-focus')).toBeFocused();
+  await page.clock.runFor(350);
   expect(await requests(page, 'timerRequests')).toBe(0);
-  await page.clock.fastForward(200);
+  await page.clock.runFor(200);
   await expect.poll(() => requests(page, 'timerRequests')).toBe(1);
 });
 
 test('teardown clears an old timer and reconnect or remount gets one fresh cycle', async ({ page }) => {
   test.skip(port === 'web', 'Web fixture is static CSS/semantic evidence only.');
-  await page.clock.install();
-  await page.goto(fixture);
-  await waitForClient(page);
-  await page.locator('#teardown-toggle').click();
-  await flushScheduledRender(page);
+  await startTimedFixture(page);
+  await fixtureCommand(page, '#teardown-toggle');
   await expect(page.locator('#teardown-toast')).toBeHidden();
-  await page.clock.fastForward(1000);
+  await page.clock.runFor(1000);
   expect(await requests(page, 'teardownRequests')).toBe(0);
-  await page.locator('#teardown-toggle').click();
-  await flushScheduledRender(page);
+  await fixtureCommand(page, '#teardown-toggle');
   await expect(page.locator('#teardown-toast')).toBeVisible();
-  await page.clock.fastForward(350);
+  await page.clock.runFor(350);
   expect(await requests(page, 'teardownRequests')).toBe(0);
-  await page.clock.fastForward(200);
+  await page.clock.runFor(200);
   await expect.poll(() => requests(page, 'teardownRequests')).toBe(1);
 });
 
 test('reconnecting the same Elements toast clears stale interaction pauses', async ({ page }) => {
   test.skip(port !== 'elements', 'Same-node reconnect is owned by the Elements lifecycle.');
-  await page.clock.install();
-  await page.goto(fixture);
-  await waitForClient(page);
+  await startTimedFixture(page);
   await page.evaluate(() => {
     const toast = document.querySelector('#teardown-toast');
     toast.dispatchEvent(new Event('pointerenter'));
@@ -290,7 +298,7 @@ test('reconnecting the same Elements toast clears stale interaction pauses', asy
     host.append(toast);
     document.querySelector('#outside-focus').focus();
   });
-  await page.clock.fastForward(550);
+  await page.clock.runFor(550);
   await expect.poll(() => requests(page, 'teardownRequests')).toBe(1);
   await expect(page.locator('#teardown-toast')).toBeHidden();
 });
