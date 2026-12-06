@@ -1,7 +1,7 @@
 name: Scheduled Assurance
 
 on:
-  # QA-only: exercise formatted atomic semantic paint across the complete browser matrix.
+  # QA-only: validate atomic paint and retained geometric motion contracts.
   push:
     branches: [qa/1806-full-assurance]
     paths:

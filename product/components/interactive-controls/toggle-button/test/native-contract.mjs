@@ -20,6 +20,7 @@ export default {
     await expect(control).not.toHaveAttribute('data-vf-pressed');
     await control.click();
     await expect(control).toHaveAttribute('aria-pressed', 'true');
+    await expect(control).toHaveCSS('transition-duration', '0s');
     await expect(control).not.toHaveAttribute('data-vf-pressed');
   },
 };
