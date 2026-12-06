@@ -1602,7 +1602,7 @@ test('Shared measurement leaders avoid crossings and retain accessible readouts 
       expect(routes.length).toBeGreaterThanOrEqual(3);
       const focus=inspector.locator('[data-vf-docs-measurement-overview-fact="focus"] dd');
       if((await focus.textContent())==='On keyboard focus')await expect(inspector.locator('[data-vf-docs-measurement-overview-callout="focus"]')).toHaveCount(0);
-      const highlight=inspector.getByRole('button',{name:'Highlight Thumb',exact:true});
+      const highlight=inspector.getByRole('button',{name:'2 Thumb',exact:true});
       await highlight.focus();
       await expect(inspector.locator('[data-vf-docs-measurement-overview-shape="thumb"]')).toHaveAttribute('data-active','true');
       await highlight.press('Space');
