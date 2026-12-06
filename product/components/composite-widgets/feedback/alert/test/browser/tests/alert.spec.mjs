@@ -56,7 +56,7 @@ test('live root and nested theme changes commit paired action paint without inte
       const style = getComputedStyle(button);
       return [style.color, style.backgroundColor, style.borderTopColor];
     };
-    const settle = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const settle = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const results = [];
     for (const target of [root, scope]) {
       target.dataset.vfTheme = 'light';
@@ -67,7 +67,7 @@ test('live root and nested theme changes commit paired action paint without inte
         // Flush the real style change, then seek any resulting transitions.
         // No reduced-motion override, arbitrary sleep, or retry.
         read();
-        const transitions = button.getAnimations().filter(animation => 'transitionProperty' in animation);
+        const transitions = button.getAnimations().filter((animation) => 'transitionProperty' in animation);
         for (const transition of transitions) transition.pause();
         const frames = [];
         for (const fraction of [0, 0.25, 0.5, 0.75, 1]) {
@@ -84,9 +84,8 @@ test('live root and nested theme changes commit paired action paint without inte
     return results;
   });
   for (const sample of samples) {
-    const expected = sample.theme === 'dark'
-      ? ['rgb(250, 250, 250)', 'rgb(24, 24, 27)']
-      : ['rgb(24, 24, 27)', 'rgb(255, 255, 255)'];
+    const expected =
+      sample.theme === 'dark' ? ['rgb(250, 250, 250)', 'rgb(24, 24, 27)'] : ['rgb(24, 24, 27)', 'rgb(255, 255, 255)'];
     expect(sample.after.slice(0, 2), JSON.stringify(sample)).toEqual(expected);
     expect(sample.before.slice(0, 2)).not.toEqual(expected);
     for (const frame of sample.frames) expect(frame, JSON.stringify(sample)).toEqual(sample.after);
