@@ -1,0 +1,28 @@
+name: QA 1633 Toast clock repetitions
+on:
+  push:
+    branches: [qa/1633-toast-clock-repeat]
+    paths: ['.github/workflows/qa-1633-toast-repeat.yml']
+permissions:
+  contents: read
+jobs:
+  repeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        port: [react, angular, vue, elements]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/validation-dependencies
+      - name: Build public runtime
+        env:
+          VF_COMPONENT_PORT: ${{ matrix.port }}
+        run: pnpm exec nx run-many -t build --projects="@vyrnforge/core,@vyrnforge/web,@vyrnforge/icons,@vyrnforge/$VF_COMPONENT_PORT"
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Repeat Toast evidence without retries
+        env:
+          VF_COMPONENT_PORT: ${{ matrix.port }}
+          VF_COMPONENTS: toast
+        run: pnpm exec playwright test toast.spec.mjs --repeat-each=5 --retries=0
