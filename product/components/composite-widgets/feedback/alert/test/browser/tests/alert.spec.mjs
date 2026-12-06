@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT === 'react' ? 'react' : 'web';
 test('alert preserves visible meaning and shared semantic paint', async ({ page }) => {
+  // This scan owns settled theme contrast, not intermediate motion frames.
+  // Live theme-transition contrast is tracked independently as product evidence.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/components/alert/' + port + '.html');
   await expect(page.locator('#static [data-vf-alert-message]')).not.toHaveAttribute('role');
   await expect(page.getByRole('status')).toHaveText('Saved');
