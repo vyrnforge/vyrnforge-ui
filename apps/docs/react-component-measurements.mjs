@@ -99,7 +99,12 @@ function readSnapshot(target, model, stage, owner) {
   const pseudo = busy && model.loadingPseudo ? window.getComputedStyle(stateTarget,model.loadingPseudo) : null;
   const margin = Object.fromEntries(sides.map(side=>[side.toLowerCase(),px(computed['margin'+side])]));
   const topLayer = Boolean(target.closest(':popover-open, dialog:modal'));
-  const neighbors=[...(owner.closest('.vf-docs-component-playground-preview')?.querySelectorAll('label,[role="status"]')??[])].filter(node=>!node.contains(target)&&!target.contains(node)&&node.textContent.trim()&&node.getClientRects().length).map(node=>relativeBox(node.getBoundingClientRect(),origin));
+  const preview=owner.closest('.vf-docs-component-playground-preview');
+  const neighbors=[...(preview?.querySelectorAll('label,[role="status"]')??[])].filter(node=>!node.contains(target)&&!target.contains(node)&&node.textContent.trim()&&node.getClientRects().length).map(node=>relativeBox(node.getBoundingClientRect(),origin));
+  // Reserve the visible heading glyph bounds, not its full-width block. On
+  // compact canvases a marker may otherwise overlap the Preview heading.
+  const previewHeading=preview?.querySelector(':scope > h3');
+  if(previewHeading)neighbors.push(...labelBoxes(previewHeading,origin));
   return {
     width: round(rect.width/scale), height: round(rect.height/scale), scale, available, root, stage:{width:stage.clientWidth,height:stage.clientHeight},
     specimen: wrapperRect ? {width:round(wrapperRect.width/ownerScale),height:round(wrapperRect.height/ownerScale)} : null,
