@@ -84,6 +84,16 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
     await expect(form).toHaveCSS('border-top-width', '1px');
     await expect(form).toHaveAttribute('data-vf-density', 'comfortable');
     await expect(heading).toHaveCSS('font-weight', '600');
+    // Native labels inherit the application composition's shared font roles.
+    const labels = form.locator('label[for]');
+    await expect(labels).toHaveCount(2);
+    const family = await form.evaluate(node => getComputedStyle(node).fontFamily);
+    expect(family).toContain('system-ui');
+    for (const label of await labels.all()) {
+      await expect(label).toHaveCSS('font-family', family);
+      await expect(label).toHaveCSS('font-size', '16px');
+      await expect(label).toHaveCSS('line-height', '24px');
+    }
     await expect(appearance).toHaveCSS('border-radius', '6px');
     await expect(save).toHaveCSS('border-radius', '6px');
     expect(await form.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-control-motion-duration').trim())).toBe('120ms');
