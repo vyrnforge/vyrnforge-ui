@@ -140,7 +140,9 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
         const style = getComputedStyle(node);
         return { color: style.color, background: style.backgroundColor, border: style.borderTopColor };
       });
-      const settle = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const settle = () => new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      });
       scope.dataset.vfTheme = 'light';
       await settle();
       const output = [];
