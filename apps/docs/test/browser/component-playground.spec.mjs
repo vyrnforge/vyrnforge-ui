@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { leadersConflict } from '../../measurement-callout-routing.mjs';
 import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
 
 // SegmentedControl uses a visually hidden native radio. Click its real visible label,
@@ -1565,5 +1566,64 @@ test('Remaining field, disclosure, overlay and native-control guides use real pu
     await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
     await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
     await inspector.screenshot({path:testInfo.outputPath(id+'-remaining-guide-mobile.png'),animations:'disabled'});
+  }
+});
+
+
+test('Shared measurement leaders avoid crossings and retain accessible readouts across component families',async({page},testInfo)=>{
+  test.setTimeout(180_000);
+  const ids=['switch','checkbox','radio','tabs','combobox','select','multi-select','toolbar','split-button','tag-group','popover','app-shell'];
+  async function assertRouting(inspector){
+    const overlay=inspector.locator('.vf-docs-measurement-overview-overlay');
+    await expect(overlay).toHaveAttribute('data-vf-docs-measurement-routed',/^\d+$/);
+    const routes=await overlay.locator('[data-vf-docs-measurement-overview-callout]').evaluateAll(groups=>groups.map(group=>{
+      const path=group.querySelector('path');
+      const start=path.getPointAtLength(0);
+      const end=path.getPointAtLength(path.getTotalLength());
+      return {id:group.getAttribute('data-vf-docs-measurement-overview-callout'),segment:[{x:start.x,y:start.y},{x:end.x,y:end.y}],compact:group.getAttribute('data-compact')==='true'};
+    }));
+    for(let i=0;i<routes.length;i++)for(let j=i+1;j<routes.length;j++){
+      expect(leadersConflict(routes[i].segment,routes[j].segment,5.9),routes[i].id+' / '+routes[j].id).toBe(false);
+    }
+    for(const route of routes)await expect(inspector.locator('[data-vf-docs-measurement-overview-fact="'+route.id+'"] dd')).not.toBeEmpty();
+    return routes;
+  }
+  for(const id of ids){
+    await page.setViewportSize({width:1440,height:1000});
+    await page.goto('/next/react/components/'+id+'/');
+    const studio=page.locator('[data-vf-docs-component-playground]');
+    const inspector=studio.getByRole('region',{name:'Live measurements'});
+    await expect(inspector.locator('[data-vf-docs-measurement-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
+    // Retain measured values, including unrouted facts.
+    const facts=inspector.locator('[data-vf-docs-measurement-overview-fact]');
+    expect(await facts.count()).toBeGreaterThan(0);
+    const routes=await assertRouting(inspector);
+    if(id==='switch'){
+      expect(routes.length).toBeGreaterThanOrEqual(3);
+      const focus=inspector.locator('[data-vf-docs-measurement-overview-fact="focus"] dd');
+      if((await focus.textContent())==='On keyboard focus')await expect(inspector.locator('[data-vf-docs-measurement-overview-callout="focus"]')).toHaveCount(0);
+      const highlight=inspector.getByRole('button',{name:'Highlight Thumb',exact:true});
+      await highlight.focus();
+      await expect(inspector.locator('[data-vf-docs-measurement-overview-shape="thumb"]')).toHaveAttribute('data-active','true');
+      await highlight.press('Space');
+      await expect(highlight).toHaveAttribute('aria-pressed','true');
+      await highlight.evaluate(el=>el.blur());
+      await expect(inspector.locator('[data-vf-docs-measurement-overview-shape="thumb"]')).toHaveAttribute('data-active','true');
+      await highlight.press('Space');
+      await expect(highlight).toHaveAttribute('aria-pressed','false');
+      await highlight.evaluate(el=>el.blur());
+      await page.mouse.move(0,0);
+      await inspector.getByRole('button',{name:'Magnification 2×',exact:true}).click();
+      await assertRouting(inspector);
+      await inspector.getByRole('button',{name:'Magnification fit',exact:true}).click();
+    }
+    await inspector.locator('.vf-docs-measurement-frame').screenshot({path:testInfo.outputPath(id+'-clean-callouts-desktop.png'),animations:'disabled'});
+    await page.setViewportSize({width:375,height:900});
+    await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
+    await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await assertRouting(inspector);
+    await expect(facts.first().locator('dd')).not.toBeEmpty();
+    await inspector.locator('.vf-docs-measurement-frame').screenshot({path:testInfo.outputPath(id+'-clean-callouts-mobile-rtl-dark.png'),animations:'disabled'});
   }
 });
