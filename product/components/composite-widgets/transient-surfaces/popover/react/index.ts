@@ -16,10 +16,15 @@ import {
 } from 'react';
 import type { AnchorPlacement } from '@vyrnforge/web';
 
+type NativeClosePhase = 'idle' | 'pending' | 'reopen-requested';
+
 interface PopoverContextValue {
   contentId: string;
   open: boolean;
   setOpen(next: boolean): void;
+  nativeClose: RefObject<NativeClosePhase>;
+  reopenRevision: number;
+  requestReopen(): void;
   anchorRef: RefObject<HTMLElement | null>;
   contentRef: RefObject<HTMLDivElement | null>;
   placement: AnchorPlacement;
@@ -58,6 +63,8 @@ export function PopoverRoot({
   const current = controlled ? open : internal;
   const anchorRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const nativeClose = useRef<NativeClosePhase>('idle');
+  const [reopenRevision, setReopenRevision] = useState(0);
   const setOpen = useCallback(
     (next: boolean) => {
       if (next === current) return;
@@ -66,17 +73,29 @@ export function PopoverRoot({
     },
     [controlled, current, onOpenChange],
   );
+  const requestReopen = useCallback(() => {
+    // A native close occurred before its queued toggle notification. Preserve both intents,
+    // and reconcile only to the value the owner actually commits.
+    nativeClose.current = 'reopen-requested';
+    if (!controlled) setInternal(true);
+    onOpenChange?.(false);
+    onOpenChange?.(true);
+    setReopenRevision((revision) => revision + 1);
+  }, [controlled, onOpenChange]);
   const context = useMemo(
     () => ({
       contentId: contentId ?? `vf-popover-${generated}`,
       open: current,
       setOpen,
+      nativeClose,
+      reopenRevision,
+      requestReopen,
       anchorRef,
       contentRef,
       placement,
       role: contentRole,
     }),
-    [contentId, contentRole, current, generated, placement, setOpen],
+    [contentId, contentRole, current, generated, placement, reopenRevision, requestReopen, setOpen],
   );
   return createElement(Context.Provider, { value: context }, children);
 }
@@ -117,6 +136,15 @@ export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>
       onClick?.(event);
       if (event.defaultPrevented) return;
       event.preventDefault();
+      if (
+        context.open &&
+        context.nativeClose.current === 'pending' &&
+        context.contentRef.current &&
+        !context.contentRef.current.matches(':popover-open')
+      ) {
+        context.requestReopen();
+        return;
+      }
       context.setOpen(!context.open);
     },
   });
@@ -128,7 +156,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(fu
   forwardedRef,
 ) {
   const context = usePopover();
-  const { contentRef } = context;
+  const { contentRef, nativeClose, reopenRevision } = context;
   const [nativeRevision, setNativeRevision] = useState(0);
   const restoreFocus = useRef(false);
   const ref = useCallback(
@@ -152,7 +180,8 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(fu
     if (!surface || !trigger) return;
     if (context.open && !surface.matches(':popover-open')) surface.showPopover({ source: trigger });
     if (!context.open && surface.matches(':popover-open')) surface.hidePopover();
-  }, [contentRef, context.anchorRef, context.open, nativeRevision]);
+    if (nativeClose.current === 'reopen-requested') nativeClose.current = 'idle';
+  }, [contentRef, context.anchorRef, context.open, nativeClose, nativeRevision, reopenRevision]);
 
   return createElement('div', {
     ...props,
@@ -167,7 +196,9 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(fu
       onBeforeToggle?.(event);
       if (event.target !== event.currentTarget) return;
       const surface = event.currentTarget;
-      restoreFocus.current = surface.matches(':popover-open') && surface.contains(surface.ownerDocument.activeElement);
+      const closing = surface.matches(':popover-open');
+      if (closing && context.open) nativeClose.current = 'pending';
+      restoreFocus.current = closing && surface.contains(surface.ownerDocument.activeElement);
     },
     onToggle(event) {
       onToggle?.(event);
@@ -180,6 +211,10 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(fu
         if (!active || active === surface.ownerDocument.body || surface.contains(active))
           context.anchorRef.current?.focus();
       }
+      // The trigger already dispatched the pending close and subsequent reopen in order.
+      // The effect must reconcile the owner value, not this superseded native notification.
+      if (nativeClose.current === 'reopen-requested') return;
+      nativeClose.current = 'idle';
       if (actual === context.open) return;
       context.setOpen(actual);
       // Reconcile native dismissal with the committed controlled value on the next render.
