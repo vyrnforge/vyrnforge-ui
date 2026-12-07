@@ -50,7 +50,12 @@ export async function createReactStory() {
       null,
       h(
         PopoverRoot,
-        { contentId: 'c' },
+        {
+          contentId: 'c',
+          onOpenChange: (next) => {
+            document.body.dataset.popoverEvents = (document.body.dataset.popoverEvents ?? '') + (next ? '1' : '0');
+          },
+        },
         h(PopoverTrigger, { id: 't' }, 'Open'),
         h(
           PopoverContent,
@@ -59,7 +64,13 @@ export async function createReactStory() {
           h('button', { id: 'action' }, 'Inside action'),
           h(
             PopoverRoot,
-            { contentId: 'nested-content' },
+            {
+              contentId: 'nested-content',
+              onOpenChange: (next) => {
+                document.body.dataset.nestedPopoverEvents =
+                  (document.body.dataset.nestedPopoverEvents ?? '') + (next ? '1' : '0');
+              },
+            },
             h(PopoverTrigger, { id: 'nested-trigger' }, 'More'),
             h(
               PopoverContent,
@@ -76,7 +87,13 @@ export async function createReactStory() {
           open: controlled,
           onOpenChange: (next) => {
             document.body.dataset.popoverRequest = String(next);
-            if (next) setControlled(true);
+            document.body.dataset.controlledPopoverEvents =
+              (document.body.dataset.controlledPopoverEvents ?? '') + (next ? '1' : '0');
+            const policy = document.body.dataset.popoverPolicy;
+            if (policy === 'accept') setControlled(next);
+            else if (policy === 'close-only') {
+              if (!next) setControlled(false);
+            } else if (next) setControlled(true);
           },
         },
         h(PopoverTrigger, { id: 'controlled-trigger' }, 'Controlled'),

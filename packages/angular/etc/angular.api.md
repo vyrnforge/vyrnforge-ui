@@ -332,41 +332,22 @@ export class VfAlertDialogRootDirective {
     // (undocumented)
     readonly titleId: InputSignal<string | undefined>;
     // (undocumented)
-    static ɵdir: i0.ɵɵDirectiveDeclaration<VfAlertDialogRootDirective, "dialog[vfAlertDialogRoot]", never, {
-        "id": {
-            "alias": "id";
-            "required": true;
-            "isSignal": true;
-        };
-        "open": {
-            "alias": "open";
-            "required": false;
-            "isSignal": true;
-        };
-        "defaultOpen": {
-            "alias": "defaultOpen";
-            "required": false;
-            "isSignal": true;
-        };
-        "titleId": {
-            "alias": "titleId";
-            "required": false;
-            "isSignal": true;
-        };
-        "descriptionId": {
-            "alias": "descriptionId";
-            "required": false;
-            "isSignal": true;
-        };
-        "initialFocus": {
-            "alias": "initialFocus";
-            "required": false;
-            "isSignal": true;
-        };
-    }, {
-        "openChange": "openChange";
+    static ɵdir: i0.ɵɵDirectiveDeclaration<VfAlertDialogRootDirective, "dialog[vfAlertDialogRoot]", never, {}, {
         "dismissRequest": "dismissRequest";
-    }, never, never, true, never>;
+    }, never, never, true, [{
+        directive: typeof VfDialogRootDirective;
+        inputs: {
+            "id": "id";
+            "open": "open";
+            "defaultOpen": "defaultOpen";
+            "titleId": "titleId";
+            "descriptionId": "descriptionId";
+            "initialFocus": "initialFocus";
+        };
+        outputs: {
+            "openChange": "openChange";
+        };
+    }]>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<VfAlertDialogRootDirective, never>;
 }
@@ -1258,7 +1239,6 @@ export class VfDrawerDescriptionDirective {
 
 // @public (undocumented)
 export class VfDrawerRootDirective {
-    constructor();
     // (undocumented)
     readonly backdropDismiss: InputSignalWithTransform<boolean, unknown>;
     // (undocumented)
@@ -1297,50 +1277,27 @@ export class VfDrawerRootDirective {
     readonly titleId: InputSignal<string | undefined>;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<VfDrawerRootDirective, "dialog[vfDrawerRoot]", never, {
-        "id": {
-            "alias": "id";
-            "required": true;
-            "isSignal": true;
-        };
-        "open": {
-            "alias": "open";
-            "required": false;
-            "isSignal": true;
-        };
-        "defaultOpen": {
-            "alias": "defaultOpen";
-            "required": false;
-            "isSignal": true;
-        };
-        "backdropDismiss": {
-            "alias": "backdropDismiss";
-            "required": false;
-            "isSignal": true;
-        };
-        "titleId": {
-            "alias": "titleId";
-            "required": false;
-            "isSignal": true;
-        };
-        "descriptionId": {
-            "alias": "descriptionId";
-            "required": false;
-            "isSignal": true;
-        };
-        "initialFocus": {
-            "alias": "initialFocus";
-            "required": false;
-            "isSignal": true;
-        };
         "placement": {
             "alias": "placement";
             "required": false;
             "isSignal": true;
         };
-    }, {
-        "openChange": "openChange";
-        "dismissRequest": "dismissRequest";
-    }, never, never, true, never>;
+    }, {}, never, never, true, [{
+        directive: typeof VfDialogRootDirective;
+        inputs: {
+            "id": "id";
+            "open": "open";
+            "defaultOpen": "defaultOpen";
+            "backdropDismiss": "backdropDismiss";
+            "titleId": "titleId";
+            "descriptionId": "descriptionId";
+            "initialFocus": "initialFocus";
+        };
+        outputs: {
+            "openChange": "openChange";
+            "dismissRequest": "dismissRequest";
+        };
+    }]>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<VfDrawerRootDirective, never>;
 }
