@@ -34,11 +34,7 @@
     "sections": [
       {
         "label": "Selection",
-        "keys": [
-          "mode",
-          "selected",
-          "disabled"
-        ]
+        "keys": ["mode", "selected", "disabled"]
       }
     ],
     "presets": [

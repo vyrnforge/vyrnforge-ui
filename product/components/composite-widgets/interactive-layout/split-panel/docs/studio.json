@@ -15,9 +15,7 @@
     "sections": [
       {
         "label": "Layout",
-        "keys": [
-          "size"
-        ]
+        "keys": ["size"]
       }
     ],
     "presets": [

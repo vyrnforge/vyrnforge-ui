@@ -27,12 +27,7 @@
     "sections": [
       {
         "label": "Search",
-        "keys": [
-          "query",
-          "placeholder",
-          "disabled",
-          "clear"
-        ]
+        "keys": ["query", "placeholder", "disabled", "clear"]
       }
     ],
     "presets": [

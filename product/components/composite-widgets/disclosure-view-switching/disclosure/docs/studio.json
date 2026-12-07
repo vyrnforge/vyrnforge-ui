@@ -27,12 +27,7 @@
     "sections": [
       {
         "label": "Disclosure",
-        "keys": [
-          "label",
-          "message",
-          "open",
-          "disabled"
-        ]
+        "keys": ["label", "message", "open", "disabled"]
       }
     ],
     "presets": [

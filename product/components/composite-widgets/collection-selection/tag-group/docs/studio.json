@@ -18,10 +18,7 @@
     "sections": [
       {
         "label": "Content",
-        "keys": [
-          "tags",
-          "removable"
-        ]
+        "keys": ["tags", "removable"]
       }
     ],
     "presets": [

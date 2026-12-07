@@ -40,12 +40,7 @@
     "sections": [
       {
         "label": "Behavior",
-        "keys": [
-          "mode",
-          "selected",
-          "collapsible",
-          "disabled"
-        ]
+        "keys": ["mode", "selected", "collapsible", "disabled"]
       }
     ],
     "presets": [

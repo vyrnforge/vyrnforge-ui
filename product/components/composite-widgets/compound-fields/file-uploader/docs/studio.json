@@ -21,12 +21,7 @@
     "sections": [
       {
         "label": "Acquisition",
-        "keys": [
-          "multiple",
-          "accept",
-          "disabled",
-          "label"
-        ]
+        "keys": ["multiple", "accept", "disabled", "label"]
       }
     ],
     "presets": [

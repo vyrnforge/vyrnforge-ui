@@ -37,12 +37,7 @@
     "sections": [
       {
         "label": "Input",
-        "keys": [
-          "visible",
-          "disabled",
-          "readOnly",
-          "autocomplete"
-        ]
+        "keys": ["visible", "disabled", "readOnly", "autocomplete"]
       }
     ],
     "presets": [

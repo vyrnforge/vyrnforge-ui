@@ -30,17 +30,11 @@
     "sections": [
       {
         "label": "Selection",
-        "keys": [
-          "selected",
-          "label"
-        ]
+        "keys": ["selected", "label"]
       },
       {
         "label": "State",
-        "keys": [
-          "disabled",
-          "disableOption"
-        ]
+        "keys": ["disabled", "disableOption"]
       }
     ],
     "presets": [

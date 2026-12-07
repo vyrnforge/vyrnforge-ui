@@ -38,12 +38,7 @@
     "sections": [
       {
         "label": "Input",
-        "keys": [
-          "length",
-          "disabled",
-          "readOnly",
-          "required"
-        ]
+        "keys": ["length", "disabled", "readOnly", "required"]
       }
     ],
     "presets": [

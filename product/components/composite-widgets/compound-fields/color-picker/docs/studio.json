@@ -21,16 +21,11 @@
     "sections": [
       {
         "label": "Color",
-        "keys": [
-          "color",
-          "swatch"
-        ]
+        "keys": ["color", "swatch"]
       },
       {
         "label": "State",
-        "keys": [
-          "disabled"
-        ]
+        "keys": ["disabled"]
       }
     ],
     "presets": [

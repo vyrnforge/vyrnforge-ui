@@ -34,16 +34,11 @@
     "sections": [
       {
         "label": "Appearance",
-        "keys": [
-          "orientation",
-          "separator"
-        ]
+        "keys": ["orientation", "separator"]
       },
       {
         "label": "State",
-        "keys": [
-          "disabled"
-        ]
+        "keys": ["disabled"]
       }
     ],
     "presets": [

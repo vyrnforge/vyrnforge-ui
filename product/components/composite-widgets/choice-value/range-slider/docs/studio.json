@@ -47,17 +47,11 @@
     "sections": [
       {
         "label": "Range",
-        "keys": [
-          "start",
-          "end",
-          "step"
-        ]
+        "keys": ["start", "end", "step"]
       },
       {
         "label": "State",
-        "keys": [
-          "disabled"
-        ]
+        "keys": ["disabled"]
       }
     ],
     "presets": [

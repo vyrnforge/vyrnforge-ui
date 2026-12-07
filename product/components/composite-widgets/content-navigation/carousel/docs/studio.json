@@ -31,10 +31,7 @@
     "sections": [
       {
         "label": "Slides",
-        "keys": [
-          "count",
-          "index"
-        ]
+        "keys": ["count", "index"]
       }
     ],
     "presets": [

@@ -27,12 +27,7 @@
     "sections": [
       {
         "label": "Popover",
-        "keys": [
-          "label",
-          "message",
-          "placement",
-          "open"
-        ]
+        "keys": ["label", "message", "placement", "open"]
       }
     ],
     "presets": [

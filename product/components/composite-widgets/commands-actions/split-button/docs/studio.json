@@ -24,16 +24,11 @@
     "sections": [
       {
         "label": "Content",
-        "keys": [
-          "label"
-        ]
+        "keys": ["label"]
       },
       {
         "label": "State",
-        "keys": [
-          "disabled",
-          "disableMenu"
-        ]
+        "keys": ["disabled", "disableMenu"]
       }
     ],
     "presets": [
