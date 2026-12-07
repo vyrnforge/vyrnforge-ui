@@ -1,0 +1,80 @@
+name: QA Collection and Command Press Feedback
+on:
+  push:
+    branches: [qa/collection-command-press]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VF_COMPONENT_PORT: web
+      VF_COMPONENTS: listbox,select,combobox,multi-select,menu,context-menu,split-button
+      VF_BROWSER_SCOPES: '[{"port":"web"}]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - run: |
+          set -euo pipefail
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects"
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm exec playwright test --retries=0
+      - name: Emit original interaction captures
+        if: always()
+        run: |
+          set -euo pipefail
+          while IFS= read -r image; do
+            printf 'VF-IMAGE-BEGIN %s\n' "$image"
+            base64 -w 1000 "$image"
+            printf '\nVF-IMAGE-END %s\n' "$image"
+          done < <(find test-results -name '*pressed-*.png' -type f | grep chromium | sort)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: collection-command-press-positive
+          path: test-results/
+          retention-days: 14
+  negative:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VF_COMPONENT_PORT: web
+      VF_COMPONENTS: listbox,select,menu,context-menu
+      VF_BROWSER_SCOPES: '[{"port":"web"}]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/validation-dependencies
+      - name: Restore only original CSS while keeping the new tests
+        run: |
+          set -euo pipefail
+          for path in packages/web/src/styles/selection.css packages/web/src/styles/command-menu.css; do
+            git show 5ca1d9971e6a86c3923fdc92c093e4de6aee67c4:"$path" > "$path"
+          done
+      - run: |
+          set -euo pipefail
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects" --skip-nx-cache
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Reproduce ordinary and forced-colors press defects
+        run: |
+          set -euo pipefail
+          set +e
+          pnpm exec playwright test --project=chromium --grep 'Listbox preserves committed selection|Listbox selected press retains|Select native popup preserves selected paint|Menu enabled press differs|ContextMenu enabled press uses' --retries=0 2>&1 | tee negative.log
+          result=${PIPESTATUS[0]}
+          set -e
+          test "$result" -eq 1
+          grep -E '^[[:space:]]+7 failed' negative.log
+          grep -F 'Expected:' negative.log
+          grep -F 'Received:' negative.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: collection-command-press-negative
+          path: |
+            negative.log
+            test-results/
+          retention-days: 14
