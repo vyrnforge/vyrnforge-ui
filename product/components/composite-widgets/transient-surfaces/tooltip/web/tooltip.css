@@ -23,6 +23,7 @@
     max-inline-size: var(--_vf-tooltip-max-width);
     padding: var(--_vf-tooltip-padding-block) var(--_vf-tooltip-padding-inline);
     pointer-events: auto;
+    z-index: 1100;
   }
   :where([data-vf-tooltip-content][data-vf-size='sm']) {
     --_vf-tooltip-size-font: var(--vf-font-size-xs);
