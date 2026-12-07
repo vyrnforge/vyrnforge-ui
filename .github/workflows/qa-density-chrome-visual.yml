@@ -1,0 +1,64 @@
+name: QA Density and Chrome Actual Render
+on:
+  push:
+    branches: [qa/visual-density-chrome-captures]
+permissions:
+  contents: read
+jobs:
+  composition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VF_COMPONENT_PORT: react
+      VF_COMPONENTS: app-shell,search-field
+      VF_BROWSER_SCOPES: '[{"port":"react"}]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - run: |
+          set -euo pipefail
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects"
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test foundation-settings-matrix.react.spec.mjs search-field.spec.mjs --project=chromium --retries=0
+      - name: Emit original rendered screenshots
+        run: |
+          set -euo pipefail
+          for specimen in settings-light-comfortable-wide.png settings-dark-comfortable-wide.png search-boundary-react-light.png search-boundary-react-dark.png; do
+            image="$(find test-results -type f -name "$specimen" -print -quit)"
+            test -n "$image"
+            printf 'VISUAL-BEGIN %s\n' "$specimen"
+            base64 -w 1000 "$image"
+            printf '\nVISUAL-END %s\n' "$specimen"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: density-chrome-composition
+          path: test-results/
+          retention-days: 14
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - run: pnpm build:docs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test --config apps/docs/playwright.config.mjs --project=chromium react-docs.spec.mjs --grep "Studio contextual categories" --retries=0
+      - name: Emit original rendered screenshots
+        run: |
+          set -euo pipefail
+          for specimen in theme-studio-default-light.png theme-studio-default-dark.png; do
+            image="$(find test-results -type f -name "$specimen" -print -quit)"
+            test -n "$image"
+            printf 'VISUAL-BEGIN %s\n' "$specimen"
+            base64 -w 1000 "$image"
+            printf '\nVISUAL-END %s\n' "$specimen"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: density-chrome-studio
+          path: test-results/
+          retention-days: 14
