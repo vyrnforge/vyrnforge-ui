@@ -389,6 +389,8 @@ export function compileFrameworkDocumentation(frameworkId, root = repoRoot) {
     pageKind: 'api',
   }));
 
+  const componentFamilies = compileComponentFamilies(root, graph, publicCatalog);
+  const secondaryFamilyUnits = new Set(componentFamilies.flatMap(family => family.members.filter(member => member.unit !== family.canonical).map(member => member.unit)));
   return {
     framework: framework.id,
     frameworkLabel: framework.label,
@@ -397,9 +399,11 @@ export function compileFrameworkDocumentation(frameworkId, root = repoRoot) {
     packageName: packageEntry.name,
     packageManifest: packageEntry.manifest,
     publicCatalog,
-    componentFamilies: compileComponentFamilies(root, graph, publicCatalog),
+    componentFamilies,
     componentCatalog,
     patternCatalog,
+    componentDiscoveryCatalog: componentCatalog.filter(owner => !secondaryFamilyUnits.has(owner.kind + ':' + owner.id)),
+    patternDiscoveryCatalog: patternCatalog.filter(owner => !secondaryFamilyUnits.has(owner.kind + ':' + owner.id)),
     showcasePages,
     apiPages,
     componentShowcasePages: showcasePages.filter((page) => page.kind === 'component'),

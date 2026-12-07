@@ -491,6 +491,11 @@ function linksFor(route) {
   const native = channel + '/native-web/';
   return {
     channel,
+    familyDiscovery: reactModel.componentFamilies.flatMap(family => {
+      const members = family.members.filter(member => renderedRoutes.has(member.route)).map(member => ({ ...member, href: relative(dir, react + member.route, true) }));
+      const canonical = members.find(member => member.unit === family.canonical);
+      return canonical ? [{ canonical, children: members.filter(member => member.unit !== family.canonical) }] : [];
+    }),
     componentFamily: reactModel.componentFamilies.find(family => family.members.some(member => member.route === route))?.members
       .filter(member => renderedRoutes.has(member.route))
       .map(member => ({ ...member, href: relative(dir, react + member.route, true), current: member.route === route })) ?? [],

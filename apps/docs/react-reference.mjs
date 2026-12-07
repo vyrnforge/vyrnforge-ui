@@ -274,12 +274,23 @@ function navigation(view, links, topic) {
       })),
     ] },
   ];
+  const families = links.familyDiscovery ?? [];
+  const secondaryHrefs = new Set(families.flatMap(family => family.children.map(member => member.href)));
+  const visibleGroups = groups.map(group => ({
+    ...group,
+    items: group.label === 'API Reference' ? group.items : group.items.filter(entry => !secondaryHrefs.has(entry.href)),
+  })).filter(group => group.items.length);
   return h(SideNav, { 'aria-label': 'Documentation' },
-    ...groups.map((group) => h(SideNavGroup, { key: group.label },
+    ...visibleGroups.map((group) => h(SideNavGroup, { key: group.label },
       h(SideNavGroupLabel, null, group.label),
-      h(SideNavList, null, ...group.items.map((entry) =>
-        h(SideNavItem, { key: entry.id },
-          h(SideNavLink, { current: entry.id === selected, href: entry.href }, entry.title)))))));
+      h(SideNavList, null, ...group.items.map((entry) => {
+        const activeChild = group.label !== 'API Reference' ? families.find(family => family.canonical.href === entry.href)
+          ?.children.find(member => member.href === links.self) : null;
+        return h(SideNavItem, { key: entry.id },
+          h(SideNavLink, { current: entry.id === selected, href: entry.href }, entry.title),
+          activeChild ? h(SideNavList, null, h(SideNavItem, null,
+            h(SideNavLink, { current: true, href: activeChild.href }, activeChild.title + (activeChild.pageKind === 'api' ? ' (API only)' : '')))) : null);
+      })))));
 }
 function layoutExample(example, links) {
   const id = example.id.split('/')[1];

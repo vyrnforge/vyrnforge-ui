@@ -422,6 +422,13 @@ describe('Conceptual component families', () => {
       expect(model.componentApiPages.find(page => page.id === 'toggle-button').route)
         .toBe('api/components/toggle-button/');
       expect(model.patternCatalog.find(page => page.id === 'button-group').apiAvailable).toBe(false);
+      expect(model.componentDiscoveryCatalog.map(owner => owner.id)).toContain('button');
+      for (const id of ['toggle-button', 'toggle-group', 'split-button']) {
+        expect(model.componentDiscoveryCatalog.map(owner => owner.id)).not.toContain(id);
+        expect(model.componentCatalog.map(owner => owner.id)).toContain(id);
+      }
+      expect(model.patternDiscoveryCatalog.map(owner => owner.id)).not.toContain('button-group');
+      expect(model.patternCatalog.map(owner => owner.id)).toContain('button-group');
     }
   });
 });

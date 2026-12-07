@@ -203,14 +203,18 @@ function consumerComponentGroups(pages) {
 }
 
 function componentNavigationGroups() {
-  return consumerComponentGroups(model.componentCatalog).map((group) => ({
+  return consumerComponentGroups(model.componentDiscoveryCatalog).map((group) => ({
     label: group.label,
-    items: group.members.map((page) => ({
-      id: 'component:' + page.id,
-      title: page.title,
-      route: componentDestination(page),
-      currentRoutes: [page.showcaseRoute, page.apiRoute],
-    })),
+    items: group.members.map((page) => {
+      const family = model.componentFamilies.find(entry => entry.canonical === 'component:' + page.id);
+      return {
+        id: 'component:' + page.id,
+        title: page.title,
+        route: componentDestination(page),
+        currentRoutes: family ? [componentDestination(page)] : [page.showcaseRoute, page.apiRoute],
+        familyChildren: family?.members.filter(member => member.unit !== family.canonical) ?? [],
+      };
+    }),
   }));
 }
 
@@ -220,7 +224,7 @@ function patternNavigationGroup() {
     label: 'Patterns',
     items: [
       { id: 'patterns:index', title: 'Browse patterns', route: 'patterns/' },
-      ...model.patternCatalog.map((page) => ({
+      ...model.patternDiscoveryCatalog.map((page) => ({
         id: 'pattern:' + page.id,
         title: page.title,
         route: componentDestination(page),
@@ -266,7 +270,13 @@ function navigationGroups() {
 function documentationNavigation(currentPageDirectory, currentRoute = '') {
   const groups = navigationGroups().map((group) => `<div data-vf-side-nav-group>
       <p data-vf-side-nav-group-label>${escapeHtml(group.label)}</p>
-      <ul data-vf-side-nav-list>${group.items.map((item) => `<li data-vf-side-nav-item><a data-vf-side-nav-link href="${artifactHref(currentPageDirectory, routeTarget(item.route))}"${(item.currentRoutes ?? [item.route]).includes(currentRoute) ? ' aria-current="page"' : ''}>${escapeHtml(item.title)}</a></li>`).join('')}</ul>
+      <ul data-vf-side-nav-list>${group.items.map((item) => {
+        const activeChild = item.familyChildren?.find(member => member.route === currentRoute);
+        const child = activeChild ? '<ul data-vf-side-nav-list><li data-vf-side-nav-item><a data-vf-side-nav-link aria-current="page" href="' +
+          artifactHref(currentPageDirectory, routeTarget(activeChild.route)) + '">' + escapeHtml(activeChild.title) +
+          (activeChild.pageKind === 'api' ? ' (API only)' : '') + '</a></li></ul>' : '';
+        return `<li data-vf-side-nav-item><a data-vf-side-nav-link href="${artifactHref(currentPageDirectory, routeTarget(item.route))}"${(item.currentRoutes ?? [item.route]).includes(currentRoute) ? ' aria-current="page"' : ''}>${escapeHtml(item.title)}</a>${child}</li>`;
+      }).join('')}</ul>
     </div>`).join('\n');
 
   return `<nav data-vf-side-nav aria-label="Documentation">${groups}</nav>`;
@@ -472,21 +482,26 @@ function renderHome() {
 }
 
 function renderComponentGroupSections(pages, currentPageDirectory, { apiOnly = false } = {}) {
-  return '<div class="vf-docs-component-groups" data-vf-flow data-vf-flow-direction="block" data-vf-flow-gap="3xl">' + consumerComponentGroups(pages).map((group) => {
-    const cards = group.members.map((component) => ({
-      title: component.title,
-      route: apiOnly ? component.apiRoute : componentDestination(component),
-      meta: apiOnly
-        ? component.publicEntrypoints.join(', ')
-        : component.showcaseAvailable ? 'Guide + API' : 'API reference',
-    }));
+  const discovery = new Set(model.componentDiscoveryCatalog.map(owner => owner.id));
+  const visiblePages = apiOnly ? pages : pages.filter(owner => discovery.has(owner.id));
+  return '<div class="vf-docs-component-groups" data-vf-flow data-vf-flow-direction="block" data-vf-flow-gap="3xl">' + consumerComponentGroups(visiblePages).map((group) => {
+    const cards = group.members.map((component) => {
+      const family = model.componentFamilies.find(entry => entry.canonical === 'component:' + component.id);
+      return {
+        title: component.title,
+        route: apiOnly ? component.apiRoute : componentDestination(component),
+        meta: apiOnly
+          ? component.publicEntrypoints.join(', ')
+          : family ? 'Family · ' + family.members.length + ' related capabilities' : component.showcaseAvailable ? 'Guide + API' : 'API reference',
+      };
+    });
     return `<section class="vf-docs-component-group" data-vf-docs-component-group="${escapeHtml(group.id)}" aria-labelledby="component-group-${escapeHtml(group.id)}">
       <div class="vf-docs-component-group-header" data-vf-flow data-vf-flow-direction="inline" data-vf-flow-wrap="wrap" data-vf-flow-gap="lg" data-vf-flow-align="end" data-vf-flow-justify="space-between">
         <div>
           <h2 id="component-group-${escapeHtml(group.id)}">${escapeHtml(group.label)}</h2>
           <p>${escapeHtml(group.description)}</p>
         </div>
-        <span>${group.members.length} component${group.members.length === 1 ? '' : 's'}</span>
+        <span>${group.members.length} ${apiOnly ? 'API reference' : 'discovery destination'}${group.members.length === 1 ? '' : 's'}</span>
       </div>
       ${cardList(cards, currentPageDirectory)}
     </section>`;
@@ -506,7 +521,7 @@ function renderComponentsIndex() {
       <p data-vf-text data-vf-text-variant="body-lg" class="vf-docs-lede">Browse by what you are building: forms and inputs, actions, navigation, layout, content, feedback, overlays, collections, and supporting utilities.</p>
     </section>
     <section class="vf-docs-catalog" aria-labelledby="component-catalog-heading">
-      <div class="vf-docs-section-heading" data-vf-flow data-vf-flow-direction="inline" data-vf-flow-wrap="wrap" data-vf-flow-gap="lg" data-vf-flow-align="end" data-vf-flow-justify="space-between"><div><h2 id="component-catalog-heading">Browse by UI purpose</h2></div><p>${model.componentCatalog.length} public Native Web components</p></div>
+      <div class="vf-docs-section-heading" data-vf-flow data-vf-flow-direction="inline" data-vf-flow-wrap="wrap" data-vf-flow-gap="lg" data-vf-flow-align="end" data-vf-flow-justify="space-between"><div><h2 id="component-catalog-heading">Browse by UI purpose</h2></div><p>${model.componentCatalog.length} public Native Web components · ${model.componentDiscoveryCatalog.length} discovery destinations</p></div>
       ${renderComponentGroupSections(model.componentCatalog, currentPageDirectory)}
     </section>`,
   });

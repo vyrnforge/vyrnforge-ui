@@ -287,7 +287,7 @@ test('Native component catalog is Product Graph scoped and API reference is inde
 
   await gotoWithCleanDocsState(page, '/next/native-web/components/');
   await expect(page.getByRole('heading', { level: 1, name: 'Components' })).toBeVisible();
-  await expect(page.locator('.vf-docs-card-list > li')).toHaveCount(manifest.componentCatalog.length);
+  await expect(page.locator('.vf-docs-card-list > li')).toHaveCount(compileNativeDocumentation().componentDiscoveryCatalog.length);
   await expect(page.locator('[data-vf-docs-component-group="forms-inputs"]').getByRole('heading', { name: 'Forms & Inputs' })).toBeVisible();
   await expect(page.locator('[data-vf-docs-component-group="actions"]').getByRole('heading', { name: 'Actions' })).toBeVisible();
   await expect(page.locator('[data-vf-docs-component-group="content-media"]').getByRole('heading', { name: 'Content & Media' })).toBeVisible();
@@ -1754,4 +1754,19 @@ test('Native Button family distinguishes full guides from API-only destinations'
   await expect(page).toHaveURL(/\/api\/components\/toggle-group\/$/);
   await expect(page.getByRole('navigation', { name: 'Button family' })).toBeVisible();
   await expect(page.locator('[data-vf-docs-api-component="toggle-group"]')).toBeVisible();
+});
+
+test('Native family discovery consolidates sidebar and catalog while retaining focused routes', async ({ page }) => {
+  await page.goto('/next/native-web/components/');
+  const nav = page.getByRole('navigation', { name: 'Documentation', exact: true });
+  const actions = page.locator('[data-vf-docs-component-group="actions"]');
+  for (const id of ['toggle-button', 'toggle-group', 'split-button']) {
+    await expect(actions.locator('a[href$="/' + id + '/"], a[href="' + id + '/"]')).toHaveCount(0);
+    await expect(nav.locator('a[href$="/' + id + '/"], a[href="' + id + '/"]')).toHaveCount(0);
+  }
+  await expect(nav.locator('a[href$="/patterns/button-group/"]')).toHaveCount(0);
+  await expect(actions.getByText('Family · 5 related capabilities')).toBeVisible();
+  await page.goto('/next/native-web/api/components/toggle-group/');
+  await expect(nav.locator('a[aria-current="page"]')).toHaveText(/Toggle Group.*API only/);
+  await expect(nav.locator('a[href$="/components/button/"]')).toBeVisible();
 });
