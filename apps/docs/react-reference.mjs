@@ -1019,6 +1019,7 @@ const componentFamilyAdapters = Object.fromEntries(Object.entries({
   button: buttonPlayground, 'toggle-button': togglePlayground, 'toggle-group': toggleGroupPlayground,
   dialog: dialogPlayground, 'alert-dialog': alertDialogPlayground, drawer: drawerPlayground,
   backdrop: backdropPlayground, tooltip: tooltipPlayground,
+  input: inputPlayground, textarea: textareaPlayground, 'text-field': textFieldPlayground, 'number-field': numberFieldPlayground,
 }).map(([id, adapter]) => ['component:' + id, adapter]));
 
 // Feedback guides share the same preview/source renderer and native-first content.

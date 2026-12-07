@@ -457,3 +457,26 @@ describe('Modal and anchored-overlay families', () => {
     }
   });
 });
+
+describe('Input and field family', () => {
+  it('retains distinct native controls and compound field APIs with accurate framework routes', () => {
+    const ids = ['input', 'textarea', 'text-field', 'password-field', 'search-field', 'number-field', 'otp-field'];
+    for (const framework of ['native-web', 'react']) {
+      const model = documentationModel(framework);
+      const family = model.componentFamilies.find(entry => entry.id === 'input-field');
+      expect(family.canonical).toBe('component:input');
+      expect(family.members.map(member => member.unit)).toEqual(ids.map(id => 'component:' + id));
+      for (const member of family.members) {
+        const owner = model.componentCatalog.find(entry => 'component:' + entry.id === member.unit);
+        expect(member.route).toBe(owner.showcaseAvailable ? owner.showcaseRoute : owner.apiRoute);
+        expect(member.pageKind).toBe(owner.showcaseAvailable ? 'showcase' : 'api');
+        expect(model.componentApiPages.some(page => page.id === owner.id)).toBe(true);
+        if (framework === 'react') expect(member.pageKind).toBe('showcase');
+      }
+      expect(model.componentDiscoveryCatalog.filter(owner => ids.includes(owner.id)).map(owner => owner.id)).toEqual(['input']);
+      for (const id of ['combobox', 'select', 'native-select', 'file-input', 'color-picker']) {
+        expect(model.componentDiscoveryCatalog.some(owner => owner.id === id)).toBe(true);
+      }
+    }
+  });
+});

@@ -3401,3 +3401,37 @@ test('Dialog and anchored overlay families reuse the real specialized Studios', 
     await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath(family.root + '-family-specimen-mobile.png') });
   }
 });
+
+test('Input family reuses native and specialized field Studios without changing selection APIs', async ({ page }, testInfo) => {
+  const ids = ['input', 'textarea', 'text-field', 'password-field', 'search-field', 'number-field', 'otp-field'];
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/next/react/components/input/');
+  const studio = page.locator('[data-vf-docs-family-studio]');
+  const select = studio.getByLabel('Input and field capability', { exact: true });
+  await expect(select).toBeEnabled();
+  await expect(select).toHaveValue('component:input');
+  await expect(select.locator('option')).toHaveCount(ids.length);
+  for (const id of ids) {
+    await select.selectOption('component:' + id);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(1);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveAttribute('data-vf-docs-has-measurement', '');
+    await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
+    if (id !== 'input') await expect(studio.locator('a[href="../' + id + '/"]')).toBeVisible();
+  }
+  await select.selectOption('component:password-field');
+  await select.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('input-family-desktop.png') });
+  await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('input-family-password-specimen.png') });
+  await page.setViewportSize({ width: 320, height: 900 });
+  await select.selectOption('component:text-field');
+  await select.scrollIntoViewIfNeeded();
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/text-field');
+  const bounds = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+  expect(bounds.scroll).toBeLessThanOrEqual(bounds.client + 1);
+  await page.screenshot({ path: testInfo.outputPath('input-family-mobile.png') });
+  await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('input-family-text-field-specimen.png') });
+  await page.goto('/next/react/components/password-field/');
+  await expect(page.locator('[data-vf-docs-family-studio]')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Input and field family', exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Documentation', exact: true }).locator('a[aria-current="page"]')).toHaveText('Password Field');
+});

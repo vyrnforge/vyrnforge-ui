@@ -179,6 +179,41 @@
           "purpose": "Preview linked content on hover or focus without replacing navigation."
         }
       ]
+    },
+    {
+      "id": "input-field",
+      "label": "Input and field family",
+      "canonical": "component:input",
+      "members": [
+        {
+          "unit": "component:input",
+          "purpose": "Edit a single native value with the appropriate input type."
+        },
+        {
+          "unit": "component:textarea",
+          "purpose": "Edit multiline text using native textarea semantics."
+        },
+        {
+          "unit": "component:text-field",
+          "purpose": "Compose a labelled field with descriptions, validation feedback and adornments."
+        },
+        {
+          "unit": "component:password-field",
+          "purpose": "Edit a password with an explicit visibility control; preserve native autocomplete and form behavior."
+        },
+        {
+          "unit": "component:search-field",
+          "purpose": "Enter a search query with a clear affordance; consumers own search execution and results."
+        },
+        {
+          "unit": "component:number-field",
+          "purpose": "Adjust a numeric value using a native number input and optional step controls."
+        },
+        {
+          "unit": "component:otp-field",
+          "purpose": "Enter a one-time code as one native input with grouped visual presentation."
+        }
+      ]
     }
   ]
 }
