@@ -1,9 +1,9 @@
 name: Scheduled Assurance
 
 on:
-  # Revalidate broad assurance when its own orchestration changes on main.
+  # QA-only: density and chrome independent assurance.
   push:
-    branches: [main]
+    branches: [qa/visual-foundation-density-chrome]
     paths:
       - '.github/workflows/scheduled.yml'
       - '.github/workflows/_broad-validation.yml'
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: scheduled-assurance
+  group: qa-visual-foundation-density-chrome
   cancel-in-progress: true
 
 jobs:
