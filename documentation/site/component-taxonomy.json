@@ -109,5 +109,34 @@
         "carousel"
       ]
     }
+  ],
+  "families": [
+    {
+      "id": "button",
+      "label": "Button family",
+      "canonical": "component:button",
+      "members": [
+        {
+          "unit": "component:button",
+          "purpose": "Immediate actions, icon-only actions, loading and floating actions."
+        },
+        {
+          "unit": "component:toggle-button",
+          "purpose": "Independent commands with a persistent pressed state."
+        },
+        {
+          "unit": "pattern:button-group",
+          "purpose": "Visually group independent actions without a selection model."
+        },
+        {
+          "unit": "component:toggle-group",
+          "purpose": "Coordinate exclusive or multiple pressed commands."
+        },
+        {
+          "unit": "component:split-button",
+          "purpose": "Pair a primary action with a menu of alternatives."
+        }
+      ]
+    }
   ]
 }

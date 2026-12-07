@@ -3318,3 +3318,78 @@ test('Studio contextual categories show inherited values, relevant specimens and
   expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({ path: testInfo.outputPath('theme-studio-contextual-mobile.png'), fullPage: false });
 });
+
+test('Button family discovery uses real React guides and preserves distinct API references', async ({ page }) => {
+  const routes = ['components/button/', 'components/toggle-button/', 'patterns/button-group/', 'components/toggle-group/', 'components/split-button/'];
+  for (const route of routes) {
+    await page.goto('/next/react/' + route);
+    const family = page.getByRole('navigation', { name: 'Button family' });
+    await expect(family).toBeVisible();
+    await expect(family.getByRole('listitem')).toHaveCount(5);
+    await expect(family.getByRole('link')).toHaveCount(4);
+    await expect(family.getByText(/\(current\)/)).toHaveCount(1);
+    const hrefs = await family.getByRole('link').evaluateAll(links => links.map(link => link.href));
+    for (const target of routes.filter(target => target !== route)) {
+      expect(hrefs.some(href => new URL(href).pathname.endsWith('/next/react/' + target))).toBe(true);
+    }
+  }
+  await page.goto('/next/react/components/button/');
+  const toggleLink = page.getByRole('navigation', { name: 'Button family' }).locator('a[href="../toggle-button/"]');
+  await expect(toggleLink).toHaveAccessibleName(/^Explore Toggle ?Button$/i);
+  await toggleLink.focus();
+  await expect(toggleLink).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/components\/toggle-button\/$/);
+});
+
+test('Button family Studio switches actual component adapters and pattern examples', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/next/react/components/button/');
+  const studio = page.locator('[data-vf-docs-family-studio]');
+  const choice = studio.getByLabel('Button capability', { exact: true });
+  await expect(choice).toBeEnabled();
+  await expect(choice).toHaveValue('component:button');
+  await expect(choice.locator('option')).toHaveCount(5);
+  for (const id of ['toggle-button', 'toggle-group', 'split-button', 'button']) {
+    await choice.selectOption('component:' + id);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(1);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveAttribute('data-vf-docs-has-measurement', '');
+    await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
+  }
+  await choice.selectOption('component:split-button');
+  await choice.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('button-family-split-desktop.png') });
+  await expect(studio.locator('[data-vf-docs-component-measurements="component:split-button"]')).toBeVisible();
+  await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('button-family-split-measurement-desktop.png') });
+  await choice.selectOption('pattern:button-group');
+  await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(0);
+  await expect(studio.getByLabel('Pattern example')).toBeEnabled();
+  await studio.getByLabel('Pattern example').selectOption('button-group/vertical');
+  await expect(studio.locator('[data-vf-docs-family-pattern-example]')).toHaveAttribute('data-vf-docs-family-pattern-example', 'button-group/vertical');
+  await expect(studio.locator('iframe')).toHaveAttribute('src', /examples\/button-group\/vertical\//);
+  await studio.getByText('View checked-in React source', { exact: true }).click();
+  await expect(studio.locator('pre')).toContainText('@vyrnforge/react/button');
+  await page.setViewportSize({ width: 320, height: 900 });
+  await choice.selectOption('component:toggle-button');
+  await choice.scrollIntoViewIfNeeded();
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/toggle-button');
+  await page.screenshot({ path: testInfo.outputPath('button-family-toggle-mobile.png') });
+  await expect(studio.locator('[data-vf-docs-component-measurements="component:toggle-button"]')).toBeVisible();
+  await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('button-family-toggle-measurement-mobile.png') });
+});
+
+test('React primary family navigation retains deep links and distinct API links', async ({ page }) => {
+  await page.goto('/next/react/components/button/');
+  const nav = page.getByRole('navigation', { name: 'Documentation', exact: true });
+  await expect(nav.getByRole('link', { name: 'Button', exact: true })).toHaveAttribute('aria-current', 'page');
+  for (const id of ['toggle-button', 'toggle-group', 'split-button']) {
+    await expect(nav.locator('a[href="../' + id + '/"]')).toHaveCount(0);
+    await expect(nav.locator('a[href="../../api/components/' + id + '/"]')).toBeVisible();
+  }
+  await expect(nav.locator('a[href="../../patterns/button-group/"]')).toHaveCount(0);
+  await page.goto('/next/react/components/toggle-group/');
+  await expect(nav.locator('a[aria-current="page"]')).toHaveText('Toggle Group');
+  await expect(nav.getByRole('link', { name: 'Button', exact: true })).toHaveAttribute('href', '../button/');
+  await page.getByRole('searchbox', { name: 'Search React documentation' }).fill('toggle group');
+  await expect(page.locator('[data-vf-docs-react-results]').getByRole('link', { name: 'ToggleGroup', exact: true })).toBeVisible();
+});
