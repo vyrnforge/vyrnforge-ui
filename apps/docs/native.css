@@ -664,7 +664,10 @@
   .vf-docs-component-group-header > span {
     color: var(--vf-color-text-muted);
     font-size: var(--vf-font-size-sm);
-    white-space: nowrap;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .vf-docs-card-list {
