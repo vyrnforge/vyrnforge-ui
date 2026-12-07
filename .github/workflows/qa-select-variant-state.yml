@@ -1,0 +1,80 @@
+name: QA Select Variant State Shape
+on:
+  push:
+    branches: [qa/select-variant-state-shape]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VF_COMPONENT_PORT: react
+      VF_COMPONENTS: select
+      VF_BROWSER_SCOPES: '[{"port":"react"}]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - run: |
+          set -euo pipefail
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects"
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm exec playwright test select-state-presentation.react.spec.mjs --retries=0
+      - name: Emit original rendered matrix captures
+        if: always()
+        run: |
+          set -euo pipefail
+          while IFS= read -r image; do
+            printf 'VF-IMAGE-BEGIN %s\n' "$image"
+            base64 -w 1000 "$image"
+            printf '\nVF-IMAGE-END %s\n' "$image"
+          done < <(find test-results \( -name 'select-variant-shape-*.png' -o -name 'select-readonly-shape-forced.png' \) -type f | grep chromium | sort)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: select-variant-state-positive
+          path: test-results/
+          retention-days: 14
+  negative:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VF_COMPONENT_PORT: react
+      VF_COMPONENTS: select
+      VF_BROWSER_SCOPES: '[{"port":"react"}]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/validation-dependencies
+      - name: Restore prior validated Select CSS
+        run: |
+          set -euo pipefail
+          for path in product/components/composite-widgets/collection-selection/select/web/select.css; do
+            git show 97dd634d5fe8fa9dca4d3736f09a11453c8382bb:"$path" > "$path"
+          done
+      - run: |
+          set -euo pipefail
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects" --skip-nx-cache
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Reproduce variant boundary and readonly cue defects
+        run: |
+          set -euo pipefail
+          set +e
+          pnpm exec playwright test select-state-presentation.react.spec.mjs --project=chromium --grep 'retains filled and underlined boundary shape|retains a readonly shape cue' --retries=0 2>&1 | tee negative.log
+          result=${PIPESTATUS[0]}
+          set -e
+          test "$result" -eq 1
+          grep -E '^[[:space:]]+3 failed' negative.log
+          grep -F 'Expected:' negative.log
+          grep -F 'Received:' negative.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: select-variant-state-negative
+          path: |
+            negative.log
+            test-results/
+          retention-days: 14
