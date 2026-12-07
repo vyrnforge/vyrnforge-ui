@@ -1,0 +1,38 @@
+name: QA Standards-only Native Anchor Paint
+on:
+  push:
+    branches: [qa/1816-native-anchor-paint]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VF_COMPONENT_PORT: web
+      VF_COMPONENTS: popover
+      VF_BROWSER_SCOPES: '[{"port":"web","components":"popover","files":null}]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - run: |
+          set -euo pipefail
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects"
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm exec playwright test native-anchor-paint-diagnostic.web.spec.mjs --retries=0
+      - name: Emit original browser screenshots for inspection
+        if: always()
+        run: |
+          set -euo pipefail
+          while IFS= read -r image; do
+            printf 'VF-IMAGE-BEGIN %s\n' "$image"
+            base64 -w 1000 "$image"
+            printf '\nVF-IMAGE-END %s\n' "$image"
+          done < <(find test-results -name 'native-anchor-*.png' -type f | sort)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: qa-native-anchor-paint
+          path: test-results
+          retention-days: 14
