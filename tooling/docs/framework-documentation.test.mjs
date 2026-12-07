@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { transform } from 'esbuild';
 import { compileNativeDocumentation } from './native-documentation.mjs';
 import { deriveAccessibilityReferences } from './standard-references.mjs';
-import { compileFrameworkDocumentation, parseMarkdownDocument } from './framework-documentation.mjs';
+import { compileFrameworkDocumentation, projectGenericGuideRoutes, parseMarkdownDocument } from './framework-documentation.mjs';
 
 // The checked-in documentation sources are immutable during this suite.
 // Reuse each compiled framework model; parser fixtures and TSX transforms
@@ -557,5 +557,19 @@ describe('Portable Studio page projection', () => {
     expect(choice.family.members.find(member=>member.unit==='component:radio').configuration.fields.find(field=>field.key==='size')).toEqual(choice.current.configuration.fields.find(field=>field.key==='size'));
     expect(choice.family.members.find(member => member.unit === 'pattern:checkbox-group').exampleFrame).toEqual({ forms: true, size: 'tall' });
     expect(model.studioPages.find(page => page.current.unit === 'component:button').family.members.find(member => member.unit === 'pattern:button-group').exampleFrame).toEqual({ forms: false, size: 'regular' });
+  });
+});
+
+describe('Generic guide route projection', () => {
+  it('uses actual showcase/API routes and never fabricates a pattern API', () => {
+    const model = documentationModel('react');
+    const units = ['component:range-slider', 'component:dialog', 'pattern:checkbox-group'];
+    const projected = projectGenericGuideRoutes(model, units);
+    expect(projected.map(page => page.route).sort()).toEqual([...model.showcasePages, ...model.apiPages]
+      .filter(page => units.includes(page.kind + ':' + page.id)).map(page => page.route).sort());
+    expect(projected.filter(page => page.guideUnit === 'pattern:checkbox-group').map(page => page.view)).toEqual(['checkbox-group']);
+    expect(projected.find(page => page.view === 'dialog-api').route).toBe('api/components/dialog/');
+    expect(() => projectGenericGuideRoutes(model, ['component:unknown'])).toThrow('Unknown generic guide owner');
+    expect(() => projectGenericGuideRoutes(model, ['component:dialog','component:dialog'])).toThrow('Duplicate generic guide owner');
   });
 });

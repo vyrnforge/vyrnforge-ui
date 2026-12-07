@@ -428,6 +428,27 @@ function compileStudioPages(publicCatalog, families) {
   });
 }
 
+// Project existing normalized routes, never inventing a guide or API route.
+// The renderer may retain specialized body exceptions during migration.
+export function projectGenericGuideRoutes(model, units) {
+  const admitted = new Set(units);
+  if (admitted.size !== units.length) throw new Error('Duplicate generic guide owner');
+  const pages = [...model.showcasePages, ...model.apiPages];
+  const routes = [];
+  for (const unit of admitted) {
+    const matches = pages.filter(page => page.kind + ':' + page.id === unit);
+    if (!matches.length) throw new Error('Unknown generic guide owner: ' + unit);
+    for (const page of matches) {
+      const api = page.pageKind === 'api';
+      routes.push({ route: page.route, view: page.id + (api ? '-api' : ''),
+        guideUnit: unit, title: model.frameworkLabel + ' ' + page.title + (api ? ' API' : ''),
+        description: api ? 'Source-backed public API' : page.kind === 'pattern' ? 'Executable composition guidance' : 'Public component usage and live Studio' });
+    }
+  }
+  if (new Set(routes.map(page => page.route)).size !== routes.length) throw new Error('Duplicate generic guide route');
+  return routes;
+}
+
 export function compileFrameworkDocumentation(frameworkId, root = repoRoot) {
   const framework = documentationFrameworks[frameworkId];
   if (!framework) throw new Error(`Unknown documentation framework: ${frameworkId}`);
