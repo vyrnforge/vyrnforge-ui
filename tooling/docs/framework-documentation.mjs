@@ -375,10 +375,77 @@ function normalizeOwner(root, component, framework, graph) {
 }
 
 // Conceptual discovery is a projection over existing graph owners, not a runtime dependency.
-function compileComponentFamilies(root, graph, publicCatalog) {
-  const taxonomyPath = 'documentation/site/component-taxonomy.json';
-  if (!exists(root, taxonomyPath)) return [];
-  const definitions = readJson(root, taxonomyPath).families ?? [];
+const taxonomyPath = 'documentation/site/component-taxonomy.json';
+
+function readComponentCategories(componentTaxonomy) {
+  const groups = Array.isArray(componentTaxonomy.groups) ? componentTaxonomy.groups : [];
+  const seen = new Set();
+  for (const group of groups) {
+    if (!group?.id || !group?.label || !Array.isArray(group.components)) {
+      throw new Error('documentation/site/component-taxonomy.json contains an invalid group');
+    }
+    for (const componentId of group.components) {
+      if (seen.has(componentId)) throw new Error('Duplicate documentation taxonomy component: ' + componentId);
+      seen.add(componentId);
+    }
+  }
+  return groups;
+}
+
+export function consumerComponentGroups(componentCategories, pages) {
+  const classified = new Set();
+  const groups = componentCategories.map((category) => {
+    const members = pages
+      .filter((page) => category.components.includes(page.id))
+      .sort((left, right) => left.title.localeCompare(right.title));
+    for (const member of members) classified.add(member.id);
+    return { ...category, members };
+  }).filter((group) => group.members.length);
+
+  const unclassified = pages
+    .filter((page) => !classified.has(page.id))
+    .sort((left, right) => left.title.localeCompare(right.title));
+  if (unclassified.length) {
+    groups.push({
+      id: 'other',
+      label: 'Other',
+      description: 'Additional public components that have not yet been assigned to a consumer-facing documentation category.',
+      components: [],
+      members: unclassified,
+    });
+  }
+  return groups;
+}
+
+// Compile one inventory of actual documented destinations. The renderer can
+// restrict this to its proven routes, without inventing package availability.
+export function projectRenderedDocumentationCatalog(model, renderedRoutes) {
+  const rendered = new Set(renderedRoutes);
+  const guides = model.showcasePages.filter(page => rendered.has(page.route));
+  const guideUnits = new Set(guides.map(page => page.kind + ':' + page.id));
+  function topic(page) {
+    const unit = page.kind + ':' + page.id;
+    const api = page.pageKind === 'api';
+    return {
+      unit, id: page.id, title: page.title, kind: page.kind,
+      pageKind: page.pageKind, route: page.route,
+      apiOnly: api && !guideUnits.has(unit),
+      keywords: [page.id.replaceAll('-', ' '), page.group, ...page.publicEntrypoints,
+        ...page.examples.map(example => example.title), api ? 'public API props reference' : 'usage examples playground'].filter(Boolean).join(' '),
+    };
+  }
+  const groups = consumerComponentGroups(model.componentCategories, guides.filter(page => page.kind === 'component'))
+    .map(group => ({ id: group.id, label: group.label, items: group.members.map(topic) }));
+  const patterns = guides.filter(page => page.kind === 'pattern');
+  if (patterns.length) groups.push({ id: 'patterns', label: 'Patterns', items: patterns.map(topic) });
+  return {
+    groups,
+    api: model.apiPages.filter(page => rendered.has(page.route)).map(topic),
+  };
+}
+
+function compileComponentFamilies(taxonomy, graph, publicCatalog) {
+  const definitions = taxonomy.families ?? [];
   const known = new Set([...graph.components, ...graph.patterns].map(owner => owner.id));
   const available = new Map(publicCatalog.map(owner => [owner.kind + ':' + owner.id, owner]));
   const familyIds = new Set();
@@ -477,7 +544,9 @@ export function compileFrameworkDocumentation(frameworkId, root = repoRoot) {
     pageKind: 'api',
   }));
 
-  const componentFamilies = compileComponentFamilies(root, graph, publicCatalog);
+  const taxonomy = exists(root, taxonomyPath) ? readJson(root, taxonomyPath) : {};
+  const componentCategories = readComponentCategories(taxonomy);
+  const componentFamilies = compileComponentFamilies(taxonomy, graph, publicCatalog);
   const secondaryFamilyUnits = new Set(componentFamilies.flatMap(family => family.members.filter(member => member.unit !== family.canonical).map(member => member.unit)));
   return {
     framework: framework.id,
@@ -488,6 +557,7 @@ export function compileFrameworkDocumentation(frameworkId, root = repoRoot) {
     packageManifest: packageEntry.manifest,
     publicCatalog,
     componentFamilies,
+    componentCategories,
     studioPages: compileStudioPages(publicCatalog, componentFamilies),
     componentCatalog,
     patternCatalog,

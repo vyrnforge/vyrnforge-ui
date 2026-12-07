@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { compileFrameworkDocumentation, parseMarkdownDocument, projectGenericGuideRoutes } from '../../tooling/docs/framework-documentation.mjs';
+import { compileFrameworkDocumentation, parseMarkdownDocument, projectGenericGuideRoutes, projectRenderedDocumentationCatalog } from '../../tooling/docs/framework-documentation.mjs';
 import { discoverProductGraph } from '../../tooling/product/discover-product-graph.mjs';
 import { compileNativeDocumentation } from '../../tooling/docs/native-documentation.mjs';
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
@@ -507,8 +507,13 @@ function linksFor(route) {
         model.unit === 'component:pagination' ? navigation?.paginationSource : undefined,
       examples: model.examples.map(example => ({ ...example, href: relative(dir, react + 'examples/' + example.id + '/', true) })) };
   };
+  const topicLink = topic => ({ ...topic, href: relative(dir, react + topic.route, true) });
   return {
     channel,
+    catalog: {
+      groups: renderedCatalog.groups.map(group => ({ ...group, items: group.items.map(topicLink) })),
+      api: renderedCatalog.api.map(topicLink),
+    },
     familyDiscovery: reactModel.componentFamilies.flatMap(family => {
       const members = family.members.filter(member => renderedRoutes.has(member.route)).map(member => ({ ...member, href: relative(dir, react + member.route, true) }));
       const canonical = members.find(member => member.unit === family.canonical);
@@ -1083,6 +1088,7 @@ for (const unit of apiOnlyUnits) {
     title: 'React ' + unit.title + ' API', description: 'Source-backed public React API; interactive guide not yet rendered' });
   renderedRoutes.add(unit.apiRoute);
 }
+const renderedCatalog = projectRenderedDocumentationCatalog(reactModel, renderedRoutes);
 // All Native destinations have a React-context response, even when a React guide
 // has not been implemented. Never disguise an unavailable view as another port.
 const nativeRoutes = new Set([

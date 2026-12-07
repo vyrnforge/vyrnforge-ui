@@ -143,8 +143,76 @@ function useNavigation() {
   }, [mobile, expanded]);
   return { mobile, expanded, setExpanded, navRef, menuRef, mainRef, visible: !mobile || expanded };
 }
-function navigation(view, links, topic) {
-  const selected = topic ? view + ':' + topic : view;
+// Optional presentation aliases and search vocabulary are not a route inventory.
+// All discoverable product topics come from the compiler's rendered catalog.
+const topicAliases = {
+  "component:toggle-button": "ToggleButton",
+  "component:toggle-group": "ToggleGroup",
+  "component:text-field": "TextField",
+  "component:number-field": "NumberField",
+  "component:native-select": "NativeSelect",
+  "component:combobox": "Combobox / Autocomplete",
+  "component:app-shell": "AppShell",
+  "component:side-nav": "SideNav",
+  "component:context-menu": "ContextMenu",
+  "component:alert-dialog": "AlertDialog",
+};
+const topicSearchHints = {
+  "component:button": {"guide":"button family usage accessibility examples state","api":"button props reference public"},
+  "pattern:button-group": {"guide":"joined horizontal vertical icon separate commands composition"},
+  "component:toggle-button": {"guide":"toggle button pressed state independent","api":"togglebutton props aria-pressed controlled size"},
+  "component:toggle-group": {"guide":"toggle group exclusive multiple selected pressed choices","api":"toggle group root item type value onValueChange"},
+  "component:layout": {"guide":"flow autogrid grid responsive spacing layout wrap inline block JSX divider separator thematic hr css border","api":"flowprops autogridprops as minitemsize ref gap"},
+  "component:divider": {"guide":"divider separator straight horizontal divider vertical divider divider text alignment horizontal divider with text vertical divider with text line visual border label text content start center end align alignment horizontal text vertical-rl top-to-bottom bottom-to-top textDirection rotate","api":"dividerprops dividerorientation span visual css ref"},
+  "component:list": {"guide":"rich semantic list rows ordered unordered native markers divided bordered avatar actions density spacing","api":"listprops listitemprops listvariant listsize listspacing listmarker"},
+  "component:icon": {"guide":"icon usage svg custom icondefinition createSvgIcon accessibility outlined filled shape size colors currentColor JSX tags","api":"iconprops SVGAttributes definition variant shape size label types"},
+  "component:image": {"guide":"image img responsive alt decorative caption figure native JSX","api":"imageprops img loading decoding srcset sizes ref types"},
+  "component:status-indicator": {"guide":"status dot label semantic success warning error","api":"StatusIndicatorProps"},
+  "component:alert": {"guide":"persistent feedback message severity announcement action dismiss","api":"AlertProps FeedbackSeverity AlertAnnouncement"},
+  "component:dialog": {"guide":"feedback dialog native composition"},
+  "component:alert-dialog": {"guide":"feedback alert-dialog native composition"},
+  "component:drawer": {"guide":"feedback drawer native composition"},
+  "component:toast": {"guide":"feedback toast native composition"},
+  "component:tooltip": {"guide":"supplementary help hover focus anchor placement"},
+  "pattern:banner": {"guide":"feedback banner native composition"},
+  "pattern:empty-state": {"guide":"feedback empty-state native composition"},
+  "pattern:inline-feedback": {"guide":"feedback inline-feedback native composition"},
+  "pattern:feedback-composition": {"guide":"feedback feedback-composition native composition"},
+  "component:backdrop": {"guide":"scrim loading overlay native dialog backdrop decorative region","api":"BackdropProps hidden style ref"},
+  "pattern:loading": {"guide":"progress loading spinner dots bars pulse skeleton placeholder custom async","api":"LoadingProgress LoadingIndicator LoadingPlaceholder native progress"},
+  "component:chip": {"guide":"chip tag compact label filter clickable removable dismiss selected avatar icon","api":"chipprops selected onremove removelabel ref"},
+  "component:badge": {"guide":"badge label count dot status contextual visual tone shape pill neutral accent danger","api":"badgeprops badgeappearance badgetone badgedot"},
+  "component:avatar": {"guide":"avatar initials profile photo image user account fallback portrait accessible circle size","api":"avatarprops avatarsize src initials name decorative loading native image error ref"},
+  "component:checkbox": {"guide":"native selection form checked required reset","api":"React props native input ref"},
+  "component:radio": {"guide":"native selection form checked required reset","api":"React props native input ref"},
+  "component:switch": {"guide":"native selection form checked required reset","api":"React props native input ref"},
+  "component:slider": {"guide":"range numeric volume marks tooltip vertical step value","api":"React props native input ref"},
+  "component:rating": {"guide":"native selection form checked required reset","api":"React props native input ref"},
+  "pattern:checkbox-group": {"guide":"native selection form checked required reset","api":"React props native input ref"},
+  "pattern:radio-group": {"guide":"native selection form checked required reset","api":"React props native input ref"},
+  "component:input": {"guide":"forms native input textarea labels help validation theme typography adornments","api":"public React field props"},
+  "component:textarea": {"guide":"forms native input textarea labels help validation theme typography adornments","api":"public React field props"},
+  "component:text-field": {"guide":"forms native input textarea labels help validation theme typography adornments","api":"public React field props"},
+  "component:number-field": {"guide":"forms native input textarea labels help validation theme typography adornments","api":"public React field props"},
+  "component:native-select": {"guide":"forms native input textarea labels help validation theme typography adornments","api":"public React field props"},
+  "component:select": {"guide":"forms native input textarea labels help validation theme typography adornments","api":"public React field props"},
+  "component:combobox": {"guide":"forms native input textarea labels help validation theme typography adornments","api":"public React field props"},
+  "component:text": {"guide":"react typography text live JSX preview example semantics","api":"react text props types public entrypoint"},
+  "component:code": {"guide":"react typography code live JSX preview example semantics","api":"react code props types public entrypoint"},
+  "component:kbd": {"guide":"react typography kbd live JSX preview example semantics","api":"react kbd props types public entrypoint"},
+};
+function topicTitle(topic, navigation = false) {
+  const title = topicAliases[topic.unit] ?? topic.title;
+  return topic.pageKind === 'api' ? title + (navigation && topic.apiOnly ? ' (API only)' : ' API') : title;
+}
+function topicSearchEntry(topic) {
+  return {
+    title: topicTitle(topic), href: topic.href,
+    keywords: topic.keywords + ' ' + (topicSearchHints[topic.unit]?.[topic.pageKind === 'api' ? 'api' : 'guide'] ?? ''),
+  };
+}
+
+function navigation(links) {
   const groups = [
     { label: 'React', items: [
       { id: 'home', title: 'React overview', href: links.home },
@@ -163,115 +231,13 @@ function navigation(view, links, topic) {
       { id: 'overlay', title: 'Overlay', href: links.overlay },
       { id: 'motion', title: 'Motion', href: links.motion },
     ] },
-    { label: 'Components', items: [
-      { id: 'guide', title: 'Button', href: links.guide },
-      { id: 'toggle', title: 'ToggleButton', href: links.toggle.guide },
-      { id: 'toggle-group', title: 'ToggleGroup', href: links.toggleGroup.guide },
-      { id: 'text-field', title: 'TextField', href: links['text-field'].guide },
-      { id: 'number-field', title: 'NumberField', href: links['number-field'].guide },
-      { id: 'native-select', title: 'NativeSelect', href: links['native-select'].guide },
-      { id: 'select', title: 'Select', href: links.select.guide },
-      { id: 'combobox', title: 'Combobox / Autocomplete', href: links.combobox.guide },
-      { id: 'selection-checkbox', title: 'Checkbox', href: links.selection.checkbox.guide },
-      { id: 'selection-radio', title: 'Radio', href: links.selection.radio.guide },
-      { id: 'selection-switch', title: 'Switch', href: links.selection.switch.guide },
-      { id: 'selection-slider', title: 'Slider', href: links.selection.slider.guide },
-      { id: 'selection-rating', title: 'Rating', href: links.selection.rating.guide },
-      ...(links.additionalGuides??[]).map(unit=>({id:unit.id,title:unit.title,href:unit.guide})),
-    ] },
-    { label: 'Text entry primitives', items: [
-      { id: 'input', title: 'Input', href: links.input.guide },
-      { id: 'textarea', title: 'Textarea', href: links.textarea.guide },
-    ] },
-    { label: 'Patterns', items: [
-      { id: 'button-group', title: 'Button Group', href: links.buttonGroup.guide },
-      { id: 'selection-checkbox-group', title: 'Checkbox Group', href: links.selection['checkbox-group'].guide },
-      { id: 'selection-radio-group', title: 'Radio Group', href: links.selection['radio-group'].guide },
-    ] },
-    { label: 'Typography', items: ['text', 'code', 'kbd'].map((id) => ({
-      id: 'typography:' + id,
-      title: id === 'kbd' ? 'Kbd' : id[0].toUpperCase() + id.slice(1),
-      href: links.typography[id].guide,
+    ...links.catalog.groups.map(group => ({ label: group.label, items: group.items.map(topic => ({
+      id: topic.unit, title: topicTitle(topic, true), href: topic.href,
+    })) })),
+    { label: 'Libraries', items: [{ id: 'icon-library', title: 'VyrnForge Icons', href: links.icon.library }] },
+    { label: 'API Reference', items: links.catalog.api.map(topic => ({
+      id: topic.unit + '-api', title: topicTitle(topic, true), href: topic.href,
     })) },
-    { label: 'Layout & Structure', items: [
-      { id: 'layout', title: 'Layout', href: links.layout },
-      { id: 'app-shell', title: 'AppShell', href: links['app-shell'].guide },
-      { id: 'divider', title: 'Divider', href: links.divider.guide },
-    ] },
-    { label: 'Navigation', items: [
-      { id: 'side-nav', title: 'SideNav', href: links['side-nav'].guide },
-      { id: 'pagination', title: 'Pagination', href: links.pagination.guide },
-      { id: 'tabs', title: 'Tabs', href: links.tabs.guide },
-      { id: 'menu', title: 'Menu', href: links.menu.guide },
-      { id: 'menubar', title: 'Menubar', href: links.menubar.guide },
-      { id: 'context-menu', title: 'ContextMenu', href: links['context-menu'].guide },
-    ] },
-    { label: 'Collections', items: [
-      { id: 'list', title: 'List', href: links.list.guide },
-    ] },
-    { label: 'Media', items: [
-      { id: 'icon', title: 'Icon', href: links.icon.guide },
-      { id: 'image', title: 'Image', href: links.image.guide },
-      { id: 'avatar', title: 'Avatar', href: links.avatar.guide },
-      { id: 'badge', title: 'Badge', href: links.badge.guide },
-      { id: 'chip', title: 'Chip', href: links.chip.guide },
-    ] },
-    { label: 'Feedback', items: [{ id: 'status-indicator', title: 'Status Indicator', href: links['status-indicator'].guide }, { id: 'alert', title: 'Alert', href: links.alert.guide }, { id: 'backdrop', title: 'Backdrop', href: links.backdrop.guide }, { id: 'loading', title: 'Loading', href: links.loading.guide }, { id: 'skeleton', title: 'Skeleton', href: links.skeleton.guide }, { id: 'progress', title: 'Progress', href: links.progress.guide }, { id: 'dialog', title: 'Dialog', href: links['dialog'].guide }, { id: 'alert-dialog', title: 'AlertDialog', href: links['alert-dialog'].guide }, { id: 'drawer', title: 'Drawer', href: links['drawer'].guide }, { id: 'toast', title: 'Toast', href: links['toast'].guide }, { id: 'tooltip', title: 'Tooltip', href: links.tooltip.guide }, { id: 'banner', title: 'Banner', href: links['banner'].guide }, { id: 'empty-state', title: 'Empty State', href: links['empty-state'].guide }, { id: 'inline-feedback', title: 'Inline Feedback', href: links['inline-feedback'].guide }, { id: 'feedback-composition', title: 'Feedback Composition', href: links['feedback-composition'].guide }] },
-    { label: 'Libraries', items: [
-      { id: 'icon-library', title: 'VyrnForge Icons', href: links.icon.library },
-    ] },
-    // API destinations remain working, but reference material is no longer
-    // interleaved with consumer guides. A dedicated API catalog can follow.
-    { label: 'API Reference', items: [
-      { id: 'api', title: 'Button API', href: links.api },
-      { id: 'toggle-api', title: 'ToggleButton API', href: links.toggle.api },
-      { id: 'toggle-group-api', title: 'ToggleGroup API', href: links.toggleGroup.api },
-      { id: 'input-api', title: 'Input API', href: links.input.api },
-      { id: 'textarea-api', title: 'Textarea API', href: links.textarea.api },
-      { id: 'text-field-api', title: 'TextField API', href: links['text-field'].api },
-      { id: 'number-field-api', title: 'NumberField API', href: links['number-field'].api },
-      { id: 'native-select-api', title: 'NativeSelect API', href: links['native-select'].api },
-      { id: 'select-api', title: 'Select API', href: links.select.api },
-      { id: 'combobox-api', title: 'Combobox / Autocomplete API', href: links.combobox.api },
-      { id: 'selection-checkbox-api', title: 'Checkbox API', href: links.selection.checkbox.api },
-      { id: 'selection-radio-api', title: 'Radio API', href: links.selection.radio.api },
-      { id: 'selection-switch-api', title: 'Switch API', href: links.selection.switch.api },
-      { id: 'selection-slider-api', title: 'Slider API', href: links.selection.slider.api },
-      { id: 'selection-rating-api', title: 'Rating API', href: links.selection.rating.api },
-      ...(links.additionalGuides??[]).map(unit=>({id:unit.id+'-api',title:unit.title+' API',href:unit.api})),
-      ...(links.apiOnlyGuides??[]).map(unit=>({id:unit.id,title:unit.title+' (API only)',href:unit.api})),
-      { id: 'layout-api', title: 'Layout API', href: links.layoutApi },
-      { id: 'app-shell-api', title: 'AppShell API', href: links['app-shell'].api },
-      { id: 'divider-api', title: 'Divider API', href: links.divider.api },
-      { id: 'list-api', title: 'List API', href: links.list.api },
-      { id: 'side-nav-api', title: 'SideNav API', href: links['side-nav'].api },
-      { id: 'pagination-api', title: 'Pagination API', href: links.pagination.api },
-      { id: 'tabs-api', title: 'Tabs API', href: links.tabs.api },
-      { id: 'menu-api', title: 'Menu API', href: links.menu.api },
-      { id: 'menubar-api', title: 'Menubar API', href: links.menubar.api },
-      { id: 'context-menu-api', title: 'ContextMenu API', href: links['context-menu'].api },
-      { id: 'icon-api', title: 'Icon API', href: links.icon.api },
-      { id: 'image-api', title: 'Image API', href: links.image.api },
-      { id: 'avatar-api', title: 'Avatar API', href: links.avatar.api },
-      { id: 'badge-api', title: 'Badge API', href: links.badge.api },
-      { id: 'chip-api', title: 'Chip API', href: links.chip.api },
-      { id: 'status-indicator-api', title: 'Status Indicator API', href: links['status-indicator'].api },
-      { id: 'alert-api', title: 'Alert API', href: links.alert.api },
-      { id: 'dialog-api', title: 'Dialog API', href: links['dialog'].api },
-      { id: 'alert-dialog-api', title: 'AlertDialog API', href: links['alert-dialog'].api },
-      { id: 'drawer-api', title: 'Drawer API', href: links['drawer'].api },
-      { id: 'toast-api', title: 'Toast API', href: links['toast'].api },
-      { id: 'tooltip-api', title: 'Tooltip API', href: links.tooltip.api },
-      { id: 'backdrop-api', title: 'Backdrop API', href: links.backdrop.api },
-      { id: 'loading-api', title: 'Loading API', href: links.loading.api },
-      { id: 'skeleton-api', title: 'Skeleton API', href: links.skeleton.api },
-      { id: 'progress-api', title: 'Progress API', href: links.progress.api },
-      ...['text', 'code', 'kbd'].map((id) => ({
-        id: 'typography-api:' + id,
-        title: id === 'kbd' ? 'Kbd API' : id[0].toUpperCase() + id.slice(1) + ' API',
-        href: links.typography[id].api,
-      })),
-    ] },
   ];
   const families = links.familyDiscovery ?? [];
   const secondaryHrefs = new Set(families.flatMap(family => family.children.map(member => member.href)));
@@ -284,9 +250,9 @@ function navigation(view, links, topic) {
       h(SideNavGroupLabel, null, group.label),
       h(SideNavList, null, ...group.items.map((entry) => {
         const activeChild = group.label !== 'API Reference' ? families.find(family => family.canonical.href === entry.href)
-          ?.children.find(member => member.href === links.self) : null;
+          ?.children.find(member => member.href === links.self && member.pageKind === 'showcase') : null;
         return h(SideNavItem, { key: entry.id },
-          h(SideNavLink, { current: entry.id === selected, href: entry.href }, entry.title),
+          h(SideNavLink, { current: entry.href === links.self, href: entry.href }, entry.title),
           activeChild ? h(SideNavList, null, h(SideNavItem, null,
             h(SideNavLink, { current: true, href: activeChild.href }, activeChild.title + (activeChild.pageKind === 'api' ? ' (API only)' : '')))) : null);
       })))));
@@ -1721,8 +1687,6 @@ export function ReactReferencePage({ view, links, button, toggle, buttonGroup, t
   const [search, setSearch] = useState('');
   useEffect(() => { document.documentElement.dataset.vfReactHydrated = 'true'; }, []);
   const pages = [
-    ...(links.additionalGuides??[]).flatMap(unit=>[{title:unit.title,href:unit.guide,keywords:unit.id+' playground'},{title:unit.title+' API',href:unit.api,keywords:unit.id+' public props'}]),
-    ...(links.apiOnlyGuides??[]).map(unit=>({title:unit.title+' API',href:unit.api,keywords:unit.title+' public props API only'})),
     { title: 'React overview', href: links.home, keywords: 'getting started setup' },
     { title: 'Design tokens', href: links.tokens,
       keywords: 'foundations tokens spacing typography colors semantic roles css variables radius motion shadows' },
@@ -1740,66 +1704,11 @@ export function ReactReferencePage({ view, links, button, toggle, buttonGroup, t
       keywords: 'utilities overlay playground popover tooltip preview card dialog drawer theme placement elevation stacking backdrop RTL customization' },
     { title: 'Motion utility', href: links.motion,
       keywords: 'utilities motion transitions animation duration easing keyframes reduced-motion reduced motion accessibility loading spinner shimmer css tokens' },
-    { title: 'Button', href: links.guide, keywords: 'button family usage accessibility examples state' },
+    ...links.catalog.groups.flatMap(group => group.items.map(topicSearchEntry)),
+    ...links.catalog.api.map(topicSearchEntry),
     { title: 'Floating Action Button', href: links.guide + '#react-button-floating-action-button', keywords: 'FAB floating action extended icon button' },
     { title: 'Floating placement', href: links.layout, keywords: 'Float fixed absolute logical safe area FAB' },
-    { title: 'Button Group', href: links.buttonGroup.guide, keywords: 'joined horizontal vertical icon separate commands composition' },
-    { title: 'Button API', href: links.api, keywords: 'button props reference public' },
-    { title: 'ToggleButton', href: links.toggle.guide, keywords: 'toggle button pressed state independent' },
-    { title: 'ToggleGroup', href: links.toggleGroup.guide, keywords: 'toggle group exclusive multiple selected pressed choices' },
-    { title: 'ToggleGroup API', href: links.toggleGroup.api, keywords: 'toggle group root item type value onValueChange' },
-    ...Object.entries(links.selection).flatMap(([id, entry]) => {
-      const title = id.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join(' ');
-      return [{ title, href: entry.guide, keywords: id === 'slider' ? 'range numeric volume marks tooltip vertical step value' : 'native selection form checked required reset' },
-        ...(entry.api ? [{ title: title + ' API', href: entry.api, keywords: 'React props native input ref' }] : [])];
-    }),
-    { title: 'ToggleButton API', href: links.toggle.api, keywords: 'togglebutton props aria-pressed controlled size' },
-    { title: 'Layout', href: links.layout, keywords: 'flow autogrid grid responsive spacing layout wrap inline block JSX divider separator thematic hr css border' },
-    { title: 'Layout API', href: links.layoutApi, keywords: 'flowprops autogridprops as minitemsize ref gap' },
-    { title: 'Divider', href: links.divider.guide, keywords: 'divider separator straight horizontal divider vertical divider divider text alignment horizontal divider with text vertical divider with text line visual border label text content start center end align alignment horizontal text vertical-rl top-to-bottom bottom-to-top textDirection rotate' },
-    { title: 'List', href: links.list.guide, keywords: 'rich semantic list rows ordered unordered native markers divided bordered avatar actions density spacing' },
-    { title: 'List API', href: links.list.api, keywords: 'listprops listitemprops listvariant listsize listspacing listmarker' },
-    { title: 'Divider API', href: links.divider.api, keywords: 'dividerprops dividerorientation span visual css ref' },
-    { title: 'Icon', href: links.icon.guide, keywords: 'icon usage svg custom icondefinition createSvgIcon accessibility outlined filled shape size colors currentColor JSX tags' },
     { title: 'VyrnForge Icons', href: links.icon.library, keywords: 'icon library explorer gallery catalog search category filter copy icon names outlined filled rounded sharp' },
-    { title: 'Icon API', href: links.icon.api, keywords: 'iconprops SVGAttributes definition variant shape size label types' },
-    { title: 'Image', href: links.image.guide, keywords: 'image img responsive alt decorative caption figure native JSX' },
-    { title: 'Image API', href: links.image.api, keywords: 'imageprops img loading decoding srcset sizes ref types' },
-    { title: 'Status Indicator', href: links['status-indicator'].guide, keywords: 'status dot label semantic success warning error' },
-    { title: 'Status Indicator API', href: links['status-indicator'].api, keywords: 'StatusIndicatorProps' },
-    ...['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'].flatMap(id => [
-      { title: id === 'combobox' ? 'Combobox / Autocomplete' : id === 'native-select' ? 'NativeSelect' : id === 'number-field' ? 'NumberField' : id === 'text-field' ? 'TextField' : id[0].toUpperCase() + id.slice(1), href: links[id].guide, keywords: 'forms native input textarea labels help validation theme typography adornments' },
-      { title: (id === 'combobox' ? 'Combobox / Autocomplete' : id === 'native-select' ? 'NativeSelect' : id === 'number-field' ? 'NumberField' : id === 'text-field' ? 'TextField' : id[0].toUpperCase() + id.slice(1)) + ' API', href: links[id].api, keywords: 'public React field props' },
-    ]),
-    { title: 'Alert', href: links.alert.guide, keywords: 'persistent feedback message severity announcement action dismiss' },
-    { title: 'Alert API', href: links.alert.api, keywords: 'AlertProps FeedbackSeverity AlertAnnouncement' },
-    { title: 'Dialog', href: links['dialog'].guide, keywords: 'feedback dialog native composition' },
-    { title: 'AlertDialog', href: links['alert-dialog'].guide, keywords: 'feedback alert-dialog native composition' },
-    { title: 'Drawer', href: links['drawer'].guide, keywords: 'feedback drawer native composition' },
-    { title: 'Toast', href: links['toast'].guide, keywords: 'feedback toast native composition' },
-    { title: 'Tooltip', href: links.tooltip.guide, keywords: 'supplementary help hover focus anchor placement' },
-    { title: 'Banner', href: links['banner'].guide, keywords: 'feedback banner native composition' },
-    { title: 'Empty State', href: links['empty-state'].guide, keywords: 'feedback empty-state native composition' },
-    { title: 'Inline Feedback', href: links['inline-feedback'].guide, keywords: 'feedback inline-feedback native composition' },
-    { title: 'Feedback Composition', href: links['feedback-composition'].guide, keywords: 'feedback feedback-composition native composition' },
-    { title: 'Backdrop', href: links.backdrop.guide, keywords: 'scrim loading overlay native dialog backdrop decorative region' },
-    { title: 'Backdrop API', href: links.backdrop.api, keywords: 'BackdropProps hidden style ref' },
-    { title: 'Loading', href: links.loading.guide, keywords: 'progress loading spinner dots bars pulse skeleton placeholder custom async' },
-    { title: 'Loading API', href: links.loading.api, keywords: 'LoadingProgress LoadingIndicator LoadingPlaceholder native progress' },
-    { title: 'Chip', href: links.chip.guide, keywords: 'chip tag compact label filter clickable removable dismiss selected avatar icon' },
-    { title: 'Chip API', href: links.chip.api, keywords: 'chipprops selected onremove removelabel ref' },
-    { title: 'Badge', href: links.badge.guide,
-      keywords: 'badge label count dot status contextual visual tone shape pill neutral accent danger' },
-    { title: 'Badge API', href: links.badge.api, keywords: 'badgeprops badgeappearance badgetone badgedot' },
-    { title: 'Avatar', href: links.avatar.guide, keywords: 'avatar initials profile photo image user account fallback portrait accessible circle size' },
-    { title: 'Avatar API', href: links.avatar.api, keywords: 'avatarprops avatarsize src initials name decorative loading native image error ref' },
-    ...['text', 'code', 'kbd'].flatMap((id) => [
-      { title: (id === 'kbd' ? 'Kbd' : id[0].toUpperCase() + id.slice(1)),
-        href: links.typography[id].guide,
-        keywords: 'react typography ' + id + ' live JSX preview example semantics' },
-      { title: (id === 'kbd' ? 'Kbd' : id[0].toUpperCase() + id.slice(1)) + ' API',
-        href: links.typography[id].api, keywords: 'react ' + id + ' props types public entrypoint' },
-    ]),
   ];
   const matches = search.trim() ? pages.filter((item) =>
     (item.title + ' ' + item.keywords).toLowerCase().includes(search.toLowerCase().trim())) : [];
@@ -1839,7 +1748,7 @@ export function ReactReferencePage({ view, links, button, toggle, buttonGroup, t
               h(Text, { as: 'p', className: 'vf-docs-search-label' }, 'React documentation results'),
               matches.length
                 ? h(Flow, { as: 'ul', gap: 'xs' }, ...matches.map((item) =>
-                    h('li', { key: item.title }, h(Link, { href: item.href }, item.title))))
+                    h('li', { key: item.href + ':' + item.title }, h(Link, { href: item.href }, item.title))))
                 : h(Text, { as: 'p' }, 'No matching React documentation.'))),
           h('div', { className: 'vf-docs-framework-control' },
             h('label', { htmlFor: 'vf-react-framework' }, 'Framework'),
@@ -1864,7 +1773,7 @@ export function ReactReferencePage({ view, links, button, toggle, buttonGroup, t
     h(AppShellBody, { className: 'vf-docs-app-body' },
       h(AppShellNavigation, { id: 'vf-docs-navigation', ref: nav.navRef,
         hidden: !nav.visible, className: 'vf-docs-navigation-region' },
-        h('div', { className: 'vf-docs-navigation-scroll' }, navigation(view, links, typography?.id))),
+        h('div', { className: 'vf-docs-navigation-scroll' }, navigation(links))),
       h(AppShellMain, { id: 'main', ref: nav.mainRef, tabIndex: -1, className: 'vf-docs-main' },
         h('nav', { className: 'vf-docs-breadcrumbs', 'aria-label': 'Documentation framework' },
           h(Link, { href: links.native }, 'Native Web'),

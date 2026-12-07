@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { transform } from 'esbuild';
 import { compileNativeDocumentation } from './native-documentation.mjs';
 import { deriveAccessibilityReferences } from './standard-references.mjs';
-import { compileFrameworkDocumentation, projectGenericGuideRoutes, parseMarkdownDocument } from './framework-documentation.mjs';
+import { compileFrameworkDocumentation, projectGenericGuideRoutes, projectRenderedDocumentationCatalog, parseMarkdownDocument } from './framework-documentation.mjs';
 
 // The checked-in documentation sources are immutable during this suite.
 // Reuse each compiled framework model; parser fixtures and TSX transforms
@@ -571,5 +571,31 @@ describe('Generic guide route projection', () => {
     expect(projected.find(page => page.view === 'dialog-api').route).toBe('api/components/dialog/');
     expect(() => projectGenericGuideRoutes(model, ['component:unknown'])).toThrow('Unknown generic guide owner');
     expect(() => projectGenericGuideRoutes(model, ['component:dialog','component:dialog'])).toThrow('Duplicate generic guide owner');
+  });
+});
+
+describe('Rendered documentation catalog projection', () => {
+  it('shares taxonomy and projects each actually rendered guide and API exactly once', () => {
+    for (const framework of ['native-web', 'react', 'angular', 'vue', 'elements']) {
+      const model = documentationModel(framework);
+      const pages = [...model.showcasePages, ...model.apiPages];
+      const routes = new Set(pages.map(page => page.route));
+      const catalog = projectRenderedDocumentationCatalog(model, routes);
+      const topics = [...catalog.groups.flatMap(group => group.items), ...catalog.api];
+      expect(topics.map(topic => topic.route).sort()).toEqual([...routes].sort());
+      expect(new Set(topics.map(topic => topic.route)).size).toBe(topics.length);
+      for (const group of catalog.groups.filter(group => !['other', 'patterns'].includes(group.id))) {
+        const category = model.componentCategories.find(entry => entry.id === group.id);
+        expect(group.items.every(topic => category.components.includes(topic.id))).toBe(true);
+      }
+      expect(projectRenderedDocumentationCatalog(model, [])).toEqual({groups:[],api:[]});
+    }
+  });
+  it('labels a rendered API without a rendered guide and does not invent destinations', () => {
+    const model = documentationModel('react');
+    const catalog = projectRenderedDocumentationCatalog(model, ['api/components/button/', 'components/unknown/']);
+    expect(catalog.groups).toEqual([]);
+    expect(catalog.api).toHaveLength(1);
+    expect(catalog.api[0]).toMatchObject({unit:'component:button',apiOnly:true,route:'api/components/button/'});
   });
 });

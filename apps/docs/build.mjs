@@ -4,7 +4,7 @@ import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileNativeDocumentation, parseMarkdownDocument } from '../../tooling/docs/native-documentation.mjs';
-import { documentationFrameworks } from '../../tooling/docs/framework-documentation.mjs';
+import { consumerComponentGroups, documentationFrameworks } from '../../tooling/docs/framework-documentation.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const outRoot = path.join(root, 'dist/docs');
@@ -13,7 +13,6 @@ const channelRoot = path.join(outRoot, channel);
 const nativeRoot = path.join(channelRoot, 'native-web');
 const nativeSitePath = `${channel}/native-web/`;
 const registry = JSON.parse(await readFile(path.join(root, 'documentation/site/registry.json'), 'utf8'));
-const componentTaxonomy = JSON.parse(await readFile(path.join(root, 'documentation/site/component-taxonomy.json'), 'utf8'));
 
 if (registry.mode !== 'native-html-first' || registry.framework !== 'native-web') {
   throw new Error('Native documentation build requires documentation/site/registry.json to declare native-html-first mode for native-web');
@@ -143,25 +142,8 @@ function renderBlocks(blocks = []) {
   }).join('\n');
 }
 
-function readComponentCategories() {
-  const groups = Array.isArray(componentTaxonomy.groups) ? componentTaxonomy.groups : [];
-  const seen = new Set();
-  for (const group of groups) {
-    if (!group?.id || !group?.label || !Array.isArray(group.components)) {
-      throw new Error('documentation/site/component-taxonomy.json contains an invalid group');
-    }
-    for (const componentId of group.components) {
-      if (seen.has(componentId)) throw new Error('Duplicate documentation taxonomy component: ' + componentId);
-      seen.add(componentId);
-    }
-  }
-  return groups;
-}
-
-const componentCategories = readComponentCategories();
-
 function componentCategoryForId(componentId) {
-  return componentCategories.find((group) => group.components.includes(componentId)) ?? null;
+  return model.componentCategories.find((group) => group.components.includes(componentId)) ?? null;
 }
 
 function componentCategory(page) {
@@ -177,33 +159,8 @@ function componentDestination(page) {
   return page.showcaseAvailable ? page.showcaseRoute : page.apiRoute;
 }
 
-function consumerComponentGroups(pages) {
-  const classified = new Set();
-  const groups = componentCategories.map((category) => {
-    const members = pages
-      .filter((page) => category.components.includes(page.id))
-      .sort((left, right) => left.title.localeCompare(right.title));
-    for (const member of members) classified.add(member.id);
-    return { ...category, members };
-  }).filter((group) => group.members.length);
-
-  const unclassified = pages
-    .filter((page) => !classified.has(page.id))
-    .sort((left, right) => left.title.localeCompare(right.title));
-  if (unclassified.length) {
-    groups.push({
-      id: 'other',
-      label: 'Other',
-      description: 'Additional public components that have not yet been assigned to a consumer-facing documentation category.',
-      components: [],
-      members: unclassified,
-    });
-  }
-  return groups;
-}
-
 function componentNavigationGroups() {
-  return consumerComponentGroups(model.componentDiscoveryCatalog).map((group) => ({
+  return consumerComponentGroups(model.componentCategories, model.componentDiscoveryCatalog).map((group) => ({
     label: group.label,
     items: group.members.map((page) => {
       const family = model.componentFamilies.find(entry => entry.canonical === 'component:' + page.id);
@@ -484,7 +441,7 @@ function renderHome() {
 function renderComponentGroupSections(pages, currentPageDirectory, { apiOnly = false } = {}) {
   const discovery = new Set(model.componentDiscoveryCatalog.map(owner => owner.id));
   const visiblePages = apiOnly ? pages : pages.filter(owner => discovery.has(owner.id));
-  return '<div class="vf-docs-component-groups" data-vf-flow data-vf-flow-direction="block" data-vf-flow-gap="3xl">' + consumerComponentGroups(visiblePages).map((group) => {
+  return '<div class="vf-docs-component-groups" data-vf-flow data-vf-flow-direction="block" data-vf-flow-gap="3xl">' + consumerComponentGroups(model.componentCategories, visiblePages).map((group) => {
     const cards = group.members.map((component) => {
       const family = model.componentFamilies.find(entry => entry.canonical === 'component:' + component.id);
       return {

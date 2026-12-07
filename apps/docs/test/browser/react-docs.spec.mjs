@@ -1,8 +1,28 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
-import { compileFrameworkDocumentation } from '../../../../tooling/docs/framework-documentation.mjs';
+import { compileFrameworkDocumentation, projectRenderedDocumentationCatalog } from '../../../../tooling/docs/framework-documentation.mjs';
 import { compileNativeDocumentation } from '../../../../tooling/docs/native-documentation.mjs';
+
+test('React navigation and search share the compiler-derived rendered catalog', async ({ page }) => {
+  const manifest = JSON.parse(readFileSync('dist/docs/next/react/site-manifest.json', 'utf8'));
+  const model = compileFrameworkDocumentation('react');
+  const catalog = projectRenderedDocumentationCatalog(model, manifest.routes.filter(entry => entry.view !== 'unavailable').map(entry => entry.route));
+  const guides = catalog.groups.flatMap(group => group.items);
+  const secondary = new Set(model.componentFamilies.flatMap(family => family.members.filter(member => member.unit !== family.canonical).map(member => member.route)));
+  await page.goto('/next/react/');
+  const nav = page.getByRole('navigation', { name: 'Documentation', exact: true });
+  for (const topic of guides) {
+    const link = nav.locator('a[href="' + topic.route + '"]');
+    await expect(link, topic.route).toHaveCount(secondary.has(topic.route) ? 0 : 1);
+  }
+  for (const topic of catalog.api) {
+    await expect(nav.locator('a[href="' + topic.route + '"]'), topic.route).toHaveCount(1);
+  }
+  await page.getByRole('searchbox', { name: 'Search React documentation' }).fill('pagination');
+  await expect(page.locator('[data-vf-docs-react-results]').getByRole('link', { name: 'Pagination', exact: true })).toBeVisible();
+  await expect(page.locator('[data-vf-docs-react-results]').getByRole('link', { name: 'Pagination API', exact: true })).toBeVisible();
+});
 
 test('React example documents load canonical Web CSS without documentation chrome CSS', () => {
   const app = readFileSync('dist/docs/next/react/components/button/index.html', 'utf8');
