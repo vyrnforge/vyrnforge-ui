@@ -18,6 +18,8 @@ for (const viewport of [
       const modal = studio.getByRole(id === 'alert-dialog' ? 'alertdialog' : 'dialog');
       await expect(modal).toBeVisible();
       await expect(modal).toHaveAttribute('open', '');
+      await expect(modal).toHaveCSS('opacity', '1');
+      await expect.poll(() => modal.evaluate(element => element.getAnimations({ subtree: true }).filter(animation => animation.playState === 'running' && Number.isFinite(animation.effect?.getComputedTiming().endTime)).length)).toBe(0);
       await page.screenshot({ path: testInfo.outputPath(id + '-family-open-' + viewport.name + '.png') });
       await modal.getByRole('button', { name: id === 'alert-dialog' ? 'Cancel' : 'Close', exact: true }).click();
       await expect(modal).toBeHidden();
@@ -30,11 +32,22 @@ for (const viewport of [
     await page.goto('/next/react/components/popover/');
     await expect(page.locator('html')).toHaveAttribute('data-vf-react-hydrated', 'true');
     const studio = page.locator('[data-vf-docs-family-studio]');
+    const heading = studio.getByRole('heading', { name: 'Popover measurements', exact: true });
+    const expand = studio.getByRole('button', { name: 'Expand canvas', exact: true });
+    if (viewport.name === 'mobile') {
+      const headingBox = await heading.boundingBox();
+      const expandBox = await expand.boundingBox();
+      expect(headingBox).not.toBeNull();
+      expect(expandBox).not.toBeNull();
+      expect(expandBox.y).toBeGreaterThanOrEqual(headingBox.y + headingBox.height);
+    }
     const trigger = studio.getByRole('button', { name: 'Open details', exact: true });
     await trigger.click();
     const popover = studio.locator('[data-vf-popover-content]');
     await expect(popover).toBeVisible();
     expect(await popover.evaluate(element => element.matches(':popover-open'))).toBe(true);
+    await expect(popover).toHaveCSS('opacity', '1');
+    await expect.poll(() => popover.evaluate(element => element.getAnimations({ subtree: true }).filter(animation => animation.playState === 'running' && Number.isFinite(animation.effect?.getComputedTiming().endTime)).length)).toBe(0);
     const box = await popover.boundingBox();
     expect(box).not.toBeNull();
     expect(box.x).toBeGreaterThanOrEqual(-1);
