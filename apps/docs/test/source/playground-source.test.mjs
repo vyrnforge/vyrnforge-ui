@@ -10,7 +10,28 @@ import { normalizeConfiguration, defaultsFor, configurationGroups } from '../../
 import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../react-playground-adapters.mjs';
 
 import * as adapters from '../../react-playground-adapters.mjs';
+import { collectStudioRecipes, hasStudioRecipe, resolveStudioAdapter } from '../../react-studio-recipes.mjs';
 import { paginationDefaults, pageWindow, validPageDraft, resultPageCount } from '../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx';
+
+it('Discovers every executable recipe by its declared product identity', () => {
+  const registry = collectStudioRecipes(adapters);
+  for (const [name, adapter] of Object.entries(adapters).filter(([name]) => name.endsWith('Playground'))) {
+    expect(registry[adapter.recipeUnit], name).toBe(adapter);
+    expect(hasStudioRecipe(adapter.recipeUnit)).toBe(true);
+    expect(resolveStudioAdapter({unit: adapter.recipeUnit})).toBe(adapter);
+  }
+  for (const [id, adapter] of Object.entries(adapters.additionalGuidePlaygrounds)) {
+    expect(registry['component:' + id]).toBe(adapter);
+  }
+  expect(hasStudioRecipe('component:app-shell')).toBe(true);
+  expect(hasStudioRecipe('component:pagination')).toBe(true);
+  expect(resolveStudioAdapter({unit:'component:unknown'})).toBeNull();
+  const sample = { recipeUnit:'component:new-control', Preview() {}, source() {} };
+  expect(collectStudioRecipes({newControlPlayground:sample})['component:new-control']).toBe(sample);
+  expect(()=>collectStudioRecipes({firstPlayground:sample,secondPlayground:sample})).toThrow('Duplicate Studio recipe');
+  expect(()=>collectStudioRecipes({missingIdentityPlayground:{Preview(){},source(){}}})).toThrow('Invalid Studio recipe identity');
+  expect(()=>collectStudioRecipes({brokenPlayground:{recipeUnit:'component:broken'}})).toThrow('Invalid executable Studio recipe');
+});
 
 it('Pagination Studio uses the example defaults and bounds very large page windows', async () => {
   const source = await readFile(new URL('../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx', import.meta.url), 'utf8');

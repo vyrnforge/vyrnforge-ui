@@ -1,65 +1,43 @@
-// Documentation-only executable recipes. Identity comes from the compiler,
-// not from a page renderer or family-specific list.
-import { additionalGuidePlaygrounds, loadingPlayground, buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, skeletonPlayground, progressPlayground, backdropPlayground, statusIndicatorPlayground, alertPlayground, dialogPlayground, alertDialogPlayground, drawerPlayground, toastPlayground, tooltipPlayground, inputPlayground, textareaPlayground, textFieldPlayground, numberFieldPlayground, nativeSelectPlayground, selectPlayground, autocompletePlayground, sideNavPlayground, tabsPlayground, menuPlayground, menubarPlayground, contextMenuPlayground, textPlayground, codePlayground, kbdPlayground, iconPlayground, imagePlayground, layoutPlayground, toggleGroupPlayground } from './react-playground-adapters.mjs';
+// Documentation-only executable recipes. Product identities are declared at
+// the adapter, rather than repeated in a central component inventory.
+import * as exportedAdapters from './react-playground-adapters.mjs';
 import { makeAppShellPlayground } from './react-app-shell-playground.mjs';
 import { makePaginationPlayground } from './react-pagination-playground.mjs';
 
-const recipes = Object.freeze({
-  ...Object.fromEntries(Object.entries({
-    ...additionalGuidePlaygrounds,
-    'button': buttonPlayground,
-    'checkbox': checkboxPlayground,
-    'radio': radioPlayground,
-    'switch': switchPlayground,
-    'slider': sliderPlayground,
-    'rating': ratingPlayground,
-    'avatar': avatarPlayground,
-    'badge': badgePlayground,
-    'chip': chipPlayground,
-    'toggle-button': togglePlayground,
-    'divider': dividerPlayground,
-    'list': listPlayground,
-    'skeleton': skeletonPlayground,
-    'progress': progressPlayground,
-    'backdrop': backdropPlayground,
-    'status-indicator': statusIndicatorPlayground,
-    'alert': alertPlayground,
-    'dialog': dialogPlayground,
-    'alert-dialog': alertDialogPlayground,
-    'drawer': drawerPlayground,
-    'toast': toastPlayground,
-    'tooltip': tooltipPlayground,
-    'input': inputPlayground,
-    'textarea': textareaPlayground,
-    'text-field': textFieldPlayground,
-    'number-field': numberFieldPlayground,
-    'native-select': nativeSelectPlayground,
-    'select': selectPlayground,
-    'combobox': autocompletePlayground,
-    'side-nav': sideNavPlayground,
-    'tabs': tabsPlayground,
-    'menu': menuPlayground,
-    'menubar': menubarPlayground,
-    'context-menu': contextMenuPlayground,
-    'text': textPlayground,
-    'code': codePlayground,
-    'kbd': kbdPlayground,
-    'icon': iconPlayground,
-    'image': imagePlayground,
-    'layout': layoutPlayground,
-    'toggle-group': toggleGroupPlayground,
-  }).map(([id, adapter]) => ['component:' + id, adapter])),
-  'pattern:loading': loadingPlayground,
-});
+export function collectStudioRecipes(exports) {
+  const entries = [
+    ...Object.entries(exports).filter(([name]) => name.endsWith('Playground'))
+      .map(([, adapter]) => [adapter.recipeUnit, adapter]),
+    ...Object.entries(exports.additionalGuidePlaygrounds ?? {})
+      .map(([id, adapter]) => ['component:' + id, adapter]),
+  ];
+  const registry = Object.create(null);
+  for (const [unit, adapter] of entries) {
+    if (typeof unit !== 'string' || !/^(component|pattern):[a-z0-9]+(?:-[a-z0-9]+)*$/.test(unit)) {
+      throw new Error('Invalid Studio recipe identity: ' + unit);
+    }
+    if (Object.hasOwn(registry, unit)) throw new Error('Duplicate Studio recipe: ' + unit);
+    if (typeof adapter.Preview !== 'function' || typeof adapter.source !== 'function') {
+      throw new Error('Invalid executable Studio recipe: ' + unit);
+    }
+    registry[unit] = adapter;
+  }
+  return Object.freeze(registry);
+}
+
+const recipes = collectStudioRecipes(exportedAdapters);
 const factories = Object.freeze({
   'component:app-shell': model => makeAppShellPlayground(model.recipeInput),
   'component:pagination': model => makePaginationPlayground(model.recipeInput),
 });
+for (const unit of Object.keys(factories)) {
+  if (Object.hasOwn(recipes, unit)) throw new Error('Duplicate Studio recipe: ' + unit);
+}
 
 export function resolveStudioAdapter(model) {
   if (!model) return null;
-  if (Object.hasOwn(factories, model.unit)) return factories[model.unit](model);
-  const recipe = Object.hasOwn(recipes, model.unit) ? recipes[model.unit] : null;
+  const recipe = Object.hasOwn(factories, model.unit)
+    ? factories[model.unit](model) : recipes[model.unit] ?? null;
   return recipe && model.configuration ? { ...recipe, ...model.configuration } : recipe;
 }
 

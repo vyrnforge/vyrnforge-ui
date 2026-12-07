@@ -138,6 +138,7 @@ function ButtonPreview({ config, report }) {
 }
 const buttonIconPreset = { label: 'With icon', values: { artwork: 'icon', size: 'lg' } };
 export const buttonPlayground = {
+  recipeUnit: 'component:button',
   studio: true,
   measurementPreset: buttonIconPreset,
   measurementZoom: '2',
@@ -214,6 +215,7 @@ function CheckboxPreview({ config, update }) {
       : h(Text, { as: 'span' }, name));
 }
 export const checkboxPlayground = {
+  recipeUnit: 'component:checkbox',
   studio: true,
   measurementZoom: '2',
   measurementControls: () => ['size'],
@@ -280,6 +282,7 @@ function RadioPreview({ config, update }) {
       })));
 }
 export const radioPlayground = {
+  recipeUnit: 'component:radio',
   studio: true,
   ...resolveStudioConfiguration(radioStudio.configuration),
   Preview: RadioPreview,
@@ -322,6 +325,7 @@ function AvatarPreview({ config }) {
     config.decorative ? h(Text, null, props.name) : null);
 }
 export const avatarPlayground = {
+  recipeUnit: 'component:avatar',
   studio: true,
   measurementZoom: '2',
   measurementControls: () => ['size', 'shape'],
@@ -360,6 +364,7 @@ function BadgePreview({ config }) {
     h(Button, { type: 'button', 'aria-label': badgeName(config), variant: 'secondary' }, 'Inbox'));
 }
 export const badgePlayground = {
+  recipeUnit: 'component:badge',
   studio: true,
   sections: [{"label":"Appearance","keys":["variant","tone","size","vertical","horizontal"]},{"label":"Count","keys":["count","max","showZero","invisible"]}],
   fields: [choice('variant', 'Variant', 'standard', ['standard', 'dot']),
@@ -425,6 +430,7 @@ function ChipPreview({ config, update, report }) {
     config.mode === 'link' ? h(Text, { as: 'p', id: destination, tabIndex: -1, variant: 'body-sm' }, 'Link example destination') : null);
 }
 export const chipPlayground = {
+  recipeUnit: 'component:chip',
   studio: true,
   sections: [{"label":"Appearance","keys":["variant","size","tone","wrap"]},{"label":"Content","keys":["label","artwork"]},{"label":"Behavior","keys":["mode","removable","customRemove","selected","disabled"]}],
   fields: [text('label', 'Label', 'Engineering'),
@@ -474,6 +480,7 @@ function TogglePreview({ config, update }) {
     config.iconOnly ? h(Icon, { icon: bookmarkIcon, variant: config.pressed ? 'filled' : 'outlined' }) : toggleLabel(config)));
 }
 export const togglePlayground = {
+  recipeUnit: 'component:toggle-button',
   studio: true,
   measurementZoom: '2',
   measurementControls: () => ['size'],
@@ -503,6 +510,7 @@ function DividerPreview({ config }) {
     h(Text, null, 'Draft'), h(Divider, dividerProps(config)), h(Text, null, 'Published'));
 }
 export const dividerPlayground = {
+  recipeUnit: 'component:divider',
   studio: true,
   sections: [{"label":"Appearance","keys":["orientation","textAlign","textDirection"]},{"label":"Content","keys":["label"]}],
   fields: [text('label', 'Label', 'OR'), choice('orientation', 'Orientation', 'horizontal', ['horizontal', 'vertical']),
@@ -530,6 +538,7 @@ function ListPreview({ config }) {
     ...listItems.map(item => h(ListItem, { key: item }, item)));
 }
 export const listPlayground = {
+  recipeUnit: 'component:list',
   studio: true,
   sections: [{"label":"Appearance","keys":["variant","size","spacing","gutter","dividerInset"]},{"label":"Semantics","keys":["as","marker"]}],
   fields: [choice('as', 'List type', 'ul', ['ul', 'ol']),
@@ -560,6 +569,7 @@ function LoadingPreview({ config }) {
       : h(LoadingIndicator, { variant: config.variant }));
 }
 export const loadingPlayground = {
+  recipeUnit: 'pattern:loading',
   studio: true,
   sections: [{"label":"Appearance","keys":["presentation","size","variant"]}],
   fields: [choice('presentation', 'Presentation', 'indicator', ['indicator', 'custom']),
@@ -581,6 +591,7 @@ function skeletonStyle(config) {
     ...(config.radius === 0 && config.shape === 'circle' ? {} : config.radius === 0 ? {} : { borderRadius: config.radius + 'px' }) };
 }
 export const skeletonPlayground = {
+  recipeUnit: 'component:skeleton',
   studio: true,
   sections: [{"label":"Appearance","keys":["shape","animation"]},{"label":"Geometry","keys":["width","height","radius"]}],
   fields: [choice('shape', 'Shape', 'line', ['line', 'block', 'circle']),
@@ -600,6 +611,7 @@ export const skeletonPlayground = {
 };
 
 export const progressPlayground = {
+  recipeUnit: 'component:progress',
   studio: true,
   sections: [{"label":"Appearance","keys":["thickness","label"]},{"label":"State","keys":["value","indeterminate"]}],
   fields: [bool('indeterminate', 'Indeterminate'),
@@ -626,6 +638,7 @@ function BackdropPreview({ config }) {
     h(Text, { as: 'p', variant: 'body-sm' }, 'The scrim is visual-only; the underlying action is not disabled.'));
 }
 export const backdropPlayground = {
+  recipeUnit: 'component:backdrop',
   studio: true,
   sections: [{"label":"Appearance","keys":["opacity","hidden"]}],
   fields: [bool('hidden', 'Hidden'), {kind: 'number', key: 'opacity', label: 'Opacity', min: 0, max: 1, step: 0.1, default: 1}],
@@ -645,6 +658,7 @@ function StatusIndicatorPreview({ config }) {
   return h(StatusIndicator, { severity: config.severity === 'neutral' ? undefined : config.severity }, label(config, 'Connected'));
 }
 export const statusIndicatorPlayground = {
+  recipeUnit: 'component:status-indicator',
   studio: true,
   sections: [{"label":"Content","keys":["label"]},{"label":"Appearance","keys":["severity"]}],
   fields: [text('label', 'Label', 'Connected'), choice('severity', 'Severity', 'success', ['neutral', ...severities])],
@@ -666,6 +680,7 @@ function AlertPreview({ config, report }) {
       config.message || 'Your changes remain available.') : null);
 }
 export const alertPlayground = {
+  recipeUnit: 'component:alert',
   studio: true,
   sections: [{"label":"Appearance","keys":["severity","variant"]},{"label":"Content","keys":["heading","message"]},{"label":"Behavior","keys":["announcement","dismissible"]}],
   fields: [text('heading', 'Heading', 'Connection interrupted'), text('message', 'Message', 'Your changes remain available.'),
@@ -748,9 +763,9 @@ function modalAdapter(id) {
     },
   };
 }
-export const dialogPlayground = modalAdapter('dialog');
-export const alertDialogPlayground = modalAdapter('alert-dialog');
-export const drawerPlayground = modalAdapter('drawer');
+export const dialogPlayground = { recipeUnit: 'component:dialog', ...modalAdapter('dialog') };
+export const alertDialogPlayground = { recipeUnit: 'component:alert-dialog', ...modalAdapter('alert-dialog') };
+export const drawerPlayground = { recipeUnit: 'component:drawer', ...modalAdapter('drawer') };
 function ToastPreview({config,report}) {
   const [open,setOpen] = useState(false);
   return h(Flow,{gap:'sm'},
@@ -762,6 +777,7 @@ function ToastPreview({config,report}) {
         h(ToastClose,{'aria-label':'Dismiss notification'},'×'))));
 }
 export const toastPlayground = {
+  recipeUnit: 'component:toast',
   studio: true,
   sections: [{"label":"Content","keys":["title","message"]},{"label":"Behavior","keys":["persistent","duration"]}],
   fields:[text('title','Title','Saved'),text('message','Message','Preferences are up to date.'),bool('persistent','Persistent'),
@@ -824,8 +840,10 @@ function nativeFieldAdapter(multiline) {
     },
   };
 }
-export const inputPlayground = { ...nativeFieldAdapter(false), measurementZoom:'2', measurementControls: () => ['variant','fieldSize'] };
-export const textareaPlayground = { ...nativeFieldAdapter(true), measurementControls: () => ['variant','fieldSize'] };
+export const inputPlayground = {
+  recipeUnit: 'component:input', ...nativeFieldAdapter(false), measurementZoom:'2', measurementControls: () => ['variant','fieldSize'] };
+export const textareaPlayground = {
+  recipeUnit: 'component:textarea', ...nativeFieldAdapter(true), measurementControls: () => ['variant','fieldSize'] };
 function textFieldProps(config) {
   return {
     label: label(config, 'Text field'), placeholder: config.placeholder, description: config.description || undefined,
@@ -840,6 +858,7 @@ function textFieldProps(config) {
   };
 }
 export const textFieldPlayground = {
+  recipeUnit: 'component:text-field',
   studio: true,
   measurementControls: () => ['variant','fieldSize'],
   sections: [
@@ -937,6 +956,7 @@ function SliderPreview({ config, update }) {
     config.invalid ? h(Text, { id: id + '-error', as: 'p', variant: 'body-sm', tone: 'danger' }, 'Choose a permitted value.') : null);
 }
 export const sliderPlayground = {
+  recipeUnit: 'component:slider',
   studio: true,
   sections: [{"label":"Appearance","keys":["size","orientation","marks","label"]},{"label":"Range","keys":["min","max","value","step"]},{"label":"Tooltip","keys":["tooltipDisplay","tooltipPlacement","tooltipSize","tooltipArrow","percent"]},{"label":"Behavior","keys":["controlled","disabled","invalid"]}],
   fields: [text('label', 'Label', 'Volume'),
@@ -992,6 +1012,7 @@ function TooltipPreview({ config }) {
   return config.customTheme ? h(ThemeScope, { tokens: { tooltip: tooltipBrand } }, help) : help;
 }
 export const tooltipPlayground = {
+  recipeUnit: 'component:tooltip',
   studio: true,
   sections: [{"label":"Content","keys":["label"]},{"label":"Appearance","keys":["placement","size","arrow","customTheme"]},{"label":"Timing","keys":["openDelay","closeDelay"]}],
   fields: [text('label', 'Description', 'Changes apply to future sessions.'),
@@ -1040,6 +1061,7 @@ function NumberFieldPreview({ config, report }) {
 }
 
 export const numberFieldPlayground = {
+  recipeUnit: 'component:number-field',
   studio: true,
   measurementControls: () => ['variant','fieldSize'],
   sections: [{"label":"Appearance","keys":["variant","labelPlacement","fieldSize","textAlign","fullWidth","rtl"]},{"label":"Content","keys":["label","placeholder","description","prefix","suffix"]},{"label":"Number","keys":["initial","min","max","step","stepControls","controlled"]},{"label":"State","keys":["error","required","disabled","readOnly"]}],
@@ -1085,6 +1107,7 @@ export const numberFieldPlayground = {
 };
 
 export const ratingPlayground = {
+  recipeUnit: 'component:rating',
   studio: true,
   sections: [{"label":"Appearance","keys":["size","artwork","label"]},{"label":"Behavior","keys":["precision","max","value","clearable","controlled"]},{"label":"State","keys":["readOnly","disabled"]}],
   fields: [text('label', 'Label', 'Product quality'),
@@ -1151,6 +1174,7 @@ const selectionAttributes = config => [
   attribute('defaultValue', config.initial, ''),
 ];
 export const nativeSelectPlayground = {
+  recipeUnit: 'component:native-select',
   studio: true,
   measurementControls: () => ['variant','fieldSize'],
   sections: [{"label":"Appearance","keys":["fieldSize","variant","fullWidth"]},{"label":"Content","keys":["label","placeholder","initial"]},{"label":"State","keys":["required","disabled","invalid"]}],
@@ -1172,6 +1196,7 @@ export const nativeSelectPlayground = {
   },
 };
 export const selectPlayground = {
+  recipeUnit: 'component:select',
   studio: true,
   measurementControls: () => ['variant','fieldSize'],
   sections: [{"label":"Appearance","keys":["fieldSize","variant","fullWidth","labelPlacement","leadingIcon"]},{"label":"Content","keys":["label","placeholder","initial","description","error"]},{"label":"Options","keys":["rich","grouped","clearable"]},{"label":"Popup","keys":["popupWidth","placement"]},{"label":"State","keys":["required","disabled","invalid","readOnly"]}],
@@ -1282,6 +1307,7 @@ function AutocompletePreview({ config, report }) {
         h(Button, { type: 'button', onClick: approve, disabled: !draft?.trim() || options.some(option => option.label.toLowerCase() === draft?.trim().toLowerCase()) }, 'Approve and create'))) : null);
 }
 export const autocompletePlayground = {
+  recipeUnit: 'component:combobox',
   studio: true,
   measurementControls: () => ['variant','fieldSize'],
   sections: [
@@ -1416,6 +1442,7 @@ const switchLength = (key, title, value, min, max) => ({
   available: c => c.customGeometry, hideWhenUnavailable: true,
 });
 export const switchPlayground = {
+  recipeUnit: 'component:switch',
   studio: true,
   measurementZoom: 'fit',
   measurementControls: () => ['variant','size'],
@@ -1514,6 +1541,7 @@ function SideNavPreview({ config, update, report }) {
 }
 
 export const sideNavPlayground = {
+  recipeUnit: 'component:side-nav',
   studio: true,
   sections: [{ label: 'Appearance', keys: ['variant','size','layout','orientation','artwork','collapsed'] },
     { label: 'Navigation', keys: ['current','composition','trailing','branchOpen','controlledBranch'] }],
@@ -1593,6 +1621,7 @@ function TabsPreview({ config, update, report }) {
     ...accountTabs.map(([value, name]) => h(TabsPanel, { key: value, value }, name + ' settings')));
 }
 export const tabsPlayground = {
+  recipeUnit: 'component:tabs',
   studio: true,
   measurementControls: () => ['orientation','appearance','size'],
   sections: [{ label: 'Presentation', keys: ['orientation', 'appearance', 'size', 'overflow', 'side', 'artwork', 'longLabels'] },
@@ -1677,6 +1706,7 @@ function MenuPreview({ config, update, report }) {
     h(Text, { role: 'status', variant: 'body-sm' }, lastAction ? 'Selected action: ' + lastAction : 'Choose an action. No external action is executed.'));
 }
 export const menuPlayground = {
+  recipeUnit: 'component:menu',
   studio: true,
   sections: [{ label: 'Presentation', keys: ['label', 'trigger', 'placement', 'width', 'artwork', 'descriptions', 'separator', 'submenu', 'danger'] },
     { label: 'State', keys: ['open', 'disabledTrigger', 'disabledArchive', 'controlled'] }],
@@ -1776,6 +1806,7 @@ function MenubarPreview({ config, report }) {
     h(Text, { role: 'status', variant: 'body-sm' }, action ? 'Selected action: ' + action : 'Choose a command. Shortcut labels are illustrative.'));
 }
 export const menubarPlayground = {
+  recipeUnit: 'component:menubar',
   studio: true,
   sections: [{ label: 'Presentation', keys: [...commandSections[0].keys, 'submenu', 'direction'] },
     { label: 'State', keys: ['disabledArchive', 'disabledEdit'] }],
@@ -1822,6 +1853,7 @@ function ContextMenuPreview({ config, update, report }) {
     h(Text, { role: 'status', variant: 'body-sm' }, action ? 'Selected action: ' + action : 'Use either action surface. No external action is executed.'));
 }
 export const contextMenuPlayground = {
+  recipeUnit: 'component:context-menu',
   studio: true,
   sections: [{ label: 'Presentation', keys: ['label', ...commandSections[0].keys] }, { label: 'State', keys: ['disabledArchive', 'open'] }],
   fields: [text('label', 'Context label', 'Project file'), ...commandFields, bool('open', 'Open')],
@@ -1854,6 +1886,7 @@ import { ToggleGroupRoot, ToggleGroupItem } from '@vyrnforge/react/toggle-group'
 
 const typeVariants = ['display-lg','display-md','display-sm','heading-lg','heading-md','heading-sm','heading-xs','title-lg','title-md','title-sm','body-lg','body-md','body-sm','label-lg','label-md','label-sm','caption','overline'];
 export const textPlayground = {
+  recipeUnit: 'component:text',
   studio: true,
   sections: [{label:'Typography',keys:['as','variant','tone','label']}],
   fields: [choice('as','Semantic element','p',['p','span','h2','h3','strong','em','blockquote']), choice('variant','Visual role','body-md',typeVariants),choice('tone','Tone','primary',['primary','secondary','accent','danger']),text('label','Content','Readable content')],
@@ -1862,6 +1895,7 @@ export const textPlayground = {
   source: c => snippet([importLine('Text','text')],markup('Text',[attribute('as',c.as),attribute('variant',c.variant),attribute('tone',c.tone)],content(label(c,'Readable content')))),
 };
 export const codePlayground = {
+  recipeUnit: 'component:code',
   studio:true,
   sections:[{label:'Content',keys:['label','block']}],
   fields:[text('label','Code','npm run build'),bool('block','Block presentation')],
@@ -1870,6 +1904,7 @@ export const codePlayground = {
   source:c=>snippet([importLine(c.block?'Code, CodeBlock':'Code','code')],c.block?'<>'+'\n'+indent(markup('Code',[],content(label(c,'npm run build'))),2)+'\n'+indent(markup('CodeBlock',[],content(label(c,'npm run build'))),2)+'\n</>':markup('Code',[],content(label(c,'npm run build')))),
 };
 export const kbdPlayground = {
+  recipeUnit: 'component:kbd',
   studio:true,measurementZoom:'2',
   sections:[{label:'Content',keys:['label']}],
   fields:[text('label','Key label','Ctrl')],
@@ -1879,6 +1914,7 @@ export const kbdPlayground = {
 };
 const studioIcons = {bookmark:[bookmarkIcon,'bookmarkIcon'],heart:[heartIcon,'heartIcon'],check:[checkIcon,'checkIcon'],user:[userIcon,'userIcon']};
 export const iconPlayground = {
+  recipeUnit: 'component:icon',
   studio:true,measurementZoom:'3',measurementControls:()=>['size'],
   sections:[{label:'Appearance',keys:['icon','size','variant','shape','tone']},{label:'Accessibility',keys:['label']}],
   fields:[choice('icon','Icon','bookmark',Object.keys(studioIcons)),studioField('control-size'),choice('variant','Variant','outlined',['outlined','filled']),choice('shape','Shape','rounded',['rounded','sharp']),choice('tone','Tone','primary',['primary','secondary','accent','danger']),text('label','Accessible label','Bookmark')],
@@ -1888,6 +1924,7 @@ export const iconPlayground = {
 };
 const studioImageSource = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320' viewBox='0 0 640 320'%3E%3Crect width='640' height='320' fill='%23c4d6e8'/%3E%3Ccircle cx='495' cy='96' r='45' fill='%23f3dc91'/%3E%3Cpath d='M0 260 210 100 410 265 500 195 640 295V320H0Z' fill='%235b8071'/%3E%3C/svg%3E";
 export const imagePlayground = {
+  recipeUnit: 'component:image',
   studio:true,
   sections:[{label:'Image',keys:['width','label','loading','decoding']}],
   fields:[choice('width','Intrinsic width','320',['160','320','640']),text('label','Alternative text','Illustration of green hills beneath a yellow sun'),choice('loading','Loading','eager',['eager','lazy']),choice('decoding','Decoding','async',['async','sync','auto'])],
@@ -1897,6 +1934,7 @@ export const imagePlayground = {
 };
 const layoutChildren = () => ['First','Second','Third'].map(name=>h(Button,{key:name,variant:'secondary'},name));
 export const layoutPlayground = {
+  recipeUnit: 'component:layout',
   studio:true,canvas:'wide',
   sections:[{label:'Layout',keys:['mode','gap','direction','wrap','align','justify','minItemSize']}],
   fields:[choice('mode','Layout','flow',['flow','grid']),choice('gap','Gap','md',['none','xs','sm','md','lg','xl','2xl','3xl']),choice('direction','Direction','inline',['inline','block']),choice('wrap','Wrap','wrap',['wrap','nowrap']),choice('align','Alignment','center',['start','center','end','stretch','baseline']),choice('justify','Distribution','start',['start','center','end','space-between']),choice('minItemSize','Minimum grid item','8rem',['6rem','8rem','12rem'])],
@@ -1906,6 +1944,7 @@ export const layoutPlayground = {
 };
 const groupValues = c => c.selected.split(',').map(v=>v.trim()).filter(v=>['day','week','month'].includes(v));
 export const toggleGroupPlayground = {
+  recipeUnit: 'component:toggle-group',
   studio:true,
   sections:[{label:'Selection',keys:['type','selected','disabled']}],
   fields:[choice('type','Selection type','single',['single','multiple']),text('selected','Selected values','day'),bool('disabled','Disable month')],
