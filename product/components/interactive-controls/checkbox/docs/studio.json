@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Label",
+        "default": "Include a gift receipt"
+      },
+      {
+        "kind": "choice",
+        "key": "presentation",
+        "label": "Presentation",
+        "default": "label",
+        "options": [
+          {
+            "value": "standalone",
+            "label": "standalone"
+          },
+          {
+            "value": "label",
+            "label": "label"
+          },
+          {
+            "value": "icon label",
+            "label": "icon label"
+          },
+          {
+            "value": "label and description",
+            "label": "label and description"
+          }
+        ]
+      },
+      {
+        "profile": "control-size"
+      },
+      {
+        "kind": "choice",
+        "key": "selection",
+        "label": "State",
+        "default": "unchecked",
+        "options": [
+          {
+            "value": "unchecked",
+            "label": "unchecked"
+          },
+          {
+            "value": "checked",
+            "label": "checked"
+          },
+          {
+            "value": "mixed",
+            "label": "mixed"
+          }
+        ]
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "profile": "required"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": [
+          "size",
+          "presentation"
+        ]
+      },
+      {
+        "label": "Content",
+        "keys": [
+          "label"
+        ]
+      },
+      {
+        "label": "State",
+        "keys": [
+          "selection",
+          "disabled",
+          "required"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Mixed selection",
+        "values": {
+          "selection": "mixed"
+        }
+      },
+      {
+        "label": "Rich label",
+        "values": {
+          "presentation": "label and description"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Label",
+        "default": "Bookmark article"
+      },
+      {
+        "profile": "control-size"
+      },
+      {
+        "kind": "boolean",
+        "key": "pressed",
+        "label": "Pressed",
+        "default": false
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "kind": "boolean",
+        "key": "iconOnly",
+        "label": "Icon only",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": [
+          "size",
+          "iconOnly",
+          "label"
+        ]
+      },
+      {
+        "label": "State",
+        "keys": [
+          "pressed",
+          "disabled"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Pressed bookmark",
+        "values": {
+          "pressed": true,
+          "iconOnly": true
+        }
+      },
+      {
+        "label": "Disabled",
+        "values": {
+          "disabled": true
+        }
+      }
+    ]
+  }
+}

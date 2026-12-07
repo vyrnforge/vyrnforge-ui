@@ -1,0 +1,71 @@
+// Portable, documentation-only inspector metadata. Profiles express only
+// genuinely common fields; executable constraints stay in preview recipes.
+const choice = (key, label, value, options) => ({kind:'choice',key,label,default:value,options:options.map(option=>({value:option,label:option}))});
+const boolean = (key,label) => ({kind:'boolean',key,label,default:false});
+const profiles = {
+  'control-size': choice('size','Size','md',['sm','md','lg']),
+  disabled: boolean('disabled','Disabled'),
+  required: boolean('required','Required'),
+  invalid: boolean('invalid','Invalid'),
+};
+export function studioField(profile) {
+  if (!Object.hasOwn(profiles,profile)) throw new Error('Unknown Studio field profile: ' + profile);
+  const field = profiles[profile];
+  return { ...field, ...(field.options ? {options:field.options.map(option=>({...option}))} : {}) };
+}
+const nonempty = value => typeof value === 'string' && value.trim().length > 0;
+const object = value => value && typeof value === 'object' && !Array.isArray(value);
+function validValue(field,value) {
+  if (field.kind === 'choice') return field.options.some(option=>option.value===value);
+  if (field.kind === 'text') return typeof value === 'string';
+  if (field.kind === 'boolean') return typeof value === 'boolean';
+  return typeof value === 'number' && Number.isFinite(value) && value >= (field.min??-Infinity) && value <= (field.max??Infinity);
+}
+export function resolveStudioConfiguration(definition) {
+  if (!object(definition) || Object.keys(definition).some(key=>!['fields','sections','presets'].includes(key)) ||
+      !Array.isArray(definition.fields) || !definition.fields.length || !Array.isArray(definition.sections) || !Array.isArray(definition.presets)) throw new Error('Invalid Studio configuration');
+  const fields = definition.fields.map(entry => {
+    if (!object(entry)) throw new Error('Invalid Studio field');
+    if (Object.hasOwn(entry,'profile')) {
+      if (Object.keys(entry).length!==1) throw new Error('Unexpected Studio profile override');
+      return studioField(entry.profile);
+    }
+    const field = {...entry};
+    if (Object.keys(field).some(key=>!['kind','key','label','default','description','options','min','max','step'].includes(key)) ||
+        !nonempty(field.key) || !nonempty(field.label) || !['text','boolean','choice','number'].includes(field.kind) ||
+        (field.description!==undefined && !nonempty(field.description))) throw new Error('Invalid Studio field: ' + field.key);
+    if (field.kind === 'choice') {
+      if (!Array.isArray(field.options) || !field.options.length ||
+          field.options.some(option=>!object(option)||!nonempty(option.value)||!nonempty(option.label)||Object.keys(option).some(key=>!['value','label'].includes(key))) ||
+          new Set(field.options.map(option=>option.value)).size!==field.options.length) throw new Error('Invalid Studio options: ' + field.key);
+    } else if (field.options!==undefined) throw new Error('Unexpected Studio options: ' + field.key);
+    if (field.kind === 'number') {
+      if (['min','max','step'].some(key=>field[key]!==undefined&&!Number.isFinite(field[key])) ||
+          (field.min??-Infinity)>(field.max??Infinity) || (field.step!==undefined&&field.step<=0)) throw new Error('Invalid Studio numeric bounds: ' + field.key);
+    } else if (['min','max','step'].some(key=>field[key]!==undefined)) throw new Error('Unexpected Studio numeric bounds: ' + field.key);
+    if (!validValue(field,field.default)) throw new Error('Invalid Studio field default: ' + field.key);
+    return field;
+  });
+  const byKey = new Map(fields.map(field=>[field.key,field]));
+  if (byKey.size!==fields.length) throw new Error('Duplicate Studio field key');
+  const grouped = new Set();
+  const labels = new Set();
+  for (const section of definition.sections) {
+    if (!object(section)||!nonempty(section.label)||!Array.isArray(section.keys)||!section.keys.length||labels.has(section.label)) throw new Error('Invalid Studio section');
+    labels.add(section.label);
+    for (const key of section.keys) {
+      if (!byKey.has(key)||grouped.has(key)) throw new Error('Invalid Studio section field: ' + key);
+      grouped.add(key);
+    }
+  }
+  if (grouped.size!==fields.length) throw new Error('Ungrouped Studio field');
+  const presetLabels=new Set();
+  for (const preset of definition.presets) {
+    if (!object(preset)||!nonempty(preset.label)||presetLabels.has(preset.label)||!object(preset.values)) throw new Error('Invalid Studio preset');
+    presetLabels.add(preset.label);
+    for (const [key,value] of Object.entries(preset.values)) {
+      if (!byKey.has(key)||!validValue(byKey.get(key),value)) throw new Error('Invalid Studio preset value: ' + key);
+    }
+  }
+  return {fields,sections:definition.sections,presets:definition.presets};
+}

@@ -59,7 +59,8 @@ const factories = Object.freeze({
 export function resolveStudioAdapter(model) {
   if (!model) return null;
   if (Object.hasOwn(factories, model.unit)) return factories[model.unit](model);
-  return Object.hasOwn(recipes, model.unit) ? recipes[model.unit] : null;
+  const recipe = Object.hasOwn(recipes, model.unit) ? recipes[model.unit] : null;
+  return recipe && model.configuration ? { ...recipe, ...model.configuration } : recipe;
 }
 
 export function hasStudioRecipe(unit) {

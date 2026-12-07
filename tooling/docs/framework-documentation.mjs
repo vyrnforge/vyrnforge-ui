@@ -1,4 +1,5 @@
 import { measurementProfiles } from './measurement-profiles.mjs';
+import { resolveStudioConfiguration } from './studio-configuration.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -294,7 +295,7 @@ function measurementMetadata(root, component) {
 function studioMetadata(root, owner) {
   const sourcePath = owner.facets.docs && path.join(owner.facets.docs, 'studio.json');
   const authored = exists(root, sourcePath) ? readJson(root, sourcePath) : { schemaVersion: 1 };
-  if (authored.schemaVersion !== 1 || Object.keys(authored).some(key => !['schemaVersion', 'exampleFrame'].includes(key))) {
+  if (authored.schemaVersion !== 1 || Object.keys(authored).some(key => !['schemaVersion', 'exampleFrame', 'configuration'].includes(key))) {
     throw new Error('Invalid Studio metadata: ' + owner.id);
   }
   const frame = authored.exampleFrame ?? {};
@@ -304,7 +305,8 @@ function studioMetadata(root, owner) {
       (frame.size !== undefined && !['regular', 'tall'].includes(frame.size))) {
     throw new Error('Invalid Studio example frame: ' + owner.id);
   }
-  return { schemaVersion: 1, exampleFrame: { forms: frame.forms ?? false, size: frame.size ?? 'regular' } };
+  return { schemaVersion: 1, exampleFrame: { forms: frame.forms ?? false, size: frame.size ?? 'regular' },
+    configuration: authored.configuration ? resolveStudioConfiguration(authored.configuration) : null };
 }
 
 function normalizeOwner(root, component, framework, graph) {
@@ -410,7 +412,7 @@ function compileStudioPages(publicCatalog, families) {
     return {
       unit: owner.kind + ':' + owner.id, title: owner.title, route: owner.showcaseRoute, purpose,
       measurements: owner.measurements, componentRelations: owner.componentRelations,
-      exampleFrame: owner.studio.exampleFrame,
+      exampleFrame: owner.studio.exampleFrame, configuration: owner.studio.configuration,
       examples: owner.kind === 'pattern' ? owner.examples.map(({ id, title, source }) => ({ id, title, source })) : [],
     };
   }

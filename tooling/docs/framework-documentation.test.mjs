@@ -534,7 +534,7 @@ describe('Choice controls family', () => {
   });
 });
 
- describe('Portable Studio page projection', () => {
+describe('Portable Studio page projection', () => {
   it('derives canonical family specimens and focused pages for every framework without renderer knowledge', () => {
     for (const framework of ['native-web','react','angular','vue','elements']) {
       const model = documentationModel(framework);
@@ -553,6 +553,8 @@ describe('Choice controls family', () => {
     expect(model.studioPages.find(page => page.current.unit === 'component:slider').family.members.map(member => member.unit)).toEqual(['component:slider','component:range-slider','component:rating']);
     expect(model.studioPages.find(page => page.current.unit === 'component:rating').family).toBeNull();
     const choice = model.studioPages.find(page => page.current.unit === 'component:checkbox');
+    expect(choice.current.configuration.fields.find(field=>field.key==='size')).toEqual({kind:'choice',key:'size',label:'Size',default:'md',options:['sm','md','lg'].map(value=>({value,label:value}))});
+    expect(choice.family.members.find(member=>member.unit==='component:radio').configuration.fields.find(field=>field.key==='size')).toEqual(choice.current.configuration.fields.find(field=>field.key==='size'));
     expect(choice.family.members.find(member => member.unit === 'pattern:checkbox-group').exampleFrame).toEqual({ forms: true, size: 'tall' });
     expect(model.studioPages.find(page => page.current.unit === 'component:button').family.members.find(member => member.unit === 'pattern:button-group').exampleFrame).toEqual({ forms: false, size: 'regular' });
   });
