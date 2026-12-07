@@ -135,9 +135,7 @@ test('ContextMenu enabled press uses shared command feedback', async ({ page }, 
   await page.setViewportSize({ width: 1000, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await load(page);
-  await page.locator('html').evaluate((node) => {
-      node.dataset.vfTheme = 'dark';
-    });
+  await page.locator('html').evaluate((node) => node.setAttribute('data-vf-theme', 'dark'));
   const menu = page.locator('#menu');
   await menu.evaluate((node) => node.showPopover({ source: document.querySelector('#target') }));
   const enabled = page.locator('#web-open');

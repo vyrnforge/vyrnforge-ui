@@ -133,9 +133,7 @@ for (const [theme, selectedPaint, pressedSelection, hoverPaint, pressedPaint] of
     test.skip(port !== 'web', 'Shared authored Web presentation contract.');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await load(page);
-    await page.locator('html').evaluate((node, theme) => {
-      node.dataset.vfTheme = theme;
-    }, theme);
+    await page.locator('html').evaluate((node, value) => node.setAttribute('data-vf-theme', value), theme);
     const selected = page.locator('#web-one');
     const unselected = page.locator('#web-three');
     const disabled = page.locator('#web-disabled');

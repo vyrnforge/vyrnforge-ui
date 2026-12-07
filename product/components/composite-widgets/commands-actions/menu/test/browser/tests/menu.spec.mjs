@@ -202,9 +202,7 @@ for (const [theme, hoverPaint, pressedPaint] of [
     await page.setViewportSize({ width: 1000, height: 800 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await load(page);
-    await page.locator('html').evaluate((node, theme) => {
-      node.dataset.vfTheme = theme;
-    }, theme);
+    await page.locator('html').evaluate((node, value) => node.setAttribute('data-vf-theme', value), theme);
     await page.locator('#web-trigger').click();
     const enabled = page.locator('#web-edit');
     const disabled = page.locator('#web-locked');

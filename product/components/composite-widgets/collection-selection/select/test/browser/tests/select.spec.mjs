@@ -330,9 +330,7 @@ test('Select native popup preserves selected paint until pointer release', async
   await page.setViewportSize({ width: 1000, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/components/select/web.html');
-  await page.locator('html').evaluate((node) => {
-      node.dataset.vfTheme = 'dark';
-    });
+  await page.locator('html').evaluate((node) => node.setAttribute('data-vf-theme', 'dark'));
   await page.locator('[data-vf-select-trigger]').first().click();
   const selected = page.locator('#web-one');
   await selected.hover();
