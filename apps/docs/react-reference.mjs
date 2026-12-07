@@ -1743,14 +1743,14 @@ export function ReactReferencePage({ view, links, button, toggle, buttonGroup, t
       keywords: 'utilities overlay playground popover tooltip preview card dialog drawer theme placement elevation stacking backdrop RTL customization' },
     { title: 'Motion utility', href: links.motion,
       keywords: 'utilities motion transitions animation duration easing keyframes reduced-motion reduced motion accessibility loading spinner shimmer css tokens' },
-    { title: 'Button', href: links.guide, keywords: 'button usage accessibility examples state' },
+    { title: 'Button', href: links.guide, keywords: 'button family usage accessibility examples state' },
     { title: 'Floating Action Button', href: links.guide + '#react-button-floating-action-button', keywords: 'FAB floating action extended icon button' },
     { title: 'Floating placement', href: links.layout, keywords: 'Float fixed absolute logical safe area FAB' },
     { title: 'Button Group', href: links.buttonGroup.guide, keywords: 'joined horizontal vertical icon separate commands composition' },
     { title: 'Button API', href: links.api, keywords: 'button props reference public' },
     { title: 'ToggleButton', href: links.toggle.guide, keywords: 'toggle button pressed state independent' },
-    { title: 'ToggleGroup', href: links.toggleGroup.guide, keywords: 'exclusive multiple selected pressed choices' },
-    { title: 'ToggleGroup API', href: links.toggleGroup.api, keywords: 'root item type value onValueChange' },
+    { title: 'ToggleGroup', href: links.toggleGroup.guide, keywords: 'toggle group exclusive multiple selected pressed choices' },
+    { title: 'ToggleGroup API', href: links.toggleGroup.api, keywords: 'toggle group root item type value onValueChange' },
     ...Object.entries(links.selection).flatMap(([id, entry]) => {
       const title = id.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join(' ');
       return [{ title, href: entry.guide, keywords: id === 'slider' ? 'range numeric volume marks tooltip vertical step value' : 'native selection form checked required reset' },
