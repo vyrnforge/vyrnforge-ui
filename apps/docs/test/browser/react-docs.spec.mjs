@@ -3366,3 +3366,36 @@ test('React primary family navigation retains deep links and distinct API links'
   await page.getByRole('searchbox', { name: 'Search React documentation' }).fill('toggle group');
   await expect(page.locator('[data-vf-docs-react-results]').getByRole('link', { name: 'ToggleGroup', exact: true })).toBeVisible();
 });
+
+test('Dialog and anchored overlay families reuse the real specialized Studios', async ({ page }, testInfo) => {
+  for (const family of [
+    { root: 'dialog', label: 'Dialog', members: ['dialog', 'alert-dialog', 'drawer', 'backdrop'] },
+    { root: 'popover', label: 'Anchored overlay', members: ['popover', 'tooltip', 'preview-card'] },
+  ]) {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('/next/react/components/' + family.root + '/');
+    const studio = page.locator('[data-vf-docs-family-studio]');
+    const select = studio.getByLabel(family.label + ' capability', { exact: true });
+    await expect(select).toBeEnabled();
+    await expect(select.locator('option')).toHaveCount(family.members.length);
+    await expect(select).toHaveValue('component:' + family.root);
+    for (const id of family.members) {
+      await select.selectOption('component:' + id);
+      await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(1);
+      await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveAttribute('data-vf-docs-has-measurement', '');
+      await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
+      if (id !== family.root) {
+        await expect(studio.locator('a[href="../' + id + '/"]')).toBeVisible();
+      }
+    }
+    await select.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath(family.root + '-family-desktop.png') });
+    await page.setViewportSize({ width: 320, height: 900 });
+    await select.selectOption('component:' + family.root);
+    await select.scrollIntoViewIfNeeded();
+    await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + family.root);
+    const bounds = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(bounds.scroll).toBeLessThanOrEqual(bounds.client + 1);
+    await page.screenshot({ path: testInfo.outputPath(family.root + '-family-mobile.png') });
+  }
+});

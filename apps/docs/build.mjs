@@ -848,7 +848,7 @@ function renderComponentFamily(page, currentPageDirectory) {
   const family = model.componentFamilies.find(entry => entry.members.some(member => member.route === page.route));
   if (!family) return '';
   return '<nav aria-label="' + escapeHtml(family.label) + '" data-vf-docs-component-family="' + escapeHtml(family.id) +
-    '"><h2>Choose the right Button capability</h2><ul>' + family.members.map(member =>
+    '"><h2>Choose the right ' + escapeHtml(family.label.replace(/ family$/, '')) + ' capability</h2><ul>' + family.members.map(member =>
       '<li>' + (member.route === page.route ? '<strong>' + escapeHtml(member.title) + ' (current)</strong>' :
         '<a data-vf-link href="' + artifactHref(currentPageDirectory, routeTarget(member.route)) + '">' +
         'Explore ' + escapeHtml(member.title) + (member.pageKind === 'api' ? ' (API only)' : '') + '</a>') + '<p>' + escapeHtml(member.purpose) + '</p></li>').join('') + '</ul></nav>';

@@ -1770,3 +1770,21 @@ test('Native family discovery consolidates sidebar and catalog while retaining f
   await expect(nav.locator('a[aria-current="page"]')).toHaveText(/Toggle Group.*API only/);
   await expect(nav.locator('a[href$="/components/button/"]')).toBeVisible();
 });
+
+test('Native modal and anchored overlay family links reflect actual showcase or API availability', async ({ page }) => {
+  const model = compileNativeDocumentation();
+  for (const id of ['modal-surfaces', 'anchored-overlays']) {
+    const family = model.componentFamilies.find(entry => entry.id === id);
+    const canonical = family.members.find(member => member.unit === family.canonical);
+    await page.goto('/next/native-web/' + canonical.route);
+    const nav = page.getByRole('navigation', { name: family.label, exact: true });
+    await expect(nav).toBeVisible();
+    await expect(nav.getByRole('listitem')).toHaveCount(family.members.length);
+    for (const member of family.members.filter(member => member.unit !== family.canonical)) {
+      const link = nav.getByRole('link', { name: 'Explore ' + member.title + (member.pageKind === 'api' ? ' (API only)' : ''), exact: true });
+      await expect(link).toBeVisible();
+      const target = await link.evaluate(element => new URL(element.href).pathname);
+      expect(target.endsWith('/next/native-web/' + member.route)).toBe(true);
+    }
+  }
+});

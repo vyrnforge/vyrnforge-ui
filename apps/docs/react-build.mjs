@@ -489,6 +489,7 @@ function linksFor(route) {
   const dir = directory(route);
   const react = channel + '/react/';
   const native = channel + '/native-web/';
+  const family = reactModel.componentFamilies.find(entry => entry.members.some(member => member.route === route));
   return {
     channel,
     familyDiscovery: reactModel.componentFamilies.flatMap(family => {
@@ -496,10 +497,12 @@ function linksFor(route) {
       const canonical = members.find(member => member.unit === family.canonical);
       return canonical ? [{ canonical, children: members.filter(member => member.unit !== family.canonical) }] : [];
     }),
-    componentFamily: reactModel.componentFamilies.find(family => family.members.some(member => member.route === route))?.members
+    componentFamilyId: family?.id ?? null,
+    componentFamilyLabel: family?.label ?? null,
+    componentFamily: family?.members
       .filter(member => renderedRoutes.has(member.route))
       .map(member => ({ ...member, href: relative(dir, react + member.route, true), current: member.route === route })) ?? [],
-    familyStudioMembers: route === button.showcaseRoute ? (reactModel.componentFamilies.find(family => family.canonical === 'component:button')?.members ?? [])
+    familyStudioMembers: family?.members.some(member => member.unit === family.canonical && member.route === route && member.pageKind === 'showcase') ? family.members
       .filter(member => member.pageKind === 'showcase' && renderedRoutes.has(member.route))
       .map(member => {
         const owner = reactModel.publicCatalog.find(unit => unit.kind + ':' + unit.id === member.unit);

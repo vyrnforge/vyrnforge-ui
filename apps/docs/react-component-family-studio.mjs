@@ -25,7 +25,7 @@ function PatternExample({ member, ready }) {
       h(CodeBlock, { tabIndex: 0 }, example.source)));
 }
 
-export function ComponentFamilyStudio({ members, adapters, relatedLinks }) {
+export function ComponentFamilyStudio({ members, adapters, relatedLinks, familyLabel }) {
   const available = members.filter(member => adapters[member.unit] || member.examples.length);
   const id = useId();
   const [selected, setSelected] = useState(available[0]?.unit);
@@ -36,7 +36,7 @@ export function ComponentFamilyStudio({ members, adapters, relatedLinks }) {
   const adapter = adapters[active.unit];
   return h(Flow, { gap: 'md', 'data-vf-docs-family-studio': '' },
     h(Flow, { gap: 'xs' },
-      h('label', { htmlFor: id, 'data-vf-text': '', 'data-vf-text-variant': 'label-md' }, 'Button capability'),
+      h('label', { htmlFor: id, 'data-vf-text': '', 'data-vf-text-variant': 'label-md' }, familyLabel.replace(/ family$/, '') + ' capability'),
       h(NativeSelect, { id, value: selected, disabled: !ready, onChange: event => setSelected(event.currentTarget.value) },
         ...available.map(member => h('option', { key: member.unit, value: member.unit }, member.title))),
       h(Text, { as: 'p', variant: 'body-sm' }, active.purpose),

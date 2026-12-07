@@ -137,6 +137,48 @@
           "purpose": "Pair a primary action with a menu of alternatives."
         }
       ]
+    },
+    {
+      "id": "modal-surfaces",
+      "label": "Dialog family",
+      "canonical": "component:dialog",
+      "members": [
+        {
+          "unit": "component:dialog",
+          "purpose": "Focus attention in a native modal surface with authored content and dismissal controls."
+        },
+        {
+          "unit": "component:alert-dialog",
+          "purpose": "Request an explicit decision; backdrop interaction must not dismiss or commit it."
+        },
+        {
+          "unit": "component:drawer",
+          "purpose": "Present modal content attached to a logical viewport edge."
+        },
+        {
+          "unit": "component:backdrop",
+          "purpose": "Paint a decorative local scrim only. It does not provide modality, focus management or input blocking."
+        }
+      ]
+    },
+    {
+      "id": "anchored-overlays",
+      "label": "Anchored overlay family",
+      "canonical": "component:popover",
+      "members": [
+        {
+          "unit": "component:popover",
+          "purpose": "Reveal interactive supplemental content anchored to a trigger."
+        },
+        {
+          "unit": "component:tooltip",
+          "purpose": "Provide a brief non-interactive description on hover or keyboard focus."
+        },
+        {
+          "unit": "component:preview-card",
+          "purpose": "Preview linked content on hover or focus without replacing navigation."
+        }
+      ]
     }
   ]
 }

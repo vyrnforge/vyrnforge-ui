@@ -432,3 +432,28 @@ describe('Conceptual component families', () => {
     }
   });
 });
+
+describe('Modal and anchored-overlay families', () => {
+  it('groups real available routes without conflating decorative and modal behavior', () => {
+    const expected = {
+      'modal-surfaces': ['dialog', 'alert-dialog', 'drawer', 'backdrop'],
+      'anchored-overlays': ['popover', 'tooltip', 'preview-card'],
+    };
+    for (const framework of ['native-web', 'react']) {
+      const model = documentationModel(framework);
+      for (const [id, ids] of Object.entries(expected)) {
+        const family = model.componentFamilies.find(entry => entry.id === id);
+        expect(family.canonical).toBe('component:' + ids[0]);
+        expect(family.members.map(member => member.unit)).toEqual(ids.map(id => 'component:' + id));
+        for (const member of family.members) {
+          const owner = model.componentCatalog.find(entry => 'component:' + entry.id === member.unit);
+          expect(member.route).toBe(owner.showcaseAvailable ? owner.showcaseRoute : owner.apiRoute);
+          expect(member.pageKind).toBe(owner.showcaseAvailable ? 'showcase' : 'api');
+          if (framework === 'react') expect(member.pageKind).toBe('showcase');
+          expect(model.componentApiPages.some(page => page.id === owner.id)).toBe(true);
+        }
+        expect(model.componentDiscoveryCatalog.filter(owner => ids.includes(owner.id)).map(owner => owner.id)).toEqual([ids[0]]);
+      }
+    }
+  });
+});

@@ -416,8 +416,8 @@ function guideToc(sections, exampleIndex = null) {
 function familyNavigation(links) {
   const members = links.componentFamily ?? [];
   if (!members.length) return null;
-  return h('nav', { 'aria-label': 'Button family', 'data-vf-docs-component-family': 'button' },
-    h(Text, { as: 'h2', variant: 'heading-md' }, 'Choose the right Button capability'),
+  return h('nav', { 'aria-label': links.componentFamilyLabel, 'data-vf-docs-component-family': links.componentFamilyId },
+    h(Text, { as: 'h2', variant: 'heading-md' }, 'Choose the right ' + links.componentFamilyLabel.replace(/ family$/, '') + ' capability'),
     h(Flow, { as: 'ul', gap: 'sm' }, ...members.map(member =>
       h('li', { key: member.unit },
         member.current ? h(Text, { as: 'strong' }, member.title + ' (current)') :
@@ -564,12 +564,7 @@ function buttonUsageGuide(button, links) {
       guideHeader(button.sharedContent, 'React · Components · Actions', button.standardReferences),
       guidePart(playgroundSection, [h(ComponentFamilyStudio, {
         members: links.familyStudioMembers, relatedLinks: links.componentRelationLinks,
-        adapters: {
-          'component:button': buttonPlayground,
-          'component:toggle-button': togglePlayground,
-          'component:toggle-group': toggleGroupPlayground,
-          'component:split-button': additionalGuidePlaygrounds['split-button'],
-        },
+        familyLabel: links.componentFamilyLabel, adapters: componentFamilyAdapters,
       })]),
       familyNavigation(links),
       guidePart(sections[0], [
@@ -1017,6 +1012,15 @@ function appShellUsage(unit, links) {
       ])));
 }
 
+// Reuse the same adapter objects as the focused component guides. The family
+// workspace adds no component behavior or substitute specimen.
+const componentFamilyAdapters = Object.fromEntries(Object.entries({
+  ...additionalGuidePlaygrounds,
+  button: buttonPlayground, 'toggle-button': togglePlayground, 'toggle-group': toggleGroupPlayground,
+  dialog: dialogPlayground, 'alert-dialog': alertDialogPlayground, drawer: drawerPlayground,
+  backdrop: backdropPlayground, tooltip: tooltipPlayground,
+}).map(([id, adapter]) => ['component:' + id, adapter]));
+
 // Feedback guides share the same preview/source renderer and native-first content.
 function feedbackUsage(unit, links, adapter) {
   const prefix = 'react-' + unit.id;
@@ -1036,11 +1040,17 @@ function feedbackUsage(unit, links, adapter) {
     h('article', { className: 'vf-docs-article', ['data-vf-docs-react-' + unit.id]: '' },
       guideHeader(unit.sharedContent, additionalGuidePlaygrounds[unit.id] ? 'React · Components' : ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'].includes(unit.id) ? 'React · Components · Forms' : ['side-nav', 'pagination', 'app-shell', 'tabs', 'menu', 'menubar', 'context-menu'].includes(unit.id) ? 'React · Navigation' : 'React · Feedback', unit.standardReferences),
       familyNavigation(links),
-      adapter?.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title, })]) : null,
+      adapter?.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [links.familyStudioMembers?.length > 1 ? h(ComponentFamilyStudio, {
+        members: links.familyStudioMembers, familyLabel: links.componentFamilyLabel,
+        adapters: componentFamilyAdapters, relatedLinks: links.componentRelationLinks,
+      }) : h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title, })]) : null,
       guidePart(sections.find(section => section.id === prefix + '-setup'),
         unit.frameworkContent ? [...renderBlocks(unit.frameworkContent.intro), ...guideBlocks(unit.frameworkContent, 'React setup')] :
           guideBlocks(unit.sharedContent, 'React composition')),
-      adapter && !adapter.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title, })]) : null,
+      adapter && !adapter.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [links.familyStudioMembers?.length > 1 ? h(ComponentFamilyStudio, {
+        members: links.familyStudioMembers, familyLabel: links.componentFamilyLabel,
+        adapters: componentFamilyAdapters, relatedLinks: links.componentRelationLinks,
+      }) : h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title, })]) : null,
       guidePart(sections.find(section => section.id === prefix + '-examples'), unit.examples.map(example => compactExample(example, links, unit.id))),
       hasReactTokens ? guidePart(sections.find(section => section.id === prefix + '-tokens'), guideBlocks(unit.frameworkContent, 'React tokens')) : null,
       unit.id === 'combobox' ? guidePart(sections.find(section => section.id === prefix + '-configuration'),
