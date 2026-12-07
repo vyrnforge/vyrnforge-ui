@@ -30,7 +30,11 @@ test('app shell preserves landmarks, shared chrome, full-bleed desktop structure
   expect(Math.abs(presentation.shell - presentation.viewport)).toBeLessThanOrEqual(1);
   expect(Math.abs(presentation.body - presentation.viewport)).toBeLessThanOrEqual(1);
   expect(presentation.headerBorder).toBe('1px');
-  expect(presentation.headerShadow).not.toBe('none');
+  expect(presentation.headerShadow).toBe('none');
+  await page.locator('html').evaluate((node) => node.setAttribute('data-vf-theme', 'dark'));
+  await expect(page.locator('[data-vf-app-shell-header]')).toHaveCSS('box-shadow', 'none');
+  await expect(page.locator('[data-vf-app-shell-header]')).toHaveCSS('border-block-end-width', '1px');
+  await page.locator('html').evaluate((node) => node.setAttribute('data-vf-theme', 'light'));
   expect(presentation.navBorder).toBe('1px');
   expect(presentation.navBackground).not.toBe(presentation.shellBackground);
   await page.setViewportSize({ width: 640, height: 800 });
