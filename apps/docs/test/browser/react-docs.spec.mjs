@@ -3307,7 +3307,10 @@ test('Button family discovery uses real React guides and preserves distinct API 
     }
   }
   await page.goto('/next/react/components/button/');
-  await page.getByRole('navigation', { name: 'Button family' }).getByRole('link', { name: 'Explore ToggleButton' }).focus();
+  const toggleLink = page.getByRole('navigation', { name: 'Button family' }).locator('a[href="../toggle-button/"]');
+  await expect(toggleLink).toHaveAccessibleName(/^Explore Toggle ?Button$/i);
+  await toggleLink.focus();
+  await expect(toggleLink).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/components\/toggle-button\/$/);
 });
