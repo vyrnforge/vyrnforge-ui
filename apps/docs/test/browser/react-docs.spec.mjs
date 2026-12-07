@@ -3433,5 +3433,6 @@ test('Input family reuses native and specialized field Studios without changing 
   await page.goto('/next/react/components/password-field/');
   await expect(page.locator('[data-vf-docs-family-studio]')).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Input and field family', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await expect(page.getByRole('navigation', { name: 'Documentation', exact: true }).locator('a[aria-current="page"]')).toHaveText('Password Field');
 });
