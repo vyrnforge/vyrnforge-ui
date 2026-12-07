@@ -21,9 +21,6 @@
        height without imposing a fixed height or replacing the native picker. */
     padding-block: 0;
     padding-inline: var(--_vf-density-editor-padding-inline, calc(var(--vf-space-sm) + var(--vf-space-xs)));
-    transition:
-      background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      border-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
   :where(select[data-vf-native-select]:hover:not(:disabled)) {

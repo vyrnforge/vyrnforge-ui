@@ -38,9 +38,6 @@
     padding-inline: var(--_vf-button-padding-inline);
     text-align: center;
     text-decoration: none;
-    transition:
-      background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      border-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
     user-select: none;
   }
 

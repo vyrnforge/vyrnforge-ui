@@ -2525,7 +2525,7 @@ test('Motion utility is shared, discoverable and binds real public Web tokens', 
   await expect(page.locator('[data-vf-docs-react-results]')).toContainText('Motion utility');
 });
 
-test('Motion tokens affect multiple real controls without changing their state contracts', async ({ page }, testInfo) => {
+test('Motion tokens affect switch geometry while action paint and state remain immediate', async ({ page }, testInfo) => {
   await page.goto('/next/react/utilities/motion/');
   await expect(page.locator('html')).toHaveAttribute('data-vf-react-hydrated', 'true');
   const stage = page.locator('[data-vf-docs-motion-stage]');
@@ -2533,10 +2533,10 @@ test('Motion tokens affect multiple real controls without changing their state c
   const toggle = stage.getByRole('switch', { name: 'Option' });
   const durations = await stage.evaluate((node) => {
     const button = node.querySelector('button[data-vf-button]');
-    const toggle = node.querySelector('[data-vf-switch-track]');
+    const toggle = node.querySelector('[data-vf-switch-thumb]');
     return [getComputedStyle(button).transitionDuration, getComputedStyle(toggle).transitionDuration];
   });
-  expect(durations[0]).toContain('0.12s');
+  expect(durations[0]).toBe('0s');
   expect(durations[1]).toContain('0.12s');
   await page.locator('#motion-duration').selectOption('fast');
   await page.locator('#motion-easing').selectOption('linear');
@@ -2547,10 +2547,10 @@ test('Motion tokens affect multiple real controls without changing their state c
   await expect(source.locator('pre')).not.toContainText('--vf-');
   const customized = await stage.evaluate((node) => {
     const button = node.querySelector('button[data-vf-button]');
-    const toggle = node.querySelector('[data-vf-switch-track]');
+    const toggle = node.querySelector('[data-vf-switch-thumb]');
     return [getComputedStyle(button).transitionDuration, getComputedStyle(toggle).transitionDuration];
   });
-  expect(customized[0]).toContain('0.08s');
+  expect(customized[0]).toBe('0s');
   expect(customized[1]).toContain('0.08s');
   await button.click();
   await expect(stage.locator('[data-vf-docs-motion-feedback]')).toContainText('Actions: 1');
@@ -2578,7 +2578,7 @@ test('Motion reduced preference disables visual movement but leaves state and lo
   await page.locator('#motion-duration').selectOption('fast');
   const controls = await stage.evaluate((node) => {
     const button = node.querySelector('button[data-vf-button]');
-    const toggle = node.querySelector('[data-vf-switch-track]');
+    const toggle = node.querySelector('[data-vf-switch-thumb]');
     return [getComputedStyle(button).transitionDuration, getComputedStyle(toggle).transitionDuration];
   });
   expect(controls).toEqual(['0s', '0s']);

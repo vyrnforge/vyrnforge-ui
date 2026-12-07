@@ -44,12 +44,4 @@
       color: GrayText;
     }
   }
-
-  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    :where([data-vf-menubar-trigger]) {
-      transition:
-        color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-        background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
-    }
-  }
 }

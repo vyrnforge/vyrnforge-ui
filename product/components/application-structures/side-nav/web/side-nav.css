@@ -50,7 +50,6 @@
     color: var(--vf-color-text-muted);
     text-decoration: none;
     overflow-wrap: anywhere;
-    transition: background var(--vf-control-motion-duration) var(--vf-motion-easing-standard), border-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard), color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
   :where([data-vf-side-nav-link]:hover, [data-vf-side-nav-branch] > summary:hover, [data-vf-side-nav-branch-trigger]:hover) {
@@ -72,7 +71,6 @@
     color: var(--vf-navigation-current-foreground, var(--vf-color-text));
     font-weight: var(--vf-navigation-current-font-weight, var(--vf-font-weight-semibold));
   }
-
 
   /* Explicit native composition: no additional focus model or router. */
   :where([data-vf-side-nav][data-vf-size="sm"], vf-side-nav[data-vf-size="sm"]) {
@@ -198,7 +196,6 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-
 
   /* Flat bottom navigation is destination presentation, not fixed positioning
      or a tablist. Wrap instead of truncating or dropping destinations. */

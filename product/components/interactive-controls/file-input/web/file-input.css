@@ -12,9 +12,6 @@
     min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
     min-inline-size: 0;
     padding: var(--vf-space-xs);
-    transition:
-      background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      border-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
   :where(input[data-vf-file-input]::file-selector-button) {
@@ -28,10 +25,6 @@
     margin-inline-end: 0.75rem;
     min-block-size: var(--vf-control-height-sm);
     padding-inline: 0.75rem;
-    transition:
-      background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      border-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
   :where(input[data-vf-file-input]:hover:not(:disabled)) { background: var(--vf-color-surface-hover); }

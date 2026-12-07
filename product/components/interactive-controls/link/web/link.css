@@ -10,9 +10,7 @@
     text-decoration-line: underline;
     text-decoration-thickness: 0.075em;
     text-underline-offset: 0.18em;
-    transition:
-      color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      text-decoration-thickness var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
+    transition: text-decoration-thickness var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
   :where(a[data-vf-link]:hover) {

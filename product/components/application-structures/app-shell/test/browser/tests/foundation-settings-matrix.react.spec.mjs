@@ -120,6 +120,63 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
     }
   });
 
+  test('commits mixed-control theme paint atomically with normal motion enabled', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
+    await page.goto('/components/app-shell/foundation-density-react.html');
+    const form = page.getByRole('form', { name: 'Foundation settings' });
+    const cancel = page.getByRole('button', { name: 'Cancel' });
+    await cancel.focus();
+    await expect(cancel).toBeFocused();
+    expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: no-preference)').matches)).toBe(true);
+
+    const samples = await form.evaluate(async (scope) => {
+      const nodes = [
+        scope.querySelector('#foundation-appearance'),
+        ...[...scope.querySelectorAll('[data-vf-button]')].filter(node =>
+          ['Save settings', 'Cancel', 'Small action', 'Large action'].includes(node.textContent.trim())),
+      ];
+      if (nodes.length !== 5 || nodes.some(node => !node)) throw new Error('Incomplete mixed-control fixture.');
+      const read = () => nodes.map(node => {
+        const style = getComputedStyle(node);
+        return { color: style.color, background: style.backgroundColor, border: style.borderTopColor };
+      });
+      const settle = () => new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      });
+      scope.dataset.vfTheme = 'light';
+      await settle();
+      const output = [];
+      for (const theme of ['dark', 'light']) {
+        const before = read();
+        scope.dataset.vfTheme = theme;
+        read();
+        const transitions = nodes.flatMap(node => node.getAnimations().filter(animation => 'transitionProperty' in animation));
+        for (const transition of transitions) transition.pause();
+        const frames = [];
+        for (const fraction of [0, 0.25, 0.5, 0.75, 1]) {
+          for (const transition of transitions) {
+            transition.currentTime = Number(transition.effect.getTiming().duration) * fraction;
+          }
+          frames.push(read());
+        }
+        for (const transition of transitions) transition.finish();
+        output.push({ theme, before, after: read(), frames });
+      }
+      return output;
+    });
+    for (const { theme, before, after, frames } of samples) {
+      expect(before).not.toEqual(after);
+      for (const frame of frames) {
+        expect(frame, theme).toEqual(after);
+        for (const pair of frame) {
+          expect(contrastRatio(pair.color, pair.background), theme + ': ' + JSON.stringify(pair)).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+    await expect(cancel).toBeFocused();
+    await expect(form).toHaveAttribute('data-vf-theme', 'light');
+  });
+
   test('keeps every rendered required boundary pair at or above 3:1 in both themes', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/components/app-shell/foundation-density-react.html');

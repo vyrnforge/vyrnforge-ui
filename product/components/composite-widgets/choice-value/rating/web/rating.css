@@ -48,12 +48,6 @@
       opacity: 1;
     }
   }
-
-  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    :where(label[data-vf-rating-item], label:not([data-vf-rating-option]):has(> input[data-vf-rating-item])) {
-      transition: color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
-    }
-  }
 }
 
 @layer vyrnforge.components {

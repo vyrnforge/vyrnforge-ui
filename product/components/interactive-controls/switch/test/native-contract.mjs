@@ -11,11 +11,11 @@ export default {
     const motionTrack = control.locator('xpath=following-sibling::*[1][@data-vf-switch-track]');
     await expectReducedMotion(await motionTrack.count()
       ? [
-          { target: motionTrack, label: 'enhanced switch track' },
+          { target: motionTrack, label: 'enhanced switch track', atomic: true },
           { target: motionTrack.locator('[data-vf-switch-thumb]'), label: 'enhanced switch thumb' },
         ]
       : [
-          { target: control, label: 'bare switch track' },
+          { target: control, label: 'bare switch track', atomic: true },
           { target: control, pseudo: '::before', label: 'bare switch thumb' },
         ]);
     if ((process.env.VF_COMPONENT_PORT || 'web') === 'web') {
@@ -33,7 +33,7 @@ export default {
       const track = enhanced.locator('xpath=following-sibling::*');
       const thumb = track.locator('[data-vf-switch-thumb]');
       await expectReducedMotion([
-        { target: track, label: 'native enhanced switch track' },
+        { target: track, label: 'native enhanced switch track', atomic: true },
         { target: thumb, label: 'native enhanced switch thumb' },
       ]);
       // Geometry follows shared density independently of the painted track.

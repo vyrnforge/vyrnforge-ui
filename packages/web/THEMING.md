@@ -86,6 +86,8 @@ and background contrast, hover/pressed/disabled states, focus rings,
 forced colors and component compositions in both appearances. A raw shade
 does not imply accessible foreground or interactive state colors.
 
+Built-in controls apply semantic foreground, background, border and state paint together. Default interaction feedback does not interpolate semantic color pairs, including when a nested or system appearance changes. Motion tokens remain available for non-color geometry, disclosure and loading. Consumer-authored color transitions must preserve applicable contrast throughout the transition, not only at its endpoints.
+
 RTL direction, localization, reduced motion and density remain independent
 from theme identities, following the existing VyrnForge foundation contracts.
 

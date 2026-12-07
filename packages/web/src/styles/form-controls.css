@@ -32,9 +32,6 @@
     border: 1px solid var(--_vf-field-border);
     border-radius: var(--_vf-field-radius, var(--vf-editor-radius, var(--vf-control-radius)));
     color: var(--_vf-field-foreground);
-    transition:
-      background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      border-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
   :where(input[data-vf-input]:not([data-vf-editor-variant="unstyled"]):hover:not(:disabled):not([readonly]), textarea[data-vf-textarea]:not([data-vf-editor-variant="unstyled"]):hover:not(:disabled):not([readonly]), [data-vf-editor-surface]:hover:not(:has(> [data-vf-editor-variant="unstyled"]:is(:disabled, [readonly])))) {
