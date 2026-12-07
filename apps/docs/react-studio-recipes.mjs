@@ -1,6 +1,7 @@
 // Documentation-only executable recipes. Product identities are declared at
 // the adapter, rather than repeated in a central component inventory.
 import * as exportedAdapters from './react-playground-adapters.mjs';
+import { bindStudioConfiguration } from './playground-config.mjs';
 import { makeAppShellPlayground } from './react-app-shell-playground.mjs';
 import { makePaginationPlayground } from './react-pagination-playground.mjs';
 
@@ -38,7 +39,7 @@ export function resolveStudioAdapter(model) {
   if (!model) return null;
   const recipe = Object.hasOwn(factories, model.unit)
     ? factories[model.unit](model) : recipes[model.unit] ?? null;
-  return recipe && model.configuration ? { ...recipe, ...model.configuration } : recipe;
+  return recipe && model.configuration ? { ...recipe, ...bindStudioConfiguration(model.configuration, recipe.configurationRules) } : recipe;
 }
 
 export function hasStudioRecipe(unit) {

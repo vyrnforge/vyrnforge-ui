@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Label",
+        "default": "Save changes"
+      },
+      {
+        "kind": "choice",
+        "key": "presentation",
+        "label": "Presentation",
+        "default": "button",
+        "options": [
+          {
+            "value": "button",
+            "label": "button"
+          },
+          {
+            "value": "fab",
+            "label": "fab"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "shape",
+        "label": "FAB shape",
+        "default": "rounded",
+        "options": [
+          {
+            "value": "rounded",
+            "label": "rounded"
+          },
+          {
+            "value": "round",
+            "label": "round"
+          },
+          {
+            "value": "square",
+            "label": "square"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "tone",
+        "label": "FAB tone",
+        "default": "accent",
+        "options": [
+          {
+            "value": "accent",
+            "label": "accent"
+          },
+          {
+            "value": "neutral",
+            "label": "neutral"
+          },
+          {
+            "value": "success",
+            "label": "success"
+          },
+          {
+            "value": "danger",
+            "label": "danger"
+          },
+          {
+            "value": "warning",
+            "label": "warning"
+          },
+          {
+            "value": "info",
+            "label": "info"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "extended",
+        "label": "Extended FAB",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "trailing",
+        "label": "Trailing icon",
+        "default": false
+      },
+      {
+        "kind": "choice",
+        "key": "placement",
+        "label": "Placement",
+        "default": "inline",
+        "options": [
+          {
+            "value": "inline",
+            "label": "inline"
+          },
+          {
+            "value": "top-start",
+            "label": "top-start"
+          },
+          {
+            "value": "top-end",
+            "label": "top-end"
+          },
+          {
+            "value": "bottom-start",
+            "label": "bottom-start"
+          },
+          {
+            "value": "bottom-end",
+            "label": "bottom-end"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "offset",
+        "label": "Placement offset",
+        "default": "1rem"
+      },
+      {
+        "kind": "choice",
+        "key": "variant",
+        "label": "Variant",
+        "default": "primary",
+        "options": [
+          {
+            "value": "primary",
+            "label": "primary"
+          },
+          {
+            "value": "secondary",
+            "label": "secondary"
+          },
+          {
+            "value": "ghost",
+            "label": "ghost"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "fabVariant",
+        "label": "FAB variant",
+        "default": "primary",
+        "options": [
+          {
+            "value": "primary",
+            "label": "primary"
+          },
+          {
+            "value": "secondary",
+            "label": "secondary"
+          }
+        ]
+      },
+      {
+        "profile": "control-size"
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "kind": "boolean",
+        "key": "loading",
+        "label": "Loading",
+        "default": false
+      },
+      {
+        "kind": "choice",
+        "key": "artwork",
+        "label": "Artwork",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "icon",
+            "label": "icon"
+          },
+          {
+            "value": "icon only",
+            "label": "icon only"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["presentation", "variant", "fabVariant", "size", "shape", "tone", "extended"]
+      },
+      {
+        "label": "Content",
+        "keys": ["label", "artwork", "trailing"]
+      },
+      {
+        "label": "Behavior",
+        "keys": ["disabled", "loading"]
+      },
+      {
+        "label": "Placement",
+        "keys": ["placement", "offset"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "With icon",
+        "values": {
+          "artwork": "icon",
+          "size": "lg"
+        }
+      },
+      {
+        "label": "Icon only",
+        "values": {
+          "artwork": "icon only",
+          "label": "Bookmark"
+        }
+      },
+      {
+        "label": "Busy and disabled",
+        "values": {
+          "loading": true,
+          "disabled": true
+        }
+      },
+      {
+        "label": "Floating action",
+        "values": {
+          "presentation": "fab",
+          "placement": "bottom-end",
+          "label": "Save bookmark"
+        }
+      },
+      {
+        "label": "Extended FAB",
+        "values": {
+          "presentation": "fab",
+          "extended": true,
+          "label": "Create project"
+        }
+      }
+    ]
+  }
+}

@@ -34,6 +34,24 @@ it('Discovers every executable recipe by its declared product identity', () => {
   expect(()=>collectStudioRecipes({brokenPlayground:{recipeUnit:'component:broken'}})).toThrow('Invalid executable Studio recipe');
 });
 
+it('Binds portable configuration and retains recipe-local constraints for named Studios', () => {
+  const model = compileFrameworkDocumentation('react');
+  for (const [name, adapter] of Object.entries(adapters).filter(([name]) => name.endsWith('Playground'))) {
+    const page = model.studioPages.find(entry => entry.current.unit === adapter.recipeUnit);
+    if (!page?.current.configuration) continue;
+    const resolved = resolveStudioAdapter(page.current);
+    expect(resolved.fields, name).toEqual(adapter.fields);
+    expect(resolved.sections, name).toEqual(adapter.sections);
+    expect(resolved.presets, name).toEqual(adapter.presets);
+    expect(resolved.Preview).toBe(adapter.Preview);
+    expect(resolved.source).toBe(adapter.source);
+  }
+  const button = resolveStudioAdapter(model.studioPages.find(page => page.current.unit === 'component:button').current);
+  const field = button.fields.find(entry => entry.key === 'fabVariant');
+  expect(field.available({presentation:'button'})).toBe(false);
+  expect(field.available({presentation:'fab'})).toBe(true);
+});
+
 it('All additional recipes consume the same portable configuration as the compiler', () => {
   const model = compileFrameworkDocumentation('react');
   for (const [id, adapter] of Object.entries(adapters.additionalGuidePlaygrounds)) {

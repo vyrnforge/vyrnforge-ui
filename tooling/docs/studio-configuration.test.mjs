@@ -9,6 +9,10 @@ describe('Shared Studio metadata', () => {
     expect(studioField('control-size').options[0].label).toBe('sm');
     expect(resolveStudioConfiguration(definition()).fields.map(field=>field.default)).toEqual(['md',false]);
   });
+  it('allows a deliberately empty choice value with a visible label', () => {
+    const configuration = { fields: [{profile:'collection-initial'}], sections:[{label:'Selection',keys:['initial']}], presets:[{label:'Unselected',values:{initial:''}}] };
+    expect(resolveStudioConfiguration(configuration).fields[0].options[0]).toEqual({value:'',label:'Unselected'});
+  });
   it('rejects unsupported nested metadata and empty presets', () => {
     const source = definition();
     expect(()=>resolveStudioConfiguration({...source,sections:[{...source.sections[0],unsupported:true},source.sections[1]]})).toThrow('Invalid Studio section');

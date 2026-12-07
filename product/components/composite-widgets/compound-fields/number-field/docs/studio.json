@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Label",
+        "default": "Quantity"
+      },
+      {
+        "kind": "text",
+        "key": "initial",
+        "label": "Initial value",
+        "default": "1"
+      },
+      {
+        "kind": "text",
+        "key": "placeholder",
+        "label": "Placeholder",
+        "default": ""
+      },
+      {
+        "kind": "text",
+        "key": "description",
+        "label": "Helper text",
+        "default": ""
+      },
+      {
+        "kind": "text",
+        "key": "error",
+        "label": "Error message",
+        "default": ""
+      },
+      {
+        "kind": "text",
+        "key": "min",
+        "label": "Minimum",
+        "default": "0"
+      },
+      {
+        "kind": "text",
+        "key": "max",
+        "label": "Maximum",
+        "default": "100"
+      },
+      {
+        "kind": "choice",
+        "key": "step",
+        "label": "Step",
+        "default": "1",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "0.1",
+            "label": "0.1"
+          },
+          {
+            "value": "0.01",
+            "label": "0.01"
+          },
+          {
+            "value": "any",
+            "label": "any"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "stepControls",
+        "label": "Step controls",
+        "default": "native",
+        "options": [
+          {
+            "value": "native",
+            "label": "native"
+          },
+          {
+            "value": "stacked",
+            "label": "stacked"
+          },
+          {
+            "value": "horizontal",
+            "label": "horizontal"
+          },
+          {
+            "value": "none",
+            "label": "none"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "variant",
+        "label": "Variant",
+        "default": "outlined",
+        "options": [
+          {
+            "value": "outlined",
+            "label": "outlined"
+          },
+          {
+            "value": "filled",
+            "label": "filled"
+          },
+          {
+            "value": "underlined",
+            "label": "underlined"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "labelPlacement",
+        "label": "Label placement",
+        "default": "outside",
+        "options": [
+          {
+            "value": "outside",
+            "label": "outside"
+          },
+          {
+            "value": "floating",
+            "label": "floating"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "fieldSize",
+        "label": "Field size",
+        "default": "inherit",
+        "options": [
+          {
+            "value": "inherit",
+            "label": "inherit"
+          },
+          {
+            "value": "sm",
+            "label": "sm"
+          },
+          {
+            "value": "md",
+            "label": "md"
+          },
+          {
+            "value": "lg",
+            "label": "lg"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "textAlign",
+        "label": "Text alignment",
+        "default": "start",
+        "options": [
+          {
+            "value": "start",
+            "label": "start"
+          },
+          {
+            "value": "center",
+            "label": "center"
+          },
+          {
+            "value": "end",
+            "label": "end"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "prefix",
+        "label": "Prefix",
+        "default": ""
+      },
+      {
+        "kind": "text",
+        "key": "suffix",
+        "label": "Suffix",
+        "default": ""
+      },
+      {
+        "kind": "boolean",
+        "key": "fullWidth",
+        "label": "Full width",
+        "default": false
+      },
+      {
+        "profile": "required"
+      },
+      {
+        "kind": "boolean",
+        "key": "controlled",
+        "label": "Controlled usage",
+        "default": false
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "kind": "boolean",
+        "key": "readOnly",
+        "label": "Read-only",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "rtl",
+        "label": "Right to left",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["variant", "labelPlacement", "fieldSize", "textAlign", "fullWidth", "rtl"]
+      },
+      {
+        "label": "Content",
+        "keys": ["label", "placeholder", "description", "prefix", "suffix"]
+      },
+      {
+        "label": "Number",
+        "keys": ["initial", "min", "max", "step", "stepControls", "controlled"]
+      },
+      {
+        "label": "State",
+        "keys": ["error", "required", "disabled", "readOnly"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Quantity",
+        "values": {
+          "stepControls": "horizontal",
+          "initial": "1"
+        }
+      },
+      {
+        "label": "Decimal temperature",
+        "values": {
+          "label": "Temperature",
+          "initial": "-2.5",
+          "min": "-20",
+          "max": "40",
+          "step": "0.1",
+          "suffix": "°C",
+          "stepControls": "stacked",
+          "variant": "filled"
+        }
+      },
+      {
+        "label": "Empty amount",
+        "values": {
+          "label": "Amount in USD",
+          "initial": "",
+          "min": "0",
+          "max": "",
+          "step": "0.01",
+          "prefix": "$",
+          "stepControls": "none",
+          "textAlign": "end",
+          "labelPlacement": "floating"
+        }
+      }
+    ]
+  }
+}

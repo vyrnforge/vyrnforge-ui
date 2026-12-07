@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Context label",
+        "default": "Project file"
+      },
+      {
+        "profile": "command-artwork"
+      },
+      {
+        "profile": "command-descriptions"
+      },
+      {
+        "profile": "command-shortcuts"
+      },
+      {
+        "profile": "command-separator"
+      },
+      {
+        "profile": "command-danger"
+      },
+      {
+        "profile": "command-disabled-archive"
+      },
+      {
+        "kind": "boolean",
+        "key": "open",
+        "label": "Open",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Presentation",
+        "keys": ["label", "artwork", "descriptions", "shortcuts", "separator", "danger"]
+      },
+      {
+        "label": "State",
+        "keys": ["disabledArchive", "open"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Rich file actions",
+        "values": {
+          "descriptions": true,
+          "shortcuts": true,
+          "danger": true
+        }
+      },
+      {
+        "label": "Disabled action",
+        "values": {
+          "disabledArchive": true
+        }
+      },
+      {
+        "label": "Open context menu",
+        "values": {
+          "open": true
+        }
+      }
+    ]
+  }
+}

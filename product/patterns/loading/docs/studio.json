@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "presentation",
+        "label": "Presentation",
+        "default": "indicator",
+        "options": [
+          {
+            "value": "indicator",
+            "label": "indicator"
+          },
+          {
+            "value": "custom",
+            "label": "custom"
+          }
+        ]
+      },
+      {
+        "profile": "control-size"
+      },
+      {
+        "kind": "choice",
+        "key": "variant",
+        "label": "Indicator",
+        "default": "spinner",
+        "options": [
+          {
+            "value": "spinner",
+            "label": "spinner"
+          },
+          {
+            "value": "dots",
+            "label": "dots"
+          },
+          {
+            "value": "bars",
+            "label": "bars"
+          },
+          {
+            "value": "pulse",
+            "label": "pulse"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["presentation", "size", "variant"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Dots",
+        "values": {
+          "variant": "dots"
+        }
+      },
+      {
+        "label": "Custom artwork",
+        "values": {
+          "presentation": "custom"
+        }
+      }
+    ]
+  }
+}

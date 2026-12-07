@@ -59,11 +59,45 @@ import { fileIcon } from '@vyrnforge/icons/file';
 import { MenuRoot, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from '@vyrnforge/react/menu';
 import { MenubarRoot, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem } from '@vyrnforge/react/menubar';
 import { ContextMenuRoot, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from '@vyrnforge/react/context-menu';
-import { jsxText } from './playground-config.mjs';
+import { bindStudioConfiguration, jsxText } from './playground-config.mjs';
 import { studioField, resolveStudioConfiguration } from '../../tooling/docs/studio-configuration.mjs';
 import checkboxStudio from '../../product/components/interactive-controls/checkbox/docs/studio.json' with { type: 'json' };
 import radioStudio from '../../product/components/interactive-controls/radio/docs/studio.json' with { type: 'json' };
 import togglebuttonStudio from '../../product/components/interactive-controls/toggle-button/docs/studio.json' with { type: 'json' };
+import buttonStudio from '../../product/components/interactive-controls/button/docs/studio.json' with { type: 'json' };
+import avatarStudio from '../../product/components/composition-primitives/avatar/docs/studio.json' with { type: 'json' };
+import badgeStudio from '../../product/components/composition-primitives/badge/docs/studio.json' with { type: 'json' };
+import chipStudio from '../../product/components/composition-primitives/chip/docs/studio.json' with { type: 'json' };
+import dividerStudio from '../../product/components/composition-primitives/divider/docs/studio.json' with { type: 'json' };
+import listStudio from '../../product/components/composition-primitives/list/docs/studio.json' with { type: 'json' };
+import loadingStudio from '../../product/patterns/loading/docs/studio.json' with { type: 'json' };
+import skeletonStudio from '../../product/components/composition-primitives/skeleton/docs/studio.json' with { type: 'json' };
+import progressStudio from '../../product/components/composition-primitives/progress/docs/studio.json' with { type: 'json' };
+import backdropStudio from '../../product/components/composition-primitives/backdrop/docs/studio.json' with { type: 'json' };
+import statusIndicatorStudio from '../../product/components/composition-primitives/status-indicator/docs/studio.json' with { type: 'json' };
+import alertStudio from '../../product/components/composite-widgets/feedback/alert/docs/studio.json' with { type: 'json' };
+import toastStudio from '../../product/components/composite-widgets/feedback/toast/docs/studio.json' with { type: 'json' };
+import textFieldStudio from '../../product/components/composite-widgets/compound-fields/text-field/docs/studio.json' with { type: 'json' };
+import sliderStudio from '../../product/components/interactive-controls/slider/docs/studio.json' with { type: 'json' };
+import tooltipStudio from '../../product/components/composite-widgets/transient-surfaces/tooltip/docs/studio.json' with { type: 'json' };
+import numberFieldStudio from '../../product/components/composite-widgets/compound-fields/number-field/docs/studio.json' with { type: 'json' };
+import ratingStudio from '../../product/components/composite-widgets/choice-value/rating/docs/studio.json' with { type: 'json' };
+import nativeSelectStudio from '../../product/components/interactive-controls/native-select/docs/studio.json' with { type: 'json' };
+import selectStudio from '../../product/components/composite-widgets/collection-selection/select/docs/studio.json' with { type: 'json' };
+import autocompleteStudio from '../../product/components/composite-widgets/collection-selection/combobox/docs/studio.json' with { type: 'json' };
+import switchStudio from '../../product/components/interactive-controls/switch/docs/studio.json' with { type: 'json' };
+import sideNavStudio from '../../product/components/application-structures/side-nav/docs/studio.json' with { type: 'json' };
+import tabsStudio from '../../product/components/composite-widgets/disclosure-view-switching/tabs/docs/studio.json' with { type: 'json' };
+import menuStudio from '../../product/components/composite-widgets/commands-actions/menu/docs/studio.json' with { type: 'json' };
+import menubarStudio from '../../product/components/composite-widgets/commands-actions/menubar/docs/studio.json' with { type: 'json' };
+import contextMenuStudio from '../../product/components/composite-widgets/commands-actions/context-menu/docs/studio.json' with { type: 'json' };
+import textStudio from '../../product/components/elemental-primitives/typography/text/docs/studio.json' with { type: 'json' };
+import codeStudio from '../../product/components/elemental-primitives/typography/code/docs/studio.json' with { type: 'json' };
+import kbdStudio from '../../product/components/elemental-primitives/typography/kbd/docs/studio.json' with { type: 'json' };
+import iconStudio from '../../product/components/elemental-primitives/media/icon/docs/studio.json' with { type: 'json' };
+import imageStudio from '../../product/components/elemental-primitives/media/image/docs/studio.json' with { type: 'json' };
+import layoutStudio from '../../product/components/composition-primitives/layout/docs/studio.json' with { type: 'json' };
+import toggleGroupStudio from '../../product/components/composite-widgets/choice-value/toggle-group/docs/studio.json' with { type: 'json' };
 import rangeSliderStudio from '../../product/components/composite-widgets/choice-value/range-slider/docs/studio.json' with { type: 'json' };
 import segmentedControlStudio from '../../product/components/composite-widgets/choice-value/segmented-control/docs/studio.json' with { type: 'json' };
 import listboxStudio from '../../product/components/composite-widgets/collection-selection/listbox/docs/studio.json' with { type: 'json' };
@@ -156,7 +190,7 @@ function ButtonPreview({ config, report }) {
       config.artwork !== 'icon only' ? label(config, 'Save changes') : null)),
     h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, count ? 'Activations: ' + count : ''));
 }
-const buttonIconPreset = { label: 'With icon', values: { artwork: 'icon', size: 'lg' } };
+const buttonIconPreset = buttonStudio.configuration.presets.find(preset => preset.label === 'With icon');
 export const buttonPlayground = {
   recipeUnit: 'component:button',
   studio: true,
@@ -164,26 +198,17 @@ export const buttonPlayground = {
   measurementZoom: '2',
   measurementControls: config => [config.presentation==='fab'?'fabVariant':'variant','size'],
   measurementToggles: config => config.presentation==='fab'?[]:[{key:'artwork',on:'icon',off:'none',label:'Icon',accessibleLabel:'Measurement inline icon'}],
-  sections: [
-    { label: 'Appearance', keys: ['presentation','variant','fabVariant','size','shape','tone','extended'] },
-    { label: 'Content', keys: ['label','artwork','trailing'] },
-    { label: 'Behavior', keys: ['disabled','loading'] },
-    { label: 'Placement', keys: ['placement','offset'] },
-  ],
-  fields: [text('label', 'Label', 'Save changes'),
-    choice('presentation', 'Presentation', 'button', ['button', 'fab']),
-    { ...choice('shape', 'FAB shape', 'rounded', ['rounded','round','square']), hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
-    { ...choice('tone', 'FAB tone', 'accent', ['accent','neutral','success','danger','warning','info']), hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
-    { ...bool('extended', 'Extended FAB'), hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
-    { ...bool('trailing', 'Trailing icon'), hideWhenUnavailable: true, available: c => c.presentation === 'fab' && c.extended },
-    { ...choice('placement', 'Placement', 'inline', ['inline','top-start','top-end','bottom-start','bottom-end']), hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
-    { ...text('offset', 'Placement offset', '1rem'), hideWhenUnavailable: true, available: c => c.presentation === 'fab' && c.placement !== 'inline' },
-    { ...choice('variant', 'Variant', 'primary', ['primary', 'secondary', 'ghost']), hideWhenUnavailable: true, available: c => c.presentation === 'button' },
-    { ...choice('fabVariant', 'FAB variant', 'primary', ['primary', 'secondary']), hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
-    studioField('control-size'),
-    studioField('disabled'), bool('loading', 'Loading'),
-    { ...choice('artwork', 'Artwork', 'none', ['none', 'icon', 'icon only']), hideWhenUnavailable: true, available: c => c.presentation === 'button' }],
-  presets: [buttonIconPreset, { label: 'Icon only', values: { artwork: 'icon only', label: 'Bookmark' } }, { label: 'Busy and disabled', values: { loading: true, disabled: true } }, { label: 'Floating action', values: { presentation: 'fab', placement: 'bottom-end', label: 'Save bookmark' } }, { label: 'Extended FAB', values: { presentation: 'fab', extended: true, label: 'Create project' } }],
+  ...bindStudioConfiguration(resolveStudioConfiguration(buttonStudio.configuration), {
+    "shape": { hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
+    "tone": { hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
+    "extended": { hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
+    "trailing": { hideWhenUnavailable: true, available: c => c.presentation === 'fab' && c.extended },
+    "placement": { hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
+    "offset": { hideWhenUnavailable: true, available: c => c.presentation === 'fab' && c.placement !== 'inline' },
+    "variant": { hideWhenUnavailable: true, available: c => c.presentation === 'button' },
+    "fabVariant": { hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
+    "artwork": { hideWhenUnavailable: true, available: c => c.presentation === 'button' },
+  }),
   Preview: ButtonPreview,
   source(config) {
     if (config.presentation === 'fab') {
@@ -349,13 +374,9 @@ export const avatarPlayground = {
   studio: true,
   measurementZoom: '2',
   measurementControls: () => ['size', 'shape'],
-  sections: [{"label":"Appearance","keys":["appearance","size","shape"]},{"label":"Identity","keys":["label","initials","decorative"]}],
-  fields: [text('label', 'Name', 'Ada Lovelace'),
-    choice('appearance', 'Appearance', 'letter', ['letter', 'icon']),
-    { ...text('initials', 'Custom initials', ''), available: config => config.appearance === 'letter' },
-    studioField('control-size'),
-    choice('shape', 'Shape', 'rounded', ['rounded', 'square']), bool('decorative', 'Decorative (name shown nearby)')],
-  presets: [{"label":"Initials","values":{"initials":"AL","shape":"square"}},{"label":"Icon fallback","values":{"appearance":"icon"}}],
+  ...bindStudioConfiguration(resolveStudioConfiguration(avatarStudio.configuration), {
+    "initials": { available: config => config.appearance === 'letter' },
+  }),
   Preview: AvatarPreview,
   source(config) {
     const props = avatarProps(config);
@@ -368,7 +389,6 @@ export const avatarPlayground = {
   },
 };
 
-const number = (key, label, value, min, max) => ({ kind: 'number', key, label, default: value, min, max, step: 1 });
 function badgeProps(config) {
   return { variant: config.variant, tone: config.tone, size: config.size,
     ...(config.variant === 'standard' ? { badgeContent: config.count, max: config.max, showZero: config.showZero } : {}),
@@ -386,17 +406,11 @@ function BadgePreview({ config }) {
 export const badgePlayground = {
   recipeUnit: 'component:badge',
   studio: true,
-  sections: [{"label":"Appearance","keys":["variant","tone","size","vertical","horizontal"]},{"label":"Count","keys":["count","max","showZero","invisible"]}],
-  fields: [choice('variant', 'Variant', 'standard', ['standard', 'dot']),
-    choice('tone', 'Tone', 'neutral', ['neutral', 'accent', 'danger']),
-    studioField('control-size'),
-    { ...number('count', 'Count', 4, 0, 999), available: config => config.variant === 'standard' },
-    { ...number('max', 'Maximum display count', 99, 1, 999), available: config => config.variant === 'standard' },
-    { ...bool('showZero', 'Show zero'), available: config => config.variant === 'standard' },
-    bool('invisible', 'Invisible'),
-    choice('vertical', 'Vertical position', 'top', ['top', 'bottom']),
-    choice('horizontal', 'Horizontal position', 'end', ['start', 'end'])],
-  presets: [{"label":"Overflow count","values":{"count":125,"max":99}},{"label":"Status dot","values":{"variant":"dot","tone":"danger"}}],
+  ...bindStudioConfiguration(resolveStudioConfiguration(badgeStudio.configuration), {
+    "count": { available: config => config.variant === 'standard' },
+    "max": { available: config => config.variant === 'standard' },
+    "showZero": { available: config => config.variant === 'standard' },
+  }),
   Preview: BadgePreview,
   source(config) {
     const props = badgeProps(config);
@@ -452,19 +466,11 @@ function ChipPreview({ config, update, report }) {
 export const chipPlayground = {
   recipeUnit: 'component:chip',
   studio: true,
-  sections: [{"label":"Appearance","keys":["variant","size","tone","wrap"]},{"label":"Content","keys":["label","artwork"]},{"label":"Behavior","keys":["mode","removable","customRemove","selected","disabled"]}],
-  fields: [text('label', 'Label', 'Engineering'),
-    choice('variant', 'Variant', 'filled', ['filled', 'outlined']),
-    studioField('control-size'),
-    choice('tone', 'Tone', 'neutral', ['neutral', 'accent', 'danger', 'success', 'warning', 'info']),
-    choice('mode', 'Mode', 'static', ['static', 'action', 'selectable', 'link']),
-    choice('artwork', 'Artwork', 'none', ['none', 'icon', 'avatar', 'trailing']),
-    bool('removable', 'Deletable'),
-    { ...bool('customRemove', 'Custom delete icon'), available: config => config.removable },
-    { ...bool('selected', 'Selected'), available: config => config.mode === 'selectable' },
-    { ...studioField('disabled'), available: config => config.mode !== 'static' || config.removable },
-    bool('wrap', 'Multiline')],
-  presets: [{"label":"Selectable filter","values":{"mode":"selectable","selected":true}},{"label":"Removable avatar","values":{"artwork":"avatar","removable":true}},{"label":"Action with removal","values":{"mode":"action","removable":true,"customRemove":true}}],
+  ...bindStudioConfiguration(resolveStudioConfiguration(chipStudio.configuration), {
+    "customRemove": { available: config => config.removable },
+    "selected": { available: config => config.mode === 'selectable' },
+    "disabled": { available: config => config.mode !== 'static' || config.removable },
+  }),
   Preview: ChipPreview,
   source(config) {
     const props = chipProps(config, '#chip-destination');
@@ -532,12 +538,10 @@ function DividerPreview({ config }) {
 export const dividerPlayground = {
   recipeUnit: 'component:divider',
   studio: true,
-  sections: [{"label":"Appearance","keys":["orientation","textAlign","textDirection"]},{"label":"Content","keys":["label"]}],
-  fields: [text('label', 'Label', 'OR'), choice('orientation', 'Orientation', 'horizontal', ['horizontal', 'vertical']),
-    { ...choice('textAlign', 'Label alignment', 'center', ['start', 'center', 'end']), available: config => Boolean(config.label.trim()) },
-    { ...choice('textDirection', 'Label direction', 'top-to-bottom', ['top-to-bottom', 'bottom-to-top', 'horizontal']),
-      available: config => config.orientation === 'vertical' && Boolean(config.label.trim()) }],
-  presets: [{"label":"Vertical label","values":{"orientation":"vertical"}},{"label":"Decorative line","values":{"label":""}}],
+  ...bindStudioConfiguration(resolveStudioConfiguration(dividerStudio.configuration), {
+    "textAlign": { available: config => Boolean(config.label.trim()) },
+    "textDirection": { available: config => config.orientation === 'vertical' && Boolean(config.label.trim()) },
+  }),
   Preview: DividerPreview,
   source(config) {
     const props = dividerProps(config);
@@ -560,15 +564,9 @@ function ListPreview({ config }) {
 export const listPlayground = {
   recipeUnit: 'component:list',
   studio: true,
-  sections: [{"label":"Appearance","keys":["variant","size","spacing","gutter","dividerInset"]},{"label":"Semantics","keys":["as","marker"]}],
-  fields: [choice('as', 'List type', 'ul', ['ul', 'ol']),
-    choice('variant', 'Variant', 'plain', ['plain', 'divided', 'bordered']),
-    studioField('control-size'),
-    choice('spacing', 'Spacing', 'none', ['none', 'sm', 'md', 'lg']),
-    choice('marker', 'Markers', 'none', ['none', 'auto']),
-    choice('gutter', 'Gutter', 'auto', ['auto', 'none', 'sm', 'md', 'lg']),
-    { ...choice('dividerInset', 'Divider inset', 'none', ['none', 'gutter']), available: config => config.variant !== 'plain' }],
-  presets: [{"label":"Ordered list","values":{"as":"ol","marker":"auto"}},{"label":"Divided list","values":{"variant":"divided","dividerInset":"gutter","gutter":"lg"}}],
+  ...bindStudioConfiguration(resolveStudioConfiguration(listStudio.configuration), {
+    "dividerInset": { available: config => config.variant !== 'plain' },
+  }),
   Preview: ListPreview,
   source(config) {
     const props = listProps(config);
@@ -591,11 +589,10 @@ function LoadingPreview({ config }) {
 export const loadingPlayground = {
   recipeUnit: 'pattern:loading',
   studio: true,
-  sections: [{"label":"Appearance","keys":["presentation","size","variant"]}],
-  fields: [choice('presentation', 'Presentation', 'indicator', ['indicator', 'custom']),
-    {...studioField('control-size'), available: c => c.presentation === 'indicator'},
-    {...choice('variant', 'Indicator', 'spinner', ['spinner', 'dots', 'bars', 'pulse']), available: c => c.presentation === 'indicator'}],
-  presets: [{"label":"Dots","values":{"variant":"dots"}},{"label":"Custom artwork","values":{"presentation":"custom"}}],
+  ...bindStudioConfiguration(resolveStudioConfiguration(loadingStudio.configuration), {
+    "size": { available: c => c.presentation === 'indicator' },
+    "variant": { available: c => c.presentation === 'indicator' },
+  }),
   Preview: LoadingPreview,
   source(config) {
     const part = config.presentation === 'custom' ? 'LoadingCustom' : 'LoadingIndicator';
@@ -613,15 +610,10 @@ function skeletonStyle(config) {
 export const skeletonPlayground = {
   recipeUnit: 'component:skeleton',
   studio: true,
-  sections: [{"label":"Appearance","keys":["shape","animation"]},{"label":"Geometry","keys":["width","height","radius"]}],
-  fields: [choice('shape', 'Shape', 'line', ['line', 'block', 'circle']),
-    choice('animation', 'Animation', 'wave', ['wave', 'pulse', 'none']),
-    {kind: 'number', key: 'width', label: 'Width (px)', default: 160, min: 8, max: 240, step: 1},
-    {kind: 'number', key: 'height', label: 'Height (px)', default: 12, min: 4, max: 160, step: 1, available: c => c.shape !== 'circle'},
-    {kind: 'number', key: 'radius', label: 'Custom radius (px; 0 uses shape default)', default: 0, min: 0, max: 80, step: 1, available: c => c.shape !== 'circle'}],
-  presets: [{"label":"Avatar placeholder","values":{"shape":"circle","width":48}},{"label":"Static block","values":{"shape":"block","animation":"none","height":80}}, { label: 'Text line', values: { shape: 'line', width: 160, height: 12 } },
-    { label: 'Media block', values: { shape: 'block', width: 200, height: 112 } },
-    { label: 'Avatar', values: { shape: 'circle', width: 40 } }],
+  ...bindStudioConfiguration(resolveStudioConfiguration(skeletonStudio.configuration), {
+    "height": { available: c => c.shape !== 'circle' },
+    "radius": { available: c => c.shape !== 'circle' },
+  }),
   Preview: ({ config }) => h(Skeleton, { shape: config.shape, animation: config.animation, style: skeletonStyle(config) }),
   source(config) {
     return snippet([importLine('Skeleton', 'skeleton')], markup('Skeleton', [
@@ -633,12 +625,9 @@ export const skeletonPlayground = {
 export const progressPlayground = {
   recipeUnit: 'component:progress',
   studio: true,
-  sections: [{"label":"Appearance","keys":["thickness","label"]},{"label":"State","keys":["value","indeterminate"]}],
-  fields: [bool('indeterminate', 'Indeterminate'),
-    {kind: 'number', key: 'value', label: 'Progress', default: 48, min: 0, max: 100, step: 1, available: c => !c.indeterminate},
-    {kind: 'number', key: 'thickness', label: 'Thickness (px)', default: 12, min: 2, max: 32, step: 1},
-    text('label', 'Accessible name', 'Uploading file')],
-  presets: [{ label: 'Completed', values: { value: 100 } }, { label: 'Indeterminate', values: { indeterminate: true } }],
+  ...bindStudioConfiguration(resolveStudioConfiguration(progressStudio.configuration), {
+    "value": { available: c => !c.indeterminate },
+  }),
   Preview: ({ config }) => h(Progress, { 'aria-label': config.label || 'Uploading file',
     value: config.indeterminate ? undefined : config.value, max: 100, style: { blockSize: config.thickness + 'px' } }),
   source(config) {
@@ -660,9 +649,7 @@ function BackdropPreview({ config }) {
 export const backdropPlayground = {
   recipeUnit: 'component:backdrop',
   studio: true,
-  sections: [{"label":"Appearance","keys":["opacity","hidden"]}],
-  fields: [bool('hidden', 'Hidden'), {kind: 'number', key: 'opacity', label: 'Opacity', min: 0, max: 1, step: 0.1, default: 1}],
-  presets: [{"label":"Transparent scrim","values":{"opacity":0.5}},{"label":"Hidden","values":{"hidden":true}}],
+  ...resolveStudioConfiguration(backdropStudio.configuration),
   Preview: BackdropPreview,
   source(config) {
     // A positioned containing block is necessary to demonstrate the local scrim.
@@ -673,16 +660,13 @@ export const backdropPlayground = {
   },
 };
 
-const severities = ['informational', 'success', 'warning', 'error', 'critical'];
 function StatusIndicatorPreview({ config }) {
   return h(StatusIndicator, { severity: config.severity === 'neutral' ? undefined : config.severity }, label(config, 'Connected'));
 }
 export const statusIndicatorPlayground = {
   recipeUnit: 'component:status-indicator',
   studio: true,
-  sections: [{"label":"Content","keys":["label"]},{"label":"Appearance","keys":["severity"]}],
-  fields: [text('label', 'Label', 'Connected'), choice('severity', 'Severity', 'success', ['neutral', ...severities])],
-  presets: [{"label":"Critical status","values":{"severity":"critical","label":"Unavailable"}},{"label":"Connected","values":{"severity":"success","label":"Connected"}}],
+  ...resolveStudioConfiguration(statusIndicatorStudio.configuration),
   Preview: StatusIndicatorPreview,
   source(config) {
     return snippet([importLine('StatusIndicator', 'status-indicator')],
@@ -702,11 +686,7 @@ function AlertPreview({ config, report }) {
 export const alertPlayground = {
   recipeUnit: 'component:alert',
   studio: true,
-  sections: [{"label":"Appearance","keys":["severity","variant"]},{"label":"Content","keys":["heading","message"]},{"label":"Behavior","keys":["announcement","dismissible"]}],
-  fields: [text('heading', 'Heading', 'Connection interrupted'), text('message', 'Message', 'Your changes remain available.'),
-    choice('severity', 'Severity', 'warning', severities), choice('variant', 'Variant', 'subtle', ['subtle', 'outlined']),
-    choice('announcement', 'Announcement', 'none', ['none', 'polite', 'assertive']), bool('dismissible', 'Dismissible')],
-  presets: [{"label":"Dismissible warning","values":{"dismissible":true}},{"label":"Critical announcement","values":{"severity":"critical","announcement":"assertive","variant":"outlined"}}],
+  ...resolveStudioConfiguration(alertStudio.configuration),
   Preview: AlertPreview,
   source(config) {
     const jsx = markup('Alert', [attribute('severity', config.severity, 'informational'), attribute('variant', config.variant, 'subtle'),
@@ -799,10 +779,9 @@ function ToastPreview({config,report}) {
 export const toastPlayground = {
   recipeUnit: 'component:toast',
   studio: true,
-  sections: [{"label":"Content","keys":["title","message"]},{"label":"Behavior","keys":["persistent","duration"]}],
-  fields:[text('title','Title','Saved'),text('message','Message','Preferences are up to date.'),bool('persistent','Persistent'),
-    {kind:'number',key:'duration',label:'Duration (ms)',default:5000,min:1000,max:15000,step:500,available:c=>!c.persistent}],
-  presets: [{"label":"Persistent notification","values":{"persistent":true}},{"label":"Short notification","values":{"duration":1500}}],
+  ...bindStudioConfiguration(resolveStudioConfiguration(toastStudio.configuration), {
+    "duration": { available:c=>!c.persistent },
+  }),
   Preview:ToastPreview,
   source(config) {
     return ["import { useState } from 'react';",importLine('ToastViewport, ToastRoot, ToastTitle, ToastDescription, ToastClose','toast'),
@@ -881,36 +860,13 @@ export const textFieldPlayground = {
   recipeUnit: 'component:text-field',
   studio: true,
   measurementControls: () => ['variant','fieldSize'],
-  sections: [
-    { label: 'Appearance', keys: ['variant','labelPlacement','fieldSize','textAlign','fullWidth'] },
-    { label: 'Content', keys: ['label','placeholder','description','prefix','suffix','leadingIcon'] },
-    { label: 'Editing', keys: ['type','multiline','autosize','rows','minRows','maxRows','resize'] },
-    { label: 'State', keys: ['status','error','required','disabled','readOnly'] },
-  ],
-  fields: [
-    text('label', 'Label', 'Display name'), text('placeholder', 'Placeholder', ''),
-    text('description', 'Helper text', 'Shown to your teammates.'), text('error', 'Error message', ''),
-    choice('variant', 'Variant', 'outlined', ['outlined', 'filled', 'underlined']),
-    choice('labelPlacement', 'Label placement', 'floating', ['outside', 'floating']),
-    choice('fieldSize', 'Field size', 'inherit', ['inherit', 'sm', 'md', 'lg']),
-    { ...choice('type', 'Type', 'text', fieldModes), available: c => !c.multiline && !c.autosize, hideWhenUnavailable: true }, choice('textAlign', 'Text alignment', 'start', ['start', 'center', 'end']),
-    choice('status', 'Feedback', 'none', ['none', 'warning', 'success']),
-    text('prefix', 'Prefix', ''), text('suffix', 'Suffix', ''),
-    bool('leadingIcon', 'Leading icon'), bool('fullWidth', 'Full width'),
-    bool('multiline', 'Multiline'), bool('autosize', 'Autosize'),
-    { ...choice('rows', 'Rows', '3', ['1','2','3','5']), available: c => c.multiline && !c.autosize, hideWhenUnavailable: true }, { ...choice('minRows', 'Minimum rows', '1', ['1','2','3']), available: c => c.autosize, hideWhenUnavailable: true },
-    { ...choice('maxRows', 'Maximum rows', '6', ['4','6','8']), available: c => c.autosize, hideWhenUnavailable: true }, { ...choice('resize', 'Resize', 'native', ['native','none','vertical','horizontal','both']), available: c => c.multiline || c.autosize, hideWhenUnavailable: true },
-    studioField('required'),
-    studioField('disabled'), bool('readOnly', 'Read-only'),
-  ],
-  presets: [
-    { label: 'Auto-expanding message', values: { label: 'Message', autosize: true, multiline: false, minRows: '1', maxRows: '6', fullWidth: true, labelPlacement: 'outside' } },
-    { label: 'Underlined', values: { variant: 'underlined', labelPlacement: 'floating' } },
-    { label: 'Password', values: { type: 'password', label: 'Password', description: 'Enter a password.', required: true } },
-    { label: 'With icon', values: { leadingIcon: true, label: 'Account name', placeholder: 'Your name' } },
-    { label: 'Amount', values: { label: 'Amount in USD', prefix: '$', textAlign: 'end', description: 'Enter a decimal amount.' } },
-    { label: 'Invalid', values: { error: 'Choose a different display name.', variant: 'filled' } },
-  ],
+  ...bindStudioConfiguration(resolveStudioConfiguration(textFieldStudio.configuration), {
+    "type": { available: c => !c.multiline && !c.autosize, hideWhenUnavailable: true },
+    "rows": { available: c => c.multiline && !c.autosize, hideWhenUnavailable: true },
+    "minRows": { available: c => c.autosize, hideWhenUnavailable: true },
+    "maxRows": { available: c => c.autosize, hideWhenUnavailable: true },
+    "resize": { available: c => c.multiline || c.autosize, hideWhenUnavailable: true },
+  }),
   Preview({ config, report }) {
     const [value, setValue] = useState('');
     return h(TextField, { ...textFieldProps(config), value, onChange: event => {
@@ -978,23 +934,7 @@ function SliderPreview({ config, update }) {
 export const sliderPlayground = {
   recipeUnit: 'component:slider',
   studio: true,
-  sections: [{"label":"Appearance","keys":["size","orientation","marks","label"]},{"label":"Range","keys":["min","max","value","step"]},{"label":"Tooltip","keys":["tooltipDisplay","tooltipPlacement","tooltipSize","tooltipArrow","percent"]},{"label":"Behavior","keys":["controlled","disabled","invalid"]}],
-  fields: [text('label', 'Label', 'Volume'),
-    studioField('control-size'),
-    choice('orientation', 'Orientation', 'horizontal', ['horizontal', 'vertical']),
-    { kind: 'number', key: 'min', label: 'Minimum', default: 0, min: -100, max: 100 },
-    { kind: 'number', key: 'max', label: 'Maximum', default: 100, min: -99, max: 200 },
-    { kind: 'number', key: 'value', label: 'Value', default: 50, min: -100, max: 200 },
-    choice('step', 'Step', '1', ['any', '1', '5', '25']),
-    choice('marks', 'Marks', 'none', ['none', 'ticks', 'labels']),
-    choice('tooltipDisplay', 'Value tooltip', 'off', ['off', 'auto', 'always']),
-    choice('tooltipPlacement', 'Tooltip placement', 'auto', ['auto', 'top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end', 'left', 'left-start', 'left-end', 'right', 'right-start', 'right-end']),
-    choice('tooltipSize', 'Tooltip size', 'sm', ['sm', 'md', 'lg']),
-    bool('tooltipArrow', 'Tooltip arrow'), bool('percent', 'Percent format'), bool('controlled', 'Controlled usage'),
-    studioField('disabled'), studioField('invalid')],
-  presets: [{"label":"Continuous percentage","values":{"step":"any","tooltipDisplay":"always","percent":true}}, { label: 'Stepped with labels', values: { step: '25', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true } },
-    { label: 'Vertical volume', values: { orientation: 'vertical', tooltipDisplay: 'auto', tooltipArrow: true, percent: true } },
-    { label: 'Simple tooltip', values: { tooltipDisplay: 'auto' } }],
+  ...resolveStudioConfiguration(sliderStudio.configuration),
   Preview: SliderPreview,
   source(config) {
     const { min, max, step, value } = sliderValues(config);
@@ -1034,17 +974,7 @@ function TooltipPreview({ config }) {
 export const tooltipPlayground = {
   recipeUnit: 'component:tooltip',
   studio: true,
-  sections: [{"label":"Content","keys":["label"]},{"label":"Appearance","keys":["placement","size","arrow","customTheme"]},{"label":"Timing","keys":["openDelay","closeDelay"]}],
-  fields: [text('label', 'Description', 'Changes apply to future sessions.'),
-    choice('placement', 'Placement', 'right', ['top', 'right', 'bottom', 'left', 'top-start', 'top-end', 'bottom-start', 'bottom-end', 'left-start', 'left-end', 'right-start', 'right-end']),
-    studioField('control-size'), bool('arrow', 'Arrow'),
-    choice('openDelay', 'Open delay (ms)', '400', ['0', '200', '400', '800']),
-    choice('closeDelay', 'Close delay (ms)', '100', ['100', '200', '400']),
-    bool('customTheme', 'Custom theme')],
-  presets: [{"label":"Arrow above","values":{"placement":"top","arrow":true}},{"label":"Immediate help","values":{"openDelay":"0"}}, { label: 'Compact help', values: { placement: 'right', openDelay: '200' } },
-    { label: 'Long description', values: { placement: 'bottom', label: 'Changes apply to future sessions. Existing sessions retain their current settings.' } },
-    { label: 'With arrow', values: { placement: 'top', arrow: true, openDelay: '0' } },
-    { label: 'Brand tokens', values: { placement: 'right', openDelay: '0', customTheme: true, arrow: true } }],
+  ...resolveStudioConfiguration(tooltipStudio.configuration),
   Preview: TooltipPreview,
   source(config) {
     const imports = [importLine('TooltipRoot, TooltipTrigger, TooltipContent', 'tooltip'), importLine('Button', 'button'), ...iconImports('infoIcon', 'info')];
@@ -1084,26 +1014,7 @@ export const numberFieldPlayground = {
   recipeUnit: 'component:number-field',
   studio: true,
   measurementControls: () => ['variant','fieldSize'],
-  sections: [{"label":"Appearance","keys":["variant","labelPlacement","fieldSize","textAlign","fullWidth","rtl"]},{"label":"Content","keys":["label","placeholder","description","prefix","suffix"]},{"label":"Number","keys":["initial","min","max","step","stepControls","controlled"]},{"label":"State","keys":["error","required","disabled","readOnly"]}],
-  fields: [
-    text('label', 'Label', 'Quantity'), text('initial', 'Initial value', '1'),
-    text('placeholder', 'Placeholder', ''), text('description', 'Helper text', ''),
-    text('error', 'Error message', ''), text('min', 'Minimum', '0'), text('max', 'Maximum', '100'),
-    choice('step', 'Step', '1', ['1', '0.1', '0.01', 'any']),
-    choice('stepControls', 'Step controls', 'native', ['native', 'stacked', 'horizontal', 'none']),
-    choice('variant', 'Variant', 'outlined', ['outlined', 'filled', 'underlined']),
-    choice('labelPlacement', 'Label placement', 'outside', ['outside', 'floating']),
-    choice('fieldSize', 'Field size', 'inherit', ['inherit', 'sm', 'md', 'lg']),
-    choice('textAlign', 'Text alignment', 'start', ['start', 'center', 'end']),
-    text('prefix', 'Prefix', ''), text('suffix', 'Suffix', ''),
-    bool('fullWidth', 'Full width'), studioField('required'), bool('controlled', 'Controlled usage'),
-    studioField('disabled'), bool('readOnly', 'Read-only'), bool('rtl', 'Right to left'),
-  ],
-  presets: [
-    { label: 'Quantity', values: { stepControls: 'horizontal', initial: '1' } },
-    { label: 'Decimal temperature', values: { label: 'Temperature', initial: '-2.5', min: '-20', max: '40', step: '0.1', suffix: '°C', stepControls: 'stacked', variant: 'filled' } },
-    { label: 'Empty amount', values: { label: 'Amount in USD', initial: '', min: '0', max: '', step: '0.01', prefix: '$', stepControls: 'none', textAlign: 'end', labelPlacement: 'floating' } },
-  ],
+  ...resolveStudioConfiguration(numberFieldStudio.configuration),
   Preview({ config, report }) {
     return h(NumberFieldPreview, { config, key: JSON.stringify([config.initial, config.controlled]), report });
   },
@@ -1129,17 +1040,7 @@ export const numberFieldPlayground = {
 export const ratingPlayground = {
   recipeUnit: 'component:rating',
   studio: true,
-  sections: [{"label":"Appearance","keys":["size","artwork","label"]},{"label":"Behavior","keys":["precision","max","value","clearable","controlled"]},{"label":"State","keys":["readOnly","disabled"]}],
-  fields: [text('label', 'Label', 'Product quality'),
-    studioField('control-size'),
-    choice('precision', 'Precision', '1', ['1', '0.5']),
-    choice('artwork', 'Artwork', 'star', ['star', 'heart']),
-    { kind: 'number', key: 'max', label: 'Maximum', default: 5, min: 1, max: 10 },
-    { kind: 'number', key: 'value', label: 'Value', default: 3, min: 0, max: 10, step: 0.5 },
-    bool('readOnly', 'Read-only display'), studioField('disabled'),
-    bool('clearable', 'Clearable'), bool('controlled', 'Controlled usage')],
-  presets: [{"label":"Read-only hearts","values":{"artwork":"heart","readOnly":true}}, { label: 'Half stars', values: { precision: '0.5', value: 3.5 } },
-    { label: 'Review score', values: { readOnly: true, value: 4.5 } }],
+  ...resolveStudioConfiguration(ratingStudio.configuration),
   Preview({ config, update }) {
     const value = Math.min(config.max, config.value);
     const name = label(config, 'Product quality');
@@ -1167,20 +1068,7 @@ export const ratingPlayground = {
   },
 };
 
-const collectionOptions = [
-  { value: 'id', label: 'Indonesia' },
-  { value: 'sg', label: 'Singapore' },
-  { value: 'my', label: 'Malaysia' },
-];
-const collectionFields = [
-  text('label', 'Label', 'Country'),
-  text('placeholder', 'Placeholder', 'Choose a country'),
-  { kind: 'choice', key: 'initial', label: 'Initial value', default: '', options: [{ value: '', label: 'Unselected' }, ...collectionOptions.map(option => ({ value: option.value, label: option.label }))] },
-  choice('fieldSize', 'Field size', 'inherit', ['inherit', 'sm', 'md', 'lg']),
-  choice('variant', 'Variant', 'outlined', ['outlined', 'filled', 'underlined']),
-  bool('fullWidth', 'Full width'), studioField('required'), studioField('disabled'),
-  studioField('invalid'),
-];
+const collectionOptions = studioField('collection-initial').options.filter(option => option.value !== '');
 const selectionAppearance = config => ({
   fieldSize: config.fieldSize === 'inherit' ? undefined : config.fieldSize,
   variant: config.variant === 'outlined' ? undefined : config.variant,
@@ -1197,9 +1085,7 @@ export const nativeSelectPlayground = {
   recipeUnit: 'component:native-select',
   studio: true,
   measurementControls: () => ['variant','fieldSize'],
-  sections: [{"label":"Appearance","keys":["fieldSize","variant","fullWidth"]},{"label":"Content","keys":["label","placeholder","initial"]},{"label":"State","keys":["required","disabled","invalid"]}],
-  fields: collectionFields,
-  presets: [{"label":"Selected country","values":{"initial":"id"}},{"label":"Invalid field","values":{"invalid":true}}],
+  ...resolveStudioConfiguration(nativeSelectStudio.configuration),
   Preview({ config }) {
     const id = useId();
     return h(Flow, { gap: 'xs' }, h('label', { htmlFor: id }, label(config, 'Country')),
@@ -1219,13 +1105,7 @@ export const selectPlayground = {
   recipeUnit: 'component:select',
   studio: true,
   measurementControls: () => ['variant','fieldSize'],
-  sections: [{"label":"Appearance","keys":["fieldSize","variant","fullWidth","labelPlacement","leadingIcon"]},{"label":"Content","keys":["label","placeholder","initial","description","error"]},{"label":"Options","keys":["rich","grouped","clearable"]},{"label":"Popup","keys":["popupWidth","placement"]},{"label":"State","keys":["required","disabled","invalid","readOnly"]}],
-  fields: [...collectionFields, choice('labelPlacement', 'Label placement', 'outside', ['outside', 'floating']), bool('clearable', 'Clearable'), bool('readOnly', 'Read-only'),
-    bool('leadingIcon', 'Leading icon'), bool('rich', 'Rich options'), bool('grouped', 'Group options'),
-    text('description', 'Helper text', ''), text('error', 'Error message', ''),
-    choice('popupWidth', 'Popup width', 'trigger', ['trigger', 'content']),
-    choice('placement', 'Placement', 'bottom-start', ['bottom-start', 'bottom-end', 'top-start', 'top-end'])],
-  presets: [{"label":"Grouped rich options","values":{"grouped":true,"rich":true}},{"label":"Clearable selection","values":{"initial":"id","clearable":true,"labelPlacement":"floating"}}],
+  ...resolveStudioConfiguration(selectStudio.configuration),
   Preview({ config }) {
     const rows = collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
     const options = config.grouped ? [{ label: 'Southeast Asia', options: rows }] : rows;
@@ -1330,45 +1210,7 @@ export const autocompletePlayground = {
   recipeUnit: 'component:combobox',
   studio: true,
   measurementControls: () => ['variant','fieldSize'],
-  sections: [
-    { label: 'Appearance', keys: ['fieldSize','variant','fullWidth','labelPlacement','leadingIcon'] },
-    { label: 'Field', keys: ['label','placeholder','initial','description','error','required','disabled','readOnly'] },
-    { label: 'Selection', keys: ['multiple','freeSolo','clearable'] },
-    { label: 'Options', keys: ['rich','customRow','grouped','hideSelectedOptions','optionPadding','listGap'] },
-    { label: 'Popup', keys: ['popupWidth','placement','direction','popupMinWidth','maxPopupHeight','popupRadius'] },
-    { label: 'Data', keys: ['autoHighlight','minSearchLength','filter','sort','limit','results','showCount','paginate'] },
-    { label: 'Creation', keys: ['creatable'] },
-    { label: 'Theme', keys: ['valueFont','labelFont'] },
-  ],
-  fields: [...collectionFields.filter(field => field.key !== 'invalid'),
-    choice('labelPlacement', 'Label placement', 'outside', ['outside', 'floating']),
-    choice('valueFont', 'Value font (px)', 'inherit', ['inherit','12','14','16','18']),
-    choice('labelFont', 'Label font (px)', 'inherit', ['inherit','12','14','16']),
-    bool('multiple', 'Multiple selection'), bool('freeSolo', 'Free text'), bool('clearable', 'Clearable'),
-    bool('readOnly', 'Read-only'), bool('leadingIcon', 'Leading icon'), bool('rich', 'Rich options'), bool('grouped', 'Group options'),
-    bool('customRow', 'Custom option component'), bool('hideSelectedOptions', 'Hide selected options'),
-    choice('optionPadding', 'Option padding', 'inherit', ['inherit','4px','12px','20px']),
-    choice('listGap', 'List spacing', 'inherit', ['inherit','0px','8px','16px']),
-    choice('popupRadius', 'Popup radius', 'inherit', ['inherit','4px','12px','20px']),
-    bool('autoHighlight', 'Automatic highlight'), choice('minSearchLength', 'Minimum search length', '0', ['0','1','2','3']),
-    choice('filter', 'Filtering', 'local', ['local','all']),
-    choice('sort', 'Sort order', 'original', ['original','ascending','descending']),
-    choice('limit', 'Result limit', 'all', ['all','1','2','5']),
-    bool('showCount', 'Result count'), bool('paginate', 'Load more results'), bool('creatable', 'Create with approval'),
-    choice('results', 'Results state', 'ready', ['ready','loading','empty','error']),
-    text('description', 'Helper text', ''), text('error', 'Error message', ''),
-    choice('popupWidth', 'Popup width', 'trigger', ['trigger','content']),
-    choice('placement', 'Placement', 'bottom-start', ['bottom-start','bottom-end','top-start','top-end']),
-    choice('direction', 'Direction', 'ltr', ['ltr','rtl']),
-    choice('popupMinWidth', 'Minimum popup width', 'inherit', ['inherit','240px','320px']),
-    choice('maxPopupHeight', 'Maximum popup height', 'inherit', ['inherit','160px','240px','320px'])],
-  presets: [
-    { label: 'Multiple rich options', values: { multiple: true, grouped: true, rich: true, initial: 'id', labelPlacement: 'floating' } },
-    { label: 'Custom text', values: { freeSolo: true, clearable: true, labelPlacement: 'floating' } },
-    { label: 'Advanced list', values: { customRow: true, sort: 'ascending', limit: '2', showCount: true, popupWidth: 'content', popupMinWidth: '320px' } },
-    { label: 'Managed creation', values: { creatable: true, showCount: true } },
-    { label: 'Loading', values: { results: 'loading' } },
-  ],
+  ...resolveStudioConfiguration(autocompleteStudio.configuration),
   Preview({ config, report }) {
     return h(AutocompletePreview, { key: JSON.stringify([config.initial, config.multiple, config.freeSolo]), config, report });
   },
@@ -1457,36 +1299,22 @@ function SwitchPreview({ config, update }) {
   });
   return measurementSpecimen(config.customGeometry ? h(ThemeScope, { tokens: { switch: switchGeometry(config) } }, control) : control);
 }
-const switchLength = (key, title, value, min, max) => ({
-  kind: 'number', key, label: title, default: value, min, max, step: 1,
-  available: c => c.customGeometry, hideWhenUnavailable: true,
-});
 export const switchPlayground = {
   recipeUnit: 'component:switch',
   studio: true,
   measurementZoom: 'fit',
   measurementControls: () => ['variant','size'],
-  sections: [{"label":"Appearance","keys":["size","shape","variant","color"]},{"label":"Content","keys":["label","visibleLabel","labelPlacement","artwork","artworkPlacement","checkedLabel","uncheckedLabel"]},{"label":"State","keys":["checked","disabled","readOnly","loading","required"]},{"label":"Theme","keys":["customGeometry","trackWidth","trackHeight","thumbSize","trackRadius","thumbRadius"]}],
-  fields: [text('label', 'Label', 'Notifications'),
-    { ...bool('visibleLabel', 'Visible label'), default: true },
-    { ...choice('labelPlacement', 'Label placement', 'end', ['start', 'end']), available: c => c.visibleLabel, hideWhenUnavailable: true },
-    studioField('control-size'),
-    choice('shape', 'Shape', 'theme', ['theme', 'pill', 'rounded', 'square']),
-    choice('variant', 'Variant', 'filled', ['filled', 'outlined']),
-    choice('color', 'Color', 'accent', ['accent', 'success', 'warning', 'info', 'danger']),
-    { ...bool('checked', 'Checked'), default: true },
-    studioField('disabled'), bool('readOnly', 'Read-only'), bool('loading', 'Loading'), studioField('required'),
-    choice('artwork', 'Artwork', 'none', ['none', 'check / close', 'moon / sun', 'state labels']),
-    { ...choice('artworkPlacement', 'Artwork placement', 'thumb', ['thumb', 'track']), available: c => c.artwork === 'check / close' || c.artwork === 'moon / sun', hideWhenUnavailable: true },
-    { ...text('checkedLabel', 'Checked label', 'On'), available: c => c.artwork === 'state labels', hideWhenUnavailable: true },
-    { ...text('uncheckedLabel', 'Unchecked label', 'Off'), available: c => c.artwork === 'state labels', hideWhenUnavailable: true },
-    bool('customGeometry', 'Custom theme geometry'),
-    switchLength('trackWidth', 'Medium track width (px)', 44, 24, 120),
-    switchLength('trackHeight', 'Medium track height (px)', 24, 16, 64),
-    switchLength('thumbSize', 'Medium thumb size (px)', 18, 8, 56),
-    switchLength('trackRadius', 'Track radius (px)', 24, 0, 64),
-    switchLength('thumbRadius', 'Thumb radius (px)', 24, 0, 64)],
-  presets: [{"label":"Day and night","values":{"artwork":"moon / sun"}},{"label":"State labels","values":{"artwork":"state labels"}},{"label":"Loading","values":{"loading":true}}],
+  ...bindStudioConfiguration(resolveStudioConfiguration(switchStudio.configuration), {
+    "labelPlacement": { available: c => c.visibleLabel, hideWhenUnavailable: true },
+    "artworkPlacement": { available: c => c.artwork === 'check / close' || c.artwork === 'moon / sun', hideWhenUnavailable: true },
+    "checkedLabel": { available: c => c.artwork === 'state labels', hideWhenUnavailable: true },
+    "uncheckedLabel": { available: c => c.artwork === 'state labels', hideWhenUnavailable: true },
+    "trackWidth": { available: c => c.customGeometry, hideWhenUnavailable: true },
+    "trackHeight": { available: c => c.customGeometry, hideWhenUnavailable: true },
+    "thumbSize": { available: c => c.customGeometry, hideWhenUnavailable: true },
+    "trackRadius": { available: c => c.customGeometry, hideWhenUnavailable: true },
+    "thumbRadius": { available: c => c.customGeometry, hideWhenUnavailable: true },
+  }),
   Preview: SwitchPreview,
   source(config) {
     const name = label(config, 'Notifications');
@@ -1563,25 +1391,14 @@ function SideNavPreview({ config, update, report }) {
 export const sideNavPlayground = {
   recipeUnit: 'component:side-nav',
   studio: true,
-  sections: [{ label: 'Appearance', keys: ['variant','size','layout','orientation','artwork','collapsed'] },
-    { label: 'Navigation', keys: ['current','composition','trailing','branchOpen','controlledBranch'] }],
-  presets: [{ label: 'Collapsed rail', values: { collapsed: true } }, { label: 'Horizontal navigation', values: { orientation: 'horizontal' } },
-    { label: 'Bottom navigation', values: { layout: 'bottom' } }, { label: 'Grouped destinations', values: { composition: 'grouped', trailing: true } },
-    { label: 'Expandable branch', values: { composition: 'branch', branchOpen: true } },
-    { label: 'Controlled branch', values: { composition: 'branch', branchOpen: true, controlledBranch: true } }],
-  fields: [
-    choice('variant', 'Variant', 'subtle', ['subtle', 'filled', 'outlined', 'minimal']),
-    studioField('control-size'),
-    choice('layout', 'Layout', 'standard', ['standard', 'bottom']),
-    { ...choice('orientation', 'Orientation', 'vertical', ['vertical', 'horizontal']), available: config => config.layout !== 'bottom', hideWhenUnavailable: true },
-    choice('current', 'Current destination', 'overview', ['overview', 'projects', 'settings']),
-    { ...bool('artwork', 'Leading icons'), default: true },
-    { ...bool('collapsed', 'Collapsed rail'), available: sideNavCanCollapse, hideWhenUnavailable: true },
-    { ...choice('composition', 'Composition', 'flat', ['flat', 'grouped', 'branch']), available: config => config.layout === 'standard' && config.orientation === 'vertical' && !config.collapsed, hideWhenUnavailable: true },
-    { ...bool('trailing', 'Project count'), available: config => config.layout === 'standard' && !config.collapsed, hideWhenUnavailable: true },
-    { ...bool('branchOpen', 'Branch expanded'), available: config => config.composition === 'branch', hideWhenUnavailable: true },
-    { ...bool('controlledBranch', 'Controlled branch source'), available: config => config.composition === 'branch', hideWhenUnavailable: true },
-  ],
+  ...bindStudioConfiguration(resolveStudioConfiguration(sideNavStudio.configuration), {
+    "orientation": { available: config => config.layout !== 'bottom', hideWhenUnavailable: true },
+    "collapsed": { available: sideNavCanCollapse, hideWhenUnavailable: true },
+    "composition": { available: config => config.layout === 'standard' && config.orientation === 'vertical' && !config.collapsed, hideWhenUnavailable: true },
+    "trailing": { available: config => config.layout === 'standard' && !config.collapsed, hideWhenUnavailable: true },
+    "branchOpen": { available: config => config.composition === 'branch', hideWhenUnavailable: true },
+    "controlledBranch": { available: config => config.composition === 'branch', hideWhenUnavailable: true },
+  }),
   Preview: SideNavPreview,
   source(config) {
     const names = ['SideNav', 'SideNavList', 'SideNavItem', 'SideNavLink'];
@@ -1644,24 +1461,11 @@ export const tabsPlayground = {
   recipeUnit: 'component:tabs',
   studio: true,
   measurementControls: () => ['orientation','appearance','size'],
-  sections: [{ label: 'Presentation', keys: ['orientation', 'appearance', 'size', 'overflow', 'side', 'artwork', 'longLabels'] },
-    { label: 'Behavior', keys: ['activation', 'direction'] }, { label: 'Selection', keys: ['selected', 'disabledBilling', 'controlled'] }],
-  presets: [{ label: 'Manual activation', values: { activation: 'manual' } }, { label: 'Vertical tabs', values: { orientation: 'vertical', side: true } },
-    { label: 'Disabled tab', values: { disabledBilling: true } }, { label: 'RTL tabs', values: { direction: 'rtl' } },
-    { label: 'Scrollable tabs', values: { overflow: 'scroll', longLabels: true, artwork: true, size: 'lg' } },
-    { label: 'Pill tabs', values: { appearance: 'pill', artwork: true, size: 'md' } },
-    { label: 'Controlled selection', values: { controlled: true } }],
-  fields: [choice('orientation', 'Orientation', 'horizontal', ['horizontal', 'vertical']),
-    choice('appearance', 'Appearance', 'underline', ['underline', 'pill']),
-    choice('size', 'Size', 'default', ['default', 'sm', 'md', 'lg']),
-    { ...choice('overflow', 'Horizontal overflow', 'wrap', ['wrap', 'scroll']), available: c => c.orientation === 'horizontal', hideWhenUnavailable: true },
-    { ...bool('side', 'Side-by-side layout'), available: c => c.orientation === 'vertical', hideWhenUnavailable: true },
-    bool('artwork', 'Leading icons'), bool('longLabels', 'Long labels'),
-    choice('activation', 'Activation', 'automatic', ['automatic', 'manual']),
-    choice('direction', 'Direction', 'ltr', ['ltr', 'rtl']),
-    choice('selected', 'Selected tab', 'overview', ['overview', 'billing', 'security']),
-    { ...bool('disabledBilling', 'Disable Billing'), available: c => c.selected !== 'billing', hideWhenUnavailable: true },
-    bool('controlled', 'Controlled usage source')],
+  ...bindStudioConfiguration(resolveStudioConfiguration(tabsStudio.configuration), {
+    "overflow": { available: c => c.orientation === 'horizontal', hideWhenUnavailable: true },
+    "side": { available: c => c.orientation === 'vertical', hideWhenUnavailable: true },
+    "disabledBilling": { available: c => c.selected !== 'billing', hideWhenUnavailable: true },
+  }),
   Preview: TabsPreview,
   source(config) {
     const imports = [importLine('TabsRoot, TabsList, TabsTab, TabsPanel', 'tabs')];
@@ -1685,7 +1489,6 @@ export const tabsPlayground = {
   },
 };
 
-const menuPlacements = ['bottom-start', 'bottom-end', 'top-start', 'top-end', 'left-start', 'right-start', 'top', 'bottom', 'left', 'right', 'left-end', 'right-end'];
 const menuActionItems = [
   ['edit', 'Edit', editIcon, 'editIcon', 'edit', 'Rename or update project details'],
   ['duplicate', 'Duplicate', copyIcon, 'copyIcon', 'copy', 'Create a separate copy'],
@@ -1728,17 +1531,9 @@ function MenuPreview({ config, update, report }) {
 export const menuPlayground = {
   recipeUnit: 'component:menu',
   studio: true,
-  sections: [{ label: 'Presentation', keys: ['label', 'trigger', 'placement', 'width', 'artwork', 'descriptions', 'separator', 'submenu', 'danger'] },
-    { label: 'State', keys: ['open', 'disabledTrigger', 'disabledArchive', 'controlled'] }],
-  presets: [{ label: 'Nested submenu', values: { submenu: true } }, { label: 'Disabled action', values: { disabledArchive: true } },
-    { label: 'Row actions', values: { trigger: 'icon', submenu: true } }, { label: 'Rich commands', values: { descriptions: true, danger: true, submenu: true, width: '16' } },
-    { label: 'Top placement', values: { placement: 'top-start' } }, { label: 'Controlled open', values: { controlled: true } }],
-  fields: [text('label', 'Trigger label', 'Actions'), choice('trigger', 'Trigger appearance', 'chevron', ['text', 'chevron', 'icon']),
-    choice('placement', 'Preferred placement', 'bottom-start', menuPlacements), choice('width', 'Minimum menu width (rem)', '12', ['10', '12', '16']),
-    { ...bool('artwork', 'Leading icons'), default: true }, bool('descriptions', 'Descriptions'), bool('danger', 'Destructive example'),
-    { ...bool('separator', 'Separator'), default: true }, bool('submenu', 'Nested submenu'),
-    { ...bool('open', 'Open'), available: c => !c.disabledTrigger, hideWhenUnavailable: true },
-    bool('disabledTrigger', 'Disable trigger'), bool('disabledArchive', 'Disable Archive'), bool('controlled', 'Controlled usage source')],
+  ...bindStudioConfiguration(resolveStudioConfiguration(menuStudio.configuration), {
+    "open": { available: c => !c.disabledTrigger, hideWhenUnavailable: true },
+  }),
   Preview: MenuPreview,
   source(config) {
     const name = label(config, 'Actions');
@@ -1799,16 +1594,6 @@ function commandStudioSourceRow(config, part, action, imports) {
       markup('span', ['data-vf-menu-label=""'], [title, config.descriptions ? markup('span', ['data-vf-menu-description=""'], description) : ''].filter(Boolean).join('\n')),
       config.shortcuts && shortcut ? markup('span', ['data-vf-menu-trailing=""', 'aria-hidden="true"'], shortcut) : ''].filter(Boolean).join('\n'));
 }
-const commandFields = [
-  { ...bool('artwork', 'Leading icons'), default: true },
-  bool('descriptions', 'Descriptions'), bool('shortcuts', 'Shortcut labels'),
-  { ...bool('separator', 'Separator'), default: true }, bool('danger', 'Destructive example'),
-  bool('disabledArchive', 'Disable Archive'),
-];
-const commandSections = [
-  { label: 'Presentation', keys: ['artwork', 'descriptions', 'shortcuts', 'separator', 'danger'] },
-  { label: 'State', keys: ['disabledArchive'] },
-];
 function MenubarPreview({ config, report }) {
   const [action, setAction] = useState('');
   const select = value => { setAction(value); report?.('onSelect', { action: value }); };
@@ -1828,13 +1613,7 @@ function MenubarPreview({ config, report }) {
 export const menubarPlayground = {
   recipeUnit: 'component:menubar',
   studio: true,
-  sections: [{ label: 'Presentation', keys: [...commandSections[0].keys, 'submenu', 'direction'] },
-    { label: 'State', keys: ['disabledArchive', 'disabledEdit'] }],
-  fields: [...commandFields, { ...bool('submenu', 'Nested export menu'), default: true },
-    choice('direction', 'Command direction', 'ltr', ['ltr', 'rtl']), bool('disabledEdit', 'Disable Edit group')],
-  presets: [{ label: 'Rich commands', values: { descriptions: true, shortcuts: true, danger: true } },
-    { label: 'Disabled commands', values: { disabledArchive: true, disabledEdit: true } },
-    { label: 'RTL menubar', values: { direction: 'rtl' } }],
+  ...resolveStudioConfiguration(menubarStudio.configuration),
   Preview: MenubarPreview,
   source(config) {
     const imports = [importLine('MenubarRoot, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem', 'menubar')];
@@ -1875,10 +1654,7 @@ function ContextMenuPreview({ config, update, report }) {
 export const contextMenuPlayground = {
   recipeUnit: 'component:context-menu',
   studio: true,
-  sections: [{ label: 'Presentation', keys: ['label', ...commandSections[0].keys] }, { label: 'State', keys: ['disabledArchive', 'open'] }],
-  fields: [text('label', 'Context label', 'Project file'), ...commandFields, bool('open', 'Open')],
-  presets: [{ label: 'Rich file actions', values: { descriptions: true, shortcuts: true, danger: true } },
-    { label: 'Disabled action', values: { disabledArchive: true } }, { label: 'Open context menu', values: { open: true } }],
+  ...resolveStudioConfiguration(contextMenuStudio.configuration),
   Preview: ContextMenuPreview,
   source(config) {
     const imports = [importLine('ContextMenuRoot, ContextMenuTrigger, ContextMenuContent, ContextMenuItem', 'context-menu'),
@@ -1904,31 +1680,24 @@ import { Code, CodeBlock } from '@vyrnforge/react/code';
 import { Kbd } from '@vyrnforge/react/kbd';
 import { ToggleGroupRoot, ToggleGroupItem } from '@vyrnforge/react/toggle-group';
 
-const typeVariants = ['display-lg','display-md','display-sm','heading-lg','heading-md','heading-sm','heading-xs','title-lg','title-md','title-sm','body-lg','body-md','body-sm','label-lg','label-md','label-sm','caption','overline'];
 export const textPlayground = {
   recipeUnit: 'component:text',
   studio: true,
-  sections: [{label:'Typography',keys:['as','variant','tone','label']}],
-  fields: [choice('as','Semantic element','p',['p','span','h2','h3','strong','em','blockquote']), choice('variant','Visual role','body-md',typeVariants),choice('tone','Tone','primary',['primary','secondary','accent','danger']),text('label','Content','Readable content')],
-  presets: [{label:'Heading',values:{as:'h2',variant:'heading-lg'}},{label:'Caption',values:{as:'span',variant:'caption',tone:'secondary'}}],
+  ...resolveStudioConfiguration(textStudio.configuration),
   Preview: ({config:c}) => h(Text,{as:c.as,variant:c.variant,tone:c.tone},label(c,'Readable content')),
   source: c => snippet([importLine('Text','text')],markup('Text',[attribute('as',c.as),attribute('variant',c.variant),attribute('tone',c.tone)],content(label(c,'Readable content')))),
 };
 export const codePlayground = {
   recipeUnit: 'component:code',
   studio:true,
-  sections:[{label:'Content',keys:['label','block']}],
-  fields:[text('label','Code','npm run build'),bool('block','Block presentation')],
-  presets:[{label:'Inline command',values:{block:false}},{label:'Code block',values:{block:true}}],
+  ...resolveStudioConfiguration(codeStudio.configuration),
   Preview:({config:c})=>h(Flow,{gap:'sm',style:{inlineSize:'100%',minInlineSize:0}},h(Code,null,label(c,'npm run build')),c.block?h(CodeBlock,null,label(c,'npm run build')):null),
   source:c=>snippet([importLine(c.block?'Code, CodeBlock':'Code','code')],c.block?'<>'+'\n'+indent(markup('Code',[],content(label(c,'npm run build'))),2)+'\n'+indent(markup('CodeBlock',[],content(label(c,'npm run build'))),2)+'\n</>':markup('Code',[],content(label(c,'npm run build')))),
 };
 export const kbdPlayground = {
   recipeUnit: 'component:kbd',
   studio:true,measurementZoom:'2',
-  sections:[{label:'Content',keys:['label']}],
-  fields:[text('label','Key label','Ctrl')],
-  presets:[{label:'Enter',values:{label:'Enter'}},{label:'Escape',values:{label:'Esc'}}],
+  ...resolveStudioConfiguration(kbdStudio.configuration),
   Preview:({config:c})=>measurementSpecimen(h(Kbd,null,label(c,'Ctrl'))),
   source:c=>snippet([importLine('Kbd','kbd')],markup('Kbd',[],content(label(c,'Ctrl')))),
 };
@@ -1936,9 +1705,7 @@ const studioIcons = {bookmark:[bookmarkIcon,'bookmarkIcon'],heart:[heartIcon,'he
 export const iconPlayground = {
   recipeUnit: 'component:icon',
   studio:true,measurementZoom:'3',measurementControls:()=>['size'],
-  sections:[{label:'Appearance',keys:['icon','size','variant','shape','tone']},{label:'Accessibility',keys:['label']}],
-  fields:[choice('icon','Icon','bookmark',Object.keys(studioIcons)),studioField('control-size'),choice('variant','Variant','outlined',['outlined','filled']),choice('shape','Shape','rounded',['rounded','sharp']),choice('tone','Tone','primary',['primary','secondary','accent','danger']),text('label','Accessible label','Bookmark')],
-  presets:[{label:'Filled heart',values:{icon:'heart',variant:'filled',label:'Favorite'}},{label:'Decorative check',values:{icon:'check',label:'',tone:'accent'}}],
+  ...resolveStudioConfiguration(iconStudio.configuration),
   Preview:({config:c})=>measurementSpecimen(h(Icon,{icon:studioIcons[c.icon][0],size:c.size,variant:c.variant,shape:c.shape,tone:c.tone,label:c.label.trim()||undefined})),
   source:c=>snippet(iconImports(studioIcons[c.icon][1],c.icon),markup('Icon',['icon={'+studioIcons[c.icon][1]+'}',attribute('size',c.size),attribute('variant',c.variant),attribute('shape',c.shape),attribute('tone',c.tone),c.label.trim()?attribute('label',c.label.trim()):''])),
 };
@@ -1946,9 +1713,7 @@ const studioImageSource = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 export const imagePlayground = {
   recipeUnit: 'component:image',
   studio:true,
-  sections:[{label:'Image',keys:['width','label','loading','decoding']}],
-  fields:[choice('width','Intrinsic width','320',['160','320','640']),text('label','Alternative text','Illustration of green hills beneath a yellow sun'),choice('loading','Loading','eager',['eager','lazy']),choice('decoding','Decoding','async',['async','sync','auto'])],
-  presets:[{label:'Full size',values:{width:'640'}},{label:'Decorative',values:{label:''}}],
+  ...resolveStudioConfiguration(imageStudio.configuration),
   Preview:({config:c})=>h(Image,{src:studioImageSource,alt:c.label,width:Number(c.width),height:Number(c.width)/2,loading:c.loading,decoding:c.decoding}),
   source:c=>snippet([importLine('Image','image')],markup('Image',[attribute('src',studioImageSource),attribute('alt',c.label),'width={'+c.width+'}','height={'+Number(c.width)/2+'}',attribute('loading',c.loading),attribute('decoding',c.decoding)])),
 };
@@ -1956,9 +1721,7 @@ const layoutChildren = () => ['First','Second','Third'].map(name=>h(Button,{key:
 export const layoutPlayground = {
   recipeUnit: 'component:layout',
   studio:true,canvas:'wide',
-  sections:[{label:'Layout',keys:['mode','gap','direction','wrap','align','justify','minItemSize']}],
-  fields:[choice('mode','Layout','flow',['flow','grid']),choice('gap','Gap','md',['none','xs','sm','md','lg','xl','2xl','3xl']),choice('direction','Direction','inline',['inline','block']),choice('wrap','Wrap','wrap',['wrap','nowrap']),choice('align','Alignment','center',['start','center','end','stretch','baseline']),choice('justify','Distribution','start',['start','center','end','space-between']),choice('minItemSize','Minimum grid item','8rem',['6rem','8rem','12rem'])],
-  presets:[{label:'Vertical rhythm',values:{direction:'block',gap:'lg'}},{label:'Intrinsic grid',values:{mode:'grid',gap:'sm'}}],
+  ...resolveStudioConfiguration(layoutStudio.configuration),
   Preview:({config:c})=>h(Flow,{direction:c.direction,wrap:c.wrap,gap:c.gap,align:c.align,justify:c.justify,style:{inlineSize:'100%',minInlineSize:0}},c.mode==='grid'?h(AutoGrid,{gap:c.gap,minItemSize:c.minItemSize,style:{inlineSize:'100%',minInlineSize:0}},layoutChildren()):layoutChildren()),
   source:c=>{const buttons=['First','Second','Third'].map(v=>markup('Button',[attribute('variant','secondary')],v)).join('\n');return snippet([importLine(c.mode==='grid'?'Flow, AutoGrid':'Flow','layout'),importLine('Button','button')],markup('Flow',[attribute('direction',c.direction),attribute('wrap',c.wrap),attribute('gap',c.gap),attribute('align',c.align),attribute('justify',c.justify)],c.mode==='grid'?markup('AutoGrid',[attribute('gap',c.gap),attribute('minItemSize',c.minItemSize)],buttons):buttons));},
 };
@@ -1966,9 +1729,7 @@ const groupValues = c => c.selected.split(',').map(v=>v.trim()).filter(v=>['day'
 export const toggleGroupPlayground = {
   recipeUnit: 'component:toggle-group',
   studio:true,
-  sections:[{label:'Selection',keys:['type','selected','disabled']}],
-  fields:[choice('type','Selection type','single',['single','multiple']),text('selected','Selected values','day'),bool('disabled','Disable month')],
-  presets:[{label:'Multiple values',values:{type:'multiple',selected:'day,week'}},{label:'Disabled choice',values:{disabled:true}}],
+  ...resolveStudioConfiguration(toggleGroupStudio.configuration),
   Preview:({config:c,update,report})=>h(ToggleGroupRoot,{type:c.type,value:c.type==='single'?(groupValues(c)[0]??''):groupValues(c),'aria-label':'Period',onValueChange:v=>{update('selected',Array.isArray(v)?v.join(','):v);report?.('onValueChange',v);}},['day','week','month'].map(v=>h(ToggleGroupItem,{key:v,value:v,disabled:v==='month'&&c.disabled},v))),
   source:c=>snippet([importLine('ToggleGroupRoot, ToggleGroupItem','toggle-group')],markup('ToggleGroupRoot',[attribute('type',c.type),'defaultValue={'+JSON.stringify(c.type==='single'?(groupValues(c)[0]??''):groupValues(c))+'}',attribute('aria-label','Period')],['day','week','month'].map(v=>markup('ToggleGroupItem',[attribute('value',v),flag('disabled',v==='month'&&c.disabled)],v)).join('\n'))),
 };

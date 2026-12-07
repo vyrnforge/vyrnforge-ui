@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "as",
+        "label": "Semantic element",
+        "default": "p",
+        "options": [
+          {
+            "value": "p",
+            "label": "p"
+          },
+          {
+            "value": "span",
+            "label": "span"
+          },
+          {
+            "value": "h2",
+            "label": "h2"
+          },
+          {
+            "value": "h3",
+            "label": "h3"
+          },
+          {
+            "value": "strong",
+            "label": "strong"
+          },
+          {
+            "value": "em",
+            "label": "em"
+          },
+          {
+            "value": "blockquote",
+            "label": "blockquote"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "variant",
+        "label": "Visual role",
+        "default": "body-md",
+        "options": [
+          {
+            "value": "display-lg",
+            "label": "display-lg"
+          },
+          {
+            "value": "display-md",
+            "label": "display-md"
+          },
+          {
+            "value": "display-sm",
+            "label": "display-sm"
+          },
+          {
+            "value": "heading-lg",
+            "label": "heading-lg"
+          },
+          {
+            "value": "heading-md",
+            "label": "heading-md"
+          },
+          {
+            "value": "heading-sm",
+            "label": "heading-sm"
+          },
+          {
+            "value": "heading-xs",
+            "label": "heading-xs"
+          },
+          {
+            "value": "title-lg",
+            "label": "title-lg"
+          },
+          {
+            "value": "title-md",
+            "label": "title-md"
+          },
+          {
+            "value": "title-sm",
+            "label": "title-sm"
+          },
+          {
+            "value": "body-lg",
+            "label": "body-lg"
+          },
+          {
+            "value": "body-md",
+            "label": "body-md"
+          },
+          {
+            "value": "body-sm",
+            "label": "body-sm"
+          },
+          {
+            "value": "label-lg",
+            "label": "label-lg"
+          },
+          {
+            "value": "label-md",
+            "label": "label-md"
+          },
+          {
+            "value": "label-sm",
+            "label": "label-sm"
+          },
+          {
+            "value": "caption",
+            "label": "caption"
+          },
+          {
+            "value": "overline",
+            "label": "overline"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "tone",
+        "label": "Tone",
+        "default": "primary",
+        "options": [
+          {
+            "value": "primary",
+            "label": "primary"
+          },
+          {
+            "value": "secondary",
+            "label": "secondary"
+          },
+          {
+            "value": "accent",
+            "label": "accent"
+          },
+          {
+            "value": "danger",
+            "label": "danger"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Content",
+        "default": "Readable content"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Typography",
+        "keys": ["as", "variant", "tone", "label"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Heading",
+        "values": {
+          "as": "h2",
+          "variant": "heading-lg"
+        }
+      },
+      {
+        "label": "Caption",
+        "values": {
+          "as": "span",
+          "variant": "caption",
+          "tone": "secondary"
+        }
+      }
+    ]
+  }
+}

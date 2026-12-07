@@ -7,6 +7,18 @@ const profiles = {
   disabled: boolean('disabled','Disabled'),
   required: boolean('required','Required'),
   invalid: boolean('invalid','Invalid'),
+  'collection-label': {kind:'text',key:'label',label:'Label',default:'Country'},
+  'collection-placeholder': {kind:'text',key:'placeholder',label:'Placeholder',default:'Choose a country'},
+  'collection-initial': {kind:'choice',key:'initial',label:'Initial value',default:'',options:[{value:'',label:'Unselected'},{value:'id',label:'Indonesia'},{value:'sg',label:'Singapore'},{value:'my',label:'Malaysia'}]},
+  'field-size-inherit': choice('fieldSize','Field size','inherit',['inherit','sm','md','lg']),
+  'field-variant': choice('variant','Variant','outlined',['outlined','filled','underlined']),
+  'field-full-width': boolean('fullWidth','Full width'),
+  'command-artwork': {...boolean('artwork','Leading icons'),default:true},
+  'command-descriptions': boolean('descriptions','Descriptions'),
+  'command-shortcuts': boolean('shortcuts','Shortcut labels'),
+  'command-separator': {...boolean('separator','Separator'),default:true},
+  'command-danger': boolean('danger','Destructive example'),
+  'command-disabled-archive': boolean('disabledArchive','Disable Archive'),
   'file-multiple': boolean('multiple','Multiple files'),
   'file-accept': choice('accept','File hint','any',['any','.txt','image/*']),
   'anchored-placement': choice('placement','Placement','bottom-start',['bottom-start','bottom-end','top-start','top-end','left','right']),
@@ -39,7 +51,7 @@ export function resolveStudioConfiguration(definition) {
         (field.description!==undefined && !nonempty(field.description))) throw new Error('Invalid Studio field: ' + field.key);
     if (field.kind === 'choice') {
       if (!Array.isArray(field.options) || !field.options.length ||
-          field.options.some(option=>!object(option)||!nonempty(option.value)||!nonempty(option.label)||Object.keys(option).some(key=>!['value','label'].includes(key))) ||
+          field.options.some(option=>!object(option)||typeof option.value!=='string'||!nonempty(option.label)||Object.keys(option).some(key=>!['value','label'].includes(key))) ||
           new Set(field.options.map(option=>option.value)).size!==field.options.length) throw new Error('Invalid Studio options: ' + field.key);
     } else if (field.options!==undefined) throw new Error('Unexpected Studio options: ' + field.key);
     if (field.kind === 'number') {

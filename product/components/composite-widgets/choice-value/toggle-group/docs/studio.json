@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "type",
+        "label": "Selection type",
+        "default": "single",
+        "options": [
+          {
+            "value": "single",
+            "label": "single"
+          },
+          {
+            "value": "multiple",
+            "label": "multiple"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "selected",
+        "label": "Selected values",
+        "default": "day"
+      },
+      {
+        "kind": "boolean",
+        "key": "disabled",
+        "label": "Disable month",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Selection",
+        "keys": ["type", "selected", "disabled"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Multiple values",
+        "values": {
+          "type": "multiple",
+          "selected": "day,week"
+        }
+      },
+      {
+        "label": "Disabled choice",
+        "values": {
+          "disabled": true
+        }
+      }
+    ]
+  }
+}

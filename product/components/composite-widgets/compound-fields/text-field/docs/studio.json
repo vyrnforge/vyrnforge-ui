@@ -1,0 +1,379 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Label",
+        "default": "Display name"
+      },
+      {
+        "kind": "text",
+        "key": "placeholder",
+        "label": "Placeholder",
+        "default": ""
+      },
+      {
+        "kind": "text",
+        "key": "description",
+        "label": "Helper text",
+        "default": "Shown to your teammates."
+      },
+      {
+        "kind": "text",
+        "key": "error",
+        "label": "Error message",
+        "default": ""
+      },
+      {
+        "kind": "choice",
+        "key": "variant",
+        "label": "Variant",
+        "default": "outlined",
+        "options": [
+          {
+            "value": "outlined",
+            "label": "outlined"
+          },
+          {
+            "value": "filled",
+            "label": "filled"
+          },
+          {
+            "value": "underlined",
+            "label": "underlined"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "labelPlacement",
+        "label": "Label placement",
+        "default": "floating",
+        "options": [
+          {
+            "value": "outside",
+            "label": "outside"
+          },
+          {
+            "value": "floating",
+            "label": "floating"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "fieldSize",
+        "label": "Field size",
+        "default": "inherit",
+        "options": [
+          {
+            "value": "inherit",
+            "label": "inherit"
+          },
+          {
+            "value": "sm",
+            "label": "sm"
+          },
+          {
+            "value": "md",
+            "label": "md"
+          },
+          {
+            "value": "lg",
+            "label": "lg"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "type",
+        "label": "Type",
+        "default": "text",
+        "options": [
+          {
+            "value": "text",
+            "label": "text"
+          },
+          {
+            "value": "email",
+            "label": "email"
+          },
+          {
+            "value": "url",
+            "label": "url"
+          },
+          {
+            "value": "tel",
+            "label": "tel"
+          },
+          {
+            "value": "search",
+            "label": "search"
+          },
+          {
+            "value": "password",
+            "label": "password"
+          },
+          {
+            "value": "number",
+            "label": "number"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "textAlign",
+        "label": "Text alignment",
+        "default": "start",
+        "options": [
+          {
+            "value": "start",
+            "label": "start"
+          },
+          {
+            "value": "center",
+            "label": "center"
+          },
+          {
+            "value": "end",
+            "label": "end"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "status",
+        "label": "Feedback",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "warning",
+            "label": "warning"
+          },
+          {
+            "value": "success",
+            "label": "success"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "prefix",
+        "label": "Prefix",
+        "default": ""
+      },
+      {
+        "kind": "text",
+        "key": "suffix",
+        "label": "Suffix",
+        "default": ""
+      },
+      {
+        "kind": "boolean",
+        "key": "leadingIcon",
+        "label": "Leading icon",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "fullWidth",
+        "label": "Full width",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "multiline",
+        "label": "Multiline",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "autosize",
+        "label": "Autosize",
+        "default": false
+      },
+      {
+        "kind": "choice",
+        "key": "rows",
+        "label": "Rows",
+        "default": "3",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          },
+          {
+            "value": "5",
+            "label": "5"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "minRows",
+        "label": "Minimum rows",
+        "default": "1",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "maxRows",
+        "label": "Maximum rows",
+        "default": "6",
+        "options": [
+          {
+            "value": "4",
+            "label": "4"
+          },
+          {
+            "value": "6",
+            "label": "6"
+          },
+          {
+            "value": "8",
+            "label": "8"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "resize",
+        "label": "Resize",
+        "default": "native",
+        "options": [
+          {
+            "value": "native",
+            "label": "native"
+          },
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "vertical",
+            "label": "vertical"
+          },
+          {
+            "value": "horizontal",
+            "label": "horizontal"
+          },
+          {
+            "value": "both",
+            "label": "both"
+          }
+        ]
+      },
+      {
+        "profile": "required"
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "kind": "boolean",
+        "key": "readOnly",
+        "label": "Read-only",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["variant", "labelPlacement", "fieldSize", "textAlign", "fullWidth"]
+      },
+      {
+        "label": "Content",
+        "keys": ["label", "placeholder", "description", "prefix", "suffix", "leadingIcon"]
+      },
+      {
+        "label": "Editing",
+        "keys": ["type", "multiline", "autosize", "rows", "minRows", "maxRows", "resize"]
+      },
+      {
+        "label": "State",
+        "keys": ["status", "error", "required", "disabled", "readOnly"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Auto-expanding message",
+        "values": {
+          "label": "Message",
+          "autosize": true,
+          "multiline": false,
+          "minRows": "1",
+          "maxRows": "6",
+          "fullWidth": true,
+          "labelPlacement": "outside"
+        }
+      },
+      {
+        "label": "Underlined",
+        "values": {
+          "variant": "underlined",
+          "labelPlacement": "floating"
+        }
+      },
+      {
+        "label": "Password",
+        "values": {
+          "type": "password",
+          "label": "Password",
+          "description": "Enter a password.",
+          "required": true
+        }
+      },
+      {
+        "label": "With icon",
+        "values": {
+          "leadingIcon": true,
+          "label": "Account name",
+          "placeholder": "Your name"
+        }
+      },
+      {
+        "label": "Amount",
+        "values": {
+          "label": "Amount in USD",
+          "prefix": "$",
+          "textAlign": "end",
+          "description": "Enter a decimal amount."
+        }
+      },
+      {
+        "label": "Invalid",
+        "values": {
+          "error": "Choose a different display name.",
+          "variant": "filled"
+        }
+      }
+    ]
+  }
+}

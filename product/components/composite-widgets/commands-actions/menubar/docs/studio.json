@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "profile": "command-artwork"
+      },
+      {
+        "profile": "command-descriptions"
+      },
+      {
+        "profile": "command-shortcuts"
+      },
+      {
+        "profile": "command-separator"
+      },
+      {
+        "profile": "command-danger"
+      },
+      {
+        "profile": "command-disabled-archive"
+      },
+      {
+        "kind": "boolean",
+        "key": "submenu",
+        "label": "Nested export menu",
+        "default": true
+      },
+      {
+        "kind": "choice",
+        "key": "direction",
+        "label": "Command direction",
+        "default": "ltr",
+        "options": [
+          {
+            "value": "ltr",
+            "label": "ltr"
+          },
+          {
+            "value": "rtl",
+            "label": "rtl"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "disabledEdit",
+        "label": "Disable Edit group",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Presentation",
+        "keys": ["artwork", "descriptions", "shortcuts", "separator", "danger", "submenu", "direction"]
+      },
+      {
+        "label": "State",
+        "keys": ["disabledArchive", "disabledEdit"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Rich commands",
+        "values": {
+          "descriptions": true,
+          "shortcuts": true,
+          "danger": true
+        }
+      },
+      {
+        "label": "Disabled commands",
+        "values": {
+          "disabledArchive": true,
+          "disabledEdit": true
+        }
+      },
+      {
+        "label": "RTL menubar",
+        "values": {
+          "direction": "rtl"
+        }
+      }
+    ]
+  }
+}

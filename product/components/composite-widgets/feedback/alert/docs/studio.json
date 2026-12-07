@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "heading",
+        "label": "Heading",
+        "default": "Connection interrupted"
+      },
+      {
+        "kind": "text",
+        "key": "message",
+        "label": "Message",
+        "default": "Your changes remain available."
+      },
+      {
+        "kind": "choice",
+        "key": "severity",
+        "label": "Severity",
+        "default": "warning",
+        "options": [
+          {
+            "value": "informational",
+            "label": "informational"
+          },
+          {
+            "value": "success",
+            "label": "success"
+          },
+          {
+            "value": "warning",
+            "label": "warning"
+          },
+          {
+            "value": "error",
+            "label": "error"
+          },
+          {
+            "value": "critical",
+            "label": "critical"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "variant",
+        "label": "Variant",
+        "default": "subtle",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "subtle"
+          },
+          {
+            "value": "outlined",
+            "label": "outlined"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "announcement",
+        "label": "Announcement",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "polite",
+            "label": "polite"
+          },
+          {
+            "value": "assertive",
+            "label": "assertive"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "dismissible",
+        "label": "Dismissible",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["severity", "variant"]
+      },
+      {
+        "label": "Content",
+        "keys": ["heading", "message"]
+      },
+      {
+        "label": "Behavior",
+        "keys": ["announcement", "dismissible"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Dismissible warning",
+        "values": {
+          "dismissible": true
+        }
+      },
+      {
+        "label": "Critical announcement",
+        "values": {
+          "severity": "critical",
+          "announcement": "assertive",
+          "variant": "outlined"
+        }
+      }
+    ]
+  }
+}

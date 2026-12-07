@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "profile": "collection-label"
+      },
+      {
+        "profile": "collection-placeholder"
+      },
+      {
+        "profile": "collection-initial"
+      },
+      {
+        "profile": "field-size-inherit"
+      },
+      {
+        "profile": "field-variant"
+      },
+      {
+        "profile": "field-full-width"
+      },
+      {
+        "profile": "required"
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "profile": "invalid"
+      },
+      {
+        "kind": "choice",
+        "key": "labelPlacement",
+        "label": "Label placement",
+        "default": "outside",
+        "options": [
+          {
+            "value": "outside",
+            "label": "outside"
+          },
+          {
+            "value": "floating",
+            "label": "floating"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "clearable",
+        "label": "Clearable",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "readOnly",
+        "label": "Read-only",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "leadingIcon",
+        "label": "Leading icon",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "rich",
+        "label": "Rich options",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "grouped",
+        "label": "Group options",
+        "default": false
+      },
+      {
+        "kind": "text",
+        "key": "description",
+        "label": "Helper text",
+        "default": ""
+      },
+      {
+        "kind": "text",
+        "key": "error",
+        "label": "Error message",
+        "default": ""
+      },
+      {
+        "kind": "choice",
+        "key": "popupWidth",
+        "label": "Popup width",
+        "default": "trigger",
+        "options": [
+          {
+            "value": "trigger",
+            "label": "trigger"
+          },
+          {
+            "value": "content",
+            "label": "content"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "placement",
+        "label": "Placement",
+        "default": "bottom-start",
+        "options": [
+          {
+            "value": "bottom-start",
+            "label": "bottom-start"
+          },
+          {
+            "value": "bottom-end",
+            "label": "bottom-end"
+          },
+          {
+            "value": "top-start",
+            "label": "top-start"
+          },
+          {
+            "value": "top-end",
+            "label": "top-end"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["fieldSize", "variant", "fullWidth", "labelPlacement", "leadingIcon"]
+      },
+      {
+        "label": "Content",
+        "keys": ["label", "placeholder", "initial", "description", "error"]
+      },
+      {
+        "label": "Options",
+        "keys": ["rich", "grouped", "clearable"]
+      },
+      {
+        "label": "Popup",
+        "keys": ["popupWidth", "placement"]
+      },
+      {
+        "label": "State",
+        "keys": ["required", "disabled", "invalid", "readOnly"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Grouped rich options",
+        "values": {
+          "grouped": true,
+          "rich": true
+        }
+      },
+      {
+        "label": "Clearable selection",
+        "values": {
+          "initial": "id",
+          "clearable": true,
+          "labelPlacement": "floating"
+        }
+      }
+    ]
+  }
+}

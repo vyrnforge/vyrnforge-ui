@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Label",
+        "default": "Product quality"
+      },
+      {
+        "profile": "control-size"
+      },
+      {
+        "kind": "choice",
+        "key": "precision",
+        "label": "Precision",
+        "default": "1",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "0.5",
+            "label": "0.5"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "artwork",
+        "label": "Artwork",
+        "default": "star",
+        "options": [
+          {
+            "value": "star",
+            "label": "star"
+          },
+          {
+            "value": "heart",
+            "label": "heart"
+          }
+        ]
+      },
+      {
+        "kind": "number",
+        "key": "max",
+        "label": "Maximum",
+        "default": 5,
+        "min": 1,
+        "max": 10
+      },
+      {
+        "kind": "number",
+        "key": "value",
+        "label": "Value",
+        "default": 3,
+        "min": 0,
+        "max": 10,
+        "step": 0.5
+      },
+      {
+        "kind": "boolean",
+        "key": "readOnly",
+        "label": "Read-only display",
+        "default": false
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "kind": "boolean",
+        "key": "clearable",
+        "label": "Clearable",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "controlled",
+        "label": "Controlled usage",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["size", "artwork", "label"]
+      },
+      {
+        "label": "Behavior",
+        "keys": ["precision", "max", "value", "clearable", "controlled"]
+      },
+      {
+        "label": "State",
+        "keys": ["readOnly", "disabled"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Read-only hearts",
+        "values": {
+          "artwork": "heart",
+          "readOnly": true
+        }
+      },
+      {
+        "label": "Half stars",
+        "values": {
+          "precision": "0.5",
+          "value": 3.5
+        }
+      },
+      {
+        "label": "Review score",
+        "values": {
+          "readOnly": true,
+          "value": 4.5
+        }
+      }
+    ]
+  }
+}
