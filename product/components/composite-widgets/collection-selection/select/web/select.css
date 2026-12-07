@@ -130,8 +130,8 @@
   }
   :where(
     [data-vf-select-control][data-vf-editor-variant='filled']:hover:not([data-vf-select-disabled]):not(
-        [data-vf-select-readonly]
-      )
+      [data-vf-select-readonly]
+    )
   ) {
     background: color-mix(in srgb, var(--vf-color-surface-hover) 88%, var(--vf-color-text));
   }

@@ -178,7 +178,10 @@ export async function createReactStory() {
               label: variant + ' ' + state,
               variant,
               defaultValue: 'one',
-              options: [{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }],
+              options: [
+                { value: 'one', label: 'One' },
+                { value: 'two', label: 'Two' },
+              ],
               readOnly: state === 'readonly' || state === 'disabled-invalid',
               disabled: state === 'disabled-invalid',
               'aria-invalid': state === 'valid' ? 'false' : state.endsWith('invalid') ? true : undefined,

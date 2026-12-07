@@ -23,7 +23,7 @@ for (const [theme, disabledBackground, readonlyBackground, dangerBorder] of [
   ['light', 'rgb(244, 244, 245)', 'rgb(250, 250, 250)', 'rgb(220, 38, 38)'],
   ['dark', 'rgb(39, 39, 42)', 'rgb(9, 9, 11)', 'rgb(248, 113, 113)'],
 ]) {
-  test(`Select combined disabled and readonly paint retains disabled precedence in ${theme}`, async ({ page }, testInfo) => {
+  test(`Select combined disabled and readonly paint in ${theme}`, async ({ page }, testInfo) => {
     await load(page, theme);
     for (const variant of variants) {
       const disabled = field(page, variant, 'disabled-invalid');
