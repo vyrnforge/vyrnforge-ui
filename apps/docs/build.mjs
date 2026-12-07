@@ -829,6 +829,15 @@ function renderFrameworkContent(content, uniqueId) {
   };
 }
 
+function renderComponentFamily(page, currentPageDirectory) {
+  const family = model.componentFamilies.find(entry => entry.members.some(member => member.route === page.route));
+  if (!family) return '';
+  return '<nav aria-label="' + escapeHtml(family.label) + '" data-vf-docs-component-family="' + escapeHtml(family.id) +
+    '"><h2>Choose the right Button capability</h2><ul>' + family.members.map(member =>
+      '<li>' + (member.route === page.route ? '<strong>' + escapeHtml(member.title) + ' (current)</strong>' :
+        '<a data-vf-link href="' + artifactHref(currentPageDirectory, routeTarget(member.route)) + '">' +
+        escapeHtml(member.title) + '</a>') + '<p>' + escapeHtml(member.purpose) + '</p></li>').join('') + '</ul></nav>';
+}
 function renderComponent(page) {
   if (page.guideOnly) return renderPatternGuide(page);
   const currentPageDirectory = pageDirectory(page.route);
@@ -890,6 +899,7 @@ function renderComponent(page) {
           ${renderAccessibilityStandards(page.standardReferences)}
           <div data-vf-text data-vf-text-variant="body-lg" class="vf-docs-lede">${renderBlocks(page.content.intro)}</div>
         </header>
+        ${renderComponentFamily(page, currentPageDirectory)}
         <section aria-labelledby="${escapeHtml(setupId)}">
           <h2 id="${escapeHtml(setupId)}">Native Web setup</h2>
           <p>Load the public stylesheet and author the appropriate native semantics/composition directly.</p>
@@ -944,7 +954,7 @@ function renderPatternGuide(page) {
       '<header class="vf-docs-component-header"><h1>' + escapeHtml(page.content.title) + '</h1>' +
       renderAccessibilityStandards(page.standardReferences) +
       '<div data-vf-text data-vf-text-variant="body-lg" class="vf-docs-lede">' + renderBlocks(page.content.intro) + '</div>' +
-      '</header>' + sections +
+      '</header>' + renderComponentFamily(page, currentPageDirectory) + sections +
       (examples ? '<section><h2>Referenced examples</h2><p>Guide only. Referenced examples run in repository browser fixtures in the indicated framework; this Native Web page does not execute them or provide a pattern API.</p><ul>' + examples + '</ul></section>' : '') +
       (page.id === 'button-group' ? '<section><h2>Related guides</h2><ul><li><a data-vf-link href="' + artifactHref(currentPageDirectory, routeTarget('components/button/')) + '">Button</a></li><li><a data-vf-link href="' + artifactHref(currentPageDirectory, routeTarget('components/toggle-button/')) + '">ToggleButton</a></li></ul></section>' : '') + '</article>',
   });

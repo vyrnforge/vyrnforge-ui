@@ -331,6 +331,35 @@ function normalizeOwner(root, component, framework, graph) {
   };
 }
 
+// Conceptual discovery is a projection over existing graph owners, not a runtime dependency.
+function compileComponentFamilies(root, graph, publicCatalog) {
+  const taxonomyPath = 'documentation/site/component-taxonomy.json';
+  if (!exists(root, taxonomyPath)) return [];
+  const definitions = readJson(root, taxonomyPath).families ?? [];
+  const known = new Set([...graph.components, ...graph.patterns].map(owner => owner.id));
+  const available = new Map(publicCatalog.map(owner => [owner.kind + ':' + owner.id, owner]));
+  const familyIds = new Set();
+  const assigned = new Set();
+  return definitions.flatMap(family => {
+    if (!family.id || !family.label || familyIds.has(family.id) || !Array.isArray(family.members) ||
+      !family.members.some(member => member.unit === family.canonical)) {
+      throw new Error('Invalid documentation family: ' + family.id);
+    }
+    familyIds.add(family.id);
+    const members = family.members.flatMap(member => {
+      if (!known.has(member.unit) || assigned.has(member.unit) || !member.purpose) {
+        throw new Error('Invalid or duplicate documentation family member: ' + member.unit);
+      }
+      assigned.add(member.unit);
+      const owner = available.get(member.unit);
+      if (!owner?.showcaseAvailable) return [];
+      return [{ unit: member.unit, title: owner.title, route: owner.showcaseRoute, purpose: member.purpose }];
+    });
+    if (members.length < 2 || !members.some(member => member.unit === family.canonical)) return [];
+    return [{ id: family.id, label: family.label, canonical: family.canonical, members }];
+  });
+}
+
 export function compileFrameworkDocumentation(frameworkId, root = repoRoot) {
   const framework = documentationFrameworks[frameworkId];
   if (!framework) throw new Error(`Unknown documentation framework: ${frameworkId}`);
@@ -367,6 +396,7 @@ export function compileFrameworkDocumentation(frameworkId, root = repoRoot) {
     packageName: packageEntry.name,
     packageManifest: packageEntry.manifest,
     publicCatalog,
+    componentFamilies: compileComponentFamilies(root, graph, publicCatalog),
     componentCatalog,
     patternCatalog,
     showcasePages,

@@ -401,6 +401,17 @@ function guideToc(sections, exampleIndex = null) {
     exampleIndex ? exampleJumpLinks(exampleIndex.label,
       exampleIndex.examples, exampleIndex.getId) : null);
 }
+function familyNavigation(links) {
+  const members = links.componentFamily ?? [];
+  if (!members.length) return null;
+  return h('nav', { 'aria-label': 'Button family', 'data-vf-docs-component-family': 'button' },
+    h(Text, { as: 'h2', variant: 'heading-md' }, 'Choose the right Button capability'),
+    h(Flow, { as: 'ul', gap: 'sm' }, ...members.map(member =>
+      h('li', { key: member.unit },
+        member.current ? h(Text, { as: 'strong' }, member.title + ' (current)') :
+          h(Link, { href: member.href }, member.title),
+        h(Text, { as: 'p' }, member.purpose)))));
+}
 function guideHeader(content, eyebrow, references) {
   return h('header', { className: 'vf-docs-component-header' },
     h(Text, { as: 'p', className: 'vf-docs-eyebrow', variant: 'overline' }, eyebrow),
@@ -539,6 +550,7 @@ function buttonUsageGuide(button, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-component': 'button' },
       guideHeader(button.sharedContent, 'React · Components · Actions', button.standardReferences),
+      familyNavigation(links),
       guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: buttonPlayground, title: 'Button', })]),
       guidePart(sections[0], [
         ...guideBlocks(button.frameworkContent, 'React setup'),
@@ -581,6 +593,7 @@ function buttonGroupUsage(group, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-button-group': '' },
       guideHeader(group.sharedContent, 'React · Patterns · Actions', group.standardReferences),
+      familyNavigation(links),
       ...sections.map((section) => guidePart(section, [
         ...renderBlocks(section.blocks),
         ...group.examples.filter((example) => example.documentationSection === (section.sourceHeading ?? section.heading)).map((example) =>
@@ -636,6 +649,7 @@ function toggleUsage(toggle, links, group = false) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       [group ? 'data-vf-docs-react-toggle-group' : 'data-vf-docs-react-toggle']: '' },
       guideHeader(toggle.sharedContent, 'React · Components · Actions', toggle.standardReferences),
+      familyNavigation(links),
       guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: group ? toggleGroupPlayground : togglePlayground, title: group ? 'ToggleGroup' : 'ToggleButton' })]),
       guidePart(sections[0], [
         ...guideBlocks(toggle.frameworkContent, 'React setup'),
@@ -1001,6 +1015,7 @@ function feedbackUsage(unit, links, adapter) {
     guideToc(sections),
     h('article', { className: 'vf-docs-article', ['data-vf-docs-react-' + unit.id]: '' },
       guideHeader(unit.sharedContent, additionalGuidePlaygrounds[unit.id] ? 'React · Components' : ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'].includes(unit.id) ? 'React · Components · Forms' : ['side-nav', 'pagination', 'app-shell', 'tabs', 'menu', 'menubar', 'context-menu'].includes(unit.id) ? 'React · Navigation' : 'React · Feedback', unit.standardReferences),
+      familyNavigation(links),
       adapter?.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title, })]) : null,
       guidePart(sections.find(section => section.id === prefix + '-setup'),
         unit.frameworkContent ? [...renderBlocks(unit.frameworkContent.intro), ...guideBlocks(unit.frameworkContent, 'React setup')] :

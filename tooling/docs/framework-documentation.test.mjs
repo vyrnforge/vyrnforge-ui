@@ -401,3 +401,25 @@ it('compiles portable live measurement models separately from direct component r
   expect(loading.measurements.unit).toBe('pattern:loading');
   expect(loading.measurements).toEqual(native.patternCatalog.find(entry=>entry.id==='loading').measurements);
 });
+
+describe('Conceptual component families', () => {
+  it('derives Button family guides from real framework catalog owners without changing public routes', () => {
+    for (const framework of ['native-web', 'react']) {
+      const model = documentationModel(framework);
+      const family = model.componentFamilies.find(entry => entry.id === 'button');
+      expect(family.canonical).toBe('component:button');
+      expect(family.members.map(member => member.unit)).toEqual([
+        'component:button', 'component:toggle-button', 'pattern:button-group',
+        'component:toggle-group', 'component:split-button',
+      ]);
+      for (const member of family.members) {
+        const owner = model.publicCatalog.find(entry => entry.kind + ':' + entry.id === member.unit);
+        expect(owner.showcaseAvailable).toBe(true);
+        expect(member.route).toBe(owner.showcaseRoute);
+      }
+      expect(model.componentApiPages.find(page => page.id === 'toggle-button').route)
+        .toBe('api/components/toggle-button/');
+      expect(model.patternCatalog.find(page => page.id === 'button-group').apiAvailable).toBe(false);
+    }
+  });
+});
