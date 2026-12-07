@@ -1172,7 +1172,21 @@ const imageData = {
 };
 for (const page of pageViews) {
   const dir = directory(page.route);
-  const props = { view: page.view, links: linksFor(page.route), button: pageData,
+  const owner = reactModel.showcasePages.find(unit => unit.route === page.route && unit.gallery);
+  const gallery = owner ? {
+    id: owner.id, kind: owner.kind, title: owner.title, gallery: owner.gallery,
+    sharedContent: owner.sharedContent, frameworkContent: owner.frameworkContent,
+    standardReferences: owner.standardReferences, apiAvailable: owner.apiAvailable,
+    exampleFrame: owner.studio.exampleFrame,
+    examples: owner.examples.slice().sort((a,b) => a.id.localeCompare(b.id)).map(example => {
+      const slug = example.id.slice(owner.id.length + 1);
+      const route = owner.gallery.legacyGroup === 'typography'
+        ? 'examples/typography/' + owner.id + (slug === 'basic' ? '/' : '/' + slug + '/')
+        : 'examples/' + example.id + '/';
+      return { ...example, href: relative(dir, channel + '/react/' + route, true) };
+    }),
+  } : null;
+  const props = { view: page.view, links: linksFor(page.route), button: pageData, gallery,
     toggle: page.view === 'toggle' || page.view === 'toggle-api' ? toggleData : null,
     buttonGroup: page.view === 'button-group' ? buttonGroup : null,
     selection: page.selectionTopic ? selection[page.selectionTopic] : null,

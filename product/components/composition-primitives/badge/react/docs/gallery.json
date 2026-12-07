@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "eyebrow": "Metadata",
+  "setup": {
+    "headings": ["React setup"]
+  },
+  "guidance": [
+    {
+      "source": "shared",
+      "headings": ["When to use", "Counts and visibility", "Placement and overlap", "Tones and sizing", "Boundaries"],
+      "anchorPrefix": "react-badge-guidance"
+    },
+    {
+      "source": "framework",
+      "headings": ["Composition with existing VyrnForge components", "React state and server rendering"],
+      "anchorPrefix": "react-badge-integration"
+    }
+  ],
+  "examples": {
+    "eager": "basic",
+    "titleSuffix": "Badge"
+  },
+  "sections": {
+    "guidance": {
+      "heading": "Behavior and usage"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "eyebrow": "Typography",
+  "setup": {
+    "headings": ["React setup"],
+    "note": true
+  },
+  "guidance": [
+    {
+      "source": "shared",
+      "headings": ["When to use", "When not to use", "Native baseline", "Visual styling"],
+      "anchorPrefix": "react-kbd-guidance"
+    }
+  ],
+  "examples": {
+    "eager": "basic",
+    "basicOwnerTitle": true
+  },
+  "anchorPrefix": "react-typography",
+  "legacyGroup": "typography",
+  "sections": {
+    "examples": {
+      "suffix": "preview"
+    },
+    "reference": {
+      "suffix": "reference"
+    }
+  },
+  "related": [
+    {
+      "unit": "component:text",
+      "label": "Text"
+    },
+    {
+      "unit": "component:code",
+      "label": "Code"
+    }
+  ]
+}

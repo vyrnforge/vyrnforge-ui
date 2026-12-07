@@ -1,4 +1,5 @@
 import { measurementProfiles } from './measurement-profiles.mjs';
+import { normalizeGalleryPresentation } from './gallery-presentation.mjs';
 import { resolveStudioConfiguration } from './studio-configuration.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -333,6 +334,11 @@ function normalizeOwner(root, component, framework, graph) {
       throw new Error(`${component.unitId} example ${example.id} references missing shared documentation section ${example.documentationSection}`);
     }
   }
+  const galleryPath = adaptation.sourcePath && path.posix.join(path.posix.dirname(adaptation.sourcePath), 'gallery.json');
+  const gallery = exists(root, galleryPath) ? normalizeGalleryPresentation(readJson(root, galleryPath), {
+    unit: component.id, framework: framework.id, sharedContent: shared.content,
+    frameworkContent: adaptation.content, examples,
+  }) : null;
   const accessibility = accessibilityEvidence(root, component);
   const group = component.documentationGroup ?? 'components';
 
@@ -356,6 +362,7 @@ function normalizeOwner(root, component, framework, graph) {
     sharedContent: shared.content,
     frameworkSourcePath: adaptation.sourcePath,
     frameworkContent: adaptation.content,
+    gallery,
     examples,
     accessibilityPath: accessibility.sourcePath,
     accessibility: accessibility.value,

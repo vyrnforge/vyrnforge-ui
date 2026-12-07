@@ -4,6 +4,21 @@ import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility
 import { compileFrameworkDocumentation, projectRenderedDocumentationCatalog } from '../../../../tooling/docs/framework-documentation.mjs';
 import { compileNativeDocumentation } from '../../../../tooling/docs/native-documentation.mjs';
 
+test('Standard galleries render all source-owned examples through one presentation', async ({ page }) => {
+  const model = compileFrameworkDocumentation('react');
+  const galleries = model.componentCatalog.filter(unit => unit.gallery);
+  expect(galleries.length).toBeGreaterThanOrEqual(10);
+  for (const unit of galleries) {
+    await page.goto('/next/react/' + unit.showcaseRoute);
+    const guide = page.locator('[data-vf-docs-gallery="component:' + unit.id + '"]');
+    await expect(guide).toBeVisible();
+    for (const section of unit.gallery.sections) await expect(guide.locator('[id="' + section.id + '"]')).toHaveCount(1);
+    await expect(guide.locator('.vf-docs-example iframe')).toHaveCount(unit.examples.length);
+    const sources = await guide.locator('.vf-docs-example iframe').evaluateAll(frames => frames.map(frame => frame.getAttribute('src')));
+    expect(new Set(sources).size).toBe(sources.length);
+  }
+});
+
 test('Shared generic guide includes authored framework configuration and owner frame policy', async ({ page }) => {
   const model = compileFrameworkDocumentation('react');
   for (const id of ['text-field', 'dialog', 'pagination', 'side-nav']) {

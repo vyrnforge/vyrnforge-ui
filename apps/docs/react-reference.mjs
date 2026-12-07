@@ -256,98 +256,8 @@ function navigation(links) {
             h(SideNavLink, { current: true, href: activeChild.href }, activeChild.title + (activeChild.pageKind === 'api' ? ' (API only)' : '')))) : null);
       })))));
 }
-function layoutExample(example, links) {
-  const id = example.id.split('/')[1];
-  return h('article', { className: 'vf-docs-example', key: example.id,
-    id: 'react-layout-example-' + id,
-    'data-vf-docs-react-layout-example': example.id },
-    h(Flow, { as: 'header', direction: 'inline', wrap: 'wrap', gap: 'lg',
-      align: 'start', justify: 'space-between', className: 'vf-docs-example-header' },
-      h('div', null, h(Text, { as: 'h3', variant: 'heading-sm' }, example.title), h(Text, { as: 'p' }, example.description))),
-    h('iframe', { className: 'vf-docs-react-example-frame',
-      title: 'React ' + example.title + ' example',
-      src: links.layoutExampleBase + id + '/',
-      sandbox: 'allow-scripts', loading: 'lazy', style: { minBlockSize: '15rem' } }),
-    h('details', { className: 'vf-docs-source-disclosure' },
-      h('summary', null, 'View React TSX source'),
-      h(CodeBlock, { tabIndex: 0 }, example.source)));
-}
-function layoutGuide(layout, links) {
-  if (!layout?.sharedContent || !layout?.frameworkContent || !layout.examples?.length) return null;
-  const content = layout.sharedContent;
-  // The introductory composition must precede the specialized recipes in
-  // reading order, anchor navigation and no-JavaScript source inspection.
-  const examples = [
-    ...layout.examples.filter((example) => example.id === 'layout/basic'),
-    ...layout.examples.filter((example) => example.id !== 'layout/basic'),
-  ];
-  const sections = [
-    { id: 'react-layout-setup', heading: 'Get started' },
-    { id: 'react-layout-examples', heading: 'Examples' },
-    { id: 'react-layout-guidelines', heading: 'Usage guidelines' },
-    { id: 'react-layout-reference', heading: 'Related components and API' },
-  ];
-  const playgroundSection = { id: 'react-layout-playground', heading: 'Playground' };
-  return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([playgroundSection,...sections], {
-      label: 'Layout', examples: examples, getId: (example) => 'react-layout-example-' + example.id.split('/')[1],
-    }),
-    h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
-      'data-vf-docs-react-layout': '' },
-      guideHeader(content, 'React · Layout & Structure · Flow & AutoGrid', layout.standardReferences),
-      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Layout' })]),
-      guidePart(sections[0], [
-        ...guideBlocks(layout.frameworkContent, 'React installation and first use'),
-        h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
-          h(Link, { href: links.home }, 'React overview'), '.'),
-      ]),
-      guidePart(sections[1], [
-        ...examples.map((example) => layoutExample(example, links)),
-      ]),
-      guidePart(sections[2], [
-        ...guideSubsections(content, [
-          'Choose a layout', 'Flow: vertical rhythm', 'Flow: one inline row',
-          'Flow: wrapping peers', 'AutoGrid: intrinsic equal tracks',
-          'Semantic groups and forms', 'Dividers and thematic breaks',
-          'Density and centralized defaults',
-          'Width, surfaces, and other non-layout responsibilities',
-          'Migration from older layout names', 'Floating placement',
-        ], 'react-layout'),
-        ...guideSubsections(layout.frameworkContent,
-          ['React tokens', 'Native separators in JSX', 'Floating placement'], 'react-layout-native'),
-      ]),
-      guidePart(sections[3], [
-        h(Flow, { as: 'ul', gap: 'sm', key: 'related', className: 'vf-docs-related-links' },
-          h('li', null, h(Link, { href: links.layoutApi }, 'View Flow and AutoGrid React API')),
-          h('li', null, h(Link, { href: links.guide }, 'Button'))),
-      ])));
-}
 // Reusable framework-native usage gallery: all examples and source snippets come
 // from the Product Graph/compiler. Rendering owns presentation, not example truth.
-function typographyExample(unit, example, links) {
-  const slug = example.id.slice(unit.id.length + 1);
-  const headingId = 'react-typography-' + unit.id + '-' + slug;
-  return h('section', { key: example.id, id: headingId,
-    'aria-labelledby': headingId + '-heading',
-    className: 'vf-docs-example',
-    'data-vf-docs-react-typography-example': example.id },
-    h(Flow, { as: 'header', direction: 'inline', wrap: 'wrap', gap: 'lg',
-      align: 'start', justify: 'space-between', className: 'vf-docs-example-header' },
-      h('div', null,
-        h(Text, { as: 'h3', variant: 'heading-sm', id: headingId + '-heading' }, example.title),
-        h(Text, { as: 'p' }, example.description))),
-    h('iframe', {
-      title: slug === 'basic' ? 'React ' + unit.title + ' example' :
-        'React ' + example.title + ' example',
-      className: 'vf-docs-react-example-frame',
-      'data-vf-docs-example-id': example.id,
-      src: links.typography[unit.id].examples[slug],
-      sandbox: 'allow-scripts', loading: slug === 'basic' ? 'eager' : 'lazy',
-    }),
-    h('details', { className: 'vf-docs-source-disclosure' },
-      h('summary', null, 'View React TSX source'),
-      h(CodeBlock, { tabIndex: 0 }, example.source)));
-}
 // These presentation slots select existing Product Graph Markdown sections; they
 // never copy component guidance into a docs-owned registry or change its owner.
 function guideSection(content, heading) {
@@ -415,54 +325,6 @@ function exampleJumpLinks(label, examples, getId) {
     h(Flow, { as: 'ol', gap: 'none' }, ...examples.map((example) =>
       h('li', { key: example.id },
         h(Link, { href: '#' + getId(example) }, example.title)))));
-}
-function typographyUsageGuide(unit, links) {
-  const id = unit.id;
-  const sections = [
-    { id: 'react-typography-setup', heading: 'Get started' },
-    { id: 'react-typography-preview', heading: 'Examples' },
-    { id: 'react-typography-guidelines', heading: 'Usage guidelines' },
-    { id: 'react-typography-reference', heading: 'Related components and API' },
-  ];
-  const guidance = id === 'text'
-    ? ['When to use', 'When not to use', 'Native baseline', 'Visual roles']
-    : ['When to use', 'When not to use', 'Native baseline', 'Visual styling'];
-  const playgroundSection = { id: 'react-typography-playground', heading: 'Playground' };
-  return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([playgroundSection,...sections], {
-      label: unit.title, examples: unit.examples, getId: (example) => 'react-typography-' + id + '-' + example.id.slice(id.length + 1),
-    }),
-    h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
-      'data-vf-docs-react-typography': id },
-      guideHeader(unit.sharedContent, 'React · Typography', unit.standardReferences),
-      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: unit.title })]),
-      guidePart(sections[0], [
-        ...guideBlocks(unit.frameworkContent, 'React setup'),
-        h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
-          h(Link, { href: links.home }, 'React overview'), '.'),
-      ]),
-      guidePart(sections[1], [
-        ...unit.examples.map((example) => typographyExample(unit, example, links)),
-      ], { 'data-vf-docs-react-usage-gallery': id }),
-      guidePart(sections[2], [
-        ...guideSubsections(unit.sharedContent, guidance, 'react-' + id + '-guidance'),
-        ...guideSubsections(unit.frameworkContent,
-          id === 'text' ? ['Semantic colors and custom themes', 'Choosing a semantic host'] : id === 'code' ? ['Semantic authoring'] : [],
-          'react-' + id + '-authoring'),
-      ]),
-      guidePart(sections[3], [
-        h(Flow, { as: 'ul', gap: 'sm', key: 'related', className: 'vf-docs-related-links' },
-          h('li', null, h(Link, { href: links.typography[id].api },
-            'View ' + unit.title + ' public React API')),
-          ...['text', 'code', 'kbd'].filter((other) => other !== id).map((other) =>
-            h('li', { key: other },
-              h(Link, { href: links.typography[other].guide },
-                (other === 'kbd' ? 'Kbd' : other[0].toUpperCase() + other.slice(1)))))),
-      ])));
-}
-function typographyGuide(unit, links) {
-  if (!unit?.sharedContent || !unit?.frameworkContent || !unit?.examples?.length) return null;
-  return typographyUsageGuide(unit, links);
 }
 function typographyApi(unit, links) {
   if (!unit?.publicSource || !unit?.publicEntrypoints?.length) return null;
@@ -737,67 +599,6 @@ function toggleApi(toggle, links) {
     h(Link, { href: links.toggle.guide }, 'View ToggleButton examples'));
 }
 
-function iconExample(example, links) {
-  const slug = example.id.slice('icon/'.length);
-  return h('article', { key: example.id, id: 'react-icon-example-' + slug,
-    className: 'vf-docs-example', 'data-vf-docs-react-icon-example': example.id },
-    h(Flow, { as: 'header', direction: 'inline', wrap: 'wrap', gap: 'lg',
-      align: 'start', justify: 'space-between', className: 'vf-docs-example-header' },
-      h('div', null, h(Text, { as: 'h3', variant: 'heading-sm' }, example.title), h(Text, { as: 'p' }, example.description))),
-    h('iframe', { className: 'vf-docs-react-example-frame',
-      title: 'React ' + example.title + ' example',
-      src: links.icon.exampleBase + slug + '/',
-      sandbox: 'allow-scripts', loading: slug === 'basic' ? 'eager' : 'lazy' }),
-    h('details', { className: 'vf-docs-source-disclosure' },
-      h('summary', null, 'View React TSX source'),
-      h(CodeBlock, { tabIndex: 0 }, example.source)));
-}
-function iconUsage(icon, links) {
-  if (!icon?.sharedContent || !icon?.frameworkContent || !icon?.examples?.length) return null;
-  const examples = [
-    ...icon.examples.filter((example) => example.id === 'icon/basic'),
-    ...icon.examples.filter((example) => example.id === 'icon/svg-wrapper'),
-    ...icon.examples.filter((example) =>
-      example.id !== 'icon/basic' && example.id !== 'icon/svg-wrapper'),
-  ];
-  const sections = [
-    { id: 'react-icon-setup', heading: 'Get started' },
-    { id: 'react-icon-examples', heading: 'Examples' },
-    { id: 'react-icon-guidelines', heading: 'Usage guidelines' },
-    { id: 'react-icon-related', heading: 'Related components and API' },
-  ];
-  const playgroundSection = { id: 'react-icon-playground', heading: 'Playground' };
-  return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([playgroundSection,...sections], {
-      label: 'Icon', examples: examples, getId: (example) => 'react-icon-example-' + example.id.slice('icon/'.length),
-    }),
-    h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
-      'data-vf-docs-react-icon': '' },
-      guideHeader(icon.sharedContent, 'React · Media', icon.standardReferences),
-      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Icon' })]),
-      guidePart(sections[0], [
-        ...guideBlocks(icon.frameworkContent, 'React setup'),
-        ...guideBlocks(icon.frameworkContent, 'Simple custom SVG'),
-        h(Text, { as: 'p', key: 'setup' }, 'See ', h(Link, { href: links.home },
-          'React overview'), ' for shared CSS and server-rendering setup.'),
-      ]),
-      guidePart(sections[1], [
-        ...examples.map((example) => iconExample(example, links)),
-      ]),
-      guidePart(sections[2], [
-        ...guideBlocks(icon.sharedContent, 'Artwork contract'),
-        ...guideBlocks(icon.frameworkContent, 'React authoring'),
-        ...guideSubsections(icon.frameworkContent,
-          ['React color and theming', 'Inline SVG tags'], 'react-icon-authoring'),
-      ]),
-      guidePart(sections[3], [
-        h(Flow, { as: 'ul', gap: 'sm', className: 'vf-docs-related-links' },
-          h('li', null, h(Link, { href: links.icon.api }, 'View Icon public React API')),
-          h('li', null, h(Link, { href: links.icon.library }, 'Browse VyrnForge Icons')),
-          h('li', null, h(Link, { href: links.guide }, 'Button')),
-          h('li', null, h(Link, { href: links.typography.text.guide }, 'Text'))),
-      ])));
-}
 function iconLibrary(links) {
   return h(Flow, { as: 'article', gap: 'lg', className: 'vf-docs-article vf-docs-icon-library',
     'data-vf-docs-react-icon-library': '' },
@@ -835,61 +636,6 @@ function iconApi(icon, links) {
       h(Text, { as: 'h2', variant: 'heading-md', id: 'react-icon-api-css' }, 'Shared CSS'),
       h(Code, null, '@vyrnforge/web/styles/icon.css')),
     h(Text, { as: 'p' }, h(Link, { href: links.icon.guide }, 'View Icon examples')));
-}
-function listExample(example, links) {
-  const slug = example.id.slice('list/'.length);
-  return h('article', { key: example.id, className: 'vf-docs-example',
-    id: 'react-list-example-' + slug, 'data-vf-docs-react-list-example': example.id },
-    h(Flow, { as: 'header', direction: 'inline', wrap: 'wrap',
-      gap: 'lg', align: 'start', justify: 'space-between', className: 'vf-docs-example-header' },
-      h('div', null, h(Text, { as: 'h3', variant: 'heading-sm' }, example.title),
-        h(Text, { as: 'p' }, example.description))),
-    h('iframe', { className: 'vf-docs-react-example-frame',
-      title: 'React ' + example.title + ' List example',
-      src: links.list.exampleBase + slug + '/', sandbox: 'allow-scripts',
-      loading: slug === 'rich' ? 'eager' : 'lazy',
-      style: { minBlockSize: slug === 'density' ? '30rem' :
-        slug === 'grouped' ? '19rem' : slug === 'nested' || slug === 'interactive' ? '18rem' : '14rem' } }),
-    h('details', { className: 'vf-docs-source-disclosure' },
-      h('summary', null, 'View React TSX source'),
-      h(CodeBlock, { tabIndex: 0 }, example.source)));
-}
-function listUsage(list, links) {
-  if (!list?.sharedContent || !list?.frameworkContent || !list.examples?.length) return null;
-  const sections = [
-    { id: 'react-list-setup', heading: 'Get started' },
-    { id: 'react-list-examples', heading: 'Rich List examples' },
-    { id: 'react-list-design', heading: 'Composition and variants' },
-    { id: 'react-list-related', heading: 'API and related components' },
-  ];
-  const playgroundSection = { id: 'react-list-playground', heading: 'Playground' };
-  return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([playgroundSection, ...sections], {
-      label: 'List', examples: list.examples, getId: (example) => 'react-list-example-' + example.id.slice('list/'.length),
-    }),
-    h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
-      'data-vf-docs-react-list': '' },
-      guideHeader(list.sharedContent, 'React · Collections', list.standardReferences),
-      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'List' })]),
-      guidePart(sections[0], [...guideBlocks(list.frameworkContent, 'React setup')]),
-      guidePart(sections[1], [
-        ...list.examples.map(example => listExample(example, links)),
-      ]),
-      guidePart(sections[2], [
-        ...guideSubsections(list.sharedContent,
-          ['When to use', 'Anatomy and reuse', 'Variants, sizing and spacing',
-            'Responsive and design constraints',
-            'Gutters, inset dividers and nesting', 'Grouped lists and sticky section headings',
-            'Interactive rows and density'], 'react-list-guidance'),
-        ...guideSubsections(list.frameworkContent,
-          ['Composition with existing VyrnForge components',
-           'React state and server rendering',
-           'Extended React List examples', 'React tokens'], 'react-list-integration'),
-      ]),
-      guidePart(sections[3], [
-        h(Link, { href: links.list.api },
-          'View List and ListItem public React API'),
-      ])));
 }
 function listApi(list, links) {
   if (!list?.publicListTypes || !list?.publicEntrypoints?.length) return null;
@@ -1078,39 +824,6 @@ function chipApi(chip, links) {
       h(CodeBlock, { tabIndex: 0 }, chip.publicChipTypes)),
     h(Text, { as: 'p' }, h(Link, { href: links.chip.guide }, 'View Chip examples')));
 }
-function badgeUsage(badge, links) {
-  if (!badge?.sharedContent || !badge?.frameworkContent || !badge.examples?.length) return null;
-  const sections = [
-    { id: 'react-badge-setup', heading: 'Get started' },
-    { id: 'react-badge-examples', heading: 'Examples' },
-    { id: 'react-badge-guidelines', heading: 'Behavior and usage' },
-    { id: 'react-badge-related', heading: 'Related components and API' },
-  ];
-  const playgroundSection = { id: 'react-badge-playground', heading: 'Playground' };
-  return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([playgroundSection, ...sections], {
-      label: 'Badge', examples: badge.examples, getId: (example) => 'react-badge-example-' + example.id.slice('badge/'.length),
-    }),
-    h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
-      'data-vf-docs-react-badge': '' },
-      guideHeader(badge.sharedContent, 'React · Metadata', badge.standardReferences),
-      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Badge' })]),
-      guidePart(sections[0], [...guideBlocks(badge.frameworkContent, 'React setup')]),
-      guidePart(sections[1], [
-        ...badge.examples.map(example => compactExample(example, links)),
-      ]),
-      guidePart(sections[2], [
-        ...guideSubsections(badge.sharedContent, [
-          'When to use', 'Counts and visibility', 'Placement and overlap', 'Tones and sizing', 'Boundaries',
-        ], 'react-badge-guidance'),
-        ...guideSubsections(badge.frameworkContent, [
-          'Composition with existing VyrnForge components', 'React state and server rendering',
-        ], 'react-badge-integration'),
-      ]),
-      guidePart(sections[3], [
-        h(Link, { href: links.badge.api }, 'View Badge public React API'),
-      ])));
-}
 function badgeApi(badge, links) {
   if (!badge?.publicBadgeTypes || !badge?.publicEntrypoints?.length) return null;
   return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': 'badge' },
@@ -1130,68 +843,6 @@ function badgeApi(badge, links) {
     h(Text, { as: 'p' }, h(Link, { href: links.badge.guide },
       'View Badge examples')));
 }
-function avatarExample(example, links) {
-  const slug = example.id.slice('avatar/'.length);
-  return h('article', { key: example.id, id: 'react-avatar-example-' + slug,
-    className: 'vf-docs-example', 'data-vf-docs-react-avatar-example': example.id },
-    h(Flow, { as: 'header', direction: 'inline', wrap: 'wrap', gap: 'lg',
-      align: 'start', justify: 'space-between', className: 'vf-docs-example-header' },
-      h('div', null, h(Text, { as: 'h3', variant: 'heading-sm' }, example.title),
-        h(Text, { as: 'p' }, example.description))),
-    h('iframe', { className: 'vf-docs-react-example-frame',
-      title: 'React ' + example.title + ' avatar example',
-      src: links.avatar.exampleBase + slug + '/',
-      sandbox: 'allow-scripts', loading: slug === 'initials' ? 'eager' : 'lazy' }),
-    h('details', { className: 'vf-docs-source-disclosure' },
-      h('summary', null, 'View React TSX source'),
-      h(CodeBlock, { tabIndex: 0 }, example.source)));
-}
-function avatarUsage(avatar, links) {
-  if (!avatar?.sharedContent || !avatar?.frameworkContent || !avatar?.examples?.length) return null;
-  const examples = [
-    ...avatar.examples.filter((example) => example.id === 'avatar/initials'),
-    ...avatar.examples.filter((example) => example.id !== 'avatar/initials'),
-  ];
-  const sections = [
-    { id: 'react-avatar-setup', heading: 'Get started' },
-    { id: 'react-avatar-examples', heading: 'Examples' },
-    { id: 'react-avatar-guidelines', heading: 'Behavior and usage' },
-    { id: 'react-avatar-related', heading: 'Related components and API' },
-  ];
-  const playgroundSection = { id: 'react-avatar-playground', heading: 'Playground' };
-  return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([playgroundSection, ...sections], {
-      label: 'Avatar', examples: examples, getId: (example) => 'react-avatar-example-' + example.id.slice('avatar/'.length),
-    }),
-    h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
-      'data-vf-docs-react-avatar': '' },
-      guideHeader(avatar.sharedContent, 'React · Media', avatar.standardReferences),
-      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Avatar' })]),
-      guidePart(sections[0], [
-        ...guideBlocks(avatar.frameworkContent, 'React setup'),
-        h(Text, { as: 'p', key: 'setup' }, 'See ', h(Link, { href: links.home },
-          'React overview'), ' for shared setup and stylesheet delivery.'),
-      ]),
-      guidePart(sections[1], [
-        ...examples.map((example) => avatarExample(example, links)),
-      ]),
-      guidePart(sections[2], [
-        ...guideSubsections(avatar.sharedContent, [
-          'When to use', 'Appearances and fallback', 'Grouped avatars and totals',
-          'Group spacing', 'When not to use',
-        ], 'react-avatar-guidance'),
-        ...guideSubsections(avatar.frameworkContent, [
-          'React state and server rendering',
-        ], 'react-avatar-integration'),
-      ]),
-      guidePart(sections[3], [
-        h(Flow, { as: 'ul', gap: 'sm', className: 'vf-docs-related-links' },
-          h('li', null, h(Link, { href: links.avatar.api },
-            'View Avatar and AvatarGroup public React API')),
-          h('li', null, h(Link, { href: links.icon.guide }, 'Icon')),
-          h('li', null, h(Link, { href: links.typography.text.guide }, 'Text'))),
-      ])));
-}
 function avatarApi(avatar, links) {
   if (!avatar?.publicAvatarTypes || !avatar?.publicEntrypoints?.length) return null;
   return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': 'avatar' },
@@ -1210,67 +861,6 @@ function avatarApi(avatar, links) {
       h(CodeBlock, { tabIndex: 0 }, avatar.publicAvatarTypes)),
     h(Text, { as: 'p' }, h(Link, { href: links.avatar.guide },
       'View Avatar and AvatarGroup examples')));
-}
-function imageExample(example, links) {
-  const slug = example.id.slice('image/'.length);
-  return h('article', { key: example.id, id: 'react-image-example-' + slug,
-    className: 'vf-docs-example', 'data-vf-docs-react-image-example': example.id },
-    h(Flow, { as: 'header', direction: 'inline', wrap: 'wrap', gap: 'lg',
-      align: 'start', justify: 'space-between', className: 'vf-docs-example-header' },
-      h('div', null, h(Text, { as: 'h3', variant: 'heading-sm' }, example.title), h(Text, { as: 'p' }, example.description))),
-    h('iframe', { className: 'vf-docs-react-example-frame',
-      title: 'React ' + example.title + ' image example',
-      src: links.image.exampleBase + slug + '/',
-      sandbox: 'allow-scripts', loading: slug === 'basic' ? 'eager' : 'lazy' }),
-    h('details', { className: 'vf-docs-source-disclosure' },
-      h('summary', null, 'View React TSX source'),
-      h(CodeBlock, { tabIndex: 0 }, example.source)));
-}
-function imageUsage(image, links) {
-  if (!image?.sharedContent || !image?.frameworkContent || !image?.examples?.length) return null;
-  const examples = [
-    ...image.examples.filter((example) => example.id === 'image/basic'),
-    ...image.examples.filter((example) => example.id !== 'image/basic'),
-  ];
-  const sections = [
-    { id: 'react-image-setup', heading: 'Get started' },
-    { id: 'react-image-examples', heading: 'Examples' },
-    { id: 'react-image-guidelines', heading: 'Usage guidelines' },
-    { id: 'react-image-related', heading: 'Related components and API' },
-  ];
-  const playgroundSection = { id: 'react-image-playground', heading: 'Playground' };
-  return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([playgroundSection,...sections], {
-      label: 'Image', examples: examples, getId: (example) => 'react-image-example-' + example.id.slice('image/'.length),
-    }),
-    h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
-      'data-vf-docs-react-image': '' },
-      guideHeader(image.sharedContent, 'React · Media', image.standardReferences),
-      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Image' })]),
-      guidePart(sections[0], [
-        ...guideBlocks(image.frameworkContent, 'React setup'),
-        h(Text, { as: 'p', key: 'setup' }, 'See ', h(Link, { href: links.home },
-          'React overview'), ' for shared setup and stylesheet delivery.'),
-      ]),
-      guidePart(sections[1], [
-        ...examples.map((example) => imageExample(example, links)),
-      ]),
-      guidePart(sections[2], [
-        ...guideSubsections(image.sharedContent, [
-          'When to use', 'When not to use', 'Responsive images',
-          'Informative and decorative content', 'Captions and context', 'Boundaries',
-        ], 'react-image-guidance'),
-        ...guideSubsections(image.frameworkContent, [
-          'React attributes and refs', 'SSR and hydration', 'Styling',
-        ], 'react-image-integration'),
-      ]),
-      guidePart(sections[3], [
-        h(Flow, { as: 'ul', gap: 'sm', className: 'vf-docs-related-links' },
-          h('li', null, h(Link, { href: links.image.api },
-            'View Image public React API')),
-          h('li', null, h(Link, { href: links.icon.guide }, 'Icon')),
-          h('li', null, h(Link, { href: links.typography.text.guide }, 'Text'))),
-      ])));
 }
 function imageApi(image, links) {
   if (!image?.publicImageTypes || !image?.publicEntrypoints?.length) return null;
@@ -1295,66 +885,6 @@ function imageApi(image, links) {
       'View Image examples')));
 }
 // A dedicated visual-line guide, sourced from the Divider product unit.
-function dividerExample(example, links) {
-  const slug = example.id.slice('divider/'.length);
-  return h('article', { key: example.id, id: 'react-divider-example-' + slug,
-    className: 'vf-docs-example', 'data-vf-docs-react-divider-example': example.id },
-    h(Flow, { as: 'header', direction: 'inline', wrap: 'wrap', gap: 'lg',
-      align: 'start', justify: 'space-between', className: 'vf-docs-example-header' },
-      h('div', null, h(Text, { as: 'h3', variant: 'heading-sm' }, example.title), h(Text, { as: 'p' }, example.description))),
-    h('iframe', { className: 'vf-docs-react-example-frame',
-      title: 'React ' + example.title + ' example',
-      src: links.divider.exampleBase + slug + '/',
-      sandbox: 'allow-scripts', loading: slug === 'basic' ? 'eager' : 'lazy' }),
-    h('details', { className: 'vf-docs-source-disclosure' },
-      h('summary', null, 'View React TSX source'),
-      h(CodeBlock, { tabIndex: 0 }, example.source)));
-}
-function dividerUsage(divider, links) {
-  if (!divider?.sharedContent || !divider?.frameworkContent || !divider?.examples?.length) return null;
-  const examples = [
-    ...divider.examples.filter((example) => example.id === 'divider/basic'),
-    ...divider.examples.filter((example) => example.id !== 'divider/basic'),
-  ];
-  const sections = [
-    { id: 'react-divider-setup', heading: 'Get started' },
-    { id: 'react-divider-examples', heading: 'Examples' },
-    { id: 'react-divider-guidelines', heading: 'Usage guidelines' },
-    { id: 'react-divider-related', heading: 'Related components and API' },
-  ];
-  const playgroundSection = { id: 'react-divider-playground', heading: 'Playground' };
-  return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([playgroundSection, ...sections], {
-      label: 'Divider', examples: examples, getId: (example) => 'react-divider-example-' + example.id.slice('divider/'.length),
-    }),
-    h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
-      'data-vf-docs-react-divider': '' },
-      guideHeader(divider.sharedContent, 'React · Layout & Structure', divider.standardReferences),
-      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Divider' })]),
-      guidePart(sections[0], [
-        ...guideBlocks(divider.frameworkContent, 'React setup'),
-        h(Text, { as: 'p', key: 'setup' }, 'For shared styles and server rendering, see ',
-          h(Link, { href: links.home }, 'React overview'), '.'),
-      ]),
-      guidePart(sections[1], [
-        ...examples.map((example) => dividerExample(example, links)),
-      ]),
-      guidePart(sections[2], [
-        ...guideSubsections(divider.sharedContent, [
-          'When to use', 'Horizontal and vertical', 'Text and alignment',
-          'Vertical label direction', 'Appearance and tokens', 'When not to use', 'Framework consumption',
-        ], 'react-divider-guide'),
-        ...guideSubsections(divider.frameworkContent,
-          ['React authoring'], 'react-divider-react'),
-      ]),
-      guidePart(sections[3], [
-        h(Flow, { as: 'ul', gap: 'sm', className: 'vf-docs-related-links' },
-          h('li', null, h(Link, { href: links.divider.api },
-            'View Divider public React API')),
-          h('li', null, h(Link, { href: links.layout }, 'Layout')),
-        ),
-      ])));
-}
 function dividerApi(divider, links) {
   if (!divider?.publicDividerTypes || !divider?.publicEntrypoints?.length) return null;
   return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': 'divider' },
@@ -1534,7 +1064,89 @@ function themesGuide(links) {
       h(Text, { as: 'p' }, h(Link, { href: links.rtl }, 'Use right-to-left content'))));
 }
 
-function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide) {
+// Standard five-section gallery. Only bounded presentation options differ
+// by owner; content, public APIs and executable examples remain source-backed.
+function galleryExampleId(unit, example) {
+  const presentation = unit.gallery;
+  const slug = example.id.slice(unit.id.length + 1);
+  return presentation.legacyGroup === 'typography'
+    ? presentation.anchorPrefix + '-' + unit.id + '-' + slug
+    : presentation.anchorPrefix + '-example-' + slug;
+}
+function renderGalleryExample(unit, example) {
+  const presentation = unit.gallery;
+  const options = presentation.examples;
+  const slug = example.id.slice(unit.id.length + 1);
+  const id = galleryExampleId(unit, example);
+  const typography = presentation.legacyGroup === 'typography';
+  const name = options.basicOwnerTitle && slug === 'basic' ? unit.title : example.title;
+  const minRem = options.heights?.[slug] ?? options.minRem;
+  return h(typography ? 'section' : 'article', {
+    key: example.id, id, className: 'vf-docs-example',
+    ['data-vf-docs-react-' + (presentation.legacyGroup ?? unit.id) + '-example']: example.id,
+    ...(typography ? { 'aria-labelledby': id + '-heading' } : {}),
+  },
+    h(Flow, { as: 'header', direction: 'inline', wrap: 'wrap', gap: 'lg',
+      align: 'start', justify: 'space-between', className: 'vf-docs-example-header' },
+      h('div', null, h(Text, { as: 'h3', variant: 'heading-sm', ...(typography ? {id:id+'-heading'} : {}) }, example.title),
+        h(Text, { as: 'p' }, example.description))),
+    h('iframe', { className: 'vf-docs-react-example-frame',
+      title: 'React ' + name + (options.titleSuffix ? ' ' + options.titleSuffix : '') + ' example',
+      src: example.href, sandbox: unit.exampleFrame.forms ? 'allow-scripts allow-forms' : 'allow-scripts',
+      loading: slug === options.eager ? 'eager' : 'lazy',
+      ...(typography ? {'data-vf-docs-example-id':example.id} : {}),
+      ...(minRem !== undefined ? {style:{minBlockSize:minRem+'rem'}} : {}),
+    }),
+    h('details', { className: 'vf-docs-source-disclosure' },
+      h('summary', null, 'View React TSX source'),
+      h(CodeBlock, { tabIndex: 0 }, example.source)));
+}
+function renderGalleryGuide(unit, links) {
+  const presentation = unit.gallery;
+  const lead = presentation.examples.lead ?? [];
+  const examples = [
+    ...lead.map(slug => unit.examples.find(example => example.id === unit.id + '/' + slug)),
+    ...unit.examples.filter(example => !lead.includes(example.id.slice(unit.id.length + 1))),
+  ];
+  const ownerKey = unit.kind + ':' + unit.id;
+  const guideTopics = links.catalog.groups.flatMap(group => group.items);
+  const related = presentation.related.map(entry => {
+    if (entry.unit === 'library:icons') return { href:links.icon.library, label:entry.label ?? 'VyrnForge Icons' };
+    const topic = guideTopics.find(topic => topic.unit === entry.unit);
+    return topic ? {href:topic.href,label:entry.label ?? topicTitle(topic)} : null;
+  }).filter(Boolean);
+  const api = links.catalog.api.find(topic => topic.unit === ownerKey);
+  const apiLink = api ? h(Link, {href:api.href}, presentation.apiLabel ?? 'View ' + unit.title + ' public React API') : null;
+  const reference = related.length ? [h(Flow, {as:'ul',gap:'sm',className:'vf-docs-related-links'},
+    apiLink ? h('li', {key:'api'}, apiLink) : null,
+    ...related.map(entry => h('li',{key:entry.href},h(Link,{href:entry.href},entry.label))))] : [apiLink];
+  const typography = presentation.legacyGroup === 'typography';
+  const parts = {
+    playground: () => [h(DocumentationStudio,{links,title:unit.title})],
+    setup: () => [
+      ...presentation.setup.headings.flatMap(heading => guideBlocks(unit.frameworkContent,heading)),
+      ...(presentation.setup.note ? [h(Text,{as:'p',key:'shared-setup'},'For shared styling and server-rendering setup, see ',h(Link,{href:links.home},'React overview'),'.')] : []),
+    ],
+    examples: () => examples.map(example => renderGalleryExample(unit,example)),
+    guidance: () => presentation.guidance.flatMap(group => {
+      const content = group.source === 'shared' ? unit.sharedContent : unit.frameworkContent;
+      return group.anchorPrefix ? guideSubsections(content,group.headings,group.anchorPrefix) :
+        group.headings.flatMap(heading => guideBlocks(content,heading));
+    }),
+    reference: () => reference,
+  };
+  return h('div',{className:'vf-docs-content-grid vf-docs-usage-guide-layout'},
+    guideToc(presentation.sections,{label:unit.title,examples,getId:example=>galleryExampleId(unit,example)}),
+    h(Flow,{as:'article',gap:'2xl',className:'vf-docs-article vf-docs-usage-guide',
+      ['data-vf-docs-react-'+(presentation.legacyGroup ?? unit.id)]:typography?unit.id:'',
+      'data-vf-docs-gallery':ownerKey},
+      guideHeader(unit.sharedContent,'React · '+presentation.eyebrow,unit.standardReferences),
+      ...presentation.sections.map(section => guidePart(section,parts[section.role](),
+        typography && section.role === 'examples' ? {'data-vf-docs-react-usage-gallery':unit.id} : {}))));
+}
+
+function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery) {
+  if (gallery) return renderGalleryGuide(gallery, links);
   if (selection) return view.endsWith('-api') ? selectionApi(selection, links) : selectionGuide(selection, links);
   if (view === 'unavailable') {
     return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-unavailable': '' },
@@ -1623,25 +1235,17 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   if (view === 'toggle-group') return toggleUsage(toggleGroup, links, true);
   if (view === 'toggle-group-api') return toggleGroupApi(toggleGroup, links);
   if (view === 'icon-library') return iconLibrary(links);
-  if (view === 'icon') return iconUsage(icon, links);
   if (view === 'icon-api') return iconApi(icon, links);
-  if (view === 'divider') return dividerUsage(divider, links);
   if (view === 'divider-api') return dividerApi(divider, links);
-  if (view === 'list') return listUsage(list, links);
   if (view === 'list-api') return listApi(list, links);
   if (view === 'app-shell' && productGuide) return appShellUsage(productGuide, links);
   if (productGuide) return view.endsWith('-api') ? productApiGuide(productGuide, links) : productUsageGuide(productGuide, links);
   if (view === 'chip') return chipUsage(chip, links);
   if (view === 'chip-api') return chipApi(chip, links);
-  if (view === 'badge') return badgeUsage(badge, links);
   if (view === 'badge-api') return badgeApi(badge, links);
-  if (view === 'avatar') return avatarUsage(avatar, links);
   if (view === 'avatar-api') return avatarApi(avatar, links);
-  if (view === 'image') return imageUsage(image, links);
   if (view === 'image-api') return imageApi(image, links);
-  if (view === 'typography') return typographyGuide(typography, links);
   if (view === 'typography-api') return typographyApi(typography, links);
-  if (view === 'layout') return layoutGuide(layout, links);
   if (view === 'layout-api') {
     return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': 'layout' },
       h('header', { className: 'vf-docs-component-header' },
@@ -1683,7 +1287,7 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   }
   return buttonUsageGuide(button, links);
 }
-export function ReactReferencePage({ view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide }) {
+export function ReactReferencePage({ view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery }) {
   const nav = useNavigation();
   const { theme, change } = useTheme();
   const [search, setSearch] = useState('');
@@ -1781,7 +1385,7 @@ export function ReactReferencePage({ view, links, button, toggle, buttonGroup, t
           h(Link, { href: links.native }, 'Native Web'),
           h('span', { 'aria-hidden': 'true' }, ' / '),
           h('span', { 'aria-current': 'page' }, 'React')),
-        body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide))),
+        body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery))),
     h(AppShellFooter, { className: 'vf-docs-footer' },
       h(Text, { as: 'span' }, 'VyrnForge React documentation'),
       h(Text, { as: 'span' }, links.channel + ' channel'))));

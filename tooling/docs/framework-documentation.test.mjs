@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { normalizeGalleryPresentation } from './gallery-presentation.mjs';
 import { transform } from 'esbuild';
 import { compileNativeDocumentation } from './native-documentation.mjs';
 import { deriveAccessibilityReferences } from './standard-references.mjs';
@@ -607,5 +608,26 @@ describe('Rendered documentation catalog projection', () => {
     expect(catalog.groups).toEqual([]);
     expect(catalog.api).toHaveLength(1);
     expect(catalog.api[0]).toMatchObject({unit:'component:button',apiOnly:true,route:'api/components/button/'});
+  });
+});
+
+describe('Portable gallery presentation', () => {
+  it('compiles the ten existing source-owned galleries without changing routes', () => {
+    const model = documentationModel('react');
+    for (const id of ["avatar","badge","divider","layout","list","icon","image","code","kbd","text"]) {
+      const unit = model.componentCatalog.find(entry => entry.id === id);
+      expect(unit.gallery, id).toBeTruthy();
+      expect(unit.gallery.sections.map(section => section.role)).toEqual(['playground','setup','examples','guidance','reference']);
+      expect(unit.showcaseRoute).toBe('components/' + id + '/');
+    }
+    expect(documentationModel('native-web').componentCatalog.find(unit => unit.id === 'layout').gallery).toBeNull();
+  });
+  it('rejects unknown authored headings or unsupported gallery metadata', () => {
+    const context = {unit:'component:sample',framework:'react',sharedContent:{sections:[{heading:'Usage'}]},frameworkContent:{sections:[{heading:'Setup'}]},examples:[{id:'sample/basic'}]};
+    const valid = {schemaVersion:1,eyebrow:'Sample',setup:{headings:['Setup']},guidance:[{source:'shared',headings:['Usage']}],examples:{eager:'basic'}};
+    expect(normalizeGalleryPresentation(valid,context).sections[0].id).toBe('react-sample-playground');
+    expect(()=>normalizeGalleryPresentation({...valid,setup:{headings:['Missing']}},context)).toThrow('unknown or duplicate framework heading');
+    expect(()=>normalizeGalleryPresentation({...valid,examples:{heights:{missing:12}}},context)).toThrow('invalid example presentation');
+    expect(()=>normalizeGalleryPresentation({...valid,unknown:true},context)).toThrow('invalid metadata');
   });
 });
