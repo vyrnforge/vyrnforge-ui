@@ -533,3 +533,27 @@ describe('Choice controls family', () => {
     }
   });
 });
+
+ describe('Portable Studio page projection', () => {
+  it('derives canonical family specimens and focused pages for every framework without renderer knowledge', () => {
+    for (const framework of ['native-web','react','angular','vue','elements']) {
+      const model = documentationModel(framework);
+      expect(model.studioPages.map(page => page.route)).toEqual(model.showcasePages.map(page => page.route));
+      for (const page of model.studioPages) {
+        expect(page.current.route).toBe(page.route);
+        const family = model.componentFamilies.find(entry => entry.canonical === page.current.unit);
+        if (family) {
+          expect(page.family.id).toBe(family.id);
+          expect(page.family.members.map(member => member.unit)).toEqual(family.members.filter(member => member.pageKind === 'showcase').map(member => member.unit));
+        } else expect(page.family).toBeNull();
+      }
+      expect(JSON.parse(JSON.stringify(model.studioPages))).toEqual(model.studioPages);
+    }
+    const model = documentationModel('react');
+    expect(model.studioPages.find(page => page.current.unit === 'component:slider').family.members.map(member => member.unit)).toEqual(['component:slider','component:range-slider','component:rating']);
+    expect(model.studioPages.find(page => page.current.unit === 'component:rating').family).toBeNull();
+    const choice = model.studioPages.find(page => page.current.unit === 'component:checkbox');
+    expect(choice.family.members.find(member => member.unit === 'pattern:checkbox-group').exampleFrame).toEqual({ forms: true, size: 'tall' });
+    expect(model.studioPages.find(page => page.current.unit === 'component:button').family.members.find(member => member.unit === 'pattern:button-group').exampleFrame).toEqual({ forms: false, size: 'regular' });
+  });
+});

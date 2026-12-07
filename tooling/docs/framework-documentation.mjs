@@ -289,6 +289,24 @@ function measurementMetadata(root, component) {
   return { ...model, title: component.title ?? component.name ?? component.unitId, sourcePath, ...(focusRule ? {focusRule} : {}) };
 }
 
+// Optional presentation hints for checked-in examples. Default is deliberately
+// restrictive; the renderer owns sandbox policy and sizing, not arbitrary CSS.
+function studioMetadata(root, owner) {
+  const sourcePath = owner.facets.docs && path.join(owner.facets.docs, 'studio.json');
+  const authored = exists(root, sourcePath) ? readJson(root, sourcePath) : { schemaVersion: 1 };
+  if (authored.schemaVersion !== 1 || Object.keys(authored).some(key => !['schemaVersion', 'exampleFrame'].includes(key))) {
+    throw new Error('Invalid Studio metadata: ' + owner.id);
+  }
+  const frame = authored.exampleFrame ?? {};
+  if (!frame || typeof frame !== 'object' || Array.isArray(frame) ||
+      Object.keys(frame).some(key => !['forms', 'size'].includes(key)) ||
+      (frame.forms !== undefined && typeof frame.forms !== 'boolean') ||
+      (frame.size !== undefined && !['regular', 'tall'].includes(frame.size))) {
+    throw new Error('Invalid Studio example frame: ' + owner.id);
+  }
+  return { schemaVersion: 1, exampleFrame: { forms: frame.forms ?? false, size: frame.size ?? 'regular' } };
+}
+
 function normalizeOwner(root, component, framework, graph) {
   const surface = component.surfaces[framework.surface];
   const apiAvailable = Boolean(surface?.publicEntrypoints.length);
@@ -341,6 +359,7 @@ function normalizeOwner(root, component, framework, graph) {
     accessibility: accessibility.value,
     standardReferences: deriveAccessibilityReferences(accessibility.value),
     measurements: measurementMetadata(root, component),
+    studio: studioMetadata(root, component),
     componentRelations: component.kind === 'component' && apiAvailable ? directComponentReferences(root, graph, component, framework.surface) : [],
     showcaseAvailable: Boolean(shared.content && (guideOnly || examples.length)),
     apiAvailable,
@@ -383,6 +402,30 @@ function compileComponentFamilies(root, graph, publicCatalog) {
   });
 }
 
+// A portable Studio page projection. No executable framework objects cross
+// this boundary. API-only members stay in family navigation, not the preview.
+function compileStudioPages(publicCatalog, families) {
+  const owners = new Map(publicCatalog.map(owner => [owner.kind + ':' + owner.id, owner]));
+  function specimen(owner, purpose = null) {
+    return {
+      unit: owner.kind + ':' + owner.id, title: owner.title, route: owner.showcaseRoute, purpose,
+      measurements: owner.measurements, componentRelations: owner.componentRelations,
+      exampleFrame: owner.studio.exampleFrame,
+      examples: owner.kind === 'pattern' ? owner.examples.map(({ id, title, source }) => ({ id, title, source })) : [],
+    };
+  }
+  return publicCatalog.filter(owner => owner.showcaseAvailable).map(owner => {
+    const current = specimen(owner);
+    const family = families.find(entry => entry.canonical === current.unit);
+    return {
+      schemaVersion: 1, route: current.route, current,
+      family: family ? { id: family.id, label: family.label, members: family.members
+        .filter(member => member.pageKind === 'showcase')
+        .map(member => specimen(owners.get(member.unit), member.purpose)) } : null,
+    };
+  });
+}
+
 export function compileFrameworkDocumentation(frameworkId, root = repoRoot) {
   const framework = documentationFrameworks[frameworkId];
   if (!framework) throw new Error(`Unknown documentation framework: ${frameworkId}`);
@@ -422,6 +465,7 @@ export function compileFrameworkDocumentation(frameworkId, root = repoRoot) {
     packageManifest: packageEntry.manifest,
     publicCatalog,
     componentFamilies,
+    studioPages: compileStudioPages(publicCatalog, componentFamilies),
     componentCatalog,
     patternCatalog,
     componentDiscoveryCatalog: componentCatalog.filter(owner => !secondaryFamilyUnits.has(owner.kind + ':' + owner.id)),

@@ -272,6 +272,25 @@
           "purpose": "Compose named mutually exclusive choices with native form participation and keyboard navigation."
         }
       ]
+    },
+    {
+      "id": "range-rating",
+      "label": "Range and rating family",
+      "canonical": "component:slider",
+      "members": [
+        {
+          "unit": "component:slider",
+          "purpose": "Adjust one bounded numeric value using a native range input."
+        },
+        {
+          "unit": "component:range-slider",
+          "purpose": "Adjust two coordinated native endpoints of a bounded numeric interval."
+        },
+        {
+          "unit": "component:rating",
+          "purpose": "Choose an ordered evaluation or display a read-only score; not a continuous numeric slider."
+        }
+      ]
     }
   ]
 }

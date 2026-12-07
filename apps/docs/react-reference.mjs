@@ -17,11 +17,9 @@ import { ThemeBuilder } from './react-theme-builder.mjs';
 import { IconExplorer } from './react-icon-explorer.mjs';
 import { OverlayUtility } from './react-overlay-utility.mjs';
 import { MotionUtility } from './react-motion-utility.mjs';
-import { ComponentPlayground } from './react-component-playground.mjs';
-import { ComponentFamilyStudio } from './react-component-family-studio.mjs';
-import { makePaginationPlayground } from './react-pagination-playground.mjs';
-import { makeAppShellPlayground } from './react-app-shell-playground.mjs';
-import { additionalGuidePlaygrounds, textPlayground, codePlayground, kbdPlayground, iconPlayground, imagePlayground, layoutPlayground, toggleGroupPlayground, buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, skeletonPlayground, progressPlayground, backdropPlayground, statusIndicatorPlayground, alertPlayground, dialogPlayground, alertDialogPlayground, drawerPlayground, toastPlayground, tooltipPlayground, inputPlayground, textareaPlayground, textFieldPlayground, numberFieldPlayground, nativeSelectPlayground, selectPlayground, autocompletePlayground, sideNavPlayground, tabsPlayground, menuPlayground, menubarPlayground, contextMenuPlayground } from './react-playground-adapters.mjs';
+import { DocumentationStudio } from './react-component-family-studio.mjs';
+import { additionalGuidePlaygrounds } from './react-playground-adapters.mjs';
+import { resolveStudioAdapter } from './react-studio-recipes.mjs';
 
 function slug(value) {
   return String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -331,7 +329,7 @@ function layoutGuide(layout, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-layout': '' },
       guideHeader(content, 'React · Layout & Structure · Flow & AutoGrid', layout.standardReferences),
-      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: layoutPlayground, title: 'Layout' })]),
+      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Layout' })]),
       guidePart(sections[0], [
         ...guideBlocks(layout.frameworkContent, 'React installation and first use'),
         h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
@@ -471,7 +469,7 @@ function typographyUsageGuide(unit, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-typography': id },
       guideHeader(unit.sharedContent, 'React · Typography', unit.standardReferences),
-      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: ({text:textPlayground,code:codePlayground,kbd:kbdPlayground})[id], title: unit.title })]),
+      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: unit.title })]),
       guidePart(sections[0], [
         ...guideBlocks(unit.frameworkContent, 'React setup'),
         h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
@@ -562,10 +560,7 @@ function buttonUsageGuide(button, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-component': 'button' },
       guideHeader(button.sharedContent, 'React · Components · Actions', button.standardReferences),
-      guidePart(playgroundSection, [h(ComponentFamilyStudio, {
-        members: links.familyStudioMembers, relatedLinks: links.componentRelationLinks,
-        familyLabel: links.componentFamilyLabel, adapters: componentFamilyAdapters,
-      })]),
+      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Button' })]),
       familyNavigation(links),
       guidePart(sections[0], [
         ...guideBlocks(button.frameworkContent, 'React setup'),
@@ -665,7 +660,7 @@ function toggleUsage(toggle, links, group = false) {
       [group ? 'data-vf-docs-react-toggle-group' : 'data-vf-docs-react-toggle']: '' },
       guideHeader(toggle.sharedContent, 'React · Components · Actions', toggle.standardReferences),
       familyNavigation(links),
-      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: group ? toggleGroupPlayground : togglePlayground, title: group ? 'ToggleGroup' : 'ToggleButton' })]),
+      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: group ? 'ToggleGroup' : 'ToggleButton' })]),
       guidePart(sections[0], [
         ...guideBlocks(toggle.frameworkContent, 'React setup'),
         ...(group ? guideBlocks(toggle.frameworkContent, 'Selection state') : []),
@@ -696,17 +691,14 @@ function selectionGuide(unit, links) {
   const routeLinks = links.selection[unit.id];
   const topics = visibleGuideSections(unit.sharedContent.sections, unit.examples).map(section => ({ ...section, id: prefix + slug(section.heading) }));
   const sections = [...(unit.frameworkContent ? [{ id: prefix + 'setup', heading: 'Get started' }] : []), ...topics];
-  const adapter = unit.id === 'checkbox' ? checkboxPlayground : unit.id === 'radio' ? radioPlayground : unit.id === 'switch' ? switchPlayground : unit.id === 'slider' ? sliderPlayground : unit.id === 'rating' ? ratingPlayground : null;
+  const adapter = resolveStudioAdapter(links.studioPage?.current);
   const playgroundSection = { id: prefix + 'playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
     guideToc(adapter ? [playgroundSection, ...sections] : sections),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-selection': unit.id },
       guideHeader(unit.sharedContent, unit.guideOnly ? 'React · Patterns · Forms' : 'React · Components · Forms', unit.standardReferences),
-      ...(adapter ? [guidePart(playgroundSection, [links.familyStudioMembers?.length > 1 ? h(ComponentFamilyStudio, {
-        members: links.familyStudioMembers, familyLabel: links.componentFamilyLabel,
-        adapters: componentFamilyAdapters, relatedLinks: links.componentRelationLinks,
-      }) : h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter, title: unit.title, })])] : []),
+      ...(adapter ? [guidePart(playgroundSection, [h(DocumentationStudio, { links, title: unit.title })])] : []),
       familyNavigation(links),
       ...(unit.frameworkContent ? [guidePart(sections[0], guideBlocks(unit.frameworkContent, 'React setup'))] : []),
       ...topics.map(section => guidePart(section, [
@@ -816,7 +808,7 @@ function iconUsage(icon, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-icon': '' },
       guideHeader(icon.sharedContent, 'React · Media', icon.standardReferences),
-      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: iconPlayground, title: 'Icon' })]),
+      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Icon' })]),
       guidePart(sections[0], [
         ...guideBlocks(icon.frameworkContent, 'React setup'),
         ...guideBlocks(icon.frameworkContent, 'Simple custom SVG'),
@@ -912,7 +904,7 @@ function listUsage(list, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-list': '' },
       guideHeader(list.sharedContent, 'React · Collections', list.standardReferences),
-      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: listPlayground, title: 'List' })]),
+      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'List' })]),
       guidePart(sections[0], [...guideBlocks(list.frameworkContent, 'React setup')]),
       guidePart(sections[1], [
         ...list.examples.map(example => listExample(example, links)),
@@ -992,7 +984,7 @@ function appShellUsage(unit, links) {
       guideHeader(unit.sharedContent, 'React · Layout & Structure', unit.standardReferences),
       guidePart(sections[0], [
         h(Text, { as: 'p' }, 'Choose a scenario or customize the shell. Resize the same workspace, change its appearance or direction, and copy the generated React source with its companion CSS.'),
-        h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: makeAppShellPlayground(adaptive), title: 'AppShell' }),
+        h(DocumentationStudio, { links, title: 'AppShell' }),
         h(Link, { href: links['app-shell'].exampleBase + 'adaptive-workspace/' }, 'Open full adaptive workspace'),
       ]),
       guidePart(sections[1], [
@@ -1016,20 +1008,11 @@ function appShellUsage(unit, links) {
       ])));
 }
 
-// Reuse the same adapter objects as the focused component guides. The family
-// workspace adds no component behavior or substitute specimen.
-const componentFamilyAdapters = Object.fromEntries(Object.entries({
-  ...additionalGuidePlaygrounds,
-  button: buttonPlayground, 'toggle-button': togglePlayground, 'toggle-group': toggleGroupPlayground,
-  dialog: dialogPlayground, 'alert-dialog': alertDialogPlayground, drawer: drawerPlayground,
-  backdrop: backdropPlayground, tooltip: tooltipPlayground,
-  input: inputPlayground, textarea: textareaPlayground, 'text-field': textFieldPlayground, 'number-field': numberFieldPlayground,
-  'native-select': nativeSelectPlayground, select: selectPlayground, combobox: autocompletePlayground,
-  checkbox: checkboxPlayground, radio: radioPlayground, switch: switchPlayground,
-}).map(([id, adapter]) => ['component:' + id, adapter]));
+
 
 // Feedback guides share the same preview/source renderer and native-first content.
-function feedbackUsage(unit, links, adapter) {
+function feedbackUsage(unit, links) {
+  const adapter = resolveStudioAdapter(links.studioPage?.current);
   const prefix = 'react-' + unit.id;
   const hasReactTokens = unit.frameworkContent?.sections.some(section => section.heading === 'React tokens');
   const sections = [
@@ -1046,18 +1029,12 @@ function feedbackUsage(unit, links, adapter) {
     guideToc(sections),
     h('article', { className: 'vf-docs-article', ['data-vf-docs-react-' + unit.id]: '' },
       guideHeader(unit.sharedContent, additionalGuidePlaygrounds[unit.id] ? 'React · Components' : ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'].includes(unit.id) ? 'React · Components · Forms' : ['side-nav', 'pagination', 'app-shell', 'tabs', 'menu', 'menubar', 'context-menu'].includes(unit.id) ? 'React · Navigation' : 'React · Feedback', unit.standardReferences),
-      adapter?.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [links.familyStudioMembers?.length > 1 ? h(ComponentFamilyStudio, {
-        members: links.familyStudioMembers, familyLabel: links.componentFamilyLabel,
-        adapters: componentFamilyAdapters, relatedLinks: links.componentRelationLinks,
-      }) : h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title, })]) : null,
+      adapter?.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(DocumentationStudio, { links, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title })]) : null,
       familyNavigation(links),
       guidePart(sections.find(section => section.id === prefix + '-setup'),
         unit.frameworkContent ? [...renderBlocks(unit.frameworkContent.intro), ...guideBlocks(unit.frameworkContent, 'React setup')] :
           guideBlocks(unit.sharedContent, 'React composition')),
-      adapter && !adapter.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [links.familyStudioMembers?.length > 1 ? h(ComponentFamilyStudio, {
-        members: links.familyStudioMembers, familyLabel: links.componentFamilyLabel,
-        adapters: componentFamilyAdapters, relatedLinks: links.componentRelationLinks,
-      }) : h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title, })]) : null,
+      adapter && !adapter.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(DocumentationStudio, { links, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title })]) : null,
       guidePart(sections.find(section => section.id === prefix + '-examples'), unit.examples.map(example => compactExample(example, links, unit.id))),
       hasReactTokens ? guidePart(sections.find(section => section.id === prefix + '-tokens'), guideBlocks(unit.frameworkContent, 'React tokens')) : null,
       unit.id === 'combobox' ? guidePart(sections.find(section => section.id === prefix + '-configuration'),
@@ -1098,7 +1075,7 @@ function chipUsage(chip, links) {
       'data-vf-docs-react-chip': '' },
       guideHeader(chip.sharedContent, 'React · Metadata and interaction', chip.standardReferences),
       guidePart(sections[1], [...guideBlocks(chip.sharedContent, 'Playground'),
-        h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: chipPlayground, title: 'Chip' })]),
+        h(DocumentationStudio, { links, title: 'Chip' })]),
       guidePart(sections[0], [...guideBlocks(chip.frameworkContent, 'React setup')]),
       ...sections.slice(2, -1).map(section => guidePart(section, [
         ...guideBlocks(chip.sharedContent, section.heading),
@@ -1143,7 +1120,7 @@ function badgeUsage(badge, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-badge': '' },
       guideHeader(badge.sharedContent, 'React · Metadata', badge.standardReferences),
-      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: badgePlayground, title: 'Badge' })]),
+      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Badge' })]),
       guidePart(sections[0], [...guideBlocks(badge.frameworkContent, 'React setup')]),
       guidePart(sections[1], [
         ...badge.examples.map(example => compactExample(example, links)),
@@ -1215,7 +1192,7 @@ function avatarUsage(avatar, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-avatar': '' },
       guideHeader(avatar.sharedContent, 'React · Media', avatar.standardReferences),
-      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: avatarPlayground, title: 'Avatar' })]),
+      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Avatar' })]),
       guidePart(sections[0], [
         ...guideBlocks(avatar.frameworkContent, 'React setup'),
         h(Text, { as: 'p', key: 'setup' }, 'See ', h(Link, { href: links.home },
@@ -1295,7 +1272,7 @@ function imageUsage(image, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-image': '' },
       guideHeader(image.sharedContent, 'React · Media', image.standardReferences),
-      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: imagePlayground, title: 'Image' })]),
+      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Image' })]),
       guidePart(sections[0], [
         ...guideBlocks(image.frameworkContent, 'React setup'),
         h(Text, { as: 'p', key: 'setup' }, 'See ', h(Link, { href: links.home },
@@ -1379,7 +1356,7 @@ function dividerUsage(divider, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-divider': '' },
       guideHeader(divider.sharedContent, 'React · Layout & Structure', divider.standardReferences),
-      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: dividerPlayground, title: 'Divider' })]),
+      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Divider' })]),
       guidePart(sections[0], [
         ...guideBlocks(divider.frameworkContent, 'React setup'),
         h(Text, { as: 'p', key: 'setup' }, 'For shared styles and server rendering, see ',
@@ -1679,10 +1656,10 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   if (view === 'list') return listUsage(list, links);
   if (view === 'list-api') return listApi(list, links);
   if (view === 'app-shell' && feedback) return appShellUsage(feedback, links);
-  if (feedback) return view.endsWith('-api') ? feedbackApi(feedback, links) : feedbackUsage(feedback, links, ({ ...additionalGuidePlaygrounds, skeleton: skeletonPlayground, progress: progressPlayground, alert: alertPlayground, 'status-indicator': statusIndicatorPlayground, dialog: dialogPlayground, 'alert-dialog': alertDialogPlayground, drawer: drawerPlayground, toast: toastPlayground, tooltip: tooltipPlayground, input: inputPlayground, textarea: textareaPlayground, 'text-field': textFieldPlayground, 'number-field': numberFieldPlayground, 'native-select': nativeSelectPlayground, select: selectPlayground, combobox: autocompletePlayground, 'side-nav': sideNavPlayground, tabs: tabsPlayground, menu: menuPlayground, menubar: menubarPlayground, 'context-menu': contextMenuPlayground, pagination: feedback.id === 'pagination' ? makePaginationPlayground(feedback.paginationSource) : undefined })[feedback.id]);
-  if (view === 'backdrop') return feedbackUsage(backdrop, links, backdropPlayground);
+  if (feedback) return view.endsWith('-api') ? feedbackApi(feedback, links) : feedbackUsage(feedback, links);
+  if (view === 'backdrop') return feedbackUsage(backdrop, links);
   if (view === 'backdrop-api') return feedbackApi(backdrop, links);
-  if (view === 'loading') return feedbackUsage(loading, links, loadingPlayground);
+  if (view === 'loading') return feedbackUsage(loading, links);
   if (view === 'loading-api') return feedbackApi(loading, links);
   if (view === 'chip') return chipUsage(chip, links);
   if (view === 'chip-api') return chipApi(chip, links);

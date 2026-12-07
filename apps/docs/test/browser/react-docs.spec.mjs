@@ -3506,3 +3506,20 @@ test('Choice controls family retains real native controls and executable group p
   await expect(page.locator('[data-vf-docs-family-studio]')).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Choice controls family', exact: true })).toBeVisible();
 });
+
+test('Range and rating family is loaded from the same Studio model without a dedicated guide renderer', async ({ page }, testInfo) => {
+  await page.goto('/next/react/components/slider/');
+  const studio = page.locator('[data-vf-docs-family-studio]');
+  const capability = studio.getByLabel('Range and rating capability', { exact: true });
+  await expect(capability).toBeEnabled();
+  await expect(capability.locator('option')).toHaveCount(3);
+  for (const id of ['slider','range-slider','rating']) {
+    await capability.selectOption('component:' + id);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(1);
+    await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
+    await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('metadata-' + id + '.png') });
+  }
+  await page.goto('/next/react/components/rating/');
+  await expect(page.locator('[data-vf-docs-family-studio]')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Range and rating family', exact: true })).toBeVisible();
+});

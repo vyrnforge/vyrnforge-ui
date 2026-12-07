@@ -490,6 +490,14 @@ function linksFor(route) {
   const react = channel + '/react/';
   const native = channel + '/native-web/';
   const family = reactModel.componentFamilies.find(entry => entry.members.some(member => member.route === route));
+  const studio = reactModel.studioPages.find(entry => entry.route === route);
+  const bindSpecimen = model => {
+    const navigation = navigationUnits.find(unit => 'component:' + unit.id === model.unit);
+    return { ...model, href: relative(dir, react + model.route, true),
+      recipeInput: model.unit === 'component:app-shell' ? navigation?.examples.find(example => example.id === 'app-shell/adaptive-workspace') :
+        model.unit === 'component:pagination' ? navigation?.paginationSource : undefined,
+      examples: model.examples.map(example => ({ ...example, href: relative(dir, react + 'examples/' + example.id + '/', true) })) };
+  };
   return {
     channel,
     familyDiscovery: reactModel.componentFamilies.flatMap(family => {
@@ -502,21 +510,8 @@ function linksFor(route) {
     componentFamily: family?.members
       .filter(member => renderedRoutes.has(member.route))
       .map(member => ({ ...member, href: relative(dir, react + member.route, true), current: member.route === route })) ?? [],
-    familyStudioMembers: family?.members.some(member => member.unit === family.canonical && member.route === route && member.pageKind === 'showcase') ? family.members
-      .filter(member => member.pageKind === 'showcase' && renderedRoutes.has(member.route))
-      .map(member => {
-        const owner = reactModel.publicCatalog.find(unit => unit.kind + ':' + unit.id === member.unit);
-        return {
-          ...member,
-          href: relative(dir, react + member.route, true),
-          measurements: owner.measurements ?? null,
-          componentRelations: owner.componentRelations ?? null,
-          examples: owner.kind === 'pattern' ? owner.examples.map(example => ({
-            id: example.id, title: example.title, source: example.source,
-            href: relative(dir, react + 'examples/' + example.id + '/', true),
-          })) : [],
-        };
-      }) : [],
+    studioPage: studio ? { ...studio, current: bindSpecimen(studio.current),
+      family: studio.family ? { ...studio.family, members: studio.family.members.filter(member => renderedRoutes.has(member.route)).map(bindSpecimen) } : null } : null,
     measurements: reactModel.publicCatalog.find(unit => unit.showcaseRoute === route)?.measurements ?? null,
     componentRelations: reactModel.publicCatalog.find(unit => unit.showcaseRoute === route)?.componentRelations ?? null,
     componentRelationLinks: Object.fromEntries(reactModel.publicCatalog.flatMap(unit => {
