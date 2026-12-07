@@ -6,7 +6,11 @@ type Modules = [ReactModule, AngularModule, VueModule, ElementsModule];
 declare const modules: Modules;
 void modules;
 
-import type { VfAlertDialogRootDirective, AlertDialogDismissReason, AlertDialogDismissRequest } from '@vyrnforge/angular/alert-dialog';
+import type {
+  VfAlertDialogRootDirective,
+  AlertDialogDismissReason,
+  AlertDialogDismissRequest,
+} from '@vyrnforge/angular/alert-dialog';
 import type { InputSignal, InputSignalWithTransform, OutputEmitterRef, Signal } from '@angular/core';
 import type { ExactUnion } from '../../../../../../_test-support/types/exact-union.js';
 
