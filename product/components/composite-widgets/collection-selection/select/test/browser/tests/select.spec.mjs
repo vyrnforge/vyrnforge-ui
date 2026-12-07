@@ -331,7 +331,7 @@ test('select surface establishes semantic typography for authored content', asyn
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/components/select/web.html');
   const surface = page.locator('#list');
-  const option = surface.getByRole('option').first();
+  const option = surface.locator('[data-vf-select-option]').first();
   await page.locator('html').evaluate((node) => {
     node.dataset.vfTheme = 'dark';
     node.style.fontFamily = 'serif';

@@ -131,7 +131,7 @@ test('listbox surface establishes semantic typography for authored content', asy
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/components/listbox/web.html');
   const surface = page.locator('#web-list');
-  const option = surface.getByRole('option').first();
+  const option = surface.locator('[data-vf-listbox-option]').first();
   await page.locator('html').evaluate((node) => {
     node.dataset.vfTheme = 'dark';
     node.style.fontFamily = 'serif';

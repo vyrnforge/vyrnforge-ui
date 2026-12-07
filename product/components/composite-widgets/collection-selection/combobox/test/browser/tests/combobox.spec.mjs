@@ -346,7 +346,7 @@ test('combobox surface establishes semantic typography for authored content', as
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/components/combobox/web.html');
   const surface = page.locator('#web-listbox');
-  const option = surface.getByRole('option').first();
+  const option = surface.locator('[data-vf-combobox-option]').first();
   await page.locator('html').evaluate((node) => {
     node.dataset.vfTheme = 'dark';
     node.style.fontFamily = 'serif';
