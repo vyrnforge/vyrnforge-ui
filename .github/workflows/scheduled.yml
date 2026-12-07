@@ -1,7 +1,7 @@
 name: Scheduled Assurance
 
 on:
-  # QA-only: validate final lint-clean atomic paint and geometric motion contracts.
+  # QA-only: validate final atomic paint on current main measurement documentation.
   push:
     branches: [qa/1806-full-assurance]
     paths:
