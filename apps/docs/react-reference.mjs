@@ -742,7 +742,7 @@ function productUsageGuide(unit, links) {
     ...(unit.apiAvailable ? [{ id: prefix + '-reference', heading: 'Related API' }] : []),
   ];
   const bodies = {
-    [prefix + '-playground']: () => [h(DocumentationStudio, { links, title: topicAliases[unit.kind + ':' + unit.id] ?? unit.title })],
+    [prefix + '-playground']: () => [h(DocumentationStudio, { links, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title })],
     [prefix + '-setup']: () => unit.frameworkContent ? [...renderBlocks(unit.frameworkContent.intro), ...guideBlocks(unit.frameworkContent, 'React setup')] :
       guideBlocks(unit.sharedContent, 'React composition'),
     [prefix + '-examples']: () => unit.examples.map(example => compactExample(example, links, unit.id)),
