@@ -5,6 +5,7 @@ import { Code } from '@vyrnforge/react/code';
 import { Button } from '@vyrnforge/react/button';
 import { Checkbox } from '@vyrnforge/react/checkbox';
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
+import { routeMeasurementCallouts } from './measurement-callout-routing.mjs';
 
 const panelStyle = { border: '1px solid var(--vf-color-border-required)', borderRadius: 'var(--vf-control-radius)', padding: 'var(--vf-space-md)', minInlineSize: 0 };
 const wrapStyle = { overflowWrap: 'anywhere', minInlineSize: 0 };
@@ -98,7 +99,12 @@ function readSnapshot(target, model, stage, owner) {
   const pseudo = busy && model.loadingPseudo ? window.getComputedStyle(stateTarget,model.loadingPseudo) : null;
   const margin = Object.fromEntries(sides.map(side=>[side.toLowerCase(),px(computed['margin'+side])]));
   const topLayer = Boolean(target.closest(':popover-open, dialog:modal'));
-  const neighbors=[...(owner.closest('.vf-docs-component-playground-preview')?.querySelectorAll('label,[role="status"]')??[])].filter(node=>!node.contains(target)&&!target.contains(node)&&node.textContent.trim()&&node.getClientRects().length).map(node=>relativeBox(node.getBoundingClientRect(),origin));
+  const preview=owner.closest('.vf-docs-component-playground-preview');
+  const neighbors=[...(preview?.querySelectorAll('label,[role="status"]')??[])].filter(node=>!node.contains(target)&&!target.contains(node)&&node.textContent.trim()&&node.getClientRects().length).map(node=>relativeBox(node.getBoundingClientRect(),origin));
+  // Reserve the visible heading glyph bounds, not its full-width block. On
+  // compact canvases a marker may otherwise overlap the Preview heading.
+  const previewHeading=preview?.querySelector(':scope > h3');
+  if(previewHeading)neighbors.push(...labelBoxes(previewHeading,origin));
   return {
     width: round(rect.width/scale), height: round(rect.height/scale), scale, available, root, stage:{width:stage.clientWidth,height:stage.clientHeight},
     specimen: wrapperRect ? {width:round(wrapperRect.width/ownerScale),height:round(wrapperRect.height/ownerScale)} : null,
@@ -335,17 +341,17 @@ function roundedOutline(r,properties,scale) {
   return 'M'+(x+tl[0])+' '+y+' H'+(x+w-tr[0])+arc(tr,x+w,y+tr[1])+' V'+(y+h-br[1])+arc(br,x+w-br[0],y+h)+' H'+(x+bl[0])+arc(bl,x,y+h-bl[1])+' V'+(y+tl[1])+arc(tl,x+tl[0],y)+' Z';
 }
 
-// Reserve two external lanes and distribute labels by anchor position. The
-// label slots do not overlap. At narrow widths the numbered text readout
-// remains the full accessible equivalent; we do not shrink labels to fit.
-function OverviewOverlay({ snapshot, facts, layers }) {
+const measurementFactEnabled=(fact,layers)=>fact.kind==='padding'?layers.padding:fact.kind==='gap'?layers.gap:fact.kind==='focus'?layers.focus:fact.kind==='box'?layers.border:fact.kind==='content'?layers.content:fact.kind==='travel'?layers.dimensions:true;
+
+// Route only observed geometry. Keep complete values in the numbered readout.
+function OverviewOverlay({ snapshot, facts, layers, parts, emphasized }) {
   const clipId=useId();
   if(!snapshot||!facts?.length)return null;
   const {width,height}=snapshot.stage;
   const visible=facts.map((fact,index)=>({...fact,index:index+1})).filter(fact=>fact.rect&&fact.rect.x>=0&&fact.rect.y>=0&&fact.rect.x+fact.rect.width<=width+1&&fact.rect.y+fact.rect.height<=height+1);
-  const isEnabled=fact=>fact.kind==='padding'?layers.padding:fact.kind==='gap'?layers.gap:fact.kind==='focus'?layers.focus:fact.kind==='box'?layers.border:fact.kind==='content'?layers.content:fact.kind==='travel'?layers.dimensions:true;
+  const isEnabled=fact=>measurementFactEnabled(fact,layers);
   const outlines=visible.filter(fact=>!fact.topLayer&&isEnabled(fact)).map(fact=>{
-    const r=fact.rect, common={key:'shape:'+fact.id,'data-vf-docs-measurement-overview-shape':fact.id,className:'vf-docs-measurement-overview-shape','data-kind':fact.highlight};
+    const r=fact.rect, common={key:'shape:'+fact.id,'data-vf-docs-measurement-overview-shape':fact.id,className:'vf-docs-measurement-overview-shape','data-kind':fact.highlight,'data-active':emphasized?String(emphasized===fact.id):undefined};
     if(fact.highlight==='none')return null;
     if(fact.highlight==='padding'){
       if(fact.part==='root')return null; // already painted by MeasurementOverlay
@@ -366,35 +372,32 @@ function OverviewOverlay({ snapshot, facts, layers }) {
     if(fact.highlight==='gap')return h('g',common,...fact.gaps.map((g,index)=>h('rect',{key:index,x:g.x,y:g.y,width:g.width,height:g.height})));
     return fact.shape?h('path',{...common,d:roundedOutline(r,fact.shape,fact.scale)}):h('rect',{...common,x:r.x,y:r.y,width:r.width,height:r.height});
   });
-  const calls=[];
-  if(width>=448){
-    for(const lane of ['above','below']){
-      const list=visible.filter(f=>f.lane===lane&&isEnabled(f)).sort((a,b)=>(a.rect.x+a.rect.width/2)-(b.rect.x+b.rect.width/2));
-      const slot=width/Math.max(1,list.length);
-      if(slot<105)continue;
-      const y=lane==='above'?20:height-35;
-      list.forEach((fact,i)=>{
-        const x=slot*(i+.5),r=fact.rect,ax=r.x+r.width/2,ay=lane==='above'?r.y:r.y+r.height;
-        const rail=lane==='above'?y+31+i*2:y-7-i*2;
-        if(lane==='above'?ay<rail+4:ay>rail-4)return;
-        // Keep callouts outside the native popup; its own top-layer painting
-        // may cover the leader. Readout always reports exact visible values.
-        calls.push(h('g',{key:'callout:'+fact.id,'data-vf-docs-measurement-overview-callout':fact.id,className:'vf-docs-measurement-overview-callout'},
-          h('path',{d:'M'+x+' '+(lane==='above'?y+23:y-4)+' V'+rail+' H'+ax+' V'+ay}),
-          h('circle',{cx:ax,cy:ay,r:2.5}),
-          h('text',{x,y,textAnchor:'middle',textLength:(fact.label.length+3)*6.4>slot-18?slot-18:undefined,lengthAdjust:'spacing'},fact.index+'. '+fact.label),
-          h('text',{x,y:y+14,textAnchor:'middle',className:'vf-docs-measurement-overview-value',textLength:fact.value.length*5.8>slot-18?slot-18:undefined,lengthAdjust:'spacing'},fact.value)));
-      });
-    }
-  }
-  return h('svg',{viewBox:'0 0 '+width+' '+height,className:'vf-docs-measurement-overview-overlay','aria-hidden':true,focusable:'false'},...outlines,...calls);
+  const routes=routeMeasurementCallouts({width,height,facts:visible.filter(isEnabled),
+    obstacles:[...(snapshot.neighbors??[]),...parts.filter(part=>part.box).map(part=>part.box)]});
+  const calls=routes.map(({fact,x,y,start,end,compact})=>h('g',{key:'callout:'+fact.id,'data-vf-docs-measurement-overview-callout':fact.id,'data-compact':String(compact),'data-active':emphasized?String(emphasized===fact.id):undefined,className:'vf-docs-measurement-overview-callout'},
+    h('path',{d:'M'+start.x+' '+start.y+' L'+end.x+' '+end.y}),
+    h('circle',{cx:end.x,cy:end.y,r:2.5}),
+    compact?h('g',{className:'vf-docs-measurement-callout-marker'},
+      h('rect',{x:x-11,y:y-11,width:22,height:22,rx:6}),
+      h('text',{x,y:y+4,textAnchor:'middle'},String(fact.index))):
+      h('g',null,h('text',{x,y:y-3,textAnchor:'middle'},fact.index+'. '+fact.label),
+        h('text',{x,y:y+11,textAnchor:'middle',className:'vf-docs-measurement-overview-value'},fact.value))));
+  return h('svg',{viewBox:'0 0 '+width+' '+height,className:'vf-docs-measurement-overview-overlay','data-vf-docs-measurement-routed':String(routes.length),'aria-hidden':true,focusable:'false'},...outlines,...calls);
 }
 
-function OverviewReadout({ facts, historical = false }) {
+function OverviewReadout({ facts, historical = false, layers, selected, setSelected, setHovered, setFocused }) {
   return h('dl',{className:'vf-docs-measurement-overview-readout','aria-label':historical?'Last observed open geometry by area':'Live geometry measurements by area'},
-    ...facts.map((fact,index)=>h('div',{key:fact.id,'data-vf-docs-measurement-overview-fact':fact.id},
-      h('dt',null,h('span',{className:'vf-docs-measurement-overview-number','aria-hidden':true},String(index+1)),fact.label),
-      h('dd',null,h(Code,{style:wrapStyle},fact.value)))));
+    ...facts.map((fact,index)=>{
+      const interactive=!historical&&fact.rect&&!fact.topLayer&&fact.highlight!=='none'&&measurementFactEnabled(fact,layers);
+      // The visible index is part of the accessible name, including for speech input.
+      const label=h('span',{className:'vf-docs-measurement-overview-number'},String(index+1)+' ');
+      return h('div',{key:fact.id,'data-vf-docs-measurement-overview-fact':fact.id},
+        h('dt',null,interactive?h(Button,{type:'button',size:'sm',variant:'ghost',className:'vf-docs-measurement-fact-button','aria-pressed':selected===fact.id,
+          onClick:()=>setSelected(old=>old===fact.id?null:fact.id),
+          onPointerEnter:()=>setHovered(fact.id),onPointerLeave:()=>setHovered(null),
+          onFocus:()=>setFocused(fact.id),onBlur:()=>setFocused(null)},label,fact.label):h('span',{className:'vf-docs-measurement-fact-static'},label,fact.label)),
+        h('dd',null,h(Code,{style:wrapStyle},fact.value)));
+    }));
 }
 
 function MeasurementOverlay({ snapshot, layers, focusRule, contained, parts, selectedPart, overview }) {
@@ -521,6 +524,9 @@ export function ComponentMeasurements({ model, title, previewRegion, environment
   const [active,setActive] = useState('Geometry');
   const [layers,setLayers]=useState({padding:true,margin:false,gap:true,border:true,dimensions:true,content:Boolean(model.overview?.some(note=>note.kind==='content')),focus:Boolean(model.overview?.some(note=>note.kind==='focus'))});
   const [expanded,setExpanded] = useState(false);
+  const [selectedFact,setSelectedFact]=useState(null);
+  const [hoveredFact,setHoveredFact]=useState(null);
+  const [focusedFact,setFocusedFact]=useState(null);
   const [zoom,setZoom] = useState(adapter.measurementZoom ?? 'fit');
   // Fit inside the real Studio viewport, not the browser window. Never shrink
   // below 1x: extreme text enlargement retains the existing local scroll area.
@@ -541,6 +547,8 @@ export function ComponentMeasurements({ model, title, previewRegion, environment
   const overview=Boolean(model.overview?.length);
   const facts=inspection?.overview??[];
   const readoutFacts=historical?inspection.lastOpen.overview:facts;
+  const requestedFact=hoveredFact??focusedFact??selectedFact;
+  const emphasized=facts.some(f=>f.id===requestedFact&&f.rect&&!f.topLayer&&f.highlight!=='none'&&measurementFactEnabled(f,layers))?requestedFact:null;
   const quickFields = (adapter.measurementControls?.(config) ?? []).map(key=>adapter.fields.find(field=>field.key===key)).filter(field=>field && field.kind==='choice' && (!field.available || field.available(config)));
   const choices = (name,key,values) => h(Flow,{direction:'inline',wrap:'wrap',gap:'xs',role:'group','aria-label':name},
     ...values.map(([value,label])=>h(Button,{key:value,type:'button',size:'sm',variant:config[key]===value?'primary':'ghost','aria-pressed':config[key]===value,'aria-label':'Measurement '+label,disabled:!ready,onClick:()=>update(key,value)},label)));
@@ -561,7 +569,7 @@ export function ComponentMeasurements({ model, title, previewRegion, environment
     h('div',{className:'vf-docs-measurement-frame'},
       h('div',{className:'vf-docs-measurement-canvas',ref:stageRef,style:{'--vf-docs-measurement-canvas-bg':inspection?.canvasBackground||rootSnapshot?.canvasBackground||undefined,'--vf-docs-measurement-canvas-fg':inspection?.canvasForeground||rootSnapshot?.canvasForeground||undefined,'--vf-docs-measurement-surface-room':(inspection?.surfaceRoom??0)+'px',...zoomStyle},'data-vf-docs-measurement-expanded':expanded?'':undefined,'data-vf-docs-measurement-native':canZoom?undefined:'','data-vf-docs-measurement-overview':overview?'':undefined},
         children,h(MeasurementOverlay,{snapshot,layers,focusRule,parts,selectedPart,contained:overview||selectedPart!=='root'||model.parts.some(part=>part.target?.scope==='preview' && part.target.surface!=='top-layer'),overview}),
-        overview?h(OverviewOverlay,{snapshot,facts,layers}):null),
+        overview?h(OverviewOverlay,{snapshot,facts,layers,parts,emphasized}):null),
       h(Flow,{gap:'xs',className:'vf-docs-measurement-readout'},
         h(Flow,{direction:'inline',wrap:'wrap',align:'center',justify:'space-between',gap:'xs'},
           h(Text,{as:'span',variant:'heading-sm','data-vf-docs-measurement-part-name':''},title),
@@ -570,7 +578,7 @@ export function ComponentMeasurements({ model, title, previewRegion, environment
         readoutSnapshot?h(Flow,{direction:'inline',wrap:'wrap',gap:'sm',className:'vf-docs-measurement-metric-strip'},
           ...[['Padding',readoutSnapshot.padding.top+' / '+readoutSnapshot.padding.right+' / '+readoutSnapshot.padding.bottom+' / '+readoutSnapshot.padding.left+' px'],['Margin',readoutSnapshot.margin.top+' / '+readoutSnapshot.margin.right+' / '+readoutSnapshot.margin.bottom+' / '+readoutSnapshot.margin.left+' px'],['Radius',readoutSnapshot.properties['border-top-left-radius']||'—'],['Border',readoutSnapshot.properties['border-top-width']||'—'],['Gap',readoutSnapshot.properties['column-gap']||'—']].map(([label,value])=>h('div',{key:label},h(Text,{variant:'body-sm',tone:'secondary'},label),h(Code,null,value)))):null)),
 
-    overview&&readoutFacts.length?h(OverviewReadout,{facts:readoutFacts,historical}):null,
+    overview&&readoutFacts.length?h(Flow,{gap:'xs'},!historical?h(Text,{variant:'body-sm',tone:'secondary'},'Select a numbered measurement to emphasize its geometry. When space is limited, the readout retains all measurements even if a leader cannot be drawn.'):null,h(OverviewReadout,{facts:readoutFacts,historical,layers,selected:selectedFact,setSelected:setSelectedFact,setHovered:setHoveredFact,setFocused:setFocusedFact})):null,
     tokenReferences.length?h('details',{className:'vf-docs-measurement-disclosure'},h('summary',null,'Source-backed token references'),h(Text,{variant:'body-sm',tone:'secondary'},'References found in the owner stylesheet. Values are resolved on the measured target; they are not asserted to be the winning declarations.'),...tokenReferences.map(part=>h(Flow,{key:part.label,gap:'xs'},h(Text,{as:'strong'},part.label),h('dl',{className:'vf-docs-measurement-table'},...part.tokens.map(token=>h('div',{key:token.name},h('dt',null,h(Code,{style:wrapStyle},token.name)),h('dd',null,h(Code,{style:wrapStyle},token.value||'Unavailable')))))))):null,
     h(Flow,{direction:'inline',wrap:'wrap',gap:'sm',role:'group','aria-label':'Measurement overlays'},
       ...overlayOptions.filter(([key])=>model.content==='inline'||model.overview?.some(note=>note.kind==='content')||key!=='content').map(([key,label])=>h('label',{key,className:'vf-docs-measurement-layer-toggle','data-vf-docs-measurement-toggle':key},
