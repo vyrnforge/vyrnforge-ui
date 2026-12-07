@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Trigger label",
+        "default": "Actions"
+      },
+      {
+        "kind": "choice",
+        "key": "trigger",
+        "label": "Trigger appearance",
+        "default": "chevron",
+        "options": [
+          {
+            "value": "text",
+            "label": "text"
+          },
+          {
+            "value": "chevron",
+            "label": "chevron"
+          },
+          {
+            "value": "icon",
+            "label": "icon"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "placement",
+        "label": "Preferred placement",
+        "default": "bottom-start",
+        "options": [
+          {
+            "value": "bottom-start",
+            "label": "bottom-start"
+          },
+          {
+            "value": "bottom-end",
+            "label": "bottom-end"
+          },
+          {
+            "value": "top-start",
+            "label": "top-start"
+          },
+          {
+            "value": "top-end",
+            "label": "top-end"
+          },
+          {
+            "value": "left-start",
+            "label": "left-start"
+          },
+          {
+            "value": "right-start",
+            "label": "right-start"
+          },
+          {
+            "value": "top",
+            "label": "top"
+          },
+          {
+            "value": "bottom",
+            "label": "bottom"
+          },
+          {
+            "value": "left",
+            "label": "left"
+          },
+          {
+            "value": "right",
+            "label": "right"
+          },
+          {
+            "value": "left-end",
+            "label": "left-end"
+          },
+          {
+            "value": "right-end",
+            "label": "right-end"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "width",
+        "label": "Minimum menu width (rem)",
+        "default": "12",
+        "options": [
+          {
+            "value": "10",
+            "label": "10"
+          },
+          {
+            "value": "12",
+            "label": "12"
+          },
+          {
+            "value": "16",
+            "label": "16"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "artwork",
+        "label": "Leading icons",
+        "default": true
+      },
+      {
+        "kind": "boolean",
+        "key": "descriptions",
+        "label": "Descriptions",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "danger",
+        "label": "Destructive example",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "separator",
+        "label": "Separator",
+        "default": true
+      },
+      {
+        "kind": "boolean",
+        "key": "submenu",
+        "label": "Nested submenu",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "open",
+        "label": "Open",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "disabledTrigger",
+        "label": "Disable trigger",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "disabledArchive",
+        "label": "Disable Archive",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "controlled",
+        "label": "Controlled usage source",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Presentation",
+        "keys": ["label", "trigger", "placement", "width", "artwork", "descriptions", "separator", "submenu", "danger"]
+      },
+      {
+        "label": "State",
+        "keys": ["open", "disabledTrigger", "disabledArchive", "controlled"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Nested submenu",
+        "values": {
+          "submenu": true
+        }
+      },
+      {
+        "label": "Disabled action",
+        "values": {
+          "disabledArchive": true
+        }
+      },
+      {
+        "label": "Row actions",
+        "values": {
+          "trigger": "icon",
+          "submenu": true
+        }
+      },
+      {
+        "label": "Rich commands",
+        "values": {
+          "descriptions": true,
+          "danger": true,
+          "submenu": true,
+          "width": "16"
+        }
+      },
+      {
+        "label": "Top placement",
+        "values": {
+          "placement": "top-start"
+        }
+      },
+      {
+        "label": "Controlled open",
+        "values": {
+          "controlled": true
+        }
+      }
+    ]
+  }
+}

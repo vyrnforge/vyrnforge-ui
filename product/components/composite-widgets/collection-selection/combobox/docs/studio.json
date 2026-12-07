@@ -1,0 +1,550 @@
+{
+  "schemaVersion": 1,
+  "exampleFrame": {
+    "forms": true
+  },
+  "configuration": {
+    "fields": [
+      {
+        "profile": "collection-label"
+      },
+      {
+        "profile": "collection-placeholder"
+      },
+      {
+        "profile": "collection-initial"
+      },
+      {
+        "profile": "field-size-inherit"
+      },
+      {
+        "profile": "field-variant"
+      },
+      {
+        "profile": "field-full-width"
+      },
+      {
+        "profile": "required"
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "kind": "choice",
+        "key": "labelPlacement",
+        "label": "Label placement",
+        "default": "outside",
+        "options": [
+          {
+            "value": "outside",
+            "label": "outside"
+          },
+          {
+            "value": "floating",
+            "label": "floating"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "valueFont",
+        "label": "Value font (px)",
+        "default": "inherit",
+        "options": [
+          {
+            "value": "inherit",
+            "label": "inherit"
+          },
+          {
+            "value": "12",
+            "label": "12"
+          },
+          {
+            "value": "14",
+            "label": "14"
+          },
+          {
+            "value": "16",
+            "label": "16"
+          },
+          {
+            "value": "18",
+            "label": "18"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "labelFont",
+        "label": "Label font (px)",
+        "default": "inherit",
+        "options": [
+          {
+            "value": "inherit",
+            "label": "inherit"
+          },
+          {
+            "value": "12",
+            "label": "12"
+          },
+          {
+            "value": "14",
+            "label": "14"
+          },
+          {
+            "value": "16",
+            "label": "16"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "multiple",
+        "label": "Multiple selection",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "freeSolo",
+        "label": "Free text",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "clearable",
+        "label": "Clearable",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "readOnly",
+        "label": "Read-only",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "leadingIcon",
+        "label": "Leading icon",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "rich",
+        "label": "Rich options",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "grouped",
+        "label": "Group options",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "customRow",
+        "label": "Custom option component",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "hideSelectedOptions",
+        "label": "Hide selected options",
+        "default": false
+      },
+      {
+        "kind": "choice",
+        "key": "optionPadding",
+        "label": "Option padding",
+        "default": "inherit",
+        "options": [
+          {
+            "value": "inherit",
+            "label": "inherit"
+          },
+          {
+            "value": "4px",
+            "label": "4px"
+          },
+          {
+            "value": "12px",
+            "label": "12px"
+          },
+          {
+            "value": "20px",
+            "label": "20px"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "listGap",
+        "label": "List spacing",
+        "default": "inherit",
+        "options": [
+          {
+            "value": "inherit",
+            "label": "inherit"
+          },
+          {
+            "value": "0px",
+            "label": "0px"
+          },
+          {
+            "value": "8px",
+            "label": "8px"
+          },
+          {
+            "value": "16px",
+            "label": "16px"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "popupRadius",
+        "label": "Popup radius",
+        "default": "inherit",
+        "options": [
+          {
+            "value": "inherit",
+            "label": "inherit"
+          },
+          {
+            "value": "4px",
+            "label": "4px"
+          },
+          {
+            "value": "12px",
+            "label": "12px"
+          },
+          {
+            "value": "20px",
+            "label": "20px"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "autoHighlight",
+        "label": "Automatic highlight",
+        "default": false
+      },
+      {
+        "kind": "choice",
+        "key": "minSearchLength",
+        "label": "Minimum search length",
+        "default": "0",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "filter",
+        "label": "Filtering",
+        "default": "local",
+        "options": [
+          {
+            "value": "local",
+            "label": "local"
+          },
+          {
+            "value": "all",
+            "label": "all"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "sort",
+        "label": "Sort order",
+        "default": "original",
+        "options": [
+          {
+            "value": "original",
+            "label": "original"
+          },
+          {
+            "value": "ascending",
+            "label": "ascending"
+          },
+          {
+            "value": "descending",
+            "label": "descending"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "limit",
+        "label": "Result limit",
+        "default": "all",
+        "options": [
+          {
+            "value": "all",
+            "label": "all"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "5",
+            "label": "5"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "showCount",
+        "label": "Result count",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "paginate",
+        "label": "Load more results",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "creatable",
+        "label": "Create with approval",
+        "default": false
+      },
+      {
+        "kind": "choice",
+        "key": "results",
+        "label": "Results state",
+        "default": "ready",
+        "options": [
+          {
+            "value": "ready",
+            "label": "ready"
+          },
+          {
+            "value": "loading",
+            "label": "loading"
+          },
+          {
+            "value": "empty",
+            "label": "empty"
+          },
+          {
+            "value": "error",
+            "label": "error"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "description",
+        "label": "Helper text",
+        "default": ""
+      },
+      {
+        "kind": "text",
+        "key": "error",
+        "label": "Error message",
+        "default": ""
+      },
+      {
+        "kind": "choice",
+        "key": "popupWidth",
+        "label": "Popup width",
+        "default": "trigger",
+        "options": [
+          {
+            "value": "trigger",
+            "label": "trigger"
+          },
+          {
+            "value": "content",
+            "label": "content"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "placement",
+        "label": "Placement",
+        "default": "bottom-start",
+        "options": [
+          {
+            "value": "bottom-start",
+            "label": "bottom-start"
+          },
+          {
+            "value": "bottom-end",
+            "label": "bottom-end"
+          },
+          {
+            "value": "top-start",
+            "label": "top-start"
+          },
+          {
+            "value": "top-end",
+            "label": "top-end"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "direction",
+        "label": "Direction",
+        "default": "ltr",
+        "options": [
+          {
+            "value": "ltr",
+            "label": "ltr"
+          },
+          {
+            "value": "rtl",
+            "label": "rtl"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "popupMinWidth",
+        "label": "Minimum popup width",
+        "default": "inherit",
+        "options": [
+          {
+            "value": "inherit",
+            "label": "inherit"
+          },
+          {
+            "value": "240px",
+            "label": "240px"
+          },
+          {
+            "value": "320px",
+            "label": "320px"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "maxPopupHeight",
+        "label": "Maximum popup height",
+        "default": "inherit",
+        "options": [
+          {
+            "value": "inherit",
+            "label": "inherit"
+          },
+          {
+            "value": "160px",
+            "label": "160px"
+          },
+          {
+            "value": "240px",
+            "label": "240px"
+          },
+          {
+            "value": "320px",
+            "label": "320px"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["fieldSize", "variant", "fullWidth", "labelPlacement", "leadingIcon"]
+      },
+      {
+        "label": "Field",
+        "keys": ["label", "placeholder", "initial", "description", "error", "required", "disabled", "readOnly"]
+      },
+      {
+        "label": "Selection",
+        "keys": ["multiple", "freeSolo", "clearable"]
+      },
+      {
+        "label": "Options",
+        "keys": ["rich", "customRow", "grouped", "hideSelectedOptions", "optionPadding", "listGap"]
+      },
+      {
+        "label": "Popup",
+        "keys": ["popupWidth", "placement", "direction", "popupMinWidth", "maxPopupHeight", "popupRadius"]
+      },
+      {
+        "label": "Data",
+        "keys": ["autoHighlight", "minSearchLength", "filter", "sort", "limit", "results", "showCount", "paginate"]
+      },
+      {
+        "label": "Creation",
+        "keys": ["creatable"]
+      },
+      {
+        "label": "Theme",
+        "keys": ["valueFont", "labelFont"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Multiple rich options",
+        "values": {
+          "multiple": true,
+          "grouped": true,
+          "rich": true,
+          "initial": "id",
+          "labelPlacement": "floating"
+        }
+      },
+      {
+        "label": "Custom text",
+        "values": {
+          "freeSolo": true,
+          "clearable": true,
+          "labelPlacement": "floating"
+        }
+      },
+      {
+        "label": "Advanced list",
+        "values": {
+          "customRow": true,
+          "sort": "ascending",
+          "limit": "2",
+          "showCount": true,
+          "popupWidth": "content",
+          "popupMinWidth": "320px"
+        }
+      },
+      {
+        "label": "Managed creation",
+        "values": {
+          "creatable": true,
+          "showCount": true
+        }
+      },
+      {
+        "label": "Loading",
+        "values": {
+          "results": "loading"
+        }
+      }
+    ]
+  }
+}

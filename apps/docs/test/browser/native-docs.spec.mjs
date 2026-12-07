@@ -1770,3 +1770,79 @@ test('Native family discovery consolidates sidebar and catalog while retaining f
   await expect(nav.locator('a[aria-current="page"]')).toHaveText(/Toggle Group.*API only/);
   await expect(nav.locator('a[href$="/components/button/"]')).toBeVisible();
 });
+
+test('Native modal and anchored overlay family links reflect actual showcase or API availability', async ({ page }) => {
+  const model = compileNativeDocumentation();
+  for (const id of ['modal-surfaces', 'anchored-overlays']) {
+    const family = model.componentFamilies.find(entry => entry.id === id);
+    const canonical = family.members.find(member => member.unit === family.canonical);
+    await page.goto('/next/native-web/' + canonical.route);
+    const nav = page.getByRole('navigation', { name: family.label, exact: true });
+    await expect(nav).toBeVisible();
+    await expect(nav.getByRole('listitem')).toHaveCount(family.members.length);
+    for (const member of family.members.filter(member => member.unit !== family.canonical)) {
+      const link = nav.getByRole('link', { name: 'Explore ' + member.title + (member.pageKind === 'api' ? ' (API only)' : ''), exact: true });
+      await expect(link).toBeVisible();
+      const target = await link.evaluate(element => new URL(element.href).pathname);
+      expect(target.endsWith('/next/native-web/' + member.route)).toBe(true);
+    }
+  }
+});
+
+test('Native Input family preserves native controls, field examples and API-only destinations', async ({ page }) => {
+  const model = compileNativeDocumentation();
+  const family = model.componentFamilies.find(entry => entry.id === 'input-field');
+  const canonical = family.members.find(member => member.unit === family.canonical);
+  await page.goto('/next/native-web/' + canonical.route);
+  const nav = page.getByRole('navigation', { name: family.label, exact: true });
+  await expect(nav.getByRole('listitem')).toHaveCount(7);
+  for (const member of family.members.filter(member => member.unit !== family.canonical)) {
+    const link = nav.getByRole('link', { name: 'Explore ' + member.title + (member.pageKind === 'api' ? ' (API only)' : ''), exact: true });
+    await expect(link).toBeVisible();
+    expect((await link.evaluate(element => new URL(element.href).pathname)).endsWith('/next/native-web/' + member.route)).toBe(true);
+  }
+});
+
+test('Native collection selection family distinguishes native picker from API-only custom widgets', async ({ page }) => {
+  const model = compileNativeDocumentation();
+  const family = model.componentFamilies.find(entry => entry.id === 'collection-selection');
+  const canonical = family.members.find(member => member.unit === family.canonical);
+  await page.goto('/next/native-web/' + canonical.route);
+  const nav = page.getByRole('navigation', { name: family.label, exact: true });
+  await expect(nav.getByRole('listitem')).toHaveCount(5);
+  for (const member of family.members.filter(member => member.unit !== family.canonical)) {
+    const link = nav.getByRole('link', { name: 'Explore ' + member.title + (member.pageKind === 'api' ? ' (API only)' : ''), exact: true });
+    await expect(link).toBeVisible();
+    expect((await link.evaluate(element => new URL(element.href).pathname)).endsWith('/next/native-web/' + member.route)).toBe(true);
+  }
+});
+
+test('Native Choice controls family preserves component and composition pattern destinations', async ({ page }) => {
+  const family = compileNativeDocumentation().componentFamilies.find(entry => entry.id === 'choice-controls');
+  const canonical = family.members.find(member => member.unit === family.canonical);
+  await page.goto('/next/native-web/' + canonical.route);
+  const nav = page.getByRole('navigation', { name: family.label, exact: true });
+  await expect(nav.getByRole('listitem')).toHaveCount(family.members.length);
+  for (const member of family.members.filter(member => member.unit !== family.canonical)) {
+    const link = nav.getByRole('link', { name: 'Explore ' + member.title + (member.pageKind === 'api' ? ' (API only)' : ''), exact: true });
+    await expect(link).toBeVisible();
+    expect((await link.evaluate(element => new URL(element.href).pathname)).endsWith('/next/native-web/' + member.route)).toBe(true);
+  }
+});
+
+test('Remaining Native families preserve actual showcase and API-only destinations', async ({ page, request }) => {
+  test.setTimeout(120_000);
+  const model = compileNativeDocumentation();
+  for (const id of ["menus-toolbar","file-selection","disclosure","destination-navigation","application-shell","feedback","loading-progress","tags-indicators","layout","media-identity","typography"]) {
+    const family = model.componentFamilies.find(entry => entry.id === id);
+    const canonical = family.members.find(member => member.unit === family.canonical);
+    await page.goto('/next/native-web/' + canonical.route);
+    const nav = page.getByRole('navigation', {name:family.label,exact:true});
+    await expect(nav.getByRole('listitem'),id).toHaveCount(family.members.length);
+    for (const member of family.members.filter(member => member.unit !== family.canonical)) {
+      const link = nav.getByRole('link',{name:'Explore '+member.title+(member.pageKind==='api'?' (API only)':''),exact:true});
+      await expect(link).toBeVisible();
+      expect((await request.get('/next/native-web/'+member.route)).ok(),member.route).toBe(true);
+    }
+  }
+});

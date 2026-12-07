@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "eyebrow": "Layout & Structure",
+  "setup": {
+    "headings": ["React setup"],
+    "note": true
+  },
+  "guidance": [
+    {
+      "source": "shared",
+      "headings": [
+        "When to use",
+        "Horizontal and vertical",
+        "Text and alignment",
+        "Vertical label direction",
+        "Appearance and tokens",
+        "When not to use",
+        "Framework consumption"
+      ],
+      "anchorPrefix": "react-divider-guide"
+    },
+    {
+      "source": "framework",
+      "headings": ["React authoring"],
+      "anchorPrefix": "react-divider-react"
+    }
+  ],
+  "examples": {
+    "lead": ["basic"],
+    "eager": "basic"
+  },
+  "related": [
+    {
+      "unit": "component:layout"
+    }
+  ]
+}

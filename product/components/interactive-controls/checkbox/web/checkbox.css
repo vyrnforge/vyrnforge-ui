@@ -1,64 +1,30 @@
 @import "../../styles/tokens.css";
+@import "../../styles/internal/native-choice.css";
 
 @layer vyrnforge.components {
   :where(input[data-vf-checkbox]) {
-    --_vf-checkbox-indicator: var(--vf-space-lg);
-    --_vf-checkbox-target: max(24px, var(--_vf-checkbox-indicator));
     --_vf-checkbox-fill: var(--vf-color-surface);
     --_vf-checkbox-border: var(--vf-color-border-required);
-    appearance: none;
-    background: transparent;
-    border: 0;
-    border-radius: calc(var(--_vf-checkbox-indicator) / 6);
-    block-size: var(--_vf-checkbox-target);
-    min-block-size: var(--_vf-checkbox-target);
-    box-sizing: border-box;
+    border-radius: calc(var(--_vf-native-choice-indicator) / 6);
     color: var(--vf-color-accent-foreground);
-    cursor: pointer;
-    display: inline-grid;
-    flex-shrink: 0;
-    inline-size: var(--_vf-checkbox-target);
-    min-inline-size: var(--_vf-checkbox-target);
-    margin: 0;
-    padding: 0;
-    place-items: center;
-    vertical-align: middle;
-  }
-
-  :where(input[data-vf-checkbox][data-vf-size="sm"]) {
-    --_vf-checkbox-indicator: calc(var(--vf-space-lg) - var(--vf-space-xs));
-  }
-  :where(input[data-vf-checkbox][data-vf-size="lg"]) {
-    --_vf-checkbox-indicator: calc(var(--vf-space-lg) + var(--vf-space-xs));
   }
 
   /* Paint the indicator independently of the native pointer/focus target. */
   :where(input[data-vf-checkbox])::before {
-    content: "";
-    grid-area: 1 / 1;
-    box-sizing: border-box;
-    inline-size: var(--_vf-checkbox-indicator);
-    block-size: var(--_vf-checkbox-indicator);
     border: 1px solid var(--_vf-checkbox-border);
     border-radius: inherit;
     background: var(--_vf-checkbox-fill);
-    pointer-events: none;
   }
 
   :where(input[data-vf-checkbox])::after {
-    content: "";
-    grid-area: 1 / 1;
     box-sizing: content-box;
-    block-size: calc(var(--_vf-checkbox-indicator) / 2);
-    border-block-end: calc(var(--_vf-checkbox-indicator) / 12) solid currentColor;
-    border-right: calc(var(--_vf-checkbox-indicator) / 12) solid currentColor;
-    inline-size: calc(var(--_vf-checkbox-indicator) / 4);
+    block-size: calc(var(--_vf-native-choice-indicator) / 2);
+    border-block-end: calc(var(--_vf-native-choice-indicator) / 12) solid currentColor;
+    border-right: calc(var(--_vf-native-choice-indicator) / 12) solid currentColor;
+    inline-size: calc(var(--_vf-native-choice-indicator) / 4);
     /* The painted L sits below its rotated border-box center. Offset the artwork,
        not the native target; the mixed mark overrides this transform. */
-    transform: translateY(calc(var(--_vf-checkbox-indicator) / -12)) rotate(45deg) scale(0);
-    transform-origin: center;
-    pointer-events: none;
-    transition: transform var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
+    transform: translateY(calc(var(--_vf-native-choice-indicator) / -12)) rotate(45deg) scale(0);
   }
 
   :where(input[data-vf-checkbox]:hover:not(:disabled):not(:checked):not(:indeterminate)) {
@@ -74,24 +40,19 @@
     --_vf-checkbox-border: var(--vf-color-accent-background-hover);
   }
   :where(input[data-vf-checkbox]:checked)::after {
-    transform: translateY(calc(var(--_vf-checkbox-indicator) / -12)) rotate(45deg) scale(1);
+    transform: translateY(calc(var(--_vf-native-choice-indicator) / -12)) rotate(45deg) scale(1);
   }
   :where(input[data-vf-checkbox]:indeterminate)::after {
     background: currentColor;
-    block-size: calc(var(--_vf-checkbox-indicator) / 12);
+    block-size: calc(var(--_vf-native-choice-indicator) / 12);
     border: 0;
-    inline-size: calc(var(--_vf-checkbox-indicator) * 7 / 12);
+    inline-size: calc(var(--_vf-native-choice-indicator) * 7 / 12);
     transform: none;
-  }
-  :where(input[data-vf-checkbox]:focus-visible) {
-    outline: 2px solid var(--vf-color-focus-ring);
-    outline-offset: 2px;
   }
   :where(input[data-vf-checkbox]:disabled) {
     --_vf-checkbox-fill: var(--vf-color-disabled-background);
     --_vf-checkbox-border: var(--vf-color-disabled-border);
     color: var(--vf-color-disabled-foreground);
-    cursor: not-allowed;
   }
   :where(input[data-vf-checkbox]:disabled:checked, input[data-vf-checkbox]:disabled:indeterminate) {
     --_vf-checkbox-fill: var(--vf-color-disabled-foreground);
@@ -101,24 +62,8 @@
   :where(input[data-vf-checkbox]:not(:disabled):user-invalid, input[data-vf-checkbox]:not(:disabled)[aria-invalid="true"]) {
     --_vf-checkbox-border: var(--vf-color-danger-border);
   }
-  @media (prefers-reduced-motion: reduce) {
-    :where(input[data-vf-checkbox]),
-    :where(input[data-vf-checkbox])::before,
-    :where(input[data-vf-checkbox])::after { transition: none; }
-  }
   @media (forced-colors: active) {
-    :where(input[data-vf-checkbox]) {
-      appearance: auto;
-      display: inline-block;
-      accent-color: Highlight;
-      background: Canvas;
-      border-color: CanvasText;
-      color: CanvasText;
-      forced-color-adjust: auto;
-    }
-    :where(input[data-vf-checkbox])::before,
-    :where(input[data-vf-checkbox])::after { display: none; }
-    :where(input[data-vf-checkbox]:focus-visible) { outline-color: Highlight; }
-    :where(input[data-vf-checkbox]:disabled) { border-color: GrayText; color: GrayText; }
+    :where(input[data-vf-checkbox]) { color: CanvasText; }
+    :where(input[data-vf-checkbox]:disabled) { color: GrayText; }
   }
 }

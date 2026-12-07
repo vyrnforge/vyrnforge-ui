@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { studioField, resolveStudioConfiguration } from './studio-configuration.mjs';
+
+describe('Shared Studio metadata', () => {
+  const definition = () => ({fields:[{profile:'control-size'},{profile:'disabled'}],sections:[{label:'Appearance',keys:['size']},{label:'State',keys:['disabled']}],presets:[{label:'Large',values:{size:'lg'}}]});
+  it('expands reusable fields without sharing mutable option arrays', () => {
+    const first = resolveStudioConfiguration(definition());
+    first.fields[0].options[0].label='Changed';
+    expect(studioField('control-size').options[0].label).toBe('sm');
+    expect(resolveStudioConfiguration(definition()).fields.map(field=>field.default)).toEqual(['md',false]);
+  });
+  it('allows a deliberately empty choice value with a visible label', () => {
+    const configuration = { fields: [{profile:'collection-initial'}], sections:[{label:'Selection',keys:['initial']}], presets:[{label:'Unselected',values:{initial:''}}] };
+    expect(resolveStudioConfiguration(configuration).fields[0].options[0]).toEqual({value:'',label:'Unselected'});
+  });
+  it('rejects unsupported nested metadata and empty presets', () => {
+    const source = definition();
+    expect(()=>resolveStudioConfiguration({...source,sections:[{...source.sections[0],unsupported:true},source.sections[1]]})).toThrow('Invalid Studio section');
+    expect(()=>resolveStudioConfiguration({...source,presets:[{...source.presets[0],unsupported:true}]})).toThrow('Invalid Studio preset');
+    expect(()=>resolveStudioConfiguration({...source,presets:[{label:'Empty',values:{}}]})).toThrow('Invalid Studio preset');
+  });
+  it('rejects unknown profiles, duplicate fields, incomplete groups and invalid presets', () => {
+    expect(()=>studioField('not-a-profile')).toThrow('Unknown Studio field profile');
+    expect(()=>resolveStudioConfiguration({...definition(),fields:[{profile:'disabled'},{profile:'disabled'}]})).toThrow('Duplicate Studio field key');
+    expect(()=>resolveStudioConfiguration({...definition(),sections:[]})).toThrow('Ungrouped Studio field');
+    expect(()=>resolveStudioConfiguration({...definition(),presets:[{label:'Wrong',values:{size:'xxl'}}]})).toThrow('Invalid Studio preset value');
+  });
+});

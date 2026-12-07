@@ -1,8 +1,62 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
-import { compileFrameworkDocumentation } from '../../../../tooling/docs/framework-documentation.mjs';
+import { compileFrameworkDocumentation, projectRenderedDocumentationCatalog } from '../../../../tooling/docs/framework-documentation.mjs';
 import { compileNativeDocumentation } from '../../../../tooling/docs/native-documentation.mjs';
+
+test('Standard galleries render all source-owned examples through one presentation', async ({ page }) => {
+  const model = compileFrameworkDocumentation('react');
+  const galleries = model.componentCatalog.filter(unit => unit.gallery);
+  expect(galleries.length).toBeGreaterThanOrEqual(10);
+  for (const unit of galleries) {
+    await page.goto('/next/react/' + unit.showcaseRoute);
+    const guide = page.locator('[data-vf-docs-gallery="component:' + unit.id + '"]');
+    await expect(guide).toBeVisible();
+    for (const section of unit.gallery.sections) await expect(guide.locator('[id="' + section.id + '"]')).toHaveCount(1);
+    await expect(guide.locator('.vf-docs-example iframe')).toHaveCount(unit.examples.length);
+    const sources = await guide.locator('.vf-docs-example iframe').evaluateAll(frames => frames.map(frame => frame.getAttribute('src')));
+    expect(new Set(sources).size).toBe(sources.length);
+  }
+});
+
+test('Shared generic guide includes authored framework configuration and owner frame policy', async ({ page }) => {
+  const model = compileFrameworkDocumentation('react');
+  for (const id of ['text-field', 'dialog', 'pagination', 'side-nav']) {
+    const unit = model.componentCatalog.find(entry => entry.id === id);
+    const sections = unit.frameworkContent.sections.filter(section => !['React setup', 'React tokens'].includes(section.heading));
+    await page.goto('/next/react/' + unit.showcaseRoute);
+    const guide = page.locator('[data-vf-docs-react-' + id + ']');
+    const region = guide.getByRole('region', { name: 'React configuration' });
+    await expect(region).toBeVisible();
+    for (const section of sections) await expect(region.getByRole('heading', { name: section.heading, exact: true })).toBeVisible();
+  }
+  for (const id of ['input', 'file-uploader', 'combobox', 'tooltip']) {
+    const unit = model.componentCatalog.find(entry => entry.id === id);
+    await page.goto('/next/react/' + unit.showcaseRoute);
+    const frame = page.locator('[data-vf-docs-react-' + id + '-example] iframe').first();
+    await expect(frame).toHaveAttribute('sandbox', unit.studio.exampleFrame.forms ? 'allow-scripts allow-forms' : 'allow-scripts');
+  }
+});
+
+test('React navigation and search share the compiler-derived rendered catalog', async ({ page }) => {
+  const manifest = JSON.parse(readFileSync('dist/docs/next/react/site-manifest.json', 'utf8'));
+  const model = compileFrameworkDocumentation('react');
+  const catalog = projectRenderedDocumentationCatalog(model, manifest.routes.filter(entry => entry.view !== 'unavailable').map(entry => entry.route));
+  const guides = catalog.groups.flatMap(group => group.items);
+  const secondary = new Set(model.componentFamilies.flatMap(family => family.members.filter(member => member.unit !== family.canonical).map(member => member.route)));
+  await page.goto('/next/react/');
+  const nav = page.getByRole('navigation', { name: 'Documentation', exact: true });
+  for (const topic of guides) {
+    const link = nav.locator('a[href="' + topic.route + '"]');
+    await expect(link, topic.route).toHaveCount(secondary.has(topic.route) ? 0 : 1);
+  }
+  for (const topic of catalog.api) {
+    await expect(nav.locator('a[href="' + topic.route + '"]'), topic.route).toHaveCount(1);
+  }
+  await page.getByRole('searchbox', { name: 'Search React documentation' }).fill('pagination');
+  await expect(page.locator('[data-vf-docs-react-results]').getByRole('link', { name: 'Pagination', exact: true })).toBeVisible();
+  await expect(page.locator('[data-vf-docs-react-results]').getByRole('link', { name: 'Pagination API', exact: true })).toBeVisible();
+});
 
 test('React example documents load canonical Web CSS without documentation chrome CSS', () => {
   const app = readFileSync('dist/docs/next/react/components/button/index.html', 'utf8');
@@ -56,6 +110,18 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
   // snapshot of the evolving React renderer's available component catalog.
   const routes = new Map(manifest.routes.map(({ route, view }) => [route, view]));
   expect(routes.size).toBe(manifest.routes.length);
+  const reactModel = compileFrameworkDocumentation('react');
+  for (const unit of reactModel.apiPages) {
+    expect(routes.has(unit.route), unit.route + ': actual React API must be discoverable').toBe(true);
+    expect(routes.get(unit.route), unit.route).not.toBe('unavailable');
+    const html = readFileSync('dist/docs/next/react/' + unit.route + 'index.html', 'utf8');
+    for (const entrypoint of unit.publicEntrypoints) expect(html, unit.route).toContain(entrypoint);
+  }
+  for (const unit of manifest.apiOnlyGuides) {
+    const html = readFileSync('dist/docs/next/react/' + unit.apiRoute + 'index.html', 'utf8');
+    expect(html).toContain('An interactive guide has not yet been rendered');
+    expect(html).not.toContain('data-vf-docs-component-playground');
+  }
   const nativeModel = compileNativeDocumentation();
   for (const page of [...nativeModel.foundationPages, ...nativeModel.showcasePages, ...nativeModel.apiPages]) {
     expect(routes.has(page.route), page.route + ': must have a React page or explicit unavailable state').toBe(true);
@@ -3365,4 +3431,196 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(nav.getByRole('link', { name: 'Button', exact: true })).toHaveAttribute('href', '../button/');
   await page.getByRole('searchbox', { name: 'Search React documentation' }).fill('toggle group');
   await expect(page.locator('[data-vf-docs-react-results]').getByRole('link', { name: 'ToggleGroup', exact: true })).toBeVisible();
+});
+
+test('Dialog and anchored overlay families reuse the real specialized Studios', async ({ page }, testInfo) => {
+  for (const family of [
+    { root: 'dialog', label: 'Dialog', members: ['dialog', 'alert-dialog', 'drawer', 'backdrop'] },
+    { root: 'popover', label: 'Anchored overlay', members: ['popover', 'tooltip', 'preview-card'] },
+  ]) {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('/next/react/components/' + family.root + '/');
+    const studio = page.locator('[data-vf-docs-family-studio]');
+    const select = studio.getByLabel(family.label + ' capability', { exact: true });
+    await expect(select).toBeEnabled();
+    await expect(select.locator('option')).toHaveCount(family.members.length);
+    await expect(select).toHaveValue('component:' + family.root);
+    for (const id of family.members) {
+      await select.selectOption('component:' + id);
+      await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(1);
+      await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveAttribute('data-vf-docs-has-measurement', '');
+      await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
+      if (id !== family.root) {
+        await expect(studio.locator('a[href="../' + id + '/"]')).toBeVisible();
+      }
+    }
+    await select.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath(family.root + '-family-desktop.png') });
+    await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath(family.root + '-family-specimen-desktop.png') });
+    await page.setViewportSize({ width: 320, height: 900 });
+    await select.selectOption('component:' + family.root);
+    await select.scrollIntoViewIfNeeded();
+    await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + family.root);
+    const bounds = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(bounds.scroll).toBeLessThanOrEqual(bounds.client + 1);
+    await page.screenshot({ path: testInfo.outputPath(family.root + '-family-mobile.png') });
+    await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath(family.root + '-family-specimen-mobile.png') });
+  }
+});
+
+test('Input family reuses native and specialized field Studios without changing selection APIs', async ({ page }, testInfo) => {
+  const ids = ['input', 'textarea', 'text-field', 'password-field', 'search-field', 'number-field', 'otp-field'];
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/next/react/components/input/');
+  const studio = page.locator('[data-vf-docs-family-studio]');
+  const select = studio.getByLabel('Input and field capability', { exact: true });
+  await expect(select).toBeEnabled();
+  await expect(select).toHaveValue('component:input');
+  await expect(select.locator('option')).toHaveCount(ids.length);
+  for (const id of ids) {
+    await select.selectOption('component:' + id);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(1);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveAttribute('data-vf-docs-has-measurement', '');
+    await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
+    if (id !== 'input') await expect(studio.locator('a[href="../' + id + '/"]')).toBeVisible();
+  }
+  await select.selectOption('component:password-field');
+  await select.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('input-family-desktop.png') });
+  await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('input-family-password-specimen.png') });
+  await page.setViewportSize({ width: 320, height: 900 });
+  await select.selectOption('component:text-field');
+  await select.scrollIntoViewIfNeeded();
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/text-field');
+  const bounds = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+  expect(bounds.scroll).toBeLessThanOrEqual(bounds.client + 1);
+  await page.screenshot({ path: testInfo.outputPath('input-family-mobile.png') });
+  await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('input-family-text-field-specimen.png') });
+  await page.goto('/next/react/components/password-field/');
+  await expect(page.locator('[data-vf-docs-family-studio]')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Input and field family', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await expect(page.getByRole('navigation', { name: 'Documentation', exact: true }).locator('a[aria-current="page"]')).toHaveText('Password Field');
+});
+
+test('Collection selection family preserves real native, popup, editable and in-place Studios', async ({ page }, testInfo) => {
+  const ids = ['native-select', 'select', 'combobox', 'multi-select', 'listbox'];
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/next/react/components/native-select/');
+  const studio = page.locator('[data-vf-docs-family-studio]');
+  const choice = studio.getByLabel('Collection selection capability', { exact: true });
+  await expect(choice).toBeEnabled();
+  await expect(choice).toHaveValue('component:native-select');
+  await expect(choice.locator('option')).toHaveCount(ids.length);
+  for (const id of ids) {
+    await choice.selectOption('component:' + id);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(1);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveAttribute('data-vf-docs-has-measurement', '');
+    await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
+    if (id !== 'native-select') await expect(studio.locator('a[href="../' + id + '/"]')).toBeVisible();
+  }
+  await choice.selectOption('component:combobox');
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('Autocomplete');
+  await choice.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('collection-family-autocomplete-desktop.png') });
+  await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('collection-family-autocomplete-specimen.png') });
+  await page.setViewportSize({ width: 320, height: 900 });
+  await choice.selectOption('component:listbox');
+  await choice.scrollIntoViewIfNeeded();
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/listbox');
+  const bounds = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+  expect(bounds.scroll).toBeLessThanOrEqual(bounds.client + 1);
+  await page.screenshot({ path: testInfo.outputPath('collection-family-listbox-mobile.png') });
+  await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('collection-family-listbox-specimen.png') });
+  await page.goto('/next/react/components/combobox/');
+  await expect(page.locator('[data-vf-docs-family-studio]')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Collection selection family', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Selection and customization' })).toBeVisible();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await expect(page.getByRole('navigation', { name: 'Documentation', exact: true }).locator('a[aria-current="page"]')).toHaveAttribute('href', './');
+});
+
+test('Choice controls family retains real native controls and executable group patterns', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/next/react/components/checkbox/');
+  const studio = page.locator('[data-vf-docs-family-studio]');
+  const choice = studio.getByLabel('Choice controls capability', { exact: true });
+  await expect(choice).toBeEnabled();
+  await expect(choice.locator('option')).toHaveCount(6);
+  for (const id of ['checkbox', 'radio', 'switch', 'segmented-control']) {
+    await choice.selectOption('component:' + id);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveAttribute('data-vf-docs-has-measurement', '');
+    await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
+    await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('choice-' + id + '-desktop.png') });
+  }
+  for (const id of ['checkbox-group', 'radio-group']) {
+    await choice.selectOption('pattern:' + id);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(0);
+    await expect(studio.getByLabel('Pattern example', { exact: true })).toBeEnabled();
+    await expect(studio.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts allow-forms');
+    await expect(studio.frameLocator('iframe').locator('input[type="radio"], input[type="checkbox"]').first()).toBeVisible();
+    await studio.locator('iframe').screenshot({ path: testInfo.outputPath(id + '-desktop.png') });
+  }
+  await page.setViewportSize({ width: 320, height: 900 });
+  await choice.selectOption('component:switch');
+  await choice.scrollIntoViewIfNeeded();
+  const bounds = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+  expect(bounds.scroll).toBeLessThanOrEqual(bounds.client + 1);
+  await page.screenshot({ path: testInfo.outputPath('choice-family-mobile.png') });
+  await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('choice-switch-mobile.png') });
+  await page.goto('/next/react/components/radio/');
+  await expect(page.locator('[data-vf-docs-family-studio]')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Choice controls family', exact: true })).toBeVisible();
+});
+
+test('Range and rating family is loaded from the same Studio model without a dedicated guide renderer', async ({ page }, testInfo) => {
+  await page.goto('/next/react/components/slider/');
+  const studio = page.locator('[data-vf-docs-family-studio]');
+  const capability = studio.getByLabel('Range and rating capability', { exact: true });
+  await expect(capability).toBeEnabled();
+  await expect(capability.locator('option')).toHaveCount(3);
+  for (const id of ['slider','range-slider','rating']) {
+    await capability.selectOption('component:' + id);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(1);
+    await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
+    await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('metadata-' + id + '.png') });
+  }
+  await page.goto('/next/react/components/rating/');
+  await expect(page.locator('[data-vf-docs-family-studio]')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Range and rating family', exact: true })).toBeVisible();
+});
+
+test('Remaining family Studios are driven by existing real recipes and focused guides', async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
+  const model = compileFrameworkDocumentation('react');
+  for (const id of ["menus-toolbar","file-selection","disclosure","destination-navigation","feedback","loading-progress","tags-indicators","layout","media-identity","typography"]) {
+    const family = model.componentFamilies.find(entry => entry.id === id);
+    const canonical = family.members.find(member => member.unit === family.canonical);
+    await page.goto('/next/react/' + canonical.route);
+    const studio = page.locator('[data-vf-docs-family-studio]');
+    const chooser = studio.getByRole('combobox', { name: family.label.replace(/ family$/, '') + ' capability' });
+    await expect(chooser, id).toBeEnabled();
+    const expected = family.members.filter(member => member.pageKind === 'showcase');
+    await expect(chooser.locator('option')).toHaveCount(expected.length);
+    await expect(chooser).toHaveValue(family.canonical);
+    const guidance = page.getByRole('navigation', { name: family.label, exact: true });
+    await expect(guidance.getByRole('listitem')).toHaveCount(family.members.length);
+    for (const member of expected) {
+      await chooser.selectOption(member.unit);
+      const owner = model.publicCatalog.find(unit => unit.kind + ':' + unit.id === member.unit);
+      if (owner.studio.configuration) {
+        const playground = studio.locator('[data-vf-docs-component-playground]');
+        await expect(playground).toHaveCount(1);
+        await expect(playground.getByRole('region', { name: 'Generated React usage' })).toContainText(owner.publicEntrypoints[0]);
+      } else {
+        await expect(studio.locator('[data-vf-docs-family-pattern-example] iframe')).toBeVisible();
+      }
+    }
+    await chooser.selectOption(family.canonical);
+    await chooser.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath(id + '-family-desktop.png') });
+    await page.setViewportSize({width:320,height:900});
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await page.setViewportSize({width:1440,height:1000});
+  }
 });

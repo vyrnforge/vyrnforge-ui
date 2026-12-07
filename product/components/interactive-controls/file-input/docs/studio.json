@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "exampleFrame": {
+    "forms": true
+  },
+  "configuration": {
+    "fields": [
+      {
+        "profile": "file-multiple"
+      },
+      {
+        "profile": "file-accept"
+      },
+      {
+        "profile": "disabled"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Input",
+        "keys": [
+          "multiple",
+          "accept",
+          "disabled"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Multiple text files",
+        "values": {
+          "multiple": true,
+          "accept": ".txt"
+        }
+      },
+      {
+        "label": "Disabled",
+        "values": {
+          "disabled": true
+        }
+      }
+    ]
+  }
+}

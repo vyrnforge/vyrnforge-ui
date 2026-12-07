@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "eyebrow": "Collections",
+  "setup": {
+    "headings": ["React setup"]
+  },
+  "guidance": [
+    {
+      "source": "shared",
+      "headings": [
+        "When to use",
+        "Anatomy and reuse",
+        "Variants, sizing and spacing",
+        "Responsive and design constraints",
+        "Gutters, inset dividers and nesting",
+        "Grouped lists and sticky section headings",
+        "Interactive rows and density"
+      ],
+      "anchorPrefix": "react-list-guidance"
+    },
+    {
+      "source": "framework",
+      "headings": [
+        "Composition with existing VyrnForge components",
+        "React state and server rendering",
+        "Extended React List examples",
+        "React tokens"
+      ],
+      "anchorPrefix": "react-list-integration"
+    }
+  ],
+  "examples": {
+    "eager": "rich",
+    "minRem": 14,
+    "heights": {
+      "density": 30,
+      "grouped": 19,
+      "nested": 18,
+      "interactive": 18
+    },
+    "titleSuffix": "List"
+  },
+  "sections": {
+    "examples": {
+      "heading": "Rich List examples"
+    },
+    "guidance": {
+      "suffix": "design",
+      "heading": "Composition and variants"
+    },
+    "reference": {
+      "heading": "API and related components"
+    }
+  },
+  "apiLabel": "View List and ListItem public React API"
+}

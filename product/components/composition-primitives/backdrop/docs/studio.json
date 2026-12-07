@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "boolean",
+        "key": "hidden",
+        "label": "Hidden",
+        "default": false
+      },
+      {
+        "kind": "number",
+        "key": "opacity",
+        "label": "Opacity",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 1
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["opacity", "hidden"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Transparent scrim",
+        "values": {
+          "opacity": 0.5
+        }
+      },
+      {
+        "label": "Hidden",
+        "values": {
+          "hidden": true
+        }
+      }
+    ]
+  }
+}

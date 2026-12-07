@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "title",
+        "label": "Title",
+        "default": "Saved"
+      },
+      {
+        "kind": "text",
+        "key": "message",
+        "label": "Message",
+        "default": "Preferences are up to date."
+      },
+      {
+        "kind": "boolean",
+        "key": "persistent",
+        "label": "Persistent",
+        "default": false
+      },
+      {
+        "kind": "number",
+        "key": "duration",
+        "label": "Duration (ms)",
+        "default": 5000,
+        "min": 1000,
+        "max": 15000,
+        "step": 500
+      }
+    ],
+    "sections": [
+      {
+        "label": "Content",
+        "keys": ["title", "message"]
+      },
+      {
+        "label": "Behavior",
+        "keys": ["persistent", "duration"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Persistent notification",
+        "values": {
+          "persistent": true
+        }
+      },
+      {
+        "label": "Short notification",
+        "values": {
+          "duration": 1500
+        }
+      }
+    ]
+  }
+}

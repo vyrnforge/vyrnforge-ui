@@ -1,4 +1,6 @@
 import { measurementProfiles } from './measurement-profiles.mjs';
+import { normalizeGalleryPresentation } from './gallery-presentation.mjs';
+import { resolveStudioConfiguration } from './studio-configuration.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -182,6 +184,28 @@ function accessibilityEvidence(root, component) {
   return { sourcePath, value: readJson(root, sourcePath) };
 }
 
+// Follow actual private shared stylesheet imports in projected Web coordinates.
+// The token catalog and unrelated component styles are not measurement evidence.
+function measurementStyleSource(root, component, cssPath, fail) {
+  const projectedPath = path.posix.join(component.surfaces.web?.projectionPath ?? '', component.unitId + '.css');
+  const visited = new Set();
+  function collect(sourcePath, projected) {
+    if (visited.has(projected)) return '';
+    visited.add(projected);
+    if (!exists(root, sourcePath)) fail('missing part token source: ' + sourcePath);
+    const css = readFileSync(path.join(root, sourcePath), 'utf8');
+    const shared = [];
+    for (const [, specifier] of css.matchAll(/@import\s+(?:url\(\s*)?['"]([^'"]+)['"]/g)) {
+      if (!specifier.startsWith('.')) continue;
+      const target = path.posix.normalize(path.posix.join(path.posix.dirname(projected), specifier));
+      if (!target.startsWith('packages/web/src/styles/internal/') || !target.endsWith('.css')) continue;
+      shared.push(collect(target, target));
+    }
+    return [css, ...shared].join('\n');
+  }
+  return collect(cssPath, projectedPath);
+}
+
 // Optional, portable presentation annotations. These describe semantic parts and
 // token candidates, not a public slot API or the result of the browser cascade.
 function measurementMetadata(root, component) {
@@ -215,7 +239,7 @@ function measurementMetadata(root, component) {
       if(!Array.isArray(part.tokens)||part.tokens.some(token=>typeof token!=='string'||!/^--vf-[a-z0-9-]+$/.test(token))||new Set(part.tokens).size!==part.tokens.length) fail('invalid part tokens');
       const cssPath=path.join(component.facets.root,'web',component.unitId+'.css');
       if(!exists(root,cssPath)) fail('missing part token source');
-      const css=readFileSync(path.join(root,cssPath),'utf8');
+      const css=measurementStyleSource(root,component,cssPath,fail);
       if(part.tokens.some(token=>!new RegExp('var\\(\\s*'+token+'(?=\\s*[,\\)])').test(css))) fail('part token not referenced by component stylesheet');
     }
     parts.add(part.id);
@@ -267,6 +291,25 @@ function measurementMetadata(root, component) {
   return { ...model, title: component.title ?? component.name ?? component.unitId, sourcePath, ...(focusRule ? {focusRule} : {}) };
 }
 
+// Optional presentation hints for checked-in examples. Default is deliberately
+// restrictive; the renderer owns sandbox policy and sizing, not arbitrary CSS.
+function studioMetadata(root, owner) {
+  const sourcePath = owner.facets.docs && path.join(owner.facets.docs, 'studio.json');
+  const authored = exists(root, sourcePath) ? readJson(root, sourcePath) : { schemaVersion: 1 };
+  if (authored.schemaVersion !== 1 || Object.keys(authored).some(key => !['schemaVersion', 'exampleFrame', 'configuration'].includes(key))) {
+    throw new Error('Invalid Studio metadata: ' + owner.id);
+  }
+  const frame = authored.exampleFrame ?? {};
+  if (!frame || typeof frame !== 'object' || Array.isArray(frame) ||
+      Object.keys(frame).some(key => !['forms', 'size'].includes(key)) ||
+      (frame.forms !== undefined && typeof frame.forms !== 'boolean') ||
+      (frame.size !== undefined && !['regular', 'tall'].includes(frame.size))) {
+    throw new Error('Invalid Studio example frame: ' + owner.id);
+  }
+  return { schemaVersion: 1, exampleFrame: { forms: frame.forms ?? false, size: frame.size ?? 'regular' },
+    configuration: authored.configuration ? resolveStudioConfiguration(authored.configuration) : null };
+}
+
 function normalizeOwner(root, component, framework, graph) {
   const surface = component.surfaces[framework.surface];
   const apiAvailable = Boolean(surface?.publicEntrypoints.length);
@@ -291,6 +334,11 @@ function normalizeOwner(root, component, framework, graph) {
       throw new Error(`${component.unitId} example ${example.id} references missing shared documentation section ${example.documentationSection}`);
     }
   }
+  const galleryPath = adaptation.sourcePath && path.posix.join(path.posix.dirname(adaptation.sourcePath), 'gallery.json');
+  const gallery = exists(root, galleryPath) ? normalizeGalleryPresentation(readJson(root, galleryPath), {
+    unit: component.id, framework: framework.id, sharedContent: shared.content,
+    frameworkContent: adaptation.content, examples,
+  }) : null;
   const accessibility = accessibilityEvidence(root, component);
   const group = component.documentationGroup ?? 'components';
 
@@ -314,11 +362,13 @@ function normalizeOwner(root, component, framework, graph) {
     sharedContent: shared.content,
     frameworkSourcePath: adaptation.sourcePath,
     frameworkContent: adaptation.content,
+    gallery,
     examples,
     accessibilityPath: accessibility.sourcePath,
     accessibility: accessibility.value,
     standardReferences: deriveAccessibilityReferences(accessibility.value),
     measurements: measurementMetadata(root, component),
+    studio: studioMetadata(root, component),
     componentRelations: component.kind === 'component' && apiAvailable ? directComponentReferences(root, graph, component, framework.surface) : [],
     showcaseAvailable: Boolean(shared.content && (guideOnly || examples.length)),
     apiAvailable,
@@ -332,10 +382,77 @@ function normalizeOwner(root, component, framework, graph) {
 }
 
 // Conceptual discovery is a projection over existing graph owners, not a runtime dependency.
-function compileComponentFamilies(root, graph, publicCatalog) {
-  const taxonomyPath = 'documentation/site/component-taxonomy.json';
-  if (!exists(root, taxonomyPath)) return [];
-  const definitions = readJson(root, taxonomyPath).families ?? [];
+const taxonomyPath = 'documentation/site/component-taxonomy.json';
+
+function readComponentCategories(componentTaxonomy) {
+  const groups = Array.isArray(componentTaxonomy.groups) ? componentTaxonomy.groups : [];
+  const seen = new Set();
+  for (const group of groups) {
+    if (!group?.id || !group?.label || !Array.isArray(group.components)) {
+      throw new Error('documentation/site/component-taxonomy.json contains an invalid group');
+    }
+    for (const componentId of group.components) {
+      if (seen.has(componentId)) throw new Error('Duplicate documentation taxonomy component: ' + componentId);
+      seen.add(componentId);
+    }
+  }
+  return groups;
+}
+
+export function consumerComponentGroups(componentCategories, pages) {
+  const classified = new Set();
+  const groups = componentCategories.map((category) => {
+    const members = pages
+      .filter((page) => category.components.includes(page.id))
+      .sort((left, right) => left.title.localeCompare(right.title));
+    for (const member of members) classified.add(member.id);
+    return { ...category, members };
+  }).filter((group) => group.members.length);
+
+  const unclassified = pages
+    .filter((page) => !classified.has(page.id))
+    .sort((left, right) => left.title.localeCompare(right.title));
+  if (unclassified.length) {
+    groups.push({
+      id: 'other',
+      label: 'Other',
+      description: 'Additional public components that have not yet been assigned to a consumer-facing documentation category.',
+      components: [],
+      members: unclassified,
+    });
+  }
+  return groups;
+}
+
+// Compile one inventory of actual documented destinations. The renderer can
+// restrict this to its proven routes, without inventing package availability.
+export function projectRenderedDocumentationCatalog(model, renderedRoutes) {
+  const rendered = new Set(renderedRoutes);
+  const guides = model.showcasePages.filter(page => rendered.has(page.route));
+  const guideUnits = new Set(guides.map(page => page.kind + ':' + page.id));
+  function topic(page) {
+    const unit = page.kind + ':' + page.id;
+    const api = page.pageKind === 'api';
+    return {
+      unit, id: page.id, title: page.title, kind: page.kind,
+      pageKind: page.pageKind, route: page.route,
+      apiOnly: api && !guideUnits.has(unit),
+      keywords: [page.id.replaceAll('-', ' '), page.group, ...page.publicEntrypoints,
+        ...page.examples.map(example => example.title), api ? 'public API props reference' : 'usage examples playground'].filter(Boolean).join(' '),
+    };
+  }
+  const groups = consumerComponentGroups(model.componentCategories, guides.filter(page => page.kind === 'component'))
+    .map(group => ({ id: group.id, label: group.label, items: group.members.map(topic) }));
+  const patterns = guides.filter(page => page.kind === 'pattern');
+  if (patterns.length) groups.push({ id: 'patterns', label: 'Patterns', items: patterns.map(topic) });
+  return {
+    groups,
+    api: model.apiPages.filter(page => rendered.has(page.route)).map(topic),
+  };
+}
+
+function compileComponentFamilies(taxonomy, graph, publicCatalog) {
+  const definitions = taxonomy.families ?? [];
   const known = new Set([...graph.components, ...graph.patterns].map(owner => owner.id));
   const available = new Map(publicCatalog.map(owner => [owner.kind + ':' + owner.id, owner]));
   const familyIds = new Set();
@@ -359,6 +476,51 @@ function compileComponentFamilies(root, graph, publicCatalog) {
     if (members.length < 2 || !members.some(member => member.unit === family.canonical)) return [];
     return [{ id: family.id, label: family.label, canonical: family.canonical, members }];
   });
+}
+
+// A portable Studio page projection. No executable framework objects cross
+// this boundary. API-only members stay in family navigation, not the preview.
+function compileStudioPages(publicCatalog, families) {
+  const owners = new Map(publicCatalog.map(owner => [owner.kind + ':' + owner.id, owner]));
+  function specimen(owner, purpose = null) {
+    return {
+      unit: owner.kind + ':' + owner.id, title: owner.title, route: owner.showcaseRoute, purpose,
+      measurements: owner.measurements, componentRelations: owner.componentRelations,
+      exampleFrame: owner.studio.exampleFrame, configuration: owner.studio.configuration,
+      examples: owner.kind === 'pattern' ? owner.examples.map(({ id, title, source }) => ({ id, title, source })) : [],
+    };
+  }
+  return publicCatalog.filter(owner => owner.showcaseAvailable).map(owner => {
+    const current = specimen(owner);
+    const family = families.find(entry => entry.canonical === current.unit);
+    return {
+      schemaVersion: 1, route: current.route, current,
+      family: family ? { id: family.id, label: family.label, members: family.members
+        .filter(member => member.pageKind === 'showcase')
+        .map(member => specimen(owners.get(member.unit), member.purpose)) } : null,
+    };
+  });
+}
+
+// Project existing normalized routes, never inventing a guide or API route.
+// The renderer may retain specialized body exceptions during migration.
+export function projectGenericGuideRoutes(model, units) {
+  const admitted = new Set(units);
+  if (admitted.size !== units.length) throw new Error('Duplicate generic guide owner');
+  const pages = [...model.showcasePages, ...model.apiPages];
+  const routes = [];
+  for (const unit of admitted) {
+    const matches = pages.filter(page => page.kind + ':' + page.id === unit);
+    if (!matches.length) throw new Error('Unknown generic guide owner: ' + unit);
+    for (const page of matches) {
+      const api = page.pageKind === 'api';
+      routes.push({ route: page.route, view: page.id + (api ? '-api' : ''),
+        guideUnit: unit, title: model.frameworkLabel + ' ' + page.title + (api ? ' API' : ''),
+        description: api ? 'Source-backed public API' : page.kind === 'pattern' ? 'Executable composition guidance' : 'Public component usage and live Studio' });
+    }
+  }
+  if (new Set(routes.map(page => page.route)).size !== routes.length) throw new Error('Duplicate generic guide route');
+  return routes;
 }
 
 export function compileFrameworkDocumentation(frameworkId, root = repoRoot) {
@@ -389,7 +551,9 @@ export function compileFrameworkDocumentation(frameworkId, root = repoRoot) {
     pageKind: 'api',
   }));
 
-  const componentFamilies = compileComponentFamilies(root, graph, publicCatalog);
+  const taxonomy = exists(root, taxonomyPath) ? readJson(root, taxonomyPath) : {};
+  const componentCategories = readComponentCategories(taxonomy);
+  const componentFamilies = compileComponentFamilies(taxonomy, graph, publicCatalog);
   const secondaryFamilyUnits = new Set(componentFamilies.flatMap(family => family.members.filter(member => member.unit !== family.canonical).map(member => member.unit)));
   return {
     framework: framework.id,
@@ -400,6 +564,8 @@ export function compileFrameworkDocumentation(frameworkId, root = repoRoot) {
     packageManifest: packageEntry.manifest,
     publicCatalog,
     componentFamilies,
+    componentCategories,
+    studioPages: compileStudioPages(publicCatalog, componentFamilies),
     componentCatalog,
     patternCatalog,
     componentDiscoveryCatalog: componentCatalog.filter(owner => !secondaryFamilyUnits.has(owner.kind + ':' + owner.id)),

@@ -4,12 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { compileFrameworkDocumentation, parseMarkdownDocument } from '../../tooling/docs/framework-documentation.mjs';
+import { compileFrameworkDocumentation, parseMarkdownDocument, projectGenericGuideRoutes, projectRenderedDocumentationCatalog } from '../../tooling/docs/framework-documentation.mjs';
 import { discoverProductGraph } from '../../tooling/product/discover-product-graph.mjs';
 import { compileNativeDocumentation } from '../../tooling/docs/native-documentation.mjs';
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
 import { ReactReferencePage } from './react-reference.mjs';
-import { additionalGuidePlaygrounds } from './react-playground-adapters.mjs';
+import { hasStudioRecipe } from './react-studio-recipes.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const outRoot = path.join(root, 'dist/docs');
@@ -281,64 +281,75 @@ if (badgeTypeStart < 0 || badgeTypeEnd < 0 ||
 }
 const publicBadgeTypes = badgePublicSource.slice(badgeTypeStart, badgeTypeEnd).trim();
 
-const additionalIds = Object.keys(additionalGuidePlaygrounds);
-const additionalUnits = await Promise.all(additionalIds.map(async id => {
-  const unit=reactModel.componentCatalog.find(entry=>entry.id===id);
-  const owner=productGraph.components.find(entry=>entry.unitId===id);
-  if(!unit?.apiAvailable||!unit.showcaseAvailable||!unit.frameworkContent||!unit.measurements||!unit.examples.length||!owner?.surfaces.react?.authoringPaths?.[0]||!webModel.packageManifest.exports?.['./styles/'+id+'.css'])throw new Error('Additional Studio requires real owner, guide, examples, profile and public CSS: '+id);
-  return {...unit,publicTypes:await readFile(path.join(root,owner.surfaces.react.authoringPaths[0],'index.ts'),'utf8')};
-}));
+// Compatibility-only manifest groupings. These no longer admit routes or
+// decide whether a product can have a Studio or focused documentation.
 const feedbackIds = ['status-indicator', 'alert', 'dialog', 'alert-dialog', 'drawer', 'toast', 'tooltip', 'skeleton', 'progress'];
 const fieldIds = ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'];
-const fieldUnits = await Promise.all(fieldIds.map(async id => {
-  const unit = reactModel.componentCatalog.find(entry => entry.id === id);
-  if (!unit?.apiAvailable || !unit.showcaseAvailable || !unit.frameworkContent || !unit.examples.length ||
-      !unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) throw new Error('Missing React field owner: ' + id);
-  return { ...unit, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
-}));
 const navigationIds = ['side-nav', 'pagination', 'app-shell', 'tabs', 'menu', 'menubar', 'context-menu'];
-const navigationUnits = await Promise.all(navigationIds.map(async id => {
-  const unit = reactModel.componentCatalog.find(entry => entry.id === id);
-  if (!unit?.apiAvailable || !unit.showcaseAvailable || !unit.frameworkContent || !unit.examples.length ||
-      !unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) throw new Error('Missing React navigation owner: ' + id);
-  // Expose the bounded AppShell navigation slice; other application workflows retain their existing evidence paths.
-  const examples = id === 'app-shell' ? await Promise.all(unit.examples.filter(example =>
-    ['app-shell/basic', 'app-shell/adaptive-workspace'].includes(example.id)).map(async example =>
-      example.id === 'app-shell/adaptive-workspace' ? { ...example,
-        source: (await readFile(path.join(root, path.dirname(example.sourcePath), 'workspace.tsx'), 'utf8')) + "\n// Save the companion CSS as example.css and import it in your application.\n",
-        styleSource: await readFile(path.join(root, path.dirname(example.sourcePath), 'example.css'), 'utf8') } : example)) : unit.examples;
-  if (id === 'app-shell' && examples.length !== 2) throw new Error('Missing basic or adaptive AppShell example');
-  const paginationSource = id === 'pagination' ? await readFile(path.join(root, path.dirname(examples[0].sourcePath), 'pagination-demo.tsx'), 'utf8') : undefined;
-  return { ...unit, examples: id === 'pagination' ? examples.map(example => ({ ...example, source: paginationSource })) : examples, paginationSource, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
-}));
 const feedbackPatternIds = ['banner', 'empty-state', 'inline-feedback', 'feedback-composition'];
-const feedbackUnits = await Promise.all(feedbackIds.map(async id => {
-  const unit = reactModel.componentCatalog.find(entry => entry.id === id);
-  if (!unit?.apiAvailable || !unit.showcaseAvailable || !unit.frameworkContent || !unit.examples.length ||
-      !unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) throw new Error('Missing React feedback owner: ' + id);
-  return { ...unit, publicTypes: await readFile(path.join(root, path.dirname(path.dirname(unit.frameworkSourcePath)), 'index.ts'), 'utf8') };
-}));
-const feedbackPatterns = feedbackPatternIds.map(id => {
-  const unit = reactModel.patternCatalog.find(entry => entry.id === id);
-  if (!unit?.guideOnly || !unit.showcaseAvailable || unit.apiAvailable || !unit.examples.length) {
-    throw new Error('Missing React feedback composition guide: ' + id);
+const specializedGuideUnits = new Set([
+  'component:button', 'pattern:button-group', 'component:toggle-button', 'component:toggle-group',
+  'component:layout', 'component:icon', 'component:image', 'component:list',
+  'component:badge', 'component:chip', 'component:avatar', 'component:divider',
+  ...typographyIds.map(id => 'component:' + id),
+  ...selectionIds.map(id => (id.endsWith('-group') ? 'pattern:' : 'component:') + id),
+]);
+function publicStylesheetFor(id) {
+  return webModel.packageManifest.exports?.['./styles/' + id + '.css']
+    ? '@vyrnforge/web/styles/' + id + '.css' : null;
+}
+async function loadGuideOwner(unit) {
+  const key = unit.kind + ':' + unit.id;
+  if (!unit.sharedContent || !unit.examples.length) throw new Error('Missing executable React guide: ' + key);
+  const owner = productGraph.units.find(entry => entry.id === key);
+  let publicTypes;
+  if (unit.apiAvailable) {
+    const source = owner?.surfaces.react?.authoringPaths?.[0];
+    if (!source || !unit.publicEntrypoints.length) throw new Error('Missing React API source: ' + key);
+    publicTypes = await readFile(path.join(root, source, 'index.ts'), 'utf8');
   }
-  return unit;
+  let examples = unit.examples;
+  let recipeInput;
+  // Specialized examples supply real checked-in recipe input rather than
+  // duplicate rendered implementations or fabricated component previews.
+  if (unit.id === 'app-shell') {
+    examples = await Promise.all(examples.filter(example =>
+      ['app-shell/basic', 'app-shell/adaptive-workspace'].includes(example.id)).map(async example =>
+        example.id === 'app-shell/adaptive-workspace' ? { ...example,
+          source: (await readFile(path.join(root, path.dirname(example.sourcePath), 'workspace.tsx'), 'utf8')) + "\n// Save the companion CSS as example.css and import it in your application.\n",
+          styleSource: await readFile(path.join(root, path.dirname(example.sourcePath), 'example.css'), 'utf8') } : example));
+    if (examples.length !== 2) throw new Error('Missing basic or adaptive AppShell example');
+    recipeInput = examples.find(example => example.id === 'app-shell/adaptive-workspace');
+  }
+  if (unit.id === 'pagination') {
+    recipeInput = await readFile(path.join(root, path.dirname(examples[0].sourcePath), 'pagination-demo.tsx'), 'utf8');
+    examples = examples.map(example => ({ ...example, source: recipeInput }));
+  }
+  return { ...unit, examples, recipeInput, publicStylesheet: publicStylesheetFor(unit.id), publicTypes };
+}
+const genericGuideUnits = await Promise.all(reactModel.showcasePages
+  .filter(unit => !specializedGuideUnits.has(unit.kind + ':' + unit.id))
+  .map(loadGuideOwner));
+const genericGuideRoutes = projectGenericGuideRoutes(reactModel, genericGuideUnits.map(unit => unit.kind + ':' + unit.id));
+const genericGuideById = new Map(genericGuideUnits.map(unit => [unit.kind + ':' + unit.id, unit]));
+const compatibilityUnits = (kind, ids) => ids.map(id => {
+  const owner = genericGuideById.get(kind + ':' + id);
+  if (!owner) throw new Error('Missing legacy manifest topic: ' + kind + ':' + id);
+  return owner;
 });
-const backdrop = reactModel.componentCatalog.find(entry => entry.id === 'backdrop');
-if (!backdrop?.apiAvailable || !backdrop.showcaseAvailable || !backdrop.frameworkContent || backdrop.examples.length !== 1) {
-  throw new Error('React Backdrop requires a public native CSS adapter and executable example');
+const fieldUnits = compatibilityUnits('component', fieldIds);
+const feedbackUnits = compatibilityUnits('component', feedbackIds);
+const navigationUnits = compatibilityUnits('component', navigationIds);
+const feedbackPatterns = compatibilityUnits('pattern', feedbackPatternIds);
+const backdrop = genericGuideById.get('component:backdrop');
+const loading = genericGuideById.get('pattern:loading');
+if (!backdrop?.apiAvailable || !loading?.apiAvailable ||
+    backdrop.examples.length !== 1 || loading.examples.length !== 1 ||
+    !loading.publicEntrypoints.includes('@vyrnforge/react/loading') || !loading.publicStylesheet) {
+  throw new Error('Backdrop and Loading require their real public examples and APIs');
 }
-const backdropPublicSourcePath = path.join(root, path.dirname(path.dirname(backdrop.frameworkSourcePath)), 'index.ts');
-const backdropData = { ...backdrop, publicTypes: await readFile(backdropPublicSourcePath, 'utf8') };
-const loading = reactModel.patternCatalog.find(entry => entry.id === 'loading');
-if (!loading?.apiAvailable || !loading.showcaseAvailable || !loading.frameworkContent ||
-    !loading.publicEntrypoints.includes('@vyrnforge/react/loading') ||
-    !webModel.packageManifest.exports?.['./styles/loading.css'] || loading.examples.length !== 1) {
-  throw new Error('React Loading requires a public pattern adapter, shared Web CSS and executable example');
-}
-const loadingPublicSourcePath = path.join(root, path.dirname(path.dirname(loading.frameworkSourcePath)), 'index.ts');
-const loadingData = { ...loading, publicTypes: await readFile(loadingPublicSourcePath, 'utf8') };
+const compatibilityOwners = new Set([...fieldUnits, ...feedbackUnits, ...navigationUnits, ...feedbackPatterns, backdrop, loading]);
+const additionalUnits = genericGuideUnits.filter(unit => !compatibilityOwners.has(unit));
 
 const chip = reactModel.componentCatalog.find((entry) => entry.id === 'chip');
 const chipExamples = chip?.examples.slice().sort((a, b) => a.id.localeCompare(b.id)) ?? [];
@@ -442,8 +453,12 @@ const shellStyles = documentationShellStyleSpecifiers.map((specifier) =>
   resolvePublicWebStyleAsset(webModel.packageManifest, specifier).assetPath);
 // Playground CSS belongs to React guide pages only. Bundle relative public CSS imports
 // so an iframe or Native Web inline theme clone never resolves them against a document URL.
-const playgroundViews = new Set([...additionalIds,'layout','typography','icon','image','toggle-group','guide', 'selection-checkbox', 'selection-radio', 'selection-switch', 'selection-slider', 'selection-rating', 'avatar', 'badge', 'chip', 'toggle', 'divider', 'list', 'loading', 'backdrop', ...fieldIds, ...feedbackIds, ...navigationIds]);
-const playgroundStyles = [...new Set([...additionalIds,'image','toggle-group','checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'tabs', 'menu', 'menubar', 'context-menu', 'pagination', 'popover', ...fieldIds, ...feedbackIds])];
+const playgroundRoutes = new Set(reactModel.studioPages.filter(page =>
+  hasStudioRecipe(page.current.unit) || page.family?.members.some(member => hasStudioRecipe(member.unit)))
+  .map(page => page.route));
+const playgroundStyles = [...new Set([...additionalUnits.filter(unit => unit.publicStylesheet).map(unit => unit.id),'image','toggle-group','checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'tabs', 'menu', 'menubar', 'context-menu', 'pagination', 'popover', ...fieldIds, ...feedbackIds,
+  ...reactModel.studioPages.filter(page => hasStudioRecipe(page.current.unit)).map(page => page.current.unit.split(':')[1])
+    .filter(id => publicStylesheetFor(id) && !documentationShellStyleSpecifiers.includes(publicStylesheetFor(id)))])];
 const playgroundStyleAsset = '/assets/react-playground.css';
 // The Color studio alone needs these public controls; other docs pages do not
 // pay for unrelated component styles or invent docs-specific component skins.
@@ -489,31 +504,33 @@ function linksFor(route) {
   const dir = directory(route);
   const react = channel + '/react/';
   const native = channel + '/native-web/';
+  const family = reactModel.componentFamilies.find(entry => entry.members.some(member => member.route === route));
+  const studio = reactModel.studioPages.find(entry => entry.route === route);
+  const bindSpecimen = model => {
+    const owner = genericGuideById.get(model.unit);
+    return { ...model, href: relative(dir, react + model.route, true),
+      recipeInput: owner?.recipeInput,
+      examples: model.examples.map(example => ({ ...example, href: relative(dir, react + 'examples/' + example.id + '/', true) })) };
+  };
+  const topicLink = topic => ({ ...topic, href: relative(dir, react + topic.route, true) });
   return {
     channel,
+    catalog: {
+      groups: renderedCatalog.groups.map(group => ({ ...group, items: group.items.map(topicLink) })),
+      api: renderedCatalog.api.map(topicLink),
+    },
     familyDiscovery: reactModel.componentFamilies.flatMap(family => {
       const members = family.members.filter(member => renderedRoutes.has(member.route)).map(member => ({ ...member, href: relative(dir, react + member.route, true) }));
       const canonical = members.find(member => member.unit === family.canonical);
       return canonical ? [{ canonical, children: members.filter(member => member.unit !== family.canonical) }] : [];
     }),
-    componentFamily: reactModel.componentFamilies.find(family => family.members.some(member => member.route === route))?.members
+    componentFamilyId: family?.id ?? null,
+    componentFamilyLabel: family?.label ?? null,
+    componentFamily: family?.members
       .filter(member => renderedRoutes.has(member.route))
       .map(member => ({ ...member, href: relative(dir, react + member.route, true), current: member.route === route })) ?? [],
-    familyStudioMembers: route === button.showcaseRoute ? (reactModel.componentFamilies.find(family => family.canonical === 'component:button')?.members ?? [])
-      .filter(member => member.pageKind === 'showcase' && renderedRoutes.has(member.route))
-      .map(member => {
-        const owner = reactModel.publicCatalog.find(unit => unit.kind + ':' + unit.id === member.unit);
-        return {
-          ...member,
-          href: relative(dir, react + member.route, true),
-          measurements: owner.measurements ?? null,
-          componentRelations: owner.componentRelations ?? null,
-          examples: owner.kind === 'pattern' ? owner.examples.map(example => ({
-            id: example.id, title: example.title, source: example.source,
-            href: relative(dir, react + 'examples/' + example.id + '/', true),
-          })) : [],
-        };
-      }) : [],
+    studioPage: studio ? { ...studio, current: bindSpecimen(studio.current),
+      family: studio.family ? { ...studio.family, members: studio.family.members.filter(member => renderedRoutes.has(member.route)).map(bindSpecimen) } : null } : null,
     measurements: reactModel.publicCatalog.find(unit => unit.showcaseRoute === route)?.measurements ?? null,
     componentRelations: reactModel.publicCatalog.find(unit => unit.showcaseRoute === route)?.componentRelations ?? null,
     componentRelationLinks: Object.fromEntries(reactModel.publicCatalog.flatMap(unit => {
@@ -593,22 +610,11 @@ function linksFor(route) {
       api: relative(dir, react + list.apiRoute, true),
       exampleBase: relative(dir, react + 'examples/list/', true),
     },
-    additionalGuides: additionalUnits.map(unit=>({id:unit.id,title:unit.title,group:unit.group,guide:relative(dir,react+unit.showcaseRoute,true),api:relative(dir,react+unit.apiRoute,true)})),
-    ...Object.fromEntries([...additionalUnits, ...fieldUnits, ...feedbackUnits, ...feedbackPatterns, ...navigationUnits].map(unit => [unit.id, {
+    ...Object.fromEntries(genericGuideUnits.map(unit => [unit.id, {
       guide: relative(dir, react + unit.showcaseRoute, true),
       api: unit.apiRoute ? relative(dir, react + unit.apiRoute, true) : null,
       exampleBase: relative(dir, react + 'examples/' + unit.id + '/', true),
     }])),
-    backdrop: {
-      guide: relative(dir, react + backdrop.showcaseRoute, true),
-      api: relative(dir, react + backdrop.apiRoute, true),
-      exampleBase: relative(dir, react + 'examples/backdrop/', true),
-    },
-    loading: {
-      guide: relative(dir, react + loading.showcaseRoute, true),
-      api: relative(dir, react + loading.apiRoute, true),
-      exampleBase: relative(dir, react + 'examples/loading/', true),
-    },
     chip: {
       guide: relative(dir, react + chip.showcaseRoute, true),
       api: relative(dir, react + chip.apiRoute, true),
@@ -671,7 +677,7 @@ await build({
     resolveDir: root, loader: 'css', sourcefile: 'react-playground.css' },
   bundle: true, outfile: path.join(outRoot, 'assets/react-playground.css'), logLevel: 'silent',
 });
-await writeFile(path.join(outRoot, 'assets/react-app-shell-workspace.css'), navigationUnits.find(unit => unit.id === 'app-shell').examples.find(example => example.id === 'app-shell/adaptive-workspace').styleSource);
+await writeFile(path.join(outRoot, 'assets/react-app-shell-workspace.css'), genericGuideById.get('component:app-shell').recipeInput.styleSource);
 await build({
   entryPoints: [path.join(root, 'apps/docs/react-hydrate.mjs')],
   bundle: true, platform: 'browser', format: 'esm', target: 'es2022',
@@ -805,12 +811,13 @@ for (const example of listExamples) {
 }
 
 
-for (const example of [...additionalUnits.flatMap(unit=>unit.examples), ...badgeExamples, ...chipExamples, ...loading.examples, ...backdrop.examples, ...fieldUnits.flatMap(unit => unit.examples), ...feedbackUnits.flatMap(unit => unit.examples), ...feedbackPatterns.flatMap(unit => unit.examples), ...navigationUnits.flatMap(unit => unit.examples)]) {
+for (const example of [...genericGuideUnits.flatMap(unit => unit.examples), ...badgeExamples, ...chipExamples]) {
   const [component, slug] = example.id.split('/');
   const asset = 'react-' + component + '-' + slug;
+  const additionalOwner = additionalUnits.find(unit => unit.id === component);
   await build({
-    ...(['input', 'textarea'].includes(component) || (additionalIds.includes(component)&&!example.source.includes('createRoot(')) ? { stdin: {
-      contents: (additionalIds.includes(component)?'import '+JSON.stringify('@vyrnforge/web/styles/'+component+'.css')+'; ':'')+"import { createRoot } from 'react-dom/client'; import { createElement } from 'react'; import " +(additionalIds.includes(component)&&/export\s+default\b/.test(example.source)?'Example':'{ Example }')+" from " +
+    ...(['input', 'textarea'].includes(component) || (additionalOwner&&!example.source.includes('createRoot(')) ? { stdin: {
+      contents: (additionalOwner?.publicStylesheet?'import '+JSON.stringify(additionalOwner.publicStylesheet)+'; ':'')+"import { createRoot } from 'react-dom/client'; import { createElement } from 'react'; import " +(additionalOwner&&/export\s+default\b/.test(example.source)?'Example':'{ Example }')+" from " +
         JSON.stringify('./' + path.relative(root, path.join(root, example.sourcePath))) + "; createRoot(document.querySelector('#root')).render(createElement(Example));",
       resolveDir: root, sourcefile: 'field-example.tsx', loader: 'tsx',
     } } : { entryPoints: [path.join(root, example.sourcePath)] }),
@@ -818,7 +825,8 @@ for (const example of [...additionalUnits.flatMap(unit=>unit.examples), ...badge
     jsx: 'automatic', logLevel: 'silent',
     outfile: path.join(outRoot, 'assets', asset + '.js'),
   });
-  if (!(await stat(path.join(outRoot, 'assets', asset + '.css')).catch(() => null))?.isFile()) {
+  const hasExtractedCSS = Boolean((await stat(path.join(outRoot, 'assets', asset + '.css')).catch(() => null))?.isFile());
+  if (!hasExtractedCSS && (!additionalOwner || additionalOwner.publicStylesheet)) {
     throw new Error('React ' + example.id + ' must extract canonical browser CSS');
   }
   const route = 'examples/' + component + '/' + slug + '/';
@@ -828,8 +836,8 @@ for (const example of [...additionalUnits.flatMap(unit=>unit.examples), ...badge
   await writePage(route, '<!doctype html><html lang="en" data-vf-theme="light"><head>' +
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>React ' + escapeHtml(example.title) + ' · VyrnForge</title>' +
-    styles + '<link rel="stylesheet" href="' +
-    escapeHtml(relative(dir, 'assets/' + asset + '.css')) + '">' +
+    styles + (hasExtractedCSS ? '<link rel="stylesheet" href="' +
+    escapeHtml(relative(dir, 'assets/' + asset + '.css')) + '">' : '') +
     '<style>body{margin:0;padding:1rem;min-width:0;overflow-wrap:anywhere}' +
     '#root{min-width:0}' + (component === 'chip' && slug !== 'playground' ? 'body{box-sizing:border-box;min-height:100vh;display:grid;align-items:center}#root{width:100%}' : '') +
     (component === 'app-shell' && slug === 'adaptive-workspace' ? '@media(max-width:24rem){body{padding:0}}' : '') + '</style></head><body><div id="root"></div><script src="' +
@@ -1038,24 +1046,7 @@ const pageViews = [
     description: 'Rich semantic lists, native markers and composed actions' },
   { route: list.apiRoute, view: 'list-api', title: 'React List API',
     description: 'Source-backed React List and ListItem public props' },
-  ...additionalUnits.flatMap(unit=>[{route:unit.showcaseRoute,view:unit.id,title:'React '+unit.title,description:'Public component usage and live Studio'},{route:unit.apiRoute,view:unit.id+'-api',title:'React '+unit.title+' API',description:'Source-backed React public API'}]),
-  ...fieldUnits.flatMap(unit => [
-    { route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: 'Native-backed field usage and customization' },
-    { route: unit.apiRoute, view: unit.id + '-api', title: 'React ' + unit.title + ' API', description: 'Source-backed React public API' },
-  ]),
-  ...navigationUnits.flatMap(unit => [
-    { route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: unit.id === 'tabs' ? 'Local panel selection and keyboard activation' : ['menu', 'menubar', 'context-menu'].includes(unit.id) ? 'Command menus and contextual actions' : 'Native destination navigation and customization' },
-    { route: unit.apiRoute, view: unit.id + '-api', title: 'React ' + unit.title + ' API', description: 'Source-backed navigation API' },
-  ]),
-  ...feedbackPatterns.map(unit => ({ route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: 'Feedback composition using existing native-backed components' })),
-  ...feedbackUnits.flatMap(unit => [
-    { route: unit.showcaseRoute, view: unit.id, title: 'React ' + unit.title, description: 'Native-first feedback presentation' },
-    { route: unit.apiRoute, view: unit.id + '-api', title: 'React ' + unit.title + ' API', description: 'Source-backed React public API' },
-  ]),
-  { route: backdrop.showcaseRoute, view: 'backdrop', title: 'React Backdrop', description: 'Decorative local scrim and native modal paint' },
-  { route: backdrop.apiRoute, view: 'backdrop-api', title: 'React Backdrop API', description: 'Source-backed native Backdrop presentation props' },
-  { route: loading.showcaseRoute, view: 'loading', title: 'React Loading', description: 'Indeterminate indicators and custom loading feedback' },
-  { route: loading.apiRoute, view: 'loading-api', title: 'React Loading API', description: 'Source-backed React Loading presentation parts' },
+  ...genericGuideRoutes,
   { route: chip.showcaseRoute, view: 'chip', title: 'React Chip', description: 'Compact labels, actions, filters and removal' },
   { route: chip.apiRoute, view: 'chip-api', title: 'React Chip API', description: 'Source-backed React Chip props' },
   { route: badge.showcaseRoute, view: 'badge', title: 'React Badge',
@@ -1066,9 +1057,27 @@ const pageViews = [
     description: 'Image and initials fallback in one native-backed React Avatar' },
   { route: avatar.apiRoute, view: 'avatar-api', title: 'React Avatar API',
     description: 'Source-backed React Avatar props and sizing' },];
+// Every real React public API is discoverable even before a showcase has a
+// rendered Studio. Existing focused API pages retain their routes and content.
+const renderedRoutes = new Set(pageViews.map((page) => page.route));
+const apiOnlyUnits = await Promise.all(reactModel.apiPages.filter(page => !renderedRoutes.has(page.route)).map(async unit => {
+  const owner = productGraph.units.find(entry => entry.id === unit.kind + ':' + unit.id);
+  const source = owner?.surfaces.react?.authoringPaths?.[0];
+  if (!source) throw new Error('Missing React API source owner: ' + unit.id);
+  const publicTypes = await readFile(path.join(root, source, 'index.ts'), 'utf8');
+  return { ...unit, publicTypes, publicStylesheet: publicStylesheetFor(unit.id),
+    apiView: 'api-only-' + unit.kind + '-' + unit.id + '-api', apiOnly: true };
+}));
+for (const unit of apiOnlyUnits) {
+  const guideUnit = unit.kind + ':' + unit.id;
+  genericGuideById.set(guideUnit, unit);
+  pageViews.push({ route: unit.apiRoute, view: unit.apiView, guideUnit,
+    title: 'React ' + unit.title + ' API', description: 'Source-backed public React API; interactive guide not yet rendered' });
+  renderedRoutes.add(unit.apiRoute);
+}
+const renderedCatalog = projectRenderedDocumentationCatalog(reactModel, renderedRoutes);
 // All Native destinations have a React-context response, even when a React guide
 // has not been implemented. Never disguise an unavailable view as another port.
-const renderedRoutes = new Set(pageViews.map((page) => page.route));
 const nativeRoutes = new Set([
   'components/', 'patterns/', 'api/components/', 'api/patterns/',
   ...nativeModel.foundationPages.map((page) => page.route),
@@ -1163,7 +1172,21 @@ const imageData = {
 };
 for (const page of pageViews) {
   const dir = directory(page.route);
-  const props = { view: page.view, links: linksFor(page.route), button: pageData,
+  const owner = reactModel.showcasePages.find(unit => unit.route === page.route && unit.gallery);
+  const gallery = owner ? {
+    id: owner.id, kind: owner.kind, title: owner.title, gallery: owner.gallery,
+    sharedContent: owner.sharedContent, frameworkContent: owner.frameworkContent,
+    standardReferences: owner.standardReferences, apiAvailable: owner.apiAvailable,
+    exampleFrame: owner.studio.exampleFrame,
+    examples: owner.examples.slice().sort((a,b) => a.id.localeCompare(b.id)).map(example => {
+      const slug = example.id.slice(owner.id.length + 1);
+      const route = owner.gallery.legacyGroup === 'typography'
+        ? 'examples/typography/' + owner.id + (slug === 'basic' ? '/' : '/' + slug + '/')
+        : 'examples/' + example.id + '/';
+      return { ...example, href: relative(dir, channel + '/react/' + route, true) };
+    }),
+  } : null;
+  const props = { view: page.view, links: linksFor(page.route), button: pageData, gallery,
     toggle: page.view === 'toggle' || page.view === 'toggle-api' ? toggleData : null,
     buttonGroup: page.view === 'button-group' ? buttonGroup : null,
     selection: page.selectionTopic ? selection[page.selectionTopic] : null,
@@ -1174,9 +1197,7 @@ for (const page of pageViews) {
     image: page.view === 'image' || page.view === 'image-api' ? imageData : null,
     avatar: page.view === 'avatar' || page.view === 'avatar-api' ? avatarData : null,
     list: page.view === 'list' || page.view === 'list-api' ? listData : null,
-    feedback: [...additionalUnits, ...fieldUnits, ...feedbackUnits, ...feedbackPatterns, ...navigationUnits].find(unit => [unit.id, unit.id + '-api'].includes(page.view)) ?? null,
-    backdrop: ['backdrop', 'backdrop-api'].includes(page.view) ? backdropData : null,
-    loading: ['loading', 'loading-api'].includes(page.view) ? loadingData : null,
+    productGuide: genericGuideById.get(page.guideUnit) ?? null,
     chip: page.view === 'chip' || page.view === 'chip-api' ? chipData : null,
     badge: page.view === 'badge' || page.view === 'badge-api' ? badgeData : null,
     divider: page.view === 'divider' || page.view === 'divider-api' ? dividerData : null,
@@ -1185,7 +1206,7 @@ for (const page of pageViews) {
     requestedTopic: page.requestedTopic ?? null };
   const initialHtml = renderToString(createElement(ReactReferencePage, props));
   const serialized = JSON.stringify(props).replaceAll('<', '\\u003c');
-  const styles = [...shellStyles, ...(playgroundViews.has(page.view) ? [playgroundStyleAsset] : []),
+  const styles = [...shellStyles, ...(playgroundRoutes.has(page.route) ? [playgroundStyleAsset] : []),
     ...(['color', 'builder'].includes(page.view) ? themeStudioStyles : []),
     ...(page.view === 'icon-library' ? iconExplorerStyles : []),
     ...(page.view === 'overlay' ? overlayStyles : []),
@@ -1225,6 +1246,9 @@ await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
   channel, framework: 'react', status: 'button-layout-typography-icon-image-divider-avatar-badge-list-chip-loading-backdrop-status-alert-feedback-pilot',
   source: 'Product Graph public React surface',
   routes: pageViews.map(({ route, view }) => ({ route, view })),
+  apiOnlyGuides: apiOnlyUnits.map(unit => ({
+    id: unit.id, kind: unit.kind, apiRoute: unit.apiRoute, publicEntrypoints: unit.publicEntrypoints,
+  })),
   relationships: relationshipUnits.map(unit=>({id:unit.id,route:unit.showcaseRoute+'relationships.json'})),
   utilities: [
     { id: 'overlay', route: 'utilities/overlay/',

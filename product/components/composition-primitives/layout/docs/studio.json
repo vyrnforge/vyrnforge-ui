@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "mode",
+        "label": "Layout",
+        "default": "flow",
+        "options": [
+          {
+            "value": "flow",
+            "label": "flow"
+          },
+          {
+            "value": "grid",
+            "label": "grid"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "gap",
+        "label": "Gap",
+        "default": "md",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "xs",
+            "label": "xs"
+          },
+          {
+            "value": "sm",
+            "label": "sm"
+          },
+          {
+            "value": "md",
+            "label": "md"
+          },
+          {
+            "value": "lg",
+            "label": "lg"
+          },
+          {
+            "value": "xl",
+            "label": "xl"
+          },
+          {
+            "value": "2xl",
+            "label": "2xl"
+          },
+          {
+            "value": "3xl",
+            "label": "3xl"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "direction",
+        "label": "Direction",
+        "default": "inline",
+        "options": [
+          {
+            "value": "inline",
+            "label": "inline"
+          },
+          {
+            "value": "block",
+            "label": "block"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "wrap",
+        "label": "Wrap",
+        "default": "wrap",
+        "options": [
+          {
+            "value": "wrap",
+            "label": "wrap"
+          },
+          {
+            "value": "nowrap",
+            "label": "nowrap"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "align",
+        "label": "Alignment",
+        "default": "center",
+        "options": [
+          {
+            "value": "start",
+            "label": "start"
+          },
+          {
+            "value": "center",
+            "label": "center"
+          },
+          {
+            "value": "end",
+            "label": "end"
+          },
+          {
+            "value": "stretch",
+            "label": "stretch"
+          },
+          {
+            "value": "baseline",
+            "label": "baseline"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "justify",
+        "label": "Distribution",
+        "default": "start",
+        "options": [
+          {
+            "value": "start",
+            "label": "start"
+          },
+          {
+            "value": "center",
+            "label": "center"
+          },
+          {
+            "value": "end",
+            "label": "end"
+          },
+          {
+            "value": "space-between",
+            "label": "space-between"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "minItemSize",
+        "label": "Minimum grid item",
+        "default": "8rem",
+        "options": [
+          {
+            "value": "6rem",
+            "label": "6rem"
+          },
+          {
+            "value": "8rem",
+            "label": "8rem"
+          },
+          {
+            "value": "12rem",
+            "label": "12rem"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "label": "Layout",
+        "keys": ["mode", "gap", "direction", "wrap", "align", "justify", "minItemSize"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Vertical rhythm",
+        "values": {
+          "direction": "block",
+          "gap": "lg"
+        }
+      },
+      {
+        "label": "Intrinsic grid",
+        "values": {
+          "mode": "grid",
+          "gap": "sm"
+        }
+      }
+    ]
+  }
+}

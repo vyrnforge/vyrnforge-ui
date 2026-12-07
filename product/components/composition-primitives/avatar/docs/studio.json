@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Name",
+        "default": "Ada Lovelace"
+      },
+      {
+        "kind": "choice",
+        "key": "appearance",
+        "label": "Appearance",
+        "default": "letter",
+        "options": [
+          {
+            "value": "letter",
+            "label": "letter"
+          },
+          {
+            "value": "icon",
+            "label": "icon"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "initials",
+        "label": "Custom initials",
+        "default": ""
+      },
+      {
+        "profile": "control-size"
+      },
+      {
+        "kind": "choice",
+        "key": "shape",
+        "label": "Shape",
+        "default": "rounded",
+        "options": [
+          {
+            "value": "rounded",
+            "label": "rounded"
+          },
+          {
+            "value": "square",
+            "label": "square"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "decorative",
+        "label": "Decorative (name shown nearby)",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["appearance", "size", "shape"]
+      },
+      {
+        "label": "Identity",
+        "keys": ["label", "initials", "decorative"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Initials",
+        "values": {
+          "initials": "AL",
+          "shape": "square"
+        }
+      },
+      {
+        "label": "Icon fallback",
+        "values": {
+          "appearance": "icon"
+        }
+      }
+    ]
+  }
+}

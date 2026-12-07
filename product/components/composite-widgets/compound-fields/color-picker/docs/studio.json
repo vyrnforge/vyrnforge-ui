@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "color",
+        "label": "Hex color",
+        "default": "#3366ff"
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "kind": "boolean",
+        "key": "swatch",
+        "label": "Show swatch",
+        "default": true
+      }
+    ],
+    "sections": [
+      {
+        "label": "Color",
+        "keys": ["color", "swatch"]
+      },
+      {
+        "label": "State",
+        "keys": ["disabled"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Warm color",
+        "values": {
+          "color": "#c2410c"
+        }
+      },
+      {
+        "label": "Disabled",
+        "values": {
+          "disabled": true
+        }
+      }
+    ]
+  }
+}

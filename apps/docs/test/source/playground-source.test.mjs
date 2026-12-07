@@ -10,7 +10,69 @@ import { normalizeConfiguration, defaultsFor, configurationGroups } from '../../
 import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../react-playground-adapters.mjs';
 
 import * as adapters from '../../react-playground-adapters.mjs';
+import { collectStudioRecipes, hasStudioRecipe, resolveStudioAdapter } from '../../react-studio-recipes.mjs';
+import { compileFrameworkDocumentation } from '../../../../tooling/docs/framework-documentation.mjs';
 import { paginationDefaults, pageWindow, validPageDraft, resultPageCount } from '../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx';
+
+it('Discovers every executable recipe by its declared product identity', () => {
+  const registry = collectStudioRecipes(adapters);
+  for (const [name, adapter] of Object.entries(adapters).filter(([name]) => name.endsWith('Playground'))) {
+    expect(registry[adapter.recipeUnit], name).toBe(adapter);
+    expect(hasStudioRecipe(adapter.recipeUnit)).toBe(true);
+    expect(resolveStudioAdapter({unit: adapter.recipeUnit})).toBe(adapter);
+  }
+  for (const [id, adapter] of Object.entries(adapters.additionalGuidePlaygrounds)) {
+    expect(registry['component:' + id]).toBe(adapter);
+  }
+  expect(hasStudioRecipe('component:app-shell')).toBe(true);
+  expect(hasStudioRecipe('component:pagination')).toBe(true);
+  const model = compileFrameworkDocumentation('react');
+  for (const unit of [...Object.keys(registry), 'component:app-shell', 'component:pagination']) {
+    expect(model.studioPages.find(page => page.current.unit === unit)?.current.configuration, unit).toBeTruthy();
+  }
+  expect(resolveStudioAdapter({unit:'component:unknown'})).toBeNull();
+  const sample = { recipeUnit:'component:new-control', Preview() {}, source() {} };
+  expect(collectStudioRecipes({newControlPlayground:sample})['component:new-control']).toBe(sample);
+  expect(()=>collectStudioRecipes({firstPlayground:sample,secondPlayground:sample})).toThrow('Duplicate Studio recipe');
+  expect(()=>collectStudioRecipes({missingIdentityPlayground:{Preview(){},source(){}}})).toThrow('Invalid Studio recipe identity');
+  expect(()=>collectStudioRecipes({brokenPlayground:{recipeUnit:'component:broken'}})).toThrow('Invalid executable Studio recipe');
+});
+
+it('Binds portable configuration and retains recipe-local constraints for named Studios', () => {
+  const model = compileFrameworkDocumentation('react');
+  for (const [name, adapter] of Object.entries(adapters).filter(([name]) => name.endsWith('Playground'))) {
+    const page = model.studioPages.find(entry => entry.current.unit === adapter.recipeUnit);
+    expect(page?.current.configuration, name).toBeTruthy();
+    const resolved = resolveStudioAdapter(page.current);
+    expect(resolved.fields, name).toEqual(adapter.fields);
+    expect(resolved.sections, name).toEqual(adapter.sections);
+    expect(resolved.presets, name).toEqual(adapter.presets);
+    expect(resolved.Preview).toBe(adapter.Preview);
+    expect(resolved.source).toBe(adapter.source);
+  }
+  const button = resolveStudioAdapter(model.studioPages.find(page => page.current.unit === 'component:button').current);
+  const field = button.fields.find(entry => entry.key === 'fabVariant');
+  expect(field.available({presentation:'button'})).toBe(false);
+  expect(field.available({presentation:'fab'})).toBe(true);
+});
+
+it('All additional recipes consume the same portable configuration as the compiler', () => {
+  const model = compileFrameworkDocumentation('react');
+  for (const [id, adapter] of Object.entries(adapters.additionalGuidePlaygrounds)) {
+    const page = model.studioPages.find(entry => entry.current.unit === 'component:' + id);
+    expect(page?.current.configuration, id).toBeTruthy();
+    const configuration = page.current.configuration;
+    expect(configuration, id).toEqual({ fields: adapter.fields, sections: adapter.sections, presets: adapter.presets });
+    const resolved = resolveStudioAdapter(page.current);
+    expect(resolved.Preview).toBe(adapter.Preview);
+    expect(resolved.source).toBe(adapter.source);
+    expect(defaultsFor(resolved.fields)).toEqual(defaultsFor(adapter.fields));
+    for (const preset of configuration.presets) {
+      const config = normalizeConfiguration(resolved.fields, { ...defaultsFor(resolved.fields), ...preset.values });
+      expect(resolved.source(config)).toContain('@vyrnforge/react');
+    }
+  }
+});
 
 it('Pagination Studio uses the example defaults and bounds very large page windows', async () => {
   const source = await readFile(new URL('../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx', import.meta.url), 'utf8');

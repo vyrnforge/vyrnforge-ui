@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Key label",
+        "default": "Ctrl"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Content",
+        "keys": ["label"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Enter",
+        "values": {
+          "label": "Enter"
+        }
+      },
+      {
+        "label": "Escape",
+        "values": {
+          "label": "Esc"
+        }
+      }
+    ]
+  }
+}

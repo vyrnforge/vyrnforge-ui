@@ -556,8 +556,8 @@ export function ComponentMeasurements({ model, title, previewRegion, environment
   const groups = [...model.styles].sort((a,b)=>order.indexOf(a.group)-order.indexOf(b.group));
   const labels = {Surface:'Surface',Geometry:'Spacing',Typography:'Text',Interaction:'Focus',Motion:'Motion'};
   return h(Flow,{as:'section',gap:'md',className:'vf-docs-measurement',id:'react-'+model.unit.split(':').at(-1)+'-measurement','aria-label':'Live measurements','data-vf-docs-component-measurements':model.unit},
-    h(Flow,{direction:'inline',align:'start',justify:'space-between',gap:'sm'},
-      h(Flow,{gap:'xs'},h(Text,{variant:'body-sm',tone:'secondary'},'Live component preview'),h(Text,{as:'h3',variant:'heading-md'},title+' measurements'),h(Text,{variant:'body-sm',tone:'secondary'},'Actual size, spacing and computed styles')),
+    h(Flow,{direction:'inline',wrap:'wrap',align:'start',justify:'space-between',gap:'sm',className:'vf-docs-measurement-heading'},
+      h(Flow,{gap:'xs',className:'vf-docs-measurement-heading-copy'},h(Text,{variant:'body-sm',tone:'secondary'},'Live component preview'),h(Text,{as:'h3',variant:'heading-md'},title+' measurements'),h(Text,{variant:'body-sm',tone:'secondary'},'Actual size, spacing and computed styles')),
       h(Button,{type:'button',size:'sm',variant:'ghost','aria-pressed':expanded,disabled:!ready,onClick:()=>setExpanded(old=>!old)},expanded?'Reduce canvas':'Expand canvas')),
     h(Flow,{direction:'inline',wrap:'wrap',align:'center',gap:'md',className:'vf-docs-measurement-controls'},
       ...quickFields.map(field=>choices('Measurement '+field.label,field.key,field.options.map(option=>[option.value,option.label.length<=3?option.label.toUpperCase():option.label[0].toUpperCase()+option.label.slice(1)]))),

@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Label",
+        "default": "OR"
+      },
+      {
+        "kind": "choice",
+        "key": "orientation",
+        "label": "Orientation",
+        "default": "horizontal",
+        "options": [
+          {
+            "value": "horizontal",
+            "label": "horizontal"
+          },
+          {
+            "value": "vertical",
+            "label": "vertical"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "textAlign",
+        "label": "Label alignment",
+        "default": "center",
+        "options": [
+          {
+            "value": "start",
+            "label": "start"
+          },
+          {
+            "value": "center",
+            "label": "center"
+          },
+          {
+            "value": "end",
+            "label": "end"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "textDirection",
+        "label": "Label direction",
+        "default": "top-to-bottom",
+        "options": [
+          {
+            "value": "top-to-bottom",
+            "label": "top-to-bottom"
+          },
+          {
+            "value": "bottom-to-top",
+            "label": "bottom-to-top"
+          },
+          {
+            "value": "horizontal",
+            "label": "horizontal"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["orientation", "textAlign", "textDirection"]
+      },
+      {
+        "label": "Content",
+        "keys": ["label"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Vertical label",
+        "values": {
+          "orientation": "vertical"
+        }
+      },
+      {
+        "label": "Decorative line",
+        "values": {
+          "label": ""
+        }
+      }
+    ]
+  }
+}

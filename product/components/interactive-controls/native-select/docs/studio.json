@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "exampleFrame": {
+    "forms": true
+  },
+  "configuration": {
+    "fields": [
+      {
+        "profile": "collection-label"
+      },
+      {
+        "profile": "collection-placeholder"
+      },
+      {
+        "profile": "collection-initial"
+      },
+      {
+        "profile": "field-size-inherit"
+      },
+      {
+        "profile": "field-variant"
+      },
+      {
+        "profile": "field-full-width"
+      },
+      {
+        "profile": "required"
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "profile": "invalid"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["fieldSize", "variant", "fullWidth"]
+      },
+      {
+        "label": "Content",
+        "keys": ["label", "placeholder", "initial"]
+      },
+      {
+        "label": "State",
+        "keys": ["required", "disabled", "invalid"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Selected country",
+        "values": {
+          "initial": "id"
+        }
+      },
+      {
+        "label": "Invalid field",
+        "values": {
+          "invalid": true
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Description",
+        "default": "Changes apply to future sessions."
+      },
+      {
+        "kind": "choice",
+        "key": "placement",
+        "label": "Placement",
+        "default": "right",
+        "options": [
+          {
+            "value": "top",
+            "label": "top"
+          },
+          {
+            "value": "right",
+            "label": "right"
+          },
+          {
+            "value": "bottom",
+            "label": "bottom"
+          },
+          {
+            "value": "left",
+            "label": "left"
+          },
+          {
+            "value": "top-start",
+            "label": "top-start"
+          },
+          {
+            "value": "top-end",
+            "label": "top-end"
+          },
+          {
+            "value": "bottom-start",
+            "label": "bottom-start"
+          },
+          {
+            "value": "bottom-end",
+            "label": "bottom-end"
+          },
+          {
+            "value": "left-start",
+            "label": "left-start"
+          },
+          {
+            "value": "left-end",
+            "label": "left-end"
+          },
+          {
+            "value": "right-start",
+            "label": "right-start"
+          },
+          {
+            "value": "right-end",
+            "label": "right-end"
+          }
+        ]
+      },
+      {
+        "profile": "control-size"
+      },
+      {
+        "kind": "boolean",
+        "key": "arrow",
+        "label": "Arrow",
+        "default": false
+      },
+      {
+        "kind": "choice",
+        "key": "openDelay",
+        "label": "Open delay (ms)",
+        "default": "400",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "200",
+            "label": "200"
+          },
+          {
+            "value": "400",
+            "label": "400"
+          },
+          {
+            "value": "800",
+            "label": "800"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "closeDelay",
+        "label": "Close delay (ms)",
+        "default": "100",
+        "options": [
+          {
+            "value": "100",
+            "label": "100"
+          },
+          {
+            "value": "200",
+            "label": "200"
+          },
+          {
+            "value": "400",
+            "label": "400"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "customTheme",
+        "label": "Custom theme",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Content",
+        "keys": ["label"]
+      },
+      {
+        "label": "Appearance",
+        "keys": ["placement", "size", "arrow", "customTheme"]
+      },
+      {
+        "label": "Timing",
+        "keys": ["openDelay", "closeDelay"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Arrow above",
+        "values": {
+          "placement": "top",
+          "arrow": true
+        }
+      },
+      {
+        "label": "Immediate help",
+        "values": {
+          "openDelay": "0"
+        }
+      },
+      {
+        "label": "Compact help",
+        "values": {
+          "placement": "right",
+          "openDelay": "200"
+        }
+      },
+      {
+        "label": "Long description",
+        "values": {
+          "placement": "bottom",
+          "label": "Changes apply to future sessions. Existing sessions retain their current settings."
+        }
+      },
+      {
+        "label": "With arrow",
+        "values": {
+          "placement": "top",
+          "arrow": true,
+          "openDelay": "0"
+        }
+      },
+      {
+        "label": "Brand tokens",
+        "values": {
+          "placement": "right",
+          "openDelay": "0",
+          "customTheme": true,
+          "arrow": true
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Label",
+        "default": "Volume"
+      },
+      {
+        "profile": "control-size"
+      },
+      {
+        "kind": "choice",
+        "key": "orientation",
+        "label": "Orientation",
+        "default": "horizontal",
+        "options": [
+          {
+            "value": "horizontal",
+            "label": "horizontal"
+          },
+          {
+            "value": "vertical",
+            "label": "vertical"
+          }
+        ]
+      },
+      {
+        "kind": "number",
+        "key": "min",
+        "label": "Minimum",
+        "default": 0,
+        "min": -100,
+        "max": 100
+      },
+      {
+        "kind": "number",
+        "key": "max",
+        "label": "Maximum",
+        "default": 100,
+        "min": -99,
+        "max": 200
+      },
+      {
+        "kind": "number",
+        "key": "value",
+        "label": "Value",
+        "default": 50,
+        "min": -100,
+        "max": 200
+      },
+      {
+        "kind": "choice",
+        "key": "step",
+        "label": "Step",
+        "default": "1",
+        "options": [
+          {
+            "value": "any",
+            "label": "any"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "5",
+            "label": "5"
+          },
+          {
+            "value": "25",
+            "label": "25"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "marks",
+        "label": "Marks",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "ticks",
+            "label": "ticks"
+          },
+          {
+            "value": "labels",
+            "label": "labels"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "tooltipDisplay",
+        "label": "Value tooltip",
+        "default": "off",
+        "options": [
+          {
+            "value": "off",
+            "label": "off"
+          },
+          {
+            "value": "auto",
+            "label": "auto"
+          },
+          {
+            "value": "always",
+            "label": "always"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "tooltipPlacement",
+        "label": "Tooltip placement",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "auto"
+          },
+          {
+            "value": "top",
+            "label": "top"
+          },
+          {
+            "value": "top-start",
+            "label": "top-start"
+          },
+          {
+            "value": "top-end",
+            "label": "top-end"
+          },
+          {
+            "value": "bottom",
+            "label": "bottom"
+          },
+          {
+            "value": "bottom-start",
+            "label": "bottom-start"
+          },
+          {
+            "value": "bottom-end",
+            "label": "bottom-end"
+          },
+          {
+            "value": "left",
+            "label": "left"
+          },
+          {
+            "value": "left-start",
+            "label": "left-start"
+          },
+          {
+            "value": "left-end",
+            "label": "left-end"
+          },
+          {
+            "value": "right",
+            "label": "right"
+          },
+          {
+            "value": "right-start",
+            "label": "right-start"
+          },
+          {
+            "value": "right-end",
+            "label": "right-end"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "tooltipSize",
+        "label": "Tooltip size",
+        "default": "sm",
+        "options": [
+          {
+            "value": "sm",
+            "label": "sm"
+          },
+          {
+            "value": "md",
+            "label": "md"
+          },
+          {
+            "value": "lg",
+            "label": "lg"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "tooltipArrow",
+        "label": "Tooltip arrow",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "percent",
+        "label": "Percent format",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "controlled",
+        "label": "Controlled usage",
+        "default": false
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "profile": "invalid"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["size", "orientation", "marks", "label"]
+      },
+      {
+        "label": "Range",
+        "keys": ["min", "max", "value", "step"]
+      },
+      {
+        "label": "Tooltip",
+        "keys": ["tooltipDisplay", "tooltipPlacement", "tooltipSize", "tooltipArrow", "percent"]
+      },
+      {
+        "label": "Behavior",
+        "keys": ["controlled", "disabled", "invalid"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Continuous percentage",
+        "values": {
+          "step": "any",
+          "tooltipDisplay": "always",
+          "percent": true
+        }
+      },
+      {
+        "label": "Stepped with labels",
+        "values": {
+          "step": "25",
+          "marks": "labels",
+          "tooltipDisplay": "always",
+          "tooltipArrow": true
+        }
+      },
+      {
+        "label": "Vertical volume",
+        "values": {
+          "orientation": "vertical",
+          "tooltipDisplay": "auto",
+          "tooltipArrow": true,
+          "percent": true
+        }
+      },
+      {
+        "label": "Simple tooltip",
+        "values": {
+          "tooltipDisplay": "auto"
+        }
+      }
+    ]
+  }
+}

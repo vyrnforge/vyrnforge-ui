@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "icon",
+        "label": "Icon",
+        "default": "bookmark",
+        "options": [
+          {
+            "value": "bookmark",
+            "label": "bookmark"
+          },
+          {
+            "value": "heart",
+            "label": "heart"
+          },
+          {
+            "value": "check",
+            "label": "check"
+          },
+          {
+            "value": "user",
+            "label": "user"
+          }
+        ]
+      },
+      {
+        "profile": "control-size"
+      },
+      {
+        "kind": "choice",
+        "key": "variant",
+        "label": "Variant",
+        "default": "outlined",
+        "options": [
+          {
+            "value": "outlined",
+            "label": "outlined"
+          },
+          {
+            "value": "filled",
+            "label": "filled"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "shape",
+        "label": "Shape",
+        "default": "rounded",
+        "options": [
+          {
+            "value": "rounded",
+            "label": "rounded"
+          },
+          {
+            "value": "sharp",
+            "label": "sharp"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "tone",
+        "label": "Tone",
+        "default": "primary",
+        "options": [
+          {
+            "value": "primary",
+            "label": "primary"
+          },
+          {
+            "value": "secondary",
+            "label": "secondary"
+          },
+          {
+            "value": "accent",
+            "label": "accent"
+          },
+          {
+            "value": "danger",
+            "label": "danger"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Accessible label",
+        "default": "Bookmark"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["icon", "size", "variant", "shape", "tone"]
+      },
+      {
+        "label": "Accessibility",
+        "keys": ["label"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Filled heart",
+        "values": {
+          "icon": "heart",
+          "variant": "filled",
+          "label": "Favorite"
+        }
+      },
+      {
+        "label": "Decorative check",
+        "values": {
+          "icon": "check",
+          "label": "",
+          "tone": "accent"
+        }
+      }
+    ]
+  }
+}

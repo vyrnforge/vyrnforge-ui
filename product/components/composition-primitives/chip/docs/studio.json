@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Label",
+        "default": "Engineering"
+      },
+      {
+        "kind": "choice",
+        "key": "variant",
+        "label": "Variant",
+        "default": "filled",
+        "options": [
+          {
+            "value": "filled",
+            "label": "filled"
+          },
+          {
+            "value": "outlined",
+            "label": "outlined"
+          }
+        ]
+      },
+      {
+        "profile": "control-size"
+      },
+      {
+        "kind": "choice",
+        "key": "tone",
+        "label": "Tone",
+        "default": "neutral",
+        "options": [
+          {
+            "value": "neutral",
+            "label": "neutral"
+          },
+          {
+            "value": "accent",
+            "label": "accent"
+          },
+          {
+            "value": "danger",
+            "label": "danger"
+          },
+          {
+            "value": "success",
+            "label": "success"
+          },
+          {
+            "value": "warning",
+            "label": "warning"
+          },
+          {
+            "value": "info",
+            "label": "info"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "mode",
+        "label": "Mode",
+        "default": "static",
+        "options": [
+          {
+            "value": "static",
+            "label": "static"
+          },
+          {
+            "value": "action",
+            "label": "action"
+          },
+          {
+            "value": "selectable",
+            "label": "selectable"
+          },
+          {
+            "value": "link",
+            "label": "link"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "artwork",
+        "label": "Artwork",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "icon",
+            "label": "icon"
+          },
+          {
+            "value": "avatar",
+            "label": "avatar"
+          },
+          {
+            "value": "trailing",
+            "label": "trailing"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "removable",
+        "label": "Deletable",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "customRemove",
+        "label": "Custom delete icon",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "selected",
+        "label": "Selected",
+        "default": false
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "kind": "boolean",
+        "key": "wrap",
+        "label": "Multiline",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["variant", "size", "tone", "wrap"]
+      },
+      {
+        "label": "Content",
+        "keys": ["label", "artwork"]
+      },
+      {
+        "label": "Behavior",
+        "keys": ["mode", "removable", "customRemove", "selected", "disabled"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Selectable filter",
+        "values": {
+          "mode": "selectable",
+          "selected": true
+        }
+      },
+      {
+        "label": "Removable avatar",
+        "values": {
+          "artwork": "avatar",
+          "removable": true
+        }
+      },
+      {
+        "label": "Action with removal",
+        "values": {
+          "mode": "action",
+          "removable": true,
+          "customRemove": true
+        }
+      }
+    ]
+  }
+}

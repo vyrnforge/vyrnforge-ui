@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Trigger label",
+        "default": "Details"
+      },
+      {
+        "kind": "text",
+        "key": "message",
+        "label": "Panel content",
+        "default": "Additional information."
+      },
+      {
+        "kind": "boolean",
+        "key": "open",
+        "label": "Open",
+        "default": false
+      },
+      {
+        "profile": "disabled"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Disclosure",
+        "keys": ["label", "message", "open", "disabled"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Expanded",
+        "values": {
+          "open": true
+        }
+      },
+      {
+        "label": "Disabled",
+        "values": {
+          "disabled": true
+        }
+      }
+    ]
+  }
+}

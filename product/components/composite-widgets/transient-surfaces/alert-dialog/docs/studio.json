@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "title",
+        "label": "Title",
+        "default": "Review this decision"
+      },
+      {
+        "profile": "modal-message"
+      },
+      {
+        "profile": "modal-header"
+      },
+      {
+        "profile": "modal-footer"
+      },
+      {
+        "profile": "modal-dividers"
+      },
+      {
+        "profile": "modal-long-content"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Content",
+        "keys": ["title", "message"]
+      },
+      {
+        "label": "Composition",
+        "keys": ["header", "footer", "dividers", "longContent"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Scrollable details",
+        "values": {
+          "longContent": true,
+          "dividers": true
+        }
+      },
+      {
+        "label": "Minimal composition",
+        "values": {
+          "header": false,
+          "footer": false
+        }
+      }
+    ]
+  }
+}

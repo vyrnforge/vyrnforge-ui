@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "eyebrow": "Layout & Structure · Flow & AutoGrid",
+  "setup": {
+    "headings": ["React installation and first use"],
+    "note": true
+  },
+  "guidance": [
+    {
+      "source": "shared",
+      "headings": [
+        "Choose a layout",
+        "Flow: vertical rhythm",
+        "Flow: one inline row",
+        "Flow: wrapping peers",
+        "AutoGrid: intrinsic equal tracks",
+        "Semantic groups and forms",
+        "Dividers and thematic breaks",
+        "Density and centralized defaults",
+        "Width, surfaces, and other non-layout responsibilities",
+        "Migration from older layout names",
+        "Floating placement"
+      ],
+      "anchorPrefix": "react-layout"
+    },
+    {
+      "source": "framework",
+      "headings": ["React tokens", "Native separators in JSX", "Floating placement"],
+      "anchorPrefix": "react-layout-native"
+    }
+  ],
+  "examples": {
+    "lead": ["basic"],
+    "minRem": 15
+  },
+  "sections": {
+    "reference": {
+      "suffix": "reference"
+    }
+  },
+  "apiLabel": "View Flow and AutoGrid React API",
+  "related": [
+    {
+      "unit": "component:button"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "exampleFrame": {
+    "forms": true
+  },
+  "configuration": {
+    "fields": [
+      {
+        "profile": "file-multiple"
+      },
+      {
+        "profile": "file-accept"
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Dropzone label",
+        "default": "Choose or drop files"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Acquisition",
+        "keys": ["multiple", "accept", "disabled", "label"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Multiple text files",
+        "values": {
+          "multiple": true,
+          "accept": ".txt"
+        }
+      },
+      {
+        "label": "Disabled",
+        "values": {
+          "disabled": true
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Label",
+        "default": "Connected"
+      },
+      {
+        "kind": "choice",
+        "key": "severity",
+        "label": "Severity",
+        "default": "success",
+        "options": [
+          {
+            "value": "neutral",
+            "label": "neutral"
+          },
+          {
+            "value": "informational",
+            "label": "informational"
+          },
+          {
+            "value": "success",
+            "label": "success"
+          },
+          {
+            "value": "warning",
+            "label": "warning"
+          },
+          {
+            "value": "error",
+            "label": "error"
+          },
+          {
+            "value": "critical",
+            "label": "critical"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "label": "Content",
+        "keys": ["label"]
+      },
+      {
+        "label": "Appearance",
+        "keys": ["severity"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Critical status",
+        "values": {
+          "severity": "critical",
+          "label": "Unavailable"
+        }
+      },
+      {
+        "label": "Connected",
+        "values": {
+          "severity": "success",
+          "label": "Connected"
+        }
+      }
+    ]
+  }
+}
