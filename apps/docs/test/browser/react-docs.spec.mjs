@@ -4,6 +4,25 @@ import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility
 import { compileFrameworkDocumentation, projectRenderedDocumentationCatalog } from '../../../../tooling/docs/framework-documentation.mjs';
 import { compileNativeDocumentation } from '../../../../tooling/docs/native-documentation.mjs';
 
+test('Shared generic guide includes authored framework configuration and owner frame policy', async ({ page }) => {
+  const model = compileFrameworkDocumentation('react');
+  for (const id of ['text-field', 'dialog', 'pagination', 'side-nav']) {
+    const unit = model.componentCatalog.find(entry => entry.id === id);
+    const sections = unit.frameworkContent.sections.filter(section => !['React setup', 'React tokens'].includes(section.heading));
+    await page.goto('/next/react/' + unit.showcaseRoute);
+    const guide = page.locator('[data-vf-docs-react-' + id + ']');
+    const region = guide.getByRole('region', { name: 'React configuration' });
+    await expect(region).toBeVisible();
+    for (const section of sections) await expect(region.getByRole('heading', { name: section.heading, exact: true })).toBeVisible();
+  }
+  for (const id of ['input', 'file-uploader', 'combobox', 'tooltip']) {
+    const unit = model.componentCatalog.find(entry => entry.id === id);
+    await page.goto('/next/react/' + unit.showcaseRoute);
+    const frame = page.locator('[data-vf-docs-react-' + id + '-example] iframe').first();
+    await expect(frame).toHaveAttribute('sandbox', unit.studio.exampleFrame.forms ? 'allow-scripts allow-forms' : 'allow-scripts');
+  }
+});
+
 test('React navigation and search share the compiler-derived rendered catalog', async ({ page }) => {
   const manifest = JSON.parse(readFileSync('dist/docs/next/react/site-manifest.json', 'utf8'));
   const model = compileFrameworkDocumentation('react');

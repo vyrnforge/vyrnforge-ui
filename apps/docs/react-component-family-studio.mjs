@@ -51,6 +51,11 @@ export function ComponentFamilyStudio({ members, relatedLinks, familyLabel }) {
 
 // The same entry point for every existing guide. The compiled page model,
  // not the calling guide, chooses standalone vs family presentation.
+export function hasDocumentationStudio(model) {
+  return Boolean(model && (hasStudioRecipe(model.current.unit) ||
+    model.family?.members.filter(member => hasStudioRecipe(member.unit) || member.examples.length).length > 1));
+}
+
 export function DocumentationStudio({ links, title }) {
   const model = links.studioPage;
   if (!model) return null;

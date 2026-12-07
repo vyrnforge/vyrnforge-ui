@@ -1,5 +1,8 @@
 {
   "schemaVersion": 1,
+  "exampleFrame": {
+    "forms": true
+  },
   "configuration": {
     "fields": [
       {

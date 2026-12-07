@@ -560,6 +560,16 @@ describe('Portable Studio page projection', () => {
   });
 });
 
+describe('Product-owned example frame capabilities', () => {
+  it('projects form-enabled previews without broadening the default sandbox', () => {
+    const model = documentationModel('react');
+    for (const id of ["input","textarea","text-field","number-field","native-select","select","combobox","multi-select","file-uploader","password-field","otp-field","search-field","file-input"]) {
+      expect(model.componentCatalog.find(unit => unit.id === id).studio.exampleFrame.forms, id).toBe(true);
+    }
+    expect(model.componentCatalog.find(unit => unit.id === 'tooltip').studio.exampleFrame.forms).toBe(false);
+  });
+});
+
 describe('Generic guide route projection', () => {
   it('uses actual showcase/API routes and never fabricates a pattern API', () => {
     const model = documentationModel('react');

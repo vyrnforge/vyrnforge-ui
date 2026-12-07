@@ -17,8 +17,7 @@ import { ThemeBuilder } from './react-theme-builder.mjs';
 import { IconExplorer } from './react-icon-explorer.mjs';
 import { OverlayUtility } from './react-overlay-utility.mjs';
 import { MotionUtility } from './react-motion-utility.mjs';
-import { DocumentationStudio } from './react-component-family-studio.mjs';
-import { additionalGuidePlaygrounds } from './react-playground-adapters.mjs';
+import { DocumentationStudio, hasDocumentationStudio } from './react-component-family-studio.mjs';
 import { resolveStudioAdapter } from './react-studio-recipes.mjs';
 
 function slug(value) {
@@ -927,7 +926,7 @@ function compactExample(example, links, component = 'badge', topicHeading = '') 
     h('iframe', { className: 'vf-docs-react-example-frame',
       title: 'React ' + example.title + ' ' + componentTitle + ' example',
       src: links[component].exampleBase + slug + '/',
-      sandbox: ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox','multi-select','file-uploader','password-field','otp-field','search-field','file-input'].includes(component) ? 'allow-scripts allow-forms' : 'allow-scripts', loading: slug === 'basic' ? 'eager' : 'lazy',
+      sandbox: links.studioPage?.current.exampleFrame.forms ? 'allow-scripts allow-forms' : 'allow-scripts', loading: slug === 'basic' ? 'eager' : 'lazy',
       ...(component === 'chip' ? { 'data-vf-docs-example-id': example.id } : {}) }),
     h('details', { className: 'vf-docs-source-disclosure' },
       h('summary', null, 'View React TSX source'),
@@ -977,42 +976,49 @@ function appShellUsage(unit, links) {
 
 
 
-// Feedback guides share the same preview/source renderer and native-first content.
-function feedbackUsage(unit, links) {
-  const adapter = resolveStudioAdapter(links.studioPage?.current);
+// A shared, source-backed guide for every ordinary product owner. Specialized
+// guide bodies retain their stable anchors during migration.
+function productUsageGuide(unit, links) {
+  const hasStudio = hasDocumentationStudio(links.studioPage);
   const prefix = 'react-' + unit.id;
   const hasReactTokens = unit.frameworkContent?.sections.some(section => section.heading === 'React tokens');
+  const frameworkSections = unit.frameworkContent?.sections
+    .filter(section => !['React setup', 'React tokens'].includes(section.heading))
+    .map(section => section.heading) ?? [];
+  const category = links.catalog.groups.find(group => group.items.some(topic => topic.unit === unit.kind + ':' + unit.id));
   const sections = [
-    ...(adapter?.studio ? [{ id: prefix + '-playground', heading: 'Playground' }] : []),
+    ...(hasStudio ? [{ id: prefix + '-playground', heading: 'Playground' }] : []),
     { id: prefix + '-setup', heading: 'Get started' },
-    ...(adapter && !adapter.studio ? [{ id: prefix + '-playground', heading: 'Playground' }] : []),
     { id: prefix + '-examples', heading: 'Examples' },
     ...(hasReactTokens ? [{ id: prefix + '-tokens', heading: 'React tokens' }] : []),
-    ...(unit.id === 'combobox' ? [{ id: prefix + '-configuration', heading: 'Selection and customization' }] : []),
+    ...(frameworkSections.length ? [{ id: prefix + '-configuration', heading: unit.id === 'combobox' ? 'Selection and customization' : 'React configuration' }] : []),
     { id: prefix + '-guidelines', heading: 'Usage and accessibility' },
     ...(unit.apiAvailable ? [{ id: prefix + '-reference', heading: 'Related API' }] : []),
   ];
+  const bodies = {
+    [prefix + '-playground']: () => [h(DocumentationStudio, { links, title: topicAliases[unit.kind + ':' + unit.id] ?? unit.title })],
+    [prefix + '-setup']: () => unit.frameworkContent ? [...renderBlocks(unit.frameworkContent.intro), ...guideBlocks(unit.frameworkContent, 'React setup')] :
+      guideBlocks(unit.sharedContent, 'React composition'),
+    [prefix + '-examples']: () => unit.examples.map(example => compactExample(example, links, unit.id)),
+    [prefix + '-tokens']: () => guideBlocks(unit.frameworkContent, 'React tokens'),
+    [prefix + '-configuration']: () => guideSubsections(unit.frameworkContent, frameworkSections, prefix + '-configuration'),
+    [prefix + '-guidelines']: () => guideSubsections(unit.sharedContent, unit.sharedContent.sections
+      .filter(section => !['Native Web', 'Framework boundary', 'React composition', ...(hasReactTokens ? ['Customization'] : [])].includes(section.heading))
+      .map(section => section.heading), prefix + '-guidance'),
+    [prefix + '-reference']: () => [h(Link, { href: links[unit.id].api }, 'View ' + unit.title + ' public React API')],
+  };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
     guideToc(sections),
     h('article', { className: 'vf-docs-article', ['data-vf-docs-react-' + unit.id]: '' },
-      guideHeader(unit.sharedContent, additionalGuidePlaygrounds[unit.id] ? 'React · Components' : ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'].includes(unit.id) ? 'React · Components · Forms' : ['side-nav', 'pagination', 'app-shell', 'tabs', 'menu', 'menubar', 'context-menu'].includes(unit.id) ? 'React · Navigation' : 'React · Feedback', unit.standardReferences),
-      adapter?.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(DocumentationStudio, { links, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title })]) : null,
-      familyNavigation(links),
-      guidePart(sections.find(section => section.id === prefix + '-setup'),
-        unit.frameworkContent ? [...renderBlocks(unit.frameworkContent.intro), ...guideBlocks(unit.frameworkContent, 'React setup')] :
-          guideBlocks(unit.sharedContent, 'React composition')),
-      adapter && !adapter.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(DocumentationStudio, { links, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title })]) : null,
-      guidePart(sections.find(section => section.id === prefix + '-examples'), unit.examples.map(example => compactExample(example, links, unit.id))),
-      hasReactTokens ? guidePart(sections.find(section => section.id === prefix + '-tokens'), guideBlocks(unit.frameworkContent, 'React tokens')) : null,
-      unit.id === 'combobox' ? guidePart(sections.find(section => section.id === prefix + '-configuration'),
-        guideSubsections(unit.frameworkContent, unit.frameworkContent.sections.filter(section => section.heading !== 'React setup').map(section => section.heading), prefix + '-configuration')) : null,
-      guidePart(sections.find(section => section.id === prefix + '-guidelines'), guideSubsections(unit.sharedContent, unit.sharedContent.sections
-        .filter(section => !['Native Web', 'Framework boundary', 'React composition', ...(hasReactTokens ? ['Customization'] : [])].includes(section.heading))
-        .map(section => section.heading), prefix + '-guidance')),
-      unit.apiAvailable ? guidePart(sections.find(section => section.id === prefix + '-reference'),
-        [h(Link, { href: links[unit.id].api }, 'View ' + unit.title + ' public React API')]) : null));
+      guideHeader(unit.sharedContent, 'React · ' + (category?.label ?? (unit.kind === 'pattern' ? 'Patterns' : 'Components')), unit.standardReferences),
+      ...sections.flatMap((section, index) => {
+        const part = guidePart(section, bodies[section.id]());
+        if (index === 0 && hasStudio) return [part, familyNavigation(links)];
+        if (index === 0) return [familyNavigation(links), part];
+        return [part];
+      })));
 }
-function feedbackApi(unit, links) {
+function productApiGuide(unit, links) {
   return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': unit.id },
     h('header', { className: 'vf-docs-component-header' },
       h(Text, { as: 'h1', variant: 'heading-lg' }, unit.title + ' API'), evidenceDisclosure(unit.standardReferences),
@@ -1528,7 +1534,7 @@ function themesGuide(links) {
       h(Text, { as: 'p' }, h(Link, { href: links.rtl }, 'Use right-to-left content'))));
 }
 
-function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, loading, backdrop, feedback) {
+function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide) {
   if (selection) return view.endsWith('-api') ? selectionApi(selection, links) : selectionGuide(selection, links);
   if (view === 'unavailable') {
     return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-unavailable': '' },
@@ -1623,12 +1629,8 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   if (view === 'divider-api') return dividerApi(divider, links);
   if (view === 'list') return listUsage(list, links);
   if (view === 'list-api') return listApi(list, links);
-  if (view === 'app-shell' && feedback) return appShellUsage(feedback, links);
-  if (feedback) return view.endsWith('-api') ? feedbackApi(feedback, links) : feedbackUsage(feedback, links);
-  if (view === 'backdrop') return feedbackUsage(backdrop, links);
-  if (view === 'backdrop-api') return feedbackApi(backdrop, links);
-  if (view === 'loading') return feedbackUsage(loading, links);
-  if (view === 'loading-api') return feedbackApi(loading, links);
+  if (view === 'app-shell' && productGuide) return appShellUsage(productGuide, links);
+  if (productGuide) return view.endsWith('-api') ? productApiGuide(productGuide, links) : productUsageGuide(productGuide, links);
   if (view === 'chip') return chipUsage(chip, links);
   if (view === 'chip-api') return chipApi(chip, links);
   if (view === 'badge') return badgeUsage(badge, links);
@@ -1681,7 +1683,7 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   }
   return buttonUsageGuide(button, links);
 }
-export function ReactReferencePage({ view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, loading, backdrop, feedback }) {
+export function ReactReferencePage({ view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide }) {
   const nav = useNavigation();
   const { theme, change } = useTheme();
   const [search, setSearch] = useState('');
@@ -1779,7 +1781,7 @@ export function ReactReferencePage({ view, links, button, toggle, buttonGroup, t
           h(Link, { href: links.native }, 'Native Web'),
           h('span', { 'aria-hidden': 'true' }, ' / '),
           h('span', { 'aria-current': 'page' }, 'React')),
-        body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, loading, backdrop, feedback))),
+        body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide))),
     h(AppShellFooter, { className: 'vf-docs-footer' },
       h(Text, { as: 'span' }, 'VyrnForge React documentation'),
       h(Text, { as: 'span' }, links.channel + ' channel'))));
