@@ -414,8 +414,10 @@ describe('Conceptual component families', () => {
       ]);
       for (const member of family.members) {
         const owner = model.publicCatalog.find(entry => entry.kind + ':' + entry.id === member.unit);
-        expect(owner.showcaseAvailable).toBe(true);
-        expect(member.route).toBe(owner.showcaseRoute);
+        const apiOnly = framework === 'native-web' && ['component:toggle-group', 'component:split-button'].includes(member.unit);
+        expect(member.pageKind).toBe(apiOnly ? 'api' : 'showcase');
+        expect(member.route).toBe(apiOnly ? owner.apiRoute : owner.showcaseRoute);
+        expect(apiOnly ? owner.apiAvailable : owner.showcaseAvailable).toBe(true);
       }
       expect(model.componentApiPages.find(page => page.id === 'toggle-button').route)
         .toBe('api/components/toggle-button/');

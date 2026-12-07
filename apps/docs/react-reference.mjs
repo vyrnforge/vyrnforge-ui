@@ -409,7 +409,7 @@ function familyNavigation(links) {
     h(Flow, { as: 'ul', gap: 'sm' }, ...members.map(member =>
       h('li', { key: member.unit },
         member.current ? h(Text, { as: 'strong' }, member.title + ' (current)') :
-          h(Link, { href: member.href }, member.title),
+          h(Link, { href: member.href }, 'Explore ' + member.title + (member.pageKind === 'api' ? ' (API only)' : '')),
         h(Text, { as: 'p' }, member.purpose)))));
 }
 function guideHeader(content, eyebrow, references) {

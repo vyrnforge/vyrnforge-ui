@@ -836,7 +836,7 @@ function renderComponentFamily(page, currentPageDirectory) {
     '"><h2>Choose the right Button capability</h2><ul>' + family.members.map(member =>
       '<li>' + (member.route === page.route ? '<strong>' + escapeHtml(member.title) + ' (current)</strong>' :
         '<a data-vf-link href="' + artifactHref(currentPageDirectory, routeTarget(member.route)) + '">' +
-        escapeHtml(member.title) + '</a>') + '<p>' + escapeHtml(member.purpose) + '</p></li>').join('') + '</ul></nav>';
+        'Explore ' + escapeHtml(member.title) + (member.pageKind === 'api' ? ' (API only)' : '') + '</a>') + '<p>' + escapeHtml(member.purpose) + '</p></li>').join('') + '</ul></nav>';
 }
 function renderComponent(page) {
   if (page.guideOnly) return renderPatternGuide(page);
@@ -975,6 +975,7 @@ function renderApiPage(page) {
         ${renderAccessibilityStandards(page.standardReferences)}
         <p data-vf-text data-vf-text-variant="body-lg" class="vf-docs-lede">Verified from the public Native Web package surface. Use the corresponding guide for design and usage guidance when one is available.</p>
       </header>
+      ${renderComponentFamily(page, currentPageDirectory)}
       <section>
         <h2>Public entrypoints</h2>
         <ul>${entrypoints}</ul>

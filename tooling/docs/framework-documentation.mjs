@@ -352,8 +352,9 @@ function compileComponentFamilies(root, graph, publicCatalog) {
       }
       assigned.add(member.unit);
       const owner = available.get(member.unit);
-      if (!owner?.showcaseAvailable) return [];
-      return [{ unit: member.unit, title: owner.title, route: owner.showcaseRoute, purpose: member.purpose }];
+      const route = owner?.showcaseAvailable ? owner.showcaseRoute : owner?.apiAvailable ? owner.apiRoute : null;
+      if (!route) return [];
+      return [{ unit: member.unit, title: owner.title, route, pageKind: owner.showcaseAvailable ? 'showcase' : 'api', purpose: member.purpose }];
     });
     if (members.length < 2 || !members.some(member => member.unit === family.canonical)) return [];
     return [{ id: family.id, label: family.label, canonical: family.canonical, members }];

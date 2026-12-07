@@ -5,7 +5,7 @@ export default {
   props: { name: 'control', size: 'sm', indeterminate: true }, hydrate: true, webInlineScript: 'document.querySelector("#control").indeterminate=true;', semantics: { tag: 'INPUT', type: 'checkbox' },
   async assertBrowser({ control, expect, expectReducedMotion }) {
     await expectReducedMotion([
-      { target: control, pseudo: '::before', label: 'checkbox painted boundary' },
+      { target: control, pseudo: '::before', label: 'checkbox painted boundary', atomic: true },
       { target: control, pseudo: '::after', label: 'checkbox state indicator' },
     ]);
     expect(await control.evaluate((element) => element.indeterminate)).toBe(true);

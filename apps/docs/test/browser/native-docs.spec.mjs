@@ -114,10 +114,12 @@ test('Native Motion utility reuses public control timing and keeps reduced-motio
   const before = await page.evaluate(() => {
     const normal = document.getElementById('vf-motion-default-switch');
     const custom = document.getElementById('vf-motion-custom-switch');
-    return [getComputedStyle(normal).transitionDuration, getComputedStyle(custom).transitionDuration];
+    return [getComputedStyle(normal, '::before').transitionDuration, getComputedStyle(custom, '::before').transitionDuration];
   });
   expect(before[0]).toContain('0.12s');
   expect(before[1]).toContain('0.08s');
+  await expect(normal).toHaveCSS('transition-duration', '0s');
+  await expect(custom).toHaveCSS('transition-duration', '0s');
   await normal.check();
   await custom.check();
   await expect(normal).toBeChecked();
@@ -130,7 +132,7 @@ test('Native Motion utility reuses public control timing and keeps reduced-motio
   const reduced = await page.evaluate(() => {
     const normal = document.getElementById('vf-motion-default-switch');
     const custom = document.getElementById('vf-motion-custom-switch');
-    return [getComputedStyle(normal).transitionDuration, getComputedStyle(custom).transitionDuration];
+    return [getComputedStyle(normal, '::before').transitionDuration, getComputedStyle(custom, '::before').transitionDuration];
   });
   expect(reduced).toEqual(['0s', '0s']);
   await expect(utility.locator('[data-vf-motion="zoom"]')).toHaveCSS('animation-name', 'none');
@@ -1739,4 +1741,17 @@ test('Native Avatar guide demonstrates initials, native images and accessible id
 
   await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors).toEqual([]);
+});
+
+test('Native Button family distinguishes full guides from API-only destinations', async ({ page }) => {
+  await page.goto('/next/native-web/components/button/');
+  const family = page.getByRole('navigation', { name: 'Button family' });
+  await expect(family.getByRole('listitem')).toHaveCount(5);
+  await expect(family.locator('a[href*="api/components/toggle-group/"]')).toContainText('API only');
+  await expect(family.locator('a[href*="api/components/split-button/"]')).toContainText('API only');
+  await family.locator('a[href*="api/components/toggle-group/"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/api\/components\/toggle-group\/$/);
+  await expect(page.getByRole('navigation', { name: 'Button family' })).toBeVisible();
+  await expect(page.locator('[data-vf-docs-api-component="toggle-group"]')).toBeVisible();
 });
