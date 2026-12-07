@@ -182,6 +182,28 @@ function accessibilityEvidence(root, component) {
   return { sourcePath, value: readJson(root, sourcePath) };
 }
 
+// Follow actual private shared stylesheet imports in projected Web coordinates.
+// The token catalog and unrelated component styles are not measurement evidence.
+function measurementStyleSource(root, component, cssPath, fail) {
+  const projectedPath = path.posix.join(component.surfaces.web?.projectionPath ?? '', component.unitId + '.css');
+  const visited = new Set();
+  function collect(sourcePath, projected) {
+    if (visited.has(projected)) return '';
+    visited.add(projected);
+    if (!exists(root, sourcePath)) fail('missing part token source: ' + sourcePath);
+    const css = readFileSync(path.join(root, sourcePath), 'utf8');
+    const shared = [];
+    for (const [, specifier] of css.matchAll(/@import\s+(?:url\(\s*)?['"]([^'"]+)['"]/g)) {
+      if (!specifier.startsWith('.')) continue;
+      const target = path.posix.normalize(path.posix.join(path.posix.dirname(projected), specifier));
+      if (!target.startsWith('packages/web/src/styles/internal/') || !target.endsWith('.css')) continue;
+      shared.push(collect(target, target));
+    }
+    return [css, ...shared].join('\n');
+  }
+  return collect(cssPath, projectedPath);
+}
+
 // Optional, portable presentation annotations. These describe semantic parts and
 // token candidates, not a public slot API or the result of the browser cascade.
 function measurementMetadata(root, component) {
@@ -215,7 +237,7 @@ function measurementMetadata(root, component) {
       if(!Array.isArray(part.tokens)||part.tokens.some(token=>typeof token!=='string'||!/^--vf-[a-z0-9-]+$/.test(token))||new Set(part.tokens).size!==part.tokens.length) fail('invalid part tokens');
       const cssPath=path.join(component.facets.root,'web',component.unitId+'.css');
       if(!exists(root,cssPath)) fail('missing part token source');
-      const css=readFileSync(path.join(root,cssPath),'utf8');
+      const css=measurementStyleSource(root,component,cssPath,fail);
       if(part.tokens.some(token=>!new RegExp('var\\(\\s*'+token+'(?=\\s*[,\\)])').test(css))) fail('part token not referenced by component stylesheet');
     }
     parts.add(part.id);

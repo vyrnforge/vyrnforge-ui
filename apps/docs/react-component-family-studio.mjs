@@ -19,7 +19,8 @@ function PatternExample({ member, ready }) {
       h(NativeSelect, { id, value: selected, disabled: !ready, onChange: event => setSelected(event.currentTarget.value) },
         ...member.examples.map(entry => h('option', { key: entry.id, value: entry.id }, entry.title)))),
     h('iframe', { key: example.id, className: 'vf-docs-react-example-frame', title: 'Family pattern: ' + example.title,
-      src: example.href, sandbox: 'allow-scripts allow-forms', style: { minBlockSize: '19rem' } }),
+      src: example.href, sandbox: member.unit === 'pattern:button-group' ? 'allow-scripts' : 'allow-scripts allow-forms',
+      style: { minBlockSize: member.unit === 'pattern:button-group' ? '14rem' : '19rem' } }),
     h('details', { className: 'vf-docs-source-disclosure' },
       h('summary', null, 'View checked-in React source'),
       h(CodeBlock, { tabIndex: 0 }, example.source)));

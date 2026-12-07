@@ -397,6 +397,10 @@ it('compiles portable live measurement models separately from direct component r
     expect(unit.measurements).not.toHaveProperty('relationships');
     expect(unit.measurements.styles.length).toBeGreaterThan(0);
   }
+  for (const id of ['checkbox', 'radio']) {
+    const root = react.componentCatalog.find(entry => entry.id === id).measurements.parts.find(part => part.id === 'root');
+    expect(root.tokens).toEqual(expect.arrayContaining(['--vf-space-lg', '--vf-space-xs', '--vf-color-focus-ring']));
+  }
   const loading=react.patternCatalog.find(entry=>entry.id==='loading');
   expect(loading.measurements.unit).toBe('pattern:loading');
   expect(loading.measurements).toEqual(native.patternCatalog.find(entry=>entry.id==='loading').measurements);
