@@ -125,6 +125,40 @@ test('controlled selection rejection emits one request and preserves committed s
   await expect(page.locator('#controlled-three')).toBeFocused();
 });
 
+test('listbox surface establishes semantic typography for authored content', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Shared Web CSS presentation contract.');
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/components/listbox/web.html');
+  const surface = page.locator('#web-list');
+  const option = surface.locator('[data-vf-listbox-option]').first();
+  await page.locator('html').evaluate((node) => {
+    node.dataset.vfTheme = 'dark';
+    node.style.fontFamily = 'serif';
+    node.style.fontSize = '16px';
+  });
+  await expect(surface).toHaveCSS('color', 'rgb(250, 250, 250)');
+  await expect(surface).toHaveCSS('font-size', '15px');
+  await expect(surface).toHaveCSS('line-height', '22.5px');
+  await surface.evaluate((node) => {
+    node.style.setProperty('--vf-editor-value-font', '400 18px/1.5 monospace');
+    node.style.setProperty('--vf-color-text', 'rgb(235 230 225)');
+    const content = document.createElement('span');
+    content.dataset.typographyWitness = '';
+    content.textContent = ' / Authored label';
+    node.querySelector('[data-vf-listbox-option]').append(content);
+  });
+  await expect(surface).toHaveCSS('font-family', 'monospace');
+  await expect(surface).toHaveCSS('font-size', '18px');
+  await expect(surface).toHaveCSS('line-height', '27px');
+  await expect(surface).toHaveCSS('color', 'rgb(235, 230, 225)');
+  await expect(option).toHaveCSS('font-family', 'monospace');
+  await expect(option).toHaveCSS('color', 'rgb(235, 230, 225)');
+  await expect(surface).toBeVisible();
+  await expect(surface.locator('[data-typography-witness]')).toHaveCSS('font-size', '18px');
+  await surface.screenshot({ path: testInfo.outputPath('listbox-semantic-type-dark.png') });
+});
+
 for (const [theme, selectedPaint, pressedSelection, hoverPaint, pressedPaint] of [
   ['light', 'rgb(243, 247, 255)', 'rgb(219, 232, 255)', 'rgb(244, 244, 245)', 'rgb(228, 228, 231)'],
   ['dark', 'rgb(11, 31, 77)', 'rgb(18, 49, 111)', 'rgb(39, 39, 42)', 'rgb(63, 63, 70)'],

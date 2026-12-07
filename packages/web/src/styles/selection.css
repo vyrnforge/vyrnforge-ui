@@ -12,6 +12,8 @@
     border: 1px solid var(--vf-color-border);
     border-radius: var(--vf-control-radius);
     background: var(--vf-color-surface);
+    color: var(--vf-color-text);
+    font: var(--vf-editor-value-font, var(--vf-font-weight-regular) var(--vf-control-font-size)/var(--vf-line-height-normal) var(--vf-control-font-family));
   }
 
   /* A shared import must never override the native closed-popover state. */
