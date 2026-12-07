@@ -1,0 +1,97 @@
+name: QA Shared Selection and Disclosure Typography
+on:
+  push:
+    branches: [qa/selection-disclosure-typography]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        port: [web, react, angular, vue, elements]
+    env:
+      VF_COMPONENT_PORT: ${{ matrix.port }}
+      VF_COMPONENTS: listbox,select,combobox,multi-select,accordion
+      VF_BROWSER_SCOPES: '[{"port":"${{ matrix.port }}"}]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - run: |
+          set -euo pipefail
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects"
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm exec playwright test --grep 'surface establishes semantic typography|heading semantics are independent' --retries=0
+      - name: Emit focused original render
+        if: always()
+        run: |
+          set -euo pipefail
+          while IFS= read -r image; do
+            printf 'VF-IMAGE-BEGIN %s\n' "$image"
+            base64 -w 1000 "$image"
+            printf '\nVF-IMAGE-END %s\n' "$image"
+          done < <(find test-results -name '*semantic-type-dark.png' -o -name 'accordion-heading-roles-*.png' | grep chromium | sort)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: typography-${{ matrix.port }}
+          path: test-results/
+          retention-days: 14
+  negative:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - port: web
+            count: 4
+            grep: surface establishes semantic typography
+          - port: react
+            count: 1
+            grep: heading semantics are independent
+    env:
+      VF_COMPONENT_PORT: ${{ matrix.port }}
+      VF_COMPONENTS: listbox,select,combobox,multi-select,accordion
+      VF_BROWSER_SCOPES: '[{"port":"${{ matrix.port }}"}]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/validation-dependencies
+      - name: Restore only original CSS while retaining new witnesses
+        run: |
+          set -euo pipefail
+          for path in packages/web/src/styles/selection.css product/components/composite-widgets/disclosure-view-switching/accordion/web/accordion.css; do
+            git show 292a6875c7663800d2579f72ba2c67b8e5a60f5c:"$path" > "$path"
+          done
+      - run: |
+          set -euo pipefail
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects" --skip-nx-cache
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Require original semantic typography failures, not merely an unsuccessful command
+        env:
+          EXPECTED_FAILURES: ${{ matrix.count }}
+          CASE_GREP: ${{ matrix.grep }}
+        run: |
+          set -euo pipefail
+          set +e
+          pnpm exec playwright test --project=chromium --grep "$CASE_GREP" --retries=0 2>&1 | tee negative.log
+          result=${PIPESTATUS[0]}
+          set -e
+          test "$result" -eq 1
+          grep -E "^[[:space:]]+$EXPECTED_FAILURES failed" negative.log
+          grep -F 'Expected:' negative.log
+          grep -F 'Received:' negative.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: typography-negative-${{ matrix.port }}
+          path: |
+            negative.log
+            test-results/
+          retention-days: 14
