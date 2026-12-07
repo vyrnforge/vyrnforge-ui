@@ -196,7 +196,7 @@ async function closeAndImmediatelyActivate(page, contentId, triggerId) {
   );
 }
 
-test('React Popover retains same-task close and reopen intent before native toggle reconciliation', async ({ page }) => {
+test('React Popover retains same-task close and reopen intent before native toggle', async ({ page }) => {
   test.skip(port !== 'react', 'React Popover owner reconciliation.');
   await load(page);
   const trigger = page.locator('#t');
