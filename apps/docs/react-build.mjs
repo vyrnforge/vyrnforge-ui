@@ -291,6 +291,10 @@ const specializedGuideIds = new Set(['button','toggle-button','toggle-group','la
 const classifiedGuideIds = new Set([...specializedGuideIds,...fieldIds,...feedbackIds,...navigationIds]);
 const additionalIds = [...new Set([...Object.keys(additionalGuidePlaygrounds),
   ...reactModel.componentCatalog.filter(unit => !classifiedGuideIds.has(unit.id) && hasStudioRecipe('component:' + unit.id)).map(unit => unit.id)])];
+function publicStylesheetFor(id) {
+  return webModel.packageManifest.exports?.['./styles/' + id + '.css']
+    ? '@vyrnforge/web/styles/' + id + '.css' : null;
+}
 async function loadGuideOwner(id) {
   const unit = reactModel.componentCatalog.find(entry => entry.id === id);
   const owner = productGraph.components.find(entry => entry.unitId === id);
@@ -302,9 +306,7 @@ async function loadGuideOwner(id) {
   }
   // Measurements are an optional Studio capability. CSS is an actual public
   // projection, not a requirement inferred from the component identity.
-  const publicStylesheet = webModel.packageManifest.exports?.['./styles/' + id + '.css']
-    ? '@vyrnforge/web/styles/' + id + '.css' : null;
-  return { ...unit, publicStylesheet, publicTypes: await readFile(path.join(root,source,'index.ts'),'utf8') };
+  return { ...unit, publicStylesheet: publicStylesheetFor(id), publicTypes: await readFile(path.join(root,source,'index.ts'),'utf8') };
 }
 const additionalUnits = await Promise.all(additionalIds.map(loadGuideOwner));
 const fieldUnits = await Promise.all(fieldIds.map(loadGuideOwner));
@@ -337,7 +339,7 @@ if (!backdrop?.apiAvailable || !backdrop.showcaseAvailable || !backdrop.framewor
   throw new Error('React Backdrop requires a public native CSS adapter and executable example');
 }
 const backdropPublicSourcePath = path.join(root, path.dirname(path.dirname(backdrop.frameworkSourcePath)), 'index.ts');
-const backdropData = { ...backdrop, publicTypes: await readFile(backdropPublicSourcePath, 'utf8') };
+const backdropData = { ...backdrop, publicStylesheet: publicStylesheetFor(backdrop.id), publicTypes: await readFile(backdropPublicSourcePath, 'utf8') };
 const loading = reactModel.patternCatalog.find(entry => entry.id === 'loading');
 if (!loading?.apiAvailable || !loading.showcaseAvailable || !loading.frameworkContent ||
     !loading.publicEntrypoints.includes('@vyrnforge/react/loading') ||
@@ -345,7 +347,7 @@ if (!loading?.apiAvailable || !loading.showcaseAvailable || !loading.frameworkCo
   throw new Error('React Loading requires a public pattern adapter, shared Web CSS and executable example');
 }
 const loadingPublicSourcePath = path.join(root, path.dirname(path.dirname(loading.frameworkSourcePath)), 'index.ts');
-const loadingData = { ...loading, publicTypes: await readFile(loadingPublicSourcePath, 'utf8') };
+const loadingData = { ...loading, publicStylesheet: publicStylesheetFor(loading.id), publicTypes: await readFile(loadingPublicSourcePath, 'utf8') };
 
 const chip = reactModel.componentCatalog.find((entry) => entry.id === 'chip');
 const chipExamples = chip?.examples.slice().sort((a, b) => a.id.localeCompare(b.id)) ?? [];
@@ -599,6 +601,9 @@ function linksFor(route) {
       exampleBase: relative(dir, react + 'examples/list/', true),
     },
     additionalGuides: additionalUnits.map(unit=>({id:unit.id,title:unit.title,group:unit.group,guide:relative(dir,react+unit.showcaseRoute,true),api:relative(dir,react+unit.apiRoute,true)})),
+    apiOnlyGuides: apiOnlyUnits.map(unit => ({
+      id: unit.apiView, title: unit.title, api: relative(dir, react + unit.apiRoute, true),
+    })),
     ...Object.fromEntries(genericGuideUnits.map(unit => [unit.id, {
       guide: relative(dir, react + unit.showcaseRoute, true),
       api: unit.apiRoute ? relative(dir, react + unit.apiRoute, true) : null,
@@ -1060,9 +1065,26 @@ const pageViews = [
     description: 'Image and initials fallback in one native-backed React Avatar' },
   { route: avatar.apiRoute, view: 'avatar-api', title: 'React Avatar API',
     description: 'Source-backed React Avatar props and sizing' },];
+// Every real React public API is discoverable even before a showcase has a
+// rendered Studio. Existing focused API pages retain their routes and content.
+const renderedRoutes = new Set(pageViews.map((page) => page.route));
+const apiOnlyUnits = await Promise.all(reactModel.apiPages.filter(page => !renderedRoutes.has(page.route)).map(async unit => {
+  const owner = productGraph.units.find(entry => entry.id === unit.kind + ':' + unit.id);
+  const source = owner?.surfaces.react?.authoringPaths?.[0];
+  if (!source) throw new Error('Missing React API source owner: ' + unit.id);
+  const publicTypes = await readFile(path.join(root, source, 'index.ts'), 'utf8');
+  return { ...unit, publicTypes, publicStylesheet: publicStylesheetFor(unit.id),
+    apiView: 'api-only-' + unit.kind + '-' + unit.id + '-api', apiOnly: true };
+}));
+for (const unit of apiOnlyUnits) {
+  const guideUnit = unit.kind + ':' + unit.id;
+  genericGuideById.set(guideUnit, unit);
+  pageViews.push({ route: unit.apiRoute, view: unit.apiView, guideUnit,
+    title: 'React ' + unit.title + ' API', description: 'Source-backed public React API; interactive guide not yet rendered' });
+  renderedRoutes.add(unit.apiRoute);
+}
 // All Native destinations have a React-context response, even when a React guide
 // has not been implemented. Never disguise an unavailable view as another port.
-const renderedRoutes = new Set(pageViews.map((page) => page.route));
 const nativeRoutes = new Set([
   'components/', 'patterns/', 'api/components/', 'api/patterns/',
   ...nativeModel.foundationPages.map((page) => page.route),
@@ -1219,6 +1241,9 @@ await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
   channel, framework: 'react', status: 'button-layout-typography-icon-image-divider-avatar-badge-list-chip-loading-backdrop-status-alert-feedback-pilot',
   source: 'Product Graph public React surface',
   routes: pageViews.map(({ route, view }) => ({ route, view })),
+  apiOnlyGuides: apiOnlyUnits.map(unit => ({
+    id: unit.id, kind: unit.kind, apiRoute: unit.apiRoute, publicEntrypoints: unit.publicEntrypoints,
+  })),
   relationships: relationshipUnits.map(unit=>({id:unit.id,route:unit.showcaseRoute+'relationships.json'})),
   utilities: [
     { id: 'overlay', route: 'utilities/overlay/',

@@ -239,6 +239,7 @@ function navigation(view, links, topic) {
       { id: 'selection-slider-api', title: 'Slider API', href: links.selection.slider.api },
       { id: 'selection-rating-api', title: 'Rating API', href: links.selection.rating.api },
       ...(links.additionalGuides??[]).map(unit=>({id:unit.id+'-api',title:unit.title+' API',href:unit.api})),
+      ...(links.apiOnlyGuides??[]).map(unit=>({id:unit.id,title:unit.title+' (API only)',href:unit.api})),
       { id: 'layout-api', title: 'Layout API', href: links.layoutApi },
       { id: 'app-shell-api', title: 'AppShell API', href: links['app-shell'].api },
       { id: 'divider-api', title: 'Divider API', href: links.divider.api },
@@ -1048,13 +1049,14 @@ function feedbackUsage(unit, links) {
 function feedbackApi(unit, links) {
   return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': unit.id },
     h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, unit.title + ' API'), evidenceDisclosure(unit.standardReferences)),
+      h(Text, { as: 'h1', variant: 'heading-lg' }, unit.title + ' API'), evidenceDisclosure(unit.standardReferences),
+      unit.apiOnly ? h(Text, { as: 'p', className: 'vf-docs-lede' }, 'Public React API is available. An interactive guide has not yet been rendered for this component or pattern.') : null),
     h('section', null, h(Text, { as: 'h2', variant: 'heading-md' }, unit.publicStylesheet ? 'Public entrypoint and shared stylesheet' : 'Public entrypoint'),
       h('ul', null, ...unit.publicEntrypoints.map(name => h('li', { key: name }, h(Code, null, name))),
         unit.publicStylesheet ? h('li', null, h(Code, null, unit.publicStylesheet)) : null)),
     h('section', null, h(Text, { as: 'h2', variant: 'heading-md' }, 'React source and public types'),
       h(CodeBlock, { tabIndex: 0 }, unit.publicTypes)),
-    h(Link, { href: links[unit.id].guide }, 'View ' + unit.title + ' examples'));
+    unit.apiOnly ? null : h(Link, { href: links[unit.id].guide }, 'View ' + unit.title + ' examples'));
 }
 function chipUsage(chip, links) {
   if (!chip?.sharedContent || !chip?.frameworkContent || !chip.examples?.length) return null;
@@ -1720,6 +1722,7 @@ export function ReactReferencePage({ view, links, button, toggle, buttonGroup, t
   useEffect(() => { document.documentElement.dataset.vfReactHydrated = 'true'; }, []);
   const pages = [
     ...(links.additionalGuides??[]).flatMap(unit=>[{title:unit.title,href:unit.guide,keywords:unit.id+' playground'},{title:unit.title+' API',href:unit.api,keywords:unit.id+' public props'}]),
+    ...(links.apiOnlyGuides??[]).map(unit=>({title:unit.title+' API',href:unit.api,keywords:unit.title+' public props API only'})),
     { title: 'React overview', href: links.home, keywords: 'getting started setup' },
     { title: 'Design tokens', href: links.tokens,
       keywords: 'foundations tokens spacing typography colors semantic roles css variables radius motion shadows' },

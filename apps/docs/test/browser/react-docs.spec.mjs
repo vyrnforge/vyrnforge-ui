@@ -56,6 +56,18 @@ test('React pilot artifact is Product Graph-backed and SSR-rendered with public 
   // snapshot of the evolving React renderer's available component catalog.
   const routes = new Map(manifest.routes.map(({ route, view }) => [route, view]));
   expect(routes.size).toBe(manifest.routes.length);
+  const reactModel = compileFrameworkDocumentation('react');
+  for (const unit of reactModel.apiPages) {
+    expect(routes.has(unit.route), unit.route + ': actual React API must be discoverable').toBe(true);
+    expect(routes.get(unit.route), unit.route).not.toBe('unavailable');
+    const html = readFileSync('dist/docs/next/react/' + unit.route + 'index.html', 'utf8');
+    for (const entrypoint of unit.publicEntrypoints) expect(html, unit.route).toContain(entrypoint);
+  }
+  for (const unit of manifest.apiOnlyGuides) {
+    const html = readFileSync('dist/docs/next/react/' + unit.apiRoute + 'index.html', 'utf8');
+    expect(html).toContain('An interactive guide has not yet been rendered');
+    expect(html).not.toContain('data-vf-docs-component-playground');
+  }
   const nativeModel = compileNativeDocumentation();
   for (const page of [...nativeModel.foundationPages, ...nativeModel.showcasePages, ...nativeModel.apiPages]) {
     expect(routes.has(page.route), page.route + ': must have a React page or explicit unavailable state').toBe(true);
