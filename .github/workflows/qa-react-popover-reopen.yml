@@ -1,0 +1,29 @@
+name: QA React Popover Rapid Reopen
+on:
+  push:
+    branches: [qa/react-popover-rapid-reopen]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VF_COMPONENT_PORT: react
+      VF_COMPONENTS: popover
+      VF_BROWSER_SCOPES: '[{"port":"react","components":"popover","files":null}]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - run: |
+          set -euo pipefail
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects"
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm exec playwright test popover.spec.mjs --retries=0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: qa-react-popover-rapid-reopen
+          path: test-results
+          retention-days: 14
