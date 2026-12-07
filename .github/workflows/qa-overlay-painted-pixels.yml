@@ -1,0 +1,29 @@
+name: QA Overlay Actual Paint
+on:
+  push:
+    branches: [qa/overlay-elevation-painted-pixels]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VF_COMPONENT_PORT: web
+      VF_COMPONENTS: popover,preview-card,tooltip
+      VF_BROWSER_SCOPES: '[{"port":"web"}]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - run: |
+          set -euo pipefail
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects"
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm exec playwright test --retries=0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: overlay-actual-paint-cross-engine
+          path: test-results/
+          retention-days: 14
