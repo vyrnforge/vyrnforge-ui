@@ -494,6 +494,21 @@ function linksFor(route) {
     componentFamily: reactModel.componentFamilies.find(family => family.members.some(member => member.route === route))?.members
       .filter(member => renderedRoutes.has(member.route))
       .map(member => ({ ...member, href: relative(dir, react + member.route, true), current: member.route === route })) ?? [],
+    familyStudioMembers: route === button.showcaseRoute ? (reactModel.componentFamilies.find(family => family.canonical === 'component:button')?.members ?? [])
+      .filter(member => member.pageKind === 'showcase' && renderedRoutes.has(member.route))
+      .map(member => {
+        const owner = reactModel.publicCatalog.find(unit => unit.kind + ':' + unit.id === member.unit);
+        return {
+          ...member,
+          href: relative(dir, react + member.route, true),
+          measurements: owner.measurements ?? null,
+          componentRelations: owner.componentRelations ?? null,
+          examples: owner.kind === 'pattern' ? owner.examples.map(example => ({
+            id: example.id, title: example.title, source: example.source,
+            href: relative(dir, react + 'examples/' + example.id + '/', true),
+          })) : [],
+        };
+      }) : [],
     measurements: reactModel.publicCatalog.find(unit => unit.showcaseRoute === route)?.measurements ?? null,
     componentRelations: reactModel.publicCatalog.find(unit => unit.showcaseRoute === route)?.componentRelations ?? null,
     componentRelationLinks: Object.fromEntries(reactModel.publicCatalog.flatMap(unit => {

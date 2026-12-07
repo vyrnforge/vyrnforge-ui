@@ -3311,3 +3311,35 @@ test('Button family discovery uses real React guides and preserves distinct API 
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/components\/toggle-button\/$/);
 });
+
+test('Button family Studio switches actual component adapters and pattern examples', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/next/react/components/button/');
+  const studio = page.locator('[data-vf-docs-family-studio]');
+  const choice = studio.getByLabel('Button capability', { exact: true });
+  await expect(choice).toBeEnabled();
+  await expect(choice).toHaveValue('component:button');
+  await expect(choice.locator('option')).toHaveCount(5);
+  for (const id of ['toggle-button', 'toggle-group', 'split-button', 'button']) {
+    await choice.selectOption('component:' + id);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(1);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveAttribute('data-vf-docs-has-measurement', '');
+    await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
+  }
+  await choice.selectOption('component:split-button');
+  await choice.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('button-family-split-desktop.png') });
+  await choice.selectOption('pattern:button-group');
+  await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(0);
+  await expect(studio.getByLabel('Pattern example')).toBeEnabled();
+  await studio.getByLabel('Pattern example').selectOption('button-group/vertical');
+  await expect(studio.locator('[data-vf-docs-family-pattern-example]')).toHaveAttribute('data-vf-docs-family-pattern-example', 'button-group/vertical');
+  await expect(studio.locator('iframe')).toHaveAttribute('src', /examples\/button-group\/vertical\//);
+  await studio.getByText('View checked-in React source', { exact: true }).click();
+  await expect(studio.locator('pre')).toContainText('@vyrnforge/react/button');
+  await page.setViewportSize({ width: 320, height: 900 });
+  await choice.selectOption('component:toggle-button');
+  await choice.scrollIntoViewIfNeeded();
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/toggle-button');
+  await page.screenshot({ path: testInfo.outputPath('button-family-toggle-mobile.png') });
+});

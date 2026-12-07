@@ -18,6 +18,7 @@ import { IconExplorer } from './react-icon-explorer.mjs';
 import { OverlayUtility } from './react-overlay-utility.mjs';
 import { MotionUtility } from './react-motion-utility.mjs';
 import { ComponentPlayground } from './react-component-playground.mjs';
+import { ComponentFamilyStudio } from './react-component-family-studio.mjs';
 import { makePaginationPlayground } from './react-pagination-playground.mjs';
 import { makeAppShellPlayground } from './react-app-shell-playground.mjs';
 import { additionalGuidePlaygrounds, textPlayground, codePlayground, kbdPlayground, iconPlayground, imagePlayground, layoutPlayground, toggleGroupPlayground, buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, skeletonPlayground, progressPlayground, backdropPlayground, statusIndicatorPlayground, alertPlayground, dialogPlayground, alertDialogPlayground, drawerPlayground, toastPlayground, tooltipPlayground, inputPlayground, textareaPlayground, textFieldPlayground, numberFieldPlayground, nativeSelectPlayground, selectPlayground, autocompletePlayground, sideNavPlayground, tabsPlayground, menuPlayground, menubarPlayground, contextMenuPlayground } from './react-playground-adapters.mjs';
@@ -550,8 +551,16 @@ function buttonUsageGuide(button, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-component': 'button' },
       guideHeader(button.sharedContent, 'React · Components · Actions', button.standardReferences),
+      guidePart(playgroundSection, [h(ComponentFamilyStudio, {
+        members: links.familyStudioMembers, relatedLinks: links.componentRelationLinks,
+        adapters: {
+          'component:button': buttonPlayground,
+          'component:toggle-button': togglePlayground,
+          'component:toggle-group': toggleGroupPlayground,
+          'component:split-button': additionalGuidePlaygrounds['split-button'],
+        },
+      })]),
       familyNavigation(links),
-      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: buttonPlayground, title: 'Button', })]),
       guidePart(sections[0], [
         ...guideBlocks(button.frameworkContent, 'React setup'),
         h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
