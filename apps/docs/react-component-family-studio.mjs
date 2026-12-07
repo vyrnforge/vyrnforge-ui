@@ -15,7 +15,7 @@ function PatternExample({ member, ready }) {
   return h(Flow, { gap: 'md', 'data-vf-docs-family-pattern-example': example.id },
     h(Text, { as: 'p' }, 'Composition pattern. These are checked-in executable examples, not a separate component API or a synthetic measurement profile.'),
     h(Flow, { gap: 'xs' },
-      h(Text, { as: 'label', htmlFor: id, variant: 'label-md' }, 'Pattern example'),
+      h('label', { htmlFor: id, 'data-vf-text': '', 'data-vf-text-variant': 'label-md' }, 'Pattern example'),
       h(NativeSelect, { id, value: selected, disabled: !ready, onChange: event => setSelected(event.currentTarget.value) },
         ...member.examples.map(entry => h('option', { key: entry.id, value: entry.id }, entry.title)))),
     h('iframe', { key: example.id, className: 'vf-docs-react-example-frame', title: 'Family pattern: ' + example.title,
@@ -36,7 +36,7 @@ export function ComponentFamilyStudio({ members, adapters, relatedLinks }) {
   const adapter = adapters[active.unit];
   return h(Flow, { gap: 'md', 'data-vf-docs-family-studio': '' },
     h(Flow, { gap: 'xs' },
-      h(Text, { as: 'label', htmlFor: id, variant: 'label-md' }, 'Button capability'),
+      h('label', { htmlFor: id, 'data-vf-text': '', 'data-vf-text-variant': 'label-md' }, 'Button capability'),
       h(NativeSelect, { id, value: selected, disabled: !ready, onChange: event => setSelected(event.currentTarget.value) },
         ...available.map(member => h('option', { key: member.unit, value: member.unit }, member.title))),
       h(Text, { as: 'p', variant: 'body-sm' }, active.purpose),
