@@ -297,14 +297,14 @@ async function loadGuideOwner(id) {
   const source = owner?.surfaces.react?.authoringPaths?.[0];
   if (!unit?.apiAvailable || !unit.showcaseAvailable || !unit.frameworkContent || !unit.examples.length ||
       !source) throw new Error('Missing React generic guide owner: ' + id);
-  if (additionalIds.includes(id)) {
-    if (!unit.measurements || !webModel.packageManifest.exports?.['./styles/' + id + '.css']) {
-      throw new Error('Additional Studio requires measurement profile and public CSS: ' + id);
-    }
-  } else if (!unit.publicEntrypoints.includes('@vyrnforge/react/' + id)) {
+  if (!unit.publicEntrypoints.length) {
     throw new Error('Missing React public entrypoint: ' + id);
   }
-  return { ...unit, publicTypes: await readFile(path.join(root,source,'index.ts'),'utf8') };
+  // Measurements are an optional Studio capability. CSS is an actual public
+  // projection, not a requirement inferred from the component identity.
+  const publicStylesheet = webModel.packageManifest.exports?.['./styles/' + id + '.css']
+    ? '@vyrnforge/web/styles/' + id + '.css' : null;
+  return { ...unit, publicStylesheet, publicTypes: await readFile(path.join(root,source,'index.ts'),'utf8') };
 }
 const additionalUnits = await Promise.all(additionalIds.map(loadGuideOwner));
 const fieldUnits = await Promise.all(fieldIds.map(loadGuideOwner));
@@ -450,7 +450,7 @@ const shellStyles = documentationShellStyleSpecifiers.map((specifier) =>
 // Playground CSS belongs to React guide pages only. Bundle relative public CSS imports
 // so an iframe or Native Web inline theme clone never resolves them against a document URL.
 const playgroundViews = new Set([...additionalIds,'layout','typography','icon','image','toggle-group','guide', 'selection-checkbox', 'selection-radio', 'selection-switch', 'selection-slider', 'selection-rating', 'avatar', 'badge', 'chip', 'toggle', 'divider', 'list', 'loading', 'backdrop', ...fieldIds, ...feedbackIds, ...navigationIds]);
-const playgroundStyles = [...new Set([...additionalIds,'image','toggle-group','checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'tabs', 'menu', 'menubar', 'context-menu', 'pagination', 'popover', ...fieldIds, ...feedbackIds])];
+const playgroundStyles = [...new Set([...additionalUnits.filter(unit => unit.publicStylesheet).map(unit => unit.id),'image','toggle-group','checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'tabs', 'menu', 'menubar', 'context-menu', 'pagination', 'popover', ...fieldIds, ...feedbackIds])];
 const playgroundStyleAsset = '/assets/react-playground.css';
 // The Color studio alone needs these public controls; other docs pages do not
 // pay for unrelated component styles or invent docs-specific component skins.
@@ -813,9 +813,10 @@ for (const example of listExamples) {
 for (const example of [...additionalUnits.flatMap(unit=>unit.examples), ...badgeExamples, ...chipExamples, ...loading.examples, ...backdrop.examples, ...fieldUnits.flatMap(unit => unit.examples), ...feedbackUnits.flatMap(unit => unit.examples), ...feedbackPatterns.flatMap(unit => unit.examples), ...navigationUnits.flatMap(unit => unit.examples)]) {
   const [component, slug] = example.id.split('/');
   const asset = 'react-' + component + '-' + slug;
+  const additionalOwner = additionalUnits.find(unit => unit.id === component);
   await build({
-    ...(['input', 'textarea'].includes(component) || (additionalIds.includes(component)&&!example.source.includes('createRoot(')) ? { stdin: {
-      contents: (additionalIds.includes(component)?'import '+JSON.stringify('@vyrnforge/web/styles/'+component+'.css')+'; ':'')+"import { createRoot } from 'react-dom/client'; import { createElement } from 'react'; import " +(additionalIds.includes(component)&&/export\s+default\b/.test(example.source)?'Example':'{ Example }')+" from " +
+    ...(['input', 'textarea'].includes(component) || (additionalOwner&&!example.source.includes('createRoot(')) ? { stdin: {
+      contents: (additionalOwner?.publicStylesheet?'import '+JSON.stringify(additionalOwner.publicStylesheet)+'; ':'')+"import { createRoot } from 'react-dom/client'; import { createElement } from 'react'; import " +(additionalIds.includes(component)&&/export\s+default\b/.test(example.source)?'Example':'{ Example }')+" from " +
         JSON.stringify('./' + path.relative(root, path.join(root, example.sourcePath))) + "; createRoot(document.querySelector('#root')).render(createElement(Example));",
       resolveDir: root, sourcefile: 'field-example.tsx', loader: 'tsx',
     } } : { entryPoints: [path.join(root, example.sourcePath)] }),
@@ -823,7 +824,8 @@ for (const example of [...additionalUnits.flatMap(unit=>unit.examples), ...badge
     jsx: 'automatic', logLevel: 'silent',
     outfile: path.join(outRoot, 'assets', asset + '.js'),
   });
-  if (!(await stat(path.join(outRoot, 'assets', asset + '.css')).catch(() => null))?.isFile()) {
+  const hasExtractedCSS = Boolean((await stat(path.join(outRoot, 'assets', asset + '.css')).catch(() => null))?.isFile());
+  if (!hasExtractedCSS && (!additionalOwner || additionalOwner.publicStylesheet)) {
     throw new Error('React ' + example.id + ' must extract canonical browser CSS');
   }
   const route = 'examples/' + component + '/' + slug + '/';
@@ -833,8 +835,8 @@ for (const example of [...additionalUnits.flatMap(unit=>unit.examples), ...badge
   await writePage(route, '<!doctype html><html lang="en" data-vf-theme="light"><head>' +
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>React ' + escapeHtml(example.title) + ' · VyrnForge</title>' +
-    styles + '<link rel="stylesheet" href="' +
-    escapeHtml(relative(dir, 'assets/' + asset + '.css')) + '">' +
+    styles + (hasExtractedCSS ? '<link rel="stylesheet" href="' +
+    escapeHtml(relative(dir, 'assets/' + asset + '.css')) + '">' : '') +
     '<style>body{margin:0;padding:1rem;min-width:0;overflow-wrap:anywhere}' +
     '#root{min-width:0}' + (component === 'chip' && slug !== 'playground' ? 'body{box-sizing:border-box;min-height:100vh;display:grid;align-items:center}#root{width:100%}' : '') +
     (component === 'app-shell' && slug === 'adaptive-workspace' ? '@media(max-width:24rem){body{padding:0}}' : '') + '</style></head><body><div id="root"></div><script src="' +

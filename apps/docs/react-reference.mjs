@@ -1049,9 +1049,9 @@ function feedbackApi(unit, links) {
   return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': unit.id },
     h('header', { className: 'vf-docs-component-header' },
       h(Text, { as: 'h1', variant: 'heading-lg' }, unit.title + ' API'), evidenceDisclosure(unit.standardReferences)),
-    h('section', null, h(Text, { as: 'h2', variant: 'heading-md' }, 'Public entrypoint and shared stylesheet'),
+    h('section', null, h(Text, { as: 'h2', variant: 'heading-md' }, unit.publicStylesheet ? 'Public entrypoint and shared stylesheet' : 'Public entrypoint'),
       h('ul', null, ...unit.publicEntrypoints.map(name => h('li', { key: name }, h(Code, null, name))),
-        h('li', null, h(Code, null, '@vyrnforge/web/styles/' + unit.id + '.css')))),
+        unit.publicStylesheet ? h('li', null, h(Code, null, unit.publicStylesheet)) : null)),
     h('section', null, h(Text, { as: 'h2', variant: 'heading-md' }, 'React source and public types'),
       h(CodeBlock, { tabIndex: 0 }, unit.publicTypes)),
     h(Link, { href: links[unit.id].guide }, 'View ' + unit.title + ' examples'));

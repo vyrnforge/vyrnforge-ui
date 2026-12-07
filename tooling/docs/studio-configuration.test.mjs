@@ -9,6 +9,12 @@ describe('Shared Studio metadata', () => {
     expect(studioField('control-size').options[0].label).toBe('sm');
     expect(resolveStudioConfiguration(definition()).fields.map(field=>field.default)).toEqual(['md',false]);
   });
+  it('rejects unsupported nested metadata and empty presets', () => {
+    const source = definition();
+    expect(()=>resolveStudioConfiguration({...source,sections:[{...source.sections[0],unsupported:true},source.sections[1]]})).toThrow('Invalid Studio section');
+    expect(()=>resolveStudioConfiguration({...source,presets:[{...source.presets[0],unsupported:true}]})).toThrow('Invalid Studio preset');
+    expect(()=>resolveStudioConfiguration({...source,presets:[{label:'Empty',values:{}}]})).toThrow('Invalid Studio preset');
+  });
   it('rejects unknown profiles, duplicate fields, incomplete groups and invalid presets', () => {
     expect(()=>studioField('not-a-profile')).toThrow('Unknown Studio field profile');
     expect(()=>resolveStudioConfiguration({...definition(),fields:[{profile:'disabled'},{profile:'disabled'}]})).toThrow('Duplicate Studio field key');

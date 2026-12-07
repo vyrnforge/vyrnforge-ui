@@ -51,7 +51,7 @@ export function resolveStudioConfiguration(definition) {
   const grouped = new Set();
   const labels = new Set();
   for (const section of definition.sections) {
-    if (!object(section)||!nonempty(section.label)||!Array.isArray(section.keys)||!section.keys.length||labels.has(section.label)) throw new Error('Invalid Studio section');
+    if (!object(section)||Object.keys(section).some(key=>!['label','keys'].includes(key))||!nonempty(section.label)||!Array.isArray(section.keys)||!section.keys.length||labels.has(section.label)) throw new Error('Invalid Studio section');
     labels.add(section.label);
     for (const key of section.keys) {
       if (!byKey.has(key)||grouped.has(key)) throw new Error('Invalid Studio section field: ' + key);
@@ -61,7 +61,7 @@ export function resolveStudioConfiguration(definition) {
   if (grouped.size!==fields.length) throw new Error('Ungrouped Studio field');
   const presetLabels=new Set();
   for (const preset of definition.presets) {
-    if (!object(preset)||!nonempty(preset.label)||presetLabels.has(preset.label)||!object(preset.values)) throw new Error('Invalid Studio preset');
+    if (!object(preset)||Object.keys(preset).some(key=>!['label','values'].includes(key))||!nonempty(preset.label)||presetLabels.has(preset.label)||!object(preset.values)||!Object.keys(preset.values).length) throw new Error('Invalid Studio preset');
     presetLabels.add(preset.label);
     for (const [key,value] of Object.entries(preset.values)) {
       if (!byKey.has(key)||!validValue(byKey.get(key),value)) throw new Error('Invalid Studio preset value: ' + key);
