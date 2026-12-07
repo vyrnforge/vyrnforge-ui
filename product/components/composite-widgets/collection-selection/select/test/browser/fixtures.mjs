@@ -166,6 +166,28 @@ export async function createReactStory() {
           'Toggle disabled',
         ),
       ),
+      h(
+        'form',
+        { id: 'state-matrix', hidden: true },
+        ...['outlined', 'filled', 'underlined'].flatMap((variant) =>
+          ['valid', 'readonly', 'invalid', 'disabled-invalid'].map((state) =>
+            h(Select, {
+              key: variant + '-' + state,
+              id: 'state-' + variant + '-' + state,
+              name: variant + '-' + state,
+              label: variant + ' ' + state,
+              variant,
+              defaultValue: 'one',
+              options: [{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }],
+              readOnly: state === 'readonly' || state === 'disabled-invalid',
+              disabled: state === 'disabled-invalid',
+              'aria-invalid': state === 'valid' ? 'false' : state.endsWith('invalid') ? true : undefined,
+              error: state.endsWith('invalid') ? 'Review this choice' : undefined,
+              fullWidth: true,
+            }),
+          ),
+        ),
+      ),
     );
   }
   return h(App);
