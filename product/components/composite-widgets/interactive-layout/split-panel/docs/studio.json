@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "number",
+        "key": "size",
+        "label": "Primary pane (%)",
+        "default": 50,
+        "min": 10,
+        "max": 90,
+        "step": 1
+      }
+    ],
+    "sections": [
+      {
+        "label": "Layout",
+        "keys": [
+          "size"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Compact primary",
+        "values": {
+          "size": 25
+        }
+      },
+      {
+        "label": "Wide primary",
+        "values": {
+          "size": 75
+        }
+      }
+    ]
+  }
+}

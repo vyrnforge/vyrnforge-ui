@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "number",
+        "key": "start",
+        "label": "Lower value",
+        "default": 20,
+        "min": 0,
+        "max": 100,
+        "step": 1
+      },
+      {
+        "kind": "number",
+        "key": "end",
+        "label": "Upper value",
+        "default": 80,
+        "min": 0,
+        "max": 100,
+        "step": 1
+      },
+      {
+        "kind": "choice",
+        "key": "step",
+        "label": "Step",
+        "default": "5",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "5",
+            "label": "5"
+          },
+          {
+            "value": "10",
+            "label": "10"
+          }
+        ]
+      },
+      {
+        "profile": "disabled"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Range",
+        "keys": [
+          "start",
+          "end",
+          "step"
+        ]
+      },
+      {
+        "label": "State",
+        "keys": [
+          "disabled"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Narrow range",
+        "values": {
+          "start": 40,
+          "end": 60
+        }
+      },
+      {
+        "label": "Disabled",
+        "values": {
+          "disabled": true
+        }
+      }
+    ]
+  }
+}

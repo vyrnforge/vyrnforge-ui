@@ -7,6 +7,9 @@ const profiles = {
   disabled: boolean('disabled','Disabled'),
   required: boolean('required','Required'),
   invalid: boolean('invalid','Invalid'),
+  'file-multiple': boolean('multiple','Multiple files'),
+  'file-accept': choice('accept','File hint','any',['any','.txt','image/*']),
+  'anchored-placement': choice('placement','Placement','bottom-start',['bottom-start','bottom-end','top-start','top-end','left','right']),
 };
 export function studioField(profile) {
   if (!Object.hasOwn(profiles,profile)) throw new Error('Unknown Studio field profile: ' + profile);

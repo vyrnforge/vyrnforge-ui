@@ -11,6 +11,7 @@ import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground
 
 import * as adapters from '../../react-playground-adapters.mjs';
 import { collectStudioRecipes, hasStudioRecipe, resolveStudioAdapter } from '../../react-studio-recipes.mjs';
+import { compileFrameworkDocumentation } from '../../../../tooling/docs/framework-documentation.mjs';
 import { paginationDefaults, pageWindow, validPageDraft, resultPageCount } from '../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx';
 
 it('Discovers every executable recipe by its declared product identity', () => {
@@ -31,6 +32,24 @@ it('Discovers every executable recipe by its declared product identity', () => {
   expect(()=>collectStudioRecipes({firstPlayground:sample,secondPlayground:sample})).toThrow('Duplicate Studio recipe');
   expect(()=>collectStudioRecipes({missingIdentityPlayground:{Preview(){},source(){}}})).toThrow('Invalid Studio recipe identity');
   expect(()=>collectStudioRecipes({brokenPlayground:{recipeUnit:'component:broken'}})).toThrow('Invalid executable Studio recipe');
+});
+
+it('All additional recipes consume the same portable configuration as the compiler', () => {
+  const model = compileFrameworkDocumentation('react');
+  for (const [id, adapter] of Object.entries(adapters.additionalGuidePlaygrounds)) {
+    const page = model.studioPages.find(entry => entry.current.unit === 'component:' + id);
+    expect(page?.current.configuration, id).toBeTruthy();
+    const configuration = page.current.configuration;
+    expect(configuration, id).toEqual({ fields: adapter.fields, sections: adapter.sections, presets: adapter.presets });
+    const resolved = resolveStudioAdapter(page.current);
+    expect(resolved.Preview).toBe(adapter.Preview);
+    expect(resolved.source).toBe(adapter.source);
+    expect(defaultsFor(resolved.fields)).toEqual(defaultsFor(adapter.fields));
+    for (const preset of configuration.presets) {
+      const config = normalizeConfiguration(resolved.fields, { ...defaultsFor(resolved.fields), ...preset.values });
+      expect(resolved.source(config)).toContain('@vyrnforge/react');
+    }
+  }
 });
 
 it('Pagination Studio uses the example defaults and bounds very large page windows', async () => {

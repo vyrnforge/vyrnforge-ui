@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "orientation",
+        "label": "Orientation",
+        "default": "horizontal",
+        "options": [
+          {
+            "value": "horizontal",
+            "label": "horizontal"
+          },
+          {
+            "value": "vertical",
+            "label": "vertical"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "disabled",
+        "label": "Disable Italic",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "separator",
+        "label": "Separator",
+        "default": true
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": [
+          "orientation",
+          "separator"
+        ]
+      },
+      {
+        "label": "State",
+        "keys": [
+          "disabled"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Vertical toolbar",
+        "values": {
+          "orientation": "vertical"
+        }
+      },
+      {
+        "label": "Disabled command",
+        "values": {
+          "disabled": true
+        }
+      }
+    ]
+  }
+}

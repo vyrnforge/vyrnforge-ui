@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "boolean",
+        "key": "visible",
+        "label": "Visible",
+        "default": false
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "kind": "boolean",
+        "key": "readOnly",
+        "label": "Read only",
+        "default": false
+      },
+      {
+        "kind": "choice",
+        "key": "autocomplete",
+        "label": "Autocomplete",
+        "default": "current-password",
+        "options": [
+          {
+            "value": "current-password",
+            "label": "current-password"
+          },
+          {
+            "value": "new-password",
+            "label": "new-password"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "label": "Input",
+        "keys": [
+          "visible",
+          "disabled",
+          "readOnly",
+          "autocomplete"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Visible example",
+        "values": {
+          "visible": true
+        }
+      },
+      {
+        "label": "Disabled",
+        "values": {
+          "disabled": true
+        }
+      }
+    ]
+  }
+}

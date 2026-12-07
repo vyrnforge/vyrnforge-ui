@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "tags",
+        "label": "Tags (comma separated)",
+        "default": "Design, Engineering, Research"
+      },
+      {
+        "kind": "boolean",
+        "key": "removable",
+        "label": "Allow removal",
+        "default": true
+      }
+    ],
+    "sections": [
+      {
+        "label": "Content",
+        "keys": [
+          "tags",
+          "removable"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Read-only tags",
+        "values": {
+          "removable": false
+        }
+      },
+      {
+        "label": "One tag",
+        "values": {
+          "tags": "Design"
+        }
+      }
+    ]
+  }
+}

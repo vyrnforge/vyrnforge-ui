@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "query",
+        "label": "Search query",
+        "default": "forge"
+      },
+      {
+        "kind": "text",
+        "key": "placeholder",
+        "label": "Placeholder",
+        "default": "Search projects"
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "kind": "boolean",
+        "key": "clear",
+        "label": "Clear action",
+        "default": true
+      }
+    ],
+    "sections": [
+      {
+        "label": "Search",
+        "keys": [
+          "query",
+          "placeholder",
+          "disabled",
+          "clear"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Empty query",
+        "values": {
+          "query": ""
+        }
+      },
+      {
+        "label": "Disabled",
+        "values": {
+          "disabled": true
+        }
+      }
+    ]
+  }
+}

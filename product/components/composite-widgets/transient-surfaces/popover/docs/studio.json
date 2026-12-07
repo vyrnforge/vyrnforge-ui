@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Trigger label",
+        "default": "Open details"
+      },
+      {
+        "kind": "text",
+        "key": "message",
+        "label": "Popup content",
+        "default": "Additional information."
+      },
+      {
+        "profile": "anchored-placement"
+      },
+      {
+        "kind": "boolean",
+        "key": "open",
+        "label": "Open",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Popover",
+        "keys": [
+          "label",
+          "message",
+          "placement",
+          "open"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Open above",
+        "values": {
+          "open": true,
+          "placement": "top-start"
+        }
+      }
+    ]
+  }
+}

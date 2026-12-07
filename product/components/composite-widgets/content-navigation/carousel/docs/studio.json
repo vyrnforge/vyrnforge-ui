@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "count",
+        "label": "Slide count",
+        "default": "3",
+        "options": [
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ]
+      },
+      {
+        "kind": "number",
+        "key": "index",
+        "label": "Active index",
+        "default": 0,
+        "min": 0,
+        "max": 2,
+        "step": 1
+      }
+    ],
+    "sections": [
+      {
+        "label": "Slides",
+        "keys": [
+          "count",
+          "index"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Last slide",
+        "values": {
+          "index": 2
+        }
+      },
+      {
+        "label": "Two slides",
+        "values": {
+          "count": "2",
+          "index": 0
+        }
+      }
+    ]
+  }
+}

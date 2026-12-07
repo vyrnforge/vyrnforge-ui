@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Link label",
+        "default": "Profile"
+      },
+      {
+        "kind": "text",
+        "key": "message",
+        "label": "Preview content",
+        "default": "Profile preview"
+      },
+      {
+        "profile": "anchored-placement"
+      },
+      {
+        "kind": "choice",
+        "key": "delay",
+        "label": "Open delay (ms)",
+        "default": "200",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "200",
+            "label": "200"
+          },
+          {
+            "value": "500",
+            "label": "500"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "open",
+        "label": "Open",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Preview",
+        "keys": [
+          "label",
+          "message",
+          "placement",
+          "delay",
+          "open"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Immediate preview",
+        "values": {
+          "delay": "0"
+        }
+      },
+      {
+        "label": "Open above",
+        "values": {
+          "open": true,
+          "placement": "top-start"
+        }
+      }
+    ]
+  }
+}

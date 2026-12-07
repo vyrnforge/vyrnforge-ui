@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Link text",
+        "default": "Read details"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Content",
+        "keys": [
+          "label"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Descriptive text",
+        "values": {
+          "label": "View project details"
+        }
+      }
+    ]
+  }
+}
