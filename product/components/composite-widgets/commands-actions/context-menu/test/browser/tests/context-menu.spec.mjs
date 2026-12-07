@@ -129,3 +129,23 @@ test('context trigger has visible neutral focus and preserves forced colors', as
   await expect(target).toHaveCSS('outline-style', 'solid');
   await expect(target).toHaveCSS('outline-width', '2px');
 });
+
+test('ContextMenu enabled press uses shared command feedback', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Shared authored Web presentation contract.');
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await load(page);
+  await page.locator('html').evaluate((node) => {
+      node.dataset.vfTheme = 'dark';
+    });
+  const menu = page.locator('#menu');
+  await menu.evaluate((node) => node.showPopover({ source: document.querySelector('#target') }));
+  const enabled = page.locator('#web-open');
+  await enabled.hover();
+  await expect(enabled).toHaveCSS('background-color', 'rgb(39, 39, 42)');
+  await page.mouse.down();
+  await expect.poll(() => enabled.evaluate((node) => node.matches(':active'))).toBe(true);
+  await expect(enabled).toHaveCSS('background-color', 'rgb(63, 63, 70)');
+  await menu.screenshot({ path: testInfo.outputPath('context-menu-pressed-dark.png') });
+  await page.mouse.up();
+});

@@ -324,3 +324,25 @@ test('Select controlled rejection and reset preserve submitted owner values', as
   await expect(page.locator('#controlled-one')).toHaveAttribute('aria-selected', 'true');
   await expect.poll(data).toEqual(['one']);
 });
+
+test('Select native popup preserves selected paint until pointer release', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Shared authored Web presentation contract.');
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/components/select/web.html');
+  await page.locator('html').evaluate((node) => {
+      node.dataset.vfTheme = 'dark';
+    });
+  await page.locator('[data-vf-select-trigger]').first().click();
+  const selected = page.locator('#web-one');
+  await selected.hover();
+  await expect(selected).toHaveCSS('background-color', 'rgb(11, 31, 77)');
+  await page.mouse.down();
+  await expect.poll(() => selected.evaluate((node) => node.matches(':active'))).toBe(true);
+  await expect(selected).toHaveCSS('background-color', 'rgb(18, 49, 111)');
+  await expect(selected).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('listbox', { name: 'Choose an option' }).screenshot({
+    path: testInfo.outputPath('select-selected-pressed-dark.png'),
+  });
+  await page.mouse.up();
+});
