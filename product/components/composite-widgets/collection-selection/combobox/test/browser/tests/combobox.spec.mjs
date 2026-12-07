@@ -360,7 +360,7 @@ test('combobox surface establishes semantic typography for authored content', as
     node.style.setProperty('--vf-color-text', 'rgb(235 230 225)');
     const content = document.createElement('span');
     content.dataset.typographyWitness = '';
-    content.textContent = 'Authored label';
+    content.textContent = ' / Authored label';
     node.querySelector('[data-vf-combobox-option]').append(content);
   });
   await expect(surface).toHaveCSS('font-family', 'monospace');

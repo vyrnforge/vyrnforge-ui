@@ -153,6 +153,11 @@ test('Accordion heading semantics are independent of control typography', async 
     await expect(trigger).toHaveCSS('font-weight', '600');
     await expect(trigger).toHaveCSS('line-height', '22.5px');
   }
+  const panel = root.locator('[data-vf-accordion-panel]').first();
+  await expect(panel).toHaveCSS('font-family', /system-ui/);
+  await expect(panel).toHaveCSS('font-size', '16px');
+  await expect(panel).toHaveCSS('font-weight', '400');
+  await expect(panel).toHaveCSS('line-height', '24px');
   await root.screenshot({ path: testInfo.outputPath('accordion-heading-roles-light.png') });
 
   await page.locator('html').evaluate((node) => {
@@ -164,6 +169,8 @@ test('Accordion heading semantics are independent of control typography', async 
     node.style.setProperty('--vf-control-font-family', 'monospace');
     node.style.setProperty('--vf-control-font-size', '1.0625rem');
     node.style.setProperty('--vf-control-font-weight', '500');
+    node.style.setProperty('--vf-font-family-sans', 'Arial, sans-serif');
+    node.style.setProperty('--vf-font-size-md', '1.125rem');
   });
   await outer.evaluate((node) => {
     node.textContent = 'A longer localized disclosure heading that must wrap without clipping';
@@ -175,6 +182,10 @@ test('Accordion heading semantics are independent of control typography', async 
     await expect(trigger).toHaveCSS('line-height', '51px');
     expect(await trigger.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
   }
+  await expect(panel).toHaveCSS('font-family', /Arial/);
+  await expect(panel).toHaveCSS('font-size', '36px');
+  await expect(panel).toHaveCSS('line-height', '54px');
+  expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
   await root.screenshot({ path: testInfo.outputPath('accordion-heading-roles-dark-320-200.png') });
   await expectNoAxeViolations(page, { include: ['#root'] });
 });

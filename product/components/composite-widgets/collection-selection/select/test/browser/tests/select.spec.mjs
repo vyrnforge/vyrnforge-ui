@@ -345,7 +345,7 @@ test('select surface establishes semantic typography for authored content', asyn
     node.style.setProperty('--vf-color-text', 'rgb(235 230 225)');
     const content = document.createElement('span');
     content.dataset.typographyWitness = '';
-    content.textContent = 'Authored label';
+    content.textContent = ' / Authored label';
     node.querySelector('[data-vf-select-option]').append(content);
   });
   await expect(surface).toHaveCSS('font-family', 'monospace');

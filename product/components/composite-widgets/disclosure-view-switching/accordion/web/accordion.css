@@ -42,6 +42,10 @@
   :where([data-vf-accordion-panel]) {
     background: var(--vf-color-surface);
     color: var(--vf-color-text);
+    font-family: var(--vf-font-family-sans);
+    font-size: var(--vf-font-size-md);
+    font-weight: var(--vf-font-weight-regular);
+    line-height: var(--vf-line-height-normal);
     padding: calc(var(--vf-space-sm) + var(--vf-space-xs));
     overflow-wrap: anywhere;
   }
