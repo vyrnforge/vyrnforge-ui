@@ -3473,3 +3473,36 @@ test('Collection selection family preserves real native, popup, editable and in-
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await expect(page.getByRole('navigation', { name: 'Documentation', exact: true }).locator('a[aria-current="page"]')).toHaveAttribute('href', './');
 });
+
+test('Choice controls family retains real native controls and executable group patterns', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/next/react/components/checkbox/');
+  const studio = page.locator('[data-vf-docs-family-studio]');
+  const choice = studio.getByLabel('Choice controls capability', { exact: true });
+  await expect(choice).toBeEnabled();
+  await expect(choice.locator('option')).toHaveCount(6);
+  for (const id of ['checkbox', 'radio', 'switch', 'segmented-control']) {
+    await choice.selectOption('component:' + id);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveAttribute('data-vf-docs-has-measurement', '');
+    await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
+    await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('choice-' + id + '-desktop.png') });
+  }
+  for (const id of ['checkbox-group', 'radio-group']) {
+    await choice.selectOption('pattern:' + id);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(0);
+    await expect(studio.getByLabel('Pattern example', { exact: true })).toBeEnabled();
+    await expect(studio.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts allow-forms');
+    await expect(studio.frameLocator('iframe').locator('input[type="radio"], input[type="checkbox"]').first()).toBeVisible();
+    await studio.locator('iframe').screenshot({ path: testInfo.outputPath(id + '-desktop.png') });
+  }
+  await page.setViewportSize({ width: 320, height: 900 });
+  await choice.selectOption('component:switch');
+  await choice.scrollIntoViewIfNeeded();
+  const bounds = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+  expect(bounds.scroll).toBeLessThanOrEqual(bounds.client + 1);
+  await page.screenshot({ path: testInfo.outputPath('choice-family-mobile.png') });
+  await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('choice-switch-mobile.png') });
+  await page.goto('/next/react/components/radio/');
+  await expect(page.locator('[data-vf-docs-family-studio]')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Choice controls family', exact: true })).toBeVisible();
+});

@@ -241,6 +241,37 @@
           "purpose": "Keep selectable options visible in the layout, with single or multiple selection and keyboard navigation."
         }
       ]
+    },
+    {
+      "id": "choice-controls",
+      "label": "Choice controls family",
+      "canonical": "component:checkbox",
+      "members": [
+        {
+          "unit": "component:checkbox",
+          "purpose": "Choose an independent option; mixed state indicates partial selection, not a third submitted value."
+        },
+        {
+          "unit": "component:radio",
+          "purpose": "Choose one mutually exclusive value using native same-name radio behavior."
+        },
+        {
+          "unit": "component:switch",
+          "purpose": "Turn an independent setting on or off; retain native checkbox-backed switch semantics."
+        },
+        {
+          "unit": "component:segmented-control",
+          "purpose": "Choose one compact, visibly grouped alternative using native radios, not pressed command buttons."
+        },
+        {
+          "unit": "pattern:checkbox-group",
+          "purpose": "Compose independent choices with a named fieldset and application-owned group validation or select-all policy."
+        },
+        {
+          "unit": "pattern:radio-group",
+          "purpose": "Compose named mutually exclusive choices with native form participation and keyboard navigation."
+        }
+      ]
     }
   ]
 }

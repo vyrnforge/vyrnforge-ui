@@ -703,7 +703,11 @@ function selectionGuide(unit, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-selection': unit.id },
       guideHeader(unit.sharedContent, unit.guideOnly ? 'React · Patterns · Forms' : 'React · Components · Forms', unit.standardReferences),
-      ...(adapter ? [guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter, title: unit.title, })])] : []),
+      ...(adapter ? [guidePart(playgroundSection, [links.familyStudioMembers?.length > 1 ? h(ComponentFamilyStudio, {
+        members: links.familyStudioMembers, familyLabel: links.componentFamilyLabel,
+        adapters: componentFamilyAdapters, relatedLinks: links.componentRelationLinks,
+      }) : h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter, title: unit.title, })])] : []),
+      familyNavigation(links),
       ...(unit.frameworkContent ? [guidePart(sections[0], guideBlocks(unit.frameworkContent, 'React setup'))] : []),
       ...topics.map(section => guidePart(section, [
         ...renderBlocks(section.blocks),
@@ -1021,6 +1025,7 @@ const componentFamilyAdapters = Object.fromEntries(Object.entries({
   backdrop: backdropPlayground, tooltip: tooltipPlayground,
   input: inputPlayground, textarea: textareaPlayground, 'text-field': textFieldPlayground, 'number-field': numberFieldPlayground,
   'native-select': nativeSelectPlayground, select: selectPlayground, combobox: autocompletePlayground,
+  checkbox: checkboxPlayground, radio: radioPlayground, switch: switchPlayground,
 }).map(([id, adapter]) => ['component:' + id, adapter]));
 
 // Feedback guides share the same preview/source renderer and native-first content.

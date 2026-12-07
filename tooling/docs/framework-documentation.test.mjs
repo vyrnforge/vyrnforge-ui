@@ -503,3 +503,29 @@ describe('Collection selection family', () => {
     }
   });
 });
+
+describe('Choice controls family', () => {
+  it('preserves native independent and exclusive choice semantics and guide-only groups', () => {
+    const ids = ['checkbox', 'radio', 'switch', 'segmented-control'];
+    const patterns = ['checkbox-group', 'radio-group'];
+    for (const framework of ['native-web', 'react']) {
+      const model = documentationModel(framework);
+      const family = model.componentFamilies.find(entry => entry.id === 'choice-controls');
+      expect(family.canonical).toBe('component:checkbox');
+      expect(family.members.map(member => member.unit)).toEqual([...ids.map(id => 'component:' + id), ...patterns.map(id => 'pattern:' + id)]);
+      for (const member of family.members) {
+        const [kind, id] = member.unit.split(':');
+        const owner = (kind === 'pattern' ? model.patternCatalog : model.componentCatalog).find(entry => entry.id === id);
+        if (kind === 'pattern') {
+          expect(owner.apiAvailable).toBe(false);
+        } else {
+          expect(member.route).toBe(owner.showcaseAvailable ? owner.showcaseRoute : owner.apiRoute);
+          expect(member.pageKind).toBe(owner.showcaseAvailable ? 'showcase' : 'api');
+          expect(model.componentApiPages.some(page => page.id === id)).toBe(true);
+        }
+      }
+      expect(model.componentDiscoveryCatalog.filter(owner => ids.includes(owner.id)).map(owner => owner.id)).toEqual(['checkbox']);
+      expect(model.patternDiscoveryCatalog.filter(owner => patterns.includes(owner.id))).toEqual([]);
+    }
+  });
+});
