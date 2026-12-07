@@ -3436,3 +3436,40 @@ test('Input family reuses native and specialized field Studios without changing 
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await expect(page.getByRole('navigation', { name: 'Documentation', exact: true }).locator('a[aria-current="page"]')).toHaveText('Password Field');
 });
+
+test('Collection selection family preserves real native, popup, editable and in-place Studios', async ({ page }, testInfo) => {
+  const ids = ['native-select', 'select', 'combobox', 'multi-select', 'listbox'];
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/next/react/components/native-select/');
+  const studio = page.locator('[data-vf-docs-family-studio]');
+  const choice = studio.getByLabel('Collection selection capability', { exact: true });
+  await expect(choice).toBeEnabled();
+  await expect(choice).toHaveValue('component:native-select');
+  await expect(choice.locator('option')).toHaveCount(ids.length);
+  for (const id of ids) {
+    await choice.selectOption('component:' + id);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(1);
+    await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveAttribute('data-vf-docs-has-measurement', '');
+    await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
+    if (id !== 'native-select') await expect(studio.locator('a[href="../' + id + '/"]')).toBeVisible();
+  }
+  await choice.selectOption('component:combobox');
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('Autocomplete');
+  await choice.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('collection-family-autocomplete-desktop.png') });
+  await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('collection-family-autocomplete-specimen.png') });
+  await page.setViewportSize({ width: 320, height: 900 });
+  await choice.selectOption('component:listbox');
+  await choice.scrollIntoViewIfNeeded();
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/listbox');
+  const bounds = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+  expect(bounds.scroll).toBeLessThanOrEqual(bounds.client + 1);
+  await page.screenshot({ path: testInfo.outputPath('collection-family-listbox-mobile.png') });
+  await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('collection-family-listbox-specimen.png') });
+  await page.goto('/next/react/components/combobox/');
+  await expect(page.locator('[data-vf-docs-family-studio]')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Collection selection family', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Selection and customization' })).toBeVisible();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await expect(page.getByRole('navigation', { name: 'Documentation', exact: true }).locator('a[aria-current="page"]')).toHaveAttribute('href', './');
+});

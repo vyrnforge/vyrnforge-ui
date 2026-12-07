@@ -475,8 +475,31 @@ describe('Input and field family', () => {
       }
       expect(model.componentDiscoveryCatalog.filter(owner => ids.includes(owner.id)).map(owner => owner.id)).toEqual(['input']);
       for (const id of ['combobox', 'select', 'native-select', 'file-input', 'color-picker']) {
-        expect(model.componentDiscoveryCatalog.some(owner => owner.id === id)).toBe(true);
+        expect(family.members.some(member => member.unit === 'component:' + id)).toBe(false);
+        expect(model.componentCatalog.some(owner => owner.id === id)).toBe(true);
       }
+    }
+  });
+});
+
+describe('Collection selection family', () => {
+  it('prefers the native picker and preserves distinct committed selection and editable query contracts', () => {
+    const ids = ['native-select', 'select', 'combobox', 'multi-select', 'listbox'];
+    for (const framework of ['native-web', 'react']) {
+      const model = documentationModel(framework);
+      const family = model.componentFamilies.find(entry => entry.id === 'collection-selection');
+      expect(family.canonical).toBe('component:native-select');
+      expect(family.members.map(member => member.unit)).toEqual(ids.map(id => 'component:' + id));
+      expect(family.members.find(member => member.unit === 'component:combobox').purpose).toContain('Autocomplete');
+      expect(model.componentCatalog.some(owner => owner.id === 'autocomplete')).toBe(false);
+      for (const member of family.members) {
+        const owner = model.componentCatalog.find(entry => 'component:' + entry.id === member.unit);
+        expect(member.route).toBe(owner.showcaseAvailable ? owner.showcaseRoute : owner.apiRoute);
+        expect(member.pageKind).toBe(owner.showcaseAvailable ? 'showcase' : 'api');
+        expect(model.componentApiPages.some(page => page.id === owner.id)).toBe(true);
+        if (framework === 'react') expect(member.pageKind).toBe('showcase');
+      }
+      expect(model.componentDiscoveryCatalog.filter(owner => ids.includes(owner.id)).map(owner => owner.id)).toEqual(['native-select']);
     }
   });
 });

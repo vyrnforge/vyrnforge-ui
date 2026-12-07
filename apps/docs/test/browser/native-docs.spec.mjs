@@ -1802,3 +1802,17 @@ test('Native Input family preserves native controls, field examples and API-only
     expect((await link.evaluate(element => new URL(element.href).pathname)).endsWith('/next/native-web/' + member.route)).toBe(true);
   }
 });
+
+test('Native collection selection family distinguishes native picker from API-only custom widgets', async ({ page }) => {
+  const model = compileNativeDocumentation();
+  const family = model.componentFamilies.find(entry => entry.id === 'collection-selection');
+  const canonical = family.members.find(member => member.unit === family.canonical);
+  await page.goto('/next/native-web/' + canonical.route);
+  const nav = page.getByRole('navigation', { name: family.label, exact: true });
+  await expect(nav.getByRole('listitem')).toHaveCount(5);
+  for (const member of family.members.filter(member => member.unit !== family.canonical)) {
+    const link = nav.getByRole('link', { name: 'Explore ' + member.title + (member.pageKind === 'api' ? ' (API only)' : ''), exact: true });
+    await expect(link).toBeVisible();
+    expect((await link.evaluate(element => new URL(element.href).pathname)).endsWith('/next/native-web/' + member.route)).toBe(true);
+  }
+});

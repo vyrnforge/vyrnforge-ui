@@ -214,6 +214,33 @@
           "purpose": "Enter a one-time code as one native input with grouped visual presentation."
         }
       ]
+    },
+    {
+      "id": "collection-selection",
+      "label": "Collection selection family",
+      "canonical": "component:native-select",
+      "members": [
+        {
+          "unit": "component:native-select",
+          "purpose": "Prefer the browser-owned native picker and form semantics when native presentation is sufficient."
+        },
+        {
+          "unit": "component:select",
+          "purpose": "Choose one committed value from a non-editable floating list; use rich noninteractive option content when needed."
+        },
+        {
+          "unit": "component:combobox",
+          "purpose": "Filter and choose editable suggestions. Autocomplete is the existing options-based convenience API, not another component."
+        },
+        {
+          "unit": "component:multi-select",
+          "purpose": "Choose multiple committed values from a popup collection without occupying the full list area."
+        },
+        {
+          "unit": "component:listbox",
+          "purpose": "Keep selectable options visible in the layout, with single or multiple selection and keyboard navigation."
+        }
+      ]
     }
   ]
 }
