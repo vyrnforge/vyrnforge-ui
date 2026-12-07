@@ -1039,11 +1039,11 @@ function feedbackUsage(unit, links, adapter) {
     guideToc(sections),
     h('article', { className: 'vf-docs-article', ['data-vf-docs-react-' + unit.id]: '' },
       guideHeader(unit.sharedContent, additionalGuidePlaygrounds[unit.id] ? 'React · Components' : ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'].includes(unit.id) ? 'React · Components · Forms' : ['side-nav', 'pagination', 'app-shell', 'tabs', 'menu', 'menubar', 'context-menu'].includes(unit.id) ? 'React · Navigation' : 'React · Feedback', unit.standardReferences),
-      familyNavigation(links),
       adapter?.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [links.familyStudioMembers?.length > 1 ? h(ComponentFamilyStudio, {
         members: links.familyStudioMembers, familyLabel: links.componentFamilyLabel,
         adapters: componentFamilyAdapters, relatedLinks: links.componentRelationLinks,
       }) : h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title, })]) : null,
+      familyNavigation(links),
       guidePart(sections.find(section => section.id === prefix + '-setup'),
         unit.frameworkContent ? [...renderBlocks(unit.frameworkContent.intro), ...guideBlocks(unit.frameworkContent, 'React setup')] :
           guideBlocks(unit.sharedContent, 'React composition')),

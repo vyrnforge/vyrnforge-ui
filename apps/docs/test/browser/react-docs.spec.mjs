@@ -3390,6 +3390,7 @@ test('Dialog and anchored overlay families reuse the real specialized Studios', 
     }
     await select.scrollIntoViewIfNeeded();
     await page.screenshot({ path: testInfo.outputPath(family.root + '-family-desktop.png') });
+    await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath(family.root + '-family-specimen-desktop.png') });
     await page.setViewportSize({ width: 320, height: 900 });
     await select.selectOption('component:' + family.root);
     await select.scrollIntoViewIfNeeded();
@@ -3397,5 +3398,6 @@ test('Dialog and anchored overlay families reuse the real specialized Studios', 
     const bounds = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
     expect(bounds.scroll).toBeLessThanOrEqual(bounds.client + 1);
     await page.screenshot({ path: testInfo.outputPath(family.root + '-family-mobile.png') });
+    await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath(family.root + '-family-specimen-mobile.png') });
   }
 });
