@@ -172,6 +172,8 @@ test('React Popover reveals only while natively open and suppresses reduced moti
   await page.keyboard.press('Escape');
   await expect(content).toBeHidden();
   await expect(trigger).toBeFocused();
+  // Native visibility changes synchronously; the framework observes the queued toggle event.
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await trigger.press('Enter');
   await expect(content).toBeVisible();
