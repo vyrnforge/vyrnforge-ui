@@ -1,0 +1,88 @@
+name: QA Shared Editor Hover Feedback
+on:
+  push:
+    branches: [qa/shared-editor-hover-feedback]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        port: [web, react]
+    env:
+      VF_COMPONENT_PORT: ${{ matrix.port }}
+      VF_COMPONENTS: text-field
+      VF_BROWSER_SCOPES: '[{"port":"${{ matrix.port }}"}]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - run: |
+          set -euo pipefail
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects"
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm exec playwright test text-field.spec.mjs --grep 'editor variant hover feedback' --retries=0
+      - name: Emit original rendered matrix captures
+        if: always()
+        run: |
+          set -euo pipefail
+          while IFS= read -r image; do
+            printf 'VF-IMAGE-BEGIN %s\n' "$image"
+            base64 -w 1000 "$image"
+            printf '\nVF-IMAGE-END %s\n' "$image"
+          done < <(find test-results -name 'editor-hover-*.png' -type f | grep chromium | sort)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: editor-hover-positive-${{ matrix.port }}
+          path: test-results/
+          retention-days: 14
+  negative:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        port: [web, react]
+    env:
+      VF_COMPONENT_PORT: ${{ matrix.port }}
+      VF_COMPONENTS: text-field
+      VF_BROWSER_SCOPES: '[{"port":"${{ matrix.port }}"}]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/validation-dependencies
+      - name: Restore original shared editor CSS
+        run: |
+          set -euo pipefail
+          for path in packages/web/src/styles/form-controls.css product/components/composite-widgets/compound-fields/text-field/web/text-field.css; do
+            git show 2d751f8b19cfd81744248dd5db2118829ac07f1d:"$path" > "$path"
+          done
+      - run: |
+          set -euo pipefail
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects" --skip-nx-cache
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Reproduce missing variant hover paint
+        run: |
+          set -euo pipefail
+          set +e
+          pnpm exec playwright test text-field.spec.mjs --grep 'editor variant hover feedback' --project=chromium --retries=0 2>&1 | tee negative.log
+          result=${PIPESTATUS[0]}
+          set -e
+          test "$result" -eq 1
+          grep -E '^[[:space:]]+1 failed' negative.log
+          grep -F 'Expected:' negative.log
+          grep -F 'Received:' negative.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: editor-hover-negative-${{ matrix.port }}
+          path: |
+            negative.log
+            test-results/
+          retention-days: 14
