@@ -13,11 +13,22 @@ export const browserFixture = {
       `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Search field browser fixture</title>${head}</head><body><main><h1>Search field browser fixture</h1>${body}</main>${script}</body></html>`;
 
     if (port === 'web') {
+      await build({
+        stdin: {
+          contents: '@import "@vyrnforge/web/styles/tokens.css";\n@import "@vyrnforge/web/styles/search-field.css";',
+          resolveDir: root,
+          loader: 'css',
+          sourcefile: 'search-field-web.css',
+        },
+        bundle: true,
+        outfile: path.join(dir, 'web.css'),
+      });
       await writeFile(
         path.join(dir, 'web.html'),
         page(
           '<form id="search-form"><div role="search" data-vf-search-field-root><input id="search" name="query" type="search" aria-label="Search" value="forge" data-vf-search-field-input><button id="clear" type="button" data-vf-search-field-clear>Clear query</button></div><button type="reset">Reset search</button></form>',
           '<script>clear.onclick=()=>{search.value="";search.focus();search.dispatchEvent(new Event("input",{bubbles:true}))};</script>',
+          '<link rel="stylesheet" href="./web.css">',
         ),
       );
     }

@@ -1,5 +1,7 @@
-/* Shared native text-entry paint. Component owners retain geometry and semantics. */
-@layer vyrnforge.components {
+/* Shared native text-entry defaults. Component owners retain geometry and semantics.
+   A private nested layer keeps these defaults below owning component declarations,
+   even when an aggregate or a second granular import repeats this stylesheet. */
+@layer vyrnforge.components.editor-base {
   :where(input[data-vf-input], textarea[data-vf-textarea]) {
     box-sizing: border-box;
     min-inline-size: 0;

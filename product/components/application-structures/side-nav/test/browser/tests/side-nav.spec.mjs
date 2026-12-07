@@ -562,3 +562,30 @@ test('Vue SideNav typed presentation and slots retain native destination semanti
   await expect(inbox.locator('[data-vf-side-nav-trailing]')).toHaveText('4 unread');
   await expectNoAxeViolations(page);
 });
+
+
+test('explicit navigation size is independent from inherited density', async ({ page }, testInfo) => {
+  await page.goto(`/components/side-nav/${port}.html`);
+  const nav = page.getByRole('navigation', { name: 'Primary' });
+  const home = nav.getByRole('link', { name: 'Home' });
+  // The same public Web styling hooks are used by all existing ports.
+  for (const density of ['comfortable', 'compact']) {
+    await nav.evaluate((node, value) => node.setAttribute('data-vf-density', value), density);
+    await nav.evaluate(node => node.removeAttribute('data-vf-size'));
+    await expect(home).toHaveCSS('min-block-size', density === 'comfortable' ? '44px' : '36px');
+    for (const [size, height] of [['sm', '36px'], ['md', '44px'], ['lg', '52px']]) {
+      await nav.evaluate((node, value) => node.setAttribute('data-vf-size', value), size);
+      await expect(home).toHaveCSS('min-block-size', height);
+      expect(await home.evaluate(node => node.getBoundingClientRect().height)).toBeGreaterThanOrEqual(parseFloat(height));
+      await expect(home).toHaveAttribute('aria-current', 'page');
+    }
+  }
+  await nav.evaluate(node => node.style.setProperty('--vf-navigation-item-height', '60px'));
+  await expect(home).toHaveCSS('min-block-size', '60px');
+  await nav.evaluate(node => node.removeAttribute('style'));
+  if (port === 'web' && testInfo.project.name === 'chromium') {
+    const path = testInfo.outputPath('native-navigation-explicit-large-compact.png');
+    await nav.screenshot({ path, animations: 'disabled' });
+    await testInfo.attach('native-navigation-explicit-large-compact', { path, contentType: 'image/png' });
+  }
+});

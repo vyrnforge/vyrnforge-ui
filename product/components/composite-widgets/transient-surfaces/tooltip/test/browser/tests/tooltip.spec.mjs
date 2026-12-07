@@ -14,6 +14,7 @@ test('Tooltip CSS resolves compact descriptive typography and theme tokens', asy
   test.skip(port !== 'web', 'Public CSS resolution evidence is owned by the Web lane.');
   await page.goto('/components/tooltip/web.html');
   const tooltip = page.getByRole('tooltip');
+  await expect(tooltip).toHaveCSS('z-index', 'auto');
 
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
