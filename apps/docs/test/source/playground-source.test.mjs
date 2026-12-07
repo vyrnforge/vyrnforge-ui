@@ -26,6 +26,10 @@ it('Discovers every executable recipe by its declared product identity', () => {
   }
   expect(hasStudioRecipe('component:app-shell')).toBe(true);
   expect(hasStudioRecipe('component:pagination')).toBe(true);
+  const model = compileFrameworkDocumentation('react');
+  for (const unit of [...Object.keys(registry), 'component:app-shell', 'component:pagination']) {
+    expect(model.studioPages.find(page => page.current.unit === unit)?.current.configuration, unit).toBeTruthy();
+  }
   expect(resolveStudioAdapter({unit:'component:unknown'})).toBeNull();
   const sample = { recipeUnit:'component:new-control', Preview() {}, source() {} };
   expect(collectStudioRecipes({newControlPlayground:sample})['component:new-control']).toBe(sample);
@@ -38,7 +42,7 @@ it('Binds portable configuration and retains recipe-local constraints for named 
   const model = compileFrameworkDocumentation('react');
   for (const [name, adapter] of Object.entries(adapters).filter(([name]) => name.endsWith('Playground'))) {
     const page = model.studioPages.find(entry => entry.current.unit === adapter.recipeUnit);
-    if (!page?.current.configuration) continue;
+    expect(page?.current.configuration, name).toBeTruthy();
     const resolved = resolveStudioAdapter(page.current);
     expect(resolved.fields, name).toEqual(adapter.fields);
     expect(resolved.sections, name).toEqual(adapter.sections);

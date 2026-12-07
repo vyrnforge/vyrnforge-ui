@@ -64,6 +64,11 @@ import { studioField, resolveStudioConfiguration } from '../../tooling/docs/stud
 import checkboxStudio from '../../product/components/interactive-controls/checkbox/docs/studio.json' with { type: 'json' };
 import radioStudio from '../../product/components/interactive-controls/radio/docs/studio.json' with { type: 'json' };
 import togglebuttonStudio from '../../product/components/interactive-controls/toggle-button/docs/studio.json' with { type: 'json' };
+import dialogStudio from '../../product/components/composite-widgets/transient-surfaces/dialog/docs/studio.json' with { type: 'json' };
+import alertDialogStudio from '../../product/components/composite-widgets/transient-surfaces/alert-dialog/docs/studio.json' with { type: 'json' };
+import drawerStudio from '../../product/components/composite-widgets/transient-surfaces/drawer/docs/studio.json' with { type: 'json' };
+import inputStudio from '../../product/components/interactive-controls/input/docs/studio.json' with { type: 'json' };
+import textareaStudio from '../../product/components/interactive-controls/textarea/docs/studio.json' with { type: 'json' };
 import buttonStudio from '../../product/components/interactive-controls/button/docs/studio.json' with { type: 'json' };
 import avatarStudio from '../../product/components/composition-primitives/avatar/docs/studio.json' with { type: 'json' };
 import badgeStudio from '../../product/components/composition-primitives/badge/docs/studio.json' with { type: 'json' };
@@ -119,10 +124,6 @@ import previewCardStudio from '../../product/components/composite-widgets/transi
 import fileInputStudio from '../../product/components/interactive-controls/file-input/docs/studio.json' with { type: 'json' };
 import linkStudio from '../../product/components/interactive-controls/link/docs/studio.json' with { type: 'json' };
 
-const text = (key, label, value) => ({ kind: 'text', key, label, default: value });
-const bool = (key, label) => ({ kind: 'boolean', key, label, default: false });
-const choice = (key, label, value, options) => ({ kind: 'choice', key, label, default: value,
-  options: options.map(option => ({ value: option, label: option })) });
 const importLine = (component, path) => "import { " + component + " } from '@vyrnforge/react/" + path + "';";
 const label = (config, fallback) => config.label.trim() || fallback;
 // Author concise JSX, with expression escaping only when needed for literal strings.
@@ -706,7 +707,7 @@ const modalNames = {
   'alert-dialog': ['AlertDialogRoot', 'AlertDialogHeader', 'AlertDialogBody', 'AlertDialogFooter', 'AlertDialogTitle', 'AlertDialogDescription', 'AlertDialogCancel', 'AlertDialogAction'],
   drawer: ['DrawerRoot', 'DrawerHeader', 'DrawerBody', 'DrawerFooter', 'DrawerTitle', 'DrawerDescription', 'DrawerClose'],
 };
-function modalAdapter(id) {
+function modalAdapter(id, definition) {
   const required = id === 'alert-dialog';
   const edge = id === 'drawer';
   const [Root, Header, Body, Footer, Title, Description, Close, Action] = modalParts[id];
@@ -733,14 +734,7 @@ function modalAdapter(id) {
   }
   return {
     studio: true,
-    sections: [ { label: 'Content', keys: ['title','message'] }, { label: 'Composition', keys: ['header','footer','dividers','longContent'] }, { label: 'Behavior', keys: [...(!required ? ['backdropDismiss'] : []), ...(edge ? ['placement'] : [])] } ],
-    presets: [{ label: 'Scrollable details', values: { longContent: true, dividers: true } }, { label: 'Minimal composition', values: { header: false, footer: false } }, ...(edge ? [{ label: 'Bottom drawer', values: { placement: 'bottom' } }] : [])],
-    fields: [text('title', 'Title', required ? 'Review this decision' : 'Details'),
-      text('message', 'Description', 'Review this information before continuing.'),
-      { ...bool('header', 'Header'), default: true }, { ...bool('footer', 'Footer'), default: true },
-      bool('dividers', 'Section dividers'), bool('longContent', 'Long content'),
-      ...(!required ? [bool('backdropDismiss', 'Backdrop dismissal')] : []),
-      ...(edge ? [choice('placement', 'Placement', 'end', ['start', 'end', 'top', 'bottom'])] : [])],
+    ...resolveStudioConfiguration(definition),
     Preview,
     source(config) {
       return ["import { useId, useState } from 'react';", importLine(modalNames[id].filter(name => (config.header || name !== headerName) && (config.footer || name !== footerName)).join(', '), id),
@@ -763,9 +757,9 @@ function modalAdapter(id) {
     },
   };
 }
-export const dialogPlayground = { recipeUnit: 'component:dialog', ...modalAdapter('dialog') };
-export const alertDialogPlayground = { recipeUnit: 'component:alert-dialog', ...modalAdapter('alert-dialog') };
-export const drawerPlayground = { recipeUnit: 'component:drawer', ...modalAdapter('drawer') };
+export const dialogPlayground = { recipeUnit: 'component:dialog', ...modalAdapter('dialog', dialogStudio.configuration) };
+export const alertDialogPlayground = { recipeUnit: 'component:alert-dialog', ...modalAdapter('alert-dialog', alertDialogStudio.configuration) };
+export const drawerPlayground = { recipeUnit: 'component:drawer', ...modalAdapter('drawer', drawerStudio.configuration) };
 function ToastPreview({config,report}) {
   const [open,setOpen] = useState(false);
   return h(Flow,{gap:'sm'},
@@ -796,8 +790,7 @@ export const toastPlayground = {
   },
 };
 
-const fieldModes = ['text', 'email', 'url', 'tel', 'search', 'password', 'number'];
-function nativeFieldAdapter(multiline) {
+function nativeFieldAdapter(multiline, definition) {
   const name = multiline ? 'Textarea' : 'Input';
   const Component = multiline ? Textarea : Input;
   const fieldProps = config => ({
@@ -810,16 +803,7 @@ function nativeFieldAdapter(multiline) {
   });
   return {
     studio: true,
-    sections: [{ label: 'Appearance', keys: ['variant','fieldSize','textAlign','fullWidth'] }, { label: 'Content', keys: ['label','placeholder','initial'] }, { label: 'Editing', keys: multiline ? ['rows','autosize','minRows','maxRows','resize'] : ['type'] }, { label: 'State', keys: ['disabled','readOnly','required','invalid'] }],
-    presets: multiline ? [{ label: 'Auto-expanding notes', values: { autosize: true, fullWidth: true } }, { label: 'Unstyled textarea', values: { variant: 'unstyled' } }] : [{ label: 'Email address', values: { type: 'email', fullWidth: true } }, { label: 'Password', values: { type: 'password', label: 'Password', placeholder: '' } }],
-    fields: [text('label', 'Label', multiline ? 'Notes' : 'Email address'),
-      text('placeholder', 'Placeholder', multiline ? 'Add a note' : 'name@example.com'),
-      text('initial', 'Initial value', ''), ...(multiline ? [choice('rows', 'Rows', '3', ['2','3','5'])] : [choice('type', 'Type', 'text', fieldModes)]),
-      choice('variant', 'Appearance', 'outlined', ['outlined', 'filled', 'underlined', 'unstyled']),
-      choice('fieldSize', 'Field size', 'inherit', ['inherit', 'sm', 'md', 'lg']),
-      choice('textAlign', 'Text alignment', 'start', ['start', 'center', 'end']), bool('fullWidth', 'Full width'),
-      ...(multiline ? [bool('autosize', 'Autosize'), choice('minRows', 'Minimum rows', '2', ['1','2','3']), choice('maxRows', 'Maximum rows', '8', ['4','6','8']), choice('resize', 'Resize', 'native', ['native','none','vertical','horizontal','both'])] : []),
-      studioField('disabled'), bool('readOnly', 'Read-only'), studioField('required'), studioField('invalid')],
+    ...resolveStudioConfiguration(definition),
     Preview({ config, report }) {
       const id = useId();
       const control = h(Component, { ...fieldProps(config), id, key: JSON.stringify([config.type, config.initial]), onChange: event => report?.('onChange', { length: event.currentTarget.value.length }) });
@@ -840,9 +824,9 @@ function nativeFieldAdapter(multiline) {
   };
 }
 export const inputPlayground = {
-  recipeUnit: 'component:input', ...nativeFieldAdapter(false), measurementZoom:'2', measurementControls: () => ['variant','fieldSize'] };
+  recipeUnit: 'component:input', ...nativeFieldAdapter(false, inputStudio.configuration), measurementZoom:'2', measurementControls: () => ['variant','fieldSize'] };
 export const textareaPlayground = {
-  recipeUnit: 'component:textarea', ...nativeFieldAdapter(true), measurementControls: () => ['variant','fieldSize'] };
+  recipeUnit: 'component:textarea', ...nativeFieldAdapter(true, textareaStudio.configuration), measurementControls: () => ['variant','fieldSize'] };
 function textFieldProps(config) {
   return {
     label: label(config, 'Text field'), placeholder: config.placeholder, description: config.description || undefined,

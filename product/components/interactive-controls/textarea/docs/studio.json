@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Label",
+        "default": "Notes"
+      },
+      {
+        "kind": "text",
+        "key": "placeholder",
+        "label": "Placeholder",
+        "default": "Add a note"
+      },
+      {
+        "profile": "field-initial-text"
+      },
+      {
+        "kind": "choice",
+        "key": "rows",
+        "label": "Rows",
+        "default": "3",
+        "options": [
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          },
+          {
+            "value": "5",
+            "label": "5"
+          }
+        ]
+      },
+      {
+        "profile": "native-field-appearance"
+      },
+      {
+        "profile": "field-size-inherit"
+      },
+      {
+        "profile": "field-text-align"
+      },
+      {
+        "profile": "field-full-width"
+      },
+      {
+        "kind": "boolean",
+        "key": "autosize",
+        "label": "Autosize",
+        "default": false
+      },
+      {
+        "kind": "choice",
+        "key": "minRows",
+        "label": "Minimum rows",
+        "default": "2",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "maxRows",
+        "label": "Maximum rows",
+        "default": "8",
+        "options": [
+          {
+            "value": "4",
+            "label": "4"
+          },
+          {
+            "value": "6",
+            "label": "6"
+          },
+          {
+            "value": "8",
+            "label": "8"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "resize",
+        "label": "Resize",
+        "default": "native",
+        "options": [
+          {
+            "value": "native",
+            "label": "native"
+          },
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "vertical",
+            "label": "vertical"
+          },
+          {
+            "value": "horizontal",
+            "label": "horizontal"
+          },
+          {
+            "value": "both",
+            "label": "both"
+          }
+        ]
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "profile": "field-read-only"
+      },
+      {
+        "profile": "required"
+      },
+      {
+        "profile": "invalid"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["variant", "fieldSize", "textAlign", "fullWidth"]
+      },
+      {
+        "label": "Content",
+        "keys": ["label", "placeholder", "initial"]
+      },
+      {
+        "label": "Editing",
+        "keys": ["rows", "autosize", "minRows", "maxRows", "resize"]
+      },
+      {
+        "label": "State",
+        "keys": ["disabled", "readOnly", "required", "invalid"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Auto-expanding notes",
+        "values": {
+          "autosize": true,
+          "fullWidth": true
+        }
+      },
+      {
+        "label": "Unstyled textarea",
+        "values": {
+          "variant": "unstyled"
+        }
+      }
+    ]
+  }
+}

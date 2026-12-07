@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Label",
+        "default": "Email address"
+      },
+      {
+        "kind": "text",
+        "key": "placeholder",
+        "label": "Placeholder",
+        "default": "name@example.com"
+      },
+      {
+        "profile": "field-initial-text"
+      },
+      {
+        "kind": "choice",
+        "key": "type",
+        "label": "Type",
+        "default": "text",
+        "options": [
+          {
+            "value": "text",
+            "label": "text"
+          },
+          {
+            "value": "email",
+            "label": "email"
+          },
+          {
+            "value": "url",
+            "label": "url"
+          },
+          {
+            "value": "tel",
+            "label": "tel"
+          },
+          {
+            "value": "search",
+            "label": "search"
+          },
+          {
+            "value": "password",
+            "label": "password"
+          },
+          {
+            "value": "number",
+            "label": "number"
+          }
+        ]
+      },
+      {
+        "profile": "native-field-appearance"
+      },
+      {
+        "profile": "field-size-inherit"
+      },
+      {
+        "profile": "field-text-align"
+      },
+      {
+        "profile": "field-full-width"
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "profile": "field-read-only"
+      },
+      {
+        "profile": "required"
+      },
+      {
+        "profile": "invalid"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["variant", "fieldSize", "textAlign", "fullWidth"]
+      },
+      {
+        "label": "Content",
+        "keys": ["label", "placeholder", "initial"]
+      },
+      {
+        "label": "Editing",
+        "keys": ["type"]
+      },
+      {
+        "label": "State",
+        "keys": ["disabled", "readOnly", "required", "invalid"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Email address",
+        "values": {
+          "type": "email",
+          "fullWidth": true
+        }
+      },
+      {
+        "label": "Password",
+        "values": {
+          "type": "password",
+          "label": "Password",
+          "placeholder": ""
+        }
+      }
+    ]
+  }
+}
