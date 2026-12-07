@@ -103,3 +103,48 @@ test('Select disabled invalid border keeps the forced-colors disabled role', asy
   }
   await page.locator('#state-matrix').screenshot({ path: testInfo.outputPath('select-state-matrix-forced.png') });
 });
+
+for (const theme of ['light', 'dark']) {
+  test(`Select retains filled and underlined boundary shape in ${theme}`, async ({ page }, testInfo) => {
+    await load(page, theme);
+    for (const variant of ['filled', 'underlined']) {
+      const valid = field(page, variant, 'valid');
+      const idle = await valid.control.evaluate((node) => {
+        const style = getComputedStyle(node);
+        return { height: node.getBoundingClientRect().height, radius: style.borderEndStartRadius };
+      });
+      for (const state of ['valid', 'readonly', 'invalid', 'disabled-invalid']) {
+        const { control } = field(page, variant, state);
+        for (const side of ['block-start', 'inline-start', 'inline-end']) {
+          await expect(control).toHaveCSS('border-' + side + '-color', 'rgba(0, 0, 0, 0)');
+        }
+        await expect(control).toHaveCSS('border-block-end-width', '2px');
+        await expect(control).not.toHaveCSS('border-block-end-color', 'rgba(0, 0, 0, 0)');
+        await expect(control).toHaveCSS('border-end-start-radius', idle.radius);
+        expect(await control.evaluate((node) => node.getBoundingClientRect().height)).toBe(idle.height);
+      }
+    }
+    await page.locator('#state-matrix').screenshot({ path: testInfo.outputPath(`select-variant-shape-${theme}.png`) });
+  });
+}
+
+test('Select forced colors retains a readonly shape cue including floating outline', async ({ page }, testInfo) => {
+  await load(page, 'light', 'active');
+  for (const variant of [...variants, 'floating']) {
+    for (const state of ['valid', 'readonly', 'disabled-invalid']) {
+      const { control, trigger } = field(page, variant, state);
+      const boundary = variant === 'floating' ? control.locator('[data-vf-select-outline]') : control;
+      await expect(boundary).toHaveCSS('border-block-end-style', state === 'readonly' ? 'dashed' : 'solid');
+      if (state === 'readonly') {
+        expect(await trigger.evaluate((node) => node.disabled)).toBe(false);
+        await trigger.focus();
+        await expect(trigger).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        await expect(trigger).toHaveCSS('outline-style', 'solid');
+        await expect(boundary).toHaveCSS('border-block-end-style', 'dashed');
+      }
+    }
+  }
+  await page.locator('#state-matrix').screenshot({ path: testInfo.outputPath('select-readonly-shape-forced.png') });
+});

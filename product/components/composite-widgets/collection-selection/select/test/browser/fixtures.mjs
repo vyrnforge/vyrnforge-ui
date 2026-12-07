@@ -190,6 +190,21 @@ export async function createReactStory() {
             }),
           ),
         ),
+        ...['valid', 'readonly', 'disabled-invalid'].map((state) =>
+          h(Select, {
+            key: 'floating-' + state,
+            id: 'state-floating-' + state,
+            label: 'Floating outlined ' + state,
+            variant: 'outlined',
+            labelPlacement: 'floating',
+            defaultValue: 'one',
+            options: [{ value: 'one', label: 'One' }],
+            readOnly: state !== 'valid',
+            disabled: state === 'disabled-invalid',
+            error: state === 'disabled-invalid' ? 'Review this choice' : undefined,
+            fullWidth: true,
+          }),
+        ),
       ),
     );
   }

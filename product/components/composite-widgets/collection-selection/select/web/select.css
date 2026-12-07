@@ -145,6 +145,11 @@
   :where([data-vf-select-control][data-vf-select-readonly]:not([data-vf-select-disabled])) {
     background: var(--vf-color-surface-subtle);
   }
+  /* Keep the variant's underline when state changes its border paint. */
+  :where([data-vf-select-control]:is([data-vf-editor-variant='filled'], [data-vf-editor-variant='underlined'])) {
+    border-block-start-color: transparent;
+    border-inline-color: transparent;
+  }
   :where([data-vf-select-control] > [data-vf-select-trigger]) {
     display: flex;
     flex: 1 1 auto;
@@ -294,6 +299,10 @@
     }
     :where([data-vf-select-control][data-vf-select-invalid]:not([data-vf-select-disabled])) {
       border-color: Highlight;
+    }
+    /* System colors may collapse the readonly surface tint; retain a shape cue. */
+    :where([data-vf-select-control][data-vf-select-readonly]:not([data-vf-select-disabled])) {
+      border-block-end-style: dashed;
     }
     :where([data-vf-select-trigger]:focus-visible, [data-vf-select-clear]:focus-visible) {
       outline-color: Highlight;
@@ -449,6 +458,11 @@
     :where([data-vf-select-label-placement='floating'] > [data-vf-select-control][data-vf-select-disabled]) {
       --_vf-select-outline-border: GrayText;
       --_vf-select-label-color: GrayText;
+    }
+    :where(
+      [data-vf-select-control][data-vf-select-readonly]:not([data-vf-select-disabled]) > [data-vf-select-outline]
+    ) {
+      border-block-end-style: dashed;
     }
   }
 }
