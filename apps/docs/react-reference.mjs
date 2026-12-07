@@ -18,6 +18,7 @@ import { IconExplorer } from './react-icon-explorer.mjs';
 import { OverlayUtility } from './react-overlay-utility.mjs';
 import { MotionUtility } from './react-motion-utility.mjs';
 import { ComponentPlayground } from './react-component-playground.mjs';
+import { ComponentFamilyStudio } from './react-component-family-studio.mjs';
 import { makePaginationPlayground } from './react-pagination-playground.mjs';
 import { makeAppShellPlayground } from './react-app-shell-playground.mjs';
 import { additionalGuidePlaygrounds, textPlayground, codePlayground, kbdPlayground, iconPlayground, imagePlayground, layoutPlayground, toggleGroupPlayground, buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, skeletonPlayground, progressPlayground, backdropPlayground, statusIndicatorPlayground, alertPlayground, dialogPlayground, alertDialogPlayground, drawerPlayground, toastPlayground, tooltipPlayground, inputPlayground, textareaPlayground, textFieldPlayground, numberFieldPlayground, nativeSelectPlayground, selectPlayground, autocompletePlayground, sideNavPlayground, tabsPlayground, menuPlayground, menubarPlayground, contextMenuPlayground } from './react-playground-adapters.mjs';
@@ -273,12 +274,23 @@ function navigation(view, links, topic) {
       })),
     ] },
   ];
+  const families = links.familyDiscovery ?? [];
+  const secondaryHrefs = new Set(families.flatMap(family => family.children.map(member => member.href)));
+  const visibleGroups = groups.map(group => ({
+    ...group,
+    items: group.label === 'API Reference' ? group.items : group.items.filter(entry => !secondaryHrefs.has(entry.href)),
+  })).filter(group => group.items.length);
   return h(SideNav, { 'aria-label': 'Documentation' },
-    ...groups.map((group) => h(SideNavGroup, { key: group.label },
+    ...visibleGroups.map((group) => h(SideNavGroup, { key: group.label },
       h(SideNavGroupLabel, null, group.label),
-      h(SideNavList, null, ...group.items.map((entry) =>
-        h(SideNavItem, { key: entry.id },
-          h(SideNavLink, { current: entry.id === selected, href: entry.href }, entry.title)))))));
+      h(SideNavList, null, ...group.items.map((entry) => {
+        const activeChild = group.label !== 'API Reference' ? families.find(family => family.canonical.href === entry.href)
+          ?.children.find(member => member.href === links.self) : null;
+        return h(SideNavItem, { key: entry.id },
+          h(SideNavLink, { current: entry.id === selected, href: entry.href }, entry.title),
+          activeChild ? h(SideNavList, null, h(SideNavItem, null,
+            h(SideNavLink, { current: true, href: activeChild.href }, activeChild.title + (activeChild.pageKind === 'api' ? ' (API only)' : '')))) : null);
+      })))));
 }
 function layoutExample(example, links) {
   const id = example.id.split('/')[1];
@@ -400,6 +412,17 @@ function guideToc(sections, exampleIndex = null) {
         h('li', { key: id }, h(Link, { href: '#' + id }, heading))))),
     exampleIndex ? exampleJumpLinks(exampleIndex.label,
       exampleIndex.examples, exampleIndex.getId) : null);
+}
+function familyNavigation(links) {
+  const members = links.componentFamily ?? [];
+  if (!members.length) return null;
+  return h('nav', { 'aria-label': 'Button family', 'data-vf-docs-component-family': 'button' },
+    h(Text, { as: 'h2', variant: 'heading-md' }, 'Choose the right Button capability'),
+    h(Flow, { as: 'ul', gap: 'sm' }, ...members.map(member =>
+      h('li', { key: member.unit },
+        member.current ? h(Text, { as: 'strong' }, member.title + ' (current)') :
+          h(Link, { href: member.href }, 'Explore ' + member.title + (member.pageKind === 'api' ? ' (API only)' : '')),
+        h(Text, { as: 'p' }, member.purpose)))));
 }
 function guideHeader(content, eyebrow, references) {
   return h('header', { className: 'vf-docs-component-header' },
@@ -539,7 +562,16 @@ function buttonUsageGuide(button, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-component': 'button' },
       guideHeader(button.sharedContent, 'React · Components · Actions', button.standardReferences),
-      guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: buttonPlayground, title: 'Button', })]),
+      guidePart(playgroundSection, [h(ComponentFamilyStudio, {
+        members: links.familyStudioMembers, relatedLinks: links.componentRelationLinks,
+        adapters: {
+          'component:button': buttonPlayground,
+          'component:toggle-button': togglePlayground,
+          'component:toggle-group': toggleGroupPlayground,
+          'component:split-button': additionalGuidePlaygrounds['split-button'],
+        },
+      })]),
+      familyNavigation(links),
       guidePart(sections[0], [
         ...guideBlocks(button.frameworkContent, 'React setup'),
         h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
@@ -581,6 +613,7 @@ function buttonGroupUsage(group, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-button-group': '' },
       guideHeader(group.sharedContent, 'React · Patterns · Actions', group.standardReferences),
+      familyNavigation(links),
       ...sections.map((section) => guidePart(section, [
         ...renderBlocks(section.blocks),
         ...group.examples.filter((example) => example.documentationSection === (section.sourceHeading ?? section.heading)).map((example) =>
@@ -636,6 +669,7 @@ function toggleUsage(toggle, links, group = false) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       [group ? 'data-vf-docs-react-toggle-group' : 'data-vf-docs-react-toggle']: '' },
       guideHeader(toggle.sharedContent, 'React · Components · Actions', toggle.standardReferences),
+      familyNavigation(links),
       guidePart(playgroundSection, [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter: group ? toggleGroupPlayground : togglePlayground, title: group ? 'ToggleGroup' : 'ToggleButton' })]),
       guidePart(sections[0], [
         ...guideBlocks(toggle.frameworkContent, 'React setup'),
@@ -1001,6 +1035,7 @@ function feedbackUsage(unit, links, adapter) {
     guideToc(sections),
     h('article', { className: 'vf-docs-article', ['data-vf-docs-react-' + unit.id]: '' },
       guideHeader(unit.sharedContent, additionalGuidePlaygrounds[unit.id] ? 'React · Components' : ['input', 'textarea', 'text-field', 'number-field', 'native-select', 'select', 'combobox'].includes(unit.id) ? 'React · Components · Forms' : ['side-nav', 'pagination', 'app-shell', 'tabs', 'menu', 'menubar', 'context-menu'].includes(unit.id) ? 'React · Navigation' : 'React · Feedback', unit.standardReferences),
+      familyNavigation(links),
       adapter?.studio ? guidePart(sections.find(section => section.id === prefix + '-playground'), [h(ComponentPlayground, { measurements: links.measurements, componentRelations: links.componentRelations, relatedLinks: links.componentRelationLinks, adapter, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title, })]) : null,
       guidePart(sections.find(section => section.id === prefix + '-setup'),
         unit.frameworkContent ? [...renderBlocks(unit.frameworkContent.intro), ...guideBlocks(unit.frameworkContent, 'React setup')] :
@@ -1708,14 +1743,14 @@ export function ReactReferencePage({ view, links, button, toggle, buttonGroup, t
       keywords: 'utilities overlay playground popover tooltip preview card dialog drawer theme placement elevation stacking backdrop RTL customization' },
     { title: 'Motion utility', href: links.motion,
       keywords: 'utilities motion transitions animation duration easing keyframes reduced-motion reduced motion accessibility loading spinner shimmer css tokens' },
-    { title: 'Button', href: links.guide, keywords: 'button usage accessibility examples state' },
+    { title: 'Button', href: links.guide, keywords: 'button family usage accessibility examples state' },
     { title: 'Floating Action Button', href: links.guide + '#react-button-floating-action-button', keywords: 'FAB floating action extended icon button' },
     { title: 'Floating placement', href: links.layout, keywords: 'Float fixed absolute logical safe area FAB' },
     { title: 'Button Group', href: links.buttonGroup.guide, keywords: 'joined horizontal vertical icon separate commands composition' },
     { title: 'Button API', href: links.api, keywords: 'button props reference public' },
     { title: 'ToggleButton', href: links.toggle.guide, keywords: 'toggle button pressed state independent' },
-    { title: 'ToggleGroup', href: links.toggleGroup.guide, keywords: 'exclusive multiple selected pressed choices' },
-    { title: 'ToggleGroup API', href: links.toggleGroup.api, keywords: 'root item type value onValueChange' },
+    { title: 'ToggleGroup', href: links.toggleGroup.guide, keywords: 'toggle group exclusive multiple selected pressed choices' },
+    { title: 'ToggleGroup API', href: links.toggleGroup.api, keywords: 'toggle group root item type value onValueChange' },
     ...Object.entries(links.selection).flatMap(([id, entry]) => {
       const title = id.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join(' ');
       return [{ title, href: entry.guide, keywords: id === 'slider' ? 'range numeric volume marks tooltip vertical step value' : 'native selection form checked required reset' },
