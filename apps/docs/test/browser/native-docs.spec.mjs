@@ -1829,3 +1829,20 @@ test('Native Choice controls family preserves component and composition pattern 
     expect((await link.evaluate(element => new URL(element.href).pathname)).endsWith('/next/native-web/' + member.route)).toBe(true);
   }
 });
+
+test('Remaining Native families preserve actual showcase and API-only destinations', async ({ page, request }) => {
+  test.setTimeout(120_000);
+  const model = compileNativeDocumentation();
+  for (const id of ["menus-toolbar","file-selection","disclosure","destination-navigation","application-shell","feedback","loading-progress","tags-indicators","layout","media-identity","typography"]) {
+    const family = model.componentFamilies.find(entry => entry.id === id);
+    const canonical = family.members.find(member => member.unit === family.canonical);
+    await page.goto('/next/native-web/' + canonical.route);
+    const nav = page.getByRole('navigation', {name:family.label,exact:true});
+    await expect(nav.getByRole('listitem'),id).toHaveCount(family.members.length);
+    for (const member of family.members.filter(member => member.unit !== family.canonical)) {
+      const link = nav.getByRole('link',{name:'Explore '+member.title+(member.pageKind==='api'?' (API only)':''),exact:true});
+      await expect(link).toBeVisible();
+      expect((await request.get('/next/native-web/'+member.route)).ok(),member.route).toBe(true);
+    }
+  }
+});

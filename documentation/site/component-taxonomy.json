@@ -37,7 +37,8 @@
         "multi-select",
         "rating",
         "segmented-control",
-        "tag-group"
+        "tag-group",
+        "text-field"
       ]
     },
     {
@@ -61,7 +62,8 @@
       "components": [
         "layout",
         "split-panel",
-        "app-shell"
+        "app-shell",
+        "divider"
       ]
     },
     {
@@ -73,7 +75,8 @@
         "code",
         "kbd",
         "icon",
-        "image"
+        "image",
+        "avatar"
       ]
     },
     {
@@ -81,7 +84,13 @@
       "label": "Feedback & Status",
       "description": "Components that communicate loading, progress, confirmation, and transient status.",
       "components": [
-        "toast"
+        "toast",
+        "alert",
+        "status-indicator",
+        "progress",
+        "skeleton",
+        "badge",
+        "chip"
       ]
     },
     {
@@ -96,7 +105,8 @@
         "drawer",
         "popover",
         "preview-card",
-        "tooltip"
+        "tooltip",
+        "backdrop"
       ]
     },
     {
@@ -289,6 +299,223 @@
         {
           "unit": "component:rating",
           "purpose": "Choose an ordered evaluation or display a read-only score; not a continuous numeric slider."
+        }
+      ]
+    },
+    {
+      "id": "menus-toolbar",
+      "label": "Menus and toolbar family",
+      "canonical": "component:menu",
+      "members": [
+        {
+          "unit": "component:menu",
+          "purpose": "Open a named command menu from one trigger; support nested commands where the managed contract provides them."
+        },
+        {
+          "unit": "component:menubar",
+          "purpose": "Expose persistent application command groups with managed logical arrow navigation."
+        },
+        {
+          "unit": "component:context-menu",
+          "purpose": "Expose commands for the invoking object or region through context invocation; retain a visible alternative."
+        },
+        {
+          "unit": "component:toolbar",
+          "purpose": "Keep frequently used actions visible in a named, keyboard-managed command group."
+        }
+      ]
+    },
+    {
+      "id": "file-selection",
+      "label": "File selection family",
+      "canonical": "component:file-input",
+      "members": [
+        {
+          "unit": "component:file-input",
+          "purpose": "Acquire local files through the native browser chooser; the application owns validation and transfer."
+        },
+        {
+          "unit": "component:file-uploader",
+          "purpose": "Compose native file acquisition, a keyboard-operable dropzone and optional selected-file list; not upload transport."
+        }
+      ]
+    },
+    {
+      "id": "disclosure",
+      "label": "Disclosure family",
+      "canonical": "component:disclosure",
+      "members": [
+        {
+          "unit": "component:disclosure",
+          "purpose": "Expand or collapse one independent section with a named native trigger."
+        },
+        {
+          "unit": "component:accordion",
+          "purpose": "Coordinate related expandable sections with single or multiple open-state policy and meaningful headings."
+        }
+      ]
+    },
+    {
+      "id": "destination-navigation",
+      "label": "Destination navigation family",
+      "canonical": "component:side-nav",
+      "members": [
+        {
+          "unit": "component:side-nav",
+          "purpose": "Group authored destinations in a named navigation landmark with explicit current-page state."
+        },
+        {
+          "unit": "component:link",
+          "purpose": "Navigate to a real URL or page fragment through a native anchor; not a command."
+        },
+        {
+          "unit": "component:pagination",
+          "purpose": "Navigate among result pages through real destinations; optional direct page entry is not routing or data fetching."
+        }
+      ]
+    },
+    {
+      "id": "application-shell",
+      "label": "Application shell family",
+      "canonical": "component:app-shell",
+      "members": [
+        {
+          "unit": "component:app-shell",
+          "purpose": "Compose header, optional navigation, main workspace and footer without owning routes or permissions."
+        },
+        {
+          "unit": "pattern:settings-navigation",
+          "purpose": "Compose shell, destinations, adaptive Drawer and local settings controls; the application owns route and focus policy."
+        }
+      ]
+    },
+    {
+      "id": "feedback",
+      "label": "Feedback family",
+      "canonical": "component:alert",
+      "members": [
+        {
+          "unit": "component:alert",
+          "purpose": "Keep localized information or recovery feedback durable in context; announcement and dismissal are explicit."
+        },
+        {
+          "unit": "component:toast",
+          "purpose": "Provide supplemental transient status without taking focus or hiding essential recovery."
+        },
+        {
+          "unit": "component:status-indicator",
+          "purpose": "Display a compact named state beside a decorative dot without implicit live announcements."
+        },
+        {
+          "unit": "pattern:banner",
+          "purpose": "Compose broad persistent information with Alert in the affected scope."
+        },
+        {
+          "unit": "pattern:inline-feedback",
+          "purpose": "Associate durable helper and validation feedback with the affected field or task."
+        },
+        {
+          "unit": "pattern:empty-state",
+          "purpose": "Explain why content is absent and provide an appropriate next action."
+        },
+        {
+          "unit": "pattern:feedback-composition",
+          "purpose": "Compose existing feedback capabilities into application-owned decisions, recovery, notification history and undo."
+        }
+      ]
+    },
+    {
+      "id": "loading-progress",
+      "label": "Loading and progress family",
+      "canonical": "pattern:loading",
+      "members": [
+        {
+          "unit": "pattern:loading",
+          "purpose": "Present indeterminate activity or authored loading artwork without owning the operation."
+        },
+        {
+          "unit": "component:progress",
+          "purpose": "Communicate truthful operation completion with native progress semantics."
+        },
+        {
+          "unit": "component:skeleton",
+          "purpose": "Reserve predictable content geometry with decorative placeholders and reduced-motion behavior."
+        }
+      ]
+    },
+    {
+      "id": "tags-indicators",
+      "label": "Tags and indicators family",
+      "canonical": "component:badge",
+      "members": [
+        {
+          "unit": "component:badge",
+          "purpose": "Attach a noninteractive count, short label or dot to an existing target without changing its semantics."
+        },
+        {
+          "unit": "component:chip",
+          "purpose": "Present compact metadata, native actions, filters or independent removal controls."
+        },
+        {
+          "unit": "component:tag-group",
+          "purpose": "Manage a collection of removable tags and recover focus after removal; consumers own the values."
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "label": "Layout family",
+      "canonical": "component:layout",
+      "members": [
+        {
+          "unit": "component:layout",
+          "purpose": "Arrange semantic content with shared Flow and AutoGrid spacing, wrapping and intrinsic tracks."
+        },
+        {
+          "unit": "component:divider",
+          "purpose": "Paint a visual boundary without claiming interaction or thematic semantics."
+        },
+        {
+          "unit": "component:split-panel",
+          "purpose": "Allocate space between two panes using the supported keyboard-resizable separator contract."
+        }
+      ]
+    },
+    {
+      "id": "media-identity",
+      "label": "Media and identity family",
+      "canonical": "component:image",
+      "members": [
+        {
+          "unit": "component:image",
+          "purpose": "Render ordinary responsive native imagery with meaningful or decorative alternative text."
+        },
+        {
+          "unit": "component:avatar",
+          "purpose": "Represent an identity through image, initials or icon; group identities without implementing profile interaction."
+        },
+        {
+          "unit": "component:icon",
+          "purpose": "Render reusable SVG artwork with shared appearance; interaction belongs to the owning control."
+        }
+      ]
+    },
+    {
+      "id": "typography",
+      "label": "Typography family",
+      "canonical": "component:text",
+      "members": [
+        {
+          "unit": "component:text",
+          "purpose": "Apply shared visual type roles while preserving the meaning of the authored HTML host."
+        },
+        {
+          "unit": "component:code",
+          "purpose": "Display read-only computer-readable inline text or whitespace-preserving code excerpts."
+        },
+        {
+          "unit": "component:kbd",
+          "purpose": "Identify keyboard input or shortcut keys without implementing shortcut registration or activation."
         }
       ]
     }

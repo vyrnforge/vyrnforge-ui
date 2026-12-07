@@ -631,3 +631,28 @@ describe('Portable gallery presentation', () => {
     expect(()=>normalizeGalleryPresentation({...valid,unknown:true},context)).toThrow('invalid metadata');
   });
 });
+
+describe('Remaining conceptual discovery families', () => {
+  it('covers each remaining React capability without changing owner or API identity', () => {
+    const model = documentationModel('react');
+    const units = model.publicCatalog.map(unit => unit.kind + ':' + unit.id);
+    const assigned = model.componentFamilies.flatMap(family => family.members.map(member => member.unit));
+    expect(new Set(assigned).size).toBe(assigned.length);
+    for (const id of ["menus-toolbar","file-selection","disclosure","destination-navigation","feedback","loading-progress","tags-indicators","layout","media-identity","typography"]) {
+      const family = model.componentFamilies.find(entry => entry.id === id);
+      expect(family, id).toBeTruthy();
+      expect(family.members[0].unit).toBe(family.canonical);
+      for (const member of family.members) {
+        expect(units).toContain(member.unit);
+        expect([...model.showcasePages, ...model.apiPages].some(page => page.route === member.route)).toBe(true);
+      }
+    }
+    // Settings navigation is a Native guide with a reference to an AppShell
+    // example, not an independently authored React preview or component API.
+    expect(model.componentFamilies.find(family => family.id === 'application-shell')).toBeUndefined();
+    const native = documentationModel('native-web');
+    expect(native.componentFamilies.find(family => family.id === 'application-shell').members.map(member => member.unit))
+      .toEqual(['component:app-shell','pattern:settings-navigation']);
+    expect(native.componentCategories.flatMap(group => group.components).sort()).toEqual(native.componentCatalog.map(unit => unit.id).sort());
+  });
+});

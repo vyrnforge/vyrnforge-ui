@@ -694,6 +694,7 @@ function appShellUsage(unit, links) {
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-app-shell': '' },
       guideHeader(unit.sharedContent, 'React · Layout & Structure', unit.standardReferences),
+      familyNavigation(links),
       guidePart(sections[0], [
         h(Text, { as: 'p' }, 'Choose a scenario or customize the shell. Resize the same workspace, change its appearance or direction, and copy the generated React source with its companion CSS.'),
         h(DocumentationStudio, { links, title: 'AppShell' }),
@@ -742,7 +743,7 @@ function productUsageGuide(unit, links) {
     ...(unit.apiAvailable ? [{ id: prefix + '-reference', heading: 'Related API' }] : []),
   ];
   const bodies = {
-    [prefix + '-playground']: () => [h(DocumentationStudio, { links, title: unit.id === 'number-field' ? 'NumberField' : unit.id === 'side-nav' ? 'SideNav' : unit.title })],
+    [prefix + '-playground']: () => [h(DocumentationStudio, { links, title: unit.title })],
     [prefix + '-setup']: () => unit.frameworkContent ? [...renderBlocks(unit.frameworkContent.intro), ...guideBlocks(unit.frameworkContent, 'React setup')] :
       guideBlocks(unit.sharedContent, 'React composition'),
     [prefix + '-examples']: () => unit.examples.map(example => compactExample(example, links, unit.id)),
@@ -796,6 +797,7 @@ function chipUsage(chip, links) {
       guideHeader(chip.sharedContent, 'React · Metadata and interaction', chip.standardReferences),
       guidePart(sections[1], [...guideBlocks(chip.sharedContent, 'Playground'),
         h(DocumentationStudio, { links, title: 'Chip' })]),
+      familyNavigation(links),
       guidePart(sections[0], [...guideBlocks(chip.frameworkContent, 'React setup')]),
       ...sections.slice(2, -1).map(section => guidePart(section, [
         ...guideBlocks(chip.sharedContent, section.heading),
@@ -1141,8 +1143,11 @@ function renderGalleryGuide(unit, links) {
       ['data-vf-docs-react-'+(presentation.legacyGroup ?? unit.id)]:typography?unit.id:'',
       'data-vf-docs-gallery':ownerKey},
       guideHeader(unit.sharedContent,'React · '+presentation.eyebrow,unit.standardReferences),
-      ...presentation.sections.map(section => guidePart(section,parts[section.role](),
-        typography && section.role === 'examples' ? {'data-vf-docs-react-usage-gallery':unit.id} : {}))));
+      ...presentation.sections.flatMap(section => {
+        const part = guidePart(section,parts[section.role](),
+          typography && section.role === 'examples' ? {'data-vf-docs-react-usage-gallery':unit.id} : {});
+        return section.role === 'playground' ? [part, familyNavigation(links)] : [part];
+      })));
 }
 
 function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery) {

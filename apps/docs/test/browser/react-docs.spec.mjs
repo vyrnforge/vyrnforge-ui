@@ -3589,3 +3589,38 @@ test('Range and rating family is loaded from the same Studio model without a ded
   await expect(page.locator('[data-vf-docs-family-studio]')).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Range and rating family', exact: true })).toBeVisible();
 });
+
+test('Remaining family Studios are driven by existing real recipes and focused guides', async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
+  const model = compileFrameworkDocumentation('react');
+  for (const id of ["menus-toolbar","file-selection","disclosure","destination-navigation","feedback","loading-progress","tags-indicators","layout","media-identity","typography"]) {
+    const family = model.componentFamilies.find(entry => entry.id === id);
+    const canonical = family.members.find(member => member.unit === family.canonical);
+    await page.goto('/next/react/' + canonical.route);
+    const studio = page.locator('[data-vf-docs-family-studio]');
+    const chooser = studio.getByRole('combobox', { name: family.label.replace(/ family$/, '') + ' capability' });
+    await expect(chooser, id).toBeEnabled();
+    const expected = family.members.filter(member => member.pageKind === 'showcase');
+    await expect(chooser.locator('option')).toHaveCount(expected.length);
+    await expect(chooser).toHaveValue(family.canonical);
+    const guidance = page.getByRole('navigation', { name: family.label, exact: true });
+    await expect(guidance.getByRole('listitem')).toHaveCount(family.members.length);
+    for (const member of expected) {
+      await chooser.selectOption(member.unit);
+      const owner = model.publicCatalog.find(unit => unit.kind + ':' + unit.id === member.unit);
+      if (owner.studio.configuration) {
+        const playground = studio.locator('[data-vf-docs-component-playground]');
+        await expect(playground).toHaveCount(1);
+        await expect(playground.getByRole('region', { name: 'Generated React usage' })).toContainText(owner.publicEntrypoints[0]);
+      } else {
+        await expect(studio.locator('[data-vf-docs-family-pattern-example] iframe')).toBeVisible();
+      }
+    }
+    await chooser.selectOption(family.canonical);
+    await chooser.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath(id + '-family-desktop.png') });
+    await page.setViewportSize({width:320,height:900});
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await page.setViewportSize({width:1440,height:1000});
+  }
+});

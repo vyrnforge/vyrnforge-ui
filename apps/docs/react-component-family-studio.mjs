@@ -27,6 +27,13 @@ function PatternExample({ member, ready }) {
       h(CodeBlock, { tabIndex: 0 }, example.source)));
 }
 
+// Preserve established specimen names while allowing separate discovery aliases.
+function previewTitle(member, fallback = member.title) {
+  if (member.unit === 'component:number-field') return 'NumberField';
+  if (member.unit === 'component:side-nav') return 'SideNav';
+  return fallback;
+}
+
 export function ComponentFamilyStudio({ members, relatedLinks, familyLabel }) {
   const available = members.filter(member => hasStudioRecipe(member.unit) || member.examples.length);
   const id = useId();
@@ -44,7 +51,7 @@ export function ComponentFamilyStudio({ members, relatedLinks, familyLabel }) {
       h(Text, { as: 'p', variant: 'body-sm' }, active.purpose),
       h(Text, { as: 'p', variant: 'body-sm', tone: 'secondary' }, 'Changing capability starts that capability with its own default configuration.'),
       active.unit !== available[0].unit ? h(Link, { href: active.href }, 'Read the focused guide for ' + active.title) : null),
-    adapter ? h(ComponentPlayground, { key: active.unit, adapter, title: active.title,
+    adapter ? h(ComponentPlayground, { key: active.unit, adapter, title: previewTitle(active),
       measurements: active.measurements, componentRelations: active.componentRelations, relatedLinks }) :
       h(PatternExample, { key: active.unit, member: active, ready }));
 }
@@ -63,6 +70,6 @@ export function DocumentationStudio({ links, title }) {
     return h(ComponentFamilyStudio, { members: model.family.members, familyLabel: model.family.label, relatedLinks: links.componentRelationLinks });
   }
   const adapter = resolveStudioAdapter(model.current);
-  return adapter ? h(ComponentPlayground, { adapter, title: title ?? model.current.title,
+  return adapter ? h(ComponentPlayground, { adapter, title: previewTitle(model.current, title ?? model.current.title),
     measurements: model.current.measurements, componentRelations: model.current.componentRelations, relatedLinks: links.componentRelationLinks }) : null;
 }

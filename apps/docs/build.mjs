@@ -181,12 +181,16 @@ function patternNavigationGroup() {
     label: 'Patterns',
     items: [
       { id: 'patterns:index', title: 'Browse patterns', route: 'patterns/' },
-      ...model.patternDiscoveryCatalog.map((page) => ({
-        id: 'pattern:' + page.id,
-        title: page.title,
-        route: componentDestination(page),
-        currentRoutes: [page.showcaseRoute, page.apiRoute],
-      })),
+      ...model.patternDiscoveryCatalog.map((page) => {
+        const family = model.componentFamilies.find(entry => entry.canonical === 'pattern:' + page.id);
+        return {
+          id: 'pattern:' + page.id,
+          title: page.title,
+          route: componentDestination(page),
+          currentRoutes: family ? [componentDestination(page)] : [page.showcaseRoute, page.apiRoute],
+          familyChildren: family?.members.filter(member => member.unit !== family.canonical) ?? [],
+        };
+      }),
     ],
   };
 }
