@@ -342,3 +342,38 @@ test('MultiSelect rejected controlled removal preserves summary and focus', asyn
   await expect(summary).toHaveText('One and Three');
   await expect(example.getByRole('listitem')).toHaveCount(2);
 });
+
+test('multi-select surface establishes semantic typography for authored content', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Shared Web CSS presentation contract.');
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/components/multi-select/web.html');
+  const surface = page.locator('#list');
+  const option = surface.getByRole('option').first();
+  await page.locator('html').evaluate((node) => {
+    node.dataset.vfTheme = 'dark';
+    node.style.fontFamily = 'serif';
+    node.style.fontSize = '16px';
+  });
+  await expect(surface).toHaveCSS('color', 'rgb(250, 250, 250)');
+  await expect(surface).toHaveCSS('font-size', '15px');
+  await expect(surface).toHaveCSS('line-height', '22.5px');
+  await surface.evaluate((node) => {
+    node.style.setProperty('--vf-editor-value-font', '400 18px/1.5 monospace');
+    node.style.setProperty('--vf-color-text', 'rgb(235 230 225)');
+    const content = document.createElement('span');
+    content.dataset.typographyWitness = '';
+    content.textContent = 'Authored label';
+    node.querySelector('[data-vf-multi-select-option]').append(content);
+  });
+  await expect(surface).toHaveCSS('font-family', 'monospace');
+  await expect(surface).toHaveCSS('font-size', '18px');
+  await expect(surface).toHaveCSS('line-height', '27px');
+  await expect(surface).toHaveCSS('color', 'rgb(235, 230, 225)');
+  await expect(option).toHaveCSS('font-family', 'monospace');
+  await expect(option).toHaveCSS('color', 'rgb(235, 230, 225)');
+  await page.locator('#trigger').click();
+  await expect(surface).toBeVisible();
+  await expect(surface.locator('[data-typography-witness]')).toHaveCSS('font-size', '18px');
+  await surface.screenshot({ path: testInfo.outputPath('multi-select-semantic-type-dark.png') });
+});

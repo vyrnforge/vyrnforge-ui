@@ -139,3 +139,42 @@ test('Elements navigation uses owned triggers even when a nested panel precedes 
   await third.press('Home');
   await expect(first).toBeFocused();
 });
+
+test('Accordion heading semantics are independent of control typography', async ({ page }, testInfo) => {
+  test.skip(port === 'web', 'Managed Accordion presentation.');
+  await page.setViewportSize({ width: 900, height: 700 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`/components/accordion/${port}.html`);
+  const root = page.locator('#root');
+  const outer = root.getByRole('heading', { level: 2, name: 'First section' }).getByRole('button');
+  const inner = root.getByRole('heading', { level: 3, name: 'Inner section' }).getByRole('button');
+  for (const trigger of [outer, inner]) {
+    await expect(trigger).toHaveCSS('font-size', '15px');
+    await expect(trigger).toHaveCSS('font-weight', '600');
+    await expect(trigger).toHaveCSS('line-height', '22.5px');
+  }
+  await root.screenshot({ path: testInfo.outputPath('accordion-heading-roles-light.png') });
+
+  await page.locator('html').evaluate((node) => {
+    node.dataset.vfTheme = 'dark';
+    node.style.fontSize = '200%';
+  });
+  await page.setViewportSize({ width: 320, height: 900 });
+  await root.evaluate((node) => {
+    node.style.setProperty('--vf-control-font-family', 'monospace');
+    node.style.setProperty('--vf-control-font-size', '1.0625rem');
+    node.style.setProperty('--vf-control-font-weight', '500');
+  });
+  await outer.evaluate((node) => {
+    node.textContent = 'A longer localized disclosure heading that must wrap without clipping';
+  });
+  for (const trigger of [root.locator('[data-vf-accordion-trigger]').first(), inner]) {
+    await expect(trigger).toHaveCSS('font-family', 'monospace');
+    await expect(trigger).toHaveCSS('font-size', '34px');
+    await expect(trigger).toHaveCSS('font-weight', '500');
+    await expect(trigger).toHaveCSS('line-height', '51px');
+    expect(await trigger.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  }
+  await root.screenshot({ path: testInfo.outputPath('accordion-heading-roles-dark-320-200.png') });
+  await expectNoAxeViolations(page, { include: ['#root'] });
+});
