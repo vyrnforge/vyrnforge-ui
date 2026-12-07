@@ -1,9 +1,9 @@
 name: Scheduled Assurance
 
 on:
-  # Revalidate broad assurance when its own orchestration changes on main.
+  # QA-only: overlay paint and semantic surface assurance.
   push:
-    branches: [main]
+    branches: [qa/overlay-paint-assurance-20261207]
     paths:
       - '.github/workflows/scheduled.yml'
       - '.github/workflows/_broad-validation.yml'
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: scheduled-assurance
+  group: qa-overlay-paint-assurance-20261207
   cancel-in-progress: true
 
 jobs:
