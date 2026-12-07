@@ -1,14 +1,5 @@
-import {
-  Directive,
-  ElementRef,
-  booleanAttribute,
-  computed,
-  effect,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { Directive, inject, input, type OutputEmitterRef } from '@angular/core';
+import { VfDialogRootDirective } from '@vyrnforge/angular/dialog';
 
 export type DrawerPlacement = 'start' | 'end' | 'top' | 'bottom';
 export type DrawerDismissReason = 'escape' | 'backdrop' | 'close-control';
@@ -18,152 +9,60 @@ export interface DrawerDismissRequest {
   preventDefault(): void;
 }
 
-function createDismissRequest(reason: DrawerDismissReason): DrawerDismissRequest {
-  let prevented = false;
-  return {
-    reason,
-    get defaultPrevented() {
-      return prevented;
-    },
-    preventDefault() {
-      prevented = true;
-    },
-  };
-}
-
-function canRestoreFocus(element: HTMLElement | null): element is HTMLElement {
-  return Boolean(element?.isConnected && !element.hasAttribute('disabled') && !element.closest('[inert]'));
-}
-
-function isBackdropHit(event: MouseEvent | PointerEvent): boolean {
-  if (event.target !== event.currentTarget || event.button !== 0) return false;
-  const rect = (event.currentTarget as HTMLDialogElement).getBoundingClientRect();
-  return (
-    event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom
-  );
-}
-
+// Drawer specializes the native modal Dialog contract. Keep its public
+// selector, placement and typed state/intent surface; delegate the lifecycle.
 @Directive({
   selector: 'dialog[vfDrawerRoot]',
   standalone: true,
+  hostDirectives: [
+    {
+      directive: VfDialogRootDirective,
+      inputs: ['id', 'open', 'defaultOpen', 'backdropDismiss', 'titleId', 'descriptionId', 'initialFocus'],
+      outputs: ['openChange', 'dismissRequest'],
+    },
+  ],
   host: {
-    '[attr.id]': 'id()',
-    '[attr.aria-labelledby]': 'resolvedTitleId()',
-    '[attr.aria-describedby]': 'descriptionId() ?? null',
     'data-vf-drawer-root': '',
-    'data-vf-dialog-root': '',
     '[attr.data-vf-placement]': 'placement()',
-    '[attr.data-vf-open]': 'desiredOpen() ? "" : null',
-    '(cancel)': 'onCancel($event)',
-    '(close)': 'onClose()',
-    '(pointerdown)': 'onPointerDown($event)',
-    '(pointercancel)': 'onPointerCancel()',
-    '(click)': 'onClick($event)',
   },
 })
 export class VfDrawerRootDirective {
-  readonly id = input.required<string>();
-  readonly open = input<boolean | undefined>(undefined);
-  readonly defaultOpen = input(false, { transform: booleanAttribute });
-  readonly backdropDismiss = input(false, { transform: booleanAttribute });
-  readonly titleId = input<string | undefined>(undefined);
-  readonly descriptionId = input<string | undefined>(undefined);
-  readonly initialFocus = input<HTMLElement | undefined>(undefined);
+  private readonly dialog = inject(VfDialogRootDirective);
+  readonly id = this.dialog.id;
+  readonly open = this.dialog.open;
+  readonly defaultOpen = this.dialog.defaultOpen;
+  readonly backdropDismiss = this.dialog.backdropDismiss;
+  readonly titleId = this.dialog.titleId;
+  readonly descriptionId = this.dialog.descriptionId;
+  readonly initialFocus = this.dialog.initialFocus;
   readonly placement = input<DrawerPlacement>('end');
-  readonly openChange = output<boolean>();
-  readonly dismissRequest = output<DrawerDismissRequest>();
-
-  private readonly element = inject<ElementRef<HTMLDialogElement>>(ElementRef);
-  private readonly internalOpen = signal(false);
-  private readonly initialized = signal(false);
-  private restoreTarget: HTMLElement | null = null;
-  private backdropPointerDown = false;
-
-  readonly desiredOpen = computed(() => this.open() ?? (this.initialized() ? this.internalOpen() : this.defaultOpen()));
-  readonly resolvedTitleId = computed(() => this.titleId() ?? `${this.id()}-title`);
-
-  constructor() {
-    effect(() => {
-      const controlledOpen = this.open();
-      const defaultOpen = this.defaultOpen();
-      if (!this.initialized()) {
-        this.initialized.set(true);
-        if (controlledOpen === undefined) this.internalOpen.set(defaultOpen);
-      }
-      this.desiredOpen();
-      if (typeof document === 'undefined') return;
-      const dialog = this.element.nativeElement;
-      queueMicrotask(() => this.syncDialog(dialog, this.desiredOpen(), true));
-    });
-  }
-
-  private syncDialog(dialog: HTMLDialogElement, desiredOpen: boolean, captureRestoreTarget: boolean): void {
-    if (!dialog.isConnected) return;
-    if (desiredOpen && !dialog.open) {
-      if (captureRestoreTarget)
-        this.restoreTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      dialog.showModal();
-      this.initialFocus()?.focus();
-    } else if (!desiredOpen && dialog.open) {
-      dialog.close();
-    }
-  }
-
-  private restoreFocus(): void {
-    const target = this.restoreTarget;
-    this.restoreTarget = null;
-    const dialog = this.element.nativeElement;
-    const focused = dialog.ownerDocument.activeElement;
-    if (canRestoreFocus(target) && (!focused || focused === dialog.ownerDocument.body || dialog.contains(focused)))
-      target.focus();
-  }
+  readonly openChange = this.dialog.openChange;
+  readonly dismissRequest: OutputEmitterRef<DrawerDismissRequest> = this.dialog.dismissRequest;
+  readonly desiredOpen = this.dialog.desiredOpen;
+  readonly resolvedTitleId = this.dialog.resolvedTitleId;
 
   requestDismiss(reason: DrawerDismissReason): void {
-    const request = createDismissRequest(reason);
-    this.dismissRequest.emit(request);
-    if (request.defaultPrevented) return;
-    if (this.open() === undefined) this.internalOpen.set(false);
-    this.openChange.emit(false);
+    this.dialog.requestDismiss(reason);
   }
 
   onCancel(event: Event): void {
-    if (event.defaultPrevented) return;
-    event.preventDefault();
-    this.requestDismiss('escape');
+    this.dialog.onCancel(event);
   }
 
   onClose(): void {
-    if (this.element.nativeElement.open) return;
-    if (this.desiredOpen()) {
-      if (this.open() === undefined) {
-        this.internalOpen.set(false);
-        this.openChange.emit(false);
-        this.restoreFocus();
-        return;
-      }
-      this.openChange.emit(false);
-      const dialog = this.element.nativeElement;
-      queueMicrotask(() => {
-        if (this.desiredOpen()) this.syncDialog(dialog, true, false);
-        else this.restoreFocus();
-      });
-      return;
-    }
-    this.restoreFocus();
+    this.dialog.onClose();
   }
 
   onPointerDown(event: PointerEvent): void {
-    this.backdropPointerDown = !event.defaultPrevented && isBackdropHit(event);
+    this.dialog.onPointerDown(event);
   }
 
   onPointerCancel(): void {
-    this.backdropPointerDown = false;
+    this.dialog.onPointerCancel();
   }
 
   onClick(event: MouseEvent): void {
-    const isBackdrop = this.backdropPointerDown && isBackdropHit(event);
-    this.backdropPointerDown = false;
-    if (!event.defaultPrevented && this.backdropDismiss() && isBackdrop) this.requestDismiss('backdrop');
+    this.dialog.onClick(event);
   }
 }
 
