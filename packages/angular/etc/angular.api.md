@@ -335,7 +335,7 @@ export class VfAlertDialogRootDirective {
     static ɵdir: i0.ɵɵDirectiveDeclaration<VfAlertDialogRootDirective, "dialog[vfAlertDialogRoot]", never, {}, {
         "dismissRequest": "dismissRequest";
     }, never, never, true, [{
-        directive: typeof VfDialogRootDirective;
+        directive: typeof i1.VfDialogRootDirective;
         inputs: {
             "id": "id";
             "open": "open";
@@ -1283,7 +1283,7 @@ export class VfDrawerRootDirective {
             "isSignal": true;
         };
     }, {}, never, never, true, [{
-        directive: typeof VfDialogRootDirective;
+        directive: typeof i1.VfDialogRootDirective;
         inputs: {
             "id": "id";
             "open": "open";
