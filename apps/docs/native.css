@@ -2196,6 +2196,8 @@
    field or repeated-part selector to enlarge the docs page. */
 @layer vfdocs {
   .vf-docs-measurement > * { min-inline-size:0; max-inline-size:100%; }
+  .vf-docs-measurement-heading-copy { flex:1 1 16rem; min-inline-size:0; max-inline-size:100%; }
+  .vf-docs-measurement-heading > [data-vf-button] { flex:0 0 auto; max-inline-size:100%; }
   .vf-docs-measurement [aria-label="Measurement inspected part"] { max-inline-size:100%; }
 }
 
