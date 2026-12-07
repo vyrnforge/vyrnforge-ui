@@ -35,8 +35,6 @@
     font-size: var(--_vf-chip-font);
     font-weight: var(--vf-font-weight-medium);
     line-height: var(--vf-line-height-tight);
-    transition: background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      border-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
   :where([data-vf-chip][data-vf-chip-size="sm"]) {
     --_vf-chip-height: calc(var(--vf-control-height-sm) - var(--vf-space-xs));
@@ -192,7 +190,6 @@
     background: transparent;
     pointer-events: none;
     z-index: -1;
-    transition: background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
   :where([data-vf-chip-remove]) > span {
     display: inline-grid;
@@ -218,8 +215,6 @@
     background-color: var(--_vf-chip-remove-disc);
     color: var(--_vf-chip-remove-ink);
     line-height: 0;
-    transition: background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
   :where([data-vf-chip-default-remove]) > svg {
     inline-size: 100%;

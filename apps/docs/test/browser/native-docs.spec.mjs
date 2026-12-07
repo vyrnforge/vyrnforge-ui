@@ -114,10 +114,12 @@ test('Native Motion utility reuses public control timing and keeps reduced-motio
   const before = await page.evaluate(() => {
     const normal = document.getElementById('vf-motion-default-switch');
     const custom = document.getElementById('vf-motion-custom-switch');
-    return [getComputedStyle(normal).transitionDuration, getComputedStyle(custom).transitionDuration];
+    return [getComputedStyle(normal, '::before').transitionDuration, getComputedStyle(custom, '::before').transitionDuration];
   });
   expect(before[0]).toContain('0.12s');
   expect(before[1]).toContain('0.08s');
+  await expect(normal).toHaveCSS('transition-duration', '0s');
+  await expect(custom).toHaveCSS('transition-duration', '0s');
   await normal.check();
   await custom.check();
   await expect(normal).toBeChecked();
@@ -130,7 +132,7 @@ test('Native Motion utility reuses public control timing and keeps reduced-motio
   const reduced = await page.evaluate(() => {
     const normal = document.getElementById('vf-motion-default-switch');
     const custom = document.getElementById('vf-motion-custom-switch');
-    return [getComputedStyle(normal).transitionDuration, getComputedStyle(custom).transitionDuration];
+    return [getComputedStyle(normal, '::before').transitionDuration, getComputedStyle(custom, '::before').transitionDuration];
   });
   expect(reduced).toEqual(['0s', '0s']);
   await expect(utility.locator('[data-vf-motion="zoom"]')).toHaveCSS('animation-name', 'none');

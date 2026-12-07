@@ -2270,3 +2270,23 @@
     }
   }
 }
+
+/* The shared callout router keeps text at a readable size and uses numbered
+   markers only when full labels cannot be placed. Highlighting is opt-in;
+   the actual specimen remains untouched and the SVG is pointer-transparent. */
+@layer vfdocs {
+  .vf-docs-measurement-overview-callout path { stroke-width:1.15; opacity:.8; stroke-linecap:round; }
+  .vf-docs-measurement-callout-marker rect { fill:var(--vf-docs-measurement-canvas-bg,var(--vf-color-surface)); stroke:currentColor; stroke-width:1.1; }
+  .vf-docs-measurement-overview-shape[data-active="false"],
+  .vf-docs-measurement-overview-callout[data-active="false"] { opacity:.16; }
+  .vf-docs-measurement-overview-shape[data-active="true"] { stroke-width:2; }
+  .vf-docs-measurement-overview-callout[data-active="true"] path { stroke-width:1.8; opacity:1; }
+  .vf-docs-measurement-fact-button { max-inline-size:100%; min-inline-size:0; white-space:normal; overflow-wrap:anywhere; text-align:start; justify-content:flex-start; }
+  .vf-docs-measurement-fact-static { display:flex; align-items:baseline; gap:var(--vf-space-xs); }
+  .vf-docs-measurement-fact-button[aria-pressed="true"] { outline:1px solid currentColor; outline-offset:-1px; }
+  .vf-docs-measurement-fact-button:focus-visible { outline-offset:2px; }
+  @media (forced-colors: active) {
+    .vf-docs-measurement-callout-marker rect { fill:Canvas; stroke:CanvasText; }
+    .vf-docs-measurement-fact-button[aria-pressed="true"] { outline-color:Highlight; }
+  }
+}

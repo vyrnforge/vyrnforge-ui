@@ -5,7 +5,7 @@ export default {
   props: { name: 'choice', value: 'one', defaultChecked: true, size: 'sm' }, semantics: { tag: 'INPUT', type: 'radio' },
   async assertBrowser({ page, control, expect, expectReducedMotion }) {
     await expectReducedMotion([
-      { target: control, pseudo: '::before', label: 'radio painted boundary' },
+      { target: control, pseudo: '::before', label: 'radio painted boundary', atomic: true },
       { target: control, pseudo: '::after', label: 'radio state indicator' },
     ]);
     expect(await control.isChecked()).toBe(true);
