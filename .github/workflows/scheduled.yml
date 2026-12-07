@@ -1,7 +1,7 @@
 name: Scheduled Assurance
 
 on:
-  # QA-only: validate final atomic paint on current main measurement documentation.
+  # QA-only: validate final atomic paint and committed Popover close evidence.
   push:
     branches: [qa/1806-full-assurance]
     paths:
