@@ -1222,7 +1222,17 @@ test('Button visual editors retain keyboard selection, help and preview environm
   const studio = page.locator('[data-vf-docs-developer-studio]');
   await expect(studio.getByRole('button', { name: 'Reset playground' })).toBeEnabled();
   const variant = studio.getByRole('radiogroup', { name: 'Variant', exact: true });
-  await variant.getByRole('radio', { name: 'primary', exact: true }).focus();
+  const primary = variant.getByRole('radio', { name: 'primary', exact: true });
+  await expect(primary).toHaveAttribute('data-vf-icon-only', '');
+  const item = primary.locator('..');
+  const geometry = await item.evaluate(node => {
+    const rect = node.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  });
+  expect(geometry.width).toBeGreaterThanOrEqual(32);
+  expect(geometry.width).toBe(geometry.height);
+  await expect(item).toHaveCSS('box-shadow', /inset/);
+  await primary.focus();
   await expect(variant.getByRole('tooltip', { name: 'primary', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(variant.getByRole('tooltip', { name: 'primary', exact: true })).toBeHidden();
@@ -1232,6 +1242,7 @@ test('Button visual editors retain keyboard selection, help and preview environm
   await expect(source).toContainText('variant="secondary"');
   const before = await source.innerText();
   const theme = studio.getByRole('radiogroup', { name: 'Quick preview appearance' });
+  await expect(theme.locator('[data-vf-icon-name="moon"]')).toHaveCount(1);
   await chooseConfigurationRadio(theme, 'Dark preview');
   await expect(studio.locator('.vf-docs-studio-viewport')).toHaveAttribute('data-vf-theme', 'dark');
   await expect(source).toHaveText(before);
