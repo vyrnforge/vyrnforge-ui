@@ -20,7 +20,7 @@ export function VisualChoiceGroup({ kind, label, id, value, options, disabled, o
       {/* Anchor to the visible item, not the visually hidden native radio. */}
       <TooltipTrigger><span className="vf-docs-visual-choice-option">
         <SegmentedControlItem value={option.value} aria-label={option.label} disabled={disabled}
-          data-vf-icon-only={compact ? '' : undefined}>
+          data-vf-icon-only={compact && !((kind === 'control-size' || kind === 'preview-theme') && option.value === 'inherit') ? '' : undefined}>
           {compact ? <ChoiceGlyph kind={kind} value={option.value} /> :
             <span className="vf-docs-choice-content">
               <ChoiceGlyph kind={kind} value={option.value} />

@@ -67,3 +67,7 @@ Button field metadata opts into bounded semantic visual choice hints. Public seg
 ### Canonical control reuse
 
 The visual editor composes the public SegmentedControl, existing Icon assets or SvgIcon for editor-specific diagrams, and Tooltip. The shared Web choice-control CSS owns square density geometry, selection, hover and focus. Documentation CSS owns only layout and diagram paint; independent measurement toggles use ToggleButton. Do not recreate control styling in Studio.
+
+### Editor symbol clarity
+
+Do not use action symbols for passive inherited settings. The size Default and preview Page appearance choices use visible text; Reset is a labeled action restoring component configuration, not Undo or a page-theme reset. FAB shape diagrams represent equal-sided rounded, circular and ordinary-control-radius shapes with a common centered plus. They are schematic artwork, not live specimens. Keep the named native radios and supplementary tooltips.
