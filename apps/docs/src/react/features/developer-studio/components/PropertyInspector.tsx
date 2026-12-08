@@ -4,6 +4,9 @@ import { Flow, AutoGrid } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Input } from '@vyrnforge/react/input';
 import { Button } from '@vyrnforge/react/button';
+import { Icon } from '@vyrnforge/react/icon';
+import { undoIcon } from '@vyrnforge/icons/undo';
+import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
 import { configurationGroups } from '../../../../../playground-config.mjs';
@@ -34,7 +37,8 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
   const categories = [...groups, { id: 'all', label: 'All properties', keys: [] }];
   const visible = fields.filter(field => !field.hideWhenUnavailable || !field.available || field.available(config));
   const match = (field: Field) => !search.trim() || (field.label + ' ' + field.key + ' ' + (field.description ?? '')).toLowerCase().includes(search.trim().toLowerCase());
-  const renderFields = (items: readonly Field[]) => items.map(field => <PropertyField key={field.key} field={field} disabled={!ready} />);
+  const compactEditors = developerStudio && fields.some(field => field.visual !== undefined);
+  const renderFields = (items: readonly Field[]) => items.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp={compactEditors} />);
   const activeGroups = (category === 'all' ? groups : groups.filter(group => group.id === category)).map(group => {
     const items = visible.filter(field => group.keys.includes(field.key) && match(field));
     return items.length ? (
@@ -51,7 +55,10 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
     <Flow as="section" className="vf-docs-playground-configuration" gap={developerStudio ? 'sm' : 'md'} aria-labelledby={id + '-config'}>
       <Flow direction="inline" align="center" justify="space-between" wrap="wrap" gap="xs" className="vf-docs-studio-properties-heading">
         <Text as="h3" id={id + '-config'} variant="heading-sm">{developerStudio ? 'Properties' : 'Configuration'}</Text>
-        <Button type="button" size="sm" variant="ghost" disabled={!ready} onClick={() => restore()} aria-label="Reset playground">Reset</Button>
+        {compactEditors ? <TooltipRoot><TooltipTrigger>
+          <Button type="button" size="sm" variant="ghost" iconOnly disabled={!ready} onClick={() => restore()} aria-label="Reset playground"><Icon icon={undoIcon} /></Button>
+        </TooltipTrigger><TooltipContent>Reset playground</TooltipContent></TooltipRoot> :
+        <Button type="button" size="sm" variant="ghost" disabled={!ready} onClick={() => restore()} aria-label="Reset playground">Reset</Button>}
       </Flow>
       {!previewFirst && themeControls}
       {studio ? (
