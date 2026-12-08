@@ -3385,22 +3385,33 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/next/react/components/button/');
   const studio = page.locator('[data-vf-docs-family-studio]');
-  const choice = studio.getByLabel('Button capability', { exact: true });
-  await expect(choice).toBeEnabled();
-  await expect(choice).toHaveValue('component:button');
-  await expect(choice.locator('option')).toHaveCount(5);
+  const choices = studio.getByRole('group', { name: 'Button capability', exact: true });
+  const choice = unit => choices.locator('[data-vf-docs-capability="' + unit + '"]');
+  const choose = async unit => {
+    await choice(unit).click();
+    await expect(choice(unit)).toHaveAttribute('aria-pressed', 'true');
+    await expect(choices.locator('[aria-pressed="true"]')).toHaveCount(1);
+  };
+  await expect(choice('component:button')).toBeEnabled();
+  await expect(choice('component:button')).toHaveAttribute('aria-pressed', 'true');
+  await expect(choices.getByRole('button')).toHaveCount(5);
+  await choice('component:toggle-button').focus();
+  await page.keyboard.press('Enter');
+  await expect(choice('component:toggle-button')).toBeFocused();
+  await expect(choice('component:toggle-button')).toHaveAttribute('aria-pressed', 'true');
   for (const id of ['toggle-button', 'toggle-group', 'split-button', 'button']) {
-    await choice.selectOption('component:' + id);
+    await choose('component:' + id);
     await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(1);
     await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveAttribute('data-vf-docs-has-measurement', '');
     await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
   }
-  await choice.selectOption('component:split-button');
-  await choice.scrollIntoViewIfNeeded();
+  await choose('component:split-button');
+  await choices.scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath('button-family-split-desktop.png') });
   await expect(studio.locator('[data-vf-docs-component-measurements="component:split-button"]')).toBeVisible();
+  await studio.getByRole('button', { name: 'Inspect measurements', exact: true }).click();
   await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('button-family-split-measurement-desktop.png') });
-  await choice.selectOption('pattern:button-group');
+  await choose('pattern:button-group');
   await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(0);
   await expect(studio.getByLabel('Pattern example')).toBeEnabled();
   await studio.getByLabel('Pattern example').selectOption('button-group/vertical');
@@ -3409,11 +3420,12 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await studio.getByText('View checked-in React source', { exact: true }).click();
   await expect(studio.locator('pre')).toContainText('@vyrnforge/react/button');
   await page.setViewportSize({ width: 320, height: 900 });
-  await choice.selectOption('component:toggle-button');
-  await choice.scrollIntoViewIfNeeded();
+  await choose('component:toggle-button');
+  await choices.scrollIntoViewIfNeeded();
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/toggle-button');
   await page.screenshot({ path: testInfo.outputPath('button-family-toggle-mobile.png') });
   await expect(studio.locator('[data-vf-docs-component-measurements="component:toggle-button"]')).toBeVisible();
+  await studio.getByRole('button', { name: 'Inspect measurements', exact: true }).click();
   await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('button-family-toggle-measurement-mobile.png') });
 });
 
