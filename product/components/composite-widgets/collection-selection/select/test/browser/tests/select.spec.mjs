@@ -24,7 +24,7 @@ test('Select Web baseline exposes authored listbox semantics and canonical styli
 
 test.describe('Select enhanced port behavior', () => {
   for (const framework of ['react', 'angular', 'vue', 'elements'].filter((candidate) => candidate === port)) {
-    test(`${framework} reuses enabled navigation and typeahead without changing selection`, async ({ page }) => {
+    test(`${framework} navigates without commitment, then commits and restores focus`, async ({ page }) => {
       const errors = [];
       page.on('console', (message) => {
         if (message.type() === 'error') errors.push(message.text());
@@ -73,32 +73,29 @@ test.describe('Select enhanced port behavior', () => {
       await expect(trigger).toBeFocused();
       await expect(trigger).toHaveAttribute('aria-expanded', 'false');
       await expect(listbox).toBeHidden();
+      // Escape restored the original committed state. Reopen the same
+      // hydrated instance to prove commitment and focus restoration.
+      await test.step('commit the focused option and restore the trigger', async () => {
+        await trigger.focus();
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('ArrowDown');
+        await expect(page.locator(`#${framework}-three`)).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(trigger).toBeFocused();
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+        if (framework === 'elements') {
+          await expect(page.locator('#elements-select')).toHaveAttribute('value', 'three');
+        } else {
+          await expect(page.locator('body')).toHaveAttribute('data-value', 'three');
+        }
+
+        await page.keyboard.press('ArrowDown');
+        await expect(page.locator(`#${framework}-three`)).toBeFocused();
+        await expect(page.locator(`#${framework}-three`)).toHaveAttribute('aria-selected', 'true');
+        await expectNoAxeViolations(page);
+      });
       expect(errors.filter((error) => /hydration|mismatch|uncaught|error/i.test(error))).toEqual([]);
-    });
-
-    test(`${framework} selects the focused option and restores the trigger`, async ({ page }) => {
-      await page.goto(`/components/select/${framework}.html`);
-      await page.waitForFunction(() => document.body.dataset.selectReady === 'true');
-
-      const trigger = page.locator('[data-vf-select-trigger]').first();
-      await trigger.focus();
-      await page.keyboard.press('ArrowDown');
-      await page.keyboard.press('ArrowDown');
-      await expect(page.locator(`#${framework}-three`)).toBeFocused();
-      await page.keyboard.press('Enter');
-      await expect(trigger).toBeFocused();
-      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-
-      if (framework === 'elements') {
-        await expect(page.locator('#elements-select')).toHaveAttribute('value', 'three');
-      } else {
-        await expect(page.locator('body')).toHaveAttribute('data-value', 'three');
-      }
-
-      await page.keyboard.press('ArrowDown');
-      await expect(page.locator(`#${framework}-three`)).toBeFocused();
-      await expect(page.locator(`#${framework}-three`)).toHaveAttribute('aria-selected', 'true');
-      await expectNoAxeViolations(page);
     });
   }
 });
