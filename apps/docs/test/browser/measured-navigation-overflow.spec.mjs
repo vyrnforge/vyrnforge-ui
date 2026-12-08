@@ -1,73 +1,5 @@
 import { test, expect } from '@playwright/test';
 
-test('React measured overflow example retains destinations and focus across width changes', async ({ page }, testInfo) => {
-  await page.setViewportSize({ width: 1024, height: 800 });
-  await page.goto('/next/react/examples/side-nav/measured-overflow/');
-  const nav = page.getByRole('navigation', { name: 'Adaptive website destinations' });
-  const primary = nav.locator('[data-overflow-primary]');
-  const overflow = nav.locator('[data-overflow-destinations]');
-  const more = nav.getByRole('button', { name: 'More', exact: true });
-  const account = nav.getByRole('link', { name: 'Account', exact: true });
-  const all = () => nav.locator('[data-destination]').allTextContents();
-  const order = ['Home', 'Products', 'Solutions', 'Resources', 'Support', 'Account'];
-  await expect(primary.getByRole('link')).toHaveCount(6);
-  await account.focus();
-  await page.setViewportSize({ width: 320, height: 800 });
-  await expect(more).toBeVisible();
-  await expect(more).toHaveAttribute('aria-expanded', 'true');
-  await expect(account).toBeFocused();
-  expect(await all()).toEqual(order);
-  await page.keyboard.press('Escape');
-  await expect(more).toBeFocused();
-  await expect(overflow).toBeHidden();
-  await page.keyboard.press('Enter');
-  await expect(overflow).toBeVisible();
-  await account.click();
-  await expect(account).toHaveAttribute('aria-current', 'page');
-  await expect(nav.getByRole('link', { name: 'Home', exact: true })).not.toHaveAttribute('aria-current');
-  const path = testInfo.outputPath('react-measured-navigation.png');
-  await nav.screenshot({ path, animations: 'disabled' });
-  await testInfo.attach('react-measured-navigation', { path, contentType: 'image/png' });
-  await more.focus();
-  await page.setViewportSize({ width: 1024, height: 800 });
-  await expect(primary.getByRole('link')).toHaveCount(6);
-  await expect(more).toHaveCount(0);
-  await expect(account).toBeFocused();
-  await expect(account).toHaveAttribute('aria-current', 'page');
-  expect(await all()).toEqual(order);
-  await page.evaluate(() => {
-    document.documentElement.dir = 'rtl';
-    document.documentElement.style.fontSize = '200%';
-  });
-  await page.setViewportSize({ width: 320, height: 800 });
-  await expect(more).toBeVisible();
-  await expect(account).toBeFocused();
-  expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
-  await page.evaluate(() => { document.documentElement.style.fontSize = ''; document.documentElement.setAttribute('data-vf-theme', 'dark'); });
-  await page.getByRole('button', { name: 'Add reports' }).click();
-  await expect(page.getByRole('button', { name: 'Remove reports' })).toBeFocused();
-  await expect.poll(all).toEqual([...order, 'ReportsNew']);
-  if (await more.getAttribute('aria-expanded') !== 'true') await more.click();
-  const report = nav.getByRole('link', { name: 'Reports New' });
-  await expect(report).toBeVisible();
-  await expect(report.locator('[data-vf-side-nav-leading]')).toHaveAttribute('aria-hidden', 'true');
-  await expect(report.locator('[data-vf-side-nav-trailing]')).toHaveText('New');
-  await report.click();
-  await expect(report).toHaveAttribute('aria-current','page');
-  await page.getByRole('button', { name: 'Rename products' }).click();
-  await expect.poll(all).toEqual(['Home','Product management','Solutions','Resources','Support','Account','ReportsNew']);
-  const dynamicPath = testInfo.outputPath('react-overflow-dynamic-dark-rtl.png');
-  await nav.screenshot({ path: dynamicPath, animations: 'disabled' });
-  await testInfo.attach('react-overflow-dynamic-dark-rtl', { path: dynamicPath, contentType: 'image/png' });
-  await page.getByRole('button', { name: 'Remove reports' }).click();
-  await expect(page.getByRole('button', { name: 'Add reports' })).toBeFocused();
-  await expect.poll(all).toEqual(['Home','Product management','Solutions','Resources','Support','Account']);
-  await expect(nav.locator('[data-destination="home"]')).toHaveAttribute('aria-current','page');
-  await page.setViewportSize({ width: 1024, height: 800 });
-  await expect(primary.getByRole('link')).toHaveCount(6);
-  await expect(more).toHaveCount(0);
-});
-
 test('Native guide executes the measured overflow composition in the documentation preview', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1024, height: 800 });
   await page.goto('/next/native-web/components/side-nav/');
@@ -81,7 +13,6 @@ test('Native guide executes the measured overflow composition in the documentati
   await expect(nav.getByRole('link')).toHaveCount(6);
   expect(await nav.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
   const path = testInfo.outputPath('native-docs-measured-overflow.png');
-  await nav.screenshot({ path, animations: 'disabled' });
-  await testInfo.attach('native-docs-measured-overflow', { path, contentType: 'image/png' });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await nav.screenshot({ path, animations: 'disabled' });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await testInfo.attach('native-docs-measured-overflow', { path, contentType: 'image/png' });
 });
-

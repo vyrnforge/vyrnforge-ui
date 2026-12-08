@@ -359,7 +359,7 @@ ${styleLinks(currentPageDirectory, componentStyle)}
       </div>
     </header>
     <div data-vf-app-shell-body class="vf-docs-app-body">
-      <aside id="vf-docs-navigation" data-vf-app-shell-navigation class="vf-docs-navigation-region">
+      <aside id="vf-docs-navigation" data-vf-app-shell-navigation class="vf-docs-navigation-region" aria-label="Documentation sidebar">
         <div class="vf-docs-navigation-scroll">${documentationNavigation(currentPageDirectory, route)}</div>
       </aside>
       <main id="main" tabindex="-1" data-vf-app-shell-main class="vf-docs-main">${content}</main>
@@ -784,7 +784,7 @@ function renderBreadcrumbs(page, currentPageDirectory, family = 'Components') {
 }
 
 function renderTableOfContents(entries) {
-  return `<aside class="vf-docs-toc-region">
+  return `<aside class="vf-docs-toc-region" aria-label="Page contents sidebar">
     <nav class="vf-docs-toc" aria-label="On this page">
       <p>On this page</p>
       <ol data-vf-flow data-vf-flow-gap="xs">${entries.map((entry) => `<li><a href="#${escapeHtml(entry.id)}">${escapeHtml(entry.label)}</a></li>`).join('')}</ol>
