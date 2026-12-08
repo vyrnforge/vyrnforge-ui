@@ -294,7 +294,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
         <div data-adaptive-bottom="">{mode === 'mobile' ? navigation('bottom') : null}</div>
       </AppShellFooter> : null}
       <DrawerRoot id={drawerId} placement={options.railSide} open={open} onOpenChange={setOpen} initialFocusRef={drawerInitialFocusRef}>
-        <DrawerTitle>All workspace destinations</DrawerTitle>
+        <DrawerTitle data-vf-text="" data-vf-text-variant="heading-sm">All workspace destinations</DrawerTitle>
         <DrawerBody>{navigation('drawer')}</DrawerBody>
         <DrawerClose data-vf-button="" data-vf-variant="secondary">Close navigation</DrawerClose>
       </DrawerRoot>
