@@ -1716,3 +1716,51 @@ test('Button guide preview-first pilot preserves accessible reflow and theme ada
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
   await expectNoAxeViolations(page,{include:'[data-vf-docs-family-studio]',tags:['wcag2a','wcag2aa','wcag21aa']});
 });
+
+/* Explicit review routes: no catalog-wide change to ordinary component guides. */
+for (const route of ['button', 'text', 'combobox', 'dialog', 'slider', 'app-shell']) {
+  test('Developer Studio review: ' + route, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('/next/react/components/' + route + '/?studio=developer');
+    const studio = page.locator('[data-vf-docs-developer-studio]');
+    await expect(studio).toHaveCount(1);
+    await expect(studio.getByRole('button', { name: 'Copy code' })).toBeEnabled();
+    const source = studio.getByRole('region', { name: 'Generated React usage' });
+    const initial = await source.innerText();
+    await expect(source).toContainText('@vyrnforge/react');
+    await studio.screenshot({ path: testInfo.outputPath(route + '-studio-desktop-light.png') });
+    await studio.getByRole('combobox', { name: 'Preview appearance' }).selectOption('dark');
+    await studio.getByRole('combobox', { name: 'Preview direction' }).selectOption('rtl');
+    await studio.getByRole('combobox', { name: 'Preview density' }).selectOption('compact');
+    await expect(source).toHaveText(initial);
+    await expectNoAxeViolations(page, {
+      include: '[data-vf-docs-developer-studio]',
+      tags: ['wcag2a', 'wcag2aa', 'wcag21aa'],
+    });
+    await studio.screenshot({ path: testInfo.outputPath(route + '-studio-desktop-dark-rtl.png') });
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await studio.screenshot({ path: testInfo.outputPath(route + '-studio-tablet.png') });
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(studio.getByRole('combobox', { name: 'Property group' })).toBeVisible();
+    expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await studio.screenshot({ path: testInfo.outputPath(route + '-studio-mobile.png') });
+  });
+}
+
+test('Developer Studio review: Button inspector and generated usage stay synchronized', async ({ page }) => {
+  await page.goto('/next/react/components/button/?studio=developer');
+  const studio = page.locator('[data-vf-docs-developer-studio]');
+  await studio.getByRole('combobox', { name: 'Property group' }).selectOption('all');
+  await chooseConfigurationRadio(studio, 'secondary');
+  const preview = studio.getByRole('region', { name: 'Button preview' });
+  await expect(preview.getByRole('button', { name: 'Save changes' })).toHaveAttribute('data-vf-variant', 'secondary');
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('variant="secondary"');
+  await preview.getByRole('button', { name: 'Save changes' }).focus();
+  await preview.getByRole('button', { name: 'Save changes' }).press('Space');
+  await expect(preview.getByRole('status')).toHaveText('Activations: 1');
+  await studio.getByRole('button', { name: 'Inspect measurements' }).click();
+  await expect(preview.getByRole('status')).toHaveText('Activations: 1');
+  await studio.getByRole('button', { name: 'Reset playground' }).click();
+  await expect(preview.getByRole('status')).toBeEmpty();
+});
