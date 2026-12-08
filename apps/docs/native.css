@@ -2906,6 +2906,7 @@
 @layer vfdocs {
   .vf-docs-visual-choice { align-self: flex-start; min-inline-size: 0; max-inline-size: 100%; }
   .vf-docs-visual-choice-option { display: inline-flex; min-inline-size: 0; max-inline-size: 100%; }
+  .vf-docs-choice-content { display: inline-flex; align-items: center; gap: var(--vf-space-xs); min-inline-size: 0; }
   .vf-docs-visual-choice-option > [data-vf-segmented-control-item] {
     max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere;
   }

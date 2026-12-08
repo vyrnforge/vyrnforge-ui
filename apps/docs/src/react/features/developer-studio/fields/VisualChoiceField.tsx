@@ -22,10 +22,10 @@ export function VisualChoiceGroup({ kind, label, id, value, options, disabled, o
         <SegmentedControlItem value={option.value} aria-label={option.label} disabled={disabled}
           data-vf-icon-only={compact ? '' : undefined}>
           {compact ? <ChoiceGlyph kind={kind} value={option.value} /> :
-            <Flow as="span" direction="inline" align="center" gap="xs">
+            <span className="vf-docs-choice-content">
               <ChoiceGlyph kind={kind} value={option.value} />
               <Text as="span" variant="body-sm">{option.label}</Text>
-            </Flow>}
+            </span>}
         </SegmentedControlItem>
       </span></TooltipTrigger>
       <TooltipContent>{option.tooltip ?? choiceCaption(kind, option.label)}</TooltipContent>
