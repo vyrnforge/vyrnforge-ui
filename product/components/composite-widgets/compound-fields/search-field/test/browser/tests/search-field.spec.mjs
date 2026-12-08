@@ -264,3 +264,49 @@ test('search uses semantic boundaries and focus', async ({ page }, testInfo) => 
   await expect(input).toHaveCSS('border-top-color', 'rgb(30, 100, 200)');
   await expect(clear).toHaveCSS('border-top-color', 'rgb(30, 100, 200)');
 });
+
+test('SearchField follows the shared inherited editor rhythm in light, dark and RTL', async ({ page }, testInfo) => {
+  test.skip(!['web', 'react'].includes(port), 'Direct Web CSS and representative React public-entrypoint evidence.');
+  await page.setViewportSize({ width: 900, height: 800 });
+  await page.goto(`/components/search-field/${port}.html`);
+  const root = page.locator('#search-form [data-vf-search-field-root]');
+  const input = root.getByRole('searchbox', { name: 'Search' });
+  const clear = root.getByRole('button', { name: 'Clear query' });
+  await expect(input).toHaveValue('forge');
+  for (const [density, height, inset] of [['comfortable', 40, 12], ['compact', 32, 8]]) {
+    for (const theme of ['light', 'dark']) {
+      await page.locator('html').evaluate((node, value) => {
+        node.dataset.vfDensity = value.density;
+        node.dataset.vfTheme = value.theme;
+        node.dir = value.theme === 'dark' ? 'rtl' : 'ltr';
+      }, { density, theme });
+      await expect(input).toHaveCSS('padding-inline-start', inset + 'px');
+      await expect(input).toHaveCSS('padding-inline-end', inset + 'px');
+      expect((await input.boundingBox()).height).toBeCloseTo(height, 0);
+      expect((await clear.boundingBox()).height).toBeCloseTo(height, 0);
+      expect((await clear.boundingBox()).width).toBeGreaterThanOrEqual(24);
+      await root.screenshot({ path: testInfo.outputPath(`search-density-${density}-${theme}.png`), animations: 'disabled' });
+    }
+  }
+  // An inner comfortable scope overrides inherited compact geometry without changing state.
+  await root.evaluate(node => node.dataset.vfDensity = 'comfortable');
+  await expect(input).toHaveCSS('padding-inline-start', '12px');
+  expect((await input.boundingBox()).height).toBeCloseTo(40, 0);
+  await expect(input).toHaveValue('forge');
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.locator('html').evaluate(node => node.style.fontSize = '200%');
+  // Consumer-owned width constraint; no fixed component height or custom visual paint.
+  await root.evaluate(node => node.style.maxInlineSize = '100%');
+  await expect(input).toHaveCSS('padding-inline-start', '24px');
+  expect((await input.boundingBox()).height).toBeGreaterThanOrEqual(80);
+  expect((await clear.boundingBox()).height).toBeGreaterThanOrEqual(24);
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await clear.focus();
+  await expect(clear).toBeFocused();
+  await expect(clear).toHaveCSS('outline-style', 'solid');
+  await root.screenshot({ path: testInfo.outputPath('search-density-320-large-text-forced-colors.png'), animations: 'disabled' });
+  await clear.click();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('');
+});
