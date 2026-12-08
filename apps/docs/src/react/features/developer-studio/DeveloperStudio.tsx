@@ -1,6 +1,5 @@
 import { useId } from 'react';
-import { Flow } from '@vyrnforge/react/layout';
-import { Text } from '@vyrnforge/react/text';
+import { StudioHeader } from './components/StudioHeader.tsx';
 import { StudioStateProvider } from './state/StudioStateProvider.tsx';
 import { EnvironmentProvider, useStudioEnvironment } from './state/EnvironmentProvider.tsx';
 import { StudioLayout } from './components/StudioLayout.tsx';
@@ -29,19 +28,17 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
   const relationships = componentRelations && (!developerStudio || componentRelations.length > 0)
     ? <ComponentRelationships relations={componentRelations} links={relatedLinks} id={id + '-relationships'} /> : null;
   return <StudioLayout adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} developerStudio={developerStudio}
-    header={developerStudio ? <Flow as="header" gap="xs" className="vf-docs-developer-studio-header">
-      <Text variant="body-sm" tone="secondary">Developer Studio / React</Text>
-      <Text as="h3" variant="heading-md">{title}</Text>
-      <Text variant="body-sm" tone="secondary">Live preview · Public React API · Generated usage</Text>
-    </Flow> : null}
+    header={developerStudio ? <StudioHeader title={title} /> : null}
     presentations={<PresentationPicker presets={presentations} developerStudio={developerStudio} />}
     toolbar={<StudioToolbar adapter={adapter} presentations={presentations} scenarios={scenarios} previewFirst={previewFirst} developerStudio={developerStudio} />}
     preview={<PreviewCanvas adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} />}
     properties={<PropertyInspector fields={adapter.fields} sections={adapter.sections} presets={adapter.presets} studio={adapter.studio}
       developerStudio={developerStudio} previewFirst={previewFirst} ready={ready} direction={documentDirection} themeControls={<SavedThemeControls />} />}
-    details={<>
+    source={<>
       {!developerStudio && relationships}
       <SourcePanel generateSource={adapter.source} companionSource={adapter.companionSource} developerStudio={developerStudio} ready={ready} />
+    </>}
+    details={<>
       {developerStudio && relationships}
       {adapter.studio && <EventInspector ready={ready} />}
     </>}

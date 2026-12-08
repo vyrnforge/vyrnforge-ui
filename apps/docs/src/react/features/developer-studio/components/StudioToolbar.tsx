@@ -3,6 +3,8 @@ import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
 import { NativeSelect } from '@vyrnforge/react/native-select';
+import { Icon } from '@vyrnforge/react/icon';
+import { settingsIcon } from '@vyrnforge/icons/settings';
 import type { Preset } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
 import { useStudioConfiguration, useStudioActions } from '../state/StudioStateProvider.tsx';
@@ -71,8 +73,14 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
           {scenarios.map(preset => <option key={preset.label} value={preset.label}>{preset.label}</option>)}
         </NativeSelect>
       </Flow>}
+      <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-studio-environment-status" aria-label="Preview environment">
+        <Text as="span" variant="body-sm" tone="secondary">{env.theme ? 'Custom theme' : env.previewTheme === 'inherit' ? 'Page theme' : env.previewTheme === 'dark' ? 'Dark' : 'Light'}</Text>
+        <Text as="span" variant="body-sm" tone="secondary">{env.previewWidth === 'fluid' ? 'Responsive' : env.previewWidth + ' px'}</Text>
+        <Text as="span" variant="body-sm" tone="secondary">{(env.previewDirection === 'inherit' ? env.documentDirection : env.previewDirection).toUpperCase()}</Text>
+        {env.previewDensity !== 'inherit' && <Text as="span" variant="body-sm" tone="secondary">{env.previewDensity}</Text>}
+      </Flow>
       <details className="vf-docs-playground-preview-settings vf-docs-review-environment">
-        <summary>Preview settings{modified ? ' (modified)' : ''}</summary>
+        <summary><Icon icon={settingsIcon} /> Preview settings{modified ? ' (modified)' : ''}</summary>
         <Flow gap="sm">{environment}<SavedThemeControls /></Flow>
       </details>
     </Flow> : <>

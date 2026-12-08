@@ -38,16 +38,16 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
   const activeGroups = (category === 'all' ? groups : groups.filter(group => group.id === category)).map(group => {
     const items = visible.filter(field => group.keys.includes(field.key) && match(field));
     return items.length ? (
-      <Flow as="fieldset" gap="sm" key={group.id} className="vf-docs-playground-options">
+      <Flow as="fieldset" gap="sm" key={group.id} className={'vf-docs-playground-options' + (developerStudio && category !== 'all' ? ' vf-docs-review-group-single' : '')}>
         <legend><Text as="span" variant="body-sm" tone="secondary">{group.label}</Text></legend>
-        <AutoGrid minItemSize={developerStudio ? '14rem' : '20rem'} gap="md">{renderFields(items)}</AutoGrid>
+        <AutoGrid minItemSize={developerStudio ? '14rem' : '20rem'} gap={developerStudio ? 'sm' : 'md'}>{renderFields(items)}</AutoGrid>
       </Flow>
     ) : null;
   }).filter(Boolean);
   const groupContent = activeGroups.length ? activeGroups : <Text variant="body-sm">No matching properties for this configuration.</Text>;
   const booleanFields = visible.filter(field => field.kind === 'boolean');
   return (
-    <Flow as="section" className="vf-docs-playground-configuration" gap="md" aria-labelledby={id + '-config'}>
+    <Flow as="section" className="vf-docs-playground-configuration" gap={developerStudio ? 'sm' : 'md'} aria-labelledby={id + '-config'}>
       <Flow direction="inline" align="center" justify="space-between" wrap="wrap" gap="xs">
         <Text as="h3" id={id + '-config'} variant="heading-sm">{developerStudio ? 'Properties' : 'Configuration'}</Text>
         <Button type="button" size="sm" variant="ghost" disabled={!ready} onClick={() => restore()} aria-label="Reset playground">Reset</Button>

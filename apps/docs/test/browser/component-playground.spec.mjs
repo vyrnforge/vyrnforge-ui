@@ -1887,3 +1887,29 @@ test('Developer Studio review: enlarged text, forced colors and RTL preserve con
   expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await studio.screenshot({ path: testInfo.outputPath('developer-studio-button-enlarged-rtl-forced-colors.png') });
 });
+
+
+test('Developer Studio review: canvas and generated source share a workspace beside properties', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const studio = await openDeveloperStudio(page, 'button');
+  const workspace = studio.locator('.vf-docs-preview-workspace');
+  const preview = workspace.locator(':scope > .vf-docs-measurement');
+  const source = workspace.locator(':scope > .vf-docs-playground-source');
+  const properties = workspace.locator(':scope > .vf-docs-playground-workbench');
+  const p = await preview.boundingBox(), s = await source.boundingBox(), c = await properties.boundingBox();
+  expect(p && s && c).toBeTruthy();
+  expect(Math.abs(p.x - s.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(p.width - s.width)).toBeLessThanOrEqual(1);
+  expect(c.x).toBeGreaterThanOrEqual(p.x + p.width - 1);
+  expect(s.y).toBeGreaterThanOrEqual(p.y + p.height - 1);
+  await studio.getByRole('button', { name: 'Inspect measurements' }).click();
+  await expect(preview).toHaveAttribute('data-vf-docs-measurement-inspecting', '');
+  const inspected = await preview.boundingBox();
+  expect(inspected.width).toBeGreaterThan(p.width);
+  await studio.getByRole('button', { name: 'Inspect measurements' }).click();
+  await page.setViewportSize({ width: 375, height: 900 });
+  const mobilePreview = await preview.boundingBox(), mobileProperties = await properties.boundingBox(), mobileSource = await source.boundingBox();
+  expect(mobileProperties.y).toBeGreaterThanOrEqual(mobilePreview.y + mobilePreview.height - 1);
+  expect(mobileSource.y).toBeGreaterThanOrEqual(mobileProperties.y + mobileProperties.height - 1);
+  expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});

@@ -5,6 +5,7 @@ import { Button } from '@vyrnforge/react/button';
 import { CodeBlock } from '@vyrnforge/react/code';
 import { Icon } from '@vyrnforge/react/icon';
 import { copyIcon } from '@vyrnforge/icons/copy';
+import { codeIcon } from '@vyrnforge/icons/code';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
 import type { Configuration } from '../../../../../playground-config.mjs';
 import { useStudioConfiguration } from '../state/StudioStateProvider.tsx';
@@ -54,7 +55,11 @@ export function SourcePanel({ generateSource, companionSource, developerStudio, 
   return (
     <Flow as="section" className="vf-docs-playground-source" gap="sm" aria-labelledby={id + '-source'}>
       <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs">
-        <Text as="h3" id={id + '-source'} variant="heading-sm">React usage</Text>
+        <Flow direction="inline" align="center" gap="xs">
+          {developerStudio && <Icon icon={codeIcon} />}
+          <Text as="h3" id={id + '-source'} variant="heading-sm">React usage</Text>
+          {developerStudio && <Text as="span" variant="body-sm" tone="secondary">example.tsx</Text>}
+        </Flow>
         {developerStudio ? <TooltipRoot placement="bottom">
           <TooltipTrigger>{copyButton}</TooltipTrigger>
           <TooltipContent>Copy generated React usage for the current configuration.</TooltipContent>

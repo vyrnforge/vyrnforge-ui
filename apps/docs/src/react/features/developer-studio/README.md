@@ -30,3 +30,9 @@ evidence. Keep ordinary guide route and accessibility contracts intact.
 Field editors are independent typed components. Theme Studio and Developer Studio
 now share the same internal DraftPreviewScope instead of importing one Studio
 from the other. Recipe constraints still normalize through the existing field model.
+
+The opt-in review layout places live canvas and generated TSX in the same
+column, with an adjacent property inspector. Narrow and wide-canvas layouts
+reflow; measurement mode expands to the full width without replacing the
+specimen. Preview status is separate from recipe state. The current visual
+candidate requires rendered evidence and owner acceptance before rollout.
