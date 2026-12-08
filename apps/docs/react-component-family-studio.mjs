@@ -35,10 +35,10 @@ function previewTitle(member, fallback = member.title) {
   return fallback;
 }
 
-export function ComponentFamilyStudio({ members, relatedLinks, familyLabel, explorer = false }) {
+export function ComponentFamilyStudio({ members, relatedLinks, familyLabel, explorer = false, developerStudio = false, initialUnit }) {
   const available = members.filter(member => hasStudioRecipe(member.unit) || member.examples.length);
   const id = useId();
-  const [selected, setSelected] = useState(available[0]?.unit);
+  const [selected, setSelected] = useState(available.some(member => member.unit === initialUnit) ? initialUnit : available[0]?.unit);
   const [ready, setReady] = useState(false);
   useEffect(() => { setReady(true); }, []);
   const active = available.find(member => member.unit === selected);
@@ -60,7 +60,7 @@ export function ComponentFamilyStudio({ members, relatedLinks, familyLabel, expl
       explorer ? null : h(Text, { as: 'p', variant: 'body-sm', tone: 'secondary' }, 'Changing capability starts that capability with its own default configuration.'),
       active.unit !== available[0].unit ? h(Link, { href: active.href }, 'Read the focused guide for ' + active.title) : null),
     adapter ? h(ComponentPlayground, { key: active.unit, adapter, title: previewTitle(active),
-      measurements: active.measurements, componentRelations: active.componentRelations, relatedLinks, previewFirst: explorer }) :
+      measurements: active.measurements, componentRelations: active.componentRelations, relatedLinks, previewFirst: explorer, developerStudio }) :
       h(PatternExample, { key: active.unit, member: active, ready }));
 }
 
@@ -71,13 +71,21 @@ export function hasDocumentationStudio(model) {
     model.family?.members.filter(member => hasStudioRecipe(member.unit) || member.examples.length).length > 1));
 }
 
+// Review-only admission. Keep the production renderer unchanged without an explicit URL opt-in.
+const reviewUnits = new Set(['component:button','component:text','component:combobox','component:dialog','component:slider','component:app-shell']);
 export function DocumentationStudio({ links, title, explorer = false }) {
   const model = links.studioPage;
+  const [review, setReview] = useState(false);
+  useEffect(() => {
+    setReview(new URLSearchParams(window.location.search).get('studio') === 'developer');
+  }, []);
+  const developerStudio = review && reviewUnits.has(model?.current.unit);
+  const useExplorer = explorer || developerStudio;
   if (!model) return null;
   if (model.family && model.family.members.filter(member => hasStudioRecipe(member.unit) || member.examples.length).length > 1) {
-    return h(ComponentFamilyStudio, { members: model.family.members, familyLabel: model.family.label, relatedLinks: links.componentRelationLinks, explorer });
+    return h(ComponentFamilyStudio, { members: model.family.members, familyLabel: model.family.label, relatedLinks: links.componentRelationLinks, explorer: useExplorer, developerStudio, key: developerStudio ? 'review' : 'default', initialUnit: developerStudio ? model.current.unit : undefined });
   }
   const adapter = resolveStudioAdapter(model.current);
   return adapter ? h(ComponentPlayground, { adapter, title: previewTitle(model.current, title ?? model.current.title),
-    measurements: model.current.measurements, componentRelations: model.current.componentRelations, relatedLinks: links.componentRelationLinks }) : null;
+    measurements: model.current.measurements, componentRelations: model.current.componentRelations, relatedLinks: links.componentRelationLinks, previewFirst: developerStudio, developerStudio, key: developerStudio ? 'review' : 'default' }) : null;
 }
