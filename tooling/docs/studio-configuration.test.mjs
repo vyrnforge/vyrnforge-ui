@@ -13,6 +13,12 @@ describe('Shared Studio metadata', () => {
     const configuration = { fields: [{profile:'collection-initial'}], sections:[{label:'Selection',keys:['initial']}], presets:[{label:'Unselected',values:{initial:''}}] };
     expect(resolveStudioConfiguration(configuration).fields[0].options[0]).toEqual({value:'',label:'Unselected'});
   });
+  it('preserves a presentation preset as an optional presentation hint', () => {
+    const source = definition();
+    const preset = {...source.presets[0],kind:'presentation'};
+    expect(resolveStudioConfiguration({...source,presets:[preset]}).presets).toEqual([preset]);
+    expect(()=>resolveStudioConfiguration({...source,presets:[{...preset,kind:'unknown'}]})).toThrow('Invalid Studio preset');
+  });
   it('rejects unsupported nested metadata and empty presets', () => {
     const source = definition();
     expect(()=>resolveStudioConfiguration({...source,sections:[{...source.sections[0],unsupported:true},source.sections[1]]})).toThrow('Invalid Studio section');
