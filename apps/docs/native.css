@@ -2531,3 +2531,68 @@
     }
   }
 }
+
+
+/* The review URL gives the workspace the available article width, retaining
+   section links in the same horizontal treatment used by the AppShell guide. */
+@layer vfdocs {
+  .vf-docs-content-grid:has([data-vf-docs-developer-studio]) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'toc' 'article';
+    gap: var(--vf-space-lg);
+  }
+  .vf-docs-content-grid:has([data-vf-docs-developer-studio]) > .vf-docs-toc-region {
+    position: static;
+    max-block-size: none;
+    overflow: visible;
+  }
+  .vf-docs-content-grid:has([data-vf-docs-developer-studio]) .vf-docs-toc {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  .vf-docs-content-grid:has([data-vf-docs-developer-studio]) .vf-docs-toc ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--vf-space-xs) var(--vf-space-lg);
+  }
+  .vf-docs-developer-studio-header {
+    padding: var(--vf-space-md);
+  }
+  [data-vf-docs-developer-studio] .vf-docs-presentation-presets {
+    padding-block: var(--vf-space-sm);
+  }
+  [data-vf-docs-developer-studio] .vf-docs-preview-workspace > .vf-docs-studio-toolbar {
+    padding-block: var(--vf-space-sm);
+  }
+  [data-vf-docs-developer-studio] .vf-docs-review-tools > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  [data-vf-docs-developer-studio] .vf-docs-review-environment {
+    flex: 0 1 auto;
+  }
+  [data-vf-docs-developer-studio] .vf-docs-review-environment[open] {
+    flex: 1 0 100%;
+    padding-block-start: var(--vf-space-xs);
+    border-block-start: 1px solid var(--vf-color-border);
+  }
+  [data-vf-docs-developer-studio] .vf-docs-playground-configuration {
+    align-self: start;
+  }
+  [data-vf-docs-developer-studio] .vf-docs-measurement:not([data-vf-docs-measurement-inspecting]) {
+    align-content: start;
+  }
+  @container (min-width: 44rem) {
+    [data-vf-docs-developer-studio]:not([data-vf-docs-playground-canvas-size="wide"]) .vf-docs-preview-workspace:has(> .vf-docs-measurement:not([data-vf-docs-measurement-inspecting])) {
+      grid-template-columns: minmax(0, 1.5fr) minmax(20rem, 1fr);
+    }
+  }
+  @container (max-width: 24rem) {
+    [data-vf-docs-developer-studio] .vf-docs-measurement:not([data-vf-docs-measurement-inspecting]) .vf-docs-studio-viewport {
+      min-block-size: 10rem;
+    }
+    [data-vf-docs-developer-studio][data-vf-docs-playground-canvas-size="wide"] .vf-docs-measurement:not([data-vf-docs-measurement-inspecting]) .vf-docs-studio-viewport {
+      min-block-size: 20rem;
+    }
+  }
+}
