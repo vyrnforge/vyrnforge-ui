@@ -298,12 +298,14 @@ function familyNavigation(links, { compact = false } = {}) {
           h(Link, { href: member.href }, 'Explore ' + member.title + (member.pageKind === 'api' ? ' (API only)' : '')),
         compact ? null : h(Text, { as: 'p' }, member.purpose)))));
 }
-function guideHeader(content, eyebrow, references) {
+function guideHeader(content, eyebrow, references, quickLinks = []) {
   return h('header', { className: 'vf-docs-component-header' },
     h(Text, { as: 'p', className: 'vf-docs-eyebrow', variant: 'overline' }, eyebrow),
     h(Text, { as: 'h1', variant: 'heading-lg' }, content.title),
     evidenceDisclosure(references),
-    h(Text, { as: 'div', className: 'vf-docs-lede', variant: 'body-lg' }, ...renderBlocks(content.intro, 'body-lg')));
+    h(Text, { as: 'div', className: 'vf-docs-lede', variant: 'body-lg' }, ...renderBlocks(content.intro, 'body-lg')),
+    quickLinks.length ? h(Flow, { direction:'inline', wrap:'wrap', gap:'sm', className:'vf-docs-guide-quick-links' },
+      ...quickLinks.map(link => h(Link, { href:link.href, key:link.href }, link.label))) : null);
 }
 function guidePart(section, children, extra = {}) {
   return h(Flow, { as: 'section', gap: 'md', key: section.id, 'aria-labelledby': section.id, ...extra },
@@ -384,16 +386,13 @@ function buttonUsageGuide(button, links) {
   ];
   const playgroundSection = { id: 'react-button-playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([playgroundSection, ...sections]),
+    guideToc([playgroundSection, ...sections.slice(1,-1), sections[0], sections.at(-1)]),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-component': 'button' },
-      guideHeader(button.sharedContent, 'React · Components · Actions', button.standardReferences),
-      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Button', explorer: true })]),
-      guidePart(sections[0], [
-        ...guideBlocks(button.frameworkContent, 'React setup'),
-        h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
-          h(Link, { href: links.home }, 'React overview'), '.'),
+      guideHeader(button.sharedContent, 'React · Components · Actions', button.standardReferences, [
+        { href:'#react-setup', label:'Get started' }, { href:links.api, label:'View Button public React API' },
       ]),
+      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Button', explorer: true })]),
       ...sections.slice(1, -1).map((section) => {
         const heading = section.sourceHeading;
         const demonstrations = heading === 'When to use' ? mainExample :
@@ -415,11 +414,14 @@ function buttonUsageGuide(button, links) {
             ...guideSubsections(button.sharedContent, ['Styling and adaptation'], 'react-button-use'))] : []),
         ], { 'data-vf-docs-button-topic': heading });
       }),
+      guidePart(sections[0], [
+        ...guideBlocks(button.frameworkContent, 'React setup'),
+        h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
+          h(Link, { href: links.home }, 'React overview'), '.'),
+      ]),
       guidePart(sections.at(-1), [
         familyNavigation(links, { compact: true }),
         h(Flow, { as: 'ul', gap: 'sm', key: 'related', className: 'vf-docs-related-links' },
-          h('li', null, h(Link, { href: links.api },
-            'View Button public React API')),
           h('li', { key: 'layout' }, h(Link, { href: links.layout }, 'Layout'))),
       ])));
 }
