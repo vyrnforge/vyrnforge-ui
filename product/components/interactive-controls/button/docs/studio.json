@@ -6,7 +6,8 @@
         "kind": "text",
         "key": "label",
         "label": "Label",
-        "default": "Save changes"
+        "default": "Save changes",
+        "description": "Visible action label, or the accessible name for an icon-only action. Choose a short, specific, localized command."
       },
       {
         "kind": "choice",
@@ -22,7 +23,8 @@
             "value": "fab",
             "label": "fab"
           }
-        ]
+        ],
+        "description": "Button is an inline action; FAB is a prominent spatially separated action. Both retain native button semantics."
       },
       {
         "kind": "choice",
@@ -42,7 +44,8 @@
             "value": "square",
             "label": "square"
           }
-        ]
+        ],
+        "description": "FAB geometry: rounded, round (circle or pill), or square."
       },
       {
         "kind": "choice",
@@ -74,19 +77,22 @@
             "value": "info",
             "label": "info"
           }
-        ]
+        ],
+        "description": "Semantic FAB color. Use accent by default; reserve status colors for actions whose meaning warrants them."
       },
       {
         "kind": "boolean",
         "key": "extended",
         "label": "Extended FAB",
-        "default": false
+        "default": false,
+        "description": "Show a text label alongside the FAB icon. A standard FAB is icon-only."
       },
       {
         "kind": "boolean",
         "key": "trailing",
         "label": "Trailing icon",
-        "default": false
+        "default": false,
+        "description": "Move the artwork after the visible label in an extended FAB."
       },
       {
         "kind": "choice",
@@ -114,13 +120,15 @@
             "value": "bottom-end",
             "label": "bottom-end"
           }
-        ]
+        ],
+        "description": "Place the FAB inline or at a logical corner of its positioned container. Avoid covering focused controls or critical content."
       },
       {
         "kind": "text",
         "key": "offset",
         "label": "Placement offset",
-        "default": "1rem"
+        "default": "1rem",
+        "description": "CSS length for the inset from the selected logical corner."
       },
       {
         "kind": "choice",
@@ -140,7 +148,8 @@
             "value": "ghost",
             "label": "ghost"
           }
-        ]
+        ],
+        "description": "Primary is the main action, secondary supports it, and ghost is a quieter command. Appearance does not change native activation."
       },
       {
         "kind": "choice",
@@ -156,7 +165,8 @@
             "value": "secondary",
             "label": "secondary"
           }
-        ]
+        ],
+        "description": "Primary or secondary visual emphasis for a floating action."
       },
       {
         "profile": "control-size"
@@ -168,7 +178,8 @@
         "kind": "boolean",
         "key": "loading",
         "label": "Loading",
-        "default": false
+        "default": false,
+        "description": "Show a busy indicator and aria-busy. Loading alone does not block repeated activation; disable or guard the handler when required."
       },
       {
         "kind": "choice",
@@ -188,7 +199,8 @@
             "value": "icon only",
             "label": "icon only"
           }
-        ]
+        ],
+        "description": "No icon, an icon with text, or a square icon-only action with an accessible name."
       }
     ],
     "sections": [

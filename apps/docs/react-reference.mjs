@@ -19,6 +19,8 @@ import { OverlayUtility } from './react-overlay-utility.mjs';
 import { MotionUtility } from './react-motion-utility.mjs';
 import { DocumentationStudio, hasDocumentationStudio } from './src/react/features/developer-studio/DocumentationStudio.tsx';
 import { StudioPage } from './src/react/features/developer-studio/StudioPage.tsx';
+import { StudioKnowledge } from './src/react/features/developer-studio/components/StudioKnowledge.tsx';
+import { StudioExample } from './src/react/features/developer-studio/components/StudioExample.tsx';
 import { resolveStudioAdapter } from './react-studio-recipes.mjs';
 
 function slug(value) {
@@ -351,81 +353,64 @@ function typographyApi(unit, links) {
     h(Link, { href: links.typography[unit.id].guide },
       'View ' + unit.title + ' examples'));
 }
-function buttonExample(example, links, contextual = false) {
-  const id = example.id.slice('button/'.length);
-  return h('article', { key: example.id, id: 'react-button-example-' + id,
-    className: 'vf-docs-example', 'data-vf-docs-react-button-example': example.id,
-    ...(contextual ? { 'aria-label': example.title + ' example' } : {}) },
-    contextual ? null : h(Flow, { as: 'header', direction: 'inline', wrap: 'wrap', gap: 'sm',
-      align: 'start', justify: 'space-between', className: 'vf-docs-example-header' },
-      h('div', null, h(Text, { as: 'h3', variant: 'heading-sm' }, example.title),
-        h(Text, { as: 'p' }, example.description))),
-    h('iframe', { className: 'vf-docs-react-example-frame',
-      title: id === 'basic' ? 'Checked-in React Button example' : 'React ' + example.title + ' example',
-      src: links.buttonExamples[id], sandbox: 'allow-scripts',
-      loading: id === 'basic' ? 'eager' : 'lazy',
-      style: { minBlockSize: id === 'icons' ? '28rem' : id === 'density' ? '14rem' : id === 'fab' ? '32rem' : '10rem' } }),
-    h('details', { className: 'vf-docs-source-disclosure' },
-      h('summary', null, id === 'basic' ? 'View checked-in React source' : 'View React TSX source'),
-      h(CodeBlock, { tabIndex: 0 }, example.source)));
-}
+// Button is the first compact component-page migration. Content and example
+// bindings still come from the existing compiler; only the presentation changes.
 function buttonUsageGuide(button, links) {
   if (!button?.sharedContent || !button?.frameworkContent) return null;
-  // Product-owned documentationSection metadata binds each executable example
-  // to the exact shared concept it teaches; React does not own a second list.
+  const shared = button.sharedContent;
+  const framework = button.frameworkContent;
   const examples = button.examples;
-  const mainExample = examples.filter((example) => !example.documentationSection);
-  const exampleSections = button.sharedContent.sections.filter((section) =>
-    section.heading === 'When to use' || examples.some((ex) => ex.documentationSection === section.heading));
+  const topics = shared.sections.filter(section => section.heading === 'When to use' ||
+    examples.some(example => example.documentationSection === section.heading));
+  const exampleCards = topics.flatMap(({ heading }) => {
+    const demos = heading === 'When to use' ? examples.filter(example => !example.documentationSection) :
+      examples.filter(example => example.documentationSection === heading);
+    return demos.map(example => {
+      const id = example.id.slice('button/'.length);
+      return h(StudioExample, { key: example.id, topic: heading, title: heading === 'When to use' ? 'Basic buttons' : heading,
+        topicId: 'react-button-' + slug(heading), example, exampleId: 'react-button-example-' + id,
+        href: links.buttonExamples[id], frameTitle: id === 'basic' ? 'Checked-in React Button example' : 'React ' + example.title + ' example',
+        frameHeight: id === 'icons' ? '28rem' : id === 'density' ? '14rem' : id === 'fab' ? '32rem' : '10rem' },
+        ...guideBlocks(shared, heading),
+        ...(heading === 'Floating Action Button' ? guideBlocks(framework, heading) : []));
+    });
+  });
   const sections = [
-    { id: 'react-setup', heading: 'Get started' },
-    ...exampleSections.map(({ heading }) => ({
-      id: 'react-button-' + slug(heading),
-      heading: heading === 'When to use' ? 'Basic buttons' : heading,
-      sourceHeading: heading,
-    })),
-    { id: 'react-reference', heading: 'Related components and API' },
-  ];
-  const playgroundSection = { id: 'react-button-playground', heading: 'Playground' };
-  return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([playgroundSection, ...sections.slice(1,-1), sections[0], sections.at(-1)]),
-    h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
-      'data-vf-docs-react-component': 'button' },
-      guideHeader(button.sharedContent, 'React · Components · Actions', button.standardReferences, [
-        { href:'#react-setup', label:'Get started' }, { href:links.api, label:'View Button public React API' },
-      ]),
-      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Button', explorer: true })]),
-      ...sections.slice(1, -1).map((section) => {
-        const heading = section.sourceHeading;
-        const demonstrations = heading === 'When to use' ? mainExample :
-          examples.filter((example) => example.documentationSection === heading);
-        return guidePart(section, [
-          ...guideBlocks(button.sharedContent, heading),
-          ...demonstrations.map((example) => buttonExample(example, links, demonstrations.length === 1)),
-          ...(heading === 'Floating Action Button' ? [
-            h('details', { className:'vf-docs-guide-supporting-detail' },
-              h('summary', null, 'React floating-action implementation'), ...guideBlocks(button.frameworkContent, heading))
-          ] : []),
-          ...(heading === 'When to use' ? [
-            h(Text, { as: 'h3', variant: 'heading-sm', id: 'react-button-native-baseline' }, 'Native baseline'),
-            ...guideBlocks(button.sharedContent, 'Native baseline'),
-            h('details', { className:'vf-docs-guide-supporting-detail' }, h('summary',null,'Keyboard and focus behavior'),
-              ...guideSubsections(button.sharedContent, ['Interaction and focus'], 'react-button-use')),
-          ] : []),
-          ...(heading === 'Density and target sizing' ? [h('details', { className:'vf-docs-guide-supporting-detail' }, h('summary',null,'Styling and adaptation'),
-            ...guideSubsections(button.sharedContent, ['Styling and adaptation'], 'react-button-use'))] : []),
-        ], { 'data-vf-docs-button-topic': heading });
-      }),
-      guidePart(sections[0], [
-        ...guideBlocks(button.frameworkContent, 'React setup'),
-        h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
-          h(Link, { href: links.home }, 'React overview'), '.'),
-      ]),
-      guidePart(sections.at(-1), [
+    { id: 'customize', label: 'Customize', content: h(DocumentationStudio, { links, title: 'Button', explorer: true, standalone: true, compact: true }) },
+    { id: 'examples', label: 'Examples', content: h(Flow, { gap: 'sm' },
+      h(Text, { as: 'p', tone: 'secondary' }, 'Explore executable examples and their usage guidance. Open only the example you need.'),
+      ...exampleCards) },
+    { id: 'usage', label: 'Usage', content: h(Flow, { gap: 'md' },
+      guidePart({ id: 'react-setup', heading: 'Get started' }, [
+        ...guideBlocks(framework, 'React setup'),
+        h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ', h(Link, { href: links.home }, 'React overview'), '.')]),
+      h(Flow, { as: 'section', gap: 'sm', 'aria-labelledby': 'react-button-native-baseline' },
+        h(Text, { as: 'h3', variant: 'heading-sm', id: 'react-button-native-baseline' }, 'Native baseline'), ...guideBlocks(shared, 'Native baseline')),
+      ...guideSubsections(shared, ['Interaction and focus', 'Accessibility', 'Framework availability', 'Contract and evidence boundaries'], 'react-button-use'),
+      ...guideSubsections(framework, ['Icon actions'], 'react-button-react'),
+      guidePart({ id: 'react-reference', heading: 'Related components and API' }, [
         familyNavigation(links, { compact: true }),
         h(Flow, { as: 'ul', gap: 'sm', key: 'related', className: 'vf-docs-related-links' },
-          h('li', { key: 'layout' }, h(Link, { href: links.layout }, 'Layout'))),
-      ])));
+          h('li', { key: 'layout' }, h(Link, { href: links.layout }, 'Layout')))])) },
+    { id: 'api', label: 'API', content: h(Flow, { gap: 'md' },
+      h(Text, { as: 'h3', variant: 'heading-sm' }, 'Public React entrypoints'),
+      h('ul', null, ...button.publicEntrypoints.map(name => h('li', { key: name }, h(Code, null, name)))),
+      h(Text, { as: 'h3', variant: 'heading-sm' }, 'Source-backed public types'),
+      h(CodeBlock, { tabIndex: 0 }, button.publicButtonTypes),
+      h(Link, { href: links.api }, 'View Button public React API')) },
+    { id: 'styling', label: 'Styling', content: h(Flow, { gap: 'md' },
+      ...guideSubsections(shared, ['Styling and adaptation'], 'react-button-use'),
+      h(Text, { as: 'p' }, 'Use Inspect measurements in Customize to inspect the actual specimen geometry, computed styles and token references.'),
+      h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'sm' },
+        h(Link, { href: links.tokens }, 'Design tokens'), h(Link, { href: links.themes }, 'Theming'), h(Link, { href: links.styling }, 'Styling & CSS'))) },
+  ];
+  return h(Flow, { as: 'article', gap: 'md', className: 'vf-docs-article vf-docs-usage-guide vf-docs-compact-component',
+    'data-vf-docs-react-component': 'button' },
+    h('header', { className: 'vf-docs-component-header' },
+      h(Text, { as: 'h1', variant: 'heading-lg' }, shared.title),
+      evidenceDisclosure(button.standardReferences),
+      h(Text, { as: 'div', className: 'vf-docs-lede', variant: 'body-lg' }, ...renderBlocks(shared.intro, 'body-lg'))),
+    guidePart({ id: 'react-button-playground', heading: 'Playground' }, [h(StudioKnowledge, { sections })]));
 }
 
 function buttonGroupUsage(group, links) {

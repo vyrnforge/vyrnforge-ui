@@ -2817,3 +2817,53 @@
     .vf-docs-studio-live::before { background: CanvasText; }
   }
 }
+
+
+/* Compact component workspace: no article TOC column. Keep page and panel
+   geometry independent of specimen styles and other framework guides. */
+@layer vfdocs {
+  .vf-docs-main > .vf-docs-compact-component {
+    inline-size: 100%;
+    max-inline-size: none;
+    min-inline-size: 0;
+  }
+  .vf-docs-compact-component > .vf-docs-component-header {
+    margin-block-end: 0;
+    padding-block-end: var(--vf-space-md);
+  }
+  .vf-docs-studio-knowledge, .vf-docs-knowledge-panel { min-inline-size: 0; }
+  .vf-docs-knowledge-tabs {
+    flex-wrap: wrap;
+    margin-block-end: var(--vf-space-md);
+  }
+  .vf-docs-knowledge-tabs > [data-vf-tabs-tab] { min-inline-size: 0; }
+  .vf-docs-knowledge-panel:not([data-vf-docs-knowledge-panel="customize"]) {
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-surface);
+    padding: var(--vf-space-md);
+    background: var(--vf-color-surface);
+  }
+  .vf-docs-knowledge-example, .vf-docs-knowledge-fallback {
+    min-inline-size: 0;
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-surface);
+  }
+  .vf-docs-knowledge-example > summary, .vf-docs-knowledge-fallback > summary {
+    cursor: pointer;
+    padding: var(--vf-space-sm) var(--vf-space-md);
+    background: var(--vf-color-surface-subtle);
+    border-radius: var(--vf-radius-control);
+  }
+  .vf-docs-knowledge-example > summary:focus-visible, .vf-docs-knowledge-fallback > summary:focus-visible {
+    outline: 2px solid var(--vf-color-focus-ring);
+    outline-offset: 2px;
+  }
+  .vf-docs-knowledge-example-body { padding: var(--vf-space-md); }
+  .vf-docs-knowledge-example-body > .vf-docs-example { border-block-start: 0; padding-block-start: 0; }
+  .vf-docs-knowledge-panel pre { max-inline-size: 100%; overflow: auto; }
+  @media (max-width: 36rem) {
+    .vf-docs-knowledge-panel:not([data-vf-docs-knowledge-panel="customize"]), .vf-docs-knowledge-example-body {
+      padding: var(--vf-space-sm);
+    }
+  }
+}
