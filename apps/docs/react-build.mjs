@@ -10,6 +10,7 @@ import { compileNativeDocumentation } from '../../tooling/docs/native-documentat
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
 import { registerReactSource } from './build-support/register-react-source.mjs';
 import { hasStudioRecipe } from './react-studio-recipes.mjs';
+import { reviewUnits } from './src/react/features/developer-studio/review-admission.mjs';
 
 const sourceHook = registerReactSource();
 const { ReactReferencePage } = await import('./react-reference.mjs');
@@ -506,12 +507,12 @@ function relative(from, to, isDirectory = false) {
   const result = path.posix.relative(from, target) || '.';
   return isDirectory ? (result === '.' ? './' : result + '/') : result;
 }
-function linksFor(route) {
+function linksFor(route, guideRoute = route) {
   const dir = directory(route);
   const react = channel + '/react/';
   const native = channel + '/native-web/';
-  const family = reactModel.componentFamilies.find(entry => entry.members.some(member => member.route === route));
-  const studio = reactModel.studioPages.find(entry => entry.route === route);
+  const family = reactModel.componentFamilies.find(entry => entry.members.some(member => member.route === guideRoute));
+  const studio = reactModel.studioPages.find(entry => entry.route === guideRoute);
   const bindSpecimen = model => {
     const owner = genericGuideById.get(model.unit);
     return { ...model, href: relative(dir, react + model.route, true),
@@ -534,11 +535,14 @@ function linksFor(route) {
     componentFamilyLabel: family?.label ?? null,
     componentFamily: family?.members
       .filter(member => renderedRoutes.has(member.route))
-      .map(member => ({ ...member, href: relative(dir, react + member.route, true), current: member.route === route })) ?? [],
+      .map(member => ({ ...member, href: relative(dir, react + member.route, true), current: member.route === guideRoute })) ?? [],
     studioPage: studio ? { ...studio, current: bindSpecimen(studio.current),
       family: studio.family ? { ...studio.family, members: studio.family.members.filter(member => renderedRoutes.has(member.route)).map(bindSpecimen) } : null } : null,
-    measurements: reactModel.publicCatalog.find(unit => unit.showcaseRoute === route)?.measurements ?? null,
-    componentRelations: reactModel.publicCatalog.find(unit => unit.showcaseRoute === route)?.componentRelations ?? null,
+    studioReview: studioReviewPages.map(page => ({ unit: page.unit, title: page.componentTitle,
+      href: relative(dir, react + page.route, true), guideHref: relative(dir, react + page.guideRoute, true),
+      apiHref: page.apiRoute && renderedRoutes.has(page.apiRoute) ? relative(dir, react + page.apiRoute, true) : null })),
+    measurements: reactModel.publicCatalog.find(unit => unit.showcaseRoute === guideRoute)?.measurements ?? null,
+    componentRelations: reactModel.publicCatalog.find(unit => unit.showcaseRoute === guideRoute)?.componentRelations ?? null,
     componentRelationLinks: Object.fromEntries(reactModel.publicCatalog.flatMap(unit => {
       const target = unit.showcaseAvailable && renderedRoutes.has(unit.showcaseRoute) ? unit.showcaseRoute :
         unit.apiAvailable && renderedRoutes.has(unit.apiRoute) ? unit.apiRoute : null;
@@ -653,7 +657,7 @@ function linksFor(route) {
     }])),
     // The standalone React gallery has no Native Web gallery view. Route to
     // the Native Web gateway instead of constructing a nonexistent page.
-    native: relative(dir, native + (nativeRoutes.has(route) ? route : nativeRoutes.has('api/' + route) ? 'api/' + route : ''), true),
+    native: relative(dir, native + (nativeRoutes.has(guideRoute) ? guideRoute : nativeRoutes.has('api/' + guideRoute) ? 'api/' + guideRoute : ''), true),
   };
 }
 async function verifyStyles(dir, extra = [], { docsChrome = true } = {}) {
@@ -1081,6 +1085,21 @@ for (const unit of apiOnlyUnits) {
     title: 'React ' + unit.title + ' API', description: 'Source-backed public React API; interactive guide not yet rendered' });
   renderedRoutes.add(unit.apiRoute);
 }
+// The pilot uses the same admitted recipe and compiled page model as the guide.
+const studioReviewPages = reactModel.studioPages
+  .filter(page => reviewUnits.has(page.current.unit) && hasStudioRecipe(page.current.unit) && renderedRoutes.has(page.route))
+  .map(page => {
+    const component = reactModel.publicCatalog.find(unit => unit.kind + ':' + unit.id === page.current.unit);
+    return { route: 'studio/' + page.current.unit.split(':')[1] + '/', view: 'developer-studio',
+      guideRoute: page.route, unit: page.current.unit, componentTitle: page.current.title,
+      apiRoute: component?.apiRoute ?? null, title: page.current.title + ' Developer Studio',
+      description: 'Interactive React component workspace' };
+  });
+for (const page of studioReviewPages) {
+  pageViews.push(page);
+  renderedRoutes.add(page.route);
+  playgroundRoutes.add(page.route);
+}
 const renderedCatalog = projectRenderedDocumentationCatalog(reactModel, renderedRoutes);
 // All Native destinations have a React-context response, even when a React guide
 // has not been implemented. Never disguise an unavailable view as another port.
@@ -1192,7 +1211,7 @@ for (const page of pageViews) {
       return { ...example, href: relative(dir, channel + '/react/' + route, true) };
     }),
   } : null;
-  const props = { view: page.view, links: linksFor(page.route), button: pageData, gallery,
+  const props = { view: page.view, links: linksFor(page.route, page.guideRoute), button: pageData, gallery,
     toggle: page.view === 'toggle' || page.view === 'toggle-api' ? toggleData : null,
     buttonGroup: page.view === 'button-group' ? buttonGroup : null,
     selection: page.selectionTopic ? selection[page.selectionTopic] : null,
@@ -1217,7 +1236,7 @@ for (const page of pageViews) {
     ...(page.view === 'icon-library' ? iconExplorerStyles : []),
     ...(page.view === 'overlay' ? overlayStyles : []),
     ...(page.view === 'motion' ? motionStyles : []),
-    ...(page.view === 'app-shell' ? ['/assets/react-app-shell-workspace.css'] : [])]
+    ...(page.view === 'app-shell' || page.unit === 'component:app-shell' ? ['/assets/react-app-shell-workspace.css'] : [])]
     .map((asset) => '  <link rel="stylesheet" href="' +
       escapeHtml(relative(dir, asset)) + '">').join('\n');
   const pageHtml = '<!doctype html><html lang="en" data-vf-theme="light" data-vf-density="comfortable"><head>' +

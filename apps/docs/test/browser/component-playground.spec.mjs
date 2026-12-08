@@ -1913,3 +1913,19 @@ test('Developer Studio review: canvas and generated source share a workspace bes
   expect(mobileSource.y).toBeGreaterThanOrEqual(mobileProperties.y + mobileProperties.height - 1);
   expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });
+
+
+test('Developer Studio standalone routes share the guide recipes and preserve navigation', async ({ page }) => {
+  for (const id of ['button', 'text', 'combobox', 'dialog', 'slider', 'app-shell']) {
+    await page.goto('/next/react/studio/' + id + '/');
+    await expect(page.getByRole('heading', { name: 'Developer Studio', exact: true })).toBeVisible();
+    const studio = page.locator('[data-vf-docs-developer-studio]');
+    await expect(studio.getByRole('button', { name: 'Copy code' })).toBeEnabled();
+    await expect(page.getByRole('navigation', { name: 'Studio components' }).getByRole('link')).toHaveCount(6);
+    await expect(page.getByRole('navigation', { name: 'Studio components' }).locator('[aria-current="page"]')).toHaveCount(1);
+    await expect(page.getByRole('link', { name: 'Component guide', exact: true })).toHaveAttribute('href', new RegExp('components/' + id + '/$'));
+    const source = await studio.getByRole('region', { name: 'Generated React usage' }).innerText();
+    await page.goto('/next/react/components/' + id + '/?studio=developer');
+    await expect(page.locator('[data-vf-docs-developer-studio]').getByRole('region', { name: 'Generated React usage' })).toHaveText(source);
+  }
+});

@@ -2705,3 +2705,21 @@
     }
   }
 }
+
+/* Dedicated review routes remove guide width constraints, not documentation navigation. */
+[data-vf-docs-react="developer-studio"] .vf-docs-studio-page {
+  min-inline-size: 0;
+  max-inline-size: none;
+  inline-size: 100%;
+}
+.vf-docs-studio-destinations {
+  border-block-end: 1px solid var(--vf-color-border);
+  padding-block-end: var(--vf-space-sm);
+}
+.vf-docs-studio-destinations a {
+  padding: var(--vf-space-xs) var(--vf-space-sm);
+}
+.vf-docs-studio-destinations a[aria-current="page"] {
+  font-weight: var(--vf-font-weight-semibold);
+  box-shadow: inset 0 -2px currentColor;
+}

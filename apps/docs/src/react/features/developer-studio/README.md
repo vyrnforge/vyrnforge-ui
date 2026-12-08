@@ -36,3 +36,9 @@ column, with an adjacent property inspector. Narrow and wide-canvas layouts
 reflow; measurement mode expands to the full width without replacing the
 specimen. Preview status is separate from recipe state. The current visual
 candidate requires rendered evidence and owner acceptance before rollout.
+
+The dedicated review routes are `/next/react/studio/<component>/` for the six
+admitted review components. Both the routes and guide opt-in use the same
+compiled model and executable recipes. Recipe families now own their modules
+under `recipes/`; the compatibility barrel exports the existing adapter names.
+The remaining JavaScript recipe implementations are explicit migration debt.

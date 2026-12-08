@@ -18,6 +18,7 @@ import { IconExplorer } from './react-icon-explorer.mjs';
 import { OverlayUtility } from './react-overlay-utility.mjs';
 import { MotionUtility } from './react-motion-utility.mjs';
 import { DocumentationStudio, hasDocumentationStudio } from './src/react/features/developer-studio/DocumentationStudio.tsx';
+import { StudioPage } from './src/react/features/developer-studio/StudioPage.tsx';
 import { resolveStudioAdapter } from './react-studio-recipes.mjs';
 
 function slug(value) {
@@ -1157,6 +1158,7 @@ function renderGalleryGuide(unit, links) {
 }
 
 function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery) {
+  if (view === 'developer-studio') return h(StudioPage, { links });
   if (gallery) return renderGalleryGuide(gallery, links);
   if (selection) return view.endsWith('-api') ? selectionApi(selection, links) : selectionGuide(selection, links);
   if (view === 'unavailable') {

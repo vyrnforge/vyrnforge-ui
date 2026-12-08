@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
+import { reviewUnits } from './review-admission.mjs';
 import { hasStudioRecipe, resolveStudioAdapter } from '../../../../react-studio-recipes.mjs';
 import { DeveloperStudio } from './DeveloperStudio.tsx';
 import { CapabilityExplorer } from './components/CapabilityExplorer.tsx';
@@ -37,18 +38,18 @@ function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, d
 export function hasDocumentationStudio(model?: StudioPageModel | null) {
   return Boolean(model && (hasStudioRecipe(model.current.unit) || (model.family?.members.filter(admitted).length ?? 0) > 1));
 }
-const reviewUnits = new Set(['component:button', 'component:text', 'component:combobox', 'component:dialog', 'component:slider', 'component:app-shell']);
 interface DocumentationStudioProps {
   links: { studioPage?: StudioPageModel | null; componentRelationLinks?: Record<string, string> };
   title?: string;
   explorer?: boolean;
+  standalone?: boolean;
 }
-export function DocumentationStudio({ links, title, explorer = false }: DocumentationStudioProps) {
+export function DocumentationStudio({ links, title, explorer = false, standalone = false }: DocumentationStudioProps) {
   const model = links.studioPage;
   const [review, setReview] = useState(false);
   useEffect(() => { setReview(new URLSearchParams(window.location.search).get('studio') === 'developer'); }, []);
   if (!model) return null;
-  const developerStudio = review && reviewUnits.has(model.current.unit);
+  const developerStudio = (standalone || review) && reviewUnits.has(model.current.unit);
   const useExplorer = explorer || developerStudio;
   if (model.family && model.family.members.filter(admitted).length > 1) {
     return <ComponentFamilyStudio key={developerStudio ? 'review' : 'default'} members={model.family.members}
