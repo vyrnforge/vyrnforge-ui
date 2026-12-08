@@ -511,7 +511,7 @@ function StyleGroup({ group, snapshot, focusRule }) {
         h('dt',null,entry.label),h('dd',{style:{marginInlineStart:0}},h('ul',{style:{paddingInlineStart:'1.25rem',marginBlock:0}},...entry.tokens.map(token=>h('li',{key:token},h(Code,{style:wrapStyle},token),snapshot?.tokens[token] ? h(Text,{as:'span',variant:'body-sm',style:wrapStyle},' · '+snapshot.tokens[token]) : null)))))))) : null);
 }
 
-export function ComponentMeasurements({ model, title, previewRegion, environment, config, update, ready, direction, adapter, children }) {
+export function ComponentMeasurements({ model, title, previewRegion, environment, config, update, ready, direction, adapter, children, previewFirst = false }) {
   const stageRef=useRef(null);
   const selectedPart='root';
   const inspection = useSpecimen(model, previewRegion, stageRef, environment, selectedPart);
@@ -522,6 +522,8 @@ export function ComponentMeasurements({ model, title, previewRegion, environment
   const tokenReferences = historical ? inspection.lastOpen.tokenReferences : inspection?.tokenReferences ?? [];
   const focusRule = selectedPart==='root' ? model.focusRule : null;
   const [active,setActive] = useState('Geometry');
+  const [inspect,setInspect] = useState(!previewFirst);
+  const inspecting = !previewFirst || inspect;
   const [layers,setLayers]=useState({padding:true,margin:false,gap:true,border:true,dimensions:true,content:Boolean(model.overview?.some(note=>note.kind==='content')),focus:Boolean(model.overview?.some(note=>note.kind==='focus'))});
   const [expanded,setExpanded] = useState(false);
   const [selectedFact,setSelectedFact]=useState(null);
@@ -537,7 +539,7 @@ export function ComponentMeasurements({ model, title, previewRegion, environment
   // Fit targets a useful visual height rather than making a tiny control
   // fill the entire width. Cap magnification and retain a true 1x floor.
   const fitZoom = specimen?.height>0 ? Math.max(1,Math.min(6,Math.round(112/specimen.height*10)/10)) : 1;
-  const appliedZoom = canZoom ? Math.min(zoom === 'fit' ? fitZoom : Number(zoom), maxZoom) : 1;
+  const appliedZoom = inspecting && canZoom ? Math.min(zoom === 'fit' ? fitZoom : Number(zoom), maxZoom) : 1;
   const zoomStyle = specimen ? {
     '--vf-docs-measurement-zoom':appliedZoom,
     '--vf-docs-measurement-reserved-width':Math.ceil(specimen.width*appliedZoom)+'px',
@@ -555,21 +557,22 @@ export function ComponentMeasurements({ model, title, previewRegion, environment
   const order=['Surface','Geometry','Typography','Interaction','Motion'];
   const groups = [...model.styles].sort((a,b)=>order.indexOf(a.group)-order.indexOf(b.group));
   const labels = {Surface:'Surface',Geometry:'Spacing',Typography:'Text',Interaction:'Focus',Motion:'Motion'};
-  return h(Flow,{as:'section',gap:'md',className:'vf-docs-measurement',id:'react-'+model.unit.split(':').at(-1)+'-measurement','aria-label':'Live measurements','data-vf-docs-component-measurements':model.unit},
+  return h(Flow,{as:'section',gap:'md',className:'vf-docs-measurement',id:'react-'+model.unit.split(':').at(-1)+'-measurement','aria-label':'Live measurements','data-vf-docs-component-measurements':model.unit,'data-vf-docs-measurement-inspecting':inspecting?'':undefined},
     h(Flow,{direction:'inline',wrap:'wrap',align:'start',justify:'space-between',gap:'sm',className:'vf-docs-measurement-heading'},
-      h(Flow,{gap:'xs',className:'vf-docs-measurement-heading-copy'},h(Text,{variant:'body-sm',tone:'secondary'},'Live component preview'),h(Text,{as:'h3',variant:'heading-md'},title+' measurements'),h(Text,{variant:'body-sm',tone:'secondary'},'Actual size, spacing and computed styles')),
-      h(Button,{type:'button',size:'sm',variant:'ghost','aria-pressed':expanded,disabled:!ready,onClick:()=>setExpanded(old=>!old)},expanded?'Reduce canvas':'Expand canvas')),
+      h(Flow,{gap:'xs',className:'vf-docs-measurement-heading-copy'},inspecting ? h(Text,{variant:'body-sm',tone:'secondary'},'Live component preview') : null,h(Text,{as:'h3',variant:'heading-md'},inspecting?title+' measurements':title),inspecting ? h(Text,{variant:'body-sm',tone:'secondary'},'Actual size, spacing and computed styles') : null),
+      previewFirst ? h(Button,{type:'button',size:'sm',variant:'secondary','aria-pressed':inspecting,disabled:!ready,onClick:()=>setInspect(old=>!old)},'Inspect measurements') : null,
+      inspecting ? h(Button,{type:'button',size:'sm',variant:'ghost','aria-pressed':expanded,disabled:!ready,onClick:()=>setExpanded(old=>!old)},expanded?'Reduce canvas':'Expand canvas') : null),
     h(Flow,{direction:'inline',wrap:'wrap',align:'center',gap:'md',className:'vf-docs-measurement-controls'},
       ...quickFields.map(field=>choices('Measurement '+field.label,field.key,field.options.map(option=>[option.value,option.label.length<=3?option.label.toUpperCase():option.label[0].toUpperCase()+option.label.slice(1)]))),
       ...(adapter.measurementToggles?.(config) ?? []).map(toggle=>h(Button,{key:toggle.key,type:'button',size:'sm',variant:'ghost','aria-pressed':config[toggle.key]===toggle.on,'aria-label':toggle.accessibleLabel,disabled:!ready,onClick:()=>update(toggle.key,config[toggle.key]===toggle.on?toggle.off:toggle.on)},toggle.label))),
-    h(Flow,{direction:'inline',wrap:'wrap',align:'center',justify:'space-between',gap:'sm'},
+    h(Flow,{direction:'inline',wrap:'wrap',align:'center',justify:'space-between',gap:'sm',className:'vf-docs-measurement-magnification-controls'},
       canZoom ? h(Flow,{direction:'inline',wrap:'wrap',align:'center',gap:'xs',role:'group','aria-label':'Specimen magnification'},
         ...['1','1.5','2','3','4','fit'].map(value=>h(Button,{key:value,type:'button',size:'sm',variant:zoom===value?'primary':'ghost','aria-pressed':zoom===value,'aria-label':value==='fit'?'Magnification fit':'Magnification '+value+'×',disabled:!ready||!canZoom,onClick:()=>setZoom(value)},value==='fit'?'Fit':value+'×'))) : null,
       h(Text,{variant:'body-sm',tone:'secondary','data-vf-docs-measurement-magnification':String(appliedZoom)},'Displayed at '+appliedZoom+'×'+(!canZoom?' · native layout':zoom==='fit'?' · automatic fit':appliedZoom<Number(zoom)?' · fitted to canvas':''))),
     h('div',{className:'vf-docs-measurement-frame'},
-      h('div',{className:'vf-docs-measurement-canvas',ref:stageRef,style:{'--vf-docs-measurement-canvas-bg':inspection?.canvasBackground||rootSnapshot?.canvasBackground||undefined,'--vf-docs-measurement-canvas-fg':inspection?.canvasForeground||rootSnapshot?.canvasForeground||undefined,'--vf-docs-measurement-surface-room':(inspection?.surfaceRoom??0)+'px',...zoomStyle},'data-vf-docs-measurement-expanded':expanded?'':undefined,'data-vf-docs-measurement-native':canZoom?undefined:'','data-vf-docs-measurement-overview':overview?'':undefined},
-        children,h(MeasurementOverlay,{snapshot,layers,focusRule,parts,selectedPart,contained:overview||selectedPart!=='root'||model.parts.some(part=>part.target?.scope==='preview' && part.target.surface!=='top-layer'),overview}),
-        overview?h(OverviewOverlay,{snapshot,facts,layers,parts,emphasized}):null),
+      h('div',{className:'vf-docs-measurement-canvas',ref:stageRef,style:{'--vf-docs-measurement-canvas-bg':inspection?.canvasBackground||rootSnapshot?.canvasBackground||undefined,'--vf-docs-measurement-canvas-fg':inspection?.canvasForeground||rootSnapshot?.canvasForeground||undefined,'--vf-docs-measurement-surface-room':(inspecting?(inspection?.surfaceRoom??0):0)+'px',...zoomStyle},'data-vf-docs-measurement-expanded':inspecting&&expanded?'':undefined,'data-vf-docs-measurement-native':canZoom?undefined:'','data-vf-docs-measurement-overview':inspecting&&overview?'':undefined},
+        children,inspecting?h(MeasurementOverlay,{snapshot,layers,focusRule,parts,selectedPart,contained:overview||selectedPart!=='root'||model.parts.some(part=>part.target?.scope==='preview' && part.target.surface!=='top-layer'),overview}):null,
+        inspecting&&overview?h(OverviewOverlay,{snapshot,facts,layers,parts,emphasized}):null),
       h(Flow,{gap:'xs',className:'vf-docs-measurement-readout'},
         h(Flow,{direction:'inline',wrap:'wrap',align:'center',justify:'space-between',gap:'xs'},
           h(Text,{as:'span',variant:'heading-sm','data-vf-docs-measurement-part-name':''},title),
