@@ -1,3 +1,11 @@
+import { Icon, SvgIcon } from '@vyrnforge/react/icon';
+import { Text } from '@vyrnforge/react/text';
+import { refreshIcon } from '@vyrnforge/icons/refresh';
+import { sunIcon } from '@vyrnforge/icons/sun';
+import { moonIcon } from '@vyrnforge/icons/moon';
+import { maximizeIcon } from '@vyrnforge/icons/maximize';
+import { minusIcon } from '@vyrnforge/icons/minus';
+import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import type { Field } from '../../../../../playground-config.mjs';
 
 export type VisualChoiceKind = NonNullable<Field['visual']> | 'preview-width' | 'preview-theme';
@@ -5,18 +13,19 @@ interface GlyphProps { kind: VisualChoiceKind; value: string }
 
 /** Schematic editor artwork, never an interactive or measured specimen. */
 export function ChoiceGlyph({ kind, value }: GlyphProps) {
-  const size = value === 'sm' ? [15, 9] : value === 'md' ? [21, 13] : [27, 17];
+  if (kind === 'control-size') return value === 'inherit' ? <Icon icon={refreshIcon} /> :
+    <Text as="span" variant="label-md" aria-hidden="true">{value === 'sm' ? 'S' : value === 'md' ? 'M' : 'L'}</Text>;
+  if (kind === 'preview-width' && value === 'fluid') return <Icon icon={maximizeIcon} />;
+  if (kind === 'preview-theme') return <Icon icon={value === 'light' ? sunIcon : value === 'dark' ? moonIcon : refreshIcon} />;
+  if (kind === 'artwork' && value === 'none') return <Icon icon={minusIcon} />;
+  if (kind === 'artwork' && value === 'icon only') return <Icon icon={bookmarkIcon} />;
   const placement = value.split('-');
-  return <svg className="vf-docs-choice-glyph" viewBox="0 0 40 28" aria-hidden="true" focusable="false"
+  return <SvgIcon size="lg" viewBox="0 0 40 28"
     fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
     {kind === 'action-variant' && <>
       <rect x="4" y="6" width="32" height="16" rx="3" className={'vf-docs-glyph-variant-' + value} stroke={value === 'ghost' ? 'none' : 'currentColor'} />
       <path d="M13 14h14" className={value === 'primary' ? 'vf-docs-glyph-on-fill' : undefined} strokeWidth="2.5" />
     </>}
-    {kind === 'control-size' && (value === 'inherit' ? <>
-      <rect x="4" y="6" width="32" height="16" rx="3" strokeDasharray="2.5 3" />
-      <path d="M11 14h18m-18 0 3-3m-3 3 3 3m15-3-3-3m3 3-3 3" />
-    </> : <rect x={20 - (size[0] ?? 21)/2} y={14 - (size[1] ?? 13)/2} width={size[0]} height={size[1]} rx="2" fill="currentColor" stroke="none" />)}
     {kind === 'shape' && <rect x="7" y="5" width="26" height="18" rx={value === 'round' ? 9 : value === 'rounded' ? 4 : 0} fill="currentColor" stroke="none" />}
     {kind === 'tone' && <circle cx="20" cy="14" r="9" className="vf-docs-tone-swatch" data-vf-docs-tone={value} />}
     {kind === 'placement' && <>
@@ -33,9 +42,9 @@ export function ChoiceGlyph({ kind, value }: GlyphProps) {
       <circle cx="20" cy="14" r="10" fill="currentColor" />
       <path d="M20 9v10m-5-5h10" className="vf-docs-glyph-on-fill" strokeWidth="2" />
     </> : <><rect x="4" y="6" width="32" height="16" rx="3" fill="currentColor" /><path d="M12 14h16" className="vf-docs-glyph-on-fill" strokeWidth="2.5" /></>)}
-    {kind === 'preview-width' && (value === 'fluid' ? <><rect x="4" y="4" width="32" height="18" rx="2" /><path d="M10 13h20m-20 0 3-3m-3 3 3 3m17-3-3-3m3 3-3 3M16 25h8" /></> :
-      <><rect x={value==='320'?14:value==='480'?11:5} y="3" width={value==='320'?12:value==='480'?18:30} height="22" rx="2" /><path d="M18 22h4" /></>)}
-    {kind === 'preview-theme' && (value === 'light' ? <><circle cx="20" cy="14" r="5" /><path d="M20 3v3m0 16v3M9 14h3m16 0h3M12 6l2 2m12 12 2 2M12 22l2-2M26 8l2-2" /></> :
-      value === 'dark' ? <path d="M27 17a9 9 0 0 1-12-12 10 10 0 1 0 12 12Z" /> : <><circle cx="20" cy="14" r="10" /><path d="M20 4a10 10 0 0 1 0 20Z" fill="currentColor" /></>)}
-  </svg>;
+    {kind === 'preview-width' && <><rect x={value === '320' ? 14 : value === '480' ? 10 : value === '768' ? 5 : 2}
+      y={value === '320' ? 3 : value === '480' ? 3 : 5} width={value === '320' ? 12 : value === '480' ? 20 : value === '768' ? 30 : 36}
+      height={value === '320' || value === '480' ? 22 : 18} rx="2" />
+      <path d="M17 25h6" /></>}
+  </SvgIcon>;
 }

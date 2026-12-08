@@ -1,6 +1,7 @@
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
+import { ToggleButton } from '@vyrnforge/react/toggle-button';
 import { Checkbox } from '@vyrnforge/react/checkbox';
 import type { Configuration, Value } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
@@ -20,9 +21,9 @@ export function MeasurementControls({ adapter, config, update, ready }: {
           aria-pressed={config[field.key] === option.value} aria-label={'Measurement ' + label} disabled={!ready} onClick={() => update(field.key, option.value)}>{label}</Button>;
       })}
     </Flow>)}
-    {(adapter.measurementToggles?.(config) ?? []).map(toggle => <Button key={toggle.key} type="button" size="sm" variant="ghost"
-      aria-pressed={config[toggle.key] === toggle.on} aria-label={toggle.accessibleLabel} disabled={!ready}
-      onClick={() => update(toggle.key, config[toggle.key] === toggle.on ? toggle.off : toggle.on)}>{toggle.label}</Button>)}
+    {(adapter.measurementToggles?.(config) ?? []).map(toggle => <ToggleButton key={toggle.key} size="sm"
+      pressed={config[toggle.key] === toggle.on} aria-label={toggle.accessibleLabel} disabled={!ready}
+      onPressedChange={pressed => update(toggle.key, pressed ? toggle.on : toggle.off)}>{toggle.label}</ToggleButton>)}
   </Flow>;
 }
 export function MagnificationControls({ canZoom, zoom, appliedZoom, ready, setZoom }: { canZoom: boolean; zoom: string; appliedZoom: number; ready: boolean; setZoom: (value: string) => void }) {
