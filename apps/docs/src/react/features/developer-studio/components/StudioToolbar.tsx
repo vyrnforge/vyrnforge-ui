@@ -82,7 +82,7 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
           options={[{value:'fluid',label:'Responsive',tooltip:'Responsive width'}, {value:'320',label:'320 px'}, {value:'480',label:'480 px'}, {value:'768',label:'768 px'}, ...(adapter.canvas === 'wide' ? [{value:'1024',label:'1024 px'}] : [])]}
           disabled={!env.ready} onValueChange={value => env.setPreviewWidth(value as PreviewWidth)} compact />
         <VisualChoiceGroup kind="preview-theme" label="Quick preview appearance" id={id + '-appearance'} value={env.previewTheme}
-          options={[{value:'inherit',label:'Page appearance'}, {value:'light',label:'Light preview'}, {value:'dark',label:'Dark preview'}]}
+          options={[{value:'inherit',label:'Page appearance',tooltip:'Follow the documentation page theme'}, {value:'light',label:'Light preview'}, {value:'dark',label:'Dark preview'}]}
           disabled={!env.ready || Boolean(env.theme)} onValueChange={value => env.setPreviewTheme(value as PreviewAppearance)} compact />
       </Flow>}
       <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-studio-environment-status" aria-label="Preview environment">

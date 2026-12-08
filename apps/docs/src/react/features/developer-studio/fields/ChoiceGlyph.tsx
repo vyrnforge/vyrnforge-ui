@@ -1,6 +1,5 @@
 import { Icon, SvgIcon } from '@vyrnforge/react/icon';
 import { Text } from '@vyrnforge/react/text';
-import { refreshIcon } from '@vyrnforge/icons/refresh';
 import { sunIcon } from '@vyrnforge/icons/sun';
 import { moonIcon } from '@vyrnforge/icons/moon';
 import { maximizeIcon } from '@vyrnforge/icons/maximize';
@@ -13,10 +12,21 @@ interface GlyphProps { kind: VisualChoiceKind; value: string }
 
 /** Schematic editor artwork, never an interactive or measured specimen. */
 export function ChoiceGlyph({ kind, value }: GlyphProps) {
-  if (kind === 'control-size') return value === 'inherit' ? <Icon icon={refreshIcon} /> :
-    <Text as="span" variant="label-md" aria-hidden="true">{value === 'sm' ? 'S' : value === 'md' ? 'M' : 'L'}</Text>;
+  if (kind === 'control-size') return <Text as="span" variant="label-md" aria-hidden="true">
+    {value === 'inherit' ? 'Default' : value === 'sm' ? 'S' : value === 'md' ? 'M' : 'L'}
+  </Text>;
   if (kind === 'preview-width' && value === 'fluid') return <Icon icon={maximizeIcon} />;
-  if (kind === 'preview-theme') return <Icon icon={value === 'light' ? sunIcon : value === 'dark' ? moonIcon : refreshIcon} />;
+  if (kind === 'preview-theme') return value === 'inherit' ?
+    <Text as="span" variant="label-md" aria-hidden="true">Page</Text> :
+    <Icon icon={value === 'light' ? sunIcon : moonIcon} />;
+  // A standard FAB has equal width and height. Rounded uses a larger
+  // corner radius; square has the ordinary control radius, not zero.
+  if (kind === 'shape') return <SvgIcon size="lg" viewBox="0 0 24 24"
+    fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    {value === 'round' ? <circle cx="12" cy="12" r="9.5" /> :
+      <rect x="2.5" y="2.5" width="19" height="19" rx={value === 'rounded' ? 5.5 : 1.5} />}
+    <path d="M8 12h8m-4-4v8" />
+  </SvgIcon>;
   if (kind === 'artwork' && value === 'none') return <Icon icon={minusIcon} />;
   if (kind === 'artwork' && value === 'icon only') return <Icon icon={bookmarkIcon} />;
   const placement = value.split('-');
@@ -26,7 +36,6 @@ export function ChoiceGlyph({ kind, value }: GlyphProps) {
       <rect x="4" y="6" width="32" height="16" rx="3" className={'vf-docs-glyph-variant-' + value} stroke={value === 'ghost' ? 'none' : 'currentColor'} />
       <path d="M13 14h14" className={value === 'primary' ? 'vf-docs-glyph-on-fill' : undefined} strokeWidth="2.5" />
     </>}
-    {kind === 'shape' && <rect x="7" y="5" width="26" height="18" rx={value === 'round' ? 9 : value === 'rounded' ? 4 : 0} fill="currentColor" stroke="none" />}
     {kind === 'tone' && <circle cx="20" cy="14" r="9" className="vf-docs-tone-swatch" data-vf-docs-tone={value} />}
     {kind === 'placement' && <>
       <rect x="4" y="3" width="32" height="22" rx="2" opacity=".55" />

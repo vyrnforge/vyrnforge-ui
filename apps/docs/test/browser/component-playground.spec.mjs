@@ -1220,7 +1220,12 @@ test('Button visual editors retain keyboard selection, help and preview environm
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/next/react/components/button/');
   const studio = page.locator('[data-vf-docs-developer-studio]');
-  await expect(studio.getByRole('button', { name: 'Reset playground' })).toBeEnabled();
+  const reset = studio.getByRole('button', { name: 'Reset playground' });
+  await expect(reset).toBeEnabled();
+  await expect(reset).toHaveText('Reset');
+  const defaultSize = studio.getByRole('radiogroup', { name: 'Size', exact: true }).getByRole('radio', { name: 'Default', exact: true });
+  await expect(defaultSize).toBeChecked();
+  await expect(defaultSize.locator('..')).toHaveText('Default');
   const variant = studio.getByRole('radiogroup', { name: 'Variant', exact: true });
   const primary = variant.getByRole('radio', { name: 'primary', exact: true });
   await expect(primary).toHaveAttribute('data-vf-icon-only', '');
@@ -1243,6 +1248,7 @@ test('Button visual editors retain keyboard selection, help and preview environm
   const before = await source.innerText();
   const theme = studio.getByRole('radiogroup', { name: 'Quick preview appearance' });
   await expect(theme.locator('[data-vf-icon-name="moon"]')).toHaveCount(1);
+  await expect(theme.getByRole('radio', { name: 'Page appearance' }).locator('..')).toHaveText('Page');
   await chooseConfigurationRadio(theme, 'Dark preview');
   await expect(studio.locator('.vf-docs-studio-viewport')).toHaveAttribute('data-vf-theme', 'dark');
   await expect(source).toHaveText(before);
@@ -1254,6 +1260,8 @@ test('Button visual editors retain keyboard selection, help and preview environm
   await expect(studio.getByRole('radiogroup', { name: 'FAB shape' })).toBeVisible();
   await chooseConfigurationRadio(studio.getByRole('radiogroup', { name: 'FAB shape' }), 'round');
   await expect(source).toContainText('shape="round"');
+  await expect(studio.getByRole('region', { name: 'Button preview' }).locator('[data-vf-fab]')).toHaveAttribute('data-vf-fab-shape', 'round');
+  await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 375, height: 900 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await expectNoAxeViolations(page, { include: '[data-vf-docs-developer-studio]', tags: ['wcag2a', 'wcag2aa', 'wcag21aa'] });
