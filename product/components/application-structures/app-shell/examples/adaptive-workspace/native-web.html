@@ -60,8 +60,12 @@
   margin: 0;
   padding: var(--vf-space-xs) var(--vf-space-md);
 }
-[data-adaptive-shell] [data-adaptive-panel] { min-inline-size: 0; overflow-wrap: anywhere; }
-[data-adaptive-shell] [data-adaptive-panel] :where(h1, h2) { margin-block-start: 0; }
+[data-adaptive-shell] [data-adaptive-panel] {
+  display: grid;
+  gap: var(--vf-space-md);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
 [data-adaptive-shell] [data-adaptive-panel] :where(input) { max-inline-size: 100%; }
 [data-adaptive-shell] [data-adaptive-draft] {
   display: grid;
@@ -74,7 +78,7 @@
   gap: var(--vf-space-xs);
   list-style: none;
   padding: 0;
-  margin: var(--vf-space-sm) 0;
+  margin: 0;
 }
 [data-adaptive-shell] [data-adaptive-activity] > li {
   margin: 0;
@@ -110,7 +114,7 @@
 <div id="adaptive-workspace" data-vf-app-shell data-adaptive-shell>
   <header data-vf-app-shell-header data-adaptive-header>
     <div data-adaptive-header-copy>
-      <strong>Workspace</strong>
+      <strong data-vf-text data-vf-text-variant="label-md">Workspace</strong>
       <span data-adaptive-caption>Current: Overview</span>
       <span data-adaptive-focus-label hidden></span>
     </div>
@@ -155,10 +159,10 @@
     </aside>
     <main data-vf-app-shell-main>
       <section data-adaptive-panel="home">
-        <h2 id="adaptive-workspace-home" tabindex="-1">Overview</h2>
-        <p>Keep an unfinished note while resizing.</p>
+        <h2 data-vf-text data-vf-text-variant="heading-sm" id="adaptive-workspace-home" tabindex="-1">Overview</h2>
+        <p data-vf-text data-vf-text-variant="body-md">Keep an unfinished note while resizing.</p>
         <div data-adaptive-draft><label for="adaptive-workspace-note">Draft note</label><input data-vf-input id="adaptive-workspace-note" /></div>
-        <h3>Workspace activity</h3>
+        <h3 data-vf-text data-vf-text-variant="title-lg">Workspace activity</h3>
         <ul data-adaptive-activity>
           <li>Review workspace overview</li>
           <li>Check project assignments</li>
@@ -173,20 +177,20 @@
         </ul>
       </section>
       <section data-adaptive-panel="projects">
-        <h2 id="adaptive-workspace-projects" tabindex="-1">Projects</h2>
-        <p>Organize work that belongs to this workspace.</p>
+        <h2 data-vf-text data-vf-text-variant="heading-sm" id="adaptive-workspace-projects" tabindex="-1">Projects</h2>
+        <p data-vf-text data-vf-text-variant="body-md">Organize work that belongs to this workspace.</p>
       </section>
       <section data-adaptive-panel="inbox">
-        <h2 id="adaptive-workspace-inbox" tabindex="-1">Inbox</h2>
-        <p>Review messages and updates.</p>
+        <h2 data-vf-text data-vf-text-variant="heading-sm" id="adaptive-workspace-inbox" tabindex="-1">Inbox</h2>
+        <p data-vf-text data-vf-text-variant="body-md">Review messages and updates.</p>
       </section>
       <section data-adaptive-panel="reports">
-        <h2 id="adaptive-workspace-reports" tabindex="-1">Reports</h2>
-        <p>Open reports through All destinations when space is constrained.</p>
+        <h2 data-vf-text data-vf-text-variant="heading-sm" id="adaptive-workspace-reports" tabindex="-1">Reports</h2>
+        <p data-vf-text data-vf-text-variant="body-md">Open reports through All destinations when space is constrained.</p>
       </section>
       <section data-adaptive-panel="settings">
-        <h2 id="adaptive-workspace-settings" tabindex="-1">Settings</h2>
-        <p>Adjust workspace preferences.</p>
+        <h2 data-vf-text data-vf-text-variant="heading-sm" id="adaptive-workspace-settings" tabindex="-1">Settings</h2>
+        <p data-vf-text data-vf-text-variant="body-md">Adjust workspace preferences.</p>
       </section>
     </main>
   </div>
@@ -195,9 +199,9 @@
     <div data-adaptive-bottom></div>
   </footer>
   <dialog id="adaptive-workspace-drawer" data-vf-dialog-root data-vf-drawer-root data-vf-placement="start" aria-labelledby="adaptive-workspace-drawer-title">
-    <h2 id="adaptive-workspace-drawer-title" data-vf-dialog-title>All workspace destinations</h2>
+    <h2 data-vf-text data-vf-text-variant="heading-sm" id="adaptive-workspace-drawer-title" data-vf-dialog-title>All workspace destinations</h2>
     <div data-vf-dialog-body data-adaptive-drawer-body></div>
-    <form method="dialog"><button type="submit" data-vf-dialog-close data-vf-button>Close navigation</button></form>
+    <form method="dialog"><button type="submit" data-vf-dialog-close data-vf-button data-vf-variant="secondary">Close navigation</button></form>
   </dialog>
 </div>
 <script type="module">
