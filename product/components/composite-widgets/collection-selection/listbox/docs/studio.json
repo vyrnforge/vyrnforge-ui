@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "mode",
+        "label": "Selection mode",
+        "default": "single",
+        "options": [
+          {
+            "value": "single",
+            "label": "single"
+          },
+          {
+            "value": "multiple",
+            "label": "multiple"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "selected",
+        "label": "Selected values",
+        "default": "React"
+      },
+      {
+        "kind": "boolean",
+        "key": "disabled",
+        "label": "Disable Vue",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Selection",
+        "keys": ["mode", "selected", "disabled"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Multiple selection",
+        "values": {
+          "mode": "multiple",
+          "selected": "React, Angular"
+        }
+      },
+      {
+        "label": "Disabled option",
+        "values": {
+          "disabled": true
+        }
+      }
+    ]
+  }
+}

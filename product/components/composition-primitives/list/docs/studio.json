@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "as",
+        "label": "List type",
+        "default": "ul",
+        "options": [
+          {
+            "value": "ul",
+            "label": "ul"
+          },
+          {
+            "value": "ol",
+            "label": "ol"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "variant",
+        "label": "Variant",
+        "default": "plain",
+        "options": [
+          {
+            "value": "plain",
+            "label": "plain"
+          },
+          {
+            "value": "divided",
+            "label": "divided"
+          },
+          {
+            "value": "bordered",
+            "label": "bordered"
+          }
+        ]
+      },
+      {
+        "profile": "control-size"
+      },
+      {
+        "kind": "choice",
+        "key": "spacing",
+        "label": "Spacing",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "sm",
+            "label": "sm"
+          },
+          {
+            "value": "md",
+            "label": "md"
+          },
+          {
+            "value": "lg",
+            "label": "lg"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "marker",
+        "label": "Markers",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "auto",
+            "label": "auto"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "gutter",
+        "label": "Gutter",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "auto"
+          },
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "sm",
+            "label": "sm"
+          },
+          {
+            "value": "md",
+            "label": "md"
+          },
+          {
+            "value": "lg",
+            "label": "lg"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "dividerInset",
+        "label": "Divider inset",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "gutter",
+            "label": "gutter"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["variant", "size", "spacing", "gutter", "dividerInset"]
+      },
+      {
+        "label": "Semantics",
+        "keys": ["as", "marker"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Ordered list",
+        "values": {
+          "as": "ol",
+          "marker": "auto"
+        }
+      },
+      {
+        "label": "Divided list",
+        "values": {
+          "variant": "divided",
+          "dividerInset": "gutter",
+          "gutter": "lg"
+        }
+      }
+    ]
+  }
+}

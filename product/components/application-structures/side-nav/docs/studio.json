@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "variant",
+        "label": "Variant",
+        "default": "subtle",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "subtle"
+          },
+          {
+            "value": "filled",
+            "label": "filled"
+          },
+          {
+            "value": "outlined",
+            "label": "outlined"
+          },
+          {
+            "value": "minimal",
+            "label": "minimal"
+          }
+        ]
+      },
+      {
+        "profile": "control-size"
+      },
+      {
+        "kind": "choice",
+        "key": "layout",
+        "label": "Layout",
+        "default": "standard",
+        "options": [
+          {
+            "value": "standard",
+            "label": "standard"
+          },
+          {
+            "value": "bottom",
+            "label": "bottom"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "orientation",
+        "label": "Orientation",
+        "default": "vertical",
+        "options": [
+          {
+            "value": "vertical",
+            "label": "vertical"
+          },
+          {
+            "value": "horizontal",
+            "label": "horizontal"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "current",
+        "label": "Current destination",
+        "default": "overview",
+        "options": [
+          {
+            "value": "overview",
+            "label": "overview"
+          },
+          {
+            "value": "projects",
+            "label": "projects"
+          },
+          {
+            "value": "settings",
+            "label": "settings"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "artwork",
+        "label": "Leading icons",
+        "default": true
+      },
+      {
+        "kind": "boolean",
+        "key": "collapsed",
+        "label": "Collapsed rail",
+        "default": false
+      },
+      {
+        "kind": "choice",
+        "key": "composition",
+        "label": "Composition",
+        "default": "flat",
+        "options": [
+          {
+            "value": "flat",
+            "label": "flat"
+          },
+          {
+            "value": "grouped",
+            "label": "grouped"
+          },
+          {
+            "value": "branch",
+            "label": "branch"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "trailing",
+        "label": "Project count",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "branchOpen",
+        "label": "Branch expanded",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "controlledBranch",
+        "label": "Controlled branch source",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["variant", "size", "layout", "orientation", "artwork", "collapsed"]
+      },
+      {
+        "label": "Navigation",
+        "keys": ["current", "composition", "trailing", "branchOpen", "controlledBranch"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Collapsed rail",
+        "values": {
+          "collapsed": true
+        }
+      },
+      {
+        "label": "Horizontal navigation",
+        "values": {
+          "orientation": "horizontal"
+        }
+      },
+      {
+        "label": "Bottom navigation",
+        "values": {
+          "layout": "bottom"
+        }
+      },
+      {
+        "label": "Grouped destinations",
+        "values": {
+          "composition": "grouped",
+          "trailing": true
+        }
+      },
+      {
+        "label": "Expandable branch",
+        "values": {
+          "composition": "branch",
+          "branchOpen": true
+        }
+      },
+      {
+        "label": "Controlled branch",
+        "values": {
+          "composition": "branch",
+          "branchOpen": true,
+          "controlledBranch": true
+        }
+      }
+    ]
+  }
+}

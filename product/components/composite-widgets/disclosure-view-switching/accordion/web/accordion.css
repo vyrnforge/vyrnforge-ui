@@ -19,12 +19,15 @@
     color: var(--vf-color-text);
     cursor: pointer;
     display: flex;
-    font: inherit;
-    font-weight: 600;
+    font: var(--vf-control-font-weight) var(--vf-control-font-size)/var(--vf-line-height-normal)
+      var(--vf-control-font-family);
+    gap: var(--vf-space-sm);
     inline-size: 100%;
     justify-content: space-between;
     min-block-size: 2.75rem;
-    padding: 0.75rem;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    padding: calc(var(--vf-space-sm) + var(--vf-space-xs));
     text-align: start;
   }
   :where([data-vf-accordion-trigger]:hover:not(:disabled)) {
@@ -39,7 +42,12 @@
   :where([data-vf-accordion-panel]) {
     background: var(--vf-color-surface);
     color: var(--vf-color-text);
-    padding: 0.75rem;
+    font-family: var(--vf-font-family-sans);
+    font-size: var(--vf-font-size-md);
+    font-weight: var(--vf-font-weight-regular);
+    line-height: var(--vf-line-height-normal);
+    padding: calc(var(--vf-space-sm) + var(--vf-space-xs));
+    overflow-wrap: anywhere;
   }
   :where([data-vf-accordion-item][data-vf-disabled]) {
     opacity: 0.55;
@@ -56,11 +64,6 @@
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     :where([data-vf-accordion-panel]:not([hidden]):not([data-vf-motion])) {
       animation: vf-motion-enter-reveal var(--vf-motion-duration-enter) var(--vf-motion-easing-standard);
-    }
-    :where([data-vf-accordion-trigger]) {
-      transition:
-        background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-        color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
     }
   }
 }

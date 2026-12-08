@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "eyebrow": "Typography",
+  "setup": {
+    "headings": ["React setup"],
+    "note": true
+  },
+  "guidance": [
+    {
+      "source": "shared",
+      "headings": ["When to use", "When not to use", "Native baseline", "Visual roles"],
+      "anchorPrefix": "react-text-guidance"
+    },
+    {
+      "source": "framework",
+      "headings": ["Semantic colors and custom themes", "Choosing a semantic host"],
+      "anchorPrefix": "react-text-authoring"
+    }
+  ],
+  "examples": {
+    "eager": "basic",
+    "basicOwnerTitle": true
+  },
+  "anchorPrefix": "react-typography",
+  "legacyGroup": "typography",
+  "sections": {
+    "examples": {
+      "suffix": "preview"
+    },
+    "reference": {
+      "suffix": "reference"
+    }
+  },
+  "related": [
+    {
+      "unit": "component:code",
+      "label": "Code"
+    },
+    {
+      "unit": "component:kbd",
+      "label": "Kbd"
+    }
+  ]
+}

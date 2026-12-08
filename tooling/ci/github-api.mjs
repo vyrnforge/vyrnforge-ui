@@ -50,3 +50,61 @@ export async function mapLimited(items, limit, callback) {
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
   return result;
 }
+
+class InventoryChangedError extends Error {}
+
+/** Read a bounded, complete REST inventory before a destructive operation. */
+export async function listCompletePages(get, endpoint, { key = null, maxPages = 50, identity = item => item.id } = {}) {
+  if (!Number.isSafeInteger(maxPages) || maxPages < 1) throw new Error('maxPages must be positive');
+  const values = [];
+  const seen = new Set();
+  let total;
+  for (let page = 1; page <= maxPages; page += 1) {
+    const separator = endpoint.includes('?') ? '&' : '?';
+    const data = await get(`${endpoint}${separator}per_page=100&page=${page}`);
+    const items = key ? data?.[key] : data;
+    if (!Array.isArray(items) || items.length > 100) throw new Error('Invalid GitHub inventory for ' + endpoint);
+    if (key) {
+      if (!Number.isSafeInteger(data.total_count) || data.total_count < 0) {
+        throw new Error('Missing or invalid GitHub inventory count for ' + endpoint);
+      }
+      if (total !== undefined && total !== data.total_count) {
+        throw new InventoryChangedError('Unstable GitHub inventory count for ' + endpoint);
+      }
+      total = data.total_count;
+    }
+    for (const item of items) {
+      const id = item && identity(item);
+      if ((typeof id !== 'string' && !Number.isSafeInteger(id)) || id === '') {
+        throw new Error('Missing GitHub inventory identity for ' + endpoint);
+      }
+      if (seen.has(String(id))) throw new InventoryChangedError('Repeated GitHub inventory identity for ' + endpoint);
+      seen.add(String(id));
+      values.push(item);
+    }
+    if (total !== undefined && values.length > total) throw new InventoryChangedError('GitHub inventory exceeds declared count for ' + endpoint);
+    if (items.length < 100 || (total !== undefined && values.length === total)) {
+      if (total !== undefined && values.length !== total) throw new InventoryChangedError('Incomplete GitHub inventory for ' + endpoint);
+      return values;
+    }
+  }
+  throw new Error('GitHub API pagination incomplete for ' + endpoint);
+}
+
+/** Retry an unstable inventory from page one; never use a partial or deduplicated snapshot. */
+export async function readStableInventory(get, endpoint, {
+  maxAttempts = 3,
+  wait = (milliseconds) => new Promise(resolve => { setTimeout(resolve, milliseconds); }),
+  ...options
+} = {}) {
+  if (!Number.isSafeInteger(maxAttempts) || maxAttempts < 1) throw new Error('maxAttempts must be positive');
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      return await listCompletePages(get, endpoint, options);
+    } catch (error) {
+      if (!(error instanceof InventoryChangedError) || attempt === maxAttempts) throw error;
+      await wait(1000 * attempt);
+    }
+  }
+  throw new Error('unreachable inventory retry state');
+}

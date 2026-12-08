@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "orientation",
+        "label": "Orientation",
+        "default": "horizontal",
+        "options": [
+          {
+            "value": "horizontal",
+            "label": "horizontal"
+          },
+          {
+            "value": "vertical",
+            "label": "vertical"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "appearance",
+        "label": "Appearance",
+        "default": "underline",
+        "options": [
+          {
+            "value": "underline",
+            "label": "underline"
+          },
+          {
+            "value": "pill",
+            "label": "pill"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "size",
+        "label": "Size",
+        "default": "default",
+        "options": [
+          {
+            "value": "default",
+            "label": "default"
+          },
+          {
+            "value": "sm",
+            "label": "sm"
+          },
+          {
+            "value": "md",
+            "label": "md"
+          },
+          {
+            "value": "lg",
+            "label": "lg"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "overflow",
+        "label": "Horizontal overflow",
+        "default": "wrap",
+        "options": [
+          {
+            "value": "wrap",
+            "label": "wrap"
+          },
+          {
+            "value": "scroll",
+            "label": "scroll"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "side",
+        "label": "Side-by-side layout",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "artwork",
+        "label": "Leading icons",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "longLabels",
+        "label": "Long labels",
+        "default": false
+      },
+      {
+        "kind": "choice",
+        "key": "activation",
+        "label": "Activation",
+        "default": "automatic",
+        "options": [
+          {
+            "value": "automatic",
+            "label": "automatic"
+          },
+          {
+            "value": "manual",
+            "label": "manual"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "direction",
+        "label": "Direction",
+        "default": "ltr",
+        "options": [
+          {
+            "value": "ltr",
+            "label": "ltr"
+          },
+          {
+            "value": "rtl",
+            "label": "rtl"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "selected",
+        "label": "Selected tab",
+        "default": "overview",
+        "options": [
+          {
+            "value": "overview",
+            "label": "overview"
+          },
+          {
+            "value": "billing",
+            "label": "billing"
+          },
+          {
+            "value": "security",
+            "label": "security"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "disabledBilling",
+        "label": "Disable Billing",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "controlled",
+        "label": "Controlled usage source",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Presentation",
+        "keys": ["orientation", "appearance", "size", "overflow", "side", "artwork", "longLabels"]
+      },
+      {
+        "label": "Behavior",
+        "keys": ["activation", "direction"]
+      },
+      {
+        "label": "Selection",
+        "keys": ["selected", "disabledBilling", "controlled"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Manual activation",
+        "values": {
+          "activation": "manual"
+        }
+      },
+      {
+        "label": "Vertical tabs",
+        "values": {
+          "orientation": "vertical",
+          "side": true
+        }
+      },
+      {
+        "label": "Disabled tab",
+        "values": {
+          "disabledBilling": true
+        }
+      },
+      {
+        "label": "RTL tabs",
+        "values": {
+          "direction": "rtl"
+        }
+      },
+      {
+        "label": "Scrollable tabs",
+        "values": {
+          "overflow": "scroll",
+          "longLabels": true,
+          "artwork": true,
+          "size": "lg"
+        }
+      },
+      {
+        "label": "Pill tabs",
+        "values": {
+          "appearance": "pill",
+          "artwork": true,
+          "size": "md"
+        }
+      },
+      {
+        "label": "Controlled selection",
+        "values": {
+          "controlled": true
+        }
+      }
+    ]
+  }
+}

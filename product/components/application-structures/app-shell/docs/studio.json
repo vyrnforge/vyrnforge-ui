@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "navigation",
+        "label": "Navigation preference",
+        "default": "adaptive",
+        "options": [
+          {
+            "value": "adaptive",
+            "label": "adaptive"
+          },
+          {
+            "value": "rail",
+            "label": "rail"
+          },
+          {
+            "value": "compact",
+            "label": "compact"
+          },
+          {
+            "value": "bottom",
+            "label": "bottom"
+          },
+          {
+            "value": "drawer",
+            "label": "drawer"
+          },
+          {
+            "value": "none",
+            "label": "none"
+          }
+        ],
+        "description": "An expanded or compact rail still adapts to mobile when space is insufficient."
+      },
+      {
+        "kind": "choice",
+        "key": "railSide",
+        "label": "Navigation side",
+        "default": "start",
+        "options": [
+          {
+            "value": "start",
+            "label": "start"
+          },
+          {
+            "value": "end",
+            "label": "end"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "header",
+        "label": "Show header",
+        "default": true
+      },
+      {
+        "kind": "text",
+        "key": "headerLabel",
+        "label": "Header text",
+        "default": "Workspace"
+      },
+      {
+        "kind": "boolean",
+        "key": "footer",
+        "label": "Show footer status",
+        "default": true,
+        "description": "Primary bottom navigation stays available independently of status text."
+      },
+      {
+        "kind": "text",
+        "key": "footerLabel",
+        "label": "Footer text",
+        "default": "Workspace status · Drafts remain in this example."
+      },
+      {
+        "kind": "choice",
+        "key": "scroll",
+        "label": "Workspace scrolling",
+        "default": "bounded",
+        "options": [
+          {
+            "value": "bounded",
+            "label": "bounded"
+          },
+          {
+            "value": "flow",
+            "label": "flow"
+          }
+        ],
+        "description": "A bounded shell keeps its chrome in place; flow scrolls with the page."
+      },
+      {
+        "kind": "choice",
+        "key": "railWidth",
+        "label": "Rail width",
+        "default": "14rem",
+        "options": [
+          {
+            "value": "12rem",
+            "label": "12rem"
+          },
+          {
+            "value": "14rem",
+            "label": "14rem"
+          },
+          {
+            "value": "16rem",
+            "label": "16rem"
+          },
+          {
+            "value": "18rem",
+            "label": "18rem"
+          },
+          {
+            "value": "20rem",
+            "label": "20rem"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "gap",
+        "label": "Region gap",
+        "default": "1rem",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "0.5rem",
+            "label": "0.5rem"
+          },
+          {
+            "value": "0.75rem",
+            "label": "0.75rem"
+          },
+          {
+            "value": "1rem",
+            "label": "1rem"
+          },
+          {
+            "value": "1.5rem",
+            "label": "1.5rem"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "gutter",
+        "label": "Body padding",
+        "default": "1rem",
+        "options": [
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "0.5rem",
+            "label": "0.5rem"
+          },
+          {
+            "value": "0.75rem",
+            "label": "0.75rem"
+          },
+          {
+            "value": "1rem",
+            "label": "1rem"
+          },
+          {
+            "value": "1.5rem",
+            "label": "1.5rem"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "contentWidth",
+        "label": "Body max width",
+        "default": "100%",
+        "options": [
+          {
+            "value": "100%",
+            "label": "100%"
+          },
+          {
+            "value": "48rem",
+            "label": "48rem"
+          },
+          {
+            "value": "64rem",
+            "label": "64rem"
+          },
+          {
+            "value": "80rem",
+            "label": "80rem"
+          }
+        ]
+      },
+      {
+        "kind": "number",
+        "key": "mobileBelow",
+        "label": "Mobile below (rem)",
+        "default": 38,
+        "min": 28,
+        "max": 44,
+        "step": 1
+      },
+      {
+        "kind": "number",
+        "key": "expandedFrom",
+        "label": "Expanded from (rem)",
+        "default": 56,
+        "min": 48,
+        "max": 70,
+        "step": 1
+      }
+    ],
+    "sections": [
+      {
+        "label": "Layout",
+        "keys": ["navigation", "railSide", "scroll", "contentWidth"]
+      },
+      {
+        "label": "Header & footer",
+        "keys": ["header", "headerLabel", "footer", "footerLabel"]
+      },
+      {
+        "label": "Spacing & sizing",
+        "keys": ["railWidth", "gap", "gutter"]
+      },
+      {
+        "label": "Responsive",
+        "keys": ["mobileBelow", "expandedFrom"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Adaptive workspace",
+        "values": {
+          "navigation": "adaptive"
+        }
+      },
+      {
+        "label": "Compact rail",
+        "values": {
+          "navigation": "compact"
+        }
+      },
+      {
+        "label": "Bottom navigation",
+        "values": {
+          "navigation": "bottom"
+        }
+      },
+      {
+        "label": "Drawer navigation",
+        "values": {
+          "navigation": "drawer"
+        }
+      },
+      {
+        "label": "Content only",
+        "values": {
+          "navigation": "none",
+          "header": false,
+          "footer": false,
+          "scroll": "flow"
+        }
+      },
+      {
+        "label": "End rail",
+        "values": {
+          "railSide": "end"
+        }
+      }
+    ]
+  }
+}

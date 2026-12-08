@@ -172,6 +172,8 @@ test('React Popover reveals only while natively open and suppresses reduced moti
   await page.keyboard.press('Escape');
   await expect(content).toBeHidden();
   await expect(trigger).toBeFocused();
+  // Native visibility changes synchronously; the framework observes the queued toggle event.
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await trigger.press('Enter');
   await expect(content).toBeVisible();
@@ -179,3 +181,87 @@ test('React Popover reveals only while natively open and suppresses reduced moti
   await page.keyboard.press('Escape');
   await expect(content).toBeHidden();
 });
+
+async function closeAndImmediatelyActivate(page, contentId, triggerId) {
+  return page.evaluate(
+    ({ contentId, triggerId }) => {
+      const surface = document.getElementById(contentId);
+      const trigger = document.getElementById(triggerId);
+      surface.hidePopover();
+      const expanded = trigger.getAttribute('aria-expanded');
+      trigger.click();
+      return expanded;
+    },
+    { contentId, triggerId },
+  );
+}
+
+test('React Popover retains same-task close and reopen intent before native toggle', async ({ page }) => {
+  test.skip(port !== 'react', 'React Popover owner reconciliation.');
+  await load(page);
+  const trigger = page.locator('#t');
+  const surface = page.locator('#c');
+  await trigger.press('Enter');
+  await expect(surface).toBeVisible();
+  await expect(page.locator('body')).toHaveAttribute('data-popover-events', '1');
+  await page.locator('#action').focus();
+  expect(await closeAndImmediatelyActivate(page, 'c', 't')).toBe('true');
+  await expect(surface).toBeVisible();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('body')).toHaveAttribute('data-popover-events', '101');
+  await page.locator('#action').focus();
+  await page.keyboard.press('Escape');
+  await expect(surface).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('body')).toHaveAttribute('data-popover-events', '1010');
+});
+
+test('React nested Popover rapid reopening preserves the outer surface', async ({ page }) => {
+  test.skip(port !== 'react', 'React Popover owner reconciliation.');
+  await load(page);
+  await page.locator('#t').press('Enter');
+  const outer = page.locator('#c');
+  const inner = page.locator('#nested-content');
+  const nestedTrigger = page.locator('#nested-trigger');
+  await expect(outer).toBeVisible();
+  await nestedTrigger.press('Enter');
+  await expect(inner).toBeVisible();
+  await page.locator('#nested-action').focus();
+  expect(await closeAndImmediatelyActivate(page, 'nested-content', 'nested-trigger')).toBe('true');
+  await expect(inner).toBeVisible();
+  await expect(outer).toBeVisible();
+  await expect(page.locator('body')).toHaveAttribute('data-nested-popover-events', '101');
+  await expect(page.locator('body')).toHaveAttribute('data-popover-events', '1');
+  await page.locator('#nested-action').focus();
+  await page.keyboard.press('Escape');
+  await expect(inner).toBeHidden();
+  await expect(nestedTrigger).toBeFocused();
+  await expect(outer).toBeVisible();
+});
+
+for (const policy of ['accept', 'reject-close', 'close-only']) {
+  test(`React controlled Popover rapid reopen respects owner policy: ${policy}`, async ({ page }) => {
+    test.skip(port !== 'react', 'React Popover owner reconciliation.');
+    await load(page);
+    const trigger = page.locator('#controlled-trigger');
+    const surface = page.locator('#controlled-content');
+    await trigger.press('Enter');
+    await expect(surface).toBeVisible();
+    await expect(page.locator('body')).toHaveAttribute('data-controlled-popover-events', '1');
+    await page.locator('body').evaluate((body, policy) => {
+      body.dataset.popoverPolicy = policy;
+    }, policy);
+    await page.locator('#controlled-action').focus();
+    expect(await closeAndImmediatelyActivate(page, 'controlled-content', 'controlled-trigger')).toBe('true');
+    await expect(page.locator('body')).toHaveAttribute('data-controlled-popover-events', '101');
+    if (policy === 'close-only') {
+      await expect(surface).toBeHidden();
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      await expect(trigger).toBeFocused();
+    } else {
+      await expect(surface).toBeVisible();
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    }
+  });
+}

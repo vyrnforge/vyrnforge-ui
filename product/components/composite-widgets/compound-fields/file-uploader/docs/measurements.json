@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:file-uploader",
+  "rootSelector": "[data-vf-file-uploader-root]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Root surface",
+      "description": "Actual rendered DOM border box."
+    },
+    {
+      "id": "drop",
+      "label": "Dropzone",
+      "description": "Actual visible component part.",
+      "target": {
+        "selector": "[data-vf-file-uploader-dropzone]"
+      }
+    },
+    {
+      "id": "input",
+      "label": "Native file input",
+      "description": "Actual visible component part.",
+      "target": {
+        "selector": "[data-vf-file-uploader-input]"
+      }
+    },
+    {
+      "id": "list",
+      "label": "File list",
+      "description": "Actual visible component part.",
+      "target": {
+        "selector": "[data-vf-file-uploader-list]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "root-size",
+      "label": "Root bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "drop",
+      "label": "Dropzone",
+      "part": "drop",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "input",
+      "label": "Native file input",
+      "part": "input",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "list",
+      "label": "File list",
+      "part": "list",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Root padding",
+      "part": "root",
+      "kind": "padding",
+      "lane": "below"
+    }
+  ]
+}

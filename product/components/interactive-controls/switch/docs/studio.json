@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Label",
+        "default": "Notifications"
+      },
+      {
+        "kind": "boolean",
+        "key": "visibleLabel",
+        "label": "Visible label",
+        "default": true
+      },
+      {
+        "kind": "choice",
+        "key": "labelPlacement",
+        "label": "Label placement",
+        "default": "end",
+        "options": [
+          {
+            "value": "start",
+            "label": "start"
+          },
+          {
+            "value": "end",
+            "label": "end"
+          }
+        ]
+      },
+      {
+        "profile": "control-size"
+      },
+      {
+        "kind": "choice",
+        "key": "shape",
+        "label": "Shape",
+        "default": "theme",
+        "options": [
+          {
+            "value": "theme",
+            "label": "theme"
+          },
+          {
+            "value": "pill",
+            "label": "pill"
+          },
+          {
+            "value": "rounded",
+            "label": "rounded"
+          },
+          {
+            "value": "square",
+            "label": "square"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "variant",
+        "label": "Variant",
+        "default": "filled",
+        "options": [
+          {
+            "value": "filled",
+            "label": "filled"
+          },
+          {
+            "value": "outlined",
+            "label": "outlined"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "color",
+        "label": "Color",
+        "default": "accent",
+        "options": [
+          {
+            "value": "accent",
+            "label": "accent"
+          },
+          {
+            "value": "success",
+            "label": "success"
+          },
+          {
+            "value": "warning",
+            "label": "warning"
+          },
+          {
+            "value": "info",
+            "label": "info"
+          },
+          {
+            "value": "danger",
+            "label": "danger"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "checked",
+        "label": "Checked",
+        "default": true
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "kind": "boolean",
+        "key": "readOnly",
+        "label": "Read-only",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "loading",
+        "label": "Loading",
+        "default": false
+      },
+      {
+        "profile": "required"
+      },
+      {
+        "kind": "choice",
+        "key": "artwork",
+        "label": "Artwork",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "check / close",
+            "label": "check / close"
+          },
+          {
+            "value": "moon / sun",
+            "label": "moon / sun"
+          },
+          {
+            "value": "state labels",
+            "label": "state labels"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "artworkPlacement",
+        "label": "Artwork placement",
+        "default": "thumb",
+        "options": [
+          {
+            "value": "thumb",
+            "label": "thumb"
+          },
+          {
+            "value": "track",
+            "label": "track"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "checkedLabel",
+        "label": "Checked label",
+        "default": "On"
+      },
+      {
+        "kind": "text",
+        "key": "uncheckedLabel",
+        "label": "Unchecked label",
+        "default": "Off"
+      },
+      {
+        "kind": "boolean",
+        "key": "customGeometry",
+        "label": "Custom theme geometry",
+        "default": false
+      },
+      {
+        "kind": "number",
+        "key": "trackWidth",
+        "label": "Medium track width (px)",
+        "default": 44,
+        "min": 24,
+        "max": 120,
+        "step": 1
+      },
+      {
+        "kind": "number",
+        "key": "trackHeight",
+        "label": "Medium track height (px)",
+        "default": 24,
+        "min": 16,
+        "max": 64,
+        "step": 1
+      },
+      {
+        "kind": "number",
+        "key": "thumbSize",
+        "label": "Medium thumb size (px)",
+        "default": 18,
+        "min": 8,
+        "max": 56,
+        "step": 1
+      },
+      {
+        "kind": "number",
+        "key": "trackRadius",
+        "label": "Track radius (px)",
+        "default": 24,
+        "min": 0,
+        "max": 64,
+        "step": 1
+      },
+      {
+        "kind": "number",
+        "key": "thumbRadius",
+        "label": "Thumb radius (px)",
+        "default": 24,
+        "min": 0,
+        "max": 64,
+        "step": 1
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["size", "shape", "variant", "color"]
+      },
+      {
+        "label": "Content",
+        "keys": [
+          "label",
+          "visibleLabel",
+          "labelPlacement",
+          "artwork",
+          "artworkPlacement",
+          "checkedLabel",
+          "uncheckedLabel"
+        ]
+      },
+      {
+        "label": "State",
+        "keys": ["checked", "disabled", "readOnly", "loading", "required"]
+      },
+      {
+        "label": "Theme",
+        "keys": ["customGeometry", "trackWidth", "trackHeight", "thumbSize", "trackRadius", "thumbRadius"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Day and night",
+        "values": {
+          "artwork": "moon / sun"
+        }
+      },
+      {
+        "label": "State labels",
+        "values": {
+          "artwork": "state labels"
+        }
+      },
+      {
+        "label": "Loading",
+        "values": {
+          "loading": true
+        }
+      }
+    ]
+  }
+}

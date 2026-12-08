@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "eyebrow": "Media",
+  "setup": {
+    "headings": ["React setup"],
+    "note": true
+  },
+  "guidance": [
+    {
+      "source": "shared",
+      "headings": [
+        "When to use",
+        "When not to use",
+        "Responsive images",
+        "Informative and decorative content",
+        "Captions and context",
+        "Boundaries"
+      ],
+      "anchorPrefix": "react-image-guidance"
+    },
+    {
+      "source": "framework",
+      "headings": ["React attributes and refs", "SSR and hydration", "Styling"],
+      "anchorPrefix": "react-image-integration"
+    }
+  ],
+  "examples": {
+    "lead": ["basic"],
+    "eager": "basic",
+    "titleSuffix": "image"
+  },
+  "related": [
+    {
+      "unit": "component:icon"
+    },
+    {
+      "unit": "component:text"
+    }
+  ]
+}

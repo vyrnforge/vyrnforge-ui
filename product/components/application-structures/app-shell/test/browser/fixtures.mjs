@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { prepareStyles } from '../../../../../../tooling/testing/browser-fixtures.mjs';
 
 const examplesRoot = fileURLToPath(new URL('../../examples/', import.meta.url));
 import { build } from 'esbuild';
@@ -14,24 +15,16 @@ export const browserFixture = {
     const dir = path.join(root, 'dist/browser-fixtures/components/app-shell');
     await mkdir(dir, { recursive: true });
 
-    await build({
-      stdin: {
-        contents: '@import "@vyrnforge/web/styles/app-shell.css";',
-        resolveDir: root,
-        loader: 'css',
-        sourcefile: 'app-shell-fixture.css',
-      },
-      bundle: true,
-      outfile: path.join(dir, 'app-shell-fixture.css'),
-    });
+    // This authored native page is shared CSS evidence, not a framework adapter.
+    const stylesheet = await prepareStyles({ root, outDir: dir, component: 'app-shell', styles: ['components/app-shell/app-shell.css'] });
+    if (port === 'web') {
+      await writeFile(
+        path.join(dir, 'web.html'),
+        `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>App shell browser fixture</title><link rel="stylesheet" href="./${stylesheet}"><style>html,body{margin:0;min-block-size:100%;}</style></head><body><div data-vf-app-shell><header data-vf-app-shell-header>Header</header><div data-vf-app-shell-body><aside data-vf-app-shell-navigation><nav aria-label="Primary"><a href="#main">Home</a></nav></aside><main id="main" data-vf-app-shell-main tabindex="-1"><h1>Home</h1></main></div><footer data-vf-app-shell-footer>Footer</footer></div></body></html>`,
+      );
+    }
 
-    await writeFile(
-      path.join(dir, `${port}.html`),
-      `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>App shell browser fixture</title><link rel="stylesheet" href="./app-shell-fixture.css"><style>html,body{margin:0;min-block-size:100%;}</style></head><body><div data-vf-app-shell><header data-vf-app-shell-header>Header</header><div data-vf-app-shell-body><aside data-vf-app-shell-navigation><nav aria-label="Primary"><a href="#main">Home</a></nav></aside><main id="main" data-vf-app-shell-main tabindex="-1"><h1>Home</h1></main></div><footer data-vf-app-shell-footer>Footer</footer></div></body></html>`,
-    );
-
-    // Preserve the historical fixture and application examples. This separate page
-    // exercises the real public AppShell adapter for the selected port.
+    // Exercise the actual public adapter for each selected port.
     const mount = { web: 'mountWeb', react: 'mountReact', angular: 'mountAngular', vue: 'mountVue', elements: 'mountElements' }[port];
     await build({
       stdin: {
@@ -47,24 +40,15 @@ export const browserFixture = {
     const rootTag = port === 'angular' ? 'vf-optional-shell-test' : 'div';
     await writeFile(
       path.join(dir, 'optional-navigation.html'),
-      '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Optional AppShell navigation</title><link rel="stylesheet" href="./app-shell-fixture.css"><style>html,body{margin:0;min-block-size:100%}#root{display:block;max-inline-size:100%;margin-inline:auto}</style></head><body><' + rootTag + ' id="root"></' + rootTag + '><script type="module" src="./optional-navigation.js"></script></body></html>',
+      '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Optional AppShell navigation</title><link rel="stylesheet" href="./' + stylesheet + '"><style>html,body{margin:0;min-block-size:100%}#root{display:block;max-inline-size:100%;margin-inline:auto}</style></head><body><' + rootTag + ' id="root"></' + rootTag + '><script type="module" src="./optional-navigation.js"></script></body></html>',
     );
 
     if (port === 'web') {
-      const styles = ['app-shell', 'side-nav', 'drawer', 'button', 'input'];
-      await build({
-        stdin: {
-          contents: styles.map(name => '@import "@vyrnforge/web/styles/' + name + '.css";').join('\n'),
-          resolveDir: root,
-          loader: 'css',
-          sourcefile: 'adaptive-workspace.css',
-        },
-        bundle: true,
-        outfile: path.join(dir, 'adaptive-workspace-native.css'),
-      });
+      const styles = ['app-shell', 'side-nav', 'drawer', 'button', 'input', 'text'];
+      const nativeStylesheet = await prepareStyles({ root, outDir: dir, component: 'adaptive-workspace-native', styles: styles.map(name => `components/${name}/${name}.css`) });
       const source = await readFile(path.join(examplesRoot, 'adaptive-workspace/native-web.html'), 'utf8');
       await writeFile(path.join(dir, 'adaptive-workspace-native.html'),
-        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Adaptive workspace</title><link rel="stylesheet" href="./adaptive-workspace-native.css"><style>html,body{margin:0;min-block-size:100%}</style></head><body>' + source + '</body></html>');
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Adaptive workspace</title><link rel="stylesheet" href="./' + nativeStylesheet + '"><style>html,body{margin:0;min-block-size:100%}</style></head><body>' + source + '</body></html>');
     }
 
     if (port === 'react') {

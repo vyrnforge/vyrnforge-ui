@@ -152,6 +152,10 @@
     background: var(--vf-color-surface-hover);
   }
 
+  :where([data-vf-menu-item], [data-vf-context-menu-item]):not(:disabled):not([aria-disabled='true']):active {
+    background: var(--vf-color-surface-pressed);
+  }
+
   :where([data-vf-menu-item], [data-vf-context-menu-item]):focus-visible {
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: -2px;
@@ -176,11 +180,6 @@
       [data-vf-context-menu-content]:popover-open:not([data-vf-motion]),
       [data-vf-split-button-content]:popover-open:not([data-vf-motion])) {
       animation: vf-motion-enter-reveal var(--vf-motion-duration-enter, 320ms) var(--vf-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
-    }
-    :where([data-vf-menu-item],
-      [data-vf-context-menu-item]) {
-      transition: background-color var(--vf-control-motion-duration, 120ms) var(--vf-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-        color var(--vf-control-motion-duration, 120ms) var(--vf-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
     }
   }
 }

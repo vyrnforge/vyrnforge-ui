@@ -1,14 +1,5 @@
-import {
-  Directive,
-  ElementRef,
-  booleanAttribute,
-  computed,
-  effect,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { Directive, inject, input, output } from '@angular/core';
+import { VfDialogRootDirective } from '@vyrnforge/angular/dialog';
 
 export type AlertDialogDismissReason = 'escape' | 'close-control';
 export interface AlertDialogDismissRequest {
@@ -17,124 +8,56 @@ export interface AlertDialogDismissRequest {
   preventDefault(): void;
 }
 
-function createDismissRequest(reason: AlertDialogDismissReason): AlertDialogDismissRequest {
-  let prevented = false;
-  return {
-    reason,
-    get defaultPrevented() {
-      return prevented;
-    },
-    preventDefault() {
-      prevented = true;
-    },
-  };
-}
-
-function canRestoreFocus(element: HTMLElement | null): element is HTMLElement {
-  return Boolean(element?.isConnected && !element.hasAttribute('disabled') && !element.closest('[inert]'));
-}
-
+// AlertDialog composes Dialog without exposing its backdrop dismissal input.
+// Keep the original cancelable request object and the narrower public reason.
 @Directive({
   selector: 'dialog[vfAlertDialogRoot]',
   standalone: true,
+  hostDirectives: [
+    {
+      directive: VfDialogRootDirective,
+      inputs: ['id', 'open', 'defaultOpen', 'titleId', 'descriptionId', 'initialFocus'],
+      outputs: ['openChange'],
+    },
+  ],
   host: {
     role: 'alertdialog',
-    '[attr.id]': 'id()',
-    '[attr.aria-labelledby]': 'resolvedTitleId()',
-    '[attr.aria-describedby]': 'descriptionId() ?? null',
     'data-vf-alert-dialog-root': '',
-    'data-vf-dialog-root': '',
-    '[attr.data-vf-open]': 'desiredOpen() ? "" : null',
-    '(cancel)': 'onCancel($event)',
-    '(close)': 'onClose()',
   },
 })
 export class VfAlertDialogRootDirective {
-  readonly id = input.required<string>();
-  readonly open = input<boolean | undefined>(undefined);
-  readonly defaultOpen = input(false, { transform: booleanAttribute });
-  readonly titleId = input<string | undefined>(undefined);
-  readonly descriptionId = input<string | undefined>(undefined);
-  readonly initialFocus = input<HTMLElement | undefined>(undefined);
-  readonly openChange = output<boolean>();
+  private readonly dialog = inject(VfDialogRootDirective);
+  readonly id = this.dialog.id;
+  readonly open = this.dialog.open;
+  readonly defaultOpen = this.dialog.defaultOpen;
+  readonly titleId = this.dialog.titleId;
+  readonly descriptionId = this.dialog.descriptionId;
+  readonly initialFocus = this.dialog.initialFocus;
+  readonly openChange = this.dialog.openChange;
   readonly dismissRequest = output<AlertDialogDismissRequest>();
-
-  private readonly element = inject<ElementRef<HTMLDialogElement>>(ElementRef);
-  private readonly internalOpen = signal(false);
-  private readonly initialized = signal(false);
-  private restoreTarget: HTMLElement | null = null;
-
-  readonly desiredOpen = computed(() => this.open() ?? (this.initialized() ? this.internalOpen() : this.defaultOpen()));
-  readonly resolvedTitleId = computed(() => this.titleId() ?? `${this.id()}-title`);
+  readonly desiredOpen = this.dialog.desiredOpen;
+  readonly resolvedTitleId = this.dialog.resolvedTitleId;
 
   constructor() {
-    effect(() => {
-      const controlledOpen = this.open();
-      const defaultOpen = this.defaultOpen();
-      if (!this.initialized()) {
-        this.initialized.set(true);
-        if (controlledOpen === undefined) this.internalOpen.set(defaultOpen);
+    this.dialog.dismissRequest.subscribe((request) => {
+      if (request.reason === 'backdrop') {
+        request.preventDefault();
+        return;
       }
-      this.desiredOpen();
-      if (typeof document === 'undefined') return;
-      const dialog = this.element.nativeElement;
-      queueMicrotask(() => this.syncDialog(dialog, this.desiredOpen(), true));
+      this.dismissRequest.emit(request as AlertDialogDismissRequest);
     });
   }
 
-  private syncDialog(dialog: HTMLDialogElement, desiredOpen: boolean, captureRestoreTarget: boolean): void {
-    if (!dialog.isConnected) return;
-    if (desiredOpen && !dialog.open) {
-      if (captureRestoreTarget)
-        this.restoreTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      dialog.showModal();
-      this.initialFocus()?.focus();
-    } else if (!desiredOpen && dialog.open) {
-      dialog.close();
-    }
-  }
-
-  private restoreFocus(): void {
-    const target = this.restoreTarget;
-    this.restoreTarget = null;
-    const dialog = this.element.nativeElement;
-    const focused = dialog.ownerDocument.activeElement;
-    if (canRestoreFocus(target) && (!focused || focused === dialog.ownerDocument.body || dialog.contains(focused)))
-      target.focus();
-  }
-
   requestDismiss(reason: AlertDialogDismissReason): void {
-    const request = createDismissRequest(reason);
-    this.dismissRequest.emit(request);
-    if (request.defaultPrevented) return;
-    if (this.open() === undefined) this.internalOpen.set(false);
-    this.openChange.emit(false);
+    this.dialog.requestDismiss(reason);
   }
 
   onCancel(event: Event): void {
-    if (event.defaultPrevented) return;
-    event.preventDefault();
-    this.requestDismiss('escape');
+    this.dialog.onCancel(event);
   }
 
   onClose(): void {
-    if (this.element.nativeElement.open) return;
-    if (this.desiredOpen()) {
-      if (this.open() === undefined) {
-        this.internalOpen.set(false);
-        this.openChange.emit(false);
-        this.restoreFocus();
-        return;
-      }
-      this.openChange.emit(false);
-      const dialog = this.element.nativeElement;
-      queueMicrotask(() => {
-        if (this.desiredOpen()) this.syncDialog(dialog, true, false);
-        else this.restoreFocus();
-      });
-      return;
-    }
-    this.restoreFocus();
+    this.dialog.onClose();
   }
 }
 

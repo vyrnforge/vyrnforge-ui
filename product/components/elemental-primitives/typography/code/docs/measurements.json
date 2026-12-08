@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:code",
+  "rootSelector": "[data-vf-code]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Inline code",
+      "description": "Measured bounds of the actual rendered public component.",
+      "tokens": ["--vf-font-family-mono", "--vf-color-border"]
+    }
+  ],
+  "content": "inline",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Inline code",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    }
+  ]
+}

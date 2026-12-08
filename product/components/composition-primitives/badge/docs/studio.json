@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "variant",
+        "label": "Variant",
+        "default": "standard",
+        "options": [
+          {
+            "value": "standard",
+            "label": "standard"
+          },
+          {
+            "value": "dot",
+            "label": "dot"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "tone",
+        "label": "Tone",
+        "default": "neutral",
+        "options": [
+          {
+            "value": "neutral",
+            "label": "neutral"
+          },
+          {
+            "value": "accent",
+            "label": "accent"
+          },
+          {
+            "value": "danger",
+            "label": "danger"
+          }
+        ]
+      },
+      {
+        "profile": "control-size"
+      },
+      {
+        "kind": "number",
+        "key": "count",
+        "label": "Count",
+        "default": 4,
+        "min": 0,
+        "max": 999,
+        "step": 1
+      },
+      {
+        "kind": "number",
+        "key": "max",
+        "label": "Maximum display count",
+        "default": 99,
+        "min": 1,
+        "max": 999,
+        "step": 1
+      },
+      {
+        "kind": "boolean",
+        "key": "showZero",
+        "label": "Show zero",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "invisible",
+        "label": "Invisible",
+        "default": false
+      },
+      {
+        "kind": "choice",
+        "key": "vertical",
+        "label": "Vertical position",
+        "default": "top",
+        "options": [
+          {
+            "value": "top",
+            "label": "top"
+          },
+          {
+            "value": "bottom",
+            "label": "bottom"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "horizontal",
+        "label": "Horizontal position",
+        "default": "end",
+        "options": [
+          {
+            "value": "start",
+            "label": "start"
+          },
+          {
+            "value": "end",
+            "label": "end"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["variant", "tone", "size", "vertical", "horizontal"]
+      },
+      {
+        "label": "Count",
+        "keys": ["count", "max", "showZero", "invisible"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Overflow count",
+        "values": {
+          "count": 125,
+          "max": 99
+        }
+      },
+      {
+        "label": "Status dot",
+        "values": {
+          "variant": "dot",
+          "tone": "danger"
+        }
+      }
+    ]
+  }
+}

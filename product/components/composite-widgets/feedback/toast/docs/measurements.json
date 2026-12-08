@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:toast",
+  "rootSelector": "[data-vf-toast-root]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Toast surface",
+      "description": "Actual notification while open.",
+      "tokens": ["--vf-space-md", "--vf-radius-surface", "--vf-shadow-md", "--vf-motion-duration-enter"]
+    },
+    {
+      "id": "title",
+      "label": "Title",
+      "description": "Actual notification title.",
+      "target": {
+        "selector": "[data-vf-toast-title]"
+      }
+    },
+    {
+      "id": "description",
+      "label": "Description",
+      "description": "Actual notification description.",
+      "target": {
+        "selector": "[data-vf-toast-description]"
+      }
+    },
+    {
+      "id": "close",
+      "label": "Close action",
+      "description": "Actual dismiss target.",
+      "target": {
+        "selector": "[data-vf-toast-close]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Toast bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "title",
+      "label": "Title bounds",
+      "part": "title",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "description",
+      "label": "Message bounds",
+      "part": "description",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Surface padding",
+      "part": "root",
+      "kind": "padding",
+      "lane": "below"
+    },
+    {
+      "id": "close",
+      "label": "Close target",
+      "part": "close",
+      "kind": "box",
+      "lane": "below"
+    }
+  ]
+}

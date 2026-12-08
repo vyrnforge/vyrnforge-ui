@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:avatar",
+  "rootSelector": "[data-vf-avatar]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Avatar surface",
+      "description": "The real avatar root owns the outer dimensions and shape.",
+      "tokens": [
+        "--vf-control-height-sm",
+        "--vf-control-height-md",
+        "--vf-control-height-lg",
+        "--vf-color-surface-pressed",
+        "--vf-color-text",
+        "--vf-font-size-sm"
+      ]
+    },
+    {
+      "id": "initials",
+      "label": "Initials container",
+      "description": "The rendered initials container includes its own padding, rather than representing glyph bounds.",
+      "target": {
+        "selector": "[data-vf-avatar-initials]"
+      },
+      "tokens": [
+        "--vf-space-2xs"
+      ]
+    }
+  ],
+  "content": "inline",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Avatar surface",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "initials",
+      "label": "Initials container",
+      "part": "initials",
+      "kind": "box",
+      "lane": "below"
+    }
+  ]
+}

@@ -114,10 +114,12 @@ test('Native Motion utility reuses public control timing and keeps reduced-motio
   const before = await page.evaluate(() => {
     const normal = document.getElementById('vf-motion-default-switch');
     const custom = document.getElementById('vf-motion-custom-switch');
-    return [getComputedStyle(normal).transitionDuration, getComputedStyle(custom).transitionDuration];
+    return [getComputedStyle(normal, '::before').transitionDuration, getComputedStyle(custom, '::before').transitionDuration];
   });
   expect(before[0]).toContain('0.12s');
   expect(before[1]).toContain('0.08s');
+  await expect(normal).toHaveCSS('transition-duration', '0s');
+  await expect(custom).toHaveCSS('transition-duration', '0s');
   await normal.check();
   await custom.check();
   await expect(normal).toBeChecked();
@@ -130,7 +132,7 @@ test('Native Motion utility reuses public control timing and keeps reduced-motio
   const reduced = await page.evaluate(() => {
     const normal = document.getElementById('vf-motion-default-switch');
     const custom = document.getElementById('vf-motion-custom-switch');
-    return [getComputedStyle(normal).transitionDuration, getComputedStyle(custom).transitionDuration];
+    return [getComputedStyle(normal, '::before').transitionDuration, getComputedStyle(custom, '::before').transitionDuration];
   });
   expect(reduced).toEqual(['0s', '0s']);
   await expect(utility.locator('[data-vf-motion="zoom"]')).toHaveCSS('animation-name', 'none');
@@ -285,7 +287,7 @@ test('Native component catalog is Product Graph scoped and API reference is inde
 
   await gotoWithCleanDocsState(page, '/next/native-web/components/');
   await expect(page.getByRole('heading', { level: 1, name: 'Components' })).toBeVisible();
-  await expect(page.locator('.vf-docs-card-list > li')).toHaveCount(manifest.componentCatalog.length);
+  await expect(page.locator('.vf-docs-card-list > li')).toHaveCount(compileNativeDocumentation().componentDiscoveryCatalog.length);
   await expect(page.locator('[data-vf-docs-component-group="forms-inputs"]').getByRole('heading', { name: 'Forms & Inputs' })).toBeVisible();
   await expect(page.locator('[data-vf-docs-component-group="actions"]').getByRole('heading', { name: 'Actions' })).toBeVisible();
   await expect(page.locator('[data-vf-docs-component-group="content-media"]').getByRole('heading', { name: 'Content & Media' })).toBeVisible();
@@ -1739,4 +1741,108 @@ test('Native Avatar guide demonstrates initials, native images and accessible id
 
   await expectNoAxeViolations(page, { tags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
   expect(errors).toEqual([]);
+});
+
+test('Native Button family distinguishes full guides from API-only destinations', async ({ page }) => {
+  await page.goto('/next/native-web/components/button/');
+  const family = page.getByRole('navigation', { name: 'Button family' });
+  await expect(family.getByRole('listitem')).toHaveCount(5);
+  await expect(family.locator('a[href*="api/components/toggle-group/"]')).toContainText('API only');
+  await expect(family.locator('a[href*="api/components/split-button/"]')).toContainText('API only');
+  await family.locator('a[href*="api/components/toggle-group/"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/api\/components\/toggle-group\/$/);
+  await expect(page.getByRole('navigation', { name: 'Button family' })).toBeVisible();
+  await expect(page.locator('[data-vf-docs-api-component="toggle-group"]')).toBeVisible();
+});
+
+test('Native family discovery consolidates sidebar and catalog while retaining focused routes', async ({ page }) => {
+  await page.goto('/next/native-web/components/');
+  const nav = page.getByRole('navigation', { name: 'Documentation', exact: true });
+  const actions = page.locator('[data-vf-docs-component-group="actions"]');
+  for (const id of ['toggle-button', 'toggle-group', 'split-button']) {
+    await expect(actions.locator('a[href$="/' + id + '/"], a[href="' + id + '/"]')).toHaveCount(0);
+    await expect(nav.locator('a[href$="/' + id + '/"], a[href="' + id + '/"]')).toHaveCount(0);
+  }
+  await expect(nav.locator('a[href$="/patterns/button-group/"]')).toHaveCount(0);
+  await expect(actions.getByText('Family · 5 related capabilities')).toBeVisible();
+  await page.goto('/next/native-web/api/components/toggle-group/');
+  await expect(nav.locator('a[aria-current="page"]')).toHaveText(/Toggle Group.*API only/);
+  await expect(nav.locator('a[href$="/components/button/"]')).toBeVisible();
+});
+
+test('Native modal and anchored overlay family links reflect actual showcase or API availability', async ({ page }) => {
+  const model = compileNativeDocumentation();
+  for (const id of ['modal-surfaces', 'anchored-overlays']) {
+    const family = model.componentFamilies.find(entry => entry.id === id);
+    const canonical = family.members.find(member => member.unit === family.canonical);
+    await page.goto('/next/native-web/' + canonical.route);
+    const nav = page.getByRole('navigation', { name: family.label, exact: true });
+    await expect(nav).toBeVisible();
+    await expect(nav.getByRole('listitem')).toHaveCount(family.members.length);
+    for (const member of family.members.filter(member => member.unit !== family.canonical)) {
+      const link = nav.getByRole('link', { name: 'Explore ' + member.title + (member.pageKind === 'api' ? ' (API only)' : ''), exact: true });
+      await expect(link).toBeVisible();
+      const target = await link.evaluate(element => new URL(element.href).pathname);
+      expect(target.endsWith('/next/native-web/' + member.route)).toBe(true);
+    }
+  }
+});
+
+test('Native Input family preserves native controls, field examples and API-only destinations', async ({ page }) => {
+  const model = compileNativeDocumentation();
+  const family = model.componentFamilies.find(entry => entry.id === 'input-field');
+  const canonical = family.members.find(member => member.unit === family.canonical);
+  await page.goto('/next/native-web/' + canonical.route);
+  const nav = page.getByRole('navigation', { name: family.label, exact: true });
+  await expect(nav.getByRole('listitem')).toHaveCount(7);
+  for (const member of family.members.filter(member => member.unit !== family.canonical)) {
+    const link = nav.getByRole('link', { name: 'Explore ' + member.title + (member.pageKind === 'api' ? ' (API only)' : ''), exact: true });
+    await expect(link).toBeVisible();
+    expect((await link.evaluate(element => new URL(element.href).pathname)).endsWith('/next/native-web/' + member.route)).toBe(true);
+  }
+});
+
+test('Native collection selection family distinguishes native picker from API-only custom widgets', async ({ page }) => {
+  const model = compileNativeDocumentation();
+  const family = model.componentFamilies.find(entry => entry.id === 'collection-selection');
+  const canonical = family.members.find(member => member.unit === family.canonical);
+  await page.goto('/next/native-web/' + canonical.route);
+  const nav = page.getByRole('navigation', { name: family.label, exact: true });
+  await expect(nav.getByRole('listitem')).toHaveCount(5);
+  for (const member of family.members.filter(member => member.unit !== family.canonical)) {
+    const link = nav.getByRole('link', { name: 'Explore ' + member.title + (member.pageKind === 'api' ? ' (API only)' : ''), exact: true });
+    await expect(link).toBeVisible();
+    expect((await link.evaluate(element => new URL(element.href).pathname)).endsWith('/next/native-web/' + member.route)).toBe(true);
+  }
+});
+
+test('Native Choice controls family preserves component and composition pattern destinations', async ({ page }) => {
+  const family = compileNativeDocumentation().componentFamilies.find(entry => entry.id === 'choice-controls');
+  const canonical = family.members.find(member => member.unit === family.canonical);
+  await page.goto('/next/native-web/' + canonical.route);
+  const nav = page.getByRole('navigation', { name: family.label, exact: true });
+  await expect(nav.getByRole('listitem')).toHaveCount(family.members.length);
+  for (const member of family.members.filter(member => member.unit !== family.canonical)) {
+    const link = nav.getByRole('link', { name: 'Explore ' + member.title + (member.pageKind === 'api' ? ' (API only)' : ''), exact: true });
+    await expect(link).toBeVisible();
+    expect((await link.evaluate(element => new URL(element.href).pathname)).endsWith('/next/native-web/' + member.route)).toBe(true);
+  }
+});
+
+test('Remaining Native families preserve actual showcase and API-only destinations', async ({ page, request }) => {
+  test.setTimeout(120_000);
+  const model = compileNativeDocumentation();
+  for (const id of ["menus-toolbar","file-selection","disclosure","destination-navigation","application-shell","feedback","loading-progress","tags-indicators","layout","media-identity","typography"]) {
+    const family = model.componentFamilies.find(entry => entry.id === id);
+    const canonical = family.members.find(member => member.unit === family.canonical);
+    await page.goto('/next/native-web/' + canonical.route);
+    const nav = page.getByRole('navigation', {name:family.label,exact:true});
+    await expect(nav.getByRole('listitem'),id).toHaveCount(family.members.length);
+    for (const member of family.members.filter(member => member.unit !== family.canonical)) {
+      const link = nav.getByRole('link',{name:'Explore '+member.title+(member.pageKind==='api'?' (API only)':''),exact:true});
+      await expect(link).toBeVisible();
+      expect((await request.get('/next/native-web/'+member.route)).ok(),member.route).toBe(true);
+    }
+  }
 });

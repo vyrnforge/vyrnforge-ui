@@ -34,9 +34,6 @@
     border: 1px solid var(--_vf-field-border);
     border-radius: var(--_vf-field-radius, var(--vf-editor-radius, var(--vf-control-radius)));
     color: var(--_vf-field-foreground);
-    transition:
-      background-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      border-color var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
   :where(input[data-vf-input]:not([data-vf-editor-variant="unstyled"]):hover:not(:disabled):not([readonly]), textarea[data-vf-textarea]:not([data-vf-editor-variant="unstyled"]):hover:not(:disabled):not([readonly]), [data-vf-editor-surface]:hover:not(:has(> [data-vf-editor-variant="unstyled"]:is(:disabled, [readonly])))) {
@@ -113,7 +110,7 @@
   :where([data-vf-editor-align="end"]) { text-align: end; }
   :where([data-vf-editor-variant="filled"]) {
     --_vf-field-surface-default: color-mix(in srgb, var(--vf-editor-background, var(--vf-color-surface)) 88%, var(--vf-color-text));
-    --_vf-field-hover-surface: var(--_vf-field-surface-default);
+    --_vf-field-hover-surface: color-mix(in srgb, var(--vf-color-surface-hover) 88%, var(--vf-color-text));
     --_vf-editor-border-block: 3px;
     border-block-start-color: transparent;
     border-inline-color: transparent;
@@ -123,7 +120,7 @@
   }
   :where([data-vf-editor-variant="underlined"]) {
     --_vf-field-surface-default: transparent;
-    --_vf-field-hover-surface: transparent;
+    --_vf-field-hover-surface: var(--vf-color-surface-hover);
     --_vf-field-inline-padding: var(--vf-space-xs);
     --_vf-editor-border-block: 3px;
     border-block-start-color: transparent;

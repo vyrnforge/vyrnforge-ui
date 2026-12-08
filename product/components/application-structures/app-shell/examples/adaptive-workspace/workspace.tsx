@@ -107,7 +107,7 @@ export const workspaceDefaults: WorkspaceOptions = {
   "header": true,
   "headerLabel": "Workspace",
   "footer": true,
-  "footerLabel": "Local preview · No live data",
+  "footerLabel": "Workspace status · Drafts remain in this example.",
   "scroll": "bounded",
   "railWidth": "14rem",
   "gap": "1rem",
@@ -348,7 +348,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
               </nav> : null}
               <header data-workspace-page-heading="">
                 <div data-workspace-heading-copy="">
-                  <Text as="h2" variant="heading-md" id={hrefFor(item.id).slice(1)} tabIndex={-1}>{item.label}</Text>
+                  <Text as="h2" variant="heading-sm" id={hrefFor(item.id).slice(1)} tabIndex={-1}>{item.label}</Text>
                   <Text as="p" variant="body-sm" tone="secondary">{item.description}</Text>
                 </div>
                 {item.id === 'home' ? <a data-vf-button="" data-vf-variant="primary" href={hrefFor('projects')} onClick={event => navigate(event, 'projects')}>Review projects <SvgIcon viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75}><path data-workspace-direction-arrow="" d="M5 12h14m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></SvgIcon></a> : null}
@@ -552,7 +552,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                   </section>
                 </div>
                 <section data-workspace-content-section="" aria-labelledby={prefix + '-activity-title'}>
-                  <Text as="h3" variant="title-lg" id={prefix + '-activity-title'}>Workspace activity</Text>
+                  <Text as="h3" variant="title-md" id={prefix + '-activity-title'}>Workspace activity</Text>
                   <ul data-adaptive-activity="">{activity.map(task => <li key={task}>{task}</li>)}</ul>
                 </section>
               </Flow> : null}
@@ -565,9 +565,9 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
         <div data-adaptive-bottom="">{mode === 'mobile' ? navigation('bottom') : null}</div>
       </AppShellFooter> : null}
       <DrawerRoot id={drawerId} placement={options.railSide} open={open} onOpenChange={setOpen} initialFocusRef={drawerInitialFocusRef}>
-        <DrawerTitle>All workspace destinations</DrawerTitle>
+        <DrawerTitle data-vf-text="" data-vf-text-variant="heading-sm">All workspace destinations</DrawerTitle>
         <DrawerBody>{navigation('drawer')}</DrawerBody>
-        <DrawerClose>Close navigation</DrawerClose>
+        <DrawerClose data-vf-button="" data-vf-variant="secondary">Close navigation</DrawerClose>
       </DrawerRoot>
     </AppShell>
     </ThemeScope>

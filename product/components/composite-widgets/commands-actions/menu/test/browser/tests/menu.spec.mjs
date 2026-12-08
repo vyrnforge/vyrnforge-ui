@@ -169,8 +169,13 @@ test('disabled command rows use shared disabled paint without enabled hover', as
     }
     await enabled.hover();
     await expect(enabled).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await page.keyboard.press('Shift');
+    // Establish keyboard modality through an actual sequential focus move before testing a roving item.
+    await page.locator('#before').focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#web-trigger')).toBeFocused();
     await locked.focus();
+    await expect(locked).toBeFocused();
+    await expect.poll(() => locked.evaluate((node) => node.matches(':focus-visible'))).toBe(true);
     await expect(locked).toHaveCSS('outline-width', '2px');
     await expect(locked).toHaveCSS('outline-style', 'solid');
     await expect(locked).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
@@ -187,3 +192,33 @@ test('disabled command rows use shared disabled paint without enabled hover', as
   await expect(locked).toHaveCSS('color', gray);
   await expect(locked).toHaveCSS('outline-style', 'solid');
 });
+
+for (const [theme, hoverPaint, pressedPaint] of [
+  ['light', 'rgb(244, 244, 245)', 'rgb(228, 228, 231)'],
+  ['dark', 'rgb(39, 39, 42)', 'rgb(63, 63, 70)'],
+]) {
+  test(`Menu enabled press differs from hover and disabled paint in ${theme}`, async ({ page }, testInfo) => {
+    test.skip(port !== 'web', 'Shared authored Web presentation contract.');
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await load(page);
+    await page.locator('html').evaluate((node, value) => node.setAttribute('data-vf-theme', value), theme);
+    await page.locator('#web-trigger').click();
+    const enabled = page.locator('#web-edit');
+    const disabled = page.locator('#web-locked');
+    await enabled.hover();
+    await expect(enabled).toHaveCSS('background-color', hoverPaint);
+    await page.mouse.down();
+    await expect.poll(() => enabled.evaluate((node) => node.matches(':active'))).toBe(true);
+    await expect(enabled).toHaveCSS('background-color', pressedPaint);
+    await page.locator('#web-menu').screenshot({ path: testInfo.outputPath(`menu-pressed-${theme}.png`) });
+    await page.mouse.up();
+    await expect(enabled).toHaveCSS('background-color', hoverPaint);
+    await disabled.hover();
+    await page.mouse.down();
+    await expect(disabled).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(disabled).toHaveAttribute('aria-disabled', 'true');
+    await expect(disabled).toHaveCSS('cursor', 'not-allowed');
+    await page.mouse.up();
+  });
+}

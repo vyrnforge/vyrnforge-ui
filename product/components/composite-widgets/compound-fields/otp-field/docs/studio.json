@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "exampleFrame": {
+    "forms": true
+  },
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "length",
+        "label": "Code length",
+        "default": "6",
+        "options": [
+          {
+            "value": "4",
+            "label": "4"
+          },
+          {
+            "value": "6",
+            "label": "6"
+          },
+          {
+            "value": "8",
+            "label": "8"
+          }
+        ]
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "kind": "boolean",
+        "key": "readOnly",
+        "label": "Read only",
+        "default": false
+      },
+      {
+        "profile": "required"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Input",
+        "keys": ["length", "disabled", "readOnly", "required"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Four digit code",
+        "values": {
+          "length": "4"
+        }
+      },
+      {
+        "label": "Disabled",
+        "values": {
+          "disabled": true
+        }
+      }
+    ]
+  }
+}

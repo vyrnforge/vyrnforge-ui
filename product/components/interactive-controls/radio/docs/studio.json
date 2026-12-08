@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "profile": "control-size"
+      },
+      {
+        "kind": "choice",
+        "key": "selection",
+        "label": "Selected option",
+        "default": "standard",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "standard",
+            "label": "standard"
+          },
+          {
+            "value": "express",
+            "label": "express"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "orientation",
+        "label": "Layout",
+        "default": "vertical",
+        "options": [
+          {
+            "value": "vertical",
+            "label": "vertical"
+          },
+          {
+            "value": "horizontal",
+            "label": "horizontal"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "presentation",
+        "label": "Presentation",
+        "default": "label",
+        "options": [
+          {
+            "value": "label",
+            "label": "label"
+          },
+          {
+            "value": "icon label",
+            "label": "icon label"
+          },
+          {
+            "value": "label and description",
+            "label": "label and description"
+          }
+        ]
+      },
+      {
+        "profile": "disabled"
+      },
+      {
+        "profile": "required"
+      },
+      {
+        "profile": "invalid"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": [
+          "size",
+          "orientation",
+          "presentation"
+        ]
+      },
+      {
+        "label": "State",
+        "keys": [
+          "selection",
+          "disabled",
+          "required",
+          "invalid"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Horizontal choices",
+        "values": {
+          "orientation": "horizontal"
+        }
+      },
+      {
+        "label": "Rich labels",
+        "values": {
+          "presentation": "label and description"
+        }
+      }
+    ]
+  }
+}

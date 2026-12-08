@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "profile": "modal-title"
+      },
+      {
+        "profile": "modal-message"
+      },
+      {
+        "profile": "modal-header"
+      },
+      {
+        "profile": "modal-footer"
+      },
+      {
+        "profile": "modal-dividers"
+      },
+      {
+        "profile": "modal-long-content"
+      },
+      {
+        "profile": "modal-backdrop-dismiss"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Content",
+        "keys": ["title", "message"]
+      },
+      {
+        "label": "Composition",
+        "keys": ["header", "footer", "dividers", "longContent"]
+      },
+      {
+        "label": "Behavior",
+        "keys": ["backdropDismiss"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Scrollable details",
+        "values": {
+          "longContent": true,
+          "dividers": true
+        }
+      },
+      {
+        "label": "Minimal composition",
+        "values": {
+          "header": false,
+          "footer": false
+        }
+      }
+    ]
+  }
+}

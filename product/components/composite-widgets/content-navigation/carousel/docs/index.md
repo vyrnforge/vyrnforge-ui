@@ -1,0 +1,11 @@
+# Carousel
+
+A collection of slides with independent previous and next controls.
+
+## When to use
+
+Use Carousel for a bounded sequence. Previous and next stop at collection boundaries. Hidden slides are not active preview surfaces.
+
+## Accessibility
+
+Name the carousel and slides. Keep navigation controls clearly named and preserve unavailable state at the boundaries. Do not add automatic advancement without a separate behavior contract.

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { normalizeGalleryPresentation } from './gallery-presentation.mjs';
 import { transform } from 'esbuild';
 import { compileNativeDocumentation } from './native-documentation.mjs';
 import { deriveAccessibilityReferences } from './standard-references.mjs';
-import { compileFrameworkDocumentation, parseMarkdownDocument } from './framework-documentation.mjs';
+import { compileFrameworkDocumentation, projectGenericGuideRoutes, projectRenderedDocumentationCatalog, parseMarkdownDocument } from './framework-documentation.mjs';
 
 // The checked-in documentation sources are immutable during this suite.
 // Reuse each compiled framework model; parser fixtures and TSX transforms
@@ -390,11 +391,268 @@ it('projects direct framework component references without conflating authoring 
 
 it('compiles portable live measurement models separately from direct component references',()=>{
   const react=documentationModel('react'), native=documentationModel('native-web');
-  for(const id of ['button','input','switch','tabs','combobox']) {
+  for(const id of ['button','input','switch','tabs','combobox','checkbox','avatar','radio','badge','chip','toggle-button','textarea','text-field','number-field','native-select','select','slider','rating','divider','list','skeleton','progress','backdrop','status-indicator','alert','toast','dialog','alert-dialog','drawer','tooltip','menu','context-menu','menubar','side-nav','pagination','app-shell','text','code','kbd','icon','image','layout','toggle-group','range-slider','segmented-control','listbox','multi-select','tag-group','split-button','toolbar',"color-picker","file-uploader","otp-field","password-field","search-field","carousel","accordion","disclosure","split-panel","popover","preview-card","file-input","link"]) {
     const unit=react.componentCatalog.find(entry=>entry.id===id);
     expect(unit.measurements).toEqual(native.componentCatalog.find(entry=>entry.id===id).measurements);
     expect(unit.measurements.unit).toBe('component:'+id);
     expect(unit.measurements).not.toHaveProperty('relationships');
     expect(unit.measurements.styles.length).toBeGreaterThan(0);
   }
+  for (const id of ['checkbox', 'radio']) {
+    const root = react.componentCatalog.find(entry => entry.id === id).measurements.parts.find(part => part.id === 'root');
+    expect(root.tokens).toEqual(expect.arrayContaining(['--vf-space-lg', '--vf-space-xs', '--vf-color-focus-ring']));
+  }
+  const loading=react.patternCatalog.find(entry=>entry.id==='loading');
+  expect(loading.measurements.unit).toBe('pattern:loading');
+  expect(loading.measurements).toEqual(native.patternCatalog.find(entry=>entry.id==='loading').measurements);
+});
+
+describe('Conceptual component families', () => {
+  it('derives Button family guides from real framework catalog owners without changing public routes', () => {
+    for (const framework of ['native-web', 'react']) {
+      const model = documentationModel(framework);
+      const family = model.componentFamilies.find(entry => entry.id === 'button');
+      expect(family.canonical).toBe('component:button');
+      expect(family.members.map(member => member.unit)).toEqual([
+        'component:button', 'component:toggle-button', 'pattern:button-group',
+        'component:toggle-group', 'component:split-button',
+      ]);
+      for (const member of family.members) {
+        const owner = model.publicCatalog.find(entry => entry.kind + ':' + entry.id === member.unit);
+        const apiOnly = framework === 'native-web' && ['component:toggle-group', 'component:split-button'].includes(member.unit);
+        expect(member.pageKind).toBe(apiOnly ? 'api' : 'showcase');
+        expect(member.route).toBe(apiOnly ? owner.apiRoute : owner.showcaseRoute);
+        expect(apiOnly ? owner.apiAvailable : owner.showcaseAvailable).toBe(true);
+      }
+      expect(model.componentApiPages.find(page => page.id === 'toggle-button').route)
+        .toBe('api/components/toggle-button/');
+      expect(model.patternCatalog.find(page => page.id === 'button-group').apiAvailable).toBe(false);
+      expect(model.componentDiscoveryCatalog.map(owner => owner.id)).toContain('button');
+      for (const id of ['toggle-button', 'toggle-group', 'split-button']) {
+        expect(model.componentDiscoveryCatalog.map(owner => owner.id)).not.toContain(id);
+        expect(model.componentCatalog.map(owner => owner.id)).toContain(id);
+      }
+      expect(model.patternDiscoveryCatalog.map(owner => owner.id)).not.toContain('button-group');
+      expect(model.patternCatalog.map(owner => owner.id)).toContain('button-group');
+    }
+  });
+});
+
+describe('Modal and anchored-overlay families', () => {
+  it('groups real available routes without conflating decorative and modal behavior', () => {
+    const expected = {
+      'modal-surfaces': ['dialog', 'alert-dialog', 'drawer', 'backdrop'],
+      'anchored-overlays': ['popover', 'tooltip', 'preview-card'],
+    };
+    for (const framework of ['native-web', 'react']) {
+      const model = documentationModel(framework);
+      for (const [id, ids] of Object.entries(expected)) {
+        const family = model.componentFamilies.find(entry => entry.id === id);
+        expect(family.canonical).toBe('component:' + ids[0]);
+        expect(family.members.map(member => member.unit)).toEqual(ids.map(id => 'component:' + id));
+        for (const member of family.members) {
+          const owner = model.componentCatalog.find(entry => 'component:' + entry.id === member.unit);
+          expect(member.route).toBe(owner.showcaseAvailable ? owner.showcaseRoute : owner.apiRoute);
+          expect(member.pageKind).toBe(owner.showcaseAvailable ? 'showcase' : 'api');
+          if (framework === 'react') expect(member.pageKind).toBe('showcase');
+          expect(model.componentApiPages.some(page => page.id === owner.id)).toBe(true);
+        }
+        expect(model.componentDiscoveryCatalog.filter(owner => ids.includes(owner.id)).map(owner => owner.id)).toEqual([ids[0]]);
+      }
+    }
+  });
+});
+
+describe('Input and field family', () => {
+  it('retains distinct native controls and compound field APIs with accurate framework routes', () => {
+    const ids = ['input', 'textarea', 'text-field', 'password-field', 'search-field', 'number-field', 'otp-field'];
+    for (const framework of ['native-web', 'react']) {
+      const model = documentationModel(framework);
+      const family = model.componentFamilies.find(entry => entry.id === 'input-field');
+      expect(family.canonical).toBe('component:input');
+      expect(family.members.map(member => member.unit)).toEqual(ids.map(id => 'component:' + id));
+      for (const member of family.members) {
+        const owner = model.componentCatalog.find(entry => 'component:' + entry.id === member.unit);
+        expect(member.route).toBe(owner.showcaseAvailable ? owner.showcaseRoute : owner.apiRoute);
+        expect(member.pageKind).toBe(owner.showcaseAvailable ? 'showcase' : 'api');
+        expect(model.componentApiPages.some(page => page.id === owner.id)).toBe(true);
+        if (framework === 'react') expect(member.pageKind).toBe('showcase');
+      }
+      expect(model.componentDiscoveryCatalog.filter(owner => ids.includes(owner.id)).map(owner => owner.id)).toEqual(['input']);
+      for (const id of ['combobox', 'select', 'native-select', 'file-input', 'color-picker']) {
+        expect(family.members.some(member => member.unit === 'component:' + id)).toBe(false);
+        expect(model.componentCatalog.some(owner => owner.id === id)).toBe(true);
+      }
+    }
+  });
+});
+
+describe('Collection selection family', () => {
+  it('prefers the native picker and preserves distinct committed selection and editable query contracts', () => {
+    const ids = ['native-select', 'select', 'combobox', 'multi-select', 'listbox'];
+    for (const framework of ['native-web', 'react']) {
+      const model = documentationModel(framework);
+      const family = model.componentFamilies.find(entry => entry.id === 'collection-selection');
+      expect(family.canonical).toBe('component:native-select');
+      expect(family.members.map(member => member.unit)).toEqual(ids.map(id => 'component:' + id));
+      expect(family.members.find(member => member.unit === 'component:combobox').purpose).toContain('Autocomplete');
+      expect(model.componentCatalog.some(owner => owner.id === 'autocomplete')).toBe(false);
+      for (const member of family.members) {
+        const owner = model.componentCatalog.find(entry => 'component:' + entry.id === member.unit);
+        expect(member.route).toBe(owner.showcaseAvailable ? owner.showcaseRoute : owner.apiRoute);
+        expect(member.pageKind).toBe(owner.showcaseAvailable ? 'showcase' : 'api');
+        expect(model.componentApiPages.some(page => page.id === owner.id)).toBe(true);
+        if (framework === 'react') expect(member.pageKind).toBe('showcase');
+      }
+      expect(model.componentDiscoveryCatalog.filter(owner => ids.includes(owner.id)).map(owner => owner.id)).toEqual(['native-select']);
+    }
+  });
+});
+
+describe('Choice controls family', () => {
+  it('preserves native independent and exclusive choice semantics and guide-only groups', () => {
+    const ids = ['checkbox', 'radio', 'switch', 'segmented-control'];
+    const patterns = ['checkbox-group', 'radio-group'];
+    for (const framework of ['native-web', 'react']) {
+      const model = documentationModel(framework);
+      const family = model.componentFamilies.find(entry => entry.id === 'choice-controls');
+      expect(family.canonical).toBe('component:checkbox');
+      expect(family.members.map(member => member.unit)).toEqual([...ids.map(id => 'component:' + id), ...patterns.map(id => 'pattern:' + id)]);
+      for (const member of family.members) {
+        const [kind, id] = member.unit.split(':');
+        const owner = (kind === 'pattern' ? model.patternCatalog : model.componentCatalog).find(entry => entry.id === id);
+        if (kind === 'pattern') {
+          expect(owner.apiAvailable).toBe(false);
+        } else {
+          expect(member.route).toBe(owner.showcaseAvailable ? owner.showcaseRoute : owner.apiRoute);
+          expect(member.pageKind).toBe(owner.showcaseAvailable ? 'showcase' : 'api');
+          expect(model.componentApiPages.some(page => page.id === id)).toBe(true);
+        }
+      }
+      expect(model.componentDiscoveryCatalog.filter(owner => ids.includes(owner.id)).map(owner => owner.id)).toEqual(['checkbox']);
+      expect(model.patternDiscoveryCatalog.filter(owner => patterns.includes(owner.id))).toEqual([]);
+    }
+  });
+});
+
+describe('Portable Studio page projection', () => {
+  it('derives canonical family specimens and focused pages for every framework without renderer knowledge', () => {
+    for (const framework of ['native-web','react','angular','vue','elements']) {
+      const model = documentationModel(framework);
+      expect(model.studioPages.map(page => page.route)).toEqual(model.showcasePages.map(page => page.route));
+      for (const page of model.studioPages) {
+        expect(page.current.route).toBe(page.route);
+        const family = model.componentFamilies.find(entry => entry.canonical === page.current.unit);
+        if (family) {
+          expect(page.family.id).toBe(family.id);
+          expect(page.family.members.map(member => member.unit)).toEqual(family.members.filter(member => member.pageKind === 'showcase').map(member => member.unit));
+        } else expect(page.family).toBeNull();
+      }
+      expect(JSON.parse(JSON.stringify(model.studioPages))).toEqual(model.studioPages);
+    }
+    const model = documentationModel('react');
+    expect(model.studioPages.find(page => page.current.unit === 'component:slider').family.members.map(member => member.unit)).toEqual(['component:slider','component:range-slider','component:rating']);
+    expect(model.studioPages.find(page => page.current.unit === 'component:rating').family).toBeNull();
+    const choice = model.studioPages.find(page => page.current.unit === 'component:checkbox');
+    expect(choice.current.configuration.fields.find(field=>field.key==='size')).toEqual({kind:'choice',key:'size',label:'Size',default:'md',options:['sm','md','lg'].map(value=>({value,label:value}))});
+    expect(choice.family.members.find(member=>member.unit==='component:radio').configuration.fields.find(field=>field.key==='size')).toEqual(choice.current.configuration.fields.find(field=>field.key==='size'));
+    expect(choice.family.members.find(member => member.unit === 'pattern:checkbox-group').exampleFrame).toEqual({ forms: true, size: 'tall' });
+    expect(model.studioPages.find(page => page.current.unit === 'component:button').family.members.find(member => member.unit === 'pattern:button-group').exampleFrame).toEqual({ forms: false, size: 'regular' });
+  });
+});
+
+describe('Product-owned example frame capabilities', () => {
+  it('projects form-enabled previews without broadening the default sandbox', () => {
+    const model = documentationModel('react');
+    for (const id of ["input","textarea","text-field","number-field","native-select","select","combobox","multi-select","file-uploader","password-field","otp-field","search-field","file-input"]) {
+      expect(model.componentCatalog.find(unit => unit.id === id).studio.exampleFrame.forms, id).toBe(true);
+    }
+    expect(model.componentCatalog.find(unit => unit.id === 'tooltip').studio.exampleFrame.forms).toBe(false);
+  });
+});
+
+describe('Generic guide route projection', () => {
+  it('uses actual showcase/API routes and never fabricates a pattern API', () => {
+    const model = documentationModel('react');
+    const units = ['component:range-slider', 'component:dialog', 'pattern:checkbox-group'];
+    const projected = projectGenericGuideRoutes(model, units);
+    expect(projected.map(page => page.route).sort()).toEqual([...model.showcasePages, ...model.apiPages]
+      .filter(page => units.includes(page.kind + ':' + page.id)).map(page => page.route).sort());
+    expect(projected.filter(page => page.guideUnit === 'pattern:checkbox-group').map(page => page.view)).toEqual(['checkbox-group']);
+    expect(projected.find(page => page.view === 'dialog-api').route).toBe('api/components/dialog/');
+    expect(() => projectGenericGuideRoutes(model, ['component:unknown'])).toThrow('Unknown generic guide owner');
+    expect(() => projectGenericGuideRoutes(model, ['component:dialog','component:dialog'])).toThrow('Duplicate generic guide owner');
+  });
+});
+
+describe('Rendered documentation catalog projection', () => {
+  it('shares taxonomy and projects each actually rendered guide and API exactly once', () => {
+    for (const framework of ['native-web', 'react', 'angular', 'vue', 'elements']) {
+      const model = documentationModel(framework);
+      const pages = [...model.showcasePages, ...model.apiPages];
+      const routes = new Set(pages.map(page => page.route));
+      const catalog = projectRenderedDocumentationCatalog(model, routes);
+      const topics = [...catalog.groups.flatMap(group => group.items), ...catalog.api];
+      expect(topics.map(topic => topic.route).sort()).toEqual([...routes].sort());
+      expect(new Set(topics.map(topic => topic.route)).size).toBe(topics.length);
+      for (const group of catalog.groups.filter(group => !['other', 'patterns'].includes(group.id))) {
+        const category = model.componentCategories.find(entry => entry.id === group.id);
+        expect(group.items.every(topic => category.components.includes(topic.id))).toBe(true);
+      }
+      expect(projectRenderedDocumentationCatalog(model, [])).toEqual({groups:[],api:[]});
+    }
+  });
+  it('labels a rendered API without a rendered guide and does not invent destinations', () => {
+    const model = documentationModel('react');
+    const catalog = projectRenderedDocumentationCatalog(model, ['api/components/button/', 'components/unknown/']);
+    expect(catalog.groups).toEqual([]);
+    expect(catalog.api).toHaveLength(1);
+    expect(catalog.api[0]).toMatchObject({unit:'component:button',apiOnly:true,route:'api/components/button/'});
+  });
+});
+
+describe('Portable gallery presentation', () => {
+  it('compiles the ten existing source-owned galleries without changing routes', () => {
+    const model = documentationModel('react');
+    for (const id of ["avatar","badge","divider","layout","list","icon","image","code","kbd","text"]) {
+      const unit = model.componentCatalog.find(entry => entry.id === id);
+      expect(unit.gallery, id).toBeTruthy();
+      expect(unit.gallery.sections.map(section => section.role)).toEqual(['playground','setup','examples','guidance','reference']);
+      expect(unit.showcaseRoute).toBe('components/' + id + '/');
+    }
+    expect(documentationModel('native-web').componentCatalog.find(unit => unit.id === 'layout').gallery).toBeNull();
+  });
+  it('rejects unknown authored headings or unsupported gallery metadata', () => {
+    const context = {unit:'component:sample',framework:'react',sharedContent:{sections:[{heading:'Usage'}]},frameworkContent:{sections:[{heading:'Setup'}]},examples:[{id:'sample/basic'}]};
+    const valid = {schemaVersion:1,eyebrow:'Sample',setup:{headings:['Setup']},guidance:[{source:'shared',headings:['Usage']}],examples:{eager:'basic'}};
+    expect(normalizeGalleryPresentation(valid,context).sections[0].id).toBe('react-sample-playground');
+    expect(()=>normalizeGalleryPresentation({...valid,setup:{headings:['Missing']}},context)).toThrow('unknown or duplicate framework heading');
+    expect(()=>normalizeGalleryPresentation({...valid,examples:{heights:{missing:12}}},context)).toThrow('invalid example presentation');
+    expect(()=>normalizeGalleryPresentation({...valid,unknown:true},context)).toThrow('invalid metadata');
+  });
+});
+
+describe('Remaining conceptual discovery families', () => {
+  it('covers each remaining React capability without changing owner or API identity', () => {
+    const model = documentationModel('react');
+    const units = model.publicCatalog.map(unit => unit.kind + ':' + unit.id);
+    const assigned = model.componentFamilies.flatMap(family => family.members.map(member => member.unit));
+    expect(new Set(assigned).size).toBe(assigned.length);
+    for (const id of ["menus-toolbar","file-selection","disclosure","destination-navigation","feedback","loading-progress","tags-indicators","layout","media-identity","typography"]) {
+      const family = model.componentFamilies.find(entry => entry.id === id);
+      expect(family, id).toBeTruthy();
+      expect(family.members[0].unit).toBe(family.canonical);
+      for (const member of family.members) {
+        expect(units).toContain(member.unit);
+        expect([...model.showcasePages, ...model.apiPages].some(page => page.route === member.route)).toBe(true);
+      }
+    }
+    // Settings navigation is a Native guide with a reference to an AppShell
+    // example, not an independently authored React preview or component API.
+    expect(model.componentFamilies.find(family => family.id === 'application-shell')).toBeUndefined();
+    const native = documentationModel('native-web');
+    expect(native.componentFamilies.find(family => family.id === 'application-shell').members.map(member => member.unit))
+      .toEqual(['component:app-shell','pattern:settings-navigation']);
+    expect(native.componentCategories.flatMap(group => group.components).sort()).toEqual(native.componentCatalog.map(unit => unit.id).sort());
+  });
 });

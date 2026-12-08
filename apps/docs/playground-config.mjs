@@ -88,3 +88,20 @@ export function configurationGroups(fields, sections) {
   if (other.length) groups.push({ id: 'other', label: 'Other', keys: other });
   return groups;
 }
+
+/**
+ * Bind executable recipe-local field rules to a portable configuration.
+ * Metadata remains serializable; executable constraints never enter the page model.
+ */
+export function bindStudioConfiguration(configuration, rules = {}) {
+  const keys = new Set(configuration.fields.map(field => field.key));
+  for (const [key, rule] of Object.entries(rules)) {
+    if (!keys.has(key) || !rule || Object.keys(rule).some(name => !['available', 'maxFor', 'hideWhenUnavailable'].includes(name)) ||
+        (rule.available !== undefined && typeof rule.available !== 'function') ||
+        (rule.maxFor !== undefined && (typeof rule.maxFor !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'number')) ||
+        (rule.hideWhenUnavailable !== undefined && typeof rule.hideWhenUnavailable !== 'boolean')) {
+      throw new Error('Invalid Studio field rule: ' + key);
+    }
+  }
+  return { ...configuration, fields: configuration.fields.map(field => ({ ...field, ...rules[field.key] })), configurationRules: rules };
+}

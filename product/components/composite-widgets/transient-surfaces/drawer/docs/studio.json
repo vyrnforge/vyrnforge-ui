@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "profile": "modal-title"
+      },
+      {
+        "profile": "modal-message"
+      },
+      {
+        "profile": "modal-header"
+      },
+      {
+        "profile": "modal-footer"
+      },
+      {
+        "profile": "modal-dividers"
+      },
+      {
+        "profile": "modal-long-content"
+      },
+      {
+        "profile": "modal-backdrop-dismiss"
+      },
+      {
+        "kind": "choice",
+        "key": "placement",
+        "label": "Placement",
+        "default": "end",
+        "options": [
+          {
+            "value": "start",
+            "label": "start"
+          },
+          {
+            "value": "end",
+            "label": "end"
+          },
+          {
+            "value": "top",
+            "label": "top"
+          },
+          {
+            "value": "bottom",
+            "label": "bottom"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "label": "Content",
+        "keys": ["title", "message"]
+      },
+      {
+        "label": "Composition",
+        "keys": ["header", "footer", "dividers", "longContent"]
+      },
+      {
+        "label": "Behavior",
+        "keys": ["backdropDismiss", "placement"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Scrollable details",
+        "values": {
+          "longContent": true,
+          "dividers": true
+        }
+      },
+      {
+        "label": "Minimal composition",
+        "values": {
+          "header": false,
+          "footer": false
+        }
+      },
+      {
+        "label": "Bottom drawer",
+        "values": {
+          "placement": "bottom"
+        }
+      }
+    ]
+  }
+}

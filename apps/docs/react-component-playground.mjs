@@ -180,12 +180,14 @@ export function ComponentPlayground({ adapter, title, measurements, componentRel
   const scenarioButtons = adapter.presets?.length ? h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'xs', align: 'center' },
     ...adapter.presets.map(preset => h(Button, { key: preset.label, type: 'button', variant: scenario === preset.label ? 'primary' : 'secondary', size: 'sm',
       disabled: !ready, onClick: () => restore(preset.values, preset.label) }, preset.label))) : null;
-  const previewContent = h(Flow, { gap: 'sm', align: 'center', justify: 'center', style: { inlineSize: '100%' } },
+  const previewContent = h(Flow, { 'data-vf-docs-specimen-content':'', gap: 'sm', align: 'center', justify: 'center', style: { inlineSize: '100%' } },
     h(adapter.Preview, { key: revision, config, update: adapter.studio ? (key, value) => { report('Preview value changed', { property: key }); update(key, value); } : update, report: adapter.studio ? report : undefined }));
   const canvas = h(DraftPreviewScope, { theme, className: 'vf-docs-playground-canvas', ...(measurements ? {role:'region','aria-label':title+' specimen canvas',tabIndex:0}: {}) }, previewContent);
   const previewSection = h(Flow, { as: 'section', ref: previewRegion, className: 'vf-docs-component-playground-preview',
         gap: 'sm', 'aria-label': title + ' preview' },
-        h(Text, { as: 'h3', variant: 'body-sm', tone: 'secondary' }, 'Preview'),
+        h(Text, { as: 'h3', variant: 'body-sm', ...(measurements
+          ? { style: { color: 'var(--vf-docs-measurement-canvas-fg, var(--vf-color-text))' } }
+          : { tone: 'secondary' }) }, 'Preview'),
         adapter.studio ? h(ThemeScope, { theme: previewTheme === 'inherit' ? undefined : previewTheme,
           dir: previewDirection === 'inherit' ? undefined : previewDirection, className: 'vf-docs-studio-viewport',
           style: { inlineSize: previewWidth === 'fluid' ? '100%' : previewWidth + 'px' } }, canvas) : canvas);

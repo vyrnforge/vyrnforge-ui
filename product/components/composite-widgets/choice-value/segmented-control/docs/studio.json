@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "selected",
+        "label": "Selected view",
+        "default": "List",
+        "options": [
+          {
+            "value": "List",
+            "label": "List"
+          },
+          {
+            "value": "Grid",
+            "label": "Grid"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "disabled",
+        "label": "Disable Grid",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Selection",
+        "keys": ["selected", "disabled"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Grid selected",
+        "values": {
+          "selected": "Grid"
+        }
+      },
+      {
+        "label": "Disabled Grid",
+        "values": {
+          "disabled": true
+        }
+      }
+    ]
+  }
+}

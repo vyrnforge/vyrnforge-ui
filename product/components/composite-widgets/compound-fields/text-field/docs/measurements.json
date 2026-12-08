@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:text-field",
+  "rootSelector": "[data-vf-text-field]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Field composition",
+      "description": "Actual field including label and feedback.",
+      "tokens": [
+        "--vf-text-field-radius",
+        "--vf-text-field-label-font",
+        "--vf-text-field-message-font",
+        "--vf-text-field-value-font"
+      ]
+    },
+    {
+      "id": "control",
+      "label": "Control surface",
+      "description": "Actual composed field border and surface.",
+      "target": {
+        "selector": "[data-vf-text-field-control]"
+      }
+    },
+    {
+      "id": "editor",
+      "label": "Native editor",
+      "description": "Actual native editing element.",
+      "target": {
+        "selector": "[data-vf-text-field-value]"
+      }
+    },
+    {
+      "id": "label",
+      "label": "Field label",
+      "description": "Actual associated label, including floating placement.",
+      "target": {
+        "selector": "[data-vf-text-field-label]"
+      }
+    },
+    {
+      "id": "description",
+      "label": "Helper text",
+      "description": "Rendered description when present.",
+      "target": {
+        "selector": "[data-vf-text-field-description]"
+      }
+    },
+    {
+      "id": "error",
+      "label": "Validation feedback",
+      "description": "Rendered error when present.",
+      "target": {
+        "selector": "[data-vf-text-field-error]"
+      }
+    },
+    {
+      "id": "leading",
+      "label": "Leading adornment",
+      "description": "Optional actual leading artwork.",
+      "target": {
+        "selector": "[data-vf-text-field-leading]"
+      }
+    },
+    {
+      "id": "prefix",
+      "label": "Prefix",
+      "description": "Optional prefix container.",
+      "target": {
+        "selector": "[data-vf-text-field-prefix]"
+      }
+    },
+    {
+      "id": "suffix",
+      "label": "Suffix",
+      "description": "Optional suffix container.",
+      "target": {
+        "selector": "[data-vf-text-field-suffix]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Control surface",
+      "part": "control",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "editor",
+      "label": "Editor",
+      "part": "editor",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "label",
+      "label": "Field label",
+      "part": "label",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "editor-padding",
+      "label": "Editor padding",
+      "part": "editor",
+      "kind": "padding",
+      "lane": "below"
+    },
+    {
+      "id": "description",
+      "label": "Helper text",
+      "part": "description",
+      "kind": "box",
+      "lane": "below"
+    },
+    {
+      "id": "error",
+      "label": "Validation feedback",
+      "part": "error",
+      "kind": "box",
+      "lane": "below"
+    },
+    {
+      "id": "leading",
+      "label": "Leading adornment",
+      "part": "leading",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "prefix",
+      "label": "Prefix",
+      "part": "prefix",
+      "kind": "box",
+      "lane": "below"
+    }
+  ],
+  "stateSelector": "[data-vf-text-field-value]"
+}

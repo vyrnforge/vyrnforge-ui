@@ -3,8 +3,9 @@ import { expectNoAxeViolations } from '../../../../../../../tooling/testing/acce
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
 test('app shell preserves landmarks, shared chrome, full-bleed desktop structure, and responsive structure', async ({ page }) => {
+  test.skip(port !== 'web', 'Static native HTML and shared CSS; real framework mounts are covered by optional-navigation.spec.mjs.');
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`/components/app-shell/${port}.html`);
+  await page.goto('/components/app-shell/web.html');
   await expect(page.locator('main')).toHaveCount(1);
   await expect(page.getByRole('navigation', { name: 'Primary' })).toHaveCount(1);
   const presentation = await page.evaluate(() => {

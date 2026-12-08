@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "boolean",
+        "key": "indeterminate",
+        "label": "Indeterminate",
+        "default": false
+      },
+      {
+        "kind": "number",
+        "key": "value",
+        "label": "Progress",
+        "default": 48,
+        "min": 0,
+        "max": 100,
+        "step": 1
+      },
+      {
+        "kind": "number",
+        "key": "thickness",
+        "label": "Thickness (px)",
+        "default": 12,
+        "min": 2,
+        "max": 32,
+        "step": 1
+      },
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Accessible name",
+        "default": "Uploading file"
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": ["thickness", "label"]
+      },
+      {
+        "label": "State",
+        "keys": ["value", "indeterminate"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Completed",
+        "values": {
+          "value": 100
+        }
+      },
+      {
+        "label": "Indeterminate",
+        "values": {
+          "indeterminate": true
+        }
+      }
+    ]
+  }
+}

@@ -86,6 +86,7 @@
     min-inline-size: 0;
     --_vf-select-height: var(--_vf-density-control-height-md, var(--vf-control-height-md));
     --_vf-select-frame: 2px;
+    --_vf-select-hover-background: var(--vf-color-surface-hover);
     --_vf-select-indicator-width: 1.25rem;
     --_vf-select-padding: var(--_vf-density-editor-padding-inline, calc(var(--vf-space-sm) + var(--vf-space-xs)));
     --_vf-select-block-padding: var(--_vf-density-input-padding-block, 0.4375rem);
@@ -108,11 +109,9 @@
     --_vf-select-padding: var(--vf-space-md);
     --_vf-select-block-padding: var(--vf-space-sm);
   }
-  :where([data-vf-select-control]:hover:not([data-vf-select-disabled]):not([data-vf-select-readonly])) {
-    background: var(--vf-color-surface-hover);
-  }
   :where([data-vf-select-control][data-vf-editor-variant='filled']) {
     background: color-mix(in srgb, var(--vf-editor-background, var(--vf-color-surface)) 88%, var(--vf-color-text));
+    --_vf-select-hover-background: color-mix(in srgb, var(--vf-color-surface-hover) 88%, var(--vf-color-text));
     border-block-start-color: transparent;
     border-inline-color: transparent;
     --_vf-select-frame: 3px;
@@ -128,6 +127,9 @@
     border-block-end-width: 2px;
     border-radius: 0;
   }
+  :where([data-vf-select-control]:hover:not([data-vf-select-disabled]):not([data-vf-select-readonly])) {
+    background: var(--_vf-select-hover-background);
+  }
   :where([data-vf-select-control]:focus-within, [data-vf-select-control]:has([aria-expanded='true'])) {
     border-block-end-color: var(--vf-color-focus-ring);
   }
@@ -140,8 +142,13 @@
     color: var(--vf-color-disabled-foreground);
     cursor: not-allowed;
   }
-  :where([data-vf-select-control][data-vf-select-readonly]) {
+  :where([data-vf-select-control][data-vf-select-readonly]:not([data-vf-select-disabled])) {
     background: var(--vf-color-surface-subtle);
+  }
+  /* Keep the variant's underline when state changes its border paint. */
+  :where([data-vf-select-control]:is([data-vf-editor-variant='filled'], [data-vf-editor-variant='underlined'])) {
+    border-block-start-color: transparent;
+    border-inline-color: transparent;
   }
   :where([data-vf-select-control] > [data-vf-select-trigger]) {
     display: flex;
@@ -290,8 +297,12 @@
       color: GrayText;
       border-color: GrayText;
     }
-    :where([data-vf-select-control][data-vf-select-invalid]) {
+    :where([data-vf-select-control][data-vf-select-invalid]:not([data-vf-select-disabled])) {
       border-color: Highlight;
+    }
+    /* System colors may collapse the readonly surface tint; retain a shape cue. */
+    :where([data-vf-select-control][data-vf-select-readonly]:not([data-vf-select-disabled])) {
+      border-block-end-style: dashed;
     }
     :where([data-vf-select-trigger]:focus-visible, [data-vf-select-clear]:focus-visible) {
       outline-color: Highlight;
@@ -447,6 +458,11 @@
     :where([data-vf-select-label-placement='floating'] > [data-vf-select-control][data-vf-select-disabled]) {
       --_vf-select-outline-border: GrayText;
       --_vf-select-label-color: GrayText;
+    }
+    :where(
+      [data-vf-select-control][data-vf-select-readonly]:not([data-vf-select-disabled]) > [data-vf-select-outline]
+    ) {
+      border-block-end-style: dashed;
     }
   }
 }

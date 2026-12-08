@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:status-indicator",
+  "rootSelector": "[data-vf-status-indicator]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Status indicator",
+      "description": "Actual status text and decorative dot.",
+      "tokens": ["--vf-space-xs", "--vf-font-size-sm"]
+    },
+    {
+      "id": "dot",
+      "label": "Status dot",
+      "description": "Actual decorative dot.",
+      "target": {
+        "selector": "[data-vf-status-indicator-dot]"
+      }
+    }
+  ],
+  "content": "inline",
+  "overview": [
+    {
+      "id": "surface",
+      "label": "Status bounds",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "dot",
+      "label": "Dot bounds",
+      "part": "dot",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "gap",
+      "label": "Content gap",
+      "part": "root",
+      "kind": "gap",
+      "lane": "below"
+    }
+  ]
+}

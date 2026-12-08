@@ -28,6 +28,7 @@ test('Adaptive workspace preserves destinations, draft, focus and reflow', async
   expect((await header.boundingBox()).y).toBeCloseTo(headerTop, 0);
   expect((await footer.boundingBox()).y).toBeCloseTo(footerTop, 0);
   await body.evaluate(node => { node.scrollTop = 0; });
+  await expect.poll(() => body.evaluate(node => node.scrollTop)).toBe(0);
   await draft.fill('Keep this draft');
   await draft.focus();
   await page.setViewportSize({ width: 760, height: 800 });
@@ -101,3 +102,57 @@ test('Native adaptive workspace retains all authored links without JavaScript', 
     await context.close();
   }
 });
+
+for (const theme of ['light', 'dark']) {
+  test('Adaptive workspace uses shared typography, spacing and close action in ' + theme, async ({ page }, testInfo) => {
+    test.skip(!['web', 'react'].includes(port), 'Native Web and React application compositions');
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: theme });
+    await page.setViewportSize({ width: 1200, height: 800 });
+    await page.goto('/components/app-shell/adaptive-workspace-' + (port === 'web' ? 'native' : 'react') + '.html');
+    await page.locator('html').evaluate((node, value) => {
+      node.dataset.vfTheme = value;
+    }, theme);
+    const shell = page.locator('[data-adaptive-shell]');
+    const heading = shell.getByRole('heading', { name: 'Overview', exact: true });
+    const activity = shell.getByRole('heading', { name: 'Workspace activity' });
+    const panel = shell.locator('[data-adaptive-panel="home"]');
+    const draft = shell.getByRole('textbox', { name: 'Draft note' });
+    await draft.fill('Review project priorities');
+    await expect(heading).toHaveAttribute('data-vf-text-variant', 'heading-sm');
+    await expect(activity).toHaveAttribute('data-vf-text-variant', 'title-md');
+    const headingSize = await heading.evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize));
+    const activitySize = await activity.evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize));
+    expect(headingSize).toBeGreaterThan(activitySize);
+    await expect(panel).toHaveCSS('display', 'grid');
+    await expect(panel).toHaveCSS('row-gap', '16px');
+    await expect(heading).toHaveCSS('margin-block-end', '0px');
+    await expect(activity).toHaveCSS('margin-block-start', '0px');
+    for (const [width, mode] of [[1200, 'expanded'], [760, 'compact'], [390, 'mobile']]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(shell).toHaveAttribute('data-adaptive-mode', mode);
+      await expect(draft).toHaveValue('Review project priorities');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2)).toBe(true);
+      await page.locator('body').evaluate(node => node.ownerDocument.activeElement?.blur());
+      await page.screenshot({ path: testInfo.outputPath('workspace-' + port + '-' + theme + '-' + mode + '.png'), animations: 'disabled' });
+    }
+    const more = shell.getByRole('button', { name: 'All destinations', exact: true });
+    const paint = await more.evaluate(node => {
+      const style = getComputedStyle(node);
+      return { font: style.fontFamily, height: style.minHeight, border: style.borderTopWidth, radius: style.borderTopLeftRadius };
+    });
+    await more.click();
+    const dialog = shell.getByRole('dialog', { name: 'All workspace destinations' });
+    const close = dialog.getByRole('button', { name: 'Close navigation' });
+    await expect(dialog).toBeVisible();
+    await expect(close).toHaveAttribute('data-vf-button', '');
+    await expect(close).toHaveAttribute('data-vf-variant', 'secondary');
+    await expect(close).toHaveCSS('font-family', paint.font);
+    await expect(close).toHaveCSS('min-height', paint.height);
+    await expect(close).toHaveCSS('border-top-width', paint.border);
+    await expect(close).toHaveCSS('border-top-left-radius', paint.radius);
+    await page.screenshot({ path: testInfo.outputPath('workspace-' + port + '-' + theme + '-drawer.png'), animations: 'disabled' });
+    await close.click();
+    await expect(dialog).toBeHidden();
+    await expect(more).toBeFocused();
+  });
+}

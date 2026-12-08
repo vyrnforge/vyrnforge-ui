@@ -39,13 +39,8 @@ test.describe('Tabs Web semantic and styling contract', () => {
       document.documentElement.dir = 'rtl';
     });
     expect(await selected.evaluate((element) => getComputedStyle(element).direction)).toBe('rtl');
-    expect(
-      await selected.evaluate((element) =>
-        getComputedStyle(element)
-          .transitionDuration.split(',')
-          .some((duration) => Number.parseFloat(duration) > 0),
-      ),
-    ).toBe(true);
+    // Semantic selection paint must commit immediately, even with normal motion.
+    await expect(selected).toHaveCSS('transition-duration', '0s');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
     await expect(selected).toHaveCSS('transition-duration', '0s');

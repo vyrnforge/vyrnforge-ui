@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "unit": "component:badge",
+  "rootSelector": "[data-vf-badge]",
+  "profile": "box",
+  "parts": [
+    {
+      "id": "root",
+      "label": "Anchor container",
+      "description": "The component root establishes the positioning context for the actual indicator.",
+      "tokens": [
+        "--vf-space-md",
+        "--vf-space-xs",
+        "--vf-font-size-xs",
+        "--vf-color-border-required",
+        "--vf-badge-anchor-offset"
+      ]
+    },
+    {
+      "id": "indicator",
+      "label": "Visible indicator",
+      "description": "Actual count or dot surface; unavailable when hidden.",
+      "target": {
+        "selector": "[data-vf-badge-indicator]"
+      }
+    }
+  ],
+  "content": "none",
+  "overview": [
+    {
+      "id": "anchor",
+      "label": "Anchor container",
+      "part": "root",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "indicator",
+      "label": "Indicator bounds",
+      "part": "indicator",
+      "kind": "box",
+      "lane": "above"
+    },
+    {
+      "id": "padding",
+      "label": "Indicator padding",
+      "part": "indicator",
+      "kind": "padding",
+      "lane": "below"
+    }
+  ]
+}

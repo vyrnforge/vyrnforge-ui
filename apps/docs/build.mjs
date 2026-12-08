@@ -4,7 +4,7 @@ import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileNativeDocumentation, parseMarkdownDocument } from '../../tooling/docs/native-documentation.mjs';
-import { documentationFrameworks } from '../../tooling/docs/framework-documentation.mjs';
+import { consumerComponentGroups, documentationFrameworks } from '../../tooling/docs/framework-documentation.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const outRoot = path.join(root, 'dist/docs');
@@ -13,7 +13,6 @@ const channelRoot = path.join(outRoot, channel);
 const nativeRoot = path.join(channelRoot, 'native-web');
 const nativeSitePath = `${channel}/native-web/`;
 const registry = JSON.parse(await readFile(path.join(root, 'documentation/site/registry.json'), 'utf8'));
-const componentTaxonomy = JSON.parse(await readFile(path.join(root, 'documentation/site/component-taxonomy.json'), 'utf8'));
 
 if (registry.mode !== 'native-html-first' || registry.framework !== 'native-web') {
   throw new Error('Native documentation build requires documentation/site/registry.json to declare native-html-first mode for native-web');
@@ -143,25 +142,8 @@ function renderBlocks(blocks = []) {
   }).join('\n');
 }
 
-function readComponentCategories() {
-  const groups = Array.isArray(componentTaxonomy.groups) ? componentTaxonomy.groups : [];
-  const seen = new Set();
-  for (const group of groups) {
-    if (!group?.id || !group?.label || !Array.isArray(group.components)) {
-      throw new Error('documentation/site/component-taxonomy.json contains an invalid group');
-    }
-    for (const componentId of group.components) {
-      if (seen.has(componentId)) throw new Error('Duplicate documentation taxonomy component: ' + componentId);
-      seen.add(componentId);
-    }
-  }
-  return groups;
-}
-
-const componentCategories = readComponentCategories();
-
 function componentCategoryForId(componentId) {
-  return componentCategories.find((group) => group.components.includes(componentId)) ?? null;
+  return model.componentCategories.find((group) => group.components.includes(componentId)) ?? null;
 }
 
 function componentCategory(page) {
@@ -177,40 +159,19 @@ function componentDestination(page) {
   return page.showcaseAvailable ? page.showcaseRoute : page.apiRoute;
 }
 
-function consumerComponentGroups(pages) {
-  const classified = new Set();
-  const groups = componentCategories.map((category) => {
-    const members = pages
-      .filter((page) => category.components.includes(page.id))
-      .sort((left, right) => left.title.localeCompare(right.title));
-    for (const member of members) classified.add(member.id);
-    return { ...category, members };
-  }).filter((group) => group.members.length);
-
-  const unclassified = pages
-    .filter((page) => !classified.has(page.id))
-    .sort((left, right) => left.title.localeCompare(right.title));
-  if (unclassified.length) {
-    groups.push({
-      id: 'other',
-      label: 'Other',
-      description: 'Additional public components that have not yet been assigned to a consumer-facing documentation category.',
-      components: [],
-      members: unclassified,
-    });
-  }
-  return groups;
-}
-
 function componentNavigationGroups() {
-  return consumerComponentGroups(model.componentCatalog).map((group) => ({
+  return consumerComponentGroups(model.componentCategories, model.componentDiscoveryCatalog).map((group) => ({
     label: group.label,
-    items: group.members.map((page) => ({
-      id: 'component:' + page.id,
-      title: page.title,
-      route: componentDestination(page),
-      currentRoutes: [page.showcaseRoute, page.apiRoute],
-    })),
+    items: group.members.map((page) => {
+      const family = model.componentFamilies.find(entry => entry.canonical === 'component:' + page.id);
+      return {
+        id: 'component:' + page.id,
+        title: page.title,
+        route: componentDestination(page),
+        currentRoutes: family ? [componentDestination(page)] : [page.showcaseRoute, page.apiRoute],
+        familyChildren: family?.members.filter(member => member.unit !== family.canonical) ?? [],
+      };
+    }),
   }));
 }
 
@@ -220,12 +181,16 @@ function patternNavigationGroup() {
     label: 'Patterns',
     items: [
       { id: 'patterns:index', title: 'Browse patterns', route: 'patterns/' },
-      ...model.patternCatalog.map((page) => ({
-        id: 'pattern:' + page.id,
-        title: page.title,
-        route: componentDestination(page),
-        currentRoutes: [page.showcaseRoute, page.apiRoute],
-      })),
+      ...model.patternDiscoveryCatalog.map((page) => {
+        const family = model.componentFamilies.find(entry => entry.canonical === 'pattern:' + page.id);
+        return {
+          id: 'pattern:' + page.id,
+          title: page.title,
+          route: componentDestination(page),
+          currentRoutes: family ? [componentDestination(page)] : [page.showcaseRoute, page.apiRoute],
+          familyChildren: family?.members.filter(member => member.unit !== family.canonical) ?? [],
+        };
+      }),
     ],
   };
 }
@@ -266,7 +231,13 @@ function navigationGroups() {
 function documentationNavigation(currentPageDirectory, currentRoute = '') {
   const groups = navigationGroups().map((group) => `<div data-vf-side-nav-group>
       <p data-vf-side-nav-group-label>${escapeHtml(group.label)}</p>
-      <ul data-vf-side-nav-list>${group.items.map((item) => `<li data-vf-side-nav-item><a data-vf-side-nav-link href="${artifactHref(currentPageDirectory, routeTarget(item.route))}"${(item.currentRoutes ?? [item.route]).includes(currentRoute) ? ' aria-current="page"' : ''}>${escapeHtml(item.title)}</a></li>`).join('')}</ul>
+      <ul data-vf-side-nav-list>${group.items.map((item) => {
+        const activeChild = item.familyChildren?.find(member => member.route === currentRoute);
+        const child = activeChild ? '<ul data-vf-side-nav-list><li data-vf-side-nav-item><a data-vf-side-nav-link aria-current="page" href="' +
+          artifactHref(currentPageDirectory, routeTarget(activeChild.route)) + '">' + escapeHtml(activeChild.title) +
+          (activeChild.pageKind === 'api' ? ' (API only)' : '') + '</a></li></ul>' : '';
+        return `<li data-vf-side-nav-item><a data-vf-side-nav-link href="${artifactHref(currentPageDirectory, routeTarget(item.route))}"${(item.currentRoutes ?? [item.route]).includes(currentRoute) ? ' aria-current="page"' : ''}>${escapeHtml(item.title)}</a>${child}</li>`;
+      }).join('')}</ul>
     </div>`).join('\n');
 
   return `<nav data-vf-side-nav aria-label="Documentation">${groups}</nav>`;
@@ -472,21 +443,26 @@ function renderHome() {
 }
 
 function renderComponentGroupSections(pages, currentPageDirectory, { apiOnly = false } = {}) {
-  return '<div class="vf-docs-component-groups" data-vf-flow data-vf-flow-direction="block" data-vf-flow-gap="3xl">' + consumerComponentGroups(pages).map((group) => {
-    const cards = group.members.map((component) => ({
-      title: component.title,
-      route: apiOnly ? component.apiRoute : componentDestination(component),
-      meta: apiOnly
-        ? component.publicEntrypoints.join(', ')
-        : component.showcaseAvailable ? 'Guide + API' : 'API reference',
-    }));
+  const discovery = new Set(model.componentDiscoveryCatalog.map(owner => owner.id));
+  const visiblePages = apiOnly ? pages : pages.filter(owner => discovery.has(owner.id));
+  return '<div class="vf-docs-component-groups" data-vf-flow data-vf-flow-direction="block" data-vf-flow-gap="3xl">' + consumerComponentGroups(model.componentCategories, visiblePages).map((group) => {
+    const cards = group.members.map((component) => {
+      const family = model.componentFamilies.find(entry => entry.canonical === 'component:' + component.id);
+      return {
+        title: component.title,
+        route: apiOnly ? component.apiRoute : componentDestination(component),
+        meta: apiOnly
+          ? component.publicEntrypoints.join(', ')
+          : family ? 'Family · ' + family.members.length + ' related capabilities' : component.showcaseAvailable ? 'Guide + API' : 'API reference',
+      };
+    });
     return `<section class="vf-docs-component-group" data-vf-docs-component-group="${escapeHtml(group.id)}" aria-labelledby="component-group-${escapeHtml(group.id)}">
       <div class="vf-docs-component-group-header" data-vf-flow data-vf-flow-direction="inline" data-vf-flow-wrap="wrap" data-vf-flow-gap="lg" data-vf-flow-align="end" data-vf-flow-justify="space-between">
         <div>
           <h2 id="component-group-${escapeHtml(group.id)}">${escapeHtml(group.label)}</h2>
           <p>${escapeHtml(group.description)}</p>
         </div>
-        <span>${group.members.length} component${group.members.length === 1 ? '' : 's'}</span>
+        <span>${group.members.length} ${apiOnly ? 'API reference' : 'discovery destination'}${group.members.length === 1 ? '' : 's'}</span>
       </div>
       ${cardList(cards, currentPageDirectory)}
     </section>`;
@@ -506,7 +482,7 @@ function renderComponentsIndex() {
       <p data-vf-text data-vf-text-variant="body-lg" class="vf-docs-lede">Browse by what you are building: forms and inputs, actions, navigation, layout, content, feedback, overlays, collections, and supporting utilities.</p>
     </section>
     <section class="vf-docs-catalog" aria-labelledby="component-catalog-heading">
-      <div class="vf-docs-section-heading" data-vf-flow data-vf-flow-direction="inline" data-vf-flow-wrap="wrap" data-vf-flow-gap="lg" data-vf-flow-align="end" data-vf-flow-justify="space-between"><div><h2 id="component-catalog-heading">Browse by UI purpose</h2></div><p>${model.componentCatalog.length} public Native Web components</p></div>
+      <div class="vf-docs-section-heading" data-vf-flow data-vf-flow-direction="inline" data-vf-flow-wrap="wrap" data-vf-flow-gap="lg" data-vf-flow-align="end" data-vf-flow-justify="space-between"><div><h2 id="component-catalog-heading">Browse by UI purpose</h2></div><p>${model.componentCatalog.length} public Native Web components · ${model.componentDiscoveryCatalog.length} discovery destinations</p></div>
       ${renderComponentGroupSections(model.componentCatalog, currentPageDirectory)}
     </section>`,
   });
@@ -829,6 +805,15 @@ function renderFrameworkContent(content, uniqueId) {
   };
 }
 
+function renderComponentFamily(page, currentPageDirectory) {
+  const family = model.componentFamilies.find(entry => entry.members.some(member => member.route === page.route));
+  if (!family) return '';
+  return '<nav aria-label="' + escapeHtml(family.label) + '" data-vf-docs-component-family="' + escapeHtml(family.id) +
+    '"><h2>Choose the right ' + escapeHtml(family.label.replace(/ family$/, '')) + ' capability</h2><ul>' + family.members.map(member =>
+      '<li>' + (member.route === page.route ? '<strong>' + escapeHtml(member.title) + ' (current)</strong>' :
+        '<a data-vf-link href="' + artifactHref(currentPageDirectory, routeTarget(member.route)) + '">' +
+        'Explore ' + escapeHtml(member.title) + (member.pageKind === 'api' ? ' (API only)' : '') + '</a>') + '<p>' + escapeHtml(member.purpose) + '</p></li>').join('') + '</ul></nav>';
+}
 function renderComponent(page) {
   if (page.guideOnly) return renderPatternGuide(page);
   const currentPageDirectory = pageDirectory(page.route);
@@ -890,6 +875,7 @@ function renderComponent(page) {
           ${renderAccessibilityStandards(page.standardReferences)}
           <div data-vf-text data-vf-text-variant="body-lg" class="vf-docs-lede">${renderBlocks(page.content.intro)}</div>
         </header>
+        ${renderComponentFamily(page, currentPageDirectory)}
         <section aria-labelledby="${escapeHtml(setupId)}">
           <h2 id="${escapeHtml(setupId)}">Native Web setup</h2>
           <p>Load the public stylesheet and author the appropriate native semantics/composition directly.</p>
@@ -944,7 +930,7 @@ function renderPatternGuide(page) {
       '<header class="vf-docs-component-header"><h1>' + escapeHtml(page.content.title) + '</h1>' +
       renderAccessibilityStandards(page.standardReferences) +
       '<div data-vf-text data-vf-text-variant="body-lg" class="vf-docs-lede">' + renderBlocks(page.content.intro) + '</div>' +
-      '</header>' + sections +
+      '</header>' + renderComponentFamily(page, currentPageDirectory) + sections +
       (examples ? '<section><h2>Referenced examples</h2><p>Guide only. Referenced examples run in repository browser fixtures in the indicated framework; this Native Web page does not execute them or provide a pattern API.</p><ul>' + examples + '</ul></section>' : '') +
       (page.id === 'button-group' ? '<section><h2>Related guides</h2><ul><li><a data-vf-link href="' + artifactHref(currentPageDirectory, routeTarget('components/button/')) + '">Button</a></li><li><a data-vf-link href="' + artifactHref(currentPageDirectory, routeTarget('components/toggle-button/')) + '">ToggleButton</a></li></ul></section>' : '') + '</article>',
   });
@@ -965,6 +951,7 @@ function renderApiPage(page) {
         ${renderAccessibilityStandards(page.standardReferences)}
         <p data-vf-text data-vf-text-variant="body-lg" class="vf-docs-lede">Verified from the public Native Web package surface. Use the corresponding guide for design and usage guidance when one is available.</p>
       </header>
+      ${renderComponentFamily(page, currentPageDirectory)}
       <section>
         <h2>Public entrypoints</h2>
         <ul>${entrypoints}</ul>

@@ -16,7 +16,7 @@ test('explicit and environment selection share normalization and reject non-publ
 });
 
 test('malformed scopes cannot become successful empty or accidental broad execution', () => {
-  for (const args of [['--packages'], ['--packages', '--local'], ['--packages', ' , '], ['--packages', 'web,'], ['--all-public', '--packages', 'web'], ['--packages', 'web', '--packages', 'react']]) {
+  for (const args of [['--packages'], ['--packages', ''], ['--packages', '   '], ['--packages', '--local'], ['--packages', ' , '], ['--packages', 'web,'], ['--all-public', '--packages', 'web'], ['--packages', 'web', '--packages', 'react']]) {
     assert.throws(() => selectVerificationPackages({ args, environmentScope: 'web' }));
   }
 });

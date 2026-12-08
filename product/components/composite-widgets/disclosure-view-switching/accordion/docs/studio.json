@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "mode",
+        "label": "Mode",
+        "default": "single",
+        "options": [
+          {
+            "value": "single",
+            "label": "single"
+          },
+          {
+            "value": "multiple",
+            "label": "multiple"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "selected",
+        "label": "Open sections",
+        "default": "Overview"
+      },
+      {
+        "kind": "boolean",
+        "key": "collapsible",
+        "label": "Collapsible",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "disabled",
+        "label": "Disable Details",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Behavior",
+        "keys": ["mode", "selected", "collapsible", "disabled"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Both sections open",
+        "values": {
+          "mode": "multiple",
+          "selected": "Overview, Details"
+        }
+      },
+      {
+        "label": "Collapsible",
+        "values": {
+          "collapsible": true
+        }
+      }
+    ]
+  }
+}

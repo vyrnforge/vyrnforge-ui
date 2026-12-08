@@ -10,7 +10,8 @@
   "namedInputs": {
     "default": [
       "productGraphInputs",
-      "{workspaceRoot}/product/components/**/react/**/*"
+      "{workspaceRoot}/product/components/**/react/**/*",
+      "{workspaceRoot}/product/patterns/**/react/**/*"
     ]
   },
   "targets": {

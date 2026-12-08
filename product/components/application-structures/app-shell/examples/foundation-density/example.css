@@ -6,6 +6,9 @@
   border-radius: var(--vf-radius-surface);
   box-sizing: border-box;
   color: var(--vf-color-text);
+  font-family: var(--vf-font-family-sans);
+  font-size: var(--vf-font-size-md);
+  line-height: var(--vf-line-height-normal);
   inline-size: min(100%, 36rem);
   margin-block: var(--vf-space-md);
   margin-inline: auto;

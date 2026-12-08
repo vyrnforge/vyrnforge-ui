@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "eyebrow": "Media",
+  "setup": {
+    "headings": ["React setup"],
+    "note": true
+  },
+  "guidance": [
+    {
+      "source": "shared",
+      "headings": [
+        "When to use",
+        "Appearances and fallback",
+        "Grouped avatars and totals",
+        "Group spacing",
+        "When not to use"
+      ],
+      "anchorPrefix": "react-avatar-guidance"
+    },
+    {
+      "source": "framework",
+      "headings": ["React state and server rendering"],
+      "anchorPrefix": "react-avatar-integration"
+    }
+  ],
+  "examples": {
+    "lead": ["initials"],
+    "eager": "initials",
+    "titleSuffix": "avatar"
+  },
+  "sections": {
+    "guidance": {
+      "heading": "Behavior and usage"
+    }
+  },
+  "apiLabel": "View Avatar and AvatarGroup public React API",
+  "related": [
+    {
+      "unit": "component:icon"
+    },
+    {
+      "unit": "component:text"
+    }
+  ]
+}

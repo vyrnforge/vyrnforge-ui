@@ -1,5 +1,6 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { prepareStyles } from '../../../../../../tooling/testing/browser-fixtures.mjs';
 
 export const browserFixture = {
   component: 'chip',
@@ -9,8 +10,8 @@ export const browserFixture = {
     const target = path.join(root, 'dist/browser-fixtures/components/chip');
     await mkdir(target, { recursive: true });
     const paths = ['styles/tokens.css', 'components/button/button.css', 'components/toggle-button/toggle-button.css', 'components/link/link.css', 'components/icon/icon.css', 'components/chip/chip.css'];
-    const css = await Promise.all(paths.map(async file => (await readFile(path.join(root, 'packages/web/dist', file), 'utf8')).replace(/^@import\s+["'][^"']+["'];\s*$/gm, '')));
-    await writeFile(path.join(target, 'chip.css'), css.join('\n') + '\nbody{background:var(--vf-color-surface);color:var(--vf-color-text)}main{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;padding:1rem;min-inline-size:0;box-sizing:border-box}h1{flex-basis:100%;min-inline-size:0;overflow-wrap:anywhere}#long{max-inline-size:100%}');
+    await prepareStyles({ root, outDir: target, component: 'chip', styles: paths });
+    await appendFile(path.join(target, 'chip.css'), '\nbody{background:var(--vf-color-surface);color:var(--vf-color-text)}main{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;padding:1rem;min-inline-size:0;box-sizing:border-box}h1{flex-basis:100%;min-inline-size:0;overflow-wrap:anywhere}#long{max-inline-size:100%}');
     const label = value => '<span data-vf-chip-label>' + value + '</span>';
     const defaultGlyph = '<svg data-vf-icon data-vf-size="sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6L18 18M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
     const customGlyph = '<svg data-vf-icon data-vf-size="sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12H19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';

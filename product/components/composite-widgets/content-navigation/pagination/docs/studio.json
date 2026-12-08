@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "number",
+        "key": "total",
+        "label": "Total pages",
+        "default": 120,
+        "min": 1,
+        "max": 1000000,
+        "step": 1
+      },
+      {
+        "kind": "choice",
+        "key": "pageSize",
+        "label": "Items per page",
+        "default": "off",
+        "options": [
+          {
+            "value": "off",
+            "label": "off"
+          },
+          {
+            "value": "10",
+            "label": "10"
+          },
+          {
+            "value": "25",
+            "label": "25"
+          },
+          {
+            "value": "50",
+            "label": "50"
+          },
+          {
+            "value": "100",
+            "label": "100"
+          }
+        ]
+      },
+      {
+        "kind": "number",
+        "key": "itemCount",
+        "label": "Total items",
+        "default": 3000,
+        "min": 0,
+        "max": 10000000,
+        "step": 1
+      },
+      {
+        "kind": "number",
+        "key": "page",
+        "label": "Current page",
+        "default": 50,
+        "min": 1,
+        "max": 1000000,
+        "step": 1
+      },
+      {
+        "kind": "boolean",
+        "key": "windowed",
+        "label": "Window page numbers",
+        "default": true
+      },
+      {
+        "kind": "choice",
+        "key": "neighbors",
+        "label": "Neighbors",
+        "default": "1",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          },
+          {
+            "value": "4",
+            "label": "4"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "firstLast",
+        "label": "First and last links",
+        "default": false
+      },
+      {
+        "kind": "choice",
+        "key": "boundaries",
+        "label": "Unavailable controls",
+        "default": "static",
+        "options": [
+          {
+            "value": "static",
+            "label": "static"
+          },
+          {
+            "value": "omit",
+            "label": "omit"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "jump",
+        "label": "Ellipsis behavior",
+        "default": "inline",
+        "options": [
+          {
+            "value": "inline",
+            "label": "inline"
+          },
+          {
+            "value": "static",
+            "label": "static"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "presentation",
+        "label": "Presentation",
+        "default": "adaptive",
+        "options": [
+          {
+            "value": "adaptive",
+            "label": "adaptive"
+          },
+          {
+            "value": "numbered",
+            "label": "numbered"
+          },
+          {
+            "value": "compact",
+            "label": "compact"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "navigation",
+        "label": "Navigation labels",
+        "default": "icons",
+        "options": [
+          {
+            "value": "icons",
+            "label": "icons"
+          },
+          {
+            "value": "text",
+            "label": "text"
+          },
+          {
+            "value": "both",
+            "label": "both"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "appearance",
+        "label": "Appearance",
+        "default": "minimal",
+        "options": [
+          {
+            "value": "minimal",
+            "label": "minimal"
+          },
+          {
+            "value": "outlined",
+            "label": "outlined"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "label": "Pages",
+        "keys": ["pageSize", "total", "itemCount", "page", "presentation", "jump"]
+      },
+      {
+        "label": "Advanced",
+        "keys": ["windowed", "neighbors", "firstLast", "boundaries", "navigation", "appearance"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "120 pages",
+        "values": {
+          "total": 120
+        }
+      },
+      {
+        "label": "Start at page 1",
+        "values": {
+          "page": 1
+        }
+      },
+      {
+        "label": "10,000 pages",
+        "values": {
+          "total": 10000,
+          "page": 5000
+        }
+      },
+      {
+        "label": "Compact",
+        "values": {
+          "presentation": "compact"
+        }
+      },
+      {
+        "label": "Items per page",
+        "values": {
+          "pageSize": "25",
+          "itemCount": 3000,
+          "page": 1
+        }
+      }
+    ]
+  }
+}

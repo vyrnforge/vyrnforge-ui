@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "width",
+        "label": "Intrinsic width",
+        "default": "320",
+        "options": [
+          {
+            "value": "160",
+            "label": "160"
+          },
+          {
+            "value": "320",
+            "label": "320"
+          },
+          {
+            "value": "640",
+            "label": "640"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Alternative text",
+        "default": "Illustration of green hills beneath a yellow sun"
+      },
+      {
+        "kind": "choice",
+        "key": "loading",
+        "label": "Loading",
+        "default": "eager",
+        "options": [
+          {
+            "value": "eager",
+            "label": "eager"
+          },
+          {
+            "value": "lazy",
+            "label": "lazy"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "decoding",
+        "label": "Decoding",
+        "default": "async",
+        "options": [
+          {
+            "value": "async",
+            "label": "async"
+          },
+          {
+            "value": "sync",
+            "label": "sync"
+          },
+          {
+            "value": "auto",
+            "label": "auto"
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "label": "Image",
+        "keys": ["width", "label", "loading", "decoding"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Full size",
+        "values": {
+          "width": "640"
+        }
+      },
+      {
+        "label": "Decorative",
+        "values": {
+          "label": ""
+        }
+      }
+    ]
+  }
+}

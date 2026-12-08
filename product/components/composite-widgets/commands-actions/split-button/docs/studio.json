@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "text",
+        "key": "label",
+        "label": "Primary action",
+        "default": "Save"
+      },
+      {
+        "kind": "boolean",
+        "key": "disabled",
+        "label": "Disable primary action",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "disableMenu",
+        "label": "Disable menu trigger",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Content",
+        "keys": ["label"]
+      },
+      {
+        "label": "State",
+        "keys": ["disabled", "disableMenu"]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Primary disabled",
+        "values": {
+          "disabled": true
+        }
+      },
+      {
+        "label": "Menu disabled",
+        "values": {
+          "disableMenu": true
+        }
+      }
+    ]
+  }
+}

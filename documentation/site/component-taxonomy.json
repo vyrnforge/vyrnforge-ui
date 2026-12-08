@@ -37,7 +37,8 @@
         "multi-select",
         "rating",
         "segmented-control",
-        "tag-group"
+        "tag-group",
+        "text-field"
       ]
     },
     {
@@ -61,7 +62,8 @@
       "components": [
         "layout",
         "split-panel",
-        "app-shell"
+        "app-shell",
+        "divider"
       ]
     },
     {
@@ -73,7 +75,8 @@
         "code",
         "kbd",
         "icon",
-        "image"
+        "image",
+        "avatar"
       ]
     },
     {
@@ -81,7 +84,13 @@
       "label": "Feedback & Status",
       "description": "Components that communicate loading, progress, confirmation, and transient status.",
       "components": [
-        "toast"
+        "toast",
+        "alert",
+        "status-indicator",
+        "progress",
+        "skeleton",
+        "badge",
+        "chip"
       ]
     },
     {
@@ -96,7 +105,8 @@
         "drawer",
         "popover",
         "preview-card",
-        "tooltip"
+        "tooltip",
+        "backdrop"
       ]
     },
     {
@@ -107,6 +117,406 @@
         "list",
         "listbox",
         "carousel"
+      ]
+    }
+  ],
+  "families": [
+    {
+      "id": "button",
+      "label": "Button family",
+      "canonical": "component:button",
+      "members": [
+        {
+          "unit": "component:button",
+          "purpose": "Immediate actions, icon-only actions, loading and floating actions."
+        },
+        {
+          "unit": "component:toggle-button",
+          "purpose": "Independent commands with a persistent pressed state."
+        },
+        {
+          "unit": "pattern:button-group",
+          "purpose": "Visually group independent actions without a selection model."
+        },
+        {
+          "unit": "component:toggle-group",
+          "purpose": "Coordinate exclusive or multiple pressed commands."
+        },
+        {
+          "unit": "component:split-button",
+          "purpose": "Pair a primary action with a menu of alternatives."
+        }
+      ]
+    },
+    {
+      "id": "modal-surfaces",
+      "label": "Dialog family",
+      "canonical": "component:dialog",
+      "members": [
+        {
+          "unit": "component:dialog",
+          "purpose": "Focus attention in a native modal surface with authored content and dismissal controls."
+        },
+        {
+          "unit": "component:alert-dialog",
+          "purpose": "Request an explicit decision; backdrop interaction must not dismiss or commit it."
+        },
+        {
+          "unit": "component:drawer",
+          "purpose": "Present modal content attached to a logical viewport edge."
+        },
+        {
+          "unit": "component:backdrop",
+          "purpose": "Paint a decorative local scrim only. It does not provide modality, focus management or input blocking."
+        }
+      ]
+    },
+    {
+      "id": "anchored-overlays",
+      "label": "Anchored overlay family",
+      "canonical": "component:popover",
+      "members": [
+        {
+          "unit": "component:popover",
+          "purpose": "Reveal interactive supplemental content anchored to a trigger."
+        },
+        {
+          "unit": "component:tooltip",
+          "purpose": "Provide a brief non-interactive description on hover or keyboard focus."
+        },
+        {
+          "unit": "component:preview-card",
+          "purpose": "Preview linked content on hover or focus without replacing navigation."
+        }
+      ]
+    },
+    {
+      "id": "input-field",
+      "label": "Input and field family",
+      "canonical": "component:input",
+      "members": [
+        {
+          "unit": "component:input",
+          "purpose": "Edit a single native value with the appropriate input type."
+        },
+        {
+          "unit": "component:textarea",
+          "purpose": "Edit multiline text using native textarea semantics."
+        },
+        {
+          "unit": "component:text-field",
+          "purpose": "Compose a labelled field with descriptions, validation feedback and adornments."
+        },
+        {
+          "unit": "component:password-field",
+          "purpose": "Edit a password with an explicit visibility control; preserve native autocomplete and form behavior."
+        },
+        {
+          "unit": "component:search-field",
+          "purpose": "Enter a search query with a clear affordance; consumers own search execution and results."
+        },
+        {
+          "unit": "component:number-field",
+          "purpose": "Adjust a numeric value using a native number input and optional step controls."
+        },
+        {
+          "unit": "component:otp-field",
+          "purpose": "Enter a one-time code as one native input with grouped visual presentation."
+        }
+      ]
+    },
+    {
+      "id": "collection-selection",
+      "label": "Collection selection family",
+      "canonical": "component:native-select",
+      "members": [
+        {
+          "unit": "component:native-select",
+          "purpose": "Prefer the browser-owned native picker and form semantics when native presentation is sufficient."
+        },
+        {
+          "unit": "component:select",
+          "purpose": "Choose one committed value from a non-editable floating list; use rich noninteractive option content when needed."
+        },
+        {
+          "unit": "component:combobox",
+          "purpose": "Filter and choose editable suggestions. Autocomplete is the existing options-based convenience API, not another component."
+        },
+        {
+          "unit": "component:multi-select",
+          "purpose": "Choose multiple committed values from a popup collection without occupying the full list area."
+        },
+        {
+          "unit": "component:listbox",
+          "purpose": "Keep selectable options visible in the layout, with single or multiple selection and keyboard navigation."
+        }
+      ]
+    },
+    {
+      "id": "choice-controls",
+      "label": "Choice controls family",
+      "canonical": "component:checkbox",
+      "members": [
+        {
+          "unit": "component:checkbox",
+          "purpose": "Choose an independent option; mixed state indicates partial selection, not a third submitted value."
+        },
+        {
+          "unit": "component:radio",
+          "purpose": "Choose one mutually exclusive value using native same-name radio behavior."
+        },
+        {
+          "unit": "component:switch",
+          "purpose": "Turn an independent setting on or off; retain native checkbox-backed switch semantics."
+        },
+        {
+          "unit": "component:segmented-control",
+          "purpose": "Choose one compact, visibly grouped alternative using native radios, not pressed command buttons."
+        },
+        {
+          "unit": "pattern:checkbox-group",
+          "purpose": "Compose independent choices with a named fieldset and application-owned group validation or select-all policy."
+        },
+        {
+          "unit": "pattern:radio-group",
+          "purpose": "Compose named mutually exclusive choices with native form participation and keyboard navigation."
+        }
+      ]
+    },
+    {
+      "id": "range-rating",
+      "label": "Range and rating family",
+      "canonical": "component:slider",
+      "members": [
+        {
+          "unit": "component:slider",
+          "purpose": "Adjust one bounded numeric value using a native range input."
+        },
+        {
+          "unit": "component:range-slider",
+          "purpose": "Adjust two coordinated native endpoints of a bounded numeric interval."
+        },
+        {
+          "unit": "component:rating",
+          "purpose": "Choose an ordered evaluation or display a read-only score; not a continuous numeric slider."
+        }
+      ]
+    },
+    {
+      "id": "menus-toolbar",
+      "label": "Menus and toolbar family",
+      "canonical": "component:menu",
+      "members": [
+        {
+          "unit": "component:menu",
+          "purpose": "Open a named command menu from one trigger; support nested commands where the managed contract provides them."
+        },
+        {
+          "unit": "component:menubar",
+          "purpose": "Expose persistent application command groups with managed logical arrow navigation."
+        },
+        {
+          "unit": "component:context-menu",
+          "purpose": "Expose commands for the invoking object or region through context invocation; retain a visible alternative."
+        },
+        {
+          "unit": "component:toolbar",
+          "purpose": "Keep frequently used actions visible in a named, keyboard-managed command group."
+        }
+      ]
+    },
+    {
+      "id": "file-selection",
+      "label": "File selection family",
+      "canonical": "component:file-input",
+      "members": [
+        {
+          "unit": "component:file-input",
+          "purpose": "Acquire local files through the native browser chooser; the application owns validation and transfer."
+        },
+        {
+          "unit": "component:file-uploader",
+          "purpose": "Compose native file acquisition, a keyboard-operable dropzone and optional selected-file list; not upload transport."
+        }
+      ]
+    },
+    {
+      "id": "disclosure",
+      "label": "Disclosure family",
+      "canonical": "component:disclosure",
+      "members": [
+        {
+          "unit": "component:disclosure",
+          "purpose": "Expand or collapse one independent section with a named native trigger."
+        },
+        {
+          "unit": "component:accordion",
+          "purpose": "Coordinate related expandable sections with single or multiple open-state policy and meaningful headings."
+        }
+      ]
+    },
+    {
+      "id": "destination-navigation",
+      "label": "Destination navigation family",
+      "canonical": "component:side-nav",
+      "members": [
+        {
+          "unit": "component:side-nav",
+          "purpose": "Group authored destinations in a named navigation landmark with explicit current-page state."
+        },
+        {
+          "unit": "component:link",
+          "purpose": "Navigate to a real URL or page fragment through a native anchor; not a command."
+        },
+        {
+          "unit": "component:pagination",
+          "purpose": "Navigate among result pages through real destinations; optional direct page entry is not routing or data fetching."
+        }
+      ]
+    },
+    {
+      "id": "application-shell",
+      "label": "Application shell family",
+      "canonical": "component:app-shell",
+      "members": [
+        {
+          "unit": "component:app-shell",
+          "purpose": "Compose header, optional navigation, main workspace and footer without owning routes or permissions."
+        },
+        {
+          "unit": "pattern:settings-navigation",
+          "purpose": "Compose shell, destinations, adaptive Drawer and local settings controls; the application owns route and focus policy."
+        }
+      ]
+    },
+    {
+      "id": "feedback",
+      "label": "Feedback family",
+      "canonical": "component:alert",
+      "members": [
+        {
+          "unit": "component:alert",
+          "purpose": "Keep localized information or recovery feedback durable in context; announcement and dismissal are explicit."
+        },
+        {
+          "unit": "component:toast",
+          "purpose": "Provide supplemental transient status without taking focus or hiding essential recovery."
+        },
+        {
+          "unit": "component:status-indicator",
+          "purpose": "Display a compact named state beside a decorative dot without implicit live announcements."
+        },
+        {
+          "unit": "pattern:banner",
+          "purpose": "Compose broad persistent information with Alert in the affected scope."
+        },
+        {
+          "unit": "pattern:inline-feedback",
+          "purpose": "Associate durable helper and validation feedback with the affected field or task."
+        },
+        {
+          "unit": "pattern:empty-state",
+          "purpose": "Explain why content is absent and provide an appropriate next action."
+        },
+        {
+          "unit": "pattern:feedback-composition",
+          "purpose": "Compose existing feedback capabilities into application-owned decisions, recovery, notification history and undo."
+        }
+      ]
+    },
+    {
+      "id": "loading-progress",
+      "label": "Loading and progress family",
+      "canonical": "pattern:loading",
+      "members": [
+        {
+          "unit": "pattern:loading",
+          "purpose": "Present indeterminate activity or authored loading artwork without owning the operation."
+        },
+        {
+          "unit": "component:progress",
+          "purpose": "Communicate truthful operation completion with native progress semantics."
+        },
+        {
+          "unit": "component:skeleton",
+          "purpose": "Reserve predictable content geometry with decorative placeholders and reduced-motion behavior."
+        }
+      ]
+    },
+    {
+      "id": "tags-indicators",
+      "label": "Tags and indicators family",
+      "canonical": "component:badge",
+      "members": [
+        {
+          "unit": "component:badge",
+          "purpose": "Attach a noninteractive count, short label or dot to an existing target without changing its semantics."
+        },
+        {
+          "unit": "component:chip",
+          "purpose": "Present compact metadata, native actions, filters or independent removal controls."
+        },
+        {
+          "unit": "component:tag-group",
+          "purpose": "Manage a collection of removable tags and recover focus after removal; consumers own the values."
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "label": "Layout family",
+      "canonical": "component:layout",
+      "members": [
+        {
+          "unit": "component:layout",
+          "purpose": "Arrange semantic content with shared Flow and AutoGrid spacing, wrapping and intrinsic tracks."
+        },
+        {
+          "unit": "component:divider",
+          "purpose": "Paint a visual boundary without claiming interaction or thematic semantics."
+        },
+        {
+          "unit": "component:split-panel",
+          "purpose": "Allocate space between two panes using the supported keyboard-resizable separator contract."
+        }
+      ]
+    },
+    {
+      "id": "media-identity",
+      "label": "Media and identity family",
+      "canonical": "component:image",
+      "members": [
+        {
+          "unit": "component:image",
+          "purpose": "Render ordinary responsive native imagery with meaningful or decorative alternative text."
+        },
+        {
+          "unit": "component:avatar",
+          "purpose": "Represent an identity through image, initials or icon; group identities without implementing profile interaction."
+        },
+        {
+          "unit": "component:icon",
+          "purpose": "Render reusable SVG artwork with shared appearance; interaction belongs to the owning control."
+        }
+      ]
+    },
+    {
+      "id": "typography",
+      "label": "Typography family",
+      "canonical": "component:text",
+      "members": [
+        {
+          "unit": "component:text",
+          "purpose": "Apply shared visual type roles while preserving the meaning of the authored HTML host."
+        },
+        {
+          "unit": "component:code",
+          "purpose": "Display read-only computer-readable inline text or whitespace-preserving code excerpts."
+        },
+        {
+          "unit": "component:kbd",
+          "purpose": "Identify keyboard input or shortcut keys without implementing shortcut registration or activation."
+        }
       ]
     }
   ]
