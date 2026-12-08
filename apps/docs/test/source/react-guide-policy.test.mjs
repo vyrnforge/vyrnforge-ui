@@ -54,6 +54,8 @@ it('React documentation uses public text, link, code and pressed controls in aud
     'react-theme-studio.mjs', 'react-overlay-utility.mjs', 'react-motion-utility.mjs',
     'react-utility-content.mjs', 'react-playground-adapters.mjs',
     'react-icon-explorer.mjs'];
+  const recipes = 'src/react/features/developer-studio/recipes';
+  files.push(...readdirSync('apps/docs/' + recipes).filter(name => name.endsWith('.mjs')).map(name => recipes + '/' + name));
   for (const file of files) {
     const source = readFileSync('apps/docs/' + file, 'utf8');
     // Native structure and raw SVG/decorative swatches remain intentional.

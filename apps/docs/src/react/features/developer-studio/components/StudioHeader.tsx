@@ -7,7 +7,7 @@ export function StudioHeader({ title }: { title: string }) {
   return <Flow as="header" direction="inline" wrap="wrap" align="center" justify="space-between" gap="sm" className="vf-docs-developer-studio-header">
     <Flow direction="inline" align="center" gap="sm">
       <span className="vf-docs-studio-mark" aria-hidden="true"><Icon icon={codeIcon} /></span>
-      <Flow gap="2xs">
+      <Flow gap="xs">
         <Text variant="body-sm" tone="secondary">Developer Studio</Text>
         <Text as="h3" variant="heading-md">{title}</Text>
       </Flow>

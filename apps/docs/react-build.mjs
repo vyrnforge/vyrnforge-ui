@@ -322,7 +322,7 @@ async function loadGuideOwner(unit) {
     examples = await Promise.all(examples.filter(example =>
       ['app-shell/basic', 'app-shell/adaptive-workspace'].includes(example.id)).map(async example =>
         example.id === 'app-shell/adaptive-workspace' ? { ...example,
-          source: (await readFile(path.join(root, path.dirname(example.sourcePath), 'workspace.tsx'), 'utf8')) + "\n// Save the companion CSS as example.css and import it in your application.\n",
+          source: (await readFile(path.join(root, path.dirname(example.sourcePath), 'workspace.tsx'), 'utf8')) + "\n// In your browser entrypoint import '@vyrnforge/web/styles.css' and the companion example.css.\n",
           styleSource: await readFile(path.join(root, path.dirname(example.sourcePath), 'example.css'), 'utf8') } : example));
     if (examples.length !== 2) throw new Error('Missing basic or adaptive AppShell example');
     recipeInput = examples.find(example => example.id === 'app-shell/adaptive-workspace');
@@ -462,7 +462,7 @@ const shellStyles = documentationShellStyleSpecifiers.map((specifier) =>
 const playgroundRoutes = new Set(reactModel.studioPages.filter(page =>
   hasStudioRecipe(page.current.unit) || page.family?.members.some(member => hasStudioRecipe(member.unit)))
   .map(page => page.route));
-const playgroundStyles = [...new Set([...additionalUnits.filter(unit => unit.publicStylesheet).map(unit => unit.id),'image','toggle-group','checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'tabs', 'menu', 'menubar', 'context-menu', 'pagination', 'popover', ...fieldIds, ...feedbackIds,
+const playgroundStyles = [...new Set([...additionalUnits.filter(unit => unit.publicStylesheet).map(unit => unit.id),'image','toggle-group','checkbox', 'radio', 'switch', 'slider', 'rating', 'tooltip', 'avatar', 'badge', 'chip', 'toggle-button', 'icon', 'divider', 'list', 'loading', 'backdrop', 'segmented-control', 'disclosure', 'tabs', 'menu', 'menubar', 'context-menu', 'pagination', 'popover', ...fieldIds, ...feedbackIds,
   ...reactModel.studioPages.filter(page => hasStudioRecipe(page.current.unit)).map(page => page.current.unit.split(':')[1])
     .filter(id => publicStylesheetFor(id) && !documentationShellStyleSpecifiers.includes(publicStylesheetFor(id)))])];
 const playgroundStyleAsset = '/assets/react-playground.css';
