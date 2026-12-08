@@ -2608,13 +2608,13 @@
     block-size: 2.5rem;
     flex: 0 0 auto;
     border: 1px solid var(--vf-color-border);
-    border-radius: var(--vf-radius-control);
+    border-radius: var(--vf-control-radius);
     background: var(--vf-color-surface-subtle);
     color: var(--vf-color-text);
   }
   [data-vf-docs-developer-studio] .vf-docs-studio-language {
     border: 1px solid var(--vf-color-border);
-    border-radius: var(--vf-radius-control);
+    border-radius: var(--vf-control-radius);
     padding: var(--vf-space-2xs) var(--vf-space-xs);
     white-space: nowrap;
   }
@@ -2766,11 +2766,6 @@
   .vf-docs-studio-property-count { margin: 0; padding-block-end: var(--vf-space-sm); border-block-end: 1px solid var(--vf-color-border); }
   [data-vf-docs-developer-studio] .vf-docs-playground-configuration .vf-docs-playground-field > :is(label, legend, [data-vf-text]):first-child { font-weight: var(--vf-font-weight-semibold); }
   [data-vf-docs-developer-studio] .vf-docs-playground-configuration .vf-docs-playground-field > label > [data-vf-text] { font-weight: inherit; }
-  [data-vf-docs-developer-studio] .vf-docs-playground-configuration [data-vf-segmented-control-root] { background: var(--vf-color-surface); border-color: var(--vf-color-border-required); }
-  [data-vf-docs-developer-studio] .vf-docs-playground-configuration [data-vf-segmented-control-item] { flex: 1 1 auto; }
-  [data-vf-docs-developer-studio] .vf-docs-playground-configuration [data-vf-segmented-control-item]:has(> input:checked) {
-    background: var(--vf-color-accent-background); color: var(--vf-color-accent-foreground); box-shadow: none;
-  }
   .vf-docs-studio-editor {
     min-inline-size: 0; background: var(--vf-color-surface); color: var(--vf-color-text);
     border: 1px solid var(--vf-color-border-strong); border-radius: var(--vf-radius-surface); color-scheme: dark;
@@ -2802,8 +2797,6 @@
   }
   @media (forced-colors: active) {
     [data-vf-docs-developer-studio] .vf-docs-measurement:not([data-vf-docs-measurement-inspecting]) .vf-docs-measurement-canvas { background: Canvas; }
-    [data-vf-docs-developer-studio] .vf-docs-playground-configuration [data-vf-segmented-control-item]:has(> input:checked) { background: Canvas; color: CanvasText; outline: 1px solid Highlight; }
-    [data-vf-docs-developer-studio] .vf-docs-playground-configuration [data-vf-segmented-control-item]:has(> input:focus-visible) { outline: 2px solid Highlight; outline-offset: 1px; }
     .vf-docs-studio-editor { color-scheme: normal; }
     .vf-docs-studio-editor [data-vf-docs-code-token] { color: CanvasText; }
     .vf-docs-studio-live::before { background: CanvasText; }
@@ -2844,7 +2837,7 @@
     cursor: pointer;
     padding: var(--vf-space-sm) var(--vf-space-md);
     background: var(--vf-color-surface-subtle);
-    border-radius: var(--vf-radius-control);
+    border-radius: var(--vf-control-radius);
   }
   .vf-docs-knowledge-example > summary:focus-visible, .vf-docs-knowledge-fallback > summary:focus-visible {
     outline: 2px solid var(--vf-color-focus-ring);
@@ -2908,36 +2901,14 @@
 }
 
 
-/* Compact, semantic visual editors. Native radio semantics and public
-   segmented/tooltip behavior remain the foundation; artwork is decorative. */
+/* Studio owns arrangement and schematic artwork only. Shared Web owns
+   segmented control geometry, borders, hover, checked and focus paint. */
 @layer vfdocs {
-  .vf-docs-visual-choice[data-vf-segmented-control-root] {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr));
-    gap: var(--vf-space-2xs);
-    padding: var(--vf-space-2xs);
-    background: var(--vf-color-surface);
-    border: 1px solid var(--vf-color-border);
-    border-radius: var(--vf-radius-control);
-    min-inline-size: 0;
-  }
-  .vf-docs-visual-choice-option { display: flex; min-inline-size: 0; }
+  .vf-docs-visual-choice { align-self: flex-start; min-inline-size: 0; max-inline-size: 100%; }
+  .vf-docs-visual-choice-option { display: inline-flex; min-inline-size: 0; max-inline-size: 100%; }
   .vf-docs-visual-choice-option > [data-vf-segmented-control-item] {
-    display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--vf-space-2xs);
-    align-items: center; justify-content: center;
-    min-inline-size: 0; min-block-size: 3rem;
-    padding: var(--vf-space-xs);
-    text-align: center; overflow-wrap: anywhere; white-space: normal;
-    border: 1px solid transparent; border-radius: var(--vf-radius-control);
-    box-shadow: none;
+    max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere;
   }
-  [data-vf-docs-developer-studio] .vf-docs-playground-configuration .vf-docs-visual-choice-option > [data-vf-segmented-control-item]:has(> input:checked),
-  .vf-docs-visual-choice-option > [data-vf-segmented-control-item]:has(> input:checked) {
-    background: var(--vf-color-accent-subtle); color: var(--vf-color-text);
-    border-color: var(--vf-color-accent); box-shadow: inset 0 0 0 1px var(--vf-color-accent);
-  }
-  .vf-docs-visual-choice-option > [data-vf-segmented-control-item]:has(> input:not(:disabled)):hover { border-color: var(--vf-color-border-strong); }
-  .vf-docs-choice-glyph { display: block; inline-size: 2.5rem; max-inline-size: 100%; block-size: 1.75rem; flex-shrink: 0; }
   .vf-docs-glyph-variant-primary { fill: currentColor; }
   .vf-docs-glyph-on-fill { stroke: var(--vf-color-surface); }
   .vf-docs-tone-swatch { fill: var(--vf-color-surface-subtle); }
@@ -2946,15 +2917,8 @@
   .vf-docs-tone-swatch[data-vf-docs-tone="danger"] { fill: var(--vf-color-danger-background); stroke: var(--vf-color-danger-foreground); }
   .vf-docs-tone-swatch[data-vf-docs-tone="warning"] { fill: var(--vf-color-warning-background); stroke: var(--vf-color-warning-foreground); }
   .vf-docs-tone-swatch[data-vf-docs-tone="info"] { fill: var(--vf-color-info-background); stroke: var(--vf-color-info-foreground); }
-  .vf-docs-glyph-logical:dir(rtl) { transform: translateX(40px) scaleX(-1); }
-  .vf-docs-visual-choice-compact[data-vf-segmented-control-root] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 2.75rem), 1fr)); }
-  .vf-docs-visual-choice-compact .vf-docs-visual-choice-option > [data-vf-segmented-control-item] { min-block-size: 2.75rem; }
+  .vf-docs-glyph-logical:dir(rtl) { transform-box: view-box; transform-origin: center; transform: scaleX(-1); }
   .vf-docs-quick-preview-tools { min-inline-size: 0; max-inline-size: 100%; }
-  .vf-docs-quick-preview-tools .vf-docs-visual-choice[data-vf-segmented-control-root] {
-    display: flex; flex-wrap: wrap; max-inline-size: 100%; gap: 0; padding: 2px;
-  }
-  .vf-docs-quick-preview-tools .vf-docs-visual-choice-option > [data-vf-segmented-control-item] { min-block-size: 2.75rem; min-inline-size: min(100%, 2.75rem); }
-  .vf-docs-quick-preview-tools .vf-docs-choice-glyph { inline-size: 1.75rem; block-size: 1.25rem; }
   .vf-docs-field-help { min-inline-size: 0; max-inline-size: 100%; }
   .vf-docs-field-help > summary {
     cursor: pointer; color: var(--vf-color-text-muted);
@@ -2964,16 +2928,9 @@
   .vf-docs-field-help > summary:focus-visible { outline: 2px solid var(--vf-color-focus-ring); outline-offset: 2px; }
   .vf-docs-field-help > [data-vf-text] { margin: 0; color: var(--vf-color-text); overflow-wrap: anywhere; }
   @container (max-width: 24rem) {
-    .vf-docs-visual-choice-option > [data-vf-segmented-control-item] { padding-inline: min(var(--vf-space-xs), 5%); }
-    .vf-docs-quick-preview-tools .vf-docs-visual-choice-option { min-inline-size: 0; max-inline-size: 100%; }
-    .vf-docs-quick-preview-tools .vf-docs-visual-choice-option > [data-vf-segmented-control-item] { min-inline-size: 0; }
+    .vf-docs-visual-choice-option > [data-vf-segmented-control-item] { min-inline-size: 0; }
   }
   @media (forced-colors: active) {
-    [data-vf-docs-developer-studio] .vf-docs-playground-configuration .vf-docs-visual-choice-option > [data-vf-segmented-control-item]:has(> input:checked),
-    .vf-docs-visual-choice-option > [data-vf-segmented-control-item]:has(> input:checked) {
-      background: Canvas; color: CanvasText; border-color: Highlight; outline: 1px solid Highlight; box-shadow: none;
-    }
-    .vf-docs-visual-choice-option > [data-vf-segmented-control-item]:has(> input:focus-visible) { outline: 2px solid Highlight; outline-offset: 2px; }
     .vf-docs-glyph-on-fill { stroke: Canvas; }
   }
 }
