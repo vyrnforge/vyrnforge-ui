@@ -1728,10 +1728,25 @@ for (const route of ['button', 'text', 'combobox', 'dialog', 'slider', 'app-shel
     const source = studio.getByRole('region', { name: 'Generated React usage' });
     const initial = await source.innerText();
     await expect(source).toContainText('@vyrnforge/react');
+    // Capture the actual specimen, not the SSR or lazy-recipe placeholder.
+    const specimen = studio.locator('[data-vf-docs-specimen-content]');
+    const target = {
+      button: '[data-vf-button]',
+      text: '[data-vf-text]',
+      combobox: 'input[role="combobox"]',
+      dialog: '[data-vf-button]',
+      slider: 'input[type="range"]',
+      'app-shell': '[data-adaptive-shell]',
+    }[route];
+    await expect(specimen.locator(target).first()).toBeVisible();
     await studio.screenshot({ path: testInfo.outputPath(route + '-studio-desktop-light.png') });
     await studio.getByRole('combobox', { name: 'Preview appearance' }).selectOption('dark');
     await studio.getByRole('combobox', { name: 'Preview direction' }).selectOption('rtl');
     await studio.getByRole('combobox', { name: 'Preview density' }).selectOption('compact');
+    const viewport = studio.locator('.vf-docs-studio-viewport');
+    await expect(viewport).toHaveAttribute('data-vf-theme', 'dark');
+    await expect(viewport).toHaveAttribute('data-vf-density', 'compact');
+    await expect(viewport).toHaveCSS('direction', 'rtl');
     await expect(source).toHaveText(initial);
     await expectNoAxeViolations(page, {
       include: '[data-vf-docs-developer-studio]',
@@ -1763,4 +1778,107 @@ test('Developer Studio review: Button inspector and generated usage stay synchro
   await expect(preview.getByRole('status')).toHaveText('Activations: 1');
   await studio.getByRole('button', { name: 'Reset playground' }).click();
   await expect(preview.getByRole('status')).toBeEmpty();
+});
+
+
+// Each review consumer proves a different real component capability. These
+// cases deliberately exercise the opt-in workspace, not the ordinary guides.
+async function openDeveloperStudio(page, route) {
+  await page.goto('/next/react/components/' + route + '/?studio=developer');
+  const studio = page.locator('[data-vf-docs-developer-studio]');
+  await expect(studio.getByRole('button', { name: 'Copy code' })).toBeEnabled();
+  return studio;
+}
+
+test('Developer Studio review: Text keeps semantic element and visual role independent', async ({ page }) => {
+  const studio = await openDeveloperStudio(page, 'text');
+  const preview = studio.getByRole('region', { name: 'Text preview' });
+  await studio.getByRole('combobox', { name: 'Scenario' }).selectOption('Heading');
+  const heading = preview.getByRole('heading', { name: 'Readable content', level: 2 });
+  await expect(heading).toHaveAttribute('data-vf-text-variant', 'heading-lg');
+  await studio.getByRole('combobox', { name: 'Visual role' }).selectOption('body-sm');
+  await expect(heading).toHaveAttribute('data-vf-text-variant', 'body-sm');
+  const source = studio.getByRole('region', { name: 'Generated React usage' });
+  await expect(source).toContainText('as="h2"');
+  await expect(source).toContainText('variant="body-sm"');
+});
+
+test('Developer Studio review: Autocomplete advanced list and managed creation', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const studio = await openDeveloperStudio(page, 'combobox');
+  const scenario = studio.getByRole('combobox', { name: 'Scenario' });
+  await scenario.selectOption('Advanced list');
+  const preview = studio.getByRole('region', { name: /preview/i });
+  const input = preview.getByRole('combobox', { name: 'Country', exact: true });
+  await input.click();
+  const listbox = page.getByRole('listbox', { name: 'Country', exact: true });
+  await expect(listbox.getByRole('option')).toHaveCount(2);
+  await page.screenshot({ path: testInfo.outputPath('developer-studio-autocomplete-open.png') });
+  await input.press('Escape');
+  await expect(listbox).toBeHidden();
+  await scenario.selectOption('Managed creation');
+  await input.fill('Nova');
+  await page.getByRole('option', { name: 'Create "Nova"' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Create country' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Approve and create' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(input).toHaveValue('Nova');
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('onCreateRequest');
+});
+
+test('Developer Studio review: native Dialog open, Escape and focus restoration', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const studio = await openDeveloperStudio(page, 'dialog');
+  const trigger = studio.getByRole('button', { name: 'Open dialog' });
+  await trigger.focus();
+  await trigger.press('Enter');
+  const dialog = studio.getByRole('dialog', { name: 'Details' });
+  await expect(dialog).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('developer-studio-dialog-open.png') });
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test('Developer Studio review: Slider keyboard value and generated usage', async ({ page }) => {
+  const studio = await openDeveloperStudio(page, 'slider');
+  await studio.getByRole('combobox', { name: 'Scenario' }).selectOption('Stepped with labels');
+  const slider = studio.getByRole('region', { name: 'Slider preview' }).getByRole('slider', { name: 'Volume' });
+  await expect(slider).toHaveJSProperty('value', '50');
+  await slider.focus();
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveJSProperty('value', '75');
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('defaultValue={75}');
+});
+
+test('Developer Studio review: AppShell real layout and drawer scenario', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const studio = await openDeveloperStudio(page, 'app-shell');
+  await studio.getByRole('combobox', { name: 'Scenario' }).selectOption('Drawer navigation');
+  const shell = studio.locator('[data-adaptive-shell]');
+  await expect(shell).toHaveAttribute('data-adaptive-mode', 'drawer');
+  const trigger = shell.getByRole('button', { name: 'All destinations' });
+  await trigger.click();
+  const drawer = page.getByRole('dialog', { name: 'All workspace destinations' });
+  await expect(drawer).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('developer-studio-app-shell-drawer.png') });
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('"navigation": "drawer"');
+});
+
+test('Developer Studio review: enlarged text, forced colors and RTL preserve controls', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  const studio = await openDeveloperStudio(page, 'button');
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+    document.documentElement.dir = 'rtl';
+  });
+  await studio.getByRole('combobox', { name: 'Property group' }).selectOption('all');
+  await expect(studio.getByRole('button', { name: 'Reset playground' })).toBeVisible();
+  await expect(studio.getByRole('button', { name: 'Copy code' })).toBeVisible();
+  expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await studio.screenshot({ path: testInfo.outputPath('developer-studio-button-enlarged-rtl-forced-colors.png') });
 });
