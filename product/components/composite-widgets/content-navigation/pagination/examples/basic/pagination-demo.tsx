@@ -51,7 +51,7 @@ export function pageWindow(total: number, current: number, radius: number, windo
   }
   const sorted = [...pages].sort((a, b) => a - b);
   // A single omitted page is more useful as a link than an ellipsis.
-  return sorted.flatMap((page, i) => (i && page - sorted[i - 1] === 2 ? [page - 1, page] : [page]));
+  return sorted.flatMap((page, i) => (i && page - (sorted[i - 1] ?? page) === 2 ? [page - 1, page] : [page]));
 }
 
 export function resultPageCount(options: Pick<PaginationOptions, 'total' | 'pageSize' | 'itemCount'>) {
@@ -215,7 +215,7 @@ export function PaginationDemo({
         {edge(PaginationPrevious, 'Previous', page - 1)}
         <div data-vf-pagination-numbered="">
           {pages.map((number, i) => {
-            const omitted = i > 0 && number - pages[i - 1] > 1;
+            const omitted = i > 0 && number - (pages[i - 1] ?? number) > 1;
             const side = number <= page ? 'leading' : 'trailing';
             return (
               <React.Fragment key={number}>
@@ -465,7 +465,7 @@ export function Example({
         setPage(1);
         setPageSize(size);
       }}
-      landmark={landmark}
+      {...(landmark === undefined ? {} : { landmark })}
     />
   );
 }

@@ -87,7 +87,7 @@ export function resolveStudioConfiguration(definition) {
   if (grouped.size!==fields.length) throw new Error('Ungrouped Studio field');
   const presetLabels=new Set();
   for (const preset of definition.presets) {
-    if (!object(preset)||Object.keys(preset).some(key=>!['label','values'].includes(key))||!nonempty(preset.label)||presetLabels.has(preset.label)||!object(preset.values)||!Object.keys(preset.values).length) throw new Error('Invalid Studio preset');
+    if (!object(preset)||Object.keys(preset).some(key=>!['label','values','kind'].includes(key))||(preset.kind!==undefined && preset.kind!=='presentation')||!nonempty(preset.label)||presetLabels.has(preset.label)||!object(preset.values)||!Object.keys(preset.values).length) throw new Error('Invalid Studio preset');
     presetLabels.add(preset.label);
     for (const [key,value] of Object.entries(preset.values)) {
       if (!byKey.has(key)||!validValue(byKey.get(key),value)) throw new Error('Invalid Studio preset value: ' + key);

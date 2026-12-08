@@ -1,0 +1,50 @@
+# Developer Studio
+
+Internal typed React documentation feature. The compiled Studio model and
+product-owned recipe metadata remain authoritative. No second recipe registry.
+
+- DocumentationStudio: route admission and family capability selection.
+- DeveloperStudio: composition root for one active recipe.
+- StudioLayout: panel slots, independent of component configuration.
+- PreviewCanvas: actual public component, theme scope and measured specimen.
+- StudioToolbar: scenarios and preview environment.
+- PropertyInspector/PropertyField: metadata-driven editing.
+- SourcePanel/EventInspector/ComponentRelationships: separate readouts.
+- state: configuration reducer, scoped actions/events, environment and workspace selection.
+
+Configuration and environment are separate. Source is derived, not stored.
+Preview reports use a stable subscription distinct from event history. Search
+and clipboard feedback remain local. Reset increments specimen revision and
+clears events; switching capability retains the established reset behavior.
+The old Playground, family and measurement rendering modules are removed.
+MeasurementInspector composes typed canvas, controls, computed-style and token
+readouts with local inspection state. The live DOM observation and SVG annotation algorithms have typed inputs,
+outputs and internal geometry. SVG annotations deliberately use React's native
+SVG element factory, not a synthetic component specimen. The recipe
+registry remains a migration boundary rather than a duplicate implementation.
+Static SSR and hydration use the same TSX source.
+
+The review layout is not visual acceptance. The remaining recipe
+internals and shared Theme Studio experiences require separate migration and
+evidence. Keep ordinary guide route and accessibility contracts intact.
+
+Field editors are independent typed components. Theme Studio and Developer Studio
+now share the same internal DraftPreviewScope instead of importing one Studio
+from the other. Recipe constraints still normalize through the existing field model.
+
+The opt-in review layout places live canvas and generated TSX in the same
+column, with an adjacent property inspector. Narrow and wide-canvas layouts
+reflow; measurement mode expands to the full width without replacing the
+specimen. Preview status is separate from recipe state. The current visual
+candidate requires rendered evidence and owner acceptance before rollout.
+
+The dedicated review routes are `/next/react/studio/<component>/` for the six
+admitted review components. Both the routes and guide opt-in use the same
+compiled model and executable recipes. Recipe families now own their modules
+under `recipes/`; the compatibility barrel exports the existing adapter names.
+The remaining JavaScript recipe implementations are explicit migration debt.
+
+Visual refinement: stronger neutral hierarchy, actual selected presentation state,
+independently themed dark code editor with lossless display-only token styling,
+and clearer property/interaction readouts. Specimen styling remains unchanged.
+The dark code scope is intentional and independent of preview appearance.

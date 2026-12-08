@@ -65,3 +65,41 @@ The former anatomy section, part picker, authored relationship suggestions, and 
 Component relationships are direct resolved source references from the Product Graph's existing projection/import traversal, scoped to the active framework. Public reusable pattern references (e.g. Loading) retain their canonical pattern identity. Exclude self references, transitive references, unrelated alternatives and consumer-authored suggestions from the implementation relationship panel. No second component registry is maintained. Components without direct references report that fact rather than inventing a dependency.
 
 The React guide links each reused owner to its framework-specific component or pattern guide, falling back to an available public API reference when appropriate. The compiler emits a framework-scoped relationship list; the documentation build exposes `relationships.json` and advertises it in the site manifest. Actual rendered previews, native popup behavior, component contracts and generated usage remain unchanged by the relationship data. Browser tests verify no anatomy controls remain, correct links, their destinations, keyboard usability, responsive layout, live configuration, and actual CSS geometry independent of magnification. The five restored measurement profiles are Button, Input, Switch, Tabs, and Combobox; other guides retain the ordinary Studio.
+
+
+### Bounded preview-first guide presentation
+
+The React Button family pilot opts into the shared preview-first Studio presentation. The compiled family model remains the source of available owners; a presentation is not an extra product unit or API. Existing product-owned Studio presets may carry the optional validated `kind: "presentation"` hint. The hint groups those preset actions for the opted-in renderer; their `values` still pass the existing field validation and recipe-local normalization. Choosing a preset replaces configuration, and generated source still comes from the actual recipe. The preview starts from ordinary defaults when presentation presets are present. Measurement inspection retains the same specimen and state, exposes existing geometry and styling tools, and does not change generated usage.
+
+Secondary environment settings use a native disclosure. Ordinary preview and configuration share space only when the container permits it; measurements remain full-width. The guide retains existing routes and example anchors; single-example topics use the authored topic heading instead of repeating the example title and description. These are pilot presentation decisions, not new public APIs or a catalog-wide migration. Browser evidence and visual acceptance are separate gates.
+
+## Developer Studio — review proposal (2026-12-08, not accepted)
+
+This isolated candidate extends the preview-first Button work in #1830. It does not supersede the approved Documentation Product Architecture until the owner accepts rendered evidence. No production deployment, catalog migration, public API or new package is authorized.
+
+### Experience contract proposed for review
+
+- Identity and capability discovery: compiled family members, purpose, focused guide/API links; preserve deep links and use visible selected states. Keep capability identity separate from presentation presets and usage scenarios.
+- Environment: viewport (bounded by actual canvas width), theme, direction and density are preview context, not generated component props. A recipe can explicitly expose a component-level direction property separately. Load saved themes using Theme Studio's existing infrastructure. Show unavailable context truthfully rather than simulating a device.
+- Canvas: intrinsic specimens at natural size, typography with enough readable content, fields and continuous controls in a contextual width, overlays in actual native positioning, application layouts full width. Measurement is opt-in and must retain the same live specimen and configuration. Reuse the existing measurement/readout implementation, including native top-layer handling and source-backed token provenance.
+- Inspector: product-owned groups and shared field profiles; short mutually exclusive choices use SegmentedControl, longer options use native select or radios, booleans use Checkbox, text and numbers use Input. Search across fields and respect recipe-local constraints; expose descriptions and inactive state. Presets explicitly replace configuration. Reset restores defaults and preview interaction state without changing environment.
+- Integration: generated React usage and companion CSS from the same normalized configuration; copy via existing clipboard fallback and status. Public source only; no arbitrary user code execution. Relationships and bounded interaction history are supporting information. Export/share configuration and additional editor kinds are deferred until there is a concrete workflow and schema/compatibility review.
+- Responsive: when container space permits, canvas occupies the larger left region and inspector the right (logical direction). Wide compositions and inspection get full width. Narrow, zoomed or enlarged text layouts reflow rather than hiding controls. Preserve natural document focus order and avoid a trapped or vertically scrolling nested inspector. No new arbitrary styling of specimen components.
+- Visual direction: restrained neutral surfaces, token-backed geometry and spacing, semantic emphasis, typography hierarchy; use actual VyrnForge controls, icons and tooltip behavior. Do not introduce a parallel design system.
+
+### Prototype admission and state boundaries
+
+The explicit `?studio=developer` review mode on the Button, Text, Combobox (Autocomplete), Dialog, Slider and AppShell React guides is a temporary client-side review switch. It remounts the initial Studio when enabled after hydration; it is not the proposed final route model. Family member selection starts on the requested owner, and still uses the compiled family model and recipe resolver. Normal routes retain the #1830 candidate presentation. The existing adapter contract (Preview/source plus compiled configuration and recipe-local rules), configuration normalization, Product Graph discovery, shared CSS, theme scope and measurement implementation remain authoritative. No second inventory except the temporary six-owner admission list; no separate React-specific semantic schema. Consider a stable dedicated workspace route and persistent per-member drafts only after UX acceptance. Do not make the review switch a public contract.
+
+### Review and delivery gates
+
+| Work | Responsibility | Observable acceptance |
+|---|---|---|
+| UX review | UI/UX, product owner | Compare actual rendered desktop/tablet/mobile images and interact with six real recipes; approve hierarchy, discoverability, density and reflow |
+| Architecture review | Solution architecture | One model and recipe resolver; no duplicate graph, framework-neutral metadata, bounded preview/overlay policies; document any changes to canonical architecture |
+| Representative behavior | Frontend, QA | Button family variant and activation, Text semantics, Autocomplete keyboard/list/creation, Dialog focus/Escape/restore, Slider keyboard/range, AppShell responsive navigation; source matches config |
+| Accessibility | QA, UI/UX | Keyboard/focus, zoom/enlarged text, dark/light, RTL, forced colors/reduced motion, automated axe and separate human AT review |
+| Authoring | Frontend, architecture | Add one new owner using metadata and recipe alone; validate generated source and discoverable field groups; no workspace-specific implementation |
+| Rollout | Technical delivery lead | Reconcile #1830 into one accepted candidate, review routes/anchors, staged family migration and regression validation; no merge before owner visual acceptance |
+
+Candidate browser tests capture the six admitted routes at desktop, tablet and mobile widths, exercise preview environment without source changes and test Button interaction/source/measurement continuity. These are test intentions, not claims of passing evidence. Full representative interaction testing, rendered visual review, layout refinement, remaining accessibility/AT evidence and owner approval are required before rollout.

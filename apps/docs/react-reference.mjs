@@ -17,7 +17,8 @@ import { ThemeBuilder } from './react-theme-builder.mjs';
 import { IconExplorer } from './react-icon-explorer.mjs';
 import { OverlayUtility } from './react-overlay-utility.mjs';
 import { MotionUtility } from './react-motion-utility.mjs';
-import { DocumentationStudio, hasDocumentationStudio } from './react-component-family-studio.mjs';
+import { DocumentationStudio, hasDocumentationStudio } from './src/react/features/developer-studio/DocumentationStudio.tsx';
+import { StudioPage } from './src/react/features/developer-studio/StudioPage.tsx';
 import { resolveStudioAdapter } from './react-studio-recipes.mjs';
 
 function slug(value) {
@@ -287,23 +288,25 @@ function guideToc(sections, exampleIndex = null) {
     exampleIndex ? exampleJumpLinks(exampleIndex.label,
       exampleIndex.examples, exampleIndex.getId) : null);
 }
-function familyNavigation(links) {
+function familyNavigation(links, { compact = false } = {}) {
   const members = links.componentFamily ?? [];
   if (!members.length) return null;
-  return h('nav', { 'aria-label': links.componentFamilyLabel, 'data-vf-docs-component-family': links.componentFamilyId },
-    h(Text, { as: 'h2', variant: 'heading-md' }, 'Choose the right ' + links.componentFamilyLabel.replace(/ family$/, '') + ' capability'),
-    h(Flow, { as: 'ul', gap: 'sm' }, ...members.map(member =>
+  return h('nav', { 'aria-label': links.componentFamilyLabel, 'data-vf-docs-component-family': links.componentFamilyId, ...(compact ? {className:'vf-docs-family-reference-links'} : {}) },
+    h(Text, { as: 'h2', variant: 'heading-md' }, compact ? 'Focused guides' : 'Choose the right ' + links.componentFamilyLabel.replace(/ family$/, '') + ' capability'),
+    h(Flow, { as: 'ul', gap: 'sm', ...(compact ? {direction:'inline',wrap:'wrap'} : {}) }, ...members.map(member =>
       h('li', { key: member.unit },
         member.current ? h(Text, { as: 'strong' }, member.title + ' (current)') :
           h(Link, { href: member.href }, 'Explore ' + member.title + (member.pageKind === 'api' ? ' (API only)' : '')),
-        h(Text, { as: 'p' }, member.purpose)))));
+        compact ? null : h(Text, { as: 'p' }, member.purpose)))));
 }
-function guideHeader(content, eyebrow, references) {
+function guideHeader(content, eyebrow, references, quickLinks = []) {
   return h('header', { className: 'vf-docs-component-header' },
     h(Text, { as: 'p', className: 'vf-docs-eyebrow', variant: 'overline' }, eyebrow),
     h(Text, { as: 'h1', variant: 'heading-lg' }, content.title),
     evidenceDisclosure(references),
-    h(Text, { as: 'div', className: 'vf-docs-lede', variant: 'body-lg' }, ...renderBlocks(content.intro, 'body-lg')));
+    h(Text, { as: 'div', className: 'vf-docs-lede', variant: 'body-lg' }, ...renderBlocks(content.intro, 'body-lg')),
+    quickLinks.length ? h(Flow, { direction:'inline', wrap:'wrap', gap:'sm', className:'vf-docs-guide-quick-links' },
+      ...quickLinks.map(link => h(Link, { href:link.href, key:link.href }, link.label))) : null);
 }
 function guidePart(section, children, extra = {}) {
   return h(Flow, { as: 'section', gap: 'md', key: section.id, 'aria-labelledby': section.id, ...extra },
@@ -348,11 +351,12 @@ function typographyApi(unit, links) {
     h(Link, { href: links.typography[unit.id].guide },
       'View ' + unit.title + ' examples'));
 }
-function buttonExample(example, links) {
+function buttonExample(example, links, contextual = false) {
   const id = example.id.slice('button/'.length);
   return h('article', { key: example.id, id: 'react-button-example-' + id,
-    className: 'vf-docs-example', 'data-vf-docs-react-button-example': example.id },
-    h(Flow, { as: 'header', direction: 'inline', wrap: 'wrap', gap: 'sm',
+    className: 'vf-docs-example', 'data-vf-docs-react-button-example': example.id,
+    ...(contextual ? { 'aria-label': example.title + ' example' } : {}) },
+    contextual ? null : h(Flow, { as: 'header', direction: 'inline', wrap: 'wrap', gap: 'sm',
       align: 'start', justify: 'space-between', className: 'vf-docs-example-header' },
       h('div', null, h(Text, { as: 'h3', variant: 'heading-sm' }, example.title),
         h(Text, { as: 'p' }, example.description))),
@@ -384,40 +388,43 @@ function buttonUsageGuide(button, links) {
   ];
   const playgroundSection = { id: 'react-button-playground', heading: 'Playground' };
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([playgroundSection, ...sections]),
+    guideToc([playgroundSection, ...sections.slice(1,-1), sections[0], sections.at(-1)]),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
       'data-vf-docs-react-component': 'button' },
-      guideHeader(button.sharedContent, 'React · Components · Actions', button.standardReferences),
-      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Button' })]),
-      familyNavigation(links),
-      guidePart(sections[0], [
-        ...guideBlocks(button.frameworkContent, 'React setup'),
-        h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
-          h(Link, { href: links.home }, 'React overview'), '.'),
+      guideHeader(button.sharedContent, 'React · Components · Actions', button.standardReferences, [
+        { href:'#react-setup', label:'Get started' }, { href:links.api, label:'View Button public React API' },
       ]),
+      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: 'Button', explorer: true })]),
       ...sections.slice(1, -1).map((section) => {
         const heading = section.sourceHeading;
         const demonstrations = heading === 'When to use' ? mainExample :
           examples.filter((example) => example.documentationSection === heading);
         return guidePart(section, [
           ...guideBlocks(button.sharedContent, heading),
-          ...(heading === 'Floating Action Button' ? guideBlocks(button.frameworkContent, heading) : []),
+          ...demonstrations.map((example) => buttonExample(example, links, demonstrations.length === 1)),
+          ...(heading === 'Floating Action Button' ? [
+            h('details', { className:'vf-docs-guide-supporting-detail' },
+              h('summary', null, 'React floating-action implementation'), ...guideBlocks(button.frameworkContent, heading))
+          ] : []),
           ...(heading === 'When to use' ? [
             h(Text, { as: 'h3', variant: 'heading-sm', id: 'react-button-native-baseline' }, 'Native baseline'),
             ...guideBlocks(button.sharedContent, 'Native baseline'),
-            ...guideSubsections(button.sharedContent, ['Interaction and focus'], 'react-button-use'),
+            h('details', { className:'vf-docs-guide-supporting-detail' }, h('summary',null,'Keyboard and focus behavior'),
+              ...guideSubsections(button.sharedContent, ['Interaction and focus'], 'react-button-use')),
           ] : []),
-          ...(heading === 'Density and target sizing' ? guideSubsections(button.sharedContent, ['Styling and adaptation'], 'react-button-use') : []),
-          ...demonstrations.map((example) => buttonExample(example, links)),
+          ...(heading === 'Density and target sizing' ? [h('details', { className:'vf-docs-guide-supporting-detail' }, h('summary',null,'Styling and adaptation'),
+            ...guideSubsections(button.sharedContent, ['Styling and adaptation'], 'react-button-use'))] : []),
         ], { 'data-vf-docs-button-topic': heading });
       }),
+      guidePart(sections[0], [
+        ...guideBlocks(button.frameworkContent, 'React setup'),
+        h(Text, { as: 'p', key: 'shared-setup' }, 'For shared styling and server-rendering setup, see ',
+          h(Link, { href: links.home }, 'React overview'), '.'),
+      ]),
       guidePart(sections.at(-1), [
+        familyNavigation(links, { compact: true }),
         h(Flow, { as: 'ul', gap: 'sm', key: 'related', className: 'vf-docs-related-links' },
-          h('li', null, h(Link, { href: links.api },
-            'View Button public React API')),
-          h('li', { key: 'layout' }, h(Link, { href: links.layout }, 'Layout')),
-          h('li', { key: 'toggle' }, h(Link, { href: links.toggle.guide }, 'ToggleButton')),
-          h('li', { key: 'group' }, h(Link, { href: links.buttonGroup.guide }, 'Button Group'))),
+          h('li', { key: 'layout' }, h(Link, { href: links.layout }, 'Layout'))),
       ])));
 }
 
@@ -1151,6 +1158,7 @@ function renderGalleryGuide(unit, links) {
 }
 
 function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery) {
+  if (view === 'developer-studio') return h(StudioPage, { links });
   if (gallery) return renderGalleryGuide(gallery, links);
   if (selection) return view.endsWith('-api') ? selectionApi(selection, links) : selectionGuide(selection, links);
   if (view === 'unavailable') {

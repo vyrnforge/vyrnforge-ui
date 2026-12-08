@@ -1,0 +1,121 @@
+import { useId } from 'react';
+import { Flow } from '@vyrnforge/react/layout';
+import { Text } from '@vyrnforge/react/text';
+import { Button } from '@vyrnforge/react/button';
+import { NativeSelect } from '@vyrnforge/react/native-select';
+import { Icon } from '@vyrnforge/react/icon';
+import { settingsIcon } from '@vyrnforge/icons/settings';
+import { normalizeConfiguration } from '../../../../../playground-config.mjs';
+import type { Field, Preset } from '../../../../../playground-config.mjs';
+import type { StudioAdapter } from '../model.ts';
+import { useStudioConfiguration, useStudioActions } from '../state/StudioStateProvider.tsx';
+import { useStudioEnvironment } from '../state/EnvironmentProvider.tsx';
+import type { PreviewWidth, PreviewAppearance, PreviewDirection, PreviewDensity, SavedThemeMode } from '../state/EnvironmentProvider.tsx';
+
+export function SavedThemeControls() {
+  const env = useStudioEnvironment();
+  return <>
+    <Flow direction="inline" wrap="wrap" align="center" gap="xs">
+      <Button type="button" size="sm" variant="secondary" disabled={!env.ready} onClick={env.reloadTheme}>Load Studio theme</Button>
+      {env.draft && <NativeSelect aria-label="Playground theme" value={env.themeMode} onChange={event => env.setThemeMode(event.currentTarget.value as SavedThemeMode)}>
+        <option value="default">Documentation theme</option><option value="light">Saved light</option><option value="dark">Saved dark</option>
+      </NativeSelect>}
+    </Flow>
+    {env.themeNotice && <Text as="p" variant="body-sm" role="status">{env.themeNotice}</Text>}
+  </>;
+}
+
+function EnvironmentControls({ adapter, developerStudio }: { adapter: StudioAdapter; developerStudio: boolean }) {
+  const env = useStudioEnvironment();
+  const { config } = useStudioConfiguration();
+  const { update } = useStudioActions();
+  const legacyDirection = !developerStudio && adapter.fields.some(field => field.key === 'direction');
+  return <Flow direction="inline" wrap="wrap" align="center" gap="sm">
+    <NativeSelect aria-label="Preview width" value={env.previewWidth} disabled={!env.ready} onChange={event => env.setPreviewWidth(event.currentTarget.value as PreviewWidth)}>
+      <option value="fluid">Responsive width</option>
+      <option value="320">Up to 320 px</option><option value="480">Up to 480 px</option><option value="768">Up to 768 px</option>
+      {adapter.canvas === 'wide' && <option value="1024">Up to 1024 px</option>}
+    </NativeSelect>
+    <NativeSelect aria-label="Preview appearance" value={env.previewTheme} disabled={!env.ready || Boolean(env.theme)} onChange={event => env.setPreviewTheme(event.currentTarget.value as PreviewAppearance)}>
+      <option value="inherit">Page appearance</option><option value="light">Light preview</option><option value="dark">Dark preview</option>
+    </NativeSelect>
+    <NativeSelect aria-label="Preview direction" value={legacyDirection ? String(config.direction) : env.previewDirection} disabled={!env.ready}
+      onChange={event => legacyDirection ? update('direction', event.currentTarget.value) : env.setPreviewDirection(event.currentTarget.value as PreviewDirection)}>
+      {!legacyDirection && <option value="inherit">Page direction</option>}<option value="ltr">Left to right</option><option value="rtl">Right to left</option>
+    </NativeSelect>
+    {developerStudio && <NativeSelect aria-label="Preview density" value={env.previewDensity} disabled={!env.ready} onChange={event => env.setPreviewDensity(event.currentTarget.value as PreviewDensity)}>
+      <option value="inherit">Page density</option><option value="comfortable">Comfortable</option><option value="compact">Compact</option>
+    </NativeSelect>}
+  </Flow>;
+}
+
+interface ToolbarProps {
+  adapter: StudioAdapter;
+  developerStudio: boolean;
+  previewFirst: boolean;
+  presentations: readonly Preset[];
+  scenarios: readonly Preset[];
+}
+export function StudioToolbar({ adapter, developerStudio, previewFirst, presentations, scenarios }: ToolbarProps) {
+  const id = useId();
+  const { scenario } = useStudioConfiguration();
+  const { restore } = useStudioActions();
+  const env = useStudioEnvironment();
+  if (!adapter.studio) return null;
+  const environment = <EnvironmentControls adapter={adapter} developerStudio={developerStudio} />;
+  const modified = env.previewWidth !== 'fluid' || env.previewTheme !== 'inherit' || env.previewDirection !== 'inherit' || env.previewDensity !== 'inherit' || Boolean(env.theme);
+  return <Flow gap="sm" className="vf-docs-studio-toolbar">
+    {developerStudio ? <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs" className="vf-docs-review-tools">
+      {scenarios.length > 0 && <Flow direction="inline" wrap="wrap" align="center" gap="sm">
+        <label htmlFor={id}><Text as="span" variant="body-sm">Scenario</Text></label>
+        <NativeSelect id={id} value={scenarios.some(preset => preset.label === scenario) ? scenario : scenario === 'Default' ? '' : '__current'} disabled={!env.ready}
+          onChange={event => { const preset = scenarios.find(entry => entry.label === event.currentTarget.value); if (preset) restore(preset.values, preset.label); else restore(); }}>
+          {scenario !== 'Default' && !scenarios.some(preset => preset.label === scenario) && <option value="__current" disabled>{scenario === 'Custom' ? 'Custom configuration' : presentations.some(p => p.label === scenario) ? scenario : 'Current configuration'}</option>}
+          <option value="">Default configuration</option>
+          {scenarios.map(preset => <option key={preset.label} value={preset.label}>{preset.label}</option>)}
+        </NativeSelect>
+      </Flow>}
+      <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-studio-environment-status" aria-label="Preview environment">
+        <Text as="span" variant="body-sm" tone="secondary">{env.theme ? 'Custom theme' : env.previewTheme === 'inherit' ? 'Page theme' : env.previewTheme === 'dark' ? 'Dark' : 'Light'}</Text>
+        <Text as="span" variant="body-sm" tone="secondary">{env.previewWidth === 'fluid' ? 'Responsive' : env.previewWidth + ' px'}</Text>
+        <Text as="span" variant="body-sm" tone="secondary">{(env.previewDirection === 'inherit' ? env.documentDirection : env.previewDirection).toUpperCase()}</Text>
+        {env.previewDensity !== 'inherit' && <Text as="span" variant="body-sm" tone="secondary">{env.previewDensity}</Text>}
+      </Flow>
+      <details className="vf-docs-playground-preview-settings vf-docs-review-environment">
+        <summary><Icon icon={settingsIcon} /> Preview settings{modified ? ' (modified)' : ''}</summary>
+        <Flow gap="sm">{environment}<SavedThemeControls /></Flow>
+      </details>
+    </Flow> : <>
+      <Flow direction="inline" align="center" wrap="wrap" justify="space-between" gap="xs">
+        <Text as="h3" variant="heading-sm">Scenarios</Text><Text variant="body-sm" tone="secondary">Loaded: {scenario}</Text>
+      </Flow>
+      {scenarios.length > 0 && <Flow direction="inline" wrap="wrap" gap="xs" align="center">
+        {scenarios.map(preset => <Button key={preset.label} type="button" variant={scenario === preset.label ? 'primary' : 'secondary'} size="sm"
+          disabled={!env.ready} onClick={() => restore(preset.values, preset.label)}>{preset.label}</Button>)}
+      </Flow>}
+      {previewFirst ? <details className="vf-docs-playground-preview-settings">
+        <summary>Preview settings</summary><Flow gap="sm">{environment}<SavedThemeControls /></Flow>
+      </details> : environment}
+    </>}
+  </Flow>;
+}
+
+export function PresentationPicker({ presets, fields, developerStudio }: { presets: readonly Preset[]; fields: readonly Field[]; developerStudio: boolean }) {
+  const id = useId();
+  const { scenario, config } = useStudioConfiguration();
+  const { restore } = useStudioActions();
+  const { ready } = useStudioEnvironment();
+  if (!presets.length) return null;
+  const active = scenario === 'Default' ? presets.find(preset => {
+    const normalized = normalizeConfiguration(fields, preset.values);
+    return fields.every(field => normalized[field.key] === config[field.key]);
+  })?.label : scenario;
+  return <Flow gap="xs" className="vf-docs-presentation-presets">
+    <Text as="span" variant="label-md" id={id}>{developerStudio ? 'Presentation' : 'Try a presentation'}</Text>
+    <Flow direction="inline" wrap="wrap" gap="xs" role="group" aria-labelledby={id} className="vf-docs-studio-presentation-options">
+      {presets.map(preset => <Button key={preset.label} type="button" size="sm" variant={developerStudio ? active === preset.label ? 'primary' : 'ghost' : 'secondary'}
+        {...(developerStudio ? { 'aria-pressed': active === preset.label } : {})} disabled={!ready} onClick={() => restore(preset.values, preset.label)}>{preset.label}</Button>)}
+    </Flow>
+    {!developerStudio && <Text variant="body-sm" tone="secondary">Presets replace the current configuration.</Text>}
+  </Flow>;
+}

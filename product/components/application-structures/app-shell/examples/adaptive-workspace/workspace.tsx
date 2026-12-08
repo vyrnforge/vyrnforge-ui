@@ -319,7 +319,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
     </Button>;
 
   return (
-    <ThemeScope theme={appearance === 'inherit' ? undefined : appearance}
+    <ThemeScope {...(appearance === 'inherit' ? {} : { theme: appearance })}
       dir={direction === 'inherit' ? undefined : direction}
       data-vf-density={density === 'inherit' ? undefined : density}
       style={{ inlineSize: '100%', minInlineSize: 0 }}>
@@ -446,7 +446,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                           {(['Active', 'Pending', 'Paused'] as const).map(status => {
                             const total = RECORDS.filter(row => row.status === status).length;
                             const count = RECORDS.filter(row => row.status === status && reviewedRecords.has(row.id)).length;
-                            return <div key={status}><dt><StatusIndicator severity={status === 'Active' ? 'success' : status === 'Pending' ? 'warning' : undefined}>{status}</StatusIndicator></dt>
+                            return <div key={status}><dt><StatusIndicator {...(status === 'Active' ? { severity: 'success' } : status === 'Pending' ? { severity: 'warning' } : {})}>{status}</StatusIndicator></dt>
                               <dd><Progress aria-label={status + ' project reviews'} value={count} max={total} /><Text as="span" variant="body-sm">{count} / {total} reviewed</Text></dd></div>;
                           })}
                         </dl>
@@ -462,7 +462,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                 <ul role="list" data-workspace-inbox-list="" aria-label="Workspace updates">
                   {inboxItems.map(message => <li key={message.id} data-workspace-inbox-row="" data-workspace-unread={!readMessages.has(message.id) ? '' : undefined}>
                     <div data-workspace-inbox-copy="">
-                      <Flow direction="inline" align="center" gap="xs" wrap="wrap"><Text as="strong" variant="title-sm">{message.title}</Text><StatusIndicator severity={!readMessages.has(message.id) ? 'informational' : undefined}>{readMessages.has(message.id) ? 'Read' : 'Unread'}</StatusIndicator></Flow>
+                      <Flow direction="inline" align="center" gap="xs" wrap="wrap"><Text as="strong" variant="title-sm">{message.title}</Text><StatusIndicator {...(!readMessages.has(message.id) ? { severity: 'informational' } : {})}>{readMessages.has(message.id) ? 'Read' : 'Unread'}</StatusIndicator></Flow>
                       <Text as="span" variant="caption" tone="secondary">{message.category}</Text>
                       <Text as="p" variant="body-sm">{message.description}</Text>
                     </div>
@@ -535,7 +535,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                   <AutoGrid gap="sm" minItemSize="8rem" data-workspace-metrics="">
                     {(['Active', 'Pending', 'Paused'] as const).map(status => (
                       <div key={status} data-workspace-metric="">
-                        <StatusIndicator severity={status === 'Active' ? 'success' : status === 'Pending' ? 'warning' : undefined}>{status}</StatusIndicator>
+                        <StatusIndicator {...(status === 'Active' ? { severity: 'success' } : status === 'Pending' ? { severity: 'warning' } : {})}>{status}</StatusIndicator>
                         <Text as="strong" variant="heading-md">{RECORDS.filter(row => row.status === status).length}</Text>
                       </div>
                     ))}
@@ -553,7 +553,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                           <li key={row.id}>
                             <span data-workspace-record-mark="" aria-hidden="true">{row.name.slice(0, 1)}</span>
                             <Flow gap="none"><Text as="strong" variant="label-md">{row.name}</Text><Text as="span" variant="caption" tone="secondary">{row.description}</Text></Flow>
-                            <StatusIndicator severity={row.status === 'Active' ? 'success' : row.status === 'Pending' ? 'warning' : undefined}>{row.status}</StatusIndicator>
+                            <StatusIndicator {...(row.status === 'Active' ? { severity: 'success' } : row.status === 'Pending' ? { severity: 'warning' } : {})}>{row.status}</StatusIndicator>
                           </li>
                         ))}
                       </ul>}
@@ -712,7 +712,7 @@ export function RecordManagement({ embedded = false, compactFilters = false, rev
     <>
       {embedded ? <Button type="button" variant="ghost" size="sm" aria-label={'Details for ' + row.name} onClick={() => setDetails(row)}>Details</Button> : null}
                           <MenuRoot>
-                            <MenuTrigger data-vf-button="" data-vf-variant={embedded ? "ghost" : "secondary"} data-vf-size={embedded ? "sm" : undefined} aria-label={embedded ? 'More actions for ' + row.name : row.name + ' actions'}>{embedded ? 'More' : 'Actions'}</MenuTrigger>
+                            <MenuTrigger data-vf-button="" data-vf-variant={embedded ? "ghost" : "secondary"} data-vf-{...(embedded ? { size: "sm" } : {})} aria-label={embedded ? 'More actions for ' + row.name : row.name + ' actions'}>{embedded ? 'More' : 'Actions'}</MenuTrigger>
                             <MenuContent aria-label={row.name + ' actions'}>
                               <MenuItem onSelect={() => toggleRow(row.id, true)}>Select record</MenuItem>
                               <MenuItem onSelect={() => setReviewed(current => new Set([...current, row.id]))}>Mark reviewed</MenuItem>
@@ -802,7 +802,7 @@ export function RecordManagement({ embedded = false, compactFilters = false, rev
                   <div data-workspace-record-copy=""><Text as="strong" variant="title-sm">{row.name}</Text><Text as="span" variant="body-sm" tone="secondary">{row.description}</Text></div>
                 </div>
                 <dl data-workspace-record-card-fields="">
-                  <div><dt>Status</dt><dd><StatusIndicator severity={row.status === 'Active' ? 'success' : row.status === 'Pending' ? 'warning' : undefined}>{row.status}</StatusIndicator></dd></div>
+                  <div><dt>Status</dt><dd><StatusIndicator {...(row.status === 'Active' ? { severity: 'success' } : row.status === 'Pending' ? { severity: 'warning' } : {})}>{row.status}</StatusIndicator></dd></div>
                   <div><dt>Review</dt><dd>{reviewed.has(row.id) ? 'Reviewed' : 'To review'}</dd></div>
                 </dl>
                 <div data-workspace-record-card-actions="">{recordActions(row)}</div>
@@ -825,13 +825,13 @@ export function RecordManagement({ embedded = false, compactFilters = false, rev
                     />
                   </th>
                   <th scope="col" aria-sort={sortKey === 'name' ? sortDirection : undefined}>
-                    <Button type="button" variant={embedded ? "ghost" : "secondary"} size={embedded ? "sm" : undefined}
+                    <Button type="button" variant={embedded ? "ghost" : "secondary"} {...(embedded ? { size: "sm" } : {})}
                       aria-label={embedded ? 'Name' + (sortKey === 'name' ? ', ' + sortDirection : '') : undefined} onClick={() => toggleSort('name')}>
                       Name{sortKey === 'name' ? embedded ? <span aria-hidden="true">{sortDirection === 'ascending' ? '↑' : '↓'}</span> : `, ${sortDirection}` : null}
                     </Button>
                   </th>
                   <th scope="col" aria-sort={sortKey === 'status' ? sortDirection : undefined}>
-                    <Button type="button" variant={embedded ? "ghost" : "secondary"} size={embedded ? "sm" : undefined}
+                    <Button type="button" variant={embedded ? "ghost" : "secondary"} {...(embedded ? { size: "sm" } : {})}
                       aria-label={embedded ? 'Status' + (sortKey === 'status' ? ', ' + sortDirection : '') : undefined} onClick={() => toggleSort('status')}>
                       Status{sortKey === 'status' ? embedded ? <span aria-hidden="true">{sortDirection === 'ascending' ? '↑' : '↓'}</span> : `, ${sortDirection}` : null}
                     </Button>
@@ -859,8 +859,8 @@ export function RecordManagement({ embedded = false, compactFilters = false, rev
                         </ContextMenuContent>
                       </ContextMenuRoot>
                     </th>
-                    <td>{embedded ? <StatusIndicator severity={row.status === 'Active' ? 'success' : row.status === 'Pending' ? 'warning' : undefined}>{row.status}</StatusIndicator> : row.status}{!embedded && reviewed.has(row.id) ? ' · Reviewed' : ''}</td>
-                    {embedded ? <td><Text as="span" variant="body-sm" tone={reviewed.has(row.id) ? undefined : 'secondary'}>{reviewed.has(row.id) ? 'Reviewed' : 'To review'}</Text></td> : null}
+                    <td>{embedded ? <StatusIndicator {...(row.status === 'Active' ? { severity: 'success' } : row.status === 'Pending' ? { severity: 'warning' } : {})}>{row.status}</StatusIndicator> : row.status}{!embedded && reviewed.has(row.id) ? ' · Reviewed' : ''}</td>
+                    {embedded ? <td><Text as="span" variant="body-sm" {...(reviewed.has(row.id) ? {} : { tone: 'secondary' })}>{reviewed.has(row.id) ? 'Reviewed' : 'To review'}</Text></td> : null}
                     <td>
                       {recordActions(row)}
                     </td>

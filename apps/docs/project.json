@@ -28,9 +28,16 @@
     "build": {
       "executor": "nx:run-commands",
       "dependsOn": [
-        "^build"
+        "^build",
+        "typecheck"
       ],
-      "inputs": ["production", "^production", {"env": "VYRNFORGE_DOCS_CHANNEL"}],
+      "inputs": [
+        "production",
+        "^production",
+        {
+          "env": "VYRNFORGE_DOCS_CHANNEL"
+        }
+      ],
       "outputs": [
         "{workspaceRoot}/dist/docs"
       ],
@@ -48,6 +55,15 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm exec vitest run --project docs"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        "^build"
+      ],
+      "options": {
+        "command": "pnpm exec tsc --project apps/docs/tsconfig.json"
       }
     }
   }
