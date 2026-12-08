@@ -50,7 +50,7 @@ export function ComponentFamilyStudio({ members, relatedLinks, familyLabel, expl
         h(Text, { as: 'span', id, variant: 'label-md' }, familyLabel.replace(/ family$/, '') + ' capability'),
         h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'xs', role: 'group', 'aria-labelledby': id, className: 'vf-docs-capability-explorer' },
           ...available.map(member => h(Button, { key: member.unit, type: 'button', size: 'md',
-            variant: member.unit === selected ? 'primary' : 'secondary', 'aria-pressed': member.unit === selected,
+            variant: member.unit === selected ? 'secondary' : 'ghost', 'aria-pressed': member.unit === selected,
             'data-vf-docs-capability': member.unit, disabled: !ready, onClick: () => setSelected(member.unit) }, member.title))))
         : h(Flow, { gap: 'xs' },
           h('label', { htmlFor: id, 'data-vf-text': '', 'data-vf-text-variant': 'label-md' }, familyLabel.replace(/ family$/, '') + ' capability'),
