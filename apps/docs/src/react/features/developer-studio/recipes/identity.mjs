@@ -1,0 +1,159 @@
+import { createElement as h, useId, useState, useEffect, useRef } from 'react';
+import { Button } from '@vyrnforge/react/button';
+import { Avatar } from '@vyrnforge/react/avatar';
+import { Badge } from '@vyrnforge/react/badge';
+import { Chip } from '@vyrnforge/react/chip';
+import { tagIcon } from '@vyrnforge/icons/tag';
+import { trashIcon } from '@vyrnforge/icons/trash';
+import { chevronRightIcon } from '@vyrnforge/icons/chevron-right';
+import { Icon } from '@vyrnforge/react/icon';
+import { userIcon } from '@vyrnforge/icons/user';
+import { Flow } from '@vyrnforge/react/layout';
+import { Text } from '@vyrnforge/react/text';
+import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
+import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
+import avatarStudio from '../../../../../../../product/components/composition-primitives/avatar/docs/studio.json' with { type: 'json' };
+import badgeStudio from '../../../../../../../product/components/composition-primitives/badge/docs/studio.json' with { type: 'json' };
+import chipStudio from '../../../../../../../product/components/composition-primitives/chip/docs/studio.json' with { type: 'json' };
+import { Link } from '@vyrnforge/react/link';
+import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports, measurementSpecimen } from './helpers.mjs';
+
+function avatarProps(config) {
+  return { name: label(config, 'Ada Lovelace'), size: config.size, shape: config.shape,
+    decorative: config.decorative, appearance: config.appearance,
+    ...(config.appearance === 'icon' ? { icon: h(Icon, { icon: userIcon }) } :
+      config.initials.trim() ? { initials: config.initials } : {}) };
+}
+function AvatarPreview({ config }) {
+  const props = avatarProps(config);
+  return h(Flow, { align: 'center', gap: 'sm' }, measurementSpecimen(h(Avatar, props)),
+    config.decorative ? h(Text, null, props.name) : null);
+}
+export const avatarPlayground = {
+  recipeUnit: 'component:avatar',
+  studio: true,
+  measurementZoom: '2',
+  measurementControls: () => ['size', 'shape'],
+  ...bindStudioConfiguration(resolveStudioConfiguration(avatarStudio.configuration), {
+    "initials": { available: config => config.appearance === 'letter' },
+  }),
+  Preview: AvatarPreview,
+  source(config) {
+    const props = avatarProps(config);
+    const icon = config.appearance === 'icon';
+    const avatar = markup('Avatar', [attribute('name', props.name), attribute('size', props.size, 'md'),
+      attribute('shape', props.shape, 'rounded'), flag('decorative', props.decorative),
+      icon ? 'appearance="icon"' : '', icon ? 'icon={<Icon icon={userIcon} />}' : attribute('initials', props.initials, undefined)]);
+    return snippet([importLine('Avatar', 'avatar'), ...(icon ? iconImports('userIcon', 'user') : [])],
+      props.decorative ? '<>\n' + indent(avatar + '\n<span>' + content(props.name) + '</span>', 2) + '\n</>' : avatar);
+  },
+};
+
+function badgeProps(config) {
+  return { variant: config.variant, tone: config.tone, size: config.size,
+    ...(config.variant === 'standard' ? { badgeContent: config.count, max: config.max, showZero: config.showZero } : {}),
+    invisible: config.invisible,
+    anchorOrigin: { vertical: config.vertical, horizontal: config.horizontal } };
+}
+function badgeName(config) {
+  if (config.invisible || (config.variant === 'standard' && config.count === 0 && !config.showZero)) return 'Inbox';
+  return config.variant === 'dot' ? 'Inbox, unread messages' : 'Inbox, ' + config.count + ' unread messages';
+}
+function BadgePreview({ config }) {
+  return h(Badge, badgeProps(config),
+    h(Button, { type: 'button', 'aria-label': badgeName(config), variant: 'secondary' }, 'Inbox'));
+}
+export const badgePlayground = {
+  recipeUnit: 'component:badge',
+  studio: true,
+  ...bindStudioConfiguration(resolveStudioConfiguration(badgeStudio.configuration), {
+    "count": { available: config => config.variant === 'standard' },
+    "max": { available: config => config.variant === 'standard' },
+    "showZero": { available: config => config.variant === 'standard' },
+  }),
+  Preview: BadgePreview,
+  source(config) {
+    const props = badgeProps(config);
+    return snippet([importLine('Badge', 'badge'), importLine('Button', 'button')],
+      markup('Badge', [attribute('variant', props.variant, 'standard'),
+        props.variant === 'standard' ? attribute('badgeContent', props.badgeContent) : '',
+        props.variant === 'standard' ? attribute('max', props.max, 99) : '',
+        flag('showZero', props.showZero), attribute('tone', props.tone, 'neutral'),
+        attribute('size', props.size, 'md'), flag('invisible', props.invisible),
+        config.vertical !== 'top' || config.horizontal !== 'end'
+          ? 'anchorOrigin={{ vertical: ' + JSON.stringify(config.vertical) + ', horizontal: ' + JSON.stringify(config.horizontal) + ' }}' : ''],
+      markup('Button', ['type="button"', 'variant="secondary"', attribute('aria-label', badgeName(config))], 'Inbox')));
+  },
+};
+
+function chipProps(config, destination) {
+  return { children: label(config, 'Engineering'), variant: config.variant, size: config.size,
+    tone: config.tone, disabled: config.disabled, wrap: config.wrap,
+    ...(config.mode === 'link' ? { href: destination } : {}),
+    ...(config.mode === 'selectable' ? { selectable: true, selected: config.selected } : {}),
+    ...(config.artwork === 'icon' ? { leading: h(Icon, { icon: tagIcon, size: 'sm' }) } : {}),
+    ...(config.artwork === 'avatar' ? { leading: h(Avatar, { name: 'Engineering', decorative: true, size: 'sm' }) } : {}),
+    ...(config.artwork === 'trailing' ? { trailing: h(Icon, { icon: chevronRightIcon, size: 'sm' }) } : {}),
+    ...(config.removable ? { removeLabel: 'Remove ' + label(config, 'Engineering'),
+      ...(config.customRemove ? { removeIcon: h(Icon, { icon: trashIcon, size: 'sm' }) } : {}) } : {}) };
+}
+function ChipPreview({ config, update, report }) {
+  const destination = useId();
+  const restore = useRef(null);
+  const root = useRef(null);
+  const shouldFocus = useRef(false);
+  const [visible, setVisible] = useState(true);
+  const [clicks, setClicks] = useState(0);
+  useEffect(() => {
+    if (!visible) restore.current?.focus();
+    else if (shouldFocus.current) {
+      shouldFocus.current = false;
+      root.current?.querySelector('button:not(:disabled), a[href]')?.focus();
+    }
+  }, [visible]);
+  return h(Flow, { align: 'center', gap: 'sm' },
+    visible ? h(Chip, { ...chipProps(config, '#' + destination), ref: root,
+      ...(config.mode === 'action' ? { onClick: () => { setClicks(n => n + 1); report?.('onClick'); } } : {}),
+      ...(config.mode === 'selectable' ? { onSelectedChange: value => update('selected', value) } : {}),
+      ...(config.removable ? { onRemove: () => { setVisible(false); report?.('onRemove'); } } : {}) })
+      : h(Button, { ref: restore, type: 'button', variant: 'secondary', onClick: () => {
+        shouldFocus.current = true; setVisible(true);
+      } }, 'Restore'),
+    h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, !visible ? 'Chip removed' :
+      config.mode === 'action' && clicks ? 'Activations: ' + clicks : ''),
+    config.mode === 'link' ? h(Text, { as: 'p', id: destination, tabIndex: -1, variant: 'body-sm' }, 'Link example destination') : null);
+}
+export const chipPlayground = {
+  recipeUnit: 'component:chip',
+  studio: true,
+  ...bindStudioConfiguration(resolveStudioConfiguration(chipStudio.configuration), {
+    "customRemove": { available: config => config.removable },
+    "selected": { available: config => config.mode === 'selectable' },
+    "disabled": { available: config => config.mode !== 'static' || config.removable },
+  }),
+  Preview: ChipPreview,
+  source(config) {
+    const props = chipProps(config, '#chip-destination');
+    const callbacks = [
+      ...(config.mode === 'action' ? ['onClick'] : []), ...(config.removable ? ['onRemove'] : []),
+    ];
+    return snippet([importLine('Chip', 'chip'),
+      ...(config.artwork === 'icon' ? iconImports('tagIcon', 'tag') : []),
+      ...(config.artwork === 'trailing' ? iconImports('chevronRightIcon', 'chevron-right') : []),
+      ...(config.removable && config.customRemove ? iconImports('trashIcon', 'trash') : []),
+      ...(config.artwork === 'avatar' ? [importLine('Avatar', 'avatar')] : [])],
+    markup('Chip', [attribute('variant', props.variant, 'filled'), attribute('size', props.size, 'md'),
+      attribute('tone', props.tone, 'neutral'), flag('disabled', props.disabled), flag('wrap', props.wrap),
+      config.mode === 'link' ? attribute('href', props.href) : '',
+      config.mode === 'action' ? 'onClick={onClick}' : '',
+      flag('selectable', config.mode === 'selectable'), flag('defaultSelected', config.mode === 'selectable' && config.selected),
+      config.artwork === 'icon' ? 'leading={<Icon icon={tagIcon} size="sm" />}' : '',
+      config.artwork === 'avatar' ? 'leading={<Avatar name="Engineering" decorative size="sm" />}' : '',
+      config.artwork === 'trailing' ? 'trailing={<Icon icon={chevronRightIcon} size="sm" />}' : '',
+      config.removable ? 'onRemove={onRemove}' : '', config.removable ? attribute('removeLabel', props.removeLabel) : '',
+      config.removable && config.customRemove ? 'removeIcon={<Icon icon={trashIcon} size="sm" />}' : ''], content(props.children)),
+    callbacks.length ? {
+      signature: '{ ' + callbacks.join(', ') + ' }: { ' + callbacks.map(name => name + ': () => void').join('; ') + ' }',
+    } : {});
+  },
+};

@@ -552,11 +552,29 @@ test('All React guide pages compose with canonical Flow and AutoGrid, not local 
       .toHaveCount(id === 'button' ? 0 : 1);
     const related = guide.locator('ul.vf-docs-related-links[data-vf-flow][data-vf-flow-gap="sm"]');
     await expect(related).toHaveCount(1);
-    const headers = guide.locator('.vf-docs-example-header[data-vf-flow-direction="inline"]');
-    expect(await headers.count(), id + ' examples must use Flow headers').toBeGreaterThan(0);
+    if (id === 'button') {
+      // The contextual pilot intentionally uses the authored topic heading
+      // instead of repeating an identical heading in each single example.
+      const topics = guide.locator('section[data-vf-docs-button-topic][data-vf-flow]');
+      expect(await topics.count(), 'Button topics must use public Flow').toBeGreaterThan(0);
+      const examples = guide.locator('[data-vf-docs-react-button-example]');
+      expect(await examples.count()).toBeGreaterThan(0);
+      for (const example of await examples.all()) {
+        const topic = example.locator('xpath=ancestor::section[@data-vf-docs-button-topic][1]');
+        await expect(topic.locator(':scope > h2[data-vf-text]')).toBeVisible();
+        if (await example.locator('.vf-docs-example-header').count()) {
+          await expect(example.locator('.vf-docs-example-header[data-vf-flow-direction="inline"] h3[data-vf-text]')).toBeVisible();
+        } else {
+          await expect(example).toHaveAttribute('aria-label', /.+ example$/);
+        }
+      }
+    } else {
+      const headers = guide.locator('.vf-docs-example-header[data-vf-flow-direction="inline"]');
+      expect(await headers.count(), id + ' examples must use Flow headers').toBeGreaterThan(0);
+      expect(await guide.locator('.vf-docs-example-header h3[data-vf-text]').count(),
+        id + ' example titles must use public Text').toBeGreaterThan(0);
+    }
     await expect(guide.locator('p[data-vf-text]').first()).toBeVisible();
-    expect(await guide.locator('.vf-docs-example-header h3[data-vf-text]').count(),
-      id + ' example titles must use public Text').toBeGreaterThan(0);
     expect(await guide.evaluate((element) => getComputedStyle(element).display)).toBe('flex');
     if (id !== 'button') {
       expect(await jumpLinks.evaluate((element) => getComputedStyle(element).display)).toBe('flex');
@@ -674,10 +692,11 @@ test('React Button, Button Group and ToggleButton keep demonstrations on their r
   const button = page.locator('[data-vf-docs-react-component="button"]');
   await expect(button.locator('[data-vf-docs-react-button-example]')).toHaveCount(8);
   await expect(button.locator('iframe[src*="button-group"], iframe[src*="toggle-button"]')).toHaveCount(0);
-  await expect(button.getByRole('link', { name: 'Button Group', exact: true })).toHaveAttribute('href', /patterns\/button-group\//);
-  await expect(button.getByRole('link', { name: 'ToggleButton', exact: true })).toHaveAttribute('href', '../toggle-button/');
+  const focusedGuides=button.getByRole('navigation',{name:'Button family'});
+  await expect(focusedGuides.getByRole('link', { name: 'Explore Button Group', exact: true })).toHaveAttribute('href', /patterns\/button-group\//);
+  await expect(focusedGuides.getByRole('link', { name: /^Explore Toggle ?Button$/i })).toHaveAttribute('href', '../toggle-button/');
 
-  await button.getByRole('link', { name: 'Button Group', exact: true }).click();
+  await focusedGuides.getByRole('link', { name: 'Explore Button Group', exact: true }).click();
   const group = page.locator('[data-vf-docs-react-button-group]');
   await expect(group.getByRole('heading', { level: 1, name: 'Button Group' })).toBeVisible();
   await expect(group.locator('[data-vf-docs-react-button-group-example]')).toHaveCount(6);
@@ -805,7 +824,8 @@ test('React Button guide keeps all demos visible, source optional and navigation
   await expect(guide.locator('.vf-docs-example-collapsible, .vf-docs-example-index')).toHaveCount(0);
   await expect(guide.locator('[data-vf-docs-guide-detail]')).toHaveCount(0);
   for (const example of await examples.all()) {
-    await expect(example.locator('h3')).toBeVisible();
+    await expect(example.locator('h3')).toHaveCount(0);
+    await expect(example).toHaveAttribute('aria-label', / example$/);
     await expect(example.locator('iframe')).toBeVisible();
     await expect(example).toHaveCSS('border-top-width', '0px');
     await expect(example.locator('.vf-docs-source-disclosure')).not.toHaveAttribute('open', '');
@@ -824,6 +844,10 @@ test('React Button guide keeps all demos visible, source optional and navigation
   await expect(source).not.toHaveAttribute('open', '');
   await expect(guide.getByRole('heading', { name: 'Accessibility', level: 2 })).toHaveCount(0);
   await expect(guide.getByRole('heading', { name: 'Native baseline' })).toBeVisible();
+  const keyboardDetails=guide.getByText('Keyboard and focus behavior',{exact:true});
+  await keyboardDetails.click();
+  await expect(guide.locator('#react-button-use-interaction-and-focus')).toBeVisible();
+  await keyboardDetails.click();
 
   for (const id of ['basic', 'variants', 'sizes', 'states', 'forms']) {
     const card = guide.locator('[data-vf-docs-react-button-example="button/' + id + '"]');
@@ -852,7 +876,8 @@ test('React Button guide keeps all demos visible, source optional and navigation
     await expect(section, topic + ' must have its own authored explanation').toHaveCount(1);
     await expect(section.locator('[data-vf-docs-react-button-example]')).toHaveCount(1);
     const demo = section.locator('[data-vf-docs-react-button-example="button/' + exampleId + '"]');
-    await expect(demo.getByRole('heading', { name: exampleTitle })).toBeVisible();
+    await expect(demo).toHaveAttribute('aria-label', exampleTitle + ' example');
+    await expect(demo.locator('iframe')).toBeVisible();
   }
   await expect(guide.locator('[data-vf-docs-button-topic="Variants"]'))
     .toContainText('primary');
@@ -889,7 +914,8 @@ test('React Button guide keeps all demos visible, source optional and navigation
     const noJs = await noJsContext.newPage();
     await noJs.goto('/next/react/components/button/');
     const preview = noJs.locator('[data-vf-docs-react-button-example="button/icons"]');
-    await expect(preview.locator('h3')).toBeVisible();
+    await expect(preview).toHaveAttribute('aria-label', 'Icon buttons example');
+    await expect(preview.locator('iframe')).toBeVisible();
     await expect(preview.locator('iframe')).toHaveAttribute('src', /examples\/button/);
     const code = preview.locator('.vf-docs-source-disclosure');
     await code.locator('summary').click();
@@ -1604,9 +1630,9 @@ test('Button, Layout, Code and Kbd use one task-first guide hierarchy and separa
     const guide = page.locator(selector);
     await expect(guide).toHaveCount(1);
     const topics = id === 'button' ? [
-      'Playground', 'Get started', 'Basic buttons', 'Variants', 'Sizes', 'States and async work',
+      'Playground', 'Basic buttons', 'Variants', 'Sizes', 'States and async work',
       'Accessible icon actions', 'Forms', 'Density and target sizing', 'Floating Action Button',
-      'Related components and API',
+      'Get started', 'Related components and API',
     ] : expected;
     expect(await guide.locator(':scope > section > h2').allTextContents()).toEqual(topics);
     const toc = page.getByRole('navigation', { name: 'On this page' });
@@ -3412,22 +3438,33 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/next/react/components/button/');
   const studio = page.locator('[data-vf-docs-family-studio]');
-  const choice = studio.getByLabel('Button capability', { exact: true });
-  await expect(choice).toBeEnabled();
-  await expect(choice).toHaveValue('component:button');
-  await expect(choice.locator('option')).toHaveCount(5);
+  const choices = studio.getByRole('group', { name: 'Button capability', exact: true });
+  const choice = unit => choices.locator('[data-vf-docs-capability="' + unit + '"]');
+  const choose = async unit => {
+    await choice(unit).click();
+    await expect(choice(unit)).toHaveAttribute('aria-pressed', 'true');
+    await expect(choices.locator('[aria-pressed="true"]')).toHaveCount(1);
+  };
+  await expect(choice('component:button')).toBeEnabled();
+  await expect(choice('component:button')).toHaveAttribute('aria-pressed', 'true');
+  await expect(choices.getByRole('button')).toHaveCount(5);
+  await choice('component:toggle-button').focus();
+  await page.keyboard.press('Enter');
+  await expect(choice('component:toggle-button')).toBeFocused();
+  await expect(choice('component:toggle-button')).toHaveAttribute('aria-pressed', 'true');
   for (const id of ['toggle-button', 'toggle-group', 'split-button', 'button']) {
-    await choice.selectOption('component:' + id);
+    await choose('component:' + id);
     await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(1);
     await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveAttribute('data-vf-docs-has-measurement', '');
     await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
   }
-  await choice.selectOption('component:split-button');
-  await choice.scrollIntoViewIfNeeded();
+  await choose('component:split-button');
+  await choices.scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath('button-family-split-desktop.png') });
   await expect(studio.locator('[data-vf-docs-component-measurements="component:split-button"]')).toBeVisible();
+  await studio.getByRole('button', { name: 'Inspect measurements', exact: true }).click();
   await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('button-family-split-measurement-desktop.png') });
-  await choice.selectOption('pattern:button-group');
+  await choose('pattern:button-group');
   await expect(studio.locator('[data-vf-docs-component-playground]')).toHaveCount(0);
   await expect(studio.getByLabel('Pattern example')).toBeEnabled();
   await studio.getByLabel('Pattern example').selectOption('button-group/vertical');
@@ -3436,11 +3473,12 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await studio.getByText('View checked-in React source', { exact: true }).click();
   await expect(studio.locator('pre')).toContainText('@vyrnforge/react/button');
   await page.setViewportSize({ width: 320, height: 900 });
-  await choice.selectOption('component:toggle-button');
-  await choice.scrollIntoViewIfNeeded();
+  await choose('component:toggle-button');
+  await choices.scrollIntoViewIfNeeded();
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/toggle-button');
   await page.screenshot({ path: testInfo.outputPath('button-family-toggle-mobile.png') });
   await expect(studio.locator('[data-vf-docs-component-measurements="component:toggle-button"]')).toBeVisible();
+  await studio.getByRole('button', { name: 'Inspect measurements', exact: true }).click();
   await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('button-family-toggle-measurement-mobile.png') });
 });
 

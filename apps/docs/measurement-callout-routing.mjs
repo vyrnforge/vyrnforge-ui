@@ -72,7 +72,9 @@ function candidate(fact,side,x,y,slot,compact=false) {
 }
 /** Select readable, non-crossing external labels. If full labels don't fit,
  * use numbered markers; if even these can't route safely, retain only the
- * complete numbered readout. No guessed geometry or hidden focus outline. */
+ * complete numbered readout. No guessed geometry or hidden focus outline.
+ * @param {{width: number, height: number, facts: object[], obstacles?: {x:number,y:number,width:number,height:number}[]}} input
+ */
 export function routeMeasurementCallouts({width,height,facts,obstacles=[]}) {
   if(!width||!height)return [];
   const eligible=facts.filter(f=>f.rect&&!f.topLayer&&f.highlight!=='none'&&inCanvas(anchorRect(f),width+1,height+1));

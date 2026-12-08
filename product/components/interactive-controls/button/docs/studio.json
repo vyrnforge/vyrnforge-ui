@@ -194,35 +194,63 @@
     "sections": [
       {
         "label": "Appearance",
-        "keys": ["presentation", "variant", "fabVariant", "size", "shape", "tone", "extended"]
+        "keys": [
+          "presentation",
+          "variant",
+          "fabVariant",
+          "size",
+          "shape",
+          "tone",
+          "extended"
+        ]
       },
       {
         "label": "Content",
-        "keys": ["label", "artwork", "trailing"]
+        "keys": [
+          "label",
+          "artwork",
+          "trailing"
+        ]
       },
       {
         "label": "Behavior",
-        "keys": ["disabled", "loading"]
+        "keys": [
+          "disabled",
+          "loading"
+        ]
       },
       {
         "label": "Placement",
-        "keys": ["placement", "offset"]
+        "keys": [
+          "placement",
+          "offset"
+        ]
       }
     ],
     "presets": [
+      {
+        "label": "Standard Button",
+        "kind": "presentation",
+        "values": {
+          "presentation": "button",
+          "artwork": "none"
+        }
+      },
       {
         "label": "With icon",
         "values": {
           "artwork": "icon",
           "size": "lg"
-        }
+        },
+        "kind": "presentation"
       },
       {
-        "label": "Icon only",
+        "label": "Icon Button",
         "values": {
           "artwork": "icon only",
           "label": "Bookmark"
-        }
+        },
+        "kind": "presentation"
       },
       {
         "label": "Busy and disabled",
@@ -232,12 +260,13 @@
         }
       },
       {
-        "label": "Floating action",
+        "label": "FAB",
         "values": {
           "presentation": "fab",
           "placement": "bottom-end",
           "label": "Save bookmark"
-        }
+        },
+        "kind": "presentation"
       },
       {
         "label": "Extended FAB",
@@ -245,7 +274,8 @@
           "presentation": "fab",
           "extended": true,
           "label": "Create project"
-        }
+        },
+        "kind": "presentation"
       }
     ]
   }

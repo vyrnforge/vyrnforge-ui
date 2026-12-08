@@ -3,14 +3,14 @@ import { Radio } from '@vyrnforge/react/radio';
 import { Alert } from '@vyrnforge/react/alert';
 import { Progress } from '@vyrnforge/react/progress';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
-import { ThemeScope, tokens } from '@vyrnforge/react';
+import { tokens } from '@vyrnforge/react';
 import { Input } from '@vyrnforge/react/input';
 import { Select } from '@vyrnforge/react/select';
 import { Autocomplete } from '@vyrnforge/react/combobox';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Textarea } from '@vyrnforge/react/textarea';
 import { Loading, LoadingIndicator } from '@vyrnforge/react/loading';
-import { previewCss } from './react-theme-authoring.mjs';
+import { DraftPreviewScope } from './src/react/shared/preview/DraftPreviewScope.tsx';
 import { AutoGrid, Flow } from '@vyrnforge/react/layout';
 import { NumberField } from '@vyrnforge/react/number-field';
 import { TextField } from '@vyrnforge/react/text-field';
@@ -299,14 +299,4 @@ function ContextPreview({ view, component }) {
     sizing: 'Control sizes', shape: 'Surface and control shape', elevation: 'Surface elevation', motion: 'Interactive motion',
   })[view];
   return h(Flow, { gap: 'md', 'data-vf-docs-context-preview': view }, h(Text, { as: 'h3', variant: 'heading-md' }, label), content);
-}
-
-// Documentation-only CSS preview. Canonical theme layer preserves later
-// foundation reduced-motion overrides; no inline token declarations or runtime provider.
-export function DraftPreviewScope({ theme, children, ...props }) {
-  const id = useId();
-  const name = 'vf-preview-' + id.replace(/[^a-zA-Z0-9-]/g, '').toLowerCase();
-  if (!theme) return h(Flow, props, children);
-  return h(ThemeScope, { ...props, theme: name },
-    h('style', null, previewCss(theme, name)), children);
 }

@@ -90,6 +90,15 @@ export default defineConfig(
     }
   },
   {
+    files: ['apps/docs/src/**/*.{ts,tsx}'],
+    extends: [tseslint.configs.recommended],
+    rules: {
+      '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports' }],
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-non-null-assertion': 'error'
+    }
+  },
+  {
     // Product units own the source; their projections are checked separately by package TypeScript builds.
     files: ['product/components/composite-widgets/**/*.{ts,tsx,mts,cts}'],
     extends: [tseslint.configs.recommended],
