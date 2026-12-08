@@ -2295,3 +2295,31 @@
     .vf-docs-measurement-fact-button[aria-pressed="true"] { outline-color:Highlight; }
   }
 }
+
+
+/* Opt-in guide experience: real preview first, technical inspection on demand.
+   Existing guide and measurement contracts remain unchanged elsewhere. */
+@layer vfdocs {
+  .vf-docs-capability-explorer > [data-vf-button] {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .vf-docs-family-reference-links > ul {
+    list-style: none;
+    padding-inline-start: 0;
+    margin-block: var(--vf-space-sm) 0;
+  }
+  [data-vf-docs-preview-first] .vf-docs-measurement:not([data-vf-docs-measurement-inspecting]) > :is(.vf-docs-measurement-controls,.vf-docs-measurement-magnification-controls),
+  [data-vf-docs-preview-first] .vf-docs-measurement:not([data-vf-docs-measurement-inspecting]) .vf-docs-measurement-readout,
+  [data-vf-docs-preview-first] .vf-docs-measurement:not([data-vf-docs-measurement-inspecting]) > .vf-docs-measurement-frame ~ * {
+    display: none;
+  }
+  [data-vf-docs-preview-first] .vf-docs-measurement:not([data-vf-docs-measurement-inspecting]) .vf-docs-measurement-canvas {
+    background-image: none;
+  }
+  [data-vf-docs-preview-first] .vf-docs-measurement:not([data-vf-docs-measurement-inspecting]) .vf-docs-studio-viewport {
+    min-block-size: 9rem;
+  }
+}
