@@ -601,6 +601,9 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
       .filter(Boolean)
       .join(' ') || undefined;
   const fieldSize = props.fieldSize;
+  // The JS boundary may receive the serialized ARIA value, despite the typed boolean prop.
+  const authoredInvalid = props['aria-invalid'];
+  const invalid = Boolean(props.error || select.error || (authoredInvalid && String(authoredInvalid) !== 'false'));
   const floating = props.labelPlacement === 'floating';
   const fieldLabel = createElement(
     'label',
@@ -674,7 +677,7 @@ function SelectField<TOption extends SelectOptionData>(props: SelectProps<TOptio
         'data-vf-select-always-raised': floating && (props.leading || props.trailing) ? '' : undefined,
         'data-vf-editor-variant': props.variant ?? 'outlined',
         'data-vf-editor-size': fieldSize,
-        'data-vf-select-invalid': props.error || props['aria-invalid'] || select.error ? '' : undefined,
+        'data-vf-select-invalid': invalid ? '' : undefined,
         'data-vf-select-disabled': select.disabled ? '' : undefined,
         'data-vf-select-readonly': select.readOnly ? '' : undefined,
       },

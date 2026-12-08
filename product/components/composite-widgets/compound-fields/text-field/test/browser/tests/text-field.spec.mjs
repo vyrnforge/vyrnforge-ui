@@ -238,3 +238,85 @@ test('standalone and composed editors share their outside-label visual language'
     await page.screenshot({ path: testInfo.outputPath('editor-parity-' + theme + '.png'), fullPage: true });
   }
 });
+
+test('editor variant hover feedback preserves state and geometry', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/components/text-field/' + port + '.html');
+  const targets = [];
+  for (const variant of ['filled', 'underlined']) {
+    const editor = page.getByRole('textbox', { name: 'Compare ' + variant });
+    targets.push({ editor, surface: page.locator('[data-vf-text-field-control]').filter({ has: editor }) });
+  }
+  if (port === 'react') {
+    for (const variant of ['outlined', 'filled', 'underlined']) {
+      for (const kind of ['input', 'textarea']) {
+        const standalone = page.getByRole('textbox', { name: 'Standalone ' + kind + ' ' + variant });
+        const composed = page.getByRole('textbox', { name: 'Composed ' + kind + ' ' + variant });
+        targets.push({ editor: standalone, surface: standalone });
+        targets.push({
+          editor: composed,
+          surface: page.locator('[data-vf-text-field-control]').filter({ has: composed }),
+        });
+      }
+    }
+  }
+  for (const theme of ['light', 'dark']) {
+    await page.locator('html').evaluate((el, value) => {
+      el.dataset.vfTheme = value;
+    }, theme);
+    for (const { editor, surface } of targets) {
+      await page.mouse.move(999, 0);
+      const idle = await surface.evaluate((node) => {
+        const style = getComputedStyle(node);
+        return {
+          background: style.backgroundColor,
+          border: style.borderBlockEndColor,
+          height: node.getBoundingClientRect().height,
+        };
+      });
+      await surface.hover();
+      await expect(surface).not.toHaveCSS('background-color', idle.background);
+      await expect(surface).toHaveCSS('border-block-end-color', idle.border);
+      expect(await surface.evaluate((node) => node.getBoundingClientRect().height)).toBe(idle.height);
+      await page.mouse.move(999, 0);
+      await expect(surface).toHaveCSS('background-color', idle.background);
+      await editor.evaluate((node) => node.setAttribute('aria-invalid', 'true'));
+      const invalidBorder = await surface.evaluate((node) => getComputedStyle(node).borderBlockEndColor);
+      await surface.hover();
+      await expect(surface).toHaveCSS('border-block-end-color', invalidBorder);
+      await page.mouse.move(999, 0);
+      await editor.evaluate((node) => {
+        node.removeAttribute('aria-invalid');
+        node.readOnly = true;
+      });
+      const readonlyPaint = await surface.evaluate((node) => getComputedStyle(node).backgroundColor);
+      await surface.hover();
+      await expect(surface).toHaveCSS('background-color', readonlyPaint);
+      await page.mouse.move(999, 0);
+      await editor.evaluate((node) => {
+        node.readOnly = false;
+        node.disabled = true;
+      });
+      const disabledPaint = await surface.evaluate((node) => getComputedStyle(node).backgroundColor);
+      await surface.hover();
+      await expect(surface).toHaveCSS('background-color', disabledPaint);
+      await page.mouse.move(999, 0);
+      await editor.evaluate((node) => {
+        node.disabled = false;
+      });
+    }
+    await targets[0].surface.hover();
+    await targets[0].surface.screenshot({ path: testInfo.outputPath('editor-hover-filled-' + theme + '.png') });
+    await targets[1].surface.hover();
+    await targets[1].surface.screenshot({ path: testInfo.outputPath('editor-hover-underlined-' + theme + '.png') });
+    await page.mouse.move(999, 0);
+  }
+  await page.emulateMedia({ forcedColors: 'active' });
+  for (const { surface } of targets) {
+    const idle = await surface.evaluate((node) => getComputedStyle(node).backgroundColor);
+    await surface.hover();
+    await expect(surface).toHaveCSS('background-color', idle);
+    await page.mouse.move(999, 0);
+  }
+});

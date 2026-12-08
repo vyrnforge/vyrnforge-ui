@@ -8,7 +8,7 @@ Compose a root, groups, group labels, lists, items and links. Supply real hrefs 
 
 ## Presentation
 
-Subtle is the default current-page appearance. Filled, outlined and minimal change paint, not semantics. Small, medium and large items use 36, 44 and 52 CSS px minimum heights with the default comfortable density; compact density uses the shared control geometry. Leading artwork is decorative when text already names the link; trailing supplementary text may be announced, but must not contain a nested interactive control.
+Subtle is the default current-page appearance. Filled, outlined and minimal change paint, not semantics. Omitted size inherits density (44 CSS px comfortable, 36 CSS px compact). Explicit small, medium and large items retain nominal 36, 44 and 52 CSS px minimum heights independently of inherited density. Bottom navigation retains its 44px minimum target and may grow for content; text enlargement and consumer item-height overrides remain supported. Leading artwork is decorative when text already names the link; trailing supplementary text may be announced, but must not contain a nested interactive control.
 
 An explicitly collapsed flat icon rail preserves the label in the accessibility tree and preserves focus. Keep an available expand action and discoverable labels for sighted users; never hide destinations merely to fit a rail. Text-only, nested and supplementary-content links remain visibly named. Horizontal flat lists wrap without becoming ARIA menus. For responsive overlays, compose Drawer and keep layout/focus recovery application-owned.
 
