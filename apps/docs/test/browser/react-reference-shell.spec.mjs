@@ -1,0 +1,100 @@
+import { readFileSync } from 'node:fs';
+import { test, expect } from '@playwright/test';
+import { compileFrameworkDocumentation, projectRenderedDocumentationCatalog } from '../../../../tooling/docs/framework-documentation.mjs';
+
+test('React navigation and search share the compiler-derived rendered catalog', async ({ page }) => {
+  const manifest = JSON.parse(readFileSync('dist/docs/next/react/site-manifest.json', 'utf8'));
+  const model = compileFrameworkDocumentation('react');
+  const catalog = projectRenderedDocumentationCatalog(model, manifest.routes.filter(entry => entry.view !== 'unavailable').map(entry => entry.route));
+  const guides = catalog.groups.flatMap(group => group.items);
+  const secondary = new Set(model.componentFamilies.flatMap(family => family.members.filter(member => member.unit !== family.canonical).map(member => member.route)));
+  await page.goto('/next/react/');
+  const nav = page.getByRole('navigation', { name: 'Documentation', exact: true });
+  for (const topic of guides) {
+    const link = nav.locator('a[href="' + topic.route + '"]');
+    await expect(link, topic.route).toHaveCount(secondary.has(topic.route) ? 0 : 1);
+  }
+  for (const topic of catalog.api) {
+    await expect(nav.locator('a[href="' + topic.route + '"]'), topic.route).toHaveCount(1);
+  }
+  await page.getByRole('searchbox', { name: 'Search React documentation' }).fill('pagination');
+  await expect(page.locator('[data-vf-docs-react-results]').getByRole('link', { name: 'Pagination', exact: true })).toBeVisible();
+  await expect(page.locator('[data-vf-docs-react-results]').getByRole('link', { name: 'Pagination API', exact: true })).toBeVisible();
+});
+
+test('React URL context and framework-scoped search/theme work without inventing unsupported routes', async ({ page }) => {
+  await page.goto('/next/react/');
+  await expect(page.locator('html')).toHaveAttribute('data-vf-react-hydrated', 'true');
+  await page.getByRole('searchbox', { name: 'Search React documentation' }).fill('api');
+  const results = page.locator('[data-vf-docs-react-results]');
+  await expect(results.getByRole('link', { name: 'Button API', exact: true })).toBeVisible();
+  await expect(results.getByRole('link', { name: 'React overview' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await expect(page.getByRole('searchbox', { name: 'Search React documentation' })).toBeFocused();
+  await expect(results).toBeHidden();
+
+  await page.getByLabel('Theme', { exact: true }).selectOption('dark');
+  await expect(page.locator('html')).toHaveAttribute('data-vf-theme', 'dark');
+  await page.getByRole('navigation', { name: 'Documentation' })
+    .getByRole('link', { name: 'Button API', exact: true }).click();
+  await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Button API' })).toBeVisible();
+  await expect(page.locator('[data-vf-docs-react-api="button"] header h1 + [data-vf-docs-standards-disclosure] > summary')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-vf-theme', 'dark');
+  await page.getByRole('navigation', { name: 'Documentation framework' })
+    .getByRole('link', { name: 'Native Web' }).click();
+  await expect(page).toHaveURL(/\/next\/native-web\/api\/components\/button\/$/);
+});
+
+test('framework selector preserves Native/React guide and API context with browser history', async ({ page }) => {
+  await page.goto('/next/native-web/components/button/');
+  await expect(page.getByRole('combobox', { name: 'Version' })).toHaveValue('next');
+  await page.getByRole('combobox', { name: 'Framework' }).selectOption({ label: 'React (pilot)' });
+  await expect(page).toHaveURL(/\/next\/react\/components\/button\/$/);
+  await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Version' })).toHaveValue('next');
+  await page.getByRole('combobox', { name: 'Framework' }).selectOption({ label: 'Native Web' });
+  await expect(page).toHaveURL(/\/next\/native-web\/components\/button\/$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/next\/react\/components\/button\/$/);
+
+  await page.goto('/next/react/api/components/button/');
+  await page.getByRole('combobox', { name: 'Framework' }).selectOption({ label: 'Native Web' });
+  await expect(page).toHaveURL(/\/next\/native-web\/api\/components\/button\/$/);
+});
+
+test('React mobile navigation closes on Escape and returns focus to Menu', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/next/react/components/button/');
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await menu.click();
+  await page.getByRole('navigation', { name: 'Documentation' }).getByRole('link', { name: 'Button API', exact: true }).focus();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toBeFocused();
+});
+
+test('framework navigation, React SSR content and native links remain available without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto('/next/native-web/components/button/');
+    await page.getByRole('link', { name: 'Open this topic in React documentation' }).click();
+    await expect(page).toHaveURL(/\/next\/react\/components\/button\/$/);
+    await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Documentation' });
+    const api = nav.getByRole('link', { name: 'Button API', exact: true });
+    await expect(api).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
+    await expect(page.locator('html')).not.toHaveAttribute('data-vf-react-hydrated', 'true');
+    await api.click();
+    await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/next\/react\/components\/button\/$/);
+    await page.getByRole('navigation', { name: 'Documentation framework' })
+      .getByRole('link', { name: 'Native Web' }).click();
+    await expect(page).toHaveURL(/\/next\/native-web\/components\/button\/$/);
+  } finally {
+    await context.close();
+  }
+});

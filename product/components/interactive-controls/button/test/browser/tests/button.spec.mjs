@@ -172,8 +172,10 @@ test.describe('Button real-browser contract', () => {
 
 test.describe('Button framework hydration', () => {
   for (const framework of ['react', 'angular', 'vue'].filter((candidate) => candidate === port)) {
-    test(`${framework} preserves native Button busy/disabled semantics through hydration`, async ({ page }) => {
+    test(`${framework} hydrates native Button and FAB contracts`, async ({ page }) => {
       const errors = [];
+      const pageErrors = [];
+      page.on('pageerror', error => pageErrors.push(error.message));
       page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
       await page.goto(`/components/button/${framework}.html`);
       const button = page.locator(`#${framework}-button`);
@@ -236,11 +238,28 @@ test.describe('Button framework hydration', () => {
       await submit.click();
       await expect(page.locator('body')).toHaveAttribute('data-form-submitted', 'true');
 
-      expect(errors.filter((error) => /hydration|mismatch/i.test(error))).toEqual([]);
-
       await expectNoAxeViolations(page, {
         include: [`#${framework}-button`, `#${framework}-consumer-busy`, `#${framework}-disabled`, `#${framework}-form`],
       });
+      // The same hydrated fixture already contains both FAB specimens.
+      await test.step('FAB geometry and independent loading semantics', async () => {
+        const fab = page.getByRole('button', { name: 'Floating bookmark' });
+        await expect(fab).toHaveAttribute('data-vf-fab', '');
+        await expect(fab).toHaveAttribute('data-vf-icon-only', '');
+        await expect(fab).toHaveAttribute('type', 'button');
+        await expect(fab).toHaveAttribute('aria-busy', 'true');
+        await expect(fab).toBeEnabled();
+        await expect(fab).toHaveCSS('width', '64px');
+        await expect(fab).toHaveCSS('height', '64px');
+        const extended = page.getByRole('button', { name: 'Create project' });
+        await expect(extended).toHaveAttribute('data-vf-fab', '');
+        await expect(extended).not.toHaveAttribute('data-vf-icon-only', '');
+        await expect(extended).toHaveCSS('height', '56px');
+        await extended.focus();
+        await expect(extended).toBeFocused();
+      });
+      expect(errors.filter((error) => /hydration|mismatch/i.test(error))).toEqual([]);
+      expect(pageErrors).toEqual([]);
     });
   }
 });
@@ -292,7 +311,9 @@ test.describe('Button Group presentation (independent commands, native grouping)
     await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
     expect(await page.locator('#joined-a').evaluate(el =>
       getComputedStyle(el).borderStartStartRadius)).not.toBe('0px');
-    await expectNoAxeViolations(page);
+    // The ordinary Button fixture is scanned in its own contract. Only the
+    // newly revealed grouped specimens need a separate scan here.
+    await expectNoAxeViolations(page, { include: '#grouped-specimens' });
     await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
     await page.locator('#joined-b').focus();
     await expect(page.locator('#joined-b')).toHaveCSS('z-index', '2');
@@ -351,7 +372,7 @@ test.describe('Icon-only Button visual and native behavior', () => {
     await page.locator('#icon-md').focus();
     await expect(page.locator('#icon-md')).toBeFocused();
     expect(await page.locator('#icon-md').evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none');
-    await expectNoAxeViolations(page);
+    await expectNoAxeViolations(page, { include: '#icon-specimens' });
     await page.locator('#icon-specimens').screenshot({
       path: test.info().outputPath('button-icon-only-light.png'),
     });
@@ -361,7 +382,7 @@ test.describe('Icon-only Button visual and native behavior', () => {
       document.body.style.background = 'var(--vf-color-surface)';
       document.body.style.color = 'var(--vf-color-text)';
     });
-    await expectNoAxeViolations(page);
+    await expectNoAxeViolations(page, { include: '#icon-specimens' });
     await page.locator('#icon-specimens').screenshot({
       path: test.info().outputPath('button-icon-only-dark.png'),
     });
@@ -435,26 +456,3 @@ test('FAB preserves native button semantics and independent busy state with toke
   await fab.evaluate(el => { el.disabled = true; });
   await expect(fab).toBeDisabled();
 });
-
-for (const framework of ['react', 'angular', 'vue'].filter((candidate) => candidate === port)) {
-  test(`${framework} FAB uses a native button and shared CSS after hydration`, async ({ page }) => {
-    const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
-    await page.goto(`/components/button/${framework}.html`);
-    const fab = page.getByRole('button', { name: 'Floating bookmark' });
-    await expect(fab).toHaveAttribute('data-vf-fab', '');
-    await expect(fab).toHaveAttribute('data-vf-icon-only', '');
-    await expect(fab).toHaveAttribute('type', 'button');
-    await expect(fab).toHaveAttribute('aria-busy', 'true');
-    await expect(fab).toBeEnabled();
-    await expect(fab).toHaveCSS('width', '64px');
-    await expect(fab).toHaveCSS('height', '64px');
-    const extended = page.getByRole('button', { name: 'Create project' });
-    await expect(extended).toHaveAttribute('data-vf-fab', '');
-    await expect(extended).not.toHaveAttribute('data-vf-icon-only', '');
-    await expect(extended).toHaveCSS('height', '56px');
-    await extended.focus();
-    await expect(extended).toBeFocused();
-    expect(errors).toEqual([]);
-  });
-}

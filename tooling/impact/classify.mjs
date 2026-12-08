@@ -1,4 +1,7 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { productSpecPath, repositoryFileExists } from '../testing/browser-file-selection.mjs';
 import { packageDefinition } from '../package-model.mjs';
 import { browserSpecPort } from '../testing/browser-spec-scope.mjs';
 import { selectProductBrowserSpecFiles } from './browser-spec-selection.mjs';
@@ -84,7 +87,7 @@ function selectReferencedPatternEvidence(state, discovery, paths) {
   // AppShell spec merely because its fixture hosts the representative task.
   const selected = new Map([...state.browserScopes].map(([port, components]) => [port, new Set(components)]));
   const onlyComponentEvidenceChanges = paths.length > 0 && paths.every((filePath) => {
-    if (state.browserOnlySupportPaths.has(filePath)) return true;
+    if (state.browserOnlySupportPaths.has(filePath) || isDocsTest(filePath)) return true;
     const owned = componentForOwnedPath(discovery, filePath);
     return owned?.area === 'product' &&
       /^(?:test\/|changes\/|docs\/|examples\/)/.test(filePath.slice(owned.root.length));
@@ -371,14 +374,65 @@ function classifyPackageFallback(state, discovery, packageName, filePath) {
   }
 }
 
+// Match actual docs Vitest and Playwright collection conventions. Source tests
+// under a feature (not just test/source) are also evidence, not deployable code.
+const docsBrowserSpec = /^apps\/docs\/test\/browser\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/;
+const docsSourceTest = /^apps\/docs\/(?:[\w.-]+\/)*[\w.-]+\.test\.mjs$/;
+const isDocsSourceTest = file => docsSourceTest.test(file) &&
+  !file.split('/').some(part => ['node_modules', 'dist', '..', '.'].includes(part));
+const isDocsTest = file => docsBrowserSpec.test(file) || isDocsSourceTest(file);
+
+function isOwnedProductBrowserSpec(discovery, file) {
+  if (!productSpecPath.test(file)) return false;
+  const owned = componentForOwnedPath(discovery, file);
+  if (owned?.area !== 'product') return false;
+  const ports = componentPorts(owned.component);
+  const explicit = browserSpecPort(file);
+  return ports.length > 0 && (!explicit || ports.includes(explicit));
+}
+const studioRuntimeSource = /^apps\/docs\/src\/react\/features\/developer-studio\/(?:[\w-]+\/)*[\w.-]+\.(?:tsx?|mjs)$/;
+const nativeOnlySpec = 'apps/docs/test/browser/native-docs.spec.mjs';
+
+function docsBrowserSelection(paths, state, docsTestOnly) {
+  if (state.repositoryWide || !paths.length) return null;
+  // Git supplies both old and new paths for renames. A deleted test/source can
+  // invalidate its original coverage boundary, so recover to the full suite.
+  if (paths.some(file => !repositoryFileExists(file))) return null;
+  if (docsTestOnly) return [...new Set(paths.filter(file => docsBrowserSpec.test(file)))].sort();
+
+  // The typed React Developer Studio is private to the React docs application.
+  // Native Web HTML and client runtime are built independently before the
+  // React build. Keep every React and mixed-framework spec; omit only the
+  // existing Native-only suite. Shared CSS, compiler, metadata, routing,
+  // runtime outside this feature and mixed changes retain full evidence.
+  if (!paths.every(file => studioRuntimeSource.test(file) || isDocsSourceTest(file)) ||
+      !paths.some(file => studioRuntimeSource.test(file) && !isDocsSourceTest(file))) return null;
+  try {
+    const directory = new URL('../../apps/docs/test/browser/', import.meta.url);
+    const files = readdirSync(directory, { recursive: true, withFileTypes: true })
+      .filter(entry => entry.isFile() && entry.name.endsWith('.spec.mjs'))
+      .map(entry => 'apps/docs/test/browser/' +
+        path.relative(fileURLToPath(directory), path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
+    // Unknown spec naming or a changed Native-only boundary fails closed.
+    if (!files.includes(nativeOnlySpec) || files.some(file => !docsBrowserSpec.test(file))) return null;
+    const nativeSource = readFileSync(new URL('../../' + nativeOnlySpec, import.meta.url), 'utf8');
+    if (/(?:\/next\/react\/|compileFrameworkDocumentation|\/react-reference\.|\/developer-studio\/)/.test(nativeSource)) return null;
+    const selected = files.filter(file => file !== nativeOnlySpec).sort();
+    if (!selected.length) return null;
+    addReason(state.reasons, 'evidence:docs', 'React-only Developer Studio source: retain all React and mixed documentation browser suites; Native-only suite is independent');
+    return selected;
+  } catch {
+    return null;
+  }
+}
+
 function finishImpact(paths, mode, discovery, state) {
-  // Narrow only isolated test files. Mixed changes, configuration, helpers and
-  // all source changes retain complete documentation browser evidence.
-  const docsBrowserSpec = /^apps\/docs\/test\/browser\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/;
-  const docsSourceTest = /^apps\/docs\/test\/source\/(?:[\w-]+\/)*[\w.-]+\.test\.mjs$/;
-  const docsTestOnly = !state.repositoryWide && paths.length > 0 && paths.every((file) =>
-    docsBrowserSpec.test(file) || docsSourceTest.test(file));
-  const docsBrowserFiles = docsTestOnly ? [...new Set(paths.filter((file) => docsBrowserSpec.test(file)))].sort() : null;
+  // Independent leaf evidence can compose across documentation and product
+  // owners without becoming a runtime change. Helpers and unknown paths do not
+  // qualify. Deletions retain broad collection and never authorize promotion.
+  const docsTestOnly = !state.repositoryWide && paths.some(isDocsTest) &&
+    paths.every(file => isDocsTest(file) || isOwnedProductBrowserSpec(discovery, file));
+  const docsBrowserFiles = docsBrowserSelection(paths, state, docsTestOnly);
   const referenceDocsRequired = state.evidence.has('docs');
   // Isolated Playwright specs and proven browser-only support are not inputs
   // of product Vitest or conformance type tests. Keep lint, repository
@@ -386,7 +440,7 @@ function finishImpact(paths, mode, discovery, state) {
   const componentLintOnly = !state.repositoryWide && paths.length > 0
     && state.evidence.has('browser') && state.packages.size === 0 && state.ownedUnits.size === 0
     && paths.every((filePath) => {
-      if (state.browserOnlySupportPaths.has(filePath)) return true;
+      if (state.browserOnlySupportPaths.has(filePath) || (docsTestOnly && isDocsTest(filePath))) return true;
       const owned = componentForOwnedPath(discovery, filePath);
       return owned?.area === 'product'
         && /^test\/browser\/tests\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/.test(filePath.slice(owned.root.length));
@@ -398,8 +452,9 @@ function finishImpact(paths, mode, discovery, state) {
     port,
     components: [...(state.browserScopes.get(port) ?? [])].sort(),
   }));
-  const browserSpecFiles = componentLintOnly && !docsRequired
-    ? selectProductBrowserSpecFiles(paths, discovery, browserScopes)
+  const browserSpecFiles = componentLintOnly && (!docsRequired || docsTestOnly) &&
+    (!docsTestOnly || paths.every(repositoryFileExists))
+    ? selectProductBrowserSpecFiles(paths.filter(file => !isDocsTest(file)), discovery, browserScopes)
     : null;
   const packageArtifactPackages = state.evidence.has('package-artifacts')
     ? [...(state.packageArtifactPackages.size

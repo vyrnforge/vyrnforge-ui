@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'vitest';
@@ -373,6 +373,23 @@ test('isolated documentation test edits select only their actual browser evidenc
   assert.equal(sourceOnly.selectors.docsBrowserRequired, false);
   assert.equal(sourceOnly.selectors.docsDeployRequired, false);
   assert.deepEqual(sourceOnly.docsBrowserFiles, []);
+  for (const file of [
+    'apps/docs/measurement-callout-routing.test.mjs',
+    'apps/docs/src/react/features/developer-studio/measurements/inspection.test.mjs',
+  ]) {
+    const plan = planFor([file]);
+    assert.equal(plan.selectors.docsRequired, true, file);
+    assert.equal(plan.selectors.docsDeployRequired, false, file);
+    assert.equal(plan.selectors.docsBrowserRequired, false, file);
+    assert.deepEqual(plan.docsBrowserFiles, [], file);
+  }
+  // Deleting or renaming evidence cannot silently skip the old coverage.
+  for (const file of ['apps/docs/test/source/deleted.test.mjs', 'apps/docs/test/browser/deleted.spec.mjs']) {
+    const plan = planFor([source, file]);
+    assert.equal(plan.docsBrowserFiles, null, file);
+    assert.equal(plan.selectors.docsBrowserRequired, true, file);
+    assert.equal(plan.selectors.docsDeployRequired, false, file);
+  }
   const tests = planFor([source, second, browser, browser]);
   assert.equal(tests.selectors.docsBrowserRequired, true);
   assert.equal(tests.selectors.docsDeployRequired, false);
@@ -383,6 +400,74 @@ test('isolated documentation test edits select only their actual browser evidenc
     assert.equal(plan.selectors.docsBrowserRequired, true, other);
     assert.equal(plan.selectors.docsDeployRequired, true, other);
   }
+});
+
+test('independent product and documentation leaf evidence composes without promotion or unrelated scopes', () => {
+  const product = 'product/components/interactive-controls/button/test/browser/tests/button.spec.mjs';
+  const browser = 'apps/docs/test/browser/component-playground.spec.mjs';
+  const source = 'apps/docs/test/source/react-guide-policy.test.mjs';
+  const productOnly = planFor([product]);
+  assert.ok(productOnly.browserSpecFiles);
+  for (const docs of [[browser], [source], [source, browser]]) {
+    const plan = planFor([product, ...docs]);
+    assert.equal(plan.selectors.componentLintOnly, true);
+    assert.equal(plan.selectors.componentsRequired, true);
+    assert.equal(plan.selectors.docsRequired, true);
+    assert.equal(plan.selectors.docsDeployRequired, false);
+    assert.equal(plan.selectors.docsBrowserRequired, docs.includes(browser));
+    assert.deepEqual(plan.docsBrowserFiles, docs.includes(browser) ? [browser] : []);
+    assert.deepEqual(plan.browserScopes, productOnly.browserScopes);
+    assert.deepEqual(plan.browserSpecFiles, productOnly.browserSpecFiles);
+  }
+  for (const missing of [
+    'apps/docs/test/browser/deleted.spec.mjs',
+    'product/components/interactive-controls/button/test/browser/tests/deleted.spec.mjs',
+  ]) {
+    const plan = planFor([product, browser, missing]);
+    assert.equal(plan.docsBrowserFiles, null, missing);
+    assert.equal(plan.browserSpecFiles, null, missing);
+    assert.equal(plan.selectors.docsDeployRequired, false, missing);
+  }
+  for (const other of [
+    'apps/docs/native.css',
+    'apps/docs/test/browser/shared-helper.mjs',
+    'product/components/interactive-controls/button/test/browser/fixtures.mjs',
+    'product/components/interactive-controls/button/react/index.ts',
+    'packages/react/test/components/button/ssr.test.mjs',
+    'unknown/test/browser/tests/example.spec.mjs',
+  ]) {
+    const plan = planFor([product, browser, other]);
+    assert.equal(plan.docsBrowserFiles, null, other);
+    assert.equal(plan.browserSpecFiles, null, other);
+    assert.equal(plan.selectors.docsDeployRequired, true, other);
+  }
+});
+
+test('React-private Studio source omits only the Native-only browser suite', () => {
+  const source = 'apps/docs/src/react/features/developer-studio/components/PropertyInspector.tsx';
+  const nestedTest = 'apps/docs/src/react/features/developer-studio/measurements/inspection.test.mjs';
+  const plan = planFor([source, nestedTest]);
+  assert.equal(plan.selectors.docsRequired, true);
+  assert.equal(plan.selectors.docsDeployRequired, true);
+  assert.equal(plan.selectors.docsBrowserRequired, true);
+  const expected = readdirSync('apps/docs/test/browser', { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile() && entry.name.endsWith('.spec.mjs'))
+    .map(entry => path.join(entry.parentPath, entry.name).split(path.sep).join('/'))
+    .filter(file => file !== 'apps/docs/test/browser/native-docs.spec.mjs').sort();
+  assert.deepEqual(plan.docsBrowserFiles, expected);
+  assert.ok(plan.docsBrowserFiles.includes('apps/docs/test/browser/adaptive-workspace.spec.mjs'));
+  for (const other of [
+    'apps/docs/native.css',
+    'apps/docs/react-reference.mjs',
+    'apps/docs/test/browser/native-docs.spec.mjs',
+    'product/components/interactive-controls/button/docs/studio.json',
+    'apps/docs/src/react/features/developer-studio/components/Deleted.tsx',
+    'apps/docs/src/react/features/developer-studio/unknown.txt',
+  ]) {
+    assert.equal(planFor([source, other]).docsBrowserFiles, null, other);
+  }
+  assert.equal(planFor([source], { mode: 'scheduled' }).docsBrowserFiles, null);
+  assert.equal(planFor([source], { mode: 'release' }).docsBrowserFiles, null);
 });
 
 test('main baseline recovery always requires broad evidence including full docs browser coverage', () => {

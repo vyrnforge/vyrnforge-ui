@@ -31,7 +31,11 @@
 
   /* The same square, density-derived target as Button, without duplicating
      its native action semantics or creating an icon-specific widget. */
-  :where([data-vf-toggle-group-item][data-vf-icon-only], [data-vf-segmented-control-item][data-vf-icon-only]) {
+  :where(
+    [data-vf-toggle-group-item][data-vf-icon-only],
+    [data-vf-segmented-control-item][data-vf-icon-only],
+    [data-vf-segmented-control-item]:has(> input[type='radio'][data-vf-icon-only])
+  ) {
     --_vf-choice-icon-size: max(2rem, var(--_vf-choice-item-size));
     block-size: var(--_vf-choice-icon-size);
     flex: 0 0 auto;

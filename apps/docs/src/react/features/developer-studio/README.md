@@ -59,3 +59,15 @@ shared Markdown, bindings, measurement and API metadata are still consumed by
 other surfaces and must not be deleted. Native disclosures retain knowledge
 access without JS; hydrated tabs retain state and resolve old topic anchors.
 Only Button is admitted; focused family guides and other components remain.
+
+### Visual editor pilot
+
+Button field metadata opts into bounded semantic visual choice hints. Public segmented controls and Tooltip provide behavior, schematic SVGs are decorative, compact choices expose selected text and named radios. Field help remains expandable on touch/keyboard. Quick preview width/theme controls share environment state with the existing detailed settings. These are docs-only presentation choices; the specimen and generated source still use the normalized public configuration. Other recipes retain their existing editors.
+
+### Canonical control reuse
+
+The visual editor composes the public SegmentedControl, existing Icon assets or SvgIcon for editor-specific diagrams, and Tooltip. The shared Web choice-control CSS owns square density geometry, selection, hover and focus. Documentation CSS owns only layout and diagram paint; independent measurement toggles use ToggleButton. Do not recreate control styling in Studio.
+
+### Editor symbol clarity
+
+Do not use action symbols for passive inherited settings. The size Default and preview Page appearance choices use visible text; Reset is a labeled action restoring component configuration, not Undo or a page-theme reset. FAB shape diagrams represent equal-sided rounded, circular and ordinary-control-radius shapes with a common centered plus. They are schematic artwork, not live specimens. Keep the named native radios and supplementary tooltips.

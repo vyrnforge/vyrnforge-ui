@@ -73,7 +73,20 @@ Browser preparation derives Nx build roots from the selected browser ports, reta
 
 Main resolves the nearest strict first-parent ancestor with successful completed Main Validation, not the previous push SHA. Failed, canceled, divergent, and current-revision runs are not baselines. If retained history is unavailable or the API cannot establish a baseline, Main deliberately runs broad recovery. PR validation does not need Actions-history access. GitHub PR CI resolves the actual first parent of the checked-out two-parent synthetic merge, requiring its second parent to equal the event PR head and the event base to be an ancestor of that actual target. A stale event base therefore cannot select already-merged independent changes; unverifiable lineage fails closed. The exact resolved base is recorded in the plan and consumed by both affected Nx and PR changeset status. Main retains its separate successful-ancestor policy and existing release-intent behavior; final protection gates are unchanged.
 
-Isolated documentation test edits do not change deployable output. Source-only test edits select docs lint/unit/build but omit browser execution; browser-spec edits select only the changed specs, discovered by the docs Playwright test directory. Deleted specs fall back to the full remaining suite, and mixed, runtime, shared-helper, configuration, unknown, and broad changes retain full docs browser evidence. Test-only plans do not create a Pages promotion artifact. The plan and validation summary report the selection. No product behavior or human acceptance gate is removed.
+Isolated documentation test edits do not change deployable output. Source-only test edits (including feature-local Vitest files) select docs lint/unit/build but omit browser execution; browser-spec edits select only the changed specs, discovered by the docs Playwright test directory. Independent, graph-owned product browser specifications may be changed together with these documentation leaf tests: retain the same product component/port selection and exact spec collection, select only the changed documentation browser specs, and do not create a Pages promotion artifact. A missing/deleted spec recovers to complete selected suites. Mixed runtime, shared-helper, configuration, unknown, and broad changes retain full applicable evidence. The plan and validation summary report the selection. No product behavior or human acceptance gate is removed.
+
+For changes confined to the private React Developer Studio runtime, the independently built Native-only guide suite is omitted; React and mixed-framework browser evidence, docs build/verification and publication eligibility remain. Finer recipe/owner scoping requires proven consumer closure; shared CSS, compiler, metadata, other runtime inputs and uncertain paths retain the full suite.
+
+Pure generated documentation artifact assertions execute in the existing build verifier rather than starting Playwright. Browser evidence remains responsible for actual rendering, hydration, navigation, interaction, focus and measurement. Use the existing commands for focused local development:
+
+- `pnpm exec vitest run --project docs apps/docs/test/source/react-guide-policy.test.mjs` — source policy evidence.
+- `pnpm build:docs` — compile and verify documentation artifacts.
+- `VF_DOCS_BROWSER_FILES='["apps/docs/test/browser/playground-measurement.spec.mjs"]' node apps/docs/run-browser.mjs chromium` — exact documentation browser suite.
+- `VF_DOCS_VISUAL_REVIEW=1 VF_DOCS_BROWSER_FILES='["apps/docs/test/browser/playground-measurement.spec.mjs"]' node apps/docs/run-browser.mjs chromium` — same assertions with full measurement success captures.
+- `VF_COMPONENT_PORT=react VF_COMPONENTS=button pnpm test:browser` — actual owner/port browser evidence.
+- `pnpm verify:impact` — validate semantic selection policy; `pnpm validate:full` — explicit broad safety net.
+
+These examples assume a prepared workspace and POSIX environment-variable syntax; they use the existing Nx/Vitest/Playwright infrastructure rather than an additional runner.
 
 ### Shared dependency setup and ordered Pages promotion
 

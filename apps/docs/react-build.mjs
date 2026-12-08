@@ -1,3 +1,4 @@
+import { verifyReactDocumentationArtifacts } from './verify-artifacts.mjs';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -1428,4 +1429,5 @@ await writeFile(path.join(reactRoot, 'site-manifest.json'), JSON.stringify({
     examples: buttonExamples.map((example) => ({ id: example.id, sourcePath: example.sourcePath })),
   },
 }, null, 2) + '\n');
+verifyReactDocumentationArtifacts(outRoot, channel, reactModel, nativeModel);
 process.stdout.write('React Button, Layout, Typography, Icon, Image and Divider documentation pilot -> ' + path.relative(root, reactRoot) + '\n');

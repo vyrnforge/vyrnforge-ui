@@ -1,0 +1,157 @@
+import { test, expect } from '@playwright/test';
+
+test('legacy color page links to the unified Theme Studio and old drafts still import', async ({ page }) => {
+  await page.goto('/next/react/foundations/color/');
+  await page.getByRole('link', { name: 'Open Theme Studio' }).click();
+  await expect(page.locator('[data-vf-docs-theme-builder]').getByRole('heading', { name: 'Theme Studio', exact: true })).toBeVisible();
+  const draft = encodeURIComponent(JSON.stringify({ palette: 'teal', appearance: 'dark', shade: '700', radius: 8, custom: { '700': '#123456' } }));
+  await page.goto('/next/react/foundations/theme-builder/?draft=' + draft);
+  const builder = page.locator('[data-vf-docs-theme-builder]');
+  await expect(builder.locator('[data-vf-docs-builder-palette]')).toHaveValue('teal');
+  await builder.getByRole('radiogroup', { name: 'Builder editing appearance' }).getByRole('radio', { name: 'Dark' }).check();
+  await expect(builder.locator('#vf-builder-shade')).toHaveValue('700');
+});
+
+test('Theme Builder edits independent light/dark tokens, filters roles and exports two themes', async ({ page }) => {
+  await page.goto('/next/react/foundations/theme-builder/');
+  const builder = page.locator('[data-vf-docs-theme-builder]');
+  await expect(builder.getByRole('navigation', { name: 'Theme Studio sections' })
+    .getByRole('link')).toHaveCount(4);
+  await builder.getByRole('radiogroup', { name: 'Customization mode' }).getByRole('radio', { name: 'Advanced' }).check();
+  const roles = builder.locator('[data-vf-docs-builder-roles]');
+  await expect(roles.getByRole('button')).toHaveCount(32);
+  await expect(roles.locator('button[data-vf-toggle-button]')).toHaveCount(32);
+  await builder.locator('#vf-builder-group').selectOption('Feedback');
+  await expect(roles.getByRole('button')).toHaveCount(9);
+  await expect(roles.getByRole('button', { name: /success foreground/ })).toBeVisible();
+  await expect(roles.getByRole('button', { name: /warning border/ })).toBeVisible();
+  await expect(roles.getByRole('button', { name: /info background/ })).toBeVisible();
+  await builder.locator('#vf-builder-group').selectOption('Disabled');
+  await expect(roles.getByRole('button')).toHaveCount(3);
+  await builder.locator('#vf-builder-group').selectOption('All');
+  const light = builder.locator('[data-vf-docs-theme-preview="light"]');
+  const dark = builder.locator('[data-vf-docs-theme-preview="dark"]');
+  await expect(light).toHaveCSS('color-scheme', 'light');
+  await expect(dark).toHaveCSS('color-scheme', 'dark');
+  await roles.getByRole('button', { name: /surface #ffffff/ }).click();
+  const roleInput = builder.locator('[data-vf-docs-studio-picker="builder-role"]')
+    .getByRole('textbox', { name: 'Builder role hex', exact: true });
+  await roleInput.fill('#efefef');
+  await expect.poll(async () => light.evaluate((el) => getComputedStyle(el).backgroundColor))
+    .toBe('rgb(239, 239, 239)');
+  await expect.poll(async () => dark.evaluate((el) => getComputedStyle(el).backgroundColor))
+    .toBe('rgb(24, 24, 27)');
+  await builder.locator('[data-vf-docs-builder-changed-only]').check();
+  await expect(roles.getByRole('button')).toHaveCount(1);
+  await builder.getByRole('radiogroup', { name: 'Builder editing appearance' })
+    .getByRole('radio', { name: 'Dark' }).check();
+  await expect(roles.getByRole('button')).toHaveCount(0);
+  await builder.locator('[data-vf-docs-builder-changed-only]').uncheck();
+  await roleInput.fill('#222222');
+  await expect.poll(async () => dark.evaluate((el) => getComputedStyle(el).backgroundColor))
+    .toBe('rgb(34, 34, 34)');
+  await builder.locator('[data-vf-docs-builder-restore-role]').click();
+  await expect.poll(async () => dark.evaluate((el) => getComputedStyle(el).backgroundColor))
+    .toBe('rgb(24, 24, 27)');
+  await builder.locator('[data-vf-docs-builder-name]').fill('acme');
+  await builder.getByRole('radiogroup', { name: 'Builder export format' })
+    .getByRole('radio', { name: 'CSS' }).check();
+  const css = builder.locator('[data-vf-docs-builder-code="css"] code');
+  await expect(css).toContainText('[data-vf-theme="acme-light"]');
+  await expect(css).toContainText('[data-vf-theme="acme-dark"]');
+  await expect(css).toContainText('--vf-color-surface: #efefef;');
+  await builder.locator('[data-vf-docs-builder-copy]').click();
+  await expect(builder.locator('[data-vf-docs-builder-export-status]'))
+    .toContainText(/copied|unavailable/i);
+  await builder.locator('[data-vf-docs-builder-name]').fill('Wrong Name!');
+  await expect(builder.locator('[data-vf-docs-builder-copy]')).toBeDisabled();
+  await expect(builder.getByRole('alert')).toContainText('lowercase slug');
+  await builder.locator('[data-vf-docs-builder-reset]').click();
+  await expect(builder.locator('[data-vf-docs-builder-name]')).toHaveValue('my-brand');
+  await expect(builder.locator('[data-vf-docs-builder-code="function"]'))
+    .toContainText('createTheme');
+  await expect(builder.locator('[data-vf-docs-builder-code="function"]')).toContainText("from '@vyrnforge/react'");
+  await expect(builder.locator('[data-vf-docs-builder-code="function"]')).not.toContainText('--vf-');
+});
+
+test('Theme Builder remains navigable at 320px without page overflow', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/next/react/foundations/theme-builder/');
+  const builder = page.locator('[data-vf-docs-theme-builder]');
+  await builder.getByRole('radiogroup', { name: 'Customization mode' }).getByRole('radio', { name: 'Advanced' }).check();
+  await builder.locator('[data-vf-docs-builder-filter]').fill('accent');
+  await expect(builder.locator('[data-vf-docs-builder-roles]').getByRole('button')).toHaveCount(6);
+  await builder.getByRole('radiogroup', { name: 'Builder editing appearance' })
+    .getByRole('radio', { name: 'Dark' }).focus();
+  await builder.getByRole('radiogroup', { name: 'Builder editing appearance' })
+    .getByRole('radio', { name: 'Dark' }).press('Space');
+  await expect(builder.locator('[data-vf-docs-builder-contrast="dark"]')).toBeVisible();
+  const widths = await page.evaluate(() => ({
+    content: document.documentElement.scrollWidth,
+    viewport: document.documentElement.clientWidth,
+  }));
+  expect(widths.content).toBeLessThanOrEqual(widths.viewport + 1);
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('theme-builder-320.png'), fullPage: false });
+});
+
+test('Theme Studio preserves independent shades, history and portable draft state', async ({ page }) => {
+  await page.goto('/next/react/foundations/theme-builder/');
+  const studio = page.locator('[data-vf-docs-theme-builder]');
+  await studio.locator('#vf-builder-shade').selectOption('700');
+  await studio.getByRole('radiogroup', { name: 'Builder editing appearance' }).getByRole('radio', { name: 'Dark' }).check();
+  await studio.locator('#vf-builder-shade').selectOption('200');
+  await studio.getByRole('radiogroup', { name: 'Builder editing appearance' }).getByRole('radio', { name: 'Light' }).check();
+  await expect(studio.locator('#vf-builder-shade')).toHaveValue('700');
+  await studio.getByRole('button', { name: 'Undo', exact: true }).click();
+  await studio.getByRole('radiogroup', { name: 'Builder editing appearance' }).getByRole('radio', { name: 'Dark' }).check();
+  await expect(studio.locator('#vf-builder-shade')).toHaveValue('300');
+  await studio.getByRole('button', { name: 'Redo', exact: true }).click();
+  await expect(studio.locator('#vf-builder-shade')).toHaveValue('200');
+  await studio.getByRole('radiogroup', { name: 'Preview direction' }).getByRole('radio', { name: 'RTL' }).check();
+  await expect(studio.locator('[data-vf-docs-theme-preview="dark"]')).toHaveAttribute('dir', 'rtl');
+  await studio.getByRole('radiogroup', { name: 'Builder export format' }).getByRole('radio', { name: 'JSON', exact: true }).check();
+  const json = await studio.locator('[data-vf-docs-builder-code="json"] code').textContent();
+  expect(JSON.parse(json).shades).toEqual({ light: '700', dark: '200' });
+  expect(JSON.parse(json)).not.toHaveProperty('direction');
+  await studio.getByRole('button', { name: 'Reset theme' }).click();
+  await studio.getByRole('textbox', { name: 'Theme JSON' }).fill(json);
+  await studio.getByRole('button', { name: 'Import JSON' }).click();
+  await studio.getByRole('radiogroup', { name: 'Builder editing appearance' }).getByRole('radio', { name: 'Dark' }).check();
+  await expect(studio.locator('#vf-builder-shade')).toHaveValue('200');
+  await studio.getByRole('textbox', { name: 'Theme JSON' }).fill('{"schemaVersion":99}');
+  await studio.getByRole('button', { name: 'Import JSON' }).click();
+  await expect(studio.getByRole('alert')).toContainText('unsupported versions');
+  await expect(studio.locator('#vf-builder-shade')).toHaveValue('200');
+});
+
+test('Studio typed overrides, reduced motion and draft reuse', async ({ page }, testInfo) => {
+  await page.goto('/next/react/foundations/theme-builder/');
+  const studio = page.locator('[data-vf-docs-theme-builder]');
+  await studio.getByRole('navigation', { name: 'Customize theme' }).getByRole('button', { name: 'Typography', exact: true }).click();
+  await studio.getByLabel('Interface font').selectOption('Georgia, serif');
+  await studio.getByRole('navigation', { name: 'Customize theme' }).getByRole('button', { name: 'Motion', exact: true }).click();
+  await studio.getByLabel('Control transitions').selectOption('240ms');
+  await studio.getByRole('radiogroup', { name: 'Customization mode' }).getByRole('radio', { name: 'Advanced' }).check();
+  await studio.getByLabel('Search foundation and component tokens').fill('space-md');
+  await studio.getByLabel('Token', { exact: true }).selectOption('space-md');
+  await studio.getByLabel('New token value').fill('invalid');
+  await expect(studio.getByRole('button', { name: 'Apply token' })).toBeDisabled();
+  await studio.getByLabel('New token value').fill('2rem');
+  await studio.getByRole('button', { name: 'Apply token' }).click();
+  const preview = studio.locator('[data-vf-docs-theme-preview="light"]');
+  await expect.poll(() => preview.evaluate(node => getComputedStyle(node).getPropertyValue('--vf-space-md').trim())).toBe('2rem');
+  await expect.poll(() => preview.evaluate(node => getComputedStyle(node).getPropertyValue('--vf-control-motion-duration').trim())).toBe('240ms');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => preview.evaluate(node => getComputedStyle(node).getPropertyValue('--vf-control-motion-duration').trim())).toBe('0ms');
+  await studio.getByRole('button', { name: 'Save local draft' }).click();
+  await studio.getByRole('button', { name: 'Duplicate', exact: true }).click();
+  await expect(studio.locator('[data-vf-docs-builder-name]')).toHaveValue('my-brand-copy');
+  await studio.getByLabel('Saved themes').selectOption('my-brand');
+  await studio.getByRole('button', { name: 'Load local draft' }).click();
+  await expect(studio.locator('[data-vf-docs-builder-name]')).toHaveValue('my-brand');
+  await studio.getByRole('radiogroup', { name: 'Builder preview scene' }).getByRole('radio', { name: 'Form', exact: true }).check();
+  await expect(preview.getByRole('spinbutton', { name: 'Quantity' })).toBeVisible();
+  await studio.getByRole('radiogroup', { name: 'Builder preview scene' }).getByRole('radio', { name: 'Feedback' }).check();
+  await expect(preview.getByText('Changes saved', { exact: true })).toBeVisible();
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('theme-studio-desktop.png'), fullPage: true });
+});
