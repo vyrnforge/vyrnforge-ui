@@ -9,12 +9,12 @@ export function StudioHeader({ title }: { title: string }) {
       <span className="vf-docs-studio-mark" aria-hidden="true"><Icon icon={codeIcon} /></span>
       <Flow gap="xs">
         <Text variant="body-sm" tone="secondary">Developer Studio</Text>
-        <Text as="h3" variant="heading-md">{title}</Text>
+        <Text as="h3" variant="heading-lg">{title}</Text>
       </Flow>
     </Flow>
     <Flow direction="inline" align="center" wrap="wrap" gap="xs">
       <span className="vf-docs-studio-language"><Text as="span" variant="label-md">React / TSX</Text></span>
-      <Text variant="body-sm" tone="secondary">Live component</Text>
+      <Text as="span" variant="body-sm" className="vf-docs-studio-live">Live component</Text>
     </Flow>
   </Flow>;
 }

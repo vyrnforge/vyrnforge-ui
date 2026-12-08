@@ -43,3 +43,8 @@ admitted review components. Both the routes and guide opt-in use the same
 compiled model and executable recipes. Recipe families now own their modules
 under `recipes/`; the compatibility barrel exports the existing adapter names.
 The remaining JavaScript recipe implementations are explicit migration debt.
+
+Visual refinement: stronger neutral hierarchy, actual selected presentation state,
+independently themed dark code editor with lossless display-only token styling,
+and clearer property/interaction readouts. Specimen styling remains unchanged.
+The dark code scope is intentional and independent of preview appearance.

@@ -46,9 +46,10 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
   }).filter(Boolean);
   const groupContent = activeGroups.length ? activeGroups : <Text variant="body-sm">No matching properties for this configuration.</Text>;
   const booleanFields = visible.filter(field => field.kind === 'boolean');
+  const matchingCount = visible.filter(field => match(field) && (category === 'all' || groups.some(group => group.id === category && group.keys.includes(field.key)))).length;
   return (
     <Flow as="section" className="vf-docs-playground-configuration" gap={developerStudio ? 'sm' : 'md'} aria-labelledby={id + '-config'}>
-      <Flow direction="inline" align="center" justify="space-between" wrap="wrap" gap="xs">
+      <Flow direction="inline" align="center" justify="space-between" wrap="wrap" gap="xs" className="vf-docs-studio-properties-heading">
         <Text as="h3" id={id + '-config'} variant="heading-sm">{developerStudio ? 'Properties' : 'Configuration'}</Text>
         <Button type="button" size="sm" variant="ghost" disabled={!ready} onClick={() => restore()} aria-label="Reset playground">Reset</Button>
       </Flow>
@@ -64,6 +65,7 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
                 onChange={event => { setCategory(event.currentTarget.value); setSearch(''); }}>
                 {categories.map(group => <option key={group.id} value={group.id}>{group.label}</option>)}
               </NativeSelect>
+              <Text as="p" variant="body-sm" tone="secondary" className="vf-docs-studio-property-count">{matchingCount} of {visible.length} available properties</Text>
               {groupContent}
             </Flow>
           ) : (

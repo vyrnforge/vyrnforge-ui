@@ -29,7 +29,7 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
     ? <ComponentRelationships relations={componentRelations} links={relatedLinks} id={id + '-relationships'} /> : null;
   return <StudioLayout adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} developerStudio={developerStudio}
     header={developerStudio ? <StudioHeader title={title} /> : null}
-    presentations={<PresentationPicker presets={presentations} developerStudio={developerStudio} />}
+    presentations={<PresentationPicker presets={presentations} fields={adapter.fields} developerStudio={developerStudio} />}
     toolbar={<StudioToolbar adapter={adapter} presentations={presentations} scenarios={scenarios} previewFirst={previewFirst} developerStudio={developerStudio} />}
     preview={<PreviewCanvas adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} />}
     properties={<PropertyInspector fields={adapter.fields} sections={adapter.sections} presets={adapter.presets} studio={adapter.studio}

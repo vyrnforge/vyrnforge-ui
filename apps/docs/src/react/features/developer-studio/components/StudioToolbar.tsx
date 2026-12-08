@@ -5,7 +5,8 @@ import { Button } from '@vyrnforge/react/button';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Icon } from '@vyrnforge/react/icon';
 import { settingsIcon } from '@vyrnforge/icons/settings';
-import type { Preset } from '../../../../../playground-config.mjs';
+import { normalizeConfiguration } from '../../../../../playground-config.mjs';
+import type { Field, Preset } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
 import { useStudioConfiguration, useStudioActions } from '../state/StudioStateProvider.tsx';
 import { useStudioEnvironment } from '../state/EnvironmentProvider.tsx';
@@ -67,9 +68,10 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
     {developerStudio ? <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs" className="vf-docs-review-tools">
       {scenarios.length > 0 && <Flow direction="inline" wrap="wrap" align="center" gap="sm">
         <label htmlFor={id}><Text as="span" variant="body-sm">Scenario</Text></label>
-        <NativeSelect id={id} value={scenarios.some(preset => preset.label === scenario) ? scenario : ''} disabled={!env.ready}
+        <NativeSelect id={id} value={scenarios.some(preset => preset.label === scenario) ? scenario : scenario === 'Default' ? '' : '__current'} disabled={!env.ready}
           onChange={event => { const preset = scenarios.find(entry => entry.label === event.currentTarget.value); if (preset) restore(preset.values, preset.label); else restore(); }}>
-          <option value="">{scenario === 'Custom' ? 'Custom configuration' : presentations.some(p => p.label === scenario) ? scenario : 'Default configuration'}</option>
+          {scenario !== 'Default' && !scenarios.some(preset => preset.label === scenario) && <option value="__current" disabled>{scenario === 'Custom' ? 'Custom configuration' : presentations.some(p => p.label === scenario) ? scenario : 'Current configuration'}</option>}
+          <option value="">Default configuration</option>
           {scenarios.map(preset => <option key={preset.label} value={preset.label}>{preset.label}</option>)}
         </NativeSelect>
       </Flow>}
@@ -98,17 +100,21 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
   </Flow>;
 }
 
-export function PresentationPicker({ presets, developerStudio }: { presets: readonly Preset[]; developerStudio: boolean }) {
+export function PresentationPicker({ presets, fields, developerStudio }: { presets: readonly Preset[]; fields: readonly Field[]; developerStudio: boolean }) {
   const id = useId();
-  const { scenario } = useStudioConfiguration();
+  const { scenario, config } = useStudioConfiguration();
   const { restore } = useStudioActions();
   const { ready } = useStudioEnvironment();
   if (!presets.length) return null;
+  const active = scenario === 'Default' ? presets.find(preset => {
+    const normalized = normalizeConfiguration(fields, preset.values);
+    return fields.every(field => normalized[field.key] === config[field.key]);
+  })?.label : scenario;
   return <Flow gap="xs" className="vf-docs-presentation-presets">
     <Text as="span" variant="label-md" id={id}>{developerStudio ? 'Presentation' : 'Try a presentation'}</Text>
-    <Flow direction="inline" wrap="wrap" gap="xs" role="group" aria-labelledby={id}>
-      {presets.map(preset => <Button key={preset.label} type="button" size="sm" variant={developerStudio && scenario === preset.label ? 'primary' : 'secondary'}
-        {...(developerStudio ? { 'aria-pressed': scenario === preset.label } : {})} disabled={!ready} onClick={() => restore(preset.values, preset.label)}>{preset.label}</Button>)}
+    <Flow direction="inline" wrap="wrap" gap="xs" role="group" aria-labelledby={id} className="vf-docs-studio-presentation-options">
+      {presets.map(preset => <Button key={preset.label} type="button" size="sm" variant={developerStudio ? active === preset.label ? 'primary' : 'ghost' : 'secondary'}
+        {...(developerStudio ? { 'aria-pressed': active === preset.label } : {})} disabled={!ready} onClick={() => restore(preset.values, preset.label)}>{preset.label}</Button>)}
     </Flow>
     {!developerStudio && <Text variant="body-sm" tone="secondary">Presets replace the current configuration.</Text>}
   </Flow>;

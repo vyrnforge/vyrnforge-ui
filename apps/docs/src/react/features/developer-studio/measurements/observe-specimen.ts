@@ -6,9 +6,8 @@ import type { Box, Size, Sides, Snapshot, MeasurementModel, Inspection, Fact, In
 
 type Origin = Pick<Box, 'x' | 'y'>;
 interface ResolvedPart { key: string; label: string; node: Element | null }
-const physicalSides = ['Top', 'Right', 'Bottom', 'Left'] as const;
 function insets(css: CSSStyleDeclaration, prefix: 'padding' | 'border' | 'margin'): Insets {
-  const get = (side: typeof physicalSides[number]) => px(css.getPropertyValue(prefix + '-' + side.toLowerCase() + (prefix === 'border' ? '-width' : '')));
+  const get = (side: 'Top' | 'Right' | 'Bottom' | 'Left') => px(css.getPropertyValue(prefix + '-' + side.toLowerCase() + (prefix === 'border' ? '-width' : '')));
   return [get('Top'), get('Right'), get('Bottom'), get('Left')];
 }
 function sides([top, right, bottom, left]: Insets): Sides { return { top, right, bottom, left }; }
@@ -230,9 +229,11 @@ function overviewFacts(model: MeasurementModel,parts: readonly ResolvedPart[],or
 export function useSpecimen(model: MeasurementModel, previewRegion: RefObject<HTMLElement | null>, stageRef: RefObject<HTMLElement | null>, environment: string, selectedPart: string): Inspection | null {
   const [snapshot, setSnapshot] = useState<Inspection | null>(null);
   useEffect(() => {
-    const region = previewRegion.current;
-    const stage = stageRef.current;
-    if (!region || !stage) return;
+    const regionNode = previewRegion.current;
+    const stageNode = stageRef.current;
+    if (!regionNode || !stageNode) return;
+    const region: HTMLElement = regionNode;
+    const stage: HTMLElement = stageNode;
     let frame = 0;
     let disposed = false;
     const resize = new ResizeObserver(schedule);

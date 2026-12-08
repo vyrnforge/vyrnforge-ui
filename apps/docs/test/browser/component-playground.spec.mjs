@@ -1929,3 +1929,33 @@ test('Developer Studio standalone routes share the guide recipes and preserve na
     await expect(page.locator('[data-vf-docs-developer-studio]').getByRole('region', { name: 'Generated React usage' })).toHaveText(source);
   }
 });
+
+
+test('Developer Studio visual refinement: selection, source and page themes', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/next/react/studio/button/');
+  const studio = page.locator('[data-vf-docs-developer-studio]');
+  await expect(studio.getByRole('button', { name: 'Copy code' })).toBeEnabled();
+  const standard = studio.getByRole('button', { name: 'Standard Button', exact: true });
+  const withIcon = studio.getByRole('button', { name: 'With icon', exact: true });
+  await expect(standard).toHaveAttribute('aria-pressed', 'true');
+  const source = studio.getByRole('region', { name: 'Generated React usage' });
+  const initial = await source.innerText();
+  await withIcon.click();
+  await expect(withIcon).toHaveAttribute('aria-pressed', 'true');
+  await expect(standard).toHaveAttribute('aria-pressed', 'false');
+  await studio.getByRole('combobox', { name: 'Scenario' }).selectOption('');
+  await expect(standard).toHaveAttribute('aria-pressed', 'true');
+  await expect(source).toHaveText(initial);
+  await expect(source.locator('[data-vf-docs-code-token="keyword"]').first()).toBeVisible();
+  await expect(studio.locator('.vf-docs-studio-editor')).toHaveAttribute('data-vf-theme', 'dark');
+  await expectNoAxeViolations(page, { include: '[data-vf-docs-developer-studio]', tags: ['wcag2a', 'wcag2aa', 'wcag21aa'] });
+  await page.screenshot({ path: testInfo.outputPath('studio-refined-standalone-light.png'), fullPage: true });
+  await page.locator('#vf-react-theme').selectOption('dark');
+  await expect(page.locator('html')).toHaveAttribute('data-vf-theme', 'dark');
+  await expectNoAxeViolations(page, { include: '[data-vf-docs-developer-studio]', tags: ['wcag2a', 'wcag2aa', 'wcag21aa'] });
+  await page.screenshot({ path: testInfo.outputPath('studio-refined-standalone-dark.png'), fullPage: true });
+  await page.setViewportSize({ width: 375, height: 900 });
+  expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await studio.screenshot({ path: testInfo.outputPath('studio-refined-standalone-mobile.png') });
+});

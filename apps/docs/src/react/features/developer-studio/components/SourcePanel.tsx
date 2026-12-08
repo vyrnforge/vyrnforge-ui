@@ -3,6 +3,8 @@ import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
 import { CodeBlock } from '@vyrnforge/react/code';
+import { ThemeScope } from '@vyrnforge/react';
+import { sourceTokens } from './source-tokens.ts';
 import { Icon } from '@vyrnforge/react/icon';
 import { copyIcon } from '@vyrnforge/icons/copy';
 import { codeIcon } from '@vyrnforge/icons/code';
@@ -58,14 +60,18 @@ export function SourcePanel({ generateSource, companionSource, developerStudio, 
         <Flow direction="inline" align="center" gap="xs">
           {developerStudio && <Icon icon={codeIcon} />}
           <Text as="h3" id={id + '-source'} variant="heading-sm">React usage</Text>
-          {developerStudio && <Text as="span" variant="body-sm" tone="secondary">example.tsx</Text>}
         </Flow>
         {developerStudio ? <TooltipRoot placement="bottom">
           <TooltipTrigger>{copyButton}</TooltipTrigger>
           <TooltipContent>Copy generated React usage for the current configuration.</TooltipContent>
         </TooltipRoot> : copyButton}
       </Flow>
-      <div role="region" aria-label="Generated React usage">
+      {developerStudio ? <ThemeScope theme="dark" className="vf-docs-studio-editor">
+        <div className="vf-docs-studio-editor-bar" aria-hidden="true"><span>example.tsx</span><span>Generated · TSX</span></div>
+        <div role="region" aria-label="Generated React usage">
+          <CodeBlock ref={sourceRegion} tabIndex={0} dir="ltr" aria-label="React source code">{sourceTokens(source).map(token => token.kind === 'plain' ? token.text : <span key={token.offset} data-vf-docs-code-token={token.kind}>{token.text}</span>)}</CodeBlock>
+        </div>
+      </ThemeScope> : <div role="region" aria-label="Generated React usage">
         <CodeBlock ref={sourceRegion} tabIndex={0} dir="ltr" aria-label="React source code">{source}</CodeBlock>
       </div>
       {companionSource && <details className="vf-docs-source-disclosure">
