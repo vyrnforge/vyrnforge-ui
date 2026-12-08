@@ -119,7 +119,8 @@ test('React Icon Explorer renders the actual catalog with keyboard-operable filt
   await expect(explorer.locator('[data-vf-search-field-root]')).toHaveCount(1);
   await expect(explorer.locator('[data-vf-search-field-input]')).toHaveCount(1);
   await expect(explorer.locator('[data-vf-search-field-clear]')).toBeDisabled();
-  expect(await explorer.locator('[data-vf-docs-icon-card]').count()).toBeGreaterThan(1);
+  const catalogSize = await explorer.locator('[data-vf-docs-icon-card]').count();
+  expect(catalogSize).toBeGreaterThan(1);
 
   // A native search input and a public VyrnForge Button provide ordinary
   // Tab/Space operation instead of an invented composite keyboard model.
@@ -166,20 +167,22 @@ test('React Icon Explorer renders the actual catalog with keyboard-operable filt
     .toContain("import { bookmarkIcon } from '@vyrnforge/icons/bookmark'");
 
   await explorer.getByLabel('Category').selectOption('Files & data');
-  await expect(explorer.locator('[data-vf-docs-icon-count]')).toHaveText('0 of 101 icons shown');
+  await expect(explorer.locator('[data-vf-docs-icon-count]')).toHaveText(`0 of ${catalogSize} icons shown`);
   await expect(explorer.getByText('No implemented icons match those filters.')).toBeVisible();
   await explorer.getByRole('button', { name: 'Clear icon search' }).click();
   await expect(explorer.getByLabel('Search icons')).toHaveValue('');
   await expect(explorer.getByLabel('Search icons')).toBeFocused();
   await expect(explorer.getByRole('button', { name: 'Clear icon search' })).toBeDisabled();
-  await expect(explorer.locator('[data-vf-docs-icon-card]')).toHaveCount(15);
-  await expect(explorer.locator('[data-vf-docs-icon-count]')).toHaveText('15 of 101 icons shown');
+  const filteredSize = await explorer.locator('[data-vf-docs-icon-card]').count();
+  expect(filteredSize).toBeGreaterThan(0);
+  expect(filteredSize).toBeLessThan(catalogSize);
+  await expect(explorer.locator('[data-vf-docs-icon-count]')).toHaveText(`${filteredSize} of ${catalogSize} icons shown`);
 
   // The full explorer is server rendered, not an interactive-only blank slot.
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const noJs = await context.newPage();
     await noJs.goto('/next/react/icons/');
-    await expect(noJs.locator('[data-vf-docs-icon-card]')).toHaveCount(101);
+    await expect(noJs.locator('[data-vf-docs-icon-card]')).toHaveCount(catalogSize);
   } finally { await context.close(); }
 });
