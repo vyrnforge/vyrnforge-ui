@@ -144,6 +144,8 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
   const [appearance, setAppearance] = useState<'inherit' | 'light' | 'dark' | 'system'>('inherit');
   const [density, setDensity] = useState<'inherit' | 'comfortable' | 'compact'>('inherit');
   const [direction, setDirection] = useState<'inherit' | 'ltr' | 'rtl'>('inherit');
+  const [inheritedDirection, setInheritedDirection] = useState<'ltr' | 'rtl'>('ltr');
+  const projectDirection = direction === 'inherit' ? inheritedDirection : direction;
   const [navigationPreference, setNavigationPreference] = useState<WorkspaceOptions['navigation'] | null>(null);
   const navigationMode = embedded ? options.navigation : navigationPreference ?? options.navigation;
   const currentRef = useRef(current);
@@ -217,6 +219,21 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
   useLayoutEffect(() => {
     restoreFocus();
   }, [mode, current, open]);
+
+  // Tabs has an explicit direction contract (its default is LTR). Resolve the
+  // authored scope when preferences inherit, including live Studio dir changes.
+  useLayoutEffect(() => {
+    if (direction !== 'inherit') return;
+    const root = rootRef.current;
+    if (!root) return;
+    const syncDirection = () => setInheritedDirection(getComputedStyle(root).direction === 'rtl' ? 'rtl' : 'ltr');
+    syncDirection();
+    const observer = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(syncDirection);
+    for (let node: HTMLElement | null = root; node; node = node.parentElement) {
+      observer?.observe(node, { attributes: true, attributeFilter: ['dir'] });
+    }
+    return () => observer?.disconnect();
+  }, [direction]);
 
   useEffect(() => {
     if (embedded) return;
@@ -378,7 +395,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
               </header>
               {item.id === 'projects' ? <>
                 <Text as="p" role="status" variant="body-sm" data-workspace-command-status="">{command}</Text>
-                <TabsRoot id={prefix + '-project-tabs'} defaultValue="records">
+                <TabsRoot id={prefix + '-project-tabs'} defaultValue="records" dir={projectDirection}>
                   <TabsList aria-label="Project views">
                     <TabsTab value="records">Records</TabsTab>
                     <TabsTab value="activity">Activity</TabsTab>
