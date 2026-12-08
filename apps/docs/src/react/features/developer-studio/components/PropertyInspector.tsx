@@ -4,8 +4,6 @@ import { Flow, AutoGrid } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Input } from '@vyrnforge/react/input';
 import { Button } from '@vyrnforge/react/button';
-import { Icon } from '@vyrnforge/react/icon';
-import { undoIcon } from '@vyrnforge/icons/undo';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
@@ -56,8 +54,8 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
       <Flow direction="inline" align="center" justify="space-between" wrap="wrap" gap="xs" className="vf-docs-studio-properties-heading">
         <Text as="h3" id={id + '-config'} variant="heading-sm">{developerStudio ? 'Properties' : 'Configuration'}</Text>
         {compactEditors ? <TooltipRoot><TooltipTrigger>
-          <Button type="button" size="sm" variant="ghost" iconOnly disabled={!ready} onClick={() => restore()} aria-label="Reset playground"><Icon icon={undoIcon} /></Button>
-        </TooltipTrigger><TooltipContent>Reset playground</TooltipContent></TooltipRoot> :
+          <Button type="button" size="sm" variant="ghost" disabled={!ready} onClick={() => restore()} aria-label="Reset playground">Reset</Button>
+        </TooltipTrigger><TooltipContent>Reset component properties to defaults</TooltipContent></TooltipRoot> :
         <Button type="button" size="sm" variant="ghost" disabled={!ready} onClick={() => restore()} aria-label="Reset playground">Reset</Button>}
       </Flow>
       {!previewFirst && themeControls}
