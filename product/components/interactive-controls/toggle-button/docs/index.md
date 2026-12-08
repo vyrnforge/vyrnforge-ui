@@ -37,3 +37,5 @@ Use Button for one-shot actions, Button Group for arranging independent commands
 ## Accessibility and evidence
 
 Keep the accessible name stable as `aria-pressed` changes. Preserve native keyboard activation and focus, disabled behavior, RTL, forced colors and reduced motion. Automated checks do not establish human assistive-technology acceptance.
+
+The enabled pressed and unpressed color pairs remain component-owned even when consumers import the public Button stylesheet after ToggleButton. Native disabled paint remains shared with Button.

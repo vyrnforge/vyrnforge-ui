@@ -414,34 +414,38 @@ function buttonUsageGuide(button, links) {
 }
 
 function buttonGroupUsage(group, links) {
-  const sections = visibleGuideSections(group.sharedContent.sections, group.examples).map(section => ({
-    ...section, id: 'react-button-group-' + slug(section.heading),
-  }));
-  const related = { id: 'react-button-group-related', heading: 'Related guides' };
-  return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([...sections, related]),
-    h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
-      'data-vf-docs-react-button-group': '' },
-      guideHeader(group.sharedContent, 'React · Patterns · Actions', group.standardReferences),
-      familyNavigation(links),
-      ...sections.map((section) => guidePart(section, [
-        ...renderBlocks(section.blocks),
-        ...group.examples.filter((example) => example.documentationSection === (section.sourceHeading ?? section.heading)).map((example) =>
-          h('article', { key: example.id, className: 'vf-docs-example',
-            'data-vf-docs-react-button-group-example': example.id },
-            h('iframe', { className: 'vf-docs-react-example-frame',
-              title: 'React ' + example.title + ' example', src: links.buttonGroup.examples[example.id],
-              sandbox: 'allow-scripts', loading: 'lazy',
-              style: { minBlockSize: example.id.endsWith('/vertical') || example.id.endsWith('/toggles') || example.id.endsWith('/mixed') ? '14rem' : '10rem' } }),
-            h('details', { className: 'vf-docs-source-disclosure' },
-              h('summary', null, 'View React TSX source'),
-              h(CodeBlock, { tabIndex: 0 }, example.source)))),
-      ])),
-      guidePart(related, [
-        h(Link, { href: links.guide }, 'Button'),
-        h(Link, { href: links.toggle.guide }, 'ToggleButton'),
-        h(Link, { href: links.toggleGroup.guide }, 'ToggleGroup'),
-      ])));
+  const shared = group.sharedContent;
+  const topics = visibleGuideSections(shared.sections, group.examples);
+  const cards = topics.flatMap(section => group.examples
+    .filter(example => example.documentationSection === (section.sourceHeading ?? section.heading))
+    .map((example, index) => {
+      const id = example.id.split('/')[1];
+      return h(StudioExample, { key: example.id, topic: section.heading, title: section.heading,
+        topicId: 'react-button-group-' + slug(section.heading) + (index ? '-' + id : ''),
+        example, exampleId: 'react-button-group-example-' + id, href: links.buttonGroup.examples[example.id],
+        frameTitle: 'React ' + example.title + ' example', frameHeight: ['vertical','toggles','mixed'].includes(id) ? '16rem' : '12rem' },
+        ...renderBlocks(section.blocks));
+    }));
+  const sections = [
+    { id: 'customize', label: 'Customize', content: h(DocumentationStudio, { links, title: 'Button Group', explorer: true, standalone: true, compact: true }) },
+    { id: 'examples', label: 'Examples', content: h(Flow, { gap: 'sm' }, ...cards) },
+    { id: 'usage', label: 'Usage', content: h(Flow, { gap: 'md' },
+      ...topics.filter(section => !group.examples.some(example => example.documentationSection === (section.sourceHeading ?? section.heading)))
+        .map(section => guidePart({ id: 'react-button-group-' + slug(section.heading), heading: section.heading }, renderBlocks(section.blocks))),
+      guidePart({ id: 'react-button-group-related', heading: 'Related guides' }, [
+        familyNavigation(links, { compact: true }), h(Link, { href: links.guide }, 'Button'),
+        h(Link, { href: links.toggle.guide }, 'ToggleButton'), h(Link, { href: links.toggleGroup.guide }, 'ToggleGroup')])) },
+    { id: 'styling', label: 'Styling', content: h(Flow, { gap: 'md' },
+      h(Text, { as: 'p' }, 'Button Group is a composition pattern, not a separate runtime API. Load the public Button and layout styles; ToggleButton includes the Button foundation.'),
+      h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'sm' }, h(Link, { href: links.tokens }, 'Design tokens'),
+        h(Link, { href: links.themes }, 'Theming'), h(Link, { href: links.styling }, 'Styling & CSS'))) },
+  ];
+  return h(Flow, { as: 'article', gap: 'md', className: 'vf-docs-article vf-docs-usage-guide vf-docs-compact-component',
+    'data-vf-docs-react-button-group': '' },
+    h('header', { className: 'vf-docs-component-header' },
+      h(Text, { as: 'h1', variant: 'heading-lg' }, shared.title), evidenceDisclosure(group.standardReferences),
+      h(Text, { as: 'div', className: 'vf-docs-lede', variant: 'body-lg' }, ...renderBlocks(shared.intro, 'body-lg'))),
+    guidePart({ id: 'react-button-group-playground', heading: 'Playground' }, [h(StudioKnowledge, { sections })]));
 }
 
 // Toggle family uses the same compact knowledge workspace as Button.
@@ -732,7 +736,46 @@ function appShellUsage(unit, links) {
 
 // A shared, source-backed guide for every ordinary product owner. Specialized
 // guide bodies retain their stable anchors during migration.
+function compactSplitGuide(unit, links) {
+  const prefix = 'react-' + unit.id;
+  const shared = unit.sharedContent;
+  const framework = unit.frameworkContent;
+  const routeLinks = links[unit.id];
+  const sections = [
+    { id: 'customize', label: 'Customize', content: h(DocumentationStudio, { links, title: unit.title, explorer: true, standalone: true, compact: true }) },
+    { id: 'examples', label: 'Examples', content: h(Flow, { gap: 'sm', id: prefix + '-examples' },
+      ...unit.examples.map(example => {
+        const id = example.id.split('/')[1];
+        return h(StudioExample, { key: example.id, topic: example.title, title: example.title,
+          topicId: prefix + '-topic-' + id, example, exampleId: prefix + '-example-' + id,
+          href: routeLinks.exampleBase + id + '/', frameTitle: 'React ' + example.title + ' example', frameHeight: '17rem' },
+          h(Text, { as: 'p' }, example.description));
+      })) },
+    { id: 'usage', label: 'Usage', content: h(Flow, { gap: 'md' },
+      guidePart({ id: prefix + '-setup', heading: 'Get started' }, [...renderBlocks(framework.intro), ...guideBlocks(framework, 'React setup')]),
+      guidePart({ id: prefix + '-guidelines', heading: 'Usage guidance' }, guideSubsections(shared,
+        shared.sections.filter(section => section.heading !== 'Accessibility').map(section => section.heading), prefix + '-guidance')),
+      familyNavigation(links, { compact: true })) },
+    { id: 'api', label: 'API', content: h(Flow, { gap: 'md', id: prefix + '-reference' },
+      h(Text, { as: 'h3', variant: 'heading-sm' }, 'Public React entrypoints'),
+      h('ul', null, ...unit.publicEntrypoints.map(name => h('li', { key: name }, h(Code, null, name)))),
+      h(Text, { as: 'h3', variant: 'heading-sm' }, 'Source-backed public types'),
+      h(CodeBlock, { tabIndex: 0 }, unit.publicTypes),
+      h(Link, { href: routeLinks.api }, 'View ' + unit.title + ' public React API')) },
+    { id: 'styling', label: 'Styling', content: h(Flow, { gap: 'md' },
+      h(Text, { as: 'p' }, 'Canonical stylesheet: ', h(Code, null, unit.publicStylesheet)),
+      h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'sm' }, h(Link, { href: links.tokens }, 'Design tokens'),
+        h(Link, { href: links.themes }, 'Theming'), h(Link, { href: links.styling }, 'Styling & CSS'))) },
+  ];
+  return h(Flow, { as: 'article', gap: 'md', className: 'vf-docs-article vf-docs-usage-guide vf-docs-compact-component',
+    ['data-vf-docs-react-' + unit.id]: '' },
+    h('header', { className: 'vf-docs-component-header' }, h(Text, { as: 'h1', variant: 'heading-lg' }, shared.title),
+      evidenceDisclosure(unit.standardReferences), h(Text, { as: 'div', className: 'vf-docs-lede', variant: 'body-lg' }, ...renderBlocks(shared.intro, 'body-lg'))),
+    guidePart({ id: prefix + '-playground', heading: 'Playground' }, [h(StudioKnowledge, { sections })]));
+}
+
 function productUsageGuide(unit, links) {
+  if (unit.id === 'split-button') return compactSplitGuide(unit, links);
   const hasStudio = hasDocumentationStudio(links.studioPage);
   const prefix = 'react-' + unit.id;
   const hasReactTokens = unit.frameworkContent?.sections.some(section => section.heading === 'React tokens');
