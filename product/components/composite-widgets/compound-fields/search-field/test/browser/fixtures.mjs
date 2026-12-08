@@ -12,6 +12,18 @@ export const browserFixture = {
     const page = (body, script = '', head = '') =>
       `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Search field browser fixture</title>${head}</head><body><main><h1>Search field browser fixture</h1>${body}</main>${script}</body></html>`;
 
+    // Consumer composition: preserve reading width at narrow available space.
+    const searchComposition = `<style>
+      #search-form [data-vf-search-field-root] { max-inline-size: 100%; }
+      #search-form [data-clear-icon] { display: none; }
+      @media (max-width: 24rem) {
+        #search-form [data-vf-search-field-root] { display: flex; }
+        #search-form [data-vf-search-field-input] { flex: 1 1 0; inline-size: 0; }
+        #search-form [data-clear-label] { display: none; }
+        #search-form [data-clear-icon] { display: inline; }
+      }
+    </style>`;
+
     if (port === 'web') {
       await build({
         stdin: {
@@ -27,9 +39,9 @@ export const browserFixture = {
       await writeFile(
         path.join(dir, 'web.html'),
         page(
-          '<form id="search-form"><div role="search" data-vf-search-field-root><input id="search" name="query" type="search" aria-label="Search" value="forge" data-vf-search-field-input><button id="clear" type="button" data-vf-search-field-clear>Clear query</button></div><button type="reset">Reset search</button></form>',
+          '<form id="search-form"><div role="search" data-vf-search-field-root><input id="search" name="query" type="search" aria-label="Search" value="forge" data-vf-search-field-input><button id="clear" type="button" data-vf-search-field-clear aria-label="Clear query"><span data-clear-label aria-hidden="true">Clear query</span><span data-clear-icon aria-hidden="true">×</span></button></div><button type="reset">Reset search</button></form>',
           '<script>clear.onclick=()=>{search.value="";search.focus();search.dispatchEvent(new Event("input",{bubbles:true}))};</script>',
-          '<link rel="stylesheet" href="./web.css">',
+          '<link rel="stylesheet" href="./web.css">' + searchComposition,
         ),
       );
     }
@@ -40,14 +52,14 @@ export const browserFixture = {
         page(
           '<div id="app"></div>',
           '<script type="module" src="./react.js"></script>',
-          '<link rel="stylesheet" href="./react.css">',
+          '<link rel="stylesheet" href="./react.css">' + searchComposition,
         ),
       );
       await build({
         stdin: {
           resolveDir: root,
           sourcefile: 'react-search-field-client.ts',
-          contents: `import{createElement,useState}from'react';import{createRoot}from'react-dom/client';import{SearchFieldRoot,SearchFieldInput,SearchFieldClear}from'@vyrnforge/react/search-field';import'@vyrnforge/web/styles/foundation.css';import'@vyrnforge/web/styles/search-field.css';const h=createElement;function App(){const [controlled,setControlled]=useState('committed');const record=(v)=>document.body.setAttribute('data-requested',v);return h('div',null,h('form',{id:'search-form'},h(SearchFieldRoot,{'aria-label':'Uncontrolled search',defaultValue:'forge',onValueChange:record},h(SearchFieldInput,{id:'search',name:'query','aria-label':'Search'}),h(SearchFieldClear,{id:'clear'},'Clear query')),h('button',{type:'reset'},'Reset search')),h('form',{id:'controlled-form'},h(SearchFieldRoot,{'aria-label':'Controlled search',value:controlled,onValueChange:record},h(SearchFieldInput,{id:'controlled',name:'query','aria-label':'Controlled search'}),h(SearchFieldClear,{id:'controlled-clear'},'Clear controlled query')),h('button',{type:'button',id:'update-controlled',onClick:()=>setControlled('latest')},'Update'),h('button',{type:'reset'},'Reset controlled')))}createRoot(document.querySelector('#app')).render(h(App));`,
+          contents: `import{createElement,useState}from'react';import{createRoot}from'react-dom/client';import{SearchFieldRoot,SearchFieldInput,SearchFieldClear}from'@vyrnforge/react/search-field';import'@vyrnforge/web/styles/foundation.css';import'@vyrnforge/web/styles/search-field.css';const h=createElement;function App(){const [controlled,setControlled]=useState('committed');const record=(v)=>document.body.setAttribute('data-requested',v);return h('div',null,h('form',{id:'search-form'},h(SearchFieldRoot,{'aria-label':'Uncontrolled search',defaultValue:'forge',onValueChange:record},h(SearchFieldInput,{id:'search',name:'query','aria-label':'Search'}),h(SearchFieldClear,{id:'clear','aria-label':'Clear query'},h('span',{'data-clear-label':'','aria-hidden':true},'Clear query'),h('span',{'data-clear-icon':'','aria-hidden':true},'×'))),h('button',{type:'reset'},'Reset search')),h('form',{id:'controlled-form'},h(SearchFieldRoot,{'aria-label':'Controlled search',value:controlled,onValueChange:record},h(SearchFieldInput,{id:'controlled',name:'query','aria-label':'Controlled search'}),h(SearchFieldClear,{id:'controlled-clear'},'Clear controlled query')),h('button',{type:'button',id:'update-controlled',onClick:()=>setControlled('latest')},'Update'),h('button',{type:'reset'},'Reset controlled')))}createRoot(document.querySelector('#app')).render(h(App));`,
         },
         bundle: true,
         format: 'esm',

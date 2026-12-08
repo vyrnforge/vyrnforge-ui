@@ -305,13 +305,19 @@ test('SearchField follows the shared inherited editor rhythm in light, dark and 
 
   await page.setViewportSize({ width: 320, height: 800 });
   await page.locator('html').evaluate((node) => (node.style.fontSize = '200%'));
-  // Author the available width and allow the native editor to shrink.
-  // This is a consumer layout constraint, not a replacement for library geometry.
-  await root.evaluate((node) => (node.style.maxInlineSize = '100%'));
-  await input.evaluate((node) => {
-    node.style.flex = '1 1 0';
-    node.style.inlineSize = '0';
+  // Exercise the authored responsive composition and measure usable text space.
+  await expect(clear.locator('[data-clear-label]')).toBeHidden();
+  await expect(clear.locator('[data-clear-icon]')).toBeVisible();
+  await expect(clear).toHaveAccessibleName('Clear query');
+  const readable = await input.evaluate((node) => {
+    const style = getComputedStyle(node);
+    const context = node.ownerDocument.createElement('canvas').getContext('2d');
+    context.font = style.font;
+    const inset = parseFloat(style.paddingInlineStart) + parseFloat(style.paddingInlineEnd);
+    return { available: node.clientWidth - inset, query: context.measureText(node.value).width };
   });
+  expect(readable.available).toBeGreaterThanOrEqual(readable.query);
+  await expect(input).toHaveValue('forge');
   await expect(input).toHaveCSS('padding-inline-start', '24px');
   expect((await input.boundingBox()).height).toBeGreaterThanOrEqual(80);
   expect((await clear.boundingBox()).height).toBeGreaterThanOrEqual(24);
