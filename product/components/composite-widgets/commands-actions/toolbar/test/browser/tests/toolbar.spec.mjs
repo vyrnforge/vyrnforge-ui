@@ -154,7 +154,7 @@ test('toolbar leaves independently owned descendant toolbar controls alone', asy
   await expect(page.locator('#nested-one')).toHaveAttribute('tabindex', '0');
 });
 
-test('Toolbar commands use the shared automatic control rhythm without requiring a foundation import', async ({ page }) => {
+test('Toolbar uses inherited density and a standalone comfortable fallback', async ({ page }) => {
   await openFixture(page);
   const items = [page.locator('#bold'), page.locator('#link'), page.locator('#vertical-one')];
   const assertGeometry = async (height) => {
