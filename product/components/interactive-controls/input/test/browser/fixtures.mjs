@@ -94,7 +94,7 @@ const geometry = (density) => h('section', { 'data-vf-density': density, 'data-g
     h(Switch, { size, 'aria-label': 'Enabled' }))));
 const specializedGeometry = (density) => h('section', {
   'data-vf-density': density, 'data-specialized-geometry': density,
-  style: { display: 'grid', gap: 'var(--vf-space-sm)', padding: 'var(--vf-space-sm)', background: 'var(--vf-color-surface)', color: 'var(--vf-color-text)' }
+  style: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--vf-space-sm)', padding: 'var(--vf-space-sm)', background: 'var(--vf-color-surface)', color: 'var(--vf-color-text)' }
 },
   h('h2', null, density + ' specialized controls'),
   ...[undefined, 'sm', 'md', 'lg'].map(size => h('div', {
@@ -113,8 +113,8 @@ const specializedGeometry = (density) => h('section', {
     h(NumberField, { label: 'Stacked quantity', defaultValue: 2, stepControls: 'stacked', incrementLabel: 'Increase quantity', decrementLabel: 'Decrease quantity' })),
   h(SegmentedControlRoot, { 'aria-label': 'View', defaultValue: 'list' },
     h(SegmentedControlItem, { value: 'list' }, 'List'), h(SegmentedControlItem, { value: 'table' }, 'Table')),
-  h('div', { 'data-specialized-command-row': '', style: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--vf-space-sm)' } },
-    h(ToolbarRoot, { 'aria-label': 'Record commands' },
+  h('div', { 'data-specialized-command-row': '', style: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', minInlineSize: 0, gap: 'var(--vf-space-sm)' } },
+    h(ToolbarRoot, { 'aria-label': 'Record commands', style: { minInlineSize: 0, maxInlineSize: '100%', flexWrap: 'wrap' } },
       h(ToolbarButton, null, 'Refresh'), h(ToolbarButton, null, 'Export')),
     h(Button, { variant: 'ghost' }, 'Apply')),
   h('div', { 'data-vf-density': 'comfortable', 'data-specialized-nested': '' },

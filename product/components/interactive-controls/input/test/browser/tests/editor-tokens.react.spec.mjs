@@ -206,6 +206,11 @@ test('mixed command row preserves accessible targets and focus at narrow enlarge
   await page.locator('html').evaluate((element) => {
     element.style.fontSize = '200%';
   });
+  await row.scrollIntoViewIfNeeded();
+  await row.screenshot({ path: testInfo.outputPath('toolbar-mixed-320-enlarged-forced-colors.png'), animations: 'disabled' });
+  const rowBounds = await row.boundingBox();
+  expect(rowBounds.x).toBeGreaterThanOrEqual(0);
+  expect(rowBounds.x + rowBounds.width).toBeLessThanOrEqual(320);
 
   for (const item of await row.getByRole('button').all()) {
     const bounds = await item.boundingBox();
@@ -223,5 +228,5 @@ test('mixed command row preserves accessible targets and focus at narrow enlarge
   await expect(exportAction).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(row.getByRole('button', { name: 'Apply' })).toBeFocused();
-  await row.screenshot({ path: testInfo.outputPath('toolbar-mixed-320-enlarged-forced-colors.png'), animations: 'disabled' });
+  await row.screenshot({ path: testInfo.outputPath('toolbar-mixed-320-enlarged-focus.png'), animations: 'disabled' });
 });

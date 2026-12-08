@@ -20,7 +20,7 @@ export function DeveloperStudio(props: StudioProps) {
   </StudioStateProvider>;
 }
 
-function StudioView({ adapter, title, measurements, componentRelations, relatedLinks = {}, previewFirst = false, developerStudio = false }: StudioProps) {
+function StudioView({ adapter, title, measurements, componentRelations, relatedLinks = {}, previewFirst = false, developerStudio = false, compact = false }: StudioProps) {
   const id = useId();
   const { ready, documentDirection } = useStudioEnvironment();
   const presentations = previewFirst ? (adapter.presets ?? []).filter(preset => preset.kind === 'presentation') : [];
@@ -28,7 +28,7 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
   const relationships = componentRelations && (!developerStudio || componentRelations.length > 0)
     ? <ComponentRelationships relations={componentRelations} links={relatedLinks} id={id + '-relationships'} /> : null;
   return <StudioLayout adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} developerStudio={developerStudio}
-    header={developerStudio ? <StudioHeader title={title} /> : null}
+    header={developerStudio && !compact ? <StudioHeader title={title} /> : null}
     presentations={<PresentationPicker presets={presentations} fields={adapter.fields} developerStudio={developerStudio} />}
     toolbar={<StudioToolbar adapter={adapter} presentations={presentations} scenarios={scenarios} previewFirst={previewFirst} developerStudio={developerStudio} />}
     preview={<PreviewCanvas adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} />}
