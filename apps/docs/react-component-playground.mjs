@@ -85,9 +85,9 @@ function ConfigurationField({ field, config, update, disabled }) {
  *   sections?: readonly { label: string, keys: readonly string[] }[],
  *   Preview: import('react').ComponentType<{config: Configuration, update: (key: string, value: string | boolean | number) => void, report?: (name: string, payload?: Record<string, unknown>) => void}>,
  *   source: (config: Configuration) => string}} Adapter
- * @param {{adapter: Adapter, title: string, measurements?: object | null, componentRelations?: {target: string, label: string, ports: string[]}[] | null, relatedLinks?: Record<string, string>}} props
+ * @param {{adapter: Adapter, title: string, measurements?: object | null, componentRelations?: {target: string, label: string, ports: string[]}[] | null, relatedLinks?: Record<string, string>, previewFirst?: boolean}} props
  */
-export function ComponentPlayground({ adapter, title, measurements, componentRelations, relatedLinks = {} }) {
+export function ComponentPlayground({ adapter, title, measurements, componentRelations, relatedLinks = {}, previewFirst = false }) {
   const id = useId();
   const [config, setConfig] = useState(() => normalizeConfiguration(adapter.fields, { ...defaultsFor(adapter.fields), ...(measurements ? adapter.measurementPreset?.values : {}) }));
   const [revision, setRevision] = useState(0);
@@ -191,8 +191,8 @@ export function ComponentPlayground({ adapter, title, measurements, componentRel
         adapter.studio ? h(ThemeScope, { theme: previewTheme === 'inherit' ? undefined : previewTheme,
           dir: previewDirection === 'inherit' ? undefined : previewDirection, className: 'vf-docs-studio-viewport',
           style: { inlineSize: previewWidth === 'fluid' ? '100%' : previewWidth + 'px' } }, canvas) : canvas);
-  return h('div', { className: 'vf-docs-playground', ...(measurements ? {'data-vf-docs-has-measurement':''} : {}), 'data-vf-docs-component-playground': title, ...(adapter.studio ? { 'data-vf-docs-component-studio': '' } : {}), 'data-vf-docs-playground-canvas-size': adapter.canvas },
-    measurements ? h(ComponentMeasurements, { model: measurements, title, adapter, previewRegion, config, update, ready, direction: documentDirection,
+  return h('div', { className: 'vf-docs-playground', ...(previewFirst ? {'data-vf-docs-preview-first':''} : {}), ...(measurements ? {'data-vf-docs-has-measurement':''} : {}), 'data-vf-docs-component-playground': title, ...(adapter.studio ? { 'data-vf-docs-component-studio': '' } : {}), 'data-vf-docs-playground-canvas-size': adapter.canvas },
+    measurements ? h(ComponentMeasurements, { model: measurements, title, adapter, previewRegion, config, update, ready, direction: documentDirection, previewFirst,
       environment: JSON.stringify([config, revision, previewTheme, previewDirection, previewWidth, themeMode, theme]) }, previewSection) : null,
     adapter.studio ? h(Flow, { gap: 'sm', className: 'vf-docs-studio-toolbar' },
       h(Flow, { direction: 'inline', align: 'center', wrap: 'wrap', justify: 'space-between', gap: 'xs' },
