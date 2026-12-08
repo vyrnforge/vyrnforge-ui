@@ -182,7 +182,7 @@ test('Chip shared playground covers old link, artwork, custom removal, wrapping 
 test('ToggleButton, Divider and List guides share the playground and public properties', async ({ page }) => {
   await page.goto('/next/react/components/toggle-button/');
   const toggle = page.locator('[data-vf-docs-component-playground="ToggleButton"]');
-  await toggle.getByRole('tab', { name: 'All properties' }).click();
+  await toggle.getByRole('combobox', { name: 'Property group' }).selectOption('all');
   const togglePreview = toggle.getByRole('region', { name: 'ToggleButton preview' });
   await toggle.getByRole('checkbox', { name: 'Icon only' }).check();
   await togglePreview.getByRole('button', { name: 'Bookmark article' }).click();

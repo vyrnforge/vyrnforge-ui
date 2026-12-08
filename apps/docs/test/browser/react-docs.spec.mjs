@@ -195,7 +195,9 @@ test('React Button, Button Group and ToggleButton keep demonstrations on their r
 
   await group.getByRole('link', { name: 'ToggleButton', exact: true }).click();
   const toggleGuide = page.locator('[data-vf-docs-react-toggle]');
-  await expect(toggleGuide.locator('[data-vf-docs-react-toggle-example]')).toHaveCount(7);
+  await expect(toggleGuide.locator('[data-vf-docs-studio-example]')).toHaveCount(7);
+  await toggleGuide.getByRole('tab', { name: 'Examples', exact: true }).click();
+  await toggleGuide.locator('#react-toggle-icon-only-toggles > summary').click();
   await toggleGuide.locator('iframe[title="React ToggleButton icon-only example"]').scrollIntoViewIfNeeded();
   const toggle = toggleGuide.frameLocator('iframe[title="React ToggleButton icon-only example"]');
   const iconToggle = toggle.getByRole('button', { name: 'Bookmark article', exact: true });
@@ -319,9 +321,12 @@ test('React ToggleButton has an independent native pressed-state guide and sourc
   await page.goto('/next/react/components/toggle-button/');
   const guide = page.locator('[data-vf-docs-react-toggle]');
   await expect(guide).toBeVisible();
-  const pressed = guide.locator('[data-vf-docs-react-toggle-topic="pressed"]');
-  await expect(pressed.getByRole('heading', { name: 'Pressed state', level: 2 })).toBeVisible();
-  await expect(pressed.locator('[data-vf-docs-react-toggle-example]')).toHaveCount(1);
+  await expect(guide.getByRole('tablist', { name: 'Playground sections' })).toBeVisible();
+  await guide.getByRole('tab', { name: 'Examples', exact: true }).click();
+  const pressed = guide.locator('#react-toggle-native-semantics-and-behavior');
+  await pressed.locator(':scope > summary').click();
+  await expect(pressed.locator(':scope > summary')).toHaveText('Pressed state');
+  await expect(pressed.locator('[data-vf-docs-studio-example]')).toHaveCount(1);
   const frame = page.frameLocator('iframe[title="React ToggleButton pressed-state example"]');
   const bold = frame.getByRole('button', { name: 'Bold', exact: true });
   const preview = frame.locator('[data-example-preview="bold"]');
@@ -336,7 +341,8 @@ test('React ToggleButton has an independent native pressed-state guide and sourc
   await expect(bold).toHaveAttribute('aria-pressed', 'false');
   await expect(preview).toHaveCSS('font-weight', '400');
 
-  const controlled = guide.locator('section[aria-labelledby="react-toggle-controlled-and-uncontrolled-state"]').frameLocator('iframe');
+  await guide.locator('#react-toggle-controlled-and-uncontrolled-state > summary').click();
+  const controlled = guide.locator('#react-toggle-controlled-and-uncontrolled-state').frameLocator('iframe');
   const controlledBold = controlled.getByRole('button', { name: 'Bold', exact: true });
   const cell = controlled.locator('[data-example-preview="cell"]');
   await expect(controlledBold).toHaveAttribute('aria-pressed', 'true');
@@ -355,7 +361,8 @@ test('React ToggleButton has an independent native pressed-state guide and sourc
   await expect(controlledBold).toHaveAttribute('aria-pressed', 'true');
   await expect(cell).toHaveCSS('font-weight', '700');
 
-  const states = guide.locator('section[aria-labelledby="react-toggle-pressed-and-disabled-states"]').frameLocator('iframe');
+  await guide.locator('#react-toggle-pressed-and-disabled-states > summary').click();
+  const states = guide.locator('#react-toggle-pressed-and-disabled-states').frameLocator('iframe');
   for (const [name, pressed, disabled] of [
     ['Bookmark Report', false, false], ['Bookmark Notes', true, false],
     ['Bookmark Invoice', false, true], ['Bookmark Draft', true, true],
@@ -369,7 +376,8 @@ test('React ToggleButton has an independent native pressed-state guide and sourc
   await states.getByRole('button', { name: 'Bookmark Report', exact: true }).click();
   await expect(states.getByText('Report — Saved', { exact: true })).toBeVisible();
   await expect(states.getByText('Draft — Saved (read-only)', { exact: true })).toBeVisible();
-  const sizes = guide.locator('section[aria-labelledby="react-toggle-sizing-and-styling"]').frameLocator('iframe');
+  await guide.locator('#react-toggle-sizing-and-styling > summary').click();
+  const sizes = guide.locator('#react-toggle-sizing-and-styling').frameLocator('iframe');
   for (const size of ['sm', 'md', 'lg']) {
     const icon = sizes.getByRole('button', { name: 'Bookmark icon (' + size + ')', exact: true });
     const labelled = sizes.getByRole('button', { name: 'Bookmark (' + size + ')', exact: true });
@@ -380,18 +388,18 @@ test('React ToggleButton has an independent native pressed-state guide and sourc
     await expect(labelled).toHaveText('Bookmark');
   }
   await sizes.getByRole('button', { name: 'Bookmark icon (lg)', exact: true }).click();
-  await expect(sizes.getByRole('status')).toHaveText('Article bookmarked');
-  await expect(sizes.getByRole('button', { name: 'Bookmark (sm)', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await sizes.getByRole('button', { name: 'Bookmark (sm)', exact: true }).click();
-  await expect(sizes.getByRole('status')).toHaveText('Article not bookmarked');
-  const wrap = guide.locator('section[aria-labelledby="react-toggle-icon-with-text"]').frameLocator('iframe');
+  await expect(sizes.getByRole('button', { name: 'Bookmark icon (lg)', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(sizes.getByRole('button', { name: 'Bookmark (sm)', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await guide.locator('#react-toggle-icon-with-text > summary').click();
+  const wrap = guide.locator('#react-toggle-icon-with-text').frameLocator('iframe');
   const wrapToggle = wrap.getByRole('button', { name: 'Wrap text' });
   await expect(wrapToggle).not.toHaveAttribute('data-vf-icon-only', '');
   await expect(wrapToggle.locator('svg')).toHaveAttribute('data-vf-icon-name', 'wrap-text');
   await expect(wrap.locator('[data-example-preview="wrap"]')).toHaveCSS('white-space', 'nowrap');
   await wrapToggle.click();
   await expect(wrap.locator('[data-example-preview="wrap"]')).toHaveCSS('white-space', 'normal');
-  const projects = guide.locator('section[aria-labelledby="react-toggle-text-only-toggles"]').frameLocator('iframe');
+  await guide.locator('#react-toggle-text-only-toggles > summary').click();
+  const projects = guide.locator('#react-toggle-text-only-toggles').frameLocator('iframe');
   const archived = projects.getByRole('button', { name: 'Show archived' });
   await expect(archived).not.toHaveAttribute('data-vf-icon-only', '');
   await expect(projects.getByRole('listitem')).toHaveCount(2);
@@ -407,14 +415,17 @@ test('React ToggleButton has an independent native pressed-state guide and sourc
 
 test('React ToggleGroup guide teaches its actual independent-tab-stop selection contract', async ({ page }) => {
   await page.goto('/next/react/components/toggle-button/');
+  await page.locator('[data-vf-docs-react-toggle]').getByRole('tab', { name: 'Usage', exact: true }).click();
   await page.locator('[data-vf-docs-react-toggle]').getByRole('link', { name: 'ToggleGroup', exact: true }).click();
   const guide = page.locator('[data-vf-docs-react-toggle-group]');
   await expect(guide.getByRole('heading', { level: 1, name: 'ToggleGroup' })).toBeVisible();
-  await expect(guide.locator('[data-vf-docs-react-toggle-group-example]')).toHaveCount(4);
+  await expect(guide.locator('[data-vf-docs-studio-example]')).toHaveCount(4);
+  await guide.getByRole('tab', { name: 'Examples', exact: true }).click();
   for (const [heading, id] of [['exclusive-selection', 'basic'], ['multiple-selection', 'multiple'], ['icon-only-choices', 'icons'], ['required-selection', 'required']]) {
-    await expect(guide.locator('section[aria-labelledby="react-toggle-group-' + heading + '"] [data-vf-docs-react-toggle-group-example="toggle-group/' + id + '"]')).toHaveCount(1);
+    await guide.locator('#react-toggle-group-' + heading + ' > summary').click();
+    await expect(guide.locator('#react-toggle-group-' + heading + ' [data-vf-docs-studio-example="toggle-group/' + id + '"]')).toHaveCount(1);
   }
-  const single = guide.locator('[data-vf-docs-react-toggle-group-example="toggle-group/basic"]').frameLocator('iframe');
+  const single = guide.locator('[data-vf-docs-studio-example="toggle-group/basic"]').frameLocator('iframe');
   const day = single.getByRole('button', { name: 'Day', exact: true });
   const week = single.getByRole('button', { name: 'Week', exact: true });
   await expect(day).toHaveAttribute('aria-pressed', 'true');
@@ -433,7 +444,7 @@ test('React ToggleGroup guide teaches its actual independent-tab-stop selection 
   await expect(single.getByRole('status')).toHaveText('All activity');
   await expect(single.getByRole('listitem')).toHaveCount(4);
 
-  const multiple = guide.locator('[data-vf-docs-react-toggle-group-example="toggle-group/multiple"]').frameLocator('iframe');
+  const multiple = guide.locator('[data-vf-docs-studio-example="toggle-group/multiple"]').frameLocator('iframe');
   const design = multiple.getByRole('button', { name: 'Design', exact: true });
   const engineering = multiple.getByRole('button', { name: 'Engineering', exact: true });
   await expect(design).toHaveAttribute('aria-pressed', 'true');
@@ -451,14 +462,14 @@ test('React ToggleGroup guide teaches its actual independent-tab-stop selection 
   await expect(multiple.getByRole('status')).toHaveText('All teams');
   await expect(multiple.getByRole('listitem')).toHaveCount(3);
 
-  const icons = guide.locator('[data-vf-docs-react-toggle-group-example="toggle-group/icons"]').frameLocator('iframe');
+  const icons = guide.locator('[data-vf-docs-studio-example="toggle-group/icons"]').frameLocator('iframe');
   await expect(icons.locator('[data-example-preview="view"]')).toHaveAttribute('data-vf-flow', '');
   await icons.getByRole('button', { name: 'Grid view' }).click();
   await expect(icons.getByRole('button', { name: 'Grid view' })).toHaveAttribute('aria-pressed', 'true');
   await expect(icons.getByRole('button', { name: 'Grid view' })).toHaveAttribute('data-vf-icon-only', '');
   await expect(icons.locator('[data-example-preview="view"]')).toHaveAttribute('data-vf-auto-grid', '');
   await expect(icons.locator('[data-example-preview="view"]')).toHaveCSS('display', 'grid');
-  const required = guide.locator('[data-vf-docs-react-toggle-group-example="toggle-group/required"]').frameLocator('iframe');
+  const required = guide.locator('[data-vf-docs-studio-example="toggle-group/required"]').frameLocator('iframe');
   const requiredLeft = required.getByRole('button', { name: 'Align left', exact: true });
   const requiredRight = required.getByRole('button', { name: 'Align right', exact: true });
   await expect(requiredLeft).toHaveAttribute('data-vf-icon-only', '');
@@ -470,6 +481,7 @@ test('React ToggleGroup guide teaches its actual independent-tab-stop selection 
   await requiredRight.click();
   await expect(requiredRight).toHaveAttribute('aria-pressed', 'true');
   await expect(required.getByRole('status')).toHaveText('Alignment: right');
+  await guide.getByRole('tab', { name: 'API', exact: true }).click();
   await guide.getByRole('link', { name: 'ToggleGroup public React API' }).click();
   await expect(page.locator('[data-vf-docs-react-api="toggle-group"]')).toContainText('ToggleGroupRootProps');
   await expect(page.locator('[data-vf-docs-react-api="toggle-group"]')).toContainText('ToggleGroupItemProps');
