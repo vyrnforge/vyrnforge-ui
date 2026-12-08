@@ -6,9 +6,12 @@ import { BooleanField } from '../fields/BooleanField.tsx';
 import { ChoiceField } from '../fields/ChoiceField.tsx';
 import { NumberField } from '../fields/NumberField.tsx';
 import { TextField } from '../fields/TextField.tsx';
+import { VisualChoiceField } from '../fields/VisualChoiceField.tsx';
+import { Icon } from '@vyrnforge/react/icon';
+import { infoIcon } from '@vyrnforge/icons/info';
 import type { EditorProps } from '../fields/types.ts';
 
-export function PropertyField({ field, disabled }: { field: Field; disabled: boolean }) {
+export function PropertyField({ field, disabled, compactHelp = false }: { field: Field; disabled: boolean; compactHelp?: boolean }) {
   const id = useId();
   const { config } = useStudioConfiguration();
   const { update } = useStudioActions();
@@ -16,12 +19,15 @@ export function PropertyField({ field, disabled }: { field: Field; disabled: boo
   const props: EditorProps = {
     field, config, id, value: config[field.key] ?? field.default,
     disabled: disabled || (field.available ? !field.available(config) : false), describedBy,
-    description: field.description ? <Text id={describedBy} variant="body-sm">{field.description}</Text> : null,
+    description: field.description ? compactHelp ? <details className="vf-docs-field-help">
+      <summary aria-label={'Help for ' + field.label}><Icon icon={infoIcon} /><Text as="span" variant="body-sm">Help</Text></summary>
+      <Text id={describedBy} variant="body-sm">{field.description}</Text>
+    </details> : <Text id={describedBy} variant="body-sm">{field.description}</Text> : null,
     update: (value: Value) => update(field.key, value),
   };
   switch (field.kind) {
     case 'boolean': return <BooleanField {...props} />;
-    case 'choice': return <ChoiceField {...props} />;
+    case 'choice': return field.visual ? <VisualChoiceField {...props} /> : <ChoiceField {...props} />;
     case 'number': return <NumberField {...props} />;
     case 'text': return <TextField {...props} />;
   }
