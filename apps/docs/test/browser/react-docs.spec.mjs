@@ -552,11 +552,29 @@ test('All React guide pages compose with canonical Flow and AutoGrid, not local 
       .toHaveCount(id === 'button' ? 0 : 1);
     const related = guide.locator('ul.vf-docs-related-links[data-vf-flow][data-vf-flow-gap="sm"]');
     await expect(related).toHaveCount(1);
-    const headers = guide.locator('.vf-docs-example-header[data-vf-flow-direction="inline"]');
-    expect(await headers.count(), id + ' examples must use Flow headers').toBeGreaterThan(0);
+    if (id === 'button') {
+      // The contextual pilot intentionally uses the authored topic heading
+      // instead of repeating an identical heading in each single example.
+      const topics = guide.locator('section[data-vf-docs-button-topic][data-vf-flow]');
+      expect(await topics.count(), 'Button topics must use public Flow').toBeGreaterThan(0);
+      const examples = guide.locator('[data-vf-docs-react-button-example]');
+      expect(await examples.count()).toBeGreaterThan(0);
+      for (const example of await examples.all()) {
+        const topic = example.locator('xpath=ancestor::section[@data-vf-docs-button-topic][1]');
+        await expect(topic.locator(':scope > h2[data-vf-text]')).toBeVisible();
+        if (await example.locator('.vf-docs-example-header').count()) {
+          await expect(example.locator('.vf-docs-example-header[data-vf-flow-direction="inline"] h3[data-vf-text]')).toBeVisible();
+        } else {
+          await expect(example).toHaveAttribute('aria-label', /.+ example$/);
+        }
+      }
+    } else {
+      const headers = guide.locator('.vf-docs-example-header[data-vf-flow-direction="inline"]');
+      expect(await headers.count(), id + ' examples must use Flow headers').toBeGreaterThan(0);
+      expect(await guide.locator('.vf-docs-example-header h3[data-vf-text]').count(),
+        id + ' example titles must use public Text').toBeGreaterThan(0);
+    }
     await expect(guide.locator('p[data-vf-text]').first()).toBeVisible();
-    expect(await guide.locator('.vf-docs-example-header h3[data-vf-text]').count(),
-      id + ' example titles must use public Text').toBeGreaterThan(0);
     expect(await guide.evaluate((element) => getComputedStyle(element).display)).toBe('flex');
     if (id !== 'button') {
       expect(await jumpLinks.evaluate((element) => getComputedStyle(element).display)).toBe('flex');
