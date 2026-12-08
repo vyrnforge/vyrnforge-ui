@@ -9,10 +9,10 @@ export function ComponentRelationships({ relations, links, id }: { relations: re
     {relations.length ? <Flow gap="sm">
       <Text variant="body-sm" tone="secondary">Reused library components and patterns in this implementation.</Text>
       <AutoGrid as="ul" minItemSize="12rem" gap="sm" className="vf-docs-component-relationship-list">
-        {relations.map(relation => <Flow as="li" key={relation.target} gap="xs">
+        {relations.map(relation => <li key={relation.target}><Flow gap="xs">
           {links[relation.target] ? <Link href={links[relation.target]}>{relation.label}</Link> : <Text as="span">{relation.label}</Text>}
           <Text variant="body-sm" tone="secondary">{relation.target.startsWith('pattern:') ? 'Reusable pattern' : 'Reused component'}</Text>
-        </Flow>)}
+        </Flow></li>)}
       </AutoGrid>
     </Flow> : <Text variant="body-sm" tone="secondary">No direct references to other VyrnForge components were resolved.</Text>}
   </Flow>;

@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { ThemeScope } from '@vyrnforge/react';
-import { DraftPreviewScope } from '../../../../../react-theme-studio.mjs';
+import { DraftPreviewScope } from '../../../shared/preview/DraftPreviewScope.tsx';
 import { MeasurementInspector } from '../measurements/MeasurementInspector.tsx';
 import type { StudioProps } from '../model.ts';
 import { useStudioConfiguration, useStudioActions, useStudioReport } from '../state/StudioStateProvider.tsx';

@@ -26,3 +26,7 @@ Static SSR and hydration use the same TSX source.
 The review layout is not visual acceptance. The remaining observation/annotation and recipe
 internals and shared Theme Studio experiences require separate migration and
 evidence. Keep ordinary guide route and accessibility contracts intact.
+
+Field editors are independent typed components. Theme Studio and Developer Studio
+now share the same internal DraftPreviewScope instead of importing one Studio
+from the other. Recipe constraints still normalize through the existing field model.
