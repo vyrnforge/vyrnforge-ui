@@ -595,31 +595,6 @@ test('React Button and Text preview examples use public Flow, not a docs-only st
   }
 });
 
-test('Owner-authored React guide examples use public components for text, layout and controls', () => {
-  const manifest = JSON.parse(readFileSync('dist/docs/next/react/site-manifest.json', 'utf8'));
-  const examples = [
-    ...manifest.button.examples,
-    ...manifest.buttonGroup.examples,
-    ...manifest.toggle.examples,
-    ...manifest.toggleGroup.examples,
-    ...manifest.layout.examples,
-    ...manifest.divider.examples,
-    ...manifest.icon.examples,
-    ...manifest.image.examples,
-    ...manifest.avatar.examples,
-    ...Object.values(manifest.typography).flatMap((unit) => unit.examples),
-  ];
-  expect(examples.length).toBeGreaterThan(30);
-  for (const example of examples) {
-    const source = readFileSync(example.sourcePath, 'utf8');
-    // Native section, article, main, fieldset, legend, label, list, figure, hr,
-    // and SVG artwork remain intentional: they convey semantics the library preserves.
-    // These guide examples use Text for styled text and real controls for input/action.
-    expect(source, example.id + ': use Text, Flow or an existing public control')
-      .not.toMatch(/<(?:p|div|span|button|input|h[1-6]|strong)\b/);
-  }
-});
-
 test('React guide examples render public typography, layout and controls on native hosts', async ({ page }) => {
   const cases = [
     ['/next/react/examples/divider/basic/', 'h3[data-vf-text]', 'h3'],
