@@ -1,4 +1,4 @@
-import { Directive, inject, input, output } from '@angular/core';
+import { Directive, booleanAttribute, inject, input, output } from '@angular/core';
 import { VfDialogRootDirective } from '@vyrnforge/angular/dialog';
 
 export type AlertDialogDismissReason = 'escape' | 'close-control';
@@ -83,6 +83,30 @@ export class VfAlertDialogTitleDirective {
 export class VfAlertDialogDescriptionDirective {
   readonly root = inject(VfAlertDialogRootDirective);
   readonly id = input<string | undefined>(undefined);
+}
+
+@Directive({
+  selector: '[vfAlertDialogHeader]',
+  standalone: true,
+  host: {
+    'data-vf-dialog-header': '',
+    '[attr.data-vf-dialog-divider]': 'divider() ? "" : null',
+  },
+})
+export class VfAlertDialogHeaderDirective {
+  readonly divider = input(false, { transform: booleanAttribute });
+}
+
+@Directive({
+  selector: '[vfAlertDialogFooter]',
+  standalone: true,
+  host: {
+    'data-vf-dialog-footer': '',
+    '[attr.data-vf-dialog-divider]': 'divider() ? "" : null',
+  },
+})
+export class VfAlertDialogFooterDirective {
+  readonly divider = input(false, { transform: booleanAttribute });
 }
 
 @Directive({

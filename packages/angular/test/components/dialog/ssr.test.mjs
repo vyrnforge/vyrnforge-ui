@@ -1,4 +1,4 @@
-import { test } from 'vitest';
+import { test, expect } from 'vitest';
 import { assertInitialDialogSsr } from '../../../../../product/components/composite-widgets/transient-surfaces/dialog/test/ssr/dialog-ssr-contract.mjs';
 import '@angular/compiler';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
@@ -8,6 +8,8 @@ import {
   VfDialogBodyDirective,
   VfDialogCloseDirective,
   VfDialogDescriptionDirective,
+  VfDialogFooterDirective,
+  VfDialogHeaderDirective,
   VfDialogRootDirective,
   VfDialogTitleDirective,
 } from '@vyrnforge/angular/dialog';
@@ -21,14 +23,18 @@ Component({
     VfDialogTitleDirective,
     VfDialogDescriptionDirective,
     VfDialogBodyDirective,
+    VfDialogHeaderDirective,
+    VfDialogFooterDirective,
     VfDialogCloseDirective,
   ],
   template: `
     <dialog vfDialogRoot id="profile-dialog" defaultOpen descriptionId="profile-dialog-description">
-      <h2 vfDialogTitle>Edit profile</h2>
-      <p vfDialogDescription id="profile-dialog-description">Update your profile.</p>
+      <div vfDialogHeader divider>
+        <h2 vfDialogTitle>Edit profile</h2>
+        <p vfDialogDescription id="profile-dialog-description">Update your profile.</p>
+      </div>
       <div vfDialogBody>Body</div>
-      <button vfDialogClose>Close</button>
+      <div vfDialogFooter [divider]="false"><button vfDialogClose>Close</button></div>
     </dialog>
   `,
 })(AppComponent);
@@ -40,4 +46,9 @@ test('Angular Dialog SSR exposes intent and relationships without claiming nativ
   );
 
   assertInitialDialogSsr(html);
+  const header = html.match(/<div[^>]*data-vf-dialog-header[^>]*>/)?.[0];
+  const footer = html.match(/<div[^>]*data-vf-dialog-footer[^>]*>/)?.[0];
+  expect(header).toContain('data-vf-dialog-divider');
+  expect(footer).toBeDefined();
+  expect(footer).not.toContain('data-vf-dialog-divider');
 });
