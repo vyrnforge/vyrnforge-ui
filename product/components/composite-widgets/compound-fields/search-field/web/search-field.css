@@ -5,6 +5,7 @@
     border-color: var(--vf-editor-border-color, var(--vf-color-border-required));
     border-start-end-radius: 0;
     border-end-end-radius: 0;
+    padding-inline: var(--_vf-density-editor-padding-inline, calc(var(--vf-space-sm) + var(--vf-space-xs)));
   }
   /* When a separate native Clear button is authored, hide WebKit's
      duplicate inline cancel affordance. A lone input keeps its native UI. */
