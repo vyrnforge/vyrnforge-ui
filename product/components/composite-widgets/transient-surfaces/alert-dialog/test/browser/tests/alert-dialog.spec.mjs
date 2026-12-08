@@ -151,3 +151,30 @@ test.describe('STD-11 destructive AlertDialog workflow', () => {
     await expect(page.getByRole('button', { name: 'Collection deleted' })).toBeFocused();
   });
 });
+
+test('Angular AlertDialog structured regions preserve native dismissal', async ({ page }, testInfo) => {
+  test.skip(port !== 'angular', 'Angular named region evidence.');
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+  const { modal, trigger } = await openFixture(page);
+  const header = modal.locator(':scope > [data-vf-dialog-header]');
+  const body = modal.locator(':scope > [data-vf-dialog-body]');
+  const footer = modal.locator(':scope > [data-vf-dialog-footer]');
+  await expect(header).toHaveAttribute('data-vf-dialog-divider', '');
+  await expect(footer).not.toHaveAttribute('data-vf-dialog-divider', '');
+  await expect(body).toBeVisible();
+  await expect(modal).toHaveCSS('display', 'flex');
+  expect(await modal.evaluate((node) => node.matches(':modal'))).toBe(true);
+  await page.locator('html').evaluate((node) => {
+    node.dir = 'rtl';
+    node.style.fontSize = '200%';
+  });
+  const close = modal.locator('#close');
+  await close.scrollIntoViewIfNeeded();
+  await close.focus();
+  await expect(close).toBeFocused();
+  await modal.screenshot({ path: testInfo.outputPath('angular-alert-dialog-structured.png'), animations: 'disabled' });
+  await page.keyboard.press('Enter');
+  await expect(modal).toBeHidden();
+  await expect(trigger).toBeFocused();
+});

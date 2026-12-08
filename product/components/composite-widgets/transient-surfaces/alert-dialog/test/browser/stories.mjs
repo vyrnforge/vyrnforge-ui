@@ -96,6 +96,9 @@ export async function createAngularStory({ client }) {
     VfAlertDialogRootDirective,
     VfAlertDialogTitleDirective,
     VfAlertDialogDescriptionDirective,
+    VfAlertDialogHeaderDirective,
+    VfAlertDialogBodyDirective,
+    VfAlertDialogFooterDirective,
     VfAlertDialogCancelDirective,
   } = await import('@vyrnforge/angular/alert-dialog');
   class TestApp {
@@ -114,9 +117,12 @@ export async function createAngularStory({ client }) {
       VfAlertDialogRootDirective,
       VfAlertDialogTitleDirective,
       VfAlertDialogDescriptionDirective,
+      VfAlertDialogHeaderDirective,
+      VfAlertDialogBodyDirective,
+      VfAlertDialogFooterDirective,
       VfAlertDialogCancelDirective,
     ],
-    template: `<main><h1>AlertDialog browser fixture</h1><button id="trigger" type="button" (click)="open.set(true)">Open Confirm changes</button><dialog id="modal" vfAlertDialogRoot [open]="open()" (openChange)="changed($event)" (dismissRequest)="dismissed($event)" descriptionId="modal-description"><h2 vfAlertDialogTitle>Confirm changes</h2><p vfAlertDialogDescription>Review the consequences before confirming.</p><button id="close" vfAlertDialogCancel autofocus>Cancel</button></dialog></main>`,
+    template: `<main><h1>AlertDialog browser fixture</h1><button id="trigger" type="button" (click)="open.set(true)">Open Confirm changes</button><dialog id="modal" vfAlertDialogRoot [open]="open()" (openChange)="changed($event)" (dismissRequest)="dismissed($event)" descriptionId="modal-description"><div vfAlertDialogHeader divider><h2 vfAlertDialogTitle>Confirm changes</h2></div><div vfAlertDialogBody><p vfAlertDialogDescription>Review the consequences before confirming.</p></div><div vfAlertDialogFooter [divider]="false"><button id="close" vfAlertDialogCancel autofocus>Cancel</button></div></dialog></main>`,
   })(TestApp);
   return TestApp;
 }
