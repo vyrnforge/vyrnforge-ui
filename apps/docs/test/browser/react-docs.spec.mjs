@@ -1630,9 +1630,9 @@ test('Button, Layout, Code and Kbd use one task-first guide hierarchy and separa
     const guide = page.locator(selector);
     await expect(guide).toHaveCount(1);
     const topics = id === 'button' ? [
-      'Playground', 'Get started', 'Basic buttons', 'Variants', 'Sizes', 'States and async work',
+      'Playground', 'Basic buttons', 'Variants', 'Sizes', 'States and async work',
       'Accessible icon actions', 'Forms', 'Density and target sizing', 'Floating Action Button',
-      'Related components and API',
+      'Get started', 'Related components and API',
     ] : expected;
     expect(await guide.locator(':scope > section > h2').allTextContents()).toEqual(topics);
     const toc = page.getByRole('navigation', { name: 'On this page' });
