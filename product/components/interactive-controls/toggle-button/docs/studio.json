@@ -9,7 +9,30 @@
         "default": "Bookmark article"
       },
       {
-        "profile": "control-size"
+        "kind": "choice",
+        "key": "size",
+        "label": "Size",
+        "default": "inherit",
+        "visual": "control-size",
+        "description": "Default follows inherited density. Explicit sizes remain fixed.",
+        "options": [
+          {
+            "value": "inherit",
+            "label": "Default"
+          },
+          {
+            "value": "sm",
+            "label": "sm"
+          },
+          {
+            "value": "md",
+            "label": "md"
+          },
+          {
+            "value": "lg",
+            "label": "lg"
+          }
+        ]
       },
       {
         "kind": "boolean",
@@ -25,6 +48,13 @@
         "key": "iconOnly",
         "label": "Icon only",
         "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "artwork",
+        "label": "Show leading icon",
+        "default": false,
+        "description": "Add a bookmark icon before the visible label. Icon only takes precedence."
       }
     ],
     "sections": [
@@ -33,7 +63,8 @@
         "keys": [
           "size",
           "iconOnly",
-          "label"
+          "label",
+          "artwork"
         ]
       },
       {
@@ -45,6 +76,29 @@
       }
     ],
     "presets": [
+      {
+        "label": "Text",
+        "kind": "presentation",
+        "values": {
+          "iconOnly": false,
+          "artwork": false
+        }
+      },
+      {
+        "label": "Icon and text",
+        "kind": "presentation",
+        "values": {
+          "iconOnly": false,
+          "artwork": true
+        }
+      },
+      {
+        "label": "Icon only",
+        "kind": "presentation",
+        "values": {
+          "iconOnly": true
+        }
+      },
       {
         "label": "Pressed bookmark",
         "values": {
