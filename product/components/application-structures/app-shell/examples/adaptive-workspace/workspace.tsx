@@ -275,14 +275,14 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
           {!options.header && mode === 'compact' && focusLabel ? <Text as="p">Navigation: {labelFor(focusLabel)}</Text> : null}
           {destinations.map(item => (
             <section key={item.id} data-adaptive-panel={item.id} hidden={current !== item.id}>
-              <Text as="h2" variant="heading-lg" id={hrefFor(item.id).slice(1)} tabIndex={-1}>{item.label}</Text>
+              <Text as="h2" variant="heading-sm" id={hrefFor(item.id).slice(1)} tabIndex={-1}>{item.label}</Text>
               <Text as="p">{item.description}</Text>
               {item.id === 'home' ? <>
                 <div data-adaptive-draft="">
                   <label htmlFor={prefix + "-note"}>Draft note</label>
                   <Input id={prefix + "-note"} value={draft} onChange={event => setDraft(event.currentTarget.value)} />
                 </div>
-                <Text as="h3" variant="heading-md">Workspace activity</Text>
+                <Text as="h3" variant="title-md">Workspace activity</Text>
                 <ul data-adaptive-activity="">{activity.map(task => <li key={task}>{task}</li>)}</ul>
               </> : null}
             </section>
@@ -294,9 +294,9 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
         <div data-adaptive-bottom="">{mode === 'mobile' ? navigation('bottom') : null}</div>
       </AppShellFooter> : null}
       <DrawerRoot id={drawerId} placement={options.railSide} open={open} onOpenChange={setOpen} initialFocusRef={drawerInitialFocusRef}>
-        <DrawerTitle>All workspace destinations</DrawerTitle>
+        <DrawerTitle data-vf-text="" data-vf-text-variant="heading-sm">All workspace destinations</DrawerTitle>
         <DrawerBody>{navigation('drawer')}</DrawerBody>
-        <DrawerClose>Close navigation</DrawerClose>
+        <DrawerClose data-vf-button="" data-vf-variant="secondary">Close navigation</DrawerClose>
       </DrawerRoot>
     </AppShell>
   );

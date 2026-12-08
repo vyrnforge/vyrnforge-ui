@@ -44,7 +44,7 @@ export const browserFixture = {
     );
 
     if (port === 'web') {
-      const styles = ['app-shell', 'side-nav', 'drawer', 'button', 'input'];
+      const styles = ['app-shell', 'side-nav', 'drawer', 'button', 'input', 'text'];
       const nativeStylesheet = await prepareStyles({ root, outDir: dir, component: 'adaptive-workspace-native', styles: styles.map(name => `components/${name}/${name}.css`) });
       const source = await readFile(path.join(examplesRoot, 'adaptive-workspace/native-web.html'), 'utf8');
       await writeFile(path.join(dir, 'adaptive-workspace-native.html'),

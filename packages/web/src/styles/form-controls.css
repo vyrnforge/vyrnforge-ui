@@ -1,5 +1,7 @@
-/* Shared native text-entry paint. Component owners retain geometry and semantics. */
-@layer vyrnforge.components {
+/* Shared native text-entry defaults. Component owners retain geometry and semantics.
+   A private nested layer keeps these defaults below owning component declarations,
+   even when an aggregate or a second granular import repeats this stylesheet. */
+@layer vyrnforge.components.editor-base {
   :where(input[data-vf-input], textarea[data-vf-textarea]) {
     box-sizing: border-box;
     min-inline-size: 0;
@@ -108,7 +110,7 @@
   :where([data-vf-editor-align="end"]) { text-align: end; }
   :where([data-vf-editor-variant="filled"]) {
     --_vf-field-surface-default: color-mix(in srgb, var(--vf-editor-background, var(--vf-color-surface)) 88%, var(--vf-color-text));
-    --_vf-field-hover-surface: var(--_vf-field-surface-default);
+    --_vf-field-hover-surface: color-mix(in srgb, var(--vf-color-surface-hover) 88%, var(--vf-color-text));
     --_vf-editor-border-block: 3px;
     border-block-start-color: transparent;
     border-inline-color: transparent;
@@ -118,7 +120,7 @@
   }
   :where([data-vf-editor-variant="underlined"]) {
     --_vf-field-surface-default: transparent;
-    --_vf-field-hover-surface: transparent;
+    --_vf-field-hover-surface: var(--vf-color-surface-hover);
     --_vf-field-inline-padding: var(--vf-space-xs);
     --_vf-editor-border-block: 3px;
     border-block-start-color: transparent;

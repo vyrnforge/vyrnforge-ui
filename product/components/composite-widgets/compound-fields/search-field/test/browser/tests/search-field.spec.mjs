@@ -231,3 +231,36 @@ test('canonical SearchField clear states work without documentation CSS', async 
   await expect(clear).toHaveCSS('cursor', 'not-allowed');
   await expect(page.locator('link[href*="docs.css"]')).toHaveCount(0);
 });
+
+test('search uses semantic boundaries and focus', async ({ page }, testInfo) => {
+  test.skip(!['web', 'react'].includes(port), 'Native and React public styles are loaded in these fixtures.');
+  await page.goto(`/components/search-field/${port}.html`);
+  const input = page.locator('#search');
+  const clear = page.locator('#clear');
+  for (const theme of ['light', 'dark']) {
+    await page.locator('html').evaluate((node, value) => node.setAttribute('data-vf-theme', value), theme);
+    const expected = theme === 'light' ? 'rgb(113, 113, 122)' : 'rgb(161, 161, 170)';
+    await expect(input).toHaveCSS('border-top-color', expected);
+    await expect(clear).toHaveCSS('border-top-color', expected);
+    const family = await input.evaluate((node) => getComputedStyle(node).fontFamily);
+    await expect(clear).toHaveCSS('font-family', family);
+    await expect(clear).toHaveCSS('font-size', '15px');
+    await page.keyboard.press('Tab');
+    await input.focus();
+    await expect(input).toHaveCSS('outline-width', '2px');
+    await expect(input).toHaveCSS('outline-style', 'solid');
+    const height = await input.evaluate((node) => node.getBoundingClientRect().height);
+    const clearHeight = await clear.evaluate((node) => node.getBoundingClientRect().height);
+    expect(Math.abs(height - clearHeight)).toBeLessThanOrEqual(1);
+    if (testInfo.project.name === 'chromium') {
+      await page.locator('#search-form').screenshot({
+        path: testInfo.outputPath(`search-boundary-${port}-${theme}.png`),
+        animations: 'disabled',
+      });
+    }
+  }
+  const html = page.locator('html');
+  await html.evaluate((node) => node.style.setProperty('--vf-editor-border-color', 'rgb(30, 100, 200)'));
+  await expect(input).toHaveCSS('border-top-color', 'rgb(30, 100, 200)');
+  await expect(clear).toHaveCSS('border-top-color', 'rgb(30, 100, 200)');
+});

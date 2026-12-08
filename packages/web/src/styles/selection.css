@@ -12,6 +12,8 @@
     border: 1px solid var(--vf-color-border);
     border-radius: var(--vf-control-radius);
     background: var(--vf-color-surface);
+    color: var(--vf-color-text);
+    font: var(--vf-editor-value-font, var(--vf-font-weight-regular) var(--vf-control-font-size)/var(--vf-line-height-normal) var(--vf-control-font-family));
   }
 
   /* A shared import must never override the native closed-popover state. */
@@ -93,7 +95,12 @@
   }
 
   :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):hover:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]) { background: var(--vf-color-surface-hover); }
-  :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):active:not(:disabled):not([aria-disabled="true"]) { background: var(--vf-color-surface-pressed); }
+  :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):active:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]) { background: var(--vf-color-surface-pressed); }
+  /* A momentary press must not replace the committed selection with neutral paint.
+     In forced colors, keep the system Highlight/HighlightText pair throughout. */
+  @media (forced-colors: none) {
+    :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option])[aria-selected="true"]:active:not(:disabled):not([aria-disabled="true"]) { background: var(--vf-color-accent-subtle-hover); }
+  }
   :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):is(:disabled,[aria-disabled="true"]) { color: var(--vf-color-disabled-foreground); cursor: not-allowed; }
   @media (forced-colors: active) {
     :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option])[aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
