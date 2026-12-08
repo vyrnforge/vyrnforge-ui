@@ -118,7 +118,9 @@ test('floating label follows native focus, value and reset without replacing the
     await editor.focus();
     await expect(editor).toHaveAccessibleName('Floating email');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
-    await expectNoAxeViolations(page);
+    // The baseline already scans the complete fixture at both themes.
+    // Focus changes the floating label only, so scan that distinct state.
+    await expectNoAxeViolations(page, { include: '[data-vf-text-field]:has(#floating)' });
     await field.screenshot({
       path: testInfo.outputPath('floating-field-' + port + '-320-' + theme + '.png'),
     });

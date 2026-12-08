@@ -402,6 +402,47 @@ test('isolated documentation test edits select only their actual browser evidenc
   }
 });
 
+test('independent product and documentation leaf evidence composes without promotion or unrelated scopes', () => {
+  const product = 'product/components/interactive-controls/button/test/browser/tests/button.spec.mjs';
+  const browser = 'apps/docs/test/browser/component-playground.spec.mjs';
+  const source = 'apps/docs/test/source/react-guide-policy.test.mjs';
+  const productOnly = planFor([product]);
+  assert.ok(productOnly.browserSpecFiles);
+  for (const docs of [[browser], [source], [source, browser]]) {
+    const plan = planFor([product, ...docs]);
+    assert.equal(plan.selectors.componentLintOnly, true);
+    assert.equal(plan.selectors.componentsRequired, true);
+    assert.equal(plan.selectors.docsRequired, true);
+    assert.equal(plan.selectors.docsDeployRequired, false);
+    assert.equal(plan.selectors.docsBrowserRequired, docs.includes(browser));
+    assert.deepEqual(plan.docsBrowserFiles, docs.includes(browser) ? [browser] : []);
+    assert.deepEqual(plan.browserScopes, productOnly.browserScopes);
+    assert.deepEqual(plan.browserSpecFiles, productOnly.browserSpecFiles);
+  }
+  for (const missing of [
+    'apps/docs/test/browser/deleted.spec.mjs',
+    'product/components/interactive-controls/button/test/browser/tests/deleted.spec.mjs',
+  ]) {
+    const plan = planFor([product, browser, missing]);
+    assert.equal(plan.docsBrowserFiles, null, missing);
+    assert.equal(plan.browserSpecFiles, null, missing);
+    assert.equal(plan.selectors.docsDeployRequired, false, missing);
+  }
+  for (const other of [
+    'apps/docs/native.css',
+    'apps/docs/test/browser/shared-helper.mjs',
+    'product/components/interactive-controls/button/test/browser/fixtures.mjs',
+    'product/components/interactive-controls/button/react/index.ts',
+    'packages/react/test/components/button/ssr.test.mjs',
+    'unknown/test/browser/tests/example.spec.mjs',
+  ]) {
+    const plan = planFor([product, browser, other]);
+    assert.equal(plan.docsBrowserFiles, null, other);
+    assert.equal(plan.browserSpecFiles, null, other);
+    assert.equal(plan.selectors.docsDeployRequired, true, other);
+  }
+});
+
 test('React-private Studio source omits only the Native-only browser suite', () => {
   const source = 'apps/docs/src/react/features/developer-studio/components/PropertyInspector.tsx';
   const nestedTest = 'apps/docs/src/react/features/developer-studio/measurements/inspection.test.mjs';
