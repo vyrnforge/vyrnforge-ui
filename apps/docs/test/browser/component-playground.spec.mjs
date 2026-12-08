@@ -16,19 +16,19 @@ async function chooseConfigurationRadio(scope, name) {
 test('Button playground keeps configuration, interaction and generated usage synchronized', async ({ page }) => {
   await page.goto('/next/react/components/button/');
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
-  await playground.getByRole('tab', { name: 'All properties' }).click();
+  await playground.getByRole('combobox', { name: 'Property group' }).selectOption('all');
   const preview = playground.getByRole('region', { name: 'Button preview' });
   const button = preview.getByRole('button', { name: 'Save changes' });
   const code = playground.getByRole('region', { name: 'Generated React usage' });
-  await playground.getByRole('radio', { name: 'secondary', exact: true }).check();
-  await playground.getByRole('radio', { name: 'lg', exact: true }).check();
+  await chooseConfigurationRadio(playground, 'secondary');
+  await chooseConfigurationRadio(playground, 'lg');
   await expect(button).toHaveAttribute('data-vf-variant', 'secondary');
   await expect(button).toHaveAttribute('data-vf-size', 'lg');
   await expect(code).toContainText('variant="secondary"');
   await button.focus();
   await button.press('Space');
   await expect(preview.getByRole('status')).toHaveText('Activations: 1');
-  await playground.getByRole('button', { name: 'Busy and disabled' }).click();
+  await playground.getByRole('combobox', { name: 'Scenario' }).selectOption('Busy and disabled');
   await expect(button).toBeDisabled();
   await expect(button).toHaveAttribute('aria-busy', 'true');
   await playground.getByRole('button', { name: 'Reset playground' }).click();
@@ -72,7 +72,7 @@ test('Playground preserves source and reflows at narrow widths with clipboard de
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto('/next/react/components/button/');
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
-  await playground.getByRole('tab', { name: 'All properties' }).click();
+  await playground.getByRole('combobox', { name: 'Property group' }).selectOption('all');
   await expect(playground.getByRole('button', { name: 'Copy code' })).toBeEnabled();
   await playground.screenshot({ path: testInfo.outputPath('playground-mobile-light.png') });
   await page.evaluate(() => { document.documentElement.dataset.vfTheme = 'dark'; });
@@ -89,7 +89,7 @@ test('Playground desktop and accessibility adaptations', async ({ page }, testIn
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/next/react/components/button/');
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
-  await playground.getByRole('tab', { name: 'All properties' }).click();
+  await playground.getByRole('combobox', { name: 'Property group' }).selectOption('all');
   await expect(playground.getByRole('radio', { name: 'secondary' })).toBeEnabled();
   await playground.screenshot({ path: testInfo.outputPath('playground-desktop-light.png') });
   await page.evaluate(() => { document.documentElement.dataset.vfTheme = 'dark'; });
@@ -100,7 +100,7 @@ test('Playground desktop and accessibility adaptations', async ({ page }, testIn
   });
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   await page.evaluate(() => { document.documentElement.dir = 'rtl'; document.documentElement.dataset.vfDensity = 'compact'; });
-  await playground.getByRole('radio', { name: 'ghost' }).check();
+  await chooseConfigurationRadio(playground, 'ghost');
   await expect(playground.getByRole('region', { name: 'Button preview' }).getByRole('button'))
     .toHaveAttribute('data-vf-variant', 'ghost');
   await playground.screenshot({ path: testInfo.outputPath('playground-rtl-forced-colors.png') });
@@ -216,17 +216,17 @@ test('ToggleButton, Divider and List guides share the playground and public prop
 test('Playground source is component-first, without preview-only scaffolding', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/button/');
   const button = page.locator('[data-vf-docs-component-playground="Button"]');
-  await button.getByRole('tab', { name: 'All properties' }).click();
+  await button.getByRole('combobox', { name: 'Property group' }).selectOption('all');
   const code = button.getByRole('region', { name: 'Generated React usage' });
   await button.getByRole('button', { name: 'With icon', exact: true }).click();
   await expect(code).toContainText('bookmarkIcon');
   await button.getByRole('button', { name: 'Reset playground' }).click();
   await expect(code).toHaveText("import { Button } from '@vyrnforge/react/button'; <Button type=\"button\">Save changes</Button>");
   await expect(code).not.toContainText(/Flow|Text|useState|Activations/);
-  await button.getByRole('radio', { name: 'secondary' }).check();
-  await button.getByRole('radio', { name: 'lg' }).check();
+  await chooseConfigurationRadio(button, 'secondary');
+  await chooseConfigurationRadio(button, 'lg');
   await expect(code).toContainText('<Button type="button" variant="secondary" size="lg">Save changes</Button>');
-  await button.getByRole('radio', { name: 'icon only' }).check();
+  await chooseConfigurationRadio(button, 'icon only');
   await expect(code).toContainText('iconOnly');
   await expect(code).toContainText('aria-label="Save changes"');
   await expect(code).toContainText("import { bookmarkIcon } from '@vyrnforge/icons/bookmark';");
@@ -640,7 +640,7 @@ test('Component playground reuses a saved Studio draft', async ({ page }) => {
   await studio.getByRole('button', { name: 'Save local draft' }).click();
   await page.goto('/next/react/components/button/');
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
-  await playground.getByRole('tab', { name: 'All properties' }).click();
+  await playground.getByRole('combobox', { name: 'Property group' }).selectOption('all');
   const preview = playground.getByRole('region', { name: 'Button preview' });
   await playground.getByText('Preview settings',{exact:true}).click();
   await playground.getByRole('button', { name: 'Load Studio theme' }).click();
@@ -729,11 +729,11 @@ test('NativeSelect and Select guides use public controls and matching generated 
 test('FAB playground renders the real preset and generates independent placement composition', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/button/');
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
-  await playground.getByRole('tab', { name: 'All properties' }).click();
+  await playground.getByRole('combobox', { name: 'Property group' }).selectOption('all');
   await expect(playground.getByRole('radiogroup', { name: 'FAB variant' })).toHaveCount(0);
   await playground.getByRole('button', { name: 'FAB', exact: true }).click();
   await expect(playground.getByRole('radiogroup', { name: 'Variant', exact: true })).toHaveCount(0);
-  await playground.getByRole('radiogroup', { name: 'FAB variant' }).getByRole('radio', { name: 'secondary' }).check();
+  await chooseConfigurationRadio(playground.getByRole('radiogroup', { name: 'FAB variant' }), 'secondary');
   const preview = playground.getByRole('region', { name: 'Button preview' });
   const fab = preview.getByRole('button', { name: 'Save bookmark' });
   const code = playground.getByRole('region', { name: 'Generated React usage' });
@@ -988,18 +988,17 @@ test('SideNav playground uses the actual public destination and geometry props',
 test('Component Studio pilot keeps live preview, categorized properties, scenarios and callbacks together', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/button/');
   const studio = page.locator('[data-vf-docs-component-studio]');
-  await expect(studio.getByRole('tab', { name: 'Appearance' })).toHaveAttribute('aria-selected','true');
+  await expect(studio.getByRole('combobox', { name: 'Property group' })).toHaveValue('group-0');
   await expect(studio.getByRole('textbox',{ name:'Label',exact:true })).toHaveCount(0);
-  await studio.getByRole('tab',{name:'Content'}).click();
+  await studio.getByRole('combobox', { name: 'Property group' }).selectOption('group-1');
   await studio.getByRole('textbox',{name:'Label',exact:true}).fill('Publish');
   const preview = studio.getByRole('region',{name:'Button preview'});
   const code = studio.getByRole('region',{name:'Generated React usage'});
   await expect(preview.getByRole('button',{name:'Publish'})).toBeVisible();
   await expect(code).toContainText('Publish');
-  await studio.getByRole('tab',{name:'Content'}).press('ArrowRight');
-  await expect(studio.getByRole('tab',{name:'Behavior'})).toHaveAttribute('aria-selected','true');
+  await studio.getByRole('combobox', { name: 'Property group' }).selectOption('group-2');
   await studio.getByRole('searchbox',{name:'Find properties'}).fill('size');
-  await expect(studio.getByRole('tab',{name:'All properties'})).toHaveAttribute('aria-selected','true');
+  await expect(studio.getByRole('combobox', { name: 'Property group' })).toHaveValue('all');
   await expect(studio.getByRole('radio',{name:'lg',exact:true})).toBeVisible();
   await studio.getByRole('searchbox',{name:'Find properties'}).fill('not-a-property');
   await expect(studio.getByText('No matching properties for this configuration.')).toBeVisible();
@@ -1017,13 +1016,13 @@ test('Component Studio pilot keeps live preview, categorized properties, scenari
   await studio.getByRole('button',{name:'Extended FAB',exact:true}).click();
   await expect(preview.locator('[data-vf-fab]')).toBeVisible();
   await expect(code).toContainText('extended');
-  await expect(studio.getByText('Loaded: Extended FAB')).toBeVisible();
+  await expect(studio.getByRole('button', { name: 'Extended FAB', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await studio.getByRole('button',{name:'Reset playground'}).click();
   await expect(preview.getByRole('button',{name:'Save changes'})).toBeVisible();
-  await expect(studio.getByText('Loaded: Default')).toBeVisible();
+  await expect(studio.getByRole('combobox', { name: 'Scenario' })).toHaveValue('');
   await expect(page.locator('[data-vf-docs-react-component="button"] > section > h2').first()).toHaveText('Playground');
   await page.setViewportSize({width:1440,height:1000});
-  await studio.getByRole('tab',{name:'Appearance'}).click();
+  await studio.getByRole('combobox', { name: 'Property group' }).selectOption('group-0');
   await studio.screenshot({path:testInfo.outputPath('studio-button-desktop.png')});
   await page.goto('/next/react/components/text-field/');
   const textStudio = page.locator('[data-vf-docs-component-studio]');
@@ -1682,7 +1681,7 @@ test('Button guide preview-first pilot preserves accessible reflow and theme ada
   await expect(playground.getByRole('button',{name:'Inspect measurements'})).toBeEnabled();
   await expect(playground.getByRole('combobox',{name:'Preview appearance'})).toHaveCount(0);
   await expect(playground.getByRole('button',{name:'Load Studio theme'})).toHaveCount(0);
-  const presentations=playground.getByRole('group',{name:'Try a presentation'});
+  const presentations=playground.getByRole('group',{name:'Presentation'});
   const code=playground.getByRole('region',{name:'Generated React usage'});
   const action=preview.getByRole('button',{name:'Save changes'});
   await expect(action).toHaveCSS('min-height','40px');
@@ -1958,4 +1957,23 @@ test('Developer Studio visual refinement: selection, source and page themes', as
   await page.setViewportSize({ width: 375, height: 900 });
   expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await studio.screenshot({ path: testInfo.outputPath('studio-refined-standalone-mobile.png') });
+});
+
+
+test('Compact Button pilot: inherited density and explicit medium agree with generated usage', async ({ page }) => {
+  await page.goto('/next/react/components/button/');
+  const studio = page.locator('[data-vf-docs-component-playground="Button"]');
+  await studio.getByRole('combobox', { name: 'Property group' }).selectOption('all');
+  const preview = studio.getByRole('region', { name: 'Button preview' });
+  const button = preview.getByRole('button', { name: 'Save changes' });
+  const code = studio.getByRole('region', { name: 'Generated React usage' });
+  await studio.locator('.vf-docs-review-environment > summary').click();
+  await studio.getByRole('combobox', { name: 'Preview density' }).selectOption('compact');
+  await expect(button).not.toHaveAttribute('data-vf-size', /.+/);
+  await expect(button).toHaveCSS('min-height', '32px');
+  await expect(code).not.toContainText('size=');
+  await chooseConfigurationRadio(studio, 'md');
+  await expect(button).toHaveAttribute('data-vf-size', 'md');
+  await expect(button).toHaveCSS('min-height', '40px');
+  await expect(code).toContainText('size="md"');
 });

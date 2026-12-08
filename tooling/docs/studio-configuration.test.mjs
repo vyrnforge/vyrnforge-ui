@@ -9,6 +9,13 @@ describe('Shared Studio metadata', () => {
     expect(studioField('control-size').options[0].label).toBe('sm');
     expect(resolveStudioConfiguration(definition()).fields.map(field=>field.default)).toEqual(['md',false]);
   });
+  it('permits contextual field guidance without overriding reusable profile behavior', () => {
+    const source = definition();
+    const described = {...source, fields:[{profile:'control-size',description:'Contextual guidance'}, {profile:'disabled'}]};
+    expect(resolveStudioConfiguration(described).fields[0]).toMatchObject({key:'size',default:'md',description:'Contextual guidance'});
+    expect(studioField('control-size').description).toBeUndefined();
+    expect(()=>resolveStudioConfiguration({...source,fields:[{profile:'control-size',default:'lg'},{profile:'disabled'}]})).toThrow('Unexpected Studio profile override');
+  });
   it('allows a deliberately empty choice value with a visible label', () => {
     const configuration = { fields: [{profile:'collection-initial'}], sections:[{label:'Selection',keys:['initial']}], presets:[{label:'Unselected',values:{initial:''}}] };
     expect(resolveStudioConfiguration(configuration).fields[0].options[0]).toEqual({value:'',label:'Unselected'});

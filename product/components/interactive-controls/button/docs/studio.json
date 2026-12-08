@@ -169,10 +169,33 @@
         "description": "Primary or secondary visual emphasis for a floating action."
       },
       {
-        "profile": "control-size"
+        "kind": "choice",
+        "key": "size",
+        "label": "Size",
+        "default": "inherit",
+        "description": "Default follows inherited density for Button; FAB defaults to medium. Explicit sizes remain fixed regardless of density.",
+        "options": [
+          {
+            "value": "inherit",
+            "label": "Default"
+          },
+          {
+            "value": "sm",
+            "label": "sm"
+          },
+          {
+            "value": "md",
+            "label": "md"
+          },
+          {
+            "value": "lg",
+            "label": "lg"
+          }
+        ]
       },
       {
-        "profile": "disabled"
+        "profile": "disabled",
+        "description": "Native disabled prevents activation and removes the control from sequential keyboard focus."
       },
       {
         "kind": "boolean",

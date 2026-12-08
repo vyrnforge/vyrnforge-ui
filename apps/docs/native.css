@@ -2441,14 +2441,6 @@
 }
 
 
-@layer vfdocs {
-  /* Flow already supplies topic rhythm; avoid stacking ordinary paragraph/list
-     margins on that spacing in the contextual Button pilot. */
-  [data-vf-docs-button-topic] > :is(p, ul, ol) {
-    margin-block: 0;
-  }
-}
-
 /* Developer Studio review only. Shared tokens, no component styling overrides. */
 @layer vfdocs {
   [data-vf-docs-developer-studio] {

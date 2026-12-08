@@ -18,11 +18,11 @@ interface StudioExampleProps {
 /** Compact, independently opened executable example. The authored topic and
  * example retain their stable anchors and source, without a separate article. */
 export function StudioExample({ topic, title, topicId, example, exampleId, href, frameTitle, frameHeight, children }: StudioExampleProps) {
-  return <details id={topicId} className="vf-docs-knowledge-example" data-vf-docs-button-topic={topic}>
+  return <details id={topicId} className="vf-docs-knowledge-example" data-vf-docs-example-topic={topic}>
     <summary><Text as="span" variant="label-md">{title}</Text></summary>
     <Flow gap="md" className="vf-docs-knowledge-example-body">
       {children}
-      <article id={exampleId} className="vf-docs-example" data-vf-docs-react-button-example={example.id} aria-label={example.title + ' example'}>
+      <article id={exampleId} className="vf-docs-example" data-vf-docs-studio-example={example.id} aria-label={example.title + ' example'}>
         <iframe className="vf-docs-react-example-frame" title={frameTitle} src={href} sandbox="allow-scripts" loading="lazy" style={{ minBlockSize: frameHeight }} />
         <details className="vf-docs-source-disclosure">
           <summary>{example.id.endsWith('/basic') ? 'View checked-in React source' : 'View React TSX source'}</summary>
