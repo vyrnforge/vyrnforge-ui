@@ -11,7 +11,9 @@
   }
   [data-vf-toolbar-item] {
     display: inline-flex;
-    min-block-size: 2rem;
+    min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
+    min-inline-size: 1.5rem;
+    box-sizing: border-box;
     align-items: center;
     justify-content: center;
     padding: 0 var(--vf-space-sm);
@@ -19,6 +21,10 @@
     border-radius: var(--vf-control-radius);
     background: transparent;
     color: inherit;
+    font-family: var(--vf-control-font-family);
+    font-size: var(--vf-control-font-size);
+    font-weight: var(--vf-control-font-weight);
+    line-height: var(--vf-line-height-tight);
   }
   [data-vf-toolbar-item]:hover {
     background: var(--vf-color-surface-hover);

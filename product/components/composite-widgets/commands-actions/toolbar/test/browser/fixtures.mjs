@@ -11,6 +11,7 @@ export const browserFixture = {
     await mkdir(outDir, { recursive: true });
 
     await prepareStyles({ root, outDir, component: 'toolbar' });
+    await prepareStyles({ root, outDir, component: 'toolbar-foundation', styles: ['styles/foundation.css'] });
 
     const page = (body, script = '') =>
       `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="./toolbar.css"><title>Toolbar fixture</title></head><body><main><h1>Toolbar browser fixture</h1>${body}</main>${script}</body></html>`;
