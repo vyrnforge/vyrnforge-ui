@@ -2439,3 +2439,12 @@
     padding-block-end: var(--vf-space-sm);
   }
 }
+
+
+@layer vfdocs {
+  /* Flow already supplies topic rhythm; avoid stacking ordinary paragraph/list
+     margins on that spacing in the contextual Button pilot. */
+  [data-vf-docs-button-topic] > :is(p, ul, ol) {
+    margin-block: 0;
+  }
+}
