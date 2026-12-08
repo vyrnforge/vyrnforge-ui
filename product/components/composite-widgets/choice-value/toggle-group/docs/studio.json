@@ -10,39 +10,91 @@
         "options": [
           {
             "value": "single",
-            "label": "single"
+            "label": "Single"
           },
           {
             "value": "multiple",
-            "label": "multiple"
+            "label": "Multiple"
+          }
+        ],
+        "description": "Single permits one pressed choice or none. Multiple permits any combination."
+      },
+      {
+        "kind": "choice",
+        "key": "selected",
+        "label": "Selected choice",
+        "default": "day",
+        "options": [
+          {
+            "value": "",
+            "label": "None"
+          },
+          {
+            "value": "day",
+            "label": "Day"
+          },
+          {
+            "value": "week",
+            "label": "Week"
+          },
+          {
+            "value": "month",
+            "label": "Month"
           }
         ]
       },
       {
-        "kind": "text",
-        "key": "selected",
-        "label": "Selected values",
-        "default": "day"
+        "kind": "boolean",
+        "key": "daySelected",
+        "label": "Day selected",
+        "default": true
+      },
+      {
+        "kind": "boolean",
+        "key": "weekSelected",
+        "label": "Week selected",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "monthSelected",
+        "label": "Month selected",
+        "default": false
       },
       {
         "kind": "boolean",
         "key": "disabled",
         "label": "Disable month",
-        "default": false
+        "default": false,
+        "description": "Disable the Month command without clearing its committed pressed state."
       }
     ],
     "sections": [
       {
         "label": "Selection",
-        "keys": ["type", "selected", "disabled"]
+        "keys": ["type", "selected", "daySelected", "weekSelected", "monthSelected", "disabled"]
       }
     ],
     "presets": [
       {
-        "label": "Multiple values",
+        "label": "Single selection",
+        "kind": "presentation",
+        "values": {
+          "type": "single"
+        }
+      },
+      {
+        "label": "Multiple selection",
+        "kind": "presentation",
         "values": {
           "type": "multiple",
-          "selected": "day,week"
+          "weekSelected": true
+        }
+      },
+      {
+        "label": "No selection",
+        "values": {
+          "selected": ""
         }
       },
       {
