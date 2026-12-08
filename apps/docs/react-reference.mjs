@@ -350,11 +350,12 @@ function typographyApi(unit, links) {
     h(Link, { href: links.typography[unit.id].guide },
       'View ' + unit.title + ' examples'));
 }
-function buttonExample(example, links) {
+function buttonExample(example, links, contextual = false) {
   const id = example.id.slice('button/'.length);
   return h('article', { key: example.id, id: 'react-button-example-' + id,
-    className: 'vf-docs-example', 'data-vf-docs-react-button-example': example.id },
-    h(Flow, { as: 'header', direction: 'inline', wrap: 'wrap', gap: 'sm',
+    className: 'vf-docs-example', 'data-vf-docs-react-button-example': example.id,
+    ...(contextual ? { 'aria-label': example.title + ' example' } : {}) },
+    contextual ? null : h(Flow, { as: 'header', direction: 'inline', wrap: 'wrap', gap: 'sm',
       align: 'start', justify: 'space-between', className: 'vf-docs-example-header' },
       h('div', null, h(Text, { as: 'h3', variant: 'heading-sm' }, example.title),
         h(Text, { as: 'p' }, example.description))),
@@ -399,7 +400,7 @@ function buttonUsageGuide(button, links) {
           examples.filter((example) => example.documentationSection === heading);
         return guidePart(section, [
           ...guideBlocks(button.sharedContent, heading),
-          ...demonstrations.map((example) => buttonExample(example, links)),
+          ...demonstrations.map((example) => buttonExample(example, links, demonstrations.length === 1)),
           ...(heading === 'Floating Action Button' ? [
             h('details', { className:'vf-docs-guide-supporting-detail' },
               h('summary', null, 'React floating-action implementation'), ...guideBlocks(button.frameworkContent, heading))
