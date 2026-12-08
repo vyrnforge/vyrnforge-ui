@@ -20,7 +20,9 @@ function App() {
 
   return (
     <Flow gap="sm" style={{ border: '1px solid ' + tokens.color.border, padding: tokens.space.md }}>
+      <Text as="p" variant="label-md" tone="secondary">Reading list · 5 min read</Text>
       <Text as="p" variant="title-md">Getting started with VyrnForge</Text>
+      <Text as="p" variant="body-sm">Build accessible interfaces using shared components and design tokens.</Text>
       <Flow direction="inline" gap="xs" align="center">
         <ToggleButton iconOnly aria-label="Bookmark article" title="Bookmark article" onPressedChange={setBookmarked}>
           <Icon icon={bookmarkIcon} variant={bookmarked ? 'filled' : 'outlined'} />

@@ -48,7 +48,8 @@ test('Button family Studio switches actual component adapters and pattern exampl
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('button-family-toggle-measurement-mobile.png') });
 });
 
-test('React primary family navigation retains deep links and distinct API links', async ({ page }) => {
+test('React primary family navigation retains deep links and distinct API links', async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
   await page.goto('/next/react/components/button/');
   const nav = page.getByRole('navigation', { name: 'Documentation', exact: true });
   await expect(nav.getByRole('link', { name: 'Button', exact: true })).toHaveAttribute('aria-current', 'page');
@@ -57,6 +58,47 @@ test('React primary family navigation retains deep links and distinct API links'
     await expect(nav.locator('a[href="../../api/components/' + id + '/"]')).toBeVisible();
   }
   await expect(nav.locator('a[href="../../patterns/button-group/"]')).toHaveCount(0);
+  await page.goto('/next/react/components/toggle-button/');
+  const toggleGuide = page.locator('[data-vf-docs-react-toggle]');
+  await expect(toggleGuide.getByRole('tablist', { name: 'Playground sections' }).getByRole('tab')).toHaveText(['Customize', 'Examples', 'Usage', 'API', 'Styling']);
+  await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
+  const studio = toggleGuide.locator('[data-vf-docs-component-playground="ToggleButton"]');
+  await studio.getByRole('combobox', { name: 'Property group' }).selectOption('all');
+  await studio.getByRole('checkbox', { name: 'Icon only' }).check();
+  await studio.getByRole('region', { name: 'ToggleButton preview' }).getByRole('button', { name: 'Bookmark article' }).click();
+  await expect(studio.getByRole('checkbox', { name: 'Pressed' })).toBeChecked();
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('useState(true)');
+  await studio.screenshot({ path: testInfo.outputPath('toggle-button-workspace-desktop.png') });
+  await toggleGuide.getByRole('tab', { name: 'Examples', exact: true }).click();
+  await expect(toggleGuide.locator('[data-vf-docs-studio-example]')).toHaveCount(7);
+  await toggleGuide.locator('#react-toggle-native-semantics-and-behavior > summary').click();
+  const formatting = toggleGuide.locator('#react-toggle-example').frameLocator('iframe');
+  await formatting.getByRole('button', { name: 'Bold', exact: true }).click();
+  await formatting.getByRole('button', { name: 'Italic', exact: true }).click();
+  await expect(formatting.locator('[data-example-preview="bold"]')).toHaveCSS('font-weight', '700');
+  await expect(formatting.locator('[data-example-preview="bold"]')).toHaveCSS('font-style', 'italic');
+  await toggleGuide.locator('#react-toggle-native-semantics-and-behavior').screenshot({ path: testInfo.outputPath('toggle-button-formatting-example.png') });
+  await toggleGuide.locator('#react-toggle-sizing-and-styling > summary').click();
+  const sizes = toggleGuide.locator('#react-toggle-example-sizes').frameLocator('iframe');
+  await sizes.getByRole('button', { name: 'Bookmark icon (lg)', exact: true }).click();
+  await expect(sizes.getByRole('button', { name: 'Bookmark icon (lg)', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(sizes.getByRole('button', { name: 'Bookmark (sm)', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await toggleGuide.getByRole('tab', { name: 'Usage', exact: true }).click();
+  await toggleGuide.getByRole('link', { name: 'ToggleGroup', exact: true }).click();
+  const groupGuide = page.locator('[data-vf-docs-react-toggle-group]');
+  await expect(groupGuide.getByRole('tablist', { name: 'Playground sections' })).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await groupGuide.locator('[data-vf-docs-component-playground="ToggleGroup"]').screenshot({ path: testInfo.outputPath('toggle-group-workspace-mobile.png') });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await groupGuide.getByRole('tab', { name: 'Examples', exact: true }).click();
+  await expect(groupGuide.locator('[data-vf-docs-studio-example]')).toHaveCount(4);
+  await groupGuide.locator('#react-toggle-group-exclusive-selection > summary').click();
+  const groupExample = groupGuide.locator('#react-toggle-group-example-basic').frameLocator('iframe');
+  await groupExample.getByRole('button', { name: 'Day', exact: true }).click();
+  await expect(groupExample.getByRole('button', { name: 'Day', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await groupGuide.getByRole('tab', { name: 'API', exact: true }).click();
+  await expect(groupGuide.getByRole('link', { name: 'ToggleGroup public React API' })).toBeVisible();
   await page.goto('/next/react/components/toggle-group/');
   await expect(nav.locator('a[aria-current="page"]')).toHaveText('Toggle Group');
   await expect(nav.getByRole('link', { name: 'Button', exact: true })).toHaveAttribute('href', '../button/');

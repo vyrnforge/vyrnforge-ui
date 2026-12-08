@@ -444,67 +444,82 @@ function buttonGroupUsage(group, links) {
       ])));
 }
 
-function toggleOwnedExample(example, links, group = false) {
-  const id = example.id.split('/')[1];
-  const basic = !group && id === 'basic';
-  const title = basic ? 'React ToggleButton pressed-state example' :
-    !group && id === 'icons' ? 'React ToggleButton icon-only example' : 'React ' + example.title + ' example';
-  return h('article', { key: example.id, className: 'vf-docs-example',
-    id: group ? 'react-toggle-group-example-' + id : basic ? 'react-toggle-example' :
-      id === 'icons' ? 'react-toggle-icon-example' : 'react-toggle-example-' + id,
-    [group ? 'data-vf-docs-react-toggle-group-example' : 'data-vf-docs-react-toggle-example']: example.id },
-    h('iframe', { className: 'vf-docs-react-example-frame', title,
-      src: links.examples[example.id], sandbox: 'allow-scripts', loading: basic ? 'eager' : 'lazy',
-      style: { minBlockSize: !group && id === 'sizes' ? '14rem' : id === 'controlled' ? '22rem' : id === 'states' ? '19rem' : id === 'text-only' || (group && (id === 'basic' || id === 'multiple')) ? '17rem' : id === 'icon-text' ? '14rem' : '12rem' } }),
-    h('details', { className: 'vf-docs-source-disclosure' },
-      h('summary', null, 'View React TSX source'),
-      h(CodeBlock, { tabIndex: 0 }, example.source)));
-}
+// Toggle family uses the same compact knowledge workspace as Button.
+// Compiler-owned sections and examples stay authoritative; keep legacy anchors.
 function toggleUsage(toggle, links, group = false) {
   if (!toggle?.sharedContent || !toggle?.frameworkContent || !toggle.examples?.length) return null;
   const prefix = group ? 'react-toggle-group-' : 'react-toggle-';
   const routeLinks = group ? links.toggleGroup : links.toggle;
-  const topics = visibleGuideSections(toggle.sharedContent.sections, toggle.examples).map(section => ({
-    ...section, id: prefix + slug(section.heading),
-    heading: !group && section.heading === 'Native semantics and behavior' ? 'Pressed state' : section.heading,
-    sourceHeading: section.sourceHeading ?? section.heading,
-  }));
-  if (group && !topics.some(section => section.heading === 'Related controls and grouping')) {
-    topics.push({ id: prefix + 'related', heading: 'Related controls and grouping', sourceHeading: 'Related controls and grouping', blocks: [] });
+  const title = group ? 'ToggleGroup' : 'ToggleButton';
+  const shared = toggle.sharedContent;
+  const framework = toggle.frameworkContent;
+  const topics = visibleGuideSections(shared.sections, toggle.examples);
+  const exampleCards = [];
+  const usage = [];
+  const styling = [];
+  for (const section of topics) {
+    const heading = section.sourceHeading ?? section.heading;
+    const topicId = prefix + slug(section.heading);
+    const demos = toggle.examples.filter(example => example.documentationSection === heading ||
+      (!group && heading === 'Native semantics and behavior' && !example.documentationSection));
+    const guidance = [
+      ...renderBlocks(section.blocks),
+      ...(section.heading === 'Additional examples' ? [] : guideBlocks(framework, heading)),
+      ...(!group && heading === 'Sizing and styling' ? guideBlocks(framework, 'Sizing and composition') : []),
+      ...(group && heading === 'Icon-only choices' ? guideBlocks(framework, 'Icon-only items') : []),
+    ];
+    if (demos.length) {
+      demos.forEach((example, index) => {
+        const id = example.id.split('/')[1];
+        const basic = !group && id === 'basic';
+        const frameTitle = basic ? 'React ToggleButton pressed-state example' :
+          !group && id === 'icons' ? 'React ToggleButton icon-only example' : 'React ' + example.title + ' example';
+        const exampleId = group ? prefix + 'example-' + id : basic ? 'react-toggle-example' :
+          id === 'icons' ? 'react-toggle-icon-example' : prefix + 'example-' + id;
+        const frameHeight = id === 'controlled' ? '22rem' : id === 'states' ? '19rem' :
+          id === 'text-only' || (group && (id === 'basic' || id === 'multiple')) ? '17rem' :
+          id === 'sizes' || id === 'icon-text' ? '14rem' : '12rem';
+        exampleCards.push(h(StudioExample, { key: example.id, topic: heading,
+          title: basic ? 'Pressed state' : heading, topicId: index ? topicId + '-' + id : topicId,
+          example, exampleId, href: routeLinks.examples[example.id], frameTitle, frameHeight }, ...guidance));
+      });
+    } else {
+      const part = guidePart({ id: topicId, heading: section.heading }, guidance);
+      (heading === 'Layout and styling' || heading === 'Sizing and styling' ? styling : usage).push(part);
+    }
   }
-  const sections = [{ id: prefix + 'setup', heading: 'Get started' }, ...topics];
-  const playgroundSection = { id: prefix + 'playground', heading: 'Playground' };
-  return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
-    guideToc([playgroundSection, ...sections]),
-    h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
-      [group ? 'data-vf-docs-react-toggle-group' : 'data-vf-docs-react-toggle']: '' },
-      guideHeader(toggle.sharedContent, 'React · Components · Actions', toggle.standardReferences),
-      familyNavigation(links),
-      guidePart(playgroundSection, [h(DocumentationStudio, { links, title: group ? 'ToggleGroup' : 'ToggleButton' })]),
-      guidePart(sections[0], [
-        ...guideBlocks(toggle.frameworkContent, 'React setup'),
-        ...(group ? guideBlocks(toggle.frameworkContent, 'Selection state') : []),
-      ]),
-      ...topics.map((section) => {
-        const heading = section.sourceHeading;
-        const examples = toggle.examples.filter((example) => example.documentationSection === heading ||
-          (!group && heading === 'Native semantics and behavior' && !example.documentationSection));
-        const related = heading === 'Related controls and grouping';
-        return guidePart(section, [
-          ...renderBlocks(section.blocks),
-          ...(section.heading === 'Additional examples' ? [] : guideBlocks(toggle.frameworkContent, heading)),
-          ...(!group && heading === 'Sizing and styling' ? guideBlocks(toggle.frameworkContent, 'Sizing and composition') : []),
-          ...(group && heading === 'Icon-only choices' ? guideBlocks(toggle.frameworkContent, 'Icon-only items') : []),
-          ...examples.map((example) => toggleOwnedExample(example, routeLinks, group)),
-          ...(related ? [
-            h(Flow, { as: 'ul', gap: 'sm', className: 'vf-docs-related-links' },
-              h('li', null, h(Link, { href: routeLinks.api }, group ? 'ToggleGroup public React API' : 'ToggleButton public React API')),
-              h('li', null, h(Link, { href: group ? links.toggle.guide : links.toggleGroup.guide }, group ? 'ToggleButton' : 'ToggleGroup')),
-              h('li', null, h(Link, { href: links.guide }, 'Button')),
-              h('li', null, h(Link, { href: links.buttonGroup.guide }, 'Button Group'))),
-          ] : []),
-        ], !group && heading === 'Native semantics and behavior' ? { 'data-vf-docs-react-toggle-topic': 'pressed' } : {});
-      })));
+  const sections = [
+    { id: 'customize', label: 'Customize', content: h(DocumentationStudio, { links, title, explorer: true, standalone: true, compact: true }) },
+    { id: 'examples', label: 'Examples', content: h(Flow, { gap: 'sm' },
+      h(Text, { as: 'p', tone: 'secondary' }, 'Explore real examples and their source. Open the example you need.'), ...exampleCards) },
+    { id: 'usage', label: 'Usage', content: h(Flow, { gap: 'md' },
+      guidePart({ id: prefix + 'setup', heading: 'Get started' }, [
+        ...guideBlocks(framework, 'React setup'), ...(group ? guideBlocks(framework, 'Selection state') : [])]),
+      ...usage,
+      guidePart({ id: prefix + 'related', heading: 'Related guides' }, [
+        familyNavigation(links, { compact: true }),
+        h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'sm' },
+          h(Link, { href: group ? links.toggle.guide : links.toggleGroup.guide }, group ? 'ToggleButton' : 'ToggleGroup'),
+          h(Link, { href: links.guide }, 'Button'), h(Link, { href: links.buttonGroup.guide }, 'Button Group'))])) },
+    { id: 'api', label: 'API', content: h(Flow, { gap: 'md' },
+      h(Text, { as: 'h3', variant: 'heading-sm' }, 'Public React entrypoints'),
+      h('ul', null, ...toggle.publicEntrypoints.map(name => h('li', { key: name }, h(Code, null, name)))),
+      h(Text, { as: 'h3', variant: 'heading-sm' }, 'Source-backed public types'),
+      h(CodeBlock, { tabIndex: 0 }, group ? toggle.publicTypes : toggle.publicToggleTypes),
+      h(Link, { href: routeLinks.api }, title + ' public React API')) },
+    { id: 'styling', label: 'Styling', content: h(Flow, { gap: 'md' }, ...styling,
+      ...(!group ? guideBlocks(shared, 'Sizing and styling') : []),
+      h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'sm' },
+        h(Link, { href: links.tokens }, 'Design tokens'), h(Link, { href: links.themes }, 'Theming'),
+        h(Link, { href: links.styling }, 'Styling & CSS'))) },
+  ];
+  return h(Flow, { as: 'article', gap: 'md', className: 'vf-docs-article vf-docs-usage-guide vf-docs-compact-component',
+    [group ? 'data-vf-docs-react-toggle-group' : 'data-vf-docs-react-toggle']: '' },
+    h('header', { className: 'vf-docs-component-header' },
+      h(Text, { as: 'h1', variant: 'heading-lg' }, shared.title),
+      evidenceDisclosure(toggle.standardReferences),
+      h(Text, { as: 'div', className: 'vf-docs-lede', variant: 'body-lg' }, ...renderBlocks(shared.intro, 'body-lg'))),
+    guidePart({ id: prefix + 'playground', heading: 'Playground' }, [h(StudioKnowledge, { sections })]));
 }
 function selectionGuide(unit, links) {
   const prefix = 'react-' + unit.id + '-';
