@@ -806,7 +806,8 @@ test('React Button guide keeps all demos visible, source optional and navigation
   await expect(guide.locator('.vf-docs-example-collapsible, .vf-docs-example-index')).toHaveCount(0);
   await expect(guide.locator('[data-vf-docs-guide-detail]')).toHaveCount(0);
   for (const example of await examples.all()) {
-    await expect(example.locator('h3')).toBeVisible();
+    await expect(example.locator('h3')).toHaveCount(0);
+    await expect(example).toHaveAttribute('aria-label', / example$/);
     await expect(example.locator('iframe')).toBeVisible();
     await expect(example).toHaveCSS('border-top-width', '0px');
     await expect(example.locator('.vf-docs-source-disclosure')).not.toHaveAttribute('open', '');
@@ -857,7 +858,8 @@ test('React Button guide keeps all demos visible, source optional and navigation
     await expect(section, topic + ' must have its own authored explanation').toHaveCount(1);
     await expect(section.locator('[data-vf-docs-react-button-example]')).toHaveCount(1);
     const demo = section.locator('[data-vf-docs-react-button-example="button/' + exampleId + '"]');
-    await expect(demo.getByRole('heading', { name: exampleTitle })).toBeVisible();
+    await expect(demo).toHaveAttribute('aria-label', exampleTitle + ' example');
+    await expect(demo.locator('iframe')).toBeVisible();
   }
   await expect(guide.locator('[data-vf-docs-button-topic="Variants"]'))
     .toContainText('primary');
@@ -894,7 +896,8 @@ test('React Button guide keeps all demos visible, source optional and navigation
     const noJs = await noJsContext.newPage();
     await noJs.goto('/next/react/components/button/');
     const preview = noJs.locator('[data-vf-docs-react-button-example="button/icons"]');
-    await expect(preview.locator('h3')).toBeVisible();
+    await expect(preview).toHaveAttribute('aria-label', 'Icon buttons example');
+    await expect(preview.locator('iframe')).toBeVisible();
     await expect(preview.locator('iframe')).toHaveAttribute('src', /examples\/button/);
     const code = preview.locator('.vf-docs-source-disclosure');
     await code.locator('summary').click();
