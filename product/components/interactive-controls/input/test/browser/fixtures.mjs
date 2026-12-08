@@ -113,7 +113,10 @@ const specializedGeometry = (density) => h('section', {
     h(NumberField, { label: 'Stacked quantity', defaultValue: 2, stepControls: 'stacked', incrementLabel: 'Increase quantity', decrementLabel: 'Decrease quantity' })),
   h(SegmentedControlRoot, { 'aria-label': 'View', defaultValue: 'list' },
     h(SegmentedControlItem, { value: 'list' }, 'List'), h(SegmentedControlItem, { value: 'table' }, 'Table')),
-  h(ToolbarRoot, { 'aria-label': 'Record commands' }, h(ToolbarButton, null, 'Refresh')),
+  h('div', { 'data-specialized-command-row': '', style: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--vf-space-sm)' } },
+    h(ToolbarRoot, { 'aria-label': 'Record commands' },
+      h(ToolbarButton, null, 'Refresh'), h(ToolbarButton, null, 'Export')),
+    h(Button, { variant: 'ghost' }, 'Apply')),
   h('div', { 'data-vf-density': 'comfortable', 'data-specialized-nested': '' },
     h(NumberField, { label: 'Nested quantity', defaultValue: 3, stepControls: 'native' }),
     h(Button, null, 'Nested action')));

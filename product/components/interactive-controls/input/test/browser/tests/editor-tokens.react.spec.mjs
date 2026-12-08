@@ -168,11 +168,16 @@ test('specialized editors preserve inherited and explicit geometry without flatt
     for (const item of await root.locator('[data-vf-segmented-control-item]').all()) {
       expect((await item.boundingBox()).height).toBeCloseTo(inheritedHeight, 0);
     }
-    const toolbar = root.getByRole('button', { name: 'Refresh' });
+    const commands = root.locator('[data-specialized-command-row]');
+    const toolbar = commands.getByRole('button', { name: 'Refresh' });
     const target = await toolbar.boundingBox();
-    expect(target.height).toBeGreaterThanOrEqual(24);
-    // Record, rather than standardize, the current toolbar-specific geometry.
-    toolbarMeasurements.push({ density, height: target.height });
+    const sibling = await commands.getByRole('button', { name: 'Apply' }).boundingBox();
+    expect(target.height).toBeCloseTo(inheritedHeight, 0);
+    expect(sibling.height).toBeCloseTo(inheritedHeight, 0);
+    expect(target.y + target.height / 2).toBeCloseTo(sibling.y + sibling.height / 2, 0);
+    expect(target.width).toBeGreaterThanOrEqual(24);
+    await expect(toolbar).toHaveCSS('font-size', '15px');
+    toolbarMeasurements.push({ density, toolbarHeight: target.height, buttonHeight: sibling.height });
     const nested = root.locator('[data-specialized-nested]');
     expect((await nested.locator('[data-vf-text-field-control]').boundingBox()).height).toBeCloseTo(40, 0);
     expect((await nested.getByRole('button').boundingBox()).height).toBeCloseTo(40, 0);
@@ -189,4 +194,34 @@ test('specialized editors preserve inherited and explicit geometry without flatt
   await quantity.focus();
   await expect(quantity).toBeFocused();
   await compact.screenshot({ path: testInfo.outputPath('specialized-compact-320-forced-colors.png'), animations: 'disabled' });
+});
+
+test('mixed command row preserves accessible targets and focus at narrow enlarged text', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await page.goto('/components/input/react-token-audit.html');
+  const compact = page.locator('[data-specialized-geometry="compact"]');
+  const row = compact.locator('[data-specialized-command-row]');
+  await expect(row).toBeVisible();
+  await page.locator('html').evaluate((element) => {
+    element.style.fontSize = '200%';
+  });
+
+  for (const item of await row.getByRole('button').all()) {
+    const bounds = await item.boundingBox();
+    expect(bounds.height).toBeGreaterThanOrEqual(24);
+    expect(bounds.width).toBeGreaterThanOrEqual(24);
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
+  }
+
+  const refresh = row.getByRole('button', { name: 'Refresh' });
+  const exportAction = row.getByRole('button', { name: 'Export' });
+  await refresh.focus();
+  await expect(refresh).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(exportAction).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(row.getByRole('button', { name: 'Apply' })).toBeFocused();
+  await row.screenshot({ path: testInfo.outputPath('toolbar-mixed-320-enlarged-forced-colors.png'), animations: 'disabled' });
 });
