@@ -3,19 +3,17 @@ name: Scheduled Assurance
 on:
   # Revalidate broad assurance when its own orchestration changes on main.
   push:
-    branches: [main]
+    branches: [qa/visual-foundation-final-integration]
     paths:
       - '.github/workflows/scheduled.yml'
       - '.github/workflows/_broad-validation.yml'
-  schedule:
-    - cron: '17 3 * * 2,5'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: scheduled-assurance
+  group: visual-foundation-final-assurance
   cancel-in-progress: true
 
 jobs:

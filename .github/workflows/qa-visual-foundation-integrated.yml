@@ -1,0 +1,44 @@
+name: QA Visual Foundation Integrated
+on:
+  push:
+    branches: [qa/visual-foundation-final-integration]
+permissions:
+  contents: read
+jobs:
+  integrated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        port: [web, react]
+    env:
+      VF_COMPONENT_PORT: ${{ matrix.port }}
+      VF_COMPONENTS: app-shell
+      VF_BROWSER_SCOPES: '[{"port":"${{ matrix.port }}"}]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/validation-dependencies
+      - run: |
+          set -euo pipefail
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects"
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm exec playwright test adaptive-workspace.spec.mjs foundation-settings-matrix.react.spec.mjs --retries=0
+      - name: Emit rendered workspace captures
+        if: always()
+        run: |
+          set -euo pipefail
+          while IFS= read -r image; do
+            printf 'VF-IMAGE-BEGIN %s\n' "$image"
+            base64 -w 1000 "$image"
+            printf '\nVF-IMAGE-END %s\n' "$image"
+          done < <(find test-results -name 'workspace-*.png' -type f | grep chromium | sort)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: visual-foundation-integrated-${{ matrix.port }}
+          path: test-results/
+          retention-days: 14
