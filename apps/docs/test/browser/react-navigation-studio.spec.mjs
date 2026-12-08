@@ -53,7 +53,10 @@ test('React Pagination Studio uses one inline editor for any destination and ada
   await expect(selected).toHaveAccessibleName('Page 85');
   await expect(selected).toBeFocused();
   await studio.getByRole('combobox', { name: 'Preview width' }).selectOption('320');
-  await expect(nav.getByRole('textbox', { name: 'Go to page' })).toHaveValue('85');
+  // Adaptive presentation may expose links or the inline editor. The
+  // committed page must survive a documentation-only preview width change.
+  await expect(status).toHaveText('Page 85 of 120');
+  await expect(nav).toBeVisible();
   expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth + 2)).toBe(true);
   await expect(sourceFor(studio)).toContainText('120');
   expect(errors).toEqual([]);
