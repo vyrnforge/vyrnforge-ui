@@ -674,10 +674,11 @@ test('React Button, Button Group and ToggleButton keep demonstrations on their r
   const button = page.locator('[data-vf-docs-react-component="button"]');
   await expect(button.locator('[data-vf-docs-react-button-example]')).toHaveCount(8);
   await expect(button.locator('iframe[src*="button-group"], iframe[src*="toggle-button"]')).toHaveCount(0);
-  await expect(button.getByRole('link', { name: 'Button Group', exact: true })).toHaveAttribute('href', /patterns\/button-group\//);
-  await expect(button.getByRole('link', { name: 'ToggleButton', exact: true })).toHaveAttribute('href', '../toggle-button/');
+  const focusedGuides=button.getByRole('navigation',{name:'Button family'});
+  await expect(focusedGuides.getByRole('link', { name: 'Explore Button Group', exact: true })).toHaveAttribute('href', /patterns\/button-group\//);
+  await expect(focusedGuides.getByRole('link', { name: /^Explore Toggle ?Button$/i })).toHaveAttribute('href', '../toggle-button/');
 
-  await button.getByRole('link', { name: 'Button Group', exact: true }).click();
+  await focusedGuides.getByRole('link', { name: 'Explore Button Group', exact: true }).click();
   const group = page.locator('[data-vf-docs-react-button-group]');
   await expect(group.getByRole('heading', { level: 1, name: 'Button Group' })).toBeVisible();
   await expect(group.locator('[data-vf-docs-react-button-group-example]')).toHaveCount(6);
@@ -824,6 +825,10 @@ test('React Button guide keeps all demos visible, source optional and navigation
   await expect(source).not.toHaveAttribute('open', '');
   await expect(guide.getByRole('heading', { name: 'Accessibility', level: 2 })).toHaveCount(0);
   await expect(guide.getByRole('heading', { name: 'Native baseline' })).toBeVisible();
+  const keyboardDetails=guide.getByText('Keyboard and focus behavior',{exact:true});
+  await keyboardDetails.click();
+  await expect(guide.locator('#react-button-use-interaction-and-focus')).toBeVisible();
+  await keyboardDetails.click();
 
   for (const id of ['basic', 'variants', 'sizes', 'states', 'forms']) {
     const card = guide.locator('[data-vf-docs-react-button-example="button/' + id + '"]');
