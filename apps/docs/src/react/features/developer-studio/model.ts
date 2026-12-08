@@ -1,0 +1,39 @@
+import type { ComponentType } from 'react';
+import type { Configuration, Field, Preset, Value } from '../../../../playground-config.mjs';
+
+/** Typed boundary to the existing recipe registry; no second registry. */
+export interface StudioAdapter {
+  fields: readonly Field[];
+  presets?: readonly Preset[] | undefined;
+  measurementPreset?: Preset | undefined;
+  studio?: boolean | undefined;
+  canvas?: 'wide' | undefined;
+  companionSource?: string | undefined;
+  sections?: readonly { label: string; keys: readonly string[] }[] | undefined;
+  Preview: ComponentType<{ config: Configuration; update: (key: string, value: Value) => void; report?: ((name: string, payload?: Record<string, unknown>) => void) | undefined }>;
+  source: (config: Configuration) => string;
+}
+export interface ComponentRelation { target: string; label: string; ports: readonly string[] }
+export interface StudioProps {
+  adapter: StudioAdapter;
+  title: string;
+  measurements?: object | null | undefined;
+  componentRelations?: readonly ComponentRelation[] | null | undefined;
+  relatedLinks?: Record<string, string> | undefined;
+  previewFirst?: boolean | undefined;
+  developerStudio?: boolean | undefined;
+}
+export interface StudioMember {
+  unit: string;
+  title: string;
+  purpose: string;
+  href: string;
+  examples: readonly { id: string; title: string; href: string; source: string }[];
+  exampleFrame?: { forms?: boolean; size?: string };
+  measurements?: object | null;
+  componentRelations?: readonly ComponentRelation[] | null;
+}
+export interface StudioPageModel {
+  current: StudioMember;
+  family?: { label: string; members: readonly StudioMember[] } | null;
+}

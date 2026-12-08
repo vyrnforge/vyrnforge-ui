@@ -22,6 +22,7 @@ interface InteractionState {
 const ConfigurationContext = createContext<ConfigurationState | null>(null);
 const ActionsContext = createContext<StudioActions | null>(null);
 const InteractionContext = createContext<InteractionState | null>(null);
+const ReportContext = createContext<InteractionState['report'] | null>(null);
 
 function required<T>(value: T | null): T {
   if (value === null) throw new Error('Developer Studio state requires StudioStateProvider');
@@ -30,6 +31,7 @@ function required<T>(value: T | null): T {
 
 export function useStudioConfiguration() { return required(useContext(ConfigurationContext)); }
 export function useStudioActions() { return required(useContext(ActionsContext)); }
+export function useStudioReport() { return required(useContext(ReportContext)); }
 export function useStudioInteraction() { return required(useContext(InteractionContext)); }
 
 interface StudioStateProviderProps {
@@ -64,7 +66,7 @@ export function StudioStateProvider({ fields, initialValues, initialScenario, ma
   return (
     <ActionsContext.Provider value={actions}>
       <ConfigurationContext.Provider value={configuration}>
-        <InteractionContext.Provider value={interaction}>{children}</InteractionContext.Provider>
+        <ReportContext.Provider value={report}><InteractionContext.Provider value={interaction}>{children}</InteractionContext.Provider></ReportContext.Provider>
       </ConfigurationContext.Provider>
     </ActionsContext.Provider>
   );

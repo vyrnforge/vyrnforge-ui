@@ -1,19 +1,25 @@
-# Developer Studio — typed migration boundary
+# Developer Studio
 
-This is an internal React documentation feature, not a public package. The
-compiled Studio model and product-owned recipe metadata remain authoritative.
-The first slice replaces the shared property inspector, field rendering, source
-panel, event inspector and configuration/interaction state in the existing
-renderer. Existing guide routes, public components, recipe adapters, CSS and
-measurement implementation remain in place. No parallel recipe registry.
+Internal typed React documentation feature. The compiled Studio model and
+product-owned recipe metadata remain authoritative. No second recipe registry.
 
-State is per mounted recipe. Reducers normalize through the existing portable
-configuration functions; source is derived, not stored. Stable actions and
-interaction events have separate contexts. Search and clipboard feedback are
-local to their owning panels. A preset restore increments the preview revision
-and clears events. Environment, preview and measurement extraction, family
-navigation and the dedicated workspace design are subsequent migration slices.
+- DocumentationStudio: route admission and family capability selection.
+- DeveloperStudio: composition root for one active recipe.
+- StudioLayout: panel slots, independent of component configuration.
+- PreviewCanvas: actual public component, theme scope and measured specimen.
+- StudioToolbar: scenarios and preview environment.
+- PropertyInspector/PropertyField: metadata-driven editing.
+- SourcePanel/EventInspector/ComponentRelationships: separate readouts.
+- state: configuration reducer, scoped actions/events, environment and workspace selection.
 
-Static SSR compiles only the internal TS/TSX source tree through the existing
-esbuild dependency; the browser bundle uses automatic JSX. The docs typecheck
-target runs before build. Do not treat this partial migration as visual approval.
+Configuration and environment are separate. Source is derived, not stored.
+Preview reports use a stable subscription distinct from event history. Search
+and clipboard feedback remain local. Reset increments specimen revision and
+clears events; switching capability retains the established reset behavior.
+The old Playground and family rendering modules are removed. Existing
+measurement engine and recipe registry remain migration boundaries rather than
+duplicate implementations. Static SSR and hydration use the same TSX source.
+
+The review layout is not visual acceptance. The remaining measurement/recipe
+internals and shared Theme Studio experiences require separate migration and
+evidence. Keep ordinary guide route and accessibility contracts intact.

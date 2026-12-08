@@ -52,7 +52,7 @@ it('React-specific component and pattern guides use named tokens instead of lite
 it('React documentation uses public text, link, code and pressed controls in audited renderers', () => {
   const files = ['react-reference.mjs', 'react-customization.mjs', 'react-theme-builder.mjs',
     'react-theme-studio.mjs', 'react-overlay-utility.mjs', 'react-motion-utility.mjs',
-    'react-utility-content.mjs', 'react-playground-adapters.mjs', 'react-component-playground.mjs',
+    'react-utility-content.mjs', 'react-playground-adapters.mjs',
     'react-icon-explorer.mjs'];
   for (const file of files) {
     const source = readFileSync('apps/docs/' + file, 'utf8');
@@ -88,4 +88,15 @@ it('authored React examples use public controls and links', () => {
     visit(source);
   }
   expect(violations, 'Use public VyrnForge controls and links in consumer examples').toEqual([]);
+});
+
+it('typed Studio UI uses public components instead of raw interactive markup', () => {
+  const root = 'apps/docs/src/react/features/developer-studio';
+  const files = readdirSync(root, { recursive: true }).filter(name => name.endsWith('.tsx'));
+  expect(files.length).toBeGreaterThan(8);
+  for (const file of files) {
+    const source = readFileSync(path.join(root, file), 'utf8');
+    expect(source, file).not.toMatch(/<(?:p|h[1-6]|a|button|code|pre|input|textarea|select|img)\b/);
+    expect(source, file).not.toMatch(/\bcreateElement\s*\(/);
+  }
 });

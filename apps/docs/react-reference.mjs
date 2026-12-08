@@ -17,7 +17,7 @@ import { ThemeBuilder } from './react-theme-builder.mjs';
 import { IconExplorer } from './react-icon-explorer.mjs';
 import { OverlayUtility } from './react-overlay-utility.mjs';
 import { MotionUtility } from './react-motion-utility.mjs';
-import { DocumentationStudio, hasDocumentationStudio } from './react-component-family-studio.mjs';
+import { DocumentationStudio, hasDocumentationStudio } from './src/react/features/developer-studio/DocumentationStudio.tsx';
 import { resolveStudioAdapter } from './react-studio-recipes.mjs';
 
 function slug(value) {
