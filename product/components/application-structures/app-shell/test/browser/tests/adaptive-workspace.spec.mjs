@@ -117,7 +117,10 @@ for (const theme of ['light', 'dark']) {
     const draft = shell.getByRole('textbox', { name: 'Draft note' });
     await draft.fill('Review project priorities');
     await expect(heading).toHaveAttribute('data-vf-text-variant', 'heading-sm');
-    await expect(activity).toHaveAttribute('data-vf-text-variant', 'title-lg');
+    await expect(activity).toHaveAttribute('data-vf-text-variant', 'title-md');
+    const headingSize = await heading.evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize));
+    const activitySize = await activity.evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize));
+    expect(headingSize).toBeGreaterThan(activitySize);
     await expect(panel).toHaveCSS('display', 'grid');
     await expect(panel).toHaveCSS('row-gap', '16px');
     await expect(heading).toHaveCSS('margin-block-end', '0px');
