@@ -642,6 +642,7 @@ test('Component playground reuses a saved Studio draft', async ({ page }) => {
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
   await playground.getByRole('tab', { name: 'All properties' }).click();
   const preview = playground.getByRole('region', { name: 'Button preview' });
+  await playground.getByText('Preview settings',{exact:true}).click();
   await playground.getByRole('button', { name: 'Load Studio theme' }).click();
   await expect(playground.getByLabel('Playground theme')).toHaveValue('light');
   const canvas = preview.locator('.vf-docs-playground-canvas');
@@ -730,7 +731,7 @@ test('FAB playground renders the real preset and generates independent placement
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
   await playground.getByRole('tab', { name: 'All properties' }).click();
   await expect(playground.getByRole('radiogroup', { name: 'FAB variant' })).toHaveCount(0);
-  await playground.getByRole('button', { name: 'Floating action', exact: true }).click();
+  await playground.getByRole('button', { name: 'FAB', exact: true }).click();
   await expect(playground.getByRole('radiogroup', { name: 'Variant', exact: true })).toHaveCount(0);
   await playground.getByRole('radiogroup', { name: 'FAB variant' }).getByRole('radio', { name: 'secondary' }).check();
   const preview = playground.getByRole('region', { name: 'Button preview' });
@@ -746,6 +747,7 @@ test('FAB playground renders the real preset and generates independent placement
   await playground.getByRole('checkbox', { name: 'Extended FAB' }).check();
   await expect(fab).not.toHaveAttribute('data-vf-icon-only', '');
   await expect(code).toContainText('extended');
+  await playground.getByRole('button', { name:'Inspect measurements',exact:true }).click();
   await playground.getByRole('button', { name:'Magnification 1×',exact:true }).click();
   await page.setViewportSize({ width: 320, height: 800 });
   await expect(fab).toBeVisible();
@@ -1007,6 +1009,7 @@ test('Component Studio pilot keeps live preview, categorized properties, scenari
   await expect(studio.getByRole('list',{name:'Preview events'})).toContainText('onClick');
   await studio.getByRole('button',{name:'Clear events'}).click();
   await expect(studio.getByText('Interact with the preview to see callbacks.')).toBeVisible();
+  await studio.getByText('Preview settings',{exact:true}).click();
   await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
   await studio.getByRole('combobox',{name:'Preview width'}).selectOption('320');
   await expect(preview.locator('.vf-docs-studio-viewport')).toHaveAttribute('data-vf-theme','dark');
@@ -1156,6 +1159,7 @@ test('Button measures the real box model independently of the component relation
   await page.setViewportSize({width:1440,height:1000});
   await page.goto('/next/react/components/button/');
   const playground=page.locator('[data-vf-docs-component-playground="Button"]');
+  await playground.getByRole('button',{name:'With icon',exact:true}).click();
   const inspectorToggle=playground.getByRole('button',{name:'Inspect measurements',exact:true});
   await expect(inspectorToggle).toHaveAttribute('aria-pressed','false');
   await expect(playground.getByRole('checkbox',{name:'Margin',exact:true})).toHaveCount(0);
@@ -1676,12 +1680,33 @@ test('Button guide preview-first pilot preserves accessible reflow and theme ada
   const playground=family.locator('[data-vf-docs-component-playground]');
   const preview=playground.getByRole('region',{name:'Button preview'});
   await expect(playground.getByRole('button',{name:'Inspect measurements'})).toBeEnabled();
+  await expect(playground.getByRole('combobox',{name:'Preview appearance'})).toHaveCount(0);
+  await expect(playground.getByRole('button',{name:'Load Studio theme'})).toHaveCount(0);
+  const presentations=playground.getByRole('group',{name:'Try a presentation'});
+  const code=playground.getByRole('region',{name:'Generated React usage'});
+  const action=preview.getByRole('button',{name:'Save changes'});
+  await expect(action).toHaveCSS('min-height','40px');
+  await expect(code).not.toContainText('bookmarkIcon');
+  await presentations.getByRole('button',{name:'Icon Button',exact:true}).press('Enter');
+  await expect(preview.getByRole('button',{name:'Bookmark'})).toHaveAttribute('data-vf-icon-only','');
+  await expect(code).toContainText('iconOnly');
+  await presentations.getByRole('button',{name:'FAB',exact:true}).click();
+  await expect(preview.getByRole('button',{name:'Save bookmark'})).toHaveAttribute('data-vf-fab','');
+  await expect(code).toContainText('import { Fab }');
+  await presentations.getByRole('button',{name:'Extended FAB',exact:true}).click();
+  await expect(preview.getByRole('button',{name:'Create project'})).not.toHaveAttribute('data-vf-icon-only','');
+  await expect(code).toContainText('extended');
+  await presentations.getByRole('button',{name:'Standard Button',exact:true}).click();
+  await expect(action).not.toHaveAttribute('data-vf-icon-only','');
+  await expect(code).not.toContainText('bookmarkIcon');
   for(const width of [1440,768,375]){
     await page.setViewportSize({width,height:1000});
     for(const theme of ['light','dark']){
       await page.evaluate(theme=>{document.documentElement.dataset.vfTheme=theme;},theme);
       await expect(preview.getByRole('button',{name:'Save changes'})).toBeVisible();
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await page.locator('[data-vf-docs-react-component="button"] > header').scrollIntoViewIfNeeded();
+      await page.screenshot({path:testInfo.outputPath('button-guide-identity-'+width+'-'+theme+'.png'),animations:'disabled'});
       await family.scrollIntoViewIfNeeded();
       await page.screenshot({path:testInfo.outputPath('button-guide-pilot-'+width+'-'+theme+'.png'),animations:'disabled'});
     }
