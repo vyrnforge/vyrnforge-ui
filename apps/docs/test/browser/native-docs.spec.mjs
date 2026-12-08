@@ -13,7 +13,7 @@ test('Native documentation renders its public shell and follows real guide and A
   await expect(page.getByRole('heading', { level: 1, name: 'Components' })).toBeVisible();
   await page.locator('.vf-docs-card-list a').filter({ hasText: 'Button' }).first().click();
   await expect(page.getByRole('heading', { level: 1, name: 'Button' })).toBeVisible();
-  await expect(page.locator('a[aria-current="page"]')).toHaveText('Button');
+  await expect(page.locator('#vf-docs-navigation a[aria-current="page"]')).toHaveText('Button');
   const styles = await page.locator('link[rel="stylesheet"]').evaluateAll(links => links.map(link => link.getAttribute('href')));
   expect(styles.length).toBeGreaterThan(0);
   for (const href of styles) {
@@ -52,6 +52,7 @@ test('Native search displays results, clears and restores focus, and handles no 
 });
 
 test('Native responsive shell preserves reachable navigation and focus at enlarged text', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/next/native-web/components/button/');
   const current = page.locator('#vf-docs-navigation a[aria-current="page"]');
   const menu = page.getByRole('button', { name: 'Menu' });

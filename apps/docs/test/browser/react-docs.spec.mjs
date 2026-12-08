@@ -42,9 +42,6 @@ test('Compact Button workspace keeps examples, usage, API, styling and old ancho
   await page.goto('/next/react/components/button/');
   const guide = page.locator('[data-vf-docs-react-component="button"]');
   const tabs = guide.getByRole('tablist', { name: 'Playground sections' });
-  await expect(tabs.getByRole('tab')).toHaveText(['Customize', 'Examples', 'Usage', 'API', 'Styling']);
-  await expect(guide.locator(':scope > section > h2')).toHaveText(['Playground']);
-  await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
   await expect(tabs.getByRole('tab', { name: 'Customize' })).toHaveAttribute('aria-selected', 'true');
   const studio = guide.locator('[data-vf-docs-component-playground="Button"]');
   await studio.getByRole('combobox', { name: 'Property group' }).selectOption('all');

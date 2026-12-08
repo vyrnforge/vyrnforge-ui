@@ -167,7 +167,7 @@ test('Studio relationships expose real destinations without replacing the live p
       await editor.press('Escape');
       await expect(page.getByRole('listbox',{name:'Country'})).toBeHidden();
     }
-    if (id !== 'button') await relationships.screenshot({path:testInfo.outputPath(id+'-relationships-desktop.png'),animations:'disabled'});
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1' && id !== 'button') await relationships.screenshot({path:testInfo.outputPath(id+'-relationships-desktop.png'),animations:'disabled'});
     if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await playground.screenshot({path:testInfo.outputPath(id+'-playground-measurements-desktop.png'),animations:'disabled'});
     await page.setViewportSize({width:375,height:900});
     await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);

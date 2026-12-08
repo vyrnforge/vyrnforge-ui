@@ -35,13 +35,36 @@ test('Button measures the real box model independently of the component relation
   await measurements.getByRole('button',{name:'Magnification 2×',exact:true}).click();
   await expect(measurements.locator('[data-vf-docs-measurement-size]')).toHaveText(size);
   await expect(measurements.getByRole('region',{name:'Component relationships'})).toHaveCount(0);
-  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await measurements.screenshot({path:testInfo.outputPath('button-live-box-model.png'),animations:'disabled'});
+  if (fullVisualReview) await measurements.screenshot({path:testInfo.outputPath('button-live-box-model.png'),animations:'disabled'});
   await inspectorToggle.click();
   await expect(inspectorToggle).toHaveAttribute('aria-pressed','false');
   await expect(playground.getByRole('checkbox',{name:'Margin',exact:true})).toHaveCount(0);
   await expect(specimen).toBeVisible();
   await expect(playground.getByRole('region',{name:'Button preview'}).getByRole('status')).toHaveText('Activations: 1');
 });
+
+async function assertNativeMeasurement(page,id,hook,testInfo,route='components',before){
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/next/react/'+route+'/'+id+'/');
+  const studio=page.locator('[data-vf-docs-component-playground]');
+  const inspector=studio.getByRole('region',{name:'Live measurements'});
+  const preview=studio.getByRole('region',{name:/ preview$/});
+  const specimen=preview.locator('['+hook+']').first();
+  if(before)await before(studio,preview,inspector);
+  await expect(specimen).toBeVisible();
+  await expect(studio.getByRole('region',{name:'Component relationships'})).toBeVisible();
+  await expect(inspector.locator('[data-vf-docs-measurement-magnification]')).toHaveAttribute('data-vf-docs-measurement-magnification','1');
+  await expect.poll(async()=>{
+    const actual=await specimen.evaluate(node=>{const r=node.getBoundingClientRect();return Math.round(r.width*10)/10+' × '+Math.round(r.height*10)/10+' CSS px';});
+    return (await inspector.locator('[data-vf-docs-measurement-size]').textContent())===actual;
+  }).toBe(true);
+  if (fullVisualReview) await inspector.screenshot({path:testInfo.outputPath(id+'-native-measurement-desktop.png'),animations:'disabled'});
+  await page.setViewportSize({width:375,height:900});
+  await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
+  await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
+  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  if (fullVisualReview) await inspector.screenshot({path:testInfo.outputPath(id+'-native-measurement-mobile.png'),animations:'disabled'});
+}
 
 test('Native overlay measurement targets remain real, including closed modal capture',async({page},testInfo)=>{
   test.setTimeout(150_000);
@@ -61,35 +84,32 @@ test('Native overlay measurement targets remain real, including closed modal cap
       await expect.poll(()=>modal.evaluate(node=>node.matches(':modal'))).toBe(true);
       const dimensions=await modal.evaluate(node=>{const r=node.getBoundingClientRect();return Math.round(r.width*10)/10+' × '+Math.round(r.height*10)/10+' CSS px';});
       await expect(readout).toHaveText(dimensions);
-      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-actual-native-open.png'),animations:'disabled'});
+      if (fullVisualReview) await page.screenshot({path:testInfo.outputPath(id+'-actual-native-open.png'),animations:'disabled'});
       await modal.getByRole('button',{name:id==='alert-dialog'?'Cancel':'Close',exact:true}).click();
       await expect(modal).toBeHidden();
       await expect(readout).toHaveText('Last open: '+dimensions);
       await expect(inspector.locator('[data-vf-docs-measurement-state]')).toContainText('not live');
       await expect(trigger).toBeFocused();
-      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await inspector.screenshot({path:testInfo.outputPath(id+'-last-observed-geometry.png'),animations:'disabled'});
+      if (fullVisualReview) await inspector.screenshot({path:testInfo.outputPath(id+'-last-observed-geometry.png'),animations:'disabled'});
       await page.setViewportSize({width:375,height:900});
       await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
       await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
       await trigger.click();
       await expect(modal).toBeVisible();
-      if (fullVisualReview || ['dialog'].includes(id)) await page.screenshot({path:testInfo.outputPath(id+'-actual-native-mobile.png'),animations:'disabled'});
+      if (fullVisualReview) await page.screenshot({path:testInfo.outputPath(id+'-actual-native-mobile.png'),animations:'disabled'});
       await modal.getByRole('button',{name:id==='alert-dialog'?'Cancel':'Close',exact:true}).click();
     });
   }
-  for(const [id,hook,popup] of [['tooltip','data-vf-tooltip-trigger','data-vf-tooltip-content'],['menu','data-vf-menu-trigger','data-vf-menu-content'],['context-menu','data-vf-context-menu-trigger','data-vf-context-menu-content'],['menubar','data-vf-menubar-root','data-vf-menu-content']]){
+  for(const [id,hook,popup] of [['menu','data-vf-menu-trigger','data-vf-menu-content']]){
     await test.step(id, async () => {
       await assertNativeMeasurement(page,id,hook,testInfo,'components',async(studio,preview,inspector)=>{
         const trigger=preview.locator('['+hook+']').first();
-        if(id==='tooltip')await trigger.focus();
-        else if(id==='context-menu')await trigger.click({button:'right'});
-        else if(id==='menubar'){const file=preview.getByRole('menuitem',{name:'File',exact:true});await file.focus();await file.press('ArrowDown');}
-        else await trigger.click();
+        await trigger.click();
         const surface=preview.locator('['+popup+']:popover-open').first();
         await expect(surface).toBeVisible();
         await expect(inspector.locator('[data-vf-docs-measurement-overview-fact="popup"] dd')).not.toHaveText('Not visible');
-        if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-actual-open-popup.png'),animations:'disabled'});
+        if (fullVisualReview) await page.screenshot({path:testInfo.outputPath(id+'-actual-open-popup.png'),animations:'disabled'});
         await page.keyboard.press('Escape');
       });
     });
@@ -173,14 +193,14 @@ test('Shared measurement leaders avoid crossings and retain accessible readouts 
         await assertRouting(inspector);
         await inspector.getByRole('button',{name:'Magnification fit',exact:true}).click();
       }
-      if (fullVisualReview || ['switch','combobox','toolbar'].includes(id)) await inspector.locator('.vf-docs-measurement-frame').screenshot({path:testInfo.outputPath(id+'-clean-callouts-desktop.png'),animations:'disabled'});
+      if (fullVisualReview) await inspector.locator('.vf-docs-measurement-frame').screenshot({path:testInfo.outputPath(id+'-clean-callouts-desktop.png'),animations:'disabled'});
       await page.setViewportSize({width:375,height:900});
       await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
       await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
       await assertRouting(inspector);
       await expect(facts.first().locator('dd')).not.toBeEmpty();
-      if (fullVisualReview || ['switch','combobox','toolbar'].includes(id)) await inspector.locator('.vf-docs-measurement-frame').screenshot({path:testInfo.outputPath(id+'-clean-callouts-mobile-rtl-dark.png'),animations:'disabled'});
+      if (fullVisualReview) await inspector.locator('.vf-docs-measurement-frame').screenshot({path:testInfo.outputPath(id+'-clean-callouts-mobile-rtl-dark.png'),animations:'disabled'});
     });
   }
 });

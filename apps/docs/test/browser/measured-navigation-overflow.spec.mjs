@@ -14,5 +14,5 @@ test('Native guide executes the measured overflow composition in the documentati
   expect(await nav.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
   const path = testInfo.outputPath('native-docs-measured-overflow.png');
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await nav.screenshot({ path, animations: 'disabled' });
-  await testInfo.attach('native-docs-measured-overflow', { path, contentType: 'image/png' });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await testInfo.attach('native-docs-measured-overflow', { path, contentType: 'image/png' });
 });

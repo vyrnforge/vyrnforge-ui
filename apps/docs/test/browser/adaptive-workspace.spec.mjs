@@ -13,5 +13,5 @@ test('Native AppShell guide runs the adaptive workspace and exposes every destin
   await expect(shell.getByRole('heading', { name: 'Reports' })).toBeFocused();
   const path = testInfo.outputPath('native-docs-adaptive-shell.png');
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await shell.screenshot({ path, animations: 'disabled' });
-  await testInfo.attach('native-docs-adaptive-shell', { path, contentType: 'image/png' });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await testInfo.attach('native-docs-adaptive-shell', { path, contentType: 'image/png' });
 });
