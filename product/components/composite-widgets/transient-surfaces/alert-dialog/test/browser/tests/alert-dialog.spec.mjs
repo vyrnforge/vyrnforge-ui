@@ -187,7 +187,7 @@ test('Angular AlertDialog structured regions preserve native dismissal', async (
     });
   });
   expect(titleFits).toBe(true);
-  await modal.screenshot({ path: testInfo.outputPath('angular-alert-dialog-structured-title.png'), animations: 'disabled' });
+  await modal.screenshot({ path: testInfo.outputPath('angular-alert-title.png'), animations: 'disabled' });
   const close = modal.locator('#close');
   await close.scrollIntoViewIfNeeded();
   await close.focus();

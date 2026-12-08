@@ -35,7 +35,8 @@
 
   /* Keep usable inline space at narrow viewports and enlarged root text.
      Drawer retains its own edge-attached sizing policy. */
-  :where([data-vf-dialog-root][open]:not([data-vf-drawer-root]):has(> [data-vf-dialog-header], > [data-vf-dialog-footer])) {
+  :where([data-vf-dialog-root][open]:not([data-vf-drawer-root]):has(> [data-vf-dialog-header])),
+  :where([data-vf-dialog-root][open]:not([data-vf-drawer-root]):has(> [data-vf-dialog-footer])) {
     inline-size: min(36rem, calc(100vw - min(2rem, 6vw)));
   }
 
