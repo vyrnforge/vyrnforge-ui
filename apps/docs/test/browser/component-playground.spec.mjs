@@ -1098,7 +1098,8 @@ test('Component relationships replace the anatomy workspace and keep a single li
     await page.goto('/next/react/components/'+id+'/');
     const playground=page.locator('[data-vf-docs-component-playground]');
     const relationships=playground.getByRole('region',{name:'Component relationships'});
-    await expect(relationships).toBeVisible();
+    if (id === 'button') await expect(relationships).toHaveCount(0);
+    else await expect(relationships).toBeVisible();
     await expect(playground.getByRole('region',{name:/ preview$/})).toHaveCount(1);
     await expect(playground.getByRole('region',{name:'Component Atlas'})).toHaveCount(0);
     await expect(playground.locator('[data-vf-docs-component-atlas], [data-vf-docs-atlas-magnifier], [data-vf-docs-atlas-overview-fact]')).toHaveCount(0);
@@ -1123,7 +1124,7 @@ test('Component relationships replace the anatomy workspace and keep a single li
     }
     if(id==='button'){
       expect(payload.componentRelations).toEqual([]);
-      await expect(relationships.getByRole('link')).toHaveCount(0);
+      await expect(relationships).toHaveCount(0);
       await expect(playground.getByRole('region',{name:'Button preview'}).getByRole('button',{name:'Save changes'})).toBeVisible();
     }
     if(id==='combobox'){
@@ -1136,11 +1137,12 @@ test('Component relationships replace the anatomy workspace and keep a single li
       await editor.press('Escape');
       await expect(page.getByRole('listbox',{name:'Country'})).toBeHidden();
     }
-    await relationships.screenshot({path:testInfo.outputPath(id+'-relationships-desktop.png'),animations:'disabled'});
+    if (id !== 'button') await relationships.screenshot({path:testInfo.outputPath(id+'-relationships-desktop.png'),animations:'disabled'});
     await playground.screenshot({path:testInfo.outputPath(id+'-playground-measurements-desktop.png'),animations:'disabled'});
     await page.setViewportSize({width:375,height:900});
     await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-    await expect(relationships).toBeVisible();
+    if (id === 'button') await expect(relationships).toHaveCount(0);
+    else await expect(relationships).toBeVisible();
     await playground.screenshot({path:testInfo.outputPath(id+'-playground-measurements-mobile.png'),animations:'disabled'});
   }
 });

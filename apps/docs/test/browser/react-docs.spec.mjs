@@ -562,7 +562,7 @@ test('All React guide pages compose with canonical Flow and AutoGrid, not local 
       expect(await guide.locator('.vf-docs-example-header h3[data-vf-text]').count(),
         id + ' example titles must use public Text').toBeGreaterThan(0);
     }
-    await expect(guide.locator('p[data-vf-text]').first()).toBeVisible();
+    await expect(guide.locator('p[data-vf-text]:visible').first()).toBeVisible();
     expect(await guide.evaluate((element) => getComputedStyle(element).display)).toBe('flex');
     if (id !== 'button') {
       expect(await jumpLinks.evaluate((element) => getComputedStyle(element).display)).toBe('flex');
@@ -1093,10 +1093,11 @@ test('React header keeps an accessible brand and readable context controls at 40
       control: control.width,
       document: document.documentElement.scrollWidth,
       viewport: document.documentElement.clientWidth,
+      overflow: [...document.querySelectorAll('main *')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > document.documentElement.clientWidth + 1 && !el.closest('pre, .vf-docs-playground-canvas, [hidden]'); }).slice(0, 20).map(el => ({ tag: el.tagName, className: String(el.className), right: el.getBoundingClientRect().right })),
     };
   });
   expect(widths.select, 'Framework select occupies full context row').toBeGreaterThanOrEqual(widths.control - 2);
-  expect(widths.document, 'React header must not introduce horizontal overflow').toBeLessThanOrEqual(widths.viewport + 1);
+  expect(widths.document, 'React header must not introduce horizontal overflow: ' + JSON.stringify(widths.overflow)).toBeLessThanOrEqual(widths.viewport + 1);
   await page.screenshot({
     path: testInfo.outputPath('react-header-320-text400-compact.png'),
     fullPage: false,
@@ -1923,6 +1924,7 @@ test('React setup has one shared home and component APIs do not reprint integrat
     const guide = page.locator(selector);
     await expect(guide.getByRole('heading', { name: 'React integration' })).toHaveCount(0);
     await expect(guide.getByRole('heading', { name: 'Styling and server rendering' })).toHaveCount(0);
+    if (id === 'button') await guide.getByRole('tab', { name: 'Usage', exact: true }).click();
     await expect(guide.getByRole('link', { name: 'React overview' })).toHaveAttribute(
       'href', '../../');
     await page.goto('/next/react/api/components/' + id + '/');

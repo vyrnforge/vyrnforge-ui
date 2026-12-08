@@ -128,3 +128,65 @@ test('shared focus stays neutral and attached without suppressing keyboard focus
   await expect(input).toHaveCSS('outline-style', 'solid');
   await expect(input).toHaveCSS('outline-width', '2px');
 });
+
+test('specialized editors preserve inherited and explicit geometry without flattening native target exceptions', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto('/components/input/react-token-audit.html');
+  const toolbarMeasurements = [];
+  for (const density of ['comfortable', 'compact']) {
+    const root = page.locator('[data-specialized-geometry="' + density + '"]');
+    const inheritedHeight = density === 'comfortable' ? 40 : 32;
+    for (const [size, height, inset] of [
+      ['auto', inheritedHeight, density === 'comfortable' ? 12 : 8],
+      ['sm', 32, 8], ['md', 40, 12], ['lg', 48, 16],
+    ]) {
+      const row = root.locator('[data-specialized-size="' + size + '"]');
+      for (const name of ['number', 'autocomplete']) {
+        const field = row.locator('[data-specialized-control="' + name + '"] [data-vf-text-field-control]');
+        await expect(field).toBeVisible();
+        expect((await field.boundingBox()).height, density + '/' + size + '/' + name).toBeCloseTo(height, 0);
+        await expect(field.locator('[data-vf-text-field-value]')).toHaveCSS('padding-inline-start', inset + 'px');
+      }
+      const notes = row.getByRole('textbox', { name: 'Notes' });
+      await expect(notes).toHaveCSS('min-height', height + 'px');
+      await expect(notes).toHaveCSS('padding-inline-start', inset + 'px');
+      // Multiline content is not a single-line editor.
+      expect((await notes.boundingBox()).height).toBeGreaterThan(height);
+      for (const choice of [row.getByRole('checkbox'), row.getByRole('radio')]) {
+        const bounds = await choice.boundingBox();
+        expect(bounds.width).toBeGreaterThanOrEqual(24);
+        expect(bounds.height).toBeGreaterThanOrEqual(24);
+        expect(bounds.height).toBeCloseTo(size === 'lg' ? 28 : 24, 0);
+      }
+    }
+    const stacked = root.locator('[data-specialized-stacked]');
+    for (const action of [stacked.getByRole('button', { name: 'Increase quantity' }), stacked.getByRole('button', { name: 'Decrease quantity' })]) {
+      const bounds = await action.boundingBox();
+      expect(bounds.height).toBeGreaterThanOrEqual(24);
+      expect(bounds.width).toBeGreaterThanOrEqual(24);
+    }
+    for (const item of await root.locator('[data-vf-segmented-control-item]').all()) {
+      expect((await item.boundingBox()).height).toBeCloseTo(inheritedHeight, 0);
+    }
+    const toolbar = root.getByRole('button', { name: 'Refresh' });
+    const target = await toolbar.boundingBox();
+    expect(target.height).toBeGreaterThanOrEqual(24);
+    // Record, rather than standardize, the current toolbar-specific geometry.
+    toolbarMeasurements.push({ density, height: target.height });
+    const nested = root.locator('[data-specialized-nested]');
+    expect((await nested.locator('[data-vf-text-field-control]').boundingBox()).height).toBeCloseTo(40, 0);
+    expect((await nested.getByRole('button').boundingBox()).height).toBeCloseTo(40, 0);
+    for (const theme of ['light', 'dark']) {
+      await root.evaluate((node, theme) => { node.dataset.vfTheme = theme; node.dir = theme === 'dark' ? 'rtl' : 'ltr'; }, theme);
+      await root.screenshot({ path: testInfo.outputPath('specialized-' + density + '-' + theme + '.png'), animations: 'disabled' });
+    }
+  }
+  await testInfo.attach('toolbar-geometry-observation', { body: JSON.stringify(toolbarMeasurements), contentType: 'application/json' });
+  const compact = page.locator('[data-specialized-geometry="compact"]');
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  const quantity = compact.locator('[data-specialized-size="auto"]').getByRole('spinbutton');
+  await quantity.focus();
+  await expect(quantity).toBeFocused();
+  await compact.screenshot({ path: testInfo.outputPath('specialized-compact-320-forced-colors.png'), animations: 'disabled' });
+});

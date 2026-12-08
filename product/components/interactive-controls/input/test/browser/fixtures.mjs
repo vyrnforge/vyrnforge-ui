@@ -57,7 +57,8 @@ import { Input, Textarea, TextField, ThemeScope, createTheme, renderThemeCss, to
   NumberFieldRoot, NumberFieldInput, PasswordFieldRoot, PasswordFieldInput,
   SearchFieldRoot, SearchFieldInput, ColorPickerRoot, ColorPickerTextInput,
   OTPFieldRoot, OTPFieldInput, ComboboxRoot, ComboboxInput, ComboboxContent,
-  NativeSelect, FileInput, Button, Select, ToggleButton, Switch } from '@vyrnforge/react';
+  NativeSelect, FileInput, Button, Select, ToggleButton, Switch, NumberField, Autocomplete,
+  Checkbox, Radio, SegmentedControlRoot, SegmentedControlItem, ToolbarRoot, ToolbarButton } from '@vyrnforge/react';
 import '@vyrnforge/web/styles/foundation.css';
 const roles = { editor: { radius: '11px', background: '#f2f3f4', borderColor: '#234567',
   valueFont: '400 18px/1.5 monospace', placeholderFont: '400 14px/1.5 monospace' } };
@@ -91,10 +92,36 @@ const geometry = (density) => h('section', { 'data-vf-density': density, 'data-g
     h(Button, { size, type: 'button' }, 'Apply'),
     h(ToggleButton, { size }, 'Pin'),
     h(Switch, { size, 'aria-label': 'Enabled' }))));
+const specializedGeometry = (density) => h('section', {
+  'data-vf-density': density, 'data-specialized-geometry': density,
+  style: { display: 'grid', gap: 'var(--vf-space-sm)', padding: 'var(--vf-space-sm)', background: 'var(--vf-color-surface)', color: 'var(--vf-color-text)' }
+},
+  h('h2', null, density + ' specialized controls'),
+  ...[undefined, 'sm', 'md', 'lg'].map(size => h('div', {
+    key: size || 'auto', 'data-specialized-size': size || 'auto',
+    style: { display: 'flex', alignItems: 'flex-end', flexWrap: 'wrap', gap: 'var(--vf-space-sm)' }
+  },
+    h('span', { style: { flexBasis: '100%' } }, size || 'Inherited'),
+    h('div', { 'data-specialized-control': 'number', style: { minInlineSize: 0, maxInlineSize: '100%' } },
+      h(NumberField, { fieldSize: size, label: 'Quantity', defaultValue: 2, stepControls: 'native' })),
+    h('div', { 'data-specialized-control': 'autocomplete', style: { minInlineSize: 0, maxInlineSize: '100%' } },
+      h(Autocomplete, { fieldSize: size, label: 'Project', options: ['Atlas', 'Beacon'], toggleLabel: 'Show projects' })),
+    h(Textarea, { fieldSize: size, 'aria-label': 'Notes', rows: 3, defaultValue: 'Review notes', style: { maxInlineSize: '100%' } }),
+    h(Checkbox, { size, 'aria-label': 'Include archived', defaultChecked: true }),
+    h(Radio, { size, 'aria-label': 'Primary option', defaultChecked: true }))),
+  h('div', { 'data-specialized-stacked': '' },
+    h(NumberField, { label: 'Stacked quantity', defaultValue: 2, stepControls: 'stacked', incrementLabel: 'Increase quantity', decrementLabel: 'Decrease quantity' })),
+  h(SegmentedControlRoot, { 'aria-label': 'View', defaultValue: 'list' },
+    h(SegmentedControlItem, { value: 'list' }, 'List'), h(SegmentedControlItem, { value: 'table' }, 'Table')),
+  h(ToolbarRoot, { 'aria-label': 'Record commands' }, h(ToolbarButton, null, 'Refresh')),
+  h('div', { 'data-vf-density': 'comfortable', 'data-specialized-nested': '' },
+    h(NumberField, { label: 'Nested quantity', defaultValue: 3, stepControls: 'native' }),
+    h(Button, null, 'Nested action')));
 createRoot(document.querySelector('#audit')).render(h('main', null,
   h(ThemeScope, { id:'central', theme:theme.name }, fields()),
   h(ThemeScope, { id:'local', tokens:roles }, fields()),
-  h(Input, { ...props('outside') }), geometry('comfortable'), geometry('compact')));
+  h(Input, { ...props('outside') }), geometry('comfortable'), geometry('compact'),
+  specializedGeometry('comfortable'), specializedGeometry('compact')));
 `,
         },
         bundle: true, format: 'esm', platform: 'browser',
