@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { SplitButtonAction, SplitButtonContent, SplitButtonItem, SplitButtonRoot, SplitButtonTrigger } from '@vyrnforge/react/split-button';
+import {
+  SplitButtonAction,
+  SplitButtonContent,
+  SplitButtonItem,
+  SplitButtonRoot,
+  SplitButtonTrigger,
+} from '@vyrnforge/react/split-button';
 import { Icon } from '@vyrnforge/react/icon';
 import { chevronDownIcon } from '@vyrnforge/icons/chevron-down';
 import { Flow } from '@vyrnforge/react/layout';
@@ -14,16 +20,22 @@ export function Example() {
   return (
     <Flow gap="sm" align="start">
       <Text variant="title-md">Quarterly report</Text>
-      <Text variant="body-sm" tone="secondary">Save your work, or choose another save option.</Text>
+      <Text variant="body-sm" tone="secondary">
+        Save your work, or choose another save option.
+      </Text>
       <SplitButtonRoot>
         <SplitButtonAction onClick={() => setAction('Saved')}>Save</SplitButtonAction>
-        <SplitButtonTrigger aria-label="More save options"><Icon icon={chevronDownIcon} /></SplitButtonTrigger>
+        <SplitButtonTrigger aria-label="More save options">
+          <Icon icon={chevronDownIcon} />
+        </SplitButtonTrigger>
         <SplitButtonContent aria-label="Save options">
           <SplitButtonItem onSelect={() => setAction('Saved as copy')}>Save as copy</SplitButtonItem>
           <SplitButtonItem onSelect={() => setAction('Saved as template')}>Save as template</SplitButtonItem>
         </SplitButtonContent>
       </SplitButtonRoot>
-      <Text role="status" variant="body-sm" tone="secondary">{action}</Text>
+      <Text role="status" variant="body-sm" tone="secondary">
+        {action}
+      </Text>
     </Flow>
   );
 }

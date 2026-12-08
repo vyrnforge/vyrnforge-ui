@@ -72,14 +72,7 @@
     "sections": [
       {
         "label": "Selection",
-        "keys": [
-          "type",
-          "selected",
-          "daySelected",
-          "weekSelected",
-          "monthSelected",
-          "disabled"
-        ]
+        "keys": ["type", "selected", "daySelected", "weekSelected", "monthSelected", "disabled"]
       }
     ],
     "presets": [
