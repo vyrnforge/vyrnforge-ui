@@ -16,10 +16,13 @@ Configuration and environment are separate. Source is derived, not stored.
 Preview reports use a stable subscription distinct from event history. Search
 and clipboard feedback remain local. Reset increments specimen revision and
 clears events; switching capability retains the established reset behavior.
-The old Playground and family rendering modules are removed. Existing
-measurement engine and recipe registry remain migration boundaries rather than
-duplicate implementations. Static SSR and hydration use the same TSX source.
+The old Playground, family and measurement rendering modules are removed.
+MeasurementInspector composes typed canvas, controls, computed-style and token
+readouts with local inspection state. The unchanged observation and SVG
+annotation algorithms are isolated in two migration modules. The recipe
+registry remains a migration boundary rather than a duplicate implementation.
+Static SSR and hydration use the same TSX source.
 
-The review layout is not visual acceptance. The remaining measurement/recipe
+The review layout is not visual acceptance. The remaining observation/annotation and recipe
 internals and shared Theme Studio experiences require separate migration and
 evidence. Keep ordinary guide route and accessibility contracts intact.
