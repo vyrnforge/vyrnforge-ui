@@ -2413,3 +2413,29 @@
     }
   }
 }
+
+
+@layer vfdocs {
+  .vf-docs-guide-supporting-detail > summary {
+    cursor: pointer;
+    color: var(--vf-color-text-muted);
+    padding-block: var(--vf-space-xs);
+    overflow-wrap: anywhere;
+  }
+  .vf-docs-guide-supporting-detail[open] > summary {
+    color: var(--vf-color-text);
+  }
+  .vf-docs-guide-supporting-detail > summary:focus-visible {
+    outline: 2px solid var(--vf-color-focus-ring);
+    outline-offset: 2px;
+  }
+  .vf-docs-guide-quick-links {
+    margin-block-start: var(--vf-space-sm);
+  }
+  [data-vf-docs-react-component="button"] .vf-docs-example-header h3 {
+    font-size: var(--vf-font-size-lg);
+  }
+  [data-vf-docs-react-component="button"] > .vf-docs-component-header {
+    padding-block-end: var(--vf-space-sm);
+  }
+}
