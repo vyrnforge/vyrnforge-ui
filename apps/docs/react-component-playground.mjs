@@ -94,7 +94,7 @@ export function ComponentPlayground({ adapter, title, measurements, componentRel
   const id = useId();
   const presentationPresets = previewFirst ? (adapter.presets ?? []).filter(preset => preset.kind === 'presentation') : [];
   const scenarioPresets = previewFirst ? (adapter.presets ?? []).filter(preset => preset.kind !== 'presentation') : (adapter.presets ?? []);
-  const initialPreset = measurements && !presentationPresets.length ? adapter.measurementPreset : null;
+  const initialPreset = measurements && !presentationPresets.length && !developerStudio ? adapter.measurementPreset : null;
   const [config, setConfig] = useState(() => normalizeConfiguration(adapter.fields, { ...defaultsFor(adapter.fields), ...initialPreset?.values }));
   const [revision, setRevision] = useState(0);
   const [ready, setReady] = useState(false);
@@ -217,17 +217,18 @@ export function ComponentPlayground({ adapter, title, measurements, componentRel
     measurements ? h(ComponentMeasurements, { model: measurements, title, adapter, previewRegion, config, update, ready, direction: documentDirection, previewFirst,
       environment: JSON.stringify([config, revision, previewTheme, previewDirection, previewWidth, previewDensity, themeMode, theme]) }, previewSection) : null,
     adapter.studio ? h(Flow, { gap: 'sm', className: 'vf-docs-studio-toolbar' },
-      h(Flow, { direction: 'inline', align: 'center', wrap: 'wrap', justify: 'space-between', gap: 'xs' },
-        h(Text, { as: 'h3', variant: 'heading-sm' }, developerStudio ? 'Preview environment' : 'Scenarios'),
+      developerStudio ? null : h(Flow, { direction: 'inline', align: 'center', wrap: 'wrap', justify: 'space-between', gap: 'xs' },
+        h(Text, { as: 'h3', variant: 'heading-sm' }, 'Scenarios'),
         h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Loaded: ' + scenario)),
-      developerStudio ? h(Flow, { gap: 'sm' },
-        environmentControls,
+      developerStudio ? h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', justify: 'space-between', gap: 'xs', className: 'vf-docs-review-tools' },
         scenarioPresets.length ? h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', gap: 'sm' },
           h('label', { htmlFor: id + '-scenario' }, h(Text, { as: 'span', variant: 'body-sm' }, 'Scenario')),
-          h(NativeSelect, { id: id + '-scenario', value: scenarioPresets.some(preset => preset.label === scenario) ? scenario : '', disabled: !ready, onChange: event => { const preset = scenarioPresets.find(entry => entry.label === event.currentTarget.value); if (preset) restore(preset.values, preset.label); } },
-            h('option', { value: '', disabled: true }, 'Choose a scenario'),
+          h(NativeSelect, { id: id + '-scenario', value: scenarioPresets.some(preset => preset.label === scenario) ? scenario : '', disabled: !ready, onChange: event => { const preset = scenarioPresets.find(entry => entry.label === event.currentTarget.value); if (preset) restore(preset.values, preset.label); else restore(); } },
+            h('option', { value: '' }, scenario === 'Custom' ? 'Custom configuration' : presentationPresets.some(p => p.label === scenario) ? scenario : 'Default configuration'),
             ...scenarioPresets.map(preset => h('option', { key: preset.label, value: preset.label }, preset.label)))) : null,
-        h('details', { className: 'vf-docs-playground-preview-settings' }, h('summary', null, 'Saved theme'), h(Flow, { gap: 'sm' }, ...themeControls)))
+        h('details', { className: 'vf-docs-playground-preview-settings vf-docs-review-environment' },
+          h('summary', null, 'Preview settings' + ([previewWidth !== 'fluid', previewTheme !== 'inherit', previewDirection !== 'inherit', previewDensity !== 'inherit', Boolean(theme)].some(Boolean) ? ' (modified)' : '')),
+          h(Flow, { gap: 'sm' }, environmentControls, ...themeControls)))
       : scenarioButtons,
       developerStudio ? null : previewFirst ? h('details', { className: 'vf-docs-playground-preview-settings' },
         h('summary', null, 'Preview settings'),
@@ -237,7 +238,7 @@ export function ComponentPlayground({ adapter, title, measurements, componentRel
       measurements ? null : previewSection,
       h(Flow, { as: 'section', className: 'vf-docs-playground-configuration', gap: 'md', 'aria-labelledby': id + '-config' },
         h(Flow, { direction: 'inline', align: 'center', justify: 'space-between', wrap: 'wrap', gap: 'xs' },
-          h(Text, { as: 'h3', id: id + '-config', variant: 'heading-sm' }, 'Configuration'),
+          h(Text, { as: 'h3', id: id + '-config', variant: 'heading-sm' }, developerStudio ? 'Properties' : 'Configuration'),
           h(Button, { type: 'button', size: 'sm', variant: 'ghost', disabled: !ready,
             onClick: () => restore(), 'aria-label': 'Reset playground' }, 'Reset')),
         ...(previewFirst ? [] : themeControls),
@@ -273,15 +274,15 @@ export function ComponentPlayground({ adapter, title, measurements, componentRel
     developerStudio ? h(Flow, { as: 'header', gap: 'xs', className: 'vf-docs-developer-studio-header' },
       h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Developer Studio / React'),
       h(Text, { as: 'h3', variant: 'heading-md' }, title),
-      h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Configure a real component, try its behavior and copy the corresponding usage. Preview settings do not change component props.')) : null,
+      h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Live preview · Public React API · Generated usage')) : null,
     presentationPresets.length ? h(Flow, { gap: 'xs', className: 'vf-docs-presentation-presets' },
-      h(Text, { as: 'span', variant: 'label-md', id: id + '-presentations' }, 'Try a presentation'),
+      h(Text, { as: 'span', variant: 'label-md', id: id + '-presentations' }, developerStudio ? 'Presentation' : 'Try a presentation'),
       h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'xs', role: 'group', 'aria-labelledby': id + '-presentations' },
         ...presentationPresets.map(preset => h(Button, { key: preset.label, type: 'button', size: 'sm',
           variant: developerStudio && scenario === preset.label ? 'primary' : 'secondary', 'aria-pressed': developerStudio ? scenario === preset.label : undefined, disabled: !ready, onClick: () => restore(preset.values, preset.label) }, preset.label))),
-      h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Presets replace the current configuration.')) : null,
+      developerStudio ? null : h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Presets replace the current configuration.')) : null,
     ...(previewFirst ? [h('div', { className: 'vf-docs-preview-workspace' }, ...(developerStudio ? [workspace[1], workspace[0], workspace[2]] : workspace))] : workspace),
-    !developerStudio && componentRelations ? h(ComponentRelationships, { relations: componentRelations, links: relatedLinks, id: id + '-relationships' }) : null,
+    !developerStudio && componentRelations?.length ? h(ComponentRelationships, { relations: componentRelations, links: relatedLinks, id: id + '-relationships' }) : null,
     h(Flow, { as: 'section', className: 'vf-docs-playground-source', gap: 'sm', 'aria-labelledby': id + '-source' },
       h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', justify: 'space-between', gap: 'xs' },
         h(Text, { as: 'h3', id: id + '-source', variant: 'heading-sm' }, 'React usage'),
