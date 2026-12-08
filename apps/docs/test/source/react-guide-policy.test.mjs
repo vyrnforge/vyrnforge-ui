@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import ts from 'typescript';
+import { compileFrameworkDocumentation } from '../../../../tooling/docs/framework-documentation.mjs';
 import { reactConsumerBlocks, reactConsumerSections } from '../../react-content-policy.mjs';
 
 function reactExampleFiles() {
@@ -100,5 +101,24 @@ it('typed Studio UI uses public components instead of raw interactive markup', (
     const source = readFileSync(path.join(root, file), 'utf8');
     expect(source, file).not.toMatch(/<(?:p|h[1-6]|a|button|code|pre|input|textarea|select|img)\b/);
     expect(source, file).not.toMatch(/\bcreateElement\s*\(/);
+  }
+});
+
+it('audited guide examples use public components for text, layout and controls', () => {
+  const model = compileFrameworkDocumentation('react');
+  // Preserve the existing guide-policy scope. The compiler supplies source
+  // directly, so this does not require a built site or a browser.
+  const componentIds = ['button', 'toggle-button', 'toggle-group', 'layout',
+    'divider', 'icon', 'image', 'avatar', 'text', 'code', 'kbd'];
+  const owners = componentIds.map(id => model.componentCatalog.find(unit => unit.id === id));
+  owners.push(model.patternCatalog.find(unit => unit.id === 'button-group'));
+  expect(owners.every(Boolean)).toBe(true);
+  for (const owner of owners) {
+    expect(owner.examples.length, owner.id).toBeGreaterThan(0);
+    for (const example of owner.examples) {
+      // Native semantic structure and SVG artwork are still intentional.
+      expect(example.source, example.sourcePath)
+        .not.toMatch(/<(?:p|div|span|button|input|h[1-6]|strong)\b/);
+    }
   }
 });
