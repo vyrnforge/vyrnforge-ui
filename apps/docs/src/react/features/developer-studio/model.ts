@@ -26,6 +26,7 @@ export interface StudioProps {
   relatedLinks?: Record<string, string> | undefined;
   previewFirst?: boolean | undefined;
   developerStudio?: boolean | undefined;
+  compact?: boolean | undefined;
 }
 export interface StudioMember {
   unit: string;

@@ -2441,14 +2441,6 @@
 }
 
 
-@layer vfdocs {
-  /* Flow already supplies topic rhythm; avoid stacking ordinary paragraph/list
-     margins on that spacing in the contextual Button pilot. */
-  [data-vf-docs-button-topic] > :is(p, ul, ol) {
-    margin-block: 0;
-  }
-}
-
 /* Developer Studio review only. Shared tokens, no component styling overrides. */
 @layer vfdocs {
   [data-vf-docs-developer-studio] {
@@ -2815,5 +2807,102 @@
     .vf-docs-studio-editor { color-scheme: normal; }
     .vf-docs-studio-editor [data-vf-docs-code-token] { color: CanvasText; }
     .vf-docs-studio-live::before { background: CanvasText; }
+  }
+}
+
+
+/* Compact component workspace: no article TOC column. Keep page and panel
+   geometry independent of specimen styles and other framework guides. */
+@layer vfdocs {
+  .vf-docs-main > .vf-docs-compact-component {
+    inline-size: 100%;
+    max-inline-size: none;
+    min-inline-size: 0;
+  }
+  .vf-docs-compact-component > .vf-docs-component-header {
+    margin-block-end: 0;
+    padding-block-end: var(--vf-space-md);
+  }
+  .vf-docs-studio-knowledge, .vf-docs-knowledge-panel { min-inline-size: 0; }
+  .vf-docs-knowledge-tabs {
+    flex-wrap: wrap;
+    margin-block-end: var(--vf-space-md);
+  }
+  .vf-docs-knowledge-tabs > [data-vf-tabs-tab] { min-inline-size: 0; }
+  .vf-docs-knowledge-panel:not([data-vf-docs-knowledge-panel="customize"]) {
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-surface);
+    padding: var(--vf-space-md);
+    background: var(--vf-color-surface);
+  }
+  .vf-docs-knowledge-example, .vf-docs-knowledge-fallback {
+    min-inline-size: 0;
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-surface);
+  }
+  .vf-docs-knowledge-example > summary, .vf-docs-knowledge-fallback > summary {
+    cursor: pointer;
+    padding: var(--vf-space-sm) var(--vf-space-md);
+    background: var(--vf-color-surface-subtle);
+    border-radius: var(--vf-radius-control);
+  }
+  .vf-docs-knowledge-example > summary:focus-visible, .vf-docs-knowledge-fallback > summary:focus-visible {
+    outline: 2px solid var(--vf-color-focus-ring);
+    outline-offset: 2px;
+  }
+  .vf-docs-knowledge-example-body { padding: var(--vf-space-md); }
+  .vf-docs-knowledge-example-body > .vf-docs-example { border-block-start: 0; padding-block-start: 0; }
+  .vf-docs-knowledge-panel pre { max-inline-size: 100%; overflow: auto; }
+  @media (max-width: 36rem) {
+    .vf-docs-knowledge-panel:not([data-vf-docs-knowledge-panel="customize"]), .vf-docs-knowledge-example-body {
+      padding: var(--vf-space-sm);
+    }
+  }
+}
+
+/* Extreme text reflow for compact workspace chrome. Allow label wrapping and
+   shrink padding with the containing width; keep specimen and source scrolling
+   local instead of clipping the documentation viewport. */
+@layer vfdocs {
+  .vf-docs-studio-knowledge { container-type: inline-size; }
+  .vf-docs-knowledge-tabs > [data-vf-tabs-tab] {
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-inline: min(var(--vf-space-md), 5%);
+  }
+  @container (max-width: 24rem) {
+    .vf-docs-studio-knowledge :is(.vf-docs-knowledge-panel, .vf-docs-knowledge-example-body, .vf-docs-knowledge-example, .vf-docs-knowledge-fallback) {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      overflow-wrap: anywhere;
+    }
+    .vf-docs-studio-knowledge :is(.vf-docs-presentation-presets, .vf-docs-playground-source, .vf-docs-studio-events, .vf-docs-studio-editor-bar, .vf-docs-knowledge-example-body, .vf-docs-knowledge-panel:not([data-vf-docs-knowledge-panel="customize"])) {
+      padding-inline: min(var(--vf-space-md), 4%);
+    }
+    .vf-docs-studio-knowledge :is(.vf-docs-knowledge-example, .vf-docs-knowledge-fallback, .vf-docs-review-environment) > summary {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      padding-inline: min(var(--vf-space-sm), 4%);
+      max-inline-size: 100%;
+    }
+    .vf-docs-studio-knowledge :is(.vf-docs-studio-toolbar, .vf-docs-playground-source, .vf-docs-playground-configuration, .vf-docs-measurement, .vf-docs-presentation-presets, .vf-docs-capability-explorer) [data-vf-button] {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      padding-inline: min(var(--vf-space-sm), 4%);
+    }
+    /* The real specimen retains its public sizing, even when it needs a local scroll area. */
+    .vf-docs-studio-knowledge [data-vf-docs-specimen-content] [data-vf-button] {
+      padding-inline: revert-layer;
+      white-space: revert-layer;
+      min-inline-size: revert-layer;
+      max-inline-size: revert-layer;
+      overflow-wrap: revert-layer;
+    }
+    .vf-docs-studio-knowledge .vf-docs-playground-configuration :is([data-vf-native-select], [data-vf-segmented-control-root], [data-vf-search-field], [data-vf-input]) { min-inline-size: 0; max-inline-size: 100%; }
+    .vf-docs-studio-knowledge .vf-docs-playground-configuration [data-vf-segmented-control-item] { min-inline-size: 0; overflow-wrap: anywhere; }
+    .vf-docs-studio-knowledge .vf-docs-studio-editor pre { min-inline-size: 0; max-inline-size: 100%; overflow: auto; }
   }
 }

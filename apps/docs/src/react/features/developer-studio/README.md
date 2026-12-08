@@ -48,3 +48,14 @@ Visual refinement: stronger neutral hierarchy, actual selected presentation stat
 independently themed dark code editor with lossless display-only token styling,
 and clearer property/interaction readouts. Specimen styling remains unchanged.
 The dark code scope is intentional and independent of preview appearance.
+
+## Compact Button page pilot
+
+The ordinary React Button route is the first compact component page: title,
+intro, accessibility evidence, and one Studio workspace (Customize, Examples,
+Usage, API, Styling). The old Button-specific article and TOC renderer is
+removed. Examples use the existing compiled content and executable assets;
+shared Markdown, bindings, measurement and API metadata are still consumed by
+other surfaces and must not be deleted. Native disclosures retain knowledge
+access without JS; hydrated tabs retain state and resolve old topic anchors.
+Only Button is admitted; focused family guides and other components remain.

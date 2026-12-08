@@ -10,7 +10,7 @@ import buttonStudio from '../../../../../../../product/components/interactive-co
 import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen } from './helpers.mjs';
 
 function buttonProps(config) {
-  return { type: 'button', variant: config.variant, size: config.size, disabled: config.disabled, loading: config.loading,
+  return { type: 'button', variant: config.variant, ...(config.size === 'inherit' ? {} : { size: config.size }), disabled: config.disabled, loading: config.loading,
     ...(config.artwork === 'icon only' ? { iconOnly: true, 'aria-label': label(config, 'Save changes') } : {}) };
 }
 
@@ -19,7 +19,7 @@ function ButtonPreview({ config, report }) {
   const activate = () => { setCount(n => n + 1); report?.('onClick', { presentation: config.presentation }); };
   if (config.presentation === 'fab') {
     const name = label(config, 'Save bookmark');
-    const action = h(Fab, { size: config.size, variant: config.fabVariant,
+    const action = h(Fab, { ...(config.size === 'inherit' ? {} : { size: config.size }), variant: config.fabVariant,
       shape: config.shape, tone: config.tone, extended: config.extended, loading: config.loading,
       disabled: config.disabled, 'aria-label': config.extended ? undefined : name,
       onClick: activate },
@@ -61,7 +61,7 @@ export const buttonPlayground = {
       const name = label(config, 'Save bookmark');
       const artwork = '<Icon icon={bookmarkIcon} />';
       const children = config.extended ? (config.trailing ? content(name) + '\n' + artwork : artwork + '\n' + content(name)) : artwork;
-      const action = markup('Fab', [attribute('size', config.size, 'md'),
+      const action = markup('Fab', [attribute('size', config.size, 'inherit'),
         attribute('variant', config.fabVariant, 'primary'),
         attribute('shape', config.shape, 'rounded'), attribute('tone', config.tone, 'accent'),
         flag('extended', config.extended), flag('disabled', config.disabled), flag('loading', config.loading),
@@ -77,7 +77,7 @@ export const buttonPlayground = {
     return snippet([importLine('Button', 'button'),
       ...(config.artwork !== 'none' ? iconImports('bookmarkIcon', 'bookmark') : [])],
     markup('Button', ['type="button"', attribute('variant', props.variant, 'primary'),
-      attribute('size', props.size, 'md'), flag('disabled', props.disabled), flag('loading', props.loading),
+      attribute('size', props.size, undefined), flag('disabled', props.disabled), flag('loading', props.loading),
       flag('iconOnly', props.iconOnly), props.iconOnly ? attribute('aria-label', props['aria-label']) : ''],
     [config.artwork !== 'none' ? '<Icon icon={bookmarkIcon} />' : '',
       props.iconOnly ? '' : content(label(config, 'Save changes'))].filter(Boolean).join('\n')));

@@ -53,8 +53,9 @@ export function resolveStudioConfiguration(definition) {
   const fields = definition.fields.map(entry => {
     if (!object(entry)) throw new Error('Invalid Studio field');
     if (Object.hasOwn(entry,'profile')) {
-      if (Object.keys(entry).length!==1) throw new Error('Unexpected Studio profile override');
-      return studioField(entry.profile);
+      if (Object.keys(entry).some(key=>!['profile','description'].includes(key)) ||
+          (entry.description!==undefined && !nonempty(entry.description))) throw new Error('Unexpected Studio profile override');
+      return { ...studioField(entry.profile), ...(entry.description===undefined ? {} : {description:entry.description}) };
     }
     const field = {...entry};
     if (Object.keys(field).some(key=>!['kind','key','label','default','description','options','min','max','step'].includes(key)) ||

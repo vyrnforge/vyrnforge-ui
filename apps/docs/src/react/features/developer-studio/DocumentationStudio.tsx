@@ -20,9 +20,9 @@ function adapterFor(member: StudioMember): StudioAdapter | null {
 }
 interface FamilyProps {
   members: readonly StudioMember[]; familyLabel: string; relatedLinks?: Record<string, string> | undefined;
-  explorer: boolean; developerStudio: boolean; initialUnit?: string | undefined;
+  explorer: boolean; developerStudio: boolean; initialUnit?: string | undefined; compact?: boolean | undefined;
 }
-function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, developerStudio, initialUnit }: FamilyProps) {
+function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, developerStudio, initialUnit, compact }: FamilyProps) {
   const available = members.filter(admitted);
   const { active, select, ready } = useCapabilitySelection(available, initialUnit);
   if (!active) return null;
@@ -30,7 +30,7 @@ function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, d
   return <Flow gap="md" data-vf-docs-family-studio="">
     <CapabilityExplorer members={available} active={active} familyLabel={familyLabel} explorer={explorer} ready={ready} select={select} />
     {adapter ? <DeveloperStudio key={active.unit} adapter={adapter} title={previewTitle(active)} measurements={active.measurements}
-      componentRelations={active.componentRelations} relatedLinks={relatedLinks} previewFirst={explorer} developerStudio={developerStudio} />
+      componentRelations={active.componentRelations} relatedLinks={relatedLinks} previewFirst={explorer} developerStudio={developerStudio} compact={compact} />
       : <PatternExample key={active.unit} member={active} ready={ready} />}
   </Flow>;
 }
@@ -43,8 +43,9 @@ interface DocumentationStudioProps {
   title?: string;
   explorer?: boolean;
   standalone?: boolean;
+  compact?: boolean;
 }
-export function DocumentationStudio({ links, title, explorer = false, standalone = false }: DocumentationStudioProps) {
+export function DocumentationStudio({ links, title, explorer = false, standalone = false, compact = false }: DocumentationStudioProps) {
   const model = links.studioPage;
   const [review, setReview] = useState(false);
   useEffect(() => { setReview(new URLSearchParams(window.location.search).get('studio') === 'developer'); }, []);
@@ -54,10 +55,10 @@ export function DocumentationStudio({ links, title, explorer = false, standalone
   if (model.family && model.family.members.filter(admitted).length > 1) {
     return <ComponentFamilyStudio key={developerStudio ? 'review' : 'default'} members={model.family.members}
       familyLabel={model.family.label} relatedLinks={links.componentRelationLinks} explorer={useExplorer}
-      developerStudio={developerStudio} initialUnit={developerStudio ? model.current.unit : undefined} />;
+      developerStudio={developerStudio} initialUnit={developerStudio ? model.current.unit : undefined} compact={compact} />;
   }
   const adapter = adapterFor(model.current);
   return adapter ? <DeveloperStudio key={developerStudio ? 'review' : 'default'} adapter={adapter} title={previewTitle(model.current, title ?? model.current.title)}
     measurements={model.current.measurements} componentRelations={model.current.componentRelations} relatedLinks={links.componentRelationLinks}
-    previewFirst={developerStudio} developerStudio={developerStudio} /> : null;
+    previewFirst={developerStudio} developerStudio={developerStudio} compact={compact} /> : null;
 }
