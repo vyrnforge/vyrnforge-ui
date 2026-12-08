@@ -98,6 +98,27 @@ it('does not promote artifacts left by a failed or skipped producer and rejects 
   expect(retained.artifact.id).toBe(102);
 });
 
+it('re-reads inconsistent producer upload metadata without accepting an unproven skip or artifact alone', async () => {
+  const get = fixture();
+  const waits = [];
+  const options = { wait: async (ms) => waits.push(ms), log: () => {} };
+  const withConclusions = (conclusions) => async (path) => {
+    const result = await get(path);
+    if (path.startsWith('/actions/runs/1/jobs?')) {
+      result.jobs[0].steps[0].conclusion = conclusions.shift();
+    }
+    return result;
+  };
+  const selected = await resolvePromotion(withConclusions([null, 'success']), { ...request, probe: true }, options);
+  expect(selected.artifact.id).toBe(101);
+  expect(waits).toEqual([1000]);
+  waits.length = 0;
+  for (const conclusion of ['failure', 'skipped']) {
+    await expect(resolvePromotion(withConclusions([null, ...Array(5).fill(conclusion)]), { ...request, probe: true }, options)).rejects.toThrow(/unproven skip/);
+  }
+  expect(waits).toEqual([1000, 2000, 4000, 8000, 16000, 1000, 2000, 4000, 8000, 16000]);
+});
+
 const uploadRequest = { runId: '50', runAttempt: '2', uploadedId: '123', name: 'github-pages-50-2' };
 const uploaded = { id: 123, name: uploadRequest.name, expired: false, size_in_bytes: 42 };
 const inventory = (artifacts) => ({ artifacts, total_count: artifacts.length });
