@@ -1,17 +1,10 @@
-import type { CSSProperties, ReactNode, RefObject, ComponentType } from 'react';
+import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Code } from '@vyrnforge/react/code';
-import { MeasurementOverlay, OverviewOverlay } from './geometry-overlays.mjs';
-import type { Snapshot, Inspection, Layers, PartBox, Fact, FocusRule, Size } from './types.ts';
-
-interface OverlayProps {
-  snapshot: Snapshot | null; layers: Layers; focusRule: FocusRule | null | undefined;
-  parts: readonly PartBox[]; selectedPart: string; contained: boolean; overview: boolean;
-}
-interface OverviewProps { snapshot: Snapshot | null; facts: readonly Fact[]; layers: Layers; parts: readonly PartBox[]; emphasized: string | null }
-const GeometryOverlay = MeasurementOverlay as ComponentType<OverlayProps>;
-const FactOverlay = OverviewOverlay as ComponentType<OverviewProps>;
+import { MeasurementOverlay, OverviewOverlay } from './geometry-overlays.ts';
+import type { OverlayProps } from './geometry-overlays.ts';
+import type { Snapshot, Inspection, Fact, Size } from './types.ts';
 
 interface CanvasProps {
   title: string; stageRef: RefObject<HTMLDivElement | null>; children: ReactNode;
@@ -35,8 +28,8 @@ export function MeasurementCanvas({ title, stageRef, children, inspection, snaps
       data-vf-docs-measurement-expanded={inspecting && expanded ? '' : undefined} data-vf-docs-measurement-native={canZoom ? undefined : ''}
       data-vf-docs-measurement-overview={inspecting && overview ? '' : undefined}>
       {children}
-      {inspecting && <GeometryOverlay snapshot={snapshot} {...overlay} />}
-      {inspecting && overview && <FactOverlay snapshot={snapshot} facts={facts} layers={overlay.layers} parts={overlay.parts} emphasized={emphasized} />}
+      {inspecting && <MeasurementOverlay snapshot={snapshot} {...overlay} />}
+      {inspecting && overview && <OverviewOverlay snapshot={snapshot} facts={facts} layers={overlay.layers} parts={overlay.parts} emphasized={emphasized} />}
     </div>
     <Flow gap="xs" className="vf-docs-measurement-readout">
       <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs">

@@ -9,10 +9,12 @@ export interface FocusRule { declarations: { outline: string; 'outline-offset': 
 export interface MeasurementModel {
   unit: string;
   rootSelector: string;
-  parts: readonly { id: string; label: string; target?: { scope?: string; surface?: string; selector: string }; tokens?: readonly string[] }[];
+  parts: readonly { id: string; label: string; target?: { scope?: string; surface?: string; selector: string; repeat?: boolean }; tokens?: readonly string[] }[];
   styles: readonly StyleGroupModel[];
   focusRule?: FocusRule | null;
-  overview?: readonly { kind: string }[];
+  overview?: readonly OverviewNote[];
+  stateSelector?: string;
+  loadingPseudo?: string;
   content?: string;
   capture?: string;
 }
@@ -26,9 +28,18 @@ export interface Snapshot {
   states: readonly string[]; focusColor: string; canvasBackground: string; canvasForeground: string;
   busySize: { width: string; height: string } | null;
 }
-export interface Fact {
-  id: string; kind: string; label: string; value: string; rect: Box | null;
-  topLayer?: boolean; highlight?: string;
+export interface OverviewNote {
+  id: string; kind: 'box' | 'content' | 'padding' | 'gap' | 'focus' | 'travel' | 'indicator' | 'pseudo-box' | 'viewport' | 'offset';
+  part: string; label: string; lane: 'above' | 'below';
+  match?: 'checked' | 'selected'; relatedPart?: string; pseudo?: '::before' | '::after';
+}
+export type Insets = [number, number, number, number];
+export type Shape = Record<string, string>;
+export interface Fact extends OverviewNote {
+  value: string; rect: Box | null;
+  topLayer?: boolean; highlight?: string; shape?: Shape | null; scale?: number;
+  outer?: Box; content?: Box; padding?: Insets; border?: Insets;
+  gaps?: readonly (Box & { distance: number })[]; thumb?: Box; range?: Box; offset?: number;
 }
 export interface PartBox { key: string; label: string; available: boolean; box?: Box | null; topLayer?: boolean; modal?: boolean }
 export interface TokenReference { label: string; tokens: readonly { name: string; value: string }[] }
@@ -36,5 +47,5 @@ export interface Inspection {
   rootSnapshot: Snapshot | null; measured: Snapshot | null; selectedPart: string; parts: readonly PartBox[];
   surfaceRoom: number; overview: readonly Fact[]; tokenReferences: readonly TokenReference[];
   lastOpen: { snapshot: Snapshot; overview: readonly Fact[]; tokenReferences: readonly TokenReference[] } | null;
-  canvasBackground?: string; canvasForeground?: string;
+  canvasBackground?: string | undefined; canvasForeground?: string | undefined;
 }

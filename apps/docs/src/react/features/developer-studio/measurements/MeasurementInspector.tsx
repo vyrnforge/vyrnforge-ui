@@ -5,12 +5,12 @@ import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
 import type { Configuration, Value } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
-import { useSpecimen } from './observe-specimen.mjs';
+import { useSpecimen } from './observe-specimen.ts';
 import { useInspectionState, magnification, measurementFactEnabled } from './inspection.ts';
 import { MeasurementCanvas } from './MeasurementCanvas.tsx';
 import { MeasurementControls, MagnificationControls, OverlayControls } from './MeasurementControls.tsx';
 import { OverviewReadout, TokenInspector, StylingInspector } from './MeasurementReadouts.tsx';
-import type { Inspection, MeasurementModel, PartBox } from './types.ts';
+import type { MeasurementModel, PartBox } from './types.ts';
 
 interface MeasurementInspectorProps {
   model: MeasurementModel; title: string; adapter: StudioAdapter; previewRegion: RefObject<HTMLElement | null>;
@@ -20,8 +20,7 @@ interface MeasurementInspectorProps {
 export function MeasurementInspector({ model, title, previewRegion, environment, config, update, ready, direction, adapter, children, previewFirst }: MeasurementInspectorProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const selectedPart = 'root';
-  // Explicit boundary to the unchanged live DOM observation engine.
-  const inspection = useSpecimen(model, previewRegion, stageRef, environment, selectedPart) as Inspection | null;
+  const inspection = useSpecimen(model, previewRegion, stageRef, environment, selectedPart);
   const snapshot = inspection?.selectedPart === selectedPart ? inspection.measured : null;
   const historical = !snapshot && Boolean(inspection?.lastOpen);
   const readout = snapshot ?? inspection?.lastOpen?.snapshot;
