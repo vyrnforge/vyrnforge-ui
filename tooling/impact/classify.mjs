@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { repositoryFileExists } from '../testing/browser-file-selection.mjs';
+import { productSpecPath, repositoryFileExists } from '../testing/browser-file-selection.mjs';
 import { packageDefinition } from '../package-model.mjs';
 import { browserSpecPort } from '../testing/browser-spec-scope.mjs';
 import { selectProductBrowserSpecFiles } from './browser-spec-selection.mjs';
@@ -87,7 +87,7 @@ function selectReferencedPatternEvidence(state, discovery, paths) {
   // AppShell spec merely because its fixture hosts the representative task.
   const selected = new Map([...state.browserScopes].map(([port, components]) => [port, new Set(components)]));
   const onlyComponentEvidenceChanges = paths.length > 0 && paths.every((filePath) => {
-    if (state.browserOnlySupportPaths.has(filePath)) return true;
+    if (state.browserOnlySupportPaths.has(filePath) || isDocsTest(filePath)) return true;
     const owned = componentForOwnedPath(discovery, filePath);
     return owned?.area === 'product' &&
       /^(?:test\/|changes\/|docs\/|examples\/)/.test(filePath.slice(owned.root.length));
@@ -381,6 +381,15 @@ const docsSourceTest = /^apps\/docs\/(?:[\w.-]+\/)*[\w.-]+\.test\.mjs$/;
 const isDocsSourceTest = file => docsSourceTest.test(file) &&
   !file.split('/').some(part => ['node_modules', 'dist', '..', '.'].includes(part));
 const isDocsTest = file => docsBrowserSpec.test(file) || isDocsSourceTest(file);
+
+function isOwnedProductBrowserSpec(discovery, file) {
+  if (!productSpecPath.test(file)) return false;
+  const owned = componentForOwnedPath(discovery, file);
+  if (owned?.area !== 'product') return false;
+  const ports = componentPorts(owned.component);
+  const explicit = browserSpecPort(file);
+  return ports.length > 0 && (!explicit || ports.includes(explicit));
+}
 const studioRuntimeSource = /^apps\/docs\/src\/react\/features\/developer-studio\/(?:[\w-]+\/)*[\w.-]+\.(?:tsx?|mjs)$/;
 const nativeOnlySpec = 'apps/docs/test/browser/native-docs.spec.mjs';
 
@@ -418,7 +427,11 @@ function docsBrowserSelection(paths, state, docsTestOnly) {
 }
 
 function finishImpact(paths, mode, discovery, state) {
-  const docsTestOnly = !state.repositoryWide && paths.length > 0 && paths.every(isDocsTest);
+  // Independent leaf evidence can compose across documentation and product
+  // owners without becoming a runtime change. Helpers and unknown paths do not
+  // qualify. Deletions retain broad collection and never authorize promotion.
+  const docsTestOnly = !state.repositoryWide && paths.some(isDocsTest) &&
+    paths.every(file => isDocsTest(file) || isOwnedProductBrowserSpec(discovery, file));
   const docsBrowserFiles = docsBrowserSelection(paths, state, docsTestOnly);
   const referenceDocsRequired = state.evidence.has('docs');
   // Isolated Playwright specs and proven browser-only support are not inputs
@@ -427,7 +440,7 @@ function finishImpact(paths, mode, discovery, state) {
   const componentLintOnly = !state.repositoryWide && paths.length > 0
     && state.evidence.has('browser') && state.packages.size === 0 && state.ownedUnits.size === 0
     && paths.every((filePath) => {
-      if (state.browserOnlySupportPaths.has(filePath)) return true;
+      if (state.browserOnlySupportPaths.has(filePath) || (docsTestOnly && isDocsTest(filePath))) return true;
       const owned = componentForOwnedPath(discovery, filePath);
       return owned?.area === 'product'
         && /^test\/browser\/tests\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/.test(filePath.slice(owned.root.length));
@@ -439,8 +452,9 @@ function finishImpact(paths, mode, discovery, state) {
     port,
     components: [...(state.browserScopes.get(port) ?? [])].sort(),
   }));
-  const browserSpecFiles = componentLintOnly && !docsRequired
-    ? selectProductBrowserSpecFiles(paths, discovery, browserScopes)
+  const browserSpecFiles = componentLintOnly && (!docsRequired || docsTestOnly) &&
+    (!docsTestOnly || paths.every(repositoryFileExists))
+    ? selectProductBrowserSpecFiles(paths.filter(file => !isDocsTest(file)), discovery, browserScopes)
     : null;
   const packageArtifactPackages = state.evidence.has('package-artifacts')
     ? [...(state.packageArtifactPackages.size
