@@ -59,3 +59,7 @@ shared Markdown, bindings, measurement and API metadata are still consumed by
 other surfaces and must not be deleted. Native disclosures retain knowledge
 access without JS; hydrated tabs retain state and resolve old topic anchors.
 Only Button is admitted; focused family guides and other components remain.
+
+### Visual editor pilot
+
+Button field metadata opts into bounded semantic visual choice hints. Public segmented controls and Tooltip provide behavior, schematic SVGs are decorative, compact choices expose selected text and named radios. Field help remains expandable on touch/keyboard. Quick preview width/theme controls share environment state with the existing detailed settings. These are docs-only presentation choices; the specimen and generated source still use the normalized public configuration. Other recipes retain their existing editors.

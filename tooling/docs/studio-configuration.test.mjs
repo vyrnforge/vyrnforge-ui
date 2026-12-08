@@ -16,6 +16,14 @@ describe('Shared Studio metadata', () => {
     expect(studioField('control-size').description).toBeUndefined();
     expect(()=>resolveStudioConfiguration({...source,fields:[{profile:'control-size',default:'lg'},{profile:'disabled'}]})).toThrow('Unexpected Studio profile override');
   });
+  it('validates portable visual hints without changing choice values', () => {
+    const source = definition();
+    const size = {...studioField('control-size'),visual:'control-size'};
+    const authored = {...source,fields:[size,{profile:'disabled'}]};
+    expect(resolveStudioConfiguration(authored).fields[0]).toEqual(size);
+    expect(()=>resolveStudioConfiguration({...authored,fields:[{...size,visual:'unknown'},{profile:'disabled'}]})).toThrow('Invalid Studio visual choice');
+    expect(()=>resolveStudioConfiguration({...authored,fields:[{...size,visual:'shape'},{profile:'disabled'}]})).toThrow('Invalid Studio visual choice');
+  });
   it('allows a deliberately empty choice value with a visible label', () => {
     const configuration = { fields: [{profile:'collection-initial'}], sections:[{label:'Selection',keys:['initial']}], presets:[{label:'Unselected',values:{initial:''}}] };
     expect(resolveStudioConfiguration(configuration).fields[0].options[0]).toEqual({value:'',label:'Unselected'});

@@ -1979,3 +1979,37 @@ test('Compact Button pilot: inherited density and explicit medium agree with gen
   await expect(button).toHaveCSS('min-height', '40px');
   await expect(code).toContainText('size="md"');
 });
+
+
+test('Button visual editors retain keyboard selection, help and preview environment parity', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/next/react/components/button/');
+  const studio = page.locator('[data-vf-docs-developer-studio]');
+  await expect(studio.getByRole('button', { name: 'Reset playground' })).toBeEnabled();
+  const variant = studio.getByRole('radiogroup', { name: 'Variant', exact: true });
+  await variant.getByRole('radio', { name: 'primary', exact: true }).focus();
+  await expect(variant.getByRole('tooltip', { name: 'primary', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(variant.getByRole('tooltip', { name: 'primary', exact: true })).toBeHidden();
+  await page.keyboard.press('ArrowRight');
+  await expect(variant.getByRole('radio', { name: 'secondary', exact: true })).toBeChecked();
+  const source = studio.getByRole('region', { name: 'Generated React usage' });
+  await expect(source).toContainText('variant="secondary"');
+  const before = await source.innerText();
+  const theme = studio.getByRole('radiogroup', { name: 'Quick preview appearance' });
+  await chooseConfigurationRadio(theme, 'Dark preview');
+  await expect(studio.locator('.vf-docs-studio-viewport')).toHaveAttribute('data-vf-theme', 'dark');
+  await expect(source).toHaveText(before);
+  await studio.locator('summary[aria-label="Help for Variant"]').click();
+  await expect(studio.getByText('Primary is the main action', { exact: false })).toBeVisible();
+  await studio.locator('summary[aria-label="Help for Variant"]').click();
+  await page.screenshot({ path: testInfo.outputPath('button-visual-editor-desktop.png'), fullPage: true });
+  await studio.getByRole('button', { name: 'FAB', exact: true }).click();
+  await expect(studio.getByRole('radiogroup', { name: 'FAB shape' })).toBeVisible();
+  await chooseConfigurationRadio(studio.getByRole('radiogroup', { name: 'FAB shape' }), 'round');
+  await expect(source).toContainText('shape="round"');
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await expectNoAxeViolations(page, { include: '[data-vf-docs-developer-studio]', tags: ['wcag2a', 'wcag2aa', 'wcag21aa'] });
+  await studio.screenshot({ path: testInfo.outputPath('button-visual-editor-fab-mobile.png') });
+});
