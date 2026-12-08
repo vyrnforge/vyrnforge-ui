@@ -104,16 +104,16 @@ test('Web CSS reflects native checked and focus state', async ({ page }) => {
   await expect(label).toHaveCSS('outline-style', 'solid');
   // The authored label and radio hooks must resolve identical shared geometry.
   const second = group.locator('label').nth(2);
-  await label.evaluate(node => node.setAttribute('data-vf-icon-only', ''));
-  await second.locator('input').evaluate(node => node.setAttribute('data-vf-icon-only', ''));
+  await label.evaluate((node) => node.setAttribute('data-vf-icon-only', ''));
+  await second.locator('input').evaluate((node) => node.setAttribute('data-vf-icon-only', ''));
   // Real icon-only markup has no visible text; accessible names remain on radios.
   for (const item of [label, second]) {
-    await item.evaluate(node => {
+    await item.evaluate((node) => {
       const input = node.querySelector('input');
       input.setAttribute('aria-label', node.textContent.trim());
       for (const child of Array.from(node.childNodes)) if (child !== input) child.remove();
     });
-    const dimensions = await item.evaluate(node => {
+    const dimensions = await item.evaluate((node) => {
       const rect = node.getBoundingClientRect();
       return { width: rect.width, height: rect.height };
     });
