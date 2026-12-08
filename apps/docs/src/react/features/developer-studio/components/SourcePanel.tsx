@@ -73,7 +73,7 @@ export function SourcePanel({ generateSource, companionSource, developerStudio, 
         </div>
       </ThemeScope> : <div role="region" aria-label="Generated React usage">
         <CodeBlock ref={sourceRegion} tabIndex={0} dir="ltr" aria-label="React source code">{source}</CodeBlock>
-      </div>
+      </div>}
       {companionSource && <details className="vf-docs-source-disclosure">
         <summary>View companion CSS (example.css)</summary>
         <Button type="button" size="sm" variant="secondary" disabled={!ready} onClick={() => void copy(true)}>Copy CSS</Button>
