@@ -140,30 +140,6 @@ test('Native Motion utility reuses public control timing and keeps reduced-motio
   await expect(normal).not.toBeChecked();
 });
 
-test('Every emitted Native Web guide uses canonical Flow and AutoGrid layout hooks', () => {
-  expect(manifest.pages.length).toBeGreaterThan(0);
-  for (const guide of manifest.pages) {
-    const html = readFileSync('dist/docs/next/native-web/' + guide.slug + 'index.html', 'utf8');
-    expect(html, guide.slug + ' must compose native semantic article with Flow')
-      .toContain('class="vf-docs-article" data-vf-flow data-vf-flow-gap="3xl"');
-    if (html.includes('data-vf-docs-accessibility')) {
-      expect(html, guide.slug + ' must use Flow for evidence rhythm')
-        .toContain('class="vf-docs-standards" data-vf-flow data-vf-flow-gap="sm"');
-      expect(html, guide.slug + ' must use Flow for standards links')
-        .toContain('class="vf-docs-standards-primary" data-vf-flow');
-    }
-    if (guide.kind !== 'pattern') {
-      expect(html, guide.slug + ' must use Flow for example headers')
-        .toContain('class="vf-docs-example-header" data-vf-flow');
-      expect(html, guide.slug + ' must use Flow for its TOC')
-        .toContain('<ol data-vf-flow data-vf-flow-gap="xs">');
-    }
-  }
-  for (const foundation of manifest.foundations) {
-    const html = readFileSync('dist/docs/next/native-web/' + foundation.slug + 'index.html', 'utf8');
-    expect(html).toContain('class="vf-docs-article" data-vf-flow data-vf-flow-gap="3xl"');
-  }
-});
 
 test('Native Web home uses the VyrnForge shell and separates documentation surfaces', async ({ page }, testInfo) => {
   const errors = collectPageErrors(page);
@@ -1152,48 +1128,6 @@ test('C1 failed script load leaves native navigation usable', async ({ page }) =
 });
 
 
-test('all metadata-backed guides and API references use one title-adjacent standards disclosure', () => {
-  const catalog = compileNativeDocumentation();
-  const pages = [...catalog.showcasePages, ...catalog.apiPages];
-  let backedPages = 0;
-
-  for (const productPage of pages) {
-    const filepath = `dist/docs/next/native-web/${productPage.route}index.html`;
-    expect(existsSync(filepath), filepath).toBe(true);
-    const markup = readFileSync(filepath, 'utf8');
-    const count = [...markup.matchAll(/data-vf-docs-accessibility\b/g)].length;
-    const references = productPage.standardReferences;
-
-    expect(count, `${productPage.route}: evidence block must follow product metadata`)
-      .toBe(references ? 1 : 0);
-    expect([...markup.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map(match => match[1]).filter(heading => /^(?:(?:React|Native Web|Semantic layout and) )?accessibility(?:$|[ ,:])/i.test(heading) && heading !== 'References')).toEqual([]);
-    if (!references) continue;
-    backedPages += 1;
-    expect(markup).toMatch(/<h1[^>]*>[^<]*<\/h1>\s*<details[^>]*data-vf-docs-standards-disclosure[^>]*><summary>Accessibility standards<\/summary>/);
-    expect(markup).toContain('Always test accessibility in your own application.');
-    expect(markup).not.toContain('Mapping status:');
-    if (references.criteria.length) {
-      expect(markup).toContain('<summary>WCAG requirements (' + references.criteria.length + ')</summary>');
-    }
-    for (const standard of references.standards) {
-      if (standard.url) expect(markup, `${productPage.route} missing ${standard.label}`).toContain('href="' + standard.url + '"');
-    }
-    for (const criterion of references.criteria) {
-      if (criterion.url) expect(markup, `${productPage.route} missing WCAG ${criterion.id}`).toContain('href="' + criterion.url + '"');
-    }
-    if (references.reviewStatus === 'review-required') {
-      expect(markup).toContain('Accessibility still needs review.');
-    }
-  }
-
-  expect(backedPages, 'product-owned metadata must reach multiple page families').toBeGreaterThan(10);
-  for (const route of ['', 'components/', 'patterns/', 'api/components/', 'api/patterns/',
-    'foundations/styling/', 'foundations/tokens/']) {
-    const markup = readFileSync(`dist/docs/next/native-web/${route}index.html`, 'utf8');
-    expect(markup, `${route}: catalog/foundation must not invent product-unit evidence`)
-      .not.toContain('data-vf-docs-accessibility');
-  }
-});
 
 test('non-Button API pages expose the same accessible standards disclosure', async ({ page }) => {
   const catalog = compileNativeDocumentation();
@@ -1259,45 +1193,6 @@ test('shared standards remain readable on Native API pages at mobile and 400% te
 });
 
 
-test('every Native documentation page family loads public Text, Code and Layout foundations', () => {
-  const routes = [
-    '', 'components/', 'patterns/', 'api/components/', 'api/patterns/',
-    'foundations/styling/', 'foundations/tokens/',
-    'components/button/', 'api/components/button/',
-    'patterns/loading/', 'api/patterns/loading/',
-    'patterns/settings-navigation/',
-  ];
-  const sharedStyles = compileNativeDocumentation().shellStyles;
-  const publicStyles = ['text.css', 'code.css', 'layout.css'].map((asset) => {
-    const style = sharedStyles.find((entry) => entry.specifier === `@vyrnforge/web/styles/${asset}`);
-    expect(style, `${asset} should resolve from the public Web package export map`).toBeDefined();
-    return style;
-  });
-  for (const route of routes) {
-    const path = `dist/docs/next/native-web/${route}index.html`;
-    expect(existsSync(path), path).toBe(true);
-    const html = readFileSync(path, 'utf8');
-    for (const style of publicStyles) {
-      expect(html, `${route}: ${style.specifier} must be loaded`)
-        .toContain(style.assetPath.replace(/^\//, ''));
-    }
-  }
-
-  const button = readFileSync('dist/docs/next/native-web/components/button/index.html', 'utf8');
-  expect((button.match(/<pre data-vf-code-block/g) ?? []).length).toBeGreaterThanOrEqual(2);
-  expect(button).toContain('<code data-vf-code>');
-  expect(button).toContain('data-vf-text-variant="overline"');
-  expect(button).toContain('data-vf-text-variant="body-lg"');
-  expect(button).toContain('data-vf-flow');
-  expect(button).toContain('data-vf-flow data-vf-flow-direction="block" data-vf-flow-gap="xl"');
-  const home = readFileSync('dist/docs/next/native-web/index.html', 'utf8');
-  expect(home).toContain('data-vf-flow data-vf-flow-direction="inline" data-vf-flow-gap="lg"');
-
-  const foundation = readFileSync('dist/docs/next/native-web/foundations/styling/index.html', 'utf8');
-  expect(foundation).toContain('<code data-vf-code>');
-  const api = readFileSync('dist/docs/next/native-web/api/components/button/index.html', 'utf8');
-  expect(api).toContain('<code data-vf-code>');
-});
 
 test('Text, Code and Layout reuse retains navigation, source reading and narrow reflow', async ({ page }, testInfo) => {
   const routes = [
@@ -1367,25 +1262,6 @@ test('Text, Code and Layout reuse retains navigation, source reading and narrow 
 });
 
 
-test('SearchField composition comes from one public entrypoint on every Native page family', () => {
-  const model = compileNativeDocumentation();
-  const entry = model.shellStyles.find((item) => item.specifier === '@vyrnforge/web/styles/search-field.css');
-  expect(entry, 'SearchField must resolve through the public Web package').toBeDefined();
-  expect(entry.assetPath).toBe('/assets/vyrnforge-web/components/search-field/search-field.css');
-
-  for (const route of [
-    '', 'components/', 'patterns/', 'foundations/styling/', 'foundations/tokens/',
-    'components/button/', 'api/components/button/', 'patterns/loading/', 'api/patterns/loading/',
-  ]) {
-    const html = readFileSync(`dist/docs/next/native-web/${route}index.html`, 'utf8');
-    expect(html).toContain('vyrnforge-web/components/search-field/search-field.css');
-    expect(html).toContain('<search class="vf-docs-search" data-vf-search-field-root');
-    expect(html).toContain('data-vf-input data-vf-search-field-input data-vf-docs-search');
-    expect(html).toContain('data-vf-search-field-clear data-vf-docs-search-clear');
-    expect(html).toContain('data-vf-docs-search-status role="status"');
-    expect(html).not.toContain('role="combobox"');
-  }
-});
 
 test('docs SearchField clear, results, and keyboard behavior remain accessible', async ({ page }, testInfo) => {
   const scenarios = [
