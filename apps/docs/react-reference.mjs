@@ -400,14 +400,19 @@ function buttonUsageGuide(button, links) {
           examples.filter((example) => example.documentationSection === heading);
         return guidePart(section, [
           ...guideBlocks(button.sharedContent, heading),
-          ...(heading === 'Floating Action Button' ? guideBlocks(button.frameworkContent, heading) : []),
+          ...demonstrations.map((example) => buttonExample(example, links)),
+          ...(heading === 'Floating Action Button' ? [
+            h('details', { className:'vf-docs-guide-supporting-detail' },
+              h('summary', null, 'React floating-action implementation'), ...guideBlocks(button.frameworkContent, heading))
+          ] : []),
           ...(heading === 'When to use' ? [
             h(Text, { as: 'h3', variant: 'heading-sm', id: 'react-button-native-baseline' }, 'Native baseline'),
             ...guideBlocks(button.sharedContent, 'Native baseline'),
-            ...guideSubsections(button.sharedContent, ['Interaction and focus'], 'react-button-use'),
+            h('details', { className:'vf-docs-guide-supporting-detail' }, h('summary',null,'Keyboard and focus behavior'),
+              ...guideSubsections(button.sharedContent, ['Interaction and focus'], 'react-button-use')),
           ] : []),
-          ...(heading === 'Density and target sizing' ? guideSubsections(button.sharedContent, ['Styling and adaptation'], 'react-button-use') : []),
-          ...demonstrations.map((example) => buttonExample(example, links)),
+          ...(heading === 'Density and target sizing' ? [h('details', { className:'vf-docs-guide-supporting-detail' }, h('summary',null,'Styling and adaptation'),
+            ...guideSubsections(button.sharedContent, ['Styling and adaptation'], 'react-button-use'))] : []),
         ], { 'data-vf-docs-button-topic': heading });
       }),
       guidePart(sections.at(-1), [
@@ -415,9 +420,7 @@ function buttonUsageGuide(button, links) {
         h(Flow, { as: 'ul', gap: 'sm', key: 'related', className: 'vf-docs-related-links' },
           h('li', null, h(Link, { href: links.api },
             'View Button public React API')),
-          h('li', { key: 'layout' }, h(Link, { href: links.layout }, 'Layout')),
-          h('li', { key: 'toggle' }, h(Link, { href: links.toggle.guide }, 'ToggleButton')),
-          h('li', { key: 'group' }, h(Link, { href: links.buttonGroup.guide }, 'Button Group'))),
+          h('li', { key: 'layout' }, h(Link, { href: links.layout }, 'Layout'))),
       ])));
 }
 
