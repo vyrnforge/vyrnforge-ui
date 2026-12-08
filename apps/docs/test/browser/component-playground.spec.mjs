@@ -1156,8 +1156,16 @@ test('Button measures the real box model independently of the component relation
   await page.setViewportSize({width:1440,height:1000});
   await page.goto('/next/react/components/button/');
   const playground=page.locator('[data-vf-docs-component-playground="Button"]');
-  const measurements=playground.getByRole('region',{name:'Live measurements'});
+  const inspectorToggle=playground.getByRole('button',{name:'Inspect measurements',exact:true});
+  await expect(inspectorToggle).toHaveAttribute('aria-pressed','false');
+  await expect(playground.getByRole('checkbox',{name:'Margin',exact:true})).toHaveCount(0);
   const specimen=playground.getByRole('region',{name:'Button preview'}).locator('[data-vf-button]');
+  await specimen.click();
+  await expect(playground.getByRole('region',{name:'Button preview'}).getByRole('status')).toHaveText('Activations: 1');
+  await inspectorToggle.click();
+  await expect(inspectorToggle).toHaveAttribute('aria-pressed','true');
+  const measurements=playground.getByRole('region',{name:'Live measurements'});
+  await expect(playground.getByRole('region',{name:'Button preview'}).getByRole('status')).toHaveText('Activations: 1');
   await expect(measurements.getByRole('heading',{name:'Button measurements'})).toBeVisible();
   await expect(measurements.locator('[data-vf-docs-measurement-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
   for(const side of ['top','right','bottom','left']) {
@@ -1177,6 +1185,11 @@ test('Button measures the real box model independently of the component relation
   await expect(measurements.locator('[data-vf-docs-measurement-size]')).toHaveText(size);
   await expect(measurements.getByRole('region',{name:'Component relationships'})).toHaveCount(0);
   await measurements.screenshot({path:testInfo.outputPath('button-live-box-model.png'),animations:'disabled'});
+  await inspectorToggle.click();
+  await expect(inspectorToggle).toHaveAttribute('aria-pressed','false');
+  await expect(playground.getByRole('checkbox',{name:'Margin',exact:true})).toHaveCount(0);
+  await expect(specimen).toBeVisible();
+  await expect(playground.getByRole('region',{name:'Button preview'}).getByRole('status')).toHaveText('Activations: 1');
 });
 
 
@@ -1655,4 +1668,26 @@ test('Shared measurement leaders avoid crossings and retain accessible readouts 
     await expect(facts.first().locator('dd')).not.toBeEmpty();
     await inspector.locator('.vf-docs-measurement-frame').screenshot({path:testInfo.outputPath(id+'-clean-callouts-mobile-rtl-dark.png'),animations:'disabled'});
   }
+});
+
+test('Button guide preview-first pilot preserves accessible reflow and theme adaptation', async ({page},testInfo)=>{
+  await page.goto('/next/react/components/button/');
+  const family=page.locator('[data-vf-docs-family-studio]');
+  const playground=family.locator('[data-vf-docs-component-playground]');
+  const preview=playground.getByRole('region',{name:'Button preview'});
+  await expect(playground.getByRole('button',{name:'Inspect measurements'})).toBeEnabled();
+  for(const width of [1440,768,375]){
+    await page.setViewportSize({width,height:1000});
+    for(const theme of ['light','dark']){
+      await page.evaluate(theme=>{document.documentElement.dataset.vfTheme=theme;},theme);
+      await expect(preview.getByRole('button',{name:'Save changes'})).toBeVisible();
+      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await family.scrollIntoViewIfNeeded();
+      await page.screenshot({path:testInfo.outputPath('button-guide-pilot-'+width+'-'+theme+'.png'),animations:'disabled'});
+    }
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.evaluate(()=>{document.documentElement.dir='rtl';document.documentElement.style.fontSize='200%';});
+  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  await expectNoAxeViolations(page,{include:'[data-vf-docs-family-studio]',tags:['wcag2a','wcag2aa','wcag21aa']});
 });
