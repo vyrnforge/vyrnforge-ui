@@ -7,7 +7,7 @@
  *   options?: readonly {value: string, label: string}[],
  *   min?: number, max?: number, maxFor?: (config: Configuration) => number, step?: number,
  *   available?: (config: Configuration) => boolean, hideWhenUnavailable?: boolean}} Field
- * @typedef {{label: string, values: Configuration}} Preset
+ * @typedef {{label: string, values: Configuration, kind?: 'presentation'}} Preset
  */
 
 /** @param {readonly Field[]} fields */
