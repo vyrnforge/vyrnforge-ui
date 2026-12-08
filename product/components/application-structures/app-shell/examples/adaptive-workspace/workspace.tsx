@@ -282,7 +282,7 @@ export function AdaptiveWorkspace({ options = workspaceDefaults, embedded = fals
                   <label htmlFor={prefix + "-note"}>Draft note</label>
                   <Input id={prefix + "-note"} value={draft} onChange={event => setDraft(event.currentTarget.value)} />
                 </div>
-                <Text as="h3" variant="title-lg">Workspace activity</Text>
+                <Text as="h3" variant="title-md">Workspace activity</Text>
                 <ul data-adaptive-activity="">{activity.map(task => <li key={task}>{task}</li>)}</ul>
               </> : null}
             </section>
