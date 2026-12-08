@@ -15,6 +15,8 @@ import { savedTheme, themeDefinitions } from './react-theme-authoring.mjs';
 import { DraftPreviewScope } from './react-theme-studio.mjs';
 import { Link } from '@vyrnforge/react/link';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
+import { Icon } from '@vyrnforge/react/icon';
+import { copyIcon } from '@vyrnforge/icons/copy';
 import { ComponentMeasurements } from './react-component-measurements.mjs';
 
 function ComponentRelationships({ relations, links, id }) {
@@ -276,15 +278,15 @@ export function ComponentPlayground({ adapter, title, measurements, componentRel
       h(Text, { as: 'span', variant: 'label-md', id: id + '-presentations' }, 'Try a presentation'),
       h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'xs', role: 'group', 'aria-labelledby': id + '-presentations' },
         ...presentationPresets.map(preset => h(Button, { key: preset.label, type: 'button', size: 'sm',
-          variant: 'secondary', disabled: !ready, onClick: () => restore(preset.values, preset.label) }, preset.label))),
+          variant: developerStudio && scenario === preset.label ? 'primary' : 'secondary', 'aria-pressed': developerStudio ? scenario === preset.label : undefined, disabled: !ready, onClick: () => restore(preset.values, preset.label) }, preset.label))),
       h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Presets replace the current configuration.')) : null,
     ...(previewFirst ? [h('div', { className: 'vf-docs-preview-workspace' }, ...(developerStudio ? [workspace[1], workspace[0], workspace[2]] : workspace))] : workspace),
-    componentRelations ? h(ComponentRelationships, { relations: componentRelations, links: relatedLinks, id: id + '-relationships' }) : null,
+    !developerStudio && componentRelations ? h(ComponentRelationships, { relations: componentRelations, links: relatedLinks, id: id + '-relationships' }) : null,
     h(Flow, { as: 'section', className: 'vf-docs-playground-source', gap: 'sm', 'aria-labelledby': id + '-source' },
       h(Flow, { direction: 'inline', wrap: 'wrap', align: 'center', justify: 'space-between', gap: 'xs' },
         h(Text, { as: 'h3', id: id + '-source', variant: 'heading-sm' }, 'React usage'),
         developerStudio ? h(TooltipRoot, { placement: 'bottom' },
-          h(TooltipTrigger, null, h(Button, { type: 'button', size: 'sm', variant: 'secondary', disabled: !ready, onClick: () => copy(), 'aria-label': 'Copy code' }, 'Copy code')),
+          h(TooltipTrigger, null, h(Button, { type: 'button', size: 'sm', variant: 'secondary', disabled: !ready, onClick: () => copy(), 'aria-label': 'Copy code' }, h(Icon, { icon: copyIcon }), 'Copy code')),
           h(TooltipContent, null, 'Copy generated React usage for the current configuration.'))
           : h(Button, { type: 'button', size: 'sm', variant: 'secondary', disabled: !ready, onClick: () => copy(),
           'aria-label': 'Copy code' }, 'Copy code')),
@@ -295,6 +297,7 @@ export function ComponentPlayground({ adapter, title, measurements, componentRel
         h(Button, { type:'button', size:'sm', variant:'secondary', disabled:!ready, onClick:() => copy(true) }, 'Copy CSS'),
         h(CodeBlock, { ref:cssRegion, tabIndex:0, dir:'ltr', 'aria-label':'Companion CSS source' }, adapter.companionSource)) : null,
       h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, feedback)),
+    developerStudio && componentRelations ? h(ComponentRelationships, { relations: componentRelations, links: relatedLinks, id: id + '-relationships' }) : null,
     adapter.studio ? h('details', { className: 'vf-docs-studio-events' },
       h('summary', null, 'Interaction inspector'),
       h(Flow, { gap: 'sm' },
