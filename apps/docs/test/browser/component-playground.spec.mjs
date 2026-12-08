@@ -1739,7 +1739,10 @@ for (const route of ['button', 'text', 'combobox', 'dialog', 'slider', 'app-shel
       'app-shell': '[data-adaptive-shell]',
     }[route];
     await expect(specimen.locator(target).first()).toBeVisible();
+    const settings = studio.locator('.vf-docs-review-environment');
+    await expect(settings).not.toHaveAttribute('open', '');
     await studio.screenshot({ path: testInfo.outputPath(route + '-studio-desktop-light.png') });
+    await settings.locator('summary').click();
     await studio.getByRole('combobox', { name: 'Preview appearance' }).selectOption('dark');
     await studio.getByRole('combobox', { name: 'Preview direction' }).selectOption('rtl');
     await studio.getByRole('combobox', { name: 'Preview density' }).selectOption('compact');
@@ -1748,6 +1751,8 @@ for (const route of ['button', 'text', 'combobox', 'dialog', 'slider', 'app-shel
     await expect(viewport).toHaveAttribute('data-vf-density', 'compact');
     await expect(viewport).toHaveCSS('direction', 'rtl');
     await expect(source).toHaveText(initial);
+    await settings.locator('summary').click();
+    await expect(settings).not.toHaveAttribute('open', '');
     await expectNoAxeViolations(page, {
       include: '[data-vf-docs-developer-studio]',
       tags: ['wcag2a', 'wcag2aa', 'wcag21aa'],
