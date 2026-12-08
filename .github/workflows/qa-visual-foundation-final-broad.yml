@@ -1,0 +1,14 @@
+name: QA Visual Foundation Broad Assurance
+on:
+  push:
+    branches: [qa/visual-foundation-final-broad]
+permissions:
+  contents: read
+concurrency:
+  group: qa-visual-foundation-final-broad
+  cancel-in-progress: true
+jobs:
+  broad-validation:
+    uses: ./.github/workflows/_broad-validation.yml
+    with:
+      mode: scheduled
