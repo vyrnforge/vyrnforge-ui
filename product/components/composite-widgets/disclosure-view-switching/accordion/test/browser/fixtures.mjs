@@ -21,17 +21,17 @@ export async function createReactStory({ client }) {
   const { createElement: h, Fragment } = await import('react');
   const { AccordionRoot, AccordionItem, AccordionHeader, AccordionTrigger, AccordionPanel } =
     await import('@vyrnforge/react/accordion');
-  const item = (value, label, content, { disabled = false, region = false } = {}) =>
+  const item = (value, label, content, { disabled = false, region = false, level = 2 } = {}) =>
     h(
       AccordionItem,
       { value, disabled },
-      h(AccordionHeader, { level: 2 }, h(AccordionTrigger, null, label)),
+      h(AccordionHeader, { level }, h(AccordionTrigger, null, label)),
       h(AccordionPanel, { region }, content),
     );
   const inner = h(
     AccordionRoot,
     { id: 'inner', defaultValue: 'inner', collapsible: true },
-    item('inner', 'Inner section', 'Inner content'),
+    item('inner', 'Inner section', 'Inner content', { level: 3 }),
   );
   const root = (id, options, ...items) =>
     h(
@@ -80,9 +80,9 @@ export async function createVueStory({ client }) {
   const { createSSRApp, h } = await import('vue');
   const { AccordionRoot, AccordionItem, AccordionHeader, AccordionTrigger, AccordionPanel } =
     await import('@vyrnforge/vue/accordion');
-  const item = (value, label, content, { disabled = false, region = false } = {}) =>
+  const item = (value, label, content, { disabled = false, region = false, level = 2 } = {}) =>
     h(AccordionItem, { value, disabled }, () => [
-      h(AccordionHeader, { level: 2 }, () => h(AccordionTrigger, null, () => label)),
+      h(AccordionHeader, { level }, () => h(AccordionTrigger, null, () => label)),
       h(AccordionPanel, { region }, () => content),
     ]);
   const root = (id, options, ...items) =>
@@ -111,7 +111,7 @@ export async function createVueStory({ client }) {
               root(
                 'inner',
                 { defaultValue: 'inner', collapsible: true },
-                item('inner', 'Inner section', 'Inner content'),
+                item('inner', 'Inner section', 'Inner content', { level: 3 }),
               ),
             ],
             { region: true },
@@ -171,7 +171,7 @@ export async function createAngularStory({ client }) {
         <div vfAccordionItem="a/b"><h2 vfAccordionHeader><button vfAccordionTrigger>First section</button></h2>
           <div vfAccordionPanel region>First content
             <div vfAccordionRoot id="inner" defaultValue="inner" collapsible>
-              <div vfAccordionItem="inner"><h2 vfAccordionHeader><button vfAccordionTrigger>Inner section</button></h2><div vfAccordionPanel>Inner content</div></div>
+              <div vfAccordionItem="inner"><h3 vfAccordionHeader><button vfAccordionTrigger>Inner section</button></h3><div vfAccordionPanel>Inner content</div></div>
             </div>
           </div>
         </div>
@@ -204,18 +204,18 @@ function elementItem(
   value,
   label,
   content,
-  { expanded = false, disabled = false, region = false, locked = false } = {},
+  { expanded = false, disabled = false, region = false, locked = false, level = 2 } = {},
 ) {
   const trigger = `${root}-trigger-${token(value)}`;
   const panel = `${root}-panel-${token(value)}`;
   return `<div data-vf-accordion-item data-vf-value="${value}" ${disabled ? 'disabled data-vf-disabled' : ''} ${expanded ? 'data-vf-open' : ''}>
-    <h2 data-vf-accordion-header><button data-vf-accordion-trigger id="${trigger}" aria-controls="${panel}" aria-expanded="${expanded}" ${disabled ? 'disabled' : ''} ${locked ? 'aria-disabled="true"' : ''}>${label}</button></h2>
+    <h${level} data-vf-accordion-header><button data-vf-accordion-trigger id="${trigger}" aria-controls="${panel}" aria-expanded="${expanded}" ${disabled ? 'disabled' : ''} ${locked ? 'aria-disabled="true"' : ''}>${label}</button></h${level}>
     <div data-vf-accordion-panel id="${panel}" ${region ? `role="region" aria-labelledby="${trigger}"` : ''} ${expanded ? 'data-vf-open' : 'hidden'}>${content}</div>
   </div>`;
 }
 
 export async function createElementsStory({ client }) {
-  const inner = `<vf-accordion id="inner" data-vf-accordion-root value="inner" collapsible>${elementItem('inner', 'inner', 'Inner section', 'Inner content', { expanded: true })}</vf-accordion>`;
+  const inner = `<vf-accordion id="inner" data-vf-accordion-root value="inner" collapsible>${elementItem('inner', 'inner', 'Inner section', 'Inner content', { expanded: true, level: 3 })}</vf-accordion>`;
   return {
     body: `<vf-accordion id="root" data-vf-accordion-root value="a/b" collapsible>
       ${elementItem('root', 'a/b', 'First section', 'First content' + inner, { expanded: true, region: true })}

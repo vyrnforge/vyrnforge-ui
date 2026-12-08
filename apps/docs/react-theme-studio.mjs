@@ -11,7 +11,7 @@ import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Textarea } from '@vyrnforge/react/textarea';
 import { Loading, LoadingIndicator } from '@vyrnforge/react/loading';
 import { previewCss } from './react-theme-authoring.mjs';
-import { Flow } from '@vyrnforge/react/layout';
+import { AutoGrid, Flow } from '@vyrnforge/react/layout';
 import { NumberField } from '@vyrnforge/react/number-field';
 import { TextField } from '@vyrnforge/react/text-field';
 import { SideNav, SideNavList, SideNavItem, SideNavLink } from '@vyrnforge/react/side-nav';
@@ -126,15 +126,32 @@ function SampleButtons() {
     h(Button, { type: 'button', disabled: true }, 'Disabled'));
 }
 function SampleSizes() {
-  const rows = ['sm','md','lg'].map((size, i) => h(Flow, { key: size, gap: 'xs' },
-    h(Text, { as: 'p', variant: 'label-md' }, ['Small','Medium','Large'][i]),
-    h(Flow, { direction: 'inline', gap: 'sm', wrap: 'wrap' }, h(Button, { type: 'button', size }, 'Action'), h(Button, { type: 'button', variant: 'secondary', size }, 'Cancel')),
-    h(TextField, { label: 'Example field', fieldSize: size, placeholder: 'Type here', fullWidth: true })));
-  return h(Flow, { gap: 'sm' }, ...rows);
+  const options = [{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }];
+  return h(Flow, { gap: 'lg' },
+    h(Text, { as: 'p', variant: 'body-sm', tone: 'secondary' },
+      'Automatic sizes follow preview density. Explicit sizes retain their nominal geometry. Compare single-line controls; multiline content and indicators have different geometry.'),
+    ...[undefined, 'sm', 'md', 'lg'].map(size => {
+      const key = size ?? 'auto';
+      const label = { auto: 'Automatic · inherits density', sm: 'Small', md: 'Medium', lg: 'Large' }[key];
+      return h(Flow, { key, as: 'section', 'aria-label': label, 'data-vf-docs-control-size': key, gap: 'sm' },
+        h(Text, { as: 'h4', variant: 'label-md' }, label),
+        h(AutoGrid, { gap: 'sm', minItemSize: '10rem' },
+          h(TextField, { label: 'Text field', fieldSize: size, placeholder: 'Type here', fullWidth: true }),
+          h(Select, { label: 'Select', fieldSize: size, options, defaultValue: 'active', fullWidth: true }),
+          h(Autocomplete, { label: 'Autocomplete', fieldSize: size, options, defaultValue: 'active', fullWidth: true }),
+          h(Flow, { as: 'label', gap: 'xs' }, h(Text, { as: 'span', variant: 'body-sm' }, 'Native select'),
+            h(NativeSelect, { fieldSize: size, defaultValue: 'active', fullWidth: true },
+              ...options.map(option => h('option', { key: option.value, value: option.value }, option.label))))),
+        h(Flow, { direction: 'inline', gap: 'sm', wrap: 'wrap' },
+          h(Button, { type: 'button', size }, 'Apply'),
+          h(Button, { type: 'button', variant: 'secondary', size }, 'Cancel')));
+    }));
 }
-function SampleSurface({ children, large = false }) {
+function SampleSurface({ children, elevation }) {
+  // Contained surfaces are flat by default. Explicit token swatches in the
+  // Elevation scene are diagnostic specimens, not recommended ordinary cards.
   return h(Flow, { gap: 'md', className: 'vf-docs-studio-sample-surface',
-    style: { padding: tokens.space.md, boxShadow: large ? tokens.shadow.lg : tokens.shadow.md, borderRadius: tokens.radius.surface } }, children);
+    style: { padding: tokens.space.md, boxShadow: elevation ? tokens.shadow[elevation] : 'none', borderRadius: tokens.radius.surface } }, children);
 }
 function SampleTooltip() {
   return h(TooltipRoot, { placement: 'bottom', openDelay: 0 },
@@ -268,8 +285,10 @@ function ContextPreview({ view, component }) {
     h(Flow, { gap: 'lg' }, h(Text, { as: 'p' }, 'Preferences'), h(SampleButtons)));
   else if (view === 'shape') content = h(SampleSurface, null, h(TextField, { label: 'Profile name', placeholder: 'Alex Morgan', fullWidth: true }), h(SampleButtons));
   else if (view === 'elevation') content = h(Flow, { gap: 'lg' },
-    h(SampleSurface, null, h(Text, { as: 'h4', variant: 'heading-sm' }, 'Medium surface'), h(Text, { as: 'p' }, 'Settings card')),
-    h(SampleSurface, { large: true }, h(Text, { as: 'h4', variant: 'heading-sm' }, 'Large surface'), h(SampleTooltip)));
+    h(SampleSurface, null, h(Text, { as: 'h4', variant: 'heading-sm' }, 'Ordinary surface'), h(Text, { as: 'p' }, 'Flat containment with a border.')),
+    h(Text, { as: 'p', variant: 'body-sm', tone: 'secondary' }, 'Shadow token specimens (not ordinary cards). Elevation belongs to floating layers.'),
+    ...['sm','md','lg'].map(elevation => h(SampleSurface, { key: elevation, elevation }, h(Text, { as: 'p', variant: 'label-md' }, 'Shadow · ' + elevation))),
+    h(SampleTooltip));
   else if (view === 'motion') content = h(Flow, { gap: 'md' }, h(Text, { as: 'p', variant: 'body-sm' }, 'Hover, focus or press controls. Loading respects motion preferences.'),
     h(SampleButtons), h(SampleTooltip), h(ComponentSamples, { component: 'Loading' }));
   else content = h(Flow, { gap: 'md' }, h(SampleButtons),

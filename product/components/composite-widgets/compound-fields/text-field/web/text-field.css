@@ -186,12 +186,14 @@
     [data-vf-text-field-variant='filled'] > [data-vf-text-field-control],
     [data-vf-text-field-variant='underlined'] > [data-vf-text-field-control]
   ) {
-    --_vf-field-hover-surface: var(--_vf-field-surface-default);
     --_vf-editor-frame-block: 3px;
     border-color: transparent;
     border-block-end: 2px solid var(--_vf-field-border);
     border-end-start-radius: 0;
     border-end-end-radius: 0;
+  }
+  :where([data-vf-text-field-variant='filled'] > [data-vf-text-field-control]) {
+    --_vf-field-hover-surface: color-mix(in srgb, var(--vf-color-surface-hover) 88%, var(--vf-color-text));
   }
   :where([data-vf-text-field-variant='underlined'] > [data-vf-text-field-control]) {
     border-radius: 0;

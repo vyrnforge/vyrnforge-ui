@@ -21,6 +21,7 @@ const nativeMeasuredOverflow = "<style>\n  #vf-measured-navigation { position: r
 
 export const browserFixture = {
   component: 'side-nav',
+  includeFoundation: true,
   title: 'Side nav browser fixture',
   heading: 'Side nav browser fixture',
   ports: {

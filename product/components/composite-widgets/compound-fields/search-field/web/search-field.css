@@ -2,6 +2,7 @@
 
 @layer vyrnforge.components {
   [data-vf-search-field-input] {
+    border-color: var(--vf-editor-border-color, var(--vf-color-border-required));
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
@@ -12,11 +13,13 @@
     display: none;
   }
   [data-vf-search-field-clear] {
+    border-color: var(--vf-editor-border-color, var(--vf-color-border-required));
     border-inline-start: 0;
     border-start-end-radius: var(--vf-control-radius);
     border-end-end-radius: var(--vf-control-radius);
     cursor: pointer;
-    font: inherit;
+    font: var(--vf-control-font-weight) var(--vf-control-font-size)/var(--vf-line-height-tight)
+      var(--vf-control-font-family);
     padding-inline: var(--vf-space-sm);
   }
 
@@ -27,6 +30,12 @@
     cursor: not-allowed;
   }
 
+  :where([data-vf-search-field-input]:focus-visible) {
+    outline: 2px solid var(--vf-color-focus-ring);
+    outline-offset: 0;
+    position: relative;
+  }
+
   :where([data-vf-search-field-clear]:focus-visible) {
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 2px;
@@ -34,12 +43,16 @@
   }
 
   @media (forced-colors: active) {
+    [data-vf-search-field-input],
+    [data-vf-search-field-clear] {
+      border-color: FieldText;
+    }
     [data-vf-search-field-clear]:disabled {
       border-color: GrayText;
       color: GrayText;
     }
 
-    :where([data-vf-search-field-clear]:focus-visible) {
+    :where([data-vf-search-field-input]:focus-visible, [data-vf-search-field-clear]:focus-visible) {
       outline-color: Highlight;
     }
   }

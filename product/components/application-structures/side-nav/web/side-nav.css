@@ -74,11 +74,15 @@
 
   /* Explicit native composition: no additional focus model or router. */
   :where([data-vf-side-nav][data-vf-size="sm"], vf-side-nav[data-vf-size="sm"]) {
-    --_vf-navigation-size: calc(var(--_vf-density-control-height-sm, var(--vf-control-height-sm)) + .25rem);
+    --_vf-navigation-size: calc(var(--vf-control-height-sm) + .25rem);
+  }
+
+  :where([data-vf-side-nav][data-vf-size="md"], vf-side-nav[data-vf-size="md"]) {
+    --_vf-navigation-size: calc(var(--vf-control-height-md) + .25rem);
   }
 
   :where([data-vf-side-nav][data-vf-size="lg"], vf-side-nav[data-vf-size="lg"]) {
-    --_vf-navigation-size: calc(var(--_vf-density-control-height-lg, var(--vf-control-height-lg)) + .25rem);
+    --_vf-navigation-size: calc(var(--vf-control-height-lg) + .25rem);
   }
 
   :where([data-vf-side-nav][data-vf-variant="outlined"], vf-side-nav[data-vf-variant="outlined"]) :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {

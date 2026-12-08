@@ -324,3 +324,58 @@ test('Select controlled rejection and reset preserve submitted owner values', as
   await expect(page.locator('#controlled-one')).toHaveAttribute('aria-selected', 'true');
   await expect.poll(data).toEqual(['one']);
 });
+
+test('select surface establishes semantic typography for authored content', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Shared Web CSS presentation contract.');
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/components/select/web.html');
+  const surface = page.locator('#list');
+  const option = surface.locator('[data-vf-select-option]').first();
+  await page.locator('html').evaluate((node) => {
+    node.dataset.vfTheme = 'dark';
+    node.style.fontFamily = 'serif';
+    node.style.fontSize = '16px';
+  });
+  await expect(surface).toHaveCSS('color', 'rgb(250, 250, 250)');
+  await expect(surface).toHaveCSS('font-size', '15px');
+  await expect(surface).toHaveCSS('line-height', '22.5px');
+  await surface.evaluate((node) => {
+    node.style.setProperty('--vf-editor-value-font', '400 18px/1.5 monospace');
+    node.style.setProperty('--vf-color-text', 'rgb(235 230 225)');
+    const content = document.createElement('span');
+    content.dataset.typographyWitness = '';
+    content.textContent = ' / Authored label';
+    node.querySelector('[data-vf-select-option]').append(content);
+  });
+  await expect(surface).toHaveCSS('font-family', 'monospace');
+  await expect(surface).toHaveCSS('font-size', '18px');
+  await expect(surface).toHaveCSS('line-height', '27px');
+  await expect(surface).toHaveCSS('color', 'rgb(235, 230, 225)');
+  await expect(option).toHaveCSS('font-family', 'monospace');
+  await expect(option).toHaveCSS('color', 'rgb(235, 230, 225)');
+  await page.locator('#trigger').click();
+  await expect(surface).toBeVisible();
+  await expect(surface.locator('[data-typography-witness]')).toHaveCSS('font-size', '18px');
+  await surface.screenshot({ path: testInfo.outputPath('select-semantic-type-dark.png') });
+});
+
+test('Select native popup preserves selected paint until pointer release', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Shared authored Web presentation contract.');
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/components/select/web.html');
+  await page.locator('html').evaluate((node) => node.setAttribute('data-vf-theme', 'dark'));
+  await page.locator('[data-vf-select-trigger]').first().click();
+  const selected = page.locator('#web-one');
+  await selected.hover();
+  await expect(selected).toHaveCSS('background-color', 'rgb(11, 31, 77)');
+  await page.mouse.down();
+  await expect.poll(() => selected.evaluate((node) => node.matches(':active'))).toBe(true);
+  await expect(selected).toHaveCSS('background-color', 'rgb(18, 49, 111)');
+  await expect(selected).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('listbox', { name: 'Choose an option' }).screenshot({
+    path: testInfo.outputPath('select-selected-pressed-dark.png'),
+  });
+  await page.mouse.up();
+});
