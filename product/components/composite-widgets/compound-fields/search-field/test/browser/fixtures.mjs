@@ -15,7 +15,8 @@ export const browserFixture = {
     if (port === 'web') {
       await build({
         stdin: {
-          contents: '@import "@vyrnforge/web/styles/foundation.css";\n@import "@vyrnforge/web/styles/search-field.css";',
+          contents:
+            '@import "@vyrnforge/web/styles/foundation.css";\n@import "@vyrnforge/web/styles/search-field.css";',
           resolveDir: root,
           loader: 'css',
           sourcefile: 'search-field-web.css',
