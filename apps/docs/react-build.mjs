@@ -8,8 +8,14 @@ import { compileFrameworkDocumentation, parseMarkdownDocument, projectGenericGui
 import { discoverProductGraph } from '../../tooling/product/discover-product-graph.mjs';
 import { compileNativeDocumentation } from '../../tooling/docs/native-documentation.mjs';
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
-import { ReactReferencePage } from './react-reference.mjs';
+import { registerReactSource } from './build-support/register-react-source.mjs';
 import { hasStudioRecipe } from './react-studio-recipes.mjs';
+
+const sourceHook = registerReactSource();
+const { ReactReferencePage } = await import('./react-reference.mjs');
+// All static presentation imports are loaded. Keep the hook scoped to the build,
+// including any future lazy server-side source imports.
+process.once('exit', () => sourceHook.deregister());
 
 const root = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const outRoot = path.join(root, 'dist/docs');
@@ -680,7 +686,7 @@ await build({
 await writeFile(path.join(outRoot, 'assets/react-app-shell-workspace.css'), genericGuideById.get('component:app-shell').recipeInput.styleSource);
 await build({
   entryPoints: [path.join(root, 'apps/docs/react-hydrate.mjs')],
-  bundle: true, platform: 'browser', format: 'esm', target: 'es2022',
+  bundle: true, platform: 'browser', format: 'esm', target: 'es2022', jsx: 'automatic',
   outfile: path.join(outRoot, 'assets/react-reference.js'), logLevel: 'silent',
 });
 await build({
