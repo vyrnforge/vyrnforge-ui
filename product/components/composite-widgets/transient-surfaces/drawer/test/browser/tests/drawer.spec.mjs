@@ -178,6 +178,25 @@ test('Angular Drawer structured regions preserve native dismissal', async ({ pag
     node.dir = 'rtl';
     node.style.fontSize = '200%';
   });
+  const title = header.locator('[data-vf-dialog-title]');
+  await title.scrollIntoViewIfNeeded();
+  await expect(title).toHaveCSS('font-size', '40px');
+  const titleFits = await title.evaluate((element) => {
+    const dialog = element.closest('dialog');
+    const bounds = dialog.getBoundingClientRect();
+    const node = element.firstChild;
+    const text = node.textContent;
+    // Short words in the authored example should fit on intact lines.
+    const range = document.createRange();
+    return Array.from(text.matchAll(/\S+/g)).every((match) => {
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      const rects = Array.from(range.getClientRects());
+      return rects.length === 1 && rects.every((rect) => rect.left >= bounds.left && rect.right <= bounds.right);
+    });
+  });
+  expect(titleFits).toBe(true);
+  await modal.screenshot({ path: testInfo.outputPath('angular-drawer-structured-title.png'), animations: 'disabled' });
   const close = modal.locator('#close');
   await close.scrollIntoViewIfNeeded();
   await close.focus();

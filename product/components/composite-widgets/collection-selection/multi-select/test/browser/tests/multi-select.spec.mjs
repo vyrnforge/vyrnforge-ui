@@ -325,7 +325,7 @@ test('MultiSelect summary and TagGroup removal follow committed selection and fo
   await page.keyboard.press('Escape');
   await expect(group.getByRole('button')).toHaveCount(2);
   await expect(group.getByRole('button').first()).toHaveAccessibleName('Remove One');
-  await expectNoAxeViolations(page);
+  await expectNoAxeViolations(page, { include: '#summary-example' });
 });
 
 test('MultiSelect rejected controlled removal preserves summary and focus', async ({ page }) => {

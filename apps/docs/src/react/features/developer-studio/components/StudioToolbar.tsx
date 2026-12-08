@@ -5,6 +5,7 @@ import { Button } from '@vyrnforge/react/button';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Icon } from '@vyrnforge/react/icon';
 import { settingsIcon } from '@vyrnforge/icons/settings';
+import { VisualChoiceGroup } from '../fields/VisualChoiceField.tsx';
 import { normalizeConfiguration } from '../../../../../playground-config.mjs';
 import type { Field, Preset } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
@@ -63,6 +64,7 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
   const env = useStudioEnvironment();
   if (!adapter.studio) return null;
   const environment = <EnvironmentControls adapter={adapter} developerStudio={developerStudio} />;
+  const visualTools = developerStudio && adapter.fields.some(field => field.visual !== undefined);
   const modified = env.previewWidth !== 'fluid' || env.previewTheme !== 'inherit' || env.previewDirection !== 'inherit' || env.previewDensity !== 'inherit' || Boolean(env.theme);
   return <Flow gap="sm" className="vf-docs-studio-toolbar">
     {developerStudio ? <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs" className="vf-docs-review-tools">
@@ -74,6 +76,14 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
           <option value="">Default configuration</option>
           {scenarios.map(preset => <option key={preset.label} value={preset.label}>{preset.label}</option>)}
         </NativeSelect>
+      </Flow>}
+      {visualTools && <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-quick-preview-tools">
+        <VisualChoiceGroup kind="preview-width" label="Quick preview width" id={id + '-width'} value={env.previewWidth}
+          options={[{value:'fluid',label:'Responsive',tooltip:'Responsive width'}, {value:'320',label:'320 px'}, {value:'480',label:'480 px'}, {value:'768',label:'768 px'}, ...(adapter.canvas === 'wide' ? [{value:'1024',label:'1024 px'}] : [])]}
+          disabled={!env.ready} onValueChange={value => env.setPreviewWidth(value as PreviewWidth)} compact />
+        <VisualChoiceGroup kind="preview-theme" label="Quick preview appearance" id={id + '-appearance'} value={env.previewTheme}
+          options={[{value:'inherit',label:'Page appearance',tooltip:'Follow the documentation page theme'}, {value:'light',label:'Light preview'}, {value:'dark',label:'Dark preview'}]}
+          disabled={!env.ready || Boolean(env.theme)} onValueChange={value => env.setPreviewTheme(value as PreviewAppearance)} compact />
       </Flow>}
       <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-studio-environment-status" aria-label="Preview environment">
         <Text as="span" variant="body-sm" tone="secondary">{env.theme ? 'Custom theme' : env.previewTheme === 'inherit' ? 'Page theme' : env.previewTheme === 'dark' ? 'Dark' : 'Light'}</Text>

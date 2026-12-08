@@ -5,6 +5,7 @@
  * @typedef {{key: string, label: string, description?: string, default: Value,
  *   kind: 'text' | 'boolean' | 'number' | 'choice',
  *   options?: readonly {value: string, label: string}[],
+ *   visual?: 'action-variant' | 'control-size' | 'shape' | 'tone' | 'placement' | 'artwork' | 'action-presentation',
  *   min?: number, max?: number, maxFor?: (config: Configuration) => number, step?: number,
  *   available?: (config: Configuration) => boolean, hideWhenUnavailable?: boolean}} Field
  * @typedef {{label: string, values: Configuration, kind?: 'presentation'}} Preset

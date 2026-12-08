@@ -1,5 +1,15 @@
 // Portable, documentation-only inspector metadata. Profiles express only
 // genuinely common fields; executable constraints stay in preview recipes.
+// Bounded semantic presentation hints. Values are portable; artwork is renderer-owned.
+const visualChoices = {
+  'action-variant': ['primary','secondary','ghost'],
+  'control-size': ['inherit','sm','md','lg'],
+  shape: ['rounded','round','square'],
+  tone: ['accent','neutral','success','danger','warning','info'],
+  placement: ['inline','top-start','top-end','bottom-start','bottom-end'],
+  artwork: ['none','icon','icon only'],
+  'action-presentation': ['button','fab'],
+};
 const choice = (key, label, value, options) => ({kind:'choice',key,label,default:value,options:options.map(option=>({value:option,label:option}))});
 const boolean = (key,label) => ({kind:'boolean',key,label,default:false});
 const profiles = {
@@ -58,7 +68,7 @@ export function resolveStudioConfiguration(definition) {
       return { ...studioField(entry.profile), ...(entry.description===undefined ? {} : {description:entry.description}) };
     }
     const field = {...entry};
-    if (Object.keys(field).some(key=>!['kind','key','label','default','description','options','min','max','step'].includes(key)) ||
+    if (Object.keys(field).some(key=>!['kind','key','label','default','description','options','min','max','step','visual'].includes(key)) ||
         !nonempty(field.key) || !nonempty(field.label) || !['text','boolean','choice','number'].includes(field.kind) ||
         (field.description!==undefined && !nonempty(field.description))) throw new Error('Invalid Studio field: ' + field.key);
     if (field.kind === 'choice') {
@@ -66,6 +76,9 @@ export function resolveStudioConfiguration(definition) {
           field.options.some(option=>!object(option)||typeof option.value!=='string'||!nonempty(option.label)||Object.keys(option).some(key=>!['value','label'].includes(key))) ||
           new Set(field.options.map(option=>option.value)).size!==field.options.length) throw new Error('Invalid Studio options: ' + field.key);
     } else if (field.options!==undefined) throw new Error('Unexpected Studio options: ' + field.key);
+    if (field.visual!==undefined &&
+        (field.kind!=='choice' || !Object.hasOwn(visualChoices,field.visual) ||
+          field.options.some(option=>!visualChoices[field.visual].includes(option.value)))) throw new Error('Invalid Studio visual choice: ' + field.key);
     if (field.kind === 'number') {
       if (['min','max','step'].some(key=>field[key]!==undefined&&!Number.isFinite(field[key])) ||
           (field.min??-Infinity)>(field.max??Infinity) || (field.step!==undefined&&field.step<=0)) throw new Error('Invalid Studio numeric bounds: ' + field.key);

@@ -3,6 +3,7 @@ import type { ReactNode, RefObject } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
+import { ToggleButton } from '@vyrnforge/react/toggle-button';
 import type { Configuration, Value } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
 import { useSpecimen } from './observe-specimen.ts';
@@ -40,7 +41,7 @@ export function MeasurementInspector({ model, title, previewRegion, environment,
         <Text as="h3" variant={state.inspecting ? 'heading-md' : 'heading-sm'}>{state.inspecting ? title + ' measurements' : 'Preview'}</Text>
         {state.inspecting && <Text variant="body-sm" tone="secondary">Actual size, spacing and computed styles</Text>}
       </Flow>
-      {previewFirst && <Button type="button" size="sm" variant="secondary" aria-pressed={state.inspecting} disabled={!ready} onClick={() => state.setInspect(old => !old)}>Inspect measurements</Button>}
+      {previewFirst && <ToggleButton size="sm" pressed={state.inspecting} disabled={!ready} onPressedChange={state.setInspect}>Inspect measurements</ToggleButton>}
       {state.inspecting && <Button type="button" size="sm" variant="ghost" aria-pressed={state.expanded} disabled={!ready} onClick={() => state.setExpanded(old => !old)}>{state.expanded ? 'Reduce canvas' : 'Expand canvas'}</Button>}
     </Flow>
     <MeasurementControls adapter={adapter} config={config} update={update} ready={ready} />

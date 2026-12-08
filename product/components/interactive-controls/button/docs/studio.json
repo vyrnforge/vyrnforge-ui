@@ -24,7 +24,8 @@
             "label": "fab"
           }
         ],
-        "description": "Button is an inline action; FAB is a prominent spatially separated action. Both retain native button semantics."
+        "description": "Button is an inline action; FAB is a prominent spatially separated action. Both retain native button semantics.",
+        "visual": "action-presentation"
       },
       {
         "kind": "choice",
@@ -45,7 +46,8 @@
             "label": "square"
           }
         ],
-        "description": "FAB geometry: rounded, round (circle or pill), or square."
+        "description": "FAB geometry: rounded, round (circle or pill), or square.",
+        "visual": "shape"
       },
       {
         "kind": "choice",
@@ -78,7 +80,8 @@
             "label": "info"
           }
         ],
-        "description": "Semantic FAB color. Use accent by default; reserve status colors for actions whose meaning warrants them."
+        "description": "Semantic FAB color. Use accent by default; reserve status colors for actions whose meaning warrants them.",
+        "visual": "tone"
       },
       {
         "kind": "boolean",
@@ -121,7 +124,8 @@
             "label": "bottom-end"
           }
         ],
-        "description": "Place the FAB inline or at a logical corner of its positioned container. Avoid covering focused controls or critical content."
+        "description": "Place the FAB inline or at a logical corner of its positioned container. Avoid covering focused controls or critical content.",
+        "visual": "placement"
       },
       {
         "kind": "text",
@@ -149,7 +153,8 @@
             "label": "ghost"
           }
         ],
-        "description": "Primary is the main action, secondary supports it, and ghost is a quieter command. Appearance does not change native activation."
+        "description": "Primary is the main action, secondary supports it, and ghost is a quieter command. Appearance does not change native activation.",
+        "visual": "action-variant"
       },
       {
         "kind": "choice",
@@ -166,7 +171,8 @@
             "label": "secondary"
           }
         ],
-        "description": "Primary or secondary visual emphasis for a floating action."
+        "description": "Primary or secondary visual emphasis for a floating action.",
+        "visual": "action-variant"
       },
       {
         "kind": "choice",
@@ -191,7 +197,8 @@
             "value": "lg",
             "label": "lg"
           }
-        ]
+        ],
+        "visual": "control-size"
       },
       {
         "profile": "disabled",
@@ -223,7 +230,8 @@
             "label": "icon only"
           }
         ],
-        "description": "No icon, an icon with text, or a square icon-only action with an accessible name."
+        "description": "No icon, an icon with text, or a square icon-only action with an accessible name.",
+        "visual": "artwork"
       }
     ],
     "sections": [
