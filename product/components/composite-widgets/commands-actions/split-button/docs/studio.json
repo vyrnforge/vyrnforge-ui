@@ -100,19 +100,11 @@
     "sections": [
       {
         "label": "Content",
-        "keys": [
-          "label",
-          "triggerName",
-          "menuName",
-          "items"
-        ]
+        "keys": ["label", "triggerName", "menuName", "items"]
       },
       {
         "label": "State",
-        "keys": [
-          "disabled",
-          "disableMenu"
-        ]
+        "keys": ["disabled", "disableMenu"]
       }
     ],
     "presets": [
