@@ -12,6 +12,10 @@ test('Button family Studio switches actual component and composition recipes', a
     await expect(choice(unit)).toHaveAttribute('aria-pressed', 'true');
     await expect(choices.locator('[aria-pressed="true"]')).toHaveCount(1);
     await expect(studio.getByRole('link', { name: /Read the focused guide for|Open guide/i })).toHaveCount(0);
+    await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
+    await expect(studio.locator('[data-vf-docs-preview-panel]')).toHaveCount(1);
+    await expect(studio.getByRole('radiogroup', { name: 'Quick preview width' })).toHaveCount(1);
+    await expect(studio.getByRole('radiogroup', { name: 'Quick preview appearance' })).toHaveCount(1);
   };
   await expect(choice('component:button')).toBeEnabled();
   await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
@@ -157,6 +161,10 @@ test('Button family Studio switches actual component and composition recipes', a
   await expect(patternSource).toContainText('@vyrnforge/react/button');
   await expect(patternSource).not.toContainText('createRoot');
   await expect(groupStudio.locator('iframe')).toHaveCount(0);
+  await expect(groupStudio.getByRole('region', { name: 'Preview controls' }).getByRole('radiogroup', { name: 'Size', exact: true })).toBeVisible();
+  await expect(groupStudio.getByRole('region', { name: 'Properties' }).getByRole('radiogroup', { name: 'Size', exact: true })).toHaveCount(0);
+  await expect(groupStudio.getByRole('button', { name: 'Inspect measurements' })).toHaveCount(0);
+  await expect(groupStudio.locator('[data-vf-docs-preview-header]')).toBeVisible();
   await expect(groupStudio.getByRole('button', { name: 'Copy code' })).toBeEnabled();
   await expect(groupStudio.getByRole('tab', { name: 'API', exact: true })).toHaveCount(0);
   await groupStudio.getByText('Vertical', { exact: true }).click();

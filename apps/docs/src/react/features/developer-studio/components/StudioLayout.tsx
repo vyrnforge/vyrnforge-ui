@@ -23,7 +23,7 @@ export function StudioLayout({ adapter, title, measurements, previewFirst, devel
     {header}{presentations}
     {knowledge ? <StudioKnowledge {...knowledge} workspace before={<>{toolbar}{preview}</>}
       controls={<>
-        <div className="vf-docs-workspace-quick" hidden={knowledge.selected !== 'playground'}>{quick}</div>
+        {quick && <div className="vf-docs-workspace-quick" hidden={knowledge.selected !== 'playground'}>{quick}</div>}
         <div className="vf-docs-workspace-inspector">{workbench}{options}</div>
       </>} /> : previewFirst ? <div className="vf-docs-preview-workspace">{workspace}</div> : workspace}
     {!developerStudio && source}

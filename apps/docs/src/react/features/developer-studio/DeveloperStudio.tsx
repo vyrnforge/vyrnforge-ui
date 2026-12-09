@@ -42,11 +42,11 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
   const scenarios = direct ? [] : previewFirst ? (adapter.presets ?? []).filter(preset => preset.kind !== 'presentation') : (adapter.presets ?? []);
   const relationships = componentRelations && (!developerStudio || componentRelations.length > 0)
     ? <ComponentRelationships relations={componentRelations} links={relatedLinks} id={id + '-relationships'} /> : null;
-  const quickFields = direct && adapter.studio && measurements && adapter.canvas !== 'wide' &&
+  const quickFields = direct && adapter.studio && adapter.canvas !== 'wide' &&
     adapter.fields.some(field => field.visual === 'control-size')
     ? adapter.fields.filter(field => field.visual === 'control-size' || (field.kind === 'boolean' && ['loading', 'pressed', 'disabled'].includes(field.key))) : [];
   const quickId = id + '-preview-controls';
-  const priority = Boolean(compact && developerStudio && measurements && previewFirst && adapter.studio && adapter.canvas !== 'wide');
+  const priority = Boolean(compact && developerStudio && previewFirst && adapter.studio && adapter.canvas !== 'wide');
   const picker = <PresentationPicker presets={presentations} fields={adapter.fields} developerStudio={developerStudio} />;
   const toolbarProps = { adapter, presentations, scenarios, previewFirst, developerStudio, direct };
   const integrated = Boolean(compact && developerStudio && reference);
@@ -61,9 +61,9 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
   return <StudioLayout adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} developerStudio={developerStudio}
     compact={compact} priority={priority} knowledge={integrated ? { sections, selected, onSelect: setSelected, direction: documentDirection, ready } : undefined} header={developerStudio && !compact ? <StudioHeader title={title} /> : null}
     presentations={priority ? null : picker}
-    toolbar={integrated ? (measurements ? null : <StudioToolbar {...toolbarProps} placement="preview" />) : <StudioToolbar {...toolbarProps} placement={priority ? 'preview' : 'all'} />}
+    toolbar={integrated ? null : <StudioToolbar {...toolbarProps} placement={priority ? 'preview' : 'all'} />}
     options={integrated || priority ? <StudioToolbar {...toolbarProps} placement="settings" presentationPicker={direct ? undefined : picker} /> : null}
-    preview={<PreviewCanvas adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} integrated={integrated} cssTarget={cssTarget} previewTools={priority && integrated ? <StudioToolbar {...toolbarProps} placement="preview" /> : undefined} />}
+    preview={<PreviewCanvas adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} integrated={integrated} cssTarget={cssTarget} previewTools={integrated ? <StudioToolbar {...toolbarProps} placement="preview" /> : undefined} />}
     quick={quickFields.length ? <QuickControls id={quickId} fields={quickFields} ready={ready} /> : null}
     properties={<PropertyInspector fields={adapter.fields} sections={adapter.sections} quickFields={quickFields} quickId={quickId} presets={adapter.presets} studio={adapter.studio}
       developerStudio={developerStudio} compact={compact} ownedFields={inspectorOwnedFields} previewFirst={previewFirst} ready={ready} direction={documentDirection} openPlayground={integrated ? () => setSelected('playground') : undefined} themeControls={<SavedThemeControls />} />}

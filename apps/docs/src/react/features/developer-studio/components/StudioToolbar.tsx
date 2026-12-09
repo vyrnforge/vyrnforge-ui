@@ -67,7 +67,8 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
   const { restore } = useStudioActions();
   const env = useStudioEnvironment();
   if (!adapter.studio) return null;
-  const visualTools = developerStudio && adapter.fields.some(field => field.visual !== undefined);
+  // Preview environment is a workspace capability, not a component property.
+  const visualTools = developerStudio && (direct || adapter.fields.some(field => field.visual !== undefined));
   const environment = <EnvironmentControls adapter={adapter} developerStudio={developerStudio} omitQuick={direct && visualTools} />;
   const modified = env.previewWidth !== 'fluid' || env.previewTheme !== 'inherit' || env.previewDirection !== 'inherit' || env.previewDensity !== 'inherit' || Boolean(env.theme);
   const scenarioControl = scenarios.length > 0 && <Flow direction="inline" wrap="wrap" align="center" gap="sm">
