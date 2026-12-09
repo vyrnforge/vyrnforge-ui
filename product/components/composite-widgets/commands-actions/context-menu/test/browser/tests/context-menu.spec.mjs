@@ -224,3 +224,26 @@ for (const [language, inherited] of [
     await expect(page.locator('body')).not.toHaveAttribute('data-selected', /.+/);
   });
 }
+
+test('Angular ContextMenu snapshots default open state before context invocation', async ({ page }) => {
+  test.skip(port !== 'angular', 'Angular default-input ownership regression.');
+  await load(page);
+  await page.locator('#mount-default-probe').evaluate((node) => node.click());
+  const change = page.locator('#change-default-probe');
+  const trigger = page.locator('#probe-trigger');
+  const menu = page.locator('#probe-menu');
+  // ContextMenu requires an invoking anchor before displaying its native popover.
+  await expect(menu).toHaveAttribute('data-vf-open', '');
+  await expect(change).toHaveAttribute('data-requests', '0');
+  await change.evaluate((node) => node.click());
+  await expect(change).toHaveAttribute('data-default', 'false');
+  await expect(menu).toHaveAttribute('data-vf-open', '');
+  await expect(change).toHaveAttribute('data-requests', '0');
+  await trigger.press('Shift+F10');
+  await expect(menu).toBeVisible();
+  await expect(change).toHaveAttribute('data-requests', '0');
+  await page.locator('#probe-item').press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(menu).not.toHaveAttribute('data-vf-open');
+  await expect(change).toHaveAttribute('data-requests', '1');
+});

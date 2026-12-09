@@ -17,3 +17,7 @@ Enhanced ports use the closest authored `lang` on the Listbox root or its ancest
 ## Keyboard composition
 
 Enhanced ports ignore composing keyboard events for component-owned commands, without canceling the input method or changing the native keyboard baseline. Ordinary keyboard interaction resumes when composition ends.
+
+## Uncontrolled defaults
+
+The default selection initializes uncontrolled committed state once. Later consumer changes to the default input do not replace that selection; use controlled value ownership for external updates.
