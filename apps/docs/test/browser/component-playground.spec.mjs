@@ -99,10 +99,11 @@ test('Studio property search, scenarios, callbacks, reset and sensitive-event re
   await expect(studio.getByText('No matching properties for this configuration.')).toBeVisible();
   await studio.getByRole('searchbox',{name:'Find properties'}).fill('');
   await preview.getByRole('button',{name:'Publish'}).click();
-  await studio.getByText('Interaction inspector',{exact:true}).click();
+  await studio.getByRole('tablist',{name:'Playground sections'}).getByRole('tab',{name:'Events',exact:true}).click();
   await expect(studio.getByRole('list',{name:'Preview events'})).toContainText('onClick');
   await studio.getByRole('button',{name:'Clear events'}).click();
   await expect(studio.getByText('Interact with the preview to see callbacks.')).toBeVisible();
+  await studio.getByRole('tablist',{name:'Playground sections'}).getByRole('tab',{name:'Playground',exact:true}).click();
   await openPreviewOptions(studio);
   await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
   await studio.getByRole('combobox',{name:'Preview width'}).selectOption('320');

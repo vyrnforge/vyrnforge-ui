@@ -51,7 +51,7 @@ test('Developer Studio review: canvas and generated source share a workspace bes
   const studio = await openDeveloperStudio(page, 'button');
   const workspace = studio.locator('.vf-docs-preview-workspace');
   const preview = workspace.locator(':scope > .vf-docs-measurement');
-  const source = workspace.locator(':scope > .vf-docs-playground-source');
+  const source = workspace.locator(':scope > .vf-docs-workspace-tab-panel:not([hidden])');
   const properties = workspace.locator(':scope > .vf-docs-playground-workbench');
   const p = await preview.boundingBox(), s = await source.boundingBox(), c = await properties.boundingBox();
   expect(p && s && c).toBeTruthy();
