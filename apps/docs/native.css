@@ -2970,7 +2970,17 @@
     flex: 0 1 auto;
     padding: var(--vf-space-sm);
   }
-  .vf-docs-family-rail-label { min-inline-size: 0; text-align: start; }
+  .vf-docs-family-rail-label {
+    display: grid;
+    gap: var(--vf-space-2xs);
+    min-inline-size: 0;
+    text-align: start;
+    line-height: var(--vf-line-height-normal);
+  }
+  .vf-docs-family-rail-label > [data-vf-text] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   @container (min-width: 60rem) {
     [data-vf-docs-family-rail] {
       grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
