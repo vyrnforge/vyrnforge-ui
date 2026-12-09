@@ -7,9 +7,35 @@ test('public mixed-control density gallery preserves independent environment axe
   await page.goto('/next/react/examples/button/density/');
   const gallery = page.getByRole('region', { name: 'Control rhythm' });
   await expect(gallery.getByRole('heading', { name: 'Control rhythm' })).toBeVisible();
-  const auto = gallery.locator('[data-density-size="auto"]');
-  const medium = gallery.locator('[data-density-size="md"]');
-  await expect(auto.getByRole('button', { name: 'Apply' })).toHaveCSS('min-height', '40px');
+  // This is composition evidence for the public example, not a second per-port
+  // component contract matrix. Measure the actual controls in the same row.
+  const assertSizeRows = async (inheritedHeight) => {
+    for (const [size, height] of [['auto', inheritedHeight], ['sm', 32], ['md', 40], ['lg', 48]]) {
+      const row = gallery.locator(`[data-density-size="${size}"]`);
+      const controls = [
+        row.getByRole('button', { name: 'Apply' }),
+        row.getByRole('button', { name: 'Pin' }),
+        row.getByRole('textbox', { name: `Search ${size}` }),
+        row.getByRole('combobox', { name: `Status ${size}` }),
+      ];
+      for (const control of controls) {
+        await expect(control).toHaveCSS('min-height', `${height}px`);
+        expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(height - 1);
+      }
+      // Measure the switch's interactive target, not its intentionally smaller track.
+      const switchTarget = row.locator('input[data-vf-switch]');
+      await expect(switchTarget).toBeVisible();
+      expect((await switchTarget.boundingBox()).height).toBeGreaterThanOrEqual(height - 1);
+      const bounds = await Promise.all(controls.map((control) => control.boundingBox()));
+      for (const box of bounds.slice(1)) {
+        // A wrapped control occupies a different grid row; compare aligned peers only.
+        if (Math.abs(box.y - bounds[0].y) < height / 2) {
+          expect(box.y + box.height / 2).toBeCloseTo(bounds[0].y + bounds[0].height / 2, 0);
+        }
+      }
+    }
+  };
+  await assertSizeRows(40);
   const query = gallery.getByRole('searchbox', { name: 'Search projects' });
   const clear = gallery.getByRole('button', { name: 'Clear project search' });
   const assertQueryFits = async () => {
@@ -31,12 +57,12 @@ test('public mixed-control density gallery preserves independent environment axe
   await gallery.screenshot({ path: testInfo.outputPath('mixed-controls-comfortable-light.png'), animations: 'disabled' });
 
   await gallery.getByRole('combobox', { name: 'Density', exact: true }).selectOption('compact');
+  await assertSizeRows(32);
   await gallery.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark');
   await gallery.getByRole('combobox', { name: 'Direction', exact: true }).selectOption('rtl');
   await expect(gallery).toHaveAttribute('data-vf-theme', 'dark');
   await expect(gallery).toHaveAttribute('dir', 'rtl');
-  await expect(auto.getByRole('button', { name: 'Apply' })).toHaveCSS('min-height', '32px');
-  await expect(medium.getByRole('button', { name: 'Apply' })).toHaveCSS('min-height', '40px');
+  await assertSizeRows(32);
   await expect(gallery.locator('.vf-density-gallery__nested').getByRole('button')).toHaveCSS('min-height', '40px');
   await gallery.screenshot({ path: testInfo.outputPath('mixed-controls-compact-dark-rtl.png'), animations: 'disabled' });
 
