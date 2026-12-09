@@ -165,3 +165,43 @@ test('form reset preserves the latest controlled pair and does not affect anothe
     upper: '65',
   });
 });
+
+test('RangeSlider native endpoints follow density and fit enlarged narrow containers', async ({ page }, testInfo) => {
+  await page.goto(`/components/range-slider/${port}.html`);
+  const { root, start, end } = ranges(page);
+  const html = page.locator('html');
+  for (const density of ['comfortable', 'compact']) {
+    await html.evaluate((element, value) => element.setAttribute('data-vf-density', value), density);
+    for (const endpoint of [start, end]) {
+      await expect(endpoint).toHaveCSS('height', density === 'compact' ? '32px' : '40px');
+      expect((await endpoint.boundingBox()).height).toBeGreaterThanOrEqual(24);
+    }
+  }
+  await html.evaluate((element) => {
+    element.setAttribute('data-vf-theme', 'dark');
+    element.dir = 'rtl';
+  });
+  await page.screenshot({ path: testInfo.outputPath('range-slider-compact-dark-rtl-' + port + '.png') });
+  await page.setViewportSize({ width: 320, height: 480 });
+  await html.evaluate((element) => {
+    element.style.fontSize = '200%';
+  });
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  const bounds = await root.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
+  for (const endpoint of [start, end]) {
+    await expect(endpoint).toHaveCSS('height', '64px');
+    const box = await endpoint.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box.x).toBeGreaterThanOrEqual(bounds.x - 0.5);
+    expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width + 0.5);
+  }
+  await page.keyboard.press('Tab');
+  await start.focus();
+  await expect(start).toBeFocused();
+  await expect(start).toHaveAccessibleName('Minimum price');
+  await expect(end).toHaveAccessibleName('Maximum price');
+  await root.screenshot({ path: testInfo.outputPath('range-slider-narrow-200pct-forced-colors-' + port + '.png') });
+});

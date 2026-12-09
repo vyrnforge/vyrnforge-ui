@@ -364,6 +364,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await focusedGroup.getByRole('radiogroup', { name: 'Artwork' }).getByRole('radio', { name: 'Icon only' }).locator('xpath=ancestor::label[contains(@class,"vf-docs-choice-card")][1]').click();
   await expect(focusedGroup.getByRole('group', { name: 'Document commands' }).locator('[data-vf-icon-only]')).toHaveCount(2);
   await expect(focusedGroup.getByRole('region', { name: 'Generated React usage' })).toContainText('aria-label="Edit"');
+  await page.mouse.move(0, 0);
   await page.screenshot({ path: testInfo.outputPath('button-group-focused-icon-desktop.png') });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);

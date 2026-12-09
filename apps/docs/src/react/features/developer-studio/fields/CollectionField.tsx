@@ -32,12 +32,12 @@ export function CollectionField({ field, value, disabled, id, description, descr
   const serial = useRef(0);
   const editButtons = useRef(new Map<string, HTMLButtonElement>());
   const addButton = useRef<HTMLButtonElement>(null);
-  const pendingFocus = useRef<string | 'add' | null>(null);
+  const pendingFocus = useRef<{ itemId: string } | { add: true } | null>(null);
   const active = items.some(item => item.id === expanded) ? expanded : null;
   useEffect(() => {
     if (pendingFocus.current === null) return;
-    if (pendingFocus.current === 'add') addButton.current?.focus();
-    else editButtons.current.get(pendingFocus.current)?.focus();
+    if ('add' in pendingFocus.current) addButton.current?.focus();
+    else editButtons.current.get(pendingFocus.current.itemId)?.focus();
     pendingFocus.current = null;
   }, [items]);
   const name = (item: CollectionItem, index: number) => {
@@ -48,14 +48,14 @@ export function CollectionField({ field, value, disabled, id, description, descr
     let itemId: string;
     do { itemId = 'item-' + ++serial.current; } while (items.some(item => item.id === itemId));
     setExpanded(itemId);
-    pendingFocus.current = itemId;
+    pendingFocus.current = { itemId };
     update([...items, createCollectionItem(field, itemId)]);
   };
   const remove = (index: number) => {
     const next = items.filter((_, i) => i !== index);
-    const target = next[Math.min(index, next.length - 1)]?.id ?? 'add';
+    const target = next[Math.min(index, next.length - 1)]?.id;
     setExpanded(null);
-    pendingFocus.current = target;
+    pendingFocus.current = target ? { itemId: target } : { add: true };
     update(next);
   };
   const move = (index: number, delta: number) => {
@@ -64,7 +64,7 @@ export function CollectionField({ field, value, disabled, id, description, descr
     if (!item || index + delta < 0 || index + delta >= next.length) return;
     next.splice(index, 1);
     next.splice(index + delta, 0, item);
-    pendingFocus.current = item.id;
+    pendingFocus.current = { itemId: item.id };
     update(next);
   };
   return <Flow gap="xs" role="group" aria-labelledby={id + '-label'} aria-describedby={describedBy}>

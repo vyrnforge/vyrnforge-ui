@@ -153,7 +153,9 @@ export function connectSlider(input: HTMLInputElement, initial: SliderPresentati
     }
     if (!host) return;
     host.style.setProperty('--_vf-slider-progress', progress);
-    host.setAttribute('data-vf-size', input.getAttribute('data-vf-size') || 'md');
+    const size = input.getAttribute('data-vf-size');
+    if (size === null) host.removeAttribute('data-vf-size');
+    else host.setAttribute('data-vf-size', size);
     host.setAttribute('data-vf-orientation', input.getAttribute('data-vf-orientation') || 'horizontal');
     display = options.tooltip === false ? 'off' : options.tooltip === true ? 'auto' : tooltip ? tooltip.display ?? 'auto' : options.valueLabelDisplay ?? 'off';
     host.setAttribute('data-vf-value-label', display);

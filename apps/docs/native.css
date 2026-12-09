@@ -4059,7 +4059,7 @@
 }
 
 /* Shared collection editor and narrow property-card artwork; no component skin overrides. */
-@layer documentation {
+@layer vfdocs {
   .vf-docs-collection-items { list-style: none; margin: 0; padding: 0; min-inline-size: 0; }
   .vf-docs-collection-item { border: 1px solid var(--vf-color-border); border-radius: var(--vf-control-radius); padding: var(--vf-space-xs); min-inline-size: 0; }
   .vf-docs-collection-label { min-inline-size: 0; overflow-wrap: anywhere; }

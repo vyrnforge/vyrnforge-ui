@@ -13,7 +13,7 @@ export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
 }
 
 export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider({
-  size = 'md', orientation = 'horizontal', marks = false, tooltip, valueLabelDisplay = 'off',
+  size, orientation = 'horizontal', marks = false, tooltip, valueLabelDisplay = 'off',
   formatValue, ...props
 }, ref) {
   const inputRef = useRef<HTMLInputElement>(null);

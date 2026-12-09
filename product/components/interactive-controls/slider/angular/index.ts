@@ -7,7 +7,7 @@ import type { SliderConnection, SliderTooltipOptions } from '@vyrnforge/web/slid
   host: { 'data-vf-slider': '', type: 'range', '[attr.data-vf-size]': 'size()', '[attr.data-vf-orientation]': 'orientation()', '[attr.aria-orientation]': 'orientation() === "vertical" ? "vertical" : null' },
 })
 export class VfSliderDirective {
-  readonly size = input<'sm' | 'md' | 'lg'>('md');
+  readonly size = input<'sm' | 'md' | 'lg' | undefined>(undefined);
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
   readonly marks = input<boolean | readonly { value: number; label?: string }[]>(false);
   readonly tooltip = input<boolean | SliderTooltipOptions | undefined>(undefined);

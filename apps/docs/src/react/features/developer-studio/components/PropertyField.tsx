@@ -14,7 +14,7 @@ import type { EditorProps } from '../fields/types.ts';
 
 export function PropertyField({ field, disabled, compactHelp = false, visualCards = false, immediate = false, quietHelp = false, compactSize = false }: { field: Field; disabled: boolean; compactHelp?: boolean; visualCards?: boolean; immediate?: boolean; quietHelp?: boolean; compactSize?: boolean }) {
   const id = useId();
-  const { config } = useStudioConfiguration();
+  const { config, revision } = useStudioConfiguration();
   const { update } = useStudioActions();
   const describedBy = field.description ? id + '-description' : undefined;
   const props: EditorProps = {
@@ -32,7 +32,7 @@ export function PropertyField({ field, disabled, compactHelp = false, visualCard
   // Expand only on explicit request, never on focus (which can move adjacent
   // controls during pointer activation). Keep the authored accessible description.
   switch (field.kind) {
-    case 'collection': return <CollectionField {...props} />;
+    case 'collection': return <CollectionField key={revision} {...props} />;
     case 'boolean': return <BooleanField {...props} immediate={immediate} />;
     case 'choice': return field.visual ? <VisualChoiceField {...props} cards={visualCards} compactSize={compactSize} /> : <ChoiceField {...props} />;
     case 'number': return <NumberField {...props} />;
