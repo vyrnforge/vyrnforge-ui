@@ -27,6 +27,7 @@ export function CapabilityExplorer({ members, active, familyLabel, explorer, rea
   const id = useId();
   const label = familyLabel.replace(/ family$/, '') + ' capability';
   const isActive = (member: StudioMember) => member.unit === active.unit && !(fabShortcut?.active && member.unit === fabShortcut.unit);
+  const compactNames: Record<string, string> = { 'component:toggle-button': 'ToggleButton', 'component:toggle-group': 'ToggleGroup', 'component:split-button': 'SplitButton' };
   return <Flow gap="xs" className={rail ? 'vf-docs-family-rail' : undefined}>
     {explorer ? <Flow gap="xs">
       <Text as="span" id={id} variant="label-md" className={rail ? 'vf-docs-rail-heading' : undefined}>{rail ? 'Controls' : label}</Text>
@@ -36,7 +37,7 @@ export function CapabilityExplorer({ members, active, familyLabel, explorer, rea
           aria-label={rail ? member.title : undefined} aria-describedby={rail ? id + '-' + member.unit : undefined}>
           {rail ? <span className="vf-docs-family-rail-label">
             <span className="vf-docs-capability-glyph" aria-hidden="true"><CapabilityGlyph unit={member.unit} /></span>
-            <Text as="span" variant="label-md">{member.title}</Text>
+            <Text as="span" variant="label-md">{compactNames[member.unit] ?? member.title}</Text>
             <span className="vf-docs-capability-description" id={id + '-' + member.unit}>{member.purpose}</span>
           </span> : member.title}</Button>)}
         {rail && fabShortcut && <Button type="button" size="md" variant={fabShortcut.active ? 'secondary' : 'ghost'}

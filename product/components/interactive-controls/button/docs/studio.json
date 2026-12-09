@@ -232,6 +232,27 @@
         ],
         "description": "No icon, an icon with text, or a square icon-only action with an accessible name.",
         "visual": "artwork"
+      },
+      {
+        "kind": "choice",
+        "key": "nativeType",
+        "label": "Native type",
+        "default": "button",
+        "options": [
+          {
+            "value": "button",
+            "label": "Button"
+          },
+          {
+            "value": "submit",
+            "label": "Submit"
+          },
+          {
+            "value": "reset",
+            "label": "Reset"
+          }
+        ],
+        "description": "Select Submit or Reset to try native form behavior. The demo prevents navigation."
       }
     ],
     "sections": [
@@ -252,7 +273,8 @@
         "keys": [
           "label",
           "artwork",
-          "trailing"
+          "trailing",
+          "nativeType"
         ]
       },
       {

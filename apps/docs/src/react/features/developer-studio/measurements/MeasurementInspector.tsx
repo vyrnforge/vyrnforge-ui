@@ -5,6 +5,7 @@ import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
 import { ToggleButton } from '@vyrnforge/react/toggle-button';
+import { SvgIcon } from '@vyrnforge/react/icon';
 import type { Configuration, Value } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
 import { useSpecimen } from './observe-specimen.ts';
@@ -44,7 +45,7 @@ export function MeasurementInspector({ model, title, previewRegion, environment,
         {state.inspecting && <Text variant="body-sm" tone="secondary">Actual size, spacing and computed styles</Text>}
       </Flow>
       {previewTools}
-      {previewFirst && <ToggleButton size="sm" pressed={state.inspecting} disabled={!ready} onPressedChange={state.setInspect} aria-label="Inspect measurements" className={integrated ? 'vf-docs-measurement-action' : undefined}>{integrated ? <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" /></svg> : 'Inspect measurements'}</ToggleButton>}
+      {previewFirst && <ToggleButton size="sm" pressed={state.inspecting} disabled={!ready} onPressedChange={state.setInspect} aria-label="Inspect measurements" className={integrated ? 'vf-docs-measurement-action' : undefined}>{integrated ? <SvgIcon aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" /></SvgIcon> : 'Inspect measurements'}</ToggleButton>}
       {state.inspecting && <Button type="button" size="sm" variant="ghost" aria-pressed={state.expanded} disabled={!ready} onClick={() => state.setExpanded(old => !old)}>{state.expanded ? 'Reduce canvas' : 'Expand canvas'}</Button>}
     </Flow>
     <MeasurementControls adapter={adapter} config={config} update={update} ready={ready} />

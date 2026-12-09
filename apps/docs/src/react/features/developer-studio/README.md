@@ -119,3 +119,6 @@ only applicable sections; no invented API or event feed. Existing standalone
 examples, source files and public API routes are retained, but their old
 embedded article panels are removed. Capability artwork is decorative, with
 short visible names and the compiled purpose retained for assistive technology.
+
+### V4.2 reference fidelity refinement
+Owner directed a visual reconstruction against the supplied actual HTML, not another generic CSS polish pass. Documentation-only palette roles follow the reference's lavender selection, cool neutral surfaces, compact 184px/284px rail and inspector proportions (relative units), continuous preview, quiet property filtering and miniature control artwork. The specimen retains its cobalt theme, real state and public Web CSS. Native type uses the Button's existing public type semantics in an actual form; no new component API. The reference also reveals reusable opportunities in visual hierarchy, control-label typography, quiet selection and form composition. Those require separate canonical visual-standard evaluation across action, field, selection, layout and overlay compositions before changing public defaults.

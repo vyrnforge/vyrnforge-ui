@@ -90,12 +90,19 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
           {!developerStudio && searchInput}
           {developerStudio ? (
             <Flow gap="sm" className={compact ? "vf-docs-compact-property-groups" : undefined}>
-              {compact ? <details className="vf-docs-property-filters"><summary>Find or filter properties</summary><Flow gap="xs">{filter}</Flow></details> : filter}
+              {!compact && filter}
               {!compact && <Text as="p" variant="body-sm" tone="secondary" className="vf-docs-studio-property-count">{matchingCount} of {visible.length} inspector properties</Text>}
               {quickId && (quickMatches.length > 0 || (!compact && !search.trim() && quickFields.length > 0)) && <Text as="p" variant="body-sm" tone="secondary">
                 <Link href={'#' + quickId} onClick={openPlayground}>{quickMatches.length ? quickMatches.map(field => field.label).join(', ') + ' in preview controls' : 'Size and state controls are beside the preview.'}</Link>
               </Text>}
               {groupContent}
+              {compact && <details className="vf-docs-property-filters"><summary>Find or filter properties</summary>
+                <Flow gap="xs">{filter}
+                  <details className="vf-docs-inspector-help"><summary>Property help</summary>
+                    <dl>{allVisible.filter(field => field.description).map(field => <div key={field.key}><dt>{field.label}</dt><dd>{field.description}</dd></div>)}</dl>
+                  </details>
+                </Flow>
+              </details>}
             </Flow>
           ) : (
             <TabsRoot value={category} onValueChange={next => { setCategory(next); if (next !== 'all') setSearch(''); }} dir={direction} className="vf-docs-studio-inspector">
