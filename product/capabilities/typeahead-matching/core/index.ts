@@ -13,10 +13,11 @@ function normalizeTypeaheadText(value: string, locale?: string | readonly string
   const locales = typeof locale === 'string' || locale === undefined ? locale : [...locale];
   return value
     .normalize('NFKD')
+    // Locale casing must see combining marks (notably the dotted capital I).
+    .toLocaleLowerCase(locales)
     .replace(/\p{M}+/gu, '')
     .trim()
-    .replace(/\s+/g, ' ')
-    .toLocaleLowerCase(locales);
+    .replace(/\s+/g, ' ');
 }
 
 export function findTypeaheadMatch(

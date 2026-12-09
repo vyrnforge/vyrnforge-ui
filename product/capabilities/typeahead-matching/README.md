@@ -9,7 +9,7 @@ Retained framework-neutral Core capability for matching an already-accumulated t
 - normalized prefix matching
 - start position
 - optional wrapping
-- locale-aware lowercasing
+- locale-aware lowercasing before removing combining marks, so locale-specific casing distinctions are retained
 
 ## Does not own
 
