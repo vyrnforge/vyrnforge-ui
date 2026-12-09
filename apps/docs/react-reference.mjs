@@ -426,7 +426,9 @@ function compactComponentGuide(unit, links, title, attribute, anchor) {
     h(LegacyStudioDestination, { targets: legacyStudioTargets(unit, links, anchor) }),
     h('header', { className: 'vf-docs-component-header' },
       h(Text, { as: 'h1', variant: 'heading-lg' }, titleText),
-      h(Text, { as: 'div', className: 'vf-docs-lede', variant: 'body-lg' }, ...renderBlocks(shared.intro, 'body-lg'))),
+      links.studioPage?.family?.label === 'Button family'
+        ? h(Text, { as: 'p', className: 'vf-docs-lede', variant: 'body-lg' }, 'Actions, pressed states, selections and grouped commands.')
+        : h(Text, { as: 'div', className: 'vf-docs-lede', variant: 'body-lg' }, ...renderBlocks(shared.intro, 'body-lg'))),
     guidePart({ id: anchor, heading: 'Playground' }, [
       h(DocumentationStudio, { links, title, explorer: true, standalone: true, compact: true,
         renderStandards: references => accessibilityEvidence(references) }),
