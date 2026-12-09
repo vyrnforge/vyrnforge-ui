@@ -242,13 +242,13 @@ test('Web structured regions preserve closed visibility, scrollable body and rea
   await expect(dialog).toBeHidden();
 });
 
-test('Angular Dialog structured regions preserve native dismissal', async ({ page }, testInfo) => {
-  test.skip(port !== 'angular', 'Angular named region evidence.');
-  await page.setViewportSize({ width: 320, height: 480 });
-  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
-  await page.goto('/components/dialog/angular.html');
-  const modal = page.locator('#angular-dialog');
-  const trigger = page.locator('#angular-open');
+test('Dialog structured sibling regions preserve native dismissal', async ({ page }, testInfo) => {
+  test.skip(!['angular', 'vue', 'elements'].includes(port), 'Sibling named region evidence.');
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'none' });
+  await page.goto(`/components/dialog/${port}.html`);
+  const modal = page.locator(`#${port}-dialog`);
+  const trigger = page.locator(`#${port}-open`);
   await expect(modal).toBeHidden();
   await trigger.click();
   await expect(modal).toBeVisible();
@@ -260,6 +260,9 @@ test('Angular Dialog structured regions preserve native dismissal', async ({ pag
   await expect(body).toBeVisible();
   await expect(modal).toHaveCSS('display', 'flex');
   expect(await modal.evaluate((node) => node.matches(':modal'))).toBe(true);
+  await modal.screenshot({ path: testInfo.outputPath(`${port}-dialog-normal.png`), animations: 'disabled' });
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
   await page.locator('html').evaluate((node) => {
     node.dir = 'rtl';
     node.style.fontSize = '200%';
@@ -282,12 +285,12 @@ test('Angular Dialog structured regions preserve native dismissal', async ({ pag
     });
   });
   expect(titleFits).toBe(true);
-  await modal.screenshot({ path: testInfo.outputPath('angular-dialog-structured-title.png'), animations: 'disabled' });
-  const close = modal.locator('#angular-close');
+  await modal.screenshot({ path: testInfo.outputPath(`${port}-dialog-structured-title.png`), animations: 'disabled' });
+  const close = modal.locator(`#${port}-close`);
   await close.scrollIntoViewIfNeeded();
   await close.focus();
   await expect(close).toBeFocused();
-  await modal.screenshot({ path: testInfo.outputPath('angular-dialog-structured.png'), animations: 'disabled' });
+  await modal.screenshot({ path: testInfo.outputPath(`${port}-dialog-structured.png`), animations: 'disabled' });
   await page.keyboard.press('Enter');
   await expect(modal).toBeHidden();
   await expect(trigger).toBeFocused();

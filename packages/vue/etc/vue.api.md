@@ -154,6 +154,28 @@ export type AlertDialogDismissReason = DialogDismissReason;
 export type AlertDialogDismissRequest = DialogDismissRequest;
 
 // @public (undocumented)
+export const AlertDialogFooter: DefineComponent<ExtractPropTypes<    {
+divider: BooleanConstructor;
+}>, () => VNode<RendererNode, RendererElement, {
+[key: string]: any;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+divider: BooleanConstructor;
+}>> & Readonly<{}>, {
+divider: boolean;
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+
+// @public (undocumented)
+export const AlertDialogHeader: DefineComponent<ExtractPropTypes<    {
+divider: BooleanConstructor;
+}>, () => VNode<RendererNode, RendererElement, {
+[key: string]: any;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+divider: BooleanConstructor;
+}>> & Readonly<{}>, {
+divider: boolean;
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+
+// @public (undocumented)
 export const AlertDialogRoot: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
@@ -528,6 +550,28 @@ export interface DialogDismissRequest {
 }
 
 // @public (undocumented)
+export const DialogFooter: DefineComponent<ExtractPropTypes<    {
+divider: BooleanConstructor;
+}>, () => VNode<RendererNode, RendererElement, {
+[key: string]: any;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+divider: BooleanConstructor;
+}>> & Readonly<{}>, {
+divider: boolean;
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+
+// @public (undocumented)
+export const DialogHeader: DefineComponent<ExtractPropTypes<    {
+divider: BooleanConstructor;
+}>, () => VNode<RendererNode, RendererElement, {
+[key: string]: any;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+divider: BooleanConstructor;
+}>> & Readonly<{}>, {
+divider: boolean;
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+
+// @public (undocumented)
 export const DialogRoot: DefineComponent<ExtractPropTypes<    {
 id: StringConstructor;
 modelValue: {
@@ -682,6 +726,28 @@ export const DrawerClose: DefineComponent<    {}, () => VNode<RendererNode, Rend
 export const DrawerDescription: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+
+// @public (undocumented)
+export const DrawerFooter: DefineComponent<ExtractPropTypes<    {
+divider: BooleanConstructor;
+}>, () => VNode<RendererNode, RendererElement, {
+[key: string]: any;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+divider: BooleanConstructor;
+}>> & Readonly<{}>, {
+divider: boolean;
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+
+// @public (undocumented)
+export const DrawerHeader: DefineComponent<ExtractPropTypes<    {
+divider: BooleanConstructor;
+}>, () => VNode<RendererNode, RendererElement, {
+[key: string]: any;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+divider: BooleanConstructor;
+}>> & Readonly<{}>, {
+divider: boolean;
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
 export type DrawerPlacement = 'start' | 'end' | 'top' | 'bottom';

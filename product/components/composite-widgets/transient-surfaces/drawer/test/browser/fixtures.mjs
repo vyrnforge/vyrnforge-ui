@@ -51,7 +51,8 @@ export async function createReactStory({ client }) {
 }
 export async function createVueStory({ client }) {
   const { createSSRApp, h, ref } = await import('vue');
-  const { DrawerRoot, DrawerTitle, DrawerDescription, DrawerClose } = await import('@vyrnforge/vue/drawer');
+  const { DrawerRoot, DrawerTitle, DrawerDescription, DrawerClose, DrawerHeader, DrawerBody, DrawerFooter } =
+    await import('@vyrnforge/vue/drawer');
   return createSSRApp({
     setup() {
       const open = ref(false);
@@ -82,9 +83,11 @@ export async function createVueStory({ client }) {
               backdropDismiss: true,
             },
             () => [
-              h(DrawerTitle, {}, () => 'Settings'),
-              h(DrawerDescription, {}, () => 'Review your settings.'),
-              h(DrawerClose, { id: 'close', autofocus: true }, () => 'Close'),
+              h(DrawerHeader, { divider: true }, () => h(DrawerTitle, {}, () => 'Settings')),
+              h(DrawerBody, {}, () => h(DrawerDescription, {}, () => 'Review your settings.')),
+              h(DrawerFooter, { divider: false }, () =>
+                h(DrawerClose, { id: 'close', autofocus: true }, () => 'Close'),
+              ),
             ],
           ),
         ]);
@@ -130,7 +133,7 @@ export async function createAngularStory({ client }) {
 }
 export async function createElementsStory({ client }) {
   return {
-    body: `<button id="trigger" type="button">Open Settings</button><vf-drawer id="owner" placement="end" backdrop-dismiss><dialog id="modal"><h2 data-vf-drawer-title>Settings</h2><p data-vf-drawer-description>Review your settings.</p><button id="close" type="button" data-vf-drawer-close autofocus>Close</button></dialog></vf-drawer>`,
+    body: `<button id="trigger" type="button">Open Settings</button><vf-drawer id="owner" placement="end" backdrop-dismiss><dialog id="modal"><div data-vf-drawer-header data-vf-dialog-divider><h2 data-vf-drawer-title>Settings</h2></div><div data-vf-drawer-body><p data-vf-drawer-description>Review your settings.</p></div><div data-vf-drawer-footer><button id="close" type="button" data-vf-drawer-close autofocus>Close</button></div></dialog></vf-drawer>`,
     activate: client
       ? async () => {
           const { defineDrawerElement } = await import('@vyrnforge/elements/drawer');

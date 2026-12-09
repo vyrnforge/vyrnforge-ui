@@ -98,7 +98,8 @@ export async function createReactStory({ client }) {
 
 export async function createVueStory({ client }) {
   const { createSSRApp, h, ref } = await import('vue');
-  const { DialogRoot, DialogTitle, DialogDescription, DialogBody, DialogClose } = await import('@vyrnforge/vue/dialog');
+  const { DialogRoot, DialogTitle, DialogDescription, DialogBody, DialogClose, DialogHeader, DialogFooter } =
+    await import('@vyrnforge/vue/dialog');
 
   return createSSRApp({
     setup() {
@@ -136,10 +137,12 @@ export async function createVueStory({ client }) {
                 : () => undefined,
             },
             () => [
-              h(DialogTitle, {}, () => 'Edit profile'),
-              h(DialogDescription, { id: 'vue-dialog-description' }, () => 'Update your profile.'),
+              h(DialogHeader, { divider: true }, () => [
+                h(DialogTitle, {}, () => 'Edit profile'),
+                h(DialogDescription, { id: 'vue-dialog-description' }, () => 'Update your profile.'),
+              ]),
               h(DialogBody, {}, () => h('input', { id: 'vue-initial', 'aria-label': 'Profile name' })),
-              h(DialogClose, { id: 'vue-close' }, () => 'Close'),
+              h(DialogFooter, { divider: false }, () => h(DialogClose, { id: 'vue-close' }, () => 'Close')),
             ],
           ),
           h(
@@ -252,10 +255,12 @@ export async function createElementsStory({ client }) {
     <button id="elements-open" type="button">Open dialog</button>
     <vf-dialog id="elements-root" backdrop-dismiss>
       <dialog id="elements-dialog">
-        <h2 data-vf-dialog-title>Edit profile</h2>
-        <p data-vf-dialog-description>Update your profile.</p>
+        <div data-vf-dialog-header data-vf-dialog-divider>
+          <h2 data-vf-dialog-title>Edit profile</h2>
+          <p data-vf-dialog-description>Update your profile.</p>
+        </div>
         <div data-vf-dialog-body><input id="elements-initial" aria-label="Profile name"></div>
-        <button id="elements-close" type="button" data-vf-dialog-close>Close</button>
+        <div data-vf-dialog-footer><button id="elements-close" type="button" data-vf-dialog-close>Close</button></div>
       </dialog>
     </vf-dialog>
     <button id="elements-parent-open" type="button">Open parent dialog</button>
