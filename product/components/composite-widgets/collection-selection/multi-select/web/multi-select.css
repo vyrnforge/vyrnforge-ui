@@ -2,26 +2,20 @@
 @import '../tag-group/tag-group.css';
 
 @layer vyrnforge.components {
-  [data-vf-multi-select-content] {
+  /* Inline collections keep their preferred width; native popovers must fit the viewport. */
+  [data-vf-multi-select-content]:where(:not([popover])) {
     min-inline-size: 12rem;
   }
 }
 
 @layer vyrnforge.components {
   :where([data-vf-multi-select-content][popover]) {
-    position: fixed;
-    inset: auto;
-    margin: 0;
     position-area: bottom span-right;
     position-try-fallbacks:
       flip-block,
       flip-inline,
       flip-block flip-inline;
-    inline-size: max-content;
     min-inline-size: min(12rem, calc(100vw - 1rem));
-    max-inline-size: calc(100vw - 1rem);
-    max-block-size: calc(100vh - 1rem);
-    overflow: auto;
   }
   :where([data-vf-multi-select-content][popover]:dir(rtl)) {
     position-area: bottom span-left;

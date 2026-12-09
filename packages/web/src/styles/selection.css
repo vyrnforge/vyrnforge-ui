@@ -18,15 +18,22 @@
 
   /* Shared native popup fit geometry. Each owner retains its own placement,
      position-try fallback list, closed state and adaptive popup-width policy. */
-  :where([data-vf-select-content][popover], [data-vf-combobox-content][popover]) {
+  :where(
+    [data-vf-select-content][popover],
+    [data-vf-combobox-content][popover],
+    [data-vf-multi-select-content][popover]
+  ) {
     position: fixed;
     inset: auto;
     margin: 0;
     inline-size: max-content;
-    min-inline-size: min(10rem, calc(100vw - 1rem));
     max-inline-size: calc(100vw - 1rem);
     max-block-size: calc(100vh - 1rem);
     overflow: auto;
+  }
+
+  :where([data-vf-select-content][popover], [data-vf-combobox-content][popover]) {
+    min-inline-size: min(10rem, calc(100vw - 1rem));
   }
 
   :where([data-vf-select-group], [data-vf-combobox-group]) {

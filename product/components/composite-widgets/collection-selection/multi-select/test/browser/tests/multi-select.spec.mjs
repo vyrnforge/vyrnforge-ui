@@ -377,3 +377,31 @@ test('multi-select surface establishes semantic typography for authored content'
   await expect(surface.locator('[data-typography-witness]')).toHaveCSS('font-size', '18px');
   await surface.screenshot({ path: testInfo.outputPath('multi-select-semantic-type-dark.png') });
 });
+
+test('MultiSelect native popup fits enlarged RTL viewport without clipping options', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`/components/multi-select/${port}.html`);
+  if (port !== 'web') await page.waitForFunction(() => document.body.dataset.multiReady === 'true');
+  await page.locator('html').evaluate((node) => {
+    node.dir = 'rtl';
+    node.style.fontSize = '32px';
+  });
+  const trigger = page.locator('[data-vf-multi-select-trigger]').first();
+  const list = page.locator('[data-vf-multi-select-content]').first();
+  await expect(list).toBeHidden();
+  await trigger.press('Enter');
+  await expect(list).toBeVisible();
+  await expect(list).toHaveCSS('position', 'fixed');
+  await expect(list).toHaveCSS('min-inline-size', '288px');
+  const bounds = await list.evaluate((node) => {
+    const { left, right, width } = node.getBoundingClientRect();
+    return { left, right, width };
+  });
+  expect(bounds.left).toBeGreaterThanOrEqual(-1);
+  expect(bounds.right).toBeLessThanOrEqual(321);
+  expect(bounds.width).toBeLessThanOrEqual(320);
+  await expect(page.locator(`#${port}-one`)).toBeVisible();
+  await expect(page.locator(`#${port}-one`)).toHaveAttribute('aria-selected', 'true');
+  await list.screenshot({ path: testInfo.outputPath('multi-select-narrow-rtl.png') });
+});
