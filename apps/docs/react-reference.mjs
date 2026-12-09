@@ -106,6 +106,7 @@ function useTheme() {
 }
 function useNavigation(focusAvailable = false) {
   const [mobile, setMobile] = useState(false);
+  const [ready, setReady] = useState(false);
   const [expanded, setExpanded] = useState(true);
   const navRef = useRef(null);
   const menuRef = useRef(null);
@@ -118,7 +119,7 @@ function useNavigation(focusAvailable = false) {
         setMobile(true);
         setExpanded(false);
       } else {
-        if (document.activeElement === menuRef.current) {
+        if (!focusAvailable && document.activeElement === menuRef.current) {
           const target = navRef.current?.querySelector('[aria-current="page"]')
             || navRef.current?.querySelector('a[href]') || mainRef.current;
           target?.focus();
@@ -128,9 +129,10 @@ function useNavigation(focusAvailable = false) {
       }
     };
     sync();
+    setReady(true);
     media.addEventListener('change', sync);
     return () => media.removeEventListener('change', sync);
-  }, []);
+  }, [focusAvailable]);
   useEffect(() => {
     if (!mobile || !expanded) return;
     const dismiss = (event) => {
@@ -143,7 +145,7 @@ function useNavigation(focusAvailable = false) {
     document.addEventListener('keydown', dismiss);
     return () => document.removeEventListener('keydown', dismiss);
   }, [mobile, expanded]);
-  return { mobile, expanded, setExpanded, navRef, menuRef, mainRef, visible: (!mobile && !focusAvailable) || expanded };
+  return { mobile, ready, expanded, setExpanded, navRef, menuRef, mainRef, visible: (!mobile && !focusAvailable) || expanded };
 }
 // Optional presentation aliases and search vocabulary are not a route inventory.
 // All discoverable product topics come from the compiler's rendered catalog.
@@ -1344,7 +1346,7 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   return buttonUsageGuide(button, links);
 }
 export function ReactReferencePage({ view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery }) {
-  const compactWorkspace = ['button-group', 'toggle', 'toggle-group', 'usage', 'button', 'guide'].includes(view) || (productGuide?.id === 'split-button' && !view.endsWith('-api'));
+  const compactWorkspace = ['button-group', 'toggle', 'toggle-group', 'guide'].includes(view) || (productGuide?.id === 'split-button' && !view.endsWith('-api'));
   const nav = useNavigation(compactWorkspace);
   const { theme, change } = useTheme();
   const [search, setSearch] = useState('');
@@ -1382,7 +1384,7 @@ export function ReactReferencePage({ view, links, button, toggle, buttonGroup, t
       h('div', { className: 'vf-docs-header-inner' },
         h('div', { className: 'vf-docs-brand-row' },
           h(Button, { ref: nav.menuRef, type: 'button', variant: 'ghost', size: 'sm',
-            className: 'vf-docs-menu-toggle', hidden: !nav.mobile && !compactWorkspace,
+            className: 'vf-docs-menu-toggle', hidden: !nav.ready || (!nav.mobile && !compactWorkspace),
             'aria-controls': 'vf-docs-navigation', 'aria-expanded': nav.visible,
             onClick: () => {
               if (nav.visible) nav.menuRef.current?.focus();

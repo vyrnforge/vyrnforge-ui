@@ -30,9 +30,11 @@ test('Button family Studio switches actual component adapters and pattern exampl
   const size = studio.locator('[data-vf-docs-measurement-size]');
   await expect(size).toBeVisible();
   await expect(size).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
+  const beforeFocus = await studio.boundingBox();
   await page.getByRole('button', { name: 'Focus mode', exact: true }).click();
   await expect(page.getByRole('navigation', { name: 'Documentation', exact: true })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Show navigation' })).toBeFocused();
+  await expect.poll(async () => (await studio.boundingBox())?.width ?? 0).toBeGreaterThan(beforeFocus.width);
   await page.screenshot({ path: testInfo.outputPath('button-family-focus-desktop.png') });
   await page.getByRole('button', { name: 'Show navigation' }).click();
   await expect(page.getByRole('navigation', { name: 'Documentation', exact: true })).toBeVisible();

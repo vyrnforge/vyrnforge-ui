@@ -51,7 +51,7 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
   const kind = field.visual;
   if (cards && ['action-variant', 'artwork', 'action-presentation', 'shape'].includes(kind)) {
     const displayLabel = (option: {value: string; label: string}) =>
-      kind === 'artwork' ? ({none:'Text', icon:'With icon', 'icon only':'Icon only'} as Record<string, string>)[option.value] ?? option.label :
+      kind === 'artwork' ? ({none:'No icon', icon:'With icon', 'icon only':'Icon only'} as Record<string, string>)[option.value] ?? option.label :
       option.value === 'fab' ? 'FAB' : option.label.charAt(0).toUpperCase() + option.label.slice(1);
     return <Flow gap="xs" className="vf-docs-playground-field">
       <Text as="span" id={id + '-label'} variant="label-md">{field.label}</Text>
@@ -59,7 +59,7 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
         {options.map(option => <TooltipRoot key={option.value} placement="top">
           <TooltipTrigger><label className="vf-docs-choice-card">
             <Radio name={id} value={option.value} checked={value === option.value} disabled={disabled}
-              aria-label={option.label} onChange={() => update(option.value)} />
+              aria-label={kind === 'artwork' ? displayLabel(option) : option.label} onChange={() => update(option.value)} />
             <span className="vf-docs-choice-card-art" aria-hidden="true"><ChoiceGlyph kind={kind} value={option.value} /></span>
             <Text as="span" variant="body-sm">{displayLabel(option)}</Text>
           </label></TooltipTrigger>
