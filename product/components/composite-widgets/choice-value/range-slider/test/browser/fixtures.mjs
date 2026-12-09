@@ -9,6 +9,7 @@ export const browserFixture = {
   component: 'range-slider',
   title: 'Range slider fixture',
   heading: 'Range slider browser fixture',
+  includeFoundation: true,
   ports: {
     web: { body: web },
     react: { story: 'createReactStory' },
