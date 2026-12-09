@@ -3187,11 +3187,11 @@
     padding-block-start: var(--vf-space-xs);
     border-block-start: 1px solid var(--vf-color-border);
   }
-  [data-vf-docs-compact-workspace] .vf-docs-preview-workspace:has(> .vf-docs-quick-controls) {
+  [data-vf-docs-compact-workspace]:not([data-vf-docs-preview-priority]) .vf-docs-preview-workspace:has(> .vf-docs-quick-controls) {
     grid-template-areas: "settings" "preview" "quick" "config" "source";
   }
   @container (min-width: 44rem) {
-    [data-vf-docs-compact-workspace][data-vf-docs-developer-studio]:not([data-vf-docs-playground-canvas-size="wide"]) .vf-docs-preview-workspace:has(> .vf-docs-quick-controls):has(> .vf-docs-measurement:not([data-vf-docs-measurement-inspecting])) {
+    [data-vf-docs-compact-workspace][data-vf-docs-developer-studio]:not([data-vf-docs-preview-priority]):not([data-vf-docs-playground-canvas-size="wide"]) .vf-docs-preview-workspace:has(> .vf-docs-quick-controls):has(> .vf-docs-measurement:not([data-vf-docs-measurement-inspecting])) {
       grid-template-areas: "settings settings" "preview config" "quick config" "source config";
       grid-template-rows: auto min-content min-content 1fr;
     }
