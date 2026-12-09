@@ -1,32 +1,19 @@
 @import '../../styles/tokens.css';
 @import '../../styles/internal/anchored-placement.css';
 @import '../../styles/motion.css';
+@import '../../styles/anchored-surfaces.css';
 @layer vyrnforge.components {
   :where([data-vf-popover-content]) {
-    background: var(--vf-color-surface-elevated, var(--vf-color-surface));
-    border: 1px solid var(--vf-color-border);
-    border-radius: var(--vf-radius-surface);
-    box-shadow: var(--vf-shadow-popover, var(--vf-shadow-md));
-    color: var(--vf-color-text);
     max-inline-size: min(24rem, calc(100vw - 1rem));
     padding: 0.75rem;
   }
   :where([data-vf-popover-content][popover]) {
-    position: fixed;
-    inset: auto;
-    margin: 0;
     position-try-fallbacks:
       flip-block,
       flip-inline,
       flip-block flip-inline,
       --vf-popover-fit,
       --vf-popover-fit flip-block;
-    inline-size: max-content;
-    box-sizing: border-box;
-    overflow-wrap: anywhere;
-    max-block-size: calc(100dvh - 1rem);
-    overflow: auto;
-    max-inline-size: min(24rem, calc(100vw - 1rem));
   }
   /* Placement-specific shared rules are imported before this local default. */
   :where([data-vf-popover-content][popover]:not([data-vf-placement])) {
@@ -43,16 +30,5 @@
     position-area: bottom span-all;
     max-block-size: min(100%, calc(100dvh - 1rem));
     max-inline-size: min(24rem, calc(100vw - 1rem), 100%);
-  }
-  @media (forced-colors: active) {
-    :where([data-vf-popover-content]) {
-      border-color: CanvasText;
-      box-shadow: none;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    :where([data-vf-popover-content]:popover-open:not([data-vf-motion])) {
-      animation: vf-motion-enter-reveal var(--vf-motion-duration-enter) var(--vf-motion-easing-standard);
-    }
   }
 }

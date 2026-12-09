@@ -33,9 +33,9 @@ test('Component state motion reuses canonical recipes and avoids layout or visib
   const css = [
     ['product/components/composite-widgets/transient-surfaces/dialog/web/dialog.css', '[data-vf-dialog-root][open]'],
     ['product/components/composite-widgets/transient-surfaces/drawer/web/drawer.css', '[data-vf-drawer-root][open]'],
-    ['product/components/composite-widgets/transient-surfaces/popover/web/popover.css', '[data-vf-popover-content]:popover-open'],
+    ['product/components/composite-widgets/transient-surfaces/popover/web/popover.css', '[data-vf-popover-content]:popover-open', 'packages/web/src/styles/anchored-surfaces.css'],
     ['product/components/composite-widgets/transient-surfaces/tooltip/web/tooltip.css', '[data-vf-tooltip-content]:popover-open'],
-    ['product/components/composite-widgets/transient-surfaces/preview-card/web/preview-card.css', '[data-vf-preview-card-content]:popover-open'],
+    ['product/components/composite-widgets/transient-surfaces/preview-card/web/preview-card.css', '[data-vf-preview-card-content]:popover-open', 'packages/web/src/styles/anchored-surfaces.css'],
     ['packages/web/src/styles/selection.css', '[data-vf-combobox-content]:popover-open'],
     ['packages/web/src/styles/command-menu.css', '[data-vf-menu-content]:popover-open'],
     ['product/components/composite-widgets/disclosure-view-switching/accordion/web/accordion.css', '[data-vf-accordion-panel]:not([hidden])'],
@@ -44,8 +44,13 @@ test('Component state motion reuses canonical recipes and avoids layout or visib
     ['product/components/composite-widgets/content-navigation/carousel/web/carousel.css', '[data-vf-carousel-slide]:not([hidden])'],
     ['product/components/composite-widgets/feedback/toast/web/toast.css', '[data-vf-toast-root]:not([hidden])'],
   ];
-  for (const [file, selector] of css) {
-    const text = await readFile(new URL(file, source), 'utf8');
+  for (const [file, selector, sharedFile] of css) {
+    const owner = await readFile(new URL(file, source), 'utf8');
+    const text = sharedFile ? await readFile(new URL(sharedFile, source), 'utf8') : owner;
+    if (sharedFile) {
+      assert.ok(owner.includes("'../../styles/anchored-surfaces.css'"), file + ' must import its shared motion rules');
+      assert.doesNotMatch(owner, /@keyframes|transition:\s*(?:all|display|visibility|overlay)\b|allow-discrete/);
+    }
     assert.ok(text.includes(selector), file + ' must bind motion to committed visibility');
     assert.match(text, /@media \(prefers-reduced-motion: no-preference\) and \(forced-colors: none\)/);
     assert.match(text, /animation: vf-motion-enter-reveal var\(--vf-motion-duration-enter/);

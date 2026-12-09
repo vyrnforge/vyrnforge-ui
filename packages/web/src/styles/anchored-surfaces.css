@@ -1,0 +1,35 @@
+/* Private shared presentation for anchored content surfaces. Component-specific sizing,
+   placement fallbacks and focus policy remain in the owning stylesheets. */
+@layer vyrnforge.components {
+  :where([data-vf-popover-content], [data-vf-preview-card-content]) {
+    background: var(--vf-color-surface-elevated, var(--vf-color-surface));
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-surface);
+    box-shadow: var(--vf-shadow-popover, var(--vf-shadow-md));
+    color: var(--vf-color-text);
+  }
+  :where([data-vf-popover-content][popover], [data-vf-preview-card-content][popover]) {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    inline-size: max-content;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    max-block-size: calc(100dvh - 1rem);
+    overflow: auto;
+  }
+  @media (forced-colors: active) {
+    :where([data-vf-popover-content], [data-vf-preview-card-content]) {
+      border-color: CanvasText;
+      box-shadow: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    :where(
+      [data-vf-popover-content]:popover-open:not([data-vf-motion]),
+      [data-vf-preview-card-content]:popover-open:not([data-vf-motion])
+    ) {
+      animation: vf-motion-enter-reveal var(--vf-motion-duration-enter) var(--vf-motion-easing-standard);
+    }
+  }
+}
