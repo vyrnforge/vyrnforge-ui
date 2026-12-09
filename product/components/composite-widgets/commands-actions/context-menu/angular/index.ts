@@ -14,6 +14,17 @@ import {
 import { resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 import { findTypeaheadMatch } from '@vyrnforge/core/typeahead-matching';
 
+// Native language lookup remains a port-local browser concern.
+function matchingLocale(root: HTMLElement): string[] {
+  const language = root.closest('[lang]')?.getAttribute('lang');
+  if (!language) return [];
+  try {
+    return Intl.getCanonicalLocales(language);
+  } catch {
+    return [];
+  }
+}
+
 const menuItemSelector = '[data-vf-context-menu-item]';
 function menuItems(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(menuItemSelector)).filter(
@@ -262,7 +273,7 @@ export class VfContextMenuContentDirective implements OnDestroy {
       next = findTypeaheadMatch(
         items.map((item) => ({ textValue: item.dataset.vfTextValue ?? item.textContent ?? '' })),
         this.query,
-        { startIndex: current },
+        { startIndex: current, locale: matchingLocale(this.element.nativeElement) },
       );
     }
     if (next == null) return;

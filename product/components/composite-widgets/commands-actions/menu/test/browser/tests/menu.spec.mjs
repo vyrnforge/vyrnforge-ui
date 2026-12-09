@@ -222,3 +222,38 @@ for (const [theme, hoverPaint, pressedPaint] of [
     await page.mouse.up();
   });
 }
+
+for (const [language, inherited] of [
+  ['tr', true],
+  ['az', false],
+  ['en', false],
+]) {
+  test(`typeahead language ${language} inherited=${inherited} preserves command policy`, async ({ page }) => {
+    test.skip(port === 'web', 'Runtime typeahead is owned by the enhanced ports.');
+    await load(page);
+    const trigger = page.locator(`#${port}-trigger`);
+    const surface = page.locator(`#${port}-menu`);
+    await trigger.press('Enter');
+    await expect(surface).toBeVisible();
+    const first = page.locator(`#${port}-edit`);
+    const second = page.locator(`#${port}-duplicate`);
+    const disabled = page.locator(`#${port}-locked`);
+    const last = page.locator(`#${port}-archive`);
+    await surface.evaluate(
+      (node, { language, inherited }) => {
+        node.ownerDocument.documentElement.lang = inherited ? language : 'tr';
+        if (inherited) node.removeAttribute('lang');
+        else node.setAttribute('lang', language);
+      },
+      { language, inherited },
+    );
+    await first.evaluate((node) => node.setAttribute('data-vf-text-value', 'Isparta'));
+    await second.evaluate((node) => node.setAttribute('data-vf-text-value', 'İzmir'));
+    await disabled.evaluate((node) => node.setAttribute('data-vf-text-value', 'İzmir disabled'));
+    await last.focus();
+    await page.keyboard.press('i');
+    await expect(language === 'en' ? first : disabled).toBeFocused();
+    await expect(surface).toBeVisible();
+    await expect(page.locator('body')).not.toHaveAttribute('data-selected', /.+/);
+  });
+}

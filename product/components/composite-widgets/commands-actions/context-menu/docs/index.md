@@ -15,3 +15,7 @@ Use the same Menu row hooks for artwork, labels, descriptions and trailing suppl
 The CSS and native popover provide presentation and browser dismissal, not the managed context invocation and keyboard model. Use a managed adapter or author and validate the required behavior. The consumer owns command execution, permission policy and confirmation.
 
 Disabled commands use the shared disabled foreground for the complete row, without enabled hover paint. They retain a visible keyboard focus outline; their inability to execute is unchanged.
+
+## Language and typeahead
+
+Enhanced ports match authored command text using the nearest native `lang` declaration on the popup content or its ancestors. Missing, empty, or malformed language uses locale-neutral Unicode casing. Typing moves focus without activating commands. Focusable disabled commands retain their existing navigation and activation policy. Language and direction remain independent.

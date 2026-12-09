@@ -19,3 +19,7 @@ The public CSS provides the menu presentation for authored markup and native pop
 The shared command surface uses token-backed control typography, readable row targets, disabled foreground distinction and a logical submenu indicator. Optional data-vf-menu-leading, data-vf-menu-label, data-vf-menu-description and data-vf-menu-trailing hooks compose decorative icons, label/description and supplemental content without introducing extra focus targets. Use data-vf-menu-tone="danger" only for destructive commands. Preserve clear accessible names and the existing keyboard contract. Menu, Menubar and ContextMenu share this command-row styling; each retains its own semantics. Do not make a command look checked without a supported selection contract.
 
 Disabled commands use the shared disabled foreground role across their label, icon, description and shortcut text, without enabled hover paint. The neutral keyboard outline remains visible on focusable disabled items; the command still cannot execute. Forced colors uses the system disabled text color.
+
+## Language and typeahead
+
+Enhanced ports match authored command text using the nearest native `lang` declaration on the popup content or its ancestors. Missing, empty, or malformed language uses locale-neutral Unicode casing. Typing moves focus without activating commands. Focusable disabled commands retain their existing navigation and activation policy. Language and direction remain independent.
