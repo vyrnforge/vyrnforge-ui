@@ -1,4 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { registerAnchorPlacementEvidence } from '../../../../../../../_test-support/browser-css/anchor-placement-evidence.mjs';
+
+registerAnchorPlacementEvidence({
+  owner: 'menu',
+  attribute: 'data-vf-menu-content',
+  defaultLtr: 'bottom span-right',
+  defaultRtl: 'bottom span-right',
+});
 
 test('public Menu CSS preserves surface, token rhythm, elevation and forced-colors boundaries', async ({ page }) => {
   await page.goto('/components/menu/web.html');
@@ -56,4 +64,34 @@ test('public Menu CSS preserves surface, token rhythm, elevation and forced-colo
   await expect(item).toBeFocused();
   await expect(item).toHaveCSS('outline-style', 'solid');
   await expect(item).toHaveCSS('outline-width', '2px');
+});
+
+
+test('Menu preserves its default fallback and direction-aware submenu placement', async ({ page }) => {
+  await page.goto('/components/menu/web.html');
+  const actual = await page.evaluate(() => {
+    const surface = document.createElement('div');
+    surface.setAttribute('data-vf-menu-content', '');
+    surface.setAttribute('popover', 'manual');
+    document.body.append(surface);
+    const read = () => getComputedStyle(surface).getPropertyValue('position-area').trim().split(/\s+/).sort().join(' ');
+    surface.setAttribute('data-vf-placement', 'unrecognized');
+    const fallback = read();
+    surface.setAttribute('data-vf-placement', 'bottom-start');
+    surface.setAttribute('data-vf-menu-submenu', '');
+    surface.dir = 'ltr';
+    const submenuLtr = read();
+    surface.dir = 'rtl';
+    const submenuRtl = read();
+    surface.removeAttribute('data-vf-menu-submenu');
+    const normalRtl = read();
+    surface.remove();
+    return { fallback, submenuLtr, submenuRtl, normalRtl };
+  });
+  expect(actual).toEqual({
+    fallback: 'bottom span-right',
+    submenuLtr: 'right span-bottom',
+    submenuRtl: 'left span-bottom',
+    normalRtl: 'bottom span-left',
+  });
 });
