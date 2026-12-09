@@ -58,6 +58,6 @@ export function CapabilityExplorer({ members, active, currentUnit, familyLabel, 
     </Flow>}
     {!rail && <Text as="p" variant="body-sm">{active.purpose}</Text>}
     {!explorer && <Text as="p" variant="body-sm" tone="secondary">Changing capability starts that capability with its own default configuration.</Text>}
-    {active.unit !== currentUnit && <Link className={rail ? 'vf-docs-focused-guide-link' : undefined} href={active.href} aria-label={'Read the focused guide for ' + active.title}>{rail ? 'Open guide' : 'Read the focused guide for ' + active.title}</Link>}
+    {!rail && active.unit !== currentUnit && <Link href={active.href} aria-label={'Read the focused guide for ' + active.title}>{'Read the focused guide for ' + active.title}</Link>}
   </Flow>;
 }

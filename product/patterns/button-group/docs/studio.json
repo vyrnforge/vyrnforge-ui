@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "orientation",
+        "label": "Orientation",
+        "default": "horizontal",
+        "options": [
+          {
+            "value": "horizontal",
+            "label": "Horizontal"
+          },
+          {
+            "value": "vertical",
+            "label": "Vertical"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "spacing",
+        "label": "Spacing",
+        "default": "joined",
+        "options": [
+          {
+            "value": "joined",
+            "label": "Joined"
+          },
+          {
+            "value": "separate",
+            "label": "Separate"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "size",
+        "label": "Size",
+        "default": "inherit",
+        "options": [
+          {
+            "value": "inherit",
+            "label": "Default"
+          },
+          {
+            "value": "sm",
+            "label": "sm"
+          },
+          {
+            "value": "md",
+            "label": "md"
+          },
+          {
+            "value": "lg",
+            "label": "lg"
+          }
+        ],
+        "visual": "control-size"
+      },
+      {
+        "kind": "choice",
+        "key": "variant",
+        "label": "Button variant",
+        "default": "secondary",
+        "options": [
+          {
+            "value": "primary",
+            "label": "primary"
+          },
+          {
+            "value": "secondary",
+            "label": "secondary"
+          },
+          {
+            "value": "ghost",
+            "label": "ghost"
+          }
+        ],
+        "visual": "action-variant"
+      },
+      {
+        "kind": "choice",
+        "key": "artwork",
+        "label": "Artwork",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "icon",
+            "label": "icon"
+          },
+          {
+            "value": "icon only",
+            "label": "icon only"
+          }
+        ],
+        "visual": "artwork"
+      },
+      {
+        "kind": "text",
+        "key": "groupName",
+        "label": "Group name",
+        "default": "Document actions"
+      },
+      {
+        "kind": "collection",
+        "key": "items",
+        "label": "Actions",
+        "minItems": 2,
+        "maxItems": 6,
+        "itemLabelKey": "label",
+        "itemFields": [
+          {
+            "kind": "text",
+            "key": "label",
+            "label": "Label",
+            "default": "New action"
+          },
+          {
+            "kind": "choice",
+            "key": "kind",
+            "label": "Action type",
+            "default": "button",
+            "options": [
+              {
+                "value": "button",
+                "label": "Button"
+              },
+              {
+                "value": "toggle",
+                "label": "Toggle"
+              }
+            ]
+          },
+          {
+            "kind": "choice",
+            "key": "icon",
+            "label": "Icon",
+            "default": "edit",
+            "options": [
+              {
+                "value": "edit",
+                "label": "Edit"
+              },
+              {
+                "value": "copy",
+                "label": "Copy"
+              },
+              {
+                "value": "bookmark",
+                "label": "Bookmark"
+              }
+            ]
+          },
+          {
+            "kind": "boolean",
+            "key": "disabled",
+            "label": "Disabled",
+            "default": false
+          }
+        ],
+        "default": [
+          {
+            "id": "edit",
+            "values": {
+              "label": "Edit",
+              "kind": "button",
+              "icon": "edit",
+              "disabled": false
+            }
+          },
+          {
+            "id": "copy",
+            "values": {
+              "label": "Copy",
+              "kind": "button",
+              "icon": "copy",
+              "disabled": false
+            }
+          },
+          {
+            "id": "bookmark",
+            "values": {
+              "label": "Bookmark",
+              "kind": "button",
+              "icon": "bookmark",
+              "disabled": true
+            }
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": [
+          "orientation",
+          "spacing",
+          "size",
+          "variant",
+          "artwork"
+        ]
+      },
+      {
+        "label": "Content",
+        "keys": [
+          "groupName",
+          "items"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Horizontal joined",
+        "values": {
+          "orientation": "horizontal"
+        }
+      },
+      {
+        "label": "Vertical joined",
+        "values": {
+          "orientation": "vertical"
+        }
+      },
+      {
+        "label": "Separate actions",
+        "values": {
+          "spacing": "separate"
+        }
+      },
+      {
+        "label": "Icon actions",
+        "values": {
+          "artwork": "icon only",
+          "items": [
+            {
+              "id": "edit",
+              "values": {
+                "label": "Edit",
+                "kind": "button",
+                "icon": "edit",
+                "disabled": false
+              }
+            },
+            {
+              "id": "copy",
+              "values": {
+                "label": "Copy",
+                "kind": "button",
+                "icon": "copy",
+                "disabled": false
+              }
+            }
+          ]
+        }
+      },
+      {
+        "label": "Mixed actions",
+        "values": {
+          "artwork": "icon",
+          "items": [
+            {
+              "id": "edit",
+              "values": {
+                "label": "Edit",
+                "kind": "button",
+                "icon": "edit",
+                "disabled": false
+              }
+            },
+            {
+              "id": "copy",
+              "values": {
+                "label": "Copy",
+                "kind": "button",
+                "icon": "copy",
+                "disabled": false
+              }
+            },
+            {
+              "id": "bookmark",
+              "values": {
+                "label": "Bookmark",
+                "kind": "toggle",
+                "icon": "bookmark",
+                "disabled": false
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

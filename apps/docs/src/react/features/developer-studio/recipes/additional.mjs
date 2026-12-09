@@ -4,6 +4,9 @@ import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Icon } from '@vyrnforge/react/icon';
 import { chevronDownIcon } from '@vyrnforge/icons/chevron-down';
+import { copyIcon } from '@vyrnforge/icons/copy';
+import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
+import { editIcon } from '@vyrnforge/icons/edit';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import rangeSliderStudio from '../../../../../../../product/components/composite-widgets/choice-value/range-slider/docs/studio.json' with { type: 'json' };
 import segmentedControlStudio from '../../../../../../../product/components/composite-widgets/choice-value/segmented-control/docs/studio.json' with { type: 'json' };
@@ -55,6 +58,13 @@ const tagsFor=c=>[...new Set(c.tags.split(',').map(v=>v.trim()).filter(Boolean))
 function TagStudio({config:c,report,update}){
   return h(TagGroupRoot,{'aria-label':'Project tags'},...tagsFor(c).map(v=>h(TagGroupItem,{key:v},v,c.removable?h(TagGroupRemove,{label:'Remove '+v,onClick:()=>{update('tags',tagsFor(c).filter(x=>x!==v).join(', '));report?.('onRemove',{value:v});}},'×'):null)));
 }
+const splitIcons = {copy:[copyIcon,'copyIcon'],bookmark:[bookmarkIcon,'bookmarkIcon'],edit:[editIcon,'editIcon']};
+const splitTriggerName = c => c.triggerName.trim() || 'More save options';
+const splitMenuName = c => c.menuName.trim() || 'Save options';
+const splitActions = c => c.items.map((item,index) => {
+  const iconPath = item.values.icon;
+  return {id:item.id,label:item.values.label.trim() || 'Action ' + (index+1),disabled:item.values.disabled,iconPath,icon:splitIcons[iconPath]?.[0],symbol:splitIcons[iconPath]?.[1]};
+});
 export const additionalGuidePlaygrounds={
   'range-slider':{
     studio:true,...resolveStudioConfiguration(rangeSliderStudio.configuration),
@@ -85,24 +95,28 @@ export const additionalGuidePlaygrounds={
     studio: true, ...resolveStudioConfiguration(splitButtonStudio.configuration),
     Preview: function SplitPreview({ config: c, report }) {
       const [lastAction, setLastAction] = useState('');
-      const activate = (name, event) => { setLastAction(name); report?.(event, { action: name }); };
+      const activate = (name, event, id) => { setLastAction(name); report?.(event, { action: name, ...(id ? { item:id } : {}) }); };
+      const items = splitActions(c);
       return h(Flow, { gap: 'sm', align: 'center' },
         h(SplitButtonRoot, null,
           h(SplitButtonAction, { disabled: c.disabled, onClick: () => activate(label(c, 'Save'), 'onClick') }, label(c, 'Save')),
-          h(SplitButtonTrigger, { 'aria-label': 'More save options', disabled: c.disableMenu }, h(Icon, { icon: chevronDownIcon })),
-          h(SplitButtonContent, { 'aria-label': 'Save options' },
-            h(SplitButtonItem, { onSelect: () => activate('Save as copy', 'onSelect') }, 'Save as copy'),
-            h(SplitButtonItem, { onSelect: () => activate('Save as template', 'onSelect') }, 'Save as template'))),
+          h(SplitButtonTrigger, { 'aria-label': splitTriggerName(c), disabled: c.disableMenu }, h(Icon, { icon: chevronDownIcon })),
+          h(SplitButtonContent, { 'aria-label': splitMenuName(c) },
+            items.map(item=>h(SplitButtonItem, { key:item.id, disabled:item.disabled, onSelect:()=>activate(item.label,'onSelect',item.id) },
+              item.icon ? h(Icon,{icon:item.icon}) : null,item.label)))),
         h(Text, { role: 'status', variant: 'body-sm', tone: 'secondary' }, lastAction));
     },
-    source: c => snippet(["import { useState } from 'react';", importLine('SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem', 'split-button'),
-      ...iconImports('chevronDownIcon', 'chevron-down'), importLine('Flow', 'layout'), importLine('Text', 'text')],
-      markup('Flow', ['gap="sm"', 'align="center"'],
-        markup('SplitButtonRoot', [], markup('SplitButtonAction', [flag('disabled', c.disabled), 'onClick={() => setLastAction(' + JSON.stringify(label(c, 'Save')) + ')}'], content(label(c, 'Save'))) + '\n' +
-          markup('SplitButtonTrigger', ['aria-label="More save options"', flag('disabled', c.disableMenu)], '<Icon icon={chevronDownIcon} />') + '\n' +
-          markup('SplitButtonContent', ['aria-label="Save options"'], ['Save as copy', 'Save as template'].map(name => markup('SplitButtonItem', ['onSelect={() => setLastAction(' + JSON.stringify(name) + ')}'], name)).join('\n'))) + '\n' +
-        markup('Text', ['role="status"', 'variant="body-sm"', 'tone="secondary"'], '{lastAction}')),
-      { setup: ["const [lastAction, setLastAction] = useState('');"] }),
+    source: c => {
+      const items = splitActions(c);
+      return snippet(["import { useState } from 'react';", importLine('SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem', 'split-button'),
+        ...iconImports('chevronDownIcon', 'chevron-down'), ...items.filter(item=>item.icon).flatMap(item=>iconImports(item.symbol,item.iconPath)), importLine('Flow', 'layout'), importLine('Text', 'text')],
+        markup('Flow', ['gap="sm"', 'align="center"'],
+          markup('SplitButtonRoot', [], markup('SplitButtonAction', [flag('disabled', c.disabled), 'onClick={() => setLastAction(' + JSON.stringify(label(c, 'Save')) + ')}'], content(label(c, 'Save'))) + '\n' +
+            markup('SplitButtonTrigger', [attribute('aria-label',splitTriggerName(c)), flag('disabled', c.disableMenu)], '<Icon icon={chevronDownIcon} />') + '\n' +
+            markup('SplitButtonContent', [attribute('aria-label',splitMenuName(c))], items.map(item => markup('SplitButtonItem', [flag('disabled',item.disabled),'onSelect={() => setLastAction(' + JSON.stringify(item.label) + ')}'], [item.icon ? '<Icon icon={'+item.symbol+'} />' : '',content(item.label)].filter(Boolean).join('\n'))).join('\n'))) + '\n' +
+          markup('Text', ['role="status"', 'variant="body-sm"', 'tone="secondary"'], '{lastAction}')),
+        { setup: ["const [lastAction, setLastAction] = useState('');"] });
+    },
   },
   toolbar:{
     studio:true,...resolveStudioConfiguration(toolbarStudio.configuration),

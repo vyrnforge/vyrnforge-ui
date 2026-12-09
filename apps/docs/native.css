@@ -4015,10 +4015,6 @@
 /* A composition is one executable example and its source, not a synthetic
    component inspector or a single-tab navigation surface. */
 @layer vfdocs {
-  .vf-docs-focused-guide-link {
-    margin-inline: var(--vf-space-xs); font-size: var(--vf-font-size-xs);
-    color: var(--vf-docs-muted, var(--vf-color-text-muted));
-  }
   .vf-docs-pattern-workspace {
     min-inline-size: 0; gap: 0;
     background: var(--vf-docs-paper, var(--vf-color-surface));
@@ -4060,4 +4056,14 @@
       background: Highlight; color: HighlightText; border-color: Highlight;
     }
   }
+}
+
+/* Shared collection editor and narrow property-card artwork; no component skin overrides. */
+@layer vfdocs {
+  .vf-docs-collection-items { list-style: none; margin: 0; padding: 0; min-inline-size: 0; }
+  .vf-docs-collection-item { border: 1px solid var(--vf-color-border); border-radius: var(--vf-control-radius); padding: var(--vf-space-xs); min-inline-size: 0; }
+  .vf-docs-collection-label { min-inline-size: 0; overflow-wrap: anywhere; }
+  .vf-docs-playground-configuration .vf-docs-size-sample { display: inline-flex; align-items: center; justify-content: center; inline-size: 2.5rem; max-inline-size: 100%; color: var(--vf-color-accent-foreground); font-size: var(--vf-font-size-xs); font-weight: var(--vf-font-weight-semibold); white-space: nowrap; }
+  .vf-docs-playground-configuration .vf-docs-size-sample[data-vf-docs-size-sample="inherit"] { color: var(--vf-color-text-muted); }
+  @media (forced-colors: active) { .vf-docs-playground-configuration .vf-docs-size-sample { color: ButtonFace; } .vf-docs-playground-configuration .vf-docs-size-sample[data-vf-docs-size-sample="inherit"] { color: CanvasText; } }
 }

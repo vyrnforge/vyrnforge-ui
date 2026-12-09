@@ -16,63 +16,136 @@
             "value": "multiple",
             "label": "Multiple"
           }
-        ],
-        "description": "Single permits one pressed choice or none. Multiple permits any combination."
-      },
-      {
-        "kind": "choice",
-        "key": "selected",
-        "label": "Selected choice",
-        "default": "day",
-        "options": [
-          {
-            "value": "",
-            "label": "None"
-          },
-          {
-            "value": "day",
-            "label": "Day"
-          },
-          {
-            "value": "week",
-            "label": "Week"
-          },
-          {
-            "value": "month",
-            "label": "Month"
-          }
         ]
       },
       {
-        "kind": "boolean",
-        "key": "daySelected",
-        "label": "Day selected",
-        "default": true
+        "kind": "choice",
+        "key": "artwork",
+        "label": "Artwork",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "icon",
+            "label": "icon"
+          },
+          {
+            "value": "icon only",
+            "label": "icon only"
+          }
+        ],
+        "visual": "artwork"
       },
       {
-        "kind": "boolean",
-        "key": "weekSelected",
-        "label": "Week selected",
-        "default": false
+        "kind": "text",
+        "key": "groupName",
+        "label": "Group name",
+        "default": "Period"
       },
       {
-        "kind": "boolean",
-        "key": "monthSelected",
-        "label": "Month selected",
-        "default": false
-      },
-      {
-        "kind": "boolean",
-        "key": "disabled",
-        "label": "Disable month",
-        "default": false,
-        "description": "Disable the Month command without clearing its committed pressed state."
+        "kind": "collection",
+        "key": "items",
+        "label": "Choices",
+        "minItems": 2,
+        "maxItems": 6,
+        "itemLabelKey": "label",
+        "itemPreviewOwnedKeys": ["selected"],
+        "itemFields": [
+          {
+            "kind": "text",
+            "key": "label",
+            "label": "Label",
+            "default": "New choice"
+          },
+          {
+            "kind": "text",
+            "key": "value",
+            "label": "Value",
+            "default": "",
+            "description": "Use a unique nonempty value. Blank or duplicate values use a unique item ID in the preview and generated source."
+          },
+          {
+            "kind": "choice",
+            "key": "icon",
+            "label": "Icon",
+            "default": "check",
+            "options": [
+              {
+                "value": "check",
+                "label": "Check"
+              },
+              {
+                "value": "heart",
+                "label": "Heart"
+              },
+              {
+                "value": "bookmark",
+                "label": "Bookmark"
+              },
+              {
+                "value": "user",
+                "label": "User"
+              }
+            ]
+          },
+          {
+            "kind": "boolean",
+            "key": "disabled",
+            "label": "Disabled",
+            "default": false
+          },
+          {
+            "kind": "boolean",
+            "key": "selected",
+            "label": "Selected",
+            "default": false
+          }
+        ],
+        "default": [
+          {
+            "id": "day",
+            "values": {
+              "label": "Day",
+              "value": "day",
+              "icon": "check",
+              "disabled": false,
+              "selected": true
+            }
+          },
+          {
+            "id": "week",
+            "values": {
+              "label": "Week",
+              "value": "week",
+              "icon": "heart",
+              "disabled": false,
+              "selected": false
+            }
+          },
+          {
+            "id": "month",
+            "values": {
+              "label": "Month",
+              "value": "month",
+              "icon": "bookmark",
+              "disabled": false,
+              "selected": false
+            }
+          }
+        ]
       }
     ],
     "sections": [
       {
         "label": "Selection",
-        "keys": ["type", "selected", "daySelected", "weekSelected", "monthSelected", "disabled"]
+        "keys": ["type", "artwork"]
+      },
+      {
+        "label": "Content",
+        "keys": ["groupName", "items"]
       }
     ],
     "presets": [
@@ -88,19 +161,118 @@
         "kind": "presentation",
         "values": {
           "type": "multiple",
-          "weekSelected": true
+          "items": [
+            {
+              "id": "day",
+              "values": {
+                "label": "Day",
+                "value": "day",
+                "icon": "check",
+                "disabled": false,
+                "selected": true
+              }
+            },
+            {
+              "id": "week",
+              "values": {
+                "label": "Week",
+                "value": "week",
+                "icon": "heart",
+                "disabled": false,
+                "selected": true
+              }
+            },
+            {
+              "id": "month",
+              "values": {
+                "label": "Month",
+                "value": "month",
+                "icon": "bookmark",
+                "disabled": false,
+                "selected": false
+              }
+            }
+          ]
         }
       },
       {
         "label": "No selection",
         "values": {
-          "selected": ""
+          "items": [
+            {
+              "id": "day",
+              "values": {
+                "label": "Day",
+                "value": "day",
+                "icon": "check",
+                "disabled": false,
+                "selected": false
+              }
+            },
+            {
+              "id": "week",
+              "values": {
+                "label": "Week",
+                "value": "week",
+                "icon": "heart",
+                "disabled": false,
+                "selected": false
+              }
+            },
+            {
+              "id": "month",
+              "values": {
+                "label": "Month",
+                "value": "month",
+                "icon": "bookmark",
+                "disabled": false,
+                "selected": false
+              }
+            }
+          ]
         }
       },
       {
         "label": "Disabled choice",
         "values": {
-          "disabled": true
+          "items": [
+            {
+              "id": "day",
+              "values": {
+                "label": "Day",
+                "value": "day",
+                "icon": "check",
+                "disabled": false,
+                "selected": true
+              }
+            },
+            {
+              "id": "week",
+              "values": {
+                "label": "Week",
+                "value": "week",
+                "icon": "heart",
+                "disabled": false,
+                "selected": false
+              }
+            },
+            {
+              "id": "month",
+              "values": {
+                "label": "Month",
+                "value": "month",
+                "icon": "bookmark",
+                "disabled": true,
+                "selected": false
+              }
+            }
+          ]
+        }
+      },
+      {
+        "label": "Icon choices",
+        "values": {
+          "artwork": "icon only"
         }
       }
     ]

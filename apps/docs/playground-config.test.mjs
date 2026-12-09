@@ -42,3 +42,22 @@ test('dependent page bounds constrain both inspector and generated usage', () =>
   assert.equal(changeConfiguration(fields, { total: '10', page: 9 }, { total: '5' }).page, 5);
   assert.equal(normalizeConfiguration(fields, { total: '10', page: 2.7 }).page, 3);
 });
+
+test('collection normalization preserves stable identities, order and scalar defaults', () => {
+  const fields = [{kind:'collection',key:'items',label:'Items',minItems:2,maxItems:3,itemFields:[{kind:'text',key:'label',label:'Label',default:'New'},{kind:'boolean',key:'disabled',label:'Disabled',default:false}],default:[{id:'one',values:{label:'One',disabled:false}},{id:'two',values:{label:'Two',disabled:false}}]}];
+  const initial = defaultsFor(fields);
+  const updated = changeConfiguration(fields,initial,{items:[initial.items[1],{id:'one',values:{label:'Renamed',disabled:'wrong',extra:true}}]});
+  assert.deepEqual(updated.items,[{id:'two',values:{label:'Two',disabled:false}},{id:'one',values:{label:'Renamed',disabled:false}}]);
+  assert.deepEqual(initial.items,fields[0].default);
+  assert.notEqual(initial.items,fields[0].default);
+  assert.deepEqual(normalizeConfiguration(fields,{items:[initial.items[0],initial.items[0]]}),initial);
+  assert.deepEqual(normalizeConfiguration(fields,{items:[initial.items[0]]}),initial);
+  assert.deepEqual(normalizeConfiguration(fields,{items:[...initial.items,{id:'three',values:{}},{id:'four',values:{}}]}),initial);
+});
+
+test('recipe-local collection reconciliation sees normalized scalar mode and retains identity', () => {
+  const fields=[{kind:'choice',key:'mode',label:'Mode',default:'single',options:[{value:'single'},{value:'multiple'}]},
+    {kind:'collection',key:'items',label:'Items',minItems:1,maxItems:4,itemFields:[{kind:'boolean',key:'selected',label:'Selected',default:false}],default:[{id:'one',values:{selected:true}},{id:'two',values:{selected:true}}],normalizeItems:(items,config)=>config.mode==='multiple'?items:items.map((item,index)=>({...item,values:{selected:index===0&&item.values.selected}}))}];
+  assert.deepEqual(normalizeConfiguration(fields,{}).items.map(item=>item.values.selected),[true,false]);
+  assert.deepEqual(normalizeConfiguration(fields,{mode:'multiple'}).items.map(item=>item.values.selected),[true,true]);
+});

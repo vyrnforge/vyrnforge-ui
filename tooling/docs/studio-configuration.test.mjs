@@ -47,3 +47,21 @@ describe('Shared Studio metadata', () => {
     expect(()=>resolveStudioConfiguration({...definition(),presets:[{label:'Wrong',values:{size:'xxl'}}]})).toThrow('Invalid Studio preset value');
   });
 });
+
+it('validates bounded portable item collections without admitting nested collections or duplicate identities', () => {
+  const itemFields=[{kind:'text',key:'label',label:'Label',default:'New'}];
+  const field={kind:'collection',key:'items',label:'Items',minItems:2,maxItems:6,itemLabelKey:'label',itemFields,default:[{id:'one',values:{label:'One'}},{id:'two',values:{label:'Two'}}]};
+  const definition=field=>({fields:[field],sections:[{label:'Content',keys:['items']}],presets:[]});
+  expect(resolveStudioConfiguration(definition(field)).fields[0]).toEqual(field);
+  expect(()=>resolveStudioConfiguration(definition({...field,default:[field.default[0],field.default[0]]}))).toThrow('Invalid Studio collection default');
+  expect(()=>resolveStudioConfiguration(definition({...field,maxItems:99}))).toThrow('Invalid Studio collection');
+  expect(()=>resolveStudioConfiguration(definition({...field,itemFields:[field]}))).toThrow('Invalid Studio collection');
+  expect(()=>resolveStudioConfiguration(definition({...field,default:[field.default[0],{id:'two',values:{label:true}}]}))).toThrow('Invalid Studio collection default');
+});
+
+it('validates preview-owned collection member fields against the authored schema', () => {
+  const field={kind:'collection',key:'items',label:'Items',minItems:1,maxItems:3,itemFields:[{kind:'boolean',key:'selected',label:'Selected',default:false}],default:[{id:'one',values:{selected:true}}],itemPreviewOwnedKeys:['selected']};
+  const definition=field=>({fields:[field],sections:[{label:'Content',keys:['items']}],presets:[]});
+  expect(resolveStudioConfiguration(definition(field)).fields[0]).toEqual(field);
+  expect(()=>resolveStudioConfiguration(definition({...field,itemPreviewOwnedKeys:['missing']}))).toThrow('Invalid Studio preview-owned item fields');
+});

@@ -1,5 +1,8 @@
 import { createElement as h, useState } from 'react';
 import { Button, Fab } from '@vyrnforge/react/button';
+import { ToggleButton } from '@vyrnforge/react/toggle-button';
+import { editIcon } from '@vyrnforge/icons/edit';
+import { copyIcon } from '@vyrnforge/icons/copy';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import { Icon } from '@vyrnforge/react/icon';
 import { Flow, Float } from '@vyrnforge/react/layout';
@@ -8,6 +11,7 @@ import { Input } from '@vyrnforge/react/input';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import buttonStudio from '../../../../../../../product/components/interactive-controls/button/docs/studio.json' with { type: 'json' };
+import buttonGroupStudio from '../../../../../../../product/patterns/button-group/docs/studio.json' with { type: 'json' };
 import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen } from './helpers.mjs';
 
 function buttonProps(config) {
@@ -92,5 +96,68 @@ export const buttonPlayground = {
         '<label>Form value <Input name="example" defaultValue="Example" /></label>\n' + action), { signature: '' , setup: ['// Native form behavior; handle submission in your application.'] });
     }
     return snippet(imports, action);
+  },
+};
+
+/** Button Group is a real composition pattern, not an invented public component. */
+function groupComposition(config) {
+  const joined = config.spacing === 'joined';
+  const vertical = config.orientation === 'vertical';
+  const iconOnly = config.artwork === 'icon only';
+  const artwork = config.artwork !== 'none';
+  const size = config.size === 'inherit' ? undefined : config.size;
+  const name = config.groupName.trim() || 'Document actions';
+  const icons = { edit: [editIcon, 'editIcon'], copy: [copyIcon, 'copyIcon'], bookmark: [bookmarkIcon, 'bookmarkIcon'] };
+  const items = config.items.map((item, index) => {
+    const iconPath = item.values.icon;
+    const [icon, symbol] = icons[iconPath];
+    return { key: item.id, label: item.values.label.trim() || 'Action ' + (index + 1),
+      disabled: item.values.disabled, icon, symbol, iconPath, toggle: item.values.kind === 'toggle' };
+  });
+  return { joined, vertical, iconOnly, artwork, size, name, items };
+}
+
+function ButtonGroupPreview({ config, report }) {
+  const group = groupComposition(config);
+  return h(Flow, {
+    direction: group.vertical ? 'block' : 'inline',
+    gap: group.joined ? 'none' : 'sm',
+    wrap: !group.joined && !group.vertical ? 'wrap' : undefined,
+    role: 'group', 'aria-label': group.name,
+    'data-vf-button-group': group.joined ? '' : undefined,
+    'data-vf-button-group-orientation': group.joined && group.vertical ? 'vertical' : undefined,
+  }, group.items.map(item => h(item.toggle ? ToggleButton : Button, {
+    key: item.key, type: 'button', size: group.size, disabled: item.disabled, iconOnly: group.iconOnly,
+    'aria-label': group.iconOnly ? item.label : undefined,
+    ...(item.toggle
+      ? { onPressedChange: pressed => report?.('onPressedChange', { item: item.key, pressed }) }
+      : { variant: config.variant, onClick: () => report?.('onClick', { item: item.key }) }),
+  }, group.artwork ? h(Icon, { icon: item.icon }) : null, group.iconOnly ? null : item.label)));
+}
+
+export const buttonGroupPlayground = {
+  recipeUnit: 'pattern:button-group',
+  studio: true,
+  reportsValueChanges: true,
+  ...resolveStudioConfiguration(buttonGroupStudio.configuration),
+  Preview: ButtonGroupPreview,
+  source(config) {
+    const group = groupComposition(config);
+    const imports = [...(group.items.some(item => !item.toggle) ? [importLine('Button', 'button')] : []), importLine('Flow', 'layout'),
+      ...(group.items.some(item => item.toggle) ? [importLine('ToggleButton', 'toggle-button')] : []),
+      ...(group.artwork ? group.items.flatMap(item => iconImports(item.symbol, item.iconPath)) : [])];
+    const children = group.items.map(item => markup(item.toggle ? 'ToggleButton' : 'Button', [
+      attribute('type', 'button'), item.toggle ? '' : attribute('variant', config.variant, 'primary'),
+      attribute('size', group.size, undefined), flag('disabled', item.disabled), flag('iconOnly', group.iconOnly),
+      group.iconOnly ? attribute('aria-label', item.label) : '',
+    ], [group.artwork ? '<Icon icon={' + item.symbol + '} />' : '', group.iconOnly ? '' : content(item.label)].filter(Boolean).join('\n'))).join('\n');
+    return snippet(imports, markup('Flow', [
+      attribute('direction', group.vertical ? 'block' : 'inline'),
+      attribute('gap', group.joined ? 'none' : 'sm'),
+      !group.joined && !group.vertical ? attribute('wrap', 'wrap') : '',
+      attribute('role', 'group'), attribute('aria-label', group.name),
+      group.joined ? attribute('data-vf-button-group', '') : '',
+      group.joined && group.vertical ? attribute('data-vf-button-group-orientation', 'vertical') : '',
+    ], children));
   },
 };
