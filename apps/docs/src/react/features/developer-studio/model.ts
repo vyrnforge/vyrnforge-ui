@@ -13,6 +13,10 @@ export interface StudioAdapter {
   sections?: readonly { label: string; keys: readonly string[] }[] | undefined;
   Preview: ComponentType<{ config: Configuration; update: (key: string, value: Value) => void; report?: ((name: string, payload?: Record<string, unknown>) => void) | undefined }>;
   source: (config: Configuration) => string;
+  /** Compact recipes can leave interactive value editing to the live specimen. */
+  previewOwnedFields?: readonly string[];
+  /** Do not log internal field writes when the recipe reports the public callback. */
+  reportsValueChanges?: boolean;
   measurementZoom?: string | undefined;
   measurementControls?: (config: Configuration) => readonly string[];
   measurementToggles?: (config: Configuration) => readonly { key: string; on: Value; off: Value; accessibleLabel: string; label: string }[];

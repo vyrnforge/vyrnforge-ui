@@ -73,6 +73,8 @@ const groupValue = c => c.type === 'single' ? c.selected : periods.filter(value 
 export const toggleGroupPlayground = {
   recipeUnit: 'component:toggle-group',
   studio: true,
+  previewOwnedFields: ['selected', 'daySelected', 'weekSelected', 'monthSelected'],
+  reportsValueChanges: true,
   ...bindStudioConfiguration(resolveStudioConfiguration(toggleGroupStudio.configuration), {
     selected: { available: c => c.type === 'single', hideWhenUnavailable: true },
     daySelected: { available: c => c.type === 'multiple', hideWhenUnavailable: true },
