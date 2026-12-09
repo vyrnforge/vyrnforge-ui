@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('Button family Studio switches actual component adapters and pattern examples', async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/next/react/components/button/');
   const studio = page.locator('[data-vf-docs-family-studio]');
@@ -12,7 +13,80 @@ test('Button family Studio switches actual component adapters and pattern exampl
     await expect(choices.locator('[aria-pressed="true"]')).toHaveCount(1);
   };
   await expect(choice('component:button')).toBeEnabled();
+  await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
   await expect(choice('component:button')).toHaveAttribute('aria-pressed', 'true');
+  await expect(choice('component:button')).toHaveAccessibleName('Button');
+  await expect(choice('component:button')).toHaveAccessibleDescription(/\S+/);
+  const rail = studio.locator('.vf-docs-family-rail');
+  await expect(rail).toBeVisible();
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await expect(studio).toHaveCSS('display', 'grid');
+  const [railBox, canvasBox] = await Promise.all([
+    rail.boundingBox(),
+    studio.locator('[data-vf-docs-component-playground]').boundingBox(),
+  ]);
+  expect(railBox && canvasBox).toBeTruthy();
+  expect(canvasBox.x).toBeGreaterThanOrEqual(railBox.x + railBox.width - 1);
+  const size = studio.locator('[data-vf-docs-measurement-size]');
+  await expect(size).toBeVisible();
+  await expect(size).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
+  const quick = studio.getByRole('region', { name: 'Preview controls', exact: true });
+  const disabled = quick.getByRole('switch', { name: 'Disabled', exact: true });
+  const loading = quick.getByRole('switch', { name: 'Loading', exact: true });
+  const specimen = studio.getByRole('region', { name: 'Button preview' }).getByRole('button', { name: 'Save changes', exact: true });
+  await loading.focus();
+  await page.keyboard.press('Space');
+  await expect(loading).toBeChecked();
+  await expect(specimen).toHaveAttribute('aria-busy', 'true');
+  await loading.press('Space');
+  await expect(loading).not.toBeChecked();
+  await disabled.focus();
+  await page.keyboard.press('Space');
+  await expect(specimen).toBeDisabled();
+  await expect(disabled).toBeChecked();
+  await disabled.press('Space');
+  await expect(specimen).toBeEnabled();
+  await studio.getByRole('button', { name: 'Reset playground' }).click();
+  const beforeFocus = await studio.boundingBox();
+  await page.getByRole('button', { name: 'Focus mode', exact: true }).click();
+  await expect(page.getByRole('navigation', { name: 'Documentation', exact: true })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Show navigation' })).toBeFocused();
+  await expect.poll(async () => (await studio.boundingBox())?.width ?? 0).toBeGreaterThan(beforeFocus.width);
+  await page.screenshot({ path: testInfo.outputPath('button-family-focus-desktop.png') });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: testInfo.outputPath('button-family-reference-size-desktop.png') });
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.getByRole('button', { name: 'Show navigation' }).click();
+  await expect(page.getByRole('navigation', { name: 'Documentation', exact: true })).toBeVisible();
+  await studio.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('button-family-rail-desktop.png') });
+  await studio.screenshot({ path: testInfo.outputPath('button-family-rail-workspace.png') });
+  const headerTools = page.locator('.vf-docs-workspace-header-tools');
+  await headerTools.locator(':scope > summary').click();
+  const theme = page.getByLabel('Theme', { exact: true });
+  await theme.selectOption('dark');
+  await headerTools.locator(':scope > summary').click();
+  await expect(page.locator('html')).toHaveAttribute('data-vf-theme', 'dark');
+  await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+  const rtlRail = await rail.boundingBox(), rtlCanvas = await studio.locator('[data-vf-docs-component-playground]').boundingBox();
+  expect(rtlRail && rtlCanvas).toBeTruthy();
+  expect(rtlRail.x).toBeGreaterThanOrEqual(rtlCanvas.x + rtlCanvas.width - 1);
+  await studio.screenshot({ path: testInfo.outputPath('button-family-rail-dark-rtl.png') });
+  await headerTools.locator(':scope > summary').click();
+  await theme.selectOption('light');
+  await headerTools.locator(':scope > summary').click();
+  await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await studio.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('button-family-rail-tablet.png') });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => specimen.evaluate(node => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(844);
+  await page.screenshot({ path: testInfo.outputPath('button-family-reference-size-mobile.png'), fullPage: true });
+  await page.setViewportSize({ width: 1440, height: 1000 });
   expect(await choices.getByRole('button').count()).toBeGreaterThan(1);
   await choice('component:toggle-button').focus();
   await page.keyboard.press('Enter');
@@ -39,10 +113,21 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await studio.getByText('View checked-in React source', { exact: true }).click();
   await expect(studio.locator('pre')).toContainText('@vyrnforge/react/button');
   await page.setViewportSize({ width: 320, height: 900 });
+  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await choose('component:toggle-button');
+  const [mobileRail, mobileCanvas] = await Promise.all([
+    rail.boundingBox(),
+    studio.locator('[data-vf-docs-component-playground]').boundingBox(),
+  ]);
+  expect(mobileRail && mobileCanvas).toBeTruthy();
+  expect(mobileCanvas.y).toBeGreaterThanOrEqual(mobileRail.y + mobileRail.height - 1);
   await choices.scrollIntoViewIfNeeded();
+  await expect(choices).toHaveCSS('flex-wrap', 'nowrap');
+  await expect(choices).toHaveCSS('overflow-x', 'auto');
+  await expect.poll(() => choices.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+  await expect(choice('component:toggle-button')).toHaveAccessibleDescription(/\S+/);
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/toggle-button');
-  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-toggle-mobile.png') });
+  await studio.screenshot({ path: testInfo.outputPath('button-family-toggle-mobile.png') });
   await expect(studio.locator('[data-vf-docs-component-measurements="component:toggle-button"]')).toBeVisible();
   await studio.getByRole('button', { name: 'Inspect measurements', exact: true }).click();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('button-family-toggle-measurement-mobile.png') });
@@ -152,6 +237,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await page.goto('/next/react/components/toggle-group/');
   await expect(nav.locator('a[aria-current="page"]')).toHaveText('Toggle Group');
   await expect(nav.getByRole('link', { name: 'Button', exact: true })).toHaveAttribute('href', '../button/');
+  await page.locator('.vf-docs-workspace-header-tools > summary').click();
   await page.getByRole('searchbox', { name: 'Search React documentation' }).fill('toggle group');
   await expect(page.locator('[data-vf-docs-react-results]').getByRole('link', { name: 'ToggleGroup', exact: true })).toBeVisible();
 });

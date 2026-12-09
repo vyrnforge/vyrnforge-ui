@@ -52,6 +52,10 @@ test('framework selector preserves Native/React guide and API context with brows
   await page.getByRole('combobox', { name: 'Framework' }).selectOption({ label: 'React (pilot)' });
   await expect(page).toHaveURL(/\/next\/react\/components\/button\/$/);
   await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible();
+  const headerTools = page.locator('.vf-docs-workspace-header-tools > summary');
+  await headerTools.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('combobox', { name: 'Version' })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Version' })).toHaveValue('next');
   await page.getByRole('combobox', { name: 'Framework' }).selectOption({ label: 'Native Web' });
   await expect(page).toHaveURL(/\/next\/native-web\/components\/button\/$/);
@@ -86,6 +90,8 @@ test('framework navigation, React SSR content and native links remain available 
     const api = nav.getByRole('link', { name: 'Button API', exact: true });
     await expect(api).toBeVisible();
     await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
+    await page.locator('.vf-docs-workspace-header-tools > summary').click();
+    await expect(page.getByRole('combobox', { name: 'Framework' })).toBeVisible();
     await expect(page.locator('html')).not.toHaveAttribute('data-vf-react-hydrated', 'true');
     await api.click();
     await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);

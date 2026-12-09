@@ -79,3 +79,29 @@ ToggleButton and ToggleGroup use the same compact knowledge workspace, with exis
 ### Button family completion candidate
 
 The compiled Button family contains Button/FAB, ToggleButton, ToggleGroup, Button Group and SplitButton. Button Group uses the compact workspace without a fictional API tab; SplitButton uses the actual menu and public Icon, with executable feedback and source. ToggleGroup selection uses a bounded single choice or independent multiple membership checkboxes, never editable comma-delimited values; inactive mode-specific fields reset according to the existing normalization contract. Enabled ToggleButton paint is owned by the shared Web component CSS even if Button CSS is imported again. SegmentedControl and Toolbar are related distinct concepts, not additional Button family members.
+
+### V4.2 family workspace candidate
+
+The compact family workspace presents the compiled capability inventory as a
+single descriptive rail on wide containers, and wrapping choices on narrow
+containers. It reuses the existing selection state, public Button, Flow and
+Text, and the existing recipe/pattern adapter. Purpose descriptions come from
+the compiled model; no new catalog or runtime is introduced. The focused guide
+link remains. The change is scoped to already admitted compact family pages;
+other guides remain unchanged pending visual review. Reference-derived layout
+is not acceptance. Actual rendered desktop, mobile, theme, RTL and keyboard
+review and protected delivery remain required.
+
+### V4.2 visual reconstruction candidate
+
+Compact guide chrome now uses a quieter token-based workspace, optional full-width focus navigation using the existing shell state, visible native-radio visual choice cards, and an integrated source surface. The cards compose the public Radio and existing schematic glyph renderer; they do not change the field schema or specimen. Default documentation navigation remains discoverable. Existing keyboard, generated-source, measurement and responsive contracts remain acceptance criteria. Review the actual full-page captures rather than using a green build as visual approval.
+
+The compact preview now owns the existing size and loading/disabled fields where present for measured, non-wide adapters. These fields render once, via the same PropertyField/normalized configuration, with inspector search linking to their location. Size illustrations use shared control-height tokens; the observed specimen readout is the actual measurement. The inspector's Essentials view combines the first two authored groups, while all remaining properties retain their original group and search behavior. Complex wide canvases keep their existing layout.
+
+The accepted technical checkpoint ed62c47 passed all 43 selected browser cases but rendered review still showed too much chrome, particularly at the top and mobile navigation. The next candidate compacts heading/intro and toolbar, keeps the Playground anchor and accessible heading, moves narrow family choices to a locally scrollable row with accessible descriptions retained, gives size cards meaningful schematic text, and combines the generated-source title and copy affordance in one dark editor bar. No product token values or public component contracts changed.
+
+Responsive regression repair: CI 48204134131 reported six narrow/enlarged RTL overflow failures. Replayed five distinct captured failing DOM/CSS states at 320, 375 and 768 CSS px locally; positioning each scrolling capability button contains its visually hidden description, restoring document scrollWidth to clientWidth in all five. Exact candidate browser and visual acceptance remain required.
+
+The repaired checkpoint 60381ca passed 43/43 Chromium documentation scenarios (48214409887). The final compact polish candidate retains the responsive rail repair, uses one-column property cards to avoid broken labels, removes inherited Theme Studio editor padding, applies existing contrast-safe token colors to syntax, and compacts narrow shell controls/presentation and preview tools. Immediate preview states reuse the public Switch contract (existing styles); ordinary Boolean fields keep Checkbox. Tests exercise state switches with keyboard, real specimen synchronization, and full-page reference-size screenshots. Local static snapshot replay verified the CSS arrangement at the original failing widths; exact new React execution and visual approval remain required.
+
+Actual 1440×900 and 390×844 captures from green 55b915a showed the specimen still below the fold on mobile. The next bounded layout places only the visual preview controls before the specimen, keeps presets/scenarios/full environment in one native disclosure after it, and compacts global search/framework/version/theme into a native disclosure on the already-admitted compact guide routes. Same controls, state, source and SSR fallback; no second registry, no replacement public API. Keyboard/no-JS header access and first-viewport specimen geometry are exercised by the existing browser scenarios.
