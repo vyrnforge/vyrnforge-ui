@@ -22,6 +22,16 @@ test('selection-family component styles compose one private shared stylesheet', 
   assert.match(combobox, /@import\s+(['"])\.\.\/\.\.\/styles\/selection\.css\1;/);
   assert.match(multiSelect, /@import\s+(['"])\.\.\/\.\.\/styles\/selection\.css\1;/);
 
+  assert.match(shared, /:where\(\[data-vf-select-content\]\[popover\], \[data-vf-combobox-content\]\[popover\]\)\s*\{/);
+  for (const [id, owner] of [['select', select], ['combobox', combobox]]) {
+    for (const part of ['group', 'group-label', 'empty']) {
+      assert.ok(shared.includes('[data-vf-' + id + '-' + part + ']'), id + ' ' + part + ' shared styling');
+    }
+    assert.doesNotMatch(owner, new RegExp('data-vf-' + id + '-group(?:-label)?\\]'));
+    assert.match(owner, /position-try-fallbacks:/);
+    assert.match(owner, /position-area: bottom span-right;/);
+  }
+
   assert.match(shared, /data-vf-listbox-root/);
   assert.match(shared, /data-vf-select-content/);
   assert.match(shared, /data-vf-combobox-content/);

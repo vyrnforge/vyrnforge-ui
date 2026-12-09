@@ -84,7 +84,7 @@ export const additionalGuidePlaygrounds={
   'split-button': {
     studio: true, ...resolveStudioConfiguration(splitButtonStudio.configuration),
     Preview: function SplitPreview({ config: c, report }) {
-      const [lastAction, setLastAction] = useState('No action yet');
+      const [lastAction, setLastAction] = useState('');
       const activate = (name, event) => { setLastAction(name); report?.(event, { action: name }); };
       return h(Flow, { gap: 'sm', align: 'center' },
         h(SplitButtonRoot, null,
@@ -102,7 +102,7 @@ export const additionalGuidePlaygrounds={
           markup('SplitButtonTrigger', ['aria-label="More save options"', flag('disabled', c.disableMenu)], '<Icon icon={chevronDownIcon} />') + '\n' +
           markup('SplitButtonContent', ['aria-label="Save options"'], ['Save as copy', 'Save as template'].map(name => markup('SplitButtonItem', ['onSelect={() => setLastAction(' + JSON.stringify(name) + ')}'], name)).join('\n'))) + '\n' +
         markup('Text', ['role="status"', 'variant="body-sm"', 'tone="secondary"'], '{lastAction}')),
-      { setup: ["const [lastAction, setLastAction] = useState('No action yet');"] }),
+      { setup: ["const [lastAction, setLastAction] = useState('');"] }),
   },
   toolbar:{
     studio:true,...resolveStudioConfiguration(toolbarStudio.configuration),

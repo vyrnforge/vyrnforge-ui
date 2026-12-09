@@ -257,6 +257,16 @@
     ],
     "sections": [
       {
+        "label": "Content",
+        "keys": [
+          "label",
+          "artwork",
+          "nativeType",
+          "extended",
+          "trailing"
+        ]
+      },
+      {
         "label": "Appearance",
         "keys": [
           "presentation",
@@ -264,17 +274,7 @@
           "fabVariant",
           "size",
           "shape",
-          "tone",
-          "extended"
-        ]
-      },
-      {
-        "label": "Content",
-        "keys": [
-          "label",
-          "artwork",
-          "trailing",
-          "nativeType"
+          "tone"
         ]
       },
       {

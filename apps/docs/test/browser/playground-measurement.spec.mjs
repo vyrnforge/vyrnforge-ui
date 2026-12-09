@@ -6,10 +6,8 @@ test('Button measures the real box model independently of the component relation
   await page.setViewportSize({width:1440,height:1000});
   await page.goto('/next/react/components/button/');
   const playground=page.locator('[data-vf-docs-component-playground="Button"]');
-  const options = playground.locator('[data-vf-docs-preview-options]');
-  await options.locator(':scope > summary').click();
-  await playground.getByRole('button',{name:'With icon',exact:true}).click();
-  await options.locator(':scope > summary').click();
+  await playground.getByRole('radiogroup', { name: 'Artwork', exact: true }).getByRole('radio',{name:'With icon',exact:true}).locator('xpath=ancestor::label[contains(@class,"vf-docs-choice-card")][1]').click();
+  await playground.getByRole('radiogroup',{name:'Size',exact:true}).getByRole('radio',{name:'Large (lg)',exact:true}).locator('xpath=ancestor::label[contains(@class,"vf-docs-choice-card")][1]').click();
   const inspectorToggle=playground.getByRole('button',{name:'Inspect measurements',exact:true});
   await expect(inspectorToggle).toHaveAttribute('aria-pressed','false');
   await expect(playground.getByRole('checkbox',{name:'Margin',exact:true})).toHaveCount(0);

@@ -373,4 +373,32 @@ test('combobox surface establishes semantic typography for authored content', as
   await expect(surface).toBeVisible();
   await expect(surface.locator('[data-typography-witness]')).toHaveCSS('font-size', '18px');
   await surface.screenshot({ path: testInfo.outputPath('combobox-semantic-type-dark.png') });
+  // Add authored CSS witnesses after the existing screenshot so its visual
+  // baseline remains unchanged. This is the native Web contract, not a runtime mock.
+  await surface.evaluate((node) => {
+    node.insertAdjacentHTML(
+      'beforeend',
+      '<div data-vf-combobox-group><span data-vf-combobox-group-label>Group</span></div><div data-vf-combobox-empty>No matches</div>',
+    );
+  });
+  const group = surface.locator('[data-vf-combobox-group]').last();
+  const label = group.locator('[data-vf-combobox-group-label]');
+  const empty = surface.locator('[data-vf-combobox-empty]').last();
+  await expect(surface).toHaveCSS('position', 'fixed');
+  await expect(group).toHaveCSS('display', 'grid');
+  await expect(group).toHaveCSS('gap', '2px');
+  for (const part of [label, empty]) {
+    await expect(part).toHaveCSS('padding-top', '8px');
+    await expect(part).toHaveCSS('font-size', '14px');
+  }
+  await surface.evaluate((node) => {
+    node.style.setProperty('--vf-space-sm', '10px');
+    node.style.setProperty('--vf-space-2xs', '6px');
+    node.style.setProperty('--vf-font-size-sm', '17px');
+  });
+  await expect(group).toHaveCSS('gap', '6px');
+  for (const part of [label, empty]) {
+    await expect(part).toHaveCSS('padding-top', '10px');
+    await expect(part).toHaveCSS('font-size', '17px');
+  }
 });

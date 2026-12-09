@@ -19,14 +19,17 @@ export function PropertyField({ field, disabled, compactHelp = false, visualCard
   const props: EditorProps = {
     field, config, id, value: config[field.key] ?? field.default,
     disabled: disabled || (field.available ? !field.available(config) : false), describedBy,
-    description: field.description ? quietHelp ? <Text id={describedBy} variant="body-sm" className="vf-docs-field-description">{field.description}</Text> : compactHelp ? <details className="vf-docs-field-help">
+    description: field.description ? quietHelp ? <details className="vf-docs-field-help vf-docs-contextual-help">
+      <summary aria-label={'Help for ' + field.label}><Icon icon={infoIcon} /></summary>
+      <Text id={describedBy} variant="body-sm">{field.description}</Text>
+    </details> : compactHelp ? <details className="vf-docs-field-help">
       <summary aria-label={'Help for ' + field.label}><Icon icon={infoIcon} /><Text as="span" variant="body-sm">Help</Text></summary>
       <Text id={describedBy} variant="body-sm">{field.description}</Text>
     </details> : <Text id={describedBy} variant="body-sm">{field.description}</Text> : null,
     update: (value: Value) => update(field.key, value),
   };
-  // Keep the authored help in the accessibility tree. A single optional
-  // inspector filter exposes search and a consolidated property-help disclosure.
+  // Expand only on explicit request, never on focus (which can move adjacent
+  // controls during pointer activation). Keep the authored accessible description.
   switch (field.kind) {
     case 'boolean': return <BooleanField {...props} immediate={immediate} />;
     case 'choice': return field.visual ? <VisualChoiceField {...props} cards={visualCards} /> : <ChoiceField {...props} />;

@@ -9,7 +9,7 @@ interface LayoutProps extends Pick<StudioProps, 'adapter' | 'title' | 'measureme
 }
 export function StudioLayout({ adapter, title, measurements, previewFirst, developerStudio, compact, priority = false, knowledge, header, presentations, toolbar, options, preview, quick, properties, source, details }: LayoutProps) {
   const measured = Boolean(measurements);
-  const workbench = <div className="vf-docs-playground-workbench">{!measured && preview}{properties}</div>;
+  const workbench = <div className="vf-docs-playground-workbench">{!measured && !knowledge && preview}{properties}</div>;
   const workspace = developerStudio ? <>{toolbar}{measured && preview}{quick}{options}{workbench}{source}</> : <>{measured && preview}{toolbar}{workbench}</>;
   return <div className="vf-docs-playground"
     data-vf-docs-developer-studio={developerStudio ? '' : undefined}
@@ -21,7 +21,7 @@ export function StudioLayout({ adapter, title, measurements, previewFirst, devel
     data-vf-docs-component-studio={adapter.studio ? '' : undefined}
     data-vf-docs-playground-canvas-size={adapter.canvas}>
     {header}{presentations}
-    {knowledge ? <StudioKnowledge {...knowledge} workspace before={<>{toolbar}{measured && preview}</>}
+    {knowledge ? <StudioKnowledge {...knowledge} workspace before={<>{toolbar}{preview}</>}
       controls={<>
         <div className="vf-docs-workspace-quick" hidden={knowledge.selected !== 'playground'}>{quick}</div>
         <div className="vf-docs-workspace-inspector">{workbench}{options}</div>

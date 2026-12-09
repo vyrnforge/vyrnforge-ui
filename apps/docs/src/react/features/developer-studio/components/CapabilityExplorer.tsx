@@ -19,11 +19,11 @@ function CapabilityGlyph({ unit }: { unit: string }) {
   </SvgIcon>;
 }
 interface ExplorerProps {
-  members: readonly StudioMember[]; active: StudioMember; familyLabel: string;
+  members: readonly StudioMember[]; active: StudioMember; currentUnit: string; familyLabel: string;
   explorer: boolean; ready: boolean; select: (unit: string) => void; rail?: boolean | undefined;
   fabShortcut?: { label: string; unit: string; active: boolean; select: () => void } | undefined;
 }
-export function CapabilityExplorer({ members, active, familyLabel, explorer, ready, select, rail = false, fabShortcut }: ExplorerProps) {
+export function CapabilityExplorer({ members, active, currentUnit, familyLabel, explorer, ready, select, rail = false, fabShortcut }: ExplorerProps) {
   const id = useId();
   const label = familyLabel.replace(/ family$/, '') + ' capability';
   const isActive = (member: StudioMember) => member.unit === active.unit && !(fabShortcut?.active && member.unit === fabShortcut.unit);
@@ -58,6 +58,6 @@ export function CapabilityExplorer({ members, active, familyLabel, explorer, rea
     </Flow>}
     {!rail && <Text as="p" variant="body-sm">{active.purpose}</Text>}
     {!explorer && <Text as="p" variant="body-sm" tone="secondary">Changing capability starts that capability with its own default configuration.</Text>}
-    {active.unit !== members[0]?.unit && <Link href={active.href} aria-label={'Read the focused guide for ' + active.title}>{rail ? 'Open guide' : 'Read the focused guide for ' + active.title}</Link>}
+    {active.unit !== currentUnit && <Link className={rail ? 'vf-docs-focused-guide-link' : undefined} href={active.href} aria-label={'Read the focused guide for ' + active.title}>{rail ? 'Open guide' : 'Read the focused guide for ' + active.title}</Link>}
   </Flow>;
 }

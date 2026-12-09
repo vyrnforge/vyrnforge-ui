@@ -1,7 +1,8 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { QuickControls } from './components/QuickControls.tsx';
 import { StudioHeader } from './components/StudioHeader.tsx';
-import { StudioStateProvider, useStudioConfiguration } from './state/StudioStateProvider.tsx';
+import { StudioStateProvider } from './state/StudioStateProvider.tsx';
+import { normalizeConfiguration } from '../../../../playground-config.mjs';
 import { EnvironmentProvider, useStudioEnvironment } from './state/EnvironmentProvider.tsx';
 import { StudioLayout } from './components/StudioLayout.tsx';
 import { PreviewCanvas } from './components/PreviewCanvas.tsx';
@@ -18,28 +19,36 @@ export function DeveloperStudio(props: StudioProps) {
   const { adapter, measurements, previewFirst = false, developerStudio = false } = props;
   const hasPresentations = previewFirst && adapter.presets?.some(preset => preset.kind === 'presentation');
   const initialPreset = props.initialPreset ?? (measurements && !hasPresentations && !developerStudio ? adapter.measurementPreset : null);
-  return <StudioStateProvider fields={adapter.fields} initialValues={initialPreset?.values} initialScenario={initialPreset?.label} markCustom={developerStudio}>
-    <EnvironmentProvider studio={Boolean(adapter.studio)}><StudioView {...props} /></EnvironmentProvider>
+  // A rail presentation is the capability's baseline, not a disposable preset.
+  // Reset uses this baseline and no editor or scenario may change an owned field.
+  const scopedAdapter = useMemo(() => {
+    if (!props.ownedFields?.length) return adapter;
+    const defaults = normalizeConfiguration(adapter.fields, props.initialPreset?.values ?? {});
+    return { ...adapter, fields: adapter.fields.map(field => ({ ...field, default: defaults[field.key] ?? field.default })) };
+  }, [adapter, props.initialPreset, props.ownedFields]);
+  return <StudioStateProvider fields={scopedAdapter.fields} initialValues={initialPreset?.values} initialScenario={initialPreset?.label} markCustom={developerStudio}>
+    <EnvironmentProvider studio={Boolean(adapter.studio)}><StudioView {...props} adapter={scopedAdapter} /></EnvironmentProvider>
   </StudioStateProvider>;
 }
 
-function StudioView({ adapter, title, measurements, componentRelations, relatedLinks = {}, previewFirst = false, developerStudio = false, compact = false, reference, renderStandards, onPresentationChange }: StudioProps) {
+function StudioView({ adapter, title, measurements, componentRelations, relatedLinks = {}, previewFirst = false, developerStudio = false, compact = false, reference, renderStandards, ownedFields = [] }: StudioProps) {
   const id = useId();
   const { ready, documentDirection } = useStudioEnvironment();
   const [selected, setSelected] = useState<StudioSectionId>('playground');
   const [cssTarget, setCssTarget] = useState<HTMLDivElement | null>(null);
-  const { config } = useStudioConfiguration();
-  useEffect(() => { onPresentationChange?.(config.presentation); }, [config.presentation, onPresentationChange]);
-  const presentations = previewFirst ? (adapter.presets ?? []).filter(preset => preset.kind === 'presentation') : [];
-  const scenarios = previewFirst ? (adapter.presets ?? []).filter(preset => preset.kind !== 'presentation') : (adapter.presets ?? []);
+  const direct = compact && developerStudio;
+  const inspectorOwnedFields = direct ? [...ownedFields, ...(adapter.previewOwnedFields ?? [])] : ownedFields;
+  const presentations = previewFirst && !direct ? (adapter.presets ?? []).filter(preset => preset.kind === 'presentation') : [];
+  const scenarios = direct ? [] : previewFirst ? (adapter.presets ?? []).filter(preset => preset.kind !== 'presentation') : (adapter.presets ?? []);
   const relationships = componentRelations && (!developerStudio || componentRelations.length > 0)
     ? <ComponentRelationships relations={componentRelations} links={relatedLinks} id={id + '-relationships'} /> : null;
-  const quickFields = compact && developerStudio && adapter.studio && measurements && adapter.canvas !== 'wide'
-    ? adapter.fields.filter(field => field.visual === 'control-size' || (field.kind === 'boolean' && ['loading', 'disabled'].includes(field.key))) : [];
+  const quickFields = direct && adapter.studio && measurements && adapter.canvas !== 'wide' &&
+    adapter.fields.some(field => field.visual === 'control-size')
+    ? adapter.fields.filter(field => field.visual === 'control-size' || (field.kind === 'boolean' && ['loading', 'pressed', 'disabled'].includes(field.key))) : [];
   const quickId = id + '-preview-controls';
   const priority = Boolean(compact && developerStudio && measurements && previewFirst && adapter.studio && adapter.canvas !== 'wide');
   const picker = <PresentationPicker presets={presentations} fields={adapter.fields} developerStudio={developerStudio} />;
-  const toolbarProps = { adapter, presentations, scenarios, previewFirst, developerStudio };
+  const toolbarProps = { adapter, presentations, scenarios, previewFirst, developerStudio, direct };
   const integrated = Boolean(compact && developerStudio && reference);
   const source = <SourcePanel generateSource={adapter.source} companionSource={adapter.companionSource} developerStudio={developerStudio} ready={ready} compact={compact} />;
   const sections: StudioSection[] = [{ id: 'playground', label: 'Playground', content: source }];
@@ -52,12 +61,12 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
   return <StudioLayout adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} developerStudio={developerStudio}
     compact={compact} priority={priority} knowledge={integrated ? { sections, selected, onSelect: setSelected, direction: documentDirection, ready } : undefined} header={developerStudio && !compact ? <StudioHeader title={title} /> : null}
     presentations={priority ? null : picker}
-    toolbar={priority && integrated ? null : <StudioToolbar {...toolbarProps} placement={priority ? 'preview' : 'all'} />}
-    options={priority ? <StudioToolbar {...toolbarProps} placement="settings" presentationPicker={picker} /> : null}
+    toolbar={integrated ? (measurements ? null : <StudioToolbar {...toolbarProps} placement="preview" />) : <StudioToolbar {...toolbarProps} placement={priority ? 'preview' : 'all'} />}
+    options={integrated || priority ? <StudioToolbar {...toolbarProps} placement="settings" presentationPicker={direct ? undefined : picker} /> : null}
     preview={<PreviewCanvas adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} integrated={integrated} cssTarget={cssTarget} previewTools={priority && integrated ? <StudioToolbar {...toolbarProps} placement="preview" /> : undefined} />}
     quick={quickFields.length ? <QuickControls id={quickId} fields={quickFields} ready={ready} /> : null}
     properties={<PropertyInspector fields={adapter.fields} sections={adapter.sections} quickFields={quickFields} quickId={quickId} presets={adapter.presets} studio={adapter.studio}
-      developerStudio={developerStudio} compact={compact} previewFirst={previewFirst} ready={ready} direction={documentDirection} openPlayground={integrated ? () => setSelected('playground') : undefined} themeControls={<SavedThemeControls />} />}
+      developerStudio={developerStudio} compact={compact} ownedFields={inspectorOwnedFields} previewFirst={previewFirst} ready={ready} direction={documentDirection} openPlayground={integrated ? () => setSelected('playground') : undefined} themeControls={<SavedThemeControls />} />}
     source={<>
       {!developerStudio && relationships}
       {source}

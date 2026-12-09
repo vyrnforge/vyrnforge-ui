@@ -16,7 +16,7 @@
     box-shadow: var(--vf-shadow-md);
   }
 
-  :where([data-vf-menu-content][popover]) {
+  :where([data-vf-menu-content][popover], [data-vf-context-menu-content][popover]) {
     position: fixed;
     inset: auto;
     margin: 0;

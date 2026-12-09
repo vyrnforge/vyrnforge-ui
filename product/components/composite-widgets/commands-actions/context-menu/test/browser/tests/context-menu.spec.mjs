@@ -24,6 +24,21 @@ test('native Web authored surface uses browser top layer and light dismissal', a
   await menu.evaluate((node) => node.showPopover({ source: document.querySelector('#target') }));
   await expect(menu).toBeVisible();
   expect(await menu.evaluate((node) => node.matches(':popover-open'))).toBe(true);
+  await expect(menu).toHaveCSS('position', 'fixed');
+  await expect(menu).toHaveCSS('position-try-fallbacks', 'flip-block, flip-inline, flip-block flip-inline');
+  await expect(menu).toHaveCSS('overflow-x', 'auto');
+  const area = () => menu.evaluate((node) => getComputedStyle(node).positionArea.split(/\s+/).sort().join(' '));
+  expect(await area()).toBe('bottom span-right');
+  await menu.evaluate((node) => {
+    node.dir = 'rtl';
+    node.setAttribute('data-vf-placement', 'top');
+  });
+  expect(await area()).toBe('bottom span-left');
+  await menu.evaluate((node) => {
+    node.removeAttribute('dir');
+    node.removeAttribute('data-vf-placement');
+  });
+  expect(await area()).toBe('bottom span-right');
   await expectNoAxeViolations(page);
   await page.locator('#after').click();
   await expect(menu).toBeHidden();

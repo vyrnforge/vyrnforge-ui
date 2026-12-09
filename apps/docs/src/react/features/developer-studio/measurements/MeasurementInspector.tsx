@@ -48,10 +48,10 @@ export function MeasurementInspector({ model, title, previewRegion, environment,
       {previewFirst && <ToggleButton size="sm" pressed={state.inspecting} disabled={!ready} onPressedChange={state.setInspect} aria-label="Inspect measurements" className={integrated ? 'vf-docs-measurement-action' : undefined}>{integrated ? <SvgIcon aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" /></SvgIcon> : 'Inspect measurements'}</ToggleButton>}
       {state.inspecting && <Button type="button" size="sm" variant="ghost" aria-pressed={state.expanded} disabled={!ready} onClick={() => state.setExpanded(old => !old)}>{state.expanded ? 'Reduce canvas' : 'Expand canvas'}</Button>}
     </Flow>
-    <MeasurementControls adapter={adapter} config={config} update={update} ready={ready} />
+    {!integrated && <MeasurementControls adapter={adapter} config={config} update={update} ready={ready} />}
     <MagnificationControls canZoom={canZoom} zoom={state.zoom} appliedZoom={appliedZoom} ready={ready} setZoom={state.setZoom} />
     <MeasurementCanvas title={title} stageRef={stageRef} inspection={inspection} snapshot={snapshot} readout={readout} historical={historical}
-      inspecting={state.inspecting} expanded={state.expanded} canZoom={canZoom} overview={overview} specimen={specimen} appliedZoom={appliedZoom}
+      inspecting={state.inspecting} expanded={state.expanded} canZoom={canZoom} overview={overview} summaryOnly={integrated && !state.inspecting} specimen={specimen} appliedZoom={appliedZoom}
       capture={model.capture} facts={facts} emphasized={emphasized} overlay={{ layers: state.layers, focusRule: model.focusRule, parts, selectedPart,
         contained: overview || model.parts.some(part => part.target?.scope === 'preview' && part.target.surface !== 'top-layer'), overview }}>
       {children}
