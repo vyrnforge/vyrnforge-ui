@@ -40,3 +40,20 @@ test('uses collection order when multiple items match', () => {
   assert.equal(findTypeaheadMatch(values, 'a', { startIndex: 1 }), 2);
   assert.equal(findTypeaheadMatch(values, 'a', { startIndex: 2 }), 0);
 });
+
+test('preserves dotted and dotless I distinctions during locale-aware normalization', () => {
+  const values = [{ textValue: 'Isparta' }, { textValue: 'İzmir' }];
+  for (const locale of ['tr', 'az', ['tr-TR'], ['az-Latn']]) {
+    for (const query of ['i', 'İ', 'I\u0307']) {
+      assert.equal(findTypeaheadMatch(values, query, { locale }), 1);
+      assert.equal(findTypeaheadMatch([{ textValue: 'I\u0307zmir' }], query, { locale }), 0);
+    }
+    for (const query of ['I', 'ı']) {
+      assert.equal(findTypeaheadMatch(values, query, { locale }), 0);
+      assert.equal(findTypeaheadMatch([{ textValue: 'İzmir' }], query, { locale }), null);
+    }
+  }
+  assert.equal(findTypeaheadMatch(values, 'i', { locale: 'en' }), 0);
+  assert.equal(findTypeaheadMatch(values, 'i', { locale: 'en', startIndex: 0 }), 1);
+  assert.equal(findTypeaheadMatch([{ textValue: 'Ａlpha' }], 'a', { locale: 'en' }), 0);
+});
