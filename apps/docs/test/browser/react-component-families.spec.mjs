@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('Button family Studio switches actual component adapters and pattern examples', async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/next/react/components/button/');
   const studio = page.locator('[data-vf-docs-family-studio]');
@@ -26,8 +27,27 @@ test('Button family Studio switches actual component adapters and pattern exampl
   ]);
   expect(railBox && canvasBox).toBeTruthy();
   expect(canvasBox.x).toBeGreaterThanOrEqual(railBox.x + railBox.width - 1);
+  const size = studio.locator('[data-vf-docs-measurement-size]');
+  await expect(size).toBeVisible();
+  await expect(size).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
+  await studio.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('button-family-rail-desktop.png') });
+  await studio.screenshot({ path: testInfo.outputPath('button-family-rail-workspace.png') });
+  const theme = page.locator('select[data-vf-docs-theme]');
+  await theme.selectOption('dark');
+  await expect(page.locator('html')).toHaveAttribute('data-vf-theme', 'dark');
+  await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+  const rtlRail = await rail.boundingBox(), rtlCanvas = await studio.locator('[data-vf-docs-component-playground]').boundingBox();
+  expect(rtlRail && rtlCanvas).toBeTruthy();
+  expect(rtlRail.x).toBeGreaterThanOrEqual(rtlCanvas.x + rtlCanvas.width - 1);
+  await studio.screenshot({ path: testInfo.outputPath('button-family-rail-dark-rtl.png') });
+  await theme.selectOption('light');
+  await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await studio.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('button-family-rail-tablet.png') });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-rail-desktop.png') });
   expect(await choices.getByRole('button').count()).toBeGreaterThan(1);
   await choice('component:toggle-button').focus();
   await page.keyboard.press('Enter');
@@ -64,7 +84,7 @@ test('Button family Studio switches actual component adapters and pattern exampl
   expect(mobileCanvas.y).toBeGreaterThanOrEqual(mobileRail.y + mobileRail.height - 1);
   await choices.scrollIntoViewIfNeeded();
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/toggle-button');
-  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-toggle-mobile.png') });
+  await studio.screenshot({ path: testInfo.outputPath('button-family-toggle-mobile.png') });
   await expect(studio.locator('[data-vf-docs-component-measurements="component:toggle-button"]')).toBeVisible();
   await studio.getByRole('button', { name: 'Inspect measurements', exact: true }).click();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('button-family-toggle-measurement-mobile.png') });
