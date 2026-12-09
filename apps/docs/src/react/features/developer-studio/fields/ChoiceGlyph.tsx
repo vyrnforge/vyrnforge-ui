@@ -7,7 +7,7 @@ import { minusIcon } from '@vyrnforge/icons/minus';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import type { Field } from '../../../../../playground-config.mjs';
 
-export type VisualChoiceKind = NonNullable<Field['visual']> | 'preview-width' | 'preview-theme';
+export type VisualChoiceKind = NonNullable<Field['visual']> | 'preview-width' | 'preview-theme' | 'preview-direction';
 interface GlyphProps { kind: VisualChoiceKind; value: string }
 
 /** Schematic editor artwork, never an interactive or measured specimen. */
@@ -19,6 +19,7 @@ export function ChoiceGlyph({ kind, value }: GlyphProps) {
   if (kind === 'preview-theme') return value === 'inherit' ?
     <Text as="span" variant="label-md" aria-hidden="true">Page</Text> :
     <Icon icon={value === 'light' ? sunIcon : moonIcon} />;
+  if (kind === 'preview-direction') return <Text as="span" variant="label-md" aria-hidden="true">{value === 'inherit' ? 'Auto' : value.toUpperCase()}</Text>;
   // A standard FAB has equal width and height. Rounded uses a larger
   // corner radius; square has the ordinary control radius, not zero.
   if (kind === 'shape') return <SvgIcon size="lg" viewBox="0 0 24 24"

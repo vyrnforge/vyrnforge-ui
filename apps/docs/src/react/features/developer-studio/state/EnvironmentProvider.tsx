@@ -40,7 +40,11 @@ export function useEnvironmentState(studio: boolean) {
       setThemeNotice('Unable to load theme: ' + (error instanceof Error ? error.message : String(error)));
     }
   }
-  return { ready, draft, themeMode, setThemeMode, themeNotice, theme, reloadTheme,
+  function resetPreview() {
+    setPreviewWidth('fluid'); setPreviewTheme('inherit'); setPreviewDirection('inherit'); setPreviewDensity('inherit');
+    setThemeMode('default'); setThemeNotice('');
+  }
+  return { ready, draft, themeMode, setThemeMode, themeNotice, theme, reloadTheme, resetPreview,
     previewWidth, setPreviewWidth, previewTheme, setPreviewTheme, previewDirection, setPreviewDirection,
     previewDensity, setPreviewDensity, documentDirection };
 }

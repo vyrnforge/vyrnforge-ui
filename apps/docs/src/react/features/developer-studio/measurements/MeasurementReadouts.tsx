@@ -4,6 +4,7 @@ import { Text } from '@vyrnforge/react/text';
 import { Code } from '@vyrnforge/react/code';
 import { Button } from '@vyrnforge/react/button';
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
+import { ReferenceTable } from '../components/ReferenceTable.tsx';
 import { measurementFactEnabled } from './inspection.ts';
 import type { Snapshot, MeasurementModel, FocusRule, StyleGroupModel, Fact, Layers, TokenReference, Size } from './types.ts';
 
@@ -38,9 +39,7 @@ export function TokenInspector({ references }: { references: readonly TokenRefer
     <summary>Source-backed token references</summary>
     <Text variant="body-sm" tone="secondary">References found in the owner stylesheet. Values are resolved on the measured target; they are not asserted to be the winning declarations.</Text>
     {references.map(part => <Flow key={part.label} gap="xs"><Text as="strong">{part.label}</Text>
-      <dl className="vf-docs-measurement-table">{part.tokens.map(token => <div key={token.name}>
-        <dt><Code style={wrapStyle}>{token.name}</Code></dt><dd><Code style={wrapStyle}>{token.value || 'Unavailable'}</Code></dd>
-      </div>)}</dl>
+      <ReferenceTable label={part.label + ' token candidates'} columns={['Token','Resolved value']} rows={part.tokens.map(token => ({ key:token.name,cells:[<Code dir="ltr" style={wrapStyle}>{token.name}</Code>,<Code dir="ltr" style={wrapStyle}>{token.value || 'Unavailable'}</Code>]}))} />
     </Flow>)}
   </details>;
 }
@@ -79,15 +78,12 @@ function StyleGroup({ group, snapshot, focusRule }: { group: StyleGroupModel; sn
     </>}
     <Container className="vf-docs-measurement-disclosure">
       {focus && <summary>Observed CSS values</summary>}
-      <dl className="vf-docs-measurement-table" aria-label="Observed CSS values">
-        {group.properties.map(entry => <div key={entry.property}>
-          <dt><Text as="span" variant="body-sm" tone="secondary">{entry.label}</Text></dt>
-          <dd><Flow direction="inline" align="center" wrap="wrap" justify="end" gap="xs">
-            {entry.property.endsWith('color') && snapshot?.properties[entry.property] && <span aria-hidden="true" className="vf-docs-measurement-swatch" style={{ backgroundColor: snapshot.properties[entry.property] }} />}
-            <Code data-vf-docs-measurement-property={entry.property} style={wrapStyle}>{snapshot?.properties[entry.property] || '—'}</Code>
-          </Flow></dd>
-        </div>)}
-      </dl>
+      <ReferenceTable label="Observed CSS values" columns={['Property','Computed value']} rows={group.properties.map(entry => ({
+        key:entry.property,cells:[<Flow gap="xs"><Text variant="body-sm">{entry.label}</Text><Code dir="ltr">{entry.property}</Code></Flow>,<Flow direction="inline" align="center" wrap="wrap" gap="xs">
+          {entry.property.endsWith('color') && snapshot?.properties[entry.property] && <span aria-hidden="true" className="vf-docs-measurement-swatch" style={{ backgroundColor: snapshot.properties[entry.property] }} />}
+          <Code dir="ltr" data-vf-docs-measurement-property={entry.property} style={wrapStyle}>{snapshot?.properties[entry.property] || '—'}</Code>
+        </Flow>]
+      }))} />
     </Container>
     {group.properties.some(entry => entry.tokens.length) && <details className="vf-docs-measurement-disclosure">
       <summary>{group.group} token references</summary>

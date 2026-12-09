@@ -5,6 +5,7 @@ import { hasStudioRecipe, resolveStudioAdapter } from '../../../../react-studio-
 import { DeveloperStudio } from './DeveloperStudio.tsx';
 import { CapabilityExplorer } from './components/CapabilityExplorer.tsx';
 import { PatternExample } from './components/PatternExample.tsx';
+import { EnvironmentProvider } from './state/EnvironmentProvider.tsx';
 import { useCapabilitySelection } from './state/workspace.ts';
 import type { StudioAdapter, StudioMember, StudioPageModel, RenderStandards } from './model.ts';
 import type { Preset } from '../../../../playground-config.mjs';
@@ -46,14 +47,14 @@ function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, d
       setLaunch(old => ({ revision: old.revision + 1, preset: fab }));
       select(buttonMember.unit);
     } } : undefined;
-  return <Flow gap="md" data-vf-docs-family-studio="" data-vf-docs-family-rail={rail ? '' : undefined}>
+  return <EnvironmentProvider studio><Flow gap="md" data-vf-docs-family-studio="" data-vf-docs-family-rail={rail ? '' : undefined}>
     <CapabilityExplorer members={available} active={active} currentUnit={currentUnit} familyLabel={familyLabel} explorer={explorer} ready={ready} select={selectMember} rail={rail} fabShortcut={fabShortcut} />
     {adapter ? <DeveloperStudio key={active.unit + ':' + launch.revision} adapter={adapter} title={previewTitle(active)} measurements={active.measurements}
       componentRelations={active.componentRelations} relatedLinks={relatedLinks} previewFirst={explorer} developerStudio={developerStudio} compact={compact}
       reference={active.reference} renderStandards={renderStandards} initialPreset={launch.preset}
       ownedFields={fab && active.unit === buttonMember?.unit ? ['presentation'] : undefined} />
       : <PatternExample key={active.unit} member={active} ready={ready} compact={compact} renderStandards={renderStandards} />}
-  </Flow>;
+  </Flow></EnvironmentProvider>;
 }
 
 export function hasDocumentationStudio(model?: StudioPageModel | null) {
@@ -89,7 +90,7 @@ export function DocumentationStudio({ links, title, explorer = false, standalone
   if (!adapter && developerStudio && model.current.examples.length > 0) {
     return <PatternExample key={model.current.unit} member={model.current} ready={ready} compact={compact} renderStandards={renderStandards} />;
   }
-  return adapter ? <DeveloperStudio key={developerStudio ? 'review' : 'default'} adapter={adapter} title={previewTitle(model.current, title ?? model.current.title)}
+  return adapter ? <EnvironmentProvider studio={Boolean(adapter.studio)}><DeveloperStudio key={developerStudio ? 'review' : 'default'} adapter={adapter} title={previewTitle(model.current, title ?? model.current.title)}
     measurements={model.current.measurements} componentRelations={model.current.componentRelations} relatedLinks={links.componentRelationLinks}
-    previewFirst={developerStudio} developerStudio={developerStudio} compact={compact} reference={model.current.reference} renderStandards={renderStandards} /> : null;
+    previewFirst={developerStudio} developerStudio={developerStudio} compact={compact} reference={model.current.reference} renderStandards={renderStandards} /></EnvironmentProvider> : null;
 }

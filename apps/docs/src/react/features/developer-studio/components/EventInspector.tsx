@@ -1,23 +1,50 @@
+import { useId, useState } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
+import { Code } from '@vyrnforge/react/code';
 import { Button } from '@vyrnforge/react/button';
+import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Icon } from '@vyrnforge/react/icon';
 import { codeIcon } from '@vyrnforge/icons/code';
-import { useStudioInteraction } from '../state/StudioStateProvider.tsx';
+import { ReferenceTable } from './ReferenceTable.tsx';
+import { EVENT_HISTORY_LIMIT, useStudioInteraction } from '../state/StudioStateProvider.tsx';
 
-export function EventInspector({ ready, embedded = false }: { ready: boolean; embedded?: boolean }) {
+export function EventInspector({ ready, embedded = false, focusPreview }: { ready: boolean; embedded?: boolean; focusPreview?: () => void }) {
+  const id = useId();
   const { events, clear } = useStudioInteraction();
-  const content = (
-      <Flow gap="sm">
-        <Text variant="body-sm" tone="secondary">Recent observed preview interactions (last 12). Input contents are not recorded. Not every public event is instrumented.</Text>
-        <Button type="button" size="sm" variant="ghost" disabled={!ready || !events.length} onClick={clear}>Clear events</Button>
-        {events.length ? <Flow as="ol" gap="xs" aria-label="Preview events">
-          {events.map(event => <li key={event.id}><Text as="span" variant="body-sm">{event.name + (event.payload ? ' ' + JSON.stringify(event.payload) : '')}</Text></li>)}
-        </Flow> : <Text variant="body-sm">Interact with the preview to see callbacks.</Text>}
+  const [filter, setFilter] = useState('');
+  const names = [...new Set(events.map(event => event.name))].sort();
+  const selected = names.includes(filter) ? filter : '';
+  const visible = events.filter(event => !selected || event.name === selected).slice().reverse();
+  const content = <Flow gap="sm" className="vf-docs-event-log">
+    <Flow direction="inline" align="center" justify="space-between" wrap="wrap" gap="xs">
+      <Flow gap="xs">
+        <Text as="h3" variant="heading-sm">Event history</Text>
+        <Text variant="body-sm" tone="secondary">Up to {EVENT_HISTORY_LIMIT} entries · newest first</Text>
       </Flow>
-  );
+      <Button type="button" size="sm" variant="ghost" disabled={!ready || !events.length} onClick={() => { setFilter(''); clear(); }}>Clear events</Button>
+    </Flow>
+    <Flow direction="inline" align="center" wrap="wrap" gap="sm" className="vf-docs-event-filter">
+      <label htmlFor={id}><Text as="span" variant="label-md">Filter callbacks</Text></label>
+      <NativeSelect id={id} value={selected} disabled={!ready || !events.length} onChange={event => setFilter(event.currentTarget.value)}>
+        <option value="">All events</option>
+        {names.map(name => <option key={name} value={name}>{name}</option>)}
+      </NativeSelect>
+      <Text variant="body-sm" tone="secondary" role="status" className="vf-docs-event-status">{visible.length} of {events.length} recent events</Text>
+    </Flow>
+    {visible.length ? <ReferenceTable label="Preview events" columns={['Time','Event / callback','Observed payload']} rows={visible.map(event => ({ key:event.id, cells:[
+      <time dateTime={new Date(event.time).toISOString()} dir="ltr">{new Date(event.time).toISOString().slice(11, 23)}Z</time>,
+      <Code dir="ltr">{event.name}</Code>,
+      event.payload ? <Code dir="ltr">{JSON.stringify(event.payload)}</Code> : <Text variant="body-sm" tone="secondary">None</Text>,
+    ] }))} /> : <Flow className="vf-docs-event-empty" gap="sm" align="center">
+      <Icon icon={codeIcon} size="lg" />
+      <Text variant="label-md">Ready to capture events</Text>
+      <Text variant="body-sm" tone="secondary">Interact with the preview to see callbacks.</Text>
+      {focusPreview && <Button size="sm" variant="ghost" disabled={!ready} onClick={focusPreview}>Focus the preview</Button>}
+    </Flow>}
+    <Text variant="body-sm" tone="secondary">Times are UTC. Observed preview interactions only; input contents are not recorded. Not every public event is instrumented.</Text>
+  </Flow>;
   if (embedded) return <Flow gap="sm" className="vf-docs-workspace-reference">
-    <Text as="h3" variant="heading-sm">Preview events</Text>
     {content}
   </Flow>;
   return <details className="vf-docs-studio-events">

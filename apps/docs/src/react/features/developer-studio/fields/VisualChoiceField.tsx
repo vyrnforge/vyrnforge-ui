@@ -23,7 +23,7 @@ export function VisualChoiceGroup({ kind, label, id, value, options, disabled, o
       {/* Anchor to the visible item, not the visually hidden native radio. */}
       <TooltipTrigger><span className="vf-docs-visual-choice-option">
         <SegmentedControlItem value={option.value} aria-label={option.label} disabled={disabled}
-          data-vf-icon-only={compact && !((kind === 'control-size' || kind === 'preview-theme') && option.value === 'inherit') ? '' : undefined}>
+          data-vf-icon-only={compact && kind !== 'preview-direction' && !((kind === 'control-size' || kind === 'preview-theme') && option.value === 'inherit') ? '' : undefined}>
           {compact ? <ChoiceGlyph kind={kind} value={option.value} /> :
             <span className="vf-docs-choice-content">
               <ChoiceGlyph kind={kind} value={option.value} />
@@ -59,7 +59,7 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
       option.value === 'fab' ? 'FAB' : option.label.charAt(0).toUpperCase() + option.label.slice(1);
     return <Flow gap="xs" className="vf-docs-playground-field">
       <Text as="span" id={id + '-label'} variant="label-md">{field.label}</Text>
-      <div role="radiogroup" aria-labelledby={id + '-label'} aria-describedby={describedBy} className="vf-docs-choice-cards" data-vf-docs-choice-kind={kind}>
+      <div role="radiogroup" aria-labelledby={id + '-label'} aria-describedby={describedBy} className="vf-docs-choice-cards" data-vf-docs-choice-kind={kind} data-vf-docs-choice-count={options.length}>
         {options.map(option => <TooltipRoot key={option.value} placement="top">
           <TooltipTrigger><label className="vf-docs-choice-card">
             <Radio name={id} value={option.value} checked={value === option.value} disabled={disabled}

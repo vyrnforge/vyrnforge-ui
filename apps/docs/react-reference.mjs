@@ -17,6 +17,7 @@ import { ThemeBuilder } from './react-theme-builder.mjs';
 import { IconExplorer } from './react-icon-explorer.mjs';
 import { OverlayUtility } from './react-overlay-utility.mjs';
 import { MotionUtility } from './react-motion-utility.mjs';
+import { ReferenceTable } from './src/react/features/developer-studio/components/ReferenceTable.tsx';
 import { DocumentationStudio, hasDocumentationStudio } from './src/react/features/developer-studio/DocumentationStudio.tsx';
 import { StudioPage } from './src/react/features/developer-studio/StudioPage.tsx';
 import { resolveStudioAdapter } from './react-studio-recipes.mjs';
@@ -42,10 +43,19 @@ function renderBlocks(blocks = [], paragraphVariant = 'body-md') {
     return h(Text, { as: 'p', variant: paragraphVariant, key: i }, ...renderInline(block.text));
   });
 }
-function accessibilityEvidence(references, headingTag = 'h2') {
+function accessibilityEvidence(references, headingTag = 'h2', structured = false) {
   if (!references) return null;
   const criteria = references.criteria ?? [];
   const hasBaselineNote = Boolean(references.nativeBaseline && !references.hasNativeReference);
+  if (structured) return h(Flow, { as: 'section', gap: 'sm', className: 'vf-docs-standards', 'data-vf-docs-accessibility': '', 'aria-label': 'Accessibility references' },
+    h(Text, { as: 'h3', variant: 'heading-sm' }, standardsCopy.title),
+    h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Recorded mapping: ' + references.mappingStatus + ' · Review: ' + references.reviewStatus),
+    references.nativeBaseline ? h(Text, { variant: 'body-sm' }, standardsCopy.baselineLabel + ': ' + references.nativeBaseline) : null,
+    h(Flow, { as: 'ul', direction: 'inline', wrap: 'wrap', gap: 'xs', className: 'vf-docs-standards-primary', 'aria-label': 'Standards' },
+      ...references.standards.map((standard, i) => h('li', { key: i }, standard.url ? h(Link, { href: standard.url }, standard.label) : h(Text, { as: 'span' }, standard.label)))),
+    criteria.length ? h(ReferenceTable, { label: 'WCAG requirements', columns: ['Criterion','Requirement','Application guidance'], rows: criteria.map(criterion => ({ key: criterion.id, cells: [h(Code, null, criterion.id), criterion.url ? h(Link, { href: criterion.url }, criterion.label) : criterion.label ?? 'Unresolved reference', criterionLearningNote(criterion) ?? 'Consult the normative reference.'] })) }) : null,
+    h(Text, { variant: 'body-sm', tone: 'secondary' }, (references.reviewStatus === 'review-required' ? standardsCopy.reviewRequired + ' ' : '') + standardsCopy.scope + ' These mappings are not a conformance claim.'));
+
   return h(Flow, { as: 'section', gap: 'sm', className: 'vf-docs-standards',
     'data-vf-docs-accessibility': '', 'aria-labelledby': 'react-accessibility-heading' },
     h(headingTag, { id: 'react-accessibility-heading' }, standardsCopy.heading),
@@ -431,7 +441,7 @@ function compactComponentGuide(unit, links, title, attribute, anchor) {
         : h(Text, { as: 'div', className: 'vf-docs-lede', variant: 'body-lg' }, ...renderBlocks(shared.intro, 'body-lg'))),
     guidePart({ id: anchor, heading: 'Playground' }, [
       h(DocumentationStudio, { links, title, explorer: true, standalone: true, compact: true,
-        renderStandards: references => accessibilityEvidence(references) }),
+        renderStandards: references => accessibilityEvidence(references, 'h3', true) }),
     ]));
 }
 function buttonUsageGuide(button, links) {

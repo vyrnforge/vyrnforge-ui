@@ -41,10 +41,10 @@ function EnvironmentControls({ adapter, developerStudio, omitQuick = false }: { 
     <NativeSelect aria-label="Preview appearance" value={env.previewTheme} disabled={!env.ready || Boolean(env.theme)} onChange={event => env.setPreviewTheme(event.currentTarget.value as PreviewAppearance)}>
       <option value="inherit">Page appearance</option><option value="light">Light preview</option><option value="dark">Dark preview</option>
     </NativeSelect></>}
-    <NativeSelect aria-label="Preview direction" value={legacyDirection ? String(config.direction) : env.previewDirection} disabled={!env.ready}
+    {!omitQuick && <NativeSelect aria-label="Preview direction" value={legacyDirection ? String(config.direction) : env.previewDirection} disabled={!env.ready}
       onChange={event => legacyDirection ? update('direction', event.currentTarget.value) : env.setPreviewDirection(event.currentTarget.value as PreviewDirection)}>
       {!legacyDirection && <option value="inherit">Page direction</option>}<option value="ltr">Left to right</option><option value="rtl">Right to left</option>
-    </NativeSelect>
+    </NativeSelect>}
     {developerStudio && <NativeSelect aria-label="Preview density" value={env.previewDensity} disabled={!env.ready} onChange={event => env.setPreviewDensity(event.currentTarget.value as PreviewDensity)}>
       <option value="inherit">Page density</option><option value="comfortable">Comfortable</option><option value="compact">Compact</option>
     </NativeSelect>}
@@ -67,7 +67,8 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
   const { restore } = useStudioActions();
   const env = useStudioEnvironment();
   if (!adapter.studio) return null;
-  const visualTools = developerStudio && adapter.fields.some(field => field.visual !== undefined);
+  // Preview environment is a workspace capability, not a component property.
+  const visualTools = developerStudio && (direct || adapter.fields.some(field => field.visual !== undefined));
   const environment = <EnvironmentControls adapter={adapter} developerStudio={developerStudio} omitQuick={direct && visualTools} />;
   const modified = env.previewWidth !== 'fluid' || env.previewTheme !== 'inherit' || env.previewDirection !== 'inherit' || env.previewDensity !== 'inherit' || Boolean(env.theme);
   const scenarioControl = scenarios.length > 0 && <Flow direction="inline" wrap="wrap" align="center" gap="sm">
@@ -79,13 +80,17 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
           {scenarios.map(preset => <option key={preset.label} value={preset.label}>{preset.label}</option>)}
         </NativeSelect>
       </Flow>;
-  const visualControls = visualTools && <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-quick-preview-tools">
+  const visualControls = visualTools && <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-quick-preview-tools" data-vf-docs-compact-preview-tools={direct ? '' : undefined}>
         <VisualChoiceGroup kind="preview-width" label="Quick preview width" id={id + '-width'} value={env.previewWidth}
-          options={[{value:'fluid',label:'Responsive',tooltip:'Responsive width'}, {value:'320',label:'320 px'}, {value:'480',label:'480 px'}, {value:'768',label:'768 px'}, ...(adapter.canvas === 'wide' ? [{value:'1024',label:'1024 px'}] : [])]}
+          options={[{value:'fluid',label:'Responsive',tooltip:'Responsive width'}, {value:'320',label:'320 px'}, {value:'480',label:'480 px'}, {value:'768',label:'768 px'}, ...(direct || adapter.canvas === 'wide' ? [{value:'1024',label:'1024 px'}] : [])]}
           disabled={!env.ready} onValueChange={value => env.setPreviewWidth(value as PreviewWidth)} compact />
         <VisualChoiceGroup kind="preview-theme" label="Quick preview appearance" id={id + '-appearance'} value={env.previewTheme}
           options={[{value:'inherit',label:'Page appearance',tooltip:'Follow the documentation page theme'}, {value:'light',label:'Light preview'}, {value:'dark',label:'Dark preview'}]}
           disabled={!env.ready || Boolean(env.theme)} onValueChange={value => env.setPreviewTheme(value as PreviewAppearance)} compact />
+        {direct && <VisualChoiceGroup kind="preview-direction" label="Quick preview direction" id={id + '-direction'} value={env.previewDirection}
+          options={[{value:'inherit',label:'Page direction',tooltip:'Follow the page direction'}, {value:'ltr',label:'LTR',tooltip:'Left to right'}, {value:'rtl',label:'RTL',tooltip:'Right to left'}]}
+          disabled={!env.ready} onValueChange={value => env.setPreviewDirection(value as PreviewDirection)} compact />}
+        {direct && <Button type="button" size="sm" variant="ghost" disabled={!env.ready || !modified} onClick={env.resetPreview} className="vf-docs-preview-reset" aria-label="Reset preview environment" title="Reset preview environment" iconOnly><Icon icon={settingsIcon} /></Button>}
       </Flow>;
   const status = <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-studio-environment-status" aria-label="Preview environment">
         <Text as="span" variant="body-sm" tone="secondary">{env.theme ? 'Custom theme' : env.previewTheme === 'inherit' ? 'Page theme' : env.previewTheme === 'dark' ? 'Dark' : 'Light'}</Text>
