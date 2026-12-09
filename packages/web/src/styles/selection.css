@@ -16,6 +16,37 @@
     font: var(--vf-editor-value-font, var(--vf-font-weight-regular) var(--vf-control-font-size)/var(--vf-line-height-normal) var(--vf-control-font-family));
   }
 
+  /* Shared native popup fit geometry. Each owner retains its own placement,
+     position-try fallback list, closed state and adaptive popup-width policy. */
+  :where([data-vf-select-content][popover], [data-vf-combobox-content][popover]) {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    inline-size: max-content;
+    min-inline-size: min(10rem, calc(100vw - 1rem));
+    max-inline-size: calc(100vw - 1rem);
+    max-block-size: calc(100vh - 1rem);
+    overflow: auto;
+  }
+
+  :where([data-vf-select-group], [data-vf-combobox-group]) {
+    display: grid;
+    gap: var(--vf-space-2xs);
+    min-inline-size: 0;
+  }
+
+  :where(
+    [data-vf-select-group-label],
+    [data-vf-select-empty],
+    [data-vf-combobox-group-label],
+    [data-vf-combobox-empty]
+  ) {
+    padding: var(--vf-space-sm);
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-font-size-sm);
+    overflow-wrap: anywhere;
+  }
+
   /* A shared import must never override the native closed-popover state. */
   :where(
     [data-vf-listbox-root],

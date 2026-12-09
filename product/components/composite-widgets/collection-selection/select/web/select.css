@@ -5,20 +5,12 @@
 
 @layer vyrnforge.components {
   :where([data-vf-select-content][popover]) {
-    position: fixed;
-    inset: auto;
-    margin: 0;
     position-try-fallbacks:
       flip-block,
       flip-inline,
       flip-block flip-inline,
       --vf-select-fit,
       --vf-select-fit flip-block;
-    inline-size: max-content;
-    min-inline-size: min(10rem, calc(100vw - 1rem));
-    max-inline-size: calc(100vw - 1rem);
-    max-block-size: calc(100vh - 1rem);
-    overflow: auto;
   }
   :where([data-vf-select-content][popover]:not([data-vf-placement])) {
     position-area: bottom span-right;
@@ -242,17 +234,6 @@
   }
   :where([data-vf-select-content][data-vf-placement][popover]) {
     margin: var(--_vf-select-offset, var(--vf-space-xs));
-  }
-  :where([data-vf-select-group]) {
-    display: grid;
-    gap: var(--vf-space-2xs);
-    min-inline-size: 0;
-  }
-  :where([data-vf-select-group-label], [data-vf-select-empty]) {
-    padding: var(--vf-space-sm);
-    color: var(--vf-color-text-muted);
-    font-size: var(--vf-font-size-sm);
-    overflow-wrap: anywhere;
   }
   :where([data-vf-select-option]:has([data-vf-select-option-body])) {
     display: flex;
