@@ -16,7 +16,7 @@ export function QuickControls({ id, fields, ready }: { id: string; fields: reado
     {states.length > 0 && <Flow gap="xs" className="vf-docs-quick-states">
       <Text as="span" variant="label-md">States</Text>
       <Flow direction="inline" wrap="wrap" gap="md">
-        {states.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp />)}
+        {states.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp immediate />)}
       </Flow>
     </Flow>}
   </Flow>;

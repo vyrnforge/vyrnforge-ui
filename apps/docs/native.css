@@ -3395,3 +3395,108 @@
     .vf-docs-quick-controls .vf-docs-size-sample { color: ButtonFace; }
   }
 }
+
+/* Final compact workspace arrangement. Source and property columns use
+   the same authored controls; compact the documentation chrome only. */
+@layer vfdocs {
+  [data-vf-docs-compact-workspace] .vf-docs-playground-configuration .vf-docs-review-group-single > [data-vf-auto-grid] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-vf-docs-compact-workspace] .vf-docs-playground-source {
+    padding: 0;
+  }
+  [data-vf-docs-compact-workspace] .vf-docs-playground-source .vf-docs-studio-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+  }
+  [data-vf-docs-compact-workspace] .vf-docs-playground-source .vf-docs-studio-editor-bar-integrated {
+    padding: var(--vf-space-xs) var(--vf-space-sm);
+  }
+  [data-vf-docs-compact-workspace] .vf-docs-playground-source .vf-docs-studio-editor-bar-integrated h3 {
+    font-size: var(--vf-font-size-xs);
+  }
+  [data-vf-docs-compact-workspace] .vf-docs-playground-source .vf-docs-studio-editor [data-vf-docs-code-token="keyword"],
+  [data-vf-docs-compact-workspace] .vf-docs-playground-source .vf-docs-studio-editor [data-vf-docs-code-token="tag"] {
+    color: var(--vf-color-accent-background);
+  }
+  [data-vf-docs-compact-workspace] .vf-docs-playground-source .vf-docs-studio-editor [data-vf-docs-code-token="literal"] {
+    color: var(--vf-color-success-foreground);
+  }
+  @container (max-width: 24rem) {
+    [data-vf-docs-compact-workspace] .vf-docs-presentation-presets {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--vf-space-xs);
+    }
+    [data-vf-docs-compact-workspace] .vf-docs-studio-presentation-options {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding: var(--vf-space-xs);
+      scrollbar-width: thin;
+    }
+    [data-vf-docs-compact-workspace] .vf-docs-studio-presentation-options > [data-vf-button] {
+      flex: none;
+      white-space: nowrap;
+      max-inline-size: none;
+    }
+    [data-vf-docs-compact-workspace] .vf-docs-quick-preview-tools {
+      flex: 1 1 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding: var(--vf-space-xs);
+      scrollbar-width: thin;
+    }
+    [data-vf-docs-compact-workspace] .vf-docs-quick-preview-tools > .vf-docs-visual-choice {
+      flex: none;
+      max-inline-size: none;
+    }
+    [data-vf-docs-compact-workspace] .vf-docs-studio-environment-status,
+    [data-vf-docs-compact-workspace] .vf-docs-review-environment > summary {
+      font-size: var(--vf-font-size-xs);
+    }
+    [data-vf-docs-compact-workspace] .vf-docs-quick-controls [data-vf-docs-choice-kind="control-size"] {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+    }
+  }
+  @media (max-width: 48rem) {
+    [data-vf-docs-workspace-shell] .vf-docs-header-inner {
+      gap: var(--vf-space-xs);
+      padding: var(--vf-space-sm);
+    }
+    [data-vf-docs-workspace-shell] .vf-docs-brand-row {
+      display: flex;
+      align-items: center;
+      gap: var(--vf-space-sm);
+      flex-wrap: wrap;
+    }
+    [data-vf-docs-workspace-shell] .vf-docs-header-tools {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+      gap: var(--vf-space-sm);
+      align-items: start;
+    }
+    [data-vf-docs-workspace-shell] .vf-docs-search {
+      grid-column: 1 / -1;
+      min-inline-size: 0;
+    }
+    [data-vf-docs-workspace-shell] :is(.vf-docs-framework-control, .vf-docs-version-control, .vf-docs-theme-control) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      min-inline-size: 0;
+      gap: var(--vf-space-2xs);
+      font-size: var(--vf-font-size-xs);
+    }
+    [data-vf-docs-workspace-shell] :is(.vf-docs-framework-control, .vf-docs-version-control, .vf-docs-theme-control) select {
+      inline-size: 100%;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+  }
+  @media (forced-colors: active) {
+    [data-vf-docs-compact-workspace] .vf-docs-playground-source .vf-docs-studio-editor [data-vf-docs-code-token] {
+      color: CanvasText;
+    }
+  }
+}

@@ -11,7 +11,7 @@ import { Icon } from '@vyrnforge/react/icon';
 import { infoIcon } from '@vyrnforge/icons/info';
 import type { EditorProps } from '../fields/types.ts';
 
-export function PropertyField({ field, disabled, compactHelp = false, visualCards = false }: { field: Field; disabled: boolean; compactHelp?: boolean; visualCards?: boolean }) {
+export function PropertyField({ field, disabled, compactHelp = false, visualCards = false, immediate = false }: { field: Field; disabled: boolean; compactHelp?: boolean; visualCards?: boolean; immediate?: boolean }) {
   const id = useId();
   const { config } = useStudioConfiguration();
   const { update } = useStudioActions();
@@ -26,7 +26,7 @@ export function PropertyField({ field, disabled, compactHelp = false, visualCard
     update: (value: Value) => update(field.key, value),
   };
   switch (field.kind) {
-    case 'boolean': return <BooleanField {...props} />;
+    case 'boolean': return <BooleanField {...props} immediate={immediate} />;
     case 'choice': return field.visual ? <VisualChoiceField {...props} cards={visualCards} /> : <ChoiceField {...props} />;
     case 'number': return <NumberField {...props} />;
     case 'text': return <TextField {...props} />;
