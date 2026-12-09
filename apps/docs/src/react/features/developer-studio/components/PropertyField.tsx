@@ -11,7 +11,7 @@ import { Icon } from '@vyrnforge/react/icon';
 import { infoIcon } from '@vyrnforge/icons/info';
 import type { EditorProps } from '../fields/types.ts';
 
-export function PropertyField({ field, disabled, compactHelp = false, visualCards = false, immediate = false }: { field: Field; disabled: boolean; compactHelp?: boolean; visualCards?: boolean; immediate?: boolean }) {
+export function PropertyField({ field, disabled, compactHelp = false, visualCards = false, immediate = false, quietHelp = false }: { field: Field; disabled: boolean; compactHelp?: boolean; visualCards?: boolean; immediate?: boolean; quietHelp?: boolean }) {
   const id = useId();
   const { config } = useStudioConfiguration();
   const { update } = useStudioActions();
@@ -19,12 +19,14 @@ export function PropertyField({ field, disabled, compactHelp = false, visualCard
   const props: EditorProps = {
     field, config, id, value: config[field.key] ?? field.default,
     disabled: disabled || (field.available ? !field.available(config) : false), describedBy,
-    description: field.description ? compactHelp ? <details className="vf-docs-field-help">
+    description: field.description ? quietHelp ? <Text id={describedBy} variant="body-sm" className="vf-docs-field-description">{field.description}</Text> : compactHelp ? <details className="vf-docs-field-help">
       <summary aria-label={'Help for ' + field.label}><Icon icon={infoIcon} /><Text as="span" variant="body-sm">Help</Text></summary>
       <Text id={describedBy} variant="body-sm">{field.description}</Text>
     </details> : <Text id={describedBy} variant="body-sm">{field.description}</Text> : null,
     update: (value: Value) => update(field.key, value),
   };
+  // Keep the authored help in the accessibility tree. A single optional
+  // inspector filter exposes search; quiet editors reveal help on focus/hover.
   switch (field.kind) {
     case 'boolean': return <BooleanField {...props} immediate={immediate} />;
     case 'choice': return field.visual ? <VisualChoiceField {...props} cards={visualCards} /> : <ChoiceField {...props} />;

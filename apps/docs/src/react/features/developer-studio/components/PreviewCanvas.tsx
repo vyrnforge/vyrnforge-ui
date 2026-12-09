@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
@@ -8,7 +9,7 @@ import type { StudioProps } from '../model.ts';
 import { useStudioConfiguration, useStudioActions, useStudioReport } from '../state/StudioStateProvider.tsx';
 import { useStudioEnvironment } from '../state/EnvironmentProvider.tsx';
 
-export function PreviewCanvas({ adapter, title, measurements, previewFirst = false, integrated = false, cssTarget }: Pick<StudioProps, 'adapter' | 'title' | 'measurements' | 'previewFirst'> & { integrated?: boolean; cssTarget?: HTMLElement | null }) {
+export function PreviewCanvas({ adapter, title, measurements, previewFirst = false, integrated = false, cssTarget, previewTools }: Pick<StudioProps, 'adapter' | 'title' | 'measurements' | 'previewFirst'> & { integrated?: boolean; cssTarget?: HTMLElement | null; previewTools?: ReactNode }) {
   const { config, revision } = useStudioConfiguration();
   const { update } = useStudioActions();
   const report = useStudioReport();
@@ -33,7 +34,7 @@ export function PreviewCanvas({ adapter, title, measurements, previewFirst = fal
   </Flow>;
   if (!measurements) return section;
   return <MeasurementInspector model={measurements} title={title} adapter={adapter} previewRegion={previewRegion}
-    config={config} update={update} ready={env.ready} direction={env.documentDirection} previewFirst={previewFirst} integrated={integrated} cssTarget={cssTarget ?? null}
+    config={config} update={update} ready={env.ready} direction={env.documentDirection} previewFirst={previewFirst} integrated={integrated} cssTarget={cssTarget ?? null} previewTools={previewTools}
     environment={JSON.stringify([config, revision, env.previewTheme, env.previewDirection, env.previewWidth, env.previewDensity, env.themeMode, env.theme])}>
     {section}
   </MeasurementInspector>;

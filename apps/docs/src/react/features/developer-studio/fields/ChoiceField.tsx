@@ -8,7 +8,7 @@ import type { EditorProps } from './types.ts';
 export function ChoiceField({ field, value, disabled, id, description, describedBy, update }: EditorProps) {
   const options = field.options ?? [];
   const a11y = describedBy ? { 'aria-describedby': describedBy } : {};
-  if (options.length <= 3 && options.every(option => option.label.length <= 10)) return (
+  if (field.key !== 'nativeType' && options.length <= 3 && options.every(option => option.label.length <= 10)) return (
     <Flow gap="xs" className="vf-docs-playground-field">
       <Text as="span" id={id + '-label'} variant="body-sm">{field.label}</Text>
       <SegmentedControlRoot value={String(value)} name={id} aria-labelledby={id + '-label'} {...a11y} onValueChange={update}>
@@ -16,7 +16,7 @@ export function ChoiceField({ field, value, disabled, id, description, described
       </SegmentedControlRoot>{description}
     </Flow>
   );
-  if (options.length <= 4) return (
+  if (field.key !== 'nativeType' && options.length <= 4) return (
     <Flow as="fieldset" gap="xs" disabled={disabled} className="vf-docs-playground-field" {...a11y} style={{ border: 0, margin: 0, padding: 0, minInlineSize: 0 }}>
       <legend><Text as="span" variant="body-sm">{field.label}</Text></legend>
       <Flow direction="inline" wrap="wrap" gap="sm" align="center">

@@ -49,10 +49,11 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
   const visible = allVisible.filter(field => !quickKeys.has(field.key));
   const match = (field: Field) => !search.trim() || (field.label + ' ' + field.key + ' ' + (field.description ?? '')).toLowerCase().includes(search.trim().toLowerCase());
   const compactEditors = developerStudio && fields.some(field => field.visual !== undefined);
-  const renderFields = (items: readonly Field[]) => items.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp={compactEditors} visualCards={compact && developerStudio} />);
+  const renderFields = (items: readonly Field[]) => items.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp={compactEditors} visualCards={compact && developerStudio} quietHelp={compact} />);
   const quickMatches = search.trim() ? allVisible.filter(field => quickKeys.has(field.key) && match(field)) : [];
   const activeGroups = (category === 'all' ? groups : category === 'essentials' && essentials ? [essentials] : groups.filter(group => group.id === category)).map(group => {
-    const items = visible.filter(field => group.keys.includes(field.key) && match(field));
+    const items = visible.filter(field => group.keys.includes(field.key) && match(field) &&
+      !(compact && category === 'essentials' && field.key === 'presentation'));
     return items.length ? (
       <Flow as="fieldset" gap="sm" key={group.id} className={'vf-docs-playground-options' + (developerStudio && category !== 'all' ? ' vf-docs-review-group-single' : '')}>
         <legend><Text as="span" variant="body-sm" tone="secondary">{group.label}</Text></legend>
@@ -61,6 +62,17 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
     ) : null;
   }).filter(Boolean);
   const groupContent = activeGroups.length ? activeGroups : quickMatches.length ? null : <Text variant="body-sm">No matching properties for this configuration.</Text>;
+  const filter = <>
+    <Input type="search" aria-label="Find properties" placeholder="Find a property…" value={search} disabled={!ready}
+      onChange={event => { setSearch(event.currentTarget.value); setCategory('all'); }} />
+    <label htmlFor={id + '-category'}><Text as="span" variant="body-sm">Property group</Text></label>
+    <NativeSelect id={id + '-category'} value={category} disabled={!ready}
+      onChange={event => { setCategory(event.currentTarget.value); setSearch(''); }}>
+      {categories.map(group => <option key={group.id} value={group.id}>{group.label}</option>)}
+    </NativeSelect>
+  </>;
+  const searchInput = <Input type="search" aria-label="Find properties" placeholder="Find a property…" value={search} disabled={!ready}
+    onChange={event => { setSearch(event.currentTarget.value); setCategory('all'); }} />;
   const booleanFields = visible.filter(field => field.kind === 'boolean');
   const matchingCount = visible.filter(field => match(field) && (category === 'all' || categories.some(group => group.id === category && group.keys.includes(field.key)))).length;
   return (
@@ -75,15 +87,10 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
       {!previewFirst && themeControls}
       {studio ? (
         <Flow gap="sm" className={compact ? "vf-docs-compact-property-body" : undefined}>
-          <Input type="search" aria-label="Find properties" placeholder="Find a property…" value={search} disabled={!ready}
-            onChange={event => { setSearch(event.currentTarget.value); setCategory('all'); }} />
+          {!developerStudio && searchInput}
           {developerStudio ? (
             <Flow gap="sm" className={compact ? "vf-docs-compact-property-groups" : undefined}>
-              <label htmlFor={id + '-category'}><Text as="span" variant="body-sm">Property group</Text></label>
-              <NativeSelect id={id + '-category'} value={category} disabled={!ready}
-                onChange={event => { setCategory(event.currentTarget.value); setSearch(''); }}>
-                {categories.map(group => <option key={group.id} value={group.id}>{group.label}</option>)}
-              </NativeSelect>
+              {compact ? <details className="vf-docs-property-filters"><summary>Find or filter properties</summary><Flow gap="xs">{filter}</Flow></details> : filter}
               {!compact && <Text as="p" variant="body-sm" tone="secondary" className="vf-docs-studio-property-count">{matchingCount} of {visible.length} inspector properties</Text>}
               {quickId && (quickMatches.length > 0 || (!compact && !search.trim() && quickFields.length > 0)) && <Text as="p" variant="body-sm" tone="secondary">
                 <Link href={'#' + quickId} onClick={openPlayground}>{quickMatches.length ? quickMatches.map(field => field.label).join(', ') + ' in preview controls' : 'Size and state controls are beside the preview.'}</Link>

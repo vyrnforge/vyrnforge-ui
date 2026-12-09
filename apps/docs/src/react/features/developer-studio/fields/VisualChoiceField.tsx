@@ -1,6 +1,8 @@
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Radio } from '@vyrnforge/react/radio';
+import { Icon } from '@vyrnforge/react/icon';
+import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/segmented-control';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
 import type { EditorProps } from './types.ts';
@@ -63,8 +65,11 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
               aria-label={kind === 'artwork' || kind === 'control-size' ? displayLabel(option) : option.label} onChange={() => update(option.value)} />
             <span className="vf-docs-choice-card-art" aria-hidden="true">{kind === 'control-size'
               ? <span className="vf-docs-size-sample" data-vf-docs-size-sample={option.value}>{({inherit:"Auto", sm:"Small", md:"Medium", lg:"Large"} as Record<string, string>)[option.value] ?? option.label}</span>
-              : <ChoiceGlyph kind={kind} value={option.value} />}</span>
-            <Text as="span" variant="body-sm">{displayLabel(option)}</Text>
+              : kind === 'action-variant' || kind === 'artwork' ? <span className="vf-docs-mini-action" data-variant={kind === 'action-variant' ? option.value : 'primary'} data-artwork={kind === 'artwork' ? option.value : undefined}>
+                {kind === 'artwork' && option.value !== 'none' && <Icon icon={bookmarkIcon} />}
+                {!(kind === 'artwork' && option.value === 'icon only') && 'Save'}
+              </span> : <ChoiceGlyph kind={kind} value={option.value} />}</span>
+            <Text as="span" variant="body-sm">{kind === 'artwork' && option.value === 'none' ? 'Text' : displayLabel(option)}</Text>
           </label></TooltipTrigger>
           <TooltipContent>{option.label}</TooltipContent>
         </TooltipRoot>)}

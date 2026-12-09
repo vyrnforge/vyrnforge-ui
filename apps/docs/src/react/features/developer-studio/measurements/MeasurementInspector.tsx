@@ -17,9 +17,9 @@ import type { MeasurementModel, PartBox } from './types.ts';
 interface MeasurementInspectorProps {
   model: MeasurementModel; title: string; adapter: StudioAdapter; previewRegion: RefObject<HTMLElement | null>;
   config: Configuration; update: (key: string, value: Value) => void; ready: boolean;
-  direction: 'ltr' | 'rtl'; previewFirst: boolean; environment: string; children: ReactNode; integrated?: boolean; cssTarget?: HTMLElement | null;
+  direction: 'ltr' | 'rtl'; previewFirst: boolean; environment: string; children: ReactNode; integrated?: boolean; cssTarget?: HTMLElement | null; previewTools?: ReactNode;
 }
-export function MeasurementInspector({ model, title, previewRegion, environment, config, update, ready, direction, adapter, children, previewFirst, integrated = false, cssTarget }: MeasurementInspectorProps) {
+export function MeasurementInspector({ model, title, previewRegion, environment, config, update, ready, direction, adapter, children, previewFirst, integrated = false, cssTarget, previewTools }: MeasurementInspectorProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const selectedPart = 'root';
   const inspection = useSpecimen(model, previewRegion, stageRef, environment, selectedPart);
@@ -40,10 +40,11 @@ export function MeasurementInspector({ model, title, previewRegion, environment,
     <Flow direction="inline" wrap="wrap" align="start" justify="space-between" gap="sm" className="vf-docs-measurement-heading">
       <Flow gap="xs" className="vf-docs-measurement-heading-copy">
         {state.inspecting && <Text variant="body-sm" tone="secondary">Live component preview</Text>}
-        <Text as="h3" variant={state.inspecting ? 'heading-md' : 'heading-sm'}>{state.inspecting ? title + ' measurements' : 'Preview'}</Text>
+        <Text as="h3" variant={state.inspecting ? 'heading-md' : 'heading-sm'}>{state.inspecting ? title + ' measurements' : integrated ? <span className="vf-docs-studio-live">{config.presentation === 'fab' ? 'FAB' : title}</span> : 'Preview'}</Text>
         {state.inspecting && <Text variant="body-sm" tone="secondary">Actual size, spacing and computed styles</Text>}
       </Flow>
-      {previewFirst && <ToggleButton size="sm" pressed={state.inspecting} disabled={!ready} onPressedChange={state.setInspect}>Inspect measurements</ToggleButton>}
+      {previewTools}
+      {previewFirst && <ToggleButton size="sm" pressed={state.inspecting} disabled={!ready} onPressedChange={state.setInspect} aria-label="Inspect measurements" className={integrated ? 'vf-docs-measurement-action' : undefined}>{integrated ? <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" /></svg> : 'Inspect measurements'}</ToggleButton>}
       {state.inspecting && <Button type="button" size="sm" variant="ghost" aria-pressed={state.expanded} disabled={!ready} onClick={() => state.setExpanded(old => !old)}>{state.expanded ? 'Reduce canvas' : 'Expand canvas'}</Button>}
     </Flow>
     <MeasurementControls adapter={adapter} config={config} update={update} ready={ready} />

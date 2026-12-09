@@ -53,11 +53,11 @@ export function SourcePanel({ generateSource, companionSource, developerStudio, 
     }
   }
   const copyButton = <Button type="button" size="sm" variant="secondary" disabled={!ready} onClick={() => void copy()} aria-label="Copy code">
-    {developerStudio && <Icon icon={copyIcon} />}Copy code
+    {developerStudio && <Icon icon={copyIcon} />}{compact ? 'Copy' : 'Copy code'}
   </Button>;
   const heading = <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs">
         <Flow direction="inline" align="center" gap="xs">
-          {developerStudio && <Icon icon={codeIcon} />}
+          {developerStudio && !compact && <Icon icon={codeIcon} />}
           <Text as="h3" id={id + '-source'} variant="heading-sm">{compact ? 'React TSX' : 'React usage'}</Text>
         </Flow>
         {developerStudio ? <TooltipRoot placement="bottom">
@@ -72,7 +72,7 @@ export function SourcePanel({ generateSource, companionSource, developerStudio, 
         {compact ? <div className="vf-docs-studio-editor-bar vf-docs-studio-editor-bar-integrated">{heading}</div> :
           <div className="vf-docs-studio-editor-bar" aria-hidden="true"><span>example.tsx</span><span>Generated · TSX</span></div>}
         <div role="region" aria-label="Generated React usage">
-          <CodeBlock ref={sourceRegion} tabIndex={0} dir="ltr" aria-label="React source code">{sourceTokens(source).map(token => token.kind === 'plain' ? token.text : <span key={token.offset} data-vf-docs-code-token={token.kind}>{token.text}</span>)}</CodeBlock>
+          <CodeBlock ref={sourceRegion} tabIndex={0} dir="ltr" aria-label="React source code">{compact ? source.split('\n').map((line, i, lines) => <span className="vf-docs-code-line" key={i} data-line={i + 1}>{sourceTokens(line).map(token => token.kind === 'plain' ? token.text : <span key={token.offset} data-vf-docs-code-token={token.kind}>{token.text}</span>)}{i < lines.length - 1 ? '\n' : ''}</span>) : sourceTokens(source).map(token => token.kind === 'plain' ? token.text : <span key={token.offset} data-vf-docs-code-token={token.kind}>{token.text}</span>)}</CodeBlock>
         </div>
       </ThemeScope> : <div role="region" aria-label="Generated React usage">
         <CodeBlock ref={sourceRegion} tabIndex={0} dir="ltr" aria-label="React source code">{source}</CodeBlock>
