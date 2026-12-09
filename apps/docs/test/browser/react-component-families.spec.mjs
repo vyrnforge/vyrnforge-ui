@@ -515,3 +515,86 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(page.locator('[data-vf-docs-react-results]').getByRole('link', { name: 'ToggleGroup', exact: true })).toBeVisible();
 });
 
+
+// An integrated inspector owns one full-width slot, even when a legacy
+// two-column workbench would cross its 58rem container breakpoint.
+test('shared compact inspector consumes its track at every workspace width', async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto('/next/react/components/button/');
+  const studio = page.locator('[data-vf-docs-family-studio]');
+  const choices = studio.getByRole('group', { name: 'Button capability', exact: true });
+  const inspector = studio.locator('.vf-docs-workspace-inspector');
+  const properties = inspector.getByRole('region', { name: 'Properties', exact: true });
+  const metrics = async () => inspector.evaluate(node => {
+    const region = node.querySelector('.vf-docs-playground-configuration');
+    const outer = node.getBoundingClientRect();
+    const inner = region.getBoundingClientRect();
+    const style = getComputedStyle(region);
+    const shell = getComputedStyle(node);
+    const padding = parseFloat(style.paddingInlineStart) + parseFloat(style.paddingInlineEnd);
+    const border = parseFloat(shell.borderInlineStartWidth) + parseFloat(shell.borderInlineEndWidth);
+    const fields = [...region.querySelectorAll('.vf-docs-direct-properties > fieldset > .vf-docs-playground-field')];
+    return { outer: outer.width, inner: inner.width, border, padding, gap: style.gap,
+      fieldWidths: fields.map(field => field.getBoundingClientRect().width),
+      cardTracks: [...region.querySelectorAll('.vf-docs-choice-cards')].map(cards => getComputedStyle(cards).gridTemplateColumns),
+      documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  });
+  const evidence = [];
+  const check = async (name, width, mode) => {
+    await expect(properties).toBeVisible();
+    await expect(inspector.locator(':scope > .vf-docs-playground-configuration')).toHaveCount(1);
+    await expect(inspector.locator('.vf-docs-playground-workbench')).toHaveCount(0);
+    const m = await metrics();
+    expect(Math.abs(m.outer - m.border - m.inner)).toBeLessThanOrEqual(1);
+    expect(m.fieldWidths.length).toBeGreaterThan(0);
+    for (const fieldWidth of m.fieldWidths) expect(Math.abs(m.inner - m.padding - fieldWidth)).toBeLessThanOrEqual(1);
+    expect(m.documentOverflow).toBeLessThanOrEqual(1);
+    if (name === 'Button Group') {
+      for (const label of ['Orientation', 'Spacing']) {
+        const group = properties.getByRole('radiogroup', { name: label, exact: true });
+        const itemRows = await group.locator('[data-vf-segmented-control-item]').evaluateAll(items =>
+          items.map(item => Math.round(item.getBoundingClientRect().top)));
+        expect(itemRows).toHaveLength(2);
+        expect(new Set(itemRows).size).toBe(1);
+      }
+      for (const label of ['Button variant', 'Artwork']) {
+        const rows = await properties.getByRole('radiogroup', { name: label, exact: true }).locator('.vf-docs-choice-card')
+          .evaluateAll(cards => cards.map(card => Math.round(card.getBoundingClientRect().top)));
+        expect(rows).toHaveLength(3);
+        expect(new Set(rows).size).toBe(1);
+      }
+    }
+    evidence.push({ name, width, mode, ...m });
+  };
+  const names = ['Button', 'FAB', 'ToggleButton', 'ToggleGroup', 'Button Group', 'SplitButton'];
+  for (const width of [1440, 1600, 1920, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: width < 400 ? 844 : 1000 });
+    for (const name of names) {
+      const choice = choices.getByRole('button', { name, exact: true });
+      await choice.click();
+      await expect(choice).toHaveAttribute('aria-pressed', 'true');
+      await check(name, width, 'light-ltr');
+      if ([1600, 390].includes(width)) {
+        await page.mouse.move(0, 0);
+        await studio.screenshot({ path: testInfo.outputPath('inspector-' + name.toLowerCase().replaceAll(' ', '-') + '-' + width + '.png') });
+      }
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.getByRole('button', { name: 'Focus mode', exact: true }).click();
+  await choices.getByRole('button', { name: 'Button Group', exact: true }).click();
+  await check('Button Group', 1440, 'expanded');
+  const header = page.locator('.vf-docs-workspace-header-tools');
+  await header.locator(':scope > summary').click();
+  await page.getByLabel('Theme', { exact: true }).selectOption('dark');
+  await header.locator(':scope > summary').click();
+  await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+  for (const name of names) {
+    await choices.getByRole('button', { name, exact: true }).click();
+    await check(name, 1440, 'expanded-dark-rtl');
+  }
+  await choices.getByRole('button', { name: 'Button Group', exact: true }).click();
+  await studio.screenshot({ path: testInfo.outputPath('inspector-button-group-expanded-dark-rtl.png') });
+  await testInfo.attach('shared-inspector-computed-geometry', { body: JSON.stringify(evidence, null, 2), contentType: 'application/json' });
+});
