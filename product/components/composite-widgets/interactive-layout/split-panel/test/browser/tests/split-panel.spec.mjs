@@ -112,10 +112,12 @@ test('Angular split panel initializes uncontrolled default once', async ({ page 
   await expect(handle).toHaveAttribute('aria-valuenow', '40');
   await expect(root).toHaveCSS('--vf-split-size', '40%');
   await expect(root).not.toHaveAttribute('data-requested-size');
-  await expect.poll(async () => {
-    await change.evaluate((node) => node.click());
-    return change.getAttribute('data-default');
-  }).toBe('60');
+  await expect
+    .poll(async () => {
+      await change.evaluate((node) => node.click());
+      return change.getAttribute('data-default');
+    })
+    .toBe('60');
   await expect(handle).toHaveAttribute('aria-valuenow', '40');
   await expect(root).toHaveCSS('--vf-split-size', '40%');
   await expect(root).not.toHaveAttribute('data-requested-size');

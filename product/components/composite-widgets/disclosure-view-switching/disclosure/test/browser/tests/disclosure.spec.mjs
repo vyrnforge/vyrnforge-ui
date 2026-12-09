@@ -96,10 +96,12 @@ test('Angular disclosure initializes uncontrolled default once', async ({ page }
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await expect(panel).toBeVisible();
   await expect(change).toHaveAttribute('data-requests', '0');
-  await expect.poll(async () => {
-    await change.evaluate((node) => node.click());
-    return change.getAttribute('data-default');
-  }).toBe('false');
+  await expect
+    .poll(async () => {
+      await change.evaluate((node) => node.click());
+      return change.getAttribute('data-default');
+    })
+    .toBe('false');
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await expect(panel).toBeVisible();
   await expect(change).toHaveAttribute('data-requests', '0');

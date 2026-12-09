@@ -248,10 +248,12 @@ test('Angular tabs initializes uncontrolled default once', async ({ page }) => {
   await expect(overview).toHaveAttribute('aria-selected', 'true');
   await expect(security).toHaveAttribute('aria-selected', 'false');
   await expect(page.locator('body')).not.toHaveAttribute('data-value');
-  await expect.poll(async () => {
-    await change.evaluate((node) => node.click());
-    return change.getAttribute('data-default');
-  }).toBe('security');
+  await expect
+    .poll(async () => {
+      await change.evaluate((node) => node.click());
+      return change.getAttribute('data-default');
+    })
+    .toBe('security');
   await expect(overview).toHaveAttribute('aria-selected', 'true');
   await expect(security).toHaveAttribute('aria-selected', 'false');
   await expect(overview).toHaveAttribute('tabindex', '0');

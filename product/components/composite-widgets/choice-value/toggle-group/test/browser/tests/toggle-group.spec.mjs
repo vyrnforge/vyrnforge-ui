@@ -169,10 +169,12 @@ test('Angular toggle group initializes uncontrolled default once', async ({ page
   await expect(bold).toHaveAttribute('aria-pressed', 'true');
   await expect(italic).toHaveAttribute('aria-pressed', 'false');
   await expect(root).not.toHaveAttribute('data-requested');
-  await expect.poll(async () => {
-    await change.evaluate((node) => node.click());
-    return change.getAttribute('data-default');
-  }).toBe('italic');
+  await expect
+    .poll(async () => {
+      await change.evaluate((node) => node.click());
+      return change.getAttribute('data-default');
+    })
+    .toBe('italic');
   await expect(bold).toHaveAttribute('aria-pressed', 'true');
   await expect(italic).toHaveAttribute('aria-pressed', 'false');
   await expect(root).not.toHaveAttribute('data-requested');

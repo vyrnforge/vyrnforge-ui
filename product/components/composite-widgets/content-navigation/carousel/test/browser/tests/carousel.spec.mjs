@@ -121,10 +121,12 @@ test('Angular carousel initializes uncontrolled default once', async ({ page }) 
   await expect(root.getByText('Composed second')).toBeVisible();
   await expect(root.getByText('Composed first')).toBeHidden();
   await expect(root).not.toHaveAttribute('data-requested-index');
-  await expect.poll(async () => {
-    await change.evaluate((node) => node.click());
-    return change.getAttribute('data-default');
-  }).toBe('0');
+  await expect
+    .poll(async () => {
+      await change.evaluate((node) => node.click());
+      return change.getAttribute('data-default');
+    })
+    .toBe('0');
   await expect(root.getByText('Composed second')).toBeVisible();
   await expect(root.getByText('Composed first')).toBeHidden();
   await expect(root).not.toHaveAttribute('data-requested-index');
