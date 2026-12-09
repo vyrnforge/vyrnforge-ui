@@ -107,11 +107,13 @@ function groupComposition(config) {
   const artwork = config.artwork !== 'none';
   const size = config.size === 'inherit' ? undefined : config.size;
   const name = config.groupName.trim() || 'Document actions';
-  const items = [
-    { key: 'first', label: config.firstLabel.trim() || 'Edit', disabled: config.firstDisabled, icon: editIcon, symbol: 'editIcon', iconPath: 'edit' },
-    { key: 'second', label: config.secondLabel.trim() || 'Copy', disabled: config.secondDisabled, icon: copyIcon, symbol: 'copyIcon', iconPath: 'copy' },
-    ...(config.count === '3' ? [{ key: 'third', label: config.thirdLabel.trim() || 'Bookmark', disabled: config.thirdDisabled, icon: bookmarkIcon, symbol: 'bookmarkIcon', iconPath: 'bookmark', toggle: config.thirdToggle }] : []),
-  ];
+  const icons = { edit: [editIcon, 'editIcon'], copy: [copyIcon, 'copyIcon'], bookmark: [bookmarkIcon, 'bookmarkIcon'] };
+  const items = config.items.map((item, index) => {
+    const iconPath = item.values.icon;
+    const [icon, symbol] = icons[iconPath];
+    return { key: item.id, label: item.values.label.trim() || 'Action ' + (index + 1),
+      disabled: item.values.disabled, icon, symbol, iconPath, toggle: item.values.kind === 'toggle' };
+  });
   return { joined, vertical, iconOnly, artwork, size, name, items };
 }
 
@@ -133,18 +135,15 @@ function ButtonGroupPreview({ config, report }) {
   }, group.artwork ? h(Icon, { icon: item.icon }) : null, group.iconOnly ? null : item.label)));
 }
 
-const thirdAction = { available: config => config.count === '3', hideWhenUnavailable: true };
 export const buttonGroupPlayground = {
   recipeUnit: 'pattern:button-group',
   studio: true,
   reportsValueChanges: true,
-  ...bindStudioConfiguration(resolveStudioConfiguration(buttonGroupStudio.configuration), {
-    thirdLabel: thirdAction, thirdDisabled: thirdAction, thirdToggle: thirdAction,
-  }),
+  ...resolveStudioConfiguration(buttonGroupStudio.configuration),
   Preview: ButtonGroupPreview,
   source(config) {
     const group = groupComposition(config);
-    const imports = [importLine('Button', 'button'), importLine('Flow', 'layout'),
+    const imports = [...(group.items.some(item => !item.toggle) ? [importLine('Button', 'button')] : []), importLine('Flow', 'layout'),
       ...(group.items.some(item => item.toggle) ? [importLine('ToggleButton', 'toggle-button')] : []),
       ...(group.artwork ? group.items.flatMap(item => iconImports(item.symbol, item.iconPath)) : [])];
     const children = group.items.map(item => markup(item.toggle ? 'ToggleButton' : 'Button', [

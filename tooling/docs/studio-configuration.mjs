@@ -52,6 +52,18 @@ export function studioField(profile) {
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
 function validValue(field,value) {
+  if (field.kind === 'collection') {
+    if (!Array.isArray(value) || value.length < field.minItems || value.length > field.maxItems) return false;
+    const ids = new Set();
+    for (const item of value) {
+      if (!object(item) || Object.keys(item).some(key=>!['id','values'].includes(key)) ||
+          typeof item.id !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(item.id) || ids.has(item.id) || !object(item.values) ||
+          Object.keys(item.values).length !== field.itemFields.length ||
+          !field.itemFields.every(entry=>Object.hasOwn(item.values,entry.key) && validValue(entry,item.values[entry.key]))) return false;
+      ids.add(item.id);
+    }
+    return true;
+  }
   if (field.kind === 'choice') return field.options.some(option=>option.value===value);
   if (field.kind === 'text') return typeof value === 'string';
   if (field.kind === 'boolean') return typeof value === 'boolean';
@@ -68,6 +80,17 @@ export function resolveStudioConfiguration(definition) {
       return { ...studioField(entry.profile), ...(entry.description===undefined ? {} : {description:entry.description}) };
     }
     const field = {...entry};
+    if (field.kind === 'collection') {
+      if (Object.keys(field).some(key=>!['kind','key','label','description','default','itemFields','minItems','maxItems','itemLabelKey'].includes(key)) ||
+          !nonempty(field.key) || !nonempty(field.label) || (field.description!==undefined && !nonempty(field.description)) ||
+          !Number.isInteger(field.minItems) || !Number.isInteger(field.maxItems) || field.minItems<1 || field.maxItems>12 || field.minItems>field.maxItems ||
+          !Array.isArray(field.itemFields) || !field.itemFields.length || field.itemFields.length>8 ||
+          field.itemFields.some(item=>!object(item)||!['text','boolean','choice','number'].includes(item.kind)||item.visual!==undefined)) throw new Error('Invalid Studio collection: ' + field.key);
+      field.itemFields = resolveStudioConfiguration({fields:field.itemFields,sections:[{label:'Item',keys:field.itemFields.map(item=>item.key)}],presets:[]}).fields;
+      if (field.itemLabelKey!==undefined && !field.itemFields.some(item=>item.key===field.itemLabelKey&&item.kind==='text')) throw new Error('Invalid Studio item label: ' + field.key);
+      if (!validValue(field,field.default)) throw new Error('Invalid Studio collection default: ' + field.key);
+      return field;
+    }
     if (Object.keys(field).some(key=>!['kind','key','label','default','description','options','min','max','step','visual'].includes(key)) ||
         !nonempty(field.key) || !nonempty(field.label) || !['text','boolean','choice','number'].includes(field.kind) ||
         (field.description!==undefined && !nonempty(field.description))) throw new Error('Invalid Studio field: ' + field.key);

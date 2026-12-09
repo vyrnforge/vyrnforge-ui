@@ -145,3 +145,5 @@ Artwork samples derive their short visible text from the authored label, and Tog
 ### Compact capability navigation cleanup
 
 The integrated compact capability rail does not render a focused-guide link. The workspace is the primary exploration surface; retain focused routes and public API destinations in the compiled navigation/search inventory. Non-compact family explorers retain their existing focused-guide navigation until their content is consolidated. This is a documentation presentation change, not a route removal or public API change.
+
+Bounded item collections are portable configuration fields, normalized by the existing configuration reducer. The reusable CollectionField edits scalar item fields with stable identities and accessible add/remove/reorder controls; product-owned metadata supplies the item bounds and defaults. The Button Group recipe uses actual Flow, Button and ToggleButton controls and derives source from the same ordered collection. Collection constraints limit the demo, not the public library composition.

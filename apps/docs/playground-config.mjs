@@ -1,9 +1,12 @@
 /**
  * Documentation-only, framework-neutral field metadata.
- * @typedef {string | boolean | number} Value
+ * @typedef {string | boolean | number} ScalarValue
+ * @typedef {{id: string, values: Record<string, ScalarValue>}} CollectionItem
+ * @typedef {ScalarValue | readonly CollectionItem[]} Value
  * @typedef {Record<string, Value>} Configuration
  * @typedef {{key: string, label: string, description?: string, default: Value,
- *   kind: 'text' | 'boolean' | 'number' | 'choice',
+ *   kind: 'text' | 'boolean' | 'number' | 'choice' | 'collection',
+ *   itemFields?: readonly Field[], minItems?: number, maxItems?: number, itemLabelKey?: string,
  *   options?: readonly {value: string, label: string}[],
  *   visual?: 'action-variant' | 'control-size' | 'shape' | 'tone' | 'placement' | 'artwork' | 'action-presentation',
  *   min?: number, max?: number, maxFor?: (config: Configuration) => number, step?: number,
@@ -13,7 +16,8 @@
 
 /** @param {readonly Field[]} fields */
 export function defaultsFor(fields) {
-  return Object.fromEntries(fields.map(field => [field.key, field.default]));
+  return Object.fromEntries(fields.map(field => [field.key, Array.isArray(field.default)
+    ? field.default.map(item => ({ id: item.id, values: { ...item.values } })) : field.default]));
 }
 
 /**
@@ -27,7 +31,10 @@ export function normalizeConfiguration(fields, values) {
   const result = defaultsFor(fields);
   for (const field of fields) {
     const value = values[field.key];
-    if (field.kind === 'choice') {
+    if (field.kind === 'collection') {
+      const normalized = normalizeCollection(field, value);
+      if (normalized) result[field.key] = normalized;
+    } else if (field.kind === 'choice') {
       if (field.options?.some(option => option.value === value)) result[field.key] = value;
     } else if (field.kind === 'boolean' && typeof value === 'boolean') {
       result[field.key] = value;
@@ -49,7 +56,7 @@ export function normalizeConfiguration(fields, values) {
   for (let pass = 0; pass < fields.length; pass++) {
     let changed = false;
     for (const field of fields) {
-      if (field.available && !field.available(result) && result[field.key] !== field.default) {
+      if (field.available && !field.available(result) && !sameConfigurationValue(result[field.key], field.default)) {
         result[field.key] = field.default;
         changed = true;
       }
@@ -105,4 +112,33 @@ export function bindStudioConfiguration(configuration, rules = {}) {
     }
   }
   return { ...configuration, fields: configuration.fields.map(field => ({ ...field, ...rules[field.key] })), configurationRules: rules };
+}
+
+// The collection shape is portable data, never framework-specific elements or callbacks.
+/** @param {Value | undefined} value @returns {value is readonly CollectionItem[]} */
+export function isCollectionValue(value) { return Array.isArray(value); }
+
+/** @param {Field} field @param {string} id @returns {CollectionItem} */
+export function createCollectionItem(field, id) {
+  return { id, values: /** @type {Record<string, ScalarValue>} */ (defaultsFor(field.itemFields ?? [])) };
+}
+
+/** @param {Field} field @param {unknown} value @returns {CollectionItem[] | null} */
+function normalizeCollection(field, value) {
+  if (!Array.isArray(value) || value.length < (field.minItems ?? 1) || value.length > (field.maxItems ?? 8)) return null;
+  const ids = new Set();
+  const result = [];
+  for (const item of value) {
+    if (!item || typeof item !== 'object' || typeof item.id !== 'string' ||
+        !/^[a-z][a-z0-9-]{0,63}$/.test(item.id) || ids.has(item.id) ||
+        !item.values || typeof item.values !== 'object' || Array.isArray(item.values)) return null;
+    ids.add(item.id);
+    result.push({ id: item.id, values: normalizeConfiguration(field.itemFields ?? [], item.values) });
+  }
+  return result;
+}
+
+/** @param {Value | undefined} a @param {Value | undefined} b */
+export function sameConfigurationValue(a, b) {
+  return a === b || (isCollectionValue(a) && isCollectionValue(b) && JSON.stringify(a) === JSON.stringify(b));
 }

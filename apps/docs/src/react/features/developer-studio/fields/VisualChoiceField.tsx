@@ -41,7 +41,7 @@ function choiceCaption(kind: VisualChoiceKind, label: string) {
   return label;
 }
 
-export function VisualChoiceField({ field, value, id, disabled, describedBy, description, update, config, cards = false }: EditorProps & { cards?: boolean }) {
+export function VisualChoiceField({ field, value, id, disabled, describedBy, description, update, config, cards = false, compactSize = false }: EditorProps & { cards?: boolean; compactSize?: boolean }) {
   if (!field.visual) return null;
   const options = field.options ?? [];
   const selected = options.find(option => option.value === value);
@@ -65,7 +65,7 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
             <Radio name={id} value={option.value} checked={value === option.value} disabled={disabled}
               aria-label={kind === 'artwork' || kind === 'control-size' ? displayLabel(option) : option.label} onChange={() => update(option.value)} />
             <span className="vf-docs-choice-card-art" aria-hidden="true">{kind === 'control-size'
-              ? <span className="vf-docs-size-sample" data-vf-docs-size-sample={option.value}>{({inherit:"Auto", sm:"Small", md:"Medium", lg:"Large"} as Record<string, string>)[option.value] ?? option.label}</span>
+              ? <span className="vf-docs-size-sample" data-vf-docs-size-sample={option.value}>{((compactSize ? {inherit:"Auto", sm:"S", md:"M", lg:"L"} : {inherit:"Auto", sm:"Small", md:"Medium", lg:"Large"}) as Record<string, string>)[option.value] ?? option.label}</span>
               : kind === 'action-variant' || kind === 'artwork' ? <span className="vf-docs-mini-action" data-variant={kind === 'action-variant' ? option.value : 'primary'} data-artwork={kind === 'artwork' ? option.value : undefined}>
                 {kind === 'artwork' && option.value !== 'none' && <Icon icon={bookmarkIcon} />}
                 {!(kind === 'artwork' && option.value === 'icon only') && <span className="vf-docs-mini-action-label">{kind === 'artwork' ? sampleLabel : 'Save'}</span>}

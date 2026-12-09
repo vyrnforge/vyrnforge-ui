@@ -7,7 +7,7 @@ import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Icon } from '@vyrnforge/react/icon';
 import { settingsIcon } from '@vyrnforge/icons/settings';
 import { VisualChoiceGroup } from '../fields/VisualChoiceField.tsx';
-import { normalizeConfiguration } from '../../../../../playground-config.mjs';
+import { normalizeConfiguration, sameConfigurationValue } from '../../../../../playground-config.mjs';
 import type { Field, Preset } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
 import { useStudioConfiguration, useStudioActions } from '../state/StudioStateProvider.tsx';
@@ -136,7 +136,7 @@ export function PresentationPicker({ presets, fields, developerStudio }: { prese
   if (!presets.length) return null;
   const active = scenario === 'Default' ? presets.find(preset => {
     const normalized = normalizeConfiguration(fields, preset.values);
-    return fields.every(field => normalized[field.key] === config[field.key]);
+    return fields.every(field => sameConfigurationValue(normalized[field.key], config[field.key]));
   })?.label : scenario;
   return <Flow gap="xs" className="vf-docs-presentation-presets">
     <Text as="span" variant="label-md" id={id}>{developerStudio ? 'Presentation' : 'Try a presentation'}</Text>
