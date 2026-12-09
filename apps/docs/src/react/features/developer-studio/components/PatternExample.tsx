@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { NativeSelect } from '@vyrnforge/react/native-select';
@@ -11,6 +11,15 @@ export function PatternExample({ member, ready, compact = false, renderStandards
   const id = useId();
   const [selected, setSelected] = useState(member.examples[0]?.id);
   const [section, setSection] = useState<StudioSectionId>('playground');
+  const [direction, setDirection] = useState<'ltr' | 'rtl'>('ltr');
+  useEffect(() => {
+    if (!compact) return;
+    const sync = () => setDirection(document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr');
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['dir'] });
+    return () => observer.disconnect();
+  }, [compact]);
   const example = member.examples.find(entry => entry.id === selected) ?? member.examples[0];
   if (!example) return null;
   const preview = <>
@@ -27,7 +36,7 @@ export function PatternExample({ member, ready, compact = false, renderStandards
   </>;
   const source = <details className="vf-docs-source-disclosure"><summary>View checked-in React source</summary><CodeBlock tabIndex={0}>{example.source}</CodeBlock></details>;
   return <Flow gap="md" data-vf-docs-family-pattern-example={example.id}>
-    {compact ? <StudioKnowledge selected={section} onSelect={setSection} direction="ltr" ready={ready} before={preview} sections={[
+    {compact ? <StudioKnowledge selected={section} onSelect={setSection} direction={direction} ready={ready} before={preview} sections={[
       { id: 'playground', label: 'Playground', content: source },
       ...(member.reference?.standards && renderStandards ? [{ id: 'standards' as const, label: 'Standards', content: <div className="vf-docs-workspace-reference">{renderStandards(member.reference.standards)}</div> }] : []),
     ]} /> : <>{preview}{source}</>}

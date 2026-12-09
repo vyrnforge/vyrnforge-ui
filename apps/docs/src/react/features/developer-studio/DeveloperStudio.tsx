@@ -1,7 +1,7 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { QuickControls } from './components/QuickControls.tsx';
 import { StudioHeader } from './components/StudioHeader.tsx';
-import { StudioStateProvider } from './state/StudioStateProvider.tsx';
+import { StudioStateProvider, useStudioConfiguration } from './state/StudioStateProvider.tsx';
 import { EnvironmentProvider, useStudioEnvironment } from './state/EnvironmentProvider.tsx';
 import { StudioLayout } from './components/StudioLayout.tsx';
 import { PreviewCanvas } from './components/PreviewCanvas.tsx';
@@ -17,17 +17,19 @@ import type { StudioProps } from './model.ts';
 export function DeveloperStudio(props: StudioProps) {
   const { adapter, measurements, previewFirst = false, developerStudio = false } = props;
   const hasPresentations = previewFirst && adapter.presets?.some(preset => preset.kind === 'presentation');
-  const initialPreset = measurements && !hasPresentations && !developerStudio ? adapter.measurementPreset : null;
+  const initialPreset = props.initialPreset ?? (measurements && !hasPresentations && !developerStudio ? adapter.measurementPreset : null);
   return <StudioStateProvider fields={adapter.fields} initialValues={initialPreset?.values} initialScenario={initialPreset?.label} markCustom={developerStudio}>
     <EnvironmentProvider studio={Boolean(adapter.studio)}><StudioView {...props} /></EnvironmentProvider>
   </StudioStateProvider>;
 }
 
-function StudioView({ adapter, title, measurements, componentRelations, relatedLinks = {}, previewFirst = false, developerStudio = false, compact = false, reference, renderStandards }: StudioProps) {
+function StudioView({ adapter, title, measurements, componentRelations, relatedLinks = {}, previewFirst = false, developerStudio = false, compact = false, reference, renderStandards, onPresentationChange }: StudioProps) {
   const id = useId();
   const { ready, documentDirection } = useStudioEnvironment();
   const [selected, setSelected] = useState<StudioSectionId>('playground');
   const [cssTarget, setCssTarget] = useState<HTMLDivElement | null>(null);
+  const { config } = useStudioConfiguration();
+  useEffect(() => { onPresentationChange?.(config.presentation); }, [config.presentation, onPresentationChange]);
   const presentations = previewFirst ? (adapter.presets ?? []).filter(preset => preset.kind === 'presentation') : [];
   const scenarios = previewFirst ? (adapter.presets ?? []).filter(preset => preset.kind !== 'presentation') : (adapter.presets ?? []);
   const relationships = componentRelations && (!developerStudio || componentRelations.length > 0)

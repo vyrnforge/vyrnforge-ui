@@ -23,11 +23,12 @@ test('React Button guide SSR hydrates and uses public Button, AppShell, SideNav 
     .getByRole('link', { name: 'Button', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('html')).toHaveAttribute('data-vf-react-hydrated', 'true');
   await expect(page.locator('[data-vf-docs-react-feedback]')).toHaveCount(0);
-  await page.getByRole('navigation', { name: 'Documentation framework' })
-    .getByRole('link', { name: 'Native Web' }).getAttribute('href');
+  await expect(page.getByRole('navigation', { name: 'Documentation framework' })
+    .getByRole('link', { name: 'Native Web' })).toHaveAttribute('href', '../../../native-web/components/button/');
   await page.getByRole('tablist', { name: 'Playground sections' }).getByRole('tab', { name: 'Playground', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/button');
-  await page.goto('/next/react/examples/button-basic/');
+  await page.goto('/next/react/components/button/#react-button-example-basic');
+  await expect(page).toHaveURL(/examples\/button-basic\/$/);
   await expect(page.getByRole('button', { name: 'Save changes', exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });

@@ -18,6 +18,15 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await expect(choice('component:button')).toHaveAccessibleName('Button');
   await expect(choice('component:button')).toHaveAccessibleDescription(/\S+/);
   await expect(choices.locator('.vf-docs-capability-glyph svg')).toHaveCount(await choices.getByRole('button').count());
+  const fab = choices.getByRole('button', { name: 'FAB', exact: true });
+  await fab.click();
+  await expect(fab).toHaveAttribute('aria-pressed', 'true');
+  await expect(choice('component:button')).toHaveAttribute('aria-pressed', 'false');
+  await expect(studio.locator('[data-vf-fab]')).toBeVisible();
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('Fab');
+  await choice('component:button').click();
+  await expect(choice('component:button')).toHaveAttribute('aria-pressed', 'true');
+  await expect(studio.locator('[data-vf-fab]')).toHaveCount(0);
   await expect(choice('component:button').locator('.vf-docs-capability-description')).toHaveCSS('clip-path', 'inset(50%)');
   const rail = studio.locator('.vf-docs-family-rail');
   await expect(rail).toBeVisible();

@@ -3684,3 +3684,16 @@
     .vf-docs-family-rail [aria-pressed="true"] .vf-docs-capability-glyph { color: Highlight; }
   }
 }
+
+@layer vfdocs {
+  @container (min-width: 56rem) {
+    [data-vf-docs-family-rail] {
+      grid-template-columns: minmax(10.5rem, 11.5rem) minmax(0, 1fr);
+    }
+  }
+  @container (max-width: 32rem) {
+    .vf-docs-rail-heading { display: none; }
+    .vf-docs-family-rail .vf-docs-family-rail-label { gap: var(--vf-space-xs); }
+    .vf-docs-capability-glyph { inline-size: 1.25rem; block-size: 1.25rem; }
+  }
+}

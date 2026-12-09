@@ -353,15 +353,79 @@ function typographyApi(unit, links) {
     h(Link, { href: links.typography[unit.id].guide },
       'View ' + unit.title + ' examples'));
 }
+// Preserve known legacy example destinations without reintroducing their
+// redundant embedded article panels. Other retired guidance anchors lead to
+// their closest surviving live reference rather than a fabricated section.
+function LegacyStudioDestination({ targets }) {
+  useEffect(() => {
+    const navigate = () => {
+      let id;
+      try { id = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
+      const destination = targets[id];
+      if (destination && destination !== window.location.hash) window.location.replace(destination);
+    };
+    navigate();
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, [targets]);
+  return null;
+}
+function legacyStudioTargets(unit, links, anchor) {
+  const prefix = anchor.replace(/playground$/, '');
+  const pattern = anchor === 'react-button-group-playground';
+  const button = anchor === 'react-button-playground';
+  const toggle = anchor === 'react-toggle-playground';
+  const split = anchor === 'react-split-button-playground';
+  const destinations = Object.create(null);
+  const sections = visibleGuideSections(unit.sharedContent.sections, unit.examples);
+  const exampleRoute = example => button ? links.buttonExamples[example.id.split('/')[1]] :
+    pattern ? links.buttonGroup.examples[example.id] : toggle ? links.toggle.examples[example.id] :
+    split ? links[unit.id].exampleBase + example.id.split('/')[1] + '/' : links.toggleGroup.examples[example.id];
+  for (const example of unit.examples ?? []) {
+    const id = example.id.split('/')[1];
+    const href = exampleRoute(example);
+    if (!href) continue;
+    destinations[prefix + 'example-' + id] = href;
+    if (split) destinations[prefix + 'topic-' + id] = href;
+    if (toggle && id === 'basic') destinations['react-toggle-example'] = href;
+    if (toggle && id === 'icons') destinations['react-toggle-icon-example'] = href;
+    const heading = button ? example.documentationSection ?? 'When to use' :
+      sections.find(section => (section.sourceHeading ?? section.heading) === example.documentationSection)?.heading ??
+        (toggle && id === 'basic' ? 'Native semantics and behavior' : null);
+    if (heading) {
+      const topic = prefix + slug(heading);
+      if (!destinations[topic]) destinations[topic] = href;
+      else destinations[topic + '-' + id] = href;
+    }
+  }
+  const sectionTab = heading => pattern ? '#studio-standards' : /styling|sizing|layout|token|adaptation/i.test(heading) ? '#studio-css' :
+    /accessibility|focus|keyboard|semantics|interaction|contract|evidence/i.test(heading) ? '#studio-standards' : '#studio-api';
+  for (const section of unit.sharedContent.sections) {
+    const id = slug(section.heading);
+    destinations[prefix + id] ??= sectionTab(section.heading);
+    if (button) destinations['react-button-use-' + id] ??= sectionTab(section.heading);
+  }
+  for (const suffix of ['setup', 'reference', 'related', 'guidelines']) destinations[prefix + suffix] ??= pattern ? '#studio-playground' : '#studio-api';
+  if (button) {
+    destinations['react-setup'] = '#studio-api';
+    destinations['react-reference'] = '#studio-api';
+    destinations['react-button-native-baseline'] = '#studio-standards';
+    destinations['react-button-react-icon-actions'] = links.buttonExamples.icons;
+  }
+  return destinations;
+}
+
 // The reference workspace is the guide. Render the compiled identity once;
 // the selected specimen owns its Playground, Events, API, CSS and Standards.
 function compactComponentGuide(unit, links, title, attribute, anchor) {
   if (!unit?.sharedContent) return null;
   const shared = unit.sharedContent;
+  const titleText = links.studioPage?.family?.label ?? shared.title;
   return h(Flow, { as: 'article', gap: 'md', className: 'vf-docs-article vf-docs-usage-guide vf-docs-compact-component',
     [attribute]: attribute === 'data-vf-docs-react-component' ? 'button' : '' },
+    h(LegacyStudioDestination, { targets: legacyStudioTargets(unit, links, anchor) }),
     h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, shared.title),
+      h(Text, { as: 'h1', variant: 'heading-lg' }, titleText),
       h(Text, { as: 'div', className: 'vf-docs-lede', variant: 'body-lg' }, ...renderBlocks(shared.intro, 'body-lg'))),
     guidePart({ id: anchor, heading: 'Playground' }, [
       h(DocumentationStudio, { links, title, explorer: true, standalone: true, compact: true,

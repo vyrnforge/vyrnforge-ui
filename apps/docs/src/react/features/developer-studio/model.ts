@@ -38,6 +38,8 @@ export interface StudioProps {
   compact?: boolean | undefined;
   reference?: StudioReference | undefined;
   renderStandards?: RenderStandards | undefined;
+  initialPreset?: Preset | undefined;
+  onPresentationChange?: ((value: Value | undefined) => void) | undefined;
 }
 export interface StudioMember {
   unit: string;

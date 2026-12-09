@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
 
@@ -23,11 +24,22 @@ interface KnowledgeProps {
  * semantics. Native details keep the references readable before hydration. */
 export function StudioKnowledge({ sections, selected, onSelect, direction, ready, before, controls, workspace = false }: KnowledgeProps) {
   const className = workspace ? 'vf-docs-preview-workspace vf-docs-integrated-knowledge' : 'vf-docs-integrated-knowledge';
+  const sectionIds = sections.map(section => section.id).join(' ');
+  useEffect(() => {
+    if (!ready) return;
+    const navigate = () => {
+      const value = window.location.hash.replace(/^#studio-/, '') as StudioSectionId;
+      if (sectionIds.split(' ').includes(value)) onSelect(value);
+    };
+    navigate();
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, [ready, sectionIds, onSelect]);
   if (!ready) return <div className={className} data-vf-docs-studio-knowledge="">
     {before}{controls}
     <div className="vf-docs-workspace-tab-panel">
-      {sections.map(section => section.id === 'playground' ? <div key={section.id}>{section.content}</div> :
-        <details key={section.id} className="vf-docs-knowledge-fallback">
+      {sections.map(section => section.id === 'playground' ? <div key={section.id} id="studio-playground">{section.content}</div> :
+        <details key={section.id} id={'studio-' + section.id} className="vf-docs-knowledge-fallback">
           <summary>{section.label}</summary>{section.content}
         </details>)}
     </div>
