@@ -1,11 +1,18 @@
+@import '../../styles/tokens.css';
+
 @layer vyrnforge.components {
   [data-vf-range-slider-root] {
     display: grid;
     gap: var(--vf-space-sm);
-    min-inline-size: 12rem;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: min(100%, 12rem);
   }
   [data-vf-range-slider-root] input[type='range'] {
+    box-sizing: border-box;
     inline-size: 100%;
+    min-inline-size: 0;
+    margin: 0;
+    block-size: max(24px, var(--_vf-density-control-height-md, var(--vf-control-height-md)));
     accent-color: var(--vf-color-accent-background);
   }
 }

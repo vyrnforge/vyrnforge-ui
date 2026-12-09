@@ -9,3 +9,7 @@ Use a range slider for minimum and maximum values of the same interval. Values a
 ## Accessibility
 
 Give both endpoints distinct accessible names. Each native input supports keyboard adjustment. Use startName and endName when submitting the endpoints in a form.
+
+## Responsive layout
+
+Both native range targets follow inherited comfortable or compact density, without changing their value or selection semantics. The paired controls retain their preferred 12rem minimum when space permits and shrink to the containing width when constrained or text is enlarged. Native track and thumb presentation remains browser-owned.
