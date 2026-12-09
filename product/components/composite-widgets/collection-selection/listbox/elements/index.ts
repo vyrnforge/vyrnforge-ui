@@ -1,5 +1,6 @@
 import { resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 import { findTypeaheadMatch } from '@vyrnforge/core/typeahead-matching';
+import { matchingLocale } from '../../internal/matching-locale.js';
 
 const HTMLElementBase: typeof HTMLElement = globalThis.HTMLElement ?? (class {} as typeof HTMLElement);
 const rootSelector = '[data-vf-listbox-root],vf-listbox';
@@ -182,7 +183,7 @@ export class VfListboxElement extends HTMLElementBase {
           eligible: !disabled(option),
         })),
         this.query,
-        { startIndex: current },
+        { startIndex: current, locale: matchingLocale(this) },
       );
     }
     if (next == null) return;

@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 import { findTypeaheadMatch } from '@vyrnforge/core/typeahead-matching';
+import { matchingLocale } from '../../internal/matching-locale.js';
 
 export type ListboxSelectionMode = 'single' | 'multiple';
 export type ListboxValue = string | string[];
@@ -181,7 +182,7 @@ export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function
                 eligible: !disabled(option),
               })),
               query.current,
-              { startIndex: current },
+              { startIndex: current, locale: matchingLocale(root) },
             );
           }
           if (next == null) return;
