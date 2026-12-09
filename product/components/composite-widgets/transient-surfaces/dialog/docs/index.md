@@ -21,3 +21,5 @@ Optional header, body and footer regions organize authored content and actions. 
 Angular provides the standalone `VfDialogHeaderDirective` (`vfDialogHeader`) and `VfDialogFooterDirective` (`vfDialogFooter`) alongside the existing Body directive. Set `divider` on either region to add its boundary, or bind `[divider]="false"` to omit it. These presentational directives map to the shared Web hooks and do not own modal state or focus.
 
 Structured surfaces use a token-scaled title and responsive viewport-bounded insets and gaps to preserve usable inline space at enlarged text. Long or unusually short compositions still scroll; never truncate the title or hide an action to force everything onto one screen.
+
+Vue exposes `DialogHeader` and `DialogFooter` with an optional boolean `divider` prop, alongside `DialogBody`. The regions reuse the shared Dialog hooks and do not own focus or dismissal. In Elements, author the native regions with the shared Dialog hooks directly.

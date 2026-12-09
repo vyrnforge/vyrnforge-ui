@@ -3,6 +3,8 @@ import {
   DialogBody,
   DialogClose,
   DialogDescription,
+  DialogFooter,
+  DialogHeader,
   DialogRoot,
   DialogTitle,
   type DialogDismissReason,
@@ -27,5 +29,7 @@ export const AlertDialogRoot = defineComponent({
 export const AlertDialogTitle = DialogTitle;
 export const AlertDialogDescription = DialogDescription;
 export const AlertDialogBody = DialogBody;
+export const AlertDialogHeader = DialogHeader;
+export const AlertDialogFooter = DialogFooter;
 export const AlertDialogCancel = DialogClose;
 export const AlertDialogAction = DialogClose;

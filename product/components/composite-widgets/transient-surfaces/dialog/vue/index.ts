@@ -229,6 +229,34 @@ export const DialogDescription = defineComponent({
   },
 });
 
+export const DialogHeader = defineComponent({
+  name: 'VfDialogHeader',
+  inheritAttrs: false,
+  props: { divider: Boolean },
+  setup(props, { attrs, slots }) {
+    return () =>
+      h(
+        'div',
+        { ...attrs, 'data-vf-dialog-header': '', 'data-vf-dialog-divider': props.divider ? '' : undefined },
+        slots.default?.(),
+      );
+  },
+});
+
+export const DialogFooter = defineComponent({
+  name: 'VfDialogFooter',
+  inheritAttrs: false,
+  props: { divider: Boolean },
+  setup(props, { attrs, slots }) {
+    return () =>
+      h(
+        'div',
+        { ...attrs, 'data-vf-dialog-footer': '', 'data-vf-dialog-divider': props.divider ? '' : undefined },
+        slots.default?.(),
+      );
+  },
+});
+
 export const DialogBody = defineComponent({
   name: 'VfDialogBody',
   inheritAttrs: false,

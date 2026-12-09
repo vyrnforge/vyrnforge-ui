@@ -3,6 +3,8 @@ import {
   DialogBody,
   DialogClose,
   DialogDescription,
+  DialogFooter,
+  DialogHeader,
   DialogRoot,
   DialogTitle,
   type DialogRootProps,
@@ -23,4 +25,6 @@ export const DrawerRoot = defineComponent({
 export const DrawerTitle = DialogTitle;
 export const DrawerDescription = DialogDescription;
 export const DrawerBody = DialogBody;
+export const DrawerHeader = DialogHeader;
+export const DrawerFooter = DialogFooter;
 export const DrawerClose = DialogClose;
