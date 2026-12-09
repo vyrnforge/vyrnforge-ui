@@ -37,7 +37,7 @@ function App() {
         <Text as="p" variant="body-md">
           Compare real controls in a shared environment. Explicit sizes stay independent of inherited density.
         </Text>
-        <div className="vf-density-gallery__environment">
+        <Flow className="vf-density-gallery__environment">
           <label>
             Appearance
             <NativeSelect value={theme} onChange={(event) => setTheme(event.currentTarget.value as typeof theme)}>
@@ -60,7 +60,7 @@ function App() {
               <option value="rtl">RTL</option>
             </NativeSelect>
           </label>
-        </div>
+        </Flow>
       </header>
 
       <section className="vf-density-gallery__panel" aria-labelledby="density-comparison-title">
@@ -72,7 +72,7 @@ function App() {
           <section key={size ?? 'auto'} className="vf-density-gallery__size-row" data-density-size={size ?? 'auto'}
             aria-label={sizeLabels[index]}>
             <Text as="h3" variant="body-md">{sizeLabels[index]}</Text>
-            <div className="vf-density-gallery__comparison">
+            <Flow className="vf-density-gallery__comparison">
               <Button type="button" size={size} onClick={() => setNotice('Apply command activated.')}>Apply</Button>
               <ToggleButton size={size}>Pin</ToggleButton>
               <Input fieldSize={size} aria-label={`Search ${size ?? 'auto'}`} placeholder="Search" />
@@ -81,7 +81,7 @@ function App() {
                 <option>Paused</option>
               </NativeSelect>
               <Switch size={size} label={`Enabled ${size ?? 'auto'}`} />
-            </div>
+            </Flow>
           </section>
         ))}
       </section>
@@ -89,7 +89,7 @@ function App() {
       <section className="vf-density-gallery__panel" aria-labelledby="density-commands-title">
         <Text as="h2" variant="heading-sm" id="density-commands-title">02 / Search and commands</Text>
         <Text as="p" variant="body-sm">Mix a search field, filters and commands without imposing a fixed row height.</Text>
-        <div className="vf-density-gallery__search">
+        <Flow className="vf-density-gallery__search">
           <SearchFieldRoot defaultValue="forge" className="vf-density-gallery__query" aria-label="Project search">
             <SearchFieldInput aria-label="Search projects" />
             <SearchFieldClear aria-label="Clear project search" />
@@ -99,7 +99,7 @@ function App() {
             <option>Active</option>
           </NativeSelect>
           <Button type="button" onClick={() => setNotice('Search command activated.')}>Search</Button>
-        </div>
+        </Flow>
         <Flow direction="inline" wrap="wrap" align="center" gap="sm">
           <ToolbarRoot aria-label="Project commands" className="vf-density-gallery__toolbar">
             <ToolbarButton onClick={() => setNotice('Refresh command activated.')}>Refresh</ToolbarButton>
@@ -117,7 +117,7 @@ function App() {
       <section className="vf-density-gallery__panel" aria-labelledby="density-fields-title">
         <Text as="h2" variant="heading-sm" id="density-fields-title">03 / Form composition</Text>
         <Text as="p" variant="body-sm">Single-line editors inherit the shared rhythm. Multiline fields and native picker affordances retain their own geometry.</Text>
-        <div className="vf-density-gallery__fields">
+        <Flow className="vf-density-gallery__fields">
           <TextField label="Name" defaultValue="Atlas" />
           <Select label="Status" defaultValue="active" options={statusOptions} />
           <Autocomplete label="Project" options={projectOptions} toggleLabel="Show projects" />
@@ -127,7 +127,7 @@ function App() {
             Notes
             <Textarea rows={3} defaultValue="Review changes" />
           </label>
-        </div>
+        </Flow>
         <Flow direction="inline" wrap="wrap" align="center" gap="sm">
           <Button type="button" onClick={() => setNotice('Changes saved locally.')}>Save changes</Button>
           <Button type="button" variant="secondary" onClick={() => setNotice('Cancel command activated.')}>Cancel</Button>
@@ -147,10 +147,10 @@ function App() {
           <SegmentedControlItem value="list">List</SegmentedControlItem>
           <SegmentedControlItem value="table">Table</SegmentedControlItem>
         </SegmentedControlRoot>
-        <div className="vf-density-gallery__nested" data-vf-density="comfortable">
+        <Flow className="vf-density-gallery__nested" data-vf-density="comfortable">
           <Text as="p" variant="body-sm">Nested comfortable scope</Text>
           <Button type="button" variant="secondary" onClick={() => setNotice('Nested command activated.')}>Apply</Button>
-        </div>
+        </Flow>
       </section>
       <Text as="p" role="status" variant="body-sm">{notice}</Text>
     </section>
