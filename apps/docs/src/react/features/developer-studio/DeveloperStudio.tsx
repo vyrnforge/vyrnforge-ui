@@ -57,7 +57,7 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
   if (integrated && reference) {
     if (adapter.studio) sections.push({ id: 'events', label: 'Events', content: <EventInspector ready={ready} embedded focusPreview={focusPreview} /> });
     if (reference.apiHref) sections.push({ id: 'api', label: 'API', content: <ApiPanel reference={reference} title={title} /> });
-    if (measurements || reference.stylesheet) sections.push({ id: 'css', label: 'CSS', content: <CssPanel reference={reference} ready={ready}><div ref={setCssTarget} /></CssPanel> });
+    if (measurements || reference.stylesheet) sections.push({ id: 'css', label: 'CSS', content: <CssPanel reference={reference} ready={ready} hasMeasurements={Boolean(measurements)}><div ref={setCssTarget} /></CssPanel> });
     if (reference.standards && renderStandards) sections.push({ id: 'standards', label: 'Standards', content: <div className="vf-docs-workspace-reference">{renderStandards(reference.standards)}</div> });
   }
   return <StudioLayout adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} developerStudio={developerStudio}

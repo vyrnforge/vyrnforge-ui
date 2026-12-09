@@ -9,13 +9,12 @@ test('React Button guide SSR hydrates and uses public Button, AppShell, SideNav 
   const standards = page.locator('[data-vf-docs-react-component="button"] [data-vf-docs-accessibility]');
   const disclosure = page.getByRole('tablist', { name: 'Playground sections' }).getByRole('tab', { name: 'Standards', exact: true });
   await disclosure.click();
-  await expect(standards.getByRole('heading', { name: 'References' })).toBeVisible();
-  await expect(standards).not.toContainText('Mapping status');
+  await expect(standards.getByRole('heading', { name: 'Accessibility standards' })).toBeVisible();
+  await expect(standards).toContainText('Recorded mapping:');
+  await expect(standards).toContainText('These mappings are not a conformance claim.');
   await expect(standards).toContainText('Always test accessibility in your own application.');
   await expect(standards.getByRole('link', { name: /WCAG 2\.2/ })).toHaveAttribute('href', 'https://www.w3.org/TR/WCAG22/');
-  await expect(standards.locator('details')).not.toHaveAttribute('open', '');
-  await standards.locator('summary').click();
-  await expect(standards.locator('details')).toHaveAttribute('open', '');
+  await expect(standards.getByRole('table', { name: 'WCAG requirements' })).toBeVisible();
   await expect(standards.getByText('Let users perform actions with a keyboard.', { exact: true })).toBeVisible();
   await expect(page.locator('[data-vf-app-shell]')).toHaveCount(1);
   await expect(page.locator('[data-vf-side-nav]')).toHaveCount(1);
@@ -79,7 +78,7 @@ test('Integrated Button workspace preserves live specimen, events, API, CSS and 
   await studio.screenshot({ path: testInfo.outputPath('button-integrated-css.png') });
   await tabs.getByRole('tab', { name: 'Standards' }).click();
   await expect(studio.getByRole('tabpanel', { name: 'Standards' })).toContainText('Always test accessibility in your own application.');
-  await studio.locator('.vf-docs-standards-details > summary').click();
+  await expect(studio.getByRole('table', { name: 'WCAG requirements' })).toBeVisible();
   await expect(studio.getByText('Let users perform actions with a keyboard.', { exact: true })).toBeVisible();
   expect(await titlePosition()).toEqual(titleBefore);
   expect(await specimenHandle.evaluate(node => node.isConnected)).toBe(true);

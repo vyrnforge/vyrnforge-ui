@@ -403,7 +403,11 @@ test('React primary family navigation retains deep links and distinct API links'
   await groupGuide.getByRole('searchbox', { name: 'Find API declarations' }).fill('');
   await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-api-desktop.png') });
   await groupGuide.getByRole('tab', { name: 'CSS', exact: true }).click();
-  await expect(groupGuide.getByRole('table', { name: 'Observed CSS values' })).toBeVisible();
+  const groupCss = groupGuide.getByRole('tabpanel', { name: 'CSS' });
+  await expect(groupCss.locator('[data-vf-docs-measurement-metric="Border box"]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
+  await groupCss.getByRole('tab', { name: 'Surface', exact: true }).click();
+  await expect(groupCss.getByRole('table', { name: 'Observed CSS values' })).toBeVisible();
+  await expect(groupCss.locator('[data-vf-docs-measurement-property="background-color"]')).not.toHaveText('—');
   await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-css-desktop.png') });
   await groupGuide.getByRole('tab', { name: 'Standards', exact: true }).click();
   await expect(groupGuide.getByRole('table', { name: 'WCAG requirements' })).toBeVisible();

@@ -27,15 +27,17 @@ export function ApiPanel({ reference, title }: { reference: StudioReference; tit
     {reference.publicTypes && <details className="vf-docs-source-disclosure"><summary>View source reference</summary><CodeBlock tabIndex={0}>{reference.publicTypes}</CodeBlock></details>}
   </Flow>;
 }
-export function CssPanel({ reference, ready, children }: { reference: StudioReference; ready: boolean; children: ReactNode }) {
+export function CssPanel({ reference, ready, hasMeasurements, children }: { reference: StudioReference; ready: boolean; hasMeasurements: boolean; children: ReactNode }) {
   return <Flow gap="sm" className="vf-docs-workspace-reference">
     {reference.stylesheet && <Flow gap="xs">
       <Text as="h3" variant="heading-sm">Shared stylesheet</Text>
       <Code>{reference.stylesheet}</Code>
     </Flow>}
-    <Text as="h3" variant="heading-sm">Computed specimen styles</Text>
-    <Text variant="body-sm" tone="secondary">Observed browser values and source-backed token references. Token candidates are not necessarily winning declarations.</Text>
-    {!ready && <Text variant="body-sm" tone="secondary">Computed specimen styles are available after hydration.</Text>}
-    {children}
+    {hasMeasurements ? <>
+      <Text as="h3" variant="heading-sm">Computed specimen styles</Text>
+      <Text variant="body-sm" tone="secondary">Observed browser values and source-backed token references. Token candidates are not necessarily winning declarations.</Text>
+      {!ready && <Text variant="body-sm" tone="secondary">Computed specimen styles are available after hydration.</Text>}
+      {children}
+    </> : <Text variant="body-sm" tone="secondary">No measurement profile is available for this capability. The stylesheet reference remains available.</Text>}
   </Flow>;
 }
