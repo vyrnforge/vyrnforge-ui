@@ -67,6 +67,7 @@ test('Integrated Button workspace preserves live specimen, events, API, CSS and 
   await expect(specimen).toBeVisible();
   await expect(preview.getByRole('status')).toHaveText('Activations: 1');
   await expect(studio.getByRole('textbox', { name: 'Label', exact: true })).toHaveValue('Publish');
+  await studio.screenshot({ path: testInfo.outputPath('button-integrated-events.png') });
   await tabs.getByRole('tab', { name: 'API' }).click();
   await expect(studio.getByRole('link', { name: 'Button public React API' })).toHaveAttribute('href', /api\/components\/button\//);
   await expect(studio.getByRole('tabpanel', { name: 'API' })).toContainText('ButtonProps');
@@ -76,7 +77,7 @@ test('Integrated Button workspace preserves live specimen, events, API, CSS and 
   await expect(css.locator('[data-vf-docs-measurement-metric="Border box"]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
   await css.getByRole('tab', { name: 'Surface', exact: true }).click();
   await expect(css.locator('[data-vf-docs-measurement-property="background-color"]')).not.toHaveText('—');
-  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({ path: testInfo.outputPath('button-integrated-css.png') });
+  await studio.screenshot({ path: testInfo.outputPath('button-integrated-css.png') });
   await tabs.getByRole('tab', { name: 'Standards' }).click();
   await expect(studio.getByRole('tabpanel', { name: 'Standards' })).toContainText('Always test accessibility in your own application.');
   await studio.locator('.vf-docs-standards-details > summary').click();
@@ -84,15 +85,15 @@ test('Integrated Button workspace preserves live specimen, events, API, CSS and 
   expect(await titlePosition()).toEqual(titleBefore);
   expect(await specimenHandle.evaluate(node => node.isConnected)).toBe(true);
   await expect(preview.getByRole('status')).toHaveText('Activations: 1');
-  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({ path: testInfo.outputPath('button-integrated-standards.png') });
+  await studio.screenshot({ path: testInfo.outputPath('button-integrated-standards.png') });
   await tabs.getByRole('tab', { name: 'Playground' }).click();
   await expect(code).toContainText('Publish');
   await expect(specimen).toBeVisible();
-  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-compact-desktop.png'), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath('button-compact-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 375, height: 900 });
   await tabs.getByRole('tab', { name: 'Standards' }).click();
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-integrated-standards-mobile.png'), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath('button-integrated-standards-mobile.png'), fullPage: true });
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const offline = await context.newPage();

@@ -3593,6 +3593,8 @@
   }
   .vf-docs-compact-component > section:has(> [data-vf-docs-family-studio], > [data-vf-docs-component-playground]) {
     position: relative;
+    container-type: inline-size;
+    min-inline-size: 0;
     gap: 0;
   }
   .vf-docs-compact-component > section:has(> [data-vf-docs-family-studio], > [data-vf-docs-component-playground]) > h2 {
@@ -3689,7 +3691,15 @@
   @container (min-width: 56rem) {
     [data-vf-docs-family-rail] {
       grid-template-columns: minmax(10.5rem, 11.5rem) minmax(0, 1fr);
+      align-items: start;
     }
+    .vf-docs-family-rail {
+      align-self: stretch;
+      border-block-end: 0;
+      border-inline-end: 1px solid var(--vf-color-border);
+    }
+    .vf-docs-family-rail .vf-docs-capability-explorer { flex-direction: column; }
+    .vf-docs-family-rail .vf-docs-capability-explorer > [data-vf-button] { inline-size: 100%; }
   }
   @container (max-width: 32rem) {
     .vf-docs-rail-heading { display: none; }
