@@ -50,8 +50,15 @@ export async function createReactStory({ client }) {
 }
 export async function createVueStory({ client }) {
   const { createSSRApp, h, ref } = await import('vue');
-  const { AlertDialogRoot, AlertDialogTitle, AlertDialogDescription, AlertDialogCancel } =
-    await import('@vyrnforge/vue/alert-dialog');
+  const {
+    AlertDialogRoot,
+    AlertDialogTitle,
+    AlertDialogDescription,
+    AlertDialogCancel,
+    AlertDialogHeader,
+    AlertDialogBody,
+    AlertDialogFooter,
+  } = await import('@vyrnforge/vue/alert-dialog');
   return createSSRApp({
     setup() {
       const open = ref(false);
@@ -80,9 +87,13 @@ export async function createVueStory({ client }) {
               onDismissRequest: (r) => record(client, r),
             },
             () => [
-              h(AlertDialogTitle, {}, () => 'Confirm changes'),
-              h(AlertDialogDescription, {}, () => 'Review the consequences before confirming.'),
-              h(AlertDialogCancel, { id: 'close', autofocus: true }, () => 'Cancel'),
+              h(AlertDialogHeader, { divider: true }, () => h(AlertDialogTitle, {}, () => 'Confirm changes')),
+              h(AlertDialogBody, {}, () =>
+                h(AlertDialogDescription, {}, () => 'Review the consequences before confirming.'),
+              ),
+              h(AlertDialogFooter, { divider: false }, () =>
+                h(AlertDialogCancel, { id: 'close', autofocus: true }, () => 'Cancel'),
+              ),
             ],
           ),
         ]);
@@ -128,7 +139,7 @@ export async function createAngularStory({ client }) {
 }
 export async function createElementsStory({ client }) {
   return {
-    body: `<button id="trigger" type="button">Open Confirm changes</button><vf-alert-dialog id="owner"><dialog id="modal"><h2 data-vf-alert-dialog-title>Confirm changes</h2><p data-vf-alert-dialog-description>Review the consequences before confirming.</p><button id="close" type="button" data-vf-alert-dialog-cancel autofocus>Cancel</button></dialog></vf-alert-dialog>`,
+    body: `<button id="trigger" type="button">Open Confirm changes</button><vf-alert-dialog id="owner"><dialog id="modal"><div data-vf-alert-dialog-header data-vf-dialog-divider><h2 data-vf-alert-dialog-title>Confirm changes</h2></div><div data-vf-alert-dialog-body><p data-vf-alert-dialog-description>Review the consequences before confirming.</p></div><div data-vf-alert-dialog-footer><button id="close" type="button" data-vf-alert-dialog-cancel autofocus>Cancel</button></div></dialog></vf-alert-dialog>`,
     activate: client
       ? async () => {
           const { defineAlertDialogElement } = await import('@vyrnforge/elements/alert-dialog');
