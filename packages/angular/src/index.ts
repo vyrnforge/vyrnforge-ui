@@ -1,7 +1,7 @@
 export { VfButtonDirective } from '@vyrnforge/angular/button';
 export type { ButtonSize, ButtonVariant, FabShape, FabTone } from '@vyrnforge/angular/button';
 export { VfCheckboxDirective } from '@vyrnforge/angular/checkbox';
-export { VfDialogBodyDirective, VfDialogCloseDirective, VfDialogDescriptionDirective, VfDialogRootDirective, VfDialogTitleDirective } from '@vyrnforge/angular/dialog';
+export { VfDialogBodyDirective, VfDialogCloseDirective, VfDialogDescriptionDirective, VfDialogFooterDirective, VfDialogHeaderDirective, VfDialogRootDirective, VfDialogTitleDirective } from '@vyrnforge/angular/dialog';
 export type { DialogDismissReason, DialogDismissRequest } from '@vyrnforge/angular/dialog';
 export { VfFileInputDirective } from '@vyrnforge/angular/file-input';
 export { VfIconComponent } from '@vyrnforge/angular/icon';

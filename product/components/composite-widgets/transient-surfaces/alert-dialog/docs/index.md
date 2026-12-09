@@ -17,3 +17,5 @@ The action part is a native close-control intent, not an application commit. For
 ## Surface anatomy
 
 Optional header, body and footer regions organize authored content and actions. In Native Web use the shared `data-vf-dialog-header`, `data-vf-dialog-body` and `data-vf-dialog-footer` hooks; `data-vf-dialog-divider` adds a boundary to header or footer. Flat compositions remain supported. Structured direct children allow the body to scroll while actions remain available; very short surfaces may scroll as a whole. Regions add no dismissal or decision policy.
+
+Angular provides the standalone `VfAlertDialogHeaderDirective` (`vfAlertDialogHeader`) and `VfAlertDialogFooterDirective` (`vfAlertDialogFooter`) alongside the existing Body directive. Set `divider` on either region to add its boundary, or bind `[divider]="false"` to omit it. These presentational directives map to the shared Web hooks and do not own modal state or focus.

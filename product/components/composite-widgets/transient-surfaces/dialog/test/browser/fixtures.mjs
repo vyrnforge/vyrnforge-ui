@@ -207,11 +207,13 @@ export async function createAngularStory({ client }) {
     VfDialogTitleDirective,
     VfDialogDescriptionDirective,
     VfDialogBodyDirective,
+    VfDialogHeaderDirective,
+    VfDialogFooterDirective,
     VfDialogCloseDirective,
   } = await import('@vyrnforge/angular/dialog');
 
   const template =
-    '<button id="angular-open" type="button" (click)="open.set(true)">Open dialog</button><dialog vfDialogRoot id="angular-dialog" [open]="open()" (openChange)="changed($event)" (dismissRequest)="dismissed($event)" backdropDismiss descriptionId="angular-dialog-description"><h2 vfDialogTitle>Edit profile</h2><p vfDialogDescription id="angular-dialog-description">Update your profile.</p><div vfDialogBody><input id="angular-initial" aria-label="Profile name"></div><button id="angular-close" vfDialogClose>Close</button></dialog><button id="angular-parent-open" type="button" (click)="parentOpen.set(true)">Open parent dialog</button><dialog vfDialogRoot id="angular-parent-dialog" [open]="parentOpen()" (openChange)="parentOpen.set($event)"><h2 vfDialogTitle>Parent dialog</h2><div vfDialogBody><button id="angular-child-open" type="button" (click)="childOpen.set(true)">Open child dialog</button><dialog vfDialogRoot id="angular-child-dialog" [open]="childOpen()" (openChange)="childOpen.set($event)"><h2 vfDialogTitle>Child dialog</h2><div vfDialogBody>Child content</div><button vfDialogClose id="angular-child-close">Close child</button></dialog></div></dialog>';
+    '<button id="angular-open" type="button" (click)="open.set(true)">Open dialog</button><dialog vfDialogRoot id="angular-dialog" [open]="open()" (openChange)="changed($event)" (dismissRequest)="dismissed($event)" backdropDismiss descriptionId="angular-dialog-description"><div vfDialogHeader divider><h2 vfDialogTitle>Edit profile</h2><p vfDialogDescription id="angular-dialog-description">Update your profile.</p></div><div vfDialogBody><input id="angular-initial" aria-label="Profile name"></div><div vfDialogFooter [divider]="false"><button id="angular-close" vfDialogClose>Close</button></div></dialog><button id="angular-parent-open" type="button" (click)="parentOpen.set(true)">Open parent dialog</button><dialog vfDialogRoot id="angular-parent-dialog" [open]="parentOpen()" (openChange)="parentOpen.set($event)"><h2 vfDialogTitle>Parent dialog</h2><div vfDialogBody><button id="angular-child-open" type="button" (click)="childOpen.set(true)">Open child dialog</button><dialog vfDialogRoot id="angular-child-dialog" [open]="childOpen()" (openChange)="childOpen.set($event)"><h2 vfDialogTitle>Child dialog</h2><div vfDialogBody>Child content</div><button vfDialogClose id="angular-child-close">Close child</button></dialog></div></dialog>';
 
   class DialogTestApp {
     open = signal(false);
@@ -235,6 +237,8 @@ export async function createAngularStory({ client }) {
       VfDialogTitleDirective,
       VfDialogDescriptionDirective,
       VfDialogBodyDirective,
+      VfDialogHeaderDirective,
+      VfDialogFooterDirective,
       VfDialogCloseDirective,
     ],
     template,

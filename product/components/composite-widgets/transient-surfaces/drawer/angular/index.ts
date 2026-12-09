@@ -1,4 +1,4 @@
-import { Directive, inject, input, type OutputEmitterRef } from '@angular/core';
+import { Directive, booleanAttribute, inject, input, type OutputEmitterRef } from '@angular/core';
 import { VfDialogRootDirective } from '@vyrnforge/angular/dialog';
 
 export type DrawerPlacement = 'start' | 'end' | 'top' | 'bottom';
@@ -88,6 +88,30 @@ export class VfDrawerTitleDirective {
 export class VfDrawerDescriptionDirective {
   readonly root = inject(VfDrawerRootDirective);
   readonly id = input<string | undefined>(undefined);
+}
+
+@Directive({
+  selector: '[vfDrawerHeader]',
+  standalone: true,
+  host: {
+    'data-vf-dialog-header': '',
+    '[attr.data-vf-dialog-divider]': 'divider() ? "" : null',
+  },
+})
+export class VfDrawerHeaderDirective {
+  readonly divider = input(false, { transform: booleanAttribute });
+}
+
+@Directive({
+  selector: '[vfDrawerFooter]',
+  standalone: true,
+  host: {
+    'data-vf-dialog-footer': '',
+    '[attr.data-vf-dialog-divider]': 'divider() ? "" : null',
+  },
+})
+export class VfDrawerFooterDirective {
+  readonly divider = input(false, { transform: booleanAttribute });
 }
 
 @Directive({

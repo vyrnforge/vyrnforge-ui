@@ -94,8 +94,15 @@ export async function createVueStory({ client }) {
 export async function createAngularStory({ client }) {
   await import('@angular/compiler');
   const { Component, signal } = await import('@angular/core');
-  const { VfDrawerRootDirective, VfDrawerTitleDirective, VfDrawerDescriptionDirective, VfDrawerCloseDirective } =
-    await import('@vyrnforge/angular/drawer');
+  const {
+    VfDrawerRootDirective,
+    VfDrawerTitleDirective,
+    VfDrawerDescriptionDirective,
+    VfDrawerHeaderDirective,
+    VfDrawerBodyDirective,
+    VfDrawerFooterDirective,
+    VfDrawerCloseDirective,
+  } = await import('@vyrnforge/angular/drawer');
   class TestApp {
     open = signal(false);
     changed(v) {
@@ -108,8 +115,16 @@ export async function createAngularStory({ client }) {
   Component({
     selector: 'vf-drawer-test',
     standalone: true,
-    imports: [VfDrawerRootDirective, VfDrawerTitleDirective, VfDrawerDescriptionDirective, VfDrawerCloseDirective],
-    template: `<main><h1>Drawer browser fixture</h1><button id="trigger" type="button" (click)="open.set(true)">Open Settings</button><dialog id="modal" vfDrawerRoot [open]="open()" (openChange)="changed($event)" (dismissRequest)="dismissed($event)" descriptionId="modal-description" placement="end" backdropDismiss><h2 vfDrawerTitle>Settings</h2><p vfDrawerDescription>Review your settings.</p><button id="close" vfDrawerClose autofocus>Close</button></dialog></main>`,
+    imports: [
+      VfDrawerRootDirective,
+      VfDrawerTitleDirective,
+      VfDrawerDescriptionDirective,
+      VfDrawerHeaderDirective,
+      VfDrawerBodyDirective,
+      VfDrawerFooterDirective,
+      VfDrawerCloseDirective,
+    ],
+    template: `<main><h1>Drawer browser fixture</h1><button id="trigger" type="button" (click)="open.set(true)">Open Settings</button><dialog id="modal" vfDrawerRoot [open]="open()" (openChange)="changed($event)" (dismissRequest)="dismissed($event)" descriptionId="modal-description" placement="end" backdropDismiss><div vfDrawerHeader divider><h2 vfDrawerTitle>Settings</h2></div><div vfDrawerBody><p vfDrawerDescription>Review your settings.</p></div><div vfDrawerFooter [divider]="false"><button id="close" vfDrawerClose autofocus>Close</button></div></dialog></main>`,
   })(TestApp);
   return TestApp;
 }

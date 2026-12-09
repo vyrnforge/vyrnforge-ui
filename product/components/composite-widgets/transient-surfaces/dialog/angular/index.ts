@@ -199,6 +199,30 @@ export class VfDialogDescriptionDirective {
 }
 
 @Directive({
+  selector: '[vfDialogHeader]',
+  standalone: true,
+  host: {
+    'data-vf-dialog-header': '',
+    '[attr.data-vf-dialog-divider]': 'divider() ? "" : null',
+  },
+})
+export class VfDialogHeaderDirective {
+  readonly divider = input(false, { transform: booleanAttribute });
+}
+
+@Directive({
+  selector: '[vfDialogFooter]',
+  standalone: true,
+  host: {
+    'data-vf-dialog-footer': '',
+    '[attr.data-vf-dialog-divider]': 'divider() ? "" : null',
+  },
+})
+export class VfDialogFooterDirective {
+  readonly divider = input(false, { transform: booleanAttribute });
+}
+
+@Directive({
   selector: '[vfDialogBody]',
   standalone: true,
   host: { 'data-vf-dialog-body': '' },
