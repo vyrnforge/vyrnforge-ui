@@ -39,7 +39,8 @@ export interface StudioProps {
   reference?: StudioReference | undefined;
   renderStandards?: RenderStandards | undefined;
   initialPreset?: Preset | undefined;
-  onPresentationChange?: ((value: Value | undefined) => void) | undefined;
+  /** Fields controlled by a higher-level capability selection, never by the inspector. */
+  ownedFields?: readonly string[] | undefined;
 }
 export interface StudioMember {
   unit: string;

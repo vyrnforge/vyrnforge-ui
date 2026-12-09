@@ -25,8 +25,8 @@ export function PropertyField({ field, disabled, compactHelp = false, visualCard
     </details> : <Text id={describedBy} variant="body-sm">{field.description}</Text> : null,
     update: (value: Value) => update(field.key, value),
   };
-  // Keep the authored help in the accessibility tree. A single optional
-  // inspector filter exposes search and a consolidated property-help disclosure.
+  // Compact fields retain one contextual description, exposed on focus
+  // and through aria-describedby instead of a second help catalogue.
   switch (field.kind) {
     case 'boolean': return <BooleanField {...props} immediate={immediate} />;
     case 'choice': return field.visual ? <VisualChoiceField {...props} cards={visualCards} /> : <ChoiceField {...props} />;

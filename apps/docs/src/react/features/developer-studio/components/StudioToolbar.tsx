@@ -27,20 +27,20 @@ export function SavedThemeControls() {
   </>;
 }
 
-function EnvironmentControls({ adapter, developerStudio }: { adapter: StudioAdapter; developerStudio: boolean }) {
+function EnvironmentControls({ adapter, developerStudio, omitQuick = false }: { adapter: StudioAdapter; developerStudio: boolean; omitQuick?: boolean }) {
   const env = useStudioEnvironment();
   const { config } = useStudioConfiguration();
   const { update } = useStudioActions();
   const legacyDirection = !developerStudio && adapter.fields.some(field => field.key === 'direction');
   return <Flow direction="inline" wrap="wrap" align="center" gap="sm">
-    <NativeSelect aria-label="Preview width" value={env.previewWidth} disabled={!env.ready} onChange={event => env.setPreviewWidth(event.currentTarget.value as PreviewWidth)}>
+    {!omitQuick && <><NativeSelect aria-label="Preview width" value={env.previewWidth} disabled={!env.ready} onChange={event => env.setPreviewWidth(event.currentTarget.value as PreviewWidth)}>
       <option value="fluid">Responsive width</option>
       <option value="320">Up to 320 px</option><option value="480">Up to 480 px</option><option value="768">Up to 768 px</option>
       {adapter.canvas === 'wide' && <option value="1024">Up to 1024 px</option>}
     </NativeSelect>
     <NativeSelect aria-label="Preview appearance" value={env.previewTheme} disabled={!env.ready || Boolean(env.theme)} onChange={event => env.setPreviewTheme(event.currentTarget.value as PreviewAppearance)}>
       <option value="inherit">Page appearance</option><option value="light">Light preview</option><option value="dark">Dark preview</option>
-    </NativeSelect>
+    </NativeSelect></>}
     <NativeSelect aria-label="Preview direction" value={legacyDirection ? String(config.direction) : env.previewDirection} disabled={!env.ready}
       onChange={event => legacyDirection ? update('direction', event.currentTarget.value) : env.setPreviewDirection(event.currentTarget.value as PreviewDirection)}>
       {!legacyDirection && <option value="inherit">Page direction</option>}<option value="ltr">Left to right</option><option value="rtl">Right to left</option>
@@ -59,15 +59,16 @@ interface ToolbarProps {
   scenarios: readonly Preset[];
   placement?: 'all' | 'preview' | 'settings';
   presentationPicker?: ReactNode;
+  direct?: boolean;
 }
-export function StudioToolbar({ adapter, developerStudio, previewFirst, presentations, scenarios, placement = 'all', presentationPicker }: ToolbarProps) {
+export function StudioToolbar({ adapter, developerStudio, previewFirst, presentations, scenarios, placement = 'all', presentationPicker, direct = false }: ToolbarProps) {
   const id = useId();
   const { scenario } = useStudioConfiguration();
   const { restore } = useStudioActions();
   const env = useStudioEnvironment();
   if (!adapter.studio) return null;
-  const environment = <EnvironmentControls adapter={adapter} developerStudio={developerStudio} />;
   const visualTools = developerStudio && adapter.fields.some(field => field.visual !== undefined);
+  const environment = <EnvironmentControls adapter={adapter} developerStudio={developerStudio} omitQuick={direct && visualTools} />;
   const modified = env.previewWidth !== 'fluid' || env.previewTheme !== 'inherit' || env.previewDirection !== 'inherit' || env.previewDensity !== 'inherit' || Boolean(env.theme);
   const scenarioControl = scenarios.length > 0 && <Flow direction="inline" wrap="wrap" align="center" gap="sm">
         <label htmlFor={id}><Text as="span" variant="body-sm">Scenario</Text></label>
@@ -94,11 +95,11 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
       </Flow>;
   if (developerStudio && placement === 'preview') return visualTools ? <Flow direction="inline" gap="xs" wrap="wrap" align="center" className="vf-docs-priority-preview-tools">{visualControls}</Flow> : null;
   if (developerStudio && placement === 'settings') return <details data-vf-docs-preview-options="" className="vf-docs-preview-options">
-    <summary><Icon icon={settingsIcon} /> Presets &amp; preview settings{modified ? ' (modified)' : ''}</summary>
+    <summary><Icon icon={settingsIcon} /> {direct ? 'Preview settings' : 'Presets & preview settings'}{modified ? ' (modified)' : ''}</summary>
     <Flow gap="sm" className="vf-docs-preview-options-body">
       {presentationPicker}
       {scenarioControl}
-      {status}
+      {!direct && status}
       {environment}
       <SavedThemeControls />
     </Flow>

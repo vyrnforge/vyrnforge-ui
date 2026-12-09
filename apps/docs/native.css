@@ -3960,3 +3960,24 @@
   .vf-docs-workspace-inspector .vf-docs-preview-options-body { overflow-wrap: anywhere; }
   .vf-docs-workspace-inspector .vf-docs-preview-options-body [data-vf-native-select] { min-inline-size: 0; max-inline-size: 100%; }
 }
+
+/* Direct family inspector: one applicable field, one placement. */
+@layer vfdocs {
+  .vf-docs-direct-properties { min-inline-size: 0; }
+  .vf-docs-direct-properties .vf-docs-playground-options > legend { padding-block-end: var(--vf-space-xs); }
+  .vf-docs-direct-properties .vf-docs-playground-options > legend > [data-vf-text] {
+    color: var(--vf-docs-muted, var(--vf-color-text-muted)); font-size: .6875rem; letter-spacing: .055em; text-transform: uppercase;
+  }
+  .vf-docs-direct-properties .vf-docs-playground-options + .vf-docs-playground-options {
+    border-block-start: 1px solid var(--vf-docs-line, var(--vf-color-border)); padding-block-start: var(--vf-space-sm);
+  }
+  .vf-docs-direct-properties .vf-docs-playground-field:focus-within > .vf-docs-field-description,
+  .vf-docs-direct-properties [data-vf-flow]:focus-within > .vf-docs-field-description,
+  .vf-docs-quick-controls .vf-docs-playground-field:focus-within > .vf-docs-field-description,
+  .vf-docs-quick-states [data-vf-flow]:focus-within > .vf-docs-field-description {
+    position: static; inline-size: auto; block-size: auto; clip-path: none; overflow: visible;
+    color: var(--vf-color-text-muted); font-size: var(--vf-font-size-xs); overflow-wrap: anywhere;
+  }
+  [data-vf-docs-compact-workspace] .vf-docs-integrated-knowledge > .vf-docs-component-playground-preview { grid-area: preview; min-block-size: 10rem; }
+  [data-vf-docs-compact-workspace] .vf-docs-integrated-knowledge > .vf-docs-priority-preview-tools { grid-area: settings; }
+}
