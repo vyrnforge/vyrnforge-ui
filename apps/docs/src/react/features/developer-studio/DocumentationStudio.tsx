@@ -21,9 +21,9 @@ function adapterFor(member: StudioMember): StudioAdapter | null {
 }
 interface FamilyProps {
   members: readonly StudioMember[]; familyLabel: string; relatedLinks?: Record<string, string> | undefined;
-  explorer: boolean; developerStudio: boolean; initialUnit?: string | undefined; compact?: boolean | undefined; renderStandards?: RenderStandards | undefined;
+  explorer: boolean; developerStudio: boolean; initialUnit?: string | undefined; currentUnit: string; compact?: boolean | undefined; renderStandards?: RenderStandards | undefined;
 }
-function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, developerStudio, initialUnit, compact, renderStandards }: FamilyProps) {
+function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, developerStudio, initialUnit, currentUnit, compact, renderStandards }: FamilyProps) {
   const available = members.filter(admitted);
   const { active, select, ready } = useCapabilitySelection(available, initialUnit);
   const [launch, setLaunch] = useState<{ revision: number; preset?: Preset }>({ revision: 0 });
@@ -47,7 +47,7 @@ function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, d
       select(buttonMember.unit);
     } } : undefined;
   return <Flow gap="md" data-vf-docs-family-studio="" data-vf-docs-family-rail={rail ? '' : undefined}>
-    <CapabilityExplorer members={available} active={active} familyLabel={familyLabel} explorer={explorer} ready={ready} select={selectMember} rail={rail} fabShortcut={fabShortcut} />
+    <CapabilityExplorer members={available} active={active} currentUnit={currentUnit} familyLabel={familyLabel} explorer={explorer} ready={ready} select={selectMember} rail={rail} fabShortcut={fabShortcut} />
     {adapter ? <DeveloperStudio key={active.unit + ':' + launch.revision} adapter={adapter} title={previewTitle(active)} measurements={active.measurements}
       componentRelations={active.componentRelations} relatedLinks={relatedLinks} previewFirst={explorer} developerStudio={developerStudio} compact={compact}
       reference={active.reference} renderStandards={renderStandards} initialPreset={launch.preset}
@@ -80,7 +80,7 @@ export function DocumentationStudio({ links, title, explorer = false, standalone
   const useExplorer = explorer || developerStudio;
   if (model.family && model.family.members.filter(admitted).length > 1) {
     return <ComponentFamilyStudio key={developerStudio ? 'review' : 'default'} members={model.family.members}
-      familyLabel={model.family.label} relatedLinks={links.componentRelationLinks} explorer={useExplorer}
+      familyLabel={model.family.label} currentUnit={model.current.unit} relatedLinks={links.componentRelationLinks} explorer={useExplorer}
       developerStudio={developerStudio} initialUnit={developerStudio ? model.current.unit : undefined} compact={compact} renderStandards={renderStandards} />;
   }
   const adapter = adapterFor(model.current);
