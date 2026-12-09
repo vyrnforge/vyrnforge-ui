@@ -249,7 +249,12 @@ test.describe('Listbox typeahead honors native language', () => {
         options[2].setAttribute('data-vf-text-value', 'İzmir');
       }, { language, inherited });
       await banana.focus();
-      await page.keyboard.press(query);
+      // Playwright's physical-key map cannot express every Unicode key.
+      if (query === 'ı') {
+        await banana.dispatchEvent('keydown', { key: query, bubbles: true, cancelable: true });
+      } else {
+        await page.keyboard.press(query);
+      }
       await expect(expected === 'one' ? one : three).toBeFocused();
       await expect(one).toHaveAttribute('aria-selected', 'true');
       await expect(three).toHaveAttribute('aria-selected', 'false');

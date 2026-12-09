@@ -193,7 +193,7 @@ export class VfListboxElement extends HTMLElementBase {
           eligible: !disabled(option),
         })),
         this.query,
-        { startIndex: current, locale: matchingLocale(this) },
+        { startIndex: current, locale: matchingLocale(this) ?? [] },
       );
     }
     if (next == null) return;

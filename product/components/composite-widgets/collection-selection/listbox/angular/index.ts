@@ -180,7 +180,7 @@ export class VfListboxRootDirective implements OnDestroy {
           eligible: !disabled(option),
         })),
         this.query,
-        { startIndex: current, locale: matchingLocale(root) },
+        { startIndex: current, locale: matchingLocale(root) ?? [] },
       );
     }
     if (next == null) return;

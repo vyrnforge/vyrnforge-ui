@@ -192,7 +192,7 @@ export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function
                 eligible: !disabled(option),
               })),
               query.current,
-              { startIndex: current, locale: matchingLocale(root) },
+              { startIndex: current, locale: matchingLocale(root) ?? [] },
             );
           }
           if (next == null) return;

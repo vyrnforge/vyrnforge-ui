@@ -193,7 +193,7 @@ export const ListboxRoot = defineComponent({
                   eligible: !disabled(option),
                 })),
                 query,
-                { startIndex: current, locale: matchingLocale(element) },
+                { startIndex: current, locale: matchingLocale(element) ?? [] },
               );
             }
             if (next == null) return;
