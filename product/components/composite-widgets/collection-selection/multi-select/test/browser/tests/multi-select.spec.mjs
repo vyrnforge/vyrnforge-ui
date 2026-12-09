@@ -405,3 +405,40 @@ test('MultiSelect native popup fits enlarged RTL viewport without clipping optio
   await expect(page.locator(`#${port}-one`)).toHaveAttribute('aria-selected', 'true');
   await list.screenshot({ path: testInfo.outputPath('multi-select-narrow-rtl.png') });
 });
+
+for (const [language, inherited] of [
+  ['tr', true],
+  ['az', false],
+  ['en', false],
+]) {
+  test(`typeahead language ${language} inherited=${inherited} preserves committed state`, async ({ page }) => {
+    test.skip(port === 'web', 'Runtime typeahead is owned by the enhanced ports.');
+    await page.goto(`/components/multi-select/${port}.html`);
+    await page.waitForFunction(() => document.body.dataset.multiReady === 'true');
+    const trigger = page.locator('[data-vf-multi-select-trigger]').first();
+    const surface = page.locator('[data-vf-multi-select-content]').first();
+    await trigger.press('ArrowDown');
+    await expect(surface).toBeVisible();
+    const first = page.locator(`#${port}-one`);
+    const second = page.locator(`#${port}-three`);
+    const disabled = page.locator(`#${port}-disabled`);
+    const last = page.locator(`#${port}-banana`);
+    await surface.evaluate(
+      (node, { language, inherited }) => {
+        node.ownerDocument.documentElement.lang = inherited ? language : 'tr';
+        if (inherited) node.removeAttribute('lang');
+        else node.setAttribute('lang', language);
+      },
+      { language, inherited },
+    );
+    await first.evaluate((node) => node.setAttribute('data-vf-text-value', 'Isparta'));
+    await second.evaluate((node) => node.setAttribute('data-vf-text-value', 'İzmir'));
+    await disabled.evaluate((node) => node.setAttribute('data-vf-text-value', 'İzmir disabled'));
+    await last.focus();
+    await page.keyboard.press('i');
+    await expect(language === 'en' ? first : second).toBeFocused();
+    await expect(surface).toBeVisible();
+    await expect(first).toHaveAttribute('aria-selected', 'true');
+    await expect(second).toHaveAttribute('aria-selected', 'false');
+  });
+}

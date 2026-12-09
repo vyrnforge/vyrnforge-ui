@@ -13,3 +13,7 @@ Use a button trigger, named listbox, eligible options, and native Popover/CSS An
 ## Forms and state
 
 Optional clear is independent of the trigger; required, disabled and read-only omit it. Disabled controls do not submit; read-only preserves submission. A native form-control part mirrors committed option keys and owns reset, validation and submission. No new form or overlay runtime. Shared editor/collection tokens and CSS govern sizes, variants, spacing and state. The React convenience API composes existing parts and derives the native options; other port APIs remain evidence-scoped. See React guide for implementation mapping. Candidate evidence is pending.
+
+## Language and typeahead
+
+Enhanced ports match authored option text using the nearest native `lang` declaration on the popup content or its ancestors. Missing, empty, or malformed language uses locale-neutral Unicode casing. Typing moves focus without committing selection. Language and direction remain independent.

@@ -9,3 +9,7 @@ Use MultiSelect to choose an array of values without permanently occupying the f
 ## Accessibility
 
 Name the trigger and listbox. Keep native popup positioning and keyboard focus behavior. The optional form control projects selected values into native form submission.
+
+## Language and typeahead
+
+Enhanced ports match authored option text using the nearest native `lang` declaration on the popup content or its ancestors. Missing, empty, or malformed language uses locale-neutral Unicode casing. Typing moves focus without committing selection. The selection-summary `locale` controls list formatting only; it does not override the language of popup option text.

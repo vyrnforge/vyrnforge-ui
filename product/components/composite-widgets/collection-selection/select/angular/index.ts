@@ -20,6 +20,17 @@ import {
 import { resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 import { findTypeaheadMatch } from '@vyrnforge/core/typeahead-matching';
 
+// Native language lookup remains a port-local browser concern.
+function matchingLocale(root: HTMLElement): string[] {
+  const language = root.closest('[lang]')?.getAttribute('lang');
+  if (!language) return [];
+  try {
+    return Intl.getCanonicalLocales(language);
+  } catch {
+    return [];
+  }
+}
+
 const SELECT_ID_GENERATOR = new InjectionToken<() => string>('VyrnForge Select ID generator', {
   providedIn: 'root',
   factory: () => {
@@ -319,7 +330,7 @@ export class VfSelectContentDirective {
             eligible: !optionDisabled(option),
           })),
           query,
-          { startIndex: current },
+          { startIndex: current, locale: matchingLocale(element) },
         );
       }
       if (next == null) return;

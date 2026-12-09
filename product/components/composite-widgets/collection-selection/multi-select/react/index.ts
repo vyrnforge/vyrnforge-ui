@@ -16,6 +16,7 @@ import {
 } from 'react';
 import { resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 import { findTypeaheadMatch } from '@vyrnforge/core/typeahead-matching';
+import { matchingLocale } from '../../internal/matching-locale.js';
 import { TagGroupRoot, TagGroupItem, TagGroupRemove } from '../tag-group/index.js';
 
 const optionMultiSelector = '[data-vf-multi-select-option]';
@@ -323,7 +324,7 @@ export const MultiSelectContent = forwardRef<HTMLDivElement, Omit<ComponentProps
               eligible: !optionDisabled(option),
             })),
             query.current,
-            { startIndex: current },
+            { startIndex: current, locale: matchingLocale(root) },
           );
         }
         if (next == null) return;
