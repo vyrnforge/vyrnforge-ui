@@ -3071,11 +3071,11 @@
   }
   .vf-docs-family-rail .vf-docs-capability-explorer > [aria-pressed="true"] {
     background: var(--vf-color-accent-subtle);
-    color: var(--vf-color-accent);
+    color: var(--vf-color-accent-background);
   }
   .vf-docs-family-rail-label > [data-vf-text]:last-child {
     font-size: var(--vf-font-size-xs);
-    font-weight: var(--vf-font-weight-normal);
+    font-weight: var(--vf-font-weight-regular);
   }
   [data-vf-docs-compact-workspace] .vf-docs-studio-toolbar,
   [data-vf-docs-compact-workspace] .vf-docs-playground-workbench { background: var(--vf-color-surface); }
@@ -3141,7 +3141,7 @@
   .vf-docs-choice-card-art [data-vf-icon] { inline-size: 2.25rem; block-size: 1.75rem; }
   .vf-docs-choice-card:has(:checked) {
     background: var(--vf-color-accent-subtle);
-    border-color: var(--vf-color-accent);
+    border-color: var(--vf-color-accent-background);
   }
   .vf-docs-choice-card:has(:focus-visible) {
     outline: 2px solid var(--vf-color-focus-ring);
@@ -3363,6 +3363,9 @@
       scrollbar-width: thin;
     }
     .vf-docs-family-rail .vf-docs-capability-explorer > [data-vf-button] {
+      /* Contain the visually hidden accessible description within the
+         horizontally scrolling rail rather than the initial containing block. */
+      position: relative;
       flex: 0 0 auto;
       inline-size: auto;
       white-space: nowrap;
