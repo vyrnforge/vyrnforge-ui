@@ -157,13 +157,37 @@ it('bounds missing Pages upload polling and never accepts a previous attempt', a
   expect(waits.reduce((total, ms) => total + ms, 0)).toBe(63000);
 });
 
-it('fails immediately for wrong IDs, duplicate names, expired or empty artifacts, incomplete inventory and API errors', async () => {
+it('retries count/list disagreement without counting incomplete observations toward readiness', async () => {
+  const responses = [inventory([uploaded]), { artifacts: [uploaded], total_count: 2 }, { artifacts: [], total_count: 1 }, inventory([uploaded]), inventory([uploaded])];
+  const waits = [];
+  const logs = [];
+  const selected = await waitForPagesUpload(async () => responses.shift(), uploadRequest, {
+    wait: async (ms) => waits.push(ms),
+    log: (message) => logs.push(message),
+  });
+  expect(selected).toEqual(uploaded);
+  expect(responses).toHaveLength(0);
+  expect(waits).toEqual([1000, 2000, 4000, 8000]);
+  expect(logs.filter((message) => message.includes('Inconsistent Pages upload inventory'))).toHaveLength(2);
+  let calls = 0;
+  await expect(waitForPagesUpload(async () => {
+    calls++;
+    return { artifacts: [uploaded], total_count: 2 };
+  }, uploadRequest, quiet)).rejects.toThrow(/consistently visible/);
+  expect(calls).toBe(8);
+});
+
+it('fails immediately for wrong IDs, duplicate names, expired or empty artifacts, malformed inventory and API errors', async () => {
   for (const result of [
     inventory([{ ...uploaded, id: 456 }]),
     inventory([uploaded, uploaded]),
     inventory([{ ...uploaded, expired: true }]),
     inventory([{ ...uploaded, size_in_bytes: 0 }]),
-    { artifacts: [uploaded], total_count: 2 },
+    { artifacts: [uploaded], total_count: -1 },
+    { artifacts: [uploaded], total_count: 101 },
+    { artifacts: [uploaded], total_count: null },
+    { artifacts: null, total_count: 1 },
+    { artifacts: [{ ...uploaded, id: 456 }], total_count: 2 },
   ]) {
     let calls = 0;
     await expect(waitForPagesUpload(async () => { calls++; return result; }, uploadRequest, quiet)).rejects.toThrow();
