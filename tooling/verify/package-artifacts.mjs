@@ -162,9 +162,21 @@ try {
   writeFileSync(path.join(consumerRoot, 'package.json'), `${JSON.stringify({ name: 'vyrnforge-packed-consumer', private: true, type: 'module', dependencies }, null, 2)}\n`);
 
   const sortedSpecifiers = [...publicSpecifiers].sort();
+  // Exercise concrete private helper paths as well as generic internal roots.
+  const privateSpecifiers = validationPackages.flatMap((name) => [
+    `@vyrnforge/${name}/internal`,
+    `@vyrnforge/${name}/src/index.js`,
+    ...(['react', 'vue', 'elements'].includes(name)
+      ? [
+          `@vyrnforge/${name}/internal/matching-locale`,
+          `@vyrnforge/${name}/internal/matching-locale.js`,
+          `@vyrnforge/${name}/dist/internal/matching-locale.js`,
+        ]
+      : []),
+  ]);
   writeFileSync(
     path.join(consumerRoot, 'smoke.mjs'),
-    `${validationPackages.includes('angular') ? "import '@angular/compiler';\n" : ''}const publicSpecifiers=${JSON.stringify(sortedSpecifiers)};\nawait Promise.all(publicSpecifiers.map((specifier)=>import(specifier)));\nconst privateSpecifiers=${JSON.stringify(validationPackages.flatMap((name) => [`@vyrnforge/${name}/internal`, `@vyrnforge/${name}/src/index.js`]))};\nfor(const specifier of privateSpecifiers){try{await import(specifier);throw new Error('private subpath unexpectedly importable: '+specifier)}catch(error){if(error?.message?.startsWith('private subpath unexpectedly importable:'))throw error;if(error?.code!=='ERR_PACKAGE_PATH_NOT_EXPORTED')throw error;}}\n`,
+    `${validationPackages.includes('angular') ? "import '@angular/compiler';\n" : ''}const publicSpecifiers=${JSON.stringify(sortedSpecifiers)};\nawait Promise.all(publicSpecifiers.map((specifier)=>import(specifier)));\nconst privateSpecifiers=${JSON.stringify(privateSpecifiers)};\nfor(const specifier of privateSpecifiers){try{await import(specifier);throw new Error('private subpath unexpectedly importable: '+specifier)}catch(error){if(error?.message?.startsWith('private subpath unexpectedly importable:'))throw error;if(error?.code!=='ERR_PACKAGE_PATH_NOT_EXPORTED')throw error;}}\n`,
   );
 
   const typeImports = sortedSpecifiers

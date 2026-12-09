@@ -162,3 +162,37 @@ test('ContextMenu enabled press uses shared command feedback', async ({ page }, 
   await menu.screenshot({ path: testInfo.outputPath('context-menu-pressed-dark.png') });
   await page.mouse.up();
 });
+
+for (const [language, inherited] of [
+  ['tr', true],
+  ['az', false],
+  ['en', false],
+]) {
+  test(`typeahead language ${language} inherited=${inherited} preserves command policy`, async ({ page }) => {
+    test.skip(port === 'web', 'Runtime typeahead is owned by the enhanced ports.');
+    await load(page);
+    await page.locator('#target').press('Shift+F10');
+    const surface = page.locator('#menu');
+    await expect(surface).toBeVisible();
+    const first = page.locator(`#${port}-open`);
+    const second = page.locator(`#${port}-rename`);
+    const disabled = page.locator(`#${port}-disabled`);
+    const last = page.locator(`#${port}-banana`);
+    await surface.evaluate(
+      (node, { language, inherited }) => {
+        node.ownerDocument.documentElement.lang = inherited ? language : 'tr';
+        if (inherited) node.removeAttribute('lang');
+        else node.setAttribute('lang', language);
+      },
+      { language, inherited },
+    );
+    await first.evaluate((node) => node.setAttribute('data-vf-text-value', 'Isparta'));
+    await second.evaluate((node) => node.setAttribute('data-vf-text-value', 'İzmir'));
+    await disabled.evaluate((node) => node.setAttribute('data-vf-text-value', 'İzmir disabled'));
+    await last.focus();
+    await page.keyboard.press('i');
+    await expect(language === 'en' ? first : disabled).toBeFocused();
+    await expect(surface).toBeVisible();
+    await expect(page.locator('body')).not.toHaveAttribute('data-selected', /.+/);
+  });
+}

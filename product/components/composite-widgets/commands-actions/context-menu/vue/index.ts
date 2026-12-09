@@ -14,6 +14,7 @@ import {
 } from 'vue';
 import { resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 import { findTypeaheadMatch } from '@vyrnforge/core/typeahead-matching';
+import { matchingLocale } from '../../internal/matching-locale.js';
 
 const menuItemSelector = '[data-vf-context-menu-item]';
 function menuItems(root: HTMLElement): HTMLElement[] {
@@ -296,7 +297,7 @@ export const ContextMenuContent = defineComponent({
               next = findTypeaheadMatch(
                 items.map((item) => ({ textValue: item.dataset.vfTextValue ?? item.textContent ?? '' })),
                 query,
-                { startIndex: current },
+                { startIndex: current, locale: matchingLocale(root) },
               );
             }
             if (next == null) return;
