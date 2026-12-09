@@ -202,6 +202,7 @@ export const MultiSelectTrigger = forwardRef<
       },
       onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
         onKeyDown?.(event);
+        if (event.nativeEvent.isComposing) return;
         if (event.defaultPrevented || optionDisabled(event.currentTarget)) return;
         if (event.key === 'ArrowUp') {
           event.preventDefault();
@@ -284,6 +285,7 @@ export const MultiSelectContent = forwardRef<HTMLDivElement, Omit<ComponentProps
       },
       onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
         onKeyDown?.(event);
+        if (event.nativeEvent.isComposing) return;
         if (
           event.defaultPrevented ||
           !(event.target instanceof Element) ||

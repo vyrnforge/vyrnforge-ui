@@ -94,6 +94,7 @@ export class VfToolbarRootDirective implements AfterViewInit, OnDestroy {
     if (item && !disabled(item)) syncTabStops(root, item);
   }
   onKeydown(event: KeyboardEvent) {
+    if (event.isComposing) return;
     if (event.defaultPrevented || typeof window === 'undefined') return;
     const root = this.element.nativeElement;
     const direction =

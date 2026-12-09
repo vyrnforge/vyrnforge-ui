@@ -23,6 +23,15 @@ test.describe('MultiSelect enhanced port behavior', () => {
       await expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
       await expect(trigger).toHaveAttribute('aria-expanded', 'false');
       await trigger.focus();
+      for (const key of ['ArrowDown', 'Enter', ' ']) {
+        const notCanceled = await trigger.evaluate((node, key) => {
+          const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true });
+          return node.dispatchEvent(event);
+        }, key);
+        expect(notCanceled).toBe(true);
+        await expect(trigger).toBeFocused();
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      }
       await page.keyboard.press('ArrowDown');
       await expect(trigger).toHaveAttribute('aria-expanded', 'true');
       await expect(listbox).toBeVisible();
@@ -32,11 +41,31 @@ test.describe('MultiSelect enhanced port behavior', () => {
       await expect(one).toHaveAttribute('aria-selected', 'true');
       await expect(disabled).toBeDisabled();
       await expect(disabled).toHaveAttribute('aria-disabled', 'true');
+      for (const key of ['ArrowDown', 'End', 'Escape', 'b']) {
+        const notCanceled = await one.evaluate((node, key) => {
+          const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true });
+          return node.dispatchEvent(event);
+        }, key);
+        expect(notCanceled).toBe(true);
+        await expect(one).toBeFocused();
+        await expect(listbox).toBeVisible();
+      }
 
       await page.keyboard.press('ArrowDown');
       await expect(three).toBeFocused();
       await expect(one).toHaveAttribute('aria-selected', 'true');
       await expect(three).toHaveAttribute('aria-selected', 'false');
+      for (const key of ['Enter', ' ']) {
+        const notCanceled = await three.evaluate((node, key) => {
+          const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true });
+          return node.dispatchEvent(event);
+        }, key);
+        expect(notCanceled).toBe(true);
+        await expect(three).toBeFocused();
+        await expect(listbox).toBeVisible();
+        await expect(one).toHaveAttribute('aria-selected', 'true');
+        await expect(three).toHaveAttribute('aria-selected', 'false');
+      }
 
       await page.keyboard.press('Space');
       await expect(three).toBeFocused();

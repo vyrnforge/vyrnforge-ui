@@ -148,6 +148,7 @@ export const ListboxRoot = defineComponent({
           },
           onKeydown: (event: KeyboardEvent) => {
             invoke(attrs.onKeydown, event);
+            if (event.isComposing) return;
             if (event.defaultPrevented) return;
             const element = event.currentTarget as HTMLElement;
             if (
@@ -225,6 +226,7 @@ export const ListboxOption = defineComponent({
           },
           onKeydown: (event: KeyboardEvent) => {
             invoke(attrs.onKeydown, event);
+            if (event.isComposing) return;
             if (
               !event.defaultPrevented &&
               !disabled(event.currentTarget as HTMLElement) &&

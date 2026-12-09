@@ -145,6 +145,7 @@ export class VfListboxRootDirective implements OnDestroy {
   }
 
   onKeydown(event: KeyboardEvent) {
+    if (event.isComposing) return;
     if (event.defaultPrevented) return;
     const root = this.element.nativeElement;
     if (
@@ -222,6 +223,7 @@ export class VfListboxOptionDirective {
     }
   }
   selectFromKeyboard(event: Event) {
+    if ((event as KeyboardEvent).isComposing) return;
     if (!disabled(this.element.nativeElement) && !event.defaultPrevented) {
       event.preventDefault();
       this.root.select(this.value());

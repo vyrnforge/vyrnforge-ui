@@ -212,6 +212,7 @@ export class VfMultiSelectTriggerDirective {
       }
     };
     const onKeydown = (event: KeyboardEvent) => {
+      if (event.isComposing) return;
       if (event.defaultPrevented || root.disabled() || optionDisabled(element)) return;
       const wasOpen = root.open();
       if (event.key === 'ArrowUp') {
@@ -299,6 +300,7 @@ export class VfMultiSelectContentDirective {
     element.addEventListener('toggle', onToggle);
 
     const onKeydown = (event: KeyboardEvent) => {
+      if (event.isComposing) return;
       if (
         event.defaultPrevented ||
         !(event.target instanceof Element) ||

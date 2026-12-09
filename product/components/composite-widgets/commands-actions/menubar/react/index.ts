@@ -131,6 +131,7 @@ export const MenubarTrigger = forwardRef<HTMLButtonElement, MenubarTriggerProps>
     'data-vf-menubar-trigger': '',
     onKeyDown(event) {
       onKeyDown?.(event);
+      if (event.nativeEvent.isComposing) return;
       const bar = event.currentTarget.closest<HTMLElement>(rootSelector);
       if (bar) moveFocus(bar, event.currentTarget, event);
     },

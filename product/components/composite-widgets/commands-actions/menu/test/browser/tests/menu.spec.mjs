@@ -31,6 +31,15 @@ test.describe('enhanced menu interaction', () => {
     await expect(menu).toBeHidden();
     await expectNoAxeViolations(page);
     await trigger.focus();
+    for (const key of ['ArrowDown', 'Enter', ' ']) {
+      const notCanceled = await trigger.evaluate((node, key) => {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true });
+        return node.dispatchEvent(event);
+      }, key);
+      expect(notCanceled).toBe(true);
+      await expect(trigger).toBeFocused();
+      await expect(menu).toBeHidden();
+    }
     await page.keyboard.press('Enter');
     await expect(menu).toBeVisible();
     if (port === 'react') await expect(menu).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
@@ -38,6 +47,16 @@ test.describe('enhanced menu interaction', () => {
     await expect(edit).toBeFocused();
     for (const item of [edit, locked, duplicate, archive]) await expect(item).toHaveAttribute('tabindex', '-1');
     await expect(locked).toHaveAttribute('aria-disabled', 'true');
+    for (const key of ['ArrowDown', 'End', 'Escape', 'd', 'Enter', ' ']) {
+      const notCanceled = await edit.evaluate((node, key) => {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true });
+        return node.dispatchEvent(event);
+      }, key);
+      expect(notCanceled).toBe(true);
+      await expect(edit).toBeFocused();
+      await expect(menu).toBeVisible();
+      await expect(page.locator('body')).not.toHaveAttribute('data-selected', /.+/);
+    }
 
     await page.keyboard.press('ArrowDown');
     await expect(locked).toBeFocused();

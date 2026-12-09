@@ -22,6 +22,16 @@ test('runtime menubar manages one tab stop, logical arrows, edges and disabled t
   await page.locator('#before').focus();
   await page.keyboard.press('Tab');
   await expect(file).toBeFocused();
+  for (const key of ['ArrowRight', 'End', 'Enter']) {
+    const notCanceled = await file.evaluate((node, key) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true });
+      return node.dispatchEvent(event);
+    }, key);
+    expect(notCanceled).toBe(true);
+    await expect(file).toBeFocused();
+    await expect(file).toHaveAttribute('tabindex', '0');
+    await expect(page.locator('#file-menu')).toBeHidden();
+  }
   await page.keyboard.press('ArrowRight');
   await expect(edit).toBeFocused();
   await expect(file).toHaveAttribute('tabindex', '-1');
@@ -102,6 +112,17 @@ test('open menubar switches to adjacent menu in logical direction and restores i
   await expect(file).toHaveAttribute('tabindex', '0');
   await file.press('ArrowDown');
   await expect(page.locator('#file-command')).toBeFocused();
+  const fileCommand = page.locator('#file-command');
+  for (const key of ['ArrowRight', 'Escape']) {
+    const notCanceled = await fileCommand.evaluate((node, key) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true });
+      return node.dispatchEvent(event);
+    }, key);
+    expect(notCanceled).toBe(true);
+    await expect(fileCommand).toBeFocused();
+    await expect(page.locator('#file-menu')).toBeVisible();
+    await expect(page.locator('#edit-menu')).toBeHidden();
+  }
   if (port === 'react') {
     const motionSurface = page.locator('[data-vf-menu-content]:popover-open');
     await expect(motionSurface).toHaveCSS('animation-name', 'vf-motion-enter-reveal');

@@ -188,6 +188,7 @@ export const MultiSelectTrigger = defineComponent({
           },
           onKeydown: (event: KeyboardEvent) => {
             invoke(attrs.onKeydown, event);
+            if (event.isComposing) return;
             if (event.defaultPrevented || optionDisabled(event.currentTarget as HTMLButtonElement)) return;
             if (event.key === 'ArrowUp') {
               event.preventDefault();
@@ -279,6 +280,7 @@ export const MultiSelectContent = defineComponent({
           },
           onKeydown: (event: KeyboardEvent) => {
             invoke(attrs.onKeydown, event);
+            if (event.isComposing) return;
             if (
               event.defaultPrevented ||
               !(event.target instanceof Element) ||

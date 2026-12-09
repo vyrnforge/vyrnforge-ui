@@ -89,6 +89,7 @@ export class VfMenubarElement extends HTMLElementBase {
     if (item) syncTabStops(this, item);
   };
   private onKeydown = (event: KeyboardEvent) => {
+    if (event.isComposing) return;
     const item = triggerFromTarget(this, event.target);
     if (item) moveFocus(this, item, event);
   };

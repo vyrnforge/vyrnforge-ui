@@ -154,6 +154,7 @@ export class VfContextMenuTriggerDirective {
     state.revision.update((revision) => revision + 1);
   }
   onKeydown(event: KeyboardEvent): void {
+    if (event.isComposing) return;
     if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) this.openMenu(event);
   }
 }
@@ -233,6 +234,7 @@ export class VfContextMenuContentDirective implements OnDestroy {
     if (focusRequestFor(this.root).surface === this.element.nativeElement) focusRequestFor(this.root).surface = null;
   }
   onKeydown(event: KeyboardEvent) {
+    if (event.isComposing) return;
     if (
       event.defaultPrevented ||
       !(event.target instanceof HTMLElement) ||

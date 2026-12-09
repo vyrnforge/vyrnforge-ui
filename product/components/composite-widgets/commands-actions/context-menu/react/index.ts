@@ -169,6 +169,7 @@ export const ContextMenuTrigger = forwardRef<HTMLDivElement, ComponentPropsWitho
       },
       onKeyDown(event) {
         onKeyDown?.(event);
+        if (event.nativeEvent.isComposing) return;
         if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) invoke(event);
       },
     });
@@ -242,6 +243,7 @@ export const ContextMenuContent = forwardRef<HTMLDivElement, ComponentPropsWitho
       },
       onKeyDown(event) {
         onKeyDown?.(event);
+        if (event.nativeEvent.isComposing) return;
         if (
           event.defaultPrevented ||
           !(event.target instanceof HTMLElement) ||

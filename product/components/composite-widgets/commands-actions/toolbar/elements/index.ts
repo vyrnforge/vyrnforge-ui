@@ -97,6 +97,7 @@ export class VfToolbarElement extends HTMLElementBase {
     if (item && !disabled(item)) syncTabStops(this, item);
   };
   private onKeydown = (event: KeyboardEvent) => {
+    if (event.isComposing) return;
     if (event.defaultPrevented) return;
     const orientation = (this.getAttribute('orientation') ?? 'horizontal') as ToolbarOrientation;
     const direction =

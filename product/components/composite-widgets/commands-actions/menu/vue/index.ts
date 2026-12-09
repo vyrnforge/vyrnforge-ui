@@ -169,6 +169,7 @@ export const MenuTrigger = defineComponent({
           },
           onKeydown: (event: KeyboardEvent) => {
             invoke(attrs.onKeydown, event);
+            if (event.isComposing) return;
             const trigger = event.currentTarget as HTMLElement;
             if (event.defaultPrevented || trigger.matches(':disabled,[aria-disabled="true"]')) return;
             if (menu.parent) {
@@ -280,6 +281,7 @@ export const MenuContent = defineComponent({
           },
           onKeydown: (event: KeyboardEvent) => {
             invoke(attrs.onKeydown, event);
+            if (event.isComposing) return;
             if (
               event.defaultPrevented ||
               !(event.target instanceof HTMLElement) ||
