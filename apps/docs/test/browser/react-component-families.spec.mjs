@@ -46,6 +46,7 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await expect(disabled).toBeChecked();
   await disabled.press('Space');
   await expect(specimen).toBeEnabled();
+  await studio.getByRole('button', { name: 'Reset playground' }).click();
   const beforeFocus = await studio.boundingBox();
   await page.getByRole('button', { name: 'Focus mode', exact: true }).click();
   await expect(page.getByRole('navigation', { name: 'Documentation', exact: true })).toBeHidden();
@@ -61,15 +62,20 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await studio.scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath('button-family-rail-desktop.png') });
   await studio.screenshot({ path: testInfo.outputPath('button-family-rail-workspace.png') });
+  const headerTools = page.locator('.vf-docs-workspace-header-tools');
+  await headerTools.locator(':scope > summary').click();
   const theme = page.getByLabel('Theme', { exact: true });
   await theme.selectOption('dark');
+  await headerTools.locator(':scope > summary').click();
   await expect(page.locator('html')).toHaveAttribute('data-vf-theme', 'dark');
   await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
   const rtlRail = await rail.boundingBox(), rtlCanvas = await studio.locator('[data-vf-docs-component-playground]').boundingBox();
   expect(rtlRail && rtlCanvas).toBeTruthy();
   expect(rtlRail.x).toBeGreaterThanOrEqual(rtlCanvas.x + rtlCanvas.width - 1);
   await studio.screenshot({ path: testInfo.outputPath('button-family-rail-dark-rtl.png') });
+  await headerTools.locator(':scope > summary').click();
   await theme.selectOption('light');
+  await headerTools.locator(':scope > summary').click();
   await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
   await page.setViewportSize({ width: 768, height: 1024 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
@@ -78,6 +84,7 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => specimen.evaluate(node => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(844);
   await page.screenshot({ path: testInfo.outputPath('button-family-reference-size-mobile.png'), fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
   expect(await choices.getByRole('button').count()).toBeGreaterThan(1);
@@ -230,6 +237,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await page.goto('/next/react/components/toggle-group/');
   await expect(nav.locator('a[aria-current="page"]')).toHaveText('Toggle Group');
   await expect(nav.getByRole('link', { name: 'Button', exact: true })).toHaveAttribute('href', '../button/');
+  await page.locator('.vf-docs-workspace-header-tools > summary').click();
   await page.getByRole('searchbox', { name: 'Search React documentation' }).fill('toggle group');
   await expect(page.locator('[data-vf-docs-react-results]').getByRole('link', { name: 'ToggleGroup', exact: true })).toBeVisible();
 });

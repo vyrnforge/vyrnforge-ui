@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
+async function openPreviewOptions(studio) {
+  const options = studio.locator('[data-vf-docs-preview-options]');
+  if (await options.count() && await options.getAttribute('open') === null) await options.locator(':scope > summary').click();
+}
 async function chooseConfigurationRadio(scope, name) {
   const radio = scope.getByRole('radio', { name, exact: true });
   const label = radio.locator('xpath=ancestor::label[@data-vf-segmented-control-item or contains(@class,"vf-docs-choice-card")][1]');
@@ -24,6 +28,7 @@ test('Button playground keeps configuration, interaction and generated usage syn
   await button.focus();
   await button.press('Space');
   await expect(preview.getByRole('status')).toHaveText('Activations: 1');
+  await openPreviewOptions(playground);
   await playground.getByRole('combobox', { name: 'Scenario' }).selectOption('Busy and disabled');
   await expect(button).toBeDisabled();
   await expect(button).toHaveAttribute('aria-busy', 'true');
@@ -64,7 +69,7 @@ test('Component playground reuses a saved Studio draft', async ({ page }) => {
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
   await playground.getByRole('combobox', { name: 'Property group' }).selectOption('all');
   const preview = playground.getByRole('region', { name: 'Button preview' });
-  await playground.getByText('Preview settings',{exact:true}).click();
+  await openPreviewOptions(playground);
   await playground.getByRole('button', { name: 'Load Studio theme' }).click();
   await expect(playground.getByLabel('Playground theme')).toHaveValue('light');
   const canvas = preview.locator('.vf-docs-playground-canvas');
@@ -98,7 +103,7 @@ test('Studio property search, scenarios, callbacks, reset and sensitive-event re
   await expect(studio.getByRole('list',{name:'Preview events'})).toContainText('onClick');
   await studio.getByRole('button',{name:'Clear events'}).click();
   await expect(studio.getByText('Interact with the preview to see callbacks.')).toBeVisible();
-  await studio.getByText('Preview settings',{exact:true}).click();
+  await openPreviewOptions(studio);
   await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
   await studio.getByRole('combobox',{name:'Preview width'}).selectOption('320');
   await expect(preview.locator('.vf-docs-studio-viewport')).toHaveAttribute('data-vf-theme','dark');
@@ -217,6 +222,7 @@ test('Button visual editors retain keyboard selection, help and preview environm
   await expect(studio.getByText('Primary is the main action', { exact: false })).toBeVisible();
   await studio.locator('summary[aria-label="Help for Variant"]').click();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-visual-editor-desktop.png'), fullPage: true });
+  await openPreviewOptions(studio);
   await studio.getByRole('button', { name: 'FAB', exact: true }).click();
   await expect(studio.getByRole('radiogroup', { name: 'FAB shape' })).toBeVisible();
   await chooseConfigurationRadio(studio.getByRole('radiogroup', { name: 'FAB shape' }), 'round');

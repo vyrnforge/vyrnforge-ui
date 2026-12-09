@@ -31,10 +31,14 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
   const quickFields = compact && developerStudio && adapter.studio && measurements && adapter.canvas !== 'wide'
     ? adapter.fields.filter(field => field.visual === 'control-size' || (field.kind === 'boolean' && ['loading', 'disabled'].includes(field.key))) : [];
   const quickId = id + '-preview-controls';
+  const priority = Boolean(compact && developerStudio && measurements && previewFirst && adapter.studio && adapter.canvas !== 'wide');
+  const picker = <PresentationPicker presets={presentations} fields={adapter.fields} developerStudio={developerStudio} />;
+  const toolbarProps = { adapter, presentations, scenarios, previewFirst, developerStudio };
   return <StudioLayout adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} developerStudio={developerStudio}
-    compact={compact} header={developerStudio && !compact ? <StudioHeader title={title} /> : null}
-    presentations={<PresentationPicker presets={presentations} fields={adapter.fields} developerStudio={developerStudio} />}
-    toolbar={<StudioToolbar adapter={adapter} presentations={presentations} scenarios={scenarios} previewFirst={previewFirst} developerStudio={developerStudio} />}
+    compact={compact} priority={priority} header={developerStudio && !compact ? <StudioHeader title={title} /> : null}
+    presentations={priority ? null : picker}
+    toolbar={<StudioToolbar {...toolbarProps} placement={priority ? 'preview' : 'all'} />}
+    options={priority ? <StudioToolbar {...toolbarProps} placement="settings" presentationPicker={picker} /> : null}
     preview={<PreviewCanvas adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} />}
     quick={quickFields.length ? <QuickControls id={quickId} fields={quickFields} ready={ready} /> : null}
     properties={<PropertyInspector fields={adapter.fields} sections={adapter.sections} quickFields={quickFields} quickId={quickId} presets={adapter.presets} studio={adapter.studio}
