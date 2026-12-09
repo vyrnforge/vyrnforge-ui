@@ -4,29 +4,19 @@ import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
 import { createCollectionItem, isCollectionValue } from '../../../../../playground-config.mjs';
 import type { CollectionItem, Field, Value } from '../../../../../playground-config.mjs';
-import { TextField } from './TextField.tsx';
-import { ChoiceField } from './ChoiceField.tsx';
-import { BooleanField } from './BooleanField.tsx';
-import { NumberField } from './NumberField.tsx';
+import { ScalarFieldEditor, fieldDescription } from './ScalarFieldEditor.tsx';
+import type { FieldPresentation } from './ScalarFieldEditor.tsx';
 import type { EditorProps } from './types.ts';
 
-function ItemEditor({ field, item, id, disabled, update }: { field: Field; item: CollectionItem; id: string; disabled: boolean; update: (key: string, value: Value) => void }) {
-  const descriptionId = field.description ? id + '-description' : undefined;
+function ItemEditor({ field, item, id, disabled, update, presentation }: { field: Field; item: CollectionItem; id: string; disabled: boolean; update: (key: string, value: Value) => void; presentation: FieldPresentation }) {
   const props: EditorProps = { field, config: item.values, id, value: item.values[field.key] ?? field.default, disabled,
-    describedBy: descriptionId, description: field.description ? <Text id={descriptionId} variant="body-sm">{field.description}</Text> : null,
-    update: value => update(field.key, value) };
-  switch (field.kind) {
-    case 'text': return <TextField {...props} />;
-    case 'choice': return <ChoiceField {...props} />;
-    case 'boolean': return <BooleanField {...props} />;
-    case 'number': return <NumberField {...props} />;
-    default: return null;
-  }
+    ...fieldDescription(field, id, presentation), update: value => update(field.key, value) };
+  return <ScalarFieldEditor {...props} presentation={presentation} />;
 }
 
 /** Reusable bounded collection editor. The Studio reducer owns all item data;
  * local state owns only editor expansion and focus restoration. */
-export function CollectionField({ field, value, disabled, id, description, describedBy, update }: EditorProps) {
+export function CollectionField({ field, value, disabled, id, description, describedBy, update, presentation = {} }: EditorProps & { presentation?: FieldPresentation }) {
   const items = isCollectionValue(value) ? value : [];
   const [expanded, setExpanded] = useState<string | null>(null);
   const serial = useRef(0);
@@ -67,7 +57,7 @@ export function CollectionField({ field, value, disabled, id, description, descr
     pendingFocus.current = { itemId: item.id };
     update(next);
   };
-  return <Flow gap="xs" role="group" aria-labelledby={id + '-label'} aria-describedby={describedBy}>
+  return <Flow gap="xs" className="vf-docs-playground-field" role="group" aria-labelledby={id + '-label'} aria-describedby={describedBy}>
     <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs">
       <Text as="span" variant="label-md" id={id + '-label'}>{field.label}</Text>
       <Button ref={addButton} size="sm" variant="secondary" disabled={disabled || items.length >= (field.maxItems ?? 8)} onClick={add}>Add item</Button>
@@ -86,7 +76,7 @@ export function CollectionField({ field, value, disabled, id, description, descr
                 aria-expanded={open} aria-controls={open ? itemId : undefined} onClick={() => setExpanded(open ? null : item.id)}>{open ? 'Done' : 'Edit'}</Button>
             </Flow>
             {open && <Flow id={itemId} gap="sm">
-              {(field.itemFields ?? []).filter(entry => !field.itemPreviewOwnedKeys?.includes(entry.key)).map(entry => <ItemEditor key={entry.key} field={entry} item={item} id={itemId + '-' + entry.key} disabled={disabled}
+              {(field.itemFields ?? []).filter(entry => !field.itemPreviewOwnedKeys?.includes(entry.key)).map(entry => <ItemEditor key={entry.key} field={entry} item={item} id={itemId + '-' + entry.key} disabled={disabled} presentation={presentation}
                 update={(key, next) => {
                   if (isCollectionValue(next)) return;
                   update(items.map(existing => existing.id === item.id ? { ...existing, values: { ...existing.values, [key]: next } } : existing));

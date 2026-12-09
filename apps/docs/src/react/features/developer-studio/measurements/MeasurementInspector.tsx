@@ -7,6 +7,7 @@ import { Button } from '@vyrnforge/react/button';
 import { ToggleButton } from '@vyrnforge/react/toggle-button';
 import { SvgIcon } from '@vyrnforge/react/icon';
 import type { Configuration, Value } from '../../../../../playground-config.mjs';
+import { PreviewHeader } from '../components/PreviewHeader.tsx';
 import type { StudioAdapter } from '../model.ts';
 import { useSpecimen } from './observe-specimen.ts';
 import { useInspectionState, magnification, measurementFactEnabled } from './inspection.ts';
@@ -37,17 +38,13 @@ export function MeasurementInspector({ model, title, previewRegion, environment,
   const emphasized = facts.some(fact => fact.id === state.requestedFact && fact.rect && !fact.topLayer && fact.highlight !== 'none' && measurementFactEnabled(fact, state.layers)) ? state.requestedFact : null;
   const styles = <StylingInspector model={model} snapshot={readout} historical={historical} active={state.active} setActive={state.setActive} direction={direction} ready={ready} />;
   return <Flow as="section" gap="md" className="vf-docs-measurement" id={'react-' + model.unit.split(':').at(-1) + '-measurement'}
-    aria-label="Live measurements" data-vf-docs-component-measurements={model.unit} data-vf-docs-measurement-inspecting={state.inspecting ? '' : undefined}>
-    <Flow direction="inline" wrap="wrap" align="start" justify="space-between" gap="sm" className="vf-docs-measurement-heading">
-      <Flow gap="xs" className="vf-docs-measurement-heading-copy">
-        {state.inspecting && <Text variant="body-sm" tone="secondary">Live component preview</Text>}
-        <Text as="h3" variant={state.inspecting ? 'heading-md' : 'heading-sm'}>{state.inspecting ? title + ' measurements' : integrated ? <span className="vf-docs-studio-live">{config.presentation === 'fab' ? 'FAB' : title}</span> : 'Preview'}</Text>
-        {state.inspecting && <Text variant="body-sm" tone="secondary">Actual size, spacing and computed styles</Text>}
-      </Flow>
-      {previewTools}
-      {previewFirst && <ToggleButton size="sm" pressed={state.inspecting} disabled={!ready} onPressedChange={state.setInspect} aria-label="Inspect measurements" className={integrated ? 'vf-docs-measurement-action' : undefined}>{integrated ? <SvgIcon aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" /></SvgIcon> : 'Inspect measurements'}</ToggleButton>}
-      {state.inspecting && <Button type="button" size="sm" variant="ghost" aria-pressed={state.expanded} disabled={!ready} onClick={() => state.setExpanded(old => !old)}>{state.expanded ? 'Reduce canvas' : 'Expand canvas'}</Button>}
-    </Flow>
+    aria-label="Live measurements" data-vf-docs-preview-panel="" data-vf-docs-component-measurements={model.unit} data-vf-docs-measurement-inspecting={state.inspecting ? '' : undefined}>
+    <PreviewHeader title={state.inspecting ? title + ' measurements' : integrated ? config.presentation === 'fab' ? 'FAB' : title : 'Preview'}
+      live={integrated && !state.inspecting} inspecting={state.inspecting} tools={previewTools}
+      actions={<>
+        {previewFirst && <ToggleButton size="sm" pressed={state.inspecting} disabled={!ready} onPressedChange={state.setInspect} aria-label="Inspect measurements" className={integrated ? 'vf-docs-measurement-action' : undefined}>{integrated ? <SvgIcon aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" /></SvgIcon> : 'Inspect measurements'}</ToggleButton>}
+        {state.inspecting && <Button type="button" size="sm" variant="ghost" aria-pressed={state.expanded} disabled={!ready} onClick={() => state.setExpanded(old => !old)}>{state.expanded ? 'Reduce canvas' : 'Expand canvas'}</Button>}
+      </>} />
     {!integrated && <MeasurementControls adapter={adapter} config={config} update={update} ready={ready} />}
     <MagnificationControls canZoom={canZoom} zoom={state.zoom} appliedZoom={appliedZoom} ready={ready} setZoom={state.setZoom} />
     <MeasurementCanvas title={title} stageRef={stageRef} inspection={inspection} snapshot={snapshot} readout={readout} historical={historical}

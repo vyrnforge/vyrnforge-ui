@@ -12,6 +12,10 @@ test('Button family Studio switches actual component and composition recipes', a
     await expect(choice(unit)).toHaveAttribute('aria-pressed', 'true');
     await expect(choices.locator('[aria-pressed="true"]')).toHaveCount(1);
     await expect(studio.getByRole('link', { name: /Read the focused guide for|Open guide/i })).toHaveCount(0);
+    await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
+    await expect(studio.locator('[data-vf-docs-preview-panel]')).toHaveCount(1);
+    await expect(studio.getByRole('radiogroup', { name: 'Quick preview width' })).toHaveCount(1);
+    await expect(studio.getByRole('radiogroup', { name: 'Quick preview appearance' })).toHaveCount(1);
   };
   await expect(choice('component:button')).toBeEnabled();
   await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
@@ -140,7 +144,7 @@ test('Button family Studio switches actual component and composition recipes', a
   await splitPreview.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(splitPreview.getByRole('status')).toHaveText('Save');
   await studio.getByRole('tab', { name: 'Events', exact: true }).click();
-  await expect(studio.getByRole('list', { name: 'Preview events' })).toContainText('onClick');
+  await expect(studio.getByRole('table', { name: 'Preview events' })).toContainText('onClick');
   await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
   await studio.getByRole('button', { name: 'Reset playground' }).click();
   await page.screenshot({ path: testInfo.outputPath('button-family-split-direct-desktop.png') });
@@ -157,6 +161,10 @@ test('Button family Studio switches actual component and composition recipes', a
   await expect(patternSource).toContainText('@vyrnforge/react/button');
   await expect(patternSource).not.toContainText('createRoot');
   await expect(groupStudio.locator('iframe')).toHaveCount(0);
+  await expect(groupStudio.getByRole('region', { name: 'Preview controls' }).getByRole('radiogroup', { name: 'Size', exact: true })).toBeVisible();
+  await expect(groupStudio.getByRole('region', { name: 'Properties' }).getByRole('radiogroup', { name: 'Size', exact: true })).toHaveCount(0);
+  await expect(groupStudio.getByRole('button', { name: 'Inspect measurements' })).toHaveCount(0);
+  await expect(groupStudio.locator('[data-vf-docs-preview-header]')).toBeVisible();
   await expect(groupStudio.getByRole('button', { name: 'Copy code' })).toBeEnabled();
   await expect(groupStudio.getByRole('tab', { name: 'API', exact: true })).toHaveCount(0);
   await groupStudio.getByText('Vertical', { exact: true }).click();
@@ -195,7 +203,7 @@ test('Button family Studio switches actual component and composition recipes', a
   await expect(group.getByRole('button', { name: 'Export' })).toHaveCount(0);
   await expect(groupStudio.getByRole('button', { name: 'Edit item 3: Copy', exact: true })).toBeFocused();
   await groupStudio.getByRole('tab', { name: 'Events', exact: true }).click();
-  await expect(groupStudio.getByRole('list', { name: 'Preview events' })).toContainText('onPressedChange');
+  await expect(groupStudio.getByRole('table', { name: 'Preview events' })).toContainText('onPressedChange');
   await groupStudio.getByRole('tab', { name: 'Playground', exact: true }).click();
   await groupStudio.getByText('Separate', { exact: true }).click();
   await expect(group).not.toHaveAttribute('data-vf-button-group');
@@ -225,6 +233,25 @@ test('Button family Studio switches actual component and composition recipes', a
   await expect(studio.locator('[data-vf-docs-component-measurements="component:toggle-button"]')).toBeVisible();
   await studio.getByRole('button', { name: 'Inspect measurements', exact: true }).click();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('button-family-toggle-measurement-mobile.png') });
+
+  // Compare the shared template at the same desktop viewport across every
+  // capability. Differences in actual component geometry are intentional.
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const template = studio.locator('[data-vf-docs-component-playground]');
+  for (const [unit, name] of [['component:button', 'button'], ['component:toggle-button', 'toggle-button'], ['pattern:button-group', 'button-group'], ['component:toggle-group', 'toggle-group'], ['component:split-button', 'split-button'], ['fab', 'fab']]) {
+    if (unit === 'fab') await fab.click();
+    else await choose(unit);
+    await expect(template.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
+    await expect(template.locator('[data-vf-docs-preview-panel]')).toHaveCSS('grid-area', 'preview');
+    await expect(template.locator('.vf-docs-workspace-inspector')).toHaveCSS('grid-area', 'config');
+    await expect(template.getByRole('radiogroup', { name: 'Quick preview width' })).toHaveCount(1);
+    await expect(template.getByRole('radiogroup', { name: 'Quick preview appearance' })).toHaveCount(1);
+    await expect(template.getByRole('radiogroup', { name: 'Quick preview direction' })).toHaveCount(1);
+    await expect(template.getByRole('region', { name: 'Properties' })).toHaveCount(1);
+    await expect(template.getByRole('region', { name: 'Generated React usage' })).toHaveCount(1);
+    await page.mouse.move(0, 0);
+    await template.screenshot({ path: testInfo.outputPath('shared-template-' + name + '-desktop.png') });
+  }
 });
 
 test('React primary family navigation retains deep links and distinct API links', async ({ page }, testInfo) => {
@@ -254,8 +281,8 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('useState(true)');
   await expect(toggleGuide.getByRole('link', { name: /Read the focused guide for|Open guide/i })).toHaveCount(0);
   await studio.getByRole('tab', { name: 'Events', exact: true }).click();
-  await expect(studio.getByRole('list', { name: 'Preview events' }).getByRole('listitem')).toHaveCount(1);
-  await expect(studio.getByRole('list', { name: 'Preview events' })).toContainText('onPressedChange');
+  await expect(studio.getByRole('table', { name: 'Preview events' }).locator('tbody tr')).toHaveCount(1);
+  await expect(studio.getByRole('table', { name: 'Preview events' })).toContainText('onPressedChange');
   await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
   await studio.screenshot({ path: testInfo.outputPath('toggle-button-workspace-desktop.png') });
   await studio.getByRole('radio', { name: 'Uncontrolled', exact: true }).check();
@@ -329,8 +356,14 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(groupPreview.getByRole('button', { name: 'Month', exact: true })).toBeDisabled();
   await expect(groupStudio.locator('.vf-docs-measurement-metric-strip')).toHaveCount(0);
   await groupStudio.getByRole('tab', { name: 'Events', exact: true }).click();
-  await expect(groupStudio.getByRole('list', { name: 'Preview events' }).getByRole('listitem')).toHaveCount(4);
-  await expect(groupStudio.getByRole('list', { name: 'Preview events' })).not.toContainText('Preview value changed');
+  await expect(groupStudio.getByRole('table', { name: 'Preview events' }).locator('tbody tr')).toHaveCount(4);
+  await groupStudio.getByRole('combobox', { name: 'Filter callbacks' }).selectOption('onValueChange');
+  await expect(groupStudio.getByRole('table', { name: 'Preview events' }).locator('tbody tr')).toHaveCount(4);
+  await groupStudio.getByRole('combobox', { name: 'Filter callbacks' }).selectOption('');
+  await expect(groupStudio.getByRole('columnheader', { name: 'Observed payload' })).toBeVisible();
+  await expect(groupStudio.getByRole('table', { name: 'Preview events' }).locator('tbody tr').first()).toContainText('["week"]');
+  await groupStudio.screenshot({ path: testInfo.outputPath('toggle-group-event-history-desktop.png') });
+  await expect(groupStudio.getByRole('table', { name: 'Preview events' })).not.toContainText('Preview value changed');
   await groupStudio.getByRole('tab', { name: 'Playground', exact: true }).click();
   await groupStudio.getByRole('button', { name: 'Edit item 2: Week', exact: true }).click();
   await groupStudio.getByRole('textbox', { name: 'Value', exact: true }).fill('weekly');
@@ -362,6 +395,32 @@ test('React primary family navigation retains deep links and distinct API links'
   await page.setViewportSize({ width: 1440, height: 1000 });
   await groupGuide.getByRole('tab', { name: 'API', exact: true }).click();
   await expect(groupGuide.getByRole('link', { name: 'ToggleGroup public React API' })).toBeVisible();
+  const apiTable = groupGuide.getByRole('table', { name: 'Public API declarations' });
+  await expect(apiTable).toContainText('onValueChange');
+  await groupGuide.getByRole('searchbox', { name: 'Find API declarations' }).fill('onValueChange');
+  await expect(apiTable).toContainText('onValueChange');
+  await expect(apiTable).not.toContainText('defaultValue');
+  await groupGuide.getByRole('searchbox', { name: 'Find API declarations' }).fill('');
+  await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-api-desktop.png') });
+  await groupGuide.getByRole('tab', { name: 'CSS', exact: true }).click();
+  const groupCss = groupGuide.getByRole('tabpanel', { name: 'CSS' });
+  await expect(groupCss.locator('[data-vf-docs-measurement-metric="Border box"]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
+  await groupCss.getByRole('tab', { name: 'Surface', exact: true }).click();
+  await expect(groupCss.getByRole('table', { name: 'Observed CSS values' })).toBeVisible();
+  await expect(groupCss.locator('[data-vf-docs-measurement-property="background-color"]')).not.toHaveText('—');
+  await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-css-desktop.png') });
+  await groupGuide.getByRole('tab', { name: 'Standards', exact: true }).click();
+  await expect(groupGuide.getByRole('table', { name: 'WCAG requirements' })).toBeVisible();
+  await expect(groupGuide.getByText('These mappings are not a conformance claim.', {exact:false})).toBeVisible();
+  await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-standards-desktop.png') });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  const mobileStandards = groupStudio.getByRole('table', { name: 'WCAG requirements' });
+  await expect(mobileStandards.getByRole('columnheader', { name: 'Criterion' })).toHaveCSS('white-space', 'nowrap');
+  await expect(mobileStandards.locator('tbody tr').first().locator('td').first().locator('[data-vf-code]')).toHaveCSS('white-space', 'nowrap');
+  await expect.poll(() => mobileStandards.evaluate(node => node.parentElement.scrollWidth - node.parentElement.clientWidth)).toBeGreaterThan(0);
+  await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-standards-mobile.png') });
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/next/react/examples/toggle-group/basic/');
   const groupExample = page;
   await groupExample.getByRole('button', { name: 'Day', exact: true }).click();
@@ -389,6 +448,13 @@ test('React primary family navigation retains deep links and distinct API links'
   await page.screenshot({ path: testInfo.outputPath('button-group-focused-icon-desktop.png') });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  const mobileSizes = focusedGroup.getByRole('radiogroup', { name: 'Size', exact: true }).locator('.vf-docs-choice-card');
+  await expect(mobileSizes).toHaveCount(4);
+  await expect.poll(async () => {
+    const cards = await mobileSizes.evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().top)));
+    return cards[0] === cards[1] && cards[2] === cards[3] && cards[0] < cards[2];
+  }).toBe(true);
+  await page.mouse.move(0, 0);
   await focusedGroup.screenshot({ path: testInfo.outputPath('button-group-workspace-mobile.png') });
   await page.setViewportSize({ width: 1440, height: 1000 });
   // The independent, executable formatting example remains available.
@@ -417,7 +483,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(trigger).toBeFocused();
   await expect(splitStudio.getByRole('region', { name: 'Generated React usage' })).toContainText('Export PDF');
   await splitStudio.getByRole('tab', { name: 'Events', exact: true }).click();
-  await expect(splitStudio.getByRole('list', { name: 'Preview events' })).toContainText('onSelect');
+  await expect(splitStudio.getByRole('table', { name: 'Preview events' })).toContainText('onSelect');
   await splitStudio.getByRole('tab', { name: 'Playground', exact: true }).click();
   await splitStudio.getByRole('checkbox', { name: 'Disabled', exact: true }).check();
   await trigger.click();
