@@ -25,6 +25,17 @@ import {
   VfTagGroupRemoveDirective,
 } from '@vyrnforge/angular/tag-group';
 
+// Native language lookup remains a port-local browser concern.
+function matchingLocale(root: HTMLElement): string[] {
+  const language = root.closest('[lang]')?.getAttribute('lang');
+  if (!language) return [];
+  try {
+    return Intl.getCanonicalLocales(language);
+  } catch {
+    return [];
+  }
+}
+
 const MULTI_SELECT_ID_GENERATOR = new InjectionToken<() => string>('VyrnForge MultiSelect ID generator', {
   providedIn: 'root',
   factory: () => {
@@ -329,7 +340,7 @@ export class VfMultiSelectContentDirective {
             eligible: !optionDisabled(option),
           })),
           query,
-          { startIndex: current },
+          { startIndex: current, locale: matchingLocale(element) },
         );
       }
       if (next == null) return;

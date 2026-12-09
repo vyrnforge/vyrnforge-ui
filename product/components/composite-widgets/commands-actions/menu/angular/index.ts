@@ -15,6 +15,17 @@ import { navigationIntentForArrow, resolveNavigationIndex } from '@vyrnforge/cor
 import { findTypeaheadMatch } from '@vyrnforge/core/typeahead-matching';
 import type { AnchorPlacement } from '@vyrnforge/web';
 
+// Native language lookup remains a port-local browser concern.
+function matchingLocale(root: HTMLElement): string[] {
+  const language = root.closest('[lang]')?.getAttribute('lang');
+  if (!language) return [];
+  try {
+    return Intl.getCanonicalLocales(language);
+  } catch {
+    return [];
+  }
+}
+
 function adjacentMenubarTrigger(
   trigger: HTMLElement | null,
   event: Pick<KeyboardEvent, 'key'>,
@@ -301,7 +312,7 @@ export class VfMenuContentDirective implements OnDestroy {
           eligible: !item.matches(':disabled'),
         })),
         this.query,
-        { startIndex: current },
+        { startIndex: current, locale: matchingLocale(this.element.nativeElement) },
       );
     }
     if (next == null) return;

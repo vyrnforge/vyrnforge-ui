@@ -17,6 +17,7 @@ import {
 } from 'react';
 import { resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 import { findTypeaheadMatch } from '@vyrnforge/core/typeahead-matching';
+import { matchingLocale } from '../../internal/matching-locale.js';
 import type { AnchorPlacement } from '@vyrnforge/web';
 import { SvgIcon } from '../icon/index.js';
 
@@ -359,7 +360,7 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(func
             eligible: !optionDisabled(option),
           })),
           query.current,
-          { startIndex: current },
+          { startIndex: current, locale: matchingLocale(root) },
         );
       }
       if (next == null) return;

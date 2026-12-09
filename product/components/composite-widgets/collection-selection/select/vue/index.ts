@@ -16,6 +16,7 @@ import {
 } from 'vue';
 import { resolveNavigationIndex } from '@vyrnforge/core/collection-navigation';
 import { findTypeaheadMatch } from '@vyrnforge/core/typeahead-matching';
+import { matchingLocale } from '../../internal/matching-locale.js';
 
 const optionSelector = '[data-vf-select-option]';
 function optionsFor(root: HTMLElement): HTMLButtonElement[] {
@@ -310,7 +311,7 @@ export const SelectContent = defineComponent({
                   eligible: !optionDisabled(option),
                 })),
                 query,
-                { startIndex: current },
+                { startIndex: current, locale: matchingLocale(root) },
               );
             }
             if (next == null) return;
