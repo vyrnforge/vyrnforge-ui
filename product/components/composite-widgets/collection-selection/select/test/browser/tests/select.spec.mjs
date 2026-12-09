@@ -355,6 +355,34 @@ test('select surface establishes semantic typography for authored content', asyn
   await expect(surface).toBeVisible();
   await expect(surface.locator('[data-typography-witness]')).toHaveCSS('font-size', '18px');
   await surface.screenshot({ path: testInfo.outputPath('select-semantic-type-dark.png') });
+  // Add authored CSS witnesses after the existing screenshot so its visual
+  // baseline remains unchanged. This is the native Web contract, not a runtime mock.
+  await surface.evaluate((node) => {
+    node.insertAdjacentHTML(
+      'beforeend',
+      '<div data-vf-select-group><span data-vf-select-group-label>Group</span></div><div data-vf-select-empty>No matches</div>',
+    );
+  });
+  const group = surface.locator('[data-vf-select-group]').last();
+  const label = group.locator('[data-vf-select-group-label]');
+  const empty = surface.locator('[data-vf-select-empty]').last();
+  await expect(surface).toHaveCSS('position', 'fixed');
+  await expect(group).toHaveCSS('display', 'grid');
+  await expect(group).toHaveCSS('gap', '4px');
+  for (const part of [label, empty]) {
+    await expect(part).toHaveCSS('padding-top', '8px');
+    await expect(part).toHaveCSS('font-size', '14px');
+  }
+  await surface.evaluate((node) => {
+    node.style.setProperty('--vf-space-sm', '10px');
+    node.style.setProperty('--vf-space-2xs', '6px');
+    node.style.setProperty('--vf-font-size-sm', '17px');
+  });
+  await expect(group).toHaveCSS('gap', '6px');
+  for (const part of [label, empty]) {
+    await expect(part).toHaveCSS('padding-top', '10px');
+    await expect(part).toHaveCSS('font-size', '17px');
+  }
 });
 
 test('Select native popup preserves selected paint until pointer release', async ({ page }, testInfo) => {
