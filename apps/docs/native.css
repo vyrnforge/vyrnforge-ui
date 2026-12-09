@@ -3410,9 +3410,6 @@
 /* Final compact workspace arrangement. Source and property columns use
    the same authored controls; compact the documentation chrome only. */
 @layer vfdocs {
-  [data-vf-docs-compact-workspace] .vf-docs-playground-configuration .vf-docs-review-group-single > [data-vf-auto-grid] {
-    grid-template-columns: minmax(0, 1fr);
-  }
   [data-vf-docs-compact-workspace] .vf-docs-playground-source {
     padding: 0;
   }
@@ -3800,7 +3797,6 @@
     gap: 0;
   }
   .vf-docs-workspace-inspector { grid-area: config; min-inline-size: 0; max-inline-size: 100%; background: var(--vf-docs-paper); }
-  .vf-docs-workspace-inspector > .vf-docs-playground-workbench { border: 0; min-inline-size: 0; }
   [data-vf-docs-compact-workspace] .vf-docs-integrated-knowledge .vf-docs-measurement:not([data-vf-docs-measurement-inspecting]) {
     gap: 0; padding: 0; border: 0; background: var(--vf-docs-paper);
   }
@@ -3866,7 +3862,17 @@
     --vf-control-font-family: var(--vf-docs-font);
   }
   .vf-docs-workspace-inspector .vf-docs-playground-options { border: 0; padding-block: 0; }
-  .vf-docs-workspace-inspector .vf-docs-playground-options > [data-vf-auto-grid] { grid-template-columns: minmax(0,1fr); gap: .875rem; }
+  /* Inspector fields use the full content track. The public radio/segment controls
+     retain their behavior and wrap only when their intrinsic content requires it. */
+  .vf-docs-workspace-inspector .vf-docs-playground-field > [data-vf-segmented-control-root] {
+    align-self: stretch; inline-size: 100%; min-inline-size: 0; box-sizing: border-box;
+  }
+  .vf-docs-workspace-inspector .vf-docs-playground-field > [data-vf-segmented-control-root] > :is([data-vf-segmented-control-item], .vf-docs-visual-choice-option) {
+    flex: 1 1 auto; min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; white-space: normal;
+  }
+  .vf-docs-workspace-inspector .vf-docs-playground-field > [data-vf-segmented-control-root] > .vf-docs-visual-choice-option > [data-vf-segmented-control-item] {
+    flex: 1; min-inline-size: 0;
+  }
   .vf-docs-workspace-inspector .vf-docs-property-filters { color: var(--vf-docs-muted); font-family: var(--vf-docs-font); font-size: .75rem; }
   .vf-docs-workspace-inspector .vf-docs-property-filters > summary { cursor: pointer; padding-block: .5rem; }
   .vf-docs-workspace-inspector .vf-docs-property-filters[open] { padding-block-end: var(--vf-space-sm); }
