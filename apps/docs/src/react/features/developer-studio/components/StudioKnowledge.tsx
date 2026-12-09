@@ -1,87 +1,58 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { Flow } from '@vyrnforge/react/layout';
-import { Text } from '@vyrnforge/react/text';
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
 
-export type StudioSectionId = 'customize' | 'examples' | 'usage' | 'api' | 'styling';
+export type StudioSectionId = 'playground' | 'events' | 'api' | 'css' | 'standards';
 export interface StudioSection {
   id: StudioSectionId;
   label: string;
   content: ReactNode;
 }
+interface KnowledgeProps {
+  sections: readonly StudioSection[];
+  selected: StudioSectionId;
+  onSelect: (value: StudioSectionId) => void;
+  direction: 'ltr' | 'rtl';
+  ready: boolean;
+  before?: ReactNode;
+  controls?: ReactNode;
+  workspace?: boolean;
+}
 
-/** One compact workspace. Until hydration, native disclosures keep all
- * knowledge readable without JS. After hydration, the public Tabs contract
- * keeps panels mounted, so switching sections does not reset the specimen. */
-export function StudioKnowledge({ sections }: { sections: readonly StudioSection[] }) {
-  const [ready, setReady] = useState(false);
-  const [selected, setSelected] = useState<StudioSectionId>('customize');
-  const [direction, setDirection] = useState<'ltr' | 'rtl'>('ltr');
-  const root = useRef<HTMLDivElement>(null);
-  const pendingAnchor = useRef<string | null>(null);
-  useEffect(() => {
-    const sync = () => setDirection(document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr');
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['dir'] });
-    setReady(true);
-    return () => observer.disconnect();
-  }, []);
+/** The specimen and controls are siblings of the reference panels, not
+ * duplicated inside them. Public Tabs retain mounted panels and keyboard
+ * semantics. Native details keep the references readable before hydration. */
+export function StudioKnowledge({ sections, selected, onSelect, direction, ready, before, controls, workspace = false }: KnowledgeProps) {
+  const className = workspace ? 'vf-docs-preview-workspace vf-docs-integrated-knowledge' : 'vf-docs-integrated-knowledge';
+  const sectionIds = sections.map(section => section.id).join(' ');
   useEffect(() => {
     if (!ready) return;
     const navigate = () => {
-      let id: string;
-      try { id = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
-      const target = document.getElementById(id);
-      if (!target || !root.current?.contains(target)) return;
-      const owner = target.closest<HTMLElement>('[data-vf-docs-knowledge-panel]');
-      const section = sections.find(entry => entry.id === owner?.dataset.vfDocsKnowledgePanel);
-      if (!section) return;
-      pendingAnchor.current = id;
-      setSelected(section.id);
-      // Opening ancestors also makes a deep link within a collapsed example usable.
-      for (let node: HTMLElement | null = target; node && node !== root.current; node = node.parentElement) {
-        if (node instanceof HTMLDetailsElement) node.open = true;
-      }
-      requestAnimationFrame(() => {
-        if (pendingAnchor.current === id && !target.closest('[hidden]')) {
-          target.scrollIntoView({ block: 'start' });
-          pendingAnchor.current = null;
-        }
-      });
+      const value = window.location.hash.replace(/^#studio-/, '') as StudioSectionId;
+      if (sectionIds.split(' ').includes(value)) onSelect(value);
     };
     navigate();
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
-  }, [ready, sections]);
-  useEffect(() => {
-    if (!ready || !pendingAnchor.current) return;
-    const target = document.getElementById(pendingAnchor.current);
-    if (target && !target.closest('[hidden]')) {
-      target.scrollIntoView({ block: 'start' });
-      pendingAnchor.current = null;
-    }
-  }, [selected, ready]);
-
-  const content = (section: StudioSection) => <div data-vf-docs-knowledge-panel={section.id} className="vf-docs-knowledge-panel">
-    {section.content}
-  </div>;
-  return <div ref={root} className="vf-docs-studio-knowledge" data-vf-docs-studio-knowledge="">
-    {ready ? <TabsRoot value={selected} dir={direction} activation="manual" onValueChange={value => {
-      const section = sections.find(entry => entry.id === value);
-      if (section) { pendingAnchor.current = null; setSelected(section.id); }
-    }}>
-      <TabsList aria-label="Playground sections" className="vf-docs-knowledge-tabs">
-        {sections.map(section => <TabsTab key={section.id} value={section.id}>{section.label}</TabsTab>)}
-      </TabsList>
-      {sections.map(section => <TabsPanel key={section.id} value={section.id}>{content(section)}</TabsPanel>)}
-    </TabsRoot> : <Flow gap="sm">
-      {sections.map(section => section.id === 'customize' ? <div key={section.id}>{content(section)}</div> :
-        <details key={section.id} className="vf-docs-knowledge-fallback">
-          <summary><Text as="span" variant="label-md">{section.label}</Text></summary>
-          {content(section)}
+  }, [ready, sectionIds, onSelect]);
+  if (!ready) return <div className={className} data-vf-docs-studio-knowledge="">
+    {before}{controls}
+    <div className="vf-docs-workspace-tab-panel">
+      {sections.map(section => section.id === 'playground' ? <div key={section.id} id="studio-playground">{section.content}</div> :
+        <details key={section.id} id={'studio-' + section.id} className="vf-docs-knowledge-fallback">
+          <summary>{section.label}</summary>{section.content}
         </details>)}
-    </Flow>}
+    </div>
   </div>;
+  return <TabsRoot className={className} data-vf-docs-studio-knowledge="" value={selected} dir={direction} activation="manual"
+    onValueChange={value => { const next = sections.find(section => section.id === value); if (next) onSelect(next.id); }}>
+    {before}
+    <TabsList aria-label="Playground sections" className="vf-docs-knowledge-tabs vf-docs-workspace-tabs">
+      {sections.map(section => <TabsTab key={section.id} value={section.id}>{section.label}</TabsTab>)}
+    </TabsList>
+    {controls}
+    {sections.map(section => <TabsPanel key={section.id} value={section.id} className="vf-docs-workspace-tab-panel" data-vf-docs-knowledge-panel={section.id}>
+      {section.content}
+    </TabsPanel>)}
+  </TabsRoot>;
 }

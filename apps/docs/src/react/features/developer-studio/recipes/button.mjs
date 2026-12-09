@@ -4,13 +4,14 @@ import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import { Icon } from '@vyrnforge/react/icon';
 import { Flow, Float } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
+import { Input } from '@vyrnforge/react/input';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import buttonStudio from '../../../../../../../product/components/interactive-controls/button/docs/studio.json' with { type: 'json' };
 import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen } from './helpers.mjs';
 
 function buttonProps(config) {
-  return { type: 'button', variant: config.variant, ...(config.size === 'inherit' ? {} : { size: config.size }), disabled: config.disabled, loading: config.loading,
+  return { type: config.nativeType ?? 'button', variant: config.variant, ...(config.size === 'inherit' ? {} : { size: config.size }), disabled: config.disabled, loading: config.loading,
     ...(config.artwork === 'icon only' ? { iconOnly: true, 'aria-label': label(config, 'Save changes') } : {}) };
 }
 
@@ -30,10 +31,15 @@ function ButtonPreview({ config, report }) {
         h(Float, { placement: config.placement, blockOffset: config.offset, inlineOffset: config.offset }, measurementSpecimen(action))),
       h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, count ? 'Activations: ' + count : ''));
   }
+  const action = measurementSpecimen(h(Button, { ...buttonProps(config), onClick: activate },
+    config.artwork !== 'none' ? h(Icon, { icon: bookmarkIcon }) : null,
+    config.artwork !== 'icon only' ? label(config, 'Save changes') : null));
+  const nativeForm = config.nativeType === 'submit' || config.nativeType === 'reset';
   return h(Flow, { align: 'center', gap: 'sm', className: 'vf-docs-button-specimen' },
-    measurementSpecimen(h(Button, { ...buttonProps(config), onClick: activate },
-      config.artwork !== 'none' ? h(Icon, { icon: bookmarkIcon }) : null,
-      config.artwork !== 'icon only' ? label(config, 'Save changes') : null)),
+    nativeForm ? h(Flow, { as: 'form', gap: 'sm', align: 'center',
+      onSubmit: event => { event.preventDefault(); report?.('onSubmit', {}); },
+      onReset: () => report?.('onReset', {}) },
+      h('label', null, 'Form value ', h(Input, { name: 'example', defaultValue: 'Example' })), action) : action,
     h(Text, { role: 'status', variant: 'body-sm', className: 'vf-docs-playground-feedback' }, count ? 'Activations: ' + count : ''));
 }
 const buttonIconPreset = buttonStudio.configuration.presets.find(preset => preset.label === 'With icon');
@@ -52,6 +58,7 @@ export const buttonPlayground = {
     "placement": { hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
     "offset": { hideWhenUnavailable: true, available: c => c.presentation === 'fab' && c.placement !== 'inline' },
     "variant": { hideWhenUnavailable: true, available: c => c.presentation === 'button' },
+    "nativeType": { hideWhenUnavailable: true, available: c => c.presentation === 'button' },
     "fabVariant": { hideWhenUnavailable: true, available: c => c.presentation === 'fab' },
     "artwork": { hideWhenUnavailable: true, available: c => c.presentation === 'button' },
   }),
@@ -74,12 +81,16 @@ export const buttonPlayground = {
             attribute('blockOffset', config.offset, '1rem'), attribute('inlineOffset', config.offset, '1rem')], action)));
     }
     const props = buttonProps(config);
-    return snippet([importLine('Button', 'button'),
-      ...(config.artwork !== 'none' ? iconImports('bookmarkIcon', 'bookmark') : [])],
-    markup('Button', ['type="button"', attribute('variant', props.variant, 'primary'),
+    const action = markup('Button', [attribute('type', props.type), attribute('variant', props.variant, 'primary'),
       attribute('size', props.size, undefined), flag('disabled', props.disabled), flag('loading', props.loading),
       flag('iconOnly', props.iconOnly), props.iconOnly ? attribute('aria-label', props['aria-label']) : ''],
-    [config.artwork !== 'none' ? '<Icon icon={bookmarkIcon} />' : '',
-      props.iconOnly ? '' : content(label(config, 'Save changes'))].filter(Boolean).join('\n')));
+      [config.artwork !== 'none' ? '<Icon icon={bookmarkIcon} />' : '',
+        props.iconOnly ? '' : content(label(config, 'Save changes'))].filter(Boolean).join('\n'));
+    const imports = [importLine('Button', 'button'), ...(config.artwork !== 'none' ? iconImports('bookmarkIcon', 'bookmark') : [])];
+    if (props.type === 'submit' || props.type === 'reset') {
+      return snippet([...imports, importLine('Input', 'input')], markup('form', ['onSubmit={event => event.preventDefault()}'],
+        '<label>Form value <Input name="example" defaultValue="Example" /></label>\n' + action), { signature: '' , setup: ['// Native form behavior; handle submission in your application.'] });
+    }
+    return snippet(imports, action);
   },
 };

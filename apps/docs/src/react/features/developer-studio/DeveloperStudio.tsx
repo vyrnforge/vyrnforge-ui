@@ -1,7 +1,7 @@
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { QuickControls } from './components/QuickControls.tsx';
 import { StudioHeader } from './components/StudioHeader.tsx';
-import { StudioStateProvider } from './state/StudioStateProvider.tsx';
+import { StudioStateProvider, useStudioConfiguration } from './state/StudioStateProvider.tsx';
 import { EnvironmentProvider, useStudioEnvironment } from './state/EnvironmentProvider.tsx';
 import { StudioLayout } from './components/StudioLayout.tsx';
 import { PreviewCanvas } from './components/PreviewCanvas.tsx';
@@ -10,20 +10,26 @@ import { PropertyInspector } from './components/PropertyInspector.tsx';
 import { SourcePanel } from './components/SourcePanel.tsx';
 import { EventInspector } from './components/EventInspector.tsx';
 import { ComponentRelationships } from './components/ComponentRelationships.tsx';
+import { ApiPanel, CssPanel } from './components/ReferencePanels.tsx';
+import type { StudioSectionId, StudioSection } from './components/StudioKnowledge.tsx';
 import type { StudioProps } from './model.ts';
 
 export function DeveloperStudio(props: StudioProps) {
   const { adapter, measurements, previewFirst = false, developerStudio = false } = props;
   const hasPresentations = previewFirst && adapter.presets?.some(preset => preset.kind === 'presentation');
-  const initialPreset = measurements && !hasPresentations && !developerStudio ? adapter.measurementPreset : null;
+  const initialPreset = props.initialPreset ?? (measurements && !hasPresentations && !developerStudio ? adapter.measurementPreset : null);
   return <StudioStateProvider fields={adapter.fields} initialValues={initialPreset?.values} initialScenario={initialPreset?.label} markCustom={developerStudio}>
     <EnvironmentProvider studio={Boolean(adapter.studio)}><StudioView {...props} /></EnvironmentProvider>
   </StudioStateProvider>;
 }
 
-function StudioView({ adapter, title, measurements, componentRelations, relatedLinks = {}, previewFirst = false, developerStudio = false, compact = false }: StudioProps) {
+function StudioView({ adapter, title, measurements, componentRelations, relatedLinks = {}, previewFirst = false, developerStudio = false, compact = false, reference, renderStandards, onPresentationChange }: StudioProps) {
   const id = useId();
   const { ready, documentDirection } = useStudioEnvironment();
+  const [selected, setSelected] = useState<StudioSectionId>('playground');
+  const [cssTarget, setCssTarget] = useState<HTMLDivElement | null>(null);
+  const { config } = useStudioConfiguration();
+  useEffect(() => { onPresentationChange?.(config.presentation); }, [config.presentation, onPresentationChange]);
   const presentations = previewFirst ? (adapter.presets ?? []).filter(preset => preset.kind === 'presentation') : [];
   const scenarios = previewFirst ? (adapter.presets ?? []).filter(preset => preset.kind !== 'presentation') : (adapter.presets ?? []);
   const relationships = componentRelations && (!developerStudio || componentRelations.length > 0)
@@ -34,18 +40,27 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
   const priority = Boolean(compact && developerStudio && measurements && previewFirst && adapter.studio && adapter.canvas !== 'wide');
   const picker = <PresentationPicker presets={presentations} fields={adapter.fields} developerStudio={developerStudio} />;
   const toolbarProps = { adapter, presentations, scenarios, previewFirst, developerStudio };
+  const integrated = Boolean(compact && developerStudio && reference);
+  const source = <SourcePanel generateSource={adapter.source} companionSource={adapter.companionSource} developerStudio={developerStudio} ready={ready} compact={compact} />;
+  const sections: StudioSection[] = [{ id: 'playground', label: 'Playground', content: source }];
+  if (integrated && reference) {
+    if (adapter.studio) sections.push({ id: 'events', label: 'Events', content: <EventInspector ready={ready} embedded /> });
+    if (reference.apiHref) sections.push({ id: 'api', label: 'API', content: <ApiPanel reference={reference} title={title} /> });
+    if (measurements || reference.stylesheet) sections.push({ id: 'css', label: 'CSS', content: <CssPanel reference={reference} ready={ready}><div ref={setCssTarget} /></CssPanel> });
+    if (reference.standards && renderStandards) sections.push({ id: 'standards', label: 'Standards', content: <div className="vf-docs-workspace-reference">{renderStandards(reference.standards)}</div> });
+  }
   return <StudioLayout adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} developerStudio={developerStudio}
-    compact={compact} priority={priority} header={developerStudio && !compact ? <StudioHeader title={title} /> : null}
+    compact={compact} priority={priority} knowledge={integrated ? { sections, selected, onSelect: setSelected, direction: documentDirection, ready } : undefined} header={developerStudio && !compact ? <StudioHeader title={title} /> : null}
     presentations={priority ? null : picker}
-    toolbar={<StudioToolbar {...toolbarProps} placement={priority ? 'preview' : 'all'} />}
+    toolbar={priority && integrated ? null : <StudioToolbar {...toolbarProps} placement={priority ? 'preview' : 'all'} />}
     options={priority ? <StudioToolbar {...toolbarProps} placement="settings" presentationPicker={picker} /> : null}
-    preview={<PreviewCanvas adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} />}
+    preview={<PreviewCanvas adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} integrated={integrated} cssTarget={cssTarget} previewTools={priority && integrated ? <StudioToolbar {...toolbarProps} placement="preview" /> : undefined} />}
     quick={quickFields.length ? <QuickControls id={quickId} fields={quickFields} ready={ready} /> : null}
     properties={<PropertyInspector fields={adapter.fields} sections={adapter.sections} quickFields={quickFields} quickId={quickId} presets={adapter.presets} studio={adapter.studio}
-      developerStudio={developerStudio} compact={compact} previewFirst={previewFirst} ready={ready} direction={documentDirection} themeControls={<SavedThemeControls />} />}
+      developerStudio={developerStudio} compact={compact} previewFirst={previewFirst} ready={ready} direction={documentDirection} openPlayground={integrated ? () => setSelected('playground') : undefined} themeControls={<SavedThemeControls />} />}
     source={<>
       {!developerStudio && relationships}
-      <SourcePanel generateSource={adapter.source} companionSource={adapter.companionSource} developerStudio={developerStudio} ready={ready} compact={compact} />
+      {source}
     </>}
     details={<>
       {developerStudio && relationships}

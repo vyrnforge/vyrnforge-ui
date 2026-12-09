@@ -105,3 +105,20 @@ Responsive regression repair: CI 48204134131 reported six narrow/enlarged RTL ov
 The repaired checkpoint 60381ca passed 43/43 Chromium documentation scenarios (48214409887). The final compact polish candidate retains the responsive rail repair, uses one-column property cards to avoid broken labels, removes inherited Theme Studio editor padding, applies existing contrast-safe token colors to syntax, and compacts narrow shell controls/presentation and preview tools. Immediate preview states reuse the public Switch contract (existing styles); ordinary Boolean fields keep Checkbox. Tests exercise state switches with keyboard, real specimen synchronization, and full-page reference-size screenshots. Local static snapshot replay verified the CSS arrangement at the original failing widths; exact new React execution and visual approval remain required.
 
 Actual 1440×900 and 390×844 captures from green 55b915a showed the specimen still below the fold on mobile. The next bounded layout places only the visual preview controls before the specimen, keeps presets/scenarios/full environment in one native disclosure after it, and compacts global search/framework/version/theme into a native disclosure on the already-admitted compact guide routes. Same controls, state, source and SSR fallback; no second registry, no replacement public API. Keyboard/no-JS header access and first-viewport specimen geometry are exercised by the existing browser scenarios.
+
+### Integrated reference workspace
+
+Owner direction supersedes the older separate Customize/Examples/Usage/Styling
+article tabs for the compact Button family. The live specimen stays mounted
+above Playground, Events, API, CSS and Standards. Real events are collected
+by the existing bounded interaction provider; API and stylesheet references
+are bound from existing product/compiler facts, and CSS uses the same live
+measurement observer. The Standards tab uses the actual selected capability's
+mapping, without expanding the component title. Composition patterns expose
+only applicable sections; no invented API or event feed. Existing standalone
+examples, source files and public API routes are retained, but their old
+embedded article panels are removed. Capability artwork is decorative, with
+short visible names and the compiled purpose retained for assistive technology.
+
+### V4.2 reference fidelity refinement
+Owner directed a visual reconstruction against the supplied actual HTML, not another generic CSS polish pass. Documentation-only palette roles follow the reference's lavender selection, cool neutral surfaces, compact 184px/284px rail and inspector proportions (relative units), continuous preview, quiet property filtering and miniature control artwork. The specimen retains its cobalt theme, real state and public Web CSS. Native type uses the Button's existing public type semantics in an actual form; no new component API. The reference also reveals reusable opportunities in visual hierarchy, control-label typography, quiet selection and form composition. Those require separate canonical visual-standard evaluation across action, field, selection, layout and overlay compositions before changing public defaults.
