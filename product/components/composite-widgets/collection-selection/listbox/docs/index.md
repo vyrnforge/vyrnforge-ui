@@ -13,3 +13,7 @@ Provide an accessible group name and meaningful option labels. Arrow keys, Home 
 ## Language and typeahead
 
 Enhanced ports use the closest authored `lang` on the Listbox root or its ancestors for locale-aware normalized prefix matching. Without a usable language declaration (including an empty or malformed tag), matching uses locale-neutral Unicode lowercasing, not the browser's ambient locale. Set `lang` for the authored option language; direction remains independent. `textValue` supplies matching text independently of semantic option values. Typing moves focus without committing selection.
+
+## Keyboard composition
+
+Enhanced ports ignore composing keyboard events for component-owned commands, without canceling the input method or changing the native keyboard baseline. Ordinary keyboard interaction resumes when composition ends.

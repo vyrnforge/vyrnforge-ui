@@ -205,6 +205,7 @@ export class VfSelectTriggerDirective {
       }
     };
     const onKeydown = (event: KeyboardEvent) => {
+      if (event.isComposing) return;
       if (event.defaultPrevented || root.disabled() || optionDisabled(element)) return;
       const wasOpen = root.expanded();
       if (event.key === 'ArrowUp') {
@@ -291,6 +292,7 @@ export class VfSelectContentDirective {
     element.addEventListener('toggle', onToggle);
 
     const onKeydown = (event: KeyboardEvent) => {
+      if (event.isComposing) return;
       if (
         event.defaultPrevented ||
         !(event.target instanceof Element) ||

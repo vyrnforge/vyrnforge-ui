@@ -147,6 +147,7 @@ export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function
         },
         onKeyDown(event) {
           onKeyDown?.(event);
+          if (event.nativeEvent.isComposing) return;
           if (event.defaultPrevented) return;
           const root = event.currentTarget;
           if (
@@ -227,6 +228,7 @@ export const ListboxOption = forwardRef<HTMLDivElement, ListboxOptionProps>(func
     },
     onKeyDown(event) {
       onKeyDown?.(event);
+      if (event.nativeEvent.isComposing) return;
       if (!event.defaultPrevented && !disabled(event.currentTarget) && (event.key === 'Enter' || event.key === ' ')) {
         event.preventDefault();
         root.select(value);

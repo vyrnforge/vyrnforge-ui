@@ -67,6 +67,16 @@ test('toolbar exposes one roving tab stop and preserves the last focused item', 
   await page.locator('#before').focus();
   await page.keyboard.press('Tab');
   await expect(page.locator('#bold')).toBeFocused();
+  const bold = page.locator('#bold');
+  for (const key of ['ArrowLeft', 'End']) {
+    const notCanceled = await bold.evaluate((node, key) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true });
+      return node.dispatchEvent(event);
+    }, key);
+    expect(notCanceled).toBe(true);
+    await expect(bold).toBeFocused();
+    await expect(bold).toHaveAttribute('tabindex', '0');
+  }
 
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('#italic')).toBeFocused();

@@ -119,6 +119,7 @@ export const MenubarTrigger = defineComponent({
           'data-vf-menubar-trigger': '',
           onKeydown: (event: KeyboardEvent) => {
             invoke(attrs.onKeydown, event);
+            if (event.isComposing) return;
             const trigger = event.currentTarget as HTMLButtonElement;
             const bar = trigger.closest<HTMLElement>(rootSelector);
             if (bar) moveFocus(bar, trigger, event);

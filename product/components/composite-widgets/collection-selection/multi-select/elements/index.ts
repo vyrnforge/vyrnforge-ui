@@ -411,6 +411,7 @@ export class VfMultiSelectElement extends H {
   };
 
   private onKeydown = (event: KeyboardEvent): void => {
+    if (event.isComposing) return;
     if (event.defaultPrevented) return;
     const target = event.target instanceof Element ? event.target : null;
     if (!target || target.closest(rootMultiSelector) !== this) return;

@@ -17,3 +17,7 @@ Optional clear is independent of the trigger; required, disabled and read-only o
 ## Language and typeahead
 
 Enhanced ports match authored option text using the nearest native `lang` declaration on the popup content or its ancestors. Missing, empty, or malformed language uses locale-neutral Unicode casing. Typing moves focus without committing selection. Language and direction remain independent.
+
+## Keyboard composition
+
+Enhanced ports ignore composing keyboard events for component-owned commands, without canceling the input method or changing the native keyboard baseline. Ordinary keyboard interaction resumes when composition ends.

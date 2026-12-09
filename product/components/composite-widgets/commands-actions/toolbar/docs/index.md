@@ -13,3 +13,7 @@ Toolbar buttons and links use the shared automatic single-line control height (4
 ## Accessibility
 
 Name the toolbar, keep commands individually named, and use disabled states rather than fake disabled styling. Arrow navigation follows orientation and direction; native button activation is preserved.
+
+## Keyboard composition
+
+Enhanced ports ignore composing keyboard events for component-owned commands, without canceling the input method or changing the native keyboard baseline. Ordinary keyboard interaction resumes when composition ends.
