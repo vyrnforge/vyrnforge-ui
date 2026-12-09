@@ -26,9 +26,10 @@ interface PropertyInspectorProps {
   ready: boolean;
   direction: 'ltr' | 'rtl';
   themeControls?: ReactNode;
+  openPlayground?: (() => void) | undefined;
 }
 
-export function PropertyInspector({ fields, sections = [], presets = [], studio, developerStudio, compact = false, quickFields = [], quickId, previewFirst, ready, direction, themeControls }: PropertyInspectorProps) {
+export function PropertyInspector({ fields, sections = [], presets = [], studio, developerStudio, compact = false, quickFields = [], quickId, previewFirst, ready, direction, themeControls, openPlayground }: PropertyInspectorProps) {
   const id = useId();
   const { config, revision } = useStudioConfiguration();
   const { restore } = useStudioActions();
@@ -83,9 +84,9 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
                 onChange={event => { setCategory(event.currentTarget.value); setSearch(''); }}>
                 {categories.map(group => <option key={group.id} value={group.id}>{group.label}</option>)}
               </NativeSelect>
-              <Text as="p" variant="body-sm" tone="secondary" className="vf-docs-studio-property-count">{matchingCount} of {visible.length} inspector properties</Text>
+              {!compact && <Text as="p" variant="body-sm" tone="secondary" className="vf-docs-studio-property-count">{matchingCount} of {visible.length} inspector properties</Text>}
               {quickId && (quickMatches.length > 0 || (!compact && !search.trim() && quickFields.length > 0)) && <Text as="p" variant="body-sm" tone="secondary">
-                <Link href={'#' + quickId}>{quickMatches.length ? quickMatches.map(field => field.label).join(', ') + ' in preview controls' : 'Size and state controls are beside the preview.'}</Link>
+                <Link href={'#' + quickId} onClick={openPlayground}>{quickMatches.length ? quickMatches.map(field => field.label).join(', ') + ' in preview controls' : 'Size and state controls are beside the preview.'}</Link>
               </Text>}
               {groupContent}
             </Flow>

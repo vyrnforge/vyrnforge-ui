@@ -58,7 +58,7 @@ export function SourcePanel({ generateSource, companionSource, developerStudio, 
   const heading = <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs">
         <Flow direction="inline" align="center" gap="xs">
           {developerStudio && <Icon icon={codeIcon} />}
-          <Text as="h3" id={id + '-source'} variant="heading-sm">React usage</Text>
+          <Text as="h3" id={id + '-source'} variant="heading-sm">{compact ? 'React TSX' : 'React usage'}</Text>
         </Flow>
         {developerStudio ? <TooltipRoot placement="bottom">
           <TooltipTrigger>{copyButton}</TooltipTrigger>

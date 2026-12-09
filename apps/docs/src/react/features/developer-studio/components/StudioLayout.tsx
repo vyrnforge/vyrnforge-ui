@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
 import type { StudioProps } from '../model.ts';
+import { StudioKnowledge } from './StudioKnowledge.tsx';
+import type { StudioSection, StudioSectionId } from './StudioKnowledge.tsx';
 
 interface LayoutProps extends Pick<StudioProps, 'adapter' | 'title' | 'measurements' | 'previewFirst' | 'developerStudio' | 'compact'> {
+  knowledge?: { sections: readonly StudioSection[]; selected: StudioSectionId; onSelect: (value: StudioSectionId) => void; direction: 'ltr' | 'rtl'; ready: boolean } | undefined;
   priority?: boolean; header: ReactNode; presentations: ReactNode; toolbar: ReactNode; options: ReactNode; preview: ReactNode; quick: ReactNode; properties: ReactNode; source: ReactNode; details: ReactNode;
 }
-export function StudioLayout({ adapter, title, measurements, previewFirst, developerStudio, compact, priority = false, header, presentations, toolbar, options, preview, quick, properties, source, details }: LayoutProps) {
+export function StudioLayout({ adapter, title, measurements, previewFirst, developerStudio, compact, priority = false, knowledge, header, presentations, toolbar, options, preview, quick, properties, source, details }: LayoutProps) {
   const measured = Boolean(measurements);
   const workbench = <div className="vf-docs-playground-workbench">{!measured && preview}{properties}</div>;
   const workspace = developerStudio ? <>{toolbar}{measured && preview}{quick}{options}{workbench}{source}</> : <>{measured && preview}{toolbar}{workbench}</>;
@@ -18,8 +21,12 @@ export function StudioLayout({ adapter, title, measurements, previewFirst, devel
     data-vf-docs-component-studio={adapter.studio ? '' : undefined}
     data-vf-docs-playground-canvas-size={adapter.canvas}>
     {header}{presentations}
-    {previewFirst ? <div className="vf-docs-preview-workspace">{workspace}</div> : workspace}
+    {knowledge ? <StudioKnowledge {...knowledge} workspace before={<>{toolbar}{measured && preview}</>}
+      controls={<>
+        <div className="vf-docs-workspace-quick" hidden={knowledge.selected !== 'playground'}>{quick}{options}</div>
+        {workbench}
+      </>} /> : previewFirst ? <div className="vf-docs-preview-workspace">{workspace}</div> : workspace}
     {!developerStudio && source}
-    {details}
+    {!knowledge && details}
   </div>;
 }

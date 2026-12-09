@@ -105,3 +105,17 @@ Responsive regression repair: CI 48204134131 reported six narrow/enlarged RTL ov
 The repaired checkpoint 60381ca passed 43/43 Chromium documentation scenarios (48214409887). The final compact polish candidate retains the responsive rail repair, uses one-column property cards to avoid broken labels, removes inherited Theme Studio editor padding, applies existing contrast-safe token colors to syntax, and compacts narrow shell controls/presentation and preview tools. Immediate preview states reuse the public Switch contract (existing styles); ordinary Boolean fields keep Checkbox. Tests exercise state switches with keyboard, real specimen synchronization, and full-page reference-size screenshots. Local static snapshot replay verified the CSS arrangement at the original failing widths; exact new React execution and visual approval remain required.
 
 Actual 1440×900 and 390×844 captures from green 55b915a showed the specimen still below the fold on mobile. The next bounded layout places only the visual preview controls before the specimen, keeps presets/scenarios/full environment in one native disclosure after it, and compacts global search/framework/version/theme into a native disclosure on the already-admitted compact guide routes. Same controls, state, source and SSR fallback; no second registry, no replacement public API. Keyboard/no-JS header access and first-viewport specimen geometry are exercised by the existing browser scenarios.
+
+### Integrated reference workspace
+
+Owner direction supersedes the older separate Customize/Examples/Usage/Styling
+article tabs for the compact Button family. The live specimen stays mounted
+above Playground, Events, API, CSS and Standards. Real events are collected
+by the existing bounded interaction provider; API and stylesheet references
+are bound from existing product/compiler facts, and CSS uses the same live
+measurement observer. The Standards tab uses the actual selected capability's
+mapping, without expanding the component title. Composition patterns expose
+only applicable sections; no invented API or event feed. Existing standalone
+examples, source files and public API routes are retained, but their old
+embedded article panels are removed. Capability artwork is decorative, with
+short visible names and the compiled purpose retained for assistive technology.

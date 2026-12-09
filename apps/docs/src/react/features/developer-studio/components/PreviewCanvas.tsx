@@ -8,7 +8,7 @@ import type { StudioProps } from '../model.ts';
 import { useStudioConfiguration, useStudioActions, useStudioReport } from '../state/StudioStateProvider.tsx';
 import { useStudioEnvironment } from '../state/EnvironmentProvider.tsx';
 
-export function PreviewCanvas({ adapter, title, measurements, previewFirst = false }: Pick<StudioProps, 'adapter' | 'title' | 'measurements' | 'previewFirst'>) {
+export function PreviewCanvas({ adapter, title, measurements, previewFirst = false, integrated = false, cssTarget }: Pick<StudioProps, 'adapter' | 'title' | 'measurements' | 'previewFirst'> & { integrated?: boolean; cssTarget?: HTMLElement | null }) {
   const { config, revision } = useStudioConfiguration();
   const { update } = useStudioActions();
   const report = useStudioReport();
@@ -33,7 +33,7 @@ export function PreviewCanvas({ adapter, title, measurements, previewFirst = fal
   </Flow>;
   if (!measurements) return section;
   return <MeasurementInspector model={measurements} title={title} adapter={adapter} previewRegion={previewRegion}
-    config={config} update={update} ready={env.ready} direction={env.documentDirection} previewFirst={previewFirst}
+    config={config} update={update} ready={env.ready} direction={env.documentDirection} previewFirst={previewFirst} integrated={integrated} cssTarget={cssTarget ?? null}
     environment={JSON.stringify([config, revision, env.previewTheme, env.previewDirection, env.previewWidth, env.previewDensity, env.themeMode, env.theme])}>
     {section}
   </MeasurementInspector>;

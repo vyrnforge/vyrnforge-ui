@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { createPortal } from 'react-dom';
 import type { ReactNode, RefObject } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
@@ -16,9 +17,9 @@ import type { MeasurementModel, PartBox } from './types.ts';
 interface MeasurementInspectorProps {
   model: MeasurementModel; title: string; adapter: StudioAdapter; previewRegion: RefObject<HTMLElement | null>;
   config: Configuration; update: (key: string, value: Value) => void; ready: boolean;
-  direction: 'ltr' | 'rtl'; previewFirst: boolean; environment: string; children: ReactNode;
+  direction: 'ltr' | 'rtl'; previewFirst: boolean; environment: string; children: ReactNode; integrated?: boolean; cssTarget?: HTMLElement | null;
 }
-export function MeasurementInspector({ model, title, previewRegion, environment, config, update, ready, direction, adapter, children, previewFirst }: MeasurementInspectorProps) {
+export function MeasurementInspector({ model, title, previewRegion, environment, config, update, ready, direction, adapter, children, previewFirst, integrated = false, cssTarget }: MeasurementInspectorProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const selectedPart = 'root';
   const inspection = useSpecimen(model, previewRegion, stageRef, environment, selectedPart);
@@ -33,6 +34,7 @@ export function MeasurementInspector({ model, title, previewRegion, environment,
   const facts = inspection?.overview ?? [];
   const readoutFacts = historical ? inspection?.lastOpen?.overview ?? [] : facts;
   const emphasized = facts.some(fact => fact.id === state.requestedFact && fact.rect && !fact.topLayer && fact.highlight !== 'none' && measurementFactEnabled(fact, state.layers)) ? state.requestedFact : null;
+  const styles = <StylingInspector model={model} snapshot={readout} historical={historical} active={state.active} setActive={state.setActive} direction={direction} ready={ready} />;
   return <Flow as="section" gap="md" className="vf-docs-measurement" id={'react-' + model.unit.split(':').at(-1) + '-measurement'}
     aria-label="Live measurements" data-vf-docs-component-measurements={model.unit} data-vf-docs-measurement-inspecting={state.inspecting ? '' : undefined}>
     <Flow direction="inline" wrap="wrap" align="start" justify="space-between" gap="sm" className="vf-docs-measurement-heading">
@@ -57,10 +59,13 @@ export function MeasurementInspector({ model, title, previewRegion, environment,
       <OverviewReadout facts={readoutFacts} historical={historical} layers={state.layers} selected={state.selectedFact}
         setSelected={state.setSelectedFact} setHovered={state.setHoveredFact} setFocused={state.setFocusedFact} />
     </Flow>}
-    <TokenInspector references={tokenReferences} />
+    {!integrated && <TokenInspector references={tokenReferences} />}
     <OverlayControls model={model} layers={state.layers} ready={ready} toggle={(key, checked) => state.setLayers(old => ({ ...old, [key]: checked }))} />
     <Text variant="body-sm" tone="secondary">Live values in original CSS pixels. Padding and margin are top / right / bottom / left. Native popups retain their own positioning.</Text>
-    <StylingInspector model={model} snapshot={readout} historical={historical} active={state.active} setActive={state.setActive} direction={direction} ready={ready} />
+    {integrated ? cssTarget && createPortal(<Flow gap="sm">
+      {styles}
+      <TokenInspector references={tokenReferences} />
+    </Flow>, cssTarget) : styles}
     <Text variant="body-sm" tone="secondary">Magnification and measurement layers are documentation-only; component size props, tokens and generated usage remain unchanged. Token references are candidates.</Text>
   </Flow>;
 }
