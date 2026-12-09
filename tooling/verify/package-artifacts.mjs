@@ -185,12 +185,30 @@ try {
   if (validationPackages.includes('react')) {
     const clientSource = path.join(consumerRoot, 'browser-consumer.mjs');
     const output = path.join(consumerRoot, 'browser-output');
+    const metafile = path.join(consumerRoot, 'browser-metafile.json');
     writeFileSync(clientSource,
       "import { Code } from '@vyrnforge/react/code';\nconsole.log(Code);\n");
     run('pnpm', [
       'exec', 'esbuild', clientSource, '--bundle', '--platform=browser',
-      '--format=esm', `--outdir=${output}`, '--external:react', '--external:react-dom',
+      '--format=esm', `--outdir=${output}`, `--metafile=${metafile}`, '--external:react', '--external:react-dom',
     ]);
+    // Code is native markup with a type-only Text dependency. Check actual
+    // emitted JavaScript contributions, not merely modules esbuild inspected.
+    const metadata = JSON.parse(readFileSync(metafile, 'utf8'));
+    const jsOutput = Object.entries(metadata.outputs).find(([file]) =>
+      path.resolve(root, file) === path.join(output, 'browser-consumer.js'))?.[1];
+    if (!jsOutput) throw new Error('Packed React browser entry did not emit JavaScript evidence');
+    const installed = path.join(consumerRoot, 'node_modules', '@vyrnforge');
+    const contributors = Object.entries(jsOutput.inputs)
+      .filter(([, contribution]) => contribution.bytesInOutput > 0)
+      .map(([file]) => path.relative(installed, path.resolve(root, file)).split(path.sep).join('/'))
+      .filter((file) => !file.startsWith('../') && !path.isAbsolute(file))
+      .sort();
+    const allowed = ['react/dist/components/code/index.js', 'react/dist/components/code/browser.js'];
+    if (!contributors.includes(allowed[0]) || contributors.some((file) => !allowed.includes(file))) {
+      throw new Error('Packed Code JavaScript includes unexpected VyrnForge runtime modules: ' + contributors.join(', '));
+    }
+    console.log('Packed Code JavaScript contributions: ' + contributors.join(', '));
     const css = path.join(output, 'browser-consumer.css');
     if (!existsSync(css)) throw new Error('Packed React browser entry did not emit automatic CSS');
     const source = readFileSync(css, 'utf8');

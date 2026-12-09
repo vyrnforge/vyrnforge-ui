@@ -62,7 +62,7 @@ test('Integrated Button workspace preserves live specimen, events, API, CSS and 
   await expect(tabs.getByRole('tab', { name: 'Events' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(tabs.getByRole('tab', { name: 'Events' })).toHaveAttribute('aria-selected', 'true');
-  await expect(studio.getByRole('list', { name: 'Preview events' })).toContainText('onClick');
+  await expect(studio.getByRole('table', { name: 'Preview events' })).toContainText('onClick');
   await expect(specimen).toBeVisible();
   await expect(preview.getByRole('status')).toHaveText('Activations: 1');
   await expect(studio.getByRole('textbox', { name: 'Label', exact: true })).toHaveValue('Publish');

@@ -3,7 +3,7 @@ import { QuickControls } from './components/QuickControls.tsx';
 import { StudioHeader } from './components/StudioHeader.tsx';
 import { StudioStateProvider } from './state/StudioStateProvider.tsx';
 import { normalizeConfiguration } from '../../../../playground-config.mjs';
-import { EnvironmentProvider, useStudioEnvironment } from './state/EnvironmentProvider.tsx';
+import { useStudioEnvironment } from './state/EnvironmentProvider.tsx';
 import { StudioLayout } from './components/StudioLayout.tsx';
 import { PreviewCanvas } from './components/PreviewCanvas.tsx';
 import { StudioToolbar, PresentationPicker, SavedThemeControls } from './components/StudioToolbar.tsx';
@@ -27,7 +27,7 @@ export function DeveloperStudio(props: StudioProps) {
     return { ...adapter, fields: adapter.fields.map(field => ({ ...field, default: defaults[field.key] ?? field.default })) };
   }, [adapter, props.initialPreset, props.ownedFields]);
   return <StudioStateProvider fields={scopedAdapter.fields} initialValues={initialPreset?.values} initialScenario={initialPreset?.label} markCustom={developerStudio}>
-    <EnvironmentProvider studio={Boolean(adapter.studio)}><StudioView {...props} adapter={scopedAdapter} /></EnvironmentProvider>
+    <StudioView {...props} adapter={scopedAdapter} />
   </StudioStateProvider>;
 }
 
