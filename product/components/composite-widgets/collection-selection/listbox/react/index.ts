@@ -29,6 +29,17 @@ function useListbox() {
 
 const rootSelector = '[data-vf-listbox-root],vf-listbox';
 const optionSelector = '[data-vf-listbox-option]';
+// Native language inheritance is a port-local DOM concern. Invalid or
+// unknown declarations must not interrupt navigation.
+function matchingLocale(root: HTMLElement): string | undefined {
+  const language = root.closest('[lang]')?.getAttribute('lang');
+  if (!language) return undefined;
+  try {
+    return Intl.getCanonicalLocales(language)[0];
+  } catch {
+    return undefined;
+  }
+}
 function optionsFor(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(optionSelector)).filter(
     (option) => option.closest(rootSelector) === root,
@@ -181,7 +192,7 @@ export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function
                 eligible: !disabled(option),
               })),
               query.current,
-              { startIndex: current },
+              { startIndex: current, locale: matchingLocale(root) },
             );
           }
           if (next == null) return;

@@ -9,3 +9,7 @@ Use a listbox when options remain visible in the layout. Single mode selects one
 ## Accessibility
 
 Provide an accessible group name and meaningful option labels. Arrow keys, Home and End move focus, typing matches options, and Enter or Space selects. Disabled options are skipped.
+
+## Language and typeahead
+
+Enhanced ports use the closest authored `lang` on the Listbox root or its ancestors for locale-aware normalized prefix matching. Without a usable language declaration (including an empty or malformed tag), matching uses locale-neutral Unicode lowercasing, not the browser's ambient locale. Set `lang` for the authored option language; direction remains independent. `textValue` supplies matching text independently of semantic option values. Typing moves focus without committing selection.
