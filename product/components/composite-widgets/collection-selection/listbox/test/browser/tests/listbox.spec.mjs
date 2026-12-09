@@ -222,3 +222,45 @@ test('Listbox selected press retains the forced-colors system selection pair', a
   await page.locator('#web-list').screenshot({ path: testInfo.outputPath('listbox-selected-pressed-forced.png') });
   await page.mouse.up();
 });
+
+test.describe('Listbox typeahead honors native language', () => {
+  test.skip(port === 'web', 'Runtime typeahead is owned by the enhanced ports.');
+
+  for (const [language, inherited, query, expected] of [
+    ['tr', true, 'i', 'three'],
+    ['az', false, 'i', 'three'],
+    ['tr', false, 'ı', 'one'],
+    ['en', false, 'i', 'one'],
+    ['invalid_locale', false, 'i', 'one'],
+    ['', false, 'i', 'one'],
+  ]) {
+    test(`typeahead language ${language || 'empty'} inherited=${inherited} query=${query}`, async ({ page }) => {
+      await load(page);
+      const root = page.locator(`#${port}-list`);
+      const one = page.locator(`#${port}-one`);
+      const three = page.locator(`#${port}-three`);
+      const banana = page.locator(`#${port}-banana`);
+      await root.evaluate(
+        (node, { language, inherited }) => {
+          node.ownerDocument.documentElement.lang = inherited ? language : 'tr';
+          if (inherited) node.removeAttribute('lang');
+          else node.setAttribute('lang', language);
+          const options = node.querySelectorAll('[data-vf-listbox-option]');
+          options[0].setAttribute('data-vf-text-value', 'Isparta');
+          options[2].setAttribute('data-vf-text-value', 'İzmir');
+        },
+        { language, inherited },
+      );
+      await banana.focus();
+      // Playwright's physical-key map cannot express every Unicode key.
+      if (query === 'ı') {
+        await banana.dispatchEvent('keydown', { key: query, bubbles: true, cancelable: true });
+      } else {
+        await page.keyboard.press(query);
+      }
+      await expect(expected === 'one' ? one : three).toBeFocused();
+      await expect(one).toHaveAttribute('aria-selected', 'true');
+      await expect(three).toHaveAttribute('aria-selected', 'false');
+    });
+  }
+});
