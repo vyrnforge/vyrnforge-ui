@@ -1,7 +1,7 @@
 {
   "id": "button/density",
-  "title": "Density",
-  "description": "Compare inherited and explicit sizes across Button, ToggleButton, Input, NativeSelect and Switch in comfortable and compact density.",
+  "title": "Mixed-control density gallery",
+  "description": "Compare inherited and explicit sizes, appearance and direction across real actions, editors, search, toolbar and choice controls.",
   "defaultFramework": "react",
   "frameworks": {
     "react": {

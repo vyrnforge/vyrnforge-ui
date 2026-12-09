@@ -54,6 +54,8 @@ Inherited `comfortable|compact` density affects omitted-size geometry (40 or 32 
 
 Check narrow layouts, 200% text, RTL, forced colors and reduced motion rather than treating a smaller target as automatically appropriate.
 
+The executable Density gallery compares explicit and inherited sizes alongside search/filter commands, labeled fields and choices. Change appearance, density and direction independently; the composition owns wrapping and spacing, not a new control runtime. Multiline fields, native picker affordances and choice artwork retain their distinct geometry. Commands demonstrate local interaction only.
+
 ## Interaction and focus
 
 Enter, Space and pointer activation are native. Focus stays with the button; VyrnForge styles `:focus-visible` rather than introducing custom keyboard navigation. Do not add key handlers that recreate browser button behavior.

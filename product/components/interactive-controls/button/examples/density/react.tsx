@@ -1,47 +1,159 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Button } from '@vyrnforge/react/button';
-import { Input } from '@vyrnforge/react/input';
-import { ToggleButton } from '@vyrnforge/react/toggle-button';
-import { Switch } from '@vyrnforge/react/switch';
-import { NativeSelect } from '@vyrnforge/react/native-select';
-import { Flow } from '@vyrnforge/react/layout';
-import { Text } from '@vyrnforge/react/text';
+import {
+  Autocomplete, Button, Checkbox, Flow, Icon, Input, NativeSelect, NumberField, Radio,
+  SearchFieldClear, SearchFieldInput, SearchFieldRoot, SegmentedControlItem, SegmentedControlRoot,
+  Select, Switch, Text, Textarea, TextField, ToggleButton, ToolbarButton, ToolbarRoot,
+} from '@vyrnforge/react';
+import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import '@vyrnforge/web/styles/foundation.css';
-import '@vyrnforge/web/styles/button.css';
-import '@vyrnforge/web/styles/input.css';
-import '@vyrnforge/web/styles/toggle-button.css';
-import '@vyrnforge/web/styles/switch.css';
-import '@vyrnforge/web/styles/native-select.css';
-import '@vyrnforge/web/styles/layout.css';
-import '@vyrnforge/web/styles/text.css';
+import './example.css';
+
+const sizes = [undefined, 'sm', 'md', 'lg'] as const;
+const sizeLabels = ['Inherited', 'Small', 'Medium', 'Large'] as const;
+const projectOptions = ['Atlas', 'Beacon', 'Forge'];
+const statusOptions = [
+  { value: 'active', label: 'Active' },
+  { value: 'paused', label: 'Paused' },
+];
 
 function App() {
   const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable');
+  const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('light');
+  const [direction, setDirection] = useState<'ltr' | 'rtl'>('ltr');
+  const [notice, setNotice] = useState('Actions are local to this example.');
+
   return (
-    <Flow as="section" gap="md" data-vf-density={density}>
-      <Flow gap="xs">
-        <label htmlFor="button-density">Density</label>
-        <NativeSelect id="button-density" value={density}
-          onChange={event => setDensity(event.currentTarget.value as 'comfortable' | 'compact')}>
-          <option value="comfortable">Comfortable</option>
-          <option value="compact">Compact</option>
-        </NativeSelect>
-      </Flow>
-      <Text as="h2" variant="heading-sm">Independent sizes</Text>
-      {([undefined, 'sm', 'md', 'lg'] as const).map(size => (
-        <Flow key={size ?? 'auto'} gap="xs" data-density-size={size ?? 'auto'}>
-          <Text as="h3" variant="heading-sm">{size ?? 'Automatic (inherits density)'}</Text>
-          <Flow direction="inline" wrap="wrap" align="center" gap="sm">
-            <Button type="button" size={size}>Apply</Button>
-            <ToggleButton size={size}>Pin</ToggleButton>
-            <Input fieldSize={size} aria-label={`Search ${size ?? 'auto'}`} placeholder="Search" style={{ inlineSize: '8rem' }} />
-            <NativeSelect fieldSize={size} aria-label={`Status ${size ?? 'auto'}`}><option>Active</option><option>Paused</option></NativeSelect>
-            <Switch size={size} label={`Enabled ${size ?? 'auto'}`} />
-          </Flow>
+    <section
+      aria-labelledby="density-gallery-title"
+      className="vf-density-gallery"
+      data-vf-theme={theme}
+      data-vf-density={density}
+      dir={direction}
+    >
+      <header className="vf-density-gallery__header">
+        <Text as="h1" variant="heading-lg" id="density-gallery-title">Control rhythm</Text>
+        <Text as="p" variant="body-md">
+          Compare real controls in a shared environment. Explicit sizes stay independent of inherited density.
+        </Text>
+        <div className="vf-density-gallery__environment">
+          <label>
+            Appearance
+            <NativeSelect value={theme} onChange={(event) => setTheme(event.currentTarget.value as typeof theme)}>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">System</option>
+            </NativeSelect>
+          </label>
+          <label>
+            Density
+            <NativeSelect id="button-density" value={density} onChange={(event) => setDensity(event.currentTarget.value as typeof density)}>
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </NativeSelect>
+          </label>
+          <label>
+            Direction
+            <NativeSelect value={direction} onChange={(event) => setDirection(event.currentTarget.value as typeof direction)}>
+              <option value="ltr">LTR</option>
+              <option value="rtl">RTL</option>
+            </NativeSelect>
+          </label>
+        </div>
+      </header>
+
+      <section className="vf-density-gallery__panel" aria-labelledby="density-comparison-title">
+        <Text as="h2" variant="heading-sm" id="density-comparison-title">01 / Size comparison</Text>
+        <Text as="p" variant="body-sm">
+          At the default text scale: inherited controls target 40 or 32 px; explicit small, medium and large target 32, 40 and 48 px.
+        </Text>
+        {sizes.map((size, index) => (
+          <section key={size ?? 'auto'} className="vf-density-gallery__size-row" data-density-size={size ?? 'auto'}
+            aria-label={sizeLabels[index]}>
+            <Text as="h3" variant="body-md">{sizeLabels[index]}</Text>
+            <div className="vf-density-gallery__comparison">
+              <Button type="button" size={size} onClick={() => setNotice('Apply command activated.')}>Apply</Button>
+              <ToggleButton size={size}>Pin</ToggleButton>
+              <Input fieldSize={size} aria-label={`Search ${size ?? 'auto'}`} placeholder="Search" />
+              <NativeSelect fieldSize={size} aria-label={`Status ${size ?? 'auto'}`}>
+                <option>Active</option>
+                <option>Paused</option>
+              </NativeSelect>
+              <Switch size={size} label={`Enabled ${size ?? 'auto'}`} />
+            </div>
+          </section>
+        ))}
+      </section>
+
+      <section className="vf-density-gallery__panel" aria-labelledby="density-commands-title">
+        <Text as="h2" variant="heading-sm" id="density-commands-title">02 / Search and commands</Text>
+        <Text as="p" variant="body-sm">Mix a search field, filters and commands without imposing a fixed row height.</Text>
+        <div className="vf-density-gallery__search">
+          <SearchFieldRoot defaultValue="forge" className="vf-density-gallery__query" aria-label="Project search">
+            <SearchFieldInput aria-label="Search projects" />
+            <SearchFieldClear aria-label="Clear project search" />
+          </SearchFieldRoot>
+          <NativeSelect aria-label="Filter status">
+            <option>All</option>
+            <option>Active</option>
+          </NativeSelect>
+          <Button type="button" onClick={() => setNotice('Search command activated.')}>Search</Button>
+        </div>
+        <Flow direction="inline" wrap="wrap" align="center" gap="sm">
+          <ToolbarRoot aria-label="Project commands" className="vf-density-gallery__toolbar">
+            <ToolbarButton onClick={() => setNotice('Refresh command activated.')}>Refresh</ToolbarButton>
+            <ToolbarButton onClick={() => setNotice('Export command activated.')}>Export</ToolbarButton>
+          </ToolbarRoot>
+          <Button type="button" variant="secondary" onClick={() => setNotice('Saved locally.')}>
+            <Icon icon={bookmarkIcon} /> Save
+          </Button>
+          <Button type="button" variant="ghost" iconOnly aria-label="Bookmark project" onClick={() => setNotice('Bookmark command activated.')}>
+            <Icon icon={bookmarkIcon} />
+          </Button>
         </Flow>
-      ))}
-    </Flow>
+      </section>
+
+      <section className="vf-density-gallery__panel" aria-labelledby="density-fields-title">
+        <Text as="h2" variant="heading-sm" id="density-fields-title">03 / Form composition</Text>
+        <Text as="p" variant="body-sm">Single-line editors inherit the shared rhythm. Multiline fields and native picker affordances retain their own geometry.</Text>
+        <div className="vf-density-gallery__fields">
+          <TextField label="Name" defaultValue="Atlas" />
+          <Select label="Status" defaultValue="active" options={statusOptions} />
+          <Autocomplete label="Project" options={projectOptions} toggleLabel="Show projects" />
+          <NumberField label="Quantity" defaultValue={2} stepControls="native" />
+          <NumberField label="Priority" defaultValue={3} stepControls="stacked" incrementLabel="Increase priority" decrementLabel="Decrease priority" />
+          <label>
+            Notes
+            <Textarea rows={3} defaultValue="Review changes" />
+          </label>
+        </div>
+        <Flow direction="inline" wrap="wrap" align="center" gap="sm">
+          <Button type="button" onClick={() => setNotice('Changes saved locally.')}>Save changes</Button>
+          <Button type="button" variant="secondary" onClick={() => setNotice('Cancel command activated.')}>Cancel</Button>
+        </Flow>
+      </section>
+
+      <section className="vf-density-gallery__panel" aria-labelledby="density-choices-title">
+        <Text as="h2" variant="heading-sm" id="density-choices-title">04 / Choices and exceptions</Text>
+        <Text as="p" variant="body-sm">Choice targets, switch artwork and multiline editors are not forced into one visual size.</Text>
+        <Flow direction="inline" wrap="wrap" align="center" gap="sm">
+          <label className="vf-density-gallery__choice"><Checkbox defaultChecked /> Archived</label>
+          <label className="vf-density-gallery__choice"><Radio name="priority" defaultChecked /> Primary</label>
+          <label className="vf-density-gallery__choice"><Radio name="priority" /> Other</label>
+          <Switch label="Notify" defaultChecked />
+        </Flow>
+        <SegmentedControlRoot aria-label="View mode" defaultValue="list">
+          <SegmentedControlItem value="list">List</SegmentedControlItem>
+          <SegmentedControlItem value="table">Table</SegmentedControlItem>
+        </SegmentedControlRoot>
+        <div className="vf-density-gallery__nested" data-vf-density="comfortable">
+          <Text as="p" variant="body-sm">Nested comfortable scope</Text>
+          <Button type="button" variant="secondary" onClick={() => setNotice('Nested command activated.')}>Apply</Button>
+        </div>
+      </section>
+      <Text as="p" role="status" variant="body-sm">{notice}</Text>
+    </section>
   );
 }
+
 createRoot(document.querySelector('#root')!).render(<App />);
