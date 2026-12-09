@@ -41,8 +41,9 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
   const scenarios = direct ? [] : previewFirst ? (adapter.presets ?? []).filter(preset => preset.kind !== 'presentation') : (adapter.presets ?? []);
   const relationships = componentRelations && (!developerStudio || componentRelations.length > 0)
     ? <ComponentRelationships relations={componentRelations} links={relatedLinks} id={id + '-relationships'} /> : null;
-  const quickFields = compact && developerStudio && adapter.studio && measurements && adapter.canvas !== 'wide'
-    ? adapter.fields.filter(field => field.visual === 'control-size' || (field.kind === 'boolean' && ['loading', 'disabled'].includes(field.key))) : [];
+  const quickFields = direct && adapter.studio && measurements && adapter.canvas !== 'wide' &&
+    adapter.fields.some(field => field.visual === 'control-size')
+    ? adapter.fields.filter(field => field.visual === 'control-size' || (field.kind === 'boolean' && ['loading', 'pressed', 'disabled'].includes(field.key))) : [];
   const quickId = id + '-preview-controls';
   const priority = Boolean(compact && developerStudio && measurements && previewFirst && adapter.studio && adapter.canvas !== 'wide');
   const picker = <PresentationPicker presets={presentations} fields={adapter.fields} developerStudio={developerStudio} />;

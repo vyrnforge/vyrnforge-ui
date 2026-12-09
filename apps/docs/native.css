@@ -3981,3 +3981,18 @@
   [data-vf-docs-compact-workspace] .vf-docs-integrated-knowledge > .vf-docs-component-playground-preview { grid-area: preview; min-block-size: 10rem; }
   [data-vf-docs-compact-workspace] .vf-docs-integrated-knowledge > .vf-docs-priority-preview-tools { grid-area: settings; }
 }
+
+@layer vfdocs {
+  [data-vf-docs-direct-properties] .vf-docs-playground-options > legend {
+    padding-block-end: var(--vf-space-xs);
+  }
+  [data-vf-docs-compact-workspace] .vf-docs-workspace-quick:not([hidden]):empty { display: none; }
+  @container (min-width: 44rem) {
+    [data-vf-docs-compact-workspace] .vf-docs-preview-workspace.vf-docs-integrated-knowledge:has(> .vf-docs-component-playground-preview) {
+      display: grid; grid-template-columns: minmax(0,1fr) minmax(15rem,17.75rem);
+      grid-template-areas: "settings config" "preview config" "tabs config" "quick config" "source config";
+      grid-template-rows: auto auto auto auto 1fr;
+    }
+    [data-vf-docs-compact-workspace] .vf-docs-integrated-knowledge:has(> .vf-docs-component-playground-preview) .vf-docs-workspace-inspector { border-inline-start: 1px solid var(--vf-docs-line); }
+  }
+}

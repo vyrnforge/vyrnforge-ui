@@ -124,6 +124,18 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await choices.scrollIntoViewIfNeeded();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-split-desktop.png') });
   await expect(studio.locator('[data-vf-docs-component-measurements="component:split-button"]')).toBeVisible();
+  const splitProperties = studio.getByRole('region', { name: 'Properties', exact: true });
+  const splitPreview = studio.getByRole('region', { name: 'SplitButton preview' });
+  await expect(studio.getByRole('region', { name: 'Preview controls' })).toHaveCount(0);
+  await splitProperties.getByRole('checkbox', { name: 'Disable primary action' }).check();
+  await expect(splitPreview.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+  await expect(splitPreview.getByRole('button', { name: 'More save options' })).toBeEnabled();
+  await splitProperties.getByRole('checkbox', { name: 'Disable menu trigger' }).check();
+  await expect(splitPreview.getByRole('button', { name: 'More save options' })).toBeDisabled();
+  await studio.getByRole('button', { name: 'Reset playground' }).click();
+  await expect(splitPreview.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+  await expect(splitPreview.getByRole('button', { name: 'More save options' })).toBeEnabled();
+  await page.screenshot({ path: testInfo.outputPath('button-family-split-direct-desktop.png') });
   await studio.getByRole('button', { name: 'Inspect measurements', exact: true }).click();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('button-family-split-measurement-desktop.png') });
   await choose('pattern:button-group');
@@ -173,7 +185,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await studio.getByRole('radiogroup', { name: 'Artwork', exact: true }).getByRole('radio', { name: 'Icon only', exact: true }).locator('xpath=ancestor::label[contains(@class,"vf-docs-choice-card")][1]').click();
   await expect(studio.getByRole('checkbox', { name: 'Show leading icon' })).toHaveCount(0);
   await studio.getByRole('region', { name: 'ToggleButton preview' }).getByRole('button', { name: 'Bookmark article' }).click();
-  await expect(studio.getByRole('checkbox', { name: 'Pressed' })).toBeChecked();
+  await expect(studio.getByRole('switch', { name: 'Pressed' })).toBeChecked();
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('useState(true)');
   await studio.screenshot({ path: testInfo.outputPath('toggle-button-workspace-desktop.png') });
   await expect(toggleGuide.locator('[data-vf-docs-studio-example]')).toHaveCount(0);
