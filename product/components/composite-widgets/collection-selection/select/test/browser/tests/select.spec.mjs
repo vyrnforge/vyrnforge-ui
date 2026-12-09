@@ -368,7 +368,7 @@ test('select surface establishes semantic typography for authored content', asyn
   const empty = surface.locator('[data-vf-select-empty]').last();
   await expect(surface).toHaveCSS('position', 'fixed');
   await expect(group).toHaveCSS('display', 'grid');
-  await expect(group).toHaveCSS('gap', '4px');
+  await expect(group).toHaveCSS('gap', '2px');
   for (const part of [label, empty]) {
     await expect(part).toHaveCSS('padding-top', '8px');
     await expect(part).toHaveCSS('font-size', '14px');
