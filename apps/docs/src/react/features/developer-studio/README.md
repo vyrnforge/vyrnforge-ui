@@ -141,3 +141,7 @@ Focused-guide links are omitted on their own route. These are documentation
 presentation changes, not public component API changes.
 
 Artwork samples derive their short visible text from the authored label, and ToggleButton samples follow its actual pressed-state token roles, rather than illustrating every control as a primary Button.
+
+### Compact capability navigation cleanup
+
+The integrated compact capability rail does not render a focused-guide link. The workspace is the primary exploration surface; retain focused routes and public API destinations in the compiled navigation/search inventory. Non-compact family explorers retain their existing focused-guide navigation until their content is consolidated. This is a documentation presentation change, not a route removal or public API change.

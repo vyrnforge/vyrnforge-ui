@@ -4015,10 +4015,6 @@
 /* A composition is one executable example and its source, not a synthetic
    component inspector or a single-tab navigation surface. */
 @layer vfdocs {
-  .vf-docs-focused-guide-link {
-    margin-inline: var(--vf-space-xs); font-size: var(--vf-font-size-xs);
-    color: var(--vf-docs-muted, var(--vf-color-text-muted));
-  }
   .vf-docs-pattern-workspace {
     min-inline-size: 0; gap: 0;
     background: var(--vf-docs-paper, var(--vf-color-surface));

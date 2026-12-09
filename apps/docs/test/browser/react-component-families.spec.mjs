@@ -11,6 +11,7 @@ test('Button family Studio switches actual component adapters and pattern exampl
     await choice(unit).click();
     await expect(choice(unit)).toHaveAttribute('aria-pressed', 'true');
     await expect(choices.locator('[aria-pressed="true"]')).toHaveCount(1);
+    await expect(studio.getByRole('link', { name: /Read the focused guide for|Open guide/i })).toHaveCount(0);
   };
   await expect(choice('component:button')).toBeEnabled();
   await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
@@ -204,7 +205,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(studio.getByRole('switch', { name: 'Pressed' })).toBeChecked();
   await expect.poll(() => artworkSample.evaluate(node => getComputedStyle(node).backgroundColor)).not.toBe(restingSample);
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('useState(true)');
-  await expect(toggleGuide.locator('.vf-docs-focused-guide-link')).toHaveCount(0);
+  await expect(toggleGuide.getByRole('link', { name: /Read the focused guide for|Open guide/i })).toHaveCount(0);
   await studio.getByRole('tab', { name: 'Events', exact: true }).click();
   await expect(studio.getByRole('list', { name: 'Preview events' }).getByRole('listitem')).toHaveCount(1);
   await expect(studio.getByRole('list', { name: 'Preview events' })).toContainText('onPressedChange');
