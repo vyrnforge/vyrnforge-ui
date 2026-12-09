@@ -9,3 +9,5 @@ Use a split button when a common action has a clear default and other related co
 ## Accessibility
 
 Give the menu trigger an accessible name. The menu owns keyboard navigation and dismissal; do not replace it with a second simulated action.
+
+The React Studio edits the primary label, trigger and menu names, independent disabled states and a bounded collection of real menu commands. Each menu item supports an authored label, optional public Icon and disabled state. Adding, removing and reordering alternatives uses the shared collection editor; actual menu selection, keyboard behavior and focus restoration remain owned by SplitButton/Menu. The one-through-six item limit is a demo bound, not a public API restriction.

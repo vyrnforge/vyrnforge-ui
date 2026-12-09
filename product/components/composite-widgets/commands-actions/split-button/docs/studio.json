@@ -19,16 +19,100 @@
         "key": "disableMenu",
         "label": "Disable menu trigger",
         "default": false
+      },
+      {
+        "kind": "text",
+        "key": "triggerName",
+        "label": "Trigger name",
+        "default": "More save options"
+      },
+      {
+        "kind": "text",
+        "key": "menuName",
+        "label": "Menu name",
+        "default": "Save options"
+      },
+      {
+        "kind": "collection",
+        "key": "items",
+        "label": "Menu actions",
+        "minItems": 1,
+        "maxItems": 6,
+        "itemLabelKey": "label",
+        "itemFields": [
+          {
+            "kind": "text",
+            "key": "label",
+            "label": "Label",
+            "default": "New action"
+          },
+          {
+            "kind": "choice",
+            "key": "icon",
+            "label": "Icon",
+            "default": "none",
+            "options": [
+              {
+                "value": "none",
+                "label": "None"
+              },
+              {
+                "value": "copy",
+                "label": "Copy"
+              },
+              {
+                "value": "bookmark",
+                "label": "Bookmark"
+              },
+              {
+                "value": "edit",
+                "label": "Edit"
+              }
+            ]
+          },
+          {
+            "kind": "boolean",
+            "key": "disabled",
+            "label": "Disabled",
+            "default": false
+          }
+        ],
+        "default": [
+          {
+            "id": "copy",
+            "values": {
+              "label": "Save as copy",
+              "icon": "none",
+              "disabled": false
+            }
+          },
+          {
+            "id": "template",
+            "values": {
+              "label": "Save as template",
+              "icon": "none",
+              "disabled": false
+            }
+          }
+        ]
       }
     ],
     "sections": [
       {
         "label": "Content",
-        "keys": ["label"]
+        "keys": [
+          "label",
+          "triggerName",
+          "menuName",
+          "items"
+        ]
       },
       {
         "label": "State",
-        "keys": ["disabled", "disableMenu"]
+        "keys": [
+          "disabled",
+          "disableMenu"
+        ]
       }
     ],
     "presets": [
@@ -42,6 +126,52 @@
         "label": "Menu disabled",
         "values": {
           "disableMenu": true
+        }
+      },
+      {
+        "label": "Menu artwork",
+        "values": {
+          "items": [
+            {
+              "id": "copy",
+              "values": {
+                "label": "Save as copy",
+                "icon": "copy",
+                "disabled": false
+              }
+            },
+            {
+              "id": "template",
+              "values": {
+                "label": "Save as template",
+                "icon": "bookmark",
+                "disabled": false
+              }
+            }
+          ]
+        }
+      },
+      {
+        "label": "Disabled alternative",
+        "values": {
+          "items": [
+            {
+              "id": "copy",
+              "values": {
+                "label": "Save as copy",
+                "icon": "none",
+                "disabled": true
+              }
+            },
+            {
+              "id": "template",
+              "values": {
+                "label": "Save as template",
+                "icon": "none",
+                "disabled": false
+              }
+            }
+          ]
         }
       }
     ]

@@ -54,3 +54,10 @@ test('collection normalization preserves stable identities, order and scalar def
   assert.deepEqual(normalizeConfiguration(fields,{items:[initial.items[0]]}),initial);
   assert.deepEqual(normalizeConfiguration(fields,{items:[...initial.items,{id:'three',values:{}},{id:'four',values:{}}]}),initial);
 });
+
+test('recipe-local collection reconciliation sees normalized scalar mode and retains identity', () => {
+  const fields=[{kind:'choice',key:'mode',label:'Mode',default:'single',options:[{value:'single'},{value:'multiple'}]},
+    {kind:'collection',key:'items',label:'Items',minItems:1,maxItems:4,itemFields:[{kind:'boolean',key:'selected',label:'Selected',default:false}],default:[{id:'one',values:{selected:true}},{id:'two',values:{selected:true}}],normalizeItems:(items,config)=>config.mode==='multiple'?items:items.map((item,index)=>({...item,values:{selected:index===0&&item.values.selected}}))}];
+  assert.deepEqual(normalizeConfiguration(fields,{}).items.map(item=>item.values.selected),[true,false]);
+  assert.deepEqual(normalizeConfiguration(fields,{mode:'multiple'}).items.map(item=>item.values.selected),[true,true]);
+});

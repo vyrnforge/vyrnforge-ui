@@ -67,33 +67,72 @@ export const layoutPlayground = {
   Preview:({config:c})=>h(Flow,{direction:c.direction,wrap:c.wrap,gap:c.gap,align:c.align,justify:c.justify,style:{inlineSize:'100%',minInlineSize:0}},c.mode==='grid'?h(AutoGrid,{gap:c.gap,minItemSize:c.minItemSize,style:{inlineSize:'100%',minInlineSize:0}},layoutChildren()):layoutChildren()),
   source:c=>{const buttons=['First','Second','Third'].map(v=>markup('Button',[attribute('variant','secondary')],v)).join('\n');return snippet([importLine(c.mode==='grid'?'Flow, AutoGrid':'Flow','layout'),importLine('Button','button')],markup('Flow',[attribute('direction',c.direction),attribute('wrap',c.wrap),attribute('gap',c.gap),attribute('align',c.align),attribute('justify',c.justify)],c.mode==='grid'?markup('AutoGrid',[attribute('gap',c.gap),attribute('minItemSize',c.minItemSize)],buttons):buttons));},
 };
-const periods = ['day', 'week', 'month'];
-const periodLabel = value => value[0].toUpperCase() + value.slice(1);
-const groupValue = c => c.type === 'single' ? c.selected : periods.filter(value => c[value + 'Selected']);
+// Preserve each choice's identity as labels and public values are edited.
+function toggleChoices(c) {
+  const reserved = new Set(c.items.map(item => item.values.value.trim()).filter(Boolean));
+  const used = new Set();
+  return c.items.map((item,index) => {
+    let value = item.values.value.trim();
+    if (!value || used.has(value)) {
+      value = item.id;
+      let suffix = 1;
+      while (reserved.has(value) || used.has(value)) value = item.id + '-' + suffix++;
+    }
+    used.add(value);
+    const iconPath = item.values.icon;
+    return { id:item.id, value, label:item.values.label.trim() || 'Choice ' + (index + 1),
+      disabled:item.values.disabled, selected:item.values.selected, iconPath,
+      icon:studioIcons[iconPath]?.[0], symbol:studioIcons[iconPath]?.[1],
+      adjusted:value !== item.values.value.trim() };
+  });
+}
+function reconcileToggleChoices(items, c) {
+  if (c.type === 'multiple') return items;
+  let selected = false;
+  return items.map(item => {
+    if (!item.values.selected) return item;
+    if (!selected) { selected = true; return item; }
+    return { ...item, values: { ...item.values, selected:false } };
+  });
+}
+function groupValue(c, items) {
+  const selected = items.filter(item => item.selected).map(item => item.value);
+  return c.type === 'single' ? selected[0] ?? '' : selected;
+}
+const groupName = c => c.groupName.trim() || 'Period';
 export const toggleGroupPlayground = {
   recipeUnit: 'component:toggle-group',
   studio: true,
-  previewOwnedFields: ['selected', 'daySelected', 'weekSelected', 'monthSelected'],
   reportsValueChanges: true,
   ...bindStudioConfiguration(resolveStudioConfiguration(toggleGroupStudio.configuration), {
-    selected: { available: c => c.type === 'single', hideWhenUnavailable: true },
-    daySelected: { available: c => c.type === 'multiple', hideWhenUnavailable: true },
-    weekSelected: { available: c => c.type === 'multiple', hideWhenUnavailable: true },
-    monthSelected: { available: c => c.type === 'multiple', hideWhenUnavailable: true },
+    items: { normalizeItems: reconcileToggleChoices },
   }),
-  Preview: ({ config: c, update, report }) => h(ToggleGroupRoot, {
-    type: c.type, value: groupValue(c), 'aria-label': 'Period',
-    onValueChange: value => {
-      if (Array.isArray(value)) {
-        for (const period of periods) {
-          const selected = value.includes(period);
-          if (c[period + 'Selected'] !== selected) update(period + 'Selected', selected);
-        }
-      } else update('selected', value);
-      report?.('onValueChange', { value });
-    },
-  }, periods.map(value => h(ToggleGroupItem, { key: value, value, disabled: value === 'month' && c.disabled }, periodLabel(value)))),
-  source: c => snippet([importLine('ToggleGroupRoot, ToggleGroupItem', 'toggle-group')],
-    markup('ToggleGroupRoot', [attribute('type', c.type), 'defaultValue={' + JSON.stringify(groupValue(c)) + '}', attribute('aria-label', 'Period')],
-      periods.map(value => markup('ToggleGroupItem', [attribute('value', value), flag('disabled', value === 'month' && c.disabled)], periodLabel(value))).join('\n'))),
+  Preview: ({ config: c, update, report }) => {
+    const items = toggleChoices(c);
+    const iconOnly = c.artwork === 'icon only';
+    return h(Flow, { gap:'sm', align:'center' },
+      h(ToggleGroupRoot, {
+        type:c.type, value:groupValue(c,items), 'aria-label':groupName(c),
+        onValueChange: value => {
+          const selected = new Set(Array.isArray(value) ? value : value ? [value] : []);
+          const ids = new Set(items.filter(item => selected.has(item.value)).map(item => item.id));
+          update('items', c.items.map(item => ({ ...item, values:{ ...item.values, selected:ids.has(item.id) } })));
+          report?.('onValueChange', { value });
+        },
+      }, items.map(item => h(ToggleGroupItem, {
+        key:item.id, value:item.value, disabled:item.disabled,
+        ...(iconOnly ? { 'data-vf-icon-only':'', 'aria-label':item.label } : {}),
+      }, c.artwork !== 'none' ? h(Icon,{icon:item.icon}) : null, iconOnly ? null : item.label))),
+      items.some(item=>item.adjusted) ? h(Text,{role:'status',variant:'body-sm',tone:'secondary'},'Blank or duplicate values use a unique item ID in the preview and generated source.') : null);
+  },
+  source: c => {
+    const items = toggleChoices(c);
+    const iconOnly = c.artwork === 'icon only';
+    return snippet([importLine('ToggleGroupRoot, ToggleGroupItem','toggle-group'),
+      ...(c.artwork !== 'none' ? items.flatMap(item=>iconImports(item.symbol,item.iconPath)) : [])],
+      markup('ToggleGroupRoot',[attribute('type',c.type),'defaultValue={'+JSON.stringify(groupValue(c,items))+'}',attribute('aria-label',groupName(c))],
+        items.map(item=>markup('ToggleGroupItem',[attribute('value',item.value),flag('disabled',item.disabled),
+          iconOnly ? attribute('data-vf-icon-only','') : '',iconOnly ? attribute('aria-label',item.label) : ''],
+          [c.artwork !== 'none' ? '<Icon icon={'+item.symbol+'} />' : '',iconOnly ? '' : content(item.label)].filter(Boolean).join('\n'))).join('\n')));
+  },
 };

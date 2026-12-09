@@ -81,13 +81,14 @@ export function resolveStudioConfiguration(definition) {
     }
     const field = {...entry};
     if (field.kind === 'collection') {
-      if (Object.keys(field).some(key=>!['kind','key','label','description','default','itemFields','minItems','maxItems','itemLabelKey'].includes(key)) ||
+      if (Object.keys(field).some(key=>!['kind','key','label','description','default','itemFields','minItems','maxItems','itemLabelKey','itemPreviewOwnedKeys'].includes(key)) ||
           !nonempty(field.key) || !nonempty(field.label) || (field.description!==undefined && !nonempty(field.description)) ||
           !Number.isInteger(field.minItems) || !Number.isInteger(field.maxItems) || field.minItems<1 || field.maxItems>12 || field.minItems>field.maxItems ||
           !Array.isArray(field.itemFields) || !field.itemFields.length || field.itemFields.length>8 ||
           field.itemFields.some(item=>!object(item)||!['text','boolean','choice','number'].includes(item.kind)||item.visual!==undefined)) throw new Error('Invalid Studio collection: ' + field.key);
       field.itemFields = resolveStudioConfiguration({fields:field.itemFields,sections:[{label:'Item',keys:field.itemFields.map(item=>item.key)}],presets:[]}).fields;
       if (field.itemLabelKey!==undefined && !field.itemFields.some(item=>item.key===field.itemLabelKey&&item.kind==='text')) throw new Error('Invalid Studio item label: ' + field.key);
+      if (field.itemPreviewOwnedKeys!==undefined && (!Array.isArray(field.itemPreviewOwnedKeys) || new Set(field.itemPreviewOwnedKeys).size!==field.itemPreviewOwnedKeys.length || field.itemPreviewOwnedKeys.some(key=>!field.itemFields.some(item=>item.key===key)))) throw new Error('Invalid Studio preview-owned item fields: ' + field.key);
       if (!validValue(field,field.default)) throw new Error('Invalid Studio collection default: ' + field.key);
       return field;
     }

@@ -58,3 +58,10 @@ it('validates bounded portable item collections without admitting nested collect
   expect(()=>resolveStudioConfiguration(definition({...field,itemFields:[field]}))).toThrow('Invalid Studio collection');
   expect(()=>resolveStudioConfiguration(definition({...field,default:[field.default[0],{id:'two',values:{label:true}}]}))).toThrow('Invalid Studio collection default');
 });
+
+it('validates preview-owned collection member fields against the authored schema', () => {
+  const field={kind:'collection',key:'items',label:'Items',minItems:1,maxItems:3,itemFields:[{kind:'boolean',key:'selected',label:'Selected',default:false}],default:[{id:'one',values:{selected:true}}],itemPreviewOwnedKeys:['selected']};
+  const definition=field=>({fields:[field],sections:[{label:'Content',keys:['items']}],presets:[]});
+  expect(resolveStudioConfiguration(definition(field)).fields[0]).toEqual(field);
+  expect(()=>resolveStudioConfiguration(definition({...field,itemPreviewOwnedKeys:['missing']}))).toThrow('Invalid Studio preview-owned item fields');
+});

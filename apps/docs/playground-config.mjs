@@ -7,6 +7,7 @@
  * @typedef {{key: string, label: string, description?: string, default: Value,
  *   kind: 'text' | 'boolean' | 'number' | 'choice' | 'collection',
  *   itemFields?: readonly Field[], minItems?: number, maxItems?: number, itemLabelKey?: string,
+ *   itemPreviewOwnedKeys?: readonly string[], normalizeItems?: (items: readonly CollectionItem[], config: Configuration) => readonly CollectionItem[],
  *   options?: readonly {value: string, label: string}[],
  *   visual?: 'action-variant' | 'control-size' | 'shape' | 'tone' | 'placement' | 'artwork' | 'action-presentation',
  *   min?: number, max?: number, maxFor?: (config: Configuration) => number, step?: number,
@@ -63,6 +64,14 @@ export function normalizeConfiguration(fields, values) {
     }
     if (!changed) break;
   }
+  // Reconcile recipe-specific item invariants after scalar fields have been read.
+  for (const field of fields) {
+    const items = result[field.key];
+    if (field.kind === 'collection' && field.normalizeItems && isCollectionValue(items)) {
+      const normalized = normalizeCollection(field, field.normalizeItems(items, result));
+      if (normalized) result[field.key] = normalized;
+    }
+  }
   return result;
 }
 
@@ -104,10 +113,11 @@ export function configurationGroups(fields, sections) {
 export function bindStudioConfiguration(configuration, rules = {}) {
   const keys = new Set(configuration.fields.map(field => field.key));
   for (const [key, rule] of Object.entries(rules)) {
-    if (!keys.has(key) || !rule || Object.keys(rule).some(name => !['available', 'maxFor', 'hideWhenUnavailable'].includes(name)) ||
+    if (!keys.has(key) || !rule || Object.keys(rule).some(name => !['available', 'maxFor', 'hideWhenUnavailable', 'normalizeItems'].includes(name)) ||
         (rule.available !== undefined && typeof rule.available !== 'function') ||
         (rule.maxFor !== undefined && (typeof rule.maxFor !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'number')) ||
-        (rule.hideWhenUnavailable !== undefined && typeof rule.hideWhenUnavailable !== 'boolean')) {
+        (rule.hideWhenUnavailable !== undefined && typeof rule.hideWhenUnavailable !== 'boolean') ||
+        (rule.normalizeItems !== undefined && (typeof rule.normalizeItems !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'collection'))) {
       throw new Error('Invalid Studio field rule: ' + key);
     }
   }

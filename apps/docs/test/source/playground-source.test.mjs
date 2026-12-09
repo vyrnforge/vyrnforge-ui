@@ -132,6 +132,8 @@ it('Generated playground examples typecheck and bundle against installed public 
     [ratingPlayground, {}], [ratingPlayground, { precision: '0.5', value: 3.5, artwork: 'heart', clearable: true, controlled: true }], [ratingPlayground, { readOnly: true, value: 4.5 }],
     [tooltipPlayground, {}], [tooltipPlayground, { placement: 'bottom-start', openDelay: '0' }], [sliderPlayground, {}], [sliderPlayground, { size: 'lg', orientation: 'vertical', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true, tooltipPlacement: 'bottom', tooltipSize: 'lg', percent: true, controlled: true }],
     [adapters.buttonGroupPlayground, {}], ...adapters.buttonGroupPlayground.presets.map(preset => [adapters.buttonGroupPlayground, preset.values]),
+    [adapters.toggleGroupPlayground, {}], ...adapters.toggleGroupPlayground.presets.map(preset => [adapters.toggleGroupPlayground, preset.values]),
+    [adapters.additionalGuidePlaygrounds['split-button'], {}], ...adapters.additionalGuidePlaygrounds['split-button'].presets.map(preset => [adapters.additionalGuidePlaygrounds['split-button'], preset.values]),
     [adapters.buttonGroupPlayground, { orientation:'vertical', items:[{id:'edit',values:{label:'<Edit>{x}',kind:'button',icon:'edit',disabled:false}},{id:'mark',values:{label:'Mark',kind:'toggle',icon:'bookmark',disabled:false}}], groupName:'A "group"' }],
     [buttonPlayground, {}], [buttonPlayground, { variant: 'secondary', size: 'lg', loading: true, disabled: true, label: '<Save>{x}' }],
     [checkboxPlayground, { selection: 'mixed', required: true }], [checkboxPlayground, { presentation: 'standalone' }], [checkboxPlayground, { presentation: 'icon label' }], [checkboxPlayground, { presentation: 'label and description', selection: 'mixed' }], [radioPlayground, { selection: 'express' }], [radioPlayground, { size: 'lg', selection: 'none', orientation: 'horizontal', invalid: true, required: true }], [radioPlayground, { presentation: 'label and description', size: 'sm' }], [radioPlayground, { presentation: 'icon label' }],
@@ -205,4 +207,16 @@ it('Button Group generates the same real composition without fixture bootstrap o
   expect(source({ items:items.map(item => ({...item,values:{...item.values,kind:'toggle'}})) })).toContain('<ToggleButton');
   expect(source({ items:[items[1],items[0]] }).indexOf('>Copy</Button>')).toBeLessThan(source({ items:[items[1],items[0]] }).indexOf('>Edit</Button>'));
   expect(source({ artwork:'icon only' })).toContain('aria-label="Edit"');
+});
+
+it('ToggleGroup reconciles selection and resolves duplicate or blank item values in source', () => {
+  const recipe=adapters.toggleGroupPlayground;
+  const items=defaultsFor(recipe.fields).items.map(item=>({...item,values:{...item.values,selected:true,value:'same'}}));
+  const single=normalizeConfiguration(recipe.fields,{type:'single',items});
+  expect(single.items.map(item=>item.values.selected)).toEqual([true,false,false]);
+  const multiple=normalizeConfiguration(recipe.fields,{type:'multiple',items});
+  const source=recipe.source(multiple);
+  expect(source).toContain('defaultValue={["same","week","month"]}');
+  expect(source).toContain('value="week"');
+  expect(recipe.source(normalizeConfiguration(recipe.fields,{...multiple,items:multiple.items.slice(1)}))).toContain('defaultValue={["same","month"]}');
 });
