@@ -3171,6 +3171,17 @@
   .vf-docs-quick-controls [data-vf-docs-choice-kind="control-size"] {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
   }
+  /* Size options have a balanced two- or four-column layout. Use the actual
+     editor width, not the component identity or the outer page width. */
+  .vf-docs-quick-controls { container-type: inline-size; }
+  .vf-docs-quick-controls [data-vf-docs-choice-kind="control-size"]:has(> :nth-child(4)):not(:has(> :nth-child(5))) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  @container (max-width: 25rem) {
+    .vf-docs-quick-controls [data-vf-docs-choice-kind="control-size"]:has(> :nth-child(4)):not(:has(> :nth-child(5))) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   .vf-docs-quick-controls .vf-docs-choice-card-art { min-block-size: var(--vf-control-height-lg); }
   .vf-docs-size-sample {
     display: block;
@@ -3456,9 +3467,7 @@
     [data-vf-docs-compact-workspace] .vf-docs-review-environment > summary {
       font-size: var(--vf-font-size-xs);
     }
-    [data-vf-docs-compact-workspace] .vf-docs-quick-controls [data-vf-docs-choice-kind="control-size"] {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
-    }
+
   }
   @media (max-width: 48rem) {
     [data-vf-docs-workspace-shell] .vf-docs-header-inner {

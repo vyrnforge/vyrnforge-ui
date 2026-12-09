@@ -233,6 +233,24 @@ test('Button family Studio switches actual component and composition recipes', a
   await expect(studio.locator('[data-vf-docs-component-measurements="component:toggle-button"]')).toBeVisible();
   await studio.getByRole('button', { name: 'Inspect measurements', exact: true }).click();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('button-family-toggle-measurement-mobile.png') });
+
+  // Compare the shared template at the same desktop viewport across every
+  // capability. Differences in actual component geometry are intentional.
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const template = studio.locator('[data-vf-docs-component-playground]');
+  for (const [unit, name] of [['component:button', 'button'], ['component:toggle-button', 'toggle-button'], ['pattern:button-group', 'button-group'], ['component:toggle-group', 'toggle-group'], ['component:split-button', 'split-button'], ['fab', 'fab']]) {
+    if (unit === 'fab') await fab.click();
+    else await choose(unit);
+    await expect(template.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
+    await expect(template.locator('[data-vf-docs-preview-panel]')).toHaveCSS('grid-area', 'preview');
+    await expect(template.locator('.vf-docs-workspace-inspector')).toHaveCSS('grid-area', 'config');
+    await expect(template.getByRole('radiogroup', { name: 'Quick preview width' })).toHaveCount(1);
+    await expect(template.getByRole('radiogroup', { name: 'Quick preview appearance' })).toHaveCount(1);
+    await expect(template.getByRole('region', { name: 'Properties' })).toHaveCount(1);
+    await expect(template.getByRole('region', { name: 'Generated React usage' })).toHaveCount(1);
+    await page.mouse.move(0, 0);
+    await template.screenshot({ path: testInfo.outputPath('shared-template-' + name + '-desktop.png') });
+  }
 });
 
 test('React primary family navigation retains deep links and distinct API links', async ({ page }, testInfo) => {
@@ -397,6 +415,13 @@ test('React primary family navigation retains deep links and distinct API links'
   await page.screenshot({ path: testInfo.outputPath('button-group-focused-icon-desktop.png') });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  const mobileSizes = focusedGroup.getByRole('radiogroup', { name: 'Size', exact: true }).locator('.vf-docs-choice-card');
+  await expect(mobileSizes).toHaveCount(4);
+  await expect.poll(async () => {
+    const cards = await mobileSizes.evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().top)));
+    return cards[0] === cards[1] && cards[2] === cards[3] && cards[0] < cards[2];
+  }).toBe(true);
+  await page.mouse.move(0, 0);
   await focusedGroup.screenshot({ path: testInfo.outputPath('button-group-workspace-mobile.png') });
   await page.setViewportSize({ width: 1440, height: 1000 });
   // The independent, executable formatting example remains available.
