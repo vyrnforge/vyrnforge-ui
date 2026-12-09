@@ -132,20 +132,27 @@ export async function waitForPagesUpload(get, { runId, runAttempt, uploadedId, n
     if (delay) await wait(delay);
     const result = await get(endpoint);
     if (!Array.isArray(result.artifacts) || !Number.isSafeInteger(result.total_count) ||
-        result.total_count !== result.artifacts.length) {
-      throw new Error('Incomplete Pages upload artifact inventory');
+        result.total_count < 0 || result.total_count > 100 || result.artifacts.length > 100) {
+      throw new Error('Malformed or oversized Pages upload artifact inventory');
     }
     const matches = result.artifacts.filter((item) => item.name === name);
     if (matches.length > 1) throw new Error('Ambiguous Pages upload artifact');
     const artifact = matches[0];
+    if (artifact && (String(artifact.id) !== String(uploadedId) || artifact.expired !== false ||
+        !Number.isSafeInteger(artifact.size_in_bytes) || artifact.size_in_bytes <= 0)) {
+      throw new Error('Pages upload artifact identity, expiration or size mismatch: ' + name);
+    }
+    // A transient count/list disagreement is not a complete observation.
+    // Discard it and require two fresh consecutive complete observations.
+    if (result.total_count !== result.artifacts.length) {
+      seen = false;
+      log('Inconsistent Pages upload inventory: ' + name + ' count=' + result.total_count + ' listed=' + result.artifacts.length);
+      continue;
+    }
     if (!artifact) {
       seen = false;
       log('Pages upload not visible yet: ' + name);
       continue;
-    }
-    if (String(artifact.id) !== String(uploadedId) || artifact.expired !== false ||
-        !Number.isSafeInteger(artifact.size_in_bytes) || artifact.size_in_bytes <= 0) {
-      throw new Error('Pages upload artifact identity, expiration or size mismatch: ' + name);
     }
     if (seen) {
       log('Exact Pages upload ready: ' + name + ' ' + uploadedId);
