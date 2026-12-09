@@ -54,10 +54,28 @@ test.describe('enhanced listbox interaction', () => {
     await before.focus();
     await page.keyboard.press('Tab');
     await expect(one).toBeFocused();
+    for (const key of ['ArrowDown', 'End', 'b']) {
+      const notCanceled = await one.evaluate((node, key) => {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true });
+        return node.dispatchEvent(event);
+      }, key);
+      expect(notCanceled).toBe(true);
+      await expect(one).toBeFocused();
+    }
     await page.keyboard.press('ArrowDown');
     await expect(three).toBeFocused();
     await expect(one).toHaveAttribute('aria-selected', 'true');
     await expect(three).toHaveAttribute('aria-selected', 'false');
+    for (const key of ['Enter', ' ']) {
+      const notCanceled = await three.evaluate((node, key) => {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true });
+        return node.dispatchEvent(event);
+      }, key);
+      expect(notCanceled).toBe(true);
+      await expect(three).toBeFocused();
+      await expect(one).toHaveAttribute('aria-selected', 'true');
+      await expect(three).toHaveAttribute('aria-selected', 'false');
+    }
 
     await page.keyboard.press('Space');
     await expect(one).toHaveAttribute('aria-selected', 'false');

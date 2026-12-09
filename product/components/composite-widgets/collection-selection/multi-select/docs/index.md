@@ -13,3 +13,7 @@ Name the trigger and listbox. Keep native popup positioning and keyboard focus b
 ## Language and typeahead
 
 Enhanced ports match authored option text using the nearest native `lang` declaration on the popup content or its ancestors. Missing, empty, or malformed language uses locale-neutral Unicode casing. Typing moves focus without committing selection. The selection-summary `locale` controls list formatting only; it does not override the language of popup option text.
+
+## Keyboard composition
+
+Enhanced ports ignore composing keyboard events for component-owned commands, without canceling the input method or changing the native keyboard baseline. Ordinary keyboard interaction resumes when composition ends.

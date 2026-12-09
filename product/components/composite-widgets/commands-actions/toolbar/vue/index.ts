@@ -99,6 +99,7 @@ export const ToolbarRoot = defineComponent({
           },
           onKeydown: (event: KeyboardEvent) => {
             invoke(attrs.onKeydown, event);
+            if (event.isComposing) return;
             if (event.defaultPrevented || !root.value) return;
             const direction =
               typeof getComputedStyle === 'function' && getComputedStyle(root.value).direction === 'rtl'

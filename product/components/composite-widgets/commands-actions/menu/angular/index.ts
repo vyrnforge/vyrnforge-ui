@@ -152,6 +152,7 @@ export class VfMenuTriggerDirective {
     }
   }
   onKeydown(event: KeyboardEvent) {
+    if (event.isComposing) return;
     const trigger = this.element.nativeElement;
     if (event.defaultPrevented || trigger.matches(':disabled,[aria-disabled="true"]')) return;
     if (parentMenus.has(this.root)) {
@@ -259,6 +260,7 @@ export class VfMenuContentDirective implements OnDestroy {
     if (this.root.surface === this.element.nativeElement) this.root.surface = null;
   }
   onKeydown(event: KeyboardEvent) {
+    if (event.isComposing) return;
     if (
       event.defaultPrevented ||
       !(event.target instanceof HTMLElement) ||

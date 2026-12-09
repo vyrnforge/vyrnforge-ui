@@ -220,6 +220,7 @@ export const SelectTrigger = forwardRef<
       },
       onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
         onKeyDown?.(event);
+        if (event.nativeEvent.isComposing) return;
         if (event.defaultPrevented || optionDisabled(event.currentTarget)) return;
         if (event.key === 'ArrowUp') {
           event.preventDefault();
@@ -313,6 +314,7 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(func
     },
     onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
       onKeyDown?.(event);
+      if (event.nativeEvent.isComposing) return;
       if (
         event.defaultPrevented ||
         !(event.target instanceof Element) ||
@@ -341,14 +343,7 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(func
       else if (event.key === 'End') intent = 'last';
       let next: number | null = null;
       if (intent) next = resolveNavigationIndex(states, current, intent);
-      else if (
-        event.key.length === 1 &&
-        event.key !== ' ' &&
-        !event.nativeEvent.isComposing &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.altKey
-      ) {
+      else if (event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
         query.current += event.key;
         if (timer.current) clearTimeout(timer.current);
         timer.current = setTimeout(() => {

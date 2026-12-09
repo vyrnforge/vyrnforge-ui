@@ -104,6 +104,7 @@ export class VfMenubarRootDirective implements AfterViewInit, OnDestroy {
 export class VfMenubarTriggerDirective {
   private readonly element = inject<ElementRef<HTMLButtonElement>>(ElementRef);
   onKeydown(event: KeyboardEvent) {
+    if (event.isComposing) return;
     const trigger = this.element.nativeElement;
     const root = trigger.closest<HTMLElement>(rootSelector);
     if (root) moveFocus(root, trigger, event);

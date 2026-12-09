@@ -47,7 +47,35 @@ test('native Web authored surface uses browser top layer and light dismissal', a
 test('context invocation navigates focusable disabled commands without activation', async ({ page }) => {
   test.skip(port === 'web', 'Managed runtime evidence.');
   await load(page);
+  const target = page.locator('#target');
+  await target.focus();
+  for (const key of ['ContextMenu', 'F10']) {
+    const notCanceled = await target.evaluate((node, key) => {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        shiftKey: key === 'F10',
+        bubbles: true,
+        cancelable: true,
+        isComposing: true,
+      });
+      return node.dispatchEvent(event);
+    }, key);
+    expect(notCanceled).toBe(true);
+    await expect(target).toBeFocused();
+    await expect(page.locator('#menu')).toBeHidden();
+  }
   await openContextMenu(page);
+  const first = page.locator(item('open'));
+  for (const key of ['ArrowDown', 'End', 'Escape', 'b', 'Enter', ' ']) {
+    const notCanceled = await first.evaluate((node, key) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true });
+      return node.dispatchEvent(event);
+    }, key);
+    expect(notCanceled).toBe(true);
+    await expect(first).toBeFocused();
+    await expect(page.locator('#menu')).toBeVisible();
+    await expect(page.locator('body')).not.toHaveAttribute('data-selected', /.+/);
+  }
   await expect(page.locator(item('disabled'))).toHaveAttribute('aria-disabled', 'true');
   await page.keyboard.press('ArrowDown');
   await expect(page.locator(item('disabled'))).toBeFocused();

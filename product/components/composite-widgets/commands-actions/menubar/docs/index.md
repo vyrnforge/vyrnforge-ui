@@ -13,3 +13,7 @@ Reuse the Menu row hooks for leading artwork, label, description, trailing text,
 ## Native Web
 
 Public Menubar CSS provides the bar and shared menu presentation. Authored native popovers alone do not implement the managed menubar keyboard contract. Prefer ordinary visible buttons or disclosures for a script-free command group; use a managed adapter for the full menubar model. The application owns actual commands, permissions, shortcut conflicts, and routing.
+
+## Keyboard composition
+
+Enhanced ports ignore composing keyboard events for component-owned commands, without canceling the input method or changing the native keyboard baseline. Ordinary keyboard interaction resumes when composition ends.

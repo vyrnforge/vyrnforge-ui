@@ -19,3 +19,7 @@ Disabled commands use the shared disabled foreground for the complete row, witho
 ## Language and typeahead
 
 Enhanced ports match authored command text using the nearest native `lang` declaration on the popup content or its ancestors. Missing, empty, or malformed language uses locale-neutral Unicode casing. Typing moves focus without activating commands. Focusable disabled commands retain their existing navigation and activation policy. Language and direction remain independent.
+
+## Keyboard composition
+
+Enhanced ports ignore composing keyboard events for component-owned commands, without canceling the input method or changing the native keyboard baseline. Ordinary keyboard interaction resumes when composition ends.

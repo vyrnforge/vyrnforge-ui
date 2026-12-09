@@ -170,6 +170,7 @@ export const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(funct
     },
     onKeyDown(event) {
       onKeyDown?.(event);
+      if (event.nativeEvent.isComposing) return;
       if (event.defaultPrevented || event.currentTarget.matches(':disabled,[aria-disabled="true"]')) return;
       if (menu.parent) {
         if (event.key === submenuArrow(event.currentTarget, true) || event.key === 'Enter' || event.key === ' ') {
@@ -280,6 +281,7 @@ export const MenuContent = forwardRef<HTMLDivElement, MenuContentProps>(function
       },
       onKeyDown(event) {
         onKeyDown?.(event);
+        if (event.nativeEvent.isComposing) return;
         if (
           event.defaultPrevented ||
           !(event.target instanceof HTMLElement) ||

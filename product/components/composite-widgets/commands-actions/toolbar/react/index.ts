@@ -95,6 +95,7 @@ export const ToolbarRoot = forwardRef<HTMLDivElement, ToolbarRootProps>(function
     },
     onKeyDown(event) {
       onKeyDown?.(event);
+      if (event.nativeEvent.isComposing) return;
       if (event.defaultPrevented) return;
       const root = event.currentTarget;
       const direction =

@@ -174,6 +174,7 @@ export const ContextMenuTrigger = defineComponent({
           },
           onKeydown(event: KeyboardEvent) {
             invoke(attrs.onKeydown, event);
+            if (event.isComposing) return;
             if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) openMenu(event);
           },
         },
@@ -256,6 +257,7 @@ export const ContextMenuContent = defineComponent({
           },
           onKeydown: (event: KeyboardEvent) => {
             invoke(attrs.onKeydown, event);
+            if (event.isComposing) return;
             if (
               event.defaultPrevented ||
               !(event.target instanceof HTMLElement) ||

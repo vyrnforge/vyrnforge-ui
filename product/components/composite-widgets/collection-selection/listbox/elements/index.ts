@@ -144,6 +144,7 @@ export class VfListboxElement extends HTMLElementBase {
   };
 
   private onKeydown = (event: KeyboardEvent) => {
+    if (event.isComposing) return;
     if (
       event.defaultPrevented ||
       !(event.target instanceof Element) ||
