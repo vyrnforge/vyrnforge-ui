@@ -3971,13 +3971,28 @@
   .vf-docs-direct-properties .vf-docs-playground-options + .vf-docs-playground-options {
     border-block-start: 1px solid var(--vf-docs-line, var(--vf-color-border)); padding-block-start: var(--vf-space-sm);
   }
-  .vf-docs-direct-properties .vf-docs-playground-field:focus-within > .vf-docs-field-description,
-  .vf-docs-direct-properties [data-vf-flow]:focus-within > .vf-docs-field-description,
-  .vf-docs-quick-controls .vf-docs-playground-field:focus-within > .vf-docs-field-description,
-  .vf-docs-quick-states [data-vf-flow]:focus-within > .vf-docs-field-description {
-    position: static; inline-size: auto; block-size: auto; clip-path: none; overflow: visible;
-    color: var(--vf-color-text-muted); font-size: var(--vf-font-size-xs); overflow-wrap: anywhere;
+  /* A small explicit help disclosure shares the field label row. It never
+     opens or closes in response to focus or pointer movement. */
+  [data-vf-docs-compact-workspace] :is(.vf-docs-playground-field,.vf-docs-boolean-editor):has(> .vf-docs-contextual-help) {
+    position: relative;
   }
+  [data-vf-docs-compact-workspace] .vf-docs-contextual-help > summary {
+    position: absolute; inset-block-start: 0; inset-inline-end: 0;
+    display: grid; place-items: center; list-style: none;
+    min-inline-size: 1.5rem; min-block-size: 1.5rem; padding: 0;
+    border-radius: var(--vf-radius-sm, .25rem);
+  }
+  [data-vf-docs-compact-workspace] .vf-docs-contextual-help > summary::-webkit-details-marker { display: none; }
+  [data-vf-docs-compact-workspace] .vf-docs-contextual-help > summary > [data-vf-icon] { margin: 0; }
+  [data-vf-docs-compact-workspace] .vf-docs-contextual-help:not([open]) { display: contents; }
+  [data-vf-docs-compact-workspace] .vf-docs-contextual-help[open] > [data-vf-text] {
+    font-size: var(--vf-font-size-xs); color: var(--vf-color-text-muted); overflow-wrap: anywhere;
+  }
+  [data-vf-docs-compact-workspace] .vf-docs-playground-field:has(> .vf-docs-contextual-help) > :is(label,legend,[data-vf-text],[data-vf-flow]):first-child {
+    padding-inline-end: 1.75rem;
+  }
+  [data-vf-docs-compact-workspace] .vf-docs-boolean-editor:has(> .vf-docs-contextual-help) { padding-inline-end: 1.75rem; }
+  [data-vf-docs-compact-workspace] .vf-docs-boolean-editor .vf-docs-contextual-help[open] { max-inline-size: 12rem; }
   [data-vf-docs-compact-workspace] .vf-docs-integrated-knowledge > .vf-docs-component-playground-preview { grid-area: preview; min-block-size: 10rem; }
   [data-vf-docs-compact-workspace] .vf-docs-integrated-knowledge > .vf-docs-priority-preview-tools { grid-area: settings; }
 }

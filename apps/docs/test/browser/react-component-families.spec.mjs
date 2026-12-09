@@ -125,7 +125,7 @@ test('Button family Studio switches actual component adapters and pattern exampl
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-split-desktop.png') });
   await expect(studio.locator('[data-vf-docs-component-measurements="component:split-button"]')).toBeVisible();
   const splitProperties = studio.getByRole('region', { name: 'Properties', exact: true });
-  const splitPreview = studio.getByRole('region', { name: 'SplitButton preview' });
+  const splitPreview = studio.getByRole('region', { name: 'Split Button preview' });
   await expect(studio.getByRole('region', { name: 'Preview controls' })).toHaveCount(0);
   await splitProperties.getByRole('checkbox', { name: 'Disable primary action' }).check();
   await expect(splitPreview.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();

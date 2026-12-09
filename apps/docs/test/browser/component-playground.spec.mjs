@@ -222,8 +222,14 @@ test('Button visual editors retain keyboard selection, help and preview environm
   await expect(studio.locator('.vf-docs-studio-viewport')).toHaveAttribute('data-vf-theme', 'dark');
   await expect(source).toHaveText(before);
   await expect(variant).toHaveAccessibleDescription(/Primary is the main action/);
+  const help = studio.locator('.vf-docs-contextual-help').filter({ has: studio.locator('summary[aria-label="Help for Variant"]') });
+  const beforeHelp = await variant.boundingBox();
   await variant.getByRole('radio', { name: 'secondary', exact: true }).focus();
-  await expect(studio.locator('.vf-docs-field-description').filter({ hasText: 'Primary is the main action' })).toBeVisible();
+  await expect(help).not.toHaveAttribute('open', '');
+  expect(await variant.boundingBox()).toEqual(beforeHelp);
+  await help.locator('summary').click();
+  await expect(help.getByText('Primary is the main action', { exact: false })).toBeVisible();
+  await help.locator('summary').click();
   await expect(studio.locator('.vf-docs-inspector-help')).toHaveCount(0);
   await reset.focus();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-visual-editor-desktop.png'), fullPage: true });
