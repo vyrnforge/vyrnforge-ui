@@ -7,6 +7,7 @@ const families = [
   { family: 'compound-fields', shared: 'compound-fields', ids: ['number-field', 'password-field', 'search-field', 'color-picker'], part: 'root' },
   { family: 'choice-value', shared: 'choice-controls', ids: ['toggle-group', 'segmented-control'], part: 'root' },
   { family: 'commands-actions', shared: 'command-menu', ids: ['menu', 'context-menu', 'split-button'], part: 'content' },
+  { family: 'transient-surfaces', shared: 'anchored-surfaces', ids: ['popover', 'preview-card'], part: 'content' },
 ];
 
 test('L5 public styles independently resolve private shared family styles', async () => {
