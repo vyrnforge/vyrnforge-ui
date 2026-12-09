@@ -6,7 +6,7 @@ Import Slider from `@vyrnforge/react/slider`. Supported CSS-aware browser bundle
 
 ## Sizes and orientation
 
-Pass size="sm", "md" or "lg" and orientation="horizontal" or "vertical".
+Omit size to inherit density. Explicit size="sm", "md" or "lg" fixes the target to the corresponding nominal control-height token independently of density. Pass orientation="horizontal" or "vertical".
 
 ## Values and marks
 

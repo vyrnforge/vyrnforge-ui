@@ -8,7 +8,7 @@ Give the control an accessible label, meaningful bounds and an appropriate step.
 
 ## Sizes and orientation
 
-Use sm, md (default), or lg. Native Web uses data-vf-size and data-vf-orientation; framework adapters expose size and orientation. Horizontal follows document direction; vertical increases from bottom to top. Preserve a generous interaction target.
+Omit size to inherit comfortable (40px) or compact (32px) target geometry at the default text scale. Explicit sm/md/lg use the nominal control-height tokens (32/40/48px) independently of density; track and thumb retain their size-specific presentation. Native Web uses data-vf-size and data-vf-orientation; framework adapters expose size and orientation. Horizontal follows document direction; vertical increases from bottom to top. Preserve a generous interaction target.
 
 ## Values and marks
 

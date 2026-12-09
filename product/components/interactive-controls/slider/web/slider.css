@@ -12,12 +12,15 @@
     --_vf-slider-edge: var(--vf-color-border-required);
   }
   :where(input[data-vf-slider], [data-vf-slider-presentation])[data-vf-size="sm"] {
-    --_vf-slider-target: var(--_vf-density-control-height-sm, var(--vf-control-height-sm));
+    --_vf-slider-target: var(--vf-control-height-sm);
     --_vf-slider-track: var(--vf-slider-track-size, 0.25rem);
     --_vf-slider-thumb: var(--vf-slider-thumb-size, 0.875rem);
   }
+  :where(input[data-vf-slider], [data-vf-slider-presentation])[data-vf-size="md"] {
+    --_vf-slider-target: var(--vf-control-height-md);
+  }
   :where(input[data-vf-slider], [data-vf-slider-presentation])[data-vf-size="lg"] {
-    --_vf-slider-target: var(--_vf-density-control-height-lg, var(--vf-control-height-lg));
+    --_vf-slider-target: var(--vf-control-height-lg);
     --_vf-slider-track: var(--vf-slider-track-size, 0.5rem);
     --_vf-slider-thumb: var(--vf-slider-thumb-size, 1.375rem);
   }

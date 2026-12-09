@@ -3324,7 +3324,7 @@ export class VfSliderDirective {
     // (undocumented)
     readonly orientation: InputSignal<"horizontal" | "vertical">;
     // (undocumented)
-    readonly size: InputSignal<"sm" | "md" | "lg">;
+    readonly size: InputSignal<"sm" | "md" | "lg" | undefined>;
     // (undocumented)
     readonly tooltip: InputSignal<boolean | SliderTooltipOptions | undefined>;
     // (undocumented)

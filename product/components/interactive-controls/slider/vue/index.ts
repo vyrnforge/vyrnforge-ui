@@ -7,7 +7,7 @@ export const Slider = defineComponent({
   name: 'VfSlider',
   inheritAttrs: false,
   props: {
-    size: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'md' },
+    size: String as PropType<'sm' | 'md' | 'lg'>,
     orientation: { type: String as PropType<'horizontal' | 'vertical'>, default: 'horizontal' },
     marks: { type: [Boolean, Array] as PropType<boolean | readonly { value: number; label?: string }[]>, default: false },
     tooltip: { type: [Boolean, Object] as PropType<boolean | SliderTooltipOptions>, default: undefined },
