@@ -52,11 +52,8 @@ export function resolveNavigationIndex(
   if (intent === 'first') return firstEligibleIndex(items);
   if (intent === 'last') return lastEligibleIndex(items);
 
-  const first = firstEligibleIndex(items);
-  if (first === null) return null;
-
   if (!Number.isInteger(currentIndex) || currentIndex < 0 || currentIndex >= items.length) {
-    return intent === 'next' ? first : lastEligibleIndex(items);
+    return intent === 'next' ? firstEligibleIndex(items) : lastEligibleIndex(items);
   }
 
   const loop = options.loop ?? true;
