@@ -102,3 +102,24 @@ test('public SplitPanel CSS resolves the canonical boundary and focus ring in li
   await expect(handle).toBeVisible();
   await expect(handle).toHaveCSS('width', '6px');
 });
+
+test('Angular split panel initializes uncontrolled default once', async ({ page }) => {
+  test.skip(port !== 'angular', 'Angular default-input ownership regression.');
+  await page.goto('/components/split-panel/angular.html');
+  const change = page.locator('#change-default-probe');
+  const root = page.locator('#root');
+  const handle = page.locator('#handle');
+  await expect(handle).toHaveAttribute('aria-valuenow', '40');
+  await expect(root).toHaveCSS('--vf-split-size', '40%');
+  await expect(root).not.toHaveAttribute('data-requested-size');
+  await expect.poll(async () => {
+    await change.evaluate((node) => node.click());
+    return change.getAttribute('data-default');
+  }).toBe('60');
+  await expect(handle).toHaveAttribute('aria-valuenow', '40');
+  await expect(root).toHaveCSS('--vf-split-size', '40%');
+  await expect(root).not.toHaveAttribute('data-requested-size');
+  await handle.press('End');
+  await expect(handle).toHaveAttribute('aria-valuenow', '80');
+  await expect(root).toHaveAttribute('data-requested-size', '80');
+});

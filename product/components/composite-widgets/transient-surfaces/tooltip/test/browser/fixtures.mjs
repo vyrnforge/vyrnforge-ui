@@ -111,10 +111,13 @@ export async function createVueStory() {
 
 export async function createAngularStory() {
   await import('@angular/compiler');
-  const { Component, afterNextRender } = await import('@angular/core');
+  const { Component, afterNextRender, signal } = await import('@angular/core');
   const { VfTooltipRootDirective, VfTooltipTriggerDirective, VfTooltipContentDirective } =
     await import('@vyrnforge/angular/tooltip');
   class TooltipTestApp {
+    probeDefault = signal(true);
+    probeRequests = signal(0);
+    probeMounted = signal(false);
     constructor() {
       afterNextRender(() => {
         document.body.dataset.tooltipReady = 'true';
@@ -143,7 +146,7 @@ export async function createAngularStory() {
         <div vfTooltipContent>Controlled description</div>
       </div>
       <button id="outside">Outside</button>
-    </main>`,
+    <button id="mount-default-probe" type="button" hidden (click)="probeMounted.set(true)">Mount default probe</button><button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" [attr.data-requests]="probeRequests()" (click)="probeDefault.set(false)">Change default</button>@if (probeMounted()) {<div vfTooltipRoot id="default-probe" contentId="probe-content" [defaultOpen]="probeDefault()" [openDelay]="0" (openChange)="probeRequests.set(probeRequests() + 1)"><button id="probe-trigger" vfTooltipTrigger>Default probe</button><div vfTooltipContent>Default probe description</div></div>}</main>`,
   })(TooltipTestApp);
   return TooltipTestApp;
 }

@@ -27,6 +27,10 @@ export class VfAccordionRootDirective {
   private readonly internal = signal<string[] | undefined>(undefined);
   readonly values = computed(() => normalize(this.value() ?? this.internal() ?? this.defaultValue(), this.type()));
 
+  ngOnInit() {
+    this.internal.set([...normalize(this.defaultValue(), this.type())]);
+  }
+
   toggle(itemValue: string): void {
     const current = this.values();
     const isOpen = current.includes(itemValue);

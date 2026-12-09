@@ -9,3 +9,7 @@ Use Popover for a local anchored surface with content. Its provider does not ren
 ## Accessibility
 
 Name the trigger and meaningful popup content. Preserve native positioning, dismissal and focus behavior. Do not simulate an opened popup inside the measurement canvas.
+
+## Uncontrolled defaults
+
+The default input initializes uncontrolled open state once. Later consumer changes to the default input do not replace committed state; use the corresponding controlled input for external updates.

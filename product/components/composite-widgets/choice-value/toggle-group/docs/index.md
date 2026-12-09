@@ -27,3 +27,7 @@ The current public ToggleGroup stylesheet supplies a horizontal inline group, to
 Use a named group and stable item values and names. Each enabled item is independently tabbable; Enter and Space activate it. Do not assume arrow-key or roving focus behavior. Keep disabled items inert and pressed state exposed. Native Web supplies static semantics and styling; coordinated selection is provided by the managed framework ports. Human assistive-technology acceptance remains separate from automated checks.
 
 The React Studio uses the shared choice collection editor for labels, values, icons and disabled state. Add, remove or reorder choices while operating the actual pressed buttons. Changing to single selection retains only the first selected item in collection order; blank or duplicate authored values use unique item IDs and the generated source shows the resolved values. The demo limits its collection to two through six choices; the component does not impose that limit.
+
+## Uncontrolled defaults
+
+The default input initializes uncontrolled selection once. Later consumer changes to the default input do not replace committed state; use the corresponding controlled input for external updates.

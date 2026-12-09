@@ -75,10 +75,11 @@ export async function createVueStory({ client }) {
 
 export async function createAngularStory({ client }) {
   await import('@angular/compiler');
-  const { Component } = await import('@angular/core');
+  const { Component, signal } = await import('@angular/core');
   const { VfSplitPanelRootDirective, VfSplitPanelPaneDirective, VfSplitPanelResizeHandleDirective } =
     await import('@vyrnforge/angular/split-panel');
   class SplitPanelTestApp {
+    probeDefault = signal(40);
     changed(id, size) {
       if (client) document.getElementById(id).dataset.requestedSize = String(size);
     }
@@ -88,7 +89,7 @@ export async function createAngularStory({ client }) {
     standalone: true,
     imports: [VfSplitPanelRootDirective, VfSplitPanelPaneDirective, VfSplitPanelResizeHandleDirective],
     template: `<main><h1>Split panel browser fixture</h1>
-      <div vfSplitPanelRoot id="root" [defaultSize]="40" [min]="20" [max]="80" (sizeChange)="changed('root', $event)">
+      <div vfSplitPanelRoot id="root" [defaultSize]="probeDefault()" [min]="20" [max]="80" (sizeChange)="changed('root', $event)">
         <div vfSplitPanelPane id="root-primary">Primary</div>
         <div vfSplitPanelResizeHandle id="handle" aria-label="Primary" aria-controls="root-primary"></div>
         <div vfSplitPanelPane>Secondary</div>
@@ -98,7 +99,7 @@ export async function createAngularStory({ client }) {
         <div vfSplitPanelResizeHandle id="controlled-handle" aria-label="Primary" aria-controls="controlled-primary"></div>
         <div vfSplitPanelPane>Secondary</div>
       </div>
-    </main>`,
+    <button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" (click)="probeDefault.set(60)">Change default</button></main>`,
   })(SplitPanelTestApp);
   return SplitPanelTestApp;
 }

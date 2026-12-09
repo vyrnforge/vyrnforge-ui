@@ -86,3 +86,25 @@ test('Elements preserves authored panel IDs and uses a non-submitting trigger by
   await page.locator('#authored-panel').evaluate((element) => (element.id = 'updated-panel'));
   await expect(trigger).toHaveAttribute('aria-controls', 'updated-panel');
 });
+
+test('Angular disclosure initializes uncontrolled default once', async ({ page }) => {
+  test.skip(port !== 'angular', 'Angular default-input ownership regression.');
+  await page.goto('/components/disclosure/angular.html');
+  const change = page.locator('#change-default-probe');
+  const trigger = page.locator('#initial-trigger');
+  const panel = page.locator('#initial-panel');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toBeVisible();
+  await expect(change).toHaveAttribute('data-requests', '0');
+  await expect.poll(async () => {
+    await change.evaluate((node) => node.click());
+    return change.getAttribute('data-default');
+  }).toBe('false');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toBeVisible();
+  await expect(change).toHaveAttribute('data-requests', '0');
+  await trigger.press('Enter');
+  await expect(panel).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(change).toHaveAttribute('data-requests', '1');
+});

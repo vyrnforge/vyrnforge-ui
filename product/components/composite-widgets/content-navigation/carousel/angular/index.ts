@@ -17,6 +17,10 @@ export class VfCarouselRootDirective {
     },
   );
 
+  ngOnInit() {
+    this.internalIndex.set(this.defaultIndex());
+  }
+
   private ownedSlides() {
     return this.slides().filter((slide) => slide.root === this);
   }
