@@ -90,7 +90,7 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
         {direct && <VisualChoiceGroup kind="preview-direction" label="Quick preview direction" id={id + '-direction'} value={env.previewDirection}
           options={[{value:'inherit',label:'Page direction',tooltip:'Follow the page direction'}, {value:'ltr',label:'LTR',tooltip:'Left to right'}, {value:'rtl',label:'RTL',tooltip:'Right to left'}]}
           disabled={!env.ready} onValueChange={value => env.setPreviewDirection(value as PreviewDirection)} compact />}
-        {direct && <Button type="button" size="sm" variant="ghost" disabled={!env.ready || !modified} onClick={env.resetPreview} className="vf-docs-preview-reset" aria-label="Reset preview environment"><Icon icon={settingsIcon} /><Text as="span" variant="body-sm">Reset</Text></Button>}
+        {direct && <Button type="button" size="sm" variant="ghost" disabled={!env.ready || !modified} onClick={env.resetPreview} className="vf-docs-preview-reset" aria-label="Reset preview environment" title="Reset preview environment" iconOnly><Icon icon={settingsIcon} /></Button>}
       </Flow>;
   const status = <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-studio-environment-status" aria-label="Preview environment">
         <Text as="span" variant="body-sm" tone="secondary">{env.theme ? 'Custom theme' : env.previewTheme === 'inherit' ? 'Page theme' : env.previewTheme === 'dark' ? 'Dark' : 'Light'}</Text>

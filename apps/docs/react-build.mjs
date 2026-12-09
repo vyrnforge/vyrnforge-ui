@@ -7,6 +7,7 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { compileFrameworkDocumentation, parseMarkdownDocument, projectGenericGuideRoutes, projectRenderedDocumentationCatalog } from '../../tooling/docs/framework-documentation.mjs';
 import { discoverProductGraph } from '../../tooling/product/discover-product-graph.mjs';
+import { projectStudioApi } from '../../tooling/docs/studio-api-reference.mjs';
 import { compileNativeDocumentation } from '../../tooling/docs/native-documentation.mjs';
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
 import { registerReactSource } from './build-support/register-react-source.mjs';
@@ -524,6 +525,7 @@ function linksFor(route, guideRoute = route) {
     const reference = catalogOwner ? {
       entrypoints: catalogOwner.publicEntrypoints,
       publicTypes: catalogOwner.apiAvailable ? publicTypes : undefined,
+      apiRows: catalogOwner.apiAvailable ? projectStudioApi(publicTypes) : [],
       apiHref: catalogOwner.apiRoute && renderedRoutes.has(catalogOwner.apiRoute) ? relative(dir, react + catalogOwner.apiRoute, true) : null,
       stylesheet: publicStylesheetFor(catalogOwner.id),
       standards: catalogOwner.standardReferences,

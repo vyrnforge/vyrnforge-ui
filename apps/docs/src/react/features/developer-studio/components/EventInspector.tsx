@@ -6,6 +6,7 @@ import { Button } from '@vyrnforge/react/button';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Icon } from '@vyrnforge/react/icon';
 import { codeIcon } from '@vyrnforge/icons/code';
+import { ReferenceTable } from './ReferenceTable.tsx';
 import { EVENT_HISTORY_LIMIT, useStudioInteraction } from '../state/StudioStateProvider.tsx';
 
 export function EventInspector({ ready, embedded = false, focusPreview }: { ready: boolean; embedded?: boolean; focusPreview?: () => void }) {
@@ -31,15 +32,11 @@ export function EventInspector({ ready, embedded = false, focusPreview }: { read
       </NativeSelect>
       <Text variant="body-sm" tone="secondary" role="status" className="vf-docs-event-status">{visible.length} of {events.length} recent events</Text>
     </Flow>
-    {visible.length ? <div className="vf-docs-event-table-scroll" tabIndex={0} role="region" aria-label="Scrollable event log">
-      <table className="vf-docs-event-table" aria-label="Preview events">
-        <thead><tr><th scope="col">Time</th><th scope="col">Event / callback</th><th scope="col">Observed payload</th></tr></thead>
-        <tbody>{visible.map(event => <tr key={event.id}>
-          <td><time dateTime={new Date(event.time).toISOString()} dir="ltr">{new Date(event.time).toISOString().slice(11, 23)}Z</time></td><td><Code dir="ltr">{event.name}</Code></td>
-          <td>{event.payload ? <Code dir="ltr">{JSON.stringify(event.payload)}</Code> : <Text variant="body-sm" tone="secondary">None</Text>}</td>
-        </tr>)}</tbody>
-      </table>
-    </div> : <Flow className="vf-docs-event-empty" gap="sm" align="center">
+    {visible.length ? <ReferenceTable label="Preview events" columns={['Time','Event / callback','Observed payload']} rows={visible.map(event => ({ key:event.id, cells:[
+      <time dateTime={new Date(event.time).toISOString()} dir="ltr">{new Date(event.time).toISOString().slice(11, 23)}Z</time>,
+      <Code dir="ltr">{event.name}</Code>,
+      event.payload ? <Code dir="ltr">{JSON.stringify(event.payload)}</Code> : <Text variant="body-sm" tone="secondary">None</Text>,
+    ] }))} /> : <Flow className="vf-docs-event-empty" gap="sm" align="center">
       <Icon icon={codeIcon} size="lg" />
       <Text variant="label-md">Ready to capture events</Text>
       <Text variant="body-sm" tone="secondary">Interact with the preview to see callbacks.</Text>

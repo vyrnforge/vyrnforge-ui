@@ -22,9 +22,11 @@ export interface StudioAdapter {
   measurementToggles?: (config: Configuration) => readonly { key: string; on: Value; off: Value; accessibleLabel: string; label: string }[];
 }
 export interface ComponentRelation { target: string; label: string; ports: readonly string[] }
+export interface StudioApiRow { owner: string; name: string; type: string; requirement: string; description?: string; }
 export interface StudioReference {
   entrypoints: readonly string[];
   publicTypes?: string;
+  apiRows?: readonly StudioApiRow[];
   apiHref: string | null;
   stylesheet: string | null;
   standards?: unknown;
