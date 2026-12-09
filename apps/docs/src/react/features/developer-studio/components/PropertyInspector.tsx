@@ -4,6 +4,7 @@ import { Flow, AutoGrid } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Input } from '@vyrnforge/react/input';
 import { Button } from '@vyrnforge/react/button';
+import { Link } from '@vyrnforge/react/link';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
@@ -19,26 +20,37 @@ interface PropertyInspectorProps {
   studio?: boolean | undefined;
   developerStudio: boolean;
   compact?: boolean;
+  quickFields?: readonly Field[];
+  quickId?: string;
   previewFirst: boolean;
   ready: boolean;
   direction: 'ltr' | 'rtl';
   themeControls?: ReactNode;
 }
 
-export function PropertyInspector({ fields, sections = [], presets = [], studio, developerStudio, compact = false, previewFirst, ready, direction, themeControls }: PropertyInspectorProps) {
+export function PropertyInspector({ fields, sections = [], presets = [], studio, developerStudio, compact = false, quickFields = [], quickId, previewFirst, ready, direction, themeControls }: PropertyInspectorProps) {
   const id = useId();
   const { config, revision } = useStudioConfiguration();
   const { restore } = useStudioActions();
-  const [category, setCategory] = useState(() => fields.length <= 7 ? 'all' : 'group-0');
+  const quickKeys = new Set(quickFields.map(field => field.key));
+  const groups = (studio ? configurationGroups(fields, sections) : []).map(group => ({
+    ...group, keys: group.keys.filter(key => !quickKeys.has(key)),
+  })).filter(group => group.keys.length > 0);
+  // The first two authored property groups are the compact starting view,
+  // not a second component-specific field registry.
+  const essentials = compact && developerStudio && groups.length > 1 && fields.some(field => field.visual)
+    ? { id: 'essentials', label: 'Essentials', keys: groups.slice(0, 2).flatMap(group => group.keys) } : null;
+  const categories = [...(essentials ? [essentials] : []), ...groups, { id: 'all', label: 'All properties', keys: [] }];
+  const [category, setCategory] = useState(() => essentials ? 'essentials' : fields.length <= 7 ? 'all' : groups[0]?.id ?? 'all');
   const [search, setSearch] = useState('');
   useEffect(() => setSearch(''), [revision]);
-  const groups = studio ? configurationGroups(fields, sections) : [];
-  const categories = [...groups, { id: 'all', label: 'All properties', keys: [] }];
-  const visible = fields.filter(field => !field.hideWhenUnavailable || !field.available || field.available(config));
+  const allVisible = fields.filter(field => !field.hideWhenUnavailable || !field.available || field.available(config));
+  const visible = allVisible.filter(field => !quickKeys.has(field.key));
   const match = (field: Field) => !search.trim() || (field.label + ' ' + field.key + ' ' + (field.description ?? '')).toLowerCase().includes(search.trim().toLowerCase());
   const compactEditors = developerStudio && fields.some(field => field.visual !== undefined);
   const renderFields = (items: readonly Field[]) => items.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp={compactEditors} visualCards={compact && developerStudio} />);
-  const activeGroups = (category === 'all' ? groups : groups.filter(group => group.id === category)).map(group => {
+  const quickMatches = search.trim() ? allVisible.filter(field => quickKeys.has(field.key) && match(field)) : [];
+  const activeGroups = (category === 'all' ? groups : category === 'essentials' && essentials ? [essentials] : groups.filter(group => group.id === category)).map(group => {
     const items = visible.filter(field => group.keys.includes(field.key) && match(field));
     return items.length ? (
       <Flow as="fieldset" gap="sm" key={group.id} className={'vf-docs-playground-options' + (developerStudio && category !== 'all' ? ' vf-docs-review-group-single' : '')}>
@@ -47,9 +59,9 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
       </Flow>
     ) : null;
   }).filter(Boolean);
-  const groupContent = activeGroups.length ? activeGroups : <Text variant="body-sm">No matching properties for this configuration.</Text>;
+  const groupContent = activeGroups.length ? activeGroups : quickMatches.length ? null : <Text variant="body-sm">No matching properties for this configuration.</Text>;
   const booleanFields = visible.filter(field => field.kind === 'boolean');
-  const matchingCount = visible.filter(field => match(field) && (category === 'all' || groups.some(group => group.id === category && group.keys.includes(field.key)))).length;
+  const matchingCount = visible.filter(field => match(field) && (category === 'all' || categories.some(group => group.id === category && group.keys.includes(field.key)))).length;
   return (
     <Flow as="section" className="vf-docs-playground-configuration" gap={developerStudio ? 'sm' : 'md'} aria-labelledby={id + '-config'}>
       <Flow direction="inline" align="center" justify="space-between" wrap="wrap" gap="xs" className="vf-docs-studio-properties-heading">
@@ -71,7 +83,10 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
                 onChange={event => { setCategory(event.currentTarget.value); setSearch(''); }}>
                 {categories.map(group => <option key={group.id} value={group.id}>{group.label}</option>)}
               </NativeSelect>
-              <Text as="p" variant="body-sm" tone="secondary" className="vf-docs-studio-property-count">{matchingCount} of {visible.length} available properties</Text>
+              <Text as="p" variant="body-sm" tone="secondary" className="vf-docs-studio-property-count">{matchingCount} of {visible.length} inspector properties</Text>
+              {quickId && (quickMatches.length > 0 || (!search.trim() && quickFields.length > 0)) && <Text as="p" variant="body-sm" tone="secondary">
+                <Link href={'#' + quickId}>{quickMatches.length ? quickMatches.map(field => field.label).join(', ') + ' in preview controls' : 'Size and state controls are beside the preview.'}</Link>
+              </Text>}
               {groupContent}
             </Flow>
           ) : (

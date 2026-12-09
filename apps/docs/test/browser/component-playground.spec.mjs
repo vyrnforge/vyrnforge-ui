@@ -17,7 +17,7 @@ test('Button playground keeps configuration, interaction and generated usage syn
   const button = preview.getByRole('button', { name: 'Save changes' });
   const code = playground.getByRole('region', { name: 'Generated React usage' });
   await chooseConfigurationRadio(playground, 'secondary');
-  await chooseConfigurationRadio(playground, 'lg');
+  await chooseConfigurationRadio(playground, 'Large (lg)');
   await expect(button).toHaveAttribute('data-vf-variant', 'secondary');
   await expect(button).toHaveAttribute('data-vf-size', 'lg');
   await expect(code).toContainText('variant="secondary"');
@@ -77,18 +77,19 @@ test('Component playground reuses a saved Studio draft', async ({ page }) => {
 test('Studio property search, scenarios, callbacks, reset and sensitive-event redaction stay synchronized', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/button/');
   const studio = page.locator('[data-vf-docs-component-studio]');
-  await expect(studio.getByRole('combobox', { name: 'Property group' })).toHaveValue('group-0');
-  await expect(studio.getByRole('textbox',{ name:'Label',exact:true })).toHaveCount(0);
+  await expect(studio.getByRole('combobox', { name: 'Property group' })).toHaveValue('essentials');
+  await expect(studio.getByRole('textbox',{ name:'Label',exact:true })).toBeVisible();
   await studio.getByRole('combobox', { name: 'Property group' }).selectOption('group-1');
   await studio.getByRole('textbox',{name:'Label',exact:true}).fill('Publish');
   const preview = studio.getByRole('region',{name:'Button preview'});
   const code = studio.getByRole('region',{name:'Generated React usage'});
   await expect(preview.getByRole('button',{name:'Publish'})).toBeVisible();
   await expect(code).toContainText('Publish');
-  await studio.getByRole('combobox', { name: 'Property group' }).selectOption('group-2');
+  await studio.getByRole('combobox', { name: 'Property group' }).selectOption('group-0');
   await studio.getByRole('searchbox',{name:'Find properties'}).fill('size');
   await expect(studio.getByRole('combobox', { name: 'Property group' })).toHaveValue('all');
-  await expect(studio.getByRole('radio',{name:'lg',exact:true})).toBeVisible();
+  await expect(studio.getByRole('radio',{name:'Large (lg)',exact:true})).toBeVisible();
+  await expect(studio.getByRole('link',{name:/Size in preview controls/})).toBeVisible();
   await studio.getByRole('searchbox',{name:'Find properties'}).fill('not-a-property');
   await expect(studio.getByText('No matching properties for this configuration.')).toBeVisible();
   await studio.getByRole('searchbox',{name:'Find properties'}).fill('');
@@ -186,7 +187,8 @@ test('Button visual editors retain keyboard selection, help and preview environm
   await expect(reset).toHaveText('Reset');
   const defaultSize = studio.getByRole('radiogroup', { name: 'Size', exact: true }).getByRole('radio', { name: 'Default', exact: true });
   await expect(defaultSize).toBeChecked();
-  await expect(defaultSize.locator('..')).toHaveText('Default');
+  await expect(defaultSize.locator('..')).toContainText('Default');
+  await expect(studio.locator('.vf-docs-quick-controls').getByRole('radiogroup', { name: 'Size', exact: true })).toHaveCount(1);
   const variant = studio.getByRole('radiogroup', { name: 'Variant', exact: true });
   const primary = variant.getByRole('radio', { name: 'primary', exact: true });
   await expect(primary).toBeChecked();

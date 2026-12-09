@@ -3157,3 +3157,50 @@
     }
   }
 }
+
+/* Preview-side quick edits are the same authored fields, rendered once. */
+@layer vfdocs {
+  .vf-docs-quick-controls {
+    grid-area: quick;
+    min-inline-size: 0;
+    padding: var(--vf-space-sm) var(--vf-space-md);
+    border-block-start: 1px solid var(--vf-color-border);
+    background: var(--vf-color-surface);
+    scroll-margin-block-start: 5rem;
+  }
+  .vf-docs-quick-controls [data-vf-docs-choice-kind="control-size"] {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
+  }
+  .vf-docs-quick-controls .vf-docs-choice-card-art { min-block-size: var(--vf-control-height-lg); }
+  .vf-docs-size-sample {
+    display: block;
+    inline-size: min(100%, 3rem);
+    min-inline-size: 2rem;
+    block-size: var(--vf-control-height-md);
+    background: var(--vf-color-accent-background);
+    border-radius: var(--vf-control-radius);
+  }
+  .vf-docs-size-sample[data-vf-docs-size-sample="sm"] { block-size: var(--vf-control-height-sm); }
+  .vf-docs-size-sample[data-vf-docs-size-sample="lg"] { block-size: var(--vf-control-height-lg); }
+  .vf-docs-size-sample[data-vf-docs-size-sample="inherit"] { background: transparent; border: 1px dashed var(--vf-color-border-strong); }
+  .vf-docs-quick-states {
+    padding-block-start: var(--vf-space-xs);
+    border-block-start: 1px solid var(--vf-color-border);
+  }
+  [data-vf-docs-compact-workspace] .vf-docs-preview-workspace:has(> .vf-docs-quick-controls) {
+    grid-template-areas: "settings" "preview" "quick" "config" "source";
+  }
+  @container (min-width: 44rem) {
+    [data-vf-docs-compact-workspace][data-vf-docs-developer-studio]:not([data-vf-docs-playground-canvas-size="wide"]) .vf-docs-preview-workspace:has(> .vf-docs-quick-controls):has(> .vf-docs-measurement:not([data-vf-docs-measurement-inspecting])) {
+      grid-template-areas: "settings settings" "preview config" "quick config" "source config";
+      grid-template-rows: auto min-content min-content 1fr;
+    }
+  }
+  @container (max-width: 24rem) {
+    .vf-docs-quick-controls { padding-inline: min(var(--vf-space-md), 4%); }
+  }
+  @media (forced-colors: active) {
+    .vf-docs-size-sample { background: ButtonText; border: 1px solid ButtonText; }
+    .vf-docs-size-sample[data-vf-docs-size-sample="inherit"] { background: Canvas; }
+  }
+}

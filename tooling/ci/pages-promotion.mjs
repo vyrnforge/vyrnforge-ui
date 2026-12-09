@@ -18,20 +18,32 @@ export function requireMainRun(run, expectedHeadSha) {
   return run;
 }
 
-async function exactArtifact(get, run) {
-  // Resolve the actual latest Pages job before looking at artifacts. A partial
-  // rerun can retain a successful Pages job from an earlier workflow attempt.
-  const jobs = await get('/actions/runs/' + run.id + '/jobs?filter=latest&per_page=100');
-  if (!Array.isArray(jobs.jobs) || jobs.total_count > jobs.jobs.length) throw new Error('Incomplete Main job inventory');
-  const pages = jobs.jobs.filter((job) => job.name === 'targeted-validation / pages');
-  if (pages.length !== 1) throw new Error('Cannot establish documentation selection for Main ' + run.id);
-  const [page] = pages;
-  if (page.conclusion === 'skipped') return null;
-  const upload = page.steps?.filter((step) => [legacyUploadStep, attemptUploadStep].includes(step.name));
-  if (page.conclusion !== 'success' || upload?.length !== 1) {
-    throw new Error('Missing expected validated docs artifact or unproven skip: ' + run.id);
+const delay = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+async function exactArtifact(get, run, wait, log) {
+  // A completed successful Main may briefly expose inconsistent step metadata.
+  // Re-read the complete producer job, never infer success from artifact presence.
+  // Partial reruns can retain a Pages job from an earlier workflow attempt.
+  let page;
+  let upload;
+  let inconsistent = false;
+  for (const pause of [0, 1000, 2000, 4000, 8000, 16000]) {
+    if (pause) await wait(pause);
+    const jobs = await get('/actions/runs/' + run.id + '/jobs?filter=latest&per_page=100');
+    if (!Array.isArray(jobs.jobs) || jobs.total_count > jobs.jobs.length) throw new Error('Incomplete Main job inventory');
+    const pages = jobs.jobs.filter((job) => job.name === 'targeted-validation / pages');
+    if (pages.length !== 1) throw new Error('Cannot establish documentation selection for Main ' + run.id);
+    [page] = pages;
+    if (page.conclusion === 'skipped' && !inconsistent) return null;
+    upload = page.steps?.filter((step) => [legacyUploadStep, attemptUploadStep].includes(step.name));
+    if (page.conclusion !== 'success' || upload?.length !== 1) {
+      throw new Error('Missing expected validated docs artifact or unproven skip: ' + run.id);
+    }
+    if (upload[0].conclusion === 'skipped' && !inconsistent) return null;
+    if (upload[0].conclusion === 'success') break;
+    inconsistent = true;
+    log('Inconsistent successful Main Pages job/upload conclusion: ' + run.id + ' ' + String(upload[0].conclusion));
   }
-  if (upload[0].conclusion === 'skipped') return null;
   if (upload[0].conclusion !== 'success') {
     throw new Error('Missing expected validated docs artifact or unproven skip: ' + run.id);
   }
@@ -61,11 +73,11 @@ async function exactArtifact(get, run) {
   return artifact;
 }
 
-export async function resolvePromotion(get, { runId, expectedHeadSha, manual = false, probe = false }) {
+export async function resolvePromotion(get, { runId, expectedHeadSha, manual = false, probe = false }, { wait = delay, log = console.log } = {}) {
   if (!validId(runId) || !validSha(expectedHeadSha)) throw new Error('Invalid promotion request');
   const trigger = requireMainRun(await get('/actions/runs/' + runId), expectedHeadSha);
   if (String(trigger.id) !== String(runId)) throw new Error('Main run ID mismatch');
-  const original = await exactArtifact(get, trigger);
+  const original = await exactArtifact(get, trigger, wait, log);
   if (probe) {
     if (manual && !original) throw new Error('Requested run has no validated docs artifact');
     return original ? { run: trigger, artifact: original } : null;
@@ -92,7 +104,7 @@ export async function resolvePromotion(get, { runId, expectedHeadSha, manual = f
     const run = requireMainRun(item, item.head_sha);
     if (!await isAncestor(run.head_sha, head)) continue;
     if (!await isAncestor(trigger.head_sha, run.head_sha)) continue;
-    const artifact = await exactArtifact(get, run);
+    const artifact = await exactArtifact(get, run, wait, log);
     if (!artifact) continue; // successful test/maintenance-only Main
     if (manual && String(run.id) !== String(trigger.id)) {
       throw new Error('Requested artifact is superseded by Main Validation ' + run.id);

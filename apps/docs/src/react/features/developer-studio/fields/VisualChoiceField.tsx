@@ -49,18 +49,21 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
   // Card choices use the existing native Radio contract rather than making a
   // joined SegmentedControl pretend to be a grid. Labels remain visible.
   const kind = field.visual;
-  if (cards && ['action-variant', 'artwork', 'action-presentation', 'shape'].includes(kind)) {
+  if (cards && ['action-variant', 'artwork', 'action-presentation', 'shape', 'control-size'].includes(kind)) {
     const displayLabel = (option: {value: string; label: string}) =>
+      kind === 'control-size' ? ({inherit:'Default', sm:'Small (sm)', md:'Medium (md)', lg:'Large (lg)'} as Record<string, string>)[option.value] ?? option.label :
       kind === 'artwork' ? ({none:'No icon', icon:'With icon', 'icon only':'Icon only'} as Record<string, string>)[option.value] ?? option.label :
       option.value === 'fab' ? 'FAB' : option.label.charAt(0).toUpperCase() + option.label.slice(1);
     return <Flow gap="xs" className="vf-docs-playground-field">
       <Text as="span" id={id + '-label'} variant="label-md">{field.label}</Text>
-      <div role="radiogroup" aria-labelledby={id + '-label'} aria-describedby={describedBy} className="vf-docs-choice-cards">
+      <div role="radiogroup" aria-labelledby={id + '-label'} aria-describedby={describedBy} className="vf-docs-choice-cards" data-vf-docs-choice-kind={kind}>
         {options.map(option => <TooltipRoot key={option.value} placement="top">
           <TooltipTrigger><label className="vf-docs-choice-card">
             <Radio name={id} value={option.value} checked={value === option.value} disabled={disabled}
-              aria-label={kind === 'artwork' ? displayLabel(option) : option.label} onChange={() => update(option.value)} />
-            <span className="vf-docs-choice-card-art" aria-hidden="true"><ChoiceGlyph kind={kind} value={option.value} /></span>
+              aria-label={kind === 'artwork' || kind === 'control-size' ? displayLabel(option) : option.label} onChange={() => update(option.value)} />
+            <span className="vf-docs-choice-card-art" aria-hidden="true">{kind === 'control-size'
+              ? <span className="vf-docs-size-sample" data-vf-docs-size-sample={option.value} />
+              : <ChoiceGlyph kind={kind} value={option.value} />}</span>
             <Text as="span" variant="body-sm">{displayLabel(option)}</Text>
           </label></TooltipTrigger>
           <TooltipContent>{option.label}</TooltipContent>
