@@ -1,11 +1,11 @@
 import { access, readFile } from 'node:fs/promises';
 import { assertProductGraph } from '../product/discover-product-graph.mjs';
 import {
-  allowedInternalDependencies,
   frameworkPortNames,
   publicPackageNames,
 } from '../package-model.mjs';
 import { flattenExportTargets } from './package-export-targets.mjs';
+import { assertInternalPackageDependencies } from './package-dependencies.mjs';
 
 const root = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
 const productGraph = assertProductGraph();
@@ -45,13 +45,7 @@ for (const name of publicPackageNames) {
   if (targets.some((target) => target.includes('/src/') || target.includes('/internal/'))) {
     throw new Error(`${manifest.name} exposes an internal source path`);
   }
-  const declared = Object.keys(manifest.dependencies ?? {})
-    .filter((dependency) => dependency.startsWith('@vyrnforge/'))
-    .sort();
-  const expected = [...allowedInternalDependencies[name]].sort();
-  if (JSON.stringify(declared) !== JSON.stringify(expected)) {
-    throw new Error(`${manifest.name} internal dependencies must be ${expected.join(', ') || '<none>'}`);
-  }
+  assertInternalPackageDependencies(name, manifest);
   await access(new URL(`../../packages/${name}/tsconfig.json`, import.meta.url));
 }
 

@@ -8,6 +8,7 @@ import {
   sharedImplementationPackageNames,
   ssrPortNames,
 } from '../package-model.mjs';
+import { assertInternalPackageDependencies } from './package-dependencies.mjs';
 
 describe('public package model', () => {
   it('keeps package names unique and derives the expected workspace paths', () => {
@@ -43,5 +44,44 @@ describe('public package model', () => {
         expect(publicPackageNames).toContain(dependency.slice('@vyrnforge/'.length));
       }
     }
+  });
+});
+
+describe('internal package dependency contract', () => {
+  const manifestFor = (name, fields = {}) => ({
+    name: `@vyrnforge/${name}`,
+    dependencies: Object.fromEntries(allowedInternalDependencies[name].map((dependency) => [dependency, 'workspace:*'])),
+    ...fields,
+  });
+
+  it('accepts each approved graph and leaves external peers and helpers alone', () => {
+    for (const name of publicPackageNames) {
+      const manifest = manifestFor(name, {
+        peerDependencies: { 'external-framework': '^1.0.0' },
+        optionalDependencies: { 'external-optional': '^1.0.0' },
+        devDependencies: { 'external-test-tool': '^1.0.0' },
+      });
+      expect([...assertInternalPackageDependencies(name, manifest)]).toEqual([...allowedInternalDependencies[name]].sort());
+    }
+  });
+
+  it('rejects missing required edges and forbidden edges in every dependency field', () => {
+    expect(() => assertInternalPackageDependencies('react', manifestFor('react', { dependencies: {} }))).toThrow(/internal dependencies must be/);
+    for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies', 'devDependencies']) {
+      const manifest = manifestFor('react');
+      manifest[field] = { ...manifest[field], '@vyrnforge/vue': 'workspace:*' };
+      expect(() => assertInternalPackageDependencies('react', manifest)).toThrow(/internal/);
+    }
+  });
+
+  it('rejects duplicate runtime edges in alternative fields and does not authorize dev-only edges', () => {
+    for (const field of ['peerDependencies', 'optionalDependencies']) {
+      expect(() => assertInternalPackageDependencies('react', manifestFor('react', {
+        [field]: { '@vyrnforge/core': 'workspace:*' },
+      }))).toThrow(new RegExp(field));
+    }
+    const manifest = manifestFor('react', { devDependencies: { '@vyrnforge/core': 'workspace:*' } });
+    expect([...assertInternalPackageDependencies('react', manifest)]).toEqual(['@vyrnforge/core', '@vyrnforge/web']);
+    expect(() => assertInternalPackageDependencies('react', { ...manifest, dependencies: { '@vyrnforge/web': 'workspace:*' } })).toThrow(/internal dependencies must be/);
   });
 });
