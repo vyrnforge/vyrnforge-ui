@@ -76,12 +76,22 @@ test('public SearchField CSS resolves the canonical control radius in light and 
   test.skip(port !== 'react', 'Representative public CSS resolution evidence uses the React public entrypoint.');
   await page.goto('/components/search-field/react.html');
 
+  const input = page.locator('#search');
   const clear = page.locator('#clear');
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
     await expect(clear).toHaveCSS('border-top-right-radius', '6px');
     await expect(clear).toHaveCSS('border-bottom-right-radius', '6px');
   }
+  await page.locator('html').evaluate((node) => {
+    node.dir = 'rtl';
+    node.style.setProperty('--vf-control-radius', '11px');
+  });
+  await expect(input).toHaveCSS('border-top-left-radius', '0px');
+  await expect(input).toHaveCSS('border-bottom-left-radius', '0px');
+  await expect(clear).toHaveCSS('border-top-left-radius', '11px');
+  await expect(clear).toHaveCSS('border-bottom-left-radius', '11px');
+  await expect(clear).toHaveCSS('border-inline-start-width', '0px');
 });
 
 test('STD-08 list explorer preserves committed criteria, history, IME, stale-response, and zero-result recovery', async ({
@@ -327,6 +337,8 @@ test('SearchField follows the shared inherited editor rhythm in light, dark and 
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
     expect(bounds.width).toBeGreaterThanOrEqual(24);
   }
+  // The separate controlled example must not overflow the document and corrupt the element capture.
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   await clear.focus();
   await expect(clear).toBeFocused();

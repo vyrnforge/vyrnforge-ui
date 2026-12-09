@@ -20,12 +20,12 @@ export function PreviewCanvas({ adapter, title, measurements, previewFirst = fal
     {...(measurements ? { role: 'region', 'aria-label': title + ' specimen canvas', tabIndex: 0 } : {})}>
     <Flow data-vf-docs-specimen-content="" gap="sm" align="center" justify="center" style={{ inlineSize: '100%' }}>
       <Preview key={revision} config={config}
-        update={adapter.studio ? (key, value) => { report('Preview value changed', { property: key }); update(key, value); } : update}
+        update={adapter.studio && !adapter.reportsValueChanges ? (key, value) => { report('Preview value changed', { property: key }); update(key, value); } : update}
         report={adapter.studio ? report : undefined} />
     </Flow>
   </DraftPreviewScope>;
   const section = <Flow as="section" ref={previewRegion} className="vf-docs-component-playground-preview" gap="sm" aria-label={title + ' preview'}>
-    {!(previewFirst && measurements) && <Text as="h3" variant="body-sm" {...(measurements ? { style: { color: 'var(--vf-docs-measurement-canvas-fg, var(--vf-color-text))' } } : { tone: 'secondary' as const })}>Preview</Text>}
+    {!(previewFirst && measurements) && <Text as="h3" variant="body-sm" {...(measurements ? { style: { color: 'var(--vf-docs-measurement-canvas-fg, var(--vf-color-text))' } } : { tone: 'secondary' as const })}>{integrated ? title : 'Preview'}</Text>}
     {adapter.studio ? <ThemeScope
       {...(env.previewTheme === 'inherit' ? {} : { theme: env.previewTheme })}
       {...(env.previewDirection === 'inherit' ? {} : { dir: env.previewDirection })}

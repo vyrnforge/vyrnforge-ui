@@ -37,6 +37,7 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
   const [selected, setSelected] = useState<StudioSectionId>('playground');
   const [cssTarget, setCssTarget] = useState<HTMLDivElement | null>(null);
   const direct = compact && developerStudio;
+  const inspectorOwnedFields = direct ? [...ownedFields, ...(adapter.previewOwnedFields ?? [])] : ownedFields;
   const presentations = previewFirst && !direct ? (adapter.presets ?? []).filter(preset => preset.kind === 'presentation') : [];
   const scenarios = direct ? [] : previewFirst ? (adapter.presets ?? []).filter(preset => preset.kind !== 'presentation') : (adapter.presets ?? []);
   const relationships = componentRelations && (!developerStudio || componentRelations.length > 0)
@@ -65,7 +66,7 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
     preview={<PreviewCanvas adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} integrated={integrated} cssTarget={cssTarget} previewTools={priority && integrated ? <StudioToolbar {...toolbarProps} placement="preview" /> : undefined} />}
     quick={quickFields.length ? <QuickControls id={quickId} fields={quickFields} ready={ready} /> : null}
     properties={<PropertyInspector fields={adapter.fields} sections={adapter.sections} quickFields={quickFields} quickId={quickId} presets={adapter.presets} studio={adapter.studio}
-      developerStudio={developerStudio} compact={compact} ownedFields={ownedFields} previewFirst={previewFirst} ready={ready} direction={documentDirection} openPlayground={integrated ? () => setSelected('playground') : undefined} themeControls={<SavedThemeControls />} />}
+      developerStudio={developerStudio} compact={compact} ownedFields={inspectorOwnedFields} previewFirst={previewFirst} ready={ready} direction={documentDirection} openPlayground={integrated ? () => setSelected('playground') : undefined} themeControls={<SavedThemeControls />} />}
     source={<>
       {!developerStudio && relationships}
       {source}

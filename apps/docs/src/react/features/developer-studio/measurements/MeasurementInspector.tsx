@@ -51,7 +51,7 @@ export function MeasurementInspector({ model, title, previewRegion, environment,
     {!integrated && <MeasurementControls adapter={adapter} config={config} update={update} ready={ready} />}
     <MagnificationControls canZoom={canZoom} zoom={state.zoom} appliedZoom={appliedZoom} ready={ready} setZoom={state.setZoom} />
     <MeasurementCanvas title={title} stageRef={stageRef} inspection={inspection} snapshot={snapshot} readout={readout} historical={historical}
-      inspecting={state.inspecting} expanded={state.expanded} canZoom={canZoom} overview={overview} specimen={specimen} appliedZoom={appliedZoom}
+      inspecting={state.inspecting} expanded={state.expanded} canZoom={canZoom} overview={overview} summaryOnly={integrated && !state.inspecting} specimen={specimen} appliedZoom={appliedZoom}
       capture={model.capture} facts={facts} emphasized={emphasized} overlay={{ layers: state.layers, focusRule: model.focusRule, parts, selectedPart,
         contained: overview || model.parts.some(part => part.target?.scope === 'preview' && part.target.surface !== 'top-layer'), overview }}>
       {children}

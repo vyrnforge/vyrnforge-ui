@@ -21,9 +21,19 @@ interface SourcePanelProps {
 }
 
 export function SourcePanel({ generateSource, companionSource, developerStudio, ready, compact = false }: SourcePanelProps) {
-  const id = useId();
   const { config, revision } = useStudioConfiguration();
-  const source = generateSource(config);
+  return <SourceCodePanel source={generateSource(config)} revision={revision} companionSource={companionSource} developerStudio={developerStudio} ready={ready} compact={compact} />;
+}
+
+interface SourceCodePanelProps extends Omit<SourcePanelProps, 'generateSource'> {
+  source: string;
+  revision?: number;
+  checkedIn?: boolean;
+}
+
+/** Shared editor for generated usage and checked-in executable examples. */
+export function SourceCodePanel({ source, revision, companionSource, developerStudio, ready, compact = false, checkedIn = false }: SourceCodePanelProps) {
+  const id = useId();
   const [feedback, setFeedback] = useState('');
   const sourceRegion = useRef<HTMLPreElement>(null);
   const cssRegion = useRef<HTMLPreElement>(null);
@@ -31,13 +41,13 @@ export function SourcePanel({ generateSource, companionSource, developerStudio, 
   useEffect(() => {
     setFeedback('');
     return () => { copyRequest.current++; };
-  }, [config, revision, source, companionSource]);
+  }, [revision, source, companionSource]);
   async function copy(isCss = false) {
     const request = ++copyRequest.current;
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(isCss ? companionSource ?? '' : source);
-      if (request === copyRequest.current) setFeedback(isCss ? 'Companion CSS copied.' : 'React usage copied.');
+      if (request === copyRequest.current) setFeedback(isCss ? 'Companion CSS copied.' : checkedIn ? 'React example copied.' : 'React usage copied.');
     } catch {
       if (request !== copyRequest.current) return;
       const region = isCss ? cssRegion.current : sourceRegion.current;
@@ -62,7 +72,7 @@ export function SourcePanel({ generateSource, companionSource, developerStudio, 
         </Flow>
         {developerStudio ? <TooltipRoot placement="bottom">
           <TooltipTrigger>{copyButton}</TooltipTrigger>
-          <TooltipContent>Copy generated React usage for the current configuration.</TooltipContent>
+          <TooltipContent>{checkedIn ? 'Copy the selected checked-in React example.' : 'Copy generated React usage for the current configuration.'}</TooltipContent>
         </TooltipRoot> : copyButton}
       </Flow>;
   return (
@@ -71,10 +81,10 @@ export function SourcePanel({ generateSource, companionSource, developerStudio, 
       {developerStudio ? <ThemeScope theme="dark" className="vf-docs-studio-editor">
         {compact ? <div className="vf-docs-studio-editor-bar vf-docs-studio-editor-bar-integrated">{heading}</div> :
           <div className="vf-docs-studio-editor-bar" aria-hidden="true"><span>example.tsx</span><span>Generated · TSX</span></div>}
-        <div role="region" aria-label="Generated React usage">
+        <div role="region" aria-label={checkedIn ? 'React example source' : 'Generated React usage'}>
           <CodeBlock ref={sourceRegion} tabIndex={0} dir="ltr" aria-label="React source code">{compact ? source.split('\n').map((line, i, lines) => <span className="vf-docs-code-line" key={i} data-line={i + 1}>{sourceTokens(line).map(token => token.kind === 'plain' ? token.text : <span key={token.offset} data-vf-docs-code-token={token.kind}>{token.text}</span>)}{i < lines.length - 1 ? '\n' : ''}</span>) : sourceTokens(source).map(token => token.kind === 'plain' ? token.text : <span key={token.offset} data-vf-docs-code-token={token.kind}>{token.text}</span>)}</CodeBlock>
         </div>
-      </ThemeScope> : <div role="region" aria-label="Generated React usage">
+      </ThemeScope> : <div role="region" aria-label={checkedIn ? 'React example source' : 'Generated React usage'}>
         <CodeBlock ref={sourceRegion} tabIndex={0} dir="ltr" aria-label="React source code">{source}</CodeBlock>
       </div>}
       {companionSource && <details className="vf-docs-source-disclosure">

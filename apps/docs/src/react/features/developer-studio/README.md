@@ -125,3 +125,19 @@ Owner directed a visual reconstruction against the supplied actual HTML, not ano
 
 ### Capability-owned direct inspector
 The compact Button family uses its actual authored groups and availability rules, displaying each applicable editor once. The rail owns Button versus FAB presentation; the FAB preset supplies the reset baseline and cannot appear as a second property or scenario. Simple family members do not display a search/filter catalogue or redundant presets. The normal Studio retains scenario and search tools for larger workflows. Preview settings expose only environment controls not already on the quick toolbar. Pattern examples retain their genuine authored selector rather than inventing editable component props.
+
+### Specialized compact family workspaces
+
+ToggleGroup's actual specimen owns selection; the compact inspector retains
+selection mode and disabled-choice configuration, while generated source
+retains the selected value. The underlying authored configuration remains
+available to other presentations. ToggleButton and ToggleGroup report their
+public callbacks rather than recording duplicate internal field updates.
+SplitButton's idle status is empty and announces actual actions. Button Group
+reuses the same source editor with the real checked-in example, and has no
+single-tab navigation or invented component props. The normal canvas shows
+the measured dimensions; detailed readouts remain in inspection mode and CSS.
+Focused-guide links are omitted on their own route. These are documentation
+presentation changes, not public component API changes.
+
+Artwork samples derive their short visible text from the authored label, and ToggleButton samples follow its actual pressed-state token roles, rather than illustrating every control as a primary Button.
