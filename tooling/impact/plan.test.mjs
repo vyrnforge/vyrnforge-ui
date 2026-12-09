@@ -704,7 +704,7 @@ test('browser support discovery verifies real Git references and fails closed on
 
 test('shared Web CSS evidence helpers use only the ports of their real qualified spec owners', () => {
   for (const [file, owners] of [
-    ['anchor-placement-evidence.mjs', ['popover', 'preview-card', 'tooltip']],
+    ['anchor-placement-evidence.mjs', ['menu', 'popover', 'preview-card', 'tooltip']],
     ['medium-inline-inset-evidence.mjs', ['combobox', 'listbox', 'number-field', 'select', 'split-button', 'toggle-group']],
   ]) {
     const helper = 'product/_test-support/browser-css/' + file;
