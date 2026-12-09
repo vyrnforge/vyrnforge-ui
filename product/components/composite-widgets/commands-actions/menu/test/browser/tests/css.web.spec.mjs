@@ -66,7 +66,6 @@ test('public Menu CSS preserves surface, token rhythm, elevation and forced-colo
   await expect(item).toHaveCSS('outline-width', '2px');
 });
 
-
 test('Menu preserves its default fallback and direction-aware submenu placement', async ({ page }) => {
   await page.goto('/components/menu/web.html');
   const actual = await page.evaluate(() => {
