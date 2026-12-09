@@ -57,3 +57,11 @@ test('preserves dotted and dotless I distinctions during locale-aware normalizat
   assert.equal(findTypeaheadMatch(values, 'i', { locale: 'en', startIndex: 0 }), 1);
   assert.equal(findTypeaheadMatch([{ textValue: 'Ａlpha' }], 'a', { locale: 'en' }), 0);
 });
+
+test('uses locale-neutral casing when a locale is not declared', () => {
+  const values = [{ textValue: 'Isparta' }, { textValue: 'İzmir' }];
+  assert.equal(findTypeaheadMatch(values, 'i'), 0);
+  assert.equal(findTypeaheadMatch(values, 'i', { locale: [], startIndex: 0 }), 1);
+  assert.equal(findTypeaheadMatch(values, 'ı'), null);
+  assert.equal(findTypeaheadMatch(values, 'i', { locale: 'tr' }), 1);
+});

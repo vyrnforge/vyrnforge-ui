@@ -11,10 +11,12 @@ export interface TypeaheadMatchOptions {
 
 function normalizeTypeaheadText(value: string, locale?: string | readonly string[]): string {
   const locales = typeof locale === 'string' || locale === undefined ? locale : [...locale];
-  return value
-    .normalize('NFKD')
-    // Locale casing must see combining marks (notably the dotted capital I).
-    .toLocaleLowerCase(locales)
+  const normalized = value.normalize('NFKD');
+  // Locale casing must see combining marks (notably the dotted capital I).
+  // An omitted locale deliberately uses Unicode default casing, not host locale.
+  return (locales === undefined || (Array.isArray(locales) && locales.length === 0)
+    ? normalized.toLowerCase()
+    : normalized.toLocaleLowerCase(locales))
     .replace(/\p{M}+/gu, '')
     .trim()
     .replace(/\s+/g, ' ');
