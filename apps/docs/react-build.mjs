@@ -11,7 +11,7 @@ import { compileNativeDocumentation } from '../../tooling/docs/native-documentat
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
 import { registerReactSource } from './build-support/register-react-source.mjs';
 import { hasStudioRecipe } from './react-studio-recipes.mjs';
-import { reviewUnits } from './src/react/features/developer-studio/review-admission.mjs';
+import { reviewUnits, compactWorkspaceUnits } from './src/react/features/developer-studio/review-admission.mjs';
 
 const sourceHook = registerReactSource();
 const { ReactReferencePage } = await import('./react-reference.mjs');
@@ -516,8 +516,20 @@ function linksFor(route, guideRoute = route) {
   const studio = reactModel.studioPages.find(entry => entry.route === guideRoute);
   const bindSpecimen = model => {
     const owner = genericGuideById.get(model.unit);
+    const compact = compactWorkspaceUnits.has(studio.current.unit) && compactWorkspaceUnits.has(model.unit);
+    const catalogOwner = compact ? reactModel.publicCatalog.find(unit => unit.kind + ':' + unit.id === model.unit) : null;
+    const publicTypes = model.unit === 'component:button' ? publicButtonTypes :
+      model.unit === 'component:toggle-button' ? publicToggleTypes :
+      model.unit === 'component:toggle-group' ? toggleGroupTypes : owner?.publicTypes;
+    const reference = catalogOwner ? {
+      entrypoints: catalogOwner.publicEntrypoints,
+      publicTypes: catalogOwner.apiAvailable ? publicTypes : undefined,
+      apiHref: catalogOwner.apiRoute && renderedRoutes.has(catalogOwner.apiRoute) ? relative(dir, react + catalogOwner.apiRoute, true) : null,
+      stylesheet: publicStylesheetFor(catalogOwner.id),
+      standards: catalogOwner.standardReferences,
+    } : undefined;
     return { ...model, href: relative(dir, react + model.route, true),
-      recipeInput: owner?.recipeInput,
+      recipeInput: owner?.recipeInput, reference,
       examples: model.examples.map(example => ({ ...example, href: relative(dir, react + 'examples/' + example.id + '/', true) })) };
   };
   const topicLink = topic => ({ ...topic, href: relative(dir, react + topic.route, true) });

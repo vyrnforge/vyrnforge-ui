@@ -4,26 +4,51 @@ import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Link } from '@vyrnforge/react/link';
+import { SvgIcon } from '@vyrnforge/react/icon';
 import type { StudioMember } from '../model.ts';
 
+/** Schematic, decorative component anatomy; the compiler owns identity. */
+function CapabilityGlyph({ unit }: { unit: string }) {
+  return <SvgIcon size="lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    {unit === 'presentation:fab' ? <><circle cx="12" cy="12" r="9" /><path d="M8 12h8m-4-4v8" /></> :
+      unit === 'component:toggle-button' ? <><rect x="3" y="6" width="18" height="12" rx="3" /><path d="m8 12 3 3 5-6" /></> :
+      unit === 'component:toggle-group' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M9 6v12m6-12v12m-11-6 1.5 1.5L8 10" /></> :
+      unit === 'pattern:button-group' ? <><rect x="2" y="6" width="6" height="12" rx="1" /><rect x="9" y="6" width="6" height="12" rx="1" /><rect x="16" y="6" width="6" height="12" rx="1" /></> :
+      unit === 'component:split-button' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M14 6v12M5 12h6m5-1 2 2 2-2" /></> :
+      <><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M8 12h8" /></>}
+  </SvgIcon>;
+}
 interface ExplorerProps {
   members: readonly StudioMember[]; active: StudioMember; familyLabel: string;
   explorer: boolean; ready: boolean; select: (unit: string) => void; rail?: boolean | undefined;
+  fabShortcut?: { label: string; unit: string; active: boolean; select: () => void } | undefined;
 }
-export function CapabilityExplorer({ members, active, familyLabel, explorer, ready, select, rail = false }: ExplorerProps) {
+export function CapabilityExplorer({ members, active, familyLabel, explorer, ready, select, rail = false, fabShortcut }: ExplorerProps) {
   const id = useId();
   const label = familyLabel.replace(/ family$/, '') + ' capability';
+  const isActive = (member: StudioMember) => member.unit === active.unit && !(fabShortcut?.active && member.unit === fabShortcut.unit);
+  const compactNames: Record<string, string> = { 'component:toggle-button': 'ToggleButton', 'component:toggle-group': 'ToggleGroup', 'component:split-button': 'SplitButton' };
   return <Flow gap="xs" className={rail ? 'vf-docs-family-rail' : undefined}>
     {explorer ? <Flow gap="xs">
-      <Text as="span" id={id} variant="label-md">{label}</Text>
-      <Flow direction="inline" wrap="wrap" gap="xs" role="group" aria-labelledby={id} className="vf-docs-capability-explorer">
-        {members.map(member => <Button key={member.unit} type="button" size="md" variant={member.unit === active.unit ? 'secondary' : 'ghost'}
-          aria-pressed={member.unit === active.unit} data-vf-docs-capability={member.unit} disabled={!ready} onClick={() => select(member.unit)}
-          aria-label={rail ? member.title : undefined} aria-describedby={rail ? id + '-' + member.unit : undefined}>
+      <Text as="span" id={id} variant="label-md" className={rail ? 'vf-docs-rail-heading' : undefined}>{rail ? 'Controls' : label}</Text>
+      <Flow direction="inline" wrap="wrap" gap="xs" role="group" aria-label={rail ? label : undefined} aria-labelledby={rail ? undefined : id} className="vf-docs-capability-explorer">
+        {members.map(member => <Button key={member.unit} type="button" size="md" variant={isActive(member) ? 'secondary' : 'ghost'}
+          aria-pressed={isActive(member)} data-vf-docs-capability={member.unit} disabled={!ready} onClick={() => select(member.unit)}
+          aria-label={rail ? compactNames[member.unit] ?? member.title : undefined} aria-describedby={rail ? id + '-' + member.unit : undefined}>
           {rail ? <span className="vf-docs-family-rail-label">
-            <Text as="span" variant="label-md">{member.title}</Text>
-            <Text as="span" variant="body-sm" tone="secondary" id={id + '-' + member.unit}>{member.purpose}</Text>
+            <span className="vf-docs-capability-glyph" aria-hidden="true"><CapabilityGlyph unit={member.unit} /></span>
+            <Text as="span" variant="label-md">{compactNames[member.unit] ?? member.title}</Text>
+            <span className="vf-docs-capability-description" id={id + '-' + member.unit}>{member.purpose}</span>
           </span> : member.title}</Button>)}
+        {rail && fabShortcut && <Button type="button" size="md" variant={fabShortcut.active ? 'secondary' : 'ghost'}
+          aria-pressed={fabShortcut.active} data-vf-docs-capability-presentation="fab" disabled={!ready}
+          onClick={fabShortcut.select} aria-label={fabShortcut.label} aria-describedby={id + '-fab-purpose'}>
+          <span className="vf-docs-family-rail-label">
+            <span className="vf-docs-capability-glyph" aria-hidden="true"><CapabilityGlyph unit="presentation:fab" /></span>
+            <Text as="span" variant="label-md">{fabShortcut.label}</Text>
+            <span className="vf-docs-capability-description" id={id + '-fab-purpose'}>Floating action button presentation</span>
+          </span>
+        </Button>}
       </Flow>
     </Flow> : <Flow gap="xs">
       <label htmlFor={id} data-vf-text="" data-vf-text-variant="label-md">{label}</label>
@@ -33,6 +58,6 @@ export function CapabilityExplorer({ members, active, familyLabel, explorer, rea
     </Flow>}
     {!rail && <Text as="p" variant="body-sm">{active.purpose}</Text>}
     {!explorer && <Text as="p" variant="body-sm" tone="secondary">Changing capability starts that capability with its own default configuration.</Text>}
-    {active.unit !== members[0]?.unit && <Link href={active.href}>Read the focused guide for {active.title}</Link>}
+    {active.unit !== members[0]?.unit && <Link href={active.href} aria-label={'Read the focused guide for ' + active.title}>{rail ? 'Open guide' : 'Read the focused guide for ' + active.title}</Link>}
   </Flow>;
 }

@@ -38,6 +38,7 @@ test('Developer Studio review: enlarged text, forced colors and RTL preserve con
     document.documentElement.style.fontSize = '200%';
     document.documentElement.dir = 'rtl';
   });
+  await openPropertyFilters(studio);
   await studio.getByRole('combobox', { name: 'Property group' }).selectOption('all');
   await expect(studio.getByRole('button', { name: 'Reset playground' })).toBeVisible();
   await expect(studio.getByRole('button', { name: 'Copy code' })).toBeVisible();
@@ -51,8 +52,8 @@ test('Developer Studio review: canvas and generated source share a workspace bes
   const studio = await openDeveloperStudio(page, 'button');
   const workspace = studio.locator('.vf-docs-preview-workspace');
   const preview = workspace.locator(':scope > .vf-docs-measurement');
-  const source = workspace.locator(':scope > .vf-docs-playground-source');
-  const properties = workspace.locator(':scope > .vf-docs-playground-workbench');
+  const source = workspace.locator(':scope > .vf-docs-workspace-tab-panel:not([hidden])');
+  const properties = workspace.locator(':scope > .vf-docs-workspace-inspector');
   const p = await preview.boundingBox(), s = await source.boundingBox(), c = await properties.boundingBox();
   expect(p && s && c).toBeTruthy();
   expect(Math.abs(p.x - s.x)).toBeLessThanOrEqual(1);
@@ -85,3 +86,8 @@ test('Developer Studio standalone routes share the guide recipes and preserve na
     await expect(page.locator('[data-vf-docs-developer-studio]').getByRole('region', { name: 'Generated React usage' })).toHaveText(source);
   }
 });
+
+async function openPropertyFilters(studio) {
+  const filters = studio.locator('.vf-docs-property-filters');
+  if (await filters.count() && await filters.getAttribute('open') === null) await filters.locator(':scope > summary').click();
+}

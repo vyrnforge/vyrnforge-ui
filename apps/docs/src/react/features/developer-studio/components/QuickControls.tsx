@@ -12,11 +12,11 @@ export function QuickControls({ id, fields, ready }: { id: string; fields: reado
   const states = visible.filter(field => field.kind === 'boolean');
   if (!visible.length) return null;
   return <Flow as="section" id={id} gap="sm" className="vf-docs-quick-controls" aria-label="Preview controls">
-    {sizes.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp visualCards />)}
+    {sizes.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp visualCards quietHelp />)}
     {states.length > 0 && <Flow gap="xs" className="vf-docs-quick-states">
       <Text as="span" variant="label-md">States</Text>
       <Flow direction="inline" wrap="wrap" gap="md">
-        {states.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp immediate />)}
+        {[...states].sort((a,b) => Number(b.key === 'loading') - Number(a.key === 'loading')).map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp immediate quietHelp />)}
       </Flow>
     </Flow>}
   </Flow>;

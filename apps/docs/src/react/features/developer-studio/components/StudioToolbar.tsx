@@ -92,7 +92,7 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
         <Text as="span" variant="body-sm" tone="secondary">{(env.previewDirection === 'inherit' ? env.documentDirection : env.previewDirection).toUpperCase()}</Text>
         {env.previewDensity !== 'inherit' && <Text as="span" variant="body-sm" tone="secondary">{env.previewDensity}</Text>}
       </Flow>;
-  if (developerStudio && placement === 'preview') return visualTools ? <Flow gap="xs" className="vf-docs-studio-toolbar vf-docs-priority-preview-tools">{visualControls}</Flow> : null;
+  if (developerStudio && placement === 'preview') return visualTools ? <Flow direction="inline" gap="xs" wrap="wrap" align="center" className="vf-docs-priority-preview-tools">{visualControls}</Flow> : null;
   if (developerStudio && placement === 'settings') return <details data-vf-docs-preview-options="" className="vf-docs-preview-options">
     <summary><Icon icon={settingsIcon} /> Presets &amp; preview settings{modified ? ' (modified)' : ''}</summary>
     <Flow gap="sm" className="vf-docs-preview-options-body">
