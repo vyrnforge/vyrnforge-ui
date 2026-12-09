@@ -2981,6 +2981,32 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
+  .vf-docs-family-rail-label > [data-vf-text]:first-child { color: inherit; }
+  .vf-docs-family-rail [aria-pressed="true"] .vf-docs-family-rail-label > [data-vf-text] { color: inherit; }
+  /* Retain the real observed size in the default canvas. Detailed geometry
+     remains in the existing inspection mode; no duplicate measurement state. */
+  [data-vf-docs-family-rail] [data-vf-docs-preview-first] .vf-docs-measurement:not([data-vf-docs-measurement-inspecting]) .vf-docs-measurement-readout {
+    display: flex;
+    padding: var(--vf-space-xs) var(--vf-space-sm);
+    border-block-start: 0;
+  }
+  [data-vf-docs-family-rail] .vf-docs-measurement:not([data-vf-docs-measurement-inspecting]) .vf-docs-measurement-readout > :not(:first-child) {
+    display: none;
+  }
+  [data-vf-docs-family-rail] .vf-docs-measurement:not([data-vf-docs-measurement-inspecting]) .vf-docs-measurement-readout [data-vf-text] {
+    font-size: var(--vf-font-size-xs);
+    font-weight: var(--vf-font-weight-medium);
+    color: var(--vf-color-text-muted);
+  }
+  [data-vf-docs-family-rail] .vf-docs-measurement:not([data-vf-docs-measurement-inspecting]) .vf-docs-measurement-frame {
+    background: transparent;
+  }
+  [data-vf-docs-family-rail] .vf-docs-playground-source {
+    padding: var(--vf-space-sm);
+  }
+  [data-vf-docs-family-rail] .vf-docs-playground-configuration {
+    gap: var(--vf-space-sm);
+  }
   @container (min-width: 60rem) {
     [data-vf-docs-family-rail] {
       grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
