@@ -1,5 +1,6 @@
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
+import { Radio } from '@vyrnforge/react/radio';
 import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/segmented-control';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
 import type { EditorProps } from './types.ts';
@@ -38,13 +39,39 @@ function choiceCaption(kind: VisualChoiceKind, label: string) {
   return label;
 }
 
-export function VisualChoiceField({ field, value, id, disabled, describedBy, description, update }: EditorProps) {
+export function VisualChoiceField({ field, value, id, disabled, describedBy, description, update, cards = false }: EditorProps & { cards?: boolean }) {
   if (!field.visual) return null;
   const options = field.options ?? [];
   const selected = options.find(option => option.value === value);
   // Semantic color must never be communicated by color alone.
   // Other compact choices retain visible selected text and stable named radios.
   const compact = field.visual !== 'tone';
+  // Card choices use the existing native Radio contract rather than making a
+  // joined SegmentedControl pretend to be a grid. Labels remain visible.
+  const kind = field.visual;
+  if (cards && ['action-variant', 'artwork', 'action-presentation', 'shape', 'control-size'].includes(kind)) {
+    const displayLabel = (option: {value: string; label: string}) =>
+      kind === 'control-size' ? ({inherit:'Default', sm:'Small (sm)', md:'Medium (md)', lg:'Large (lg)'} as Record<string, string>)[option.value] ?? option.label :
+      kind === 'artwork' ? ({none:'No icon', icon:'With icon', 'icon only':'Icon only'} as Record<string, string>)[option.value] ?? option.label :
+      option.value === 'fab' ? 'FAB' : option.label.charAt(0).toUpperCase() + option.label.slice(1);
+    return <Flow gap="xs" className="vf-docs-playground-field">
+      <Text as="span" id={id + '-label'} variant="label-md">{field.label}</Text>
+      <div role="radiogroup" aria-labelledby={id + '-label'} aria-describedby={describedBy} className="vf-docs-choice-cards" data-vf-docs-choice-kind={kind}>
+        {options.map(option => <TooltipRoot key={option.value} placement="top">
+          <TooltipTrigger><label className="vf-docs-choice-card">
+            <Radio name={id} value={option.value} checked={value === option.value} disabled={disabled}
+              aria-label={kind === 'artwork' || kind === 'control-size' ? displayLabel(option) : option.label} onChange={() => update(option.value)} />
+            <span className="vf-docs-choice-card-art" aria-hidden="true">{kind === 'control-size'
+              ? <span className="vf-docs-size-sample" data-vf-docs-size-sample={option.value}>{({inherit:"Auto", sm:"Small", md:"Medium", lg:"Large"} as Record<string, string>)[option.value] ?? option.label}</span>
+              : <ChoiceGlyph kind={kind} value={option.value} />}</span>
+            <Text as="span" variant="body-sm">{displayLabel(option)}</Text>
+          </label></TooltipTrigger>
+          <TooltipContent>{option.label}</TooltipContent>
+        </TooltipRoot>)}
+      </div>
+      {description}
+    </Flow>;
+  }
   return <Flow gap="xs" className="vf-docs-playground-field">
     <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs">
       <Text as="span" variant="body-sm">{field.label}</Text>

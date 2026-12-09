@@ -10,11 +10,29 @@ test('public mixed-control density gallery preserves independent environment axe
   const auto = gallery.locator('[data-density-size="auto"]');
   const medium = gallery.locator('[data-density-size="md"]');
   await expect(auto.getByRole('button', { name: 'Apply' })).toHaveCSS('min-height', '40px');
+  const query = gallery.getByRole('searchbox', { name: 'Search projects' });
+  const clear = gallery.getByRole('button', { name: 'Clear project search' });
+  const assertQueryFits = async () => {
+    expect(await query.evaluate((input) => {
+      const style = getComputedStyle(input);
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = style.font;
+      const available = input.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd);
+      return available >= ctx.measureText(input.value).width;
+    })).toBe(true);
+  };
+  await assertQueryFits();
+  const queryBounds = await query.boundingBox();
+  const clearBounds = await clear.boundingBox();
+  const searchBounds = await gallery.getByRole('button', { name: 'Search', exact: true }).boundingBox();
+  expect(queryBounds.height).toBeCloseTo(40, 0);
+  expect(clearBounds.height).toBeCloseTo(40, 0);
+  expect(searchBounds.y + searchBounds.height / 2).toBeCloseTo(queryBounds.y + queryBounds.height / 2, 0);
   await gallery.screenshot({ path: testInfo.outputPath('mixed-controls-comfortable-light.png'), animations: 'disabled' });
 
-  await gallery.getByLabel('Density', { exact: true }).selectOption('compact');
-  await gallery.getByLabel('Appearance', { exact: true }).selectOption('dark');
-  await gallery.getByLabel('Direction', { exact: true }).selectOption('rtl');
+  await gallery.getByRole('combobox', { name: 'Density', exact: true }).selectOption('compact');
+  await gallery.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark');
+  await gallery.getByRole('combobox', { name: 'Direction', exact: true }).selectOption('rtl');
   await expect(gallery).toHaveAttribute('data-vf-theme', 'dark');
   await expect(gallery).toHaveAttribute('dir', 'rtl');
   await expect(auto.getByRole('button', { name: 'Apply' })).toHaveCSS('min-height', '32px');
@@ -22,13 +40,12 @@ test('public mixed-control density gallery preserves independent environment axe
   await expect(gallery.locator('.vf-density-gallery__nested').getByRole('button')).toHaveCSS('min-height', '40px');
   await gallery.screenshot({ path: testInfo.outputPath('mixed-controls-compact-dark-rtl.png'), animations: 'disabled' });
 
-  const query = gallery.getByRole('searchbox', { name: 'Search projects' });
   await query.fill('atlas');
   await gallery.getByRole('button', { name: 'Clear project search' }).click();
   await expect(query).toHaveValue('');
   await expect(query).toBeFocused();
   await gallery.getByRole('button', { name: 'Refresh' }).click();
-  await expect(gallery.getByRole('status')).toHaveText('Refresh command activated.');
+  await expect(gallery.locator('[data-gallery-notice]')).toHaveText('Refresh command activated.');
 
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
@@ -37,6 +54,7 @@ test('public mixed-control density gallery preserves independent environment axe
   await query.focus();
   await expect(query).toBeFocused();
   await expect.poll(() => gallery.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+  await assertQueryFits();
   const commands = gallery.getByRole('region', { name: '02 / Search and commands' });
   await commands.screenshot({ path: testInfo.outputPath('mixed-controls-narrow-forced-colors.png'), animations: 'disabled' });
   await page.keyboard.press('Tab');

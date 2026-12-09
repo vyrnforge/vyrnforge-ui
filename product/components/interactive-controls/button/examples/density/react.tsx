@@ -38,24 +38,24 @@ function App() {
           Compare real controls in a shared environment. Explicit sizes stay independent of inherited density.
         </Text>
         <Flow className="vf-density-gallery__environment">
-          <label>
+          <label htmlFor="gallery-appearance">
             Appearance
-            <NativeSelect value={theme} onChange={(event) => setTheme(event.currentTarget.value as typeof theme)}>
+            <NativeSelect id="gallery-appearance" value={theme} onChange={(event) => setTheme(event.currentTarget.value as typeof theme)}>
               <option value="light">Light</option>
               <option value="dark">Dark</option>
               <option value="system">System</option>
             </NativeSelect>
           </label>
-          <label>
+          <label htmlFor="button-density">
             Density
             <NativeSelect id="button-density" value={density} onChange={(event) => setDensity(event.currentTarget.value as typeof density)}>
               <option value="comfortable">Comfortable</option>
               <option value="compact">Compact</option>
             </NativeSelect>
           </label>
-          <label>
+          <label htmlFor="gallery-direction">
             Direction
-            <NativeSelect value={direction} onChange={(event) => setDirection(event.currentTarget.value as typeof direction)}>
+            <NativeSelect id="gallery-direction" value={direction} onChange={(event) => setDirection(event.currentTarget.value as typeof direction)}>
               <option value="ltr">LTR</option>
               <option value="rtl">RTL</option>
             </NativeSelect>
@@ -89,7 +89,7 @@ function App() {
       <section className="vf-density-gallery__panel" aria-labelledby="density-commands-title">
         <Text as="h2" variant="heading-sm" id="density-commands-title">02 / Search and commands</Text>
         <Text as="p" variant="body-sm">Mix a search field, filters and commands without imposing a fixed row height.</Text>
-        <Flow className="vf-density-gallery__search">
+        <Flow className="vf-density-gallery__search" direction="inline" wrap="wrap" align="center" gap="sm">
           <SearchFieldRoot defaultValue="forge" className="vf-density-gallery__query" aria-label="Project search">
             <SearchFieldInput aria-label="Search projects" />
             <SearchFieldClear aria-label="Clear project search" />
@@ -119,7 +119,7 @@ function App() {
         <Text as="p" variant="body-sm">Single-line editors inherit the shared rhythm. Multiline fields and native picker affordances retain their own geometry.</Text>
         <Flow className="vf-density-gallery__fields">
           <TextField label="Name" defaultValue="Atlas" />
-          <Select label="Status" defaultValue="active" options={statusOptions} />
+          <Select label="Status" defaultValue="active" options={statusOptions} fullWidth />
           <Autocomplete label="Project" options={projectOptions} toggleLabel="Show projects" />
           <NumberField label="Quantity" defaultValue={2} stepControls="native" />
           <NumberField label="Priority" defaultValue={3} stepControls="stacked" incrementLabel="Increase priority" decrementLabel="Decrease priority" />
@@ -152,7 +152,7 @@ function App() {
           <Button type="button" variant="secondary" onClick={() => setNotice('Nested command activated.')}>Apply</Button>
         </Flow>
       </section>
-      <Text as="p" role="status" variant="body-sm">{notice}</Text>
+      <Text as="p" role="status" data-gallery-notice="" variant="body-sm">{notice}</Text>
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import type { ReactNode } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
@@ -56,8 +57,10 @@ interface ToolbarProps {
   previewFirst: boolean;
   presentations: readonly Preset[];
   scenarios: readonly Preset[];
+  placement?: 'all' | 'preview' | 'settings';
+  presentationPicker?: ReactNode;
 }
-export function StudioToolbar({ adapter, developerStudio, previewFirst, presentations, scenarios }: ToolbarProps) {
+export function StudioToolbar({ adapter, developerStudio, previewFirst, presentations, scenarios, placement = 'all', presentationPicker }: ToolbarProps) {
   const id = useId();
   const { scenario } = useStudioConfiguration();
   const { restore } = useStudioActions();
@@ -66,9 +69,7 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
   const environment = <EnvironmentControls adapter={adapter} developerStudio={developerStudio} />;
   const visualTools = developerStudio && adapter.fields.some(field => field.visual !== undefined);
   const modified = env.previewWidth !== 'fluid' || env.previewTheme !== 'inherit' || env.previewDirection !== 'inherit' || env.previewDensity !== 'inherit' || Boolean(env.theme);
-  return <Flow gap="sm" className="vf-docs-studio-toolbar">
-    {developerStudio ? <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs" className="vf-docs-review-tools">
-      {scenarios.length > 0 && <Flow direction="inline" wrap="wrap" align="center" gap="sm">
+  const scenarioControl = scenarios.length > 0 && <Flow direction="inline" wrap="wrap" align="center" gap="sm">
         <label htmlFor={id}><Text as="span" variant="body-sm">Scenario</Text></label>
         <NativeSelect id={id} value={scenarios.some(preset => preset.label === scenario) ? scenario : scenario === 'Default' ? '' : '__current'} disabled={!env.ready}
           onChange={event => { const preset = scenarios.find(entry => entry.label === event.currentTarget.value); if (preset) restore(preset.values, preset.label); else restore(); }}>
@@ -76,21 +77,37 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
           <option value="">Default configuration</option>
           {scenarios.map(preset => <option key={preset.label} value={preset.label}>{preset.label}</option>)}
         </NativeSelect>
-      </Flow>}
-      {visualTools && <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-quick-preview-tools">
+      </Flow>;
+  const visualControls = visualTools && <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-quick-preview-tools">
         <VisualChoiceGroup kind="preview-width" label="Quick preview width" id={id + '-width'} value={env.previewWidth}
           options={[{value:'fluid',label:'Responsive',tooltip:'Responsive width'}, {value:'320',label:'320 px'}, {value:'480',label:'480 px'}, {value:'768',label:'768 px'}, ...(adapter.canvas === 'wide' ? [{value:'1024',label:'1024 px'}] : [])]}
           disabled={!env.ready} onValueChange={value => env.setPreviewWidth(value as PreviewWidth)} compact />
         <VisualChoiceGroup kind="preview-theme" label="Quick preview appearance" id={id + '-appearance'} value={env.previewTheme}
           options={[{value:'inherit',label:'Page appearance',tooltip:'Follow the documentation page theme'}, {value:'light',label:'Light preview'}, {value:'dark',label:'Dark preview'}]}
           disabled={!env.ready || Boolean(env.theme)} onValueChange={value => env.setPreviewTheme(value as PreviewAppearance)} compact />
-      </Flow>}
-      <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-studio-environment-status" aria-label="Preview environment">
+      </Flow>;
+  const status = <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-studio-environment-status" aria-label="Preview environment">
         <Text as="span" variant="body-sm" tone="secondary">{env.theme ? 'Custom theme' : env.previewTheme === 'inherit' ? 'Page theme' : env.previewTheme === 'dark' ? 'Dark' : 'Light'}</Text>
         <Text as="span" variant="body-sm" tone="secondary">{env.previewWidth === 'fluid' ? 'Responsive' : env.previewWidth + ' px'}</Text>
         <Text as="span" variant="body-sm" tone="secondary">{(env.previewDirection === 'inherit' ? env.documentDirection : env.previewDirection).toUpperCase()}</Text>
         {env.previewDensity !== 'inherit' && <Text as="span" variant="body-sm" tone="secondary">{env.previewDensity}</Text>}
-      </Flow>
+      </Flow>;
+  if (developerStudio && placement === 'preview') return visualTools ? <Flow gap="xs" className="vf-docs-studio-toolbar vf-docs-priority-preview-tools">{visualControls}</Flow> : null;
+  if (developerStudio && placement === 'settings') return <details data-vf-docs-preview-options="" className="vf-docs-preview-options">
+    <summary><Icon icon={settingsIcon} /> Presets &amp; preview settings{modified ? ' (modified)' : ''}</summary>
+    <Flow gap="sm" className="vf-docs-preview-options-body">
+      {presentationPicker}
+      {scenarioControl}
+      {status}
+      {environment}
+      <SavedThemeControls />
+    </Flow>
+  </details>;
+  return <Flow gap="sm" className="vf-docs-studio-toolbar">
+    {developerStudio ? <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs" className="vf-docs-review-tools">
+      {scenarioControl}
+      {visualControls}
+      {status}
       <details className="vf-docs-playground-preview-settings vf-docs-review-environment">
         <summary><Icon icon={settingsIcon} /> Preview settings{modified ? ' (modified)' : ''}</summary>
         <Flow gap="sm">{environment}<SavedThemeControls /></Flow>
