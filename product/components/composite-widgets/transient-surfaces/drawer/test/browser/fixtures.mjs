@@ -85,7 +85,9 @@ export async function createVueStory({ client }) {
             () => [
               h(DrawerHeader, { divider: true }, () => h(DrawerTitle, {}, () => 'Settings')),
               h(DrawerBody, {}, () => h(DrawerDescription, {}, () => 'Review your settings.')),
-              h(DrawerFooter, { divider: false }, () => h(DrawerClose, { id: 'close', autofocus: true }, () => 'Close')),
+              h(DrawerFooter, { divider: false }, () =>
+                h(DrawerClose, { id: 'close', autofocus: true }, () => 'Close'),
+              ),
             ],
           ),
         ]);
