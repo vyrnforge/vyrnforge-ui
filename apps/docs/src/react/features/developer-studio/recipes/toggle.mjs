@@ -1,4 +1,4 @@
-import { createElement as h, useState } from 'react';
+import { createElement as h } from 'react';
 import { ToggleButton } from '@vyrnforge/react/toggle-button';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import { Icon } from '@vyrnforge/react/icon';
@@ -8,10 +8,10 @@ import { importLine, label, flag, attribute, content, markup, snippet, iconImpor
 
 const toggleLabel = config => label(config, 'Bookmark article');
 function TogglePreview({ config, update }) {
-  return measurementSpecimen(h(ToggleButton, { pressed: config.pressed, size: config.size, disabled: config.disabled,
+  return measurementSpecimen(h(ToggleButton, { pressed: config.pressed, size: config.size === 'inherit' ? undefined : config.size, disabled: config.disabled,
     onPressedChange: pressed => update('pressed', pressed),
     ...(config.iconOnly ? { iconOnly: true, 'aria-label': toggleLabel(config) } : {}) },
-    config.iconOnly ? h(Icon, { icon: bookmarkIcon, variant: config.pressed ? 'filled' : 'outlined' }) : toggleLabel(config)));
+    ...(config.iconOnly || config.artwork ? [h(Icon, { icon: bookmarkIcon, variant: config.pressed ? 'filled' : 'outlined' })] : []), ...(config.iconOnly ? [] : [toggleLabel(config)])));
 }
 export const togglePlayground = {
   recipeUnit: 'component:toggle-button',
@@ -21,15 +21,15 @@ export const togglePlayground = {
   ...resolveStudioConfiguration(togglebuttonStudio.configuration),
   Preview: TogglePreview,
   source(config) {
-    const controlled = config.iconOnly;
+    const controlled = config.iconOnly || config.artwork;
     return snippet([...(controlled ? ["import { useState } from 'react';"] : []),
       importLine('ToggleButton', 'toggle-button'),
       ...(controlled ? iconImports('bookmarkIcon', 'bookmark') : [])],
     markup('ToggleButton', [controlled ? 'pressed={pressed}' : flag('defaultPressed', config.pressed),
-      controlled ? 'onPressedChange={setPressed}' : '', attribute('size', config.size, 'md'),
+      controlled ? 'onPressedChange={setPressed}' : '', attribute('size', config.size, 'inherit'),
       flag('disabled', config.disabled), flag('iconOnly', config.iconOnly),
       config.iconOnly ? attribute('aria-label', toggleLabel(config)) : ''],
-    controlled ? '<Icon icon={bookmarkIcon} variant={pressed ? "filled" : "outlined"} />' : content(toggleLabel(config))),
+    controlled ? '<Icon icon={bookmarkIcon} variant={pressed ? "filled" : "outlined"} />' + (config.iconOnly ? '' : '\n' + content(toggleLabel(config))) : content(toggleLabel(config))),
     controlled ? { setup: ['const [pressed, setPressed] = useState(' + config.pressed + ');'] } : {});
   },
 };

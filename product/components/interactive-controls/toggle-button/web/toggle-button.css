@@ -1,7 +1,9 @@
 @import "../button/button.css";
 
 @layer vyrnforge.components {
-  :where(button[data-vf-toggle-button]) {
+  /* Own enabled ToggleButton paint even if a consumer also imports Button CSS
+     after this entrypoint. Disabled controls still use Button's disabled pair. */
+  [data-vf-toggle-button]:where(button:not(:disabled)) {
     --_vf-button-background: var(--vf-color-surface);
     --_vf-button-background-hover: var(--vf-color-surface-hover);
     --_vf-button-background-pressed: var(--vf-color-surface-pressed);
@@ -9,7 +11,7 @@
     --_vf-button-border: var(--vf-color-border-required);
   }
 
-  :where(button[data-vf-toggle-button][aria-pressed="true"]) {
+  [data-vf-toggle-button][aria-pressed="true"]:where(button:not(:disabled)) {
     --_vf-button-background: var(--vf-color-accent-subtle);
     --_vf-button-background-hover: var(--vf-color-accent-subtle-hover);
     --_vf-button-background-pressed: var(--vf-color-accent-subtle-hover);
@@ -18,7 +20,7 @@
   }
   /* Windows forced-colors should not erase persistent pressed state. */
   @media (forced-colors: active) {
-    :where(button[data-vf-toggle-button][aria-pressed="true"]:not(:disabled)) {
+    [data-vf-toggle-button][aria-pressed="true"]:where(button:not(:disabled)) {
       background: Highlight;
       border-color: Highlight;
       color: HighlightText;

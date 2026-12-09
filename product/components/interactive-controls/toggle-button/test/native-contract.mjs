@@ -17,9 +17,20 @@ export default {
     }
     await page.locator('html').evaluate(el => { delete el.dataset.vfDensity; });
     await expect(control).toHaveCSS('border-color', 'rgb(113, 113, 122)');
+    const tokenColor = token => control.evaluate((el, name) => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(' + name + ')';
+      el.parentElement.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    }, token);
+    await expect(control).toHaveCSS('background-color', await tokenColor('--vf-color-surface'));
     await expect(control).not.toHaveAttribute('data-vf-pressed');
     await control.click();
     await expect(control).toHaveAttribute('aria-pressed', 'true');
+    await page.mouse.move(0, 0);
+    await expect(control).toHaveCSS('background-color', await tokenColor('--vf-color-accent-subtle'));
     await expect(control).toHaveCSS('transition-duration', '0s');
     await expect(control).not.toHaveAttribute('data-vf-pressed');
   },

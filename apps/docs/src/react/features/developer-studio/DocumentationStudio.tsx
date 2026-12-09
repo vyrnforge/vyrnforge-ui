@@ -48,7 +48,11 @@ interface DocumentationStudioProps {
 export function DocumentationStudio({ links, title, explorer = false, standalone = false, compact = false }: DocumentationStudioProps) {
   const model = links.studioPage;
   const [review, setReview] = useState(false);
-  useEffect(() => { setReview(new URLSearchParams(window.location.search).get('studio') === 'developer'); }, []);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setReview(new URLSearchParams(window.location.search).get('studio') === 'developer');
+    setReady(true);
+  }, []);
   if (!model) return null;
   const developerStudio = (standalone || review) && reviewUnits.has(model.current.unit);
   const useExplorer = explorer || developerStudio;
@@ -58,6 +62,11 @@ export function DocumentationStudio({ links, title, explorer = false, standalone
       developerStudio={developerStudio} initialUnit={developerStudio ? model.current.unit : undefined} compact={compact} />;
   }
   const adapter = adapterFor(model.current);
+  // Focused pattern guides use the same executable example selector as the
+  // family workspace; a pattern does not need a synthetic runtime adapter.
+  if (!adapter && developerStudio && model.current.examples.length > 0) {
+    return <PatternExample key={model.current.unit} member={model.current} ready={ready} />;
+  }
   return adapter ? <DeveloperStudio key={developerStudio ? 'review' : 'default'} adapter={adapter} title={previewTitle(model.current, title ?? model.current.title)}
     measurements={model.current.measurements} componentRelations={model.current.componentRelations} relatedLinks={links.componentRelationLinks}
     previewFirst={developerStudio} developerStudio={developerStudio} compact={compact} /> : null;

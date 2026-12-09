@@ -1,7 +1,7 @@
 {
   "id": "toggle-button/sizes",
   "title": "Sizes",
-  "description": "Compare the same bookmark action in icon-only and labelled form at every supported size.",
+  "description": "Compare independent icon-only and text-only bookmark controls in small, medium and large sizes.",
   "defaultFramework": "react",
   "frameworks": {
     "react": {

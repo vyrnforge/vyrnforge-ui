@@ -7,6 +7,7 @@ import { Icon } from '@vyrnforge/react/icon';
 import { userIcon } from '@vyrnforge/icons/user';
 import { AutoGrid, Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
+import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import textStudio from '../../../../../../../product/components/elemental-primitives/typography/text/docs/studio.json' with { type: 'json' };
 import codeStudio from '../../../../../../../product/components/elemental-primitives/typography/code/docs/studio.json' with { type: 'json' };
@@ -66,11 +67,31 @@ export const layoutPlayground = {
   Preview:({config:c})=>h(Flow,{direction:c.direction,wrap:c.wrap,gap:c.gap,align:c.align,justify:c.justify,style:{inlineSize:'100%',minInlineSize:0}},c.mode==='grid'?h(AutoGrid,{gap:c.gap,minItemSize:c.minItemSize,style:{inlineSize:'100%',minInlineSize:0}},layoutChildren()):layoutChildren()),
   source:c=>{const buttons=['First','Second','Third'].map(v=>markup('Button',[attribute('variant','secondary')],v)).join('\n');return snippet([importLine(c.mode==='grid'?'Flow, AutoGrid':'Flow','layout'),importLine('Button','button')],markup('Flow',[attribute('direction',c.direction),attribute('wrap',c.wrap),attribute('gap',c.gap),attribute('align',c.align),attribute('justify',c.justify)],c.mode==='grid'?markup('AutoGrid',[attribute('gap',c.gap),attribute('minItemSize',c.minItemSize)],buttons):buttons));},
 };
-const groupValues = c => c.selected.split(',').map(v=>v.trim()).filter(v=>['day','week','month'].includes(v));
+const periods = ['day', 'week', 'month'];
+const periodLabel = value => value[0].toUpperCase() + value.slice(1);
+const groupValue = c => c.type === 'single' ? c.selected : periods.filter(value => c[value + 'Selected']);
 export const toggleGroupPlayground = {
   recipeUnit: 'component:toggle-group',
-  studio:true,
-  ...resolveStudioConfiguration(toggleGroupStudio.configuration),
-  Preview:({config:c,update,report})=>h(ToggleGroupRoot,{type:c.type,value:c.type==='single'?(groupValues(c)[0]??''):groupValues(c),'aria-label':'Period',onValueChange:v=>{update('selected',Array.isArray(v)?v.join(','):v);report?.('onValueChange',v);}},['day','week','month'].map(v=>h(ToggleGroupItem,{key:v,value:v,disabled:v==='month'&&c.disabled},v))),
-  source:c=>snippet([importLine('ToggleGroupRoot, ToggleGroupItem','toggle-group')],markup('ToggleGroupRoot',[attribute('type',c.type),'defaultValue={'+JSON.stringify(c.type==='single'?(groupValues(c)[0]??''):groupValues(c))+'}',attribute('aria-label','Period')],['day','week','month'].map(v=>markup('ToggleGroupItem',[attribute('value',v),flag('disabled',v==='month'&&c.disabled)],v)).join('\n'))),
+  studio: true,
+  ...bindStudioConfiguration(resolveStudioConfiguration(toggleGroupStudio.configuration), {
+    selected: { available: c => c.type === 'single', hideWhenUnavailable: true },
+    daySelected: { available: c => c.type === 'multiple', hideWhenUnavailable: true },
+    weekSelected: { available: c => c.type === 'multiple', hideWhenUnavailable: true },
+    monthSelected: { available: c => c.type === 'multiple', hideWhenUnavailable: true },
+  }),
+  Preview: ({ config: c, update, report }) => h(ToggleGroupRoot, {
+    type: c.type, value: groupValue(c), 'aria-label': 'Period',
+    onValueChange: value => {
+      if (Array.isArray(value)) {
+        for (const period of periods) {
+          const selected = value.includes(period);
+          if (c[period + 'Selected'] !== selected) update(period + 'Selected', selected);
+        }
+      } else update('selected', value);
+      report?.('onValueChange', { value });
+    },
+  }, periods.map(value => h(ToggleGroupItem, { key: value, value, disabled: value === 'month' && c.disabled }, periodLabel(value)))),
+  source: c => snippet([importLine('ToggleGroupRoot, ToggleGroupItem', 'toggle-group')],
+    markup('ToggleGroupRoot', [attribute('type', c.type), 'defaultValue={' + JSON.stringify(groupValue(c)) + '}', attribute('aria-label', 'Period')],
+      periods.map(value => markup('ToggleGroupItem', [attribute('value', value), flag('disabled', value === 'month' && c.disabled)], periodLabel(value))).join('\n'))),
 };

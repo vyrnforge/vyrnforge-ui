@@ -2,6 +2,8 @@ import { createElement as h, useId, useState } from 'react';
 import { List } from '@vyrnforge/react/list';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
+import { Icon } from '@vyrnforge/react/icon';
+import { chevronDownIcon } from '@vyrnforge/icons/chevron-down';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import rangeSliderStudio from '../../../../../../../product/components/composite-widgets/choice-value/range-slider/docs/studio.json' with { type: 'json' };
 import segmentedControlStudio from '../../../../../../../product/components/composite-widgets/choice-value/segmented-control/docs/studio.json' with { type: 'json' };
@@ -43,7 +45,7 @@ import { PopoverRoot, PopoverTrigger, PopoverContent } from '@vyrnforge/react/po
 import { PreviewCardRoot, PreviewCardTrigger, PreviewCardContent } from '@vyrnforge/react/preview-card';
 import { FileInput } from '@vyrnforge/react/file-input';
 import { Link } from '@vyrnforge/react/link';
-import { importLine, label, flag, attribute, content, indent, markup, snippet } from './helpers.mjs';
+import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports } from './helpers.mjs';
 
 const selectOptions=['React','Vue','Angular'];
 const normalizedSelection=c=>[...new Set(c.selected.split(',').map(v=>v.trim()).filter(v=>selectOptions.includes(v)))];
@@ -79,10 +81,28 @@ export const additionalGuidePlaygrounds={
     Preview:TagStudio,
     source:c=>snippet([importLine(c.removable?'TagGroupRoot, TagGroupItem, TagGroupRemove':'TagGroupRoot, TagGroupItem','tag-group'),...(c.removable?["import { useState } from 'react';"]:[])],c.removable?markup('TagGroupRoot',['aria-label="Project tags"'],'{tags.map(tag => <TagGroupItem key={tag}>{tag}<TagGroupRemove label={"Remove " + tag} onClick={() => setTags(tags.filter(value => value !== tag))}>×</TagGroupRemove></TagGroupItem>)}'):markup('TagGroupRoot',['aria-label="Project tags"'],tagsFor(c).map(v=>markup('TagGroupItem',[],content(v))).join('\n')),c.removable?{setup:['const [tags, setTags] = useState('+JSON.stringify(tagsFor(c))+');']}:{}),
   },
-  'split-button':{
-    studio:true,...resolveStudioConfiguration(splitButtonStudio.configuration),
-    Preview:({config:c,report})=>h(SplitButtonRoot,null,h(SplitButtonAction,{disabled:c.disabled,onClick:()=>report?.('onClick',{action:'save'})},label(c,'Save')),h(SplitButtonTrigger,{'aria-label':'More save options',disabled:c.disableMenu},'▾'),h(SplitButtonContent,{'aria-label':'Save options'},h(SplitButtonItem,{onSelect:()=>report?.('onSelect',{action:'copy'})},'Save as copy'))),
-    source:c=>snippet([importLine('SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem','split-button')],markup('SplitButtonRoot',[],markup('SplitButtonAction',[flag('disabled',c.disabled)],content(label(c,'Save')))+'\n'+markup('SplitButtonTrigger',['aria-label="More save options"',flag('disabled',c.disableMenu)],'▾')+'\n'+markup('SplitButtonContent',['aria-label="Save options"'],markup('SplitButtonItem',[],'Save as copy')))),
+  'split-button': {
+    studio: true, ...resolveStudioConfiguration(splitButtonStudio.configuration),
+    Preview: function SplitPreview({ config: c, report }) {
+      const [lastAction, setLastAction] = useState('No action yet');
+      const activate = (name, event) => { setLastAction(name); report?.(event, { action: name }); };
+      return h(Flow, { gap: 'sm', align: 'center' },
+        h(SplitButtonRoot, null,
+          h(SplitButtonAction, { disabled: c.disabled, onClick: () => activate(label(c, 'Save'), 'onClick') }, label(c, 'Save')),
+          h(SplitButtonTrigger, { 'aria-label': 'More save options', disabled: c.disableMenu }, h(Icon, { icon: chevronDownIcon })),
+          h(SplitButtonContent, { 'aria-label': 'Save options' },
+            h(SplitButtonItem, { onSelect: () => activate('Save as copy', 'onSelect') }, 'Save as copy'),
+            h(SplitButtonItem, { onSelect: () => activate('Save as template', 'onSelect') }, 'Save as template'))),
+        h(Text, { role: 'status', variant: 'body-sm', tone: 'secondary' }, lastAction));
+    },
+    source: c => snippet(["import { useState } from 'react';", importLine('SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem', 'split-button'),
+      ...iconImports('chevronDownIcon', 'chevron-down'), importLine('Flow', 'layout'), importLine('Text', 'text')],
+      markup('Flow', ['gap="sm"', 'align="center"'],
+        markup('SplitButtonRoot', [], markup('SplitButtonAction', [flag('disabled', c.disabled), 'onClick={() => setLastAction(' + JSON.stringify(label(c, 'Save')) + ')}'], content(label(c, 'Save'))) + '\n' +
+          markup('SplitButtonTrigger', ['aria-label="More save options"', flag('disabled', c.disableMenu)], '<Icon icon={chevronDownIcon} />') + '\n' +
+          markup('SplitButtonContent', ['aria-label="Save options"'], ['Save as copy', 'Save as template'].map(name => markup('SplitButtonItem', ['onSelect={() => setLastAction(' + JSON.stringify(name) + ')}'], name)).join('\n'))) + '\n' +
+        markup('Text', ['role="status"', 'variant="body-sm"', 'tone="secondary"'], '{lastAction}')),
+      { setup: ["const [lastAction, setLastAction] = useState('No action yet');"] }),
   },
   toolbar:{
     studio:true,...resolveStudioConfiguration(toolbarStudio.configuration),
