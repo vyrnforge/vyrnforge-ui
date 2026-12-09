@@ -16,7 +16,17 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await expect(choice('component:button')).toHaveAttribute('aria-pressed', 'true');
   await expect(choice('component:button')).toHaveAccessibleName('Button');
   await expect(choice('component:button')).toHaveAccessibleDescription(/\S+/);
-  await expect(studio.locator('.vf-docs-family-rail')).toBeVisible();
+  const rail = studio.locator('.vf-docs-family-rail');
+  await expect(rail).toBeVisible();
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await expect(studio).toHaveCSS('display', 'grid');
+  const [railBox, canvasBox] = await Promise.all([
+    rail.boundingBox(),
+    studio.locator('[data-vf-docs-component-playground]').boundingBox(),
+  ]);
+  expect(railBox && canvasBox).toBeTruthy();
+  expect(canvasBox.x).toBeGreaterThanOrEqual(railBox.x + railBox.width - 1);
+  await page.setViewportSize({ width: 1440, height: 1000 });
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-rail-desktop.png') });
   expect(await choices.getByRole('button').count()).toBeGreaterThan(1);
   await choice('component:toggle-button').focus();
@@ -46,6 +56,12 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await page.setViewportSize({ width: 320, height: 900 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await choose('component:toggle-button');
+  const [mobileRail, mobileCanvas] = await Promise.all([
+    rail.boundingBox(),
+    studio.locator('[data-vf-docs-component-playground]').boundingBox(),
+  ]);
+  expect(mobileRail && mobileCanvas).toBeTruthy();
+  expect(mobileCanvas.y).toBeGreaterThanOrEqual(mobileRail.y + mobileRail.height - 1);
   await choices.scrollIntoViewIfNeeded();
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/toggle-button');
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-toggle-mobile.png') });
