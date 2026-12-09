@@ -199,7 +199,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await studio.getByRole('region', { name: 'ToggleButton preview' }).getByRole('button', { name: 'Bookmark article' }).click();
   await expect(studio.getByRole('switch', { name: 'Pressed' })).toBeChecked();
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('useState(true)');
-  await expect(toggleGuide.getByRole('link', { name: 'Read the focused guide for ToggleButton' })).toHaveCount(0);
+  await expect(toggleGuide.locator('.vf-docs-focused-guide-link')).toHaveCount(0);
   await studio.getByRole('tab', { name: 'Events', exact: true }).click();
   await expect(studio.getByRole('list', { name: 'Preview events' }).getByRole('listitem')).toHaveCount(1);
   await expect(studio.getByRole('list', { name: 'Preview events' })).toContainText('onPressedChange');

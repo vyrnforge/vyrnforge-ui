@@ -42,6 +42,6 @@ export function PatternExample({ member, ready, compact = false, renderStandards
     {compact ? standards ? <StudioKnowledge selected={section} onSelect={setSection} direction={direction} ready={ready} before={preview} sections={[
       { id: 'playground', label: 'Playground', content: referenceSource },
       { id: 'standards', label: 'Standards', content: <div className="vf-docs-workspace-reference">{standards}</div> },
-    ]} /> : <>{preview}{referenceSource}</> : <>{preview}{source}</>}
+    ]} /> : <>{preview}<div id="studio-playground">{referenceSource}</div></> : <>{preview}{source}</>}
   </Flow>;
 }
