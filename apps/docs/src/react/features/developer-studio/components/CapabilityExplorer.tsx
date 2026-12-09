@@ -20,10 +20,10 @@ export function CapabilityExplorer({ members, active, familyLabel, explorer, rea
         {members.map(member => <Button key={member.unit} type="button" size="md" variant={member.unit === active.unit ? 'secondary' : 'ghost'}
           aria-pressed={member.unit === active.unit} data-vf-docs-capability={member.unit} disabled={!ready} onClick={() => select(member.unit)}
           aria-label={rail ? member.title : undefined} aria-describedby={rail ? id + '-' + member.unit : undefined}>
-          {rail ? <Flow gap="2xs" className="vf-docs-family-rail-label">
+          {rail ? <span className="vf-docs-family-rail-label">
             <Text as="span" variant="label-md">{member.title}</Text>
             <Text as="span" variant="body-sm" tone="secondary" id={id + '-' + member.unit}>{member.purpose}</Text>
-          </Flow> : member.title}</Button>)}
+          </span> : member.title}</Button>)}
       </Flow>
     </Flow> : <Flow gap="xs">
       <label htmlFor={id} data-vf-text="" data-vf-text-variant="label-md">{label}</label>
