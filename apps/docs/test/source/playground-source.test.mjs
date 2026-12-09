@@ -131,6 +131,8 @@ it('Generated playground examples typecheck and bundle against installed public 
     [switchPlayground, {}], [switchPlayground, { size: "lg", shape: "rounded", variant: "outlined", artwork: "moon / sun", customGeometry: true, trackWidth: 60 }], [switchPlayground, { visibleLabel: false, artwork: "state labels", loading: true }],
     [ratingPlayground, {}], [ratingPlayground, { precision: '0.5', value: 3.5, artwork: 'heart', clearable: true, controlled: true }], [ratingPlayground, { readOnly: true, value: 4.5 }],
     [tooltipPlayground, {}], [tooltipPlayground, { placement: 'bottom-start', openDelay: '0' }], [sliderPlayground, {}], [sliderPlayground, { size: 'lg', orientation: 'vertical', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true, tooltipPlacement: 'bottom', tooltipSize: 'lg', percent: true, controlled: true }],
+    [adapters.buttonGroupPlayground, {}], ...adapters.buttonGroupPlayground.presets.map(preset => [adapters.buttonGroupPlayground, preset.values]),
+    [adapters.buttonGroupPlayground, { orientation:'vertical', thirdToggle:true, thirdDisabled:false, firstLabel:'<Edit>{x}', groupName:'A "group"' }],
     [buttonPlayground, {}], [buttonPlayground, { variant: 'secondary', size: 'lg', loading: true, disabled: true, label: '<Save>{x}' }],
     [checkboxPlayground, { selection: 'mixed', required: true }], [checkboxPlayground, { presentation: 'standalone' }], [checkboxPlayground, { presentation: 'icon label' }], [checkboxPlayground, { presentation: 'label and description', selection: 'mixed' }], [radioPlayground, { selection: 'express' }], [radioPlayground, { size: 'lg', selection: 'none', orientation: 'horizontal', invalid: true, required: true }], [radioPlayground, { presentation: 'label and description', size: 'sm' }], [radioPlayground, { presentation: 'icon label' }],
     [avatarPlayground, { appearance: 'icon', decorative: true, size: 'lg', shape: 'square' }],
@@ -189,3 +191,16 @@ it('Generated playground examples typecheck and bundle against installed public 
   }
 }, 90_000);
 
+
+it('Button Group generates the same real composition without fixture bootstrap or invented APIs', () => {
+  const recipe = adapters.buttonGroupPlayground;
+  const source = values => recipe.source(normalizeConfiguration(recipe.fields, values));
+  expect(source({})).toContain('data-vf-button-group=""');
+  expect(source({})).not.toContain('createRoot');
+  expect(source({})).not.toContain('<ButtonGroup');
+  expect(source({ orientation:'vertical' })).toContain('data-vf-button-group-orientation="vertical"');
+  expect(source({ spacing:'separate' })).not.toContain('data-vf-button-group');
+  expect(source({ count:'2', thirdToggle:true })).not.toContain('ToggleButton');
+  expect(source({ thirdToggle:true, thirdDisabled:false })).toContain('<ToggleButton');
+  expect(source({ artwork:'icon only' })).toContain('aria-label="Edit"');
+});

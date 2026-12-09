@@ -31,3 +31,7 @@ Use `data-vf-button-group-orientation="vertical"` with block Flow for stacked jo
 Each child retains its own native Enter/Space activation, focus-visible styling, type, disabled and applicable pressed/loading semantics. Preserve individual names and Tab stops. Button Group does not add arrow navigation or selection. Use ToggleGroup for coordinated pressed choices, SegmentedControl for an exclusive value, or Toolbar for composite command navigation.
 
 The consuming application owns action execution. Load the existing public Button and layout styles; there is no Button Group package entrypoint, separate stylesheet, or runtime API.
+
+## Interactive Studio
+
+The React Studio edits a bounded two- or three-action composition using the shared property inspector and generated public usage. Orientation, joined or separated spacing, child size and Button variant, artwork, accessible group name, action labels, disabled states and a mixed ToggleButton example are configurable. These are recipe controls, not properties of a public Button Group component. Independent checked-in examples remain available for larger compositions and application-owned callbacks.

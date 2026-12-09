@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "configuration": {
+    "fields": [
+      {
+        "kind": "choice",
+        "key": "orientation",
+        "label": "Orientation",
+        "default": "horizontal",
+        "options": [
+          {
+            "value": "horizontal",
+            "label": "Horizontal"
+          },
+          {
+            "value": "vertical",
+            "label": "Vertical"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "spacing",
+        "label": "Spacing",
+        "default": "joined",
+        "options": [
+          {
+            "value": "joined",
+            "label": "Joined"
+          },
+          {
+            "value": "separate",
+            "label": "Separate"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "size",
+        "label": "Size",
+        "default": "inherit",
+        "options": [
+          {
+            "value": "inherit",
+            "label": "Default"
+          },
+          {
+            "value": "sm",
+            "label": "sm"
+          },
+          {
+            "value": "md",
+            "label": "md"
+          },
+          {
+            "value": "lg",
+            "label": "lg"
+          }
+        ],
+        "visual": "control-size"
+      },
+      {
+        "kind": "choice",
+        "key": "variant",
+        "label": "Button variant",
+        "default": "secondary",
+        "options": [
+          {
+            "value": "primary",
+            "label": "primary"
+          },
+          {
+            "value": "secondary",
+            "label": "secondary"
+          },
+          {
+            "value": "ghost",
+            "label": "ghost"
+          }
+        ],
+        "visual": "action-variant"
+      },
+      {
+        "kind": "choice",
+        "key": "artwork",
+        "label": "Artwork",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "icon",
+            "label": "icon"
+          },
+          {
+            "value": "icon only",
+            "label": "icon only"
+          }
+        ],
+        "visual": "artwork"
+      },
+      {
+        "kind": "text",
+        "key": "groupName",
+        "label": "Group name",
+        "default": "Document actions"
+      },
+      {
+        "kind": "choice",
+        "key": "count",
+        "label": "Actions",
+        "default": "3",
+        "options": [
+          {
+            "value": "2",
+            "label": "Two"
+          },
+          {
+            "value": "3",
+            "label": "Three"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "firstLabel",
+        "label": "First label",
+        "default": "Edit"
+      },
+      {
+        "kind": "text",
+        "key": "secondLabel",
+        "label": "Second label",
+        "default": "Copy"
+      },
+      {
+        "kind": "text",
+        "key": "thirdLabel",
+        "label": "Third label",
+        "default": "Bookmark"
+      },
+      {
+        "kind": "boolean",
+        "key": "firstDisabled",
+        "label": "Disable first action",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "secondDisabled",
+        "label": "Disable second action",
+        "default": false
+      },
+      {
+        "kind": "boolean",
+        "key": "thirdDisabled",
+        "label": "Disable third action",
+        "default": true
+      },
+      {
+        "kind": "boolean",
+        "key": "thirdToggle",
+        "label": "Third action is a toggle",
+        "default": false
+      }
+    ],
+    "sections": [
+      {
+        "label": "Appearance",
+        "keys": [
+          "orientation",
+          "spacing",
+          "size",
+          "variant",
+          "artwork"
+        ]
+      },
+      {
+        "label": "Content",
+        "keys": [
+          "groupName",
+          "count",
+          "firstLabel",
+          "secondLabel",
+          "thirdLabel"
+        ]
+      },
+      {
+        "label": "Behavior",
+        "keys": [
+          "thirdToggle",
+          "firstDisabled",
+          "secondDisabled",
+          "thirdDisabled"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "label": "Horizontal joined",
+        "values": {
+          "orientation": "horizontal"
+        }
+      },
+      {
+        "label": "Vertical joined",
+        "values": {
+          "orientation": "vertical"
+        }
+      },
+      {
+        "label": "Separate actions",
+        "values": {
+          "spacing": "separate"
+        }
+      },
+      {
+        "label": "Icon actions",
+        "values": {
+          "count": "2",
+          "artwork": "icon only"
+        }
+      },
+      {
+        "label": "Mixed actions",
+        "values": {
+          "thirdToggle": true,
+          "thirdDisabled": false,
+          "artwork": "icon"
+        }
+      }
+    ]
+  }
+}
