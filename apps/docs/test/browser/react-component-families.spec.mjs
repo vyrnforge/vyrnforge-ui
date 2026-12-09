@@ -33,7 +33,7 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await studio.scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath('button-family-rail-desktop.png') });
   await studio.screenshot({ path: testInfo.outputPath('button-family-rail-workspace.png') });
-  const theme = page.locator('select[data-vf-docs-theme]');
+  const theme = page.getByLabel('Theme', { exact: true });
   await theme.selectOption('dark');
   await expect(page.locator('html')).toHaveAttribute('data-vf-theme', 'dark');
   await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
