@@ -3,8 +3,6 @@
 @layer vyrnforge.components {
   [data-vf-search-field-input] {
     border-color: var(--vf-editor-border-color, var(--vf-color-border-required));
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
     padding-inline: var(--_vf-density-editor-padding-inline, calc(var(--vf-space-sm) + var(--vf-space-xs)));
   }
   /* When a separate native Clear button is authored, hide WebKit's
@@ -15,9 +13,6 @@
   }
   [data-vf-search-field-clear] {
     border-color: var(--vf-editor-border-color, var(--vf-color-border-required));
-    border-inline-start: 0;
-    border-start-end-radius: var(--vf-control-radius);
-    border-end-end-radius: var(--vf-control-radius);
     cursor: pointer;
     font: var(--vf-control-font-weight) var(--vf-control-font-size)/var(--vf-line-height-tight)
       var(--vf-control-font-family);

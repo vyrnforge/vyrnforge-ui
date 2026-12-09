@@ -42,4 +42,19 @@
     background: var(--vf-color-surface);
     color: inherit;
   }
+
+  /* Joined input/action geometry. Keep the original attribute specificity;
+     each owner retains its own action behavior, paint and state policy. */
+  [data-vf-password-field-input],
+  [data-vf-search-field-input] {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  [data-vf-password-field-toggle],
+  [data-vf-search-field-clear] {
+    border-inline-start: 0;
+    border-start-end-radius: var(--vf-control-radius);
+    border-end-end-radius: var(--vf-control-radius);
+  }
 }
