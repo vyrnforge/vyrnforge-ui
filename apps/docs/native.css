@@ -4037,3 +4037,27 @@
   .vf-docs-pattern-workspace .vf-docs-studio-editor { border-radius: 0; min-inline-size: 0; max-inline-size: 100%; }
   .vf-docs-pattern-workspace .vf-docs-studio-editor pre { min-inline-size: 0; max-inline-size: 100%; overflow: auto; }
 }
+
+/* ToggleButton samples reflect the public pressed/unpressed paint contract,
+   not the primary Button action. The miniature artwork is aria-hidden. */
+@layer vfdocs {
+  .vf-docs-mini-action { max-inline-size: 100%; min-inline-size: min(2.75rem, 100%); box-sizing: border-box; }
+  .vf-docs-mini-action[data-artwork="icon only"] { min-inline-size: 1.5625rem; }
+  .vf-docs-mini-action-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-vf-docs-component-playground="ToggleButton"] :is(.vf-docs-mini-action,.vf-docs-size-sample:not([data-vf-docs-size-sample="inherit"])) {
+    background: var(--vf-color-surface); color: var(--vf-color-text);
+    border: 1px solid var(--vf-color-border-required);
+  }
+  [data-vf-docs-component-playground="ToggleButton"]:has([data-vf-docs-specimen-content] [data-vf-toggle-button][aria-pressed="true"]) :is(.vf-docs-mini-action,.vf-docs-size-sample:not([data-vf-docs-size-sample="inherit"])) {
+    background: var(--vf-color-accent-subtle); color: var(--vf-color-accent-background-hover);
+    border-color: var(--vf-color-accent-background);
+  }
+  @media (forced-colors: active) {
+    [data-vf-docs-component-playground="ToggleButton"] :is(.vf-docs-mini-action,.vf-docs-size-sample:not([data-vf-docs-size-sample="inherit"])) {
+      background: ButtonFace; color: ButtonText; border-color: ButtonText;
+    }
+    [data-vf-docs-component-playground="ToggleButton"]:has([data-vf-docs-specimen-content] [data-vf-toggle-button][aria-pressed="true"]) :is(.vf-docs-mini-action,.vf-docs-size-sample:not([data-vf-docs-size-sample="inherit"])) {
+      background: Highlight; color: HighlightText; border-color: Highlight;
+    }
+  }
+}

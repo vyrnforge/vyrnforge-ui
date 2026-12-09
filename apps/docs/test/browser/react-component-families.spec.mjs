@@ -194,10 +194,15 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(toggleGuide.getByRole('tablist', { name: 'Playground sections' }).getByRole('tab')).toHaveText(['Playground', 'Events', 'API', 'CSS', 'Standards']);
   await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
   const studio = toggleGuide.locator('[data-vf-docs-component-playground="ToggleButton"]');
+  const artwork = studio.getByRole('radiogroup', { name: 'Artwork', exact: true });
+  const artworkSample = artwork.locator('.vf-docs-mini-action').first();
+  await expect(artworkSample).toHaveText('Bookmark');
+  const restingSample = await artworkSample.evaluate(node => getComputedStyle(node).backgroundColor);
   await studio.getByRole('radiogroup', { name: 'Artwork', exact: true }).getByRole('radio', { name: 'Icon only', exact: true }).locator('xpath=ancestor::label[contains(@class,"vf-docs-choice-card")][1]').click();
   await expect(studio.getByRole('checkbox', { name: 'Show leading icon' })).toHaveCount(0);
   await studio.getByRole('region', { name: 'ToggleButton preview' }).getByRole('button', { name: 'Bookmark article' }).click();
   await expect(studio.getByRole('switch', { name: 'Pressed' })).toBeChecked();
+  await expect.poll(() => artworkSample.evaluate(node => getComputedStyle(node).backgroundColor)).not.toBe(restingSample);
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('useState(true)');
   await expect(toggleGuide.locator('.vf-docs-focused-guide-link')).toHaveCount(0);
   await studio.getByRole('tab', { name: 'Events', exact: true }).click();

@@ -41,7 +41,7 @@ function choiceCaption(kind: VisualChoiceKind, label: string) {
   return label;
 }
 
-export function VisualChoiceField({ field, value, id, disabled, describedBy, description, update, cards = false }: EditorProps & { cards?: boolean }) {
+export function VisualChoiceField({ field, value, id, disabled, describedBy, description, update, config, cards = false }: EditorProps & { cards?: boolean }) {
   if (!field.visual) return null;
   const options = field.options ?? [];
   const selected = options.find(option => option.value === value);
@@ -51,6 +51,7 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
   // Card choices use the existing native Radio contract rather than making a
   // joined SegmentedControl pretend to be a grid. Labels remain visible.
   const kind = field.visual;
+  const sampleLabel = typeof config.label === 'string' ? config.label.trim().split(/\s+/)[0] || 'Label' : 'Label';
   if (cards && ['action-variant', 'artwork', 'action-presentation', 'shape', 'control-size'].includes(kind)) {
     const displayLabel = (option: {value: string; label: string}) =>
       kind === 'control-size' ? ({inherit:'Default', sm:'Small (sm)', md:'Medium (md)', lg:'Large (lg)'} as Record<string, string>)[option.value] ?? option.label :
@@ -67,7 +68,7 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
               ? <span className="vf-docs-size-sample" data-vf-docs-size-sample={option.value}>{({inherit:"Auto", sm:"Small", md:"Medium", lg:"Large"} as Record<string, string>)[option.value] ?? option.label}</span>
               : kind === 'action-variant' || kind === 'artwork' ? <span className="vf-docs-mini-action" data-variant={kind === 'action-variant' ? option.value : 'primary'} data-artwork={kind === 'artwork' ? option.value : undefined}>
                 {kind === 'artwork' && option.value !== 'none' && <Icon icon={bookmarkIcon} />}
-                {!(kind === 'artwork' && option.value === 'icon only') && 'Save'}
+                {!(kind === 'artwork' && option.value === 'icon only') && <span className="vf-docs-mini-action-label">{kind === 'artwork' ? sampleLabel : 'Save'}</span>}
               </span> : <ChoiceGlyph kind={kind} value={option.value} />}</span>
             <Text as="span" variant="body-sm">{displayLabel(option)}</Text>
           </label></TooltipTrigger>

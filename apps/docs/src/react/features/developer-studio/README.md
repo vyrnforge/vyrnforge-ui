@@ -139,3 +139,5 @@ single-tab navigation or invented component props. The normal canvas shows
 the measured dimensions; detailed readouts remain in inspection mode and CSS.
 Focused-guide links are omitted on their own route. These are documentation
 presentation changes, not public component API changes.
+
+Artwork samples derive their short visible text from the authored label, and ToggleButton samples follow its actual pressed-state token roles, rather than illustrating every control as a primary Button.
