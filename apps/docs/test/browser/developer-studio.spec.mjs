@@ -38,8 +38,6 @@ test('Developer Studio review: enlarged text, forced colors and RTL preserve con
     document.documentElement.style.fontSize = '200%';
     document.documentElement.dir = 'rtl';
   });
-  await openPropertyFilters(studio);
-  await studio.getByRole('combobox', { name: 'Property group' }).selectOption('all');
   await expect(studio.getByRole('button', { name: 'Reset playground' })).toBeVisible();
   await expect(studio.getByRole('button', { name: 'Copy code' })).toBeVisible();
   expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
@@ -87,7 +85,3 @@ test('Developer Studio standalone routes share the guide recipes and preserve na
   }
 });
 
-async function openPropertyFilters(studio) {
-  const filters = studio.locator('.vf-docs-property-filters');
-  if (await filters.count() && await filters.getAttribute('open') === null) await filters.locator(':scope > summary').click();
-}

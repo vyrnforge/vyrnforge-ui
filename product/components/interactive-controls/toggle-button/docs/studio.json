@@ -44,27 +44,40 @@
         "profile": "disabled"
       },
       {
-        "kind": "boolean",
-        "key": "iconOnly",
-        "label": "Icon only",
-        "default": false
-      },
-      {
-        "kind": "boolean",
+        "kind": "choice",
         "key": "artwork",
-        "label": "Show leading icon",
-        "default": false,
-        "description": "Add a bookmark icon before the visible label. Icon only takes precedence."
+        "label": "Artwork",
+        "default": "none",
+        "description": "Choose text, an icon with text, or an icon-only toggle. The label remains the accessible name.",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "icon",
+            "label": "icon"
+          },
+          {
+            "value": "icon only",
+            "label": "icon only"
+          }
+        ],
+        "visual": "artwork"
       }
     ],
     "sections": [
       {
-        "label": "Appearance",
+        "label": "Content",
         "keys": [
-          "size",
-          "iconOnly",
           "label",
           "artwork"
+        ]
+      },
+      {
+        "label": "Appearance",
+        "keys": [
+          "size"
         ]
       },
       {
@@ -80,30 +93,28 @@
         "label": "Text",
         "kind": "presentation",
         "values": {
-          "iconOnly": false,
-          "artwork": false
+          "artwork": "none"
         }
       },
       {
         "label": "Icon and text",
         "kind": "presentation",
         "values": {
-          "iconOnly": false,
-          "artwork": true
+          "artwork": "icon"
         }
       },
       {
         "label": "Icon only",
         "kind": "presentation",
         "values": {
-          "iconOnly": true
+          "artwork": "icon only"
         }
       },
       {
         "label": "Pressed bookmark",
         "values": {
           "pressed": true,
-          "iconOnly": true
+          "artwork": "icon only"
         }
       },
       {

@@ -16,8 +16,6 @@ async function chooseConfigurationRadio(scope, name) {
 test('Button playground keeps configuration, interaction and generated usage synchronized', async ({ page }) => {
   await page.goto('/next/react/components/button/');
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
-  await openPropertyFilters(playground);
-  await playground.getByRole('combobox', { name: 'Property group' }).selectOption('all');
   const preview = playground.getByRole('region', { name: 'Button preview' });
   const button = preview.getByRole('button', { name: 'Save changes' });
   const code = playground.getByRole('region', { name: 'Generated React usage' });
@@ -29,8 +27,8 @@ test('Button playground keeps configuration, interaction and generated usage syn
   await button.focus();
   await button.press('Space');
   await expect(preview.getByRole('status')).toHaveText('Activations: 1');
-  await openPreviewOptions(playground);
-  await playground.getByRole('combobox', { name: 'Scenario' }).selectOption('Busy and disabled');
+  await playground.getByRole('switch', { name: 'Loading', exact: true }).click();
+  await playground.getByRole('switch', { name: 'Disabled', exact: true }).click();
   await expect(button).toBeDisabled();
   await expect(button).toHaveAttribute('aria-busy', 'true');
   await playground.getByRole('button', { name: 'Reset playground' }).click();
@@ -48,8 +46,6 @@ test('Playground preserves source and reflows at narrow widths with clipboard de
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto('/next/react/components/button/');
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
-  await openPropertyFilters(playground);
-  await playground.getByRole('combobox', { name: 'Property group' }).selectOption('all');
   await expect(playground.getByRole('button', { name: 'Copy code' })).toBeEnabled();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await playground.screenshot({ path: testInfo.outputPath('playground-mobile-light.png') });
   await page.evaluate(() => { document.documentElement.dataset.vfTheme = 'dark'; });
@@ -69,8 +65,6 @@ test('Component playground reuses a saved Studio draft', async ({ page }) => {
   await studio.getByRole('button', { name: 'Save local draft' }).click();
   await page.goto('/next/react/components/button/');
   const playground = page.locator('[data-vf-docs-component-playground="Button"]');
-  await openPropertyFilters(playground);
-  await playground.getByRole('combobox', { name: 'Property group' }).selectOption('all');
   const preview = playground.getByRole('region', { name: 'Button preview' });
   await openPreviewOptions(playground);
   await playground.getByRole('button', { name: 'Load Studio theme' }).click();
@@ -82,49 +76,50 @@ test('Component playground reuses a saved Studio draft', async ({ page }) => {
   await expect(playground.getByRole('region', { name: 'Generated React usage' })).toContainText('Save changes');
 });
 
-test('Studio property search, scenarios, callbacks, reset and sensitive-event redaction stay synchronized', async ({ page }, testInfo) => {
+test('Direct family properties, callbacks, reset and sensitive-event redaction stay synchronized', async ({ page }, testInfo) => {
   await page.goto('/next/react/components/button/');
   const studio = page.locator('[data-vf-docs-component-studio]');
-  await openPropertyFilters(studio);
-  await expect(studio.getByRole('combobox', { name: 'Property group' })).toHaveValue('essentials');
+  await expect(studio.getByRole('combobox', { name: 'Property group' })).toHaveCount(0);
+  await expect(studio.getByRole('searchbox', { name: 'Find properties' })).toHaveCount(0);
+  await expect(studio.getByRole('radiogroup', { name: 'Presentation', exact: true })).toHaveCount(0);
   await expect(studio.getByRole('textbox',{ name:'Label',exact:true })).toBeVisible();
-  await openPropertyFilters(studio);
-  await studio.getByRole('combobox', { name: 'Property group' }).selectOption('group-1');
   await studio.getByRole('textbox',{name:'Label',exact:true}).fill('Publish');
   const preview = studio.getByRole('region',{name:'Button preview'});
   const code = studio.getByRole('region',{name:'Generated React usage'});
   await expect(preview.getByRole('button',{name:'Publish'})).toBeVisible();
   await expect(code).toContainText('Publish');
-  await openPropertyFilters(studio);
-  await studio.getByRole('combobox', { name: 'Property group' }).selectOption('group-0');
-  await studio.getByRole('searchbox',{name:'Find properties'}).fill('size');
-  await expect(studio.getByRole('combobox', { name: 'Property group' })).toHaveValue('all');
   await expect(studio.getByRole('radio',{name:'Large (lg)',exact:true})).toBeVisible();
-  await expect(studio.getByRole('link',{name:/Size in preview controls/})).toBeVisible();
-  await studio.getByRole('searchbox',{name:'Find properties'}).fill('not-a-property');
-  await expect(studio.getByText('No matching properties for this configuration.')).toBeVisible();
-  await studio.getByRole('searchbox',{name:'Find properties'}).fill('');
+  await expect(studio.getByRole('radiogroup',{name:'Size',exact:true})).toHaveCount(1);
+  await expect(studio.getByRole('radiogroup',{name:'FAB shape'})).toHaveCount(0);
   await preview.getByRole('button',{name:'Publish'}).click();
   await studio.getByRole('tablist',{name:'Playground sections'}).getByRole('tab',{name:'Events',exact:true}).click();
   await expect(studio.getByRole('list',{name:'Preview events'})).toContainText('onClick');
   await studio.getByRole('button',{name:'Clear events'}).click();
   await expect(studio.getByText('Interact with the preview to see callbacks.')).toBeVisible();
   await studio.getByRole('tablist',{name:'Playground sections'}).getByRole('tab',{name:'Playground',exact:true}).click();
+  await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview appearance'}), 'Dark preview');
+  await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview width'}), '320 px');
   await openPreviewOptions(studio);
-  await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
-  await studio.getByRole('combobox',{name:'Preview width'}).selectOption('320');
+  await expect(studio.getByRole('combobox',{name:'Preview appearance'})).toHaveCount(0);
+  await expect(studio.getByRole('combobox',{name:'Preview width'})).toHaveCount(0);
+  await expect(studio.getByRole('combobox',{name:'Preview direction'})).toBeVisible();
+  await expect(studio.getByRole('combobox',{name:'Scenario'})).toHaveCount(0);
   await expect(preview.locator('.vf-docs-studio-viewport')).toHaveAttribute('data-vf-theme','dark');
   await expect(code).not.toContainText(/ThemeScope|320px/);
-  await studio.getByRole('button',{name:'Extended FAB',exact:true}).click();
+  const choices = page.getByRole('group', { name: 'Button capability', exact: true });
+  await choices.getByRole('button',{name:'FAB',exact:true}).click();
+  await studio.getByRole('checkbox',{name:'Extended FAB',exact:true}).check();
   await expect(preview.locator('[data-vf-fab]')).toBeVisible();
   await expect(code).toContainText('extended');
-  await expect(studio.getByRole('button', { name: 'Extended FAB', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(studio.getByRole('checkbox', { name: 'Trailing icon', exact: true })).toBeVisible();
   await studio.getByRole('button',{name:'Reset playground'}).click();
+  await expect(preview.locator('[data-vf-fab]')).toBeVisible();
+  await expect(choices.getByRole('button', { name: 'FAB', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(studio.getByRole('checkbox', { name: 'Extended FAB', exact: true })).not.toBeChecked();
+  await expect(studio.getByRole('checkbox', { name: 'Trailing icon', exact: true })).toHaveCount(0);
+  await choices.getByRole('button', { name: 'Button', exact: true }).click();
   await expect(preview.getByRole('button',{name:'Save changes'})).toBeVisible();
-  await expect(studio.getByRole('combobox', { name: 'Scenario' })).toHaveValue('');
   await page.setViewportSize({width:1440,height:1000});
-  await openPropertyFilters(studio);
-  await studio.getByRole('combobox', { name: 'Property group' }).selectOption('group-0');
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({path:testInfo.outputPath('studio-button-desktop.png')});
   await page.goto('/next/react/components/text-field/');
   const textStudio = page.locator('[data-vf-docs-component-studio]');
@@ -227,14 +222,18 @@ test('Button visual editors retain keyboard selection, help and preview environm
   await expect(studio.locator('.vf-docs-studio-viewport')).toHaveAttribute('data-vf-theme', 'dark');
   await expect(source).toHaveText(before);
   await expect(variant).toHaveAccessibleDescription(/Primary is the main action/);
-  await openPropertyFilters(studio);
-  await studio.locator('.vf-docs-inspector-help > summary').click();
-  await expect(studio.locator('.vf-docs-inspector-help').getByText('Primary is the main action', { exact: false })).toBeVisible();
-  await studio.locator('.vf-docs-inspector-help > summary').click();
-  await studio.locator('.vf-docs-property-filters > summary').click();
+  const help = studio.locator('.vf-docs-contextual-help:has(> summary[aria-label="Help for Variant"])');
+  const beforeHelp = await variant.boundingBox();
+  await variant.getByRole('radio', { name: 'secondary', exact: true }).focus();
+  await expect(help).not.toHaveAttribute('open', '');
+  expect(await variant.boundingBox()).toEqual(beforeHelp);
+  await help.locator('summary').click();
+  await expect(help.getByText('Primary is the main action', { exact: false })).toBeVisible();
+  await help.locator('summary').click();
+  await expect(studio.locator('.vf-docs-inspector-help')).toHaveCount(0);
+  await reset.focus();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-visual-editor-desktop.png'), fullPage: true });
-  await openPreviewOptions(studio);
-  await studio.getByRole('button', { name: 'FAB', exact: true }).click();
+  await page.getByRole('group', { name: 'Button capability', exact: true }).getByRole('button', { name: 'FAB', exact: true }).click();
   await expect(studio.getByRole('radiogroup', { name: 'FAB shape' })).toBeVisible();
   await chooseConfigurationRadio(studio.getByRole('radiogroup', { name: 'FAB shape' }), 'round');
   await expect(source).toContainText('shape="round"');
@@ -246,10 +245,6 @@ test('Button visual editors retain keyboard selection, help and preview environm
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({ path: testInfo.outputPath('button-visual-editor-fab-mobile.png') });
 });
 
-async function openPropertyFilters(studio) {
-  const filters = studio.locator('.vf-docs-property-filters');
-  if (await filters.count() && await filters.getAttribute('open') === null) await filters.locator(':scope > summary').click();
-}
 
 
 test('Button native type inspector exercises actual submit and reset semantics', async ({ page }) => {
@@ -260,7 +255,7 @@ test('Button native type inspector exercises actual submit and reset semantics',
   const action = preview.getByRole('button', { name: 'Save changes' });
   const tabs = studio.getByRole('tablist', { name: 'Playground sections' });
   await expect(type).toHaveValue('button');
-  await expect(studio.locator('.vf-docs-property-filters')).not.toHaveAttribute('open', '');
+  await expect(studio.locator('.vf-docs-property-filters')).toHaveCount(0);
   await type.selectOption('submit');
   await expect(action).toHaveAttribute('type', 'submit');
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('type="submit"');

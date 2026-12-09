@@ -20,6 +20,7 @@ interface PropertyInspectorProps {
   studio?: boolean | undefined;
   developerStudio: boolean;
   compact?: boolean;
+  ownedFields?: readonly string[];
   quickFields?: readonly Field[];
   quickId?: string;
   previewFirst: boolean;
@@ -29,31 +30,33 @@ interface PropertyInspectorProps {
   openPlayground?: (() => void) | undefined;
 }
 
-export function PropertyInspector({ fields, sections = [], presets = [], studio, developerStudio, compact = false, quickFields = [], quickId, previewFirst, ready, direction, themeControls, openPlayground }: PropertyInspectorProps) {
+export function PropertyInspector({ fields, sections = [], presets = [], studio, developerStudio, compact = false, ownedFields = [], quickFields = [], quickId, previewFirst, ready, direction, themeControls, openPlayground }: PropertyInspectorProps) {
   const id = useId();
   const { config, revision } = useStudioConfiguration();
   const { restore } = useStudioActions();
   const quickKeys = new Set(quickFields.map(field => field.key));
+  const ownedKeys = new Set(ownedFields);
+  const direct = compact && developerStudio;
   const groups = (studio ? configurationGroups(fields, sections) : []).map(group => ({
     ...group, keys: group.keys.filter(key => !quickKeys.has(key)),
   })).filter(group => group.keys.length > 0);
-  // The first two authored property groups are the compact starting view,
-  // not a second component-specific field registry.
-  const essentials = compact && developerStudio && groups.length > 1 && fields.some(field => field.visual)
-    ? { id: 'essentials', label: 'Essentials', keys: groups.slice(0, 2).flatMap(group => group.keys) } : null;
-  const categories = [...(essentials ? [essentials] : []), ...groups, { id: 'all', label: 'All properties', keys: [] }];
-  const [category, setCategory] = useState(() => essentials ? 'essentials' : fields.length <= 7 ? 'all' : groups[0]?.id ?? 'all');
+  const categories = [...groups, { id: 'all', label: 'All properties', keys: [] }];
+  const [category, setCategory] = useState(() => fields.length <= 7 ? 'all' : groups[0]?.id ?? 'all');
   const [search, setSearch] = useState('');
   useEffect(() => setSearch(''), [revision]);
   const allVisible = fields.filter(field => !field.hideWhenUnavailable || !field.available || field.available(config));
-  const visible = allVisible.filter(field => !quickKeys.has(field.key));
+  const visible = allVisible.filter(field => !quickKeys.has(field.key) && !ownedKeys.has(field.key));
+  // Compact family members have a bounded set of fields. Show each applicable
+  // editor exactly once, using authored group order, with no search/category
+  // gate or duplicated help catalogue.
+  const directGroups = groups.map(group => ({ ...group,
+    items: group.keys.flatMap(key => visible.filter(field => field.key === key)) })).filter(group => group.items.length > 0);
   const match = (field: Field) => !search.trim() || (field.label + ' ' + field.key + ' ' + (field.description ?? '')).toLowerCase().includes(search.trim().toLowerCase());
   const compactEditors = developerStudio && fields.some(field => field.visual !== undefined);
   const renderFields = (items: readonly Field[]) => items.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp={compactEditors} visualCards={compact && developerStudio} quietHelp={compact} />);
   const quickMatches = search.trim() ? allVisible.filter(field => quickKeys.has(field.key) && match(field)) : [];
-  const activeGroups = (category === 'all' ? groups : category === 'essentials' && essentials ? [essentials] : groups.filter(group => group.id === category)).map(group => {
-    const items = visible.filter(field => group.keys.includes(field.key) && match(field) &&
-      !(compact && category === 'essentials' && field.key === 'presentation'));
+  const activeGroups = (category === 'all' ? groups : groups.filter(group => group.id === category)).map(group => {
+    const items = visible.filter(field => group.keys.includes(field.key) && match(field));
     return items.length ? (
       <Flow as="fieldset" gap="sm" key={group.id} className={'vf-docs-playground-options' + (developerStudio && category !== 'all' ? ' vf-docs-review-group-single' : '')}>
         <legend><Text as="span" variant="body-sm" tone="secondary">{group.label}</Text></legend>
@@ -85,24 +88,23 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
         <Button type="button" size="sm" variant="ghost" disabled={!ready} onClick={() => restore()} aria-label="Reset playground">Reset</Button>}
       </Flow>
       {!previewFirst && themeControls}
-      {studio ? (
-        <Flow gap="sm" className={compact ? "vf-docs-compact-property-body" : undefined}>
+      {direct ? <Flow gap="md" className="vf-docs-direct-properties" data-vf-docs-direct-properties="">
+        {directGroups.map(group => <Flow as="fieldset" key={group.id} gap="sm" className="vf-docs-playground-options vf-docs-review-group-single">
+          <legend><Text as="span" variant="label-md" tone="secondary">{group.label}</Text></legend>
+          <AutoGrid minItemSize="14rem" gap="sm">{renderFields(group.items)}</AutoGrid>
+        </Flow>)}
+      </Flow> : studio ? (
+        <Flow gap="sm">
           {!developerStudio && searchInput}
           {developerStudio ? (
-            <Flow gap="sm" className={compact ? "vf-docs-compact-property-groups" : undefined}>
-              {!compact && filter}
-              {!compact && <Text as="p" variant="body-sm" tone="secondary" className="vf-docs-studio-property-count">{matchingCount} of {visible.length} inspector properties</Text>}
-              {quickId && (quickMatches.length > 0 || (!compact && !search.trim() && quickFields.length > 0)) && <Text as="p" variant="body-sm" tone="secondary">
+            <Flow gap="sm">
+              {filter}
+              <Text as="p" variant="body-sm" tone="secondary" className="vf-docs-studio-property-count">{matchingCount} of {visible.length} inspector properties</Text>
+              {quickId && (quickMatches.length > 0 || (!search.trim() && quickFields.length > 0)) && <Text as="p" variant="body-sm" tone="secondary">
                 <Link href={'#' + quickId} onClick={openPlayground}>{quickMatches.length ? quickMatches.map(field => field.label).join(', ') + ' in preview controls' : 'Size and state controls are beside the preview.'}</Link>
               </Text>}
               {groupContent}
-              {compact && <details className="vf-docs-property-filters"><summary>Find or filter properties</summary>
-                <Flow gap="xs">{filter}
-                  <details className="vf-docs-inspector-help"><summary>Property help</summary>
-                    <dl>{allVisible.filter(field => field.description).map(field => <div key={field.key}><dt>{field.label}</dt><dd>{field.description}</dd></div>)}</dl>
-                  </details>
-                </Flow>
-              </details>}
+
             </Flow>
           ) : (
             <TabsRoot value={category} onValueChange={next => { setCategory(next); if (next !== 'all') setSearch(''); }} dir={direction} className="vf-docs-studio-inspector">

@@ -398,7 +398,7 @@ function legacyStudioTargets(unit, links, anchor) {
       else destinations[topic + '-' + id] = href;
     }
   }
-  const sectionTab = heading => pattern ? '#studio-standards' : /styling|sizing|layout|token|adaptation/i.test(heading) ? '#studio-css' :
+  const sectionTab = heading => pattern ? (links.studioPage?.current?.reference?.standards ? '#studio-standards' : '#studio-playground') : /styling|sizing|layout|token|adaptation/i.test(heading) ? '#studio-css' :
     /accessibility|focus|keyboard|semantics|interaction|contract|evidence/i.test(heading) ? '#studio-standards' : '#studio-api';
   for (const section of unit.sharedContent.sections) {
     const id = slug(section.heading);
@@ -426,7 +426,9 @@ function compactComponentGuide(unit, links, title, attribute, anchor) {
     h(LegacyStudioDestination, { targets: legacyStudioTargets(unit, links, anchor) }),
     h('header', { className: 'vf-docs-component-header' },
       h(Text, { as: 'h1', variant: 'heading-lg' }, titleText),
-      h(Text, { as: 'div', className: 'vf-docs-lede', variant: 'body-lg' }, ...renderBlocks(shared.intro, 'body-lg'))),
+      links.componentFamilyId === 'button' && links.studioPage?.family
+        ? h(Text, { as: 'p', className: 'vf-docs-lede', variant: 'body-lg' }, 'Actions, pressed states, selections and grouped commands.')
+        : h(Text, { as: 'div', className: 'vf-docs-lede', variant: 'body-lg' }, ...renderBlocks(shared.intro, 'body-lg'))),
     guidePart({ id: anchor, heading: 'Playground' }, [
       h(DocumentationStudio, { links, title, explorer: true, standalone: true, compact: true,
         renderStandards: references => accessibilityEvidence(references) }),
