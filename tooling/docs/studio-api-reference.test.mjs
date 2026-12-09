@@ -3,7 +3,7 @@ import { projectStudioApi } from './studio-api-reference.mjs';
 
 describe('Studio API index', () => {
   it('projects declared exported members and aliases without inventing native props or defaults', () => {
-    const source = "export type Tone = 'accent' | 'neutral';\nexport interface ActionProps extends NativeProps {\n/** Visible name. */\nlabel: string;\ntone?: Tone;\nonChange?: (value: boolean) => void;\n}\ninterface PrivateProps { secret: string }\nexport type ChildProps = ActionProps;";
+    const source = "export type Tone = 'accent' | 'neutral';\nexport interface ActionProps extends NativeProps {\n/** Visible name. */\nlabel: string;\ntone?: Tone;\nonChange?: (value: boolean) => void;\nonSelect?(value: string): void;\n}\ninterface PrivateProps { secret: string }\nexport type ChildProps = ActionProps;";
     const rows = projectStudioApi(source);
     expect(rows).toEqual([
       { owner:'Tone', name:'type', type:"'accent' | 'neutral'", requirement:'Type alias' },
@@ -11,6 +11,7 @@ describe('Studio API index', () => {
       { owner:'ActionProps', name:'label', type:'string', requirement:'Required', description:'Visible name.' },
       { owner:'ActionProps', name:'tone', type:'Tone', requirement:'Optional' },
       { owner:'ActionProps', name:'onChange', type:'(value: boolean) => void', requirement:'Optional' },
+      { owner:'ActionProps', name:'onSelect', type:'onSelect?(value: string): void', requirement:'Optional' },
       { owner:'ChildProps', name:'type', type:'ActionProps', requirement:'Type alias' },
     ]);
     expect(projectStudioApi(undefined)).toEqual([]);

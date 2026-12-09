@@ -15,10 +15,10 @@ export function projectStudioApi(source) {
         rows.push({ owner, name: 'extends', type: clause.types.map(type => type.getText(file)).join(', '), requirement: 'Inherited contract' });
       }
       for (const member of node.members) {
-        if (!ts.isPropertySignature(member) || !member.name || !member.type) continue;
+        if (!(ts.isPropertySignature(member) || ts.isMethodSignature(member)) || !member.name || !member.type) continue;
         const description = ts.getJSDocCommentsAndTags(member).filter(ts.isJSDoc).map(doc =>
           typeof doc.comment === 'string' ? doc.comment : '').filter(Boolean).join(' ');
-        rows.push({ owner, name: member.name.getText(file), type: member.type.getText(file),
+        rows.push({ owner, name: member.name.getText(file), type: ts.isMethodSignature(member) ? member.getText(file).trim().replace(/;$/, '') : member.type.getText(file),
           requirement: member.questionToken ? 'Optional' : 'Required', ...(description ? { description } : {}) });
       }
     } else if (ts.isTypeAliasDeclaration(node)) {

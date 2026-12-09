@@ -525,7 +525,8 @@ function linksFor(route, guideRoute = route) {
     const reference = catalogOwner ? {
       entrypoints: catalogOwner.publicEntrypoints,
       publicTypes: catalogOwner.apiAvailable ? publicTypes : undefined,
-      apiRows: catalogOwner.apiAvailable ? projectStudioApi(publicTypes) : [],
+      apiRows: catalogOwner.apiAvailable ? projectStudioApi(model.unit === 'component:button' ? reactButtonSource :
+        model.unit === 'component:toggle-button' ? togglePublicSource : model.unit === 'component:toggle-group' ? toggleGroupSource : publicTypes) : [],
       apiHref: catalogOwner.apiRoute && renderedRoutes.has(catalogOwner.apiRoute) ? relative(dir, react + catalogOwner.apiRoute, true) : null,
       stylesheet: publicStylesheetFor(catalogOwner.id),
       standards: catalogOwner.standardReferences,
