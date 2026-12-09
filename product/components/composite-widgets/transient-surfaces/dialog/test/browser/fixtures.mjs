@@ -98,7 +98,8 @@ export async function createReactStory({ client }) {
 
 export async function createVueStory({ client }) {
   const { createSSRApp, h, ref } = await import('vue');
-  const { DialogRoot, DialogTitle, DialogDescription, DialogBody, DialogClose } = await import('@vyrnforge/vue/dialog');
+  const { DialogRoot, DialogTitle, DialogDescription, DialogBody, DialogClose, DialogHeader, DialogFooter } =
+    await import('@vyrnforge/vue/dialog');
 
   return createSSRApp({
     setup() {
@@ -136,10 +137,12 @@ export async function createVueStory({ client }) {
                 : () => undefined,
             },
             () => [
-              h(DialogTitle, {}, () => 'Edit profile'),
-              h(DialogDescription, { id: 'vue-dialog-description' }, () => 'Update your profile.'),
+              h(DialogHeader, { divider: true }, () => [
+                h(DialogTitle, {}, () => 'Edit profile'),
+                h(DialogDescription, { id: 'vue-dialog-description' }, () => 'Update your profile.'),
+              ]),
               h(DialogBody, {}, () => h('input', { id: 'vue-initial', 'aria-label': 'Profile name' })),
-              h(DialogClose, { id: 'vue-close' }, () => 'Close'),
+              h(DialogFooter, { divider: false }, () => h(DialogClose, { id: 'vue-close' }, () => 'Close')),
             ],
           ),
           h(
@@ -207,11 +210,13 @@ export async function createAngularStory({ client }) {
     VfDialogTitleDirective,
     VfDialogDescriptionDirective,
     VfDialogBodyDirective,
+    VfDialogHeaderDirective,
+    VfDialogFooterDirective,
     VfDialogCloseDirective,
   } = await import('@vyrnforge/angular/dialog');
 
   const template =
-    '<button id="angular-open" type="button" (click)="open.set(true)">Open dialog</button><dialog vfDialogRoot id="angular-dialog" [open]="open()" (openChange)="changed($event)" (dismissRequest)="dismissed($event)" backdropDismiss descriptionId="angular-dialog-description"><h2 vfDialogTitle>Edit profile</h2><p vfDialogDescription id="angular-dialog-description">Update your profile.</p><div vfDialogBody><input id="angular-initial" aria-label="Profile name"></div><button id="angular-close" vfDialogClose>Close</button></dialog><button id="angular-parent-open" type="button" (click)="parentOpen.set(true)">Open parent dialog</button><dialog vfDialogRoot id="angular-parent-dialog" [open]="parentOpen()" (openChange)="parentOpen.set($event)"><h2 vfDialogTitle>Parent dialog</h2><div vfDialogBody><button id="angular-child-open" type="button" (click)="childOpen.set(true)">Open child dialog</button><dialog vfDialogRoot id="angular-child-dialog" [open]="childOpen()" (openChange)="childOpen.set($event)"><h2 vfDialogTitle>Child dialog</h2><div vfDialogBody>Child content</div><button vfDialogClose id="angular-child-close">Close child</button></dialog></div></dialog>';
+    '<button id="angular-open" type="button" (click)="open.set(true)">Open dialog</button><dialog vfDialogRoot id="angular-dialog" [open]="open()" (openChange)="changed($event)" (dismissRequest)="dismissed($event)" backdropDismiss descriptionId="angular-dialog-description"><div vfDialogHeader divider><h2 vfDialogTitle>Edit profile</h2><p vfDialogDescription id="angular-dialog-description">Update your profile.</p></div><div vfDialogBody><input id="angular-initial" aria-label="Profile name"></div><div vfDialogFooter [divider]="false"><button id="angular-close" vfDialogClose>Close</button></div></dialog><button id="angular-parent-open" type="button" (click)="parentOpen.set(true)">Open parent dialog</button><dialog vfDialogRoot id="angular-parent-dialog" [open]="parentOpen()" (openChange)="parentOpen.set($event)"><h2 vfDialogTitle>Parent dialog</h2><div vfDialogBody><button id="angular-child-open" type="button" (click)="childOpen.set(true)">Open child dialog</button><dialog vfDialogRoot id="angular-child-dialog" [open]="childOpen()" (openChange)="childOpen.set($event)"><h2 vfDialogTitle>Child dialog</h2><div vfDialogBody>Child content</div><button vfDialogClose id="angular-child-close">Close child</button></dialog></div></dialog>';
 
   class DialogTestApp {
     open = signal(false);
@@ -235,6 +240,8 @@ export async function createAngularStory({ client }) {
       VfDialogTitleDirective,
       VfDialogDescriptionDirective,
       VfDialogBodyDirective,
+      VfDialogHeaderDirective,
+      VfDialogFooterDirective,
       VfDialogCloseDirective,
     ],
     template,
@@ -248,10 +255,12 @@ export async function createElementsStory({ client }) {
     <button id="elements-open" type="button">Open dialog</button>
     <vf-dialog id="elements-root" backdrop-dismiss>
       <dialog id="elements-dialog">
-        <h2 data-vf-dialog-title>Edit profile</h2>
-        <p data-vf-dialog-description>Update your profile.</p>
+        <div data-vf-dialog-header data-vf-dialog-divider>
+          <h2 data-vf-dialog-title>Edit profile</h2>
+          <p data-vf-dialog-description>Update your profile.</p>
+        </div>
         <div data-vf-dialog-body><input id="elements-initial" aria-label="Profile name"></div>
-        <button id="elements-close" type="button" data-vf-dialog-close>Close</button>
+        <div data-vf-dialog-footer><button id="elements-close" type="button" data-vf-dialog-close>Close</button></div>
       </dialog>
     </vf-dialog>
     <button id="elements-parent-open" type="button">Open parent dialog</button>

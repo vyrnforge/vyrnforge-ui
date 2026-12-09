@@ -71,3 +71,11 @@ The visual editor composes the public SegmentedControl, existing Icon assets or 
 ### Editor symbol clarity
 
 Do not use action symbols for passive inherited settings. The size Default and preview Page appearance choices use visible text; Reset is a labeled action restoring component configuration, not Undo or a page-theme reset. FAB shape diagrams represent equal-sided rounded, circular and ordinary-control-radius shapes with a common centered plus. They are schematic artwork, not live specimens. Keep the named native radios and supplementary tooltips.
+
+### Button family rollout — first slice
+
+ToggleButton and ToggleGroup use the same compact knowledge workspace, with existing compiled guide sections and all seven/four authored examples. The dedicated API routes remain. ToggleButton exposes inherited size, text, leading icon and icon-only presentations. Formatting actions and size comparisons are independently interactive. Preserve native pressed semantics rather than replacing them with radio behavior. Further recipe modernization, Button Group, SegmentedControl and Toolbar are separate bounded slices; do not migrate the catalog by analogy.
+
+### Button family completion candidate
+
+The compiled Button family contains Button/FAB, ToggleButton, ToggleGroup, Button Group and SplitButton. Button Group uses the compact workspace without a fictional API tab; SplitButton uses the actual menu and public Icon, with executable feedback and source. ToggleGroup selection uses a bounded single choice or independent multiple membership checkboxes, never editable comma-delimited values; inactive mode-specific fields reset according to the existing normalization contract. Enabled ToggleButton paint is owned by the shared Web component CSS even if Button CSS is imported again. SegmentedControl and Toolbar are related distinct concepts, not additional Button family members.

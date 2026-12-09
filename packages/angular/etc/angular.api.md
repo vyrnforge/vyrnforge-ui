@@ -303,6 +303,38 @@ export class VfAlertDialogDescriptionDirective {
 }
 
 // @public (undocumented)
+export class VfAlertDialogFooterDirective {
+    // (undocumented)
+    readonly divider: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<VfAlertDialogFooterDirective, "[vfAlertDialogFooter]", never, {
+        "divider": {
+            "alias": "divider";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<VfAlertDialogFooterDirective, never>;
+}
+
+// @public (undocumented)
+export class VfAlertDialogHeaderDirective {
+    // (undocumented)
+    readonly divider: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<VfAlertDialogHeaderDirective, "[vfAlertDialogHeader]", never, {
+        "divider": {
+            "alias": "divider";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<VfAlertDialogHeaderDirective, never>;
+}
+
+// @public (undocumented)
 export class VfAlertDialogRootDirective {
     constructor();
     // (undocumented)
@@ -1007,6 +1039,38 @@ export class VfDialogDescriptionDirective {
 }
 
 // @public (undocumented)
+export class VfDialogFooterDirective {
+    // (undocumented)
+    readonly divider: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<VfDialogFooterDirective, "[vfDialogFooter]", never, {
+        "divider": {
+            "alias": "divider";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<VfDialogFooterDirective, never>;
+}
+
+// @public (undocumented)
+export class VfDialogHeaderDirective {
+    // (undocumented)
+    readonly divider: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<VfDialogHeaderDirective, "[vfDialogHeader]", never, {
+        "divider": {
+            "alias": "divider";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<VfDialogHeaderDirective, never>;
+}
+
+// @public (undocumented)
 export class VfDialogRootDirective {
     constructor();
     // (undocumented)
@@ -1235,6 +1299,38 @@ export class VfDrawerDescriptionDirective {
     }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<VfDrawerDescriptionDirective, never>;
+}
+
+// @public (undocumented)
+export class VfDrawerFooterDirective {
+    // (undocumented)
+    readonly divider: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<VfDrawerFooterDirective, "[vfDrawerFooter]", never, {
+        "divider": {
+            "alias": "divider";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<VfDrawerFooterDirective, never>;
+}
+
+// @public (undocumented)
+export class VfDrawerHeaderDirective {
+    // (undocumented)
+    readonly divider: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<VfDrawerHeaderDirective, "[vfDrawerHeader]", never, {
+        "divider": {
+            "alias": "divider";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<VfDrawerHeaderDirective, never>;
 }
 
 // @public (undocumented)

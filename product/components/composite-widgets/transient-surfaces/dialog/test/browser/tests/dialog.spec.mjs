@@ -241,3 +241,57 @@ test('Web structured regions preserve closed visibility, scrollable body and rea
   await dialog.evaluate((element) => element.close());
   await expect(dialog).toBeHidden();
 });
+
+test('Dialog structured sibling regions preserve native dismissal', async ({ page }, testInfo) => {
+  test.skip(!['angular', 'vue', 'elements'].includes(port), 'Sibling named region evidence.');
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'none' });
+  await page.goto(`/components/dialog/${port}.html`);
+  const modal = page.locator(`#${port}-dialog`);
+  const trigger = page.locator(`#${port}-open`);
+  await expect(modal).toBeHidden();
+  await trigger.click();
+  await expect(modal).toBeVisible();
+  const header = modal.locator(':scope > [data-vf-dialog-header]');
+  const body = modal.locator(':scope > [data-vf-dialog-body]');
+  const footer = modal.locator(':scope > [data-vf-dialog-footer]');
+  await expect(header).toHaveAttribute('data-vf-dialog-divider', '');
+  await expect(footer).not.toHaveAttribute('data-vf-dialog-divider', '');
+  await expect(body).toBeVisible();
+  await expect(modal).toHaveCSS('display', 'flex');
+  expect(await modal.evaluate((node) => node.matches(':modal'))).toBe(true);
+  await modal.screenshot({ path: testInfo.outputPath(`${port}-dialog-normal.png`), animations: 'disabled' });
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+  await page.locator('html').evaluate((node) => {
+    node.dir = 'rtl';
+    node.style.fontSize = '200%';
+  });
+  const title = header.locator('[data-vf-dialog-title]');
+  await title.scrollIntoViewIfNeeded();
+  await expect(title).toHaveCSS('font-size', '40px');
+  const titleFits = await title.evaluate((element) => {
+    const dialog = element.closest('dialog');
+    const bounds = dialog.getBoundingClientRect();
+    const node = element.firstChild;
+    const text = node.textContent;
+    // Short words in the authored example should fit on intact lines.
+    const range = document.createRange();
+    return Array.from(text.matchAll(/\S+/g)).every((match) => {
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      const rects = Array.from(range.getClientRects());
+      return rects.length === 1 && rects.every((rect) => rect.left >= bounds.left && rect.right <= bounds.right);
+    });
+  });
+  expect(titleFits).toBe(true);
+  await modal.screenshot({ path: testInfo.outputPath(`${port}-dialog-structured-title.png`), animations: 'disabled' });
+  const close = modal.locator(`#${port}-close`);
+  await close.scrollIntoViewIfNeeded();
+  await close.focus();
+  await expect(close).toBeFocused();
+  await modal.screenshot({ path: testInfo.outputPath(`${port}-dialog-structured.png`), animations: 'disabled' });
+  await page.keyboard.press('Enter');
+  await expect(modal).toBeHidden();
+  await expect(trigger).toBeFocused();
+});

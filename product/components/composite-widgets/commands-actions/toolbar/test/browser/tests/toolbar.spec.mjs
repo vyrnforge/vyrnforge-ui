@@ -153,3 +153,37 @@ test('toolbar leaves independently owned descendant toolbar controls alone', asy
   await expect(page.locator('#vertical-three')).toBeFocused();
   await expect(page.locator('#nested-one')).toHaveAttribute('tabindex', '0');
 });
+
+test('Toolbar uses inherited density and a standalone comfortable fallback', async ({ page }) => {
+  await openFixture(page);
+  const items = [page.locator('#bold'), page.locator('#link'), page.locator('#vertical-one')];
+  const assertGeometry = async (height) => {
+    for (const item of items) {
+      await expect(item).toHaveCSS('min-height', height + 'px');
+      await expect(item).toHaveCSS('font-size', '15px');
+      await expect(item).toHaveCSS('font-weight', '600');
+      const bounds = await item.boundingBox();
+      expect(bounds.height).toBeCloseTo(height, 0);
+      expect(bounds.width).toBeGreaterThanOrEqual(24);
+    }
+  };
+
+  // Granular component CSS falls back to comfortable geometry.
+  await assertGeometry(40);
+  await page.addStyleTag({ url: '/components/toolbar/toolbar-foundation.css' });
+  for (const density of ['compact', 'comfortable']) {
+    await page.locator('html').evaluate((element, value) => {
+      element.dataset.vfDensity = value;
+    }, density);
+    await assertGeometry(density === 'compact' ? 32 : 40);
+  }
+
+  await page.locator('html').evaluate((element) => {
+    element.dataset.vfDensity = 'compact';
+  });
+  await page.locator('#vertical-toolbar').evaluate((element) => {
+    element.dataset.vfDensity = 'comfortable';
+  });
+  await expect(page.locator('#vertical-one')).toHaveCSS('min-height', '40px');
+  await expect(page.locator('#bold')).toHaveCSS('min-height', '32px');
+});

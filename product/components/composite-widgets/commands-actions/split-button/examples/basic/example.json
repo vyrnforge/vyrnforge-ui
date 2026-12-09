@@ -1,7 +1,13 @@
 {
   "id": "split-button/basic",
   "title": "Basic split button",
-  "description": "Keep one primary action beside related alternatives.",
+  "description": "Save a report directly or select a related alternative from the real menu. Each command updates the application feedback.",
   "defaultFramework": "react",
-  "frameworks": { "react": { "label": "React", "language": "tsx", "source": "react.tsx" } }
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "tsx",
+      "source": "react.tsx"
+    }
+  }
 }

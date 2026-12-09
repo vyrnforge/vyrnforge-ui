@@ -98,6 +98,15 @@ export class VfDialogElement extends HTMLElementBase {
         '',
       );
     }
+    // Sibling region aliases are presentational and may only decorate this owner's dialog.
+    for (const region of ['header', 'footer']) {
+      for (const part of dialog.querySelectorAll<HTMLElement>(
+        `[data-vf-drawer-${region}],[data-vf-alert-dialog-${region}]`,
+      )) {
+        if (part.closest('dialog') !== dialog || part.closest(modalOwner) !== this) continue;
+        part.setAttribute(`data-vf-dialog-${region}`, '');
+      }
+    }
     if (this.open && dialog.open && !dialog.matches(':modal')) dialog.close();
     if (this.open && !dialog.open) {
       this.#restoreTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
