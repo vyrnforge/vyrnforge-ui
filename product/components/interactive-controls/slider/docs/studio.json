@@ -9,7 +9,18 @@
         "default": "Volume"
       },
       {
-        "profile": "control-size"
+        "kind": "choice",
+        "key": "size",
+        "label": "Size",
+        "default": "inherit",
+        "description": "Default follows inherited density; explicit sizes remain fixed.",
+        "options": [
+          { "value": "inherit", "label": "Default" },
+          { "value": "sm", "label": "sm" },
+          { "value": "md", "label": "md" },
+          { "value": "lg", "label": "lg" }
+        ],
+        "visual": "control-size"
       },
       {
         "kind": "choice",

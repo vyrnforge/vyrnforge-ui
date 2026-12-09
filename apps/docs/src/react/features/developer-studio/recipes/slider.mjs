@@ -35,7 +35,7 @@ function SliderPreview({ config, update }) {
   const values = sliderValues(config);
   const name = label(config, 'Volume');
   const id = useId();
-  const control = h(Slider, { ...values, id, size: config.size, orientation: config.orientation,
+  const control = h(Slider, { ...values, id, size: config.size === 'inherit' ? undefined : config.size, orientation: config.orientation,
     disabled: config.disabled, 'aria-invalid': config.invalid || undefined,
     'aria-describedby': config.invalid ? id + '-error' : undefined,
     marks: sliderMarks(config, values), tooltip: sliderTooltip(config),
@@ -67,7 +67,7 @@ export const sliderPlayground = {
       config.controlled ? 'onChange={event => setValue(event.currentTarget.valueAsNumber)}' : '',
       min === 0 ? '' : 'min={' + min + '}', max === 100 ? '' : 'max={' + max + '}',
       step === 1 ? '' : step === 'any' ? 'step="any"' : 'step={' + step + '}',
-      attribute('size', config.size, 'md'), attribute('orientation', config.orientation, 'horizontal'),
+      attribute('size', config.size, 'inherit'), attribute('orientation', config.orientation, 'horizontal'),
       config.marks === 'ticks' ? 'marks' : config.marks === 'labels' ? 'marks={' + JSON.stringify(sliderMarks(config, { min, max })) + '}' : '',
       tooltipProp, flag('disabled', config.disabled), config.invalid ? 'aria-invalid="true"' : '',
     ];

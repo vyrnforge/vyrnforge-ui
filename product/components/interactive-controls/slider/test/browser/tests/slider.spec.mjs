@@ -9,10 +9,41 @@ test('Slider preserves geometry and environment states', async ({ page }, testIn
   await expect(control).toHaveAttribute('data-vf-slider-enhanced', '');
   const parent = control.locator('..');
   await expect(parent.locator('[data-vf-slider-value]')).toBeVisible();
-  for (const [size, height] of [['sm', 32], ['md', 40], ['lg', 48]]) {
-    await control.evaluate((element, size) => element.setAttribute('data-vf-size', size), size);
-    await expect(control).toHaveCSS('height', height + 'px');
+  // The fixture renders the real port with size omitted; enhancement must
+  // not turn omission into explicit medium on either geometry owner.
+  await expect(control).not.toHaveAttribute('data-vf-size');
+  await expect(parent).not.toHaveAttribute('data-vf-size');
+  const html = page.locator('html');
+  for (const density of ['comfortable', 'compact']) {
+    await html.evaluate((element, value) => { element.dataset.vfDensity = value; }, density);
+    const autoHeight = density === 'compact' ? 32 : 40;
+    await expect(control).toHaveCSS('height', autoHeight + 'px');
+    for (const [size, height] of [['sm', 32], ['md', 40], ['lg', 48]]) {
+      await control.evaluate((element, size) => element.setAttribute('data-vf-size', size), size);
+      await expect(parent).toHaveAttribute('data-vf-size', size);
+      await expect(control).toHaveCSS('height', height + 'px');
+      expect((await control.boundingBox()).height).toBeCloseTo(height, 0);
+    }
+    await control.evaluate(element => element.removeAttribute('data-vf-size'));
+    await expect(parent).not.toHaveAttribute('data-vf-size');
+    await expect(control).toHaveCSS('height', autoHeight + 'px');
   }
+  // Nested comfortable scopes restore the omitted size, not explicit sizes.
+  await parent.evaluate(element => { element.dataset.vfDensity = 'comfortable'; });
+  await expect(control).toHaveCSS('height', '40px');
+  await parent.evaluate(element => { delete element.dataset.vfDensity; });
+  await expect(control).toHaveCSS('height', '32px');
+  await html.evaluate(element => { element.dataset.vfTheme = 'dark'; element.dir = 'rtl'; });
+  await page.screenshot({ path: testInfo.outputPath('slider-compact-dark-rtl-' + port + '.png') });
+  await control.evaluate(element => element.setAttribute('data-vf-size', 'lg'));
+  await expect(parent).toHaveAttribute('data-vf-size', 'lg');
+  await expect(control).toHaveCSS('height', '48px');
+  await page.screenshot({ path: testInfo.outputPath('slider-explicit-large-compact-' + port + '.png') });
+  await html.evaluate(element => {
+    delete element.dataset.vfDensity;
+    delete element.dataset.vfTheme;
+    element.dir = 'ltr';
+  });
   await page.screenshot({ path: testInfo.outputPath('slider-horizontal-' + port + '.png') });
   await control.evaluate(element => { element.setAttribute('data-vf-orientation', 'vertical'); element.setAttribute('aria-orientation', 'vertical'); });
   await expect(control).toHaveCSS('writing-mode', 'vertical-lr');
@@ -25,6 +56,16 @@ test('Slider preserves geometry and environment states', async ({ page }, testIn
   await expect(control).toHaveCSS('direction', 'rtl');
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   await expect(control).toHaveCSS('appearance', 'auto');
+  await html.evaluate(element => { element.dataset.vfDensity = 'compact'; });
+  await expect(control).toHaveCSS('height', '48px');
+  await control.evaluate(element => element.removeAttribute('data-vf-size'));
+  await expect(parent).not.toHaveAttribute('data-vf-size');
+  await expect(control).toHaveCSS('height', '32px');
+  await page.setViewportSize({ width: 320, height: 480 });
+  await html.evaluate(element => { element.style.fontSize = '200%'; });
+  await expect(control).toHaveCSS('height', '64px');
+  expect((await control.boundingBox()).width).toBeGreaterThanOrEqual(24);
+  await page.screenshot({ path: testInfo.outputPath('slider-compact-narrow-forced-colors-' + port + '.png') });
 });
 
 test('Slider labels fit a narrow native presentation without changing ticks', async ({ page }) => {

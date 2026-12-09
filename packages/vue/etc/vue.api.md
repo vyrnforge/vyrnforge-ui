@@ -2076,10 +2076,7 @@ export const SideNavList: DefineComponent<    {}, () => VNode<RendererNode, Rend
 
 // @public (undocumented)
 export const Slider: DefineComponent<ExtractPropTypes<    {
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
+size: PropType<"sm" | "md" | "lg">;
 orientation: {
 type: PropType<"horizontal" | "vertical">;
 default: string;
@@ -2103,10 +2100,7 @@ formatValue: PropType<(value: number) => string>;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
+size: PropType<"sm" | "md" | "lg">;
 orientation: {
 type: PropType<"horizontal" | "vertical">;
 default: string;
@@ -2128,7 +2122,6 @@ default: string;
 };
 formatValue: PropType<(value: number) => string>;
 }>> & Readonly<{}>, {
-size: "sm" | "md" | "lg";
 orientation: "horizontal" | "vertical";
 marks: boolean | readonly {
 value: number;
