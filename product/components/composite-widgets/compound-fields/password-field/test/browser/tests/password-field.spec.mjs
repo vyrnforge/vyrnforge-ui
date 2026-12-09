@@ -90,12 +90,22 @@ test('public PasswordField CSS resolves the canonical control radius in light an
   test.skip(port !== 'react', 'Representative public CSS resolution evidence uses the React public entrypoint.');
   await page.goto('/components/password-field/react.html');
 
+  const input = page.getByLabel('Mot de passe', { exact: true });
   const toggle = page.getByRole('button', { name: showLabel, exact: true });
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
     await expect(toggle).toHaveCSS('border-top-right-radius', '6px');
     await expect(toggle).toHaveCSS('border-bottom-right-radius', '6px');
   }
+  await page.locator('html').evaluate((node) => {
+    node.dir = 'rtl';
+    node.style.setProperty('--vf-control-radius', '11px');
+  });
+  await expect(input).toHaveCSS('border-top-left-radius', '0px');
+  await expect(input).toHaveCSS('border-bottom-left-radius', '0px');
+  await expect(toggle).toHaveCSS('border-top-left-radius', '11px');
+  await expect(toggle).toHaveCSS('border-bottom-left-radius', '11px');
+  await expect(toggle).toHaveCSS('border-inline-start-width', '0px');
 });
 
 test('STD-15 representative session recovery preserves task context', async ({ page }) => {
