@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { MeasurementModel } from './measurements/types.ts';
 import type { Configuration, Field, Preset, Value } from '../../../../playground-config.mjs';
 
@@ -18,6 +18,15 @@ export interface StudioAdapter {
   measurementToggles?: (config: Configuration) => readonly { key: string; on: Value; off: Value; accessibleLabel: string; label: string }[];
 }
 export interface ComponentRelation { target: string; label: string; ports: readonly string[] }
+export interface StudioReference {
+  entrypoints: readonly string[];
+  publicTypes?: string;
+  apiHref: string | null;
+  stylesheet: string | null;
+  standards?: unknown;
+}
+export type RenderStandards = (references: unknown) => ReactNode;
+
 export interface StudioProps {
   adapter: StudioAdapter;
   title: string;
@@ -27,6 +36,8 @@ export interface StudioProps {
   previewFirst?: boolean | undefined;
   developerStudio?: boolean | undefined;
   compact?: boolean | undefined;
+  reference?: StudioReference | undefined;
+  renderStandards?: RenderStandards | undefined;
 }
 export interface StudioMember {
   unit: string;
@@ -35,6 +46,7 @@ export interface StudioMember {
   href: string;
   examples: readonly { id: string; title: string; href: string; source: string }[];
   exampleFrame?: { forms?: boolean; size?: string };
+  reference?: StudioReference;
   measurements?: MeasurementModel | null;
   componentRelations?: readonly ComponentRelation[] | null;
 }
