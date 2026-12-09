@@ -337,6 +337,8 @@ test('SearchField follows the shared inherited editor rhythm in light, dark and 
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
     expect(bounds.width).toBeGreaterThanOrEqual(24);
   }
+  // The separate controlled example must not overflow the document and corrupt the element capture.
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   await clear.focus();
   await expect(clear).toBeFocused();

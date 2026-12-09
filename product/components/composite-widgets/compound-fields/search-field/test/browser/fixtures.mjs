@@ -14,13 +14,13 @@ export const browserFixture = {
 
     // Consumer composition: preserve reading width at narrow available space.
     const searchComposition = `<style>
-      #search-form [data-vf-search-field-root] { max-inline-size: 100%; }
-      #search-form [data-clear-icon] { display: none; }
+      :is(#search-form, #controlled-form) [data-vf-search-field-root] { max-inline-size: 100%; }
+      :is(#search-form, #controlled-form) [data-clear-icon] { display: none; }
       @media (max-width: 24rem) {
-        #search-form [data-vf-search-field-root] { display: flex; }
-        #search-form [data-vf-search-field-input] { flex: 1 1 0; inline-size: 0; }
-        #search-form [data-clear-label] { display: none; }
-        #search-form [data-clear-icon] { display: inline; }
+        :is(#search-form, #controlled-form) [data-vf-search-field-root] { display: flex; }
+        :is(#search-form, #controlled-form) [data-vf-search-field-input] { flex: 1 1 0; inline-size: 0; }
+        :is(#search-form, #controlled-form) [data-clear-label] { display: none; }
+        :is(#search-form, #controlled-form) [data-clear-icon] { display: inline; }
       }
     </style>`;
 
@@ -59,7 +59,7 @@ export const browserFixture = {
         stdin: {
           resolveDir: root,
           sourcefile: 'react-search-field-client.ts',
-          contents: `import{createElement,useState}from'react';import{createRoot}from'react-dom/client';import{SearchFieldRoot,SearchFieldInput,SearchFieldClear}from'@vyrnforge/react/search-field';import'@vyrnforge/web/styles/foundation.css';import'@vyrnforge/web/styles/search-field.css';const h=createElement;function App(){const [controlled,setControlled]=useState('committed');const record=(v)=>document.body.setAttribute('data-requested',v);return h('div',null,h('form',{id:'search-form'},h(SearchFieldRoot,{'aria-label':'Uncontrolled search',defaultValue:'forge',onValueChange:record},h(SearchFieldInput,{id:'search',name:'query','aria-label':'Search'}),h(SearchFieldClear,{id:'clear','aria-label':'Clear query'},h('span',{'data-clear-label':'','aria-hidden':true},'Clear query'),h('span',{'data-clear-icon':'','aria-hidden':true},'×'))),h('button',{type:'reset'},'Reset search')),h('form',{id:'controlled-form'},h(SearchFieldRoot,{'aria-label':'Controlled search',value:controlled,onValueChange:record},h(SearchFieldInput,{id:'controlled',name:'query','aria-label':'Controlled search'}),h(SearchFieldClear,{id:'controlled-clear'},'Clear controlled query')),h('button',{type:'button',id:'update-controlled',onClick:()=>setControlled('latest')},'Update'),h('button',{type:'reset'},'Reset controlled')))}createRoot(document.querySelector('#app')).render(h(App));`,
+          contents: `import{createElement,useState}from'react';import{createRoot}from'react-dom/client';import{SearchFieldRoot,SearchFieldInput,SearchFieldClear}from'@vyrnforge/react/search-field';import'@vyrnforge/web/styles/foundation.css';import'@vyrnforge/web/styles/search-field.css';const h=createElement;function App(){const [controlled,setControlled]=useState('committed');const record=(v)=>document.body.setAttribute('data-requested',v);return h('div',null,h('form',{id:'search-form'},h(SearchFieldRoot,{'aria-label':'Uncontrolled search',defaultValue:'forge',onValueChange:record},h(SearchFieldInput,{id:'search',name:'query','aria-label':'Search'}),h(SearchFieldClear,{id:'clear','aria-label':'Clear query'},h('span',{'data-clear-label':'','aria-hidden':true},'Clear query'),h('span',{'data-clear-icon':'','aria-hidden':true},'×'))),h('button',{type:'reset'},'Reset search')),h('form',{id:'controlled-form'},h(SearchFieldRoot,{'aria-label':'Controlled search',value:controlled,onValueChange:record},h(SearchFieldInput,{id:'controlled',name:'query','aria-label':'Controlled search'}),h(SearchFieldClear,{id:'controlled-clear','aria-label':'Clear controlled query'},h('span',{'data-clear-label':'','aria-hidden':true},'Clear controlled query'),h('span',{'data-clear-icon':'','aria-hidden':true},'×'))),h('button',{type:'button',id:'update-controlled',onClick:()=>setControlled('latest')},'Update'),h('button',{type:'reset'},'Reset controlled')))}createRoot(document.querySelector('#app')).render(h(App));`,
         },
         bundle: true,
         format: 'esm',
