@@ -91,3 +91,7 @@ link remains. The change is scoped to already admitted compact family pages;
 other guides remain unchanged pending visual review. Reference-derived layout
 is not acceptance. Actual rendered desktop, mobile, theme, RTL and keyboard
 review and protected delivery remain required.
+
+### V4.2 visual reconstruction candidate
+
+Compact guide chrome now uses a quieter token-based workspace, optional full-width focus navigation using the existing shell state, visible native-radio visual choice cards, and an integrated source surface. The cards compose the public Radio and existing schematic glyph renderer; they do not change the field schema or specimen. Default documentation navigation remains discoverable. Existing keyboard, generated-source, measurement and responsive contracts remain acceptance criteria. Review the actual full-page captures rather than using a green build as visual approval.

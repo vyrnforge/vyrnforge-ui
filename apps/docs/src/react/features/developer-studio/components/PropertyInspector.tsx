@@ -18,13 +18,14 @@ interface PropertyInspectorProps {
   presets?: readonly Preset[] | undefined;
   studio?: boolean | undefined;
   developerStudio: boolean;
+  compact?: boolean;
   previewFirst: boolean;
   ready: boolean;
   direction: 'ltr' | 'rtl';
   themeControls?: ReactNode;
 }
 
-export function PropertyInspector({ fields, sections = [], presets = [], studio, developerStudio, previewFirst, ready, direction, themeControls }: PropertyInspectorProps) {
+export function PropertyInspector({ fields, sections = [], presets = [], studio, developerStudio, compact = false, previewFirst, ready, direction, themeControls }: PropertyInspectorProps) {
   const id = useId();
   const { config, revision } = useStudioConfiguration();
   const { restore } = useStudioActions();
@@ -36,7 +37,7 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
   const visible = fields.filter(field => !field.hideWhenUnavailable || !field.available || field.available(config));
   const match = (field: Field) => !search.trim() || (field.label + ' ' + field.key + ' ' + (field.description ?? '')).toLowerCase().includes(search.trim().toLowerCase());
   const compactEditors = developerStudio && fields.some(field => field.visual !== undefined);
-  const renderFields = (items: readonly Field[]) => items.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp={compactEditors} />);
+  const renderFields = (items: readonly Field[]) => items.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp={compactEditors} visualCards={compact && developerStudio} />);
   const activeGroups = (category === 'all' ? groups : groups.filter(group => group.id === category)).map(group => {
     const items = visible.filter(field => group.keys.includes(field.key) && match(field));
     return items.length ? (

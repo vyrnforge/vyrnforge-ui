@@ -104,7 +104,7 @@ function useTheme() {
     try { localStorage.setItem('vf-docs-theme', value); } catch { /* Optional. */ }
   } };
 }
-function useNavigation() {
+function useNavigation(focusAvailable = false) {
   const [mobile, setMobile] = useState(false);
   const [expanded, setExpanded] = useState(true);
   const navRef = useRef(null);
@@ -143,7 +143,7 @@ function useNavigation() {
     document.addEventListener('keydown', dismiss);
     return () => document.removeEventListener('keydown', dismiss);
   }, [mobile, expanded]);
-  return { mobile, expanded, setExpanded, navRef, menuRef, mainRef, visible: !mobile || expanded };
+  return { mobile, expanded, setExpanded, navRef, menuRef, mainRef, visible: (!mobile && !focusAvailable) || expanded };
 }
 // Optional presentation aliases and search vocabulary are not a route inventory.
 // All discoverable product topics come from the compiler's rendered catalog.
@@ -1344,7 +1344,8 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   return buttonUsageGuide(button, links);
 }
 export function ReactReferencePage({ view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery }) {
-  const nav = useNavigation();
+  const compactWorkspace = ['button-group', 'toggle', 'toggle-group', 'usage', 'button', 'guide'].includes(view) || (productGuide?.id === 'split-button' && !view.endsWith('-api'));
+  const nav = useNavigation(compactWorkspace);
   const { theme, change } = useTheme();
   const [search, setSearch] = useState('');
   useEffect(() => { document.documentElement.dataset.vfReactHydrated = 'true'; }, []);
@@ -1376,18 +1377,18 @@ export function ReactReferencePage({ view, links, button, toggle, buttonGroup, t
     (item.title + ' ' + item.keywords).toLowerCase().includes(search.toLowerCase().trim())) : [];
   return h(Fragment, null,
     h(Link, { className: 'vf-docs-skip', href: '#main' }, 'Skip to content'),
-    h(AppShell, { 'data-vf-docs-shell': '', 'data-vf-docs-react': view },
+    h(AppShell, { 'data-vf-docs-shell': '', 'data-vf-docs-react': view, 'data-vf-docs-workspace-shell': compactWorkspace ? '' : undefined },
     h(AppShellHeader, { className: 'vf-docs-header' },
       h('div', { className: 'vf-docs-header-inner' },
         h('div', { className: 'vf-docs-brand-row' },
           h(Button, { ref: nav.menuRef, type: 'button', variant: 'ghost', size: 'sm',
-            className: 'vf-docs-menu-toggle', hidden: !nav.mobile,
+            className: 'vf-docs-menu-toggle', hidden: !nav.mobile && !compactWorkspace,
             'aria-controls': 'vf-docs-navigation', 'aria-expanded': nav.visible,
             onClick: () => {
               if (nav.visible) nav.menuRef.current?.focus();
               nav.setExpanded(!nav.expanded);
             },
-          }, 'Menu'),
+          }, nav.mobile ? 'Menu' : nav.visible ? 'Focus mode' : 'Show navigation'),
           h(Link, { className: 'vf-docs-brand', href: links.home },
             h('span', { className: 'vf-docs-brand-full' }, 'VyrnForge ', h(Text, { as: 'span' }, 'Docs')),
             h('span', { className: 'vf-docs-brand-compact' }, 'VF Docs ',

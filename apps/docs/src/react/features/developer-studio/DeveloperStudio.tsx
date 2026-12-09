@@ -28,12 +28,12 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
   const relationships = componentRelations && (!developerStudio || componentRelations.length > 0)
     ? <ComponentRelationships relations={componentRelations} links={relatedLinks} id={id + '-relationships'} /> : null;
   return <StudioLayout adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} developerStudio={developerStudio}
-    header={developerStudio && !compact ? <StudioHeader title={title} /> : null}
+    compact={compact} header={developerStudio && !compact ? <StudioHeader title={title} /> : null}
     presentations={<PresentationPicker presets={presentations} fields={adapter.fields} developerStudio={developerStudio} />}
     toolbar={<StudioToolbar adapter={adapter} presentations={presentations} scenarios={scenarios} previewFirst={previewFirst} developerStudio={developerStudio} />}
     preview={<PreviewCanvas adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} />}
     properties={<PropertyInspector fields={adapter.fields} sections={adapter.sections} presets={adapter.presets} studio={adapter.studio}
-      developerStudio={developerStudio} previewFirst={previewFirst} ready={ready} direction={documentDirection} themeControls={<SavedThemeControls />} />}
+      developerStudio={developerStudio} compact={compact} previewFirst={previewFirst} ready={ready} direction={documentDirection} themeControls={<SavedThemeControls />} />}
     source={<>
       {!developerStudio && relationships}
       <SourcePanel generateSource={adapter.source} companionSource={adapter.companionSource} developerStudio={developerStudio} ready={ready} />

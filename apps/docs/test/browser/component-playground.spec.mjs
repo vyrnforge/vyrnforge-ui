@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
 async function chooseConfigurationRadio(scope, name) {
   const radio = scope.getByRole('radio', { name, exact: true });
-  const label = radio.locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]');
+  const label = radio.locator('xpath=ancestor::label[@data-vf-segmented-control-item or contains(@class,"vf-docs-choice-card")][1]');
   if (await label.count()) {
     await label.click();
     await expect(radio).toBeChecked();
@@ -189,15 +189,13 @@ test('Button visual editors retain keyboard selection, help and preview environm
   await expect(defaultSize.locator('..')).toHaveText('Default');
   const variant = studio.getByRole('radiogroup', { name: 'Variant', exact: true });
   const primary = variant.getByRole('radio', { name: 'primary', exact: true });
-  await expect(primary).toHaveAttribute('data-vf-icon-only', '');
+  await expect(primary).toBeChecked();
   const item = primary.locator('..');
-  const geometry = await item.evaluate(node => {
-    const rect = node.getBoundingClientRect();
-    return { width: rect.width, height: rect.height };
-  });
+  await expect(item).toHaveClass(/vf-docs-choice-card/);
+  await expect(item).toContainText('Primary');
+  const geometry = await item.boundingBox();
   expect(geometry.width).toBeGreaterThanOrEqual(32);
-  expect(geometry.width).toBe(geometry.height);
-  await expect(item).toHaveCSS('box-shadow', /inset/);
+  expect(geometry.height).toBeGreaterThanOrEqual(44);
   await primary.focus();
   await expect(variant.getByRole('tooltip', { name: 'primary', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
