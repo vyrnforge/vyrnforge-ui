@@ -26,7 +26,7 @@ export function PropertyField({ field, disabled, compactHelp = false, visualCard
     update: (value: Value) => update(field.key, value),
   };
   // Keep the authored help in the accessibility tree. A single optional
-  // inspector filter exposes search; quiet editors reveal help on focus/hover.
+  // inspector filter exposes search and a consolidated property-help disclosure.
   switch (field.kind) {
     case 'boolean': return <BooleanField {...props} immediate={immediate} />;
     case 'choice': return field.visual ? <VisualChoiceField {...props} cards={visualCards} /> : <ChoiceField {...props} />;

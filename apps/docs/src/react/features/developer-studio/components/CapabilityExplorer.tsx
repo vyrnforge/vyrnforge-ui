@@ -34,7 +34,7 @@ export function CapabilityExplorer({ members, active, familyLabel, explorer, rea
       <Flow direction="inline" wrap="wrap" gap="xs" role="group" aria-label={rail ? label : undefined} aria-labelledby={rail ? undefined : id} className="vf-docs-capability-explorer">
         {members.map(member => <Button key={member.unit} type="button" size="md" variant={isActive(member) ? 'secondary' : 'ghost'}
           aria-pressed={isActive(member)} data-vf-docs-capability={member.unit} disabled={!ready} onClick={() => select(member.unit)}
-          aria-label={rail ? member.title : undefined} aria-describedby={rail ? id + '-' + member.unit : undefined}>
+          aria-label={rail ? compactNames[member.unit] ?? member.title : undefined} aria-describedby={rail ? id + '-' + member.unit : undefined}>
           {rail ? <span className="vf-docs-family-rail-label">
             <span className="vf-docs-capability-glyph" aria-hidden="true"><CapabilityGlyph unit={member.unit} /></span>
             <Text as="span" variant="label-md">{compactNames[member.unit] ?? member.title}</Text>

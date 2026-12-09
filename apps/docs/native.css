@@ -3950,3 +3950,13 @@
     [data-vf-docs-compact-workspace] .vf-docs-studio-editor [data-vf-docs-code-token], .vf-docs-code-line::before { color: CanvasText; }
   }
 }
+
+@layer vfdocs {
+  [data-vf-docs-compact-workspace] .vf-docs-workspace-quick .vf-docs-quick-states > [data-vf-flow] > [data-vf-flow] { position: relative; }
+  [data-vf-docs-compact-workspace] .vf-docs-studio-editor .vf-docs-code-line { min-block-size: 1.75em; }
+  [data-vf-docs-compact-workspace] .vf-docs-studio-editor .vf-docs-code-line::before { pointer-events: none; }
+  [data-vf-docs-compact-workspace] .vf-docs-playground-configuration .vf-docs-playground-field [data-vf-input] { border-radius: .5rem; }
+  .vf-docs-workspace-inspector .vf-docs-property-filters :is([data-vf-input],[data-vf-native-select]) { inline-size: 100%; min-inline-size: 0; }
+  .vf-docs-workspace-inspector .vf-docs-preview-options-body { overflow-wrap: anywhere; }
+  .vf-docs-workspace-inspector .vf-docs-preview-options-body [data-vf-native-select] { min-inline-size: 0; max-inline-size: 100%; }
+}

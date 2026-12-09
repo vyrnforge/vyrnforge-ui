@@ -250,3 +250,33 @@ async function openPropertyFilters(studio) {
   const filters = studio.locator('.vf-docs-property-filters');
   if (await filters.count() && await filters.getAttribute('open') === null) await filters.locator(':scope > summary').click();
 }
+
+
+test('Button native type inspector exercises actual submit and reset semantics', async ({ page }) => {
+  await page.goto('/next/react/components/button/');
+  const studio = page.locator('[data-vf-docs-component-playground="Button"]');
+  const type = studio.getByRole('combobox', { name: 'Native type' });
+  const preview = studio.getByRole('region', { name: 'Button preview' });
+  const action = preview.getByRole('button', { name: 'Save changes' });
+  const tabs = studio.getByRole('tablist', { name: 'Playground sections' });
+  await expect(type).toHaveValue('button');
+  await expect(studio.locator('.vf-docs-property-filters')).not.toHaveAttribute('open', '');
+  await type.selectOption('submit');
+  await expect(action).toHaveAttribute('type', 'submit');
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('type="submit"');
+  await preview.getByRole('textbox', { name: 'Form value' }).fill('Edited');
+  await action.click();
+  await tabs.getByRole('tab', { name: 'Events' }).click();
+  await expect(studio.getByRole('list', { name: 'Preview events' })).toContainText('onSubmit');
+  await type.selectOption('reset');
+  await expect(action).toHaveAttribute('type', 'reset');
+  await preview.getByRole('textbox', { name: 'Form value' }).fill('Another');
+  await action.click();
+  await expect(preview.getByRole('textbox', { name: 'Form value' })).toHaveValue('Example');
+  await expect(studio.getByRole('list', { name: 'Preview events' })).toContainText('onReset');
+  await tabs.getByRole('tab', { name: 'Playground' }).click();
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('type="reset"');
+  await studio.getByRole('button', { name: 'Reset playground' }).click();
+  await expect(type).toHaveValue('button');
+  await expect(preview.getByRole('textbox', { name: 'Form value' })).toHaveCount(0);
+});
