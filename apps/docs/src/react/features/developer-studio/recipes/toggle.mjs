@@ -7,15 +7,16 @@ import togglebuttonStudio from '../../../../../../../product/components/interact
 import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen } from './helpers.mjs';
 
 const toggleLabel = config => label(config, 'Bookmark article');
-function TogglePreview({ config, update }) {
+function TogglePreview({ config, update, report }) {
   return measurementSpecimen(h(ToggleButton, { pressed: config.pressed, size: config.size === 'inherit' ? undefined : config.size, disabled: config.disabled,
-    onPressedChange: pressed => update('pressed', pressed),
+    onPressedChange: pressed => { update('pressed', pressed); report?.('onPressedChange', { pressed }); },
     ...((config.artwork === 'icon only') ? { iconOnly: true, 'aria-label': toggleLabel(config) } : {}) },
     ...(config.artwork !== 'none' ? [h(Icon, { icon: bookmarkIcon, variant: config.pressed ? 'filled' : 'outlined' })] : []), ...((config.artwork === 'icon only') ? [] : [toggleLabel(config)])));
 }
 export const togglePlayground = {
   recipeUnit: 'component:toggle-button',
   studio: true,
+  reportsValueChanges: true,
   measurementZoom: '2',
   measurementControls: () => ['size'],
   ...resolveStudioConfiguration(togglebuttonStudio.configuration),
