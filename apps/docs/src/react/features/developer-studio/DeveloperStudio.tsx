@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { QuickControls } from './components/QuickControls.tsx';
 import { StudioHeader } from './components/StudioHeader.tsx';
 import { StudioStateProvider } from './state/StudioStateProvider.tsx';
@@ -35,6 +35,8 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
   const id = useId();
   const { ready, documentDirection } = useStudioEnvironment();
   const [selected, setSelected] = useState<StudioSectionId>('playground');
+  const previewSection = useRef<HTMLElement>(null);
+  const focusPreview = () => { previewSection.current?.focus(); };
   const [cssTarget, setCssTarget] = useState<HTMLDivElement | null>(null);
   const direct = compact && developerStudio;
   const inspectorOwnedFields = direct ? [...ownedFields, ...(adapter.previewOwnedFields ?? [])] : ownedFields;
@@ -53,7 +55,7 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
   const source = <SourcePanel generateSource={adapter.source} companionSource={adapter.companionSource} developerStudio={developerStudio} ready={ready} compact={compact} />;
   const sections: StudioSection[] = [{ id: 'playground', label: 'Playground', content: source }];
   if (integrated && reference) {
-    if (adapter.studio) sections.push({ id: 'events', label: 'Events', content: <EventInspector ready={ready} embedded /> });
+    if (adapter.studio) sections.push({ id: 'events', label: 'Events', content: <EventInspector ready={ready} embedded focusPreview={focusPreview} /> });
     if (reference.apiHref) sections.push({ id: 'api', label: 'API', content: <ApiPanel reference={reference} title={title} /> });
     if (measurements || reference.stylesheet) sections.push({ id: 'css', label: 'CSS', content: <CssPanel reference={reference} ready={ready}><div ref={setCssTarget} /></CssPanel> });
     if (reference.standards && renderStandards) sections.push({ id: 'standards', label: 'Standards', content: <div className="vf-docs-workspace-reference">{renderStandards(reference.standards)}</div> });
@@ -63,7 +65,7 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
     presentations={priority ? null : picker}
     toolbar={integrated ? null : <StudioToolbar {...toolbarProps} placement={priority ? 'preview' : 'all'} />}
     options={integrated || priority ? <StudioToolbar {...toolbarProps} placement="settings" presentationPicker={direct ? undefined : picker} /> : null}
-    preview={<PreviewCanvas adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} integrated={integrated} cssTarget={cssTarget} previewTools={integrated ? <StudioToolbar {...toolbarProps} placement="preview" /> : undefined} />}
+    preview={<PreviewCanvas adapter={adapter} title={title} measurements={measurements} previewFirst={previewFirst} integrated={integrated} cssTarget={cssTarget} sectionRef={previewSection} previewTools={integrated ? <StudioToolbar {...toolbarProps} placement="preview" /> : undefined} />}
     quick={quickFields.length ? <QuickControls id={quickId} fields={quickFields} ready={ready} /> : null}
     properties={<PropertyInspector fields={adapter.fields} sections={adapter.sections} quickFields={quickFields} quickId={quickId} presets={adapter.presets} studio={adapter.studio}
       developerStudio={developerStudio} compact={compact} ownedFields={inspectorOwnedFields} previewFirst={previewFirst} ready={ready} direction={documentDirection} openPlayground={integrated ? () => setSelected('playground') : undefined} themeControls={<SavedThemeControls />} />}

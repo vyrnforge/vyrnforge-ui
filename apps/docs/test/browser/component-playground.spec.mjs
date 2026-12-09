@@ -96,6 +96,16 @@ test('Direct family properties, callbacks, reset and sensitive-event redaction s
   await expect(studio.getByRole('table', {name:'Preview events'})).toContainText('onClick');
   await studio.getByRole('button',{name:'Clear events'}).click();
   await expect(studio.getByText('Interact with the preview to see callbacks.')).toBeVisible();
+  await studio.getByRole('button', { name: 'Focus the preview' }).click();
+  await expect(preview).toBeFocused();
+  await preview.getByRole('button',{name:'Publish'}).click();
+  await expect(studio.getByRole('table',{name:'Preview events'}).locator('time')).toHaveCount(1);
+  await expect(studio.getByRole('columnheader',{name:'Time'})).toBeVisible();
+  await studio.screenshot({path:testInfo.outputPath('shared-event-history-desktop.png')});
+  await page.setViewportSize({width:390,height:844});
+  await expect.poll(() => page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  await studio.screenshot({path:testInfo.outputPath('shared-event-history-mobile.png')});
+  await page.setViewportSize({width:1440,height:1000});
   await studio.getByRole('tablist',{name:'Playground sections'}).getByRole('tab',{name:'Playground',exact:true}).click();
   await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview appearance'}), 'Dark preview');
   await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview width'}), '320 px');

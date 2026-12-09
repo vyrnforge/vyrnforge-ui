@@ -8,8 +8,10 @@ export interface StudioActions {
   update: (key: string, value: Value) => void;
   restore: (values?: Configuration, scenario?: string) => void;
 }
+export const EVENT_HISTORY_LIMIT = 30;
 export interface PreviewEvent {
   id: number;
+  time: number;
   name: string;
   payload?: Record<string, unknown> | undefined;
 }
@@ -53,8 +55,8 @@ export function StudioStateProvider({ fields, initialValues, initialScenario, ma
   const sequence = useRef(0);
   const clear = useCallback(() => setEvents([]), []);
   const report = useCallback((name: string, payload?: Record<string, unknown>) => {
-    const entry = { id: ++sequence.current, name, payload };
-    setEvents(previous => [...previous.slice(-11), entry]);
+    const entry = { id: ++sequence.current, time: Date.now(), name, payload };
+    setEvents(previous => [...previous.slice(-(EVENT_HISTORY_LIMIT - 1)), entry]);
   }, []);
   const update = useCallback((key: string, value: Value) => dispatch({ type: 'update', key, value }), []);
   const restore = useCallback((values: Configuration = {}, scenario = 'Default') => {

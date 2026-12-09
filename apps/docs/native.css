@@ -4071,5 +4071,22 @@
   .vf-docs-event-table tbody tr { border-block-start: 1px solid var(--vf-color-border); }
   .vf-docs-event-table td:first-child { font-variant-numeric: tabular-nums; color: var(--vf-color-text-muted); }
   .vf-docs-event-table td code { display: inline-block; direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; white-space: pre-wrap; font-size: var(--vf-font-size-xs); }
-  .vf-docs-event-empty { padding: var(--vf-space-md); border: 1px dashed var(--vf-color-border); border-radius: var(--vf-radius-surface); }
+  .vf-docs-event-empty { padding: var(--vf-space-xl) var(--vf-space-md); border: 1px dashed var(--vf-color-border); border-radius: var(--vf-radius-surface); background: var(--vf-color-surface-subtle); text-align: center; }
+  .vf-docs-event-empty > [data-vf-icon] { color: var(--vf-color-accent-background); }
+  .vf-docs-event-filter > [data-vf-native-select] { min-inline-size: 0; max-inline-size: 100%; }
+  .vf-docs-event-status { margin-inline-start: auto; }
+  .vf-docs-event-table time { font-family: var(--vf-font-family-mono); font-size: var(--vf-font-size-xs); white-space: nowrap; }
+  .vf-docs-event-table [data-vf-code] { background: transparent; padding: 0; }
+}
+
+@layer vfdocs {
+  [data-vf-docs-compact-preview-tools] { flex-wrap: wrap; overflow: visible; justify-content: end; }
+  [data-vf-docs-compact-preview-tools] > .vf-docs-visual-choice { flex: 0 1 auto; max-inline-size: 100%; }
+  [data-vf-docs-compact-preview-tools] .vf-docs-visual-choice-option > [data-vf-segmented-control-item] { min-block-size: var(--vf-control-height-sm); }
+  [data-vf-docs-compact-preview-tools] .vf-docs-preview-reset { flex: none; }
+  [data-vf-docs-compact-workspace] .vf-docs-component-playground-preview:focus-visible { outline: 2px solid var(--vf-color-focus-ring); outline-offset: -2px; }
+  @container (max-width: 24rem) {
+    [data-vf-docs-compact-workspace] [data-vf-docs-compact-preview-tools] { flex-wrap: wrap; overflow: visible; justify-content: start; padding: 0; }
+    [data-vf-docs-compact-workspace] [data-vf-docs-compact-preview-tools] > .vf-docs-visual-choice { max-inline-size: 100%; }
+  }
 }

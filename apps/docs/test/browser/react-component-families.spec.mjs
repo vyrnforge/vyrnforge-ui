@@ -361,6 +361,8 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(groupStudio.getByRole('table', { name: 'Preview events' }).locator('tbody tr')).toHaveCount(4);
   await groupStudio.getByRole('combobox', { name: 'Filter callbacks' }).selectOption('');
   await expect(groupStudio.getByRole('columnheader', { name: 'Observed payload' })).toBeVisible();
+  await expect(groupStudio.getByRole('table', { name: 'Preview events' }).locator('tbody tr').first()).toContainText('["week"]');
+  await groupStudio.screenshot({ path: testInfo.outputPath('toggle-group-event-history-desktop.png') });
   await expect(groupStudio.getByRole('table', { name: 'Preview events' })).not.toContainText('Preview value changed');
   await groupStudio.getByRole('tab', { name: 'Playground', exact: true }).click();
   await groupStudio.getByRole('button', { name: 'Edit item 2: Week', exact: true }).click();

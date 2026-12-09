@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { useRef } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
@@ -10,12 +10,13 @@ import type { StudioProps } from '../model.ts';
 import { useStudioConfiguration, useStudioActions, useStudioReport } from '../state/StudioStateProvider.tsx';
 import { useStudioEnvironment } from '../state/EnvironmentProvider.tsx';
 
-export function PreviewCanvas({ adapter, title, measurements, previewFirst = false, integrated = false, cssTarget, previewTools }: Pick<StudioProps, 'adapter' | 'title' | 'measurements' | 'previewFirst'> & { integrated?: boolean; cssTarget?: HTMLElement | null; previewTools?: ReactNode }) {
+export function PreviewCanvas({ adapter, title, measurements, previewFirst = false, integrated = false, cssTarget, previewTools, sectionRef }: Pick<StudioProps, 'adapter' | 'title' | 'measurements' | 'previewFirst'> & { integrated?: boolean; cssTarget?: HTMLElement | null; previewTools?: ReactNode; sectionRef?: RefObject<HTMLElement | null> }) {
   const { config, revision } = useStudioConfiguration();
   const { update } = useStudioActions();
   const report = useStudioReport();
   const env = useStudioEnvironment();
-  const previewRegion = useRef<HTMLElement>(null);
+  const localRegion = useRef<HTMLElement>(null);
+  const previewRegion = sectionRef ?? localRegion;
   const Preview = adapter.Preview;
   const canvas = <DraftPreviewScope theme={env.theme} className="vf-docs-playground-canvas"
     {...(measurements ? { role: 'region', 'aria-label': title + ' specimen canvas', tabIndex: 0 } : {})}>
@@ -25,7 +26,7 @@ export function PreviewCanvas({ adapter, title, measurements, previewFirst = fal
         report={adapter.studio ? report : undefined} />
     </Flow>
   </DraftPreviewScope>;
-  const section = <Flow as="section" ref={previewRegion} className="vf-docs-component-playground-preview" gap="sm" aria-label={title + ' preview'}>
+  const section = <Flow as="section" ref={previewRegion} tabIndex={integrated ? -1 : undefined} className="vf-docs-component-playground-preview" gap="sm" aria-label={title + ' preview'}>
     {!integrated && !(previewFirst && measurements) && <Text as="h3" variant="body-sm" {...(measurements ? { style: { color: 'var(--vf-docs-measurement-canvas-fg, var(--vf-color-text))' } } : { tone: 'secondary' as const })}>{integrated ? title : 'Preview'}</Text>}
     {adapter.studio ? <ThemeScope
       {...(env.previewTheme === 'inherit' ? {} : { theme: env.previewTheme })}
