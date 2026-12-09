@@ -4065,9 +4065,9 @@
   .vf-docs-event-log { min-inline-size: 0; }
   .vf-docs-reference-table-scroll { min-inline-size: 0; max-inline-size: 100%; overflow: auto; border: 1px solid var(--vf-color-border); border-radius: var(--vf-radius-surface); }
   .vf-docs-reference-table-scroll:focus-visible { outline: 2px solid var(--vf-color-focus-ring); outline-offset: 2px; }
-  .vf-docs-reference-table { border-collapse: collapse; inline-size: 100%; font-size: var(--vf-font-size-sm); text-align: start; }
+  .vf-docs-reference-table { border-collapse: collapse; inline-size: 100%; min-inline-size: 30rem; font-size: var(--vf-font-size-sm); text-align: start; }
   .vf-docs-reference-table :is(th,td) { text-align: start; vertical-align: top; padding: var(--vf-space-sm); overflow-wrap: anywhere; }
-  .vf-docs-reference-table th { background: var(--vf-color-surface-subtle); color: var(--vf-color-text); font-weight: var(--vf-font-weight-semibold); }
+  .vf-docs-reference-table th { background: var(--vf-color-surface-subtle); color: var(--vf-color-text); white-space: nowrap; font-weight: var(--vf-font-weight-semibold); }
   .vf-docs-reference-table tbody tr { border-block-start: 1px solid var(--vf-color-border); }
   .vf-docs-reference-table td:first-child { font-variant-numeric: tabular-nums; color: var(--vf-color-text-muted); }
   .vf-docs-reference-table td code { display: inline-block; direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; white-space: pre-wrap; font-size: var(--vf-font-size-xs); }
@@ -4077,6 +4077,7 @@
   .vf-docs-event-status { margin-inline-start: auto; }
   .vf-docs-reference-table time { font-family: var(--vf-font-family-mono); font-size: var(--vf-font-size-xs); white-space: nowrap; }
   .vf-docs-reference-table [data-vf-code] { background: transparent; padding: 0; }
+  .vf-docs-reference-table td:first-child [data-vf-code] { white-space: nowrap; overflow-wrap: normal; }
 }
 
 @layer vfdocs {

@@ -415,6 +415,10 @@ test('React primary family navigation retains deep links and distinct API links'
   await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-standards-desktop.png') });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  const mobileStandards = groupStudio.getByRole('table', { name: 'WCAG requirements' });
+  await expect(mobileStandards.getByRole('columnheader', { name: 'Criterion' })).toHaveCSS('white-space', 'nowrap');
+  await expect(mobileStandards.locator('tbody tr').first().locator('td').first().locator('[data-vf-code]')).toHaveCSS('white-space', 'nowrap');
+  await expect.poll(() => mobileStandards.evaluate(node => node.parentElement.scrollWidth - node.parentElement.clientWidth)).toBeGreaterThan(0);
   await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-standards-mobile.png') });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/next/react/examples/toggle-group/basic/');
