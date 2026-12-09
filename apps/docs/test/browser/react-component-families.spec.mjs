@@ -66,6 +66,8 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await page.screenshot({ path: testInfo.outputPath('button-family-focus-desktop.png') });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.evaluate(() => window.scrollTo(0, 0));
+  const codeTop = await studio.getByRole('region', { name: 'Generated React usage' }).evaluate(node => node.getBoundingClientRect().top);
+  expect(codeTop).toBeLessThan(820);
   await page.screenshot({ path: testInfo.outputPath('button-family-reference-size-desktop.png') });
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.getByRole('button', { name: 'Show navigation' }).click();
@@ -159,6 +161,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(toggleGuide.getByRole('tablist', { name: 'Playground sections' }).getByRole('tab')).toHaveText(['Playground', 'Events', 'API', 'CSS', 'Standards']);
   await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
   const studio = toggleGuide.locator('[data-vf-docs-component-playground="ToggleButton"]');
+  await openPropertyFilters(studio);
   await studio.getByRole('combobox', { name: 'Property group' }).selectOption('all');
   await studio.getByRole('checkbox', { name: 'Icon only' }).check();
   await studio.getByRole('region', { name: 'ToggleButton preview' }).getByRole('button', { name: 'Bookmark article' }).click();
@@ -248,3 +251,8 @@ test('React primary family navigation retains deep links and distinct API links'
   await page.getByRole('searchbox', { name: 'Search React documentation' }).fill('toggle group');
   await expect(page.locator('[data-vf-docs-react-results]').getByRole('link', { name: 'ToggleGroup', exact: true })).toBeVisible();
 });
+
+async function openPropertyFilters(studio) {
+  const filters = studio.locator('.vf-docs-property-filters');
+  if (await filters.count() && await filters.getAttribute('open') === null) await filters.locator(':scope > summary').click();
+}
