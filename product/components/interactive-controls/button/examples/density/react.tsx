@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  Autocomplete, Button, Checkbox, Flow, Icon, Input, NativeSelect, NumberField, Radio,
+  Autocomplete, Checkbox, Flow, Icon, Input, NativeSelect, NumberField, Radio,
   SearchFieldClear, SearchFieldInput, SearchFieldRoot, SegmentedControlItem, SegmentedControlRoot,
   Select, Switch, Text, Textarea, TextField, ToggleButton, ToolbarButton, ToolbarRoot,
 } from '@vyrnforge/react';
+import { Button } from '@vyrnforge/react/button';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import '@vyrnforge/web/styles/foundation.css';
 import './example.css';
