@@ -183,7 +183,9 @@ test('RangeSlider native endpoints follow density and fit enlarged narrow contai
   });
   await page.screenshot({ path: testInfo.outputPath('range-slider-compact-dark-rtl-' + port + '.png') });
   await page.setViewportSize({ width: 320, height: 480 });
-  await html.evaluate((element) => { element.style.fontSize = '200%'; });
+  await html.evaluate((element) => {
+    element.style.fontSize = '200%';
+  });
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   const bounds = await root.boundingBox();
   expect(bounds).not.toBeNull();
