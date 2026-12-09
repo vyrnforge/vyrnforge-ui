@@ -8,18 +8,10 @@
 
 @layer vyrnforge.components {
   :where([data-vf-combobox-content][popover]) {
-    position: fixed;
-    inset: auto;
-    margin: 0;
     position-try-fallbacks:
       flip-block,
       flip-inline,
       flip-block flip-inline;
-    inline-size: max-content;
-    min-inline-size: min(10rem, calc(100vw - 1rem));
-    max-inline-size: calc(100vw - 1rem);
-    max-block-size: calc(100vh - 1rem);
-    overflow: auto;
   }
   :where([data-vf-combobox-content][popover]:not([data-vf-placement])) {
     position-area: bottom span-right;
@@ -96,17 +88,6 @@
   :where([data-vf-combobox-content][data-vf-combobox-popup-width='trigger'][popover]) {
     inline-size: anchor-size(width, 10rem);
     min-inline-size: min(var(--_vf-combobox-min-width, 0px), var(--_vf-combobox-width-cap));
-  }
-  :where([data-vf-combobox-group]) {
-    display: grid;
-    gap: var(--vf-space-2xs);
-    min-inline-size: 0;
-  }
-  :where([data-vf-combobox-group-label], [data-vf-combobox-empty]) {
-    padding: var(--vf-space-sm);
-    color: var(--vf-color-text-muted);
-    font-size: var(--vf-font-size-sm);
-    overflow-wrap: anywhere;
   }
   :where([data-vf-combobox-option-description]) {
     display: block;
