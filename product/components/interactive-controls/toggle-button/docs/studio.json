@@ -35,6 +35,22 @@
         ]
       },
       {
+        "kind": "choice",
+        "key": "ownership",
+        "label": "State ownership",
+        "default": "controlled",
+        "options": [
+          {
+            "value": "controlled",
+            "label": "Controlled"
+          },
+          {
+            "value": "uncontrolled",
+            "label": "Uncontrolled"
+          }
+        ]
+      },
+      {
         "kind": "boolean",
         "key": "pressed",
         "label": "Pressed",
@@ -83,6 +99,7 @@
       {
         "label": "State",
         "keys": [
+          "ownership",
           "pressed",
           "disabled"
         ]

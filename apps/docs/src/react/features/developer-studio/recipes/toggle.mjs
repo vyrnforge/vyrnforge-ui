@@ -1,4 +1,4 @@
-import { createElement as h } from 'react';
+import { createElement as h, useState } from 'react';
 import { ToggleButton } from '@vyrnforge/react/toggle-button';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import { Icon } from '@vyrnforge/react/icon';
@@ -7,11 +7,34 @@ import togglebuttonStudio from '../../../../../../../product/components/interact
 import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen } from './helpers.mjs';
 
 const toggleLabel = config => label(config, 'Bookmark article');
-function TogglePreview({ config, update, report }) {
-  return measurementSpecimen(h(ToggleButton, { pressed: config.pressed, size: config.size === 'inherit' ? undefined : config.size, disabled: config.disabled,
-    onPressedChange: pressed => { update('pressed', pressed); report?.('onPressedChange', { pressed }); },
+function ToggleSpecimen({ config, onPressedChange, initialPressed, specimenKey }) {
+  const controlled = config.ownership === 'controlled';
+  return measurementSpecimen(h(ToggleButton, {
+    key: specimenKey,
+    ...(controlled ? { pressed: config.pressed } : { defaultPressed: initialPressed }),
+    size: config.size === 'inherit' ? undefined : config.size, disabled: config.disabled,
+    onPressedChange,
     ...((config.artwork === 'icon only') ? { iconOnly: true, 'aria-label': toggleLabel(config) } : {}) },
     ...(config.artwork !== 'none' ? [h(Icon, { icon: bookmarkIcon, variant: config.pressed ? 'filled' : 'outlined' })] : []), ...((config.artwork === 'icon only') ? [] : [toggleLabel(config)])));
+}
+function UncontrolledTogglePreview({ config, update, report }) {
+  // Preserve the native uncontrolled state on interaction. An external inspector
+  // edit intentionally starts a fresh specimen with the new defaultPressed.
+  const [snapshot, setSnapshot] = useState(() => ({ observed: config.pressed, initial: config.pressed, revision: 0 }));
+  if (snapshot.observed !== config.pressed) {
+    setSnapshot({ observed: config.pressed, initial: config.pressed, revision: snapshot.revision + 1 });
+  }
+  return h(ToggleSpecimen, { config, initialPressed: snapshot.initial, specimenKey: snapshot.revision,
+    onPressedChange: pressed => {
+      setSnapshot(previous => ({ ...previous, observed: pressed }));
+      update('pressed', pressed);
+      report?.('onPressedChange', { pressed });
+    } });
+}
+function TogglePreview({ config, update, report }) {
+  if (config.ownership === 'uncontrolled') return h(UncontrolledTogglePreview, { config, update, report });
+  return h(ToggleSpecimen, { config,
+    onPressedChange: pressed => { update('pressed', pressed); report?.('onPressedChange', { pressed }); } });
 }
 export const togglePlayground = {
   recipeUnit: 'component:toggle-button',
@@ -22,15 +45,17 @@ export const togglePlayground = {
   ...resolveStudioConfiguration(togglebuttonStudio.configuration),
   Preview: TogglePreview,
   source(config) {
-    const controlled = config.artwork !== 'none';
-    return snippet([...(controlled ? ["import { useState } from 'react';"] : []),
+    const controlled = config.ownership === 'controlled';
+    const artwork = config.artwork !== 'none';
+    const needsState = controlled || artwork;
+    return snippet([...(needsState ? ["import { useState } from 'react';"] : []),
       importLine('ToggleButton', 'toggle-button'),
-      ...(controlled ? iconImports('bookmarkIcon', 'bookmark') : [])],
+      ...(artwork ? iconImports('bookmarkIcon', 'bookmark') : [])],
     markup('ToggleButton', [controlled ? 'pressed={pressed}' : flag('defaultPressed', config.pressed),
-      controlled ? 'onPressedChange={setPressed}' : '', attribute('size', config.size, 'inherit'),
+      needsState ? 'onPressedChange={setPressed}' : '', attribute('size', config.size, 'inherit'),
       flag('disabled', config.disabled), flag('iconOnly', (config.artwork === 'icon only')),
       (config.artwork === 'icon only') ? attribute('aria-label', toggleLabel(config)) : ''],
-    controlled ? '<Icon icon={bookmarkIcon} variant={pressed ? "filled" : "outlined"} />' + ((config.artwork === 'icon only') ? '' : '\n' + content(toggleLabel(config))) : content(toggleLabel(config))),
-    controlled ? { setup: ['const [pressed, setPressed] = useState(' + config.pressed + ');'] } : {});
+    artwork ? '<Icon icon={bookmarkIcon} variant={pressed ? "filled" : "outlined"} />' + ((config.artwork === 'icon only') ? '' : '\n' + content(toggleLabel(config))) : content(toggleLabel(config))),
+    needsState ? { setup: ['const [pressed, setPressed] = useState(' + config.pressed + ');'] } : {});
   },
 };

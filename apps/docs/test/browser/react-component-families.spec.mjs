@@ -211,6 +211,23 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(studio.getByRole('list', { name: 'Preview events' })).toContainText('onPressedChange');
   await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
   await studio.screenshot({ path: testInfo.outputPath('toggle-button-workspace-desktop.png') });
+  await studio.getByRole('radio', { name: 'Uncontrolled', exact: true }).check();
+  const toggleSpecimen = studio.getByRole('region', { name: 'ToggleButton preview' }).getByRole('button', { name: 'Bookmark article' });
+  const toggleSource = studio.getByRole('region', { name: 'Generated React usage' });
+  await expect(toggleSpecimen).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggleSource).toContainText('defaultPressed');
+  await expect(toggleSource).not.toContainText('pressed={pressed}');
+  await toggleSpecimen.focus();
+  await toggleSpecimen.press('Space');
+  await expect(toggleSpecimen).toHaveAttribute('aria-pressed', 'false');
+  await expect(toggleSpecimen).toBeFocused();
+  await expect(studio.getByRole('switch', { name: 'Pressed' })).not.toBeChecked();
+  await studio.getByRole('switch', { name: 'Pressed' }).click();
+  await expect(toggleSpecimen).toHaveAttribute('aria-pressed', 'true');
+  await studio.getByRole('button', { name: 'Reset playground' }).click();
+  await expect(studio.getByRole('radio', { name: 'Controlled', exact: true })).toBeChecked();
+  await expect(toggleSource).toContainText('pressed={pressed}');
+
   await expect(toggleGuide.locator('[data-vf-docs-studio-example]')).toHaveCount(0);
   await page.goto('/next/react/examples/toggle-button/basic/');
   const formatting = page;
