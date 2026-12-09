@@ -4,6 +4,7 @@ import { Text } from '@vyrnforge/react/text';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { CodeBlock } from '@vyrnforge/react/code';
 import type { StudioMember, RenderStandards } from '../model.ts';
+import { SourceCodePanel } from './SourcePanel.tsx';
 import { StudioKnowledge } from './StudioKnowledge.tsx';
 import type { StudioSectionId } from './StudioKnowledge.tsx';
 
@@ -24,7 +25,7 @@ export function PatternExample({ member, ready, compact = false, renderStandards
   if (!example) return null;
   const preview = <>
     {!compact && <Text as="p">Composition pattern. These are checked-in executable examples, not a separate component API or a synthetic measurement profile.</Text>}
-    <Flow gap="xs">
+    <Flow gap="xs" className={compact ? 'vf-docs-pattern-toolbar' : undefined}>
       <label htmlFor={id} data-vf-text="" data-vf-text-variant="label-md">Pattern example</label>
       <NativeSelect id={id} value={example.id} disabled={!ready} onChange={event => setSelected(event.currentTarget.value)}>
         {member.examples.map(entry => <option key={entry.id} value={entry.id}>{entry.title}</option>)}
@@ -35,10 +36,12 @@ export function PatternExample({ member, ready, compact = false, renderStandards
       style={{ minBlockSize: member.exampleFrame?.size === 'tall' ? '19rem' : '14rem' }} />
   </>;
   const source = <details className="vf-docs-source-disclosure"><summary>View checked-in React source</summary><CodeBlock tabIndex={0}>{example.source}</CodeBlock></details>;
-  return <Flow gap="md" data-vf-docs-family-pattern-example={example.id}>
-    {compact ? <StudioKnowledge selected={section} onSelect={setSection} direction={direction} ready={ready} before={preview} sections={[
-      { id: 'playground', label: 'Playground', content: source },
-      ...(member.reference?.standards && renderStandards ? [{ id: 'standards' as const, label: 'Standards', content: <div className="vf-docs-workspace-reference">{renderStandards(member.reference.standards)}</div> }] : []),
-    ]} /> : <>{preview}{source}</>}
+  const referenceSource = <SourceCodePanel key={example.id} source={example.source} developerStudio ready={ready} compact checkedIn />;
+  const standards = member.reference?.standards && renderStandards ? renderStandards(member.reference.standards) : null;
+  return <Flow gap="md" data-vf-docs-family-pattern-example={example.id} className={compact ? 'vf-docs-pattern-workspace' : undefined}>
+    {compact ? standards ? <StudioKnowledge selected={section} onSelect={setSection} direction={direction} ready={ready} before={preview} sections={[
+      { id: 'playground', label: 'Playground', content: referenceSource },
+      { id: 'standards', label: 'Standards', content: <div className="vf-docs-workspace-reference">{standards}</div> },
+    ]} /> : <>{preview}{referenceSource}</> : <>{preview}{source}</>}
   </Flow>;
 }

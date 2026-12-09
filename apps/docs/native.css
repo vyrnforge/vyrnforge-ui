@@ -4011,3 +4011,29 @@
     [data-vf-docs-compact-workspace] .vf-docs-integrated-knowledge:has(> .vf-docs-component-playground-preview) .vf-docs-workspace-inspector { border-inline-start: 1px solid var(--vf-docs-line); }
   }
 }
+
+/* A composition is one executable example and its source, not a synthetic
+   component inspector or a single-tab navigation surface. */
+@layer vfdocs {
+  .vf-docs-focused-guide-link {
+    margin-inline: var(--vf-space-xs); font-size: var(--vf-font-size-xs);
+    color: var(--vf-docs-muted, var(--vf-color-text-muted));
+  }
+  .vf-docs-pattern-workspace {
+    min-inline-size: 0; gap: 0;
+    background: var(--vf-docs-paper, var(--vf-color-surface));
+    overflow-wrap: anywhere;
+  }
+  .vf-docs-pattern-workspace .vf-docs-pattern-toolbar {
+    flex-direction: row; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: var(--vf-space-sm);
+    padding: var(--vf-space-sm) var(--vf-space-md);
+    border-block-end: 1px solid var(--vf-docs-line, var(--vf-color-border));
+  }
+  .vf-docs-pattern-workspace .vf-docs-pattern-toolbar label { color: var(--vf-docs-ink, var(--vf-color-text)); font-size: var(--vf-font-size-sm); font-weight: 600; }
+  .vf-docs-pattern-workspace .vf-docs-pattern-toolbar [data-vf-native-select] { inline-size: auto; max-inline-size: 100%; min-inline-size: 0; font-size: var(--vf-font-size-sm); }
+  .vf-docs-pattern-workspace .vf-docs-react-example-frame { display: block; inline-size: 100%; border: 0; border-block-end: 1px solid var(--vf-docs-line, var(--vf-color-border)); border-radius: 0; }
+  .vf-docs-pattern-workspace .vf-docs-playground-source { padding: 0; border: 0; }
+  .vf-docs-pattern-workspace .vf-docs-studio-editor { border-radius: 0; min-inline-size: 0; max-inline-size: 100%; }
+  .vf-docs-pattern-workspace .vf-docs-studio-editor pre { min-inline-size: 0; max-inline-size: 100%; overflow: auto; }
+}
