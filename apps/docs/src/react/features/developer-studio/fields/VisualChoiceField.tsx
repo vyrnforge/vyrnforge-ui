@@ -62,7 +62,7 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
             <Radio name={id} value={option.value} checked={value === option.value} disabled={disabled}
               aria-label={kind === 'artwork' || kind === 'control-size' ? displayLabel(option) : option.label} onChange={() => update(option.value)} />
             <span className="vf-docs-choice-card-art" aria-hidden="true">{kind === 'control-size'
-              ? <span className="vf-docs-size-sample" data-vf-docs-size-sample={option.value} />
+              ? <span className="vf-docs-size-sample" data-vf-docs-size-sample={option.value}>{({inherit:"Auto", sm:"Small", md:"Medium", lg:"Large"} as Record<string, string>)[option.value] ?? option.label}</span>
               : <ChoiceGlyph kind={kind} value={option.value} />}</span>
             <Text as="span" variant="body-sm">{displayLabel(option)}</Text>
           </label></TooltipTrigger>

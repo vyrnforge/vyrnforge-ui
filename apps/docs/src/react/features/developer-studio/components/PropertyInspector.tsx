@@ -73,18 +73,18 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
       </Flow>
       {!previewFirst && themeControls}
       {studio ? (
-        <Flow gap="sm">
+        <Flow gap="sm" className={compact ? "vf-docs-compact-property-body" : undefined}>
           <Input type="search" aria-label="Find properties" placeholder="Find a property…" value={search} disabled={!ready}
             onChange={event => { setSearch(event.currentTarget.value); setCategory('all'); }} />
           {developerStudio ? (
-            <Flow gap="sm">
+            <Flow gap="sm" className={compact ? "vf-docs-compact-property-groups" : undefined}>
               <label htmlFor={id + '-category'}><Text as="span" variant="body-sm">Property group</Text></label>
               <NativeSelect id={id + '-category'} value={category} disabled={!ready}
                 onChange={event => { setCategory(event.currentTarget.value); setSearch(''); }}>
                 {categories.map(group => <option key={group.id} value={group.id}>{group.label}</option>)}
               </NativeSelect>
               <Text as="p" variant="body-sm" tone="secondary" className="vf-docs-studio-property-count">{matchingCount} of {visible.length} inspector properties</Text>
-              {quickId && (quickMatches.length > 0 || (!search.trim() && quickFields.length > 0)) && <Text as="p" variant="body-sm" tone="secondary">
+              {quickId && (quickMatches.length > 0 || (!compact && !search.trim() && quickFields.length > 0)) && <Text as="p" variant="body-sm" tone="secondary">
                 <Link href={'#' + quickId}>{quickMatches.length ? quickMatches.map(field => field.label).join(', ') + ' in preview controls' : 'Size and state controls are beside the preview.'}</Link>
               </Text>}
               {groupContent}

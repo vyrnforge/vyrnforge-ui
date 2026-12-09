@@ -41,7 +41,7 @@ function StudioView({ adapter, title, measurements, componentRelations, relatedL
       developerStudio={developerStudio} compact={compact} previewFirst={previewFirst} ready={ready} direction={documentDirection} themeControls={<SavedThemeControls />} />}
     source={<>
       {!developerStudio && relationships}
-      <SourcePanel generateSource={adapter.source} companionSource={adapter.companionSource} developerStudio={developerStudio} ready={ready} />
+      <SourcePanel generateSource={adapter.source} companionSource={adapter.companionSource} developerStudio={developerStudio} ready={ready} compact={compact} />
     </>}
     details={<>
       {developerStudio && relationships}

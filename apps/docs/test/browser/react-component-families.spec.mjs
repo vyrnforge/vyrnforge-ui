@@ -91,6 +91,10 @@ test('Button family Studio switches actual component adapters and pattern exampl
   expect(mobileRail && mobileCanvas).toBeTruthy();
   expect(mobileCanvas.y).toBeGreaterThanOrEqual(mobileRail.y + mobileRail.height - 1);
   await choices.scrollIntoViewIfNeeded();
+  await expect(choices).toHaveCSS('flex-wrap', 'nowrap');
+  await expect(choices).toHaveCSS('overflow-x', 'auto');
+  await expect.poll(() => choices.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+  await expect(choice('component:toggle-button')).toHaveAccessibleDescription(/\S+/);
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/toggle-button');
   await studio.screenshot({ path: testInfo.outputPath('button-family-toggle-mobile.png') });
   await expect(studio.locator('[data-vf-docs-component-measurements="component:toggle-button"]')).toBeVisible();

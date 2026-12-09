@@ -17,9 +17,10 @@ interface SourcePanelProps {
   companionSource?: string | undefined;
   developerStudio: boolean;
   ready: boolean;
+  compact?: boolean;
 }
 
-export function SourcePanel({ generateSource, companionSource, developerStudio, ready }: SourcePanelProps) {
+export function SourcePanel({ generateSource, companionSource, developerStudio, ready, compact = false }: SourcePanelProps) {
   const id = useId();
   const { config, revision } = useStudioConfiguration();
   const source = generateSource(config);
@@ -54,9 +55,7 @@ export function SourcePanel({ generateSource, companionSource, developerStudio, 
   const copyButton = <Button type="button" size="sm" variant="secondary" disabled={!ready} onClick={() => void copy()} aria-label="Copy code">
     {developerStudio && <Icon icon={copyIcon} />}Copy code
   </Button>;
-  return (
-    <Flow as="section" className="vf-docs-playground-source" gap="sm" aria-labelledby={id + '-source'}>
-      <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs">
+  const heading = <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs">
         <Flow direction="inline" align="center" gap="xs">
           {developerStudio && <Icon icon={codeIcon} />}
           <Text as="h3" id={id + '-source'} variant="heading-sm">React usage</Text>
@@ -65,9 +64,13 @@ export function SourcePanel({ generateSource, companionSource, developerStudio, 
           <TooltipTrigger>{copyButton}</TooltipTrigger>
           <TooltipContent>Copy generated React usage for the current configuration.</TooltipContent>
         </TooltipRoot> : copyButton}
-      </Flow>
+      </Flow>;
+  return (
+    <Flow as="section" className="vf-docs-playground-source" gap="sm" aria-labelledby={id + '-source'}>
+      {!(compact && developerStudio) && heading}
       {developerStudio ? <ThemeScope theme="dark" className="vf-docs-studio-editor">
-        <div className="vf-docs-studio-editor-bar" aria-hidden="true"><span>example.tsx</span><span>Generated · TSX</span></div>
+        {compact ? <div className="vf-docs-studio-editor-bar vf-docs-studio-editor-bar-integrated">{heading}</div> :
+          <div className="vf-docs-studio-editor-bar" aria-hidden="true"><span>example.tsx</span><span>Generated · TSX</span></div>}
         <div role="region" aria-label="Generated React usage">
           <CodeBlock ref={sourceRegion} tabIndex={0} dir="ltr" aria-label="React source code">{sourceTokens(source).map(token => token.kind === 'plain' ? token.text : <span key={token.offset} data-vf-docs-code-token={token.kind}>{token.text}</span>)}</CodeBlock>
         </div>
