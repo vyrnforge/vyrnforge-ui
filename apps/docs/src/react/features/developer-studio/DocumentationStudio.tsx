@@ -27,8 +27,9 @@ function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, d
   const { active, select, ready } = useCapabilitySelection(available, initialUnit);
   if (!active) return null;
   const adapter = adapterFor(active);
-  return <Flow gap="md" data-vf-docs-family-studio="">
-    <CapabilityExplorer members={available} active={active} familyLabel={familyLabel} explorer={explorer} ready={ready} select={select} />
+  const rail = Boolean(compact && developerStudio && explorer);
+  return <Flow gap="md" data-vf-docs-family-studio="" data-vf-docs-family-rail={rail ? '' : undefined}>
+    <CapabilityExplorer members={available} active={active} familyLabel={familyLabel} explorer={explorer} ready={ready} select={select} rail={rail} />
     {adapter ? <DeveloperStudio key={active.unit} adapter={adapter} title={previewTitle(active)} measurements={active.measurements}
       componentRelations={active.componentRelations} relatedLinks={relatedLinks} previewFirst={explorer} developerStudio={developerStudio} compact={compact} />
       : <PatternExample key={active.unit} member={active} ready={ready} />}

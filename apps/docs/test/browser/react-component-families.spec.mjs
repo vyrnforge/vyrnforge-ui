@@ -12,7 +12,12 @@ test('Button family Studio switches actual component adapters and pattern exampl
     await expect(choices.locator('[aria-pressed="true"]')).toHaveCount(1);
   };
   await expect(choice('component:button')).toBeEnabled();
+  await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
   await expect(choice('component:button')).toHaveAttribute('aria-pressed', 'true');
+  await expect(choice('component:button')).toHaveAccessibleName('Button');
+  await expect(choice('component:button')).toHaveAccessibleDescription(/\S+/);
+  await expect(studio.locator('.vf-docs-family-rail')).toBeVisible();
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-rail-desktop.png') });
   expect(await choices.getByRole('button').count()).toBeGreaterThan(1);
   await choice('component:toggle-button').focus();
   await page.keyboard.press('Enter');
@@ -39,6 +44,7 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await studio.getByText('View checked-in React source', { exact: true }).click();
   await expect(studio.locator('pre')).toContainText('@vyrnforge/react/button');
   await page.setViewportSize({ width: 320, height: 900 });
+  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await choose('component:toggle-button');
   await choices.scrollIntoViewIfNeeded();
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/toggle-button');

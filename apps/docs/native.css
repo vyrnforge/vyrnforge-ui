@@ -2935,3 +2935,57 @@
     .vf-docs-glyph-on-fill { stroke: Canvas; }
   }
 }
+
+
+/* Compact family workspace: a descriptive capability rail beside the existing
+   Studio. Product Graph membership and selection remain unchanged. */
+@layer vfdocs {
+  [data-vf-docs-family-rail] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    min-inline-size: 0;
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-surface);
+    background: var(--vf-color-surface);
+  }
+  [data-vf-docs-family-rail] > * { min-inline-size: 0; }
+  [data-vf-docs-family-rail] > .vf-docs-playground {
+    border: 0;
+    border-radius: 0;
+  }
+  .vf-docs-family-rail {
+    padding: var(--vf-space-sm);
+    border-block-end: 1px solid var(--vf-color-border);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .vf-docs-family-rail .vf-docs-capability-explorer {
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+  .vf-docs-family-rail .vf-docs-capability-explorer > [data-vf-button] {
+    justify-content: flex-start;
+    text-align: start;
+    flex: 0 1 auto;
+    padding: var(--vf-space-sm);
+  }
+  .vf-docs-family-rail-label { min-inline-size: 0; text-align: start; }
+  @container (min-width: 60rem) {
+    [data-vf-docs-family-rail] {
+      grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
+      align-items: start;
+    }
+    .vf-docs-family-rail {
+      align-self: stretch;
+      border-block-end: 0;
+      border-inline-end: 1px solid var(--vf-color-border);
+    }
+    .vf-docs-family-rail .vf-docs-capability-explorer { flex-direction: column; }
+    .vf-docs-family-rail .vf-docs-capability-explorer > [data-vf-button] { inline-size: 100%; }
+  }
+  @container (max-width: 24rem) {
+    .vf-docs-family-rail { padding-inline: min(var(--vf-space-sm), 4%); }
+    .vf-docs-family-rail .vf-docs-capability-explorer > [data-vf-button] { flex: 1 1 8rem; }
+  }
+}
