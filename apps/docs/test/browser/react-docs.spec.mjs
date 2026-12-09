@@ -44,8 +44,6 @@ test('Integrated Button workspace preserves live specimen, events, API, CSS and 
   await expect(guide.locator('[data-vf-docs-standards-disclosure]')).toHaveCount(0);
   await expect(guide.locator('.vf-docs-studio-property-count')).toHaveCount(0);
   const studio = guide.locator('[data-vf-docs-component-playground="Button"]');
-  await openPropertyFilters(studio);
-  await studio.getByRole('combobox', { name: 'Property group' }).selectOption('all');
   await studio.getByRole('textbox', { name: 'Label', exact: true }).fill('Publish');
   const code = studio.getByRole('region', { name: 'Generated React usage' });
   await expect(code).toContainText('Publish');
@@ -196,7 +194,3 @@ test('React Icon Explorer renders the actual catalog with keyboard-operable filt
   } finally { await context.close(); }
 });
 
-async function openPropertyFilters(studio) {
-  const filters = studio.locator('.vf-docs-property-filters');
-  if (await filters.count() && await filters.getAttribute('open') === null) await filters.locator(':scope > summary').click();
-}

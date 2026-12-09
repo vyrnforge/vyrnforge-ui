@@ -24,6 +24,15 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await expect(choice('component:button')).toHaveAttribute('aria-pressed', 'false');
   await expect(studio.locator('[data-vf-fab]')).toBeVisible();
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('Fab');
+  await expect(studio.getByRole('radiogroup', { name: 'Presentation', exact: true })).toHaveCount(0);
+  await expect(studio.getByRole('combobox', { name: 'Native type' })).toHaveCount(0);
+  await expect(studio.getByRole('radiogroup', { name: 'FAB shape' })).toBeVisible();
+  await expect(studio.getByRole('combobox', { name: 'Property group' })).toHaveCount(0);
+  await expect(studio.getByRole('textbox', { name: 'Placement offset' })).toBeVisible();
+  await studio.getByRole('button', { name: 'Reset playground' }).click();
+  await expect(fab).toHaveAttribute('aria-pressed', 'true');
+  await expect(studio.locator('[data-vf-fab]')).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('button-family-fab-direct-desktop.png') });
   await choice('component:button').click();
   await expect(choice('component:button')).toHaveAttribute('aria-pressed', 'true');
   await expect(studio.locator('[data-vf-fab]')).toHaveCount(0);
@@ -115,6 +124,18 @@ test('Button family Studio switches actual component adapters and pattern exampl
   await choices.scrollIntoViewIfNeeded();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-split-desktop.png') });
   await expect(studio.locator('[data-vf-docs-component-measurements="component:split-button"]')).toBeVisible();
+  const splitProperties = studio.getByRole('region', { name: 'Properties', exact: true });
+  const splitPreview = studio.getByRole('region', { name: 'Split Button preview' });
+  await expect(studio.getByRole('region', { name: 'Preview controls' })).toHaveCount(0);
+  await splitProperties.getByRole('checkbox', { name: 'Disable primary action' }).check();
+  await expect(splitPreview.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+  await expect(splitPreview.getByRole('button', { name: 'More save options' })).toBeEnabled();
+  await splitProperties.getByRole('checkbox', { name: 'Disable menu trigger' }).check();
+  await expect(splitPreview.getByRole('button', { name: 'More save options' })).toBeDisabled();
+  await studio.getByRole('button', { name: 'Reset playground' }).click();
+  await expect(splitPreview.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+  await expect(splitPreview.getByRole('button', { name: 'More save options' })).toBeEnabled();
+  await page.screenshot({ path: testInfo.outputPath('button-family-split-direct-desktop.png') });
   await studio.getByRole('button', { name: 'Inspect measurements', exact: true }).click();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('button-family-split-measurement-desktop.png') });
   await choose('pattern:button-group');
@@ -161,11 +182,10 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(toggleGuide.getByRole('tablist', { name: 'Playground sections' }).getByRole('tab')).toHaveText(['Playground', 'Events', 'API', 'CSS', 'Standards']);
   await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
   const studio = toggleGuide.locator('[data-vf-docs-component-playground="ToggleButton"]');
-  await openPropertyFilters(studio);
-  await studio.getByRole('combobox', { name: 'Property group' }).selectOption('all');
-  await studio.getByRole('checkbox', { name: 'Icon only' }).check();
+  await studio.getByRole('radiogroup', { name: 'Artwork', exact: true }).getByRole('radio', { name: 'Icon only', exact: true }).locator('xpath=ancestor::label[contains(@class,"vf-docs-choice-card")][1]').click();
+  await expect(studio.getByRole('checkbox', { name: 'Show leading icon' })).toHaveCount(0);
   await studio.getByRole('region', { name: 'ToggleButton preview' }).getByRole('button', { name: 'Bookmark article' }).click();
-  await expect(studio.getByRole('checkbox', { name: 'Pressed' })).toBeChecked();
+  await expect(studio.getByRole('switch', { name: 'Pressed' })).toBeChecked();
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('useState(true)');
   await studio.screenshot({ path: testInfo.outputPath('toggle-button-workspace-desktop.png') });
   await expect(toggleGuide.locator('[data-vf-docs-studio-example]')).toHaveCount(0);
@@ -252,7 +272,3 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(page.locator('[data-vf-docs-react-results]').getByRole('link', { name: 'ToggleGroup', exact: true })).toBeVisible();
 });
 
-async function openPropertyFilters(studio) {
-  const filters = studio.locator('.vf-docs-property-filters');
-  if (await filters.count() && await filters.getAttribute('open') === null) await filters.locator(':scope > summary').click();
-}

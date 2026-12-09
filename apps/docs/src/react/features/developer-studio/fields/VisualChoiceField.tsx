@@ -54,7 +54,7 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
   if (cards && ['action-variant', 'artwork', 'action-presentation', 'shape', 'control-size'].includes(kind)) {
     const displayLabel = (option: {value: string; label: string}) =>
       kind === 'control-size' ? ({inherit:'Default', sm:'Small (sm)', md:'Medium (md)', lg:'Large (lg)'} as Record<string, string>)[option.value] ?? option.label :
-      kind === 'artwork' ? ({none:'No icon', icon:'With icon', 'icon only':'Icon only'} as Record<string, string>)[option.value] ?? option.label :
+      kind === 'artwork' ? ({none:'Text', icon:'With icon', 'icon only':'Icon only'} as Record<string, string>)[option.value] ?? option.label :
       option.value === 'fab' ? 'FAB' : option.label.charAt(0).toUpperCase() + option.label.slice(1);
     return <Flow gap="xs" className="vf-docs-playground-field">
       <Text as="span" id={id + '-label'} variant="label-md">{field.label}</Text>
@@ -69,7 +69,7 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
                 {kind === 'artwork' && option.value !== 'none' && <Icon icon={bookmarkIcon} />}
                 {!(kind === 'artwork' && option.value === 'icon only') && 'Save'}
               </span> : <ChoiceGlyph kind={kind} value={option.value} />}</span>
-            <Text as="span" variant="body-sm">{kind === 'artwork' && option.value === 'none' ? 'Text' : displayLabel(option)}</Text>
+            <Text as="span" variant="body-sm">{displayLabel(option)}</Text>
           </label></TooltipTrigger>
           <TooltipContent>{option.label}</TooltipContent>
         </TooltipRoot>)}

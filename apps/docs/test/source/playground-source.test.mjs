@@ -139,7 +139,7 @@ it('Generated playground examples typecheck and bundle against installed public 
     [chipPlayground, {}], [chipPlayground, { mode: 'action', artwork: 'avatar', size: 'sm' }],
     [chipPlayground, { mode: 'selectable', selected: true, artwork: 'icon', removable: true, customRemove: true }],
     [chipPlayground, { mode: 'link', artwork: 'trailing', removable: true, wrap: true }],
-    [buttonPlayground, { artwork: 'icon only' }], [togglePlayground, { iconOnly: true, pressed: true }],
+    [buttonPlayground, { artwork: 'icon only' }], [togglePlayground, { artwork: 'icon only', pressed: true }],
     [dividerPlayground, { orientation: 'vertical', textDirection: 'bottom-to-top', textAlign: 'end' }],
     [listPlayground, { as: 'ol', variant: 'divided', marker: 'auto', gutter: 'lg', dividerInset: 'gutter' }],
     [loadingPlayground, {}], [loadingPlayground, { presentation: 'progress', value: 72 }],

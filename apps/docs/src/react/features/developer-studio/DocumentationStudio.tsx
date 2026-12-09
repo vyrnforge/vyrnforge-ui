@@ -7,7 +7,7 @@ import { CapabilityExplorer } from './components/CapabilityExplorer.tsx';
 import { PatternExample } from './components/PatternExample.tsx';
 import { useCapabilitySelection } from './state/workspace.ts';
 import type { StudioAdapter, StudioMember, StudioPageModel, RenderStandards } from './model.ts';
-import type { Preset, Value } from '../../../../playground-config.mjs';
+import type { Preset } from '../../../../playground-config.mjs';
 
 function admitted(member: StudioMember) { return hasStudioRecipe(member.unit) || member.examples.length > 0; }
 function previewTitle(member: StudioMember, fallback = member.title) {
@@ -26,7 +26,6 @@ interface FamilyProps {
 function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, developerStudio, initialUnit, compact, renderStandards }: FamilyProps) {
   const available = members.filter(admitted);
   const { active, select, ready } = useCapabilitySelection(available, initialUnit);
-  const [presentation, setPresentation] = useState<Value | undefined>(undefined);
   const [launch, setLaunch] = useState<{ revision: number; preset?: Preset }>({ revision: 0 });
   if (!active) return null;
   const adapter = adapterFor(active);
@@ -35,17 +34,15 @@ function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, d
   // FAB is a real Button presentation, not a second product owner.
   const fab = buttonMember && (active === buttonMember ? adapter : adapterFor(buttonMember))?.presets?.find(
     preset => preset.kind === 'presentation' && preset.values.presentation === 'fab' && !preset.values.extended);
-  const fabActive = active.unit === buttonMember?.unit && presentation === 'fab';
+  const fabActive = active.unit === buttonMember?.unit && launch.preset?.values.presentation === 'fab';
   const selectMember = (unit: string) => {
     if (active.unit === unit && !fabActive) return;
-    setPresentation(undefined);
     setLaunch(old => ({ revision: old.revision + 1 }));
     select(unit);
   };
   const fabShortcut = fab && buttonMember ? { label: fab.label, unit: buttonMember.unit, active: fabActive,
     select: () => {
       if (fabActive) return;
-      setPresentation('fab');
       setLaunch(old => ({ revision: old.revision + 1, preset: fab }));
       select(buttonMember.unit);
     } } : undefined;
@@ -54,7 +51,7 @@ function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, d
     {adapter ? <DeveloperStudio key={active.unit + ':' + launch.revision} adapter={adapter} title={previewTitle(active)} measurements={active.measurements}
       componentRelations={active.componentRelations} relatedLinks={relatedLinks} previewFirst={explorer} developerStudio={developerStudio} compact={compact}
       reference={active.reference} renderStandards={renderStandards} initialPreset={launch.preset}
-      onPresentationChange={active.unit === buttonMember?.unit ? setPresentation : undefined} />
+      ownedFields={fab && active.unit === buttonMember?.unit ? ['presentation'] : undefined} />
       : <PatternExample key={active.unit} member={active} ready={ready} compact={compact} renderStandards={renderStandards} />}
   </Flow>;
 }
