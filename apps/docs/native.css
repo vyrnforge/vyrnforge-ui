@@ -4107,3 +4107,18 @@
   .vf-docs-workspace-inspector .vf-docs-compact-choice-heading > [data-vf-text] { min-inline-size: 0; overflow-wrap: anywhere; }
   .vf-docs-workspace-inspector .vf-docs-compact-choice-heading > [data-vf-text]:last-child:not(:first-child) { font-size: var(--vf-font-size-xs); }
 }
+
+/* Studio-owned layout for real typography samples inside public Select options.
+   The component owns all trigger, popup, selection and focus styling. */
+@layer vfdocs {
+  .vf-docs-type-option { display:flex; align-items:center; gap:var(--vf-space-sm); min-inline-size:0; }
+  .vf-docs-type-option-sample { flex:0 0 3.5rem; min-inline-size:0; text-align:center; }
+  .vf-docs-type-option-label { flex:1 1 auto; min-inline-size:0; }
+  .vf-docs-text-tone-editor { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .vf-docs-text-tone-editor [data-vf-segmented-control-item] { min-inline-size:0; }
+  [data-vf-docs-direct-properties] .vf-docs-playground-field [data-vf-select-field] { min-inline-size:0; }
+  @media (forced-colors:active) {
+    .vf-docs-text-tone-editor [data-vf-text] { color:inherit; }
+    .vf-docs-type-option [data-vf-text] { color:inherit; }
+  }
+}

@@ -4,21 +4,62 @@
     "fields": [
       {
         "kind": "text",
-        "key": "tags",
-        "label": "Tags (comma separated)",
-        "default": "Design, Engineering, Research"
+        "key": "groupName",
+        "label": "Accessible group name",
+        "default": "Project tags"
       },
       {
         "kind": "boolean",
         "key": "removable",
         "label": "Allow removal",
         "default": true
+      },
+      {
+        "kind": "collection",
+        "key": "tags",
+        "label": "Tags",
+        "description": "Add, rename or reorder tags. Remove from the live specimen to try native focus recovery.",
+        "minItems": 0,
+        "maxItems": 8,
+        "itemLabelKey": "label",
+        "itemFields": [
+          {
+            "kind": "text",
+            "key": "label",
+            "label": "Tag label",
+            "default": "New tag"
+          }
+        ],
+        "default": [
+          {
+            "id": "design",
+            "values": {
+              "label": "Design"
+            }
+          },
+          {
+            "id": "engineering",
+            "values": {
+              "label": "Engineering"
+            }
+          },
+          {
+            "id": "research",
+            "values": {
+              "label": "Research"
+            }
+          }
+        ]
       }
     ],
     "sections": [
       {
+        "label": "Behavior",
+        "keys": ["groupName", "removable"]
+      },
+      {
         "label": "Content",
-        "keys": ["tags", "removable"]
+        "keys": ["tags"]
       }
     ],
     "presets": [
@@ -31,7 +72,20 @@
       {
         "label": "One tag",
         "values": {
-          "tags": "Design"
+          "tags": [
+            {
+              "id": "design",
+              "values": {
+                "label": "Design"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "label": "Empty group",
+        "values": {
+          "tags": []
         }
       }
     ]

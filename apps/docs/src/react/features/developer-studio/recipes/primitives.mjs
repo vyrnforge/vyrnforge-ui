@@ -24,17 +24,17 @@ import { importLine, label, flag, attribute, content, indent, markup, snippet, i
 
 export const textPlayground = {
   recipeUnit: 'component:text',
-  studio: true, compactPresets: true, previewEvents: false,
+  studio: true, previewEvents: false,
   ...resolveStudioConfiguration(textStudio.configuration),
   Preview: ({config:c}) => h(Text,{as:c.as,variant:c.variant,tone:c.tone},label(c,'Readable content')),
   source: c => snippet([importLine('Text','text')],markup('Text',[attribute('as',c.as),attribute('variant',c.variant),attribute('tone',c.tone)],content(label(c,'Readable content')))),
 };
 export const codePlayground = {
   recipeUnit: 'component:code',
-  studio:true, compactPresets: true, previewEvents: false,
+  studio:true, previewEvents: false,
   ...resolveStudioConfiguration(codeStudio.configuration),
-  Preview:({config:c})=>c.block?h(Flow,{gap:'sm',style:{inlineSize:'100%',minInlineSize:0}},h(CodeBlock,null,c.label)):h(Code,null,c.label),
-  source:c=>snippet([importLine(c.block?'CodeBlock':'Code','code')],markup(c.block?'CodeBlock':'Code',[],content(c.label))),
+  Preview:({config:c})=>c.presentation==='block'?h(Flow,{gap:'sm',style:{inlineSize:'100%',minInlineSize:0}},h(CodeBlock,null,c.label)):h(Code,null,c.label),
+  source:c=>snippet([importLine(c.presentation==='block'?'CodeBlock':'Code','code')],markup(c.presentation==='block'?'CodeBlock':'Code',[],content(c.label))),
 };
 export const kbdPlayground = {
   recipeUnit: 'component:kbd',
@@ -46,7 +46,7 @@ export const kbdPlayground = {
 const studioIcons = {bookmark:[bookmarkIcon,'bookmarkIcon'],heart:[heartIcon,'heartIcon'],check:[checkIcon,'checkIcon'],user:[userIcon,'userIcon']};
 export const iconPlayground = {
   recipeUnit: 'component:icon',
-  studio:true,measurementZoom:'3',measurementControls:()=>['size'],
+  studio:true, compactPresets: true, previewEvents: false,measurementZoom:'3',measurementControls:()=>['size'],
   ...resolveStudioConfiguration(iconStudio.configuration),
   Preview:({config:c})=>measurementSpecimen(h(Icon,{icon:studioIcons[c.icon][0],size:c.size,variant:c.variant,shape:c.shape,tone:c.tone,label:c.label.trim()||undefined})),
   source:c=>snippet(iconImports(studioIcons[c.icon][1],c.icon),markup('Icon',['icon={'+studioIcons[c.icon][1]+'}',attribute('size',c.size),attribute('variant',c.variant),attribute('shape',c.shape),attribute('tone',c.tone),c.label.trim()?attribute('label',c.label.trim()):''])),
@@ -54,7 +54,7 @@ export const iconPlayground = {
 const studioImageSource = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320' viewBox='0 0 640 320'%3E%3Crect width='640' height='320' fill='%23c4d6e8'/%3E%3Ccircle cx='495' cy='96' r='45' fill='%23f3dc91'/%3E%3Cpath d='M0 260 210 100 410 265 500 195 640 295V320H0Z' fill='%235b8071'/%3E%3C/svg%3E";
 export const imagePlayground = {
   recipeUnit: 'component:image',
-  studio:true,
+  studio:true, compactPresets: true, previewEvents: false,
   ...resolveStudioConfiguration(imageStudio.configuration),
   Preview:({config:c})=>h(Image,{src:studioImageSource,alt:c.label,width:Number(c.width),height:Number(c.width)/2,loading:c.loading,decoding:c.decoding}),
   source:c=>snippet([importLine('Image','image')],markup('Image',[attribute('src',studioImageSource),attribute('alt',c.label),'width={'+c.width+'}','height={'+Number(c.width)/2+'}',attribute('loading',c.loading),attribute('decoding',c.decoding)])),

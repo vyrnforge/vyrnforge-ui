@@ -15,6 +15,12 @@ function CapabilityGlyph({ unit }: { unit: string }) {
       unit === 'component:toggle-group' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M9 6v12m6-12v12m-11-6 1.5 1.5L8 10" /></> :
       unit === 'pattern:button-group' ? <><rect x="2" y="6" width="6" height="12" rx="1" /><rect x="9" y="6" width="6" height="12" rx="1" /><rect x="16" y="6" width="6" height="12" rx="1" /></> :
       unit === 'component:split-button' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M14 6v12M5 12h6m5-1 2 2 2-2" /></> :
+      unit === 'component:badge' ? <><rect x="3" y="7" width="15" height="13" rx="3" /><circle cx="18" cy="6" r="4" fill="currentColor" stroke="none" /></> :
+      unit === 'component:chip' ? <><rect x="2" y="7" width="20" height="10" rx="5" /><path d="M6 12h6m4-2 4 4m0-4-4 4" /></> :
+      unit === 'component:tag-group' ? <><rect x="2" y="4" width="12" height="7" rx="3" /><rect x="10" y="13" width="12" height="7" rx="3" /><path d="M5 7.5h5m3 9h5" /></> :
+      unit === 'component:image' ? <><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="15.5" cy="8.5" r="1.5" /><path d="m3 16 5-5 5 5 3-3 5 5" /></> :
+      unit === 'component:avatar' ? <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="9" r="3" /><path d="M6 18c1-3 3-4 6-4s5 1 6 4" /></> :
+      unit === 'component:icon' ? <><path d="m12 3 2.5 5.5 6 .8-4.4 4.2 1 6-5.1-2.9-5.1 2.9 1-6-4.4-4.2 6-.8Z" /></> :
       unit === 'component:text' ? <><path d="M4 5h16M12 5v14m-4 0h8" /></> :
       unit === 'component:code' ? <><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14" /></> :
       unit === 'component:kbd' ? <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M8 9h1m3 0h1m3 0h1M8 15h8" /></> :

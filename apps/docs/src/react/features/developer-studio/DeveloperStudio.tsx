@@ -1,7 +1,7 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { QuickControls } from './components/QuickControls.tsx';
 import { StudioHeader } from './components/StudioHeader.tsx';
-import { StudioStateProvider } from './state/StudioStateProvider.tsx';
+import { StudioStateProvider, useStudioConfiguration } from './state/StudioStateProvider.tsx';
 import { normalizeConfiguration } from '../../../../playground-config.mjs';
 import { useStudioEnvironment } from './state/EnvironmentProvider.tsx';
 import { StudioLayout } from './components/StudioLayout.tsx';
@@ -31,8 +31,10 @@ export function DeveloperStudio(props: StudioProps) {
   </StudioStateProvider>;
 }
 
-function StudioView({ adapter, title, measurements, componentRelations, relatedLinks = {}, previewFirst = false, developerStudio = false, compact = false, reference, renderStandards, ownedFields = [] }: StudioProps) {
+function StudioView({ adapter, title, measurements: measurementModel, componentRelations, relatedLinks = {}, previewFirst = false, developerStudio = false, compact = false, reference, renderStandards, ownedFields = [] }: StudioProps) {
   const id = useId();
+  const { config } = useStudioConfiguration();
+  const measurements = adapter.measurementAvailable?.(config) === false ? null : measurementModel;
   const { ready, documentDirection } = useStudioEnvironment();
   const [selected, setSelected] = useState<StudioSectionId>('playground');
   const previewSection = useRef<HTMLElement>(null);
