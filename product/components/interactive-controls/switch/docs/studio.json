@@ -58,20 +58,7 @@
         ]
       },
       {
-        "kind": "choice",
-        "key": "variant",
-        "label": "Variant",
-        "default": "filled",
-        "options": [
-          {
-            "value": "filled",
-            "label": "filled"
-          },
-          {
-            "value": "outlined",
-            "label": "outlined"
-          }
-        ]
+        "profile": "surface-variant"
       },
       {
         "kind": "choice",
@@ -111,16 +98,10 @@
         "profile": "disabled"
       },
       {
-        "kind": "boolean",
-        "key": "readOnly",
-        "label": "Read-only",
-        "default": false
+        "profile": "field-read-only"
       },
       {
-        "kind": "boolean",
-        "key": "loading",
-        "label": "Loading",
-        "default": false
+        "profile": "control-loading"
       },
       {
         "profile": "required"

@@ -100,25 +100,8 @@
         "description": "Leave empty to derive initials from the name."
       },
       {
-        "kind": "choice",
-        "key": "size",
-        "label": "Size",
-        "default": "md",
-        "visual": "control-size",
-        "options": [
-          {
-            "value": "sm",
-            "label": "sm"
-          },
-          {
-            "value": "md",
-            "label": "md"
-          },
-          {
-            "value": "lg",
-            "label": "lg"
-          }
-        ]
+        "profile": "control-size",
+        "visual": "control-size"
       },
       {
         "kind": "choice",
