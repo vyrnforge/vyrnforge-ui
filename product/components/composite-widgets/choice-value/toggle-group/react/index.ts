@@ -51,6 +51,7 @@ function toggled(values: string[], value: string, type: ToggleGroupType): string
 }
 export const ToggleGroupRoot = forwardRef<HTMLDivElement, ToggleGroupRootProps>(function ToggleGroupRoot(input, ref) {
   const { type = 'single', value, defaultValue, onValueChange, children, ...props } = input;
+  const domProps: Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> = props;
   const [iv, setIv] = useState(() => normalize(defaultValue, type));
   const values = normalize(value ?? iv, type);
   const ctx = useMemo(
@@ -70,7 +71,7 @@ export const ToggleGroupRoot = forwardRef<HTMLDivElement, ToggleGroupRootProps>(
   return createElement(
     C.Provider,
     { value: ctx },
-    createElement('div', { ...props, ref, role: 'group', 'data-vf-toggle-group-root': '' }, children),
+    createElement('div', { ...domProps, ref, role: 'group', 'data-vf-toggle-group-root': '' }, children),
   );
 });
 export interface ToggleGroupItemProps extends Omit<ComponentPropsWithoutRef<'button'>, 'value'> {
