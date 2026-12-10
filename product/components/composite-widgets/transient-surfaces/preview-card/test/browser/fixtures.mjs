@@ -98,10 +98,13 @@ export async function createVueStory() {
 
 export async function createAngularStory() {
   await import('@angular/compiler');
-  const { Component, afterNextRender } = await import('@angular/core');
+  const { Component, afterNextRender, signal } = await import('@angular/core');
   const { VfPreviewCardRootDirective, VfPreviewCardTriggerDirective, VfPreviewCardContentDirective } =
     await import('@vyrnforge/angular/preview-card');
   class PreviewCardTestApp {
+    probeDefault = signal(true);
+    probeRequests = signal(0);
+    probeMounted = signal(false);
     constructor() {
       afterNextRender(() => {
         document.body.dataset.previewReady = 'true';
@@ -125,7 +128,7 @@ export async function createAngularStory() {
         <div vfPreviewCardContent role="region" aria-label="Controlled details">Controlled details</div>
       </div>
       <button id="outside">Outside</button>
-    </main>`,
+    <button id="mount-default-probe" type="button" hidden (click)="probeMounted.set(true)">Mount default probe</button><button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" [attr.data-requests]="probeRequests()" (click)="probeDefault.set(false)">Change default</button>@if (probeMounted()) {<div vfPreviewCardRoot id="default-probe" contentId="probe-content" [defaultOpen]="probeDefault()" (openChange)="probeRequests.set(probeRequests() + 1)"><a id="probe-trigger" vfPreviewCardTrigger href="#probe">Default probe</a><div vfPreviewCardContent role="region" aria-label="Default probe details"><button id="probe-action">Action</button></div></div>}</main>`,
   })(PreviewCardTestApp);
   return PreviewCardTestApp;
 }

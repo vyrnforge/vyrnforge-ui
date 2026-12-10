@@ -61,6 +61,10 @@ export class VfTabsRootDirective {
     });
   }
 
+  ngOnInit() {
+    this.internalValue.set(this.defaultValue());
+  }
+
   select(value: string): void {
     if (value === this.selectedValue()) return;
     if (this.value() === undefined) this.internalValue.set(value);

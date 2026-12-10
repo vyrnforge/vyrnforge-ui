@@ -237,3 +237,29 @@ test('optional Tabs scroll, size, selection and forced colors', async ({ page })
   await expect(selected).toHaveCSS('border-top-width', '1px');
   await expect(security).toHaveCSS('outline-width', '3px');
 });
+
+test('Angular tabs initializes uncontrolled default once', async ({ page }) => {
+  test.skip(port !== 'angular', 'Angular default-input ownership regression.');
+  await page.goto('/components/tabs/angular.html');
+  const change = page.locator('#change-default-probe');
+  const root = page.locator('#angular-tabs');
+  const overview = root.getByRole('tab', { name: 'Overview' });
+  const security = root.getByRole('tab', { name: 'Security' });
+  await expect(overview).toHaveAttribute('aria-selected', 'true');
+  await expect(security).toHaveAttribute('aria-selected', 'false');
+  await expect(page.locator('body')).not.toHaveAttribute('data-value');
+  await expect
+    .poll(async () => {
+      await change.evaluate((node) => node.click());
+      return change.getAttribute('data-default');
+    })
+    .toBe('security');
+  await expect(overview).toHaveAttribute('aria-selected', 'true');
+  await expect(security).toHaveAttribute('aria-selected', 'false');
+  await expect(overview).toHaveAttribute('tabindex', '0');
+  await expect(page.locator('body')).not.toHaveAttribute('data-value');
+  await security.click();
+  await expect(security).toHaveAttribute('aria-selected', 'true');
+  await expect(overview).toHaveAttribute('aria-selected', 'false');
+  await expect(page.locator('body')).toHaveAttribute('data-value', 'security');
+});

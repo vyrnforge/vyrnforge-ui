@@ -26,6 +26,10 @@ export class VfPopoverRootDirective {
   readonly expanded = computed(() => this.open() ?? this.internal() ?? this.defaultOpen());
   anchor: HTMLElement | null = null;
   content: HTMLElement | null = null;
+  ngOnInit() {
+    this.internal.set(this.defaultOpen());
+  }
+
   setOpen(next: boolean): void {
     if (next === this.expanded()) return;
     if (this.open() === undefined) this.internal.set(next);

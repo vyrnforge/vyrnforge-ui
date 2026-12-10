@@ -154,3 +154,25 @@ test('STD-15 representative session recovery preserves task context', async ({ p
 
   await expectNoAxeViolations(page);
 });
+
+test('Angular password field initializes uncontrolled default once', async ({ page }) => {
+  test.skip(port !== 'angular', 'Angular default-input ownership regression.');
+  await page.goto('/components/password-field/angular.html');
+  const change = page.locator('#change-default-probe');
+  const input = page.getByLabel('Default password', { exact: true });
+  await expect(input).toHaveAttribute('type', 'text');
+  await expect(input).toHaveValue('s3cret');
+  await expect(change).toHaveAttribute('data-requests', '0');
+  await expect
+    .poll(async () => {
+      await change.evaluate((node) => node.click());
+      return change.getAttribute('data-default');
+    })
+    .toBe('false');
+  await expect(input).toHaveAttribute('type', 'text');
+  await expect(change).toHaveAttribute('data-requests', '0');
+  await page.getByRole('button', { name: 'Hide default password' }).press('Enter');
+  await expect(input).toHaveAttribute('type', 'password');
+  await expect(input).toHaveValue('s3cret');
+  await expect(change).toHaveAttribute('data-requests', '1');
+});

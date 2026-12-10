@@ -25,3 +25,7 @@ The default underline treatment and existing geometry remain unchanged. Opt into
 - Compose decorative artwork and a text label in a span with `data-vf-tabs-label`. Keep a meaningful accessible tab name. Do not nest interactive controls inside tabs.
 
 The styling hooks work with the canonical DOM across ports. They do not introduce navigation, overflow menus, scroll-arrow controls, virtualization, or a new keyboard model.
+
+## Uncontrolled defaults
+
+The default input initializes uncontrolled selection once. Later consumer changes to the default input do not replace committed state; use the corresponding controlled input for external updates.

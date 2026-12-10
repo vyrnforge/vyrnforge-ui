@@ -9,3 +9,7 @@ Use PreviewCard to provide optional contextual information without replacing the
 ## Accessibility
 
 Use a focusable named trigger and preserve keyboard focus, dismissal and pointer activity. Do not require touch users to depend on hover-only information.
+
+## Uncontrolled defaults
+
+The default input initializes uncontrolled open state once. Later consumer changes to the default input do not replace committed state; use the corresponding controlled input for external updates.

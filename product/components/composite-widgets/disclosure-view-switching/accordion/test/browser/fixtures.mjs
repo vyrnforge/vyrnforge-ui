@@ -143,7 +143,7 @@ export async function createVueStory({ client }) {
 
 export async function createAngularStory({ client }) {
   await import('@angular/compiler');
-  const { Component } = await import('@angular/core');
+  const { Component, signal } = await import('@angular/core');
   const {
     VfAccordionRootDirective,
     VfAccordionItemDirective,
@@ -152,6 +152,7 @@ export async function createAngularStory({ client }) {
     VfAccordionPanelDirective,
   } = await import('@vyrnforge/angular/accordion');
   class AccordionTestApp {
+    probeDefault = signal('a');
     changed(id, value) {
       if (client) document.getElementById(id).dataset.requested = JSON.stringify(value);
     }
@@ -178,7 +179,7 @@ export async function createAngularStory({ client }) {
         <div vfAccordionItem="disabled" disabled><h2 vfAccordionHeader><button vfAccordionTrigger>Disabled section</button></h2><div vfAccordionPanel>Disabled content</div></div>
         <div vfAccordionItem="a_2Fb"><h2 vfAccordionHeader><button vfAccordionTrigger>Third section</button></h2><div vfAccordionPanel>Third content</div></div>
       </div>
-      <div vfAccordionRoot id="locked" defaultValue="a" (valueChange)="changed('locked', $event)">
+      <div vfAccordionRoot id="locked" [defaultValue]="probeDefault()" (valueChange)="changed('locked', $event)">
         <div vfAccordionItem="a"><h2 vfAccordionHeader><button vfAccordionTrigger>Locked first</button></h2><div vfAccordionPanel>Locked first content</div></div>
         <div vfAccordionItem="b"><h2 vfAccordionHeader><button vfAccordionTrigger>Locked second</button></h2><div vfAccordionPanel>Locked second content</div></div>
       </div>
@@ -190,7 +191,7 @@ export async function createAngularStory({ client }) {
         <div vfAccordionItem="a,b"><h2 vfAccordionHeader><button vfAccordionTrigger>Comma item</button></h2><div vfAccordionPanel>Comma content</div></div>
         <div vfAccordionItem="c"><h2 vfAccordionHeader><button vfAccordionTrigger>Other item</button></h2><div vfAccordionPanel>Other content</div></div>
       </div>
-    </main>`,
+    <button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" (click)="probeDefault.set('b')">Change default</button></main>`,
   })(AccordionTestApp);
   return AccordionTestApp;
 }

@@ -9,3 +9,7 @@ Use Carousel for a bounded sequence. Previous and next stop at collection bounda
 ## Accessibility
 
 Name the carousel and slides. Keep navigation controls clearly named and preserve unavailable state at the boundaries. Do not add automatic advancement without a separate behavior contract.
+
+## Uncontrolled defaults
+
+The default input initializes uncontrolled slide index once. Later consumer changes to the default input do not replace committed state; use the corresponding controlled input for external updates.

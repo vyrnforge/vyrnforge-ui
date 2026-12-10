@@ -29,6 +29,10 @@ export class VfSplitPanelRootDirective {
   readonly max = input(90);
   readonly sizeChange = output<number>();
   private iv = signal<number | undefined>(undefined);
+  ngOnInit() {
+    this.iv.set(this.defaultSize());
+  }
+
   current() {
     const [min, max] = bounds(this.min(), this.max());
     return clamp(this.size() ?? this.iv() ?? this.defaultSize(), min, max);
