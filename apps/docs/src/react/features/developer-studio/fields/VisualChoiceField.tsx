@@ -13,25 +13,27 @@ interface VisualChoiceGroupProps {
   kind: VisualChoiceKind; label: string; id: string; value: string;
   options: readonly { value: string; label: string; tooltip?: string }[];
   disabled: boolean; onValueChange: (value: string) => void;
-  describedBy?: string | undefined; compact?: boolean;
+  describedBy?: string | undefined; compact?: boolean; inspector?: boolean;
 }
-export function VisualChoiceGroup({ kind, label, id, value, options, disabled, onValueChange, describedBy, compact = false }: VisualChoiceGroupProps) {
-  return <SegmentedControlRoot className="vf-docs-visual-choice"
+export function VisualChoiceGroup({ kind, label, id, value, options, disabled, onValueChange, describedBy, compact = false, inspector = false }: VisualChoiceGroupProps) {
+  return <SegmentedControlRoot className="vf-docs-visual-choice" data-vf-docs-compact-choice={inspector ? '' : undefined}
     aria-label={label} {...(describedBy ? { 'aria-describedby': describedBy } : {})}
     name={id} value={value} onValueChange={onValueChange}>
     {options.map(option => <TooltipRoot key={option.value} placement="top">
       {/* Anchor to the visible item, not the visually hidden native radio. */}
       <TooltipTrigger><span className="vf-docs-visual-choice-option">
-        <SegmentedControlItem value={option.value} aria-label={option.label} disabled={disabled}
-          data-vf-icon-only={compact && kind !== 'preview-direction' && !((kind === 'control-size' || kind === 'preview-theme') && option.value === 'inherit') ? '' : undefined}>
-          {compact ? <ChoiceGlyph kind={kind} value={option.value} /> :
+        <SegmentedControlItem value={option.value} aria-label={inspector ? editorChoiceLabel(kind, option) : option.label} disabled={disabled}
+          data-vf-icon-only={compact && (inspector || kind !== 'preview-direction' && !((kind === 'control-size' || kind === 'preview-theme') && option.value === 'inherit')) ? '' : undefined}>
+          {compact ? (inspector && kind === 'control-size' && option.value === 'inherit'
+            ? <Text as="span" variant="label-md" aria-hidden="true">Auto</Text>
+            : <ChoiceGlyph kind={kind} value={option.value} />) :
             <span className="vf-docs-choice-content">
               <ChoiceGlyph kind={kind} value={option.value} />
               <Text as="span" variant="body-sm">{option.label}</Text>
             </span>}
         </SegmentedControlItem>
       </span></TooltipTrigger>
-      <TooltipContent>{option.tooltip ?? choiceCaption(kind, option.label)}</TooltipContent>
+      <TooltipContent>{option.tooltip ?? (inspector ? editorChoiceLabel(kind, option) : choiceCaption(kind, option.label))}</TooltipContent>
     </TooltipRoot>)}
   </SegmentedControlRoot>;
 }
@@ -41,7 +43,13 @@ function choiceCaption(kind: VisualChoiceKind, label: string) {
   return label;
 }
 
-export function VisualChoiceField({ field, value, id, disabled, describedBy, description, update, config, cards = false, compactSize = false }: EditorProps & { cards?: boolean; compactSize?: boolean }) {
+function editorChoiceLabel(kind: VisualChoiceKind, option: { value: string; label: string }) {
+  if (kind === 'control-size') return ({ inherit: 'Default', sm: 'Small (sm)', md: 'Medium (md)', lg: 'Large (lg)' } as Record<string, string>)[option.value] ?? option.label;
+  if (kind === 'artwork') return ({ none: 'Text', icon: 'With icon', 'icon only': 'Icon only' } as Record<string, string>)[option.value] ?? option.label;
+  return option.label;
+}
+
+export function VisualChoiceField({ field, value, id, disabled, describedBy, description, update, config, cards = false, compactSize = false, compactChoices = false }: EditorProps & { cards?: boolean; compactSize?: boolean; compactChoices?: boolean }) {
   if (!field.visual) return null;
   const options = field.options ?? [];
   const selected = options.find(option => option.value === value);
@@ -52,7 +60,7 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
   // joined SegmentedControl pretend to be a grid. Labels remain visible.
   const kind = field.visual;
   const sampleLabel = typeof config.label === 'string' ? config.label.trim().split(/\s+/)[0] || 'Label' : 'Label';
-  if (cards && ['action-variant', 'artwork', 'action-presentation', 'shape', 'control-size'].includes(kind)) {
+  if (cards && !compactChoices && ['action-variant', 'artwork', 'action-presentation', 'shape', 'control-size'].includes(kind)) {
     const displayLabel = (option: {value: string; label: string}) =>
       kind === 'control-size' ? ({inherit:'Default', sm:'Small (sm)', md:'Medium (md)', lg:'Large (lg)'} as Record<string, string>)[option.value] ?? option.label :
       kind === 'artwork' ? ({none:'Text', icon:'With icon', 'icon only':'Icon only'} as Record<string, string>)[option.value] ?? option.label :
@@ -79,12 +87,12 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
     </Flow>;
   }
   return <Flow gap="xs" className="vf-docs-playground-field">
-    <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs">
-      <Text as="span" variant="body-sm">{field.label}</Text>
-      {compact && <Text as="span" variant="body-sm" tone="secondary">{selected ? choiceCaption(field.visual, selected.label) : ''}</Text>}
+    <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs" className={compactChoices ? 'vf-docs-compact-choice-heading' : undefined}>
+      <Text as="span" variant="label-md">{field.label}</Text>
+      {compact && <Text as="span" variant="body-sm" tone="secondary">{selected ? (compactChoices ? editorChoiceLabel(kind, selected) : choiceCaption(field.visual, selected.label)) : ''}</Text>}
     </Flow>
     <VisualChoiceGroup kind={field.visual} label={field.label} id={id} value={String(value)} options={options}
-      disabled={disabled} onValueChange={update} describedBy={describedBy} compact={compact} />
+      disabled={disabled} onValueChange={update} describedBy={describedBy} compact={compact} inspector={compactChoices} />
     {description}
   </Flow>;
 }

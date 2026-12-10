@@ -53,7 +53,7 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
     items: group.keys.flatMap(key => visible.filter(field => field.key === key)) })).filter(group => group.items.length > 0);
   const match = (field: Field) => !search.trim() || (field.label + ' ' + field.key + ' ' + (field.description ?? '')).toLowerCase().includes(search.trim().toLowerCase());
   const compactEditors = developerStudio && fields.some(field => field.visual !== undefined);
-  const renderFields = (items: readonly Field[]) => items.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp={compactEditors} visualCards={compact && developerStudio} quietHelp={compact} compactSize={compact} immediate={direct && field.kind === 'boolean' && ['loading', 'pressed', 'disabled'].includes(field.key)} />);
+  const renderFields = (items: readonly Field[]) => items.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp={compactEditors} visualCards={compact && developerStudio} quietHelp={compact} compactSize={compact} compactChoices={direct} immediate={direct && field.kind === 'boolean' && ['loading', 'pressed', 'disabled'].includes(field.key)} />);
   const quickMatches = search.trim() ? allVisible.filter(field => quickKeys.has(field.key) && match(field)) : [];
   const activeGroups = (category === 'all' ? groups : groups.filter(group => group.id === category)).map(group => {
     const items = visible.filter(field => group.keys.includes(field.key) && match(field));
@@ -88,8 +88,8 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
         <Button type="button" size="sm" variant="ghost" disabled={!ready} onClick={() => restore()} aria-label="Reset playground">Reset</Button>}
       </Flow>
       {!previewFirst && themeControls}
-      {direct ? <Flow gap="md" className="vf-docs-direct-properties" data-vf-docs-direct-properties="">
-        {directGroups.map(group => <Flow as="fieldset" key={group.id} gap="md" className="vf-docs-playground-options vf-docs-review-group-single">
+      {direct ? <Flow gap="sm" className="vf-docs-direct-properties" data-vf-docs-direct-properties="">
+        {directGroups.map(group => <Flow as="fieldset" key={group.id} gap="sm" className="vf-docs-playground-options vf-docs-review-group-single">
           <legend><Text as="span" variant="label-md" tone="secondary">{group.label}</Text></legend>
           {renderFields(group.items)}
         </Flow>)}

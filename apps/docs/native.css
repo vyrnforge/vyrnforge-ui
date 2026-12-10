@@ -3979,28 +3979,21 @@
   .vf-docs-direct-properties .vf-docs-playground-options + .vf-docs-playground-options {
     border-block-start: 1px solid var(--vf-docs-line, var(--vf-color-border)); padding-block-start: var(--vf-space-sm);
   }
-  /* A small explicit help disclosure shares the field label row. It never
-     opens or closes in response to focus or pointer movement. */
-  [data-vf-docs-compact-workspace] :is(.vf-docs-playground-field,.vf-docs-boolean-editor):has(> .vf-docs-contextual-help) {
-    position: relative;
-  }
-  [data-vf-docs-compact-workspace] .vf-docs-contextual-help > summary {
+  /* Shared tooltip anchored to a dedicated info button. The top-layer surface
+     never participates in inspector geometry. Reserve the logical end of the
+     label row, including collection headers and boolean controls. */
+  [data-vf-docs-compact-workspace] :is(.vf-docs-playground-field,.vf-docs-boolean-editor):has(> .vf-docs-contextual-help) { position: relative; }
+  [data-vf-docs-compact-workspace] .vf-docs-contextual-help { display: contents; }
+  [data-vf-docs-compact-workspace] .vf-docs-contextual-help > .vf-docs-field-help-trigger {
     position: absolute; inset-block-start: 0; inset-inline-end: 0;
-    display: grid; place-items: center; list-style: none;
-    min-inline-size: 1.5rem; min-block-size: 1.5rem; padding: 0;
-    border-radius: var(--vf-radius-sm, .25rem);
+    min-inline-size: 1.5rem; inline-size: 1.5rem; min-block-size: 1.5rem; block-size: 1.5rem;
+    padding: 0; color: var(--vf-color-text-muted);
   }
-  [data-vf-docs-compact-workspace] .vf-docs-contextual-help > summary::-webkit-details-marker { display: none; }
-  [data-vf-docs-compact-workspace] .vf-docs-contextual-help > summary > [data-vf-icon] { margin: 0; }
-  [data-vf-docs-compact-workspace] .vf-docs-contextual-help:not([open]) { display: contents; }
-  [data-vf-docs-compact-workspace] .vf-docs-contextual-help[open] > [data-vf-text] {
-    font-size: var(--vf-font-size-xs); color: var(--vf-color-text-muted); overflow-wrap: anywhere;
-  }
+  [data-vf-docs-compact-workspace] .vf-docs-field-help-trigger [data-vf-icon] { inline-size: 1rem; block-size: 1rem; }
   [data-vf-docs-compact-workspace] .vf-docs-playground-field:has(> .vf-docs-contextual-help) > :is(label,legend,[data-vf-text],[data-vf-flow]):first-child {
-    padding-inline-end: 1.75rem;
+    padding-inline-end: 1.75rem; min-block-size: 1.5rem; box-sizing: border-box;
   }
-  [data-vf-docs-compact-workspace] .vf-docs-boolean-editor:has(> .vf-docs-contextual-help) { padding-inline-end: 1.75rem; }
-  [data-vf-docs-compact-workspace] .vf-docs-boolean-editor .vf-docs-contextual-help[open] { max-inline-size: 12rem; }
+  [data-vf-docs-compact-workspace] .vf-docs-boolean-editor:has(> .vf-docs-contextual-help) { padding-inline-end: 1.75rem; min-block-size: 1.5rem; }
   [data-vf-docs-compact-workspace] .vf-docs-integrated-knowledge > [data-vf-docs-preview-panel] { grid-area: preview; min-inline-size: 0; }
 }
 
@@ -4102,10 +4095,15 @@
 @layer vfdocs {
   .vf-docs-preview-environment-popover { max-inline-size: min(20rem, calc(100vw - 2 * var(--vf-space-sm))); overflow-wrap: anywhere; }
   .vf-docs-preview-environment-popover [data-vf-native-select] { inline-size: 100%; min-inline-size: 0; }
-  .vf-docs-workspace-inspector .vf-docs-direct-properties { container: vf-inspector-properties / inline-size; }
-  .vf-docs-workspace-inspector [data-vf-docs-choice-kind="control-size"][data-vf-docs-choice-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  @container vf-inspector-properties (max-width: 25rem) {
-    .vf-docs-workspace-inspector [data-vf-docs-choice-kind="control-size"][data-vf-docs-choice-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Icon-style single selection shares the public SegmentedControl treatment
+     with native radio semantics; sizing follows the inspector, not specimen size. */
+  .vf-docs-workspace-inspector [data-vf-docs-compact-choice] { inline-size: 100%; align-self: stretch; box-sizing: border-box; }
+  .vf-docs-workspace-inspector [data-vf-docs-compact-choice] > .vf-docs-visual-choice-option { flex: 1 1 auto; }
+  .vf-docs-workspace-inspector [data-vf-docs-compact-choice] [data-vf-segmented-control-item] {
+    min-block-size: var(--vf-control-height-sm); padding-inline: var(--vf-space-xs); box-sizing: border-box;
   }
-  .vf-docs-workspace-inspector .vf-docs-size-sample { min-inline-size: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .vf-docs-workspace-inspector [data-vf-docs-compact-choice] [data-vf-segmented-control-item]:has(> input[data-vf-icon-only]) { min-inline-size: 2rem; }
+  .vf-docs-workspace-inspector [data-vf-docs-compact-choice] [data-vf-segmented-control-item] > [data-vf-text] { white-space: nowrap; }
+  .vf-docs-workspace-inspector .vf-docs-compact-choice-heading > [data-vf-text] { min-inline-size: 0; overflow-wrap: anywhere; }
+  .vf-docs-workspace-inspector .vf-docs-compact-choice-heading > [data-vf-text]:last-child:not(:first-child) { font-size: var(--vf-font-size-xs); }
 }
