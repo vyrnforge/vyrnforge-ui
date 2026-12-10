@@ -21,6 +21,7 @@ import { ReferenceTable } from './src/react/features/developer-studio/components
 import { DocumentationStudio, hasDocumentationStudio } from './src/react/features/developer-studio/DocumentationStudio.tsx';
 import { StudioPage } from './src/react/features/developer-studio/StudioPage.tsx';
 import { resolveStudioAdapter } from './react-studio-recipes.mjs';
+import { compactWorkspaceUnits } from './src/react/features/developer-studio/review-admission.mjs';
 
 function slug(value) {
   return String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -1057,6 +1058,7 @@ function renderGalleryGuide(unit, links) {
     ...unit.examples.filter(example => !lead.includes(example.id.slice(unit.id.length + 1))),
   ];
   const ownerKey = unit.kind + ':' + unit.id;
+  const compact = compactWorkspaceUnits.has(ownerKey);
   const guideTopics = links.catalog.groups.flatMap(group => group.items);
   const related = presentation.related.map(entry => {
     if (entry.unit === 'library:icons') return { href:links.icon.library, label:entry.label ?? 'VyrnForge Icons' };
@@ -1070,7 +1072,7 @@ function renderGalleryGuide(unit, links) {
     ...related.map(entry => h('li',{key:entry.href},h(Link,{href:entry.href},entry.label))))] : [apiLink];
   const typography = presentation.legacyGroup === 'typography';
   const parts = {
-    playground: () => [h(DocumentationStudio,{links,title:unit.title})],
+    playground: () => [h(DocumentationStudio,{links,title:unit.title, explorer: compact, compact, renderStandards: references => accessibilityEvidence(references, 'h3', true)})],
     setup: () => [
       ...presentation.setup.headings.flatMap(heading => guideBlocks(unit.frameworkContent,heading)),
       ...(presentation.setup.note ? [h(Text,{as:'p',key:'shared-setup'},'For shared styling and server-rendering setup, see ',h(Link,{href:links.home},'React overview'),'.')] : []),
@@ -1092,7 +1094,7 @@ function renderGalleryGuide(unit, links) {
       ...presentation.sections.flatMap(section => {
         const part = guidePart(section,parts[section.role](),
           typography && section.role === 'examples' ? {'data-vf-docs-react-usage-gallery':unit.id} : {});
-        return section.role === 'playground' ? [part, familyNavigation(links)] : [part];
+        return section.role === 'playground' && !compact ? [part, familyNavigation(links)] : [part];
       })));
 }
 
