@@ -114,6 +114,7 @@ const profiles = {
   'file-accept': choice('accept','File hint','any',['any','.txt','image/*']),
   'anchored-placement': choice('placement','Placement','bottom-start',['bottom-start','bottom-end','top-start','top-end','left','right']),
 };
+export function studioFieldProfileNames() { return Object.keys(profiles); }
 export function studioField(profile) {
   if (!Object.hasOwn(profiles,profile)) throw new Error('Unknown Studio field profile: ' + profile);
   const field = profiles[profile];

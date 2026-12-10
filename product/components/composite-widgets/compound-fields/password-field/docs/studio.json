@@ -15,10 +15,7 @@
         "profile": "disabled"
       },
       {
-        "kind": "boolean",
-        "key": "readOnly",
-        "label": "Read only",
-        "default": false
+        "profile": "field-read-only"
       },
       {
         "kind": "choice",

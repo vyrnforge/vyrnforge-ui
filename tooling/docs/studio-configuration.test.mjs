@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { studioField, resolveStudioConfiguration } from './studio-configuration.mjs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { studioField, studioFieldProfileNames, resolveStudioConfiguration } from './studio-configuration.mjs';
 
 describe('Shared Studio metadata', () => {
   const definition = () => ({fields:[{profile:'control-size'},{profile:'disabled'}],sections:[{label:'Appearance',keys:['size']},{label:'State',keys:['disabled']}],presets:[{label:'Large',values:{size:'lg'}}]});
@@ -111,4 +111,36 @@ it('resolves shared root and member property profiles and prevents Tags and Medi
   const tones=resolved.fields.find(field=>field.key==='tone').options;
   expect(resolved.fields.find(field=>field.key==='tags').itemFields.find(field=>field.key==='tone').options.slice(1)).toEqual(tones);
   expect(resolveStudioConfiguration(badge).fields.find(field=>field.key==='tone').options).toEqual(tones.slice(0,3));
+});
+
+it('all authored Studio configurations resolve and exact shared definitions are referenced, not copied', () => {
+  const root = new URL('../../product/',import.meta.url);
+  const paths = readdirSync(root,{recursive:true}).filter(path=>path.endsWith('/docs/studio.json'));
+  expect(paths.length).toBeGreaterThan(0);
+  const signature = field=>JSON.stringify([field.kind,field.key,field.label,field.default,field.options?.map(option=>[option.value,option.label]),field.min,field.max,field.step,field.editor]);
+  const profiles = studioFieldProfileNames().map(name=>[name,studioField(name)]);
+  const matches = [], duplicateLocal = new Map(), used = new Set();
+  const sizes = studioField('control-size').options.map(option=>option.value);
+  for (const path of paths) {
+    const config = JSON.parse(readFileSync(new URL(path,root),'utf8')).configuration;
+    if (!config) continue; // checked-in example-only Studio metadata
+    expect(()=>resolveStudioConfiguration(config),path).not.toThrow();
+    const inspect = (field,member=false) => {
+      if (field.profile) { used.add(field.profile); return; }
+      if (field.kind==='collection') { field.itemFields.forEach(item=>inspect(item,true)); return; }
+      const location = path+':'+field.key+(member?' (member)':'');
+      const existing = profiles.find(([,profile])=>!(member&&profile.visual)&&signature(profile)===signature(field));
+      if (existing) matches.push(location+' -> '+existing[0]);
+      if (field.kind==='choice'&&['size','fieldSize','tooltipSize'].includes(field.key)&&sizes.every(size=>field.options.some(option=>option.value===size))&&field.options.every(option=>[...sizes,'inherit','default'].includes(option.value))) matches.push(location+' -> shared size profile');
+      const key=signature(field);
+      const locations=duplicateLocal.get(key)??[];
+      locations.push(location);
+      duplicateLocal.set(key,locations);
+    };
+    config.fields.forEach(field=>inspect(field));
+  }
+  expect(matches).toEqual([]);
+  expect([...duplicateLocal.values()].filter(locations=>locations.length>1)).toEqual([]);
+  // No unused profiles introduced just to disguise one-off field definitions.
+  expect(studioFieldProfileNames().filter(name=>!used.has(name))).toEqual([]);
 });

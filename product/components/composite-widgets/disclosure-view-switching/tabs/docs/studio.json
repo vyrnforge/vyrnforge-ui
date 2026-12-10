@@ -47,10 +47,7 @@
         "default": false
       },
       {
-        "kind": "boolean",
-        "key": "artwork",
-        "label": "Leading icons",
-        "default": false
+        "profile": "leading-icons"
       },
       {
         "kind": "boolean",
@@ -75,20 +72,7 @@
         ]
       },
       {
-        "kind": "choice",
-        "key": "direction",
-        "label": "Direction",
-        "default": "ltr",
-        "options": [
-          {
-            "value": "ltr",
-            "label": "ltr"
-          },
-          {
-            "value": "rtl",
-            "label": "rtl"
-          }
-        ]
+        "profile": "component-direction"
       },
       {
         "kind": "choice",
