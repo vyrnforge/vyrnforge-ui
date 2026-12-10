@@ -45,12 +45,10 @@ type AngularRoot = InstanceType<AngularModule['VfNumberFieldRootDirective']>;
 type AngularPayload = Parameters<AngularRoot['valueChange']['emit']>[0];
 type VueProps = InstanceType<VueModule['NumberFieldRoot']>['$props'];
 type VuePayload = Parameters<NonNullable<VueProps['onUpdate:value']>>[0];
-const payloads: [
-  ExactUnion<ReactPayload, Value>,
-  ExactUnion<AngularPayload, Value>,
-  ExactUnion<VuePayload, Value>,
-] = [true, true, true];
+const reactPayload: ExactUnion<ReactPayload, Value> = true;
+const angularPayload: ExactUnion<AngularPayload, Value> = true;
+const vuePayload: ExactUnion<VuePayload, Value> = true;
 const valid: VuePayload = null;
 // @ts-expect-error The public semantic value is not a coercion of arbitrary input.
 const invalid: VuePayload = '3';
-void [payloads, valid, invalid];
+void [reactPayload, angularPayload, vuePayload, valid, invalid];

@@ -13,3 +13,7 @@ SearchField inherits the same default single-line height and logical text inset 
 ## Accessibility
 
 Name the search field and clear action. Preserve native editing and focus behavior; do not imply that a query has been submitted when it has only changed.
+
+## Event payload
+
+Value changes request a string query, not search submission. Vue exposes the typed `update:value` event; React and Angular preserve their existing typed callback and output. Elements uses its documented authored DOM contract.

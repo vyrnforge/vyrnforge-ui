@@ -20,12 +20,10 @@ type AngularRoot = InstanceType<AngularModule['VfOtpFieldRootDirective']>;
 type AngularPayload = Parameters<AngularRoot['valueChange']['emit']>[0];
 type VueProps = InstanceType<VueModule['OTPFieldRoot']>['$props'];
 type VuePayload = Parameters<NonNullable<VueProps['onUpdate:value']>>[0];
-const payloads: [
-  ExactUnion<ReactPayload, Value>,
-  ExactUnion<AngularPayload, Value>,
-  ExactUnion<VuePayload, Value>,
-] = [true, true, true];
+const reactPayload: ExactUnion<ReactPayload, Value> = true;
+const angularPayload: ExactUnion<AngularPayload, Value> = true;
+const vuePayload: ExactUnion<VuePayload, Value> = true;
 const valid: VuePayload = '001234';
 // @ts-expect-error The public semantic value is not a coercion of arbitrary input.
 const invalid: VuePayload = 1234;
-void [payloads, valid, invalid];
+void [reactPayload, angularPayload, vuePayload, valid, invalid];

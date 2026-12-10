@@ -15,12 +15,10 @@ type AngularRoot = InstanceType<AngularModule['VfColorPickerRootDirective']>;
 type AngularPayload = Parameters<AngularRoot['valueChange']['emit']>[0];
 type VueProps = InstanceType<VueModule['ColorPickerRoot']>['$props'];
 type VuePayload = Parameters<NonNullable<VueProps['onUpdate:value']>>[0];
-const payloads: [
-  ExactUnion<ReactPayload, Value>,
-  ExactUnion<AngularPayload, Value>,
-  ExactUnion<VuePayload, Value>,
-] = [true, true, true];
+const reactPayload: ExactUnion<ReactPayload, Value> = true;
+const angularPayload: ExactUnion<AngularPayload, Value> = true;
+const vuePayload: ExactUnion<VuePayload, Value> = true;
 const valid: VuePayload = '#123456';
 // @ts-expect-error The public semantic value is not a coercion of arbitrary input.
 const invalid: VuePayload = 123456;
-void [payloads, valid, invalid];
+void [reactPayload, angularPayload, vuePayload, valid, invalid];

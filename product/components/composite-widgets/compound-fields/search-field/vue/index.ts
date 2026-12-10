@@ -29,7 +29,12 @@ export const SearchFieldRoot = defineComponent({
   name: 'SearchFieldRoot',
   inheritAttrs: false,
   props: { value: String, defaultValue: { type: String, default: '' } },
-  emits: ['update:value'],
+  emits: {
+    'update:value': (_value: string): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(p, { attrs, slots, emit }) {
     const initial = p.defaultValue;
     const iv = ref(initial),
