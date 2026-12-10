@@ -127,7 +127,7 @@ export class VfMultiSelectRootDirective {
     if (this.disabled() || !this.values().includes(value)) return;
     const next = this.values().filter((candidate) => candidate !== value);
     if (this.value() === undefined) this.internalValue.set(next);
-    this.valueChange.emit(next);
+    this.valueChange.emit([...next]);
   }
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly error = signal('');
@@ -166,7 +166,7 @@ export class VfMultiSelectRootDirective {
     if (this.disabled()) return;
     const next = this.values().includes(v) ? this.values().filter((value) => value !== v) : [...this.values(), v];
     if (this.value() === undefined) this.internalValue.set(next);
-    this.valueChange.emit(next);
+    this.valueChange.emit([...next]);
   }
 }
 

@@ -28,6 +28,7 @@ function options(port) {
 }
 function changed(values) {
   document.body.dataset.values = values.join(',');
+  if (document.body.dataset.mutateSelectionRequests === 'true') values.splice(0, values.length);
 }
 function ready() {
   document.body.dataset.multiReady = 'true';

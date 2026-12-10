@@ -35,3 +35,7 @@ The default input initializes uncontrolled selection once. Later consumer change
 ## Vue event contract
 
 The authored Vue root emits `update:value` with a string in single mode (empty string clears) or a string array in multiple mode. Pressed commands are not native radio values.
+
+## Value ownership
+
+The managed framework ports deliver a separate array for a value-change request. Mutating the received array does not modify uncontrolled committed state; controlled owners remain authoritative and may accept or reject the requested value.

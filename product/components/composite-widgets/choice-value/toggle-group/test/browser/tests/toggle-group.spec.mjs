@@ -183,3 +183,22 @@ test('Angular toggle group initializes uncontrolled default once', async ({ page
   await expect(bold).toHaveAttribute('aria-pressed', 'false');
   await expect(root).toHaveAttribute('data-requested', '"italic"');
 });
+
+test('consumer mutation of requested arrays cannot alter uncontrolled ToggleGroup membership', async ({ page }) => {
+  test.skip(port === 'web' || port === 'elements', 'Managed framework value ownership contract.');
+  await page.goto(`/components/toggle-group/${port}.html`);
+  await page.locator('body').evaluate((node) => {
+    node.dataset.mutateSelectionRequests = 'true';
+  });
+  const multiple = page.locator('#multiple');
+  const comma = multiple.getByRole('button', { name: 'Comma item' });
+  const other = multiple.getByRole('button', { name: 'Other item' });
+  await other.click();
+  await expect(multiple).toHaveAttribute('data-requested', '["a,b","c"]');
+  await expect(comma).toHaveAttribute('aria-pressed', 'true');
+  await expect(other).toHaveAttribute('aria-pressed', 'true');
+  await comma.click();
+  await expect(multiple).toHaveAttribute('data-requested', '["c"]');
+  await expect(comma).toHaveAttribute('aria-pressed', 'false');
+  await expect(other).toHaveAttribute('aria-pressed', 'true');
+});

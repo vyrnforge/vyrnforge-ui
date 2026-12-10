@@ -21,6 +21,10 @@ export const browserFixture = {
 
 function record(id, value) {
   document.getElementById(id).dataset.requested = JSON.stringify(value);
+  if (document.body.dataset.mutateSelectionRequests === 'true') {
+    value[0] = -10;
+    value[1] = 100;
+  }
 }
 
 export async function createReactStory({ client }) {
