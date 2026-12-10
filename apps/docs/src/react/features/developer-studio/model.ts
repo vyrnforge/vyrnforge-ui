@@ -8,6 +8,10 @@ export interface StudioAdapter {
   presets?: readonly Preset[] | undefined;
   measurementPreset?: Preset | undefined;
   studio?: boolean | undefined;
+  /** Keep meaningful authored scenarios in the compact Properties inspector. */
+  compactPresets?: boolean;
+  /** Passive specimens do not expose a fictional event feed. */
+  previewEvents?: boolean;
   canvas?: 'wide' | undefined;
   companionSource?: string | undefined;
   sections?: readonly { label: string; keys: readonly string[] }[] | undefined;

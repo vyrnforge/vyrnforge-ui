@@ -21,6 +21,7 @@ import { ReferenceTable } from './src/react/features/developer-studio/components
 import { DocumentationStudio, hasDocumentationStudio } from './src/react/features/developer-studio/DocumentationStudio.tsx';
 import { StudioPage } from './src/react/features/developer-studio/StudioPage.tsx';
 import { resolveStudioAdapter } from './react-studio-recipes.mjs';
+import { compactWorkspaceUnits } from './src/react/features/developer-studio/review-admission.mjs';
 
 function slug(value) {
   return String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -1057,6 +1058,7 @@ function renderGalleryGuide(unit, links) {
     ...unit.examples.filter(example => !lead.includes(example.id.slice(unit.id.length + 1))),
   ];
   const ownerKey = unit.kind + ':' + unit.id;
+  const compact = compactWorkspaceUnits.has(ownerKey);
   const guideTopics = links.catalog.groups.flatMap(group => group.items);
   const related = presentation.related.map(entry => {
     if (entry.unit === 'library:icons') return { href:links.icon.library, label:entry.label ?? 'VyrnForge Icons' };
@@ -1070,7 +1072,7 @@ function renderGalleryGuide(unit, links) {
     ...related.map(entry => h('li',{key:entry.href},h(Link,{href:entry.href},entry.label))))] : [apiLink];
   const typography = presentation.legacyGroup === 'typography';
   const parts = {
-    playground: () => [h(DocumentationStudio,{links,title:unit.title})],
+    playground: () => [h(DocumentationStudio,{links,title:unit.title, explorer: compact, compact, renderStandards: references => accessibilityEvidence(references, 'h3', true)})],
     setup: () => [
       ...presentation.setup.headings.flatMap(heading => guideBlocks(unit.frameworkContent,heading)),
       ...(presentation.setup.note ? [h(Text,{as:'p',key:'shared-setup'},'For shared styling and server-rendering setup, see ',h(Link,{href:links.home},'React overview'),'.')] : []),
@@ -1083,6 +1085,17 @@ function renderGalleryGuide(unit, links) {
     }),
     reference: () => reference,
   };
+  const renderPart = section => guidePart(section, parts[section.role](),
+    typography && section.role === 'examples' ? {'data-vf-docs-react-usage-gallery':unit.id} : {});
+  if (compact) return h(Flow, {as:'article', gap:'md', className:'vf-docs-article vf-docs-usage-guide vf-docs-compact-component',
+    ['data-vf-docs-react-'+(presentation.legacyGroup ?? unit.id)]:typography?unit.id:'',
+    'data-vf-docs-gallery':ownerKey},
+    h('header', {className:'vf-docs-component-header'},
+      h(Text, {as:'h1', variant:'heading-lg'}, unit.sharedContent.title),
+      h(Text, {as:'div', className:'vf-docs-lede', variant:'body-lg'}, ...renderBlocks(unit.sharedContent.intro, 'body-lg'))),
+    ...presentation.sections.filter(section => section.role === 'playground').map(renderPart),
+    h(Flow, {gap:'lg', className:'vf-docs-gallery-guidance'},
+      ...presentation.sections.filter(section => section.role !== 'playground').map(renderPart)));
   return h('div',{className:'vf-docs-content-grid vf-docs-usage-guide-layout'},
     guideToc(presentation.sections,{label:unit.title,examples,getId:example=>galleryExampleId(unit,example)}),
     h(Flow,{as:'article',gap:'2xl',className:'vf-docs-article vf-docs-usage-guide',
@@ -1092,7 +1105,7 @@ function renderGalleryGuide(unit, links) {
       ...presentation.sections.flatMap(section => {
         const part = guidePart(section,parts[section.role](),
           typography && section.role === 'examples' ? {'data-vf-docs-react-usage-gallery':unit.id} : {});
-        return section.role === 'playground' ? [part, familyNavigation(links)] : [part];
+        return section.role === 'playground' && !compact ? [part, familyNavigation(links)] : [part];
       })));
 }
 
@@ -1240,7 +1253,7 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   return buttonUsageGuide(button, links);
 }
 export function ReactReferencePage({ view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery }) {
-  const compactWorkspace = ['button-group', 'toggle', 'toggle-group', 'guide'].includes(view) || (productGuide?.id === 'split-button' && !view.endsWith('-api'));
+  const compactWorkspace = ['button-group', 'toggle', 'toggle-group', 'guide'].includes(view) || (productGuide?.id === 'split-button' && !view.endsWith('-api')) || Boolean(gallery && compactWorkspaceUnits.has(gallery.kind + ':' + gallery.id));
   const nav = useNavigation(compactWorkspace);
   const { theme, change } = useTheme();
   const [search, setSearch] = useState('');
