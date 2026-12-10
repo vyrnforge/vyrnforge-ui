@@ -16,7 +16,7 @@ async function walk(directory) {
 export async function projectedSourceFiles(root, name, graph) {
   const directories = [
     path.join(root, 'packages', name, 'src'),
-    ...packageProjectionPlan(root, name, graph).map((entry) => path.resolve(root, entry.sourcePath)),
+    ...packageProjectionPlan(root, name, graph).flatMap((entry) => entry.sourcePaths.map((source) => path.resolve(root, source))),
   ];
   const files = new Set();
   for (const directory of new Set(directories)) {

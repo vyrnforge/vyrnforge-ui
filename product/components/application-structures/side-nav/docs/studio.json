@@ -46,20 +46,7 @@
         ]
       },
       {
-        "kind": "choice",
-        "key": "orientation",
-        "label": "Orientation",
-        "default": "vertical",
-        "options": [
-          {
-            "value": "vertical",
-            "label": "vertical"
-          },
-          {
-            "value": "horizontal",
-            "label": "horizontal"
-          }
-        ]
+        "profile": "control-orientation-vertical"
       },
       {
         "kind": "choice",
@@ -82,10 +69,7 @@
         ]
       },
       {
-        "kind": "boolean",
-        "key": "artwork",
-        "label": "Leading icons",
-        "default": true
+        "profile": "command-artwork"
       },
       {
         "kind": "boolean",

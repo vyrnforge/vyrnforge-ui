@@ -9,20 +9,7 @@
         "default": "OR"
       },
       {
-        "kind": "choice",
-        "key": "orientation",
-        "label": "Orientation",
-        "default": "horizontal",
-        "options": [
-          {
-            "value": "horizontal",
-            "label": "horizontal"
-          },
-          {
-            "value": "vertical",
-            "label": "vertical"
-          }
-        ]
+        "profile": "control-orientation-horizontal"
       },
       {
         "kind": "choice",

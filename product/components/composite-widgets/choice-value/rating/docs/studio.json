@@ -70,16 +70,10 @@
         "profile": "disabled"
       },
       {
-        "kind": "boolean",
-        "key": "clearable",
-        "label": "Clearable",
-        "default": false
+        "profile": "clearable"
       },
       {
-        "kind": "boolean",
-        "key": "controlled",
-        "label": "Controlled usage",
-        "default": false
+        "profile": "controlled-usage"
       }
     ],
     "sections": [

@@ -60,45 +60,10 @@
         "default": false
       },
       {
-        "kind": "choice",
-        "key": "tone",
-        "label": "Color",
-        "default": "neutral",
-        "options": [
-          {
-            "value": "neutral",
-            "label": "Neutral"
-          },
-          {
-            "value": "accent",
-            "label": "Accent"
-          },
-          {
-            "value": "danger",
-            "label": "Danger"
-          }
-        ],
-        "visual": "tone"
+        "profile": "indicator-tone"
       },
       {
-        "kind": "choice",
-        "key": "size",
-        "label": "Size",
-        "default": "md",
-        "options": [
-          {
-            "value": "sm",
-            "label": "Small"
-          },
-          {
-            "value": "md",
-            "label": "Medium"
-          },
-          {
-            "value": "lg",
-            "label": "Large"
-          }
-        ],
+        "profile": "control-size",
         "visual": "control-size"
       },
       {
@@ -119,28 +84,7 @@
         ]
       },
       {
-        "kind": "choice",
-        "key": "placement",
-        "label": "Placement",
-        "default": "top-end",
-        "options": [
-          {
-            "value": "top-start",
-            "label": "Top start"
-          },
-          {
-            "value": "top-end",
-            "label": "Top end"
-          },
-          {
-            "value": "bottom-start",
-            "label": "Bottom start"
-          },
-          {
-            "value": "bottom-end",
-            "label": "Bottom end"
-          }
-        ],
+        "profile": "indicator-placement",
         "visual": "placement"
       }
     ],

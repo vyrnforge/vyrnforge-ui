@@ -50,36 +50,7 @@
         "visual": "shape"
       },
       {
-        "kind": "choice",
-        "key": "tone",
-        "label": "FAB tone",
-        "default": "accent",
-        "options": [
-          {
-            "value": "accent",
-            "label": "accent"
-          },
-          {
-            "value": "neutral",
-            "label": "neutral"
-          },
-          {
-            "value": "success",
-            "label": "success"
-          },
-          {
-            "value": "danger",
-            "label": "danger"
-          },
-          {
-            "value": "warning",
-            "label": "warning"
-          },
-          {
-            "value": "info",
-            "label": "info"
-          }
-        ],
+        "profile": "fab-tone",
         "description": "Semantic FAB color. Use accent by default; reserve status colors for actions whose meaning warrants them.",
         "visual": "tone"
       },
@@ -98,32 +69,7 @@
         "description": "Move the artwork after the visible label in an extended FAB."
       },
       {
-        "kind": "choice",
-        "key": "placement",
-        "label": "Placement",
-        "default": "inline",
-        "options": [
-          {
-            "value": "inline",
-            "label": "inline"
-          },
-          {
-            "value": "top-start",
-            "label": "top-start"
-          },
-          {
-            "value": "top-end",
-            "label": "top-end"
-          },
-          {
-            "value": "bottom-start",
-            "label": "bottom-start"
-          },
-          {
-            "value": "bottom-end",
-            "label": "bottom-end"
-          }
-        ],
+        "profile": "fab-placement",
         "description": "Place the FAB inline or at a logical corner of its positioned container. Avoid covering focused controls or critical content.",
         "visual": "placement"
       },
@@ -135,101 +81,30 @@
         "description": "CSS length for the inset from the selected logical corner."
       },
       {
-        "kind": "choice",
-        "key": "variant",
-        "label": "Variant",
-        "default": "primary",
-        "options": [
-          {
-            "value": "primary",
-            "label": "primary"
-          },
-          {
-            "value": "secondary",
-            "label": "secondary"
-          },
-          {
-            "value": "ghost",
-            "label": "ghost"
-          }
-        ],
+        "profile": "action-variant",
         "description": "Primary is the main action, secondary supports it, and ghost is a quieter command. Appearance does not change native activation.",
         "visual": "action-variant"
       },
       {
-        "kind": "choice",
-        "key": "fabVariant",
-        "label": "FAB variant",
-        "default": "primary",
-        "options": [
-          {
-            "value": "primary",
-            "label": "primary"
-          },
-          {
-            "value": "secondary",
-            "label": "secondary"
-          }
-        ],
+        "profile": "fab-variant",
         "description": "Primary or secondary visual emphasis for a floating action.",
         "visual": "action-variant"
       },
       {
-        "kind": "choice",
-        "key": "size",
-        "label": "Size",
-        "default": "inherit",
-        "description": "Default follows inherited density for Button; FAB defaults to medium. Explicit sizes remain fixed regardless of density.",
-        "options": [
-          {
-            "value": "inherit",
-            "label": "Default"
-          },
-          {
-            "value": "sm",
-            "label": "sm"
-          },
-          {
-            "value": "md",
-            "label": "md"
-          },
-          {
-            "value": "lg",
-            "label": "lg"
-          }
-        ],
-        "visual": "control-size"
+        "profile": "control-size-inherit",
+        "visual": "control-size",
+        "description": "Default follows inherited density for Button; FAB defaults to medium. Explicit sizes remain fixed regardless of density."
       },
       {
         "profile": "disabled",
         "description": "Native disabled prevents activation and removes the control from sequential keyboard focus."
       },
       {
-        "kind": "boolean",
-        "key": "loading",
-        "label": "Loading",
-        "default": false,
+        "profile": "control-loading",
         "description": "Show a busy indicator and aria-busy. Loading alone does not block repeated activation; disable or guard the handler when required."
       },
       {
-        "kind": "choice",
-        "key": "artwork",
-        "label": "Artwork",
-        "default": "none",
-        "options": [
-          {
-            "value": "none",
-            "label": "none"
-          },
-          {
-            "value": "icon",
-            "label": "icon"
-          },
-          {
-            "value": "icon only",
-            "label": "icon only"
-          }
-        ],
+        "profile": "action-artwork",
         "description": "No icon, an icon with text, or a square icon-only action with an accessible name.",
         "visual": "artwork"
       },

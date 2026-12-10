@@ -16,6 +16,7 @@ test('source verification follows actual public projections including patterns a
     };
     const shell = await make('packages/react/src/index.ts', 'export {};');
     const component = await make('product/components/interactive-controls/button/react/index.ts', "import '@vyrnforge/icons';");
+    const shared = await make('product/components/interactive-controls/button/shared/state.ts', 'export const state = true;');
     const pattern = await make('product/patterns/loading/react/style.css', 'p {}');
     const core = await make('product/capabilities/navigation/core/index.ts', 'document.title;');
     await make('packages/core/src/index.ts', 'export {};');
@@ -30,8 +31,9 @@ test('source verification follows actual public projections including patterns a
       patterns: [{ unitId: 'loading', kind: 'pattern', surfaces: { react: surface('react', 'product/patterns/loading/react', 'components/loading', 'loading') } }],
       units: [{ unitId: 'navigation', kind: 'capability', surfaces: { core: surface('core', 'product/capabilities/navigation/core', 'capabilities/navigation', 'navigation') } }],
     };
+    graph.components[0].surfaces.react.authoringPaths.push('product/components/interactive-controls/button/shared');
     const reactFiles = await projectedSourceFiles(root, 'react', graph);
-    assert.deepEqual(reactFiles, [shell, component, pattern].sort());
+    assert.deepEqual(reactFiles, [shell, component, pattern, shared].sort());
     assert.ok(!reactFiles.includes(example));
     assert.throws(() => assertFrameworkSource(pattern, ''), /port-local CSS/);
     assert.throws(() => assertPackageSource({ file: component, source: "import '@vyrnforge/icons';", name: 'react', allowed: new Set(['@vyrnforge/core', '@vyrnforge/web']), packageName: '@vyrnforge/react' }), /undeclared internal package/);

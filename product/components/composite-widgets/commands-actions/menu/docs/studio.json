@@ -105,28 +105,16 @@
         ]
       },
       {
-        "kind": "boolean",
-        "key": "artwork",
-        "label": "Leading icons",
-        "default": true
+        "profile": "command-artwork"
       },
       {
-        "kind": "boolean",
-        "key": "descriptions",
-        "label": "Descriptions",
-        "default": false
+        "profile": "command-descriptions"
       },
       {
-        "kind": "boolean",
-        "key": "danger",
-        "label": "Destructive example",
-        "default": false
+        "profile": "command-danger"
       },
       {
-        "kind": "boolean",
-        "key": "separator",
-        "label": "Separator",
-        "default": true
+        "profile": "command-separator"
       },
       {
         "kind": "boolean",
@@ -135,10 +123,7 @@
         "default": false
       },
       {
-        "kind": "boolean",
-        "key": "open",
-        "label": "Open",
-        "default": false
+        "profile": "open-state"
       },
       {
         "kind": "boolean",
@@ -147,16 +132,10 @@
         "default": false
       },
       {
-        "kind": "boolean",
-        "key": "disabledArchive",
-        "label": "Disable Archive",
-        "default": false
+        "profile": "command-disabled-archive"
       },
       {
-        "kind": "boolean",
-        "key": "controlled",
-        "label": "Controlled usage source",
-        "default": false
+        "profile": "controlled-source"
       }
     ],
     "sections": [
