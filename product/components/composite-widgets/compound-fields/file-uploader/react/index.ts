@@ -52,7 +52,7 @@ export const FileUploaderRoot = forwardRef<HTMLDivElement, FileUploaderRootProps
   const add = (incoming: FileList | File[]) => {
     const next = Array.from(incoming);
     setFiles(next);
-    onFilesChange?.(next);
+    onFilesChange?.([...next]);
   };
   return createElement(
     C.Provider,

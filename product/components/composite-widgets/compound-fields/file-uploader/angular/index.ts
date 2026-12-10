@@ -23,7 +23,7 @@ export class VfFileUploaderRootDirective {
   add(v: FileList | File[]) {
     const next = Array.from(v);
     this.files.set(next);
-    this.filesChange.emit(next);
+    this.filesChange.emit([...next]);
   }
 }
 @Directive({

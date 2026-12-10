@@ -44,7 +44,7 @@ export const FileUploaderRoot = defineComponent({
       inputDisabled,
       add(v) {
         files.value = Array.from(v);
-        emit('files-change', files.value);
+        emit('files-change', [...files.value]);
       },
     });
     return () => h('div', { ...attrs, 'data-vf-file-uploader-root': '' }, slots.default?.());

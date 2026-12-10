@@ -9,3 +9,7 @@ Use the uploader for acquiring local files, not transferring them. The applicati
 ## Accessibility
 
 Name the file input, keep a keyboard-operable dropzone and preserve native disabled and form reset behavior. Never treat the accept hint as validation.
+
+## File ownership
+
+The native file input remains the acquisition and form authority. Managed framework ports report a separate array of the acquired File objects. Mutating the delivered array cannot change the component's committed file membership or the native input. This does not clone the File objects or introduce an upload store.
