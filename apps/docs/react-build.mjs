@@ -527,12 +527,16 @@ function linksFor(route, guideRoute = route) {
         key === 'component:toggle-group' ? toggleGroupTypes :
         key === 'component:layout' ? publicLayoutTypes :
         key === 'component:icon' ? publicIconTypes :
+        key === 'component:image' ? publicImageTypes :
+        key === 'component:avatar' ? publicAvatarTypes :
         typography[candidate.id]?.publicSource ?? genericGuideById.get(key)?.publicTypes;
       const publicSource = key === 'component:button' ? reactButtonSource :
         key === 'component:toggle-button' ? togglePublicSource :
         key === 'component:toggle-group' ? toggleGroupSource :
         key === 'component:layout' ? layoutPublicSource :
-        key === 'component:icon' ? iconPublicSource : publicTypes;
+        key === 'component:icon' ? iconPublicSource :
+        key === 'component:image' ? imagePublicSource :
+        key === 'component:avatar' ? avatarPublicSource : publicTypes;
       return {
         entrypoints: candidate.publicEntrypoints,
         publicTypes: candidate.apiAvailable ? publicTypes : undefined,
