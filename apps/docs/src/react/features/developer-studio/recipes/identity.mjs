@@ -98,8 +98,8 @@ function badgeName(config) {
   const name = config.target === 'avatar' ? 'Ada Lovelace' : 'Inbox';
   if (config.invisible) return name;
   if (config.presentation === 'dot') return name + ', new activity';
-  if (config.presentation === 'text') return config.badgeText.trim() ? name + ', ' + config.badgeText : name;
-  return config.count === 0 && !config.showZero ? name : name + ', ' + config.count + ' unread messages';
+  if (config.presentation === 'text') return config.badgeText.trim() ? name + ', ' + config.badgeText.trim() : name;
+  return config.count === 0 && !config.showZero ? name : name + ', ' + config.count + (config.count === 1 ? ' unread message' : ' unread messages');
 }
 function BadgePreview({ config }) {
   return h(Badge, badgeProps(config), config.target === 'avatar'
@@ -130,7 +130,7 @@ export const badgePlayground = {
 
 function chipProps(config, destination) {
   return { children: label(config, 'Engineering'), variant: config.variant, size: config.size,
-    tone: config.tone, disabled: config.disabled, wrap: config.wrap,
+    tone: config.tone, disabled: (config.mode !== 'static' || config.removable) && config.disabled, wrap: config.wrap,
     ...(config.mode === 'link' ? { href: destination } : {}),
     ...(config.mode === 'selectable' ? { selectable: true, selected: config.selected } : {}),
     ...(config.leadingArtwork === 'icon' ? { leading: h(Icon, { icon: tagIcon, size: 'sm' }) } : {}),
