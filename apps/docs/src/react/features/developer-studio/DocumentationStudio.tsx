@@ -31,28 +31,34 @@ function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, d
   if (!active) return null;
   const adapter = adapterFor(active);
   const rail = Boolean(compact && developerStudio && explorer);
-  const buttonMember = rail ? available.find(member => member.unit === 'component:button') : undefined;
-  // FAB is a real Button presentation, not a second product owner.
-  const fab = buttonMember && (active === buttonMember ? adapter : adapterFor(buttonMember))?.presets?.find(
-    preset => preset.kind === 'presentation' && preset.values.presentation === 'fab' && !preset.values.extended);
-  const fabActive = active.unit === buttonMember?.unit && launch.preset?.values.presentation === 'fab';
+  // Presentations belong to their real public owner. The shared rail and
+  // reset baseline work for FAB and AvatarGroup alike.
+  const presentations = rail ? available.flatMap(member => {
+    const ownerAdapter = member === active ? adapter : adapterFor(member);
+    const entry = ownerAdapter?.railPresentation;
+    const preset = entry && ownerAdapter?.presets?.find(candidate =>
+      candidate.kind === 'presentation' && candidate.label === entry.presetLabel && candidate.values[entry.field] === entry.value);
+    return entry && preset ? [{...entry,unit:member.unit,preset}] : [];
+  }) : [];
+  const activePresentation = presentations.find(entry => entry.unit === active.unit && launch.preset?.values[entry.field] === entry.value);
   const selectMember = (unit: string) => {
-    if (active.unit === unit && !fabActive) return;
+    if (active.unit === unit && !activePresentation) return;
     setLaunch(old => ({ revision: old.revision + 1 }));
     select(unit);
   };
-  const fabShortcut = fab && buttonMember ? { label: fab.label, unit: buttonMember.unit, active: fabActive,
-    select: () => {
-      if (fabActive) return;
-      setLaunch(old => ({ revision: old.revision + 1, preset: fab }));
-      select(buttonMember.unit);
-    } } : undefined;
+  const presentationShortcuts = presentations.map(entry => ({id:entry.id,label:entry.preset.label,unit:entry.unit,purpose:entry.purpose,
+    active:activePresentation?.id === entry.id, select:() => {
+      if (activePresentation?.id === entry.id) return;
+      setLaunch(old => ({revision:old.revision+1,preset:entry.preset}));
+      select(entry.unit);
+    }}));
+  const ownedFields = presentations.filter(entry=>entry.unit===active.unit).map(entry=>entry.field);
   return <EnvironmentProvider studio><Flow gap="md" data-vf-docs-family-studio="" data-vf-docs-family-rail={rail ? '' : undefined}>
-    <CapabilityExplorer members={available} active={active} currentUnit={currentUnit} familyLabel={familyLabel} explorer={explorer} ready={ready} select={selectMember} rail={rail} fabShortcut={fabShortcut} />
-    {adapter ? <DeveloperStudio key={active.unit + ':' + launch.revision} adapter={adapter} title={previewTitle(active)} measurements={active.measurements}
+    <CapabilityExplorer members={available} active={active} currentUnit={currentUnit} familyLabel={familyLabel} explorer={explorer} ready={ready} select={selectMember} rail={rail} presentationShortcuts={presentationShortcuts} />
+    {adapter ? <DeveloperStudio key={active.unit + ':' + launch.revision} adapter={adapter} title={activePresentation?.preset.label ?? previewTitle(active)} measurements={active.measurements}
       componentRelations={active.componentRelations} relatedLinks={relatedLinks} previewFirst={explorer} developerStudio={developerStudio} compact={compact}
       reference={active.reference} renderStandards={renderStandards} initialPreset={launch.preset}
-      ownedFields={fab && active.unit === buttonMember?.unit ? ['presentation'] : undefined} />
+      ownedFields={ownedFields} />
       : <PatternExample key={active.unit} member={active} ready={ready} compact={compact} renderStandards={renderStandards} />}
   </Flow></EnvironmentProvider>;
 }
