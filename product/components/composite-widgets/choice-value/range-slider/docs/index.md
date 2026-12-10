@@ -20,4 +20,4 @@ The Vue root emits `update:value` with a two-number tuple `[start, end]`. Input 
 
 ## Value ownership
 
-The managed framework ports deliver a separate array for a value-change request. Mutating the received array does not modify uncontrolled committed state; controlled owners remain authoritative and may accept or reject the requested value.
+The enhanced ports deliver a separate array for a value-change request, including Elements CustomEvent details. Mutating the received array does not modify uncontrolled committed state; controlled owners remain authoritative and may accept or reject the requested value.
