@@ -303,3 +303,30 @@ test('Angular Listbox snapshots default selection before user interaction', asyn
   await expect(one).toHaveAttribute('aria-selected', 'false');
   await expect(change).toHaveAttribute('data-requests', '1');
 });
+
+test('uncontrolled Listbox owns snapshots of default and emitted selection arrays', async ({ page }) => {
+  test.skip(port === 'web' || port === 'elements', 'Framework uncontrolled value ownership contract.');
+  await load(page);
+  const body = page.locator('body');
+  const one = page.locator('#mutable-one');
+  const three = page.locator('#mutable-three');
+  const mutate = page.locator('#mutate-listbox-default');
+  await expect(one).toHaveAttribute('aria-selected', 'true');
+  await expect(three).toHaveAttribute('aria-selected', 'false');
+  await mutate.evaluate((node) => node.click());
+  await expect(mutate).toHaveAttribute('data-revision', '1');
+  await expect(one).toHaveAttribute('aria-selected', 'true');
+  await expect(three).toHaveAttribute('aria-selected', 'false');
+  await expect(body).not.toHaveAttribute('data-mutable-listbox-count', /.+/);
+  // The consumer deliberately mutates each emitted array after recording it.
+  await three.press('Space');
+  await expect(body).toHaveAttribute('data-mutable-listbox-request', '["one","three"]');
+  await expect(body).toHaveAttribute('data-mutable-listbox-count', '1');
+  await expect(one).toHaveAttribute('aria-selected', 'true');
+  await expect(three).toHaveAttribute('aria-selected', 'true');
+  await one.press('Space');
+  await expect(body).toHaveAttribute('data-mutable-listbox-request', '["three"]');
+  await expect(body).toHaveAttribute('data-mutable-listbox-count', '2');
+  await expect(one).toHaveAttribute('aria-selected', 'false');
+  await expect(three).toHaveAttribute('aria-selected', 'true');
+});
