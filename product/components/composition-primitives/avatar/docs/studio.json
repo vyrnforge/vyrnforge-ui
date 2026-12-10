@@ -119,8 +119,7 @@
             "value": "square",
             "label": "Square"
           }
-        ],
-        "visual": "shape"
+        ]
       },
       {
         "kind": "boolean",
