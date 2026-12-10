@@ -35,28 +35,7 @@
         ]
       },
       {
-        "kind": "choice",
-        "key": "size",
-        "label": "Size",
-        "default": "inherit",
-        "options": [
-          {
-            "value": "inherit",
-            "label": "Default"
-          },
-          {
-            "value": "sm",
-            "label": "sm"
-          },
-          {
-            "value": "md",
-            "label": "md"
-          },
-          {
-            "value": "lg",
-            "label": "lg"
-          }
-        ],
+        "profile": "control-size-inherit",
         "visual": "control-size"
       },
       {

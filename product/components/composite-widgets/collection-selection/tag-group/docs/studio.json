@@ -30,40 +30,7 @@
             "default": "New tag"
           },
           {
-            "kind": "choice",
-            "key": "tone",
-            "label": "Color override",
-            "default": "inherit",
-            "options": [
-              {
-                "value": "inherit",
-                "label": "Group default"
-              },
-              {
-                "value": "neutral",
-                "label": "Neutral"
-              },
-              {
-                "value": "accent",
-                "label": "Accent"
-              },
-              {
-                "value": "danger",
-                "label": "Danger"
-              },
-              {
-                "value": "success",
-                "label": "Success"
-              },
-              {
-                "value": "warning",
-                "label": "Warning"
-              },
-              {
-                "value": "info",
-                "label": "Info"
-              }
-            ]
+            "profile": "member-tone-inherit"
           }
         ],
         "default": [
@@ -91,75 +58,15 @@
         ]
       },
       {
-        "kind": "choice",
-        "key": "size",
-        "label": "Size",
-        "default": "md",
-        "options": [
-          {
-            "value": "sm",
-            "label": "Small"
-          },
-          {
-            "value": "md",
-            "label": "Medium"
-          },
-          {
-            "value": "lg",
-            "label": "Large"
-          }
-        ],
+        "profile": "control-size",
         "visual": "control-size"
       },
       {
-        "kind": "choice",
-        "key": "tone",
-        "label": "Color",
-        "default": "neutral",
-        "options": [
-          {
-            "value": "neutral",
-            "label": "Neutral"
-          },
-          {
-            "value": "accent",
-            "label": "Accent"
-          },
-          {
-            "value": "danger",
-            "label": "Danger"
-          },
-          {
-            "value": "success",
-            "label": "Success"
-          },
-          {
-            "value": "warning",
-            "label": "Warning"
-          },
-          {
-            "value": "info",
-            "label": "Info"
-          }
-        ],
-        "visual": "tone"
+        "profile": "semantic-tone"
       },
       {
-        "kind": "choice",
-        "key": "variant",
-        "visual": "pill-variant",
-        "label": "Appearance",
-        "default": "filled",
-        "options": [
-          {
-            "value": "filled",
-            "label": "Filled"
-          },
-          {
-            "value": "outlined",
-            "label": "Outlined"
-          }
-        ]
+        "profile": "filled-outlined",
+        "visual": "pill-variant"
       },
       {
         "kind": "choice",
@@ -182,10 +89,7 @@
         ]
       },
       {
-        "kind": "boolean",
-        "key": "wrap",
-        "label": "Wrap labels",
-        "default": false
+        "profile": "wrap-label"
       }
     ],
     "sections": [

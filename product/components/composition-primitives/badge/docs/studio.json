@@ -60,45 +60,10 @@
         "default": false
       },
       {
-        "kind": "choice",
-        "key": "tone",
-        "label": "Color",
-        "default": "neutral",
-        "options": [
-          {
-            "value": "neutral",
-            "label": "Neutral"
-          },
-          {
-            "value": "accent",
-            "label": "Accent"
-          },
-          {
-            "value": "danger",
-            "label": "Danger"
-          }
-        ],
-        "visual": "tone"
+        "profile": "indicator-tone"
       },
       {
-        "kind": "choice",
-        "key": "size",
-        "label": "Size",
-        "default": "md",
-        "options": [
-          {
-            "value": "sm",
-            "label": "Small"
-          },
-          {
-            "value": "md",
-            "label": "Medium"
-          },
-          {
-            "value": "lg",
-            "label": "Large"
-          }
-        ],
+        "profile": "control-size",
         "visual": "control-size"
       },
       {

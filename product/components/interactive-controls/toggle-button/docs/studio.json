@@ -9,30 +9,9 @@
         "default": "Bookmark article"
       },
       {
-        "kind": "choice",
-        "key": "size",
-        "label": "Size",
-        "default": "inherit",
+        "profile": "control-size-inherit",
         "visual": "control-size",
-        "description": "Default follows inherited density. Explicit sizes remain fixed.",
-        "options": [
-          {
-            "value": "inherit",
-            "label": "Default"
-          },
-          {
-            "value": "sm",
-            "label": "sm"
-          },
-          {
-            "value": "md",
-            "label": "md"
-          },
-          {
-            "value": "lg",
-            "label": "lg"
-          }
-        ]
+        "description": "Default follows inherited density. Explicit sizes remain fixed."
       },
       {
         "kind": "choice",

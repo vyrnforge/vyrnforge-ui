@@ -1,14 +1,17 @@
 // Portable, documentation-only inspector metadata. Profiles express only
 // genuinely common fields; executable constraints stay in preview recipes.
 // Bounded semantic presentation hints. Values are portable; artwork is renderer-owned.
+const controlSizes = ['sm','md','lg'];
+const semanticTones = ['neutral','accent','danger','success','warning','info'];
+const filledOutlined = ['filled','outlined'];
 const visualChoices = {
   'action-variant': ['primary','secondary','ghost'],
   'indicator-content': ['count','text','dot'],
-  'pill-variant': ['filled','outlined'],
+  'pill-variant': filledOutlined,
   'leading-adornment': ['none','icon','avatar'],
-  'control-size': ['inherit','sm','md','lg'],
+  'control-size': ['inherit',...controlSizes],
   shape: ['rounded','round','square'],
-  tone: ['accent','neutral','success','danger','warning','info'],
+  tone: semanticTones,
   placement: ['inline','top-start','top-end','bottom-start','bottom-end'],
   artwork: ['none','icon','icon only'],
   'action-presentation': ['button','fab'],
@@ -23,8 +26,18 @@ const visualChoices = {
 };
 const choice = (key, label, value, options) => ({kind:'choice',key,label,default:value,options:options.map(option=>({value:option,label:option}))});
 const boolean = (key,label) => ({kind:'boolean',key,label,default:false});
+const sizeField = choice('size','Size','md',controlSizes);
+const toneOptions = semanticTones.map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}));
+const toneField = {kind:'choice',key:'tone',label:'Color',default:'neutral',options:toneOptions,visual:'tone'};
+const surfaceField = {kind:'choice',key:'variant',label:'Appearance',default:'filled',options:filledOutlined.map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}))};
 const profiles = {
-  'control-size': choice('size','Size','md',['sm','md','lg']),
+  'control-size': sizeField,
+  'control-size-inherit': {...sizeField,default:'inherit',options:[{value:'inherit',label:'Default'},...sizeField.options]},
+  'semantic-tone': toneField,
+  'indicator-tone': {...toneField,options:toneOptions.filter(option=>['neutral','accent','danger'].includes(option.value))},
+  'member-tone-inherit': {kind:'choice',key:'tone',label:'Color override',default:'inherit',options:[{value:'inherit',label:'Group default'},...toneOptions]},
+  'filled-outlined': surfaceField,
+  'wrap-label': boolean('wrap','Wrap label'),
   disabled: boolean('disabled','Disabled'),
   required: boolean('required','Required'),
   invalid: boolean('invalid','Invalid'),
@@ -80,24 +93,29 @@ function validValue(field,value) {
   if (field.kind === 'boolean') return typeof value === 'boolean';
   return typeof value === 'number' && Number.isFinite(value) && value >= (field.min??-Infinity) && value <= (field.max??Infinity);
 }
+// Presentation and help may vary; keys, defaults, options and semantics do not.
+function expandStudioField(entry) {
+  if (!object(entry)) throw new Error('Invalid Studio field');
+  if (!Object.hasOwn(entry,'profile')) return entry;
+  if (Object.keys(entry).some(key=>!['profile','description','visual'].includes(key)) ||
+      (entry.description!==undefined && !nonempty(entry.description))) throw new Error('Unexpected Studio profile override');
+  return {...studioField(entry.profile), ...(entry.description===undefined ? {} : {description:entry.description}),
+    ...(entry.visual===undefined ? {} : {visual:entry.visual})};
+}
 export function resolveStudioConfiguration(definition) {
   if (!object(definition) || Object.keys(definition).some(key=>!['fields','sections','presets'].includes(key)) ||
       !Array.isArray(definition.fields) || !definition.fields.length || !Array.isArray(definition.sections) || !Array.isArray(definition.presets)) throw new Error('Invalid Studio configuration');
   const fields = definition.fields.map(entry => {
-    if (!object(entry)) throw new Error('Invalid Studio field');
-    if (Object.hasOwn(entry,'profile')) {
-      if (Object.keys(entry).some(key=>!['profile','description'].includes(key)) ||
-          (entry.description!==undefined && !nonempty(entry.description))) throw new Error('Unexpected Studio profile override');
-      return { ...studioField(entry.profile), ...(entry.description===undefined ? {} : {description:entry.description}) };
-    }
-    const field = {...entry};
+    const field = {...expandStudioField(entry)};
     if (field.kind === 'collection') {
       if (Object.keys(field).some(key=>!['kind','key','label','description','default','itemFields','minItems','maxItems','itemLabelKey','itemPreviewOwnedKeys'].includes(key)) ||
           !nonempty(field.key) || !nonempty(field.label) || (field.description!==undefined && !nonempty(field.description)) ||
           !Number.isInteger(field.minItems) || !Number.isInteger(field.maxItems) || field.minItems<0 || field.maxItems>12 || field.minItems>field.maxItems ||
           !Array.isArray(field.itemFields) || !field.itemFields.length || field.itemFields.length>8 ||
-          field.itemFields.some(item=>!object(item)||!['text','boolean','choice','number'].includes(item.kind)||item.visual!==undefined)) throw new Error('Invalid Studio collection: ' + field.key);
-      field.itemFields = resolveStudioConfiguration({fields:field.itemFields,sections:[{label:'Item',keys:field.itemFields.map(item=>item.key)}],presets:[]}).fields;
+          field.itemFields.some(item=>!object(item))) throw new Error('Invalid Studio collection: ' + field.key);
+      const itemFields = field.itemFields.map(expandStudioField);
+      if (itemFields.some(item=>!['text','boolean','choice','number'].includes(item.kind)||item.visual!==undefined)) throw new Error('Invalid Studio collection: ' + field.key);
+      field.itemFields = resolveStudioConfiguration({fields:itemFields,sections:[{label:'Item',keys:itemFields.map(item=>item.key)}],presets:[]}).fields;
       if (field.itemLabelKey!==undefined && !field.itemFields.some(item=>item.key===field.itemLabelKey&&item.kind==='text')) throw new Error('Invalid Studio item label: ' + field.key);
       if (field.itemPreviewOwnedKeys!==undefined && (!Array.isArray(field.itemPreviewOwnedKeys) || new Set(field.itemPreviewOwnedKeys).size!==field.itemPreviewOwnedKeys.length || field.itemPreviewOwnedKeys.some(key=>!field.itemFields.some(item=>item.key===key)))) throw new Error('Invalid Studio preview-owned item fields: ' + field.key);
       if (!validValue(field,field.default)) throw new Error('Invalid Studio collection default: ' + field.key);

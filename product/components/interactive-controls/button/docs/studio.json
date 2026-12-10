@@ -175,30 +175,9 @@
         "visual": "action-variant"
       },
       {
-        "kind": "choice",
-        "key": "size",
-        "label": "Size",
-        "default": "inherit",
-        "description": "Default follows inherited density for Button; FAB defaults to medium. Explicit sizes remain fixed regardless of density.",
-        "options": [
-          {
-            "value": "inherit",
-            "label": "Default"
-          },
-          {
-            "value": "sm",
-            "label": "sm"
-          },
-          {
-            "value": "md",
-            "label": "md"
-          },
-          {
-            "value": "lg",
-            "label": "lg"
-          }
-        ],
-        "visual": "control-size"
+        "profile": "control-size-inherit",
+        "visual": "control-size",
+        "description": "Default follows inherited density for Button; FAB defaults to medium. Explicit sizes remain fixed regardless of density."
       },
       {
         "profile": "disabled",

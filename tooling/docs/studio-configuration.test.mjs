@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { studioField, resolveStudioConfiguration } from './studio-configuration.mjs';
 
 describe('Shared Studio metadata', () => {
@@ -77,4 +78,37 @@ it('accepts explicit Select and typography role hints without admitting empty cu
 it('permits an intentionally empty bounded collection for removable tags', () => {
   const field={kind:'collection',key:'tags',label:'Tags',minItems:0,maxItems:8,itemLabelKey:'label',itemFields:[{kind:'text',key:'label',label:'Label',default:'Tag'}],default:[]};
   expect(resolveStudioConfiguration({fields:[field],sections:[{label:'Content',keys:['tags']}],presets:[{label:'Empty',values:{tags:[]}}]}).fields[0].default).toEqual([]);
+});
+
+it('reuses one size definition across plain, visual and inherited presentations', () => {
+  const resolve = field=>resolveStudioConfiguration({fields:[field],sections:[{label:'Size',keys:['size']}],presets:[]}).fields[0];
+  const plain=resolve({profile:'control-size'});
+  const visual=resolve({profile:'control-size',visual:'control-size'});
+  expect(visual).toEqual({...plain,visual:'control-size'});
+  const inherited=resolve({profile:'control-size-inherit',visual:'control-size'});
+  expect(inherited.options.slice(1)).toEqual(plain.options);
+  expect(inherited.default).toBe('inherit');
+  expect(()=>resolve({profile:'control-size',visual:'shape'})).toThrow('Invalid Studio visual choice');
+  expect(()=>resolve({profile:'control-size',options:[]})).toThrow('Unexpected Studio profile override');
+});
+
+it('resolves shared root and member property profiles and prevents Tags and Media from redeclaring sizes', () => {
+  const read = path=>JSON.parse(readFileSync(new URL('../../'+path,import.meta.url),'utf8')).configuration;
+  const badge=read('product/components/composition-primitives/badge/docs/studio.json');
+  const chip=read('product/components/composition-primitives/chip/docs/studio.json');
+  const group=read('product/components/composite-widgets/collection-selection/tag-group/docs/studio.json');
+  const avatar=read('product/components/composition-primitives/avatar/docs/studio.json');
+  for(const config of [badge,chip,group,avatar]) {
+    expect(config.fields).toContainEqual({profile:'control-size',visual:'control-size'});
+    expect(config.fields.some(field=>field.key==='size')).toBe(false);
+  }
+  for(const config of [chip,group]) {
+    expect(config.fields).toContainEqual({profile:'semantic-tone'});
+    expect(config.fields).toContainEqual({profile:'filled-outlined',visual:'pill-variant'});
+    expect(config.fields).toContainEqual({profile:'wrap-label'});
+  }
+  const resolved=resolveStudioConfiguration(group);
+  const tones=resolved.fields.find(field=>field.key==='tone').options;
+  expect(resolved.fields.find(field=>field.key==='tags').itemFields.find(field=>field.key==='tone').options.slice(1)).toEqual(tones);
+  expect(resolveStudioConfiguration(badge).fields.find(field=>field.key==='tone').options).toEqual(tones.slice(0,3));
 });
