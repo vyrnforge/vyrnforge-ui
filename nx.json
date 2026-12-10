@@ -58,7 +58,9 @@
         "default",
         "^default",
         "{workspaceRoot}/tooling/verify/api-reports.mjs",
-        "{workspaceRoot}/tooling/verify/package-scope.mjs"
+        "{workspaceRoot}/tooling/verify/package-scope.mjs",
+        "{workspaceRoot}/tooling/verify/public-declaration-entrypoints.mjs",
+        "{workspaceRoot}/tooling/verify/package-export-targets.mjs"
       ]
     },
     "test": {
