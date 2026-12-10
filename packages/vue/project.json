@@ -39,7 +39,7 @@
         }
       ],
       "options": {
-        "command": "node tooling/product/typecheck-projected-package.mjs vue && pnpm exec tsc -p packages/vue/tsconfig.test.json"
+        "command": "node tooling/product/typecheck-projected-package.mjs vue && pnpm exec tsc -p packages/vue/tsconfig.test.json && node tooling/verify/api-reports.mjs --packages vue"
       }
     },
     "test": {

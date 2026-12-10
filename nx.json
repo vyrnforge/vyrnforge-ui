@@ -56,7 +56,9 @@
       "cache": true,
       "inputs": [
         "default",
-        "^default"
+        "^default",
+        "{workspaceRoot}/tooling/verify/api-reports.mjs",
+        "{workspaceRoot}/tooling/verify/package-scope.mjs"
       ]
     },
     "test": {

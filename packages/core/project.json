@@ -36,7 +36,7 @@
         "build"
       ],
       "options": {
-        "command": "pnpm exec tsc -p packages/core/tsconfig.json --noEmit && pnpm exec tsc -p packages/core/tsconfig.test.json"
+        "command": "pnpm exec tsc -p packages/core/tsconfig.json --noEmit && pnpm exec tsc -p packages/core/tsconfig.test.json && node tooling/verify/api-reports.mjs --packages core"
       }
     }
   }

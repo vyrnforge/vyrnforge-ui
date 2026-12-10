@@ -19,8 +19,8 @@
     },
     "typecheck": {
       "executor": "nx:run-commands",
-      "dependsOn": ["^build"],
-      "options": { "command": "pnpm exec tsc -p packages/icons/tsconfig.json --noEmit" }
+      "dependsOn": ["build"],
+      "options": { "command": "pnpm exec tsc -p packages/icons/tsconfig.json --noEmit && node tooling/verify/api-reports.mjs --packages icons" }
     },
     "test": {
       "executor": "nx:run-commands",
