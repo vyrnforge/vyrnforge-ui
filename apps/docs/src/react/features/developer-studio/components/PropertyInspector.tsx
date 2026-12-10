@@ -20,6 +20,7 @@ interface PropertyInspectorProps {
   studio?: boolean | undefined;
   developerStudio: boolean;
   compact?: boolean;
+  compactPresets?: boolean;
   ownedFields?: readonly string[];
   quickFields?: readonly Field[];
   quickId?: string;
@@ -30,9 +31,9 @@ interface PropertyInspectorProps {
   openPlayground?: (() => void) | undefined;
 }
 
-export function PropertyInspector({ fields, sections = [], presets = [], studio, developerStudio, compact = false, ownedFields = [], quickFields = [], quickId, previewFirst, ready, direction, themeControls, openPlayground }: PropertyInspectorProps) {
+export function PropertyInspector({ fields, sections = [], presets = [], studio, developerStudio, compact = false, compactPresets = false, ownedFields = [], quickFields = [], quickId, previewFirst, ready, direction, themeControls, openPlayground }: PropertyInspectorProps) {
   const id = useId();
-  const { config, revision } = useStudioConfiguration();
+  const { config, revision, scenario } = useStudioConfiguration();
   const { restore } = useStudioActions();
   const quickKeys = new Set(quickFields.map(field => field.key));
   const ownedKeys = new Set(ownedFields);
@@ -89,6 +90,16 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
       </Flow>
       {!previewFirst && themeControls}
       {direct ? <Flow gap="sm" className="vf-docs-direct-properties" data-vf-docs-direct-properties="">
+        {compactPresets && presets.length > 0 && <Flow gap="xs">
+          <label htmlFor={id + '-scenario'}><Text as="span" variant="body-sm">Scenario</Text></label>
+          <NativeSelect id={id + '-scenario'} disabled={!ready}
+            value={presets.some(preset => preset.label === scenario) ? scenario : scenario === 'Default' ? '' : '__custom'}
+            onChange={event => { const preset = presets.find(entry => entry.label === event.currentTarget.value); if (preset) restore(preset.values, preset.label); else restore(); }}>
+            {scenario !== 'Default' && !presets.some(preset => preset.label === scenario) && <option value="__custom" disabled>Custom configuration</option>}
+            <option value="">Default configuration</option>
+            {presets.map(preset => <option key={preset.label} value={preset.label}>{preset.label}</option>)}
+          </NativeSelect>
+        </Flow>}
         {directGroups.map(group => <Flow as="fieldset" key={group.id} gap="sm" className="vf-docs-playground-options vf-docs-review-group-single">
           <legend><Text as="span" variant="label-md" tone="secondary">{group.label}</Text></legend>
           {renderFields(group.items)}
