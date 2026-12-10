@@ -11,112 +11,135 @@
       {
         "kind": "choice",
         "key": "variant",
-        "label": "Variant",
+        "visual": "pill-variant",
+        "label": "Appearance",
         "default": "filled",
         "options": [
           {
             "value": "filled",
-            "label": "filled"
+            "label": "Filled"
           },
           {
             "value": "outlined",
-            "label": "outlined"
+            "label": "Outlined"
           }
         ]
       },
       {
-        "profile": "control-size"
+        "kind": "choice",
+        "key": "size",
+        "label": "Size",
+        "default": "md",
+        "options": [
+          {
+            "value": "sm",
+            "label": "Small"
+          },
+          {
+            "value": "md",
+            "label": "Medium"
+          },
+          {
+            "value": "lg",
+            "label": "Large"
+          }
+        ],
+        "visual": "control-size"
       },
       {
         "kind": "choice",
         "key": "tone",
-        "label": "Tone",
+        "label": "Color",
         "default": "neutral",
         "options": [
           {
             "value": "neutral",
-            "label": "neutral"
+            "label": "Neutral"
           },
           {
             "value": "accent",
-            "label": "accent"
+            "label": "Accent"
           },
           {
             "value": "danger",
-            "label": "danger"
+            "label": "Danger"
           },
           {
             "value": "success",
-            "label": "success"
+            "label": "Success"
           },
           {
             "value": "warning",
-            "label": "warning"
+            "label": "Warning"
           },
           {
             "value": "info",
-            "label": "info"
+            "label": "Info"
           }
-        ]
+        ],
+        "visual": "tone"
       },
       {
         "kind": "choice",
         "key": "mode",
-        "label": "Mode",
+        "label": "Behavior",
         "default": "static",
         "options": [
           {
             "value": "static",
-            "label": "static"
+            "label": "Label"
           },
           {
             "value": "action",
-            "label": "action"
+            "label": "Action"
           },
           {
             "value": "selectable",
-            "label": "selectable"
+            "label": "Selectable"
           },
           {
             "value": "link",
-            "label": "link"
+            "label": "Link"
           }
         ]
       },
       {
         "kind": "choice",
-        "key": "artwork",
-        "label": "Artwork",
+        "key": "leadingArtwork",
+        "visual": "leading-adornment",
+        "label": "Leading artwork",
         "default": "none",
         "options": [
           {
             "value": "none",
-            "label": "none"
+            "label": "None"
           },
           {
             "value": "icon",
-            "label": "icon"
+            "label": "Icon"
           },
           {
             "value": "avatar",
-            "label": "avatar"
-          },
-          {
-            "value": "trailing",
-            "label": "trailing"
+            "label": "Avatar"
           }
         ]
       },
       {
         "kind": "boolean",
+        "key": "trailingArtwork",
+        "label": "Trailing icon",
+        "default": false
+      },
+      {
+        "kind": "boolean",
         "key": "removable",
-        "label": "Deletable",
+        "label": "Removable",
         "default": false
       },
       {
         "kind": "boolean",
         "key": "customRemove",
-        "label": "Custom delete icon",
+        "label": "Custom removal icon",
         "default": false
       },
       {
@@ -131,47 +154,39 @@
       {
         "kind": "boolean",
         "key": "wrap",
-        "label": "Multiline",
+        "label": "Wrap label",
         "default": false
       }
     ],
     "sections": [
       {
         "label": "Appearance",
-        "keys": ["variant", "size", "tone", "wrap"]
+        "keys": [
+          "size",
+          "tone",
+          "variant",
+          "wrap"
+        ]
       },
       {
         "label": "Content",
-        "keys": ["label", "artwork"]
+        "keys": [
+          "label",
+          "leadingArtwork",
+          "trailingArtwork"
+        ]
       },
       {
-        "label": "Behavior",
-        "keys": ["mode", "removable", "customRemove", "selected", "disabled"]
+        "label": "Interaction",
+        "keys": [
+          "mode",
+          "removable",
+          "customRemove",
+          "selected",
+          "disabled"
+        ]
       }
     ],
-    "presets": [
-      {
-        "label": "Selectable filter",
-        "values": {
-          "mode": "selectable",
-          "selected": true
-        }
-      },
-      {
-        "label": "Removable avatar",
-        "values": {
-          "artwork": "avatar",
-          "removable": true
-        }
-      },
-      {
-        "label": "Action with removal",
-        "values": {
-          "mode": "action",
-          "removable": true,
-          "customRemove": true
-        }
-      }
-    ]
+    "presets": []
   }
 }

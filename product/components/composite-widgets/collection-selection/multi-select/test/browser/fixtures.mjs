@@ -5,6 +5,7 @@ const summaryItems = [
   { value: 'three', label: 'Three', removeLabel: 'Remove Three' },
 ];
 const summaryValues = ['one', 'three'];
+const initialMembership = ['one', '', 'one'];
 function summaryRequest(next) {
   document.body.dataset.summaryRequest = next.join(',');
 }
@@ -83,7 +84,7 @@ export async function createReactStory() {
       h('div', { id: 'multi-select-label' }, 'Choose items'),
       h(
         MultiSelectRoot,
-        { defaultValue: ['one'], onValueChange: changed },
+        { defaultValue: initialMembership, onValueChange: changed },
         h(MultiSelectTrigger, { id: 'obsolete-trigger', 'aria-controls': 'obsolete-list' }, 'Choose'),
         h(
           MultiSelectContent,
@@ -195,7 +196,7 @@ export async function createVueStory() {
         h('div', [
           h('button', { id: 'before', type: 'button' }, 'Before'),
           h('div', { id: 'multi-select-label' }, 'Choose items'),
-          h(MultiSelectRoot, { defaultValue: ['one'], 'onUpdate:value': changed }, () => [
+          h(MultiSelectRoot, { defaultValue: initialMembership, 'onUpdate:value': changed }, () => [
             h(MultiSelectTrigger, { id: 'obsolete-trigger', 'aria-controls': 'obsolete-list' }, () => 'Choose'),
             h(MultiSelectContent, { id: 'obsolete-list', 'aria-labelledby': 'multi-select-label' }, () =>
               labels.map((_, index) => option('vue', index)),
@@ -297,7 +298,7 @@ export async function createAngularStory() {
     summaryRequest = summaryRequest;
     formOptions = formOptions;
     emptyValues = [];
-    values = ['one'];
+    values = initialMembership;
     constructor() {
       afterNextRender(ready);
     }

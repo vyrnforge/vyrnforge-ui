@@ -28,7 +28,7 @@ The badge indicator is visual-only (`aria-hidden="true"`), nonfocusable, and nev
 
 ## Boundaries
 
-Chip, TagGroup, status labels, notification queues, business counting, accessible alerts, activity streams and interactive dismiss/removal remain separate responsibilities. Avatar-with-Badge is a future composition decision, not an option baked into either component.
+Chip, TagGroup, status labels, notification queues, business counting, accessible alerts, activity streams and interactive dismiss/removal remain separate responsibilities. An Avatar can be the existing Badge's target; the composition does not require an option baked into Avatar or a second badge primitive.
 
 ## Native Web markup
 

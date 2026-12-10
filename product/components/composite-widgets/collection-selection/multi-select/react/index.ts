@@ -86,6 +86,10 @@ export interface MultiSelectRootProps {
   onValueChange?(value: string[]): void;
 }
 
+function normalizeMembership(values: readonly string[]): string[] {
+  return Array.from(new Set(values.filter(Boolean)));
+}
+
 export function MultiSelectRoot({
   children,
   id,
@@ -95,7 +99,7 @@ export function MultiSelectRoot({
   selectionSummary = false,
   onValueChange,
 }: MultiSelectRootProps) {
-  const initialValue = useRef([...defaultValue]);
+  const initialValue = useRef(normalizeMembership(defaultValue));
   const [internalValue, setInternalValue] = useState(initialValue.current);
   const [error, setError] = useState('');
   const [internalOpen, setOpen] = useState(false);
@@ -103,7 +107,7 @@ export function MultiSelectRoot({
   useEffect(() => {
     if (disabled) setOpen(false);
   }, [disabled]);
-  const values = value ?? internalValue;
+  const values = useMemo(() => normalizeMembership(value ?? internalValue), [value, internalValue]);
   const uid = useId();
   const rootId = id ?? `vf-multi-select-${uid}`;
   const triggerId = `${rootId}-trigger`;
@@ -124,9 +128,9 @@ export function MultiSelectRoot({
       disabled,
       error,
       setError,
-      resetValue: value ?? initialValue.current,
+      resetValue: value === undefined ? initialValue.current : values,
       reset() {
-        const next = value ?? initialValue.current;
+        const next = value === undefined ? initialValue.current : values;
         if (value === undefined) setInternalValue(next);
         setError('');
         return next;
@@ -139,7 +143,7 @@ export function MultiSelectRoot({
       },
       values,
       toggle(candidate) {
-        if (disabled) return;
+        if (disabled || !candidate) return;
         const next = values.includes(candidate)
           ? values.filter((value) => value !== candidate)
           : [...values, candidate];

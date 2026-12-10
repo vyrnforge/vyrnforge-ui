@@ -25,3 +25,7 @@ The authored Vue root delivers `update:value` with a string array of selected id
 ## Value ownership
 
 The managed framework ports deliver a separate array for a value-change request. Mutating the received array does not modify uncontrolled committed state; controlled owners remain authoritative and may accept or reject the requested value.
+
+## Selection identity and ordering
+
+Author stable, unique, nonempty string keys; labels and DOM positions are not semantic identities. Managed React, Angular and Vue selection arrays represent ordered membership: repeated keys and the empty sentinel are discarded, first occurrence order is retained, new selections append, and removing a key preserves the order of other keys. A key absent from the currently rendered collection remains committed; filtering, loading and reordering options do not implicitly clear selection or emit requests. The owner decides whether a permanently removed item should also be removed from selection, using controlled values when reconciliation is required. The Elements port owns authored DOM membership rather than an independent array; its selected options follow authored collection order. Native form data and authored summaries, where applicable, follow their native or documented presentation order. Do not interpret any of these orders as a business ranking.

@@ -69,6 +69,10 @@ function useMulti(): MultiSelectContext {
   return value;
 }
 
+function normalizeMembership(values: readonly string[]): string[] {
+  return Array.from(new Set(values.filter(Boolean)));
+}
+
 export const MultiSelectRoot = defineComponent({
   name: 'MultiSelectRoot',
   props: {
@@ -85,7 +89,7 @@ export const MultiSelectRoot = defineComponent({
     },
   },
   setup(props, { slots, emit }) {
-    const initialValue = [...props.defaultValue];
+    const initialValue = normalizeMembership(props.defaultValue);
     const internalValue = ref(initialValue);
     const disabled = computed(() => props.disabled);
     const error = ref('');
@@ -98,7 +102,7 @@ export const MultiSelectRoot = defineComponent({
       },
       { flush: 'sync' },
     );
-    const values = computed(() => props.value ?? internalValue.value);
+    const values = computed(() => normalizeMembership(props.value ?? internalValue.value));
     const uid = useId();
     const rootId = computed(() => props.id ?? `vf-multi-select-${uid}`);
     const triggerId = computed(() => `${rootId.value}-trigger`);
@@ -117,9 +121,9 @@ export const MultiSelectRoot = defineComponent({
       },
       disabled,
       error,
-      resetValue: () => props.value ?? initialValue,
+      resetValue: () => normalizeMembership(props.value ?? initialValue),
       reset() {
-        const next = props.value ?? initialValue;
+        const next = normalizeMembership(props.value ?? initialValue);
         if (props.value === undefined) internalValue.value = next;
         error.value = '';
         return next;
@@ -134,7 +138,7 @@ export const MultiSelectRoot = defineComponent({
         if (!next || !disabled.value) internalOpen.value = next;
       },
       toggle(candidate) {
-        if (disabled.value) return;
+        if (disabled.value || !candidate) return;
         const next = values.value.includes(candidate)
           ? values.value.filter((value) => value !== candidate)
           : [...values.value, candidate];

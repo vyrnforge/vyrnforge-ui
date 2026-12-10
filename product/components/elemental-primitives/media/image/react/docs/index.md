@@ -25,4 +25,4 @@ The server output is ordinary `img` markup with the `data-vf-image` styling hook
 
 ## Styling
 
-`@vyrnforge/web/styles/image.css` remains the canonical visual implementation; React applies `data-vf-image` to the same native element. There are no React-only sizes, crop variants, token definitions, or style overrides.
+`@vyrnforge/web/styles/image.css` remains the canonical visual implementation; React applies `data-vf-image` to the same native element. There are no React-only size or crop props or separate token definitions. The Studio demonstrates ordinary CSS `aspect-ratio`, `object-fit` and `object-position` on the native image through `style`; these are application-owned presentation choices, not a new Image API.

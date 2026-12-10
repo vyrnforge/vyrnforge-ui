@@ -116,6 +116,10 @@ function requestFocus(root: VfMultiSelectRootDirective, request: FocusRequest): 
   state.focusRevision.update((revision) => revision + 1);
 }
 
+function normalizeMembership(values: readonly string[]): string[] {
+  return Array.from(new Set(values.filter(Boolean)));
+}
+
 @Directive({
   selector: '[vfMultiSelectRoot]',
   standalone: true,
@@ -132,7 +136,7 @@ export class VfMultiSelectRootDirective {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly error = signal('');
   private initialValue = signal<string[]>([]);
-  readonly resetValue = computed(() => this.value() ?? this.initialValue());
+  readonly resetValue = computed(() => normalizeMembership(this.value() ?? this.initialValue()));
   readonly id = input<string | undefined>(undefined);
   private readonly generatedId = inject(MULTI_SELECT_ID_GENERATOR)();
   readonly rootId = computed(() => this.id() ?? this.generatedId);
@@ -142,14 +146,14 @@ export class VfMultiSelectRootDirective {
   readonly defaultValue = input<string[]>([]);
   readonly valueChange = output<string[]>();
   private readonly internalValue = signal<string[] | undefined>(undefined);
-  readonly values = computed(() => this.value() ?? this.internalValue() ?? this.defaultValue());
+  readonly values = computed(() => normalizeMembership(this.value() ?? this.internalValue() ?? this.defaultValue()));
 
   ngOnInit() {
-    this.initialValue.set([...this.defaultValue()]);
+    this.initialValue.set(normalizeMembership(this.defaultValue()));
     this.internalValue.set(this.initialValue());
   }
   reset(): string[] {
-    const next = this.value() ?? this.initialValue();
+    const next = normalizeMembership(this.value() ?? this.initialValue());
     if (this.value() === undefined) this.internalValue.set(next);
     this.error.set('');
     return next;
@@ -163,7 +167,7 @@ export class VfMultiSelectRootDirective {
   }
 
   toggle(v: string): void {
-    if (this.disabled()) return;
+    if (this.disabled() || !v) return;
     const next = this.values().includes(v) ? this.values().filter((value) => value !== v) : [...this.values(), v];
     if (this.value() === undefined) this.internalValue.set(next);
     this.valueChange.emit([...next]);

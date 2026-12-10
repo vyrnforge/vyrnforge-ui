@@ -68,7 +68,7 @@ function syncTabStops(root: HTMLElement, preferred?: HTMLElement | null) {
   else if (root.ownerDocument.activeElement === root && resolved !== null) options[resolved]?.focus();
 }
 function normalize(value: ListboxValue | undefined) {
-  return value === undefined ? [] : typeof value === 'string' ? (value ? [value] : []) : value;
+  return Array.from(new Set((typeof value === 'string' ? [value] : (value ?? [])).filter(Boolean)));
 }
 
 /** Omitted selectionMode uses the scalar, single-selection contract. */
@@ -110,6 +110,7 @@ export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function
   const query = useRef('');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const select = (candidate: string) => {
+    if (!candidate) return;
     if (selectionMode === 'single' && values[0] === candidate) return;
     let next: string[];
     if (selectionMode === 'single') next = [candidate];
