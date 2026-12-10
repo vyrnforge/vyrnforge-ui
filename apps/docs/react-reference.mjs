@@ -671,9 +671,18 @@ function compactSplitGuide(unit, links) {
   return compactComponentGuide(unit, links, unit.title, 'data-vf-docs-react-' + unit.id, 'react-' + unit.id + '-playground');
 }
 
+function compactUsageArticle(unit, parts) {
+  return h(Flow, {as:'article', gap:'md', className:'vf-docs-article vf-docs-usage-guide vf-docs-compact-component',
+    ['data-vf-docs-react-' + unit.id]: ''},
+    h('header', {className:'vf-docs-component-header'},
+      h(Text, {as:'h1', variant:'heading-lg'}, unit.sharedContent.title),
+      h(Text, {as:'div', className:'vf-docs-lede', variant:'body-lg'}, ...renderBlocks(unit.sharedContent.intro, 'body-lg'))),
+    parts[0], h(Flow, {gap:'lg', className:'vf-docs-gallery-guidance'}, ...parts.slice(1)));
+}
 function productUsageGuide(unit, links) {
   if (unit.id === 'split-button') return compactSplitGuide(unit, links);
   const hasStudio = hasDocumentationStudio(links.studioPage);
+  const compact = hasStudio && compactWorkspaceUnits.has(unit.kind + ':' + unit.id);
   const prefix = 'react-' + unit.id;
   const hasReactTokens = unit.frameworkContent?.sections.some(section => section.heading === 'React tokens');
   const frameworkSections = unit.frameworkContent?.sections
@@ -690,7 +699,7 @@ function productUsageGuide(unit, links) {
     ...(unit.apiAvailable ? [{ id: prefix + '-reference', heading: 'Related API' }] : []),
   ];
   const bodies = {
-    [prefix + '-playground']: () => [h(DocumentationStudio, { links, title: unit.title })],
+    [prefix + '-playground']: () => [h(DocumentationStudio, { links, title: unit.title, compact, explorer: compact, renderStandards: references => accessibilityEvidence(references, 'h3', true) })],
     [prefix + '-setup']: () => unit.frameworkContent ? [...renderBlocks(unit.frameworkContent.intro), ...guideBlocks(unit.frameworkContent, 'React setup')] :
       guideBlocks(unit.sharedContent, 'React composition'),
     [prefix + '-examples']: () => unit.examples.map(example => compactExample(example, links, unit.id)),
@@ -701,6 +710,7 @@ function productUsageGuide(unit, links) {
       .map(section => section.heading), prefix + '-guidance'),
     [prefix + '-reference']: () => [h(Link, { href: links[unit.id].api }, 'View ' + unit.title + ' public React API')],
   };
+  if (compact) return compactUsageArticle(unit, sections.map(section => guidePart(section, bodies[section.id]() )));
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
     guideToc(sections),
     h('article', { className: 'vf-docs-article', ['data-vf-docs-react-' + unit.id]: '' },
@@ -737,6 +747,16 @@ function chipUsage(chip, links) {
     ...topics.map(section => ({ id: 'react-chip-' + slug(section.heading), heading: section.heading })),
     { id: 'react-chip-related', heading: 'Related components and API' },
   ];
+  if (compactWorkspaceUnits.has('component:chip')) return compactUsageArticle(chip, [
+    guidePart(sections[1], [h(DocumentationStudio, { links, title:'Chip', compact:true, explorer:true, renderStandards: references => accessibilityEvidence(references, 'h3', true) })]),
+    guidePart(sections[0], guideBlocks(chip.frameworkContent, 'React setup')),
+    ...sections.slice(2,-1).map(section => guidePart(section, [
+      ...guideBlocks(chip.sharedContent, section.heading),
+      ...examples.filter(example => example.documentationSection === section.heading).map(example => compactExample(example, links, 'chip', section.heading)),
+    ])),
+    guidePart(sections.at(-1), [...guideBlocks(chip.sharedContent, 'When to use'), ...guideBlocks(chip.sharedContent, 'Accessibility'),
+      ...guideBlocks(chip.sharedContent, 'Boundaries'), h(Link, {href:links.chip.api}, 'View Chip public React API')]),
+  ]);
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
     guideToc([sections[1], sections[0], ...sections.slice(2)]),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
@@ -1253,7 +1273,7 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   return buttonUsageGuide(button, links);
 }
 export function ReactReferencePage({ view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery }) {
-  const compactWorkspace = ['button-group', 'toggle', 'toggle-group', 'guide'].includes(view) || (productGuide?.id === 'split-button' && !view.endsWith('-api')) || Boolean(gallery && compactWorkspaceUnits.has(gallery.kind + ':' + gallery.id));
+  const compactWorkspace = ['button-group', 'toggle', 'toggle-group', 'guide'].includes(view) || (productGuide?.id === 'split-button' && !view.endsWith('-api')) || Boolean(gallery && compactWorkspaceUnits.has(gallery.kind + ':' + gallery.id)) || (view === 'chip' && compactWorkspaceUnits.has('component:chip')) || Boolean(productGuide && !view.endsWith('-api') && compactWorkspaceUnits.has(productGuide.kind + ':' + productGuide.id));
   const nav = useNavigation(compactWorkspace);
   const { theme, change } = useTheme();
   const [search, setSearch] = useState('');

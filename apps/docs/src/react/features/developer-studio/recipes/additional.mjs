@@ -54,9 +54,10 @@ const selectOptions=['React','Vue','Angular'];
 const normalizedSelection=c=>[...new Set(c.selected.split(',').map(v=>v.trim()).filter(v=>selectOptions.includes(v)))];
 const optionsMarkup=(component,options,disabled)=>options.map(v=>markup(component,[attribute('value',v),flag('disabled',disabled&&v==='Vue')],v)).join('\n');
 function listboxValue(c){const values=normalizedSelection(c);return c.mode==='multiple'?values:values[0]??'';}
-const tagsFor=c=>[...new Set(c.tags.split(',').map(v=>v.trim()).filter(Boolean))].slice(0,8);
+const tagsFor=c=>c.tags.map(item=>({id:item.id,label:item.values.label.trim()||'New tag'}));
+const tagName=c=>c.groupName.trim()||'Project tags';
 function TagStudio({config:c,report,update}){
-  return h(TagGroupRoot,{'aria-label':'Project tags'},...tagsFor(c).map(v=>h(TagGroupItem,{key:v},v,c.removable?h(TagGroupRemove,{label:'Remove '+v,onClick:()=>{update('tags',tagsFor(c).filter(x=>x!==v).join(', '));report?.('onRemove',{value:v});}},'×'):null)));
+  return h(TagGroupRoot,{'aria-label':tagName(c)},...tagsFor(c).map(tag=>h(TagGroupItem,{key:tag.id},tag.label,c.removable?h(TagGroupRemove,{label:'Remove '+tag.label,onClick:()=>{update('tags',c.tags.filter(item=>item.id!==tag.id));report?.('onClick',{removed:tag.label,id:tag.id});}},'×'):null)));
 }
 const splitIcons = {copy:[copyIcon,'copyIcon'],bookmark:[bookmarkIcon,'bookmarkIcon'],edit:[editIcon,'editIcon']};
 const splitTriggerName = c => c.triggerName.trim() || 'More save options';
@@ -87,9 +88,12 @@ export const additionalGuidePlaygrounds={
     source:c=>snippet([importLine('MultiSelectRoot, MultiSelectTrigger, MultiSelectContent, MultiSelectOption','multi-select')],markup('MultiSelectRoot',['defaultValue={'+JSON.stringify(normalizedSelection(c))+'}',flag('disabled',c.disabled)],markup('MultiSelectTrigger',[],content(label(c,'Choose frameworks')))+'\n'+markup('MultiSelectContent',['aria-label="Frameworks"'],optionsMarkup('MultiSelectOption',selectOptions,c.disableOption)))),
   },
   'tag-group':{
-    studio:true,...resolveStudioConfiguration(tagGroupStudio.configuration),
+    studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(tagGroupStudio.configuration),
     Preview:TagStudio,
-    source:c=>snippet([importLine(c.removable?'TagGroupRoot, TagGroupItem, TagGroupRemove':'TagGroupRoot, TagGroupItem','tag-group'),...(c.removable?["import { useState } from 'react';"]:[])],c.removable?markup('TagGroupRoot',['aria-label="Project tags"'],'{tags.map(tag => <TagGroupItem key={tag}>{tag}<TagGroupRemove label={"Remove " + tag} onClick={() => setTags(tags.filter(value => value !== tag))}>×</TagGroupRemove></TagGroupItem>)}'):markup('TagGroupRoot',['aria-label="Project tags"'],tagsFor(c).map(v=>markup('TagGroupItem',[],content(v))).join('\n')),c.removable?{setup:['const [tags, setTags] = useState('+JSON.stringify(tagsFor(c))+');']}:{}),
+    source:c=>snippet([importLine(c.removable?'TagGroupRoot, TagGroupItem, TagGroupRemove':'TagGroupRoot, TagGroupItem','tag-group'),...(c.removable?["import { useState } from 'react';"]:[])],
+      c.removable?markup('TagGroupRoot',[attribute('aria-label',tagName(c))],'{tags.map(tag => <TagGroupItem key={tag.id}>{tag.label}<TagGroupRemove label={"Remove " + tag.label} onClick={() => setTags(items => items.filter(item => item.id !== tag.id))}>×</TagGroupRemove></TagGroupItem>)}'):
+      markup('TagGroupRoot',[attribute('aria-label',tagName(c))],tagsFor(c).map(tag=>markup('TagGroupItem',[],content(tag.label))).join('\n')),
+      c.removable?{setup:['const [tags, setTags] = useState('+JSON.stringify(tagsFor(c))+');']}:{}),
   },
   'split-button': {
     studio: true, ...resolveStudioConfiguration(splitButtonStudio.configuration),

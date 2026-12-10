@@ -518,7 +518,7 @@ function linksFor(route, guideRoute = route) {
   // Compact families share the compiler-owned canonical specimen projection
   // on every admitted focused guide; retain the route's own current specimen.
   const compactGallery = focusedStudio && compactWorkspaceUnits.has(focusedStudio.current.unit) &&
-    reactModel.showcasePages.some(unit => unit.route === guideRoute && unit.gallery);
+    (reactModel.showcasePages.some(unit => unit.route === guideRoute && unit.gallery) || family?.id === 'tags-indicators');
   const canonicalStudio = compactGallery && family
     ? reactModel.studioPages.find(entry => entry.current.unit === family.canonical) : null;
   const studio = focusedStudio && canonicalStudio?.family
@@ -537,6 +537,8 @@ function linksFor(route, guideRoute = route) {
         key === 'component:icon' ? publicIconTypes :
         key === 'component:image' ? publicImageTypes :
         key === 'component:avatar' ? publicAvatarTypes :
+        key === 'component:badge' ? publicBadgeTypes :
+        key === 'component:chip' ? publicChipTypes :
         typography[candidate.id]?.publicSource ?? genericGuideById.get(key)?.publicTypes;
       const publicSource = key === 'component:button' ? reactButtonSource :
         key === 'component:toggle-button' ? togglePublicSource :
@@ -544,7 +546,9 @@ function linksFor(route, guideRoute = route) {
         key === 'component:layout' ? layoutPublicSource :
         key === 'component:icon' ? iconPublicSource :
         key === 'component:image' ? imagePublicSource :
-        key === 'component:avatar' ? avatarPublicSource : publicTypes;
+        key === 'component:avatar' ? avatarPublicSource :
+        key === 'component:badge' ? badgePublicSource :
+        key === 'component:chip' ? chipPublicSource : publicTypes;
       return {
         entrypoints: candidate.publicEntrypoints,
         publicTypes: candidate.apiAvailable ? publicTypes : undefined,

@@ -65,3 +65,8 @@ it('validates preview-owned collection member fields against the authored schema
   expect(resolveStudioConfiguration(definition(field)).fields[0]).toEqual(field);
   expect(()=>resolveStudioConfiguration(definition({...field,itemPreviewOwnedKeys:['missing']}))).toThrow('Invalid Studio preview-owned item fields');
 });
+
+ it('permits an intentionally empty bounded collection for removable tags', () => {
+  const field={kind:'collection',key:'tags',label:'Tags',minItems:0,maxItems:8,itemLabelKey:'label',itemFields:[{kind:'text',key:'label',label:'Label',default:'Tag'}],default:[]};
+  expect(resolveStudioConfiguration({fields:[field],sections:[{label:'Content',keys:['tags']}],presets:[{label:'Empty',values:{tags:[]}}]}).fields[0].default).toEqual([]);
+});
