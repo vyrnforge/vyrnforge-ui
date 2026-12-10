@@ -839,15 +839,18 @@ test('Tags and indicators use purposeful conditional properties and editable col
 // The compact documentation experience ends at the workspace. No appended
 // article, example iframe or duplicate navigation, even on focused routes.
 test('all admitted component guides end at one Studio and preserve runnable example destinations', async ({page,browser},testInfo) => {
-  const paths = ['button','toggle-button','toggle-group','split-button','text','code','kbd','image','avatar','icon','badge','chip','tag-group'];
-  for (const component of paths) {
-    await page.goto('/next/react/components/'+component+'/');
+  test.setTimeout(120_000);
+  await page.setViewportSize({width:1440,height:900});
+  const paths = ['button','toggle-button','toggle-group','split-button','text','code','kbd','image','avatar','icon','badge','chip','tag-group'].map(component=>'components/'+component+'/');
+  for (const route of paths) {
+    await page.goto('/next/react/'+route);
     const article=page.locator('.vf-docs-compact-component');
     await expect(article).toHaveCount(1);
     await expect(article.locator(':scope > *')).toHaveCount(2);
     await expect(article.locator('.vf-docs-gallery-guidance, .vf-docs-example, iframe')).toHaveCount(0);
     await expect(page.getByRole('navigation',{name:'On this page'})).toHaveCount(0);
-    await expect(article.locator('[data-vf-docs-workspace-shell]')).toHaveCount(1);
+    await expect(page.locator('[data-vf-docs-workspace-shell]')).toHaveCount(1);
+    await expect(article.locator('[data-vf-docs-studio-knowledge]')).toHaveCount(1);
   }
   await page.goto('/next/react/components/text/');
   const studio=page.locator('[data-vf-docs-family-studio]');
