@@ -472,7 +472,7 @@ for (const [language, inherited] of [
   });
 }
 
-test('consumer mutation of emitted values does not change uncontrolled MultiSelect membership', async ({ page }) => {
+test('MultiSelect normalizes membership and isolates emitted values from uncontrolled state', async ({ page }) => {
   test.skip(port === 'web' || port === 'elements', 'Managed framework value ownership contract.');
   await page.goto(`/components/multi-select/${port}.html`);
   await page.waitForFunction(() => document.body.dataset.multiReady === 'true');

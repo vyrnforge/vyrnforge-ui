@@ -5,6 +5,7 @@ const single = [
   { key: 'banana', value: 'banana', label: 'Banana' },
 ];
 const multiple = [single[0], single[2]];
+const initialMembership = ['one', '', 'one', 'not-loaded'];
 const before = '<button id="before" type="button">Before</button>';
 const after = '<button id="after" type="button">After</button>';
 function options(prefix, rows, enhanced = false) {
@@ -50,7 +51,7 @@ export async function createReactStory() {
   const { ListboxRoot, ListboxOption } = await import('@vyrnforge/react/listbox');
   function App() {
     useEffect(ready, []);
-    const [mutableDefault] = useState(() => ['one']);
+    const [mutableDefault] = useState(() => [...initialMembership]);
     const [revision, setRevision] = useState(0);
     const [loading, setLoading] = useState(true);
     const rows = (prefix, options) =>
@@ -124,7 +125,7 @@ export async function createVueStory() {
   return createSSRApp({
     setup() {
       onMounted(ready);
-      const mutableDefault = reactive(['one']);
+      const mutableDefault = reactive([...initialMembership]);
       const loading = ref(true);
       const rows = (prefix, options) =>
         options.map((row) =>
@@ -174,7 +175,7 @@ export async function createVueStory() {
               id: 'mutate-listbox-default',
               type: 'button',
               hidden: true,
-              'data-revision': mutableDefault.length - 1,
+              'data-revision': mutableDefault.length - initialMembership.length,
               onClick: () => mutableDefault.push('three'),
             },
             'Mutate default',
@@ -203,7 +204,8 @@ export async function createAngularStory() {
     probeMounted = signal(false);
     probeDefault = signal('one');
     probeRequests = signal(0);
-    mutableDefault = ['one'];
+    mutableDefault = [...initialMembership];
+    initialMembership = initialMembership;
     loading = signal(true);
     mutateRequest = mutateRequest;
     constructor() {
@@ -222,7 +224,7 @@ export async function createAngularStory() {
     selector: 'vf-listbox-test',
     standalone: true,
     imports: [VfListboxRootDirective, VfListboxOptionDirective],
-    template: `<main><h1>Listbox browser fixture</h1>${before}<div vfListboxRoot id="angular-list" aria-label="Choose an item" defaultValue="one">${rows('angular', single)}</div><div vfListboxRoot id="angular-multi" aria-label="Choose several" selectionMode="multiple" defaultValue="one">${rows('angular-multi', multiple)}</div><div vfListboxRoot id="controlled" aria-label="Controlled items" value="one" (valueChange)="rejected($event)">${rows('controlled', multiple)}</div><div vfListboxRoot id="empty" aria-label="Loading items" [attr.aria-busy]="loading() || null">@if (!loading()) {${rows('loaded', multiple)}}</div><button id="finish-listbox-loading" type="button" hidden (click)="loading.set(false)"></button><p id="empty-status" role="status">No archived items</p>${after}<button id="mount-default-probe" type="button" hidden (click)="probeMounted.set(true)">Mount default probe</button><button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" [attr.data-requests]="probeRequests()" (click)="probeDefault.set('three')">Change default probe</button>@if (probeMounted()) {<div vfListboxRoot id="default-probe" aria-label="Default probe" [defaultValue]="probeDefault()" (valueChange)="probeRequests.set(probeRequests() + 1)">${rows('probe', single)}</div>}<button id="mutate-listbox-default" type="button" hidden [attr.data-revision]="mutableDefault.length - 1" (click)="mutableDefault.push('three')">Mutate default</button><div vfListboxRoot id="mutable-listbox" aria-label="Mutable default probe" selectionMode="multiple" [defaultValue]="mutableDefault" (valueChange)="mutateRequest($event)">${rows('mutable', multiple)}</div></main>`,
+    template: `<main><h1>Listbox browser fixture</h1>${before}<div vfListboxRoot id="angular-list" aria-label="Choose an item" defaultValue="one">${rows('angular', single)}</div><div vfListboxRoot id="angular-multi" aria-label="Choose several" selectionMode="multiple" defaultValue="one">${rows('angular-multi', multiple)}</div><div vfListboxRoot id="controlled" aria-label="Controlled items" value="one" (valueChange)="rejected($event)">${rows('controlled', multiple)}</div><div vfListboxRoot id="empty" aria-label="Loading items" [attr.aria-busy]="loading() || null">@if (!loading()) {${rows('loaded', multiple)}}</div><button id="finish-listbox-loading" type="button" hidden (click)="loading.set(false)"></button><p id="empty-status" role="status">No archived items</p>${after}<button id="mount-default-probe" type="button" hidden (click)="probeMounted.set(true)">Mount default probe</button><button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" [attr.data-requests]="probeRequests()" (click)="probeDefault.set('three')">Change default probe</button>@if (probeMounted()) {<div vfListboxRoot id="default-probe" aria-label="Default probe" [defaultValue]="probeDefault()" (valueChange)="probeRequests.set(probeRequests() + 1)">${rows('probe', single)}</div>}<button id="mutate-listbox-default" type="button" hidden [attr.data-revision]="mutableDefault.length - initialMembership.length" (click)="mutableDefault.push('three')">Mutate default</button><div vfListboxRoot id="mutable-listbox" aria-label="Mutable default probe" selectionMode="multiple" [defaultValue]="mutableDefault" (valueChange)="mutateRequest($event)">${rows('mutable', multiple)}</div></main>`,
   })(ListboxTestApp);
   return ListboxTestApp;
 }
