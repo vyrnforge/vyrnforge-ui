@@ -96,7 +96,9 @@ test.describe('Tabs port interaction and client activation', () => {
       await overview.focus();
       for (const key of ['ArrowLeft', 'End']) {
         const notCanceled = await overview.evaluate((node, key) => {
-          return node.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }));
+          return node.dispatchEvent(
+            new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }),
+          );
         }, key);
         expect(notCanceled).toBe(true);
         await expect(overview).toBeFocused();

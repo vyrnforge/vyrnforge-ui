@@ -71,7 +71,9 @@ test('Public Tooltip persists across hover and focus until Escape', async ({ pag
   await expect(tooltip).toBeVisible();
   for (const key of ['Escape']) {
     const notCanceled = await trigger.evaluate((node, key) => {
-      return node.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }));
+      return node.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }),
+      );
     }, key);
     expect(notCanceled).toBe(true);
     await expect(tooltip).toBeVisible();

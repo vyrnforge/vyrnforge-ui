@@ -52,7 +52,9 @@ test('PreviewCard uses native anchored top layer and remains available across ho
   await expectNoAxeViolations(page);
   for (const key of ['Escape']) {
     const notCanceled = await page.locator('#action').evaluate((node, key) => {
-      return node.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }));
+      return node.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }),
+      );
     }, key);
     expect(notCanceled).toBe(true);
     await expect(surface).toBeVisible();

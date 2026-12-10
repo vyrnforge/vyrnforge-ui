@@ -28,7 +28,9 @@ test('public SplitPanel ports share bounded keyboard resizing, direction and foc
   await handle.focus();
   for (const key of ['ArrowRight', 'Home', 'End']) {
     const notCanceled = await handle.evaluate((node, key) => {
-      return node.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }));
+      return node.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }),
+      );
     }, key);
     expect(notCanceled).toBe(true);
     await expect(handle).toBeFocused();
