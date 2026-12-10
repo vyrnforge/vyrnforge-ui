@@ -139,6 +139,7 @@ export class VfSelectRootDirective {
   ngOnInit() {
     this.initialValue.set(this.defaultValue());
     this.internalValue.set(this.initialValue());
+    this.internalOpen.set(this.disabled() && this.open() === undefined ? false : this.defaultOpen());
   }
   reset(): string {
     const next = this.value() ?? this.initialValue();

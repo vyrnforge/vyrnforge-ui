@@ -963,6 +963,8 @@ export class VfContextMenuRootDirective {
     // (undocumented)
     readonly expanded: Signal<boolean>;
     // (undocumented)
+    ngOnInit(): void;
+    // (undocumented)
     readonly open: InputSignal<boolean | undefined>;
     // (undocumented)
     readonly openChange: OutputEmitterRef<boolean>;
@@ -1594,6 +1596,8 @@ export class VfListboxRootDirective implements OnDestroy {
     // (undocumented)
     ngOnDestroy(): void;
     // (undocumented)
+    ngOnInit(): void;
+    // (undocumented)
     onFocusIn(event: FocusEvent): void;
     // (undocumented)
     onKeydown(event: KeyboardEvent): void;
@@ -1716,6 +1720,8 @@ class VfMenuRootDirective {
     readonly expanded: Signal<boolean>;
     // (undocumented)
     focusMenu(edge: 'first' | 'last'): void;
+    // (undocumented)
+    ngOnInit(): void;
     // (undocumented)
     readonly open: InputSignal<boolean | undefined>;
     // (undocumented)

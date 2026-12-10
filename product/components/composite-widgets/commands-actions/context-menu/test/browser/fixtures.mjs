@@ -154,6 +154,9 @@ export async function createAngularStory() {
     VfContextMenuItemDirective,
   } = await import('@vyrnforge/angular/context-menu');
   class ContextMenuTestApp {
+    probeMounted = signal(false);
+    probeDefault = signal(true);
+    probeRequests = signal(0);
     controlled = signal(false);
     constructor() {
       afterNextRender(ready);
@@ -173,7 +176,7 @@ export async function createAngularStory() {
       VfContextMenuContentDirective,
       VfContextMenuItemDirective,
     ],
-    template: `<main><h1>Context menu browser fixture</h1>${before}<div vfContextMenuRoot><div vfContextMenuTrigger id="target" tabindex="0" aria-controls="menu">Context target</div><div vfContextMenuContent id="menu" aria-label="Context commands">${labels.map((label, index) => `<button vfContextMenuItem id="angular-${ids[index]}" [disabled]="${index === 1}" (selected)="selected('angular-${ids[index]}')">${label}</button>`).join('')}</div></div><div vfContextMenuRoot [open]="controlled()" (openChange)="request($event)"><div vfContextMenuTrigger id="controlled-target" tabindex="-1">Controlled context</div><div vfContextMenuContent id="controlled-menu" aria-label="Controlled commands"><button vfContextMenuItem id="controlled-item">Action</button></div></div>${after}</main>`,
+    template: `<main><h1>Context menu browser fixture</h1>${before}<div vfContextMenuRoot><div vfContextMenuTrigger id="target" tabindex="0" aria-controls="menu">Context target</div><div vfContextMenuContent id="menu" aria-label="Context commands">${labels.map((label, index) => `<button vfContextMenuItem id="angular-${ids[index]}" [disabled]="${index === 1}" (selected)="selected('angular-${ids[index]}')">${label}</button>`).join('')}</div></div><div vfContextMenuRoot [open]="controlled()" (openChange)="request($event)"><div vfContextMenuTrigger id="controlled-target" tabindex="-1">Controlled context</div><div vfContextMenuContent id="controlled-menu" aria-label="Controlled commands"><button vfContextMenuItem id="controlled-item">Action</button></div></div>${after}<button id="mount-default-probe" type="button" hidden (click)="probeMounted.set(true)">Mount default probe</button><button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" [attr.data-requests]="probeRequests()" (click)="probeDefault.set(false)">Change default probe</button>@if (probeMounted()) {<div vfContextMenuRoot id="default-probe" [defaultOpen]="probeDefault()" (openChange)="probeRequests.set(probeRequests() + 1)"><div vfContextMenuTrigger id="probe-trigger" tabindex="0" aria-controls="probe-menu">Default probe</div><div vfContextMenuContent id="probe-menu" aria-label="Default probe commands"><button vfContextMenuItem id="probe-item">Action</button></div></div>}</main>`,
   })(ContextMenuTestApp);
   return ContextMenuTestApp;
 }

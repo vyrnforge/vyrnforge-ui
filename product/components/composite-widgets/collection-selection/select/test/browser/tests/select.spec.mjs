@@ -470,3 +470,26 @@ for (const [language, inherited] of [
     await expect(second).toHaveAttribute('aria-selected', 'false');
   });
 }
+
+test('Angular Select snapshots default open state before user interaction', async ({ page }) => {
+  test.skip(port !== 'angular', 'Angular default-input ownership regression.');
+  await page.goto('/components/select/angular.html');
+  await page.waitForFunction(() => document.body.dataset.selectReady === 'true');
+  await page.locator('#mount-default-probe').evaluate((node) => node.click());
+  const change = page.locator('#change-default-probe');
+  const root = page.locator('#default-probe');
+  const trigger = root.locator('[data-vf-select-trigger]');
+  const listbox = root.getByRole('listbox');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(listbox).toBeVisible();
+  await expect(change).toHaveAttribute('data-requests', '0');
+  await change.evaluate((node) => node.click());
+  await expect(change).toHaveAttribute('data-default', 'false');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(listbox).toBeVisible();
+  await expect(change).toHaveAttribute('data-requests', '0');
+  await page.locator('#probe-one').press('Escape');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(listbox).toBeHidden();
+  await expect(change).toHaveAttribute('data-requests', '1');
+});

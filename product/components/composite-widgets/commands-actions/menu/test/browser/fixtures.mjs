@@ -154,6 +154,9 @@ export async function createAngularStory() {
   const { VfMenuRootDirective, VfMenuTriggerDirective, VfMenuContentDirective, VfMenuItemDirective } =
     await import('@vyrnforge/angular/menu');
   class MenuTestApp {
+    probeMounted = signal(false);
+    probeDefault = signal(true);
+    probeRequests = signal(0);
     controlled = signal(false);
     constructor() {
       afterNextRender(ready);
@@ -168,7 +171,7 @@ export async function createAngularStory() {
     selector: 'vf-menu-test',
     standalone: true,
     imports: [VfMenuRootDirective, VfMenuTriggerDirective, VfMenuContentDirective, VfMenuItemDirective],
-    template: `<main><h1>Menu browser fixture</h1>${before}<div vfMenuRoot><button vfMenuTrigger id="angular-trigger" aria-controls="angular-menu">Actions</button><div vfMenuContent id="angular-menu" aria-label="Actions">${labels.map((label, index) => `<button vfMenuItem id="angular-${ids[index]}" [disabled]="${index === 1}" (selected)="selected('angular-${ids[index]}')">${label}</button>`).join('')}</div></div><div vfMenuRoot [open]="controlled()" (openChange)="request($event)"><button vfMenuTrigger id="controlled-trigger" aria-controls="controlled-menu">Controlled</button><div vfMenuContent id="controlled-menu" aria-label="Controlled actions"><button vfMenuItem id="controlled-item">Action</button></div></div>${after}</main>`,
+    template: `<main><h1>Menu browser fixture</h1>${before}<div vfMenuRoot><button vfMenuTrigger id="angular-trigger" aria-controls="angular-menu">Actions</button><div vfMenuContent id="angular-menu" aria-label="Actions">${labels.map((label, index) => `<button vfMenuItem id="angular-${ids[index]}" [disabled]="${index === 1}" (selected)="selected('angular-${ids[index]}')">${label}</button>`).join('')}</div></div><div vfMenuRoot [open]="controlled()" (openChange)="request($event)"><button vfMenuTrigger id="controlled-trigger" aria-controls="controlled-menu">Controlled</button><div vfMenuContent id="controlled-menu" aria-label="Controlled actions"><button vfMenuItem id="controlled-item">Action</button></div></div>${after}<button id="mount-default-probe" type="button" hidden (click)="probeMounted.set(true)">Mount default probe</button><button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" [attr.data-requests]="probeRequests()" (click)="probeDefault.set(false)">Change default probe</button>@if (probeMounted()) {<div vfMenuRoot id="default-probe" [defaultOpen]="probeDefault()" (openChange)="probeRequests.set(probeRequests() + 1)"><button vfMenuTrigger id="probe-trigger" aria-controls="probe-menu">Default probe</button><div vfMenuContent id="probe-menu" aria-label="Default probe actions"><button vfMenuItem id="probe-item">Action</button></div></div>}</main>`,
   })(MenuTestApp);
   return MenuTestApp;
 }

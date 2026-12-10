@@ -59,6 +59,9 @@ export class VfContextMenuRootDirective {
   readonly openChange = output<boolean>();
   private readonly internal = signal<boolean | undefined>(undefined);
   readonly expanded = computed(() => this.open() ?? this.internal() ?? this.defaultOpen());
+  ngOnInit() {
+    this.internal.set(this.defaultOpen());
+  }
   setOpen(next: boolean) {
     if (next === this.expanded()) return;
     if (this.open() === undefined) this.internal.set(next);

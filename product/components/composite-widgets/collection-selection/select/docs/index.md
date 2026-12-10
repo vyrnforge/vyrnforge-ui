@@ -21,3 +21,7 @@ Enhanced ports match authored option text using the nearest native `lang` declar
 ## Keyboard composition
 
 Enhanced ports ignore composing keyboard events for component-owned commands, without canceling the input method or changing the native keyboard baseline. Ordinary keyboard interaction resumes when composition ends.
+
+## Uncontrolled defaults
+
+The default open input initializes uncontrolled open state once. Later consumer changes to the default input do not replace that state; use controlled open ownership for external updates.
