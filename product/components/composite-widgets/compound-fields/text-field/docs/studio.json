@@ -24,126 +24,22 @@
         "default": "Shown to your teammates."
       },
       {
-        "kind": "text",
-        "key": "error",
-        "label": "Error message",
-        "default": ""
+        "profile": "field-error"
       },
       {
-        "kind": "choice",
-        "key": "variant",
-        "label": "Variant",
-        "default": "outlined",
-        "options": [
-          {
-            "value": "outlined",
-            "label": "outlined"
-          },
-          {
-            "value": "filled",
-            "label": "filled"
-          },
-          {
-            "value": "underlined",
-            "label": "underlined"
-          }
-        ]
+        "profile": "field-variant"
       },
       {
-        "kind": "choice",
-        "key": "labelPlacement",
-        "label": "Label placement",
-        "default": "floating",
-        "options": [
-          {
-            "value": "outside",
-            "label": "outside"
-          },
-          {
-            "value": "floating",
-            "label": "floating"
-          }
-        ]
+        "profile": "field-label-floating"
       },
       {
-        "kind": "choice",
-        "key": "fieldSize",
-        "label": "Field size",
-        "default": "inherit",
-        "options": [
-          {
-            "value": "inherit",
-            "label": "inherit"
-          },
-          {
-            "value": "sm",
-            "label": "sm"
-          },
-          {
-            "value": "md",
-            "label": "md"
-          },
-          {
-            "value": "lg",
-            "label": "lg"
-          }
-        ]
+        "profile": "field-size-inherit"
       },
       {
-        "kind": "choice",
-        "key": "type",
-        "label": "Type",
-        "default": "text",
-        "options": [
-          {
-            "value": "text",
-            "label": "text"
-          },
-          {
-            "value": "email",
-            "label": "email"
-          },
-          {
-            "value": "url",
-            "label": "url"
-          },
-          {
-            "value": "tel",
-            "label": "tel"
-          },
-          {
-            "value": "search",
-            "label": "search"
-          },
-          {
-            "value": "password",
-            "label": "password"
-          },
-          {
-            "value": "number",
-            "label": "number"
-          }
-        ]
+        "profile": "field-type"
       },
       {
-        "kind": "choice",
-        "key": "textAlign",
-        "label": "Text alignment",
-        "default": "start",
-        "options": [
-          {
-            "value": "start",
-            "label": "start"
-          },
-          {
-            "value": "center",
-            "label": "center"
-          },
-          {
-            "value": "end",
-            "label": "end"
-          }
-        ]
+        "profile": "field-text-align"
       },
       {
         "kind": "choice",
@@ -178,16 +74,10 @@
         "default": ""
       },
       {
-        "kind": "boolean",
-        "key": "leadingIcon",
-        "label": "Leading icon",
-        "default": false
+        "profile": "field-leading-icon"
       },
       {
-        "kind": "boolean",
-        "key": "fullWidth",
-        "label": "Full width",
-        "default": false
+        "profile": "field-full-width"
       },
       {
         "kind": "boolean",
@@ -196,10 +86,7 @@
         "default": false
       },
       {
-        "kind": "boolean",
-        "key": "autosize",
-        "label": "Autosize",
-        "default": false
+        "profile": "field-autosize"
       },
       {
         "kind": "choice",
@@ -266,32 +153,7 @@
         ]
       },
       {
-        "kind": "choice",
-        "key": "resize",
-        "label": "Resize",
-        "default": "native",
-        "options": [
-          {
-            "value": "native",
-            "label": "native"
-          },
-          {
-            "value": "none",
-            "label": "none"
-          },
-          {
-            "value": "vertical",
-            "label": "vertical"
-          },
-          {
-            "value": "horizontal",
-            "label": "horizontal"
-          },
-          {
-            "value": "both",
-            "label": "both"
-          }
-        ]
+        "profile": "field-resize"
       },
       {
         "profile": "required"
@@ -300,10 +162,7 @@
         "profile": "disabled"
       },
       {
-        "kind": "boolean",
-        "key": "readOnly",
-        "label": "Read-only",
-        "default": false
+        "profile": "field-read-only"
       }
     ],
     "sections": [

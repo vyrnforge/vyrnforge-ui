@@ -24,16 +24,10 @@
         "default": ""
       },
       {
-        "kind": "text",
-        "key": "description",
-        "label": "Helper text",
-        "default": ""
+        "profile": "field-helper"
       },
       {
-        "kind": "text",
-        "key": "error",
-        "label": "Error message",
-        "default": ""
+        "profile": "field-error"
       },
       {
         "kind": "text",
@@ -96,84 +90,16 @@
         ]
       },
       {
-        "kind": "choice",
-        "key": "variant",
-        "label": "Variant",
-        "default": "outlined",
-        "options": [
-          {
-            "value": "outlined",
-            "label": "outlined"
-          },
-          {
-            "value": "filled",
-            "label": "filled"
-          },
-          {
-            "value": "underlined",
-            "label": "underlined"
-          }
-        ]
+        "profile": "field-variant"
       },
       {
-        "kind": "choice",
-        "key": "labelPlacement",
-        "label": "Label placement",
-        "default": "outside",
-        "options": [
-          {
-            "value": "outside",
-            "label": "outside"
-          },
-          {
-            "value": "floating",
-            "label": "floating"
-          }
-        ]
+        "profile": "field-label-outside"
       },
       {
-        "kind": "choice",
-        "key": "fieldSize",
-        "label": "Field size",
-        "default": "inherit",
-        "options": [
-          {
-            "value": "inherit",
-            "label": "inherit"
-          },
-          {
-            "value": "sm",
-            "label": "sm"
-          },
-          {
-            "value": "md",
-            "label": "md"
-          },
-          {
-            "value": "lg",
-            "label": "lg"
-          }
-        ]
+        "profile": "field-size-inherit"
       },
       {
-        "kind": "choice",
-        "key": "textAlign",
-        "label": "Text alignment",
-        "default": "start",
-        "options": [
-          {
-            "value": "start",
-            "label": "start"
-          },
-          {
-            "value": "center",
-            "label": "center"
-          },
-          {
-            "value": "end",
-            "label": "end"
-          }
-        ]
+        "profile": "field-text-align"
       },
       {
         "kind": "text",
@@ -188,28 +114,19 @@
         "default": ""
       },
       {
-        "kind": "boolean",
-        "key": "fullWidth",
-        "label": "Full width",
-        "default": false
+        "profile": "field-full-width"
       },
       {
         "profile": "required"
       },
       {
-        "kind": "boolean",
-        "key": "controlled",
-        "label": "Controlled usage",
-        "default": false
+        "profile": "controlled-usage"
       },
       {
         "profile": "disabled"
       },
       {
-        "kind": "boolean",
-        "key": "readOnly",
-        "label": "Read-only",
-        "default": false
+        "profile": "field-read-only"
       },
       {
         "kind": "boolean",

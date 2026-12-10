@@ -30,7 +30,35 @@ const sizeField = choice('size','Size','md',controlSizes);
 const toneOptions = semanticTones.map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}));
 const toneField = {kind:'choice',key:'tone',label:'Color',default:'neutral',options:toneOptions,visual:'tone'};
 const surfaceField = {kind:'choice',key:'variant',label:'Appearance',default:'filled',options:filledOutlined.map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}))};
+const labelPlacement = choice('labelPlacement','Label placement','outside',['outside','floating']);
+const actionArtwork = {...choice('artwork','Artwork','none',visualChoices.artwork),visual:'artwork'};
+const actionVariant = {...choice('variant','Variant','primary',visualChoices['action-variant']),visual:'action-variant'};
 const profiles = {
+  'field-label-outside': labelPlacement,
+  'field-label-floating': {...labelPlacement,default:'floating'},
+  'field-type': choice('type','Type','text',['text','email','url','tel','search','password','number']),
+  'field-leading-icon': boolean('leadingIcon','Leading icon'),
+  'field-error': {kind:'text',key:'error',label:'Error message',default:''},
+  'field-helper': {kind:'text',key:'description',label:'Helper text',default:''},
+  'field-clearable': boolean('clearable','Clearable'),
+  'collection-rich': boolean('rich','Rich options'),
+  'collection-grouped': boolean('grouped','Group options'),
+  'collection-popup-width': choice('popupWidth','Popup width','trigger',['trigger','content']),
+  'collection-popup-placement': choice('placement','Placement','bottom-start',['bottom-start','bottom-end','top-start','top-end']),
+  'action-artwork': actionArtwork,
+  'action-variant': actionVariant,
+  'group-action-variant': {...actionVariant,label:'Button variant',default:'secondary'},
+  'fab-variant': {...actionVariant,key:'fabVariant',label:'FAB variant',options:actionVariant.options.filter(option=>option.value!=='ghost')},
+  'control-loading': boolean('loading','Loading'),
+  'tooltip-size': {...sizeField,key:'tooltipSize',label:'Tooltip size',default:'sm'},
+  'control-size-default': {...sizeField,default:'default',options:[{value:'default',label:'default'},...sizeField.options]},
+  'control-orientation-horizontal': choice('orientation','Orientation','horizontal',['horizontal','vertical']),
+  'control-orientation-vertical': choice('orientation','Orientation','vertical',['vertical','horizontal']),
+  'open-state': boolean('open','Open'),
+  'controlled-usage': boolean('controlled','Controlled usage'),
+  'controlled-source': boolean('controlled','Controlled usage source'),
+  'field-autosize': boolean('autosize','Autosize'),
+  'field-resize': choice('resize','Resize','native',['native','none','vertical','horizontal','both']),
   'control-size': sizeField,
   'control-size-inherit': {...sizeField,default:'inherit',options:[{value:'inherit',label:'Default'},...sizeField.options]},
   'semantic-tone': toneField,
@@ -44,7 +72,7 @@ const profiles = {
   'collection-label': {kind:'text',key:'label',label:'Label',default:'Country'},
   'collection-placeholder': {kind:'text',key:'placeholder',label:'Placeholder',default:'Choose a country'},
   'collection-initial': {kind:'choice',key:'initial',label:'Initial value',default:'',options:[{value:'',label:'Unselected'},{value:'id',label:'Indonesia'},{value:'sg',label:'Singapore'},{value:'my',label:'Malaysia'}]},
-  'field-size-inherit': choice('fieldSize','Field size','inherit',['inherit','sm','md','lg']),
+  'field-size-inherit': choice('fieldSize','Field size','inherit',['inherit',...controlSizes]),
   'field-variant': choice('variant','Variant','outlined',['outlined','filled','underlined']),
   'field-full-width': boolean('fullWidth','Full width'),
   'modal-title': {kind:'text',key:'title',label:'Title',default:'Details'},

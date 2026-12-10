@@ -33,102 +33,34 @@
         "profile": "invalid"
       },
       {
-        "kind": "choice",
-        "key": "labelPlacement",
-        "label": "Label placement",
-        "default": "outside",
-        "options": [
-          {
-            "value": "outside",
-            "label": "outside"
-          },
-          {
-            "value": "floating",
-            "label": "floating"
-          }
-        ]
+        "profile": "field-label-outside"
       },
       {
-        "kind": "boolean",
-        "key": "clearable",
-        "label": "Clearable",
-        "default": false
+        "profile": "field-clearable"
       },
       {
-        "kind": "boolean",
-        "key": "readOnly",
-        "label": "Read-only",
-        "default": false
+        "profile": "field-read-only"
       },
       {
-        "kind": "boolean",
-        "key": "leadingIcon",
-        "label": "Leading icon",
-        "default": false
+        "profile": "field-leading-icon"
       },
       {
-        "kind": "boolean",
-        "key": "rich",
-        "label": "Rich options",
-        "default": false
+        "profile": "collection-rich"
       },
       {
-        "kind": "boolean",
-        "key": "grouped",
-        "label": "Group options",
-        "default": false
+        "profile": "collection-grouped"
       },
       {
-        "kind": "text",
-        "key": "description",
-        "label": "Helper text",
-        "default": ""
+        "profile": "field-helper"
       },
       {
-        "kind": "text",
-        "key": "error",
-        "label": "Error message",
-        "default": ""
+        "profile": "field-error"
       },
       {
-        "kind": "choice",
-        "key": "popupWidth",
-        "label": "Popup width",
-        "default": "trigger",
-        "options": [
-          {
-            "value": "trigger",
-            "label": "trigger"
-          },
-          {
-            "value": "content",
-            "label": "content"
-          }
-        ]
+        "profile": "collection-popup-width"
       },
       {
-        "kind": "choice",
-        "key": "placement",
-        "label": "Placement",
-        "default": "bottom-start",
-        "options": [
-          {
-            "value": "bottom-start",
-            "label": "bottom-start"
-          },
-          {
-            "value": "bottom-end",
-            "label": "bottom-end"
-          },
-          {
-            "value": "top-start",
-            "label": "top-start"
-          },
-          {
-            "value": "top-end",
-            "label": "top-end"
-          }
-        ]
+        "profile": "collection-popup-placement"
       }
     ],
     "sections": [
