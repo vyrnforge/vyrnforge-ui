@@ -89,6 +89,7 @@ export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function
   const query = useRef('');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const select = (candidate: string) => {
+    if (selectionMode === 'single' && values[0] === candidate) return;
     let next: string[];
     if (selectionMode === 'single') next = [candidate];
     else next = values.includes(candidate) ? values.filter((value) => value !== candidate) : [...values, candidate];

@@ -100,6 +100,7 @@ export const ListboxRoot = defineComponent({
       values,
       mode,
       select(candidate) {
+        if (props.selectionMode === 'single' && values.value[0] === candidate) return;
         const next =
           props.selectionMode === 'single'
             ? [candidate]

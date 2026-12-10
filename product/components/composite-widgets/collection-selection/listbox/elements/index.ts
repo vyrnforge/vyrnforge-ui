@@ -117,6 +117,7 @@ export class VfListboxElement extends HTMLElementBase {
 
   private select(option: HTMLElement) {
     if (disabled(option)) return;
+    if (!this.multiple && option.getAttribute('aria-selected') === 'true') return;
     if (this.multiple)
       option.setAttribute('aria-selected', option.getAttribute('aria-selected') === 'true' ? 'false' : 'true');
     else
