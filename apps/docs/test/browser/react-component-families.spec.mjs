@@ -835,3 +835,42 @@ test('Tags and indicators use purposeful conditional properties and editable col
   await page.goto('/next/react/components/tag-group/');
   await expect(page.locator('[data-vf-docs-capability="component:tag-group"]')).toHaveAttribute('aria-pressed','true');
 });
+
+// The compact documentation experience ends at the workspace. No appended
+// article, example iframe or duplicate navigation, even on focused routes.
+test('all admitted component guides end at one Studio and preserve runnable example destinations', async ({page,browser},testInfo) => {
+  const paths = ['button','toggle-button','toggle-group','split-button','text','code','kbd','image','avatar','icon','badge','chip','tag-group'];
+  for (const component of paths) {
+    await page.goto('/next/react/components/'+component+'/');
+    const article=page.locator('.vf-docs-compact-component');
+    await expect(article).toHaveCount(1);
+    await expect(article.locator(':scope > *')).toHaveCount(2);
+    await expect(article.locator('.vf-docs-gallery-guidance, .vf-docs-example, iframe')).toHaveCount(0);
+    await expect(page.getByRole('navigation',{name:'On this page'})).toHaveCount(0);
+    await expect(article.locator('[data-vf-docs-workspace-shell]')).toHaveCount(1);
+  }
+  await page.goto('/next/react/components/text/');
+  const studio=page.locator('[data-vf-docs-family-studio]');
+  await studio.getByRole('tab',{name:'API',exact:true}).click();
+  await studio.getByText('Runnable examples',{exact:true}).click();
+  const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+  await expect(example).toBeVisible();
+  const href=await example.getAttribute('href');
+  expect(href).toContain('examples/typography/text/');
+  await example.click();
+  await expect(page).toHaveURL(/examples\/typography\/text\//);
+  await page.goto('/next/react/components/text/');
+  await page.screenshot({path:testInfo.outputPath('studio-only-typography-desktop.png'),fullPage:true});
+  await page.setViewportSize({width:390,height:844});
+  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.screenshot({path:testInfo.outputPath('studio-only-typography-mobile.png'),fullPage:true});
+  const noJs=await browser.newContext({javaScriptEnabled:false});
+  try {
+    const fallback=await noJs.newPage();
+    await fallback.goto('/next/react/components/text/');
+    await expect(fallback.locator('.vf-docs-compact-component > *')).toHaveCount(2);
+    await fallback.locator('#studio-api > summary').click();
+    await fallback.getByText('Runnable examples',{exact:true}).click();
+    await expect(fallback.getByRole('list',{name:'Runnable examples'}).getByRole('link').first()).toBeVisible();
+  } finally { await noJs.close(); }
+});

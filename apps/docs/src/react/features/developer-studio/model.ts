@@ -38,6 +38,8 @@ export interface StudioReference {
   apiHref: string | null;
   stylesheet: string | null;
   standards?: unknown;
+  guidance?: readonly StudioGuideSection[];
+  examples?: readonly { id: string; title: string; href: string }[];
   composition?: { intro: readonly StudioGuideBlock[]; sections: readonly StudioGuideSection[]; hooks: readonly string[] };
   related?: readonly { unit: string; title: string; reference: StudioReference }[];
 }
