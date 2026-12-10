@@ -25,7 +25,7 @@ function avatarProps(config) {
   const icon = config.appearance === 'icon' || (image && config.fallback === 'icon');
   return { name: label(config, 'Ada Lovelace'), size: config.size, shape: config.shape,
     decorative: config.decorative, appearance: config.appearance,
-    ...(image ? { src: config.imageSource === 'broken' ? 'data:image/png;base64,invalid' : avatarSample, fallback: config.fallback } : {}),
+    ...(image ? { src: config.imageSource === 'broken' ? 'data:image/png;base64,invalid' : config.imageSource === 'custom' && config.imageUrl.trim() ? config.imageUrl.trim() : avatarSample, fallback: config.fallback } : {}),
     ...(icon ? { icon: h(Icon, { icon: userIcon }) } :
       config.initials.trim() ? { initials: config.initials } : {}) };
 }
@@ -45,7 +45,8 @@ function AvatarPreview({ config }) {
 }
 export const avatarPlayground = {
   recipeUnit: 'component:avatar',
-  studio: true, compactPresets: true, previewEvents: false,
+  studio: true, previewEvents: false,
+  railPresentation: {field:'mode',value:'group',id:'avatar-group',presetLabel:'AvatarGroup',purpose:'A group of identities with shared size, spacing and overflow'},
   measurementZoom: '2',
   measurementControls: () => ['size', 'shape'],
   measurementAvailable: config => config.mode !== 'group',
@@ -56,6 +57,7 @@ export const avatarPlayground = {
     "initials": { available: config => config.mode === 'single' && (config.appearance === 'letter' || (config.appearance === 'image' && config.fallback === 'letter')), hideWhenUnavailable: true },
     "imageSource": { available: config => config.mode === 'single' && config.appearance === 'image', hideWhenUnavailable: true },
     "fallback": { available: config => config.mode === 'single' && config.appearance === 'image', hideWhenUnavailable: true },
+    imageUrl: {available: config => config.mode === 'single' && config.appearance === 'image' && config.imageSource === 'custom', hideWhenUnavailable: true},
     ...Object.fromEntries(['groupName', 'spacing', 'additional', 'members'].map(key => [key, { available: config => config.mode === 'group', hideWhenUnavailable: true }])),
     limit: { available: config => config.mode === 'group', hideWhenUnavailable: true, maxFor: config => config.members.length },
   }),
