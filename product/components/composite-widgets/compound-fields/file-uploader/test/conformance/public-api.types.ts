@@ -10,7 +10,7 @@ void elements;
 
 type Value = File[];
 type VueProps = InstanceType<typeof FileUploaderRoot>['$props'];
-type VuePayload = Parameters<NonNullable<VueProps['onFilesChange']>>[0];
+type VuePayload = Parameters<NonNullable<VueProps['onFiles-change']>>[0];
 const payloads: [
   ExactUnion<Parameters<NonNullable<FileUploaderRootProps['onFilesChange']>>[0], Value>,
   ExactUnion<Parameters<VfFileUploaderRootDirective['filesChange']['emit']>[0], Value>,
