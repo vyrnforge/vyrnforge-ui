@@ -29,7 +29,7 @@ function optionValue(option: HTMLElement): string {
 }
 
 export class VfSelectElement extends H {
-  static observedAttributes = ['open', 'value', 'disabled'];
+  static observedAttributes = ['open', 'value', 'disabled', 'readonly'];
   private readonly generatedListboxId = `vf-select-${++nextSelectId}-listbox`;
   private formControl: HTMLSelectElement | null = null;
   private initialSelection: string | null = null;
@@ -37,6 +37,8 @@ export class VfSelectElement extends H {
   private generatedErrorId = `${this.generatedListboxId}-error`;
   private disabledTrigger: HTMLButtonElement | null = null;
   private priorTriggerDisabled = false;
+  private readOnlyTrigger: HTMLElement | null = null;
+  private priorTriggerAriaDisabled: string | null = null;
   private priorInvalid: string | null | undefined;
   private surface: HTMLElement | null = null;
   private restoreFocus = false;
@@ -71,6 +73,7 @@ export class VfSelectElement extends H {
     this.removeEventListener('change', this.onFormChange);
     this.observer?.disconnect();
     this.observer = null;
+    this.releaseReadOnlyTrigger();
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     this.query = '';
@@ -98,9 +101,13 @@ export class VfSelectElement extends H {
     return this.ownedPart('[data-vf-select-content]');
   }
 
+  private get blocked(): boolean {
+    return this.hasAttribute('disabled') || this.hasAttribute('readonly');
+  }
+
   private sync(): void {
-    if (this.hasAttribute('disabled') && this.hasAttribute('open')) this.removeAttribute('open');
-    const open = this.hasAttribute('open') && !this.hasAttribute('disabled');
+    if (this.blocked && this.hasAttribute('open')) this.removeAttribute('open');
+    const open = this.hasAttribute('open') && !this.blocked;
     if (!open) {
       if (this.timer) clearTimeout(this.timer);
       this.timer = null;
@@ -109,6 +116,7 @@ export class VfSelectElement extends H {
     const selectedValue = this.getAttribute('value') ?? '';
     const trigger = this.trigger;
     if (trigger instanceof HTMLButtonElement) trigger.type = 'button';
+    this.syncReadOnlyTrigger(trigger);
     const content = this.content;
     if (content !== this.surface) {
       this.surface?.removeEventListener('toggle', this.onToggle);
@@ -139,6 +147,28 @@ export class VfSelectElement extends H {
     if (!content || !trigger) return;
     if (open && !content.matches(':popover-open')) content.showPopover({ source: trigger });
     if (!open && content.matches(':popover-open')) content.hidePopover();
+  }
+
+  private releaseReadOnlyTrigger(): void {
+    const trigger = this.readOnlyTrigger;
+    if (!trigger) return;
+    if (this.priorTriggerAriaDisabled === null) trigger.removeAttribute('aria-disabled');
+    else trigger.setAttribute('aria-disabled', this.priorTriggerAriaDisabled);
+    trigger.removeAttribute('data-vf-select-readonly');
+    this.readOnlyTrigger = null;
+    this.priorTriggerAriaDisabled = null;
+  }
+
+  private syncReadOnlyTrigger(trigger: HTMLElement | null): void {
+    const readOnly = this.hasAttribute('readonly');
+    if (this.readOnlyTrigger && (this.readOnlyTrigger !== trigger || !readOnly)) this.releaseReadOnlyTrigger();
+    if (!trigger || !readOnly) return;
+    if (!this.readOnlyTrigger) {
+      this.readOnlyTrigger = trigger;
+      this.priorTriggerAriaDisabled = trigger.getAttribute('aria-disabled');
+    }
+    if (trigger.getAttribute('aria-disabled') !== 'true') trigger.setAttribute('aria-disabled', 'true');
+    trigger.toggleAttribute('data-vf-select-readonly', true);
   }
 
   private syncFormControl(): void {
@@ -251,7 +281,7 @@ export class VfSelectElement extends H {
   };
 
   private setOpen(open: boolean): void {
-    this.toggleAttribute('open', open && !this.hasAttribute('disabled'));
+    this.toggleAttribute('open', open && !this.blocked);
   }
 
   private focusOptions(edge: 'first' | 'last'): void {
@@ -275,7 +305,7 @@ export class VfSelectElement extends H {
     if (!target || target.closest(rootSelector) !== this) return;
     const trigger = target.closest('[data-vf-select-trigger]');
     if (trigger && trigger === this.trigger) {
-      if (this.hasAttribute('disabled') || trigger.matches(':disabled,[aria-disabled="true"]')) return;
+      if (this.blocked || trigger.matches(':disabled,[aria-disabled="true"]')) return;
       if (this.hasAttribute('open')) this.setOpen(false);
       else {
         this.setOpen(true);
@@ -285,7 +315,7 @@ export class VfSelectElement extends H {
     }
     const option = optionFromTarget(this, target);
     if (!option || !this.hasAttribute('open') || !this.content?.contains(option)) return;
-    if (this.hasAttribute('disabled') || optionDisabled(option)) {
+    if (this.blocked || optionDisabled(option)) {
       event.preventDefault();
       return;
     }
@@ -301,7 +331,7 @@ export class VfSelectElement extends H {
     if (!target || target.closest(rootSelector) !== this) return;
     const trigger = target.closest('[data-vf-select-trigger]');
     if (trigger && trigger === this.trigger) {
-      if (this.hasAttribute('disabled') || trigger.matches(':disabled,[aria-disabled="true"]')) return;
+      if (this.blocked || trigger.matches(':disabled,[aria-disabled="true"]')) return;
       if (event.key === 'ArrowUp') {
         event.preventDefault();
         this.setOpen(true);
@@ -315,7 +345,7 @@ export class VfSelectElement extends H {
     }
 
     const content = this.content;
-    if (this.hasAttribute('disabled') || !this.hasAttribute('open') || !content || !content.contains(target)) return;
+    if (this.blocked || !this.hasAttribute('open') || !content || !content.contains(target)) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       this.setOpen(false);
