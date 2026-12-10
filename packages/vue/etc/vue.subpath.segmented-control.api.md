@@ -42,7 +42,9 @@ default: string;
 name: StringConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:value"[], "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: string) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 value: StringConstructor;
 defaultValue: {
 type: StringConstructor;
@@ -50,7 +52,7 @@ default: string;
 };
 name: StringConstructor;
 }>> & Readonly<{
-"onUpdate:value"?: (...args: any[]) => any;
+"onUpdate:value"?: (_value: string) => any;
 }>, {
 defaultValue: string;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;

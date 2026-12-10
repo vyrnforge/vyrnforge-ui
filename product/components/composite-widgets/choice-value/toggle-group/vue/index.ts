@@ -37,7 +37,12 @@ export const ToggleGroupRoot = defineComponent({
     value: [String, Array] as PropType<string | string[] | undefined>,
     defaultValue: [String, Array] as PropType<string | string[] | undefined>,
   },
-  emits: ['update:value'],
+  emits: {
+    'update:value': (_value: string | string[]): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(p, { attrs, slots, emit }) {
     const internal = ref<string[]>(normalize(p.defaultValue, p.type));
     const values = computed(() => normalize(p.value ?? internal.value, p.type));

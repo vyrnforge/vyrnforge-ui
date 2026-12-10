@@ -31,3 +31,7 @@ The React Studio uses the shared choice collection editor for labels, values, ic
 ## Uncontrolled defaults
 
 The default input initializes uncontrolled selection once. Later consumer changes to the default input do not replace committed state; use the corresponding controlled input for external updates.
+
+## Vue event contract
+
+The authored Vue root emits `update:value` with a string in single mode (empty string clears) or a string array in multiple mode. Pressed commands are not native radio values.
