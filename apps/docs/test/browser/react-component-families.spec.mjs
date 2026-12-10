@@ -648,6 +648,8 @@ test('Typography family shares the integrated workspace without losing authored 
   const studio = page.locator('[data-vf-docs-family-studio]');
   const choices = studio.getByRole('group', { name: 'Typography capability' });
   const properties = studio.getByRole('region', { name: 'Properties', exact: true });
+  await expect(page.locator('[data-vf-docs-workspace-shell]')).toHaveCount(1);
+  await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
   await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
   await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
   await expect(studio.getByRole('radiogroup', { name: 'Quick preview width' })).toHaveCount(1);
@@ -675,5 +677,19 @@ test('Typography family shares the integrated workspace without losing authored 
   await page.screenshot({ path: testInfo.outputPath('typography-family-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => preview.evaluate(node => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(844);
   await page.screenshot({ path: testInfo.outputPath('typography-family-mobile.png'), fullPage: true });
+  await studio.getByRole('radio', { name: 'Dark preview', exact: true }).check();
+  await studio.getByRole('radio', { name: 'RTL', exact: true }).check();
+  await expect(studio.locator('.vf-docs-studio-viewport')).toHaveAttribute('dir', 'rtl');
+  await expect(studio.locator('.vf-docs-studio-viewport')).toHaveAttribute('data-vf-theme', 'dark');
+  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await studio.screenshot({ path: testInfo.outputPath('typography-family-dark-rtl.png') });
+  await studio.getByRole('button', { name: 'Reset preview environment' }).click();
+  await expect(preview.locator('kbd')).toHaveText('Ctrl');
+  await page.goto('/next/react/components/code/');
+  await expect(page.locator('[data-vf-docs-capability="component:code"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/next/react/components/kbd/');
+  await expect(page.locator('[data-vf-docs-capability="component:kbd"]')).toHaveAttribute('aria-pressed', 'true');
 });
