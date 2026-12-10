@@ -3,6 +3,9 @@
 // Bounded semantic presentation hints. Values are portable; artwork is renderer-owned.
 const visualChoices = {
   'action-variant': ['primary','secondary','ghost'],
+  'indicator-content': ['count','text','dot'],
+  'pill-variant': ['filled','outlined'],
+  'leading-adornment': ['none','icon','avatar'],
   'control-size': ['inherit','sm','md','lg'],
   shape: ['rounded','round','square'],
   tone: ['accent','neutral','success','danger','warning','info'],

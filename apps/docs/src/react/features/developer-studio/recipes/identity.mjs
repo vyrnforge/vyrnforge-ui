@@ -85,19 +85,21 @@ export const avatarPlayground = {
 };
 
 function badgeProps(config) {
-  const count = config.contentMode === 'count';
-  return { variant: config.variant, tone: config.tone, size: config.size,
+  const count = config.presentation === 'count';
+  const variant = config.presentation === 'dot' ? 'dot' : 'standard';
+  const [vertical, horizontal] = config.placement.split('-');
+  return { variant, tone: config.tone, size: config.size,
     overlap: config.target === 'avatar' ? 'circular' : 'rectangular',
-    ...(config.variant === 'standard' ? { badgeContent: count ? config.count : config.badgeText, ...(count ? {max:config.max,showZero:config.showZero}: {}) } : {}),
+    ...(variant === 'standard' ? { badgeContent: count ? config.count : config.badgeText.trim(), ...(count ? {max:config.max,showZero:config.showZero}: {}) } : {}),
     invisible: config.invisible,
-    anchorOrigin: { vertical: config.vertical, horizontal: config.horizontal } };
+    anchorOrigin: { vertical, horizontal } };
 }
 function badgeName(config) {
   const name = config.target === 'avatar' ? 'Ada Lovelace' : 'Inbox';
   if (config.invisible) return name;
-  if (config.variant === 'dot') return name + ', new activity';
-  if (config.contentMode === 'text') return config.badgeText.trim() ? name + ', ' + config.badgeText : name;
-  return config.count === 0 && !config.showZero ? name : name + ', ' + config.count + ' unread messages';
+  if (config.presentation === 'dot') return name + ', new activity';
+  if (config.presentation === 'text') return config.badgeText.trim() ? name + ', ' + config.badgeText.trim() : name;
+  return config.count === 0 && !config.showZero ? name : name + ', ' + config.count + (config.count === 1 ? ' unread message' : ' unread messages');
 }
 function BadgePreview({ config }) {
   return h(Badge, badgeProps(config), config.target === 'avatar'
@@ -106,11 +108,10 @@ function BadgePreview({ config }) {
 }
 export const badgePlayground = {
   recipeUnit: 'component:badge',
-  studio: true, compactPresets: true, previewEvents: false,
+  studio: true, previewEvents: false,
   ...bindStudioConfiguration(resolveStudioConfiguration(badgeStudio.configuration), {
-    contentMode: { available:c=>c.variant==='standard', hideWhenUnavailable:true },
-    badgeText: { available:c=>c.variant==='standard' && c.contentMode==='text', hideWhenUnavailable:true },
-    ...Object.fromEntries(['count','max','showZero'].map(key=>[key,{available:c=>c.variant==='standard' && c.contentMode==='count',hideWhenUnavailable:true}])),
+    badgeText: { available:c=>c.presentation==='text', hideWhenUnavailable:true },
+    ...Object.fromEntries(['count','max','showZero'].map(key=>[key,{available:c=>c.presentation==='count',hideWhenUnavailable:true}])),
   }),
   Preview: BadgePreview,
   source(config) {
@@ -119,22 +120,22 @@ export const badgePlayground = {
     return snippet([importLine('Badge','badge'),importLine(avatar?'Avatar':'Button',avatar?'avatar':'button')],
       markup('Badge',[attribute('variant',props.variant,'standard'),
         props.variant==='standard'?attribute('badgeContent',props.badgeContent):'',
-        props.variant==='standard' && config.contentMode==='count'?attribute('max',props.max,99):'',
+        config.presentation==='count'?attribute('max',props.max,99):'',
         flag('showZero',props.showZero),attribute('tone',props.tone,'neutral'),attribute('size',props.size,'md'),
         attribute('overlap',props.overlap,'rectangular'),flag('invisible',props.invisible),
-        config.vertical!=='top'||config.horizontal!=='end'?'anchorOrigin={{ vertical: '+JSON.stringify(config.vertical)+', horizontal: '+JSON.stringify(config.horizontal)+' }}':''],
+        config.placement!=='top-end'?'anchorOrigin={{ vertical: '+JSON.stringify(props.anchorOrigin.vertical)+', horizontal: '+JSON.stringify(props.anchorOrigin.horizontal)+' }}':''],
       avatar?markup('Avatar',[attribute('name',badgeName(config)),'initials="AL"']):markup('Button',['type="button"','variant="secondary"',attribute('aria-label',badgeName(config))],'Inbox')));
   },
 };
 
 function chipProps(config, destination) {
   return { children: label(config, 'Engineering'), variant: config.variant, size: config.size,
-    tone: config.tone, disabled: config.disabled, wrap: config.wrap,
+    tone: config.tone, disabled: (config.mode !== 'static' || config.removable) && config.disabled, wrap: config.wrap,
     ...(config.mode === 'link' ? { href: destination } : {}),
     ...(config.mode === 'selectable' ? { selectable: true, selected: config.selected } : {}),
-    ...(config.artwork === 'icon' ? { leading: h(Icon, { icon: tagIcon, size: 'sm' }) } : {}),
-    ...(config.artwork === 'avatar' ? { leading: h(Avatar, { name: 'Engineering', decorative: true, size: 'sm' }) } : {}),
-    ...(config.artwork === 'trailing' ? { trailing: h(Icon, { icon: chevronRightIcon, size: 'sm' }) } : {}),
+    ...(config.leadingArtwork === 'icon' ? { leading: h(Icon, { icon: tagIcon, size: 'sm' }) } : {}),
+    ...(config.leadingArtwork === 'avatar' ? { leading: h(Avatar, { name: 'Engineering', decorative: true, size: 'sm' }) } : {}),
+    ...(config.trailingArtwork ? { trailing: h(Icon, { icon: chevronRightIcon, size: 'sm' }) } : {}),
     ...(config.removable ? { removeLabel: 'Remove ' + label(config, 'Engineering'),
       ...(config.customRemove ? { removeIcon: h(Icon, { icon: trashIcon, size: 'sm' }) } : {}) } : {}) };
 }
@@ -166,7 +167,7 @@ function ChipPreview({ config, update, report }) {
 }
 export const chipPlayground = {
   recipeUnit: 'component:chip',
-  studio: true, compactPresets:true, reportsValueChanges:true,
+  studio: true, reportsValueChanges:true,
   ...bindStudioConfiguration(resolveStudioConfiguration(chipStudio.configuration), {
     "customRemove": { available: config => config.removable, hideWhenUnavailable:true },
     "selected": { available: config => config.mode === 'selectable', hideWhenUnavailable:true },
@@ -179,22 +180,24 @@ export const chipPlayground = {
       ...(config.mode === 'action' ? ['onClick'] : []), ...(config.removable ? ['onRemove'] : []),
     ];
     return snippet([importLine('Chip', 'chip'),
-      ...(config.artwork === 'icon' ? iconImports('tagIcon', 'tag') : []),
-      ...(config.artwork === 'trailing' ? iconImports('chevronRightIcon', 'chevron-right') : []),
+      ...(config.mode === 'selectable' ? ["import { useState } from 'react';"] : []),
+      ...(config.leadingArtwork === 'icon' ? iconImports('tagIcon', 'tag') : []),
+      ...(config.trailingArtwork ? iconImports('chevronRightIcon', 'chevron-right') : []),
       ...(config.removable && config.customRemove ? iconImports('trashIcon', 'trash') : []),
-      ...(config.artwork === 'avatar' ? [importLine('Avatar', 'avatar')] : [])],
+      ...(config.leadingArtwork === 'avatar' ? [importLine('Avatar', 'avatar')] : [])],
     markup('Chip', [attribute('variant', props.variant, 'filled'), attribute('size', props.size, 'md'),
       attribute('tone', props.tone, 'neutral'), flag('disabled', props.disabled), flag('wrap', props.wrap),
       config.mode === 'link' ? attribute('href', props.href) : '',
       config.mode === 'action' ? 'onClick={onClick}' : '',
-      flag('selectable', config.mode === 'selectable'), flag('defaultSelected', config.mode === 'selectable' && config.selected),
-      config.artwork === 'icon' ? 'leading={<Icon icon={tagIcon} size="sm" />}' : '',
-      config.artwork === 'avatar' ? 'leading={<Avatar name="Engineering" decorative size="sm" />}' : '',
-      config.artwork === 'trailing' ? 'trailing={<Icon icon={chevronRightIcon} size="sm" />}' : '',
+      flag('selectable', config.mode === 'selectable'), config.mode === 'selectable' ? 'selected={selected}' : '', config.mode === 'selectable' ? 'onSelectedChange={setSelected}' : '',
+      config.leadingArtwork === 'icon' ? 'leading={<Icon icon={tagIcon} size="sm" />}' : '',
+      config.leadingArtwork === 'avatar' ? 'leading={<Avatar name="Engineering" decorative size="sm" />}' : '',
+      config.trailingArtwork ? 'trailing={<Icon icon={chevronRightIcon} size="sm" />}' : '',
       config.removable ? 'onRemove={onRemove}' : '', config.removable ? attribute('removeLabel', props.removeLabel) : '',
       config.removable && config.customRemove ? 'removeIcon={<Icon icon={trashIcon} size="sm" />}' : ''], content(props.children)),
-    callbacks.length ? {
-      signature: '{ ' + callbacks.join(', ') + ' }: { ' + callbacks.map(name => name + ': () => void').join('; ') + ' }',
-    } : {});
+    {
+      ...(callbacks.length ? {signature: '{ ' + callbacks.join(', ') + ' }: { ' + callbacks.map(name => name + ': () => void').join('; ') + ' }'} : {}),
+      ...(config.mode === 'selectable' ? {setup:['const [selected, setSelected] = useState('+JSON.stringify(config.selected)+');']} : {}),
+    });
   },
 };
