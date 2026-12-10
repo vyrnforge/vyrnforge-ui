@@ -101,6 +101,7 @@ export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function
     children,
     ...props
   } = input;
+  const domProps: Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> = props;
   const [internal, setInternal] = useState(() => [...normalize(defaultValue)]);
   const normalized = normalize(value ?? internal);
   const values = selectionMode === 'single' ? normalized.slice(0, 1) : normalized;
@@ -151,7 +152,7 @@ export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function
     createElement(
       'div',
       {
-        ...props,
+        ...domProps,
         ref(node: HTMLDivElement | null) {
           rootRef.current = node;
           if (typeof forwardedRef === 'function') forwardedRef(node);
