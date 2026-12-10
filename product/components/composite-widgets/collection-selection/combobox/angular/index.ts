@@ -175,21 +175,23 @@ export class VfComboboxRootDirective {
     'aria-autocomplete': 'list',
     'data-vf-combobox-input': '',
     '[id]': 'root.inputId()',
-    '[value]': 'root.queryText()',
+    '[value]': 'compositionDraft() ?? root.queryText()',
     '[attr.aria-expanded]': 'root.open()',
     '[attr.aria-controls]': 'root.listboxId()',
     '[attr.aria-activedescendant]': 'root.activeId()',
     '(input)': 'onInput($event)',
     '(focus)': 'root.setOpen(true)',
     '(compositionstart)': 'onCompositionStart()',
-    '(compositionend)': 'onCompositionEnd()',
+    '(compositionend)': 'onCompositionEnd($event)',
     '(keydown)': 'onKeydown($event)',
   },
 })
 export class VfComboboxInputDirective {
   private composing = false;
+  private readonly compositionDraft = signal<string | undefined>(undefined);
+  private readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
   constructor(readonly root: VfComboboxRootDirective) {
-    const element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+    const element = this.element;
     const onBlur = (event: FocusEvent) => {
       if (
         !event.defaultPrevented &&
@@ -206,14 +208,21 @@ export class VfComboboxInputDirective {
   }
   onInput(event: Event) {
     const input = event.target as HTMLInputElement;
+    if (this.composing) this.compositionDraft.set(input.value);
     if (!event.defaultPrevented) this.root.setQuery(input.value);
-    if (input.value !== this.root.queryText()) input.value = this.root.queryText();
+    if (!this.composing && input.value !== this.root.queryText()) input.value = this.root.queryText();
   }
   onCompositionStart() {
     this.composing = true;
+    this.compositionDraft.set(this.element.value);
   }
-  onCompositionEnd() {
+  onCompositionEnd(event?: CompositionEvent) {
+    const value = this.element.value;
+    const previous = this.compositionDraft();
     this.composing = false;
+    this.compositionDraft.set(undefined);
+    if (!event?.defaultPrevented && value !== previous) this.root.setQuery(value);
+    if (this.element.value !== this.root.queryText()) this.element.value = this.root.queryText();
   }
   onKeydown(event: KeyboardEvent) {
     if (event.defaultPrevented) return;
