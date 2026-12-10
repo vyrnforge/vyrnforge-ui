@@ -82,7 +82,7 @@ const reactSingle: ListboxRootProps = {
   defaultValue: 'one',
   onValueChange(value) {
     const witness: ExactUnion<typeof value, string> = true;
-    void witness;
+    void [witness, value];
   },
 };
 const reactMultiple: ListboxRootProps = {
@@ -90,7 +90,7 @@ const reactMultiple: ListboxRootProps = {
   value: ['one', 'three'],
   onValueChange(value) {
     const witness: ExactUnion<typeof value, string[]> = true;
-    void witness;
+    void [witness, value];
   },
 };
 // @ts-expect-error omitting selectionMode selects the single contract
