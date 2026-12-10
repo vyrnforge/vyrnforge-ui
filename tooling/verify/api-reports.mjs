@@ -13,15 +13,7 @@ let failed = false;
 for (const name of selectVerificationPackages({ label: 'API report' })) {
   const packageRoot = path.join(root, 'packages', name);
   const manifest = JSON.parse(readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
-  if (typeof manifest.types !== 'string') {
-    throw new Error(`${manifest.name} must declare its public type entrypoint before API extraction`);
-  }
-  // Core and Web are bounded rollout pilots; other packages retain their root
-  // gate until the actual generated reports and measured costs are reviewed.
-  const subpathPilot = name === 'core' || name === 'web';
-  const entries = subpathPilot
-    ? publicDeclarationEntrypoints(manifest)
-    : [{ subpath: '.', target: manifest.types, report: `${name}.api.md` }];
+  const entries = publicDeclarationEntrypoints(manifest);
   const started = performance.now();
   const configs = entries.map(({ target, report }) => ExtractorConfig.prepare({
     configObject: {
@@ -52,11 +44,9 @@ for (const name of selectVerificationPackages({ label: 'API report' })) {
     additionalEntryPoints: configs.slice(1).map((config) => config.mainEntryPointFilePath),
   });
   const reportFolder = path.join(packageRoot, 'etc');
-  if (subpathPilot) {
-    for (const report of obsoleteSubpathReports(name, entries, readdirSync(reportFolder))) {
-      console.error(`Obsolete public subpath report for ${manifest.name}: ${report}; review removal or rename explicitly`);
-      failed = true;
-    }
+  for (const report of obsoleteSubpathReports(name, entries, readdirSync(reportFolder))) {
+    console.error(`Obsolete public subpath report for ${manifest.name}: ${report}; review removal or rename explicitly`);
+    failed = true;
   }
   for (const [index, config] of configs.entries()) {
     const { subpath, report } = entries[index];
