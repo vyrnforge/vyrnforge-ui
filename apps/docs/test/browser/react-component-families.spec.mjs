@@ -668,7 +668,10 @@ test('Typography family shares the integrated workspace without losing authored 
   await expect(choices.locator('[aria-pressed="true"]')).toHaveAttribute('data-vf-docs-capability', 'component:code');
   await properties.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('Code block');
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('CodeBlock');
+  await expect(preview.locator('pre')).toHaveCount(1);
+  await expect(preview.locator('code')).toHaveCount(1);
   await choices.locator('[data-vf-docs-capability="component:kbd"]').click();
+  await expect(properties.getByRole('combobox', { name: 'Scenario', exact: true })).toHaveCount(0);
   await properties.getByRole('textbox', { name: 'Key label', exact: true }).fill('Shift');
   await expect(preview.locator('kbd')).toHaveText('Shift');
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('Shift');

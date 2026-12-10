@@ -11,14 +11,18 @@
       {
         "kind": "boolean",
         "key": "block",
-        "label": "Block presentation",
-        "default": false
+        "label": "Show as code block",
+        "default": false,
+        "description": "Switch between inline code and a standalone preformatted code block."
       }
     ],
     "sections": [
       {
         "label": "Content",
-        "keys": ["label", "block"]
+        "keys": [
+          "label",
+          "block"
+        ]
       }
     ],
     "presets": [

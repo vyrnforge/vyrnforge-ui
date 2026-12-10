@@ -33,12 +33,12 @@ export const codePlayground = {
   recipeUnit: 'component:code',
   studio:true, compactPresets: true, previewEvents: false,
   ...resolveStudioConfiguration(codeStudio.configuration),
-  Preview:({config:c})=>h(Flow,{gap:'sm',style:{inlineSize:'100%',minInlineSize:0}},h(Code,null,label(c,'npm run build')),c.block?h(CodeBlock,null,label(c,'npm run build')):null),
-  source:c=>snippet([importLine(c.block?'Code, CodeBlock':'Code','code')],c.block?'<>'+'\n'+indent(markup('Code',[],content(label(c,'npm run build'))),2)+'\n'+indent(markup('CodeBlock',[],content(label(c,'npm run build'))),2)+'\n</>':markup('Code',[],content(label(c,'npm run build')))),
+  Preview:({config:c})=>c.block?h(Flow,{gap:'sm',style:{inlineSize:'100%',minInlineSize:0}},h(CodeBlock,null,c.label)):h(Code,null,c.label),
+  source:c=>snippet([importLine(c.block?'CodeBlock':'Code','code')],markup(c.block?'CodeBlock':'Code',[],content(c.label))),
 };
 export const kbdPlayground = {
   recipeUnit: 'component:kbd',
-  studio:true, compactPresets: true, previewEvents: false, measurementZoom:'2',
+  studio:true, previewEvents: false, measurementZoom:'2',
   ...resolveStudioConfiguration(kbdStudio.configuration),
   Preview:({config:c})=>measurementSpecimen(h(Kbd,null,label(c,'Ctrl'))),
   source:c=>snippet([importLine('Kbd','kbd')],markup('Kbd',[],content(label(c,'Ctrl')))),
