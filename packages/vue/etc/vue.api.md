@@ -1989,6 +1989,7 @@ disabled: boolean;
 export const SelectRoot: DefineComponent<ExtractPropTypes<    {
 id: StringConstructor;
 disabled: BooleanConstructor;
+readOnly: BooleanConstructor;
 value: StringConstructor;
 defaultValue: {
 type: StringConstructor;
@@ -2007,6 +2008,7 @@ defaultOpen: BooleanConstructor;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
 id: StringConstructor;
 disabled: BooleanConstructor;
+readOnly: BooleanConstructor;
 value: StringConstructor;
 defaultValue: {
 type: StringConstructor;
@@ -2024,6 +2026,7 @@ defaultOpen: BooleanConstructor;
 disabled: boolean;
 defaultOpen: boolean;
 open: boolean;
+readOnly: boolean;
 defaultValue: string;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 

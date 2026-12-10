@@ -53,6 +53,7 @@ export async function createReactStory() {
     await import('@vyrnforge/react/select');
   function App() {
     const [formDisabled, setFormDisabled] = useState(false);
+    const [formReadOnly, setFormReadOnly] = useState(false);
     const [open, setOpen] = useState(false);
     useEffect(ready, []);
     const option = (prefix, index) =>
@@ -155,7 +156,7 @@ export async function createReactStory() {
         { id: 'form-example' },
         h(
           SelectRoot,
-          { id: 'form-choice', defaultValue: '', disabled: formDisabled },
+          { id: 'form-choice', defaultValue: '', disabled: formDisabled, readOnly: formReadOnly },
           h(SelectTrigger, { ...formButton, 'aria-describedby': 'form-hint' }, 'Form choice'),
           h(SelectContent, { 'aria-label': 'Form options' }, option('form', 0), option('form', 2)),
           h(SelectFormControl, { name: 'choice', form: 'selection-form', required: true, options: formOptions }),
@@ -165,6 +166,11 @@ export async function createReactStory() {
           'button',
           { id: 'form-disable', type: 'button', onClick: () => setFormDisabled((value) => !value) },
           'Toggle disabled',
+        ),
+        h(
+          'button',
+          { id: 'form-readonly', type: 'button', onClick: () => setFormReadOnly((value) => !value) },
+          'Toggle read-only',
         ),
       ),
       h(
@@ -219,6 +225,7 @@ export async function createVueStory() {
   return createSSRApp({
     setup() {
       const formDisabled = ref(false);
+      const formReadOnly = ref(false);
       const open = ref(false);
       onMounted(ready);
       const option = (prefix, index) =>
@@ -272,16 +279,30 @@ export async function createVueStory() {
           h('form', { id: 'selection-form' }, [h('button', { type: 'submit' }, 'Submit choice')]),
           h('form', { id: 'controlled-form' }),
           h('div', { id: 'form-example' }, [
-            h(SelectRoot, { id: 'form-choice', defaultValue: '', disabled: formDisabled.value }, () => [
-              h(SelectTrigger, { ...formButton, 'aria-describedby': 'form-hint' }, () => 'Form choice'),
-              h(SelectContent, { 'aria-label': 'Form options' }, () => [option('form', 0), option('form', 2)]),
-              h(SelectFormControl, { name: 'choice', form: 'selection-form', required: true, options: formOptions }),
-            ]),
+            h(
+              SelectRoot,
+              {
+                id: 'form-choice',
+                defaultValue: '',
+                disabled: formDisabled.value,
+                readOnly: formReadOnly.value,
+              },
+              () => [
+                h(SelectTrigger, { ...formButton, 'aria-describedby': 'form-hint' }, () => 'Form choice'),
+                h(SelectContent, { 'aria-label': 'Form options' }, () => [option('form', 0), option('form', 2)]),
+                h(SelectFormControl, { name: 'choice', form: 'selection-form', required: true, options: formOptions }),
+              ],
+            ),
             h('p', { id: 'form-hint' }, 'Choose at least one option.'),
             h(
               'button',
               { id: 'form-disable', type: 'button', onClick: () => (formDisabled.value = !formDisabled.value) },
               'Toggle disabled',
+            ),
+            h(
+              'button',
+              { id: 'form-readonly', type: 'button', onClick: () => (formReadOnly.value = !formReadOnly.value) },
+              'Toggle read-only',
             ),
           ]),
         ]);
@@ -304,6 +325,7 @@ export async function createAngularStory() {
     probeDefault = signal(true);
     probeRequests = signal(0);
     formDisabled = false;
+    formReadOnly = false;
     formOptions = formOptions;
     emptyValues = [];
     controlled = signal(false);
@@ -334,14 +356,14 @@ export async function createAngularStory() {
       VfSelectOptionDirective,
       VfSelectFormControlComponent,
     ],
-    template: `<main><h1>Select browser fixture</h1>${before}${label}<div vfSelectRoot defaultValue="one" (valueChange)="valueChanged($event)"><button vfSelectTrigger>Choose</button><div vfSelectContent aria-labelledby="select-label">${angularOptions('angular', [0, 1, 2, 3])}</div></div><div vfSelectRoot id="controlled" value="one" [open]="controlled()" (valueChange)="request($event)" (openChange)="openRequest($event)"><button vfSelectTrigger tabindex="-1">Controlled selection</button><div vfSelectContent aria-label="Controlled options">${angularOptions('controlled', [0, 2])}</div><vf-select-form-control name="choice" form="controlled-form" [options]="formOptions"></vf-select-form-control></div>${after}${formMarkup}<div id="form-example"><div vfSelectRoot id="form-choice" [disabled]="formDisabled" defaultValue=""><button vfSelectTrigger type="submit" form="selection-form" aria-describedby="form-hint">Form choice</button><div vfSelectContent aria-label="Form options">${angularOptions('form', [0, 2])}</div><vf-select-form-control name="choice" form="selection-form" required [options]="formOptions"></vf-select-form-control></div><p id="form-hint">Choose at least one option.</p><button id="form-disable" type="button" (click)="formDisabled = !formDisabled">Toggle disabled</button></div><button id="mount-default-probe" type="button" hidden (click)="probeMounted.set(true)">Mount default probe</button><button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" [attr.data-requests]="probeRequests()" (click)="probeDefault.set(false)">Change default probe</button>@if (probeMounted()) {<div vfSelectRoot id="default-probe" defaultValue="one" [defaultOpen]="probeDefault()" (openChange)="probeRequests.set(probeRequests() + 1)"><button vfSelectTrigger id="probe-trigger">Default probe</button><div vfSelectContent aria-label="Default probe options">${angularOptions('probe', [0, 2])}</div></div>}</main>`,
+    template: `<main><h1>Select browser fixture</h1>${before}${label}<div vfSelectRoot defaultValue="one" (valueChange)="valueChanged($event)"><button vfSelectTrigger>Choose</button><div vfSelectContent aria-labelledby="select-label">${angularOptions('angular', [0, 1, 2, 3])}</div></div><div vfSelectRoot id="controlled" value="one" [open]="controlled()" (valueChange)="request($event)" (openChange)="openRequest($event)"><button vfSelectTrigger tabindex="-1">Controlled selection</button><div vfSelectContent aria-label="Controlled options">${angularOptions('controlled', [0, 2])}</div><vf-select-form-control name="choice" form="controlled-form" [options]="formOptions"></vf-select-form-control></div>${after}${formMarkup}<div id="form-example"><div vfSelectRoot id="form-choice" [disabled]="formDisabled" [readOnly]="formReadOnly" defaultValue=""><button vfSelectTrigger type="submit" form="selection-form" aria-describedby="form-hint">Form choice</button><div vfSelectContent aria-label="Form options">${angularOptions('form', [0, 2])}</div><vf-select-form-control name="choice" form="selection-form" required [options]="formOptions"></vf-select-form-control></div><p id="form-hint">Choose at least one option.</p><button id="form-disable" type="button" (click)="formDisabled = !formDisabled">Toggle disabled</button><button id="form-readonly" type="button" (click)="formReadOnly = !formReadOnly">Toggle read-only</button></div><button id="mount-default-probe" type="button" hidden (click)="probeMounted.set(true)">Mount default probe</button><button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" [attr.data-requests]="probeRequests()" (click)="probeDefault.set(false)">Change default probe</button>@if (probeMounted()) {<div vfSelectRoot id="default-probe" defaultValue="one" [defaultOpen]="probeDefault()" (openChange)="probeRequests.set(probeRequests() + 1)"><button vfSelectTrigger id="probe-trigger">Default probe</button><div vfSelectContent aria-label="Default probe options">${angularOptions('probe', [0, 2])}</div></div>}</main>`,
   })(SelectTestApp);
   return SelectTestApp;
 }
 
 export async function createElementsStory({ client }) {
   return {
-    body: `${before}${label}<vf-select id="elements-select" value="one"><button id="trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="obsolete-list" data-vf-select-trigger>Choose</button><div id="list" role="listbox" tabindex="-1" aria-labelledby="select-label" data-vf-select-content hidden>${options('elements')}</div></vf-select>${after}${formMarkup}<div id="form-example"><vf-select id="form-choice"><button id="form-choice-trigger" type="submit" form="selection-form" aria-describedby="form-hint" data-vf-select-trigger>Form choice</button><div id="form-choice-listbox" role="listbox" aria-label="Form options" data-vf-select-content hidden><button id="form-one" type="submit" form="selection-form" role="option" data-vf-select-option data-vf-value="one" aria-selected="false">One</button><button id="form-three" type="submit" form="selection-form" role="option" data-vf-select-option data-vf-value="three" aria-selected="false">Three</button></div><select hidden name="choice" form="selection-form" required data-vf-select-form-control><option value="">Choose an option</option><option value="one">One</option><option value="three">Three</option></select><span data-vf-select-form-error></span></vf-select><p id="form-hint">Choose at least one option.</p><button id="form-disable" type="button">Toggle disabled</button></div>`,
+    body: `${before}${label}<vf-select id="elements-select" value="one"><button id="trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="obsolete-list" data-vf-select-trigger>Choose</button><div id="list" role="listbox" tabindex="-1" aria-labelledby="select-label" data-vf-select-content hidden>${options('elements')}</div></vf-select>${after}${formMarkup}<div id="form-example"><vf-select id="form-choice"><button id="form-choice-trigger" type="submit" form="selection-form" aria-describedby="form-hint" data-vf-select-trigger>Form choice</button><div id="form-choice-listbox" role="listbox" aria-label="Form options" data-vf-select-content hidden><button id="form-one" type="submit" form="selection-form" role="option" data-vf-select-option data-vf-value="one" aria-selected="false">One</button><button id="form-three" type="submit" form="selection-form" role="option" data-vf-select-option data-vf-value="three" aria-selected="false">Three</button></div><select hidden name="choice" form="selection-form" required data-vf-select-form-control><option value="">Choose an option</option><option value="one">One</option><option value="three">Three</option></select><span data-vf-select-form-error></span></vf-select><p id="form-hint">Choose at least one option.</p><button id="form-disable" type="button">Toggle disabled</button><button id="form-readonly" type="button">Toggle read-only</button></div>`,
     activate: client
       ? async () => {
           const { defineSelectElement } = await import('@vyrnforge/elements/select');
@@ -349,6 +371,9 @@ export async function createElementsStory({ client }) {
           document
             .querySelector('#form-disable')
             .addEventListener('click', () => document.querySelector('#form-choice').toggleAttribute('disabled'));
+          document
+            .querySelector('#form-readonly')
+            .addEventListener('click', () => document.querySelector('#form-choice').toggleAttribute('readonly'));
           ready();
         }
       : undefined,
