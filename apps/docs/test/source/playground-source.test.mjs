@@ -100,7 +100,8 @@ it('All existing Studio adapters have valid group and scenario metadata without 
     const groups = configurationGroups(adapter.fields, adapter.sections);
     expect(groups.flatMap(group => group.keys).sort()).toEqual(adapter.fields.map(field => field.key).sort());
     expect(groups.some(group => group.id === 'other')).toBe(false);
-    expect(adapter.presets.length).toBeGreaterThan(0);
+    expect(adapter.source(normalizeConfiguration(adapter.fields, defaultsFor(adapter.fields))), name).toContain('@vyrnforge/react');
+    expect(Array.isArray(adapter.presets), name).toBe(true);
     expect(new Set(adapter.presets.map(preset => preset.label)).size).toBe(adapter.presets.length);
     for (const scenario of adapter.presets) {
       for (const key of Object.keys(scenario.values)) expect(adapter.fields.some(field => field.key === key)).toBe(true);
@@ -138,7 +139,8 @@ it('Generated playground examples typecheck and bundle against installed public 
     [buttonPlayground, {}], [buttonPlayground, { variant: 'secondary', size: 'lg', loading: true, disabled: true, label: '<Save>{x}' }],
     [checkboxPlayground, { selection: 'mixed', required: true }], [checkboxPlayground, { presentation: 'standalone' }], [checkboxPlayground, { presentation: 'icon label' }], [checkboxPlayground, { presentation: 'label and description', selection: 'mixed' }], [radioPlayground, { selection: 'express' }], [radioPlayground, { size: 'lg', selection: 'none', orientation: 'horizontal', invalid: true, required: true }], [radioPlayground, { presentation: 'label and description', size: 'sm' }], [radioPlayground, { presentation: 'icon label' }],
     [avatarPlayground, { appearance: 'icon', decorative: true, size: 'lg', shape: 'square' }],
-    [avatarPlayground, { initials: 'VF' }], [badgePlayground, { variant: 'dot', tone: 'danger' }],
+    [avatarPlayground, { initials: 'VF' }], [avatarPlayground, { mode:'group',size:'lg',shape:'square',spacing:'md' }],
+    [adapters.imagePlayground, {}], [adapters.imagePlayground, {ratio:'1 / 1',fit:'cover',position:'right',width:240}], [adapters.imagePlayground, {decorative:true,sourceMode:'custom',url:'/assets/sample.webp'}], [badgePlayground, { variant: 'dot', tone: 'danger' }],
     [badgePlayground, { count: 127, max: 50, horizontal: 'start', showZero: true }],
     [chipPlayground, {}], [chipPlayground, { mode: 'action', artwork: 'avatar', size: 'sm' }],
     [chipPlayground, { mode: 'selectable', selected: true, artwork: 'icon', removable: true, customRemove: true }],

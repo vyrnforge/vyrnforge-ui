@@ -124,6 +124,7 @@ export class VfListboxRootDirective implements OnDestroy {
   }
 
   select(candidate: string) {
+    if (this.selectionMode() === 'single' && this.values()[0] === candidate) return;
     const next =
       this.selectionMode() === 'single'
         ? [candidate]
