@@ -33,7 +33,12 @@ function useF() {
 export const FileUploaderRoot = defineComponent({
   name: 'FileUploaderRoot',
   inheritAttrs: false,
-  emits: ['files-change'],
+  emits: {
+    'files-change': (_value: File[]): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(_, { attrs, slots, emit }) {
     const files = ref<File[]>([]),
       input = ref<HTMLInputElement | null>(null),
