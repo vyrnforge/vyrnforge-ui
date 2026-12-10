@@ -37,17 +37,19 @@ const stringValue: NumberFieldProps = { label: 'Quantity', value: '3' };
 void [composed, native, missingNames, stringValue];
 
 import type { ExactUnion } from '../../../../../../_test-support/types/exact-union.js';
+import type { NumberFieldRootProps as ReactRootProps } from '@vyrnforge/react/number-field';
 
 type Value = number | null;
-type ReactPayload = Parameters<NonNullable<import('@vyrnforge/react/number-field').NumberFieldRootProps['onValueChange']>>[0];
-type AngularPayload = Parameters<import('@vyrnforge/angular/number-field').VfNumberFieldRootDirective['valueChange']['emit']>[0];
-type VueProps = InstanceType<typeof import('@vyrnforge/vue/number-field').NumberFieldRoot>['$props'];
+type ReactPayload = Parameters<NonNullable<ReactRootProps['onValueChange']>>[0];
+type AngularRoot = InstanceType<AngularModule['VfNumberFieldRootDirective']>;
+type AngularPayload = Parameters<AngularRoot['valueChange']['emit']>[0];
+type VueProps = InstanceType<VueModule['NumberFieldRoot']>['$props'];
 type VuePayload = Parameters<NonNullable<VueProps['onUpdate:value']>>[0];
-const payloads: [ExactUnion<ReactPayload, Value>, ExactUnion<AngularPayload, Value>, ExactUnion<VuePayload, Value>] = [
-  true,
-  true,
-  true,
-];
+const payloads: [
+  ExactUnion<ReactPayload, Value>,
+  ExactUnion<AngularPayload, Value>,
+  ExactUnion<VuePayload, Value>,
+] = [true, true, true];
 const valid: VuePayload = null;
 // @ts-expect-error The public semantic value is not a coercion of arbitrary input.
 const invalid: VuePayload = '3';
