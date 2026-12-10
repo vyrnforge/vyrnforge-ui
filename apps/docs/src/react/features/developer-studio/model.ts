@@ -21,6 +21,8 @@ export interface StudioAdapter {
   previewOwnedFields?: readonly string[];
   /** Do not log internal field writes when the recipe reports the public callback. */
   reportsValueChanges?: boolean;
+  /** A composition can differ from the measured single-component anatomy. */
+  measurementAvailable?: (config: Configuration) => boolean;
   measurementZoom?: string | undefined;
   measurementControls?: (config: Configuration) => readonly string[];
   measurementToggles?: (config: Configuration) => readonly { key: string; on: Value; off: Value; accessibleLabel: string; label: string }[];

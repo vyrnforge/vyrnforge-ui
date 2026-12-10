@@ -3,6 +3,22 @@
   "configuration": {
     "fields": [
       {
+        "kind": "choice",
+        "key": "mode",
+        "label": "Presentation",
+        "default": "single",
+        "options": [
+          {
+            "value": "single",
+            "label": "Single"
+          },
+          {
+            "value": "group",
+            "label": "Group"
+          }
+        ]
+      },
+      {
         "kind": "text",
         "key": "label",
         "label": "Name",
@@ -11,16 +27,54 @@
       {
         "kind": "choice",
         "key": "appearance",
-        "label": "Appearance",
+        "label": "Avatar content",
         "default": "letter",
         "options": [
           {
             "value": "letter",
-            "label": "letter"
+            "label": "Initials"
           },
           {
             "value": "icon",
-            "label": "icon"
+            "label": "Icon"
+          },
+          {
+            "value": "image",
+            "label": "Image"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "imageSource",
+        "label": "Image source",
+        "default": "sample",
+        "description": "Use a local illustrative image or an invalid image to demonstrate the actual native error fallback.",
+        "options": [
+          {
+            "value": "sample",
+            "label": "Sample"
+          },
+          {
+            "value": "broken",
+            "label": "Unavailable"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "fallback",
+        "label": "Image fallback",
+        "default": "letter",
+        "description": "When the image cannot load, use initials or the authored icon.",
+        "options": [
+          {
+            "value": "letter",
+            "label": "Use initials"
+          },
+          {
+            "value": "icon",
+            "label": "Use icon"
           }
         ]
       },
@@ -31,7 +85,25 @@
         "default": ""
       },
       {
-        "profile": "control-size"
+        "kind": "choice",
+        "key": "size",
+        "label": "Size",
+        "default": "md",
+        "visual": "control-size",
+        "options": [
+          {
+            "value": "sm",
+            "label": "sm"
+          },
+          {
+            "value": "md",
+            "label": "md"
+          },
+          {
+            "value": "lg",
+            "label": "lg"
+          }
+        ]
       },
       {
         "kind": "choice",
@@ -41,11 +113,11 @@
         "options": [
           {
             "value": "rounded",
-            "label": "rounded"
+            "label": "Circle"
           },
           {
             "value": "square",
-            "label": "square"
+            "label": "Square"
           }
         ]
       },
@@ -54,16 +126,144 @@
         "key": "decorative",
         "label": "Decorative (name shown nearby)",
         "default": false
+      },
+      {
+        "kind": "text",
+        "key": "groupName",
+        "label": "Group name",
+        "default": "Design team"
+      },
+      {
+        "kind": "choice",
+        "key": "spacing",
+        "label": "Spacing",
+        "default": "overlap",
+        "options": [
+          {
+            "value": "overlap",
+            "label": "Overlap"
+          },
+          {
+            "value": "none",
+            "label": "No gap"
+          },
+          {
+            "value": "sm",
+            "label": "Small gap"
+          },
+          {
+            "value": "md",
+            "label": "Medium gap"
+          },
+          {
+            "value": "lg",
+            "label": "Large gap"
+          }
+        ],
+        "description": "Choose overlap or a token-based gap between avatars."
+      },
+      {
+        "kind": "number",
+        "key": "limit",
+        "label": "Maximum visible members",
+        "default": 3,
+        "min": 0,
+        "max": 8,
+        "step": 1,
+        "description": "Limit the number of authored member avatars before the overflow indicator."
+      },
+      {
+        "kind": "number",
+        "key": "additional",
+        "label": "Additional members",
+        "default": 2,
+        "min": 0,
+        "max": 24,
+        "step": 1,
+        "description": "Members not individually supplied. The generated total is the number of authored members plus this value."
+      },
+      {
+        "kind": "collection",
+        "key": "members",
+        "label": "Members",
+        "minItems": 1,
+        "maxItems": 8,
+        "itemLabelKey": "name",
+        "itemFields": [
+          {
+            "kind": "text",
+            "key": "name",
+            "label": "Member name",
+            "default": "New member"
+          },
+          {
+            "kind": "text",
+            "key": "initials",
+            "label": "Member initials",
+            "default": ""
+          }
+        ],
+        "default": [
+          {
+            "id": "ada",
+            "values": {
+              "name": "Ada Lovelace",
+              "initials": "AL"
+            }
+          },
+          {
+            "id": "grace",
+            "values": {
+              "name": "Grace Hopper",
+              "initials": "GH"
+            }
+          },
+          {
+            "id": "katherine",
+            "values": {
+              "name": "Katherine Johnson",
+              "initials": "KJ"
+            }
+          },
+          {
+            "id": "alan",
+            "values": {
+              "name": "Alan Turing",
+              "initials": "AT"
+            }
+          }
+        ]
       }
     ],
     "sections": [
       {
         "label": "Appearance",
-        "keys": ["appearance", "size", "shape"]
+        "keys": [
+          "mode",
+          "appearance",
+          "imageSource",
+          "fallback",
+          "size",
+          "shape"
+        ]
       },
       {
         "label": "Identity",
-        "keys": ["label", "initials", "decorative"]
+        "keys": [
+          "label",
+          "initials",
+          "decorative"
+        ]
+      },
+      {
+        "label": "Group",
+        "keys": [
+          "groupName",
+          "spacing",
+          "limit",
+          "additional",
+          "members"
+        ]
       }
     ],
     "presets": [
@@ -78,6 +278,27 @@
         "label": "Icon fallback",
         "values": {
           "appearance": "icon"
+        }
+      },
+      {
+        "label": "Image",
+        "values": {
+          "appearance": "image",
+          "imageSource": "sample"
+        }
+      },
+      {
+        "label": "Unavailable image",
+        "values": {
+          "appearance": "image",
+          "imageSource": "broken",
+          "fallback": "letter"
+        }
+      },
+      {
+        "label": "Avatar group",
+        "values": {
+          "mode": "group"
         }
       }
     ]

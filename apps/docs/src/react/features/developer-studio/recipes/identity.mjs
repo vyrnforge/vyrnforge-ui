@@ -1,6 +1,6 @@
 import { createElement as h, useId, useState, useEffect, useRef } from 'react';
 import { Button } from '@vyrnforge/react/button';
-import { Avatar } from '@vyrnforge/react/avatar';
+import { Avatar, AvatarGroup } from '@vyrnforge/react/avatar';
 import { Badge } from '@vyrnforge/react/badge';
 import { Chip } from '@vyrnforge/react/chip';
 import { tagIcon } from '@vyrnforge/icons/tag';
@@ -18,32 +18,65 @@ import chipStudio from '../../../../../../../product/components/composition-prim
 import { Link } from '@vyrnforge/react/link';
 import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports, measurementSpecimen } from './helpers.mjs';
 
+// Deterministic, self-contained illustration; no external identity service.
+const avatarSample = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#c4d6e8"/><circle cx="40" cy="29" r="14" fill="#5b8071"/><path d="M10 80c0-24 14-34 30-34s30 10 30 34" fill="#5b8071"/></svg>');
 function avatarProps(config) {
+  const image = config.appearance === 'image';
+  const icon = config.appearance === 'icon' || (image && config.fallback === 'icon');
   return { name: label(config, 'Ada Lovelace'), size: config.size, shape: config.shape,
     decorative: config.decorative, appearance: config.appearance,
-    ...(config.appearance === 'icon' ? { icon: h(Icon, { icon: userIcon }) } :
+    ...(image ? { src: config.imageSource === 'broken' ? 'data:image/png;base64,invalid' : avatarSample, fallback: config.fallback } : {}),
+    ...(icon ? { icon: h(Icon, { icon: userIcon }) } :
       config.initials.trim() ? { initials: config.initials } : {}) };
 }
+function avatarGroupProps(config) {
+  return { label: String(config.groupName).trim() || 'Design team', size: config.size, shape: config.shape,
+    spacing: config.spacing, limit: Math.trunc(Number(config.limit)), total: config.members.length + Math.trunc(Number(config.additional)) };
+}
+function avatarMembers(config) {
+  return config.members.map(item => ({ key: item.id, name: String(item.values.name).trim() || 'New member',
+    ...(item.values.initials.trim() ? { initials: item.values.initials } : {}) }));
+}
 function AvatarPreview({ config }) {
+  if (config.mode === 'group') return h(AvatarGroup, avatarGroupProps(config), ...avatarMembers(config).map(member => h(Avatar, member)));
   const props = avatarProps(config);
   return h(Flow, { align: 'center', gap: 'sm' }, measurementSpecimen(h(Avatar, props)),
     config.decorative ? h(Text, null, props.name) : null);
 }
 export const avatarPlayground = {
   recipeUnit: 'component:avatar',
-  studio: true,
+  studio: true, compactPresets: true, previewEvents: false,
   measurementZoom: '2',
   measurementControls: () => ['size', 'shape'],
+  measurementAvailable: config => config.mode !== 'group',
   ...bindStudioConfiguration(resolveStudioConfiguration(avatarStudio.configuration), {
-    "initials": { available: config => config.appearance === 'letter' },
+    "label": { available: config => config.mode === 'single', hideWhenUnavailable: true },
+    "appearance": { available: config => config.mode === 'single', hideWhenUnavailable: true },
+    "decorative": { available: config => config.mode === 'single', hideWhenUnavailable: true },
+    "initials": { available: config => config.mode === 'single' && (config.appearance === 'letter' || (config.appearance === 'image' && config.fallback === 'letter')), hideWhenUnavailable: true },
+    "imageSource": { available: config => config.mode === 'single' && config.appearance === 'image', hideWhenUnavailable: true },
+    "fallback": { available: config => config.mode === 'single' && config.appearance === 'image', hideWhenUnavailable: true },
+    ...Object.fromEntries(['groupName', 'spacing', 'additional', 'members'].map(key => [key, { available: config => config.mode === 'group', hideWhenUnavailable: true }])),
+    limit: { available: config => config.mode === 'group', hideWhenUnavailable: true, maxFor: config => config.members.length },
   }),
   Preview: AvatarPreview,
   source(config) {
+    if (config.mode === 'group') {
+      const props = avatarGroupProps(config);
+      const children = avatarMembers(config).map(member => markup('Avatar', [attribute('name', member.name), attribute('initials', member.initials, undefined)])).join('\n');
+      return snippet([importLine('Avatar, AvatarGroup', 'avatar')], markup('AvatarGroup', [
+        attribute('label', props.label), attribute('size', props.size, 'md'), attribute('shape', props.shape, 'rounded'),
+        attribute('spacing', props.spacing, 'overlap'), attribute('limit', props.limit), attribute('total', props.total),
+      ], children));
+    }
     const props = avatarProps(config);
-    const icon = config.appearance === 'icon';
+    const image = config.appearance === 'image';
+    const icon = config.appearance === 'icon' || (image && config.fallback === 'icon');
     const avatar = markup('Avatar', [attribute('name', props.name), attribute('size', props.size, 'md'),
       attribute('shape', props.shape, 'rounded'), flag('decorative', props.decorative),
-      icon ? 'appearance="icon"' : '', icon ? 'icon={<Icon icon={userIcon} />}' : attribute('initials', props.initials, undefined)]);
+      attribute('appearance', props.appearance, 'letter'),
+      image ? attribute('src', props.src) : '', image ? attribute('fallback', props.fallback, 'letter') : '',
+      icon ? 'icon={<Icon icon={userIcon} />}' : attribute('initials', props.initials, undefined)]);
     return snippet([importLine('Avatar', 'avatar'), ...(icon ? iconImports('userIcon', 'user') : [])],
       props.decorative ? '<>\n' + indent(avatar + '\n<span>' + content(props.name) + '</span>', 2) + '\n</>' : avatar);
   },

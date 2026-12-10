@@ -20,7 +20,8 @@
             "value": "640",
             "label": "640"
           }
-        ]
+        ],
+        "description": "Intrinsic pixel width; the browser may render it smaller inside a narrow container."
       },
       {
         "kind": "text",
@@ -42,7 +43,8 @@
             "value": "lazy",
             "label": "lazy"
           }
-        ]
+        ],
+        "description": "Native browser loading hint. The already-loaded local specimen may not visibly change; inspect generated usage."
       },
       {
         "kind": "choice",
@@ -62,13 +64,24 @@
             "value": "auto",
             "label": "auto"
           }
-        ]
+        ],
+        "description": "Native decoding preference. Browsers decide when to decode the image; inspect the generated attribute."
       }
     ],
     "sections": [
       {
         "label": "Image",
-        "keys": ["width", "label", "loading", "decoding"]
+        "keys": [
+          "width",
+          "label"
+        ]
+      },
+      {
+        "label": "Browser loading",
+        "keys": [
+          "loading",
+          "decoding"
+        ]
       }
     ],
     "presets": [
