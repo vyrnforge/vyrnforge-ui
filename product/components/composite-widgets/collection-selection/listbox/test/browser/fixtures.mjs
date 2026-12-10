@@ -78,8 +78,31 @@ export async function createReactStory() {
       ),
       h(ListboxRoot, { id: 'empty', 'aria-label': 'Empty items' }),
       h('button', { id: 'after', type: 'button' }, 'After'),
-      h('button', { id: 'mutate-listbox-default', type: 'button', hidden: true, 'data-revision': revision, onClick: () => { mutableDefault.push('three'); setRevision((value) => value + 1); } }, 'Mutate default'),
-      h(ListboxRoot, { id: 'mutable-listbox', 'aria-label': 'Mutable default probe', selectionMode: 'multiple', defaultValue: mutableDefault, onValueChange: mutateRequest }, ...rows('mutable', multiple)),
+      h(
+        'button',
+        {
+          id: 'mutate-listbox-default',
+          type: 'button',
+          hidden: true,
+          'data-revision': revision,
+          onClick: () => {
+            mutableDefault.push('three');
+            setRevision((value) => value + 1);
+          },
+        },
+        'Mutate default',
+      ),
+      h(
+        ListboxRoot,
+        {
+          id: 'mutable-listbox',
+          'aria-label': 'Mutable default probe',
+          selectionMode: 'multiple',
+          defaultValue: mutableDefault,
+          onValueChange: mutateRequest,
+        },
+        ...rows('mutable', multiple),
+      ),
     );
   }
   return h(App);
@@ -124,8 +147,28 @@ export async function createVueStory() {
           ),
           h(ListboxRoot, { id: 'empty', 'aria-label': 'Empty items' }),
           h('button', { id: 'after', type: 'button' }, 'After'),
-          h('button', { id: 'mutate-listbox-default', type: 'button', hidden: true, 'data-revision': mutableDefault.length - 1, onClick: () => mutableDefault.push('three') }, 'Mutate default'),
-          h(ListboxRoot, { id: 'mutable-listbox', 'aria-label': 'Mutable default probe', selectionMode: 'multiple', defaultValue: mutableDefault, 'onUpdate:value': mutateRequest }, () => rows('mutable', multiple)),
+          h(
+            'button',
+            {
+              id: 'mutate-listbox-default',
+              type: 'button',
+              hidden: true,
+              'data-revision': mutableDefault.length - 1,
+              onClick: () => mutableDefault.push('three'),
+            },
+            'Mutate default',
+          ),
+          h(
+            ListboxRoot,
+            {
+              id: 'mutable-listbox',
+              'aria-label': 'Mutable default probe',
+              selectionMode: 'multiple',
+              defaultValue: mutableDefault,
+              'onUpdate:value': mutateRequest,
+            },
+            () => rows('mutable', multiple),
+          ),
         ]);
     },
   });
