@@ -85,7 +85,7 @@ export function resolveStudioConfiguration(definition) {
     if (field.kind === 'collection') {
       if (Object.keys(field).some(key=>!['kind','key','label','description','default','itemFields','minItems','maxItems','itemLabelKey','itemPreviewOwnedKeys'].includes(key)) ||
           !nonempty(field.key) || !nonempty(field.label) || (field.description!==undefined && !nonempty(field.description)) ||
-          !Number.isInteger(field.minItems) || !Number.isInteger(field.maxItems) || field.minItems<1 || field.maxItems>12 || field.minItems>field.maxItems ||
+          !Number.isInteger(field.minItems) || !Number.isInteger(field.maxItems) || field.minItems<0 || field.maxItems>12 || field.minItems>field.maxItems ||
           !Array.isArray(field.itemFields) || !field.itemFields.length || field.itemFields.length>8 ||
           field.itemFields.some(item=>!object(item)||!['text','boolean','choice','number'].includes(item.kind)||item.visual!==undefined)) throw new Error('Invalid Studio collection: ' + field.key);
       field.itemFields = resolveStudioConfiguration({fields:field.itemFields,sections:[{label:'Item',keys:field.itemFields.map(item=>item.key)}],presets:[]}).fields;

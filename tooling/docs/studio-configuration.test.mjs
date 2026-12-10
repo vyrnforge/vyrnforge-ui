@@ -73,3 +73,8 @@ it('accepts explicit Select and typography role hints without admitting empty cu
   expect(resolveStudioConfiguration(definition({...field,editor:'select'})).fields[0].editor).toBe('select');
   expect(()=>resolveStudioConfiguration(definition({...field,visual:undefined,editor:'select',default:'',options:[{value:'',label:'Empty'}]}))).toThrow('Invalid Studio choice editor');
 });
+
+it('permits an intentionally empty bounded collection for removable tags', () => {
+  const field={kind:'collection',key:'tags',label:'Tags',minItems:0,maxItems:8,itemLabelKey:'label',itemFields:[{kind:'text',key:'label',label:'Label',default:'Tag'}],default:[]};
+  expect(resolveStudioConfiguration({fields:[field],sections:[{label:'Content',keys:['tags']}],presets:[{label:'Empty',values:{tags:[]}}]}).fields[0].default).toEqual([]);
+});

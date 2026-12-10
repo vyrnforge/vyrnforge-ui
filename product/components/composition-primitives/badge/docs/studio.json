@@ -5,16 +5,55 @@
       {
         "kind": "choice",
         "key": "variant",
-        "label": "Variant",
+        "label": "Indicator",
         "default": "standard",
         "options": [
           {
             "value": "standard",
-            "label": "standard"
+            "label": "Count or text"
           },
           {
             "value": "dot",
-            "label": "dot"
+            "label": "Dot"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "contentMode",
+        "label": "Content type",
+        "default": "count",
+        "options": [
+          {
+            "value": "count",
+            "label": "Number"
+          },
+          {
+            "value": "text",
+            "label": "Text"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "badgeText",
+        "label": "Indicator text",
+        "default": "New"
+      },
+      {
+        "kind": "choice",
+        "key": "target",
+        "label": "Anchor target",
+        "default": "button",
+        "description": "Uses the matching rectangular or circular anchor geometry.",
+        "options": [
+          {
+            "value": "button",
+            "label": "Button"
+          },
+          {
+            "value": "avatar",
+            "label": "Avatar"
           }
         ]
       },
@@ -106,12 +145,26 @@
     ],
     "sections": [
       {
-        "label": "Appearance",
-        "keys": ["variant", "tone", "size", "vertical", "horizontal"]
+        "label": "Indicator",
+        "keys": [
+          "variant",
+          "contentMode",
+          "badgeText",
+          "count",
+          "max",
+          "showZero",
+          "invisible"
+        ]
       },
       {
-        "label": "Count",
-        "keys": ["count", "max", "showZero", "invisible"]
+        "label": "Appearance",
+        "keys": [
+          "tone",
+          "size",
+          "target",
+          "vertical",
+          "horizontal"
+        ]
       }
     ],
     "presets": [
@@ -127,6 +180,20 @@
         "values": {
           "variant": "dot",
           "tone": "danger"
+        }
+      },
+      {
+        "label": "New label",
+        "values": {
+          "contentMode": "text"
+        }
+      },
+      {
+        "label": "Avatar status",
+        "values": {
+          "target": "avatar",
+          "variant": "dot",
+          "tone": "accent"
         }
       }
     ]

@@ -83,39 +83,45 @@ export const avatarPlayground = {
 };
 
 function badgeProps(config) {
+  const count = config.contentMode === 'count';
   return { variant: config.variant, tone: config.tone, size: config.size,
-    ...(config.variant === 'standard' ? { badgeContent: config.count, max: config.max, showZero: config.showZero } : {}),
+    overlap: config.target === 'avatar' ? 'circular' : 'rectangular',
+    ...(config.variant === 'standard' ? { badgeContent: count ? config.count : config.badgeText, ...(count ? {max:config.max,showZero:config.showZero}: {}) } : {}),
     invisible: config.invisible,
     anchorOrigin: { vertical: config.vertical, horizontal: config.horizontal } };
 }
 function badgeName(config) {
-  if (config.invisible || (config.variant === 'standard' && config.count === 0 && !config.showZero)) return 'Inbox';
-  return config.variant === 'dot' ? 'Inbox, unread messages' : 'Inbox, ' + config.count + ' unread messages';
+  const name = config.target === 'avatar' ? 'Ada Lovelace' : 'Inbox';
+  if (config.invisible) return name;
+  if (config.variant === 'dot') return name + ', new activity';
+  if (config.contentMode === 'text') return config.badgeText.trim() ? name + ', ' + config.badgeText : name;
+  return config.count === 0 && !config.showZero ? name : name + ', ' + config.count + ' unread messages';
 }
 function BadgePreview({ config }) {
-  return h(Badge, badgeProps(config),
-    h(Button, { type: 'button', 'aria-label': badgeName(config), variant: 'secondary' }, 'Inbox'));
+  return h(Badge, badgeProps(config), config.target === 'avatar'
+    ? h(Avatar, {name:badgeName(config),initials:'AL'})
+    : h(Button, { type:'button','aria-label':badgeName(config),variant:'secondary' }, 'Inbox'));
 }
 export const badgePlayground = {
   recipeUnit: 'component:badge',
-  studio: true,
+  studio: true, compactPresets: true, previewEvents: false,
   ...bindStudioConfiguration(resolveStudioConfiguration(badgeStudio.configuration), {
-    "count": { available: config => config.variant === 'standard' },
-    "max": { available: config => config.variant === 'standard' },
-    "showZero": { available: config => config.variant === 'standard' },
+    contentMode: { available:c=>c.variant==='standard', hideWhenUnavailable:true },
+    badgeText: { available:c=>c.variant==='standard' && c.contentMode==='text', hideWhenUnavailable:true },
+    ...Object.fromEntries(['count','max','showZero'].map(key=>[key,{available:c=>c.variant==='standard' && c.contentMode==='count',hideWhenUnavailable:true}])),
   }),
   Preview: BadgePreview,
   source(config) {
     const props = badgeProps(config);
-    return snippet([importLine('Badge', 'badge'), importLine('Button', 'button')],
-      markup('Badge', [attribute('variant', props.variant, 'standard'),
-        props.variant === 'standard' ? attribute('badgeContent', props.badgeContent) : '',
-        props.variant === 'standard' ? attribute('max', props.max, 99) : '',
-        flag('showZero', props.showZero), attribute('tone', props.tone, 'neutral'),
-        attribute('size', props.size, 'md'), flag('invisible', props.invisible),
-        config.vertical !== 'top' || config.horizontal !== 'end'
-          ? 'anchorOrigin={{ vertical: ' + JSON.stringify(config.vertical) + ', horizontal: ' + JSON.stringify(config.horizontal) + ' }}' : ''],
-      markup('Button', ['type="button"', 'variant="secondary"', attribute('aria-label', badgeName(config))], 'Inbox')));
+    const avatar = config.target==='avatar';
+    return snippet([importLine('Badge','badge'),importLine(avatar?'Avatar':'Button',avatar?'avatar':'button')],
+      markup('Badge',[attribute('variant',props.variant,'standard'),
+        props.variant==='standard'?attribute('badgeContent',props.badgeContent):'',
+        props.variant==='standard' && config.contentMode==='count'?attribute('max',props.max,99):'',
+        flag('showZero',props.showZero),attribute('tone',props.tone,'neutral'),attribute('size',props.size,'md'),
+        attribute('overlap',props.overlap,'rectangular'),flag('invisible',props.invisible),
+        config.vertical!=='top'||config.horizontal!=='end'?'anchorOrigin={{ vertical: '+JSON.stringify(config.vertical)+', horizontal: '+JSON.stringify(config.horizontal)+' }}':''],
+      avatar?markup('Avatar',[attribute('name',badgeName(config)),'initials="AL"']):markup('Button',['type="button"','variant="secondary"',attribute('aria-label',badgeName(config))],'Inbox')));
   },
 };
 
@@ -147,7 +153,7 @@ function ChipPreview({ config, update, report }) {
   return h(Flow, { align: 'center', gap: 'sm' },
     visible ? h(Chip, { ...chipProps(config, '#' + destination), ref: root,
       ...(config.mode === 'action' ? { onClick: () => { setClicks(n => n + 1); report?.('onClick'); } } : {}),
-      ...(config.mode === 'selectable' ? { onSelectedChange: value => update('selected', value) } : {}),
+      ...(config.mode === 'selectable' ? { onSelectedChange: value => { update('selected', value); report?.('onSelectedChange', {selected:value}); } } : {}),
       ...(config.removable ? { onRemove: () => { setVisible(false); report?.('onRemove'); } } : {}) })
       : h(Button, { ref: restore, type: 'button', variant: 'secondary', onClick: () => {
         shouldFocus.current = true; setVisible(true);
@@ -158,11 +164,11 @@ function ChipPreview({ config, update, report }) {
 }
 export const chipPlayground = {
   recipeUnit: 'component:chip',
-  studio: true,
+  studio: true, compactPresets:true, reportsValueChanges:true,
   ...bindStudioConfiguration(resolveStudioConfiguration(chipStudio.configuration), {
-    "customRemove": { available: config => config.removable },
-    "selected": { available: config => config.mode === 'selectable' },
-    "disabled": { available: config => config.mode !== 'static' || config.removable },
+    "customRemove": { available: config => config.removable, hideWhenUnavailable:true },
+    "selected": { available: config => config.mode === 'selectable', hideWhenUnavailable:true },
+    "disabled": { available: config => config.mode !== 'static' || config.removable, hideWhenUnavailable:true },
   }),
   Preview: ChipPreview,
   source(config) {
