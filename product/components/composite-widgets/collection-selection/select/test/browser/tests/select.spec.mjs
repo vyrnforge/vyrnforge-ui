@@ -493,3 +493,45 @@ test('Angular Select snapshots default open state before user interaction', asyn
   await expect(listbox).toBeHidden();
   await expect(change).toHaveAttribute('data-requests', '1');
 });
+
+test('reselecting the committed value closes Select without a duplicate value request', async ({ page }) => {
+  test.skip(port === 'web' || port === 'elements', 'Managed framework value and open intent contract.');
+  await page.goto(`/components/select/${port}.html`);
+  await page.waitForFunction(() => document.body.dataset.selectReady === 'true');
+  const body = page.locator('body');
+  const trigger = page.locator('[data-vf-select-trigger]').first();
+  const one = page.locator(`#${port}-one`);
+  const three = page.locator(`#${port}-three`);
+
+  await trigger.press('ArrowDown');
+  await expect(one).toBeFocused();
+  await one.press('Enter');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toBeFocused();
+  await expect(body).not.toHaveAttribute('data-value-requests', /.+/);
+
+  await trigger.press('ArrowDown');
+  await expect(one).toBeFocused();
+  await one.press('ArrowDown');
+  await expect(three).toBeFocused();
+  await three.press('Enter');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(body).toHaveAttribute('data-value', 'three');
+  await expect(body).toHaveAttribute('data-value-requests', '1');
+
+  await trigger.press('ArrowDown');
+  await expect(three).toBeFocused();
+  await three.press('Enter');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(body).toHaveAttribute('data-value-requests', '1');
+
+  // The controlled owner rejects close; the same value is not a new value request.
+  await page.locator('#controlled-trigger').press('Enter');
+  const controlledOne = page.locator('#controlled-one');
+  await expect(controlledOne).toBeFocused();
+  await controlledOne.press('Enter');
+  await expect(page.locator('#controlled-listbox')).toBeVisible();
+  await expect(body).toHaveAttribute('data-open-request', 'false');
+  await expect(body).not.toHaveAttribute('data-select-request', /.+/);
+  await expect(controlledOne).toHaveAttribute('aria-selected', 'true');
+});

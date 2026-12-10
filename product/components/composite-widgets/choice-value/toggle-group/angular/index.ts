@@ -32,7 +32,7 @@ export class VfToggleGroupRootDirective {
     if (!value) return;
     const next = toggled(this.values(), value, this.type());
     if (this.value() === undefined) this.internal.set(next);
-    this.valueChange.emit(this.type() === 'single' ? (next[0] ?? '') : next);
+    this.valueChange.emit(this.type() === 'single' ? (next[0] ?? '') : [...next]);
   }
 }
 

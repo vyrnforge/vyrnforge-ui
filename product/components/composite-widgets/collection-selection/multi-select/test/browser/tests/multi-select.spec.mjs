@@ -471,3 +471,28 @@ for (const [language, inherited] of [
     await expect(second).toHaveAttribute('aria-selected', 'false');
   });
 }
+
+test('consumer mutation of emitted values does not change uncontrolled MultiSelect membership', async ({ page }) => {
+  test.skip(port === 'web' || port === 'elements', 'Managed framework value ownership contract.');
+  await page.goto(`/components/multi-select/${port}.html`);
+  await page.waitForFunction(() => document.body.dataset.multiReady === 'true');
+  const body = page.locator('body');
+  await body.evaluate((node) => {
+    node.dataset.mutateSelectionRequests = 'true';
+  });
+  const trigger = page.locator('[data-vf-multi-select-trigger]').first();
+  const one = page.locator(`#${port}-one`);
+  const three = page.locator(`#${port}-three`);
+  await trigger.press('ArrowDown');
+  await expect(one).toBeFocused();
+  await one.press('ArrowDown');
+  await expect(three).toBeFocused();
+  await three.press('Space');
+  await expect(body).toHaveAttribute('data-values', 'one,three');
+  await expect(one).toHaveAttribute('aria-selected', 'true');
+  await expect(three).toHaveAttribute('aria-selected', 'true');
+  await one.press('Space');
+  await expect(body).toHaveAttribute('data-values', 'three');
+  await expect(one).toHaveAttribute('aria-selected', 'false');
+  await expect(three).toHaveAttribute('aria-selected', 'true');
+});
