@@ -47,7 +47,16 @@ export const TooltipRoot = defineComponent({
     closeDelay: { type: Number, default: 100 },
     contentId: String,
   },
-  emits: ['update:modelValue', 'openChange'],
+  emits: {
+    'update:modelValue': (_value: boolean): true => {
+      void _value;
+      return true;
+    },
+    openChange: (_value: boolean): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(props, { slots, emit }) {
     const internal = ref(props.defaultOpen);
     const open = computed(() => props.modelValue ?? internal.value);
