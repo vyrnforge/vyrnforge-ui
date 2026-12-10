@@ -12,8 +12,9 @@ async function assertListboxSemantics(page) {
   await expect(page.locator(`#${port}-one`)).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator(`#${port}-disabled`)).toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByRole('listbox', { name: 'Choose several' })).toHaveAttribute('aria-multiselectable', 'true');
-  // The empty-state semantic contract remains under review; scan populated listboxes without disabling rules.
-  await expectNoAxeViolations(page, { include: [`#${port}-list`, `#${port}-multi`] });
+  const include = [`#${port}-list`, `#${port}-multi`];
+  if (port !== 'web') include.push('#empty', '#empty-status');
+  await expectNoAxeViolations(page, { include });
 }
 
 test('Web listbox exposes authored naming and selection semantics', async ({ page }) => {
@@ -111,6 +112,7 @@ test('runtime root remains an entry fallback when all options are unavailable', 
   await expect(empty).toHaveAttribute('tabindex', '0');
   await empty.focus();
   await expect(empty).toBeFocused();
+  await expect(empty).toHaveAttribute('aria-busy', 'true');
   const root = page.locator(`#${port}-list`);
   const one = page.locator(`#${port}-one`);
   const three = page.locator(`#${port}-three`);
@@ -127,6 +129,14 @@ test('runtime root remains an entry fallback when all options are unavailable', 
   await three.evaluate((node) => node.removeAttribute('aria-disabled'));
   await expect(three).toHaveAttribute('tabindex', '0');
   await expect(root).toHaveAttribute('tabindex', '-1');
+  await expect(three).toBeFocused();
+  await expect(one).toHaveAttribute('aria-selected', 'true');
+
+  // A later availability change must not steal focus from another control.
+  await page.locator('#after').focus();
+  await one.evaluate((node) => node.removeAttribute('aria-disabled'));
+  await expect(one).toHaveAttribute('tabindex', '0');
+  await expect(page.locator('#after')).toBeFocused();
 });
 
 test('controlled selection rejection emits one request and preserves committed selection', async ({ page }) => {
@@ -368,4 +378,23 @@ test('single Listbox activation of the committed option does not emit a value-ch
     await one.press('Enter');
     await expect(body).toHaveAttribute('data-listbox-count', '2');
   }
+});
+
+test('loading Listbox recovers focus and persistent empty state uses status content', async ({ page }) => {
+  test.skip(port === 'web', 'Enhanced focus recovery contract.');
+  await load(page);
+  const root = page.locator('#empty');
+  await expect(root).toHaveAttribute('aria-busy', 'true');
+  await expect(root.locator('[data-vf-listbox-option]')).toHaveCount(0);
+  await expect(page.locator('#empty-status')).toHaveText('No archived items');
+  await expect(page.locator('#empty-status')).toHaveAttribute('role', 'status');
+  await expectNoAxeViolations(page, { include: ['#empty', '#empty-status'] });
+  await root.focus();
+  await expect(root).toBeFocused();
+  await page.locator('#finish-listbox-loading').evaluate((node) => node.click());
+  await expect(root).not.toHaveAttribute('aria-busy', 'true');
+  await expect(root.locator('[data-vf-listbox-option]')).toHaveCount(2);
+  await expect(page.locator('#loaded-one')).toBeFocused();
+  await expect(root).toHaveAttribute('tabindex', '-1');
+  await expectNoAxeViolations(page, { include: ['#empty', '#empty-status'] });
 });
