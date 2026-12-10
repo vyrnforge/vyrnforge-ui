@@ -278,3 +278,37 @@ test('pattern usage follows projected sibling imports recursively and rejects a 
   write(drawer + 'react/index.ts', "export { Dialog as Drawer } from '../dialog/missing.js';");
   assert.throws(() => discoverProductGraph(root), /Unresolved pattern usage source/);
 });
+
+
+test('component-private sources belong to implemented framework projections, not a new public surface', () => {
+  const root = fixtureRoot('vf-private-component-graph-');
+  const write = writer(root);
+  const owner = 'product/components/composite-widgets/choice-value/range-slider/';
+  for (const port of ['react', 'vue']) {
+    write(`packages/${port}/package.json`, JSON.stringify({
+      name: `@vyrnforge/${port}`,
+      exports: { './range-slider': './dist/components/range-slider/index.js' },
+    }));
+    write(owner + port + '/index.ts', "import { interval } from './interval.js'; export const value = interval;");
+  }
+  write('packages/web/package.json', JSON.stringify({
+    name: '@vyrnforge/web',
+    exports: { './styles/range-slider.css': './dist/components/range-slider/range-slider.css' },
+  }));
+  write(owner + 'component.json', '{}');
+  write(owner + 'web/range-slider.css', '[data-vf-range-slider-root] {}');
+  write(owner + 'shared/interval.ts', 'export const interval = true;');
+  const graph = assertProductGraph(root);
+  const component = graph.components.find((entry) => entry.unitId === 'range-slider');
+  assert.equal(component.facets.shared, owner + 'shared/');
+  for (const port of ['react', 'vue']) {
+    assert.deepEqual(component.surfaces[port].authoringPaths, [owner + port + '/', owner + 'shared/']);
+    assert.deepEqual(component.surfaces[port].publicEntrypoints, [`@vyrnforge/${port}/range-slider`]);
+  }
+  assert.deepEqual(component.surfaces.web.authoringPaths, [owner + 'web/']);
+  assert.equal(component.surfaces.angular, undefined);
+  assert.equal(component.surfaces.core, undefined);
+  const impact = impactProductView(graph).components.find((entry) => entry.component === 'range-slider');
+  assert.deepEqual(impact.ports.react.paths, [owner + 'react/']);
+  assert.deepEqual(impact.ports.vue.paths, [owner + 'vue/']);
+});
