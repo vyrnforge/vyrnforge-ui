@@ -29,3 +29,10 @@ const openValid: VueOpenPayload = true;
 // @ts-expect-error open intent rejects a number payload
 const openInvalid: VueOpenPayload = 42;
 void [openContract, openValid, openInvalid];
+
+const readOnlyContract: [
+  ExactUnion<NonNullable<SelectRootProps['readOnly']>, boolean>,
+  ExactUnion<ReturnType<VfSelectRootDirective['readOnly']>, boolean>,
+  ExactUnion<NonNullable<VueRootProps['readOnly']>, boolean>,
+] = [true, true, true];
+void readOnlyContract;

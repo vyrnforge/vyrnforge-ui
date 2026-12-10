@@ -122,6 +122,8 @@ export class VfSelectRootDirective {
     // (undocumented)
     readonly openChange: OutputEmitterRef<boolean>;
     // (undocumented)
+    readonly readOnly: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
     reset(): string;
     // (undocumented)
     readonly resetValue: Signal<string>;
@@ -143,6 +145,11 @@ export class VfSelectRootDirective {
     static ɵdir: i0.ɵɵDirectiveDeclaration<VfSelectRootDirective, "[vfSelectRoot]", never, {
         "disabled": {
             "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "readOnly": {
+            "alias": "readOnly";
             "required": false;
             "isSignal": true;
         };
@@ -183,6 +190,8 @@ export class VfSelectRootDirective {
 export class VfSelectTriggerDirective {
     constructor(root: VfSelectRootDirective);
     // (undocumented)
+    readonly ariaDisabled: InputSignal<string | boolean | undefined>;
+    // (undocumented)
     readonly describedBy: InputSignal<string | undefined>;
     // (undocumented)
     readonly description: Signal<string>;
@@ -196,6 +205,11 @@ export class VfSelectTriggerDirective {
     static ɵdir: i0.ɵɵDirectiveDeclaration<VfSelectTriggerDirective, "button[vfSelectTrigger]", never, {
         "disabled": {
             "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaDisabled": {
+            "alias": "aria-disabled";
             "required": false;
             "isSignal": true;
         };
