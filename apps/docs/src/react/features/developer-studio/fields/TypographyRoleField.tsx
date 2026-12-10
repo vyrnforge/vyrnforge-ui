@@ -17,7 +17,7 @@ export function TypographyRoleField({field,value,disabled,id,description,describ
   }
   const options: SelectOptionGroup[] = [...groups].map(([label, options]) => ({label, options}));
   return <Flow gap="xs" className="vf-docs-playground-field">
-    <Select id={id} label={field.label} value={String(value)} disabled={disabled} options={options} fullWidth fieldSize="sm" maxPopupHeight="min(24rem, 60dvh)"
+    <Select id={id} label={field.label} value={String(value)} disabled={disabled} options={options} fullWidth maxPopupHeight="min(24rem, 60dvh)"
       {...(describedBy ? {'aria-describedby':describedBy} : {})}
       onValueChange={next => { if (next) update(next); }}
       renderOption={option => <span className="vf-docs-type-option">

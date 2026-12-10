@@ -10,7 +10,7 @@ export function ChoiceField({ field, value, disabled, id, description, described
   const options = field.options ?? [];
   const a11y = describedBy ? { 'aria-describedby': describedBy } : {};
   if (field.editor === 'select') return <Flow gap="xs" className="vf-docs-playground-field">
-    <Select id={id} label={field.label} value={String(value)} disabled={disabled} options={options} fullWidth fieldSize="sm"
+    <Select id={id} label={field.label} value={String(value)} disabled={disabled} options={options} fullWidth
       {...a11y} onValueChange={next => { if (next) update(next); }} />{description}
   </Flow>;
   if (field.key !== 'nativeType' && options.length <= 3 && options.every(option => option.label.length <= 10)) return (

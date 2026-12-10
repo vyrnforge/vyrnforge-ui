@@ -55,7 +55,7 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
     <Text as="span" variant="label-md" id={id + '-label'}>{field.label}</Text>
     <SegmentedControlRoot className="vf-docs-text-tone-editor" aria-labelledby={id + '-label'} name={id} value={String(value)} onValueChange={update} {...(describedBy ? {'aria-describedby':describedBy} : {})}>
       {(field.options ?? []).map(option => <SegmentedControlItem key={option.value} value={option.value} disabled={disabled}>
-        <Text as="span" variant="label-sm" tone={option.value as 'primary'|'secondary'|'accent'|'danger'}>{option.label}</Text>
+        <Text as="span" variant="label-sm" tone={option.value as 'text'|'muted'|'accent'|'danger'}>{option.label}</Text>
       </SegmentedControlItem>)}
     </SegmentedControlRoot>{description}
   </Flow>;

@@ -10,7 +10,7 @@ const visualChoices = {
   artwork: ['none','icon','icon only'],
   'action-presentation': ['button','fab'],
   'typography-role': ['display-lg','display-md','display-sm','heading-lg','heading-md','heading-sm','heading-xs','title-lg','title-md','title-sm','body-lg','body-md','body-sm','label-lg','label-md','label-sm','caption','overline'],
-  'text-tone': ['primary','secondary','accent','danger'],
+  'text-tone': ['text','muted','accent','danger'],
 };
 const choice = (key, label, value, options) => ({kind:'choice',key,label,default:value,options:options.map(option=>({value:option,label:option}))});
 const boolean = (key,label) => ({kind:'boolean',key,label,default:false});

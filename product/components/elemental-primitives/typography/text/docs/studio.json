@@ -126,15 +126,15 @@
         "kind": "choice",
         "key": "tone",
         "label": "Tone",
-        "default": "primary",
+        "default": "text",
         "options": [
           {
-            "value": "primary",
-            "label": "Primary"
+            "value": "text",
+            "label": "Normal"
           },
           {
-            "value": "secondary",
-            "label": "Secondary"
+            "value": "muted",
+            "label": "Muted"
           },
           {
             "value": "accent",
@@ -188,7 +188,7 @@
         "values": {
           "as": "span",
           "variant": "caption",
-          "tone": "secondary"
+          "tone": "muted"
         }
       }
     ]
