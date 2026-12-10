@@ -102,11 +102,8 @@ const multipleScalar: ListboxRootProps = { selectionMode: 'multiple', value: 'on
 // @ts-expect-error multiple mode cannot have a scalar default
 const multipleDefault: ListboxRootProps = { selectionMode: 'multiple', defaultValue: 'one' };
 // @ts-expect-error multiple selection callback receives an array
-const wrongReactListener: ListboxRootProps = {
-  selectionMode: 'multiple',
-  onValueChange: (_value: string) => {
-    void _value;
-  },
+const wrongReactListener: NonNullable<ReactMultipleProps['onValueChange']> = (_value: string) => {
+  void _value;
 };
 void [
   reactModeContracts,
