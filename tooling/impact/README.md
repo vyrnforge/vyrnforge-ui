@@ -53,6 +53,8 @@ The shared native-control SSR registrar and markup oracle, including the oracle'
 
 ## Package scopes
 
+Each public package's existing Nx typecheck target verifies its actual built declaration report using the same scoped API Extractor verifier as packed-package validation. The target depends on its own build, and the verifier inputs participate in the typecheck cache key. This catches an unaccepted public declaration change even when the report itself was not edited and the packed lane was not selected. Implementation-only source changes can still pass without a full packed consumer run; accepted report changes continue to select the existing packed-package gate. Browser-spec-only lint retains its existing narrower execution. No report is automatically accepted by validation.
+
 Targeted packed-package validation receives `VF_PACKAGE_SCOPE` from the semantic plan. `tooling/verify/package-artifacts.mjs` derives the selected package's internal dependency closure from the canonical package model, builds/packs that closure, and executes package/API/publint/ATTW/installed-consumer evidence. Scheduled/release explicitly use --all-public to validate the full public package set independently of inherited scope.
 
 ## Local use

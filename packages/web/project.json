@@ -41,7 +41,7 @@
         "build"
       ],
       "options": {
-        "command": "node tooling/product/typecheck-projected-package.mjs web && pnpm exec tsc -p packages/web/tsconfig.test.json"
+        "command": "node tooling/product/typecheck-projected-package.mjs web && pnpm exec tsc -p packages/web/tsconfig.test.json && node tooling/verify/api-reports.mjs --packages web"
       }
     },
     "test": {

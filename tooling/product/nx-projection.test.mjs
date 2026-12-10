@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { test } from 'vitest';
+import { publicPackageNames } from '../package-model.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const nx = createRequire(import.meta.url).resolve('nx/bin/nx.js');
@@ -40,3 +42,27 @@ test('Nx includes canonical capability, published pattern and projection-tool in
     assert.ok(affectedBy(file).includes(expected), `${file} must affect ${expected}`);
   }
 }, 90000);
+
+
+test('public typechecks verify the built declaration report for their own package', () => {
+  const nxConfig = JSON.parse(readFileSync(new URL('../../nx.json', import.meta.url), 'utf8'));
+  for (const file of ['api-reports.mjs', 'package-scope.mjs']) {
+    assert.ok(nxConfig.targetDefaults.typecheck.inputs.includes(`{workspaceRoot}/tooling/verify/${file}`));
+  }
+  for (const name of publicPackageNames) {
+    const project = JSON.parse(
+      readFileSync(new URL(`../../packages/${name}/project.json`, import.meta.url), 'utf8'),
+    );
+    assert.ok(project.targets.typecheck.dependsOn.includes('build'), name);
+    assert.ok(
+      project.targets.typecheck.options.command.endsWith(` && node tooling/verify/api-reports.mjs --packages ${name}`),
+      name,
+    );
+  }
+});
+
+test('a port-owned directive source selects its declaration-verifying package without report edits', () => {
+  const affected = affectedBy('product/components/composite-widgets/collection-selection/listbox/angular/index.ts');
+  assert.ok(affected.includes('@vyrnforge/angular'));
+  assert.ok(!affected.includes('@vyrnforge/vue'));
+}, 30000);

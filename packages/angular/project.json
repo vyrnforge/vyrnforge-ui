@@ -40,7 +40,7 @@
         }
       ],
       "options": {
-        "command": "node tooling/product/typecheck-projected-package.mjs angular && pnpm exec tsc -p packages/angular/tsconfig.test.json"
+        "command": "node tooling/product/typecheck-projected-package.mjs angular && pnpm exec tsc -p packages/angular/tsconfig.test.json && node tooling/verify/api-reports.mjs --packages angular"
       }
     },
     "test": {
