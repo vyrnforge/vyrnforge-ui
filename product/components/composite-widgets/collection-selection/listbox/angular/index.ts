@@ -82,15 +82,10 @@ export class VfListboxRootDirective implements OnDestroy {
   readonly value = input<ListboxValue | undefined>(undefined);
   readonly defaultValue = input<ListboxValue | undefined>(undefined);
   readonly valueChange = output<ListboxValue>();
-  private readonly internal = signal<string[]>([]);
-  private readonly interacted = signal(false);
+  private readonly internal = signal<string[] | undefined>(undefined);
   readonly values = computed(() => {
-    const values =
-      this.value() !== undefined
-        ? normalize(this.value())
-        : this.interacted()
-          ? this.internal()
-          : normalize(this.defaultValue());
+    const current = this.value();
+    const values = current !== undefined ? normalize(current) : (this.internal() ?? normalize(this.defaultValue()));
     return this.selectionMode() === 'single' ? values.slice(0, 1) : values;
   });
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -118,6 +113,10 @@ export class VfListboxRootDirective implements OnDestroy {
     }
   });
 
+  ngOnInit() {
+    this.internal.set([...normalize(this.defaultValue())]);
+  }
+
   ngOnDestroy() {
     this.renderRef.destroy();
     this.observer?.disconnect();
@@ -132,7 +131,6 @@ export class VfListboxRootDirective implements OnDestroy {
           ? this.values().filter((value) => value !== candidate)
           : [...this.values(), candidate];
     if (this.value() === undefined) {
-      this.interacted.set(true);
       this.internal.set(next);
     }
     this.valueChange.emit(this.selectionMode() === 'single' ? (next[0] ?? '') : next);

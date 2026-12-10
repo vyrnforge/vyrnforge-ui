@@ -121,9 +121,12 @@ export async function createVueStory() {
 
 export async function createAngularStory() {
   await import('@angular/compiler');
-  const { Component, afterNextRender } = await import('@angular/core');
+  const { Component, afterNextRender, signal } = await import('@angular/core');
   const { VfListboxRootDirective, VfListboxOptionDirective } = await import('@vyrnforge/angular/listbox');
   class ListboxTestApp {
+    probeMounted = signal(false);
+    probeDefault = signal('one');
+    probeRequests = signal(0);
     constructor() {
       afterNextRender(ready);
     }
@@ -140,7 +143,7 @@ export async function createAngularStory() {
     selector: 'vf-listbox-test',
     standalone: true,
     imports: [VfListboxRootDirective, VfListboxOptionDirective],
-    template: `<main><h1>Listbox browser fixture</h1>${before}<div vfListboxRoot id="angular-list" aria-label="Choose an item" defaultValue="one">${rows('angular', single)}</div><div vfListboxRoot id="angular-multi" aria-label="Choose several" selectionMode="multiple" defaultValue="one">${rows('angular-multi', multiple)}</div><div vfListboxRoot id="controlled" aria-label="Controlled items" value="one" (valueChange)="rejected($event)">${rows('controlled', multiple)}</div><div vfListboxRoot id="empty" aria-label="Empty items"></div>${after}</main>`,
+    template: `<main><h1>Listbox browser fixture</h1>${before}<div vfListboxRoot id="angular-list" aria-label="Choose an item" defaultValue="one">${rows('angular', single)}</div><div vfListboxRoot id="angular-multi" aria-label="Choose several" selectionMode="multiple" defaultValue="one">${rows('angular-multi', multiple)}</div><div vfListboxRoot id="controlled" aria-label="Controlled items" value="one" (valueChange)="rejected($event)">${rows('controlled', multiple)}</div><div vfListboxRoot id="empty" aria-label="Empty items"></div>${after}<button id="mount-default-probe" type="button" hidden (click)="probeMounted.set(true)">Mount default probe</button><button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" [attr.data-requests]="probeRequests()" (click)="probeDefault.set('three')">Change default probe</button>@if (probeMounted()) {<div vfListboxRoot id="default-probe" aria-label="Default probe" [defaultValue]="probeDefault()" (valueChange)="probeRequests.set(probeRequests() + 1)">${rows('probe', single)}</div>}</main>`,
   })(ListboxTestApp);
   return ListboxTestApp;
 }

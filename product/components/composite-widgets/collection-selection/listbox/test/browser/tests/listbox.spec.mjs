@@ -282,3 +282,24 @@ test.describe('Listbox typeahead honors native language', () => {
     });
   }
 });
+
+test('Angular Listbox snapshots default selection before user interaction', async ({ page }) => {
+  test.skip(port !== 'angular', 'Angular default-input ownership regression.');
+  await load(page);
+  await page.locator('#mount-default-probe').evaluate((node) => node.click());
+  const change = page.locator('#change-default-probe');
+  const one = page.locator('#probe-one');
+  const three = page.locator('#probe-three');
+  await expect(one).toHaveAttribute('aria-selected', 'true');
+  await expect(three).toHaveAttribute('aria-selected', 'false');
+  await expect(change).toHaveAttribute('data-requests', '0');
+  await change.evaluate((node) => node.click());
+  await expect(change).toHaveAttribute('data-default', 'three');
+  await expect(one).toHaveAttribute('aria-selected', 'true');
+  await expect(three).toHaveAttribute('aria-selected', 'false');
+  await expect(change).toHaveAttribute('data-requests', '0');
+  await three.press('Space');
+  await expect(three).toHaveAttribute('aria-selected', 'true');
+  await expect(one).toHaveAttribute('aria-selected', 'false');
+  await expect(change).toHaveAttribute('data-requests', '1');
+});

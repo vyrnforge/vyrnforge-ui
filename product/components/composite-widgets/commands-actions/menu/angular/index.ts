@@ -103,6 +103,9 @@ export class VfMenuRootDirective {
     const parent = inject(VfMenuContentDirective, { optional: true, skipSelf: true });
     if (parent) parentMenus.set(this, parent.root);
   }
+  ngOnInit() {
+    this.internal.set(this.defaultOpen());
+  }
   setOpen(next: boolean) {
     if (next === this.expanded()) return;
     if (this.open() === undefined) this.internal.set(next);
