@@ -6,6 +6,7 @@ import { Button } from '@vyrnforge/react/button';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Icon } from '@vyrnforge/react/icon';
 import { settingsIcon } from '@vyrnforge/icons/settings';
+import { PopoverRoot, PopoverTrigger, PopoverContent } from '@vyrnforge/react/popover';
 import { VisualChoiceGroup } from '../fields/VisualChoiceField.tsx';
 import { normalizeConfiguration, sameConfigurationValue } from '../../../../../playground-config.mjs';
 import type { Field, Preset } from '../../../../../playground-config.mjs';
@@ -80,6 +81,21 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
           {scenarios.map(preset => <option key={preset.label} value={preset.label}>{preset.label}</option>)}
         </NativeSelect>
       </Flow>;
+  const secondaryEnvironment = direct && placement === 'preview' && <Flow direction="inline" gap="xs" align="center" role="group" aria-label="Preview environment actions">
+    <PopoverRoot placement="bottom-end">
+      <PopoverTrigger data-vf-button="" data-vf-variant="ghost" data-vf-size="sm" disabled={!env.ready} aria-label="Preview environment settings"><Icon icon={settingsIcon} /> Settings</PopoverTrigger>
+      <PopoverContent aria-label="Preview environment settings" className="vf-docs-preview-environment-popover">
+        <Flow gap="sm">
+          <Text as="h3" variant="heading-sm">Preview environment</Text>
+          <Text variant="label-md">Density</Text>
+          {environment}
+          <Text variant="label-md">Theme source</Text>
+          <SavedThemeControls />
+        </Flow>
+      </PopoverContent>
+    </PopoverRoot>
+    <Button type="button" size="sm" variant="ghost" disabled={!env.ready || !modified} onClick={env.resetPreview} className="vf-docs-preview-reset" aria-label="Reset preview environment">Reset</Button>
+  </Flow>;
   const visualControls = visualTools && <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-quick-preview-tools" data-vf-docs-compact-preview-tools={direct ? '' : undefined}>
         <VisualChoiceGroup kind="preview-width" label="Quick preview width" id={id + '-width'} value={env.previewWidth}
           options={[{value:'fluid',label:'Responsive',tooltip:'Responsive width'}, {value:'320',label:'320 px'}, {value:'480',label:'480 px'}, {value:'768',label:'768 px'}, ...(direct || adapter.canvas === 'wide' ? [{value:'1024',label:'1024 px'}] : [])]}
@@ -90,7 +106,7 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
         {direct && <VisualChoiceGroup kind="preview-direction" label="Quick preview direction" id={id + '-direction'} value={env.previewDirection}
           options={[{value:'inherit',label:'Page direction',tooltip:'Follow the page direction'}, {value:'ltr',label:'LTR',tooltip:'Left to right'}, {value:'rtl',label:'RTL',tooltip:'Right to left'}]}
           disabled={!env.ready} onValueChange={value => env.setPreviewDirection(value as PreviewDirection)} compact />}
-        {direct && <Button type="button" size="sm" variant="ghost" disabled={!env.ready || !modified} onClick={env.resetPreview} className="vf-docs-preview-reset" aria-label="Reset preview environment" title="Reset preview environment" iconOnly><Icon icon={settingsIcon} /></Button>}
+        {secondaryEnvironment}
       </Flow>;
   const status = <Flow direction="inline" align="center" wrap="wrap" gap="xs" className="vf-docs-studio-environment-status" aria-label="Preview environment">
         <Text as="span" variant="body-sm" tone="secondary">{env.theme ? 'Custom theme' : env.previewTheme === 'inherit' ? 'Page theme' : env.previewTheme === 'dark' ? 'Dark' : 'Light'}</Text>

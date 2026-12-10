@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
 async function openPreviewOptions(studio) {
+  const settings = studio.getByRole('button', { name: 'Preview environment settings', exact: true });
+  if (await settings.count()) {
+    if (await settings.getAttribute('aria-expanded') !== 'true') await settings.click();
+    return;
+  }
   const options = studio.locator('[data-vf-docs-preview-options]');
   if (await options.count() && await options.getAttribute('open') === null) await options.locator(':scope > summary').click();
 }
@@ -215,7 +220,8 @@ test('Button visual editors retain keyboard selection, help and preview environm
   const defaultSize = studio.getByRole('radiogroup', { name: 'Size', exact: true }).getByRole('radio', { name: 'Default', exact: true });
   await expect(defaultSize).toBeChecked();
   await expect(defaultSize.locator('..')).toContainText('Default');
-  await expect(studio.locator('.vf-docs-quick-controls').getByRole('radiogroup', { name: 'Size', exact: true })).toHaveCount(1);
+  await expect(studio.locator('.vf-docs-quick-controls')).toHaveCount(0);
+  await expect(studio.getByRole('region', { name: 'Properties', exact: true }).getByRole('radiogroup', { name: 'Size', exact: true })).toHaveCount(1);
   const variant = studio.getByRole('radiogroup', { name: 'Variant', exact: true });
   const primary = variant.getByRole('radio', { name: 'primary', exact: true });
   await expect(primary).toBeChecked();

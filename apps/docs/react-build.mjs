@@ -519,18 +519,48 @@ function linksFor(route, guideRoute = route) {
     const owner = genericGuideById.get(model.unit);
     const compact = compactWorkspaceUnits.has(studio.current.unit) && compactWorkspaceUnits.has(model.unit);
     const catalogOwner = compact ? reactModel.publicCatalog.find(unit => unit.kind + ':' + unit.id === model.unit) : null;
-    const publicTypes = model.unit === 'component:button' ? publicButtonTypes :
-      model.unit === 'component:toggle-button' ? publicToggleTypes :
-      model.unit === 'component:toggle-group' ? toggleGroupTypes : owner?.publicTypes;
-    const reference = catalogOwner ? {
-      entrypoints: catalogOwner.publicEntrypoints,
-      publicTypes: catalogOwner.apiAvailable ? publicTypes : undefined,
-      apiRows: catalogOwner.apiAvailable ? projectStudioApi(model.unit === 'component:button' ? reactButtonSource :
-        model.unit === 'component:toggle-button' ? togglePublicSource : model.unit === 'component:toggle-group' ? toggleGroupSource : publicTypes) : [],
-      apiHref: catalogOwner.apiRoute && renderedRoutes.has(catalogOwner.apiRoute) ? relative(dir, react + catalogOwner.apiRoute, true) : null,
-      stylesheet: publicStylesheetFor(catalogOwner.id),
-      standards: catalogOwner.standardReferences,
-    } : undefined;
+    // Reuse the same catalog/API-source projection for the capability and its direct references.
+    const referenceFor = candidate => {
+      const key = candidate.kind + ':' + candidate.id;
+      const publicTypes = key === 'component:button' ? publicButtonTypes :
+        key === 'component:toggle-button' ? publicToggleTypes :
+        key === 'component:toggle-group' ? toggleGroupTypes :
+        key === 'component:layout' ? publicLayoutTypes :
+        key === 'component:icon' ? publicIconTypes :
+        typography[candidate.id]?.publicSource ?? genericGuideById.get(key)?.publicTypes;
+      const publicSource = key === 'component:button' ? reactButtonSource :
+        key === 'component:toggle-button' ? togglePublicSource :
+        key === 'component:toggle-group' ? toggleGroupSource :
+        key === 'component:layout' ? layoutPublicSource :
+        key === 'component:icon' ? iconPublicSource : publicTypes;
+      return {
+        entrypoints: candidate.publicEntrypoints,
+        publicTypes: candidate.apiAvailable ? publicTypes : undefined,
+        apiRows: candidate.apiAvailable && publicSource ? projectStudioApi(publicSource) : [],
+        apiHref: candidate.apiRoute && renderedRoutes.has(candidate.apiRoute) ? relative(dir, react + candidate.apiRoute, true) : null,
+        stylesheet: publicStylesheetFor(candidate.id),
+        standards: candidate.standardReferences,
+      };
+    };
+    let reference;
+    if (catalogOwner) {
+      reference = referenceFor(catalogOwner);
+      const composition = catalogOwner.kind === 'pattern' && !catalogOwner.apiAvailable && catalogOwner.sharedContent;
+      // Checked-in examples are actual direct consumers, not a manually maintained
+      // dependency registry. Component references use existing Product Graph edges.
+      const imports = new Set(composition ? catalogOwner.examples.flatMap(example =>
+        [...example.source.matchAll(/(?:from\s+|import\s*)['"](@vyrnforge\/react\/[^'"]+)['"]/g)].map(match => match[1])) : []);
+      const targets = new Set((catalogOwner.componentRelations ?? []).map(relation => relation.target));
+      const related = reactModel.publicCatalog.filter(candidate => candidate !== catalogOwner && candidate.apiAvailable &&
+        (targets.has(candidate.id) || candidate.publicEntrypoints.some(entry => imports.has(entry))))
+        .map(candidate => ({ unit: candidate.kind + ':' + candidate.id, title: candidate.title, reference: referenceFor(candidate) }));
+      if (related.length) reference.related = related;
+      if (composition) {
+        const text = JSON.stringify(composition);
+        reference.composition = { intro: composition.intro, sections: composition.sections,
+          hooks: [...new Set(text.match(/data-vf-[a-z0-9-]+/g) ?? [])] };
+      }
+    }
     return { ...model, href: relative(dir, react + model.route, true),
       recipeInput: owner?.recipeInput, reference,
       examples: model.examples.map(example => ({ ...example, href: relative(dir, react + 'examples/' + example.id + '/', true) })) };

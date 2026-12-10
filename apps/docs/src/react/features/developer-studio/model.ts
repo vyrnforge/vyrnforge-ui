@@ -23,6 +23,8 @@ export interface StudioAdapter {
 }
 export interface ComponentRelation { target: string; label: string; ports: readonly string[] }
 export interface StudioApiRow { owner: string; name: string; type: string; requirement: string; description?: string; }
+export type StudioGuideBlock = { type: 'paragraph' | 'code'; text: string; language?: string } | { type: 'list'; items: readonly string[] };
+export interface StudioGuideSection { heading: string; blocks: readonly StudioGuideBlock[]; }
 export interface StudioReference {
   entrypoints: readonly string[];
   publicTypes?: string;
@@ -30,6 +32,8 @@ export interface StudioReference {
   apiHref: string | null;
   stylesheet: string | null;
   standards?: unknown;
+  composition?: { intro: readonly StudioGuideBlock[]; sections: readonly StudioGuideSection[]; hooks: readonly string[] };
+  related?: readonly { unit: string; title: string; reference: StudioReference }[];
 }
 export type RenderStandards = (references: unknown) => ReactNode;
 

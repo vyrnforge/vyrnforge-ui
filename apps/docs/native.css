@@ -3790,7 +3790,7 @@
     background: var(--vf-docs-paper);
   }
   [data-vf-docs-compact-workspace] .vf-docs-preview-workspace.vf-docs-integrated-knowledge {
-    grid-template-areas: "preview" "tabs" "quick" "config" "source";
+    grid-template-areas: "preview" "tabs" "config" "source";
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
     align-content: start;
@@ -3935,8 +3935,8 @@
     [data-vf-docs-compact-workspace][data-vf-docs-developer-studio]:not([data-vf-docs-playground-canvas-size="wide"]) .vf-docs-preview-workspace.vf-docs-integrated-knowledge:has(> [data-vf-docs-preview-panel]):not(:has(> [data-vf-docs-measurement-inspecting])) {
       display: grid;
       grid-template-columns: minmax(0,1fr) minmax(15rem,17.75rem);
-      grid-template-areas: "preview config" "tabs config" "quick config" "source config";
-      grid-template-rows: auto auto auto 1fr;
+      grid-template-areas: "preview config" "tabs config" "source config";
+      grid-template-rows: auto auto 1fr;
     }
     [data-vf-docs-compact-workspace] .vf-docs-integrated-knowledge:has(> [data-vf-docs-preview-panel]):not(:has(> [data-vf-docs-measurement-inspecting])) .vf-docs-workspace-inspector { border-inline-start: 1px solid var(--vf-docs-line); }
   }
@@ -4097,4 +4097,15 @@
     [data-vf-docs-compact-workspace] [data-vf-docs-compact-preview-tools] { flex-wrap: wrap; overflow: visible; justify-content: start; padding: 0; }
     [data-vf-docs-compact-workspace] [data-vf-docs-compact-preview-tools] > .vf-docs-visual-choice { max-inline-size: 100%; }
   }
+}
+
+@layer vfdocs {
+  .vf-docs-preview-environment-popover { max-inline-size: min(20rem, calc(100vw - 2 * var(--vf-space-sm))); overflow-wrap: anywhere; }
+  .vf-docs-preview-environment-popover [data-vf-native-select] { inline-size: 100%; min-inline-size: 0; }
+  .vf-docs-workspace-inspector .vf-docs-direct-properties { container: vf-inspector-properties / inline-size; }
+  .vf-docs-workspace-inspector [data-vf-docs-choice-kind="control-size"][data-vf-docs-choice-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @container vf-inspector-properties (max-width: 25rem) {
+    .vf-docs-workspace-inspector [data-vf-docs-choice-kind="control-size"][data-vf-docs-choice-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .vf-docs-workspace-inspector .vf-docs-size-sample { min-inline-size: 0; display: inline-flex; align-items: center; justify-content: center; }
 }
