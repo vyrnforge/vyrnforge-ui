@@ -21,3 +21,9 @@ Enhanced ports ignore composing keyboard events for component-owned commands, wi
 ## Uncontrolled defaults
 
 The default selection initializes uncontrolled committed state once. Later consumer changes to the default input do not replace that selection; use controlled value ownership for external updates. The managed framework ports snapshot array defaults at initialization. The array delivered to a multiple-selection listener is a separate request value, not the library's internal uncontrolled state.
+
+## Loading, empty state and focus recovery
+
+A Listbox represents available choices, including choices that may all be disabled. For a temporary loading interval in which owned options do not exist yet, author `aria-busy="true"` on the root and remove it when options arrive. Use separate status content for a genuinely empty collection instead of mounting a permanently empty Listbox, inventing an option, or claiming perpetual loading. The collection owner knows when loading ends or the result is empty; the widget does not infer that from a child count. See [WAI-ARIA required owned elements](https://www.w3.org/TR/wai-aria-1.2/#mustContain).
+
+While every option is unavailable, enhanced ports keep the root as the focus entry. When an eligible option becomes available and the root itself owns focus, focus transfers to the resolved entry (prefer a selected eligible option, otherwise the first eligible option) without changing selection. A change while focus is outside the collection must not steal focus. The application remains responsible for focus placement when it replaces an entire Listbox with persistent empty-state content.
