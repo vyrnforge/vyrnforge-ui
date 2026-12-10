@@ -330,3 +330,42 @@ test('uncontrolled Listbox owns snapshots of default and emitted selection array
   await expect(one).toHaveAttribute('aria-selected', 'false');
   await expect(three).toHaveAttribute('aria-selected', 'true');
 });
+
+test('single Listbox activation of the committed option does not emit a value-change request', async ({ page }) => {
+  test.skip(port === 'web', 'Enhanced selection intent contract.');
+  await load(page);
+  const root = page.locator(port === 'elements' ? '#elements-list' : '#controlled');
+  const one = root.locator('[data-vf-listbox-option]').first();
+  const three = root.locator(port === 'elements' ? '#elements-three' : '#controlled-three');
+  const body = page.locator('body');
+  if (port === 'elements') {
+    await root.evaluate((node) => {
+      node.addEventListener('vf-value-change', (event) => {
+        document.body.dataset.listboxRequest = event.detail.value;
+        document.body.dataset.listboxCount = String(Number(document.body.dataset.listboxCount ?? 0) + 1);
+      });
+    });
+  }
+  await one.press('Space');
+  await one.click();
+  await expect(one).toBeFocused();
+  await expect(one).toHaveAttribute('aria-selected', 'true');
+  await expect(body).not.toHaveAttribute('data-listbox-count', /.+/);
+
+  await three.press('Enter');
+  await expect(body).toHaveAttribute('data-listbox-request', 'three');
+  await expect(body).toHaveAttribute('data-listbox-count', '1');
+  if (port === 'elements') {
+    await expect(three).toHaveAttribute('aria-selected', 'true');
+    await three.press('Space');
+    await expect(body).toHaveAttribute('data-listbox-count', '1');
+  } else {
+    // A rejected request is still a change relative to the committed owner value.
+    await expect(one).toHaveAttribute('aria-selected', 'true');
+    await expect(three).toHaveAttribute('aria-selected', 'false');
+    await three.press('Space');
+    await expect(body).toHaveAttribute('data-listbox-count', '2');
+    await one.press('Enter');
+    await expect(body).toHaveAttribute('data-listbox-count', '2');
+  }
+});
