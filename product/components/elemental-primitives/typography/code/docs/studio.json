@@ -9,19 +9,28 @@
         "default": "npm run build"
       },
       {
-        "kind": "boolean",
-        "key": "block",
-        "label": "Show as code block",
-        "default": false,
-        "description": "Switch between inline code and a standalone preformatted code block."
+        "kind": "choice",
+        "key": "presentation",
+        "label": "Presentation",
+        "default": "inline",
+        "options": [
+          {
+            "value": "inline",
+            "label": "Inline"
+          },
+          {
+            "value": "block",
+            "label": "Block"
+          }
+        ]
       }
     ],
     "sections": [
       {
         "label": "Content",
         "keys": [
-          "label",
-          "block"
+          "presentation",
+          "label"
         ]
       }
     ],
@@ -29,13 +38,13 @@
       {
         "label": "Inline command",
         "values": {
-          "block": false
+          "presentation": "inline"
         }
       },
       {
         "label": "Code block",
         "values": {
-          "block": true
+          "presentation": "block"
         }
       }
     ]

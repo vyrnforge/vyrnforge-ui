@@ -220,6 +220,17 @@ test('accepted API report changes select only the affected packed package contra
   assert.equal(planFor(['packages/react/etc/README.md']).selectors.packageArtifactsRequired, false);
 });
 
+test('accepted subpath reports select packed contracts even for retired entrypoint names', () => {
+  for (const [name, subpath] of [['core', 'retired-typeahead'], ['web', 'theme'], ['react', 'rating']]) {
+    const impact = planFor([`packages/${name}/etc/${name}.subpath.${subpath}.api.md`]);
+    assert.deepEqual(impact.packageArtifactPackages, [name]);
+    assert.equal(impact.selectors.packageArtifactsRequired, true);
+    assert.equal(impact.selectors.browserRequired, false);
+    assert.equal(impact.repositoryWide, false);
+  }
+  assert.equal(planFor(['packages/react/etc/vue.subpath.rating.api.md']).selectors.packageArtifactsRequired, false);
+});
+
 test('API report evidence composes with narrow component browser evidence', () => {
   const impact = planFor([
     'product/components/composite-widgets/choice-value/rating/react/index.ts',

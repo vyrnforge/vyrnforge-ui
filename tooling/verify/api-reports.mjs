@@ -13,14 +13,7 @@ let failed = false;
 for (const name of selectVerificationPackages({ label: 'API report' })) {
   const packageRoot = path.join(root, 'packages', name);
   const manifest = JSON.parse(readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
-  if (typeof manifest.types !== 'string') {
-    throw new Error(`${manifest.name} must declare its public type entrypoint before API extraction`);
-  }
-  // Core is the bounded rollout pilot; other packages retain their root gate
-  // until actual generated reports and measured costs are reviewed in #1892.
-  const entries = name === 'core'
-    ? publicDeclarationEntrypoints(manifest)
-    : [{ subpath: '.', target: manifest.types, report: `${name}.api.md` }];
+  const entries = publicDeclarationEntrypoints(manifest);
   const started = performance.now();
   const configs = entries.map(({ target, report }) => ExtractorConfig.prepare({
     configObject: {
@@ -51,11 +44,9 @@ for (const name of selectVerificationPackages({ label: 'API report' })) {
     additionalEntryPoints: configs.slice(1).map((config) => config.mainEntryPointFilePath),
   });
   const reportFolder = path.join(packageRoot, 'etc');
-  if (name === 'core') {
-    for (const report of obsoleteSubpathReports(name, entries, readdirSync(reportFolder))) {
-      console.error(`Obsolete public subpath report for ${manifest.name}: ${report}; review removal or rename explicitly`);
-      failed = true;
-    }
+  for (const report of obsoleteSubpathReports(name, entries, readdirSync(reportFolder))) {
+    console.error(`Obsolete public subpath report for ${manifest.name}: ${report}; review removal or rename explicitly`);
+    failed = true;
   }
   for (const [index, config] of configs.entries()) {
     const { subpath, report } = entries[index];
@@ -69,15 +60,15 @@ for (const name of selectVerificationPackages({ label: 'API report' })) {
       const acceptedReport = path.join(reportFolder, report);
       const generatedReport = path.join(packageRoot, 'temp', report);
       if (!existsSync(acceptedReport) && existsSync(generatedReport)) {
-        // Review the actual emitted baseline in the draft pilot's CI log.
+        // Missing baselines are diagnostic output only; validation never accepts them.
         console.error(`Missing accepted API report ${report}; generated report follows:\n${readFileSync(generatedReport, 'utf8')}`);
       }
-      const diff = spawnSync(
+      const diff = existsSync(acceptedReport) ? spawnSync(
         'git',
         ['diff', '--no-index', '--no-color', '--', acceptedReport, generatedReport],
         { encoding: 'utf8' },
-      );
-      const output = [diff.stdout, diff.stderr].filter(Boolean).join('');
+      ) : null;
+      const output = diff ? [diff.stdout, diff.stderr].filter(Boolean).join('') : '';
       if (output) {
         console.error(`\nAPI report diff for ${manifest.name} ${subpath}:\n${output}`);
       }

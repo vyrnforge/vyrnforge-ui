@@ -8,8 +8,8 @@ const manifest = {
   name: '@vyrnforge/example',
   types: './dist/index.d.ts',
   exports: {
-    '.': { types: './dist/index.d.ts', import: './dist/index.js' },
-    './widget': { types: './dist/widget/index.d.ts', import: './dist/widget/index.js' },
+    '.': { types: './dist/index.d.ts', import: './dist/index.js', default: './dist/index.js' },
+    './widget': { types: './dist/widget/index.d.ts', import: './dist/widget/index.js', default: './dist/widget/index.js' },
     './styles.css': './dist/styles.css',
     './package.json': './dist/package.json',
   },
@@ -44,6 +44,10 @@ test('unsupported or ambiguous public types fail closed', () => {
     { './conflict': { types: './dist/one.d.ts', import: { types: './dist/two.d.ts' } } },
     { '.': { types: './dist/other.d.ts' } },
     { './styles.css': './dist/runtime.js' },
+    { './new-condition': { ...manifest.exports['./widget'], custom: './dist/other.js' } },
+    { './fallback': { ...manifest.exports['./widget'], import: ['./dist/widget/index.js'] } },
+    { './nested': { ...manifest.exports['./widget'], browser: { types: './dist/widget/index.d.ts', default: './dist/widget/index.js' } } },
+    { './runtime-missing': { types: './dist/widget/index.d.ts' } },
   ]) {
     assert.throws(() => publicDeclarationEntrypoints({ ...manifest, exports: { ...manifest.exports, ...exports } }));
   }
