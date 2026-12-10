@@ -70,11 +70,11 @@
         "options": [
           {
             "value": "letter",
-            "label": "Initials"
+            "label": "Use initials"
           },
           {
             "value": "icon",
-            "label": "Icon"
+            "label": "Use icon"
           }
         ]
       },

@@ -722,7 +722,7 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await properties.getByRole('combobox', { name: 'Scenario' }).selectOption('Unavailable image');
   await expect(avatar).toHaveAttribute('data-vf-avatar-appearance', 'letter');
   await expect(avatar).toHaveAccessibleName('Ada Lovelace');
-  await properties.getByRole('radio', { name: 'Icon', exact: true }).check();
+  await properties.getByRole('radio', { name: 'Use icon', exact: true }).check();
   await expect(avatar).toHaveAttribute('data-vf-avatar-appearance', 'icon');
   await expect(source).toContainText('fallback="icon"');
   await studio.getByRole('tab', { name: 'API', exact: true }).click();
