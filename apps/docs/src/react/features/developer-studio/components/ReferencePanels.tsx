@@ -2,13 +2,14 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
+import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Code, CodeBlock } from '@vyrnforge/react/code';
 import { Input } from '@vyrnforge/react/input';
 import { ReferenceTable } from './ReferenceTable.tsx';
 import { Link } from '@vyrnforge/react/link';
-import type { StudioReference } from '../model.ts';
+import type { StudioReference, StudioGuideBlock, StudioGuideSection, RenderStandards } from '../model.ts';
 
-export function ApiPanel({ reference, title }: { reference: StudioReference; title: string }) {
+function PublicApiReference({ reference, title }: { reference: StudioReference; title: string }) {
   const [query, setQuery] = useState('');
   const rows = reference.apiRows ?? [];
   const visible = rows.filter(row => [row.owner,row.name,row.type,row.description ?? ''].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
@@ -27,8 +28,68 @@ export function ApiPanel({ reference, title }: { reference: StudioReference; tit
     {reference.publicTypes && <details className="vf-docs-source-disclosure"><summary>View source reference</summary><CodeBlock tabIndex={0}>{reference.publicTypes}</CodeBlock></details>}
   </Flow>;
 }
+function InlineGuideText({ value }: { value: string }) {
+  return <>{value.split(/(`[^`]+`)/).map((part, index) => part.startsWith('`') && part.endsWith('`')
+    ? <Code key={index}>{part.slice(1, -1)}</Code> : part)}</>;
+}
+function GuideBlocks({ blocks }: { blocks: readonly StudioGuideBlock[] }) {
+  return <>{blocks.map((block, index) => block.type === 'list'
+    ? <Flow key={index} as="ul" gap="xs">{block.items.map((item, itemIndex) => <li key={itemIndex}><InlineGuideText value={item} /></li>)}</Flow>
+    : block.type === 'code' ? <CodeBlock key={index} tabIndex={0}>{block.text}</CodeBlock>
+    : <Text key={index} as="p" variant="body-sm"><InlineGuideText value={block.text} /></Text>)}</>;
+}
+const isStandardsSection = (section: StudioGuideSection) => /accessibility|keyboard|standards/i.test(section.heading);
+function GuideSections({ sections }: { sections: readonly StudioGuideSection[] }) {
+  return <>{sections.map(section => <Flow key={section.heading} gap="xs"><Text as="h4" variant="label-md">{section.heading}</Text><GuideBlocks blocks={section.blocks} /></Flow>)}</>;
+}
+export function ApiPanel({ reference, title }: { reference: StudioReference; title: string }) {
+  const related = reference.related ?? [];
+  const [selected, setSelected] = useState(related[0]?.unit ?? '');
+  const active = related.find(entry => entry.unit === selected) ?? related[0];
+  if (!reference.composition && !related.length) return <PublicApiReference reference={reference} title={title} />;
+  return <Flow gap="md" className="vf-docs-workspace-reference">
+    {reference.composition ? <Flow gap="sm">
+      <Text as="h3" variant="heading-sm">Composition contract</Text>
+      <Text variant="body-sm" tone="secondary">This pattern composes public controls; it has no standalone component API. Playground configuration is not a public prop contract.</Text>
+      <GuideBlocks blocks={reference.composition.intro} />
+      <GuideSections sections={reference.composition.sections.filter(section => !isStandardsSection(section) && !/interactive studio/i.test(section.heading))} />
+    </Flow> : <PublicApiReference reference={reference} title={title} />}
+    {active && <Flow gap="sm">
+      <Text as="h3" variant="heading-sm">Referenced public components</Text>
+      <NativeSelect aria-label="Referenced component API" value={active.unit} onChange={event => setSelected(event.currentTarget.value)}>
+        {related.map(entry => <option key={entry.unit} value={entry.unit}>{entry.title}</option>)}
+      </NativeSelect>
+      <PublicApiReference key={active.unit} reference={active.reference} title={active.title} />
+    </Flow>}
+  </Flow>;
+}
+
+export function CompositionStandardsPanel({ reference, renderStandards }: { reference: StudioReference; renderStandards?: RenderStandards | undefined }) {
+  const mapped = reference.related?.filter(entry => entry.reference.standards) ?? [];
+  return <Flow gap="sm" className="vf-docs-workspace-reference">
+    {reference.composition && <>
+      <Text as="h3" variant="heading-sm">Composition accessibility and behavior</Text>
+      <GuideSections sections={reference.composition.sections.filter(isStandardsSection)} />
+      <Text variant="body-sm" tone="secondary">Referenced component mappings do not establish conformance of this composition. Validate the assembled controls and consumer behavior.</Text>
+    </>}
+    {reference.standards && renderStandards ? renderStandards(reference.standards) : null}
+    {reference.composition && renderStandards && mapped.map(entry => <details key={entry.unit} className="vf-docs-source-disclosure">
+      <summary>{entry.title} standards references</summary>{renderStandards(entry.reference.standards)}
+    </details>)}
+  </Flow>;
+}
+
 export function CssPanel({ reference, ready, hasMeasurements, children }: { reference: StudioReference; ready: boolean; hasMeasurements: boolean; children: ReactNode }) {
   return <Flow gap="sm" className="vf-docs-workspace-reference">
+    {reference.composition && <Flow gap="sm">
+      <Text as="h3" variant="heading-sm">Composition styling</Text>
+      {reference.composition.hooks.length > 0 && <ReferenceTable label="Composition styling hooks" columns={['Hook','Ownership']} rows={reference.composition.hooks.map(hook => ({ key: hook, cells: [<Code>{hook}</Code>, 'Authored composition guidance'] }))} />}
+      <GuideSections sections={reference.composition.sections.filter(section => !isStandardsSection(section) && !/interactive studio/i.test(section.heading))} />
+    </Flow>}
+    {reference.related?.some(entry => entry.reference.stylesheet) && <Flow gap="xs">
+      <Text as="h3" variant="heading-sm">Referenced stylesheets</Text>
+      <ReferenceTable label="Referenced stylesheets" columns={['Owner','Public stylesheet']} rows={reference.related.filter(entry => entry.reference.stylesheet).map(entry => ({ key: entry.unit, cells: [entry.title, <Code>{entry.reference.stylesheet}</Code>] }))} />
+    </Flow>}
     {reference.stylesheet && <Flow gap="xs">
       <Text as="h3" variant="heading-sm">Shared stylesheet</Text>
       <Code>{reference.stylesheet}</Code>
@@ -38,6 +99,6 @@ export function CssPanel({ reference, ready, hasMeasurements, children }: { refe
       <Text variant="body-sm" tone="secondary">Observed browser values and source-backed token references. Token candidates are not necessarily winning declarations.</Text>
       {!ready && <Text variant="body-sm" tone="secondary">Computed specimen styles are available after hydration.</Text>}
       {children}
-    </> : <Text variant="body-sm" tone="secondary">No measurement profile is available for this capability. The stylesheet reference remains available.</Text>}
+    </> : <Text variant="body-sm" tone="secondary">No measurement profile is available for this capability. The source-backed styling guidance remains available.</Text>}
   </Flow>;
 }

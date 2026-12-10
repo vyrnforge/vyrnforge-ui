@@ -22,11 +22,7 @@ export function StudioLayout({ adapter, title, measurements, previewFirst, devel
     data-vf-docs-playground-canvas-size={adapter.canvas}>
     {header}{presentations}
     {knowledge ? <StudioKnowledge {...knowledge} workspace before={<>{toolbar}{preview}</>}
-      controls={<>
-        {quick && <div className="vf-docs-workspace-quick" hidden={knowledge.selected !== 'playground'}>{quick}</div>}
-        {/* The integrated workspace already owns the preview column. Never nest the legacy two-track workbench in its inspector slot. */}
-        <div className="vf-docs-workspace-inspector">{properties}{options}</div>
-      </>} /> : previewFirst ? <div className="vf-docs-preview-workspace">{workspace}</div> : workspace}
+      controls={<div className="vf-docs-workspace-inspector">{properties}</div>} /> : previewFirst ? <div className="vf-docs-preview-workspace">{workspace}</div> : workspace}
     {!developerStudio && source}
     {!knowledge && details}
   </div>;
