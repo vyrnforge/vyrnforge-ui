@@ -70,18 +70,33 @@ function normalize(value: ListboxValue | undefined) {
   return value === undefined ? [] : typeof value === 'string' ? (value ? [value] : []) : value;
 }
 
-export interface ListboxRootProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> {
-  value?: ListboxValue;
-  defaultValue?: ListboxValue;
-  selectionMode?: ListboxSelectionMode;
-  onValueChange?(value: ListboxValue): void;
+/**
+ * The selection mode determines the value, default and requested selection shapes.
+ * Omitted selectionMode is single selection.
+ */
+export type ListboxRootProps = Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> & {
   children?: ReactNode;
-}
+} & (
+    | {
+        selectionMode?: 'single';
+        value?: string;
+        defaultValue?: string;
+        onValueChange?(value: string): void;
+      }
+    | {
+        selectionMode: 'multiple';
+        value?: string[];
+        defaultValue?: string[];
+        onValueChange?(value: string[]): void;
+      }
+  );
 
 export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function ListboxRoot(
-  { value, defaultValue, selectionMode = 'single', onValueChange, onKeyDown, onFocusCapture, children, ...props },
+  input,
   forwardedRef,
 ) {
+  const { value, defaultValue, selectionMode = 'single', onValueChange, onKeyDown, onFocusCapture, children, ...props } =
+    input;
   const [internal, setInternal] = useState(() => [...normalize(defaultValue)]);
   const normalized = normalize(value ?? internal);
   const values = selectionMode === 'single' ? normalized.slice(0, 1) : normalized;
@@ -94,7 +109,8 @@ export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function
     if (selectionMode === 'single') next = [candidate];
     else next = values.includes(candidate) ? values.filter((value) => value !== candidate) : [...values, candidate];
     if (value === undefined) setInternal(next);
-    onValueChange?.(selectionMode === 'single' ? (next[0] ?? '') : [...next]);
+    if (input.selectionMode === 'multiple') input.onValueChange?.([...next]);
+    else input.onValueChange?.(next[0] ?? '');
   };
   const context = useMemo(
     () => ({ values, mode: selectionMode, select }),

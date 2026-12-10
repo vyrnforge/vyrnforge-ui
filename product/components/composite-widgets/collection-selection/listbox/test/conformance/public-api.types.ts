@@ -66,3 +66,55 @@ const wrong: Parameters<VueChange>[0] = 1;
 // @ts-expect-error selection-change arrays contain string identities
 const wrongArray: Parameters<VueChange>[0] = [1];
 void [modes, values, payloads, identities, vueSingle, vueMultiple, single, multiple, wrong, wrongArray];
+
+type ReactSingleProps = Extract<ListboxRootProps, { selectionMode?: 'single' }>;
+type ReactMultipleProps = Extract<ListboxRootProps, { selectionMode: 'multiple' }>;
+const reactModeContracts: [
+  ExactUnion<NonNullable<ReactSingleProps['value']>, string>,
+  ExactUnion<NonNullable<ReactSingleProps['defaultValue']>, string>,
+  ExactUnion<Parameters<NonNullable<ReactSingleProps['onValueChange']>>[0], string>,
+  ExactUnion<NonNullable<ReactMultipleProps['value']>, string[]>,
+  ExactUnion<NonNullable<ReactMultipleProps['defaultValue']>, string[]>,
+  ExactUnion<Parameters<NonNullable<ReactMultipleProps['onValueChange']>>[0], string[]>,
+] = [true, true, true, true, true, true];
+
+const reactSingle: ListboxRootProps = {
+  defaultValue: 'one',
+  onValueChange(value) {
+    const witness: ExactUnion<typeof value, string> = true;
+    void witness;
+  },
+};
+const reactMultiple: ListboxRootProps = {
+  selectionMode: 'multiple',
+  value: ['one', 'three'],
+  onValueChange(value) {
+    const witness: ExactUnion<typeof value, string[]> = true;
+    void witness;
+  },
+};
+// @ts-expect-error omitting selectionMode selects the single contract
+const omittedModeArray: ListboxRootProps = { value: ['one'] };
+// @ts-expect-error single mode cannot have an array default
+const singleArray: ListboxRootProps = { selectionMode: 'single', defaultValue: ['one'] };
+// @ts-expect-error multiple mode cannot have a scalar value
+const multipleScalar: ListboxRootProps = { selectionMode: 'multiple', value: 'one' };
+// @ts-expect-error multiple mode cannot have a scalar default
+const multipleDefault: ListboxRootProps = { selectionMode: 'multiple', defaultValue: 'one' };
+// @ts-expect-error multiple selection callback receives an array
+const wrongReactListener: ListboxRootProps = {
+  selectionMode: 'multiple',
+  onValueChange: (_value: string) => {
+    void _value;
+  },
+};
+void [
+  reactModeContracts,
+  reactSingle,
+  reactMultiple,
+  omittedModeArray,
+  singleArray,
+  multipleScalar,
+  multipleDefault,
+  wrongReactListener,
+];
