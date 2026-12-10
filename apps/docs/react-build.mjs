@@ -514,7 +514,13 @@ function linksFor(route, guideRoute = route) {
   const react = channel + '/react/';
   const native = channel + '/native-web/';
   const family = reactModel.componentFamilies.find(entry => entry.members.some(member => member.route === guideRoute));
-  const studio = reactModel.studioPages.find(entry => entry.route === guideRoute);
+  const focusedStudio = reactModel.studioPages.find(entry => entry.route === guideRoute);
+  // Compact families share the compiler-owned canonical specimen projection
+  // on every admitted focused guide; retain the route's own current specimen.
+  const canonicalStudio = focusedStudio && family && compactWorkspaceUnits.has(focusedStudio.current.unit)
+    ? reactModel.studioPages.find(entry => entry.current.unit === family.canonical) : null;
+  const studio = focusedStudio && canonicalStudio?.family
+    ? { ...focusedStudio, family: canonicalStudio.family } : focusedStudio;
   const bindSpecimen = model => {
     const owner = genericGuideById.get(model.unit);
     const compact = compactWorkspaceUnits.has(studio.current.unit) && compactWorkspaceUnits.has(model.unit);
