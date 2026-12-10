@@ -38,7 +38,7 @@ const reactSingle: ToggleGroupRootProps = {
   value: '',
   onValueChange(value) {
     const witness: ExactUnion<typeof value, string> = true;
-    void witness;
+    void [witness, value];
   },
 };
 const reactMultiple: ToggleGroupRootProps = {
@@ -46,7 +46,7 @@ const reactMultiple: ToggleGroupRootProps = {
   defaultValue: ['one'],
   onValueChange(value) {
     const witness: ExactUnion<typeof value, string[]> = true;
-    void witness;
+    void [witness, value];
   },
 };
 // @ts-expect-error omitted type defaults to single selection
