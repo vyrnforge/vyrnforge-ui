@@ -60,15 +60,15 @@ for (const name of selectVerificationPackages({ label: 'API report' })) {
       const acceptedReport = path.join(reportFolder, report);
       const generatedReport = path.join(packageRoot, 'temp', report);
       if (!existsSync(acceptedReport) && existsSync(generatedReport)) {
-        // Review the actual emitted baseline in the draft pilot's CI log.
+        // Missing baselines are diagnostic output only; validation never accepts them.
         console.error(`Missing accepted API report ${report}; generated report follows:\n${readFileSync(generatedReport, 'utf8')}`);
       }
-      const diff = spawnSync(
+      const diff = existsSync(acceptedReport) ? spawnSync(
         'git',
         ['diff', '--no-index', '--no-color', '--', acceptedReport, generatedReport],
         { encoding: 'utf8' },
-      );
-      const output = [diff.stdout, diff.stderr].filter(Boolean).join('');
+      ) : null;
+      const output = diff ? [diff.stdout, diff.stderr].filter(Boolean).join('') : '';
       if (output) {
         console.error(`\nAPI report diff for ${manifest.name} ${subpath}:\n${output}`);
       }
