@@ -142,7 +142,7 @@ test('Button family Studio switches actual component and composition recipes', a
   const splitProperties = studio.getByRole('region', { name: 'Properties', exact: true });
   const splitPreview = studio.getByRole('region', { name: 'Split Button preview' });
   await expect(studio.getByRole('region', { name: 'Preview controls' })).toHaveCount(0);
-  await splitProperties.getByRole('checkbox', { name: 'Disable primary action' }).check();
+  await splitProperties.getByRole('switch', { name: 'Disable primary action' }).click();
   await expect(splitPreview.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
   await expect(splitPreview.getByRole('button', { name: 'More save options' })).toBeEnabled();
   await splitProperties.getByRole('checkbox', { name: 'Disable menu trigger' }).check();
