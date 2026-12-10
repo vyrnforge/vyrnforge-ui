@@ -428,13 +428,13 @@ function legacyStudioTargets(unit, links, anchor) {
 
 // The reference workspace is the guide. Render the compiled identity once;
 // the selected specimen owns its Playground, Events, API, CSS and Standards.
-function compactComponentGuide(unit, links, title, attribute, anchor) {
+function compactComponentGuide(unit, links, title, attribute, anchor, options = {}) {
   if (!unit?.sharedContent) return null;
   const shared = unit.sharedContent;
-  const titleText = links.studioPage?.family?.label ?? shared.title;
+  const titleText = options.focusedTitle ? shared.title : links.studioPage?.family?.label ?? shared.title;
   return h(Flow, { as: 'article', gap: 'md', className: 'vf-docs-article vf-docs-usage-guide vf-docs-compact-component',
-    [attribute]: attribute === 'data-vf-docs-react-component' ? 'button' : '' },
-    h(LegacyStudioDestination, { targets: legacyStudioTargets(unit, links, anchor) }),
+    [attribute]: options.attributeValue ?? (attribute === 'data-vf-docs-react-component' ? 'button' : ''), ...options.attributes },
+    h(LegacyStudioDestination, { targets: options.targets ?? legacyStudioTargets(unit, links, anchor) }),
     h('header', { className: 'vf-docs-component-header' },
       h(Text, { as: 'h1', variant: 'heading-lg' }, titleText),
       links.componentFamilyId === 'button' && links.studioPage?.family
@@ -671,13 +671,37 @@ function compactSplitGuide(unit, links) {
   return compactComponentGuide(unit, links, unit.title, 'data-vf-docs-react-' + unit.id, 'react-' + unit.id + '-playground');
 }
 
-function compactUsageArticle(unit, parts) {
-  return h(Flow, {as:'article', gap:'md', className:'vf-docs-article vf-docs-usage-guide vf-docs-compact-component',
-    ['data-vf-docs-react-' + unit.id]: ''},
-    h('header', {className:'vf-docs-component-header'},
-      h(Text, {as:'h1', variant:'heading-lg'}, unit.sharedContent.title),
-      h(Text, {as:'div', className:'vf-docs-lede', variant:'body-lg'}, ...renderBlocks(unit.sharedContent.intro, 'body-lg'))),
-    parts[0], h(Flow, {gap:'lg', className:'vf-docs-gallery-guidance'}, ...parts.slice(1)));
+// Retired article anchors resolve to an existing executable example or the
+// surviving Studio reference tab. No hidden duplicate article is rendered.
+function compactArticleTargets(unit, links, sections, prefix, gallery = null) {
+  const targets = Object.create(null);
+  const examples = links.studioPage?.current?.reference?.examples ?? [];
+  const byId = new Map(examples.map(example => [example.id, example.href]));
+  const tabFor = heading => /styling|token|customization|appearance|sizing/i.test(heading) ? '#studio-css' :
+    /accessibility|behavior|keyboard|semantics|guidance|usage|boundaries|when to use/i.test(heading) ? '#studio-standards' : '#studio-api';
+  for (const section of sections) {
+    if (section.role === 'playground' || section.id.endsWith('-playground')) continue;
+    targets[section.id] = section.role === 'guidance' ? '#studio-standards' : tabFor(section.heading);
+  }
+  for (const example of unit.examples ?? []) {
+    const href = byId.get(example.id);
+    if (!href) continue;
+    const id = example.id.slice(unit.id.length + 1);
+    targets[gallery ? galleryExampleId(unit, example) : prefix + '-example-' + id] = href;
+    if (example.documentationSection) targets[prefix + '-' + slug(example.documentationSection)] ??= href;
+  }
+  for (const section of unit.sharedContent.sections ?? []) targets[prefix + '-guidance-' + slug(section.heading)] ??= tabFor(section.heading);
+  for (const section of unit.frameworkContent?.sections ?? []) targets[prefix + '-configuration-' + slug(section.heading)] ??= tabFor(section.heading);
+  for (const group of gallery?.guidance ?? []) {
+    if (group.anchorPrefix) for (const heading of group.headings) targets[group.anchorPrefix + '-' + slug(heading)] ??= tabFor(heading);
+  }
+  return targets;
+}
+function compactUsageArticle(unit, links, sections, anchor, options = {}) {
+  return compactComponentGuide(unit, links, unit.title, options.attribute ?? 'data-vf-docs-react-' + unit.id, anchor, {
+    focusedTitle: true, ...options,
+    targets: compactArticleTargets(unit, links, sections, 'react-' + unit.id, options.gallery),
+  });
 }
 function productUsageGuide(unit, links) {
   if (unit.id === 'split-button') return compactSplitGuide(unit, links);
@@ -710,7 +734,7 @@ function productUsageGuide(unit, links) {
       .map(section => section.heading), prefix + '-guidance'),
     [prefix + '-reference']: () => [h(Link, { href: links[unit.id].api }, 'View ' + unit.title + ' public React API')],
   };
-  if (compact) return compactUsageArticle(unit, sections.map(section => guidePart(section, bodies[section.id]() )));
+  if (compact) return compactUsageArticle(unit, links, sections, prefix + '-playground');
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
     guideToc(sections),
     h('article', { className: 'vf-docs-article', ['data-vf-docs-react-' + unit.id]: '' },
@@ -747,16 +771,7 @@ function chipUsage(chip, links) {
     ...topics.map(section => ({ id: 'react-chip-' + slug(section.heading), heading: section.heading })),
     { id: 'react-chip-related', heading: 'Related components and API' },
   ];
-  if (compactWorkspaceUnits.has('component:chip')) return compactUsageArticle(chip, [
-    guidePart(sections[1], [h(DocumentationStudio, { links, title:'Chip', compact:true, explorer:true, renderStandards: references => accessibilityEvidence(references, 'h3', true) })]),
-    guidePart(sections[0], guideBlocks(chip.frameworkContent, 'React setup')),
-    ...sections.slice(2,-1).map(section => guidePart(section, [
-      ...guideBlocks(chip.sharedContent, section.heading),
-      ...examples.filter(example => example.documentationSection === section.heading).map(example => compactExample(example, links, 'chip', section.heading)),
-    ])),
-    guidePart(sections.at(-1), [...guideBlocks(chip.sharedContent, 'When to use'), ...guideBlocks(chip.sharedContent, 'Accessibility'),
-      ...guideBlocks(chip.sharedContent, 'Boundaries'), h(Link, {href:links.chip.api}, 'View Chip public React API')]),
-  ]);
+  if (compactWorkspaceUnits.has('component:chip')) return compactUsageArticle(chip, links, sections, sections[1].id);
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
     guideToc([sections[1], sections[0], ...sections.slice(2)]),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
@@ -1107,15 +1122,12 @@ function renderGalleryGuide(unit, links) {
   };
   const renderPart = section => guidePart(section, parts[section.role](),
     typography && section.role === 'examples' ? {'data-vf-docs-react-usage-gallery':unit.id} : {});
-  if (compact) return h(Flow, {as:'article', gap:'md', className:'vf-docs-article vf-docs-usage-guide vf-docs-compact-component',
-    ['data-vf-docs-react-'+(presentation.legacyGroup ?? unit.id)]:typography?unit.id:'',
-    'data-vf-docs-gallery':ownerKey},
-    h('header', {className:'vf-docs-component-header'},
-      h(Text, {as:'h1', variant:'heading-lg'}, unit.sharedContent.title),
-      h(Text, {as:'div', className:'vf-docs-lede', variant:'body-lg'}, ...renderBlocks(unit.sharedContent.intro, 'body-lg'))),
-    ...presentation.sections.filter(section => section.role === 'playground').map(renderPart),
-    h(Flow, {gap:'lg', className:'vf-docs-gallery-guidance'},
-      ...presentation.sections.filter(section => section.role !== 'playground').map(renderPart)));
+  if (compact) return compactUsageArticle(unit, links, presentation.sections,
+    presentation.sections.find(section => section.role === 'playground').id, {
+      attribute: 'data-vf-docs-react-' + (presentation.legacyGroup ?? unit.id),
+      attributeValue: typography ? unit.id : '',
+      attributes: {'data-vf-docs-gallery':ownerKey}, gallery: presentation,
+    });
   return h('div',{className:'vf-docs-content-grid vf-docs-usage-guide-layout'},
     guideToc(presentation.sections,{label:unit.title,examples,getId:example=>galleryExampleId(unit,example)}),
     h(Flow,{as:'article',gap:'2xl',className:'vf-docs-article vf-docs-usage-guide',
