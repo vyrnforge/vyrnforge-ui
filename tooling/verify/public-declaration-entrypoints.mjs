@@ -31,10 +31,19 @@ export function publicDeclarationEntrypoints(manifest) {
       throw new Error(`Missing explicit public types condition for ${label}`);
     }
     const target = typeTarget(value.types, label);
-    // The current workspace manifests have one explicit declaration target per
-    // public entrypoint. Different nested type targets need a deliberate policy.
-    if (targets.some((entry) => /\.d\.[cm]?ts$/.test(entry) && entry !== target)) {
-      throw new Error(`Conflicting public declaration targets for ${label}`);
+    // All current public modules use flat types/import/default/browser targets.
+    // Nested, fallback, or new conditional forms need an explicit policy rather
+    // than silently selecting a potentially different declaration contract.
+    for (const [condition, entry] of Object.entries(value)) {
+      if (condition === 'types') continue;
+      if (!['import', 'default', 'browser'].includes(condition)
+        || typeof entry !== 'string'
+        || !/^\.\/dist\/(?:[\w-]+\/)*[\w.-]+\.[cm]?js$/.test(entry)) {
+        throw new Error(`Unsupported public export condition ${condition} for ${label}`);
+      }
+    }
+    if (typeof value.import !== 'string' || typeof value.default !== 'string') {
+      throw new Error(`Missing ESM import/default public export for ${label}`);
     }
     if (subpath === '.' && target !== root) {
       throw new Error(`Root types field disagrees with export map for ${label}`);

@@ -63,7 +63,7 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
   const selected = options.find(option => option.value === value);
   // Semantic color must never be communicated by color alone.
   // Other compact choices retain visible selected text and stable named radios.
-  const compact = field.visual !== 'tone' && field.visual !== 'text-tone';
+  const compact = field.visual !== 'tone';
   // Card choices use the existing native Radio contract rather than making a
   // joined SegmentedControl pretend to be a grid. Labels remain visible.
   const kind = field.visual;

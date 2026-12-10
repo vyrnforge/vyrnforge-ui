@@ -70,6 +70,8 @@ export function isPackagePublicSurface(filePath) {
   const relative = match[2];
   if (publicSurfaceBasenames.has(relative)) return true;
   if (relative === `etc/${match[1]}.api.md`) return true;
+  const subpathReportPrefix = `etc/${match[1]}.subpath.`;
+  if (relative.startsWith(subpathReportPrefix) && /^[a-z0-9-]+\.api\.md$/.test(relative.slice(subpathReportPrefix.length))) return true;
   if (/^(?:src\/)?index\.(?:ts|tsx|mts|cts)$/.test(relative)) return true;
   if (/^(?:public-api|index)\.(?:ts|tsx|mts|cts)$/.test(relative)) return true;
   return false;
