@@ -8,6 +8,8 @@ Editable query, committed selection, active suggestion and popup visibility are 
 
 Options use unique nonempty keys independent of labels. Rich option content must not introduce nested interactive elements. Use a named listbox with stable relationships. Multiple selections require independent committed and highlighted presentation and accessible tag removal. Supply localized status and action names. Native Popover and CSS Anchor Positioning own top-layer positioning.
 
+During active input-method composition, the framework-controlled editor preserves the native draft even if the query owner rejects or transforms an edit. Filtering follows the owner-committed query. Composition end reconciles the input to that query without replaying the last identical input request; selection remains independent. Native Elements retains its browser-owned editor behavior.
+
 ## Boundaries
 
 Application search requests, cancellation, caching and request races remain consumer-owned. The library receives options and loading/error state. Use shared field, editor, collection and surface tokens. No new overlay runtime or package owner. Support and conformance remain evidence-qualified.

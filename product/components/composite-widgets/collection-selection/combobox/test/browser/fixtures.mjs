@@ -221,7 +221,8 @@ export async function createReactStory() {
           },
           onQueryChange(next) {
             document.body.dataset.controlledQuery = next;
-            if (next !== 'blocked') setControlledQuery(next);
+            document.body.dataset.controlledQueryCount = String(Number(document.body.dataset.controlledQueryCount ?? 0) + 1);
+            if (next !== 'blocked') setControlledQuery(next === 'normalize-me' ? 'Vue' : next);
           },
         },
         h(ComboboxInput, { 'aria-label': 'Controlled framework', name: 'query' }),
@@ -311,7 +312,8 @@ export async function createVueStory() {
               },
               'onUpdate:query': (next) => {
                 document.body.dataset.controlledQuery = next;
-                if (next !== 'blocked') controlledQuery.value = next;
+                document.body.dataset.controlledQueryCount = String(Number(document.body.dataset.controlledQueryCount ?? 0) + 1);
+                if (next !== 'blocked') controlledQuery.value = next === 'normalize-me' ? 'Vue' : next;
               },
             },
             () => [
@@ -347,7 +349,8 @@ export async function createAngularStory() {
     }
     queryRequested(next) {
       document.body.dataset.controlledQuery = next;
-      if (next !== 'blocked') this.controlledQuery.set(next);
+      document.body.dataset.controlledQueryCount = String(Number(document.body.dataset.controlledQueryCount ?? 0) + 1);
+      if (next !== 'blocked') this.controlledQuery.set(next === 'normalize-me' ? 'Vue' : next);
     }
     constructor() {
       afterNextRender(ready);
