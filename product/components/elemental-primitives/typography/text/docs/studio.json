@@ -10,113 +10,115 @@
         "options": [
           {
             "value": "p",
-            "label": "p"
+            "label": "Paragraph"
           },
           {
             "value": "span",
-            "label": "span"
+            "label": "Inline text"
           },
           {
             "value": "h2",
-            "label": "h2"
+            "label": "Level 2 heading"
           },
           {
             "value": "h3",
-            "label": "h3"
+            "label": "Level 3 heading"
           },
           {
             "value": "strong",
-            "label": "strong"
+            "label": "Strong importance"
           },
           {
             "value": "em",
-            "label": "em"
+            "label": "Emphasis"
           },
           {
             "value": "blockquote",
-            "label": "blockquote"
+            "label": "Quotation"
           }
-        ]
+        ],
+        "description": "Choose document meaning independently of its visual style."
       },
       {
         "kind": "choice",
         "key": "variant",
-        "label": "Visual role",
+        "label": "Text style",
         "default": "body-md",
         "options": [
           {
             "value": "display-lg",
-            "label": "display-lg"
+            "label": "Display large"
           },
           {
             "value": "display-md",
-            "label": "display-md"
+            "label": "Display medium"
           },
           {
             "value": "display-sm",
-            "label": "display-sm"
+            "label": "Display small"
           },
           {
             "value": "heading-lg",
-            "label": "heading-lg"
+            "label": "Heading large"
           },
           {
             "value": "heading-md",
-            "label": "heading-md"
+            "label": "Heading medium"
           },
           {
             "value": "heading-sm",
-            "label": "heading-sm"
+            "label": "Heading small"
           },
           {
             "value": "heading-xs",
-            "label": "heading-xs"
+            "label": "Heading extra small"
           },
           {
             "value": "title-lg",
-            "label": "title-lg"
+            "label": "Title large"
           },
           {
             "value": "title-md",
-            "label": "title-md"
+            "label": "Title medium"
           },
           {
             "value": "title-sm",
-            "label": "title-sm"
+            "label": "Title small"
           },
           {
             "value": "body-lg",
-            "label": "body-lg"
+            "label": "Body large"
           },
           {
             "value": "body-md",
-            "label": "body-md"
+            "label": "Body medium"
           },
           {
             "value": "body-sm",
-            "label": "body-sm"
+            "label": "Body small"
           },
           {
             "value": "label-lg",
-            "label": "label-lg"
+            "label": "Label large"
           },
           {
             "value": "label-md",
-            "label": "label-md"
+            "label": "Label medium"
           },
           {
             "value": "label-sm",
-            "label": "label-sm"
+            "label": "Label small"
           },
           {
             "value": "caption",
-            "label": "caption"
+            "label": "Caption"
           },
           {
             "value": "overline",
-            "label": "overline"
+            "label": "Overline"
           }
-        ]
+        ],
+        "description": "Choose the visual typography role without changing HTML semantics."
       },
       {
         "kind": "choice",
@@ -152,7 +154,12 @@
     "sections": [
       {
         "label": "Typography",
-        "keys": ["as", "variant", "tone", "label"]
+        "keys": [
+          "as",
+          "variant",
+          "tone",
+          "label"
+        ]
       }
     ],
     "presets": [
