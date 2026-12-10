@@ -219,7 +219,7 @@ test('Button visual editors retain keyboard selection, help and preview environm
   await expect(reset).toHaveText('Reset');
   const defaultSize = studio.getByRole('radiogroup', { name: 'Size', exact: true }).getByRole('radio', { name: 'Default', exact: true });
   await expect(defaultSize).toBeChecked();
-  await expect(defaultSize.locator('..')).toContainText('Default');
+  await expect(defaultSize.locator('..')).toContainText('Auto');
   await expect(studio.locator('.vf-docs-quick-controls')).toHaveCount(0);
   await expect(studio.getByRole('region', { name: 'Properties', exact: true }).getByRole('radiogroup', { name: 'Size', exact: true })).toHaveCount(1);
   const variant = studio.getByRole('radiogroup', { name: 'Variant', exact: true });

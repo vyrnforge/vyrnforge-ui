@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Text } from '@vyrnforge/react/text';
 import { Icon } from '@vyrnforge/react/icon';
 import { infoIcon } from '@vyrnforge/icons/info';
@@ -18,9 +18,22 @@ export interface FieldPresentation {
 
 function FieldHelpTooltip({ id, label, description }: { id: string; label: string; description: string }) {
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  // A hovered option tooltip may still be active while this help button gains
+  // focus. Close this controlled, noninteractive help on Escape even when
+  // another TooltipRoot consumes the same event. Do not cancel or steal it.
+  useEffect(() => {
+    const doc = trigger.current?.ownerDocument;
+    if (!open || !doc) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.isComposing) setOpen(false);
+    };
+    doc.addEventListener('keydown', dismiss, true);
+    return () => doc.removeEventListener('keydown', dismiss, true);
+  }, [open]);
   return <div className="vf-docs-contextual-help">
     <TooltipRoot contentId={id} placement="top" openDelay={200} open={open} onOpenChange={setOpen}>
-      <TooltipTrigger><Button type="button" size="sm" variant="ghost" iconOnly className="vf-docs-field-help-trigger"
+      <TooltipTrigger><Button ref={trigger} type="button" size="sm" variant="ghost" iconOnly className="vf-docs-field-help-trigger"
         aria-label={'Help for ' + label} onClick={event => { event.currentTarget.focus(); setOpen(true); }}><Icon icon={infoIcon} /></Button></TooltipTrigger>
       <TooltipContent>{description}</TooltipContent>
     </TooltipRoot>

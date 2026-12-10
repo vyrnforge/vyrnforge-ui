@@ -24,7 +24,9 @@ export function VisualChoiceGroup({ kind, label, id, value, options, disabled, o
       <TooltipTrigger><span className="vf-docs-visual-choice-option">
         <SegmentedControlItem value={option.value} aria-label={inspector ? editorChoiceLabel(kind, option) : option.label} disabled={disabled}
           data-vf-icon-only={compact && (inspector || kind !== 'preview-direction' && !((kind === 'control-size' || kind === 'preview-theme') && option.value === 'inherit')) ? '' : undefined}>
-          {compact ? <ChoiceGlyph kind={kind} value={option.value} /> :
+          {compact ? (inspector && kind === 'control-size' && option.value === 'inherit'
+            ? <Text as="span" variant="label-md" aria-hidden="true">Auto</Text>
+            : <ChoiceGlyph kind={kind} value={option.value} />) :
             <span className="vf-docs-choice-content">
               <ChoiceGlyph kind={kind} value={option.value} />
               <Text as="span" variant="body-sm">{option.label}</Text>

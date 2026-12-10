@@ -4103,6 +4103,7 @@
     min-block-size: var(--vf-control-height-sm); padding-inline: var(--vf-space-xs); box-sizing: border-box;
   }
   .vf-docs-workspace-inspector [data-vf-docs-compact-choice] [data-vf-segmented-control-item]:has(> input[data-vf-icon-only]) { min-inline-size: 2rem; }
+  .vf-docs-workspace-inspector [data-vf-docs-compact-choice] [data-vf-segmented-control-item] > [data-vf-text] { white-space: nowrap; }
   .vf-docs-workspace-inspector .vf-docs-compact-choice-heading > [data-vf-text] { min-inline-size: 0; overflow-wrap: anywhere; }
   .vf-docs-workspace-inspector .vf-docs-compact-choice-heading > [data-vf-text]:last-child:not(:first-child) { font-size: var(--vf-font-size-xs); }
 }
