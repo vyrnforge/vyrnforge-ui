@@ -24,17 +24,17 @@ import { importLine, label, flag, attribute, content, indent, markup, snippet, i
 
 export const textPlayground = {
   recipeUnit: 'component:text',
-  studio: true, compactPresets: true, previewEvents: false,
+  studio: true, previewEvents: false,
   ...resolveStudioConfiguration(textStudio.configuration),
   Preview: ({config:c}) => h(Text,{as:c.as,variant:c.variant,tone:c.tone},label(c,'Readable content')),
   source: c => snippet([importLine('Text','text')],markup('Text',[attribute('as',c.as),attribute('variant',c.variant),attribute('tone',c.tone)],content(label(c,'Readable content')))),
 };
 export const codePlayground = {
   recipeUnit: 'component:code',
-  studio:true, compactPresets: true, previewEvents: false,
+  studio:true, previewEvents: false,
   ...resolveStudioConfiguration(codeStudio.configuration),
-  Preview:({config:c})=>c.block?h(Flow,{gap:'sm',style:{inlineSize:'100%',minInlineSize:0}},h(CodeBlock,null,c.label)):h(Code,null,c.label),
-  source:c=>snippet([importLine(c.block?'CodeBlock':'Code','code')],markup(c.block?'CodeBlock':'Code',[],content(c.label))),
+  Preview:({config:c})=>c.presentation==='block'?h(Flow,{gap:'sm',style:{inlineSize:'100%',minInlineSize:0}},h(CodeBlock,null,c.label)):h(Code,null,c.label),
+  source:c=>snippet([importLine(c.presentation==='block'?'CodeBlock':'Code','code')],markup(c.presentation==='block'?'CodeBlock':'Code',[],content(c.label))),
 };
 export const kbdPlayground = {
   recipeUnit: 'component:kbd',
