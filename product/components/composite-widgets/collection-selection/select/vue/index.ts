@@ -193,7 +193,11 @@ export const SelectTrigger = defineComponent({
           'data-vf-select-trigger': '',
           onClick: (event: MouseEvent) => {
             invoke(attrs.onClick, event);
-            if (event.defaultPrevented || select.readOnly.value || optionDisabled(event.currentTarget as HTMLButtonElement))
+            if (
+              event.defaultPrevented ||
+              select.readOnly.value ||
+              optionDisabled(event.currentTarget as HTMLButtonElement)
+            )
               return;
             if (select.open.value) select.setOpen(false);
             else openAndFocus('first');
@@ -201,7 +205,11 @@ export const SelectTrigger = defineComponent({
           onKeydown: (event: KeyboardEvent) => {
             invoke(attrs.onKeydown, event);
             if (event.isComposing) return;
-            if (event.defaultPrevented || select.readOnly.value || optionDisabled(event.currentTarget as HTMLButtonElement))
+            if (
+              event.defaultPrevented ||
+              select.readOnly.value ||
+              optionDisabled(event.currentTarget as HTMLButtonElement)
+            )
               return;
             if (event.key === 'ArrowUp') {
               event.preventDefault();
