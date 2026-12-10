@@ -29,8 +29,9 @@ function PublicApiReference({ reference, title, embedded = false }: { reference:
   </Flow>;
 }
 function InlineGuideText({ value }: { value: string }) {
-  return <>{value.split(/(`[^`]+`)/).map((part, index) => part.startsWith('`') && part.endsWith('`')
-    ? <Code key={index}>{part.slice(1, -1)}</Code> : part)}</>;
+  return <>{value.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((part, index) => part.startsWith('`') && part.endsWith('`')
+    ? <Code key={index}>{part.slice(1, -1)}</Code> : part.startsWith('**') && part.endsWith('**')
+      ? <Text as="strong" variant="label-md" key={index}>{part.slice(2,-2)}</Text> : part)}</>;
 }
 function GuideBlocks({ blocks }: { blocks: readonly StudioGuideBlock[] }) {
   return <>{blocks.map((block, index) => block.type === 'list'

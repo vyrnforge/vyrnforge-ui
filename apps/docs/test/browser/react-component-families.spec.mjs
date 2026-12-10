@@ -859,6 +859,8 @@ test('all admitted component guides end at one Studio and preserve runnable exam
   expect(href).toContain('examples/typography/text/');
   await example.click();
   await expect(page).toHaveURL(/examples\/typography\/text\//);
+  await page.goto('/next/react/components/text/#react-typography-text-basic');
+  await expect(page).toHaveURL(/examples\/typography\/text\/$/);
   await page.goto('/next/react/components/text/');
   await page.screenshot({path:testInfo.outputPath('studio-only-typography-desktop.png'),fullPage:true});
   await page.setViewportSize({width:390,height:844});

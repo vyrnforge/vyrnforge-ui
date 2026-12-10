@@ -990,7 +990,9 @@ default: string;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:value"[], "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: string | string[]) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 value: PropType<string | string[] | undefined>;
 defaultValue: PropType<string | string[] | undefined>;
 selectionMode: {
@@ -998,7 +1000,7 @@ type: PropType<ListboxSelectionMode>;
 default: string;
 };
 }>> & Readonly<{
-"onUpdate:value"?: (...args: any[]) => any;
+"onUpdate:value"?: (_value: string | string[]) => any;
 }>, {
 selectionMode: ListboxSelectionMode;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
