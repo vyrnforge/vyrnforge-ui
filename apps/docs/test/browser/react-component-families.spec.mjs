@@ -640,3 +640,40 @@ test('shared compact inspector consumes its track at every workspace width', asy
   await studio.screenshot({ path: testInfo.outputPath('inspector-button-group-expanded-dark-rtl.png') });
   await testInfo.attach('shared-inspector-computed-geometry', { body: JSON.stringify(evidence, null, 2), contentType: 'application/json' });
 });
+
+
+test('Typography family shares the integrated workspace without losing authored scenarios', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/next/react/components/text/');
+  const studio = page.locator('[data-vf-docs-family-studio]');
+  const choices = studio.getByRole('group', { name: 'Typography capability' });
+  const properties = studio.getByRole('region', { name: 'Properties', exact: true });
+  await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
+  await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
+  await expect(studio.getByRole('radiogroup', { name: 'Quick preview width' })).toHaveCount(1);
+  await expect(studio.locator('[data-vf-docs-preview-options]')).toHaveCount(0);
+  await expect(studio.getByRole('tab', { name: 'Events', exact: true })).toHaveCount(0);
+  await properties.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('Heading');
+  const preview = studio.locator('[data-vf-docs-specimen-content]');
+  await expect(preview.getByRole('heading', { name: 'Readable content' })).toBeVisible();
+  await properties.getByRole('textbox', { name: 'Content', exact: true }).fill('Typography example');
+  await expect(preview.getByRole('heading', { name: 'Typography example' })).toBeVisible();
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('Typography example');
+  await studio.getByRole('tab', { name: 'API', exact: true }).click();
+  await expect(studio.getByRole('link', { name: /public React API/ })).toBeVisible();
+  await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
+  await choices.locator('[data-vf-docs-capability="component:code"]').click();
+  await expect(choices.locator('[aria-pressed="true"]')).toHaveAttribute('data-vf-docs-capability', 'component:code');
+  await properties.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('Code block');
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('CodeBlock');
+  await choices.locator('[data-vf-docs-capability="component:kbd"]').click();
+  await properties.getByRole('textbox', { name: 'Key label', exact: true }).fill('Shift');
+  await expect(preview.locator('kbd')).toHaveText('Shift');
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('Shift');
+  await properties.getByRole('button', { name: 'Reset playground' }).click();
+  await expect(preview.locator('kbd')).toHaveText('Ctrl');
+  await page.screenshot({ path: testInfo.outputPath('typography-family-desktop.png'), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.screenshot({ path: testInfo.outputPath('typography-family-mobile.png'), fullPage: true });
+});
