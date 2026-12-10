@@ -147,7 +147,7 @@ export const TabsList = defineComponent({
           'data-vf-orientation': context.orientation.value,
           onKeydown(event: KeyboardEvent) {
             callHandler(attrs.onKeydown, event);
-            if (event.defaultPrevented) return;
+            if (event.defaultPrevented || event.isComposing) return;
             if (!(event.target instanceof HTMLElement)) return;
             const target = event.target.closest<HTMLElement>('[data-vf-tabs-tab]');
             if (!target || target.closest('[data-vf-tabs-list]') !== event.currentTarget) return;

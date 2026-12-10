@@ -36,6 +36,10 @@ export class VfPreviewCardRootDirective implements OnDestroy {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly sources = { trigger: false, content: false, focus: false, dismissed: false };
 
+  ngOnInit() {
+    this.internal.set(this.defaultOpen());
+  }
+
   setOpen(next: boolean): void {
     if (next === this.expanded()) return;
     if (this.open() === undefined) this.internal.set(next);
@@ -64,7 +68,7 @@ export class VfPreviewCardRootDirective implements OnDestroy {
   }
 
   dismiss(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' || event.defaultPrevented || !this.expanded()) return;
+    if (event.isComposing || event.key !== 'Escape' || event.defaultPrevented || !this.expanded()) return;
     this.sources.dismissed = true;
     this.sources.content = false;
     this.cancel();

@@ -26,6 +26,18 @@ test('public SplitPanel ports share bounded keyboard resizing, direction and foc
   const handle = page.locator('#handle');
   const root = page.locator('#root');
   await handle.focus();
+  for (const key of ['ArrowRight', 'Home', 'End']) {
+    const notCanceled = await handle.evaluate((node, key) => {
+      return node.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }),
+      );
+    }, key);
+    expect(notCanceled).toBe(true);
+    await expect(handle).toBeFocused();
+    await expect(handle).toHaveAttribute('aria-valuenow', '40');
+    await expect(root).toHaveCSS('--vf-split-size', '40%');
+    await expect(root).not.toHaveAttribute('data-requested-size');
+  }
   await handle.press('ArrowRight');
   await expect(handle).toHaveAttribute('aria-valuenow', '41');
   await expect(root).toHaveCSS('--vf-split-size', '41%');
@@ -101,4 +113,27 @@ test('public SplitPanel CSS resolves the canonical boundary and focus ring in li
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(handle).toBeVisible();
   await expect(handle).toHaveCSS('width', '6px');
+});
+
+test('Angular split panel initializes uncontrolled default once', async ({ page }) => {
+  test.skip(port !== 'angular', 'Angular default-input ownership regression.');
+  await page.goto('/components/split-panel/angular.html');
+  const change = page.locator('#change-default-probe');
+  const root = page.locator('#root');
+  const handle = page.locator('#handle');
+  await expect(handle).toHaveAttribute('aria-valuenow', '40');
+  await expect(root).toHaveCSS('--vf-split-size', '40%');
+  await expect(root).not.toHaveAttribute('data-requested-size');
+  await expect
+    .poll(async () => {
+      await change.evaluate((node) => node.click());
+      return change.getAttribute('data-default');
+    })
+    .toBe('60');
+  await expect(handle).toHaveAttribute('aria-valuenow', '40');
+  await expect(root).toHaveCSS('--vf-split-size', '40%');
+  await expect(root).not.toHaveAttribute('data-requested-size');
+  await handle.press('End');
+  await expect(handle).toHaveAttribute('aria-valuenow', '80');
+  await expect(root).toHaveAttribute('data-requested-size', '80');
 });

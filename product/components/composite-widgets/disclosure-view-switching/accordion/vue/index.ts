@@ -154,7 +154,7 @@ export const AccordionTrigger = defineComponent({
             if (typeof attrs.onKeydown === 'function') attrs.onKeydown(event);
             else if (Array.isArray(attrs.onKeydown))
               for (const handler of attrs.onKeydown) if (typeof handler === 'function') handler(event);
-            if (event.defaultPrevented) return;
+            if (event.defaultPrevented || event.isComposing) return;
             let intent: CollectionNavigationIntent | null = null;
             if (event.key === 'ArrowDown') intent = 'next';
             else if (event.key === 'ArrowUp') intent = 'previous';

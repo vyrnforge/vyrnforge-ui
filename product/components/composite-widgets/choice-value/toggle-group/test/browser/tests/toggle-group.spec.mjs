@@ -158,3 +158,28 @@ test('icon-only ToggleGroup options stay square and selected state is distinguis
   await expect(button).toHaveCSS('outline-width', '2px');
   await button.screenshot({ path: test.info().outputPath('toggle-group-icon-forced-colors.png') });
 });
+
+test('Angular toggle group initializes uncontrolled default once', async ({ page }) => {
+  test.skip(port !== 'angular', 'Angular default-input ownership regression.');
+  await page.goto('/components/toggle-group/angular.html');
+  const change = page.locator('#change-default-probe');
+  const root = page.locator('#group');
+  const bold = root.getByRole('button', { name: 'Bold', exact: true });
+  const italic = root.getByRole('button', { name: 'Italic', exact: true });
+  await expect(bold).toHaveAttribute('aria-pressed', 'true');
+  await expect(italic).toHaveAttribute('aria-pressed', 'false');
+  await expect(root).not.toHaveAttribute('data-requested');
+  await expect
+    .poll(async () => {
+      await change.evaluate((node) => node.click());
+      return change.getAttribute('data-default');
+    })
+    .toBe('italic');
+  await expect(bold).toHaveAttribute('aria-pressed', 'true');
+  await expect(italic).toHaveAttribute('aria-pressed', 'false');
+  await expect(root).not.toHaveAttribute('data-requested');
+  await italic.press('Space');
+  await expect(italic).toHaveAttribute('aria-pressed', 'true');
+  await expect(bold).toHaveAttribute('aria-pressed', 'false');
+  await expect(root).toHaveAttribute('data-requested', '"italic"');
+});

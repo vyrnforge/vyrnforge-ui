@@ -51,6 +51,17 @@ test('Accordion native activation, nested focus ownership, and disabled skipping
   const inner = root.getByRole('button', { name: 'Inner section', exact: true });
   await expect(root.getByRole('button', { name: 'Disabled section' })).toBeDisabled();
   await first.focus();
+  for (const key of ['ArrowDown', 'End']) {
+    const notCanceled = await first.evaluate((node, key) => {
+      return node.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }),
+      );
+    }, key);
+    expect(notCanceled).toBe(true);
+    await expect(first).toBeFocused();
+    await expect(first).toHaveAttribute('aria-expanded', 'true');
+    await expect(third).toHaveAttribute('aria-expanded', 'false');
+  }
   await first.press('ArrowDown');
   await expect(third).toBeFocused();
   await third.press('Home');
@@ -188,4 +199,29 @@ test('Accordion heading semantics are independent of control typography', async 
   expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
   await root.screenshot({ path: testInfo.outputPath('accordion-heading-roles-dark-320-200.png') });
   await expectNoAxeViolations(page, { include: ['#root'] });
+});
+
+test('Angular accordion initializes uncontrolled default once', async ({ page }) => {
+  test.skip(port !== 'angular', 'Angular default-input ownership regression.');
+  await page.goto('/components/accordion/angular.html');
+  const change = page.locator('#change-default-probe');
+  const root = page.locator('#locked');
+  const first = root.getByRole('button', { name: 'Locked first' });
+  const second = root.getByRole('button', { name: 'Locked second' });
+  await expect(first).toHaveAttribute('aria-expanded', 'true');
+  await expect(second).toHaveAttribute('aria-expanded', 'false');
+  await expect(root).not.toHaveAttribute('data-requested');
+  await expect
+    .poll(async () => {
+      await change.evaluate((node) => node.click());
+      return change.getAttribute('data-default');
+    })
+    .toBe('b');
+  await expect(first).toHaveAttribute('aria-expanded', 'true');
+  await expect(second).toHaveAttribute('aria-expanded', 'false');
+  await expect(root).not.toHaveAttribute('data-requested');
+  await second.press('Enter');
+  await expect(second).toHaveAttribute('aria-expanded', 'true');
+  await expect(first).toHaveAttribute('aria-expanded', 'false');
+  await expect(root).toHaveAttribute('data-requested', '"b"');
 });

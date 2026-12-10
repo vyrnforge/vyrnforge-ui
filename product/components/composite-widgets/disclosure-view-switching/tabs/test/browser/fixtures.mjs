@@ -159,14 +159,15 @@ export async function createVueStory({ client }) {
 
 export async function createAngularStory({ client }) {
   await import('@angular/compiler');
-  const { Component } = await import('@angular/core');
+  const { Component, signal } = await import('@angular/core');
   const { VfTabsListDirective, VfTabsPanelDirective, VfTabsRootDirective, VfTabsTabDirective } =
     await import('@vyrnforge/angular/tabs');
 
   const template =
-    '<div vfTabsRoot id="angular-tabs" defaultValue="overview" dir="rtl" (valueChange)="changed($event)"><div vfTabsList aria-label="Account sections"><button vfTabsTab="overview">Overview</button><button vfTabsTab="billing" disabled>Billing</button><button vfTabsTab="security">Security</button><button vfTabsTab="activity">Activity</button></div><div vfTabsPanel="overview">Overview panel</div><div vfTabsPanel="billing">Billing panel</div><div vfTabsPanel="security">Security panel</div><div vfTabsPanel="activity">Activity panel</div></div><div vfTabsRoot id="angular-manual-tabs" defaultValue="overview" orientation="vertical" activation="manual" (valueChange)="manualChanged($event)"><div vfTabsList aria-label="Manual vertical sections"><button vfTabsTab="overview">Overview</button><button vfTabsTab="billing" disabled>Billing</button><button vfTabsTab="security">Security</button></div><div vfTabsPanel="overview">Overview panel</div><div vfTabsPanel="billing">Billing panel</div><div vfTabsPanel="security">Security panel</div></div><div vfTabsRoot id="angular-controlled-tabs" value="a/b" (valueChange)="controlledChanged($event)"><div vfTabsList aria-label="Controlled sections"><button vfTabsTab="a/b">Slash</button><button vfTabsTab="a_2Fb">Underscore</button></div><div vfTabsPanel="a/b">Slash panel</div><div vfTabsPanel="a_2Fb">Underscore panel</div></div>';
+    '<div vfTabsRoot id="angular-tabs" [defaultValue]="probeDefault()" dir="rtl" (valueChange)="changed($event)"><div vfTabsList aria-label="Account sections"><button vfTabsTab="overview">Overview</button><button vfTabsTab="billing" disabled>Billing</button><button vfTabsTab="security">Security</button><button vfTabsTab="activity">Activity</button></div><div vfTabsPanel="overview">Overview panel</div><div vfTabsPanel="billing">Billing panel</div><div vfTabsPanel="security">Security panel</div><div vfTabsPanel="activity">Activity panel</div></div><div vfTabsRoot id="angular-manual-tabs" defaultValue="overview" orientation="vertical" activation="manual" (valueChange)="manualChanged($event)"><div vfTabsList aria-label="Manual vertical sections"><button vfTabsTab="overview">Overview</button><button vfTabsTab="billing" disabled>Billing</button><button vfTabsTab="security">Security</button></div><div vfTabsPanel="overview">Overview panel</div><div vfTabsPanel="billing">Billing panel</div><div vfTabsPanel="security">Security panel</div></div><div vfTabsRoot id="angular-controlled-tabs" value="a/b" (valueChange)="controlledChanged($event)"><div vfTabsList aria-label="Controlled sections"><button vfTabsTab="a/b">Slash</button><button vfTabsTab="a_2Fb">Underscore</button></div><div vfTabsPanel="a/b">Slash panel</div><div vfTabsPanel="a_2Fb">Underscore panel</div></div><button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" (click)="probeDefault.set(\'security\')">Change default</button>';
 
   class TabsTestApp {
+    probeDefault = signal('overview');
     changed(value) {
       if (client) document.body.dataset.value = value;
     }

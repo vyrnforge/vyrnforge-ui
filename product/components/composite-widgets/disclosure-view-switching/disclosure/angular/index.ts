@@ -22,6 +22,10 @@ export class VfDisclosureRootDirective {
   private readonly internalOpen = signal<boolean | undefined>(undefined);
   readonly expanded = computed(() => this.open() ?? this.internalOpen() ?? this.defaultOpen());
 
+  ngOnInit() {
+    this.internalOpen.set(this.defaultOpen());
+  }
+
   setOpen(next: boolean): void {
     if (this.disabled() || next === this.expanded()) return;
     if (this.open() === undefined) this.internalOpen.set(next);

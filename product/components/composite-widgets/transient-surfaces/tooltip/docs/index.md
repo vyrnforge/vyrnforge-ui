@@ -23,3 +23,11 @@ Slider value labels are numeric feedback, not descriptive tooltips. Use Slider's
 ## Native Web
 
 Use data-vf-size on the content to select sm, md or lg. For an authored native manual popover, set data-vf-arrow and call connectTooltipArrow(surface, trigger) from @vyrnforge/web/tooltip after opening with showPopover({ source: trigger }); invoke the returned cleanup on close or removal. The framework adapters manage this connection automatically. Angular and Vue expose size and arrow on their content parts; Elements exposes size and arrow attributes on vf-tooltip.
+
+## Uncontrolled defaults
+
+The default input initializes uncontrolled open state once. Later consumer changes to the default input do not replace committed state; use the corresponding controlled input for external updates.
+
+## Keyboard composition
+
+Enhanced ports ignore composing keyboard events for component-owned dismissal without canceling input-method behavior. Ordinary keyboard interaction resumes after composition.

@@ -98,9 +98,10 @@ export async function createVueStory({ client }) {
 
 export async function createAngularStory({ client }) {
   await import('@angular/compiler');
-  const { Component } = await import('@angular/core');
+  const { Component, signal } = await import('@angular/core');
   const { VfToggleGroupRootDirective, VfToggleGroupItemDirective } = await import('@vyrnforge/angular/toggle-group');
   class ToggleGroupTestApp {
+    probeDefault = signal('bold');
     changed(id, value) {
       if (client) record(id, value);
     }
@@ -110,7 +111,7 @@ export async function createAngularStory({ client }) {
     standalone: true,
     imports: [VfToggleGroupRootDirective, VfToggleGroupItemDirective],
     template: `<main><h1>Toggle group browser fixture</h1>
-      <div vfToggleGroupRoot id="group" aria-label="Formatting" defaultValue="bold" (valueChange)="changed('group',$event)">
+      <div vfToggleGroupRoot id="group" aria-label="Formatting" [defaultValue]="probeDefault()" (valueChange)="changed('group',$event)">
         <button vfToggleGroupItem="bold">Bold</button><button vfToggleGroupItem="italic">Italic</button><button vfToggleGroupItem="disabled" disabled>Disabled</button>
         <div vfToggleGroupRoot id="nested" aria-label="Nested" defaultValue="inside" (valueChange)="changed('nested',$event)">
           <button vfToggleGroupItem="inside">Inner choice</button><button vfToggleGroupItem="other">Other inner choice</button>
@@ -122,7 +123,7 @@ export async function createAngularStory({ client }) {
       <div vfToggleGroupRoot id="controlled" aria-label="Controlled" value="bold" (valueChange)="changed('controlled',$event)">
         <button vfToggleGroupItem="bold">Bold</button><button vfToggleGroupItem="italic">Italic</button>
       </div>
-    </main>`,
+    <button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" (click)="probeDefault.set('italic')">Change default</button></main>`,
   })(ToggleGroupTestApp);
   return ToggleGroupTestApp;
 }

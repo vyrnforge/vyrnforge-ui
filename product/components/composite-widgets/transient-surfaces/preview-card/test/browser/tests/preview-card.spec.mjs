@@ -50,6 +50,17 @@ test('PreviewCard uses native anchored top layer and remains available across ho
   await expect(page.locator('#action')).toBeFocused();
   await expect(surface).toBeVisible();
   await expectNoAxeViolations(page);
+  for (const key of ['Escape']) {
+    const notCanceled = await page.locator('#action').evaluate((node, key) => {
+      return node.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }),
+      );
+    }, key);
+    expect(notCanceled).toBe(true);
+    await expect(surface).toBeVisible();
+    await expect(page.locator('#action')).toBeFocused();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  }
   await page.keyboard.press('Escape');
   await expect(surface).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -175,4 +186,31 @@ test('PreviewCard stays contained with enlarged text and narrow viewport', async
   await page.keyboard.press('Escape');
   await expect(surface).toBeHidden();
   await expect(trigger).toBeFocused();
+});
+
+test('Angular preview card initializes uncontrolled default once', async ({ page }) => {
+  test.skip(port !== 'angular', 'Angular default-input ownership regression.');
+  await page.goto('/components/preview-card/angular.html');
+  const change = page.locator('#change-default-probe');
+  await expect
+    .poll(async () => {
+      await page.locator('#mount-default-probe').evaluate((node) => node.click());
+      return page.locator('#default-probe').count();
+    })
+    .toBe(1);
+  const trigger = page.locator('#probe-trigger');
+  const surface = page.locator('#probe-content');
+  await expect(surface).toBeVisible();
+  await expect(change).toHaveAttribute('data-requests', '0');
+  await expect
+    .poll(async () => {
+      await change.evaluate((node) => node.click());
+      return change.getAttribute('data-default');
+    })
+    .toBe('false');
+  await expect(surface).toBeVisible();
+  await expect(change).toHaveAttribute('data-requests', '0');
+  await trigger.press('Escape');
+  await expect(surface).toBeHidden();
+  await expect(change).toHaveAttribute('data-requests', '1');
 });

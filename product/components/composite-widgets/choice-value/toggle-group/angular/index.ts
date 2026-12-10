@@ -24,6 +24,10 @@ export class VfToggleGroupRootDirective {
   readonly valueChange = output<string | string[]>();
   private internal = signal<string[] | undefined>(undefined);
   readonly values = computed(() => normalize(this.value() ?? this.internal() ?? this.defaultValue(), this.type()));
+  ngOnInit() {
+    this.internal.set([...normalize(this.defaultValue(), this.type())]);
+  }
+
   toggle(value: string) {
     if (!value) return;
     const next = toggled(this.values(), value, this.type());

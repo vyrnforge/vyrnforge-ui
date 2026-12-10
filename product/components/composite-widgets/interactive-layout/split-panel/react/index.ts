@@ -17,6 +17,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function requestedSize(event: KeyboardEvent, current: number, min: number, max: number, rtl: boolean): number | null {
+  if (event.isComposing) return null;
   if (event.key === 'Home') return min;
   if (event.key === 'End') return max;
   const delta = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;

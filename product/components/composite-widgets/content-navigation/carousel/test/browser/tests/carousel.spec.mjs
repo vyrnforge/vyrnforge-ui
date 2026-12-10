@@ -112,3 +112,26 @@ test('public Carousel CSS resolves canonical spacing and control radius in light
     await expect(next).toHaveCSS('border-top-right-radius', '6px');
   }
 });
+
+test('Angular carousel initializes uncontrolled default once', async ({ page }) => {
+  test.skip(port !== 'angular', 'Angular default-input ownership regression.');
+  await page.goto('/components/carousel/angular.html');
+  const change = page.locator('#change-default-probe');
+  const root = page.locator('#composed');
+  await expect(root.getByText('Composed second')).toBeVisible();
+  await expect(root.getByText('Composed first')).toBeHidden();
+  await expect(root).not.toHaveAttribute('data-requested-index');
+  await expect
+    .poll(async () => {
+      await change.evaluate((node) => node.click());
+      return change.getAttribute('data-default');
+    })
+    .toBe('0');
+  await expect(root.getByText('Composed second')).toBeVisible();
+  await expect(root.getByText('Composed first')).toBeHidden();
+  await expect(root).not.toHaveAttribute('data-requested-index');
+  await page.locator('#composed-prev').press('Enter');
+  await expect(root.getByText('Composed first')).toBeVisible();
+  await expect(root.getByText('Composed second')).toBeHidden();
+  await expect(root).toHaveAttribute('data-requested-index', '0');
+});

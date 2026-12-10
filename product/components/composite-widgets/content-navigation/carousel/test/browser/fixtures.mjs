@@ -133,7 +133,7 @@ export async function createVueStory({ client }) {
 
 export async function createAngularStory({ client }) {
   await import('@angular/compiler');
-  const { Component } = await import('@angular/core');
+  const { Component, signal } = await import('@angular/core');
   const {
     VfCarouselRootDirective,
     VfCarouselViewportDirective,
@@ -143,6 +143,7 @@ export async function createAngularStory({ client }) {
   } = await import('@vyrnforge/angular/carousel');
 
   class CarouselTestApp {
+    probeDefault = signal(1);
     changed(id, index) {
       if (client) document.getElementById(id).dataset.requestedIndex = String(index);
     }
@@ -175,7 +176,7 @@ export async function createAngularStory({ client }) {
         </div>
         <button vfCarouselNext id="controlled-next">Next</button>
       </section>
-      <section vfCarouselRoot id="composed" aria-label="Composed items" [defaultIndex]="1">
+      <section vfCarouselRoot id="composed" aria-label="Composed items" [defaultIndex]="probeDefault()" (indexChange)="changed('composed', $event)">
         <div vfCarouselViewport><div vfCarouselSlide aria-label="1 of 2">Composed first</div></div>
         <div vfCarouselViewport><div vfCarouselSlide aria-label="2 of 2">Composed second</div></div>
         <button vfCarouselPrevious id="composed-prev">Previous</button>
@@ -186,7 +187,7 @@ export async function createAngularStory({ client }) {
         <div><div vfCarouselViewport><div vfCarouselSlide aria-label="2 of 2">Wrapped second</div></div></div>
         <button vfCarouselPrevious id="wrapped-prev">Previous</button>
         <button vfCarouselNext id="wrapped-next">Next</button>
-      </section></main>`,
+      </section><button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" (click)="probeDefault.set(0)">Change default</button></main>`,
   })(CarouselTestApp);
 
   return CarouselTestApp;

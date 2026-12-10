@@ -12,6 +12,10 @@ export class VfPasswordFieldRootDirective {
   readonly visibleChange = output<boolean>();
   private readonly internal = signal<boolean | undefined>(undefined);
   readonly isVisible = computed(() => this.visible() ?? this.internal() ?? this.defaultVisible());
+  ngOnInit() {
+    this.internal.set(this.defaultVisible());
+  }
+
   toggle(): void {
     if (this.disabled()) return;
     const next = !this.isVisible();

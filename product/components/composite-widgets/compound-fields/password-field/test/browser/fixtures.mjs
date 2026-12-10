@@ -54,7 +54,7 @@ export const browserFixture = {
       `,
       angular: `
         import '@angular/compiler';
-        import { Component } from '@angular/core';
+        import { Component, signal } from '@angular/core';
         import { bootstrapApplication } from '@angular/platform-browser';
         import { VfPasswordFieldInputDirective, VfPasswordFieldRootDirective, VfPasswordFieldToggleDirective } from '@vyrnforge/angular/password-field';
 
@@ -70,16 +70,18 @@ export const browserFixture = {
             <input vfPasswordFieldInput aria-label="Controlled password" value="s3cret" autocomplete="current-password">
             <button vfPasswordFieldToggle showLabel="Show controlled password" hideLabel="Hide controlled password">{{ controlledRoot.isVisible() ? 'Hide controlled password' : 'Show controlled password' }}</button>
           </div>
-          <div vfPasswordFieldRoot #defaultRoot="vfPasswordFieldRoot" [defaultVisible]="true">
+          <div vfPasswordFieldRoot #defaultRoot="vfPasswordFieldRoot" [defaultVisible]="probeDefault()" (visibleChange)="probeRequests.set(probeRequests() + 1)">
             <input vfPasswordFieldInput aria-label="Default password" value="s3cret" autocomplete="current-password">
             <button vfPasswordFieldToggle showLabel="Show default password" hideLabel="Hide default password">{{ defaultRoot.isVisible() ? 'Hide default password' : 'Show default password' }}</button>
           </div>
           <div vfPasswordFieldRoot #disabledRoot="vfPasswordFieldRoot" [disabled]="true">
             <input vfPasswordFieldInput aria-label="Disabled password" value="s3cret" autocomplete="current-password">
             <button vfPasswordFieldToggle showLabel="Show disabled password" hideLabel="Hide disabled password">{{ disabledRoot.isVisible() ? 'Hide disabled password' : 'Show disabled password' }}</button>
-          </div>\`
+          </div><button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" [attr.data-requests]="probeRequests()" (click)="probeDefault.set(false)">Change default</button>\`
         })
         class PasswordFixture {
+          probeDefault = signal(true);
+          probeRequests = signal(0);
           request(value) { document.body.dataset.requested = String(value); }
         }
 

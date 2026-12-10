@@ -76,11 +76,13 @@ export async function createVueStory({ client }) {
 
 export async function createAngularStory({ client }) {
   await import('@angular/compiler');
-  const { Component } = await import('@angular/core');
+  const { Component, signal } = await import('@angular/core');
   const { VfDisclosureRootDirective, VfDisclosureTriggerDirective, VfDisclosurePanelDirective } =
     await import('@vyrnforge/angular/disclosure');
 
   class DisclosureTestApp {
+    probeDefault = signal(true);
+    probeRequests = signal(0);
     changed(open) {
       if (client) document.getElementById('controlled').dataset.requestedOpen = String(open);
     }
@@ -100,7 +102,7 @@ export async function createAngularStory({ client }) {
           </div>
         </div>
       </div>
-      <div vfDisclosureRoot id="initial" [defaultOpen]="true">
+      <div vfDisclosureRoot id="initial" [defaultOpen]="probeDefault()" (openChange)="probeRequests.set(probeRequests() + 1)">
         <button vfDisclosureTrigger id="initial-trigger">Initially open</button>
         <div vfDisclosurePanel>Initial content</div>
       </div>
@@ -112,7 +114,7 @@ export async function createAngularStory({ client }) {
         <button vfDisclosureTrigger id="controlled-trigger">Controlled</button>
         <div vfDisclosurePanel>Controlled content</div>
       </div>
-    </main>`,
+    <button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" [attr.data-requests]="probeRequests()" (click)="probeDefault.set(false)">Change default</button></main>`,
   })(DisclosureTestApp);
 
   return DisclosureTestApp;

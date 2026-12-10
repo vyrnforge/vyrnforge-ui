@@ -162,6 +162,9 @@ export async function createAngularStory() {
   const { VfPopoverRootDirective, VfPopoverTriggerDirective, VfPopoverContentDirective } =
     await import('@vyrnforge/angular/popover');
   class PopoverTestApp {
+    probeDefault = signal(true);
+    probeRequests = signal(0);
+    probeMounted = signal(false);
     controlled = signal(false);
     constructor() {
       afterNextRender(() => {
@@ -193,7 +196,7 @@ export async function createAngularStory() {
         <button id="controlled-trigger" vfPopoverTrigger>Controlled</button>
         <div vfPopoverContent aria-label="Controlled details"><button id="controlled-action">Controlled action</button></div>
       </div>
-      <button id="outside" style="position: fixed; right: 16px; bottom: 16px;">Outside</button></main>`,
+      <button id="outside" style="position: fixed; right: 16px; bottom: 16px;">Outside</button><button id="mount-default-probe" type="button" hidden (click)="probeMounted.set(true)">Mount default probe</button><button id="change-default-probe" type="button" hidden [attr.data-default]="probeDefault()" [attr.data-requests]="probeRequests()" (click)="probeDefault.set(false)">Change default</button>@if (probeMounted()) {<div vfPopoverRoot id="default-probe" contentId="probe-content" [defaultOpen]="probeDefault()" (openChange)="probeRequests.set(probeRequests() + 1)"><button id="probe-trigger" vfPopoverTrigger>Default probe</button><div vfPopoverContent aria-label="Default probe details"><button id="probe-action">Action</button></div></div>}</main>`,
   })(PopoverTestApp);
   return PopoverTestApp;
 }
