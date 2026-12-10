@@ -20,4 +20,4 @@ Enhanced ports ignore composing keyboard events for component-owned commands, wi
 
 ## Uncontrolled defaults
 
-The default selection initializes uncontrolled committed state once. Later consumer changes to the default input do not replace that selection; use controlled value ownership for external updates.
+The default selection initializes uncontrolled committed state once. Later consumer changes to the default input do not replace that selection; use controlled value ownership for external updates. The managed framework ports snapshot array defaults at initialization. The array delivered to a multiple-selection listener is a separate request value, not the library's internal uncontrolled state.

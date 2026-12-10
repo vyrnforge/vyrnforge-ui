@@ -133,7 +133,7 @@ export class VfListboxRootDirective implements OnDestroy {
     if (this.value() === undefined) {
       this.internal.set(next);
     }
-    this.valueChange.emit(this.selectionMode() === 'single' ? (next[0] ?? '') : next);
+    this.valueChange.emit(this.selectionMode() === 'single' ? (next[0] ?? '') : [...next]);
   }
 
   onFocusIn(event: FocusEvent) {
