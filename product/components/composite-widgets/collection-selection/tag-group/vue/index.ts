@@ -12,7 +12,8 @@ function attachRemovalFocus(root: HTMLElement): () => void {
     owns(button) &&
     !button.matches(':disabled,[aria-disabled="true"]') &&
     !button.closest('[hidden],[inert]') &&
-    button.getClientRects().length > 0;
+    button.getClientRects().length > 0 &&
+    button.ownerDocument.defaultView?.getComputedStyle(button).visibility === 'visible';
   const clear = () => {
     focused = null;
     ordered = [];

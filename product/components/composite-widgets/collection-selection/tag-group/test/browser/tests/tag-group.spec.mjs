@@ -48,6 +48,23 @@ test('runtime removal follows committed DOM changes and preserves adjacent or ex
   await expect(page.locator('#outside')).toBeFocused();
 });
 
+test('removal recovery skips visually hidden controls and falls back to the group', async ({ page }) => {
+  test.skip(port === 'web', 'Native Web owns the authored list/button and styling baseline.');
+  await page.goto(`/components/tag-group/${port}.html`);
+  if (port === 'elements') await expect(page.locator('body')).toHaveAttribute('data-tag-ready', 'true');
+  const build = page.locator('#remove-build');
+  await build.evaluate((button) => {
+    button.style.visibility = 'hidden';
+  });
+  await page.locator('#remove').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#tag')).toHaveCount(0);
+  await expect(page.locator('#remove-ship')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#tag-ship')).toHaveCount(0);
+  await expect(page.locator('#root')).toBeFocused();
+});
+
 test('public TagGroup CSS resolves canonical spacing and subtle surface in light and dark themes', async ({ page }) => {
   test.skip(port !== 'web', 'Public CSS resolution evidence is owned by the Web lane.');
   await page.goto('/components/tag-group/web.html');
