@@ -18,7 +18,12 @@ export const PasswordFieldRoot = defineComponent({
   name: 'PasswordFieldRoot',
   inheritAttrs: false,
   props: { visible: { type: Boolean, default: undefined }, defaultVisible: Boolean, disabled: Boolean },
-  emits: ['update:visible'],
+  emits: {
+    'update:visible': (_value: boolean): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(props, { attrs, slots, emit }) {
     const internal = ref(props.defaultVisible);
     const visible = computed(() => props.visible ?? internal.value);

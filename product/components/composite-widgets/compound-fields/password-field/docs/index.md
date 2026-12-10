@@ -13,3 +13,7 @@ Name the input and the show/hide action. Use the appropriate autocomplete attrib
 ## Uncontrolled defaults
 
 The default input initializes uncontrolled visibility once. Later consumer changes to the default input do not replace committed state; use the corresponding controlled input for external updates.
+
+## Event payload
+
+Visibility changes request a boolean; the controlled owner remains authoritative. Vue exposes the typed `update:visible` event; React and Angular preserve their existing typed callback and output. Elements uses its documented authored DOM contract.

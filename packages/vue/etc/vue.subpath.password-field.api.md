@@ -34,7 +34,9 @@ defaultVisible: BooleanConstructor;
 disabled: BooleanConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:visible"[], "update:visible", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:visible': (_value: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 visible: {
 type: BooleanConstructor;
 default: undefined;
@@ -42,7 +44,7 @@ default: undefined;
 defaultVisible: BooleanConstructor;
 disabled: BooleanConstructor;
 }>> & Readonly<{
-"onUpdate:visible"?: (...args: any[]) => any;
+"onUpdate:visible"?: (_value: boolean) => any;
 }>, {
 disabled: boolean;
 defaultVisible: boolean;
