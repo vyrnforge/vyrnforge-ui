@@ -9,34 +9,12 @@
         "default": "Volume"
       },
       {
-        "kind": "choice",
-        "key": "size",
-        "label": "Size",
-        "default": "inherit",
+        "profile": "control-size-inherit",
         "description": "Default follows inherited density; explicit sizes remain fixed.",
-        "options": [
-          { "value": "inherit", "label": "Default" },
-          { "value": "sm", "label": "sm" },
-          { "value": "md", "label": "md" },
-          { "value": "lg", "label": "lg" }
-        ],
         "visual": "control-size"
       },
       {
-        "kind": "choice",
-        "key": "orientation",
-        "label": "Orientation",
-        "default": "horizontal",
-        "options": [
-          {
-            "value": "horizontal",
-            "label": "horizontal"
-          },
-          {
-            "value": "vertical",
-            "label": "vertical"
-          }
-        ]
+        "profile": "control-orientation-horizontal"
       },
       {
         "kind": "number",
@@ -187,24 +165,7 @@
         ]
       },
       {
-        "kind": "choice",
-        "key": "tooltipSize",
-        "label": "Tooltip size",
-        "default": "sm",
-        "options": [
-          {
-            "value": "sm",
-            "label": "sm"
-          },
-          {
-            "value": "md",
-            "label": "md"
-          },
-          {
-            "value": "lg",
-            "label": "lg"
-          }
-        ]
+        "profile": "tooltip-size"
       },
       {
         "kind": "boolean",
@@ -219,10 +180,7 @@
         "default": false
       },
       {
-        "kind": "boolean",
-        "key": "controlled",
-        "label": "Controlled usage",
-        "default": false
+        "profile": "controlled-usage"
       },
       {
         "profile": "disabled"

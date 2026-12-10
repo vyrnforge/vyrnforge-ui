@@ -27,20 +27,7 @@
         "default": true
       },
       {
-        "kind": "choice",
-        "key": "direction",
-        "label": "Command direction",
-        "default": "ltr",
-        "options": [
-          {
-            "value": "ltr",
-            "label": "ltr"
-          },
-          {
-            "value": "rtl",
-            "label": "rtl"
-          }
-        ]
+        "profile": "command-direction"
       },
       {
         "kind": "boolean",

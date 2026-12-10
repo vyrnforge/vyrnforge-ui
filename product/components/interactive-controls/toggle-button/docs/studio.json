@@ -9,30 +9,9 @@
         "default": "Bookmark article"
       },
       {
-        "kind": "choice",
-        "key": "size",
-        "label": "Size",
-        "default": "inherit",
+        "profile": "control-size-inherit",
         "visual": "control-size",
-        "description": "Default follows inherited density. Explicit sizes remain fixed.",
-        "options": [
-          {
-            "value": "inherit",
-            "label": "Default"
-          },
-          {
-            "value": "sm",
-            "label": "sm"
-          },
-          {
-            "value": "md",
-            "label": "md"
-          },
-          {
-            "value": "lg",
-            "label": "lg"
-          }
-        ]
+        "description": "Default follows inherited density. Explicit sizes remain fixed."
       },
       {
         "kind": "choice",
@@ -60,25 +39,8 @@
         "profile": "disabled"
       },
       {
-        "kind": "choice",
-        "key": "artwork",
-        "label": "Artwork",
-        "default": "none",
+        "profile": "action-artwork",
         "description": "Choose text, an icon with text, or an icon-only toggle. The label remains the accessible name.",
-        "options": [
-          {
-            "value": "none",
-            "label": "none"
-          },
-          {
-            "value": "icon",
-            "label": "icon"
-          },
-          {
-            "value": "icon only",
-            "label": "icon only"
-          }
-        ],
         "visual": "artwork"
       }
     ],

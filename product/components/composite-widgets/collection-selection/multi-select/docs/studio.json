@@ -6,10 +6,7 @@
   "configuration": {
     "fields": [
       {
-        "kind": "text",
-        "key": "selected",
-        "label": "Selected values",
-        "default": "React"
+        "profile": "framework-selection-example"
       },
       {
         "kind": "text",

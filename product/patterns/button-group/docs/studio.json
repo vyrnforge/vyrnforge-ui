@@ -3,20 +3,7 @@
   "configuration": {
     "fields": [
       {
-        "kind": "choice",
-        "key": "orientation",
-        "label": "Orientation",
-        "default": "horizontal",
-        "options": [
-          {
-            "value": "horizontal",
-            "label": "Horizontal"
-          },
-          {
-            "value": "vertical",
-            "label": "Vertical"
-          }
-        ]
+        "profile": "group-orientation"
       },
       {
         "kind": "choice",
@@ -35,70 +22,15 @@
         ]
       },
       {
-        "kind": "choice",
-        "key": "size",
-        "label": "Size",
-        "default": "inherit",
-        "options": [
-          {
-            "value": "inherit",
-            "label": "Default"
-          },
-          {
-            "value": "sm",
-            "label": "sm"
-          },
-          {
-            "value": "md",
-            "label": "md"
-          },
-          {
-            "value": "lg",
-            "label": "lg"
-          }
-        ],
+        "profile": "control-size-inherit",
         "visual": "control-size"
       },
       {
-        "kind": "choice",
-        "key": "variant",
-        "label": "Button variant",
-        "default": "secondary",
-        "options": [
-          {
-            "value": "primary",
-            "label": "primary"
-          },
-          {
-            "value": "secondary",
-            "label": "secondary"
-          },
-          {
-            "value": "ghost",
-            "label": "ghost"
-          }
-        ],
+        "profile": "group-action-variant",
         "visual": "action-variant"
       },
       {
-        "kind": "choice",
-        "key": "artwork",
-        "label": "Artwork",
-        "default": "none",
-        "options": [
-          {
-            "value": "none",
-            "label": "none"
-          },
-          {
-            "value": "icon",
-            "label": "icon"
-          },
-          {
-            "value": "icon only",
-            "label": "icon only"
-          }
-        ],
+        "profile": "action-artwork",
         "visual": "artwork"
       },
       {
@@ -116,10 +48,7 @@
         "itemLabelKey": "label",
         "itemFields": [
           {
-            "kind": "text",
-            "key": "label",
-            "label": "Label",
-            "default": "New action"
+            "profile": "member-action-label"
           },
           {
             "kind": "choice",
@@ -158,10 +87,7 @@
             ]
           },
           {
-            "kind": "boolean",
-            "key": "disabled",
-            "label": "Disabled",
-            "default": false
+            "profile": "disabled"
           }
         ],
         "default": [
