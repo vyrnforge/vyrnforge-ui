@@ -30,8 +30,10 @@ export const FileUploaderList: DefineComponent<    {}, () => VNode<RendererNode,
 // @public (undocumented)
 export const FileUploaderRoot: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "files-change"[], "files-change", PublicProps, Readonly<{}> & Readonly<{
-"onFiles-change"?: (...args: any[]) => any;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'files-change': (_value: File[]) => true;
+}, string, PublicProps, Readonly<{}> & Readonly<{
+"onFiles-change"?: (_value: File[]) => any;
 }>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // (No @packageDocumentation comment for this package)
