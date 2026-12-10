@@ -4,7 +4,7 @@ import { CompilerState, Extractor, ExtractorConfig } from '@microsoft/api-extrac
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { selectVerificationPackages } from './package-scope.mjs';
-import { publicDeclarationEntrypoints } from './public-declaration-entrypoints.mjs';
+import { obsoleteSubpathReports, publicDeclarationEntrypoints } from './public-declaration-entrypoints.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const localBuild = process.argv.includes('--local');
@@ -52,12 +52,9 @@ for (const name of selectVerificationPackages({ label: 'API report' })) {
   });
   const reportFolder = path.join(packageRoot, 'etc');
   if (name === 'core') {
-    const expected = new Set(entries.map((entry) => entry.report));
-    for (const report of readdirSync(reportFolder).filter((file) => file.startsWith(`${name}.subpath.`) && file.endsWith('.api.md'))) {
-      if (!expected.has(report)) {
-        console.error(`Obsolete public subpath report for ${manifest.name}: ${report}; review removal or rename explicitly`);
-        failed = true;
-      }
+    for (const report of obsoleteSubpathReports(name, entries, readdirSync(reportFolder))) {
+      console.error(`Obsolete public subpath report for ${manifest.name}: ${report}; review removal or rename explicitly`);
+      failed = true;
     }
   }
   for (const [index, config] of configs.entries()) {
