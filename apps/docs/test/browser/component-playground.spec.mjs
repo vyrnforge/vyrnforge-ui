@@ -263,6 +263,11 @@ test('Button visual editors retain keyboard selection, help and preview environm
   expect(await variant.boundingBox()).toEqual(beforeHelp);
   await page.keyboard.press('Escape');
   await expect(tooltip).toBeHidden();
+  await help.click();
+  await expect(tooltip).toBeVisible();
+  expect(await variant.boundingBox()).toEqual(beforeHelp);
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toBeHidden();
   await expect(studio.locator('.vf-docs-inspector-help')).toHaveCount(0);
   await reset.focus();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-visual-editor-desktop.png'), fullPage: true });

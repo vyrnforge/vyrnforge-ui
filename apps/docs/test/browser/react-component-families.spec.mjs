@@ -284,14 +284,14 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
   const studio = toggleGuide.locator('[data-vf-docs-component-playground="ToggleButton"]');
   const artwork = studio.getByRole('radiogroup', { name: 'Artwork', exact: true });
-  const artworkSample = artwork.locator('.vf-docs-mini-action').first();
-  await expect(artworkSample).toHaveText('Bookmark');
-  const restingSample = await artworkSample.evaluate(node => getComputedStyle(node).backgroundColor);
+  await expect(artwork).toHaveAttribute('data-vf-docs-compact-choice', '');
+  await expect(artwork.getByRole('radio', { name: 'Text', exact: true })).toBeChecked();
   await studio.getByRole('radiogroup', { name: 'Artwork', exact: true }).getByRole('radio', { name: 'Icon only', exact: true }).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
   await expect(studio.getByRole('checkbox', { name: 'Show leading icon' })).toHaveCount(0);
   await studio.getByRole('region', { name: 'ToggleButton preview' }).getByRole('button', { name: 'Bookmark article' }).click();
   await expect(studio.getByRole('switch', { name: 'Pressed' })).toBeChecked();
-  await expect.poll(() => artworkSample.evaluate(node => getComputedStyle(node).backgroundColor)).not.toBe(restingSample);
+  // Editor selection is independent of the specimen's pressed appearance.
+  await expect(artwork.getByRole('radio', { name: 'Icon only', exact: true })).toBeChecked();
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('useState(true)');
   await expect(toggleGuide.getByRole('link', { name: /Read the focused guide for|Open guide/i })).toHaveCount(0);
   await studio.getByRole('tab', { name: 'Events', exact: true }).click();
