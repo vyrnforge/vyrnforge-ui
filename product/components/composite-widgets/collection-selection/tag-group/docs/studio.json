@@ -55,16 +55,11 @@
     "sections": [
       {
         "label": "Behavior",
-        "keys": [
-          "groupName",
-          "removable"
-        ]
+        "keys": ["groupName", "removable"]
       },
       {
         "label": "Content",
-        "keys": [
-          "tags"
-        ]
+        "keys": ["tags"]
       }
     ],
     "presets": [
