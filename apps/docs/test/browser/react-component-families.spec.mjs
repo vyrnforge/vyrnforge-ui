@@ -287,7 +287,7 @@ test('React primary family navigation retains deep links and distinct API links'
   const artworkSample = artwork.locator('.vf-docs-mini-action').first();
   await expect(artworkSample).toHaveText('Bookmark');
   const restingSample = await artworkSample.evaluate(node => getComputedStyle(node).backgroundColor);
-  await studio.getByRole('radiogroup', { name: 'Artwork', exact: true }).getByRole('radio', { name: 'Icon only', exact: true }).locator('xpath=ancestor::label[contains(@class,"vf-docs-choice-card")][1]').click();
+  await studio.getByRole('radiogroup', { name: 'Artwork', exact: true }).getByRole('radio', { name: 'Icon only', exact: true }).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
   await expect(studio.getByRole('checkbox', { name: 'Show leading icon' })).toHaveCount(0);
   await studio.getByRole('region', { name: 'ToggleButton preview' }).getByRole('button', { name: 'Bookmark article' }).click();
   await expect(studio.getByRole('switch', { name: 'Pressed' })).toBeChecked();
@@ -471,18 +471,18 @@ test('React primary family navigation retains deep links and distinct API links'
   await focusedGroup.getByRole('button', { name: 'Edit item 2: Copy', exact: true }).click();
   await expect(focusedGroup.getByRole('button', { name: 'Remove item 2', exact: true })).toBeDisabled();
   await focusedGroup.getByRole('button', { name: 'Edit item 2: Copy', exact: true }).click();
-  await focusedGroup.getByRole('radiogroup', { name: 'Artwork' }).getByRole('radio', { name: 'Icon only' }).locator('xpath=ancestor::label[contains(@class,"vf-docs-choice-card")][1]').click();
+  await focusedGroup.getByRole('radiogroup', { name: 'Artwork' }).getByRole('radio', { name: 'Icon only' }).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
   await expect(focusedGroup.getByRole('group', { name: 'Document commands' }).locator('[data-vf-icon-only]')).toHaveCount(2);
   await expect(focusedGroup.getByRole('region', { name: 'Generated React usage' })).toContainText('aria-label="Edit"');
   await page.mouse.move(0, 0);
   await page.screenshot({ path: testInfo.outputPath('button-group-focused-icon-desktop.png') });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  const mobileSizes = focusedGroup.getByRole('radiogroup', { name: 'Size', exact: true }).locator('.vf-docs-choice-card');
+  const mobileSizes = focusedGroup.getByRole('radiogroup', { name: 'Size', exact: true }).locator('[data-vf-segmented-control-item]');
   await expect(mobileSizes).toHaveCount(4);
   await expect.poll(async () => {
     const cards = await mobileSizes.evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().top)));
-    return cards[0] === cards[1] && cards[2] === cards[3] && cards[0] < cards[2];
+    return new Set(cards).size === 1;
   }).toBe(true);
   await page.mouse.move(0, 0);
   await focusedGroup.screenshot({ path: testInfo.outputPath('button-group-workspace-mobile.png') });
@@ -580,6 +580,18 @@ test('shared compact inspector consumes its track at every workspace width', asy
     expect(m.fieldWidths.length).toBeGreaterThan(0);
     for (const fieldWidth of m.fieldWidths) expect(Math.abs(m.inner - m.padding - fieldWidth)).toBeLessThanOrEqual(1);
     expect(m.documentOverflow).toBeLessThanOrEqual(1);
+    const size = properties.getByRole('radiogroup', { name: 'Size', exact: true });
+    if (await size.count()) {
+      await expect(size).toHaveAttribute('data-vf-docs-compact-choice', '');
+      const items = await size.locator('[data-vf-segmented-control-item]').evaluateAll(nodes =>
+        nodes.map(node => ({ top: Math.round(node.getBoundingClientRect().top), height: node.getBoundingClientRect().height })));
+      expect(items.length).toBeGreaterThan(1);
+      expect(new Set(items.map(item => item.top)).size).toBe(1);
+      for (const item of items) {
+        expect(item.height).toBeGreaterThanOrEqual(24);
+        expect(item.height).toBeLessThanOrEqual(44);
+      }
+    }
     if (name === 'Button Group') {
       for (const label of ['Orientation', 'Spacing']) {
         const group = properties.getByRole('radiogroup', { name: label, exact: true });
@@ -589,7 +601,7 @@ test('shared compact inspector consumes its track at every workspace width', asy
         expect(new Set(itemRows).size).toBe(1);
       }
       for (const label of ['Button variant', 'Artwork']) {
-        const rows = await properties.getByRole('radiogroup', { name: label, exact: true }).locator('.vf-docs-choice-card')
+        const rows = await properties.getByRole('radiogroup', { name: label, exact: true }).locator('[data-vf-segmented-control-item]')
           .evaluateAll(cards => cards.map(card => Math.round(card.getBoundingClientRect().top)));
         expect(rows).toHaveLength(3);
         expect(new Set(rows).size).toBe(1);
