@@ -27,6 +27,7 @@ export function findTypeaheadMatch(
   query: string,
   options: TypeaheadMatchOptions = {},
 ): number | null {
+  // Empty collections have no matching item.
   if (items.length === 0) return null;
 
   const normalizedQuery = normalizeTypeaheadText(query, options.locale);
