@@ -10,6 +10,7 @@ import { BooleanField } from './BooleanField.tsx';
 import { ChoiceField } from './ChoiceField.tsx';
 import { NumberField } from './NumberField.tsx';
 import { TextField } from './TextField.tsx';
+import { TypographyRoleField } from './TypographyRoleField.tsx';
 import { VisualChoiceField } from './VisualChoiceField.tsx';
 
 export interface FieldPresentation {
@@ -52,7 +53,7 @@ export function fieldDescription(field: Field, id: string, { quietHelp = false, 
 export function ScalarFieldEditor({ presentation = {}, ...props }: EditorProps & { presentation?: FieldPresentation }) {
   switch (props.field.kind) {
     case 'boolean': return <BooleanField {...props} immediate={presentation.immediate ?? false} />;
-    case 'choice': return props.field.visual ? <VisualChoiceField {...props} cards={presentation.visualCards ?? false} compactSize={presentation.compactSize ?? false} compactChoices={presentation.compactChoices ?? false} /> : <ChoiceField {...props} />;
+    case 'choice': return props.field.visual === 'typography-role' ? <TypographyRoleField {...props} /> : props.field.visual ? <VisualChoiceField {...props} cards={presentation.visualCards ?? false} compactSize={presentation.compactSize ?? false} compactChoices={presentation.compactChoices ?? false} /> : <ChoiceField {...props} />;
     case 'number': return <NumberField {...props} />;
     case 'text': return <TextField {...props} />;
     default: return null;

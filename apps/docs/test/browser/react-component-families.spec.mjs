@@ -655,9 +655,40 @@ test('Typography family shares the integrated workspace without losing authored 
   await expect(studio.getByRole('radiogroup', { name: 'Quick preview width' })).toHaveCount(1);
   await expect(studio.locator('[data-vf-docs-preview-options]')).toHaveCount(0);
   await expect(studio.getByRole('tab', { name: 'Events', exact: true })).toHaveCount(0);
-  await properties.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('Heading');
+  await expect(properties.getByRole('combobox', { name: 'Scenario', exact: true })).toHaveCount(0);
+  const style = properties.getByRole('button', { name: /^Text style/ });
+  const initialText = studio.locator('[data-vf-docs-specimen-content] [data-vf-text]');
+  const normalColor = await initialText.evaluate(node=>getComputedStyle(node).color);
+  await expect(properties.getByRole('radio',{name:'Normal',exact:true})).toBeChecked();
+  await expect.poll(async()=>Math.abs((await style.boundingBox()).height-(await properties.getByRole('textbox',{name:'Content',exact:true}).boundingBox()).height)).toBeLessThanOrEqual(2);
+  await style.click();
+  const list = page.getByRole('listbox', { name: 'Text style', exact: true });
+  await expect(list).toBeVisible();
+  await expect(list.getByRole('group', { name: 'Heading', exact: true })).toBeVisible();
+  const heading = list.getByRole('option', { name: 'Heading large', exact: true });
+  await expect(heading.locator('[data-vf-text-variant="heading-lg"]')).toBeVisible();
+  await page.screenshot({path:testInfo.outputPath('typography-style-picker-desktop.png'),animations:'disabled'});
+  await heading.click();
+  await expect(style).toHaveAttribute('aria-expanded', 'false');
+  const semantics = properties.getByRole('button', { name: /^Semantic element/ });
+  await semantics.click();
+  await page.getByRole('option', { name: 'Level 2 heading', exact: true }).click();
+  await expect(semantics).toHaveAttribute('aria-expanded','false');
   const preview = studio.locator('[data-vf-docs-specimen-content]');
-  await expect(preview.getByRole('heading', { name: 'Readable content' })).toBeVisible();
+  await expect(preview.getByRole('heading', { name: 'Readable content' })).toHaveAttribute('data-vf-text-variant','heading-lg');
+  await properties.getByRole('radio',{name:'Accent',exact:true}).check();
+  await expect.poll(()=>initialText.evaluate(node=>getComputedStyle(node).color)).not.toBe(normalColor);
+  await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('tone="accent"');
+  await page.screenshot({path:testInfo.outputPath('typography-text-inspector-desktop.png')});
+  await page.setViewportSize({width:390,height:844});
+  await style.click();
+  await expect(list).toBeVisible();
+  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  await expect.poll(()=>list.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1 && r.right<=innerWidth+1 && r.top>=-1 && r.bottom<=innerHeight+1;})).toBe(true);
+  await page.screenshot({path:testInfo.outputPath('typography-style-picker-mobile.png'),animations:'disabled'});
+  await page.keyboard.press('Escape');
+  await expect(style).toBeFocused();
+  await page.setViewportSize({width:1440,height:900});
   await properties.getByRole('textbox', { name: 'Content', exact: true }).fill('Typography example');
   await expect(preview.getByRole('heading', { name: 'Typography example' })).toBeVisible();
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('Typography example');
@@ -666,7 +697,7 @@ test('Typography family shares the integrated workspace without losing authored 
   await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
   await choices.locator('[data-vf-docs-capability="component:code"]').click();
   await expect(choices.locator('[aria-pressed="true"]')).toHaveAttribute('data-vf-docs-capability', 'component:code');
-  await properties.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('Code block');
+  await properties.getByRole('radio', { name: 'Block', exact: true }).check();
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('CodeBlock');
   await expect(preview.locator('pre')).toHaveCount(1);
   await expect(preview.locator('code')).toHaveCount(1);
@@ -696,7 +727,6 @@ test('Typography family shares the integrated workspace without losing authored 
   await page.goto('/next/react/components/kbd/');
   await expect(page.locator('[data-vf-docs-capability="component:kbd"]')).toHaveAttribute('aria-pressed', 'true');
 });
-
 
 test('Media family preserves native image semantics and actual Avatar fallback', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });

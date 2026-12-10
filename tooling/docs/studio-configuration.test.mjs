@@ -65,3 +65,11 @@ it('validates preview-owned collection member fields against the authored schema
   expect(resolveStudioConfiguration(definition(field)).fields[0]).toEqual(field);
   expect(()=>resolveStudioConfiguration(definition({...field,itemPreviewOwnedKeys:['missing']}))).toThrow('Invalid Studio preview-owned item fields');
 });
+
+it('accepts explicit Select and typography role hints without admitting empty custom Select values', () => {
+  const field={kind:'choice',key:'variant',label:'Text style',default:'body-md',visual:'typography-role',options:[{value:'body-md',label:'Body medium'},{value:'heading-lg',label:'Heading large'}]};
+  const definition=field=>({fields:[field],sections:[{label:'Appearance',keys:['variant']}],presets:[]});
+  expect(resolveStudioConfiguration(definition(field)).fields[0]).toEqual(field);
+  expect(resolveStudioConfiguration(definition({...field,editor:'select'})).fields[0].editor).toBe('select');
+  expect(()=>resolveStudioConfiguration(definition({...field,visual:undefined,editor:'select',default:'',options:[{value:'',label:'Empty'}]}))).toThrow('Invalid Studio choice editor');
+});
