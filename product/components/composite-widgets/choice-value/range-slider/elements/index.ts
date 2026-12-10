@@ -170,7 +170,9 @@ export class VfRangeSliderElement extends H {
     }
     if (!this.hasAttribute('value')) this.internal = next;
     this.sync();
-    this.dispatchEvent(new CustomEvent('vf-value-change', { detail: { value: next }, bubbles: true, composed: true }));
+    this.dispatchEvent(
+      new CustomEvent('vf-value-change', { detail: { value: [...next] }, bubbles: true, composed: true }),
+    );
   };
 }
 

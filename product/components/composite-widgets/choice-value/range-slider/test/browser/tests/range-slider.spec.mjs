@@ -207,7 +207,7 @@ test('RangeSlider native endpoints follow density and fit enlarged narrow contai
 });
 
 test('consumer mutation of requested pairs cannot alter RangeSlider bounds or native form values', async ({ page }) => {
-  test.skip(port === 'web' || port === 'elements', 'Managed framework value ownership contract.');
+  test.skip(port === 'web', 'Enhanced value ownership contract.');
   await page.goto(`/components/range-slider/${port}.html`);
   await page.locator('body').evaluate((node) => {
     node.dataset.mutateSelectionRequests = 'true';
