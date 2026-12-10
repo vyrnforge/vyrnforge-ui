@@ -65,6 +65,7 @@ function syncTabStops(root: HTMLElement, preferred?: HTMLElement | null) {
     option.tabIndex = states[index]?.eligible !== false && resolved === index ? 0 : -1;
   });
   if (focused && disabled(focused)) (resolved === null ? root : options[resolved])?.focus();
+  else if (root.ownerDocument.activeElement === root && resolved !== null) options[resolved]?.focus();
 }
 function normalize(value: ListboxValue | undefined) {
   return value === undefined ? [] : typeof value === 'string' ? (value ? [value] : []) : value;
