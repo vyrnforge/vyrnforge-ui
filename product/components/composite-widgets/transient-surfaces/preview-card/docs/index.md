@@ -17,3 +17,7 @@ The default input initializes uncontrolled open state once. Later consumer chang
 ## Keyboard composition
 
 Enhanced ports ignore composing keyboard events for component-owned dismissal without canceling input-method behavior. Ordinary keyboard interaction resumes after composition.
+
+## Open-state event payload
+
+The semantic open-state change carries a boolean. Vue's existing `update:modelValue` and `openChange` events expose this type, matching the React callback and Angular output. Owner-controlled open state remains authoritative; no event name or dismissal policy changes.
