@@ -340,7 +340,7 @@ test('Combobox controlled selection and query preserve owner rejection and disti
   await expect(react).toBeHidden();
 });
 
-test('controlled Combobox preserves composing text while the owner rejects or transforms the query', async ({ page }) => {
+test('controlled Combobox preserves composition during rejected and transformed queries', async ({ page }) => {
   test.skip(port === 'web' || port === 'elements', 'Framework-controlled query evidence.');
   await load(page);
   const input = page.getByRole('combobox', { name: 'Controlled framework' });

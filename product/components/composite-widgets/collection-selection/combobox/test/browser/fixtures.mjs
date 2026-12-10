@@ -221,7 +221,9 @@ export async function createReactStory() {
           },
           onQueryChange(next) {
             document.body.dataset.controlledQuery = next;
-            document.body.dataset.controlledQueryCount = String(Number(document.body.dataset.controlledQueryCount ?? 0) + 1);
+            document.body.dataset.controlledQueryCount = String(
+              Number(document.body.dataset.controlledQueryCount ?? 0) + 1,
+            );
             if (next !== 'blocked') setControlledQuery(next === 'normalize-me' ? 'Vue' : next);
           },
         },
@@ -312,7 +314,9 @@ export async function createVueStory() {
               },
               'onUpdate:query': (next) => {
                 document.body.dataset.controlledQuery = next;
-                document.body.dataset.controlledQueryCount = String(Number(document.body.dataset.controlledQueryCount ?? 0) + 1);
+                document.body.dataset.controlledQueryCount = String(
+                  Number(document.body.dataset.controlledQueryCount ?? 0) + 1,
+                );
                 if (next !== 'blocked') controlledQuery.value = next === 'normalize-me' ? 'Vue' : next;
               },
             },
