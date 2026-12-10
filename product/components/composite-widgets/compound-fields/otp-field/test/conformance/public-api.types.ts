@@ -10,3 +10,20 @@ type ReactInput = typeof import('@vyrnforge/react/otp-field').OTPFieldInput;
 type VueInput = typeof import('@vyrnforge/vue/otp-field').OTPFieldInput;
 declare const inputs: [ReactInput, VueInput];
 void inputs;
+
+import type { ExactUnion } from '../../../../../../_test-support/types/exact-union.js';
+
+type Value = string;
+type ReactPayload = Parameters<NonNullable<import('@vyrnforge/react/otp-field').OTPFieldRootProps['onValueChange']>>[0];
+type AngularPayload = Parameters<import('@vyrnforge/angular/otp-field').VfOtpFieldRootDirective['valueChange']['emit']>[0];
+type VueProps = InstanceType<typeof import('@vyrnforge/vue/otp-field').OTPFieldRoot>['$props'];
+type VuePayload = Parameters<NonNullable<VueProps['onUpdate:value']>>[0];
+const payloads: [ExactUnion<ReactPayload, Value>, ExactUnion<AngularPayload, Value>, ExactUnion<VuePayload, Value>] = [
+  true,
+  true,
+  true,
+];
+const valid: VuePayload = '001234';
+// @ts-expect-error The public semantic value is not a coercion of arbitrary input.
+const invalid: VuePayload = 1234;
+void [payloads, valid, invalid];
