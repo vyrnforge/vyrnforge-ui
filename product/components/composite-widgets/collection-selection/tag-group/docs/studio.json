@@ -28,66 +28,190 @@
             "key": "label",
             "label": "Tag label",
             "default": "New tag"
+          },
+          {
+            "kind": "choice",
+            "key": "tone",
+            "label": "Color override",
+            "default": "inherit",
+            "options": [
+              {
+                "value": "inherit",
+                "label": "Group default"
+              },
+              {
+                "value": "neutral",
+                "label": "Neutral"
+              },
+              {
+                "value": "accent",
+                "label": "Accent"
+              },
+              {
+                "value": "danger",
+                "label": "Danger"
+              },
+              {
+                "value": "success",
+                "label": "Success"
+              },
+              {
+                "value": "warning",
+                "label": "Warning"
+              },
+              {
+                "value": "info",
+                "label": "Info"
+              }
+            ]
           }
         ],
         "default": [
           {
             "id": "design",
             "values": {
-              "label": "Design"
+              "label": "Design",
+              "tone": "inherit"
             }
           },
           {
             "id": "engineering",
             "values": {
-              "label": "Engineering"
+              "label": "Engineering",
+              "tone": "inherit"
             }
           },
           {
             "id": "research",
             "values": {
-              "label": "Research"
+              "label": "Research",
+              "tone": "inherit"
             }
           }
         ]
+      },
+      {
+        "kind": "choice",
+        "key": "size",
+        "label": "Size",
+        "default": "md",
+        "options": [
+          {
+            "value": "sm",
+            "label": "Small"
+          },
+          {
+            "value": "md",
+            "label": "Medium"
+          },
+          {
+            "value": "lg",
+            "label": "Large"
+          }
+        ],
+        "visual": "control-size"
+      },
+      {
+        "kind": "choice",
+        "key": "tone",
+        "label": "Color",
+        "default": "neutral",
+        "options": [
+          {
+            "value": "neutral",
+            "label": "Neutral"
+          },
+          {
+            "value": "accent",
+            "label": "Accent"
+          },
+          {
+            "value": "danger",
+            "label": "Danger"
+          },
+          {
+            "value": "success",
+            "label": "Success"
+          },
+          {
+            "value": "warning",
+            "label": "Warning"
+          },
+          {
+            "value": "info",
+            "label": "Info"
+          }
+        ],
+        "visual": "tone"
+      },
+      {
+        "kind": "choice",
+        "key": "variant",
+        "label": "Appearance",
+        "default": "filled",
+        "options": [
+          {
+            "value": "filled",
+            "label": "Filled"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "gap",
+        "label": "Spacing",
+        "default": "sm",
+        "options": [
+          {
+            "value": "xs",
+            "label": "Compact"
+          },
+          {
+            "value": "sm",
+            "label": "Regular"
+          },
+          {
+            "value": "md",
+            "label": "Spacious"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
+        "key": "wrap",
+        "label": "Wrap labels",
+        "default": false
       }
     ],
     "sections": [
       {
-        "label": "Behavior",
-        "keys": ["groupName", "removable"]
+        "label": "Appearance",
+        "keys": [
+          "size",
+          "tone",
+          "variant",
+          "gap",
+          "wrap"
+        ]
       },
       {
-        "label": "Content",
-        "keys": ["tags"]
+        "label": "Behavior",
+        "keys": [
+          "groupName",
+          "removable"
+        ]
+      },
+      {
+        "label": "Members",
+        "keys": [
+          "tags"
+        ]
       }
     ],
-    "presets": [
-      {
-        "label": "Read-only tags",
-        "values": {
-          "removable": false
-        }
-      },
-      {
-        "label": "One tag",
-        "values": {
-          "tags": [
-            {
-              "id": "design",
-              "values": {
-                "label": "Design"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "label": "Empty group",
-        "values": {
-          "tags": []
-        }
-      }
-    ]
+    "presets": []
   }
 }
