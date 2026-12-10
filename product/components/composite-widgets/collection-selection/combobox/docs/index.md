@@ -13,3 +13,7 @@ During active input-method composition, the framework-controlled editor preserve
 ## Boundaries
 
 Application search requests, cancellation, caching and request races remain consumer-owned. The library receives options and loading/error state. Use shared field, editor, collection and surface tokens. No new overlay runtime or package owner. Support and conformance remain evidence-qualified.
+
+## Vue event contract
+
+The authored Vue root delivers separate `update:value` and `update:query` events with string payloads. Committed option identity and editable query must not be conflated. This does not add the React convenience API to Vue.

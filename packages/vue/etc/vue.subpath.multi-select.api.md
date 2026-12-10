@@ -81,7 +81,9 @@ default: () => never[];
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:value"[], "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: string[]) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 id: StringConstructor;
 selectionSummary: BooleanConstructor;
 disabled: BooleanConstructor;
@@ -91,7 +93,7 @@ type: PropType<string[]>;
 default: () => never[];
 };
 }>> & Readonly<{
-"onUpdate:value"?: (...args: any[]) => any;
+"onUpdate:value"?: (_value: string[]) => any;
 }>, {
 disabled: boolean;
 defaultValue: string[];
