@@ -693,3 +693,46 @@ test('Typography family shares the integrated workspace without losing authored 
   await page.goto('/next/react/components/kbd/');
   await expect(page.locator('[data-vf-docs-capability="component:kbd"]')).toHaveAttribute('aria-pressed', 'true');
 });
+
+
+test('Media family preserves native image semantics and actual Avatar fallback', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/next/react/components/image/');
+  const studio = page.locator('[data-vf-docs-family-studio]');
+  const choices = studio.getByRole('group', { name: 'Media and identity capability' });
+  const properties = studio.getByRole('region', { name: 'Properties', exact: true });
+  const preview = studio.locator('[data-vf-docs-specimen-content]');
+  const source = studio.getByRole('region', { name: 'Generated React usage' });
+  await expect(page.locator('[data-vf-docs-workspace-shell]')).toHaveCount(1);
+  await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
+  await properties.getByRole('textbox', { name: 'Alternative text' }).fill('Landscape example');
+  await expect(preview.locator('img')).toHaveAttribute('alt', 'Landscape example');
+  await expect(source).toContainText('Landscape example');
+  await properties.getByRole('combobox', { name: 'Scenario' }).selectOption('Decorative');
+  await expect(preview.locator('img')).toHaveAttribute('alt', '');
+  await choices.locator('[data-vf-docs-capability="component:avatar"]').click();
+  await properties.getByRole('combobox', { name: 'Scenario' }).selectOption('Image');
+  const avatar = preview.locator('[data-vf-avatar]');
+  await expect(avatar).toHaveAttribute('data-vf-avatar-appearance', 'image');
+  await expect(avatar.locator('img')).toHaveJSProperty('complete', true);
+  await expect(source).toContainText('appearance="image"');
+  await properties.getByRole('combobox', { name: 'Scenario' }).selectOption('Unavailable image');
+  await expect(avatar).toHaveAttribute('data-vf-avatar-appearance', 'letter');
+  await expect(avatar).toHaveAccessibleName('Ada Lovelace');
+  await properties.getByRole('radio', { name: 'Icon', exact: true }).check();
+  await expect(avatar).toHaveAttribute('data-vf-avatar-appearance', 'icon');
+  await expect(source).toContainText('fallback="icon"');
+  await studio.getByRole('tab', { name: 'API', exact: true }).click();
+  await expect(studio.getByRole('table', { name: 'Public API declarations' })).toContainText('AvatarGroupProps');
+  await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
+  await choices.locator('[data-vf-docs-capability="component:icon"]').click();
+  await properties.getByRole('combobox', { name: 'Scenario' }).selectOption('Filled heart');
+  await expect(source).toContainText('heartIcon');
+  await expect(source).toContainText('Favorite');
+  await expect(studio.getByRole('tab', { name: 'Events', exact: true })).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath('media-family-desktop.png'), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: testInfo.outputPath('media-family-mobile.png'), fullPage: true });
+});
