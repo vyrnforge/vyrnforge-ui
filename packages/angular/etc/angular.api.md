@@ -186,6 +186,8 @@ export class VfAccordionRootDirective {
     // (undocumented)
     readonly id: InputSignal<string>;
     // (undocumented)
+    ngOnInit(): void;
+    // (undocumented)
     toggle(itemValue: string): void;
     // (undocumented)
     readonly type: InputSignal<AccordionType>;
@@ -585,6 +587,8 @@ export class VfCarouselRootDirective {
     readonly index: InputSignal<number | undefined>;
     // (undocumented)
     readonly indexChange: OutputEmitterRef<number>;
+    // (undocumented)
+    ngOnInit(): void;
     // (undocumented)
     position(slide: VfCarouselSlideDirective): number;
     // (undocumented)
@@ -1199,6 +1203,8 @@ export class VfDisclosureRootDirective {
     readonly expanded: Signal<boolean>;
     // (undocumented)
     readonly id: InputSignal<string>;
+    // (undocumented)
+    ngOnInit(): void;
     // (undocumented)
     readonly open: InputSignal<boolean | undefined>;
     // (undocumented)
@@ -2323,6 +2329,8 @@ export class VfPasswordFieldRootDirective {
     // (undocumented)
     readonly isVisible: Signal<boolean>;
     // (undocumented)
+    ngOnInit(): void;
+    // (undocumented)
     toggle(): void;
     // (undocumented)
     readonly visible: InputSignal<boolean | undefined>;
@@ -2422,6 +2430,8 @@ export class VfPopoverRootDirective {
     readonly expanded: Signal<boolean>;
     // (undocumented)
     readonly id: InputSignal<string>;
+    // (undocumented)
+    ngOnInit(): void;
     // (undocumented)
     readonly open: InputSignal<boolean | undefined>;
     // (undocumented)
@@ -2525,6 +2535,8 @@ export class VfPreviewCardRootDirective implements OnDestroy {
     readonly id: InputSignal<string>;
     // (undocumented)
     ngOnDestroy(): void;
+    // (undocumented)
+    ngOnInit(): void;
     // (undocumented)
     readonly open: InputSignal<boolean | undefined>;
     // (undocumented)
@@ -3410,6 +3422,8 @@ export class VfSplitPanelRootDirective {
     // (undocumented)
     readonly min: InputSignal<number>;
     // (undocumented)
+    ngOnInit(): void;
+    // (undocumented)
     set(v: number): void;
     // (undocumented)
     readonly size: InputSignal<number | undefined>;
@@ -3541,6 +3555,8 @@ export class VfTabsRootDirective {
     readonly focusValue: WritableSignal<string>;
     // (undocumented)
     readonly id: InputSignal<string | undefined>;
+    // (undocumented)
+    ngOnInit(): void;
     // (undocumented)
     readonly orientation: InputSignal<TabsOrientation>;
     // (undocumented)
@@ -3855,6 +3871,8 @@ export class VfToggleGroupRootDirective {
     // (undocumented)
     readonly defaultValue: InputSignal<string | string[] | undefined>;
     // (undocumented)
+    ngOnInit(): void;
+    // (undocumented)
     toggle(value: string): void;
     // (undocumented)
     readonly type: InputSignal<ToggleGroupType>;
@@ -3988,6 +4006,8 @@ export class VfTooltipRootDirective implements OnDestroy {
     readonly id: InputSignal<string>;
     // (undocumented)
     ngOnDestroy(): void;
+    // (undocumented)
+    ngOnInit(): void;
     // (undocumented)
     readonly open: InputSignal<boolean | undefined>;
     // (undocumented)

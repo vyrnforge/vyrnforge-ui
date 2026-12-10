@@ -89,9 +89,9 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
       </Flow>
       {!previewFirst && themeControls}
       {direct ? <Flow gap="md" className="vf-docs-direct-properties" data-vf-docs-direct-properties="">
-        {directGroups.map(group => <Flow as="fieldset" key={group.id} gap="sm" className="vf-docs-playground-options vf-docs-review-group-single">
+        {directGroups.map(group => <Flow as="fieldset" key={group.id} gap="md" className="vf-docs-playground-options vf-docs-review-group-single">
           <legend><Text as="span" variant="label-md" tone="secondary">{group.label}</Text></legend>
-          <AutoGrid minItemSize="14rem" gap="sm">{renderFields(group.items)}</AutoGrid>
+          {renderFields(group.items)}
         </Flow>)}
       </Flow> : studio ? (
         <Flow gap="sm">
