@@ -882,7 +882,7 @@ test('Tags and indicators use purposeful conditional properties and editable col
   await visual('Outlined');
   await visual('Avatar');
   await expect(source).toContainText('leading={<Avatar');
-  await properties.getByRole('switch',{name:'Removable',exact:true}).check();
+  await properties.getByRole('checkbox',{name:'Removable',exact:true}).check();
   const removeChip=preview.getByRole('button',{name:'Remove Engineering'});
   await expect(removeChip).toBeVisible();
   const removeBounds=await removeChip.boundingBox();
