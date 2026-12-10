@@ -4,24 +4,8 @@
     "fields": [
       {
         "kind": "choice",
-        "key": "variant",
+        "key": "presentation",
         "label": "Indicator",
-        "default": "standard",
-        "options": [
-          {
-            "value": "standard",
-            "label": "Count or text"
-          },
-          {
-            "value": "dot",
-            "label": "Dot"
-          }
-        ]
-      },
-      {
-        "kind": "choice",
-        "key": "contentMode",
-        "label": "Content type",
         "default": "count",
         "options": [
           {
@@ -31,6 +15,10 @@
           {
             "value": "text",
             "label": "Text"
+          },
+          {
+            "value": "dot",
+            "label": "Dot"
           }
         ]
       },
@@ -39,46 +27,6 @@
         "key": "badgeText",
         "label": "Indicator text",
         "default": "New"
-      },
-      {
-        "kind": "choice",
-        "key": "target",
-        "label": "Anchor target",
-        "default": "button",
-        "description": "Uses the matching rectangular or circular anchor geometry.",
-        "options": [
-          {
-            "value": "button",
-            "label": "Button"
-          },
-          {
-            "value": "avatar",
-            "label": "Avatar"
-          }
-        ]
-      },
-      {
-        "kind": "choice",
-        "key": "tone",
-        "label": "Tone",
-        "default": "neutral",
-        "options": [
-          {
-            "value": "neutral",
-            "label": "neutral"
-          },
-          {
-            "value": "accent",
-            "label": "accent"
-          },
-          {
-            "value": "danger",
-            "label": "danger"
-          }
-        ]
-      },
-      {
-        "profile": "control-size"
       },
       {
         "kind": "number",
@@ -107,48 +55,99 @@
       {
         "kind": "boolean",
         "key": "invisible",
-        "label": "Invisible",
+        "label": "Hide indicator",
         "default": false
       },
       {
         "kind": "choice",
-        "key": "vertical",
-        "label": "Vertical position",
-        "default": "top",
+        "key": "tone",
+        "label": "Color",
+        "default": "neutral",
         "options": [
           {
-            "value": "top",
-            "label": "top"
+            "value": "neutral",
+            "label": "Neutral"
           },
           {
-            "value": "bottom",
-            "label": "bottom"
+            "value": "accent",
+            "label": "Accent"
+          },
+          {
+            "value": "danger",
+            "label": "Danger"
+          }
+        ],
+        "visual": "tone"
+      },
+      {
+        "kind": "choice",
+        "key": "size",
+        "label": "Size",
+        "default": "md",
+        "options": [
+          {
+            "value": "sm",
+            "label": "Small"
+          },
+          {
+            "value": "md",
+            "label": "Medium"
+          },
+          {
+            "value": "lg",
+            "label": "Large"
+          }
+        ],
+        "visual": "control-size"
+      },
+      {
+        "kind": "choice",
+        "key": "target",
+        "label": "Anchor",
+        "default": "button",
+        "description": "Uses the matching rectangular or circular anchor geometry.",
+        "options": [
+          {
+            "value": "button",
+            "label": "Button"
+          },
+          {
+            "value": "avatar",
+            "label": "Avatar"
           }
         ]
       },
       {
         "kind": "choice",
-        "key": "horizontal",
-        "label": "Horizontal position",
-        "default": "end",
+        "key": "placement",
+        "label": "Placement",
+        "default": "top-end",
         "options": [
           {
-            "value": "start",
-            "label": "start"
+            "value": "top-start",
+            "label": "Top start"
           },
           {
-            "value": "end",
-            "label": "end"
+            "value": "top-end",
+            "label": "Top end"
+          },
+          {
+            "value": "bottom-start",
+            "label": "Bottom start"
+          },
+          {
+            "value": "bottom-end",
+            "label": "Bottom end"
           }
-        ]
+        ],
+        "visual": "placement"
       }
     ],
     "sections": [
       {
-        "label": "Indicator",
+        "label": "Content",
         "keys": [
-          "variant",
-          "contentMode",
+          "presentation",
           "badgeText",
           "count",
           "max",
@@ -160,42 +159,17 @@
         "label": "Appearance",
         "keys": [
           "tone",
-          "size",
+          "size"
+        ]
+      },
+      {
+        "label": "Anchor",
+        "keys": [
           "target",
-          "vertical",
-          "horizontal"
+          "placement"
         ]
       }
     ],
-    "presets": [
-      {
-        "label": "Overflow count",
-        "values": {
-          "count": 125,
-          "max": 99
-        }
-      },
-      {
-        "label": "Status dot",
-        "values": {
-          "variant": "dot",
-          "tone": "danger"
-        }
-      },
-      {
-        "label": "New label",
-        "values": {
-          "contentMode": "text"
-        }
-      },
-      {
-        "label": "Avatar status",
-        "values": {
-          "target": "avatar",
-          "variant": "dot",
-          "tone": "accent"
-        }
-      }
-    ]
+    "presets": []
   }
 }
