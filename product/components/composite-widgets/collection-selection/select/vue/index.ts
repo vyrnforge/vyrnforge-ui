@@ -138,8 +138,10 @@ export const SelectRoot = defineComponent({
       },
       setValue(next) {
         if (disabled.value) return;
-        if (props.value === undefined) internalValue.value = next;
-        emit('update:value', next);
+        if (next !== value.value) {
+          if (props.value === undefined) internalValue.value = next;
+          emit('update:value', next);
+        }
         openRef.value = false;
       },
       focusRequest,
