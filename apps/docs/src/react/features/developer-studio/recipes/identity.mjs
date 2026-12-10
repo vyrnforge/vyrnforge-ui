@@ -18,10 +18,15 @@ import chipStudio from '../../../../../../../product/components/composition-prim
 import { Link } from '@vyrnforge/react/link';
 import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports, measurementSpecimen } from './helpers.mjs';
 
+// Deterministic, self-contained illustration; no external identity service.
+const avatarSample = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#c4d6e8"/><circle cx="40" cy="29" r="14" fill="#5b8071"/><path d="M10 80c0-24 14-34 30-34s30 10 30 34" fill="#5b8071"/></svg>');
 function avatarProps(config) {
+  const image = config.appearance === 'image';
+  const icon = config.appearance === 'icon' || (image && config.fallback === 'icon');
   return { name: label(config, 'Ada Lovelace'), size: config.size, shape: config.shape,
     decorative: config.decorative, appearance: config.appearance,
-    ...(config.appearance === 'icon' ? { icon: h(Icon, { icon: userIcon }) } :
+    ...(image ? { src: config.imageSource === 'broken' ? 'data:image/png;base64,invalid' : avatarSample, fallback: config.fallback } : {}),
+    ...(icon ? { icon: h(Icon, { icon: userIcon }) } :
       config.initials.trim() ? { initials: config.initials } : {}) };
 }
 function AvatarPreview({ config }) {
@@ -31,19 +36,24 @@ function AvatarPreview({ config }) {
 }
 export const avatarPlayground = {
   recipeUnit: 'component:avatar',
-  studio: true,
+  studio: true, compactPresets: true, previewEvents: false,
   measurementZoom: '2',
   measurementControls: () => ['size', 'shape'],
   ...bindStudioConfiguration(resolveStudioConfiguration(avatarStudio.configuration), {
-    "initials": { available: config => config.appearance === 'letter' },
+    "initials": { available: config => config.appearance === 'letter' || (config.appearance === 'image' && config.fallback === 'letter') },
+    "imageSource": { available: config => config.appearance === 'image' },
+    "fallback": { available: config => config.appearance === 'image' },
   }),
   Preview: AvatarPreview,
   source(config) {
     const props = avatarProps(config);
-    const icon = config.appearance === 'icon';
+    const image = config.appearance === 'image';
+    const icon = config.appearance === 'icon' || (image && config.fallback === 'icon');
     const avatar = markup('Avatar', [attribute('name', props.name), attribute('size', props.size, 'md'),
       attribute('shape', props.shape, 'rounded'), flag('decorative', props.decorative),
-      icon ? 'appearance="icon"' : '', icon ? 'icon={<Icon icon={userIcon} />}' : attribute('initials', props.initials, undefined)]);
+      attribute('appearance', props.appearance, 'letter'),
+      image ? attribute('src', props.src) : '', image ? attribute('fallback', props.fallback, 'letter') : '',
+      icon ? 'icon={<Icon icon={userIcon} />}' : attribute('initials', props.initials, undefined)]);
     return snippet([importLine('Avatar', 'avatar'), ...(icon ? iconImports('userIcon', 'user') : [])],
       props.decorative ? '<>\n' + indent(avatar + '\n<span>' + content(props.name) + '</span>', 2) + '\n</>' : avatar);
   },
