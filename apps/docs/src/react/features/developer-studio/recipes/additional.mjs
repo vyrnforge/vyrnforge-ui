@@ -100,8 +100,8 @@ export const additionalGuidePlaygrounds={
       const body=c.removable
         ? '{tags.map(tag => (\n  <TagGroupItem key={tag.id}>\n    <Chip '+[...attrs.filter(Boolean),'tone={tag.tone}','removeLabel={"Remove " + tag.label}','onRemove={() => setTags(items => items.filter(item => item.id !== tag.id))}'].join(' ')+'>{tag.label}</Chip>\n  </TagGroupItem>\n))}'
         : tags.map(tag=>markup('TagGroupItem',[],markup('Chip',[...attrs,attribute('tone',tagTone(c,tag),'neutral')],content(tag.label)))).join('\n');
-      return snippet([importLine('TagGroupRoot, TagGroupItem','tag-group'),importLine('Chip','chip'),...(c.removable?["import { useState } from 'react';"]:[])],
-        markup('TagGroupRoot',rootAttrs,body),c.removable?{setup:['const [tags, setTags] = useState('+JSON.stringify(tags.map(tag=>({...tag,tone:tagTone(c,tag)})))+' as const as Array<{id:string;label:string;tone:"neutral"|"accent"|"danger"|"success"|"warning"|"info"}>);']}:{}); 
+      return snippet([importLine('TagGroupRoot, TagGroupItem','tag-group'),importLine('Chip','chip'),...(c.removable?["import { useState } from 'react';", "import type { ChipTone } from '@vyrnforge/react/chip';"]:[])],
+        markup('TagGroupRoot',rootAttrs,body),c.removable?{setup:['const [tags, setTags] = useState<Array<{ id: string; label: string; tone: ChipTone }>>('+JSON.stringify(tags.map(tag=>({...tag,tone:tagTone(c,tag)})))+');']}:{}); 
     },
   },
   'split-button': {
