@@ -34,6 +34,8 @@ test('semantic declaration changes, comments and unrelated report differences st
     generated.replace('defaultVisible: boolean;', 'defaultVisible: boolean;\nnewDefault: boolean;'),
     generated.replace('defaultVisible: boolean;', 'defaultVisible: boolean;\nvisible: boolean;'),
     generated.replace('defaultVisible: boolean;', '// explanation\ndefaultVisible: boolean;'),
+    generated.replace('}, {\ndisabled: boolean;\nvisible: boolean;', '}, {\n// first property\ndisabled: boolean;\nvisible: boolean;'),
+    generated.replace('defaultVisible: boolean;\n},', 'defaultVisible: boolean;\n// last property\n},'),
     generated.replace('(_value: boolean) => any;', '(_value: string) => any;'),
     generated.replace('PasswordFieldToggle', 'OtherToggle'),
     generated.replace('API Report File', 'Changed Report File'),

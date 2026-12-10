@@ -40,6 +40,7 @@ function normalize(report) {
         // or readonly modifiers, other types, and noncanonical formatting.
         if (names.every(Boolean) && new Set(names).size === names.length &&
           declarations.every((declaration) => /^[A-Za-z_$][\w$]*: boolean;$/.test(declaration)) &&
+          defaults.getText(source) === `{\n${declarations.join('\n')}\n}` &&
           code.slice(first, last) === declarations.join('\n')) {
           const ordered = [...declarations].sort().join('\n');
           if (ordered !== code.slice(first, last)) edits.push({ start: first, end: last, text: ordered });
