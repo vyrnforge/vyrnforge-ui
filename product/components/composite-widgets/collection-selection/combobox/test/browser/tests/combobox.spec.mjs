@@ -340,6 +340,47 @@ test('Combobox controlled selection and query preserve owner rejection and disti
   await expect(react).toBeHidden();
 });
 
+test('controlled Combobox preserves composition during rejected and transformed queries', async ({ page }) => {
+  test.skip(port === 'web' || port === 'elements', 'Framework-controlled query evidence.');
+  await load(page);
+  const input = page.getByRole('combobox', { name: 'Controlled framework' });
+  const body = page.locator('body');
+  const react = page.locator('#controlled-react');
+  const vue = page.locator('#controlled-vue');
+  await input.focus();
+  await input.evaluate((node) => {
+    node.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, composed: true }));
+  });
+  await expect(body).not.toHaveAttribute('data-controlled-query-count');
+  await input.fill('blocked');
+  await expect(body).toHaveAttribute('data-controlled-query', 'blocked');
+  await expect(input).toHaveValue('blocked');
+  await expect(react).toBeVisible();
+  await expect(vue).toBeHidden();
+  await expect(react).toHaveAttribute('aria-selected', 'true');
+  await input.evaluate((node) => {
+    node.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, composed: true, data: 'blocked' }));
+  });
+  await expect(input).toHaveValue('React');
+  await expect(body).toHaveAttribute('data-controlled-query-count', '1');
+
+  await input.evaluate((node) => {
+    node.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, composed: true }));
+  });
+  await input.fill('normalize-me');
+  await expect(body).toHaveAttribute('data-controlled-query', 'normalize-me');
+  await expect(input).toHaveValue('normalize-me');
+  await expect(vue).toBeVisible();
+  await expect(react).toBeHidden();
+  await input.evaluate((node) => {
+    node.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, composed: true, data: 'normalize-me' }));
+  });
+  await expect(input).toHaveValue('Vue');
+  await expect(body).toHaveAttribute('data-controlled-query-count', '2');
+  await expect(react).toHaveAttribute('aria-selected', 'true');
+  await expect(body).not.toHaveAttribute('data-controlled-value');
+});
+
 test('combobox surface establishes semantic typography for authored content', async ({ page }, testInfo) => {
   test.skip(port !== 'web', 'Shared Web CSS presentation contract.');
   await page.setViewportSize({ width: 1000, height: 800 });

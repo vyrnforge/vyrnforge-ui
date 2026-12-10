@@ -170,6 +170,13 @@ export const ComboboxInput = defineComponent({
   setup(_, { attrs }) {
     const context = useC();
     const composing = ref(false);
+    const compositionDraft = ref<string | null>(null);
+    function reconcileInput(input: HTMLInputElement) {
+      void nextTick(() => {
+        if (!composing.value && context.inputRef.value === input && input.value !== context.query.value)
+          input.value = context.query.value;
+      });
+    }
     return () =>
       h('input', {
         ...attrs,
@@ -181,15 +188,13 @@ export const ComboboxInput = defineComponent({
         'aria-controls': context.listboxId.value,
         'aria-activedescendant': context.activeId.value ?? undefined,
         'data-vf-combobox-input': '',
-        value: context.query.value,
+        value: compositionDraft.value ?? context.query.value,
         onInput: (event: Event) => {
           invoke(attrs.onInput, event);
           const input = event.target as HTMLInputElement;
+          if (composing.value) compositionDraft.value = input.value;
           if (!event.defaultPrevented) context.setQuery(input.value);
-          void nextTick(() => {
-            if (context.inputRef.value === input && input.value !== context.query.value)
-              input.value = context.query.value;
-          });
+          reconcileInput(input);
         },
         onFocus: (event: FocusEvent) => {
           invoke(attrs.onFocus, event);
@@ -203,10 +208,16 @@ export const ComboboxInput = defineComponent({
         onCompositionstart: (event: CompositionEvent) => {
           invoke(attrs.onCompositionstart, event);
           composing.value = true;
+          compositionDraft.value = (event.target as HTMLInputElement).value;
         },
         onCompositionend: (event: CompositionEvent) => {
           invoke(attrs.onCompositionend, event);
+          const input = event.target as HTMLInputElement;
+          const previous = compositionDraft.value;
           composing.value = false;
+          compositionDraft.value = null;
+          if (!event.defaultPrevented && input.value !== previous) context.setQuery(input.value);
+          reconcileInput(input);
         },
         onKeydown: (event: KeyboardEvent) => {
           invoke(attrs.onKeydown, event);

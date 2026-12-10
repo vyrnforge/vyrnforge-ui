@@ -769,7 +769,7 @@ export class VfComboboxContentDirective {
 export class VfComboboxInputDirective {
     constructor(root: VfComboboxRootDirective);
     // (undocumented)
-    onCompositionEnd(): void;
+    onCompositionEnd(event?: CompositionEvent): void;
     // (undocumented)
     onCompositionStart(): void;
     // (undocumented)

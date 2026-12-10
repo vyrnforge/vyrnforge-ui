@@ -376,6 +376,8 @@ const ComboboxEditor = forwardRef<HTMLInputElement, EditorInputProps & { appeara
   function ComboboxEditor({ appearance, ...props }, ref) {
     const context = useCombo();
     const composingRef = useRef(false);
+    const lastCompositionInput = useRef<string | null>(null);
+    const [compositionDraft, setCompositionDraft] = useState<string | null>(null);
     const inputProps: ComponentPropsWithoutRef<'input'> & {
       ref(node: HTMLInputElement | null): void;
       'data-vf-combobox-input': string;
@@ -393,9 +395,13 @@ const ComboboxEditor = forwardRef<HTMLInputElement, EditorInputProps & { appeara
       'aria-controls': context.listboxId,
       'aria-activedescendant': context.open ? (context.activeId ?? undefined) : undefined,
       'data-vf-combobox-input': '',
-      value: context.query,
+      value: compositionDraft ?? context.query,
       onChange(event) {
         props.onChange?.(event);
+        if (composingRef.current) {
+          lastCompositionInput.current = event.currentTarget.value;
+          setCompositionDraft(event.currentTarget.value);
+        }
         if (!event.defaultPrevented) {
           context.setQuery(event.currentTarget.value);
           context.setOpen(event.currentTarget.value.length >= context.minSearchLength);
@@ -419,14 +425,20 @@ const ComboboxEditor = forwardRef<HTMLInputElement, EditorInputProps & { appeara
       onCompositionStart(event) {
         props.onCompositionStart?.(event);
         composingRef.current = true;
+        lastCompositionInput.current = event.currentTarget.value;
+        setCompositionDraft(event.currentTarget.value);
         if (!event.defaultPrevented && context.query.length >= context.minSearchLength) context.setOpen(true);
       },
       onCompositionEnd(event) {
         props.onCompositionEnd?.(event);
+        const value = event.currentTarget.value;
+        const previous = lastCompositionInput.current;
         composingRef.current = false;
-        if (!event.defaultPrevented) {
-          context.setQuery(event.currentTarget.value);
-          context.setOpen(event.currentTarget.value.length >= context.minSearchLength);
+        lastCompositionInput.current = null;
+        setCompositionDraft(null);
+        if (!event.defaultPrevented && value !== previous) {
+          context.setQuery(value);
+          context.setOpen(value.length >= context.minSearchLength);
         }
       },
       onKeyDown(event) {
