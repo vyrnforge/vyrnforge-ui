@@ -147,6 +147,7 @@
       {
         "kind": "choice",
         "key": "variant",
+        "visual": "pill-variant",
         "label": "Appearance",
         "default": "filled",
         "options": [
