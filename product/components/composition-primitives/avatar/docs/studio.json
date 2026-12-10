@@ -3,6 +3,22 @@
   "configuration": {
     "fields": [
       {
+        "kind": "choice",
+        "key": "mode",
+        "label": "Presentation",
+        "default": "single",
+        "options": [
+          {
+            "value": "single",
+            "label": "single"
+          },
+          {
+            "value": "group",
+            "label": "group"
+          }
+        ]
+      },
+      {
         "kind": "text",
         "key": "label",
         "label": "Name",
@@ -92,12 +108,117 @@
         "key": "decorative",
         "label": "Decorative (name shown nearby)",
         "default": false
+      },
+      {
+        "kind": "text",
+        "key": "groupName",
+        "label": "Group name",
+        "default": "Design team"
+      },
+      {
+        "kind": "choice",
+        "key": "spacing",
+        "label": "Group spacing",
+        "default": "overlap",
+        "options": [
+          {
+            "value": "overlap",
+            "label": "overlap"
+          },
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "sm",
+            "label": "sm"
+          },
+          {
+            "value": "md",
+            "label": "md"
+          },
+          {
+            "value": "lg",
+            "label": "lg"
+          }
+        ]
+      },
+      {
+        "kind": "number",
+        "key": "limit",
+        "label": "Visible limit",
+        "default": 3,
+        "min": 0,
+        "max": 8,
+        "step": 1
+      },
+      {
+        "kind": "number",
+        "key": "total",
+        "label": "Known total",
+        "default": 6,
+        "min": 0,
+        "max": 30,
+        "step": 1
+      },
+      {
+        "kind": "collection",
+        "key": "members",
+        "label": "Members",
+        "minItems": 1,
+        "maxItems": 8,
+        "itemLabelKey": "name",
+        "itemFields": [
+          {
+            "kind": "text",
+            "key": "name",
+            "label": "Member name",
+            "default": "New member"
+          },
+          {
+            "kind": "text",
+            "key": "initials",
+            "label": "Member initials",
+            "default": ""
+          }
+        ],
+        "default": [
+          {
+            "id": "ada",
+            "values": {
+              "name": "Ada Lovelace",
+              "initials": "AL"
+            }
+          },
+          {
+            "id": "grace",
+            "values": {
+              "name": "Grace Hopper",
+              "initials": "GH"
+            }
+          },
+          {
+            "id": "katherine",
+            "values": {
+              "name": "Katherine Johnson",
+              "initials": "KJ"
+            }
+          },
+          {
+            "id": "alan",
+            "values": {
+              "name": "Alan Turing",
+              "initials": "AT"
+            }
+          }
+        ]
       }
     ],
     "sections": [
       {
         "label": "Appearance",
         "keys": [
+          "mode",
           "appearance",
           "imageSource",
           "fallback",
@@ -111,6 +232,16 @@
           "label",
           "initials",
           "decorative"
+        ]
+      },
+      {
+        "label": "Group",
+        "keys": [
+          "groupName",
+          "spacing",
+          "limit",
+          "total",
+          "members"
         ]
       }
     ],
@@ -141,6 +272,12 @@
           "appearance": "image",
           "imageSource": "broken",
           "fallback": "letter"
+        }
+      },
+      {
+        "label": "Avatar group",
+        "values": {
+          "mode": "group"
         }
       }
     ]
