@@ -23,9 +23,7 @@ function App() {
           type="multiple"
           value={teams}
           aria-label="Filter by team"
-          onValueChange={(next) => {
-            if (Array.isArray(next)) setTeams(next);
-          }}
+          onValueChange={setTeams}
         >
           <ToggleGroupItem value="design">Design</ToggleGroupItem>
           <ToggleGroupItem value="engineering">Engineering</ToggleGroupItem>

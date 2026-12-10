@@ -21,9 +21,7 @@ function App() {
           type="single"
           defaultValue="list"
           aria-label="Project view"
-          onValueChange={(next) => {
-            if (typeof next === 'string') setView(next);
-          }}
+          onValueChange={setView}
         >
           <ToggleGroupItem value="list" data-vf-icon-only="" aria-label="List view" title="List view">
             <Icon icon={listIcon} />

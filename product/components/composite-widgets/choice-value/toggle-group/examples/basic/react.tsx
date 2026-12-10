@@ -26,9 +26,7 @@ function App() {
           type="single"
           defaultValue="day"
           aria-label="Activity range"
-          onValueChange={(next) => {
-            if (typeof next === 'string') setRange(next);
-          }}
+          onValueChange={setRange}
         >
           <ToggleGroupItem value="day">Day</ToggleGroupItem>
           <ToggleGroupItem value="week">Week</ToggleGroupItem>
