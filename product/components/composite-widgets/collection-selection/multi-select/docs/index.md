@@ -17,3 +17,7 @@ Enhanced ports match authored option text using the nearest native `lang` declar
 ## Keyboard composition
 
 Enhanced ports ignore composing keyboard events for component-owned commands, without canceling the input method or changing the native keyboard baseline. Ordinary keyboard interaction resumes when composition ends.
+
+## Vue event contract
+
+The authored Vue root delivers `update:value` with a string array of selected identities. It does not emit a scalar or expose internal popup focus as selection state.
