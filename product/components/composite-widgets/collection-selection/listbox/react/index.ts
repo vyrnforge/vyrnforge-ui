@@ -70,30 +70,37 @@ function normalize(value: ListboxValue | undefined) {
   return value === undefined ? [] : typeof value === 'string' ? (value ? [value] : []) : value;
 }
 
-/**
- * The selection mode determines the value, default and requested selection shapes.
- * Omitted selectionMode is single selection.
- */
-export type ListboxRootProps = Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> & {
+/** Omitted selectionMode uses the scalar, single-selection contract. */
+export interface ListboxSingleProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> {
+  selectionMode?: 'single';
+  value?: string;
+  defaultValue?: string;
+  onValueChange?(value: string): void;
   children?: ReactNode;
-} & (
-    | {
-        selectionMode?: 'single';
-        value?: string;
-        defaultValue?: string;
-        onValueChange?(value: string): void;
-      }
-    | {
-        selectionMode: 'multiple';
-        value?: string[];
-        defaultValue?: string[];
-        onValueChange?(value: string[]): void;
-      }
-  );
+}
+
+/** Multiple selection owns an array of selected option identities. */
+export interface ListboxMultipleProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> {
+  selectionMode: 'multiple';
+  value?: string[];
+  defaultValue?: string[];
+  onValueChange?(value: string[]): void;
+  children?: ReactNode;
+}
+
+export type ListboxRootProps = ListboxSingleProps | ListboxMultipleProps;
 
 export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function ListboxRoot(input, forwardedRef) {
-  const { value, defaultValue, selectionMode = 'single', onValueChange, onKeyDown, onFocusCapture, children, ...props } =
-    input;
+  const {
+    value,
+    defaultValue,
+    selectionMode = 'single',
+    onValueChange,
+    onKeyDown,
+    onFocusCapture,
+    children,
+    ...props
+  } = input;
   const [internal, setInternal] = useState(() => [...normalize(defaultValue)]);
   const normalized = normalize(value ?? internal);
   const values = selectionMode === 'single' ? normalized.slice(0, 1) : normalized;
