@@ -6,7 +6,7 @@ Select owns single-value non-editable selection from a floating listbox. NativeS
 
 ## Interaction and accessibility
 
-Use a button trigger, named listbox, eligible options, and native Popover/CSS Anchor Positioning. Retain native top-layer placement, collision fallback and scoped CSS inheritance. Navigation and typeahead reuse existing Core capabilities. Escape and outside dismissal do not change value; activation commits and closes, Tab continues traversal. Focus and selected indication are distinct. Options may have noninteractive artwork and descriptions, with semantic labels and text for matching. Group labels name role=group. No nested interactive controls.
+Use a button trigger, named listbox, eligible options, and native Popover/CSS Anchor Positioning. Retain native top-layer placement, collision fallback and scoped CSS inheritance. Navigation and typeahead reuse existing Core capabilities. Escape and outside dismissal do not change value; activation requests selection and closure, Tab continues traversal. Activating the already committed key requests closure without a duplicate value-change intent. A controlled owner can reject either request independently. Focus and selected indication are distinct. Options may have noninteractive artwork and descriptions, with semantic labels and text for matching. Group labels name role=group. No nested interactive controls.
 
 ## Forms and state
 

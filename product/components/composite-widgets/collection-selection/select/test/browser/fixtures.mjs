@@ -20,6 +20,7 @@ function options(port) {
 }
 function valueChanged(value) {
   document.body.dataset.value = value;
+  document.body.dataset.valueRequests = String(Number(document.body.dataset.valueRequests ?? 0) + 1);
 }
 function ready() {
   document.body.dataset.selectReady = 'true';

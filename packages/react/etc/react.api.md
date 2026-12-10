@@ -5673,21 +5673,38 @@ export interface ToggleGroupItemProps extends Omit<ComponentPropsWithoutRef<'but
     value: string;
 }
 
+// @public
+export interface ToggleGroupMultipleProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
+    // (undocumented)
+    children?: ReactNode;
+    // (undocumented)
+    defaultValue?: string[];
+    // (undocumented)
+    onValueChange?(value: string[]): void;
+    // (undocumented)
+    type: 'multiple';
+    // (undocumented)
+    value?: string[];
+}
+
 // @public (undocumented)
 export const ToggleGroupRoot: ForwardRefExoticComponent<ToggleGroupRootProps & RefAttributes<HTMLDivElement>>;
 
 // @public (undocumented)
-export interface ToggleGroupRootProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
+export type ToggleGroupRootProps = ToggleGroupSingleProps | ToggleGroupMultipleProps;
+
+// @public
+export interface ToggleGroupSingleProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
     // (undocumented)
     children?: ReactNode;
     // (undocumented)
-    defaultValue?: string | string[];
+    defaultValue?: string;
     // (undocumented)
-    onValueChange?(v: string | string[]): void;
+    onValueChange?(value: string): void;
     // (undocumented)
-    type?: ToggleGroupType;
+    type?: 'single';
     // (undocumented)
-    value?: string | string[];
+    value?: string;
 }
 
 // @public (undocumented)

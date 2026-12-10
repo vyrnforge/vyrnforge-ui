@@ -4,7 +4,7 @@ An in-place selectable collection with keyboard navigation.
 
 ## When to use
 
-Use a listbox when options remain visible in the layout. Single mode selects one value; multiple mode toggles membership in the selection.
+Use a listbox when options remain visible in the layout. Single mode selects one value; activating the committed option again preserves it without a duplicate value-change request. A controlled owner may reject a different requested key, so repeating that request remains meaningful. Multiple mode toggles membership in the selection.
 
 ## Accessibility
 
