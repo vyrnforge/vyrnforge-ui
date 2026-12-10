@@ -15,10 +15,7 @@
         "default": "Additional information."
       },
       {
-        "kind": "boolean",
-        "key": "open",
-        "label": "Open",
-        "default": false
+        "profile": "open-state"
       },
       {
         "profile": "disabled"

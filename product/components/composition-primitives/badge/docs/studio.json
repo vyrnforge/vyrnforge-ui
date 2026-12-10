@@ -84,28 +84,7 @@
         ]
       },
       {
-        "kind": "choice",
-        "key": "placement",
-        "label": "Placement",
-        "default": "top-end",
-        "options": [
-          {
-            "value": "top-start",
-            "label": "Top start"
-          },
-          {
-            "value": "top-end",
-            "label": "Top end"
-          },
-          {
-            "value": "bottom-start",
-            "label": "Bottom start"
-          },
-          {
-            "value": "bottom-end",
-            "label": "Bottom end"
-          }
-        ],
+        "profile": "indicator-placement",
         "visual": "placement"
       }
     ],

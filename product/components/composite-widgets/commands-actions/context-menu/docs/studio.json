@@ -27,10 +27,7 @@
         "profile": "command-disabled-archive"
       },
       {
-        "kind": "boolean",
-        "key": "open",
-        "label": "Open",
-        "default": false
+        "profile": "open-state"
       }
     ],
     "sections": [

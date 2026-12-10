@@ -71,10 +71,7 @@
             ]
           },
           {
-            "kind": "boolean",
-            "key": "disabled",
-            "label": "Disabled",
-            "default": false
+            "profile": "disabled"
           }
         ],
         "default": [
