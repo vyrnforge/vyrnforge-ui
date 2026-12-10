@@ -35,14 +35,25 @@ const surfaceField = {kind:'choice',key:'variant',label:'Appearance',default:'fi
 const labelPlacement = choice('labelPlacement','Label placement','outside',['outside','floating']);
 const actionArtwork = {...choice('artwork','Artwork','none',visualChoices.artwork),visual:'artwork'};
 const actionVariant = {...choice('variant','Variant','primary',visualChoices['action-variant']),visual:'action-variant'};
+const directionField = choice('direction','Direction','ltr',['ltr','rtl']);
+const controlledUsage = boolean('controlled','Controlled usage');
+const leadingIcons = boolean('artwork','Leading icons');
 const profiles = {
+  'field-placeholder': {kind:'text',key:'placeholder',label:'Placeholder',default:''},
+  'field-prefix': {kind:'text',key:'prefix',label:'Prefix',default:''},
+  'field-suffix': {kind:'text',key:'suffix',label:'Suffix',default:''},
+  'member-action-label': {kind:'text',key:'label',label:'Label',default:'New action'},
+  'selected': boolean('selected','Selected'),
+  'component-direction': directionField,
+  'command-direction': {...directionField,label:'Command direction'},
+  'leading-icons': leadingIcons,
   'field-label-outside': labelPlacement,
   'field-label-floating': {...labelPlacement,default:'floating'},
   'field-type': choice('type','Type','text',['text','email','url','tel','search','password','number']),
   'field-leading-icon': boolean('leadingIcon','Leading icon'),
   'field-error': {kind:'text',key:'error',label:'Error message',default:''},
   'field-helper': {kind:'text',key:'description',label:'Helper text',default:''},
-  'field-clearable': boolean('clearable','Clearable'),
+  clearable: boolean('clearable','Clearable'),
   'collection-rich': boolean('rich','Rich options'),
   'collection-grouped': boolean('grouped','Group options'),
   'collection-popup-width': choice('popupWidth','Popup width','trigger',['trigger','content']),
@@ -62,8 +73,8 @@ const profiles = {
   'indicator-placement': {...choice('placement','Placement','top-end',logicalCorners),options:logicalCorners.map(value=>({value,label:value[0].toUpperCase()+value.slice(1).replace('-',' ')})),visual:'placement'},
   'surface-variant': {...surfaceField,label:'Variant',options:surfaceField.options.map(option=>({...option,label:option.value}))},
   'open-state': boolean('open','Open'),
-  'controlled-usage': boolean('controlled','Controlled usage'),
-  'controlled-source': boolean('controlled','Controlled usage source'),
+  'controlled-usage': controlledUsage,
+  'controlled-source': {...controlledUsage,label:'Controlled usage source'},
   'field-autosize': boolean('autosize','Autosize'),
   'field-resize': choice('resize','Resize','native',['native','none','vertical','horizontal','both']),
   'control-size': sizeField,
@@ -93,7 +104,7 @@ const profiles = {
   'native-field-appearance': choice('variant','Appearance','outlined',['outlined','filled','underlined','unstyled']),
   'field-text-align': choice('textAlign','Text alignment','start',['start','center','end']),
   'field-read-only': boolean('readOnly','Read-only'),
-  'command-artwork': {...boolean('artwork','Leading icons'),default:true},
+  'command-artwork': {...leadingIcons,default:true},
   'command-descriptions': boolean('descriptions','Descriptions'),
   'command-shortcuts': boolean('shortcuts','Shortcut labels'),
   'command-separator': {...boolean('separator','Separator'),default:true},

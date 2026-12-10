@@ -12,10 +12,7 @@
         "default": "Display name"
       },
       {
-        "kind": "text",
-        "key": "placeholder",
-        "label": "Placeholder",
-        "default": ""
+        "profile": "field-placeholder"
       },
       {
         "kind": "text",
@@ -62,16 +59,10 @@
         ]
       },
       {
-        "kind": "text",
-        "key": "prefix",
-        "label": "Prefix",
-        "default": ""
+        "profile": "field-prefix"
       },
       {
-        "kind": "text",
-        "key": "suffix",
-        "label": "Suffix",
-        "default": ""
+        "profile": "field-suffix"
       },
       {
         "profile": "field-leading-icon"

@@ -18,10 +18,7 @@
         "default": "1"
       },
       {
-        "kind": "text",
-        "key": "placeholder",
-        "label": "Placeholder",
-        "default": ""
+        "profile": "field-placeholder"
       },
       {
         "profile": "field-helper"
@@ -102,16 +99,10 @@
         "profile": "field-text-align"
       },
       {
-        "kind": "text",
-        "key": "prefix",
-        "label": "Prefix",
-        "default": ""
+        "profile": "field-prefix"
       },
       {
-        "kind": "text",
-        "key": "suffix",
-        "label": "Suffix",
-        "default": ""
+        "profile": "field-suffix"
       },
       {
         "profile": "field-full-width"

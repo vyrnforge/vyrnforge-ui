@@ -48,10 +48,7 @@
         "itemLabelKey": "label",
         "itemFields": [
           {
-            "kind": "text",
-            "key": "label",
-            "label": "Label",
-            "default": "New action"
+            "profile": "member-action-label"
           },
           {
             "kind": "choice",

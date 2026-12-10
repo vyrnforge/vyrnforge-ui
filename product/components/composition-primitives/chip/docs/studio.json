@@ -83,10 +83,7 @@
         "default": false
       },
       {
-        "kind": "boolean",
-        "key": "selected",
-        "label": "Selected",
-        "default": false
+        "profile": "selected"
       },
       {
         "profile": "disabled"
