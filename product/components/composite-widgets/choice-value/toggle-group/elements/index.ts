@@ -114,7 +114,7 @@ export class VfToggleGroupElement extends H {
     this.sync();
     this.dispatchEvent(
       new CustomEvent('vf-value-change', {
-        detail: { value: this.type() === 'single' ? (next[0] ?? '') : next },
+        detail: { value: this.type() === 'single' ? (next[0] ?? '') : [...next] },
         bubbles: true,
         composed: true,
       }),

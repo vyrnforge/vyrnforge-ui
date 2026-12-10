@@ -185,7 +185,7 @@ test('Angular toggle group initializes uncontrolled default once', async ({ page
 });
 
 test('consumer mutation of requested arrays cannot alter uncontrolled ToggleGroup membership', async ({ page }) => {
-  test.skip(port === 'web' || port === 'elements', 'Managed framework value ownership contract.');
+  test.skip(port === 'web', 'Enhanced value ownership contract.');
   await page.goto(`/components/toggle-group/${port}.html`);
   await page.locator('body').evaluate((node) => {
     node.dataset.mutateSelectionRequests = 'true';
