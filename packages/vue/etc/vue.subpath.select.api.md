@@ -85,7 +85,10 @@ default: undefined;
 defaultOpen: BooleanConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("update:open" | "update:value")[], "update:open" | "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: string) => true;
+'update:open': (_open: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 id: StringConstructor;
 disabled: BooleanConstructor;
 value: StringConstructor;
@@ -99,8 +102,8 @@ default: undefined;
 };
 defaultOpen: BooleanConstructor;
 }>> & Readonly<{
-"onUpdate:open"?: (...args: any[]) => any;
-"onUpdate:value"?: (...args: any[]) => any;
+"onUpdate:open"?: (_open: boolean) => any;
+"onUpdate:value"?: (_value: string) => any;
 }>, {
 disabled: boolean;
 defaultOpen: boolean;
