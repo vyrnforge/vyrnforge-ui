@@ -10,7 +10,7 @@
  *   itemPreviewOwnedKeys?: readonly string[], normalizeItems?: (items: readonly CollectionItem[], config: Configuration) => readonly CollectionItem[],
  *   options?: readonly {value: string, label: string}[],
  *   editor?: 'select',
- *   visual?: 'typography-role' | 'text-tone' | 'action-variant' | 'control-size' | 'shape' | 'tone' | 'placement' | 'artwork' | 'action-presentation',
+ *   visual?: 'avatar-content' | 'avatar-shape' | 'avatar-spacing' | 'image-ratio' | 'image-fit' | 'image-position' | 'typography-role' | 'text-tone' | 'action-variant' | 'control-size' | 'shape' | 'tone' | 'placement' | 'artwork' | 'action-presentation',
  *   min?: number, max?: number, maxFor?: (config: Configuration) => number, step?: number,
  *   available?: (config: Configuration) => boolean, hideWhenUnavailable?: boolean}} Field
  * @typedef {{label: string, values: Configuration, kind?: 'presentation'}} Preset

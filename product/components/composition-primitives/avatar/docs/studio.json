@@ -42,14 +42,15 @@
             "value": "image",
             "label": "Image"
           }
-        ]
+        ],
+        "visual": "avatar-content"
       },
       {
         "kind": "choice",
         "key": "imageSource",
         "label": "Image source",
         "default": "sample",
-        "description": "Use a local illustrative image or an invalid image to demonstrate the actual native error fallback.",
+        "description": "Try a local image, native failed-image fallback, or your own URL.",
         "options": [
           {
             "value": "sample",
@@ -58,8 +59,19 @@
           {
             "value": "broken",
             "label": "Unavailable"
+          },
+          {
+            "value": "custom",
+            "label": "Custom URL"
           }
         ]
+      },
+      {
+        "kind": "text",
+        "key": "imageUrl",
+        "label": "Image URL",
+        "default": "",
+        "description": "Enter an image URL you control. An empty URL uses the sample."
       },
       {
         "kind": "choice",
@@ -76,13 +88,15 @@
             "value": "icon",
             "label": "Use icon"
           }
-        ]
+        ],
+        "visual": "avatar-content"
       },
       {
         "kind": "text",
         "key": "initials",
         "label": "Custom initials",
-        "default": ""
+        "default": "",
+        "description": "Leave empty to derive initials from the name."
       },
       {
         "kind": "choice",
@@ -119,12 +133,13 @@
             "value": "square",
             "label": "Square"
           }
-        ]
+        ],
+        "visual": "avatar-shape"
       },
       {
         "kind": "boolean",
         "key": "decorative",
-        "label": "Decorative (name shown nearby)",
+        "label": "Name shown nearby",
         "default": false
       },
       {
@@ -160,7 +175,8 @@
             "label": "Large gap"
           }
         ],
-        "description": "Choose overlap or a token-based gap between avatars."
+        "description": "Choose overlap or a token-based gap between avatars.",
+        "visual": "avatar-spacing"
       },
       {
         "kind": "number",
@@ -208,31 +224,32 @@
             "id": "ada",
             "values": {
               "name": "Ada Lovelace",
-              "initials": "AL"
+              "initials": ""
             }
           },
           {
             "id": "grace",
             "values": {
               "name": "Grace Hopper",
-              "initials": "GH"
+              "initials": ""
             }
           },
           {
             "id": "katherine",
             "values": {
               "name": "Katherine Johnson",
-              "initials": "KJ"
+              "initials": ""
             }
           },
           {
             "id": "alan",
             "values": {
               "name": "Alan Turing",
-              "initials": "AT"
+              "initials": ""
             }
           }
-        ]
+        ],
+        "description": "Edit member names or initials, reorder members, or add and remove members. Empty initials are derived from the name."
       }
     ],
     "sections": [
@@ -240,11 +257,9 @@
         "label": "Appearance",
         "keys": [
           "mode",
-          "appearance",
-          "imageSource",
-          "fallback",
           "size",
-          "shape"
+          "shape",
+          "appearance"
         ]
       },
       {
@@ -252,51 +267,32 @@
         "keys": [
           "label",
           "initials",
-          "decorative"
+          "decorative",
+          "imageSource",
+          "imageUrl",
+          "fallback"
         ]
       },
       {
-        "label": "Group",
+        "label": "Group layout",
         "keys": [
           "groupName",
           "spacing",
           "limit",
-          "additional",
+          "additional"
+        ]
+      },
+      {
+        "label": "Members",
+        "keys": [
           "members"
         ]
       }
     ],
     "presets": [
       {
-        "label": "Initials",
-        "values": {
-          "initials": "AL",
-          "shape": "square"
-        }
-      },
-      {
-        "label": "Icon fallback",
-        "values": {
-          "appearance": "icon"
-        }
-      },
-      {
-        "label": "Image",
-        "values": {
-          "appearance": "image",
-          "imageSource": "sample"
-        }
-      },
-      {
-        "label": "Unavailable image",
-        "values": {
-          "appearance": "image",
-          "imageSource": "broken",
-          "fallback": "letter"
-        }
-      },
-      {
-        "label": "Avatar group",
+        "label": "AvatarGroup",
+        "kind": "presentation",
         "values": {
           "mode": "group"
         }
