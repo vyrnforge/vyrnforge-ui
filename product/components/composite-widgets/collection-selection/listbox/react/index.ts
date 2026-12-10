@@ -70,18 +70,38 @@ function normalize(value: ListboxValue | undefined) {
   return value === undefined ? [] : typeof value === 'string' ? (value ? [value] : []) : value;
 }
 
-export interface ListboxRootProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> {
-  value?: ListboxValue;
-  defaultValue?: ListboxValue;
-  selectionMode?: ListboxSelectionMode;
-  onValueChange?(value: ListboxValue): void;
+/** Omitted selectionMode uses the scalar, single-selection contract. */
+export interface ListboxSingleProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> {
+  selectionMode?: 'single';
+  value?: string;
+  defaultValue?: string;
+  onValueChange?(value: string): void;
   children?: ReactNode;
 }
 
-export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function ListboxRoot(
-  { value, defaultValue, selectionMode = 'single', onValueChange, onKeyDown, onFocusCapture, children, ...props },
-  forwardedRef,
-) {
+/** Multiple selection owns an array of selected option identities. */
+export interface ListboxMultipleProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> {
+  selectionMode: 'multiple';
+  value?: string[];
+  defaultValue?: string[];
+  onValueChange?(value: string[]): void;
+  children?: ReactNode;
+}
+
+export type ListboxRootProps = ListboxSingleProps | ListboxMultipleProps;
+
+export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function ListboxRoot(input, forwardedRef) {
+  const {
+    value,
+    defaultValue,
+    selectionMode = 'single',
+    onValueChange,
+    onKeyDown,
+    onFocusCapture,
+    children,
+    ...props
+  } = input;
+  const domProps: Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> = props;
   const [internal, setInternal] = useState(() => [...normalize(defaultValue)]);
   const normalized = normalize(value ?? internal);
   const values = selectionMode === 'single' ? normalized.slice(0, 1) : normalized;
@@ -94,7 +114,8 @@ export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function
     if (selectionMode === 'single') next = [candidate];
     else next = values.includes(candidate) ? values.filter((value) => value !== candidate) : [...values, candidate];
     if (value === undefined) setInternal(next);
-    onValueChange?.(selectionMode === 'single' ? (next[0] ?? '') : [...next]);
+    if (input.selectionMode === 'multiple') input.onValueChange?.([...next]);
+    else input.onValueChange?.(next[0] ?? '');
   };
   const context = useMemo(
     () => ({ values, mode: selectionMode, select }),
@@ -131,7 +152,7 @@ export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function
     createElement(
       'div',
       {
-        ...props,
+        ...domProps,
         ref(node: HTMLDivElement | null) {
           rootRef.current = node;
           if (typeof forwardedRef === 'function') forwardedRef(node);
