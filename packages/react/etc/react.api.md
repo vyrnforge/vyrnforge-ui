@@ -2588,6 +2588,20 @@ export type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement>;
 // @public
 export const List: ForwardRefExoticComponent<ListProps & RefAttributes<HTMLOListElement | HTMLUListElement>>;
 
+// @public
+export interface ListboxMultipleProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> {
+    // (undocumented)
+    children?: ReactNode;
+    // (undocumented)
+    defaultValue?: string[];
+    // (undocumented)
+    onValueChange?(value: string[]): void;
+    // (undocumented)
+    selectionMode: 'multiple';
+    // (undocumented)
+    value?: string[];
+}
+
 // @public (undocumented)
 export const ListboxOption: ForwardRefExoticComponent<ListboxOptionProps & RefAttributes<HTMLDivElement>>;
 
@@ -2605,21 +2619,24 @@ export interface ListboxOptionProps extends Omit<ComponentPropsWithoutRef<'div'>
 export const ListboxRoot: ForwardRefExoticComponent<ListboxRootProps & RefAttributes<HTMLDivElement>>;
 
 // @public (undocumented)
-export interface ListboxRootProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> {
-    // (undocumented)
-    children?: ReactNode;
-    // (undocumented)
-    defaultValue?: ListboxValue;
-    // (undocumented)
-    onValueChange?(value: ListboxValue): void;
-    // (undocumented)
-    selectionMode?: ListboxSelectionMode;
-    // (undocumented)
-    value?: ListboxValue;
-}
+export type ListboxRootProps = ListboxSingleProps | ListboxMultipleProps;
 
 // @public (undocumented)
 export type ListboxSelectionMode = 'single' | 'multiple';
+
+// @public
+export interface ListboxSingleProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> {
+    // (undocumented)
+    children?: ReactNode;
+    // (undocumented)
+    defaultValue?: string;
+    // (undocumented)
+    onValueChange?(value: string): void;
+    // (undocumented)
+    selectionMode?: 'single';
+    // (undocumented)
+    value?: string;
+}
 
 // @public (undocumented)
 export type ListboxValue = string | string[];
