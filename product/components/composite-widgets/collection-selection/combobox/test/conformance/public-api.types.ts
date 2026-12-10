@@ -56,3 +56,29 @@ const wrongCustom: AutocompleteProps<Option> = { label: 'Country', options, free
 // @ts-expect-error authored keys are inferred
 const wrongKey: AutocompleteProps<Option> = { label: 'Country', options, value: 'other' };
 void [Autocomplete, single, multiple, custom, tagged, wrongSingle, wrongMultiple, wrongCustom, wrongKey];
+
+import type { ExactUnion } from '../../../../../../_test-support/types/exact-union.js';
+import type { ComboboxRootProps } from '@vyrnforge/react/combobox';
+import type { VfComboboxRootDirective } from '@vyrnforge/angular/combobox';
+
+// Same semantic payload; preserve each framework's existing event delivery.
+type VueValuePayload = Parameters<NonNullable<VueRootProps['onUpdate:value']>>[0];
+const valueContract: [
+  ExactUnion<Parameters<NonNullable<ComboboxRootProps['onValueChange']>>[0], string>,
+  ExactUnion<Parameters<VfComboboxRootDirective['valueChange']['emit']>[0], string>,
+  ExactUnion<VueValuePayload, string>,
+] = [true, true, true];
+const valueValid: VueValuePayload = 'one';
+// @ts-expect-error value intent rejects a number payload
+const valueInvalid: VueValuePayload = 42;
+void [valueContract, valueValid, valueInvalid];
+type VueQueryPayload = Parameters<NonNullable<VueRootProps['onUpdate:query']>>[0];
+const queryContract: [
+  ExactUnion<Parameters<NonNullable<ComboboxRootProps['onQueryChange']>>[0], string>,
+  ExactUnion<Parameters<VfComboboxRootDirective['queryChange']['emit']>[0], string>,
+  ExactUnion<VueQueryPayload, string>,
+] = [true, true, true];
+const queryValid: VueQueryPayload = 'one';
+// @ts-expect-error query intent rejects a number payload
+const queryInvalid: VueQueryPayload = 42;
+void [queryContract, queryValid, queryInvalid];

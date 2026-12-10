@@ -47,7 +47,9 @@ clearable: BooleanConstructor;
 getItemLabel: PropType<(value: number) => string>;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:value"[], "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: number) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 value: NumberConstructor;
 defaultValue: {
 type: NumberConstructor;
@@ -76,7 +78,7 @@ required: BooleanConstructor;
 clearable: BooleanConstructor;
 getItemLabel: PropType<(value: number) => string>;
 }>> & Readonly<{
-"onUpdate:value"?: (...args: any[]) => any;
+"onUpdate:value"?: (_value: number) => any;
 }>, {
 size: IconSize;
 disabled: boolean;
@@ -125,7 +127,9 @@ default: number;
 getItemLabel: PropType<(value: number) => string>;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:value"[], "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: number) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 value: NumberConstructor;
 defaultValue: {
 type: NumberConstructor;
@@ -138,7 +142,7 @@ default: number;
 };
 getItemLabel: PropType<(value: number) => string>;
 }>> & Readonly<{
-"onUpdate:value"?: (...args: any[]) => any;
+"onUpdate:value"?: (_value: number) => any;
 }>, {
 defaultValue: number;
 max: number;
