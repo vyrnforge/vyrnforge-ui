@@ -51,6 +51,17 @@ test('Accordion native activation, nested focus ownership, and disabled skipping
   const inner = root.getByRole('button', { name: 'Inner section', exact: true });
   await expect(root.getByRole('button', { name: 'Disabled section' })).toBeDisabled();
   await first.focus();
+  for (const key of ['ArrowDown', 'End']) {
+    const notCanceled = await first.evaluate((node, key) => {
+      return node.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }),
+      );
+    }, key);
+    expect(notCanceled).toBe(true);
+    await expect(first).toBeFocused();
+    await expect(first).toHaveAttribute('aria-expanded', 'true');
+    await expect(third).toHaveAttribute('aria-expanded', 'false');
+  }
   await first.press('ArrowDown');
   await expect(third).toBeFocused();
   await third.press('Home');

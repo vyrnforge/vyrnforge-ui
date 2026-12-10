@@ -113,7 +113,7 @@ export function TooltipRoot({
     const document = anchorRef.current?.ownerDocument;
     if (!document) return;
     const dismiss = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (event.isComposing || event.key !== 'Escape' || event.defaultPrevented) return;
       sources.current.dismissed = true;
       cancel();
       latest.current.setOpen(false);

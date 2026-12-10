@@ -233,7 +233,7 @@ export class VfTabsElement extends HTMLElementBase {
   };
 
   #handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.defaultPrevented || !(event.target instanceof Element)) return;
+    if (event.defaultPrevented || event.isComposing || !(event.target instanceof Element)) return;
     const current = event.target.closest<HTMLElement>('[data-vf-tabs-tab]');
     if (!current || !belongsToRoot(this, current) || tabDisabled(current)) return;
 

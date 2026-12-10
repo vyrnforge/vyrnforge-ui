@@ -50,6 +50,17 @@ test('PreviewCard uses native anchored top layer and remains available across ho
   await expect(page.locator('#action')).toBeFocused();
   await expect(surface).toBeVisible();
   await expectNoAxeViolations(page);
+  for (const key of ['Escape']) {
+    const notCanceled = await page.locator('#action').evaluate((node, key) => {
+      return node.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }),
+      );
+    }, key);
+    expect(notCanceled).toBe(true);
+    await expect(surface).toBeVisible();
+    await expect(page.locator('#action')).toBeFocused();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  }
   await page.keyboard.press('Escape');
   await expect(surface).toBeHidden();
   await expect(trigger).toBeFocused();

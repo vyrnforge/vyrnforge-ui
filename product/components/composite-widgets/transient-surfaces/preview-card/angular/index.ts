@@ -68,7 +68,7 @@ export class VfPreviewCardRootDirective implements OnDestroy {
   }
 
   dismiss(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' || event.defaultPrevented || !this.expanded()) return;
+    if (event.isComposing || event.key !== 'Escape' || event.defaultPrevented || !this.expanded()) return;
     this.sources.dismissed = true;
     this.sources.content = false;
     this.cancel();
