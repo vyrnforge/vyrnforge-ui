@@ -16,9 +16,10 @@ for (const name of selectVerificationPackages({ label: 'API report' })) {
   if (typeof manifest.types !== 'string') {
     throw new Error(`${manifest.name} must declare its public type entrypoint before API extraction`);
   }
-  // Core is the bounded rollout pilot; other packages retain their root gate
-  // until actual generated reports and measured costs are reviewed in #1892.
-  const entries = name === 'core'
+  // Core and Web are bounded rollout pilots; other packages retain their root
+  // gate until the actual generated reports and measured costs are reviewed.
+  const subpathPilot = name === 'core' || name === 'web';
+  const entries = subpathPilot
     ? publicDeclarationEntrypoints(manifest)
     : [{ subpath: '.', target: manifest.types, report: `${name}.api.md` }];
   const started = performance.now();
@@ -51,7 +52,7 @@ for (const name of selectVerificationPackages({ label: 'API report' })) {
     additionalEntryPoints: configs.slice(1).map((config) => config.mainEntryPointFilePath),
   });
   const reportFolder = path.join(packageRoot, 'etc');
-  if (name === 'core') {
+  if (subpathPilot) {
     for (const report of obsoleteSubpathReports(name, entries, readdirSync(reportFolder))) {
       console.error(`Obsolete public subpath report for ${manifest.name}: ${report}; review removal or rename explicitly`);
       failed = true;
