@@ -2,6 +2,8 @@
 // genuinely common fields; executable constraints stay in preview recipes.
 // Bounded semantic presentation hints. Values are portable; artwork is renderer-owned.
 const controlSizes = ['sm','md','lg'];
+const orientations = ['horizontal','vertical'];
+const logicalCorners = ['top-start','top-end','bottom-start','bottom-end'];
 const semanticTones = ['neutral','accent','danger','success','warning','info'];
 const filledOutlined = ['filled','outlined'];
 const visualChoices = {
@@ -12,7 +14,7 @@ const visualChoices = {
   'control-size': ['inherit',...controlSizes],
   shape: ['rounded','round','square'],
   tone: semanticTones,
-  placement: ['inline','top-start','top-end','bottom-start','bottom-end'],
+  placement: ['inline',...logicalCorners],
   artwork: ['none','icon','icon only'],
   'action-presentation': ['button','fab'],
   'typography-role': ['display-lg','display-md','display-sm','heading-lg','heading-md','heading-sm','heading-xs','title-lg','title-md','title-sm','body-lg','body-md','body-sm','label-lg','label-md','label-sm','caption','overline'],
@@ -44,7 +46,7 @@ const profiles = {
   'collection-rich': boolean('rich','Rich options'),
   'collection-grouped': boolean('grouped','Group options'),
   'collection-popup-width': choice('popupWidth','Popup width','trigger',['trigger','content']),
-  'collection-popup-placement': choice('placement','Placement','bottom-start',['bottom-start','bottom-end','top-start','top-end']),
+  'collection-popup-placement': choice('placement','Placement','bottom-start',[...logicalCorners.slice(2),...logicalCorners.slice(0,2)]),
   'action-artwork': actionArtwork,
   'action-variant': actionVariant,
   'group-action-variant': {...actionVariant,label:'Button variant',default:'secondary'},
@@ -52,8 +54,13 @@ const profiles = {
   'control-loading': boolean('loading','Loading'),
   'tooltip-size': {...sizeField,key:'tooltipSize',label:'Tooltip size',default:'sm'},
   'control-size-default': {...sizeField,default:'default',options:[{value:'default',label:'default'},...sizeField.options]},
-  'control-orientation-horizontal': choice('orientation','Orientation','horizontal',['horizontal','vertical']),
-  'control-orientation-vertical': choice('orientation','Orientation','vertical',['vertical','horizontal']),
+  'control-orientation-horizontal': choice('orientation','Orientation','horizontal',orientations),
+  'control-orientation-vertical': choice('orientation','Orientation','vertical',[...orientations].reverse()),
+  'group-orientation': {...choice('orientation','Orientation','horizontal',orientations),options:orientations.map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}))},
+  'fab-tone': {...toneField,label:'FAB tone',default:'accent',options:['accent','neutral','success','danger','warning','info'].map(value=>({...toneOptions.find(option=>option.value===value),label:value}))},
+  'fab-placement': {...choice('placement','Placement','inline',visualChoices.placement),visual:'placement'},
+  'indicator-placement': {...choice('placement','Placement','top-end',logicalCorners),options:logicalCorners.map(value=>({value,label:value[0].toUpperCase()+value.slice(1).replace('-',' ')})),visual:'placement'},
+  'surface-variant': {...surfaceField,label:'Variant',options:surfaceField.options.map(option=>({...option,label:option.value}))},
   'open-state': boolean('open','Open'),
   'controlled-usage': boolean('controlled','Controlled usage'),
   'controlled-source': boolean('controlled','Controlled usage source'),

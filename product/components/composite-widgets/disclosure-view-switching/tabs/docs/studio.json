@@ -3,20 +3,7 @@
   "configuration": {
     "fields": [
       {
-        "kind": "choice",
-        "key": "orientation",
-        "label": "Orientation",
-        "default": "horizontal",
-        "options": [
-          {
-            "value": "horizontal",
-            "label": "horizontal"
-          },
-          {
-            "value": "vertical",
-            "label": "vertical"
-          }
-        ]
+        "profile": "control-orientation-horizontal"
       },
       {
         "kind": "choice",
@@ -35,28 +22,7 @@
         ]
       },
       {
-        "kind": "choice",
-        "key": "size",
-        "label": "Size",
-        "default": "default",
-        "options": [
-          {
-            "value": "default",
-            "label": "default"
-          },
-          {
-            "value": "sm",
-            "label": "sm"
-          },
-          {
-            "value": "md",
-            "label": "md"
-          },
-          {
-            "value": "lg",
-            "label": "lg"
-          }
-        ]
+        "profile": "control-size-default"
       },
       {
         "kind": "choice",
@@ -151,10 +117,7 @@
         "default": false
       },
       {
-        "kind": "boolean",
-        "key": "controlled",
-        "label": "Controlled usage source",
-        "default": false
+        "profile": "controlled-source"
       }
     ],
     "sections": [

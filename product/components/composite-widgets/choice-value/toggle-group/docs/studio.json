@@ -19,24 +19,7 @@
         ]
       },
       {
-        "kind": "choice",
-        "key": "artwork",
-        "label": "Artwork",
-        "default": "none",
-        "options": [
-          {
-            "value": "none",
-            "label": "none"
-          },
-          {
-            "value": "icon",
-            "label": "icon"
-          },
-          {
-            "value": "icon only",
-            "label": "icon only"
-          }
-        ],
+        "profile": "action-artwork",
         "visual": "artwork"
       },
       {
@@ -92,10 +75,7 @@
             ]
           },
           {
-            "kind": "boolean",
-            "key": "disabled",
-            "label": "Disabled",
-            "default": false
+            "profile": "disabled"
           },
           {
             "kind": "boolean",

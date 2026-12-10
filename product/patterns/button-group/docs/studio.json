@@ -3,20 +3,7 @@
   "configuration": {
     "fields": [
       {
-        "kind": "choice",
-        "key": "orientation",
-        "label": "Orientation",
-        "default": "horizontal",
-        "options": [
-          {
-            "value": "horizontal",
-            "label": "Horizontal"
-          },
-          {
-            "value": "vertical",
-            "label": "Vertical"
-          }
-        ]
+        "profile": "group-orientation"
       },
       {
         "kind": "choice",
@@ -39,45 +26,11 @@
         "visual": "control-size"
       },
       {
-        "kind": "choice",
-        "key": "variant",
-        "label": "Button variant",
-        "default": "secondary",
-        "options": [
-          {
-            "value": "primary",
-            "label": "primary"
-          },
-          {
-            "value": "secondary",
-            "label": "secondary"
-          },
-          {
-            "value": "ghost",
-            "label": "ghost"
-          }
-        ],
+        "profile": "group-action-variant",
         "visual": "action-variant"
       },
       {
-        "kind": "choice",
-        "key": "artwork",
-        "label": "Artwork",
-        "default": "none",
-        "options": [
-          {
-            "value": "none",
-            "label": "none"
-          },
-          {
-            "value": "icon",
-            "label": "icon"
-          },
-          {
-            "value": "icon only",
-            "label": "icon only"
-          }
-        ],
+        "profile": "action-artwork",
         "visual": "artwork"
       },
       {
@@ -137,10 +90,7 @@
             ]
           },
           {
-            "kind": "boolean",
-            "key": "disabled",
-            "label": "Disabled",
-            "default": false
+            "profile": "disabled"
           }
         ],
         "default": [
