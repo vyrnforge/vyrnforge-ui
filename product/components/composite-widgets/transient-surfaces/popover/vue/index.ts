@@ -40,7 +40,16 @@ export const PopoverRoot = defineComponent({
     contentId: String,
     contentRole: { type: String as PropType<'dialog' | 'region'>, default: 'dialog' },
   },
-  emits: ['update:modelValue', 'openChange'],
+  emits: {
+    'update:modelValue': (_value: boolean): true => {
+      void _value;
+      return true;
+    },
+    openChange: (_value: boolean): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(props, { slots, emit }) {
     const internal = ref(props.defaultOpen);
     const open = computed(() => props.modelValue ?? internal.value);
