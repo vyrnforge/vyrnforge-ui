@@ -50,3 +50,6 @@ export function findTypeaheadMatch(
 
   return null;
 }
+
+// Validation-only probe: never merge into the public product.
+export type DeclarationSubpathCoverageProbe = 'unreported';
