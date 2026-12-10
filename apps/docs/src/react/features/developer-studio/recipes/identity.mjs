@@ -46,7 +46,7 @@ function AvatarPreview({ config }) {
 export const avatarPlayground = {
   recipeUnit: 'component:avatar',
   studio: true, previewEvents: false,
-  railPresentation: {field:'mode',value:'group',id:'avatar-group',presetLabel:'AvatarGroup',purpose:'A group of identities with shared size, spacing and overflow'},
+  railPresentation: {field:'mode',value:'group',id:'avatar-group',presetLabel:'AvatarGroup',previewTitle:'AvatarGroup',purpose:'A group of identities with shared size, spacing and overflow'},
   measurementZoom: '2',
   measurementControls: () => ['size', 'shape'],
   measurementAvailable: config => config.mode !== 'group',

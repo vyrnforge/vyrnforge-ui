@@ -49,6 +49,7 @@
         "kind": "choice",
         "key": "imageSource",
         "label": "Image source",
+        "editor": "select",
         "default": "sample",
         "description": "Try a local image, native failed-image fallback, or your own URL.",
         "options": [
@@ -62,7 +63,7 @@
           },
           {
             "value": "custom",
-            "label": "URL"
+            "label": "Custom URL"
           }
         ]
       },

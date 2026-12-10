@@ -19,7 +19,7 @@ function CapabilityGlyph({ unit }: { unit: string }) {
       unit === 'component:chip' ? <><rect x="2" y="7" width="20" height="10" rx="5" /><path d="M6 12h6m4-2 4 4m0-4-4 4" /></> :
       unit === 'component:tag-group' ? <><rect x="2" y="4" width="12" height="7" rx="3" /><rect x="10" y="13" width="12" height="7" rx="3" /><path d="M5 7.5h5m3 9h5" /></> :
       unit === 'component:image' ? <><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="15.5" cy="8.5" r="1.5" /><path d="m3 16 5-5 5 5 3-3 5 5" /></> :
-      unit === 'presentation:avatar-group' ? <><circle cx="7" cy="12" r="5" /><circle cx="17" cy="12" r="5" /><path d="M5 12h4m6 0h4" /></> :
+      unit === 'presentation:avatar-group' ? <><circle cx="9" cy="8" r="3" /><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m1 2a5 5 0 0 1 4 5v1" /></> :
       unit === 'component:avatar' ? <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="9" r="3" /><path d="M6 18c1-3 3-4 6-4s5 1 6 4" /></> :
       unit === 'component:icon' ? <><path d="m12 3 2.5 5.5 6 .8-4.4 4.2 1 6-5.1-2.9-5.1 2.9 1-6-4.4-4.2 6-.8Z" /></> :
       unit === 'component:text' ? <><path d="M4 5h16M12 5v14m-4 0h8" /></> :

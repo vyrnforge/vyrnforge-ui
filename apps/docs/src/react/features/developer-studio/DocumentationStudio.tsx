@@ -55,7 +55,7 @@ function ComponentFamilyStudio({ members, familyLabel, relatedLinks, explorer, d
   const ownedFields = presentations.filter(entry=>entry.unit===active.unit).map(entry=>entry.field);
   return <EnvironmentProvider studio><Flow gap="md" data-vf-docs-family-studio="" data-vf-docs-family-rail={rail ? '' : undefined}>
     <CapabilityExplorer members={available} active={active} currentUnit={currentUnit} familyLabel={familyLabel} explorer={explorer} ready={ready} select={selectMember} rail={rail} presentationShortcuts={presentationShortcuts} />
-    {adapter ? <DeveloperStudio key={active.unit + ':' + launch.revision} adapter={adapter} title={activePresentation?.preset.label ?? previewTitle(active)} measurements={active.measurements}
+    {adapter ? <DeveloperStudio key={active.unit + ':' + launch.revision} adapter={adapter} title={activePresentation?.previewTitle ?? previewTitle(active)} measurements={active.measurements}
       componentRelations={active.componentRelations} relatedLinks={relatedLinks} previewFirst={explorer} developerStudio={developerStudio} compact={compact}
       reference={active.reference} renderStandards={renderStandards} initialPreset={launch.preset}
       ownedFields={ownedFields} />
