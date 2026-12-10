@@ -17,3 +17,7 @@ Both native range targets follow inherited comfortable or compact density, witho
 ## Vue event contract
 
 The Vue root emits `update:value` with a two-number tuple `[start, end]`. Input and default values may be readonly tuples; the emitted pair is a separate requested interval.
+
+## Value ownership
+
+The managed framework ports deliver a separate array for a value-change request. Mutating the received array does not modify uncontrolled committed state; controlled owners remain authoritative and may accept or reject the requested value.

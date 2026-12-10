@@ -113,7 +113,7 @@ export const MultiSelectRoot = defineComponent({
         if (disabled.value || !values.value.includes(candidate)) return;
         const next = values.value.filter((value) => value !== candidate);
         if (props.value === undefined) internalValue.value = next;
-        emit('update:value', next);
+        emit('update:value', [...next]);
       },
       disabled,
       error,
@@ -139,7 +139,7 @@ export const MultiSelectRoot = defineComponent({
           ? values.value.filter((value) => value !== candidate)
           : [...values.value, candidate];
         if (props.value === undefined) internalValue.value = next;
-        emit('update:value', next);
+        emit('update:value', [...next]);
       },
       focusRequest,
       focusRevision,

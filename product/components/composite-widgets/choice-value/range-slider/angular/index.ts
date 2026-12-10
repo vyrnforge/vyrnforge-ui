@@ -124,7 +124,7 @@ export class VfRangeSliderRootDirective {
     const next = request(current, index, v, this.range());
     if (equal(next, current)) return;
     if (this.value() === undefined) this.internal.set(next);
-    this.valueChange.emit(next);
+    this.valueChange.emit([next[0], next[1]]);
   }
   change(index: 0 | 1, event: Event) {
     const target = event.currentTarget as HTMLInputElement;

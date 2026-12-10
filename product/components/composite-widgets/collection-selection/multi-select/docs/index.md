@@ -21,3 +21,7 @@ Enhanced ports ignore composing keyboard events for component-owned commands, wi
 ## Vue event contract
 
 The authored Vue root delivers `update:value` with a string array of selected identities. It does not emit a scalar or expose internal popup focus as selection state.
+
+## Value ownership
+
+The managed framework ports deliver a separate array for a value-change request. Mutating the received array does not modify uncontrolled committed state; controlled owners remain authoritative and may accept or reject the requested value.

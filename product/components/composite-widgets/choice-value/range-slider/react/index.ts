@@ -118,7 +118,7 @@ export const RangeSliderRoot = forwardRef<HTMLDivElement, RangeSliderRootProps>(
     if (equal(next, current)) return;
     if (value === undefined) setInternal(next);
     else input.value = String(current[index]);
-    onValueChange?.(next);
+    onValueChange?.([next[0], next[1]]);
   }
   return createElement(
     'div',

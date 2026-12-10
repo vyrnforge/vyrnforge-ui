@@ -164,8 +164,10 @@ export class VfSelectRootDirective {
 
   setValue(v: string): void {
     if (this.disabled()) return;
-    if (this.value() === undefined) this.internalValue.set(v);
-    this.valueChange.emit(v);
+    if (v !== this.selected()) {
+      if (this.value() === undefined) this.internalValue.set(v);
+      this.valueChange.emit(v);
+    }
     this.setOpen(false);
   }
 }
