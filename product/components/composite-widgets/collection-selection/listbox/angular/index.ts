@@ -18,7 +18,7 @@ export type ListboxValue = string | string[];
 const rootSelector = '[data-vf-listbox-root],vf-listbox';
 const optionSelector = '[data-vf-listbox-option]';
 function normalize(value: ListboxValue | undefined): string[] {
-  return value === undefined ? [] : typeof value === 'string' ? (value ? [value] : []) : value;
+  return Array.from(new Set((typeof value === 'string' ? [value] : (value ?? [])).filter(Boolean)));
 }
 // Native language inheritance is a port-local DOM concern. Invalid or
 // unknown declarations must not interrupt navigation.
@@ -125,6 +125,7 @@ export class VfListboxRootDirective implements OnDestroy {
   }
 
   select(candidate: string) {
+    if (!candidate) return;
     if (this.selectionMode() === 'single' && this.values()[0] === candidate) return;
     const next =
       this.selectionMode() === 'single'
