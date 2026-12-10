@@ -11,7 +11,8 @@ export class VfTagGroupRootDirective implements AfterViewInit, OnDestroy {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private cleanup: (() => void) | undefined;
   ngAfterViewInit(): void {
-    if (typeof MutationObserver !== 'undefined') this.cleanup = attachRemovalFocus(this.element.nativeElement, removeSelector);
+    if (typeof MutationObserver !== 'undefined')
+      this.cleanup = attachRemovalFocus(this.element.nativeElement, removeSelector);
   }
   ngOnDestroy(): void {
     this.cleanup?.();

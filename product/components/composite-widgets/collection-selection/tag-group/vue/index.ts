@@ -9,7 +9,8 @@ export const TagGroupRoot = defineComponent({
     const root = ref<HTMLElement | null>(null);
     let cleanup: (() => void) | undefined;
     onMounted(() => {
-      if (root.value && typeof MutationObserver !== 'undefined') cleanup = attachRemovalFocus(root.value, removeSelector);
+      if (root.value && typeof MutationObserver !== 'undefined')
+        cleanup = attachRemovalFocus(root.value, removeSelector);
     });
     onBeforeUnmount(() => cleanup?.());
     return () =>
