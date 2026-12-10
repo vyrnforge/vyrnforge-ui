@@ -57,6 +57,19 @@ export function ChoiceGlyph({ kind, value }: GlyphProps) {
       value === 'cover' ? <path d="M5 20 14 7l9 13 5-8 7 8" /> : <path d="M5 23 15 4l8 19 5-10 7 10" />)}
     {kind === 'image-position' && <><rect x={value === 'left' ? 7 : value === 'right' ? 23 : 15} y="6" width="10" height="16" fill="currentColor" opacity=".5"/><path d="M7 14h26" strokeDasharray="2 3"/></>}
   </SvgIcon>;
+  if (kind === 'indicator-content') return <SvgIcon size="lg" viewBox="0 0 40 28" fill="none" stroke="currentColor" strokeWidth="1.5">
+    <rect x="5" y="7" width="23" height="17" rx="3" opacity=".6" />
+    {value === 'dot' ? <circle cx="29" cy="7" r="4" fill="currentColor" stroke="none" /> :
+      <><rect x={value === 'count' ? 23 : 18} y="2" width={value === 'count' ? 12 : 19} height="11" rx="5.5" fill="currentColor" stroke="none" />
+        {value === 'count' ? <path d="M28 5h3l-2 2h2v3h-3" className="vf-docs-glyph-on-fill" strokeWidth="1.2" /> :
+          <path d="M22 7h11" className="vf-docs-glyph-on-fill" strokeWidth="1.8" />}</>}
+  </SvgIcon>;
+  if (kind === 'pill-variant' || kind === 'leading-adornment') return <SvgIcon size="lg" viewBox="0 0 40 28" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+    <rect x="3" y="6" width="34" height="16" rx="8" fill={kind === 'pill-variant' && value === 'filled' ? 'currentColor' : 'none'} />
+    {kind === 'leading-adornment' && value === 'icon' && <path d="m8 14 4-4h4v4l-4 4z" />}
+    {kind === 'leading-adornment' && value === 'avatar' && <><circle cx="12" cy="12" r="2.3"/><path d="M8 18c0-4 8-4 8 0"/></>}
+    <path d={kind === 'leading-adornment' && value !== 'none' ? 'M21 14h10' : 'M12 14h16'} className={kind === 'pill-variant' && value === 'filled' ? 'vf-docs-glyph-on-fill' : undefined} strokeWidth="2.2" />
+  </SvgIcon>;
   const placement = value.split('-');
   return <SvgIcon size="lg" viewBox="0 0 40 28"
     fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
