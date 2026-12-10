@@ -84,7 +84,7 @@ export const ListboxRoot = defineComponent({
   },
   setup(props, { attrs, slots, emit }) {
     const internal = ref<string[]>(
-      typeof props.defaultValue === 'string' ? [props.defaultValue] : (props.defaultValue ?? []),
+      typeof props.defaultValue === 'string' ? [props.defaultValue] : [...(props.defaultValue ?? [])],
     );
     const values = computed(() => {
       const raw = props.value ?? internal.value;
@@ -107,7 +107,7 @@ export const ListboxRoot = defineComponent({
               ? values.value.filter((value) => value !== candidate)
               : [...values.value, candidate];
         if (props.value === undefined) internal.value = next;
-        emit('update:value', props.selectionMode === 'single' ? (next[0] ?? '') : next);
+        emit('update:value', props.selectionMode === 'single' ? (next[0] ?? '') : [...next]);
       },
     });
     onMounted(() => {
