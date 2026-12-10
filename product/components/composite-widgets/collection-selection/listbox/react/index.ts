@@ -91,10 +91,7 @@ export type ListboxRootProps = Omit<ComponentPropsWithoutRef<'div'>, 'defaultVal
       }
   );
 
-export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function ListboxRoot(
-  input,
-  forwardedRef,
-) {
+export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function ListboxRoot(input, forwardedRef) {
   const { value, defaultValue, selectionMode = 'single', onValueChange, onKeyDown, onFocusCapture, children, ...props } =
     input;
   const [internal, setInternal] = useState(() => [...normalize(defaultValue)]);
