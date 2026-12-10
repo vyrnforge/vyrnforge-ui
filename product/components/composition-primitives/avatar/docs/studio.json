@@ -21,6 +21,44 @@
           {
             "value": "icon",
             "label": "icon"
+          },
+          {
+            "value": "image",
+            "label": "image"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "imageSource",
+        "label": "Image source",
+        "default": "sample",
+        "description": "Use a local illustrative image or an invalid image to demonstrate the actual native error fallback.",
+        "options": [
+          {
+            "value": "sample",
+            "label": "Sample"
+          },
+          {
+            "value": "broken",
+            "label": "Unavailable"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "fallback",
+        "label": "Image fallback",
+        "default": "letter",
+        "description": "When the image cannot load, use initials or the authored icon.",
+        "options": [
+          {
+            "value": "letter",
+            "label": "Initials"
+          },
+          {
+            "value": "icon",
+            "label": "Icon"
           }
         ]
       },
@@ -59,11 +97,21 @@
     "sections": [
       {
         "label": "Appearance",
-        "keys": ["appearance", "size", "shape"]
+        "keys": [
+          "appearance",
+          "imageSource",
+          "fallback",
+          "size",
+          "shape"
+        ]
       },
       {
         "label": "Identity",
-        "keys": ["label", "initials", "decorative"]
+        "keys": [
+          "label",
+          "initials",
+          "decorative"
+        ]
       }
     ],
     "presets": [
@@ -78,6 +126,21 @@
         "label": "Icon fallback",
         "values": {
           "appearance": "icon"
+        }
+      },
+      {
+        "label": "Image",
+        "values": {
+          "appearance": "image",
+          "imageSource": "sample"
+        }
+      },
+      {
+        "label": "Unavailable image",
+        "values": {
+          "appearance": "image",
+          "imageSource": "broken",
+          "fallback": "letter"
         }
       }
     ]
