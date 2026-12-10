@@ -50,7 +50,7 @@ export const ToggleGroupRoot = forwardRef<HTMLDivElement, ToggleGroupRootProps>(
         if (!v) return;
         const next = toggled(values, v, type);
         if (value === undefined) setIv(next);
-        onValueChange?.(type === 'single' ? (next[0] ?? '') : next);
+        onValueChange?.(type === 'single' ? (next[0] ?? '') : [...next]);
       },
     }),
     [type, values, value, onValueChange],

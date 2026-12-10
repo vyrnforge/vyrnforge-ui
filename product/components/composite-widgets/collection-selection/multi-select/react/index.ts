@@ -119,7 +119,7 @@ export function MultiSelectRoot({
         if (disabled || !values.includes(candidate)) return;
         const next = values.filter((value) => value !== candidate);
         if (value === undefined) setInternalValue(next);
-        onValueChange?.(next);
+        onValueChange?.([...next]);
       },
       disabled,
       error,
@@ -144,7 +144,7 @@ export function MultiSelectRoot({
           ? values.filter((value) => value !== candidate)
           : [...values, candidate];
         if (value === undefined) setInternalValue(next);
-        onValueChange?.(next);
+        onValueChange?.([...next]);
       },
       anchorRef,
       surfaceRef,

@@ -96,7 +96,7 @@ export const RangeSliderRoot = defineComponent({
       if (equal(next, committed)) return;
       if (p.value === undefined) internal.value = next;
       else input.value = String(committed[index]);
-      emit('update:value', next);
+      emit('update:value', [next[0], next[1]]);
     }
     return () =>
       h('div', { ...attrs, ref: root, 'data-vf-range-slider-root': '' }, [
