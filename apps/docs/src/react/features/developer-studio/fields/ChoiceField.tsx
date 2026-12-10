@@ -1,6 +1,7 @@
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Radio } from '@vyrnforge/react/radio';
+import { Select } from '@vyrnforge/react/select';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/segmented-control';
 import type { EditorProps } from './types.ts';
@@ -8,6 +9,10 @@ import type { EditorProps } from './types.ts';
 export function ChoiceField({ field, value, disabled, id, description, describedBy, update }: EditorProps) {
   const options = field.options ?? [];
   const a11y = describedBy ? { 'aria-describedby': describedBy } : {};
+  if (field.editor === 'select') return <Flow gap="xs" className="vf-docs-playground-field">
+    <Select id={id} label={field.label} value={String(value)} disabled={disabled} options={options} fullWidth fieldSize="sm"
+      {...a11y} onValueChange={next => { if (next) update(next); }} />{description}
+  </Flow>;
   if (field.key !== 'nativeType' && options.length <= 3 && options.every(option => option.label.length <= 10)) return (
     <Flow gap="xs" className="vf-docs-playground-field">
       <Text as="span" id={id + '-label'} variant="body-sm">{field.label}</Text>

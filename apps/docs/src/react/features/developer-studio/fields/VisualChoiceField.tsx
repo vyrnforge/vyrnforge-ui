@@ -51,11 +51,19 @@ function editorChoiceLabel(kind: VisualChoiceKind, option: { value: string; labe
 
 export function VisualChoiceField({ field, value, id, disabled, describedBy, description, update, config, cards = false, compactSize = false, compactChoices = false }: EditorProps & { cards?: boolean; compactSize?: boolean; compactChoices?: boolean }) {
   if (!field.visual) return null;
+  if (field.visual === 'text-tone') return <Flow gap="xs" className="vf-docs-playground-field">
+    <Text as="span" variant="label-md" id={id + '-label'}>{field.label}</Text>
+    <SegmentedControlRoot className="vf-docs-text-tone-editor" aria-labelledby={id + '-label'} name={id} value={String(value)} onValueChange={update} {...(describedBy ? {'aria-describedby':describedBy} : {})}>
+      {(field.options ?? []).map(option => <SegmentedControlItem key={option.value} value={option.value} disabled={disabled}>
+        <Text as="span" variant="label-sm" tone={option.value as 'primary'|'secondary'|'accent'|'danger'}>{option.label}</Text>
+      </SegmentedControlItem>)}
+    </SegmentedControlRoot>{description}
+  </Flow>;
   const options = field.options ?? [];
   const selected = options.find(option => option.value === value);
   // Semantic color must never be communicated by color alone.
   // Other compact choices retain visible selected text and stable named radios.
-  const compact = field.visual !== 'tone';
+  const compact = field.visual !== 'tone' && field.visual !== 'text-tone';
   // Card choices use the existing native Radio contract rather than making a
   // joined SegmentedControl pretend to be a grid. Labels remain visible.
   const kind = field.visual;

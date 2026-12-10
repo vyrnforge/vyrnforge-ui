@@ -37,7 +37,8 @@
             "label": "Quotation"
           }
         ],
-        "description": "Choose document meaning independently of its visual style."
+        "description": "Choose document meaning independently of its visual style.",
+        "editor": "select"
       },
       {
         "kind": "choice",
@@ -118,7 +119,8 @@
             "label": "Overline"
           }
         ],
-        "description": "Choose the visual typography role without changing HTML semantics."
+        "description": "Choose the visual typography role without changing HTML semantics.",
+        "visual": "typography-role"
       },
       {
         "kind": "choice",
@@ -128,21 +130,22 @@
         "options": [
           {
             "value": "primary",
-            "label": "primary"
+            "label": "Primary"
           },
           {
             "value": "secondary",
-            "label": "secondary"
+            "label": "Secondary"
           },
           {
             "value": "accent",
-            "label": "accent"
+            "label": "Accent"
           },
           {
             "value": "danger",
-            "label": "danger"
+            "label": "Danger"
           }
-        ]
+        ],
+        "visual": "text-tone"
       },
       {
         "kind": "text",
@@ -153,12 +156,22 @@
     ],
     "sections": [
       {
-        "label": "Typography",
+        "label": "Content",
         "keys": [
-          "as",
-          "variant",
-          "tone",
           "label"
+        ]
+      },
+      {
+        "label": "Appearance",
+        "keys": [
+          "variant",
+          "tone"
+        ]
+      },
+      {
+        "label": "Semantics",
+        "keys": [
+          "as"
         ]
       }
     ],

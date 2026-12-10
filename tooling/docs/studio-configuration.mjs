@@ -9,6 +9,8 @@ const visualChoices = {
   placement: ['inline','top-start','top-end','bottom-start','bottom-end'],
   artwork: ['none','icon','icon only'],
   'action-presentation': ['button','fab'],
+  'typography-role': ['display-lg','display-md','display-sm','heading-lg','heading-md','heading-sm','heading-xs','title-lg','title-md','title-sm','body-lg','body-md','body-sm','label-lg','label-md','label-sm','caption','overline'],
+  'text-tone': ['primary','secondary','accent','danger'],
 };
 const choice = (key, label, value, options) => ({kind:'choice',key,label,default:value,options:options.map(option=>({value:option,label:option}))});
 const boolean = (key,label) => ({kind:'boolean',key,label,default:false});
@@ -92,7 +94,7 @@ export function resolveStudioConfiguration(definition) {
       if (!validValue(field,field.default)) throw new Error('Invalid Studio collection default: ' + field.key);
       return field;
     }
-    if (Object.keys(field).some(key=>!['kind','key','label','default','description','options','min','max','step','visual'].includes(key)) ||
+    if (Object.keys(field).some(key=>!['kind','key','label','default','description','options','min','max','step','visual','editor'].includes(key)) ||
         !nonempty(field.key) || !nonempty(field.label) || !['text','boolean','choice','number'].includes(field.kind) ||
         (field.description!==undefined && !nonempty(field.description))) throw new Error('Invalid Studio field: ' + field.key);
     if (field.kind === 'choice') {
@@ -100,6 +102,7 @@ export function resolveStudioConfiguration(definition) {
           field.options.some(option=>!object(option)||typeof option.value!=='string'||!nonempty(option.label)||Object.keys(option).some(key=>!['value','label'].includes(key))) ||
           new Set(field.options.map(option=>option.value)).size!==field.options.length) throw new Error('Invalid Studio options: ' + field.key);
     } else if (field.options!==undefined) throw new Error('Unexpected Studio options: ' + field.key);
+    if (field.editor!==undefined && (field.kind!=='choice' || field.editor!=='select' || field.options.some(option=>!option.value))) throw new Error('Invalid Studio choice editor: ' + field.key);
     if (field.visual!==undefined &&
         (field.kind!=='choice' || !Object.hasOwn(visualChoices,field.visual) ||
           field.options.some(option=>!visualChoices[field.visual].includes(option.value)))) throw new Error('Invalid Studio visual choice: ' + field.key);
