@@ -456,7 +456,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(focusedGroup.getByRole('table', { name: 'Referenced stylesheets' })).toContainText('@vyrnforge/web/styles/button.css');
   await focusedGroup.screenshot({ path: testInfo.outputPath('composition-css-desktop.png') });
   await focusedGroup.getByRole('tab', { name: 'Standards', exact: true }).click();
-  await expect(focusedGroup.getByRole('tabpanel', { name: 'Standards' })).toContainText('independent Tab stops');
+  await expect(focusedGroup.getByRole('tabpanel', { name: 'Standards' })).toContainText('individual names and Tab stops');
   await expect(focusedGroup.getByRole('tabpanel', { name: 'Standards' })).toContainText('do not establish conformance');
   await focusedGroup.screenshot({ path: testInfo.outputPath('composition-standards-desktop.png') });
   await focusedGroup.getByRole('tab', { name: 'Playground', exact: true }).click();

@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
 async function openPreviewOptions(studio) {
+  const settings = studio.getByRole('button', { name: 'Preview environment settings', exact: true });
+  if (await settings.count()) {
+    if (await settings.getAttribute('aria-expanded') !== 'true') await settings.click();
+    return;
+  }
   const options = studio.locator('[data-vf-docs-preview-options]');
   if (await options.count() && await options.getAttribute('open') === null) await options.locator(':scope > summary').click();
 }

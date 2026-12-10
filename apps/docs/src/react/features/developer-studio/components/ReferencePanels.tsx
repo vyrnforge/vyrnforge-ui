@@ -9,11 +9,11 @@ import { ReferenceTable } from './ReferenceTable.tsx';
 import { Link } from '@vyrnforge/react/link';
 import type { StudioReference, StudioGuideBlock, StudioGuideSection, RenderStandards } from '../model.ts';
 
-function PublicApiReference({ reference, title }: { reference: StudioReference; title: string }) {
+function PublicApiReference({ reference, title, embedded = false }: { reference: StudioReference; title: string; embedded?: boolean }) {
   const [query, setQuery] = useState('');
   const rows = reference.apiRows ?? [];
   const visible = rows.filter(row => [row.owner,row.name,row.type,row.description ?? ''].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
-  return <Flow gap="sm" className="vf-docs-workspace-reference">
+  return <Flow gap="sm" className={embedded ? undefined : 'vf-docs-workspace-reference'}>
     <Flow direction="inline" wrap="wrap" justify="space-between" align="center" gap="xs">
       <Text as="h3" variant="heading-sm">Public React API</Text>
       {reference.apiHref && <Link href={reference.apiHref}>{title} public React API</Link>}
@@ -47,20 +47,23 @@ export function ApiPanel({ reference, title }: { reference: StudioReference; tit
   const [selected, setSelected] = useState(related[0]?.unit ?? '');
   const active = related.find(entry => entry.unit === selected) ?? related[0];
   if (!reference.composition && !related.length) return <PublicApiReference reference={reference} title={title} />;
+  const relatedPanel = active && <Flow gap="sm">
+    <Text as="h3" variant="heading-sm">Referenced public components</Text>
+    <NativeSelect aria-label="Referenced component API" value={active.unit} onChange={event => setSelected(event.currentTarget.value)}>
+      {related.map(entry => <option key={entry.unit} value={entry.unit}>{entry.title}</option>)}
+    </NativeSelect>
+    <PublicApiReference key={active.unit} reference={active.reference} title={active.title} embedded />
+  </Flow>;
   return <Flow gap="md" className="vf-docs-workspace-reference">
     {reference.composition ? <Flow gap="sm">
       <Text as="h3" variant="heading-sm">Composition contract</Text>
       <Text variant="body-sm" tone="secondary">This pattern composes public controls; it has no standalone component API. Playground configuration is not a public prop contract.</Text>
       <GuideBlocks blocks={reference.composition.intro} />
       <GuideSections sections={reference.composition.sections.filter(section => !isStandardsSection(section) && !/interactive studio/i.test(section.heading))} />
-    </Flow> : <PublicApiReference reference={reference} title={title} />}
-    {active && <Flow gap="sm">
-      <Text as="h3" variant="heading-sm">Referenced public components</Text>
-      <NativeSelect aria-label="Referenced component API" value={active.unit} onChange={event => setSelected(event.currentTarget.value)}>
-        {related.map(entry => <option key={entry.unit} value={entry.unit}>{entry.title}</option>)}
-      </NativeSelect>
-      <PublicApiReference key={active.unit} reference={active.reference} title={active.title} />
-    </Flow>}
+    </Flow> : <PublicApiReference reference={reference} title={title} embedded />}
+    {relatedPanel && (reference.composition ? relatedPanel : <details className="vf-docs-source-disclosure">
+      <summary>Referenced public components</summary>{relatedPanel}
+    </details>)}
   </Flow>;
 }
 
