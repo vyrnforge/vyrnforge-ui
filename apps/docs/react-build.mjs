@@ -11,6 +11,7 @@ import { projectStudioApi } from '../../tooling/docs/studio-api-reference.mjs';
 import { compileNativeDocumentation } from '../../tooling/docs/native-documentation.mjs';
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
 import { registerReactSource } from './build-support/register-react-source.mjs';
+import { reactConsumerSections, reactConsumerBlocks } from './react-content-policy.mjs';
 import { hasStudioRecipe } from './react-studio-recipes.mjs';
 import { reviewUnits, compactWorkspaceUnits } from './src/react/features/developer-studio/review-admission.mjs';
 
@@ -561,6 +562,25 @@ function linksFor(route, guideRoute = route) {
     let reference;
     if (catalogOwner) {
       reference = referenceFor(catalogOwner);
+      // The compact component's authored references stay discoverable without rendering a second article.
+      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || ['chip','tag-group'].includes(catalogOwner.id))) {
+        const sections = [catalogOwner.sharedContent, catalogOwner.frameworkContent].filter(Boolean)
+          .flatMap(guide => reactConsumerSections(guide).map(section => ({ ...section, blocks: reactConsumerBlocks(section.blocks) })))
+          .filter(section => section.blocks.length && !/^(Playground|Interactive studio|Framework boundary|Native Web)$/i.test(section.heading));
+        const unique = new Map();
+        for (const section of sections) {
+          const existing = unique.get(section.heading);
+          unique.set(section.heading, existing ? {...existing, blocks:[...existing.blocks,...section.blocks]} : section);
+        }
+        reference.guidance = [...unique.values()];
+        reference.examples = catalogOwner.examples.map(example => {
+          const slug = example.id.slice(catalogOwner.id.length + 1);
+          const route = catalogOwner.gallery?.legacyGroup === 'typography'
+            ? 'examples/typography/' + catalogOwner.id + (slug === 'basic' ? '/' : '/' + slug + '/')
+            : 'examples/' + example.id + '/';
+          return {id:example.id,title:example.title,href:relative(dir, react + route, true)};
+        });
+      }
       const composition = catalogOwner.kind === 'pattern' && !catalogOwner.apiAvailable && catalogOwner.sharedContent;
       // Checked-in examples are actual direct consumers, not a manually maintained
       // dependency registry. Component references use existing Product Graph edges.

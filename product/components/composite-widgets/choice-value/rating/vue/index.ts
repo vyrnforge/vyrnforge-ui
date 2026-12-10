@@ -82,7 +82,12 @@ export const RatingRoot = defineComponent({
     max: { type: Number, default: 5 },
     getItemLabel: Function as PropType<(value: number) => string>,
   },
-  emits: ['update:value'],
+  emits: {
+    'update:value': (_value: number): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(p, { attrs, slots, emit }) {
     const { ctx, root } = useRatingState(p, (value) => emit('update:value', value));
     provide(key, ctx);
@@ -136,7 +141,12 @@ export const Rating = defineComponent({
     clearable: Boolean,
     getItemLabel: Function as PropType<(value: number) => string>,
   },
-  emits: ['update:value'],
+  emits: {
+    'update:value': (_value: number): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(p, { attrs, emit }) {
     const count = computed(() => ratingMaximum(p.max));
     const step = computed(() => (p.precision === 0.5 ? 0.5 : 1));

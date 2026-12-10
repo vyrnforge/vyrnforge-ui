@@ -30,7 +30,12 @@ export const SegmentedControlRoot = defineComponent({
   name: 'SegmentedControlRoot',
   inheritAttrs: false,
   props: { value: String, defaultValue: { type: String, default: '' }, name: String },
-  emits: ['update:value'],
+  emits: {
+    'update:value': (_value: string): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(props, { attrs, slots, emit }) {
     const generated = useId();
     const initial = props.defaultValue;

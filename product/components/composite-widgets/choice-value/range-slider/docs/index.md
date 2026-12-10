@@ -13,3 +13,7 @@ Give both endpoints distinct accessible names. Each native input supports keyboa
 ## Responsive layout
 
 Both native range targets follow inherited comfortable or compact density, without changing their value or selection semantics. The paired controls retain their preferred 12rem minimum when space permits and shrink to the containing width when constrained or text is enlarged. Native track and thumb presentation remains browser-owned.
+
+## Vue event contract
+
+The Vue root emits `update:value` with a two-number tuple `[start, end]`. Input and default values may be readonly tuples; the emitted pair is a separate requested interval.
