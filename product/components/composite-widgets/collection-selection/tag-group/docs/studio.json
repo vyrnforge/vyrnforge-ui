@@ -190,26 +190,15 @@
     "sections": [
       {
         "label": "Appearance",
-        "keys": [
-          "size",
-          "tone",
-          "variant",
-          "gap",
-          "wrap"
-        ]
+        "keys": ["size", "tone", "variant", "gap", "wrap"]
       },
       {
         "label": "Behavior",
-        "keys": [
-          "groupName",
-          "removable"
-        ]
+        "keys": ["groupName", "removable"]
       },
       {
         "label": "Members",
-        "keys": [
-          "tags"
-        ]
+        "keys": ["tags"]
       }
     ],
     "presets": []
