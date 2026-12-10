@@ -449,7 +449,10 @@ default: string;
 locale: StringConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("update:value" | "update:query")[], "update:value" | "update:query", PublicProps, Readonly<ExtractPropTypes<    {
+}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: string) => true;
+'update:query': (_query: string) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 id: StringConstructor;
 value: StringConstructor;
 defaultValue: {
@@ -463,8 +466,8 @@ default: string;
 };
 locale: StringConstructor;
 }>> & Readonly<{
-"onUpdate:value"?: (...args: any[]) => any;
-"onUpdate:query"?: (...args: any[]) => any;
+"onUpdate:value"?: (_value: string) => any;
+"onUpdate:query"?: (_query: string) => any;
 }>, {
 defaultValue: string;
 defaultQuery: string;
@@ -1205,7 +1208,9 @@ default: () => never[];
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:value"[], "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: string[]) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 id: StringConstructor;
 selectionSummary: BooleanConstructor;
 disabled: BooleanConstructor;
@@ -1215,7 +1220,7 @@ type: PropType<string[]>;
 default: () => never[];
 };
 }>> & Readonly<{
-"onUpdate:value"?: (...args: any[]) => any;
+"onUpdate:value"?: (_value: string[]) => any;
 }>, {
 disabled: boolean;
 defaultValue: string[];
@@ -1988,7 +1993,10 @@ default: undefined;
 defaultOpen: BooleanConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("update:open" | "update:value")[], "update:open" | "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: string) => true;
+'update:open': (_open: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 id: StringConstructor;
 disabled: BooleanConstructor;
 value: StringConstructor;
@@ -2002,8 +2010,8 @@ default: undefined;
 };
 defaultOpen: BooleanConstructor;
 }>> & Readonly<{
-"onUpdate:open"?: (...args: any[]) => any;
-"onUpdate:value"?: (...args: any[]) => any;
+"onUpdate:open"?: (_open: boolean) => any;
+"onUpdate:value"?: (_value: string) => any;
 }>, {
 disabled: boolean;
 defaultOpen: boolean;

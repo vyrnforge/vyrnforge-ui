@@ -60,7 +60,10 @@ default: string;
 locale: StringConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("update:value" | "update:query")[], "update:value" | "update:query", PublicProps, Readonly<ExtractPropTypes<    {
+}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: string) => true;
+'update:query': (_query: string) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 id: StringConstructor;
 value: StringConstructor;
 defaultValue: {
@@ -74,8 +77,8 @@ default: string;
 };
 locale: StringConstructor;
 }>> & Readonly<{
-"onUpdate:value"?: (...args: any[]) => any;
-"onUpdate:query"?: (...args: any[]) => any;
+"onUpdate:value"?: (_value: string) => any;
+"onUpdate:query"?: (_query: string) => any;
 }>, {
 defaultValue: string;
 defaultQuery: string;

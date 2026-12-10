@@ -78,7 +78,12 @@ export const MultiSelectRoot = defineComponent({
     value: Array as PropType<string[] | undefined>,
     defaultValue: { type: Array as PropType<string[]>, default: () => [] },
   },
-  emits: ['update:value'],
+  emits: {
+    'update:value': (_value: string[]): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(props, { slots, emit }) {
     const initialValue = [...props.defaultValue];
     const internalValue = ref(initialValue);
