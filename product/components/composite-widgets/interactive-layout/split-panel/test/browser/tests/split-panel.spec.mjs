@@ -26,6 +26,16 @@ test('public SplitPanel ports share bounded keyboard resizing, direction and foc
   const handle = page.locator('#handle');
   const root = page.locator('#root');
   await handle.focus();
+  for (const key of ['ArrowRight', 'Home', 'End']) {
+    const notCanceled = await handle.evaluate((node, key) => {
+      return node.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }));
+    }, key);
+    expect(notCanceled).toBe(true);
+    await expect(handle).toBeFocused();
+    await expect(handle).toHaveAttribute('aria-valuenow', '40');
+    await expect(root).toHaveCSS('--vf-split-size', '40%');
+    await expect(root).not.toHaveAttribute('data-requested-size');
+  }
   await handle.press('ArrowRight');
   await expect(handle).toHaveAttribute('aria-valuenow', '41');
   await expect(root).toHaveCSS('--vf-split-size', '41%');

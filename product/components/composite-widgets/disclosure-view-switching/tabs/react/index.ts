@@ -122,7 +122,7 @@ export function TabsList({ onKeyDown, ...props }: TabsListProps) {
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || event.nativeEvent.isComposing) return;
 
     if (!(event.target instanceof HTMLElement)) return;
     const target = event.target.closest<HTMLElement>('[data-vf-tabs-tab]');

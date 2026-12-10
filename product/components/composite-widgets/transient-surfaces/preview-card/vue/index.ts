@@ -82,7 +82,7 @@ export const PreviewCardRoot = defineComponent({
       );
     }
     function dismiss(event: KeyboardEvent) {
-      if (event.key !== 'Escape' || event.defaultPrevented || !open.value) return;
+      if (event.isComposing || event.key !== 'Escape' || event.defaultPrevented || !open.value) return;
       sources.dismissed = true;
       cancel();
       setOpen(false);

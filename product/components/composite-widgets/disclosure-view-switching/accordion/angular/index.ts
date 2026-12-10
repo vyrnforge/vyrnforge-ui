@@ -97,7 +97,7 @@ export class VfAccordionTriggerDirective {
       this.item.root.toggle(this.item.value());
   }
   onKeydown(event: KeyboardEvent): void {
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || event.isComposing) return;
     let intent: CollectionNavigationIntent | null = null;
     if (event.key === 'ArrowDown') intent = 'next';
     else if (event.key === 'ArrowUp') intent = 'previous';

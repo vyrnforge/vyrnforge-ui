@@ -153,7 +153,7 @@ export class VfTooltipElement extends HTMLElementBase {
   };
 
   #keyDown = (event: KeyboardEvent): void => {
-    if (event.key !== 'Escape' || event.defaultPrevented || !this.open) return;
+    if (event.isComposing || event.key !== 'Escape' || event.defaultPrevented || !this.open) return;
     this.#dismissed = true;
     this.#cancel();
     this.open = false;

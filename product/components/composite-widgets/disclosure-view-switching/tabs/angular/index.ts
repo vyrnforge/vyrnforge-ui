@@ -96,7 +96,7 @@ export class VfTabsListDirective {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
 
   onKeydown(event: KeyboardEvent): void {
-    if (event.defaultPrevented || !(event.target instanceof HTMLElement)) return;
+    if (event.defaultPrevented || event.isComposing || !(event.target instanceof HTMLElement)) return;
     const target = event.target.closest<HTMLElement>('[data-vf-tabs-tab]');
     if (!target || target.closest('[data-vf-tabs-list]') !== this.element.nativeElement) return;
 

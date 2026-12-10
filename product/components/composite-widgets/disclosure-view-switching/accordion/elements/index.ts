@@ -130,6 +130,7 @@ export class VfAccordionElement extends HTMLElementBase {
   #onKeyDown = (event: KeyboardEvent): void => {
     if (
       event.defaultPrevented ||
+      event.isComposing ||
       !(event.target instanceof HTMLButtonElement) ||
       !event.target.matches('[data-vf-accordion-trigger]') ||
       event.target.closest('vf-accordion') !== this

@@ -94,6 +94,16 @@ test.describe('Tabs port interaction and client activation', () => {
       }
 
       await overview.focus();
+      for (const key of ['ArrowLeft', 'End']) {
+        const notCanceled = await overview.evaluate((node, key) => {
+          return node.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }));
+        }, key);
+        expect(notCanceled).toBe(true);
+        await expect(overview).toBeFocused();
+        await expect(overview).toHaveAttribute('aria-selected', 'true');
+        await expect(security).toHaveAttribute('aria-selected', 'false');
+        await expect(page.locator('body')).not.toHaveAttribute('data-value');
+      }
       await page.keyboard.press('ArrowLeft');
       await expect(security).toBeFocused();
       await expect(security).toHaveAttribute('aria-selected', 'true');
