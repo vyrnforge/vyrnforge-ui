@@ -5,6 +5,7 @@
       {
         "kind": "choice",
         "key": "presentation",
+        "visual": "indicator-content",
         "label": "Indicator",
         "default": "count",
         "options": [
