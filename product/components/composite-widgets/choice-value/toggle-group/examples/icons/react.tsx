@@ -17,14 +17,7 @@ function App() {
   return (
     <Flow gap="md">
       <Flow direction="inline">
-        <ToggleGroupRoot
-          type="single"
-          defaultValue="list"
-          aria-label="Project view"
-          onValueChange={(next) => {
-            if (typeof next === 'string') setView(next);
-          }}
-        >
+        <ToggleGroupRoot type="single" defaultValue="list" aria-label="Project view" onValueChange={setView}>
           <ToggleGroupItem value="list" data-vf-icon-only="" aria-label="List view" title="List view">
             <Icon icon={listIcon} />
           </ToggleGroupItem>

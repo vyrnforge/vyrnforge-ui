@@ -8,7 +8,7 @@ Import Avatar and AvatarGroup from the React package. Supported CSS-aware browse
 import { Avatar, AvatarGroup } from '@vyrnforge/react/avatar';
 ```
 
-For icon avatars, use the public `Icon` component. The runnable React examples below demonstrate image, letter and icon content, shape, fallback and group composition without repeating the showcase in this setup.
+For icon avatars, use the public `Icon` component. Use the component Studio to configure image, initials, icon, size, shape and fallback. AvatarGroup is a separate presentation in the capability rail, not a separate package. Runnable examples remain linked in the API reference.
 
 ## React state and server rendering
 

@@ -612,13 +612,20 @@ describe('Rendered documentation catalog projection', () => {
 });
 
 describe('Portable gallery presentation', () => {
-  it('compiles the ten existing source-owned galleries without changing routes', () => {
+  it('compiles retained source-owned galleries and compact media routes', () => {
     const model = documentationModel('react');
-    for (const id of ["avatar","badge","divider","layout","list","icon","image","code","kbd","text"]) {
+    for (const id of ["badge","divider","layout","list","icon","code","kbd","text"]) {
       const unit = model.componentCatalog.find(entry => entry.id === id);
       expect(unit.gallery, id).toBeTruthy();
       expect(unit.gallery.sections.map(section => section.role)).toEqual(['playground','setup','examples','guidance','reference']);
       expect(unit.showcaseRoute).toBe('components/' + id + '/');
+    }
+    for (const id of ['image','avatar']) {
+      const unit = model.componentCatalog.find(entry => entry.id === id);
+      expect(unit.gallery, id).toBeNull();
+      expect(unit.showcaseRoute).toBe('components/' + id + '/');
+      expect(unit.apiAvailable).toBe(true);
+      expect(unit.examples.length).toBeGreaterThan(0);
     }
     expect(documentationModel('native-web').componentCatalog.find(unit => unit.id === 'layout').gallery).toBeNull();
   });

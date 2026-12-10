@@ -22,14 +22,7 @@ function App() {
   return (
     <Flow gap="md">
       <Flow direction="inline">
-        <ToggleGroupRoot
-          type="single"
-          defaultValue="day"
-          aria-label="Activity range"
-          onValueChange={(next) => {
-            if (typeof next === 'string') setRange(next);
-          }}
-        >
+        <ToggleGroupRoot type="single" defaultValue="day" aria-label="Activity range" onValueChange={setRange}>
           <ToggleGroupItem value="day">Day</ToggleGroupItem>
           <ToggleGroupItem value="week">Week</ToggleGroupItem>
           <ToggleGroupItem value="month">Month</ToggleGroupItem>

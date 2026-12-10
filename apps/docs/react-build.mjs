@@ -86,7 +86,7 @@ if (!toggleGroup?.showcaseAvailable || !toggleGroup.apiAvailable || !toggleGroup
 }
 const toggleGroupSourcePath = path.join(root, path.dirname(path.dirname(toggleGroup.frameworkSourcePath)), 'index.ts');
 const toggleGroupSource = await readFile(toggleGroupSourcePath, 'utf8');
-const groupRootStart = toggleGroupSource.indexOf('export interface ToggleGroupRootProps');
+const groupRootStart = toggleGroupSource.indexOf('export interface ToggleGroupSingleProps');
 const groupRootEnd = toggleGroupSource.indexOf('function normalize(', groupRootStart);
 const groupItemStart = toggleGroupSource.indexOf('export interface ToggleGroupItemProps');
 const groupItemEnd = toggleGroupSource.indexOf('export const ToggleGroupItem', groupItemStart);
@@ -391,7 +391,7 @@ if (!avatar?.showcaseAvailable || !avatar.apiAvailable ||
     !avatarExamples.every((example) => example.sourcePath.endsWith('/react.tsx') &&
       example.source.includes("'@vyrnforge/react/avatar'") &&
       example.source.includes("'@vyrnforge/web/styles/avatar.css'"))) {
-  throw new Error('React Avatar requires a public native-backed component, shared CSS and four runnable examples');
+  throw new Error('React Avatar requires a public native-backed component, shared CSS and ten runnable examples');
 }
 const avatarPublicSourcePath = path.join(root,
   path.dirname(path.dirname(avatar.frameworkSourcePath)), 'index.ts');
@@ -519,7 +519,7 @@ function linksFor(route, guideRoute = route) {
   // Compact families share the compiler-owned canonical specimen projection
   // on every admitted focused guide; retain the route's own current specimen.
   const compactGallery = focusedStudio && compactWorkspaceUnits.has(focusedStudio.current.unit) &&
-    (reactModel.showcasePages.some(unit => unit.route === guideRoute && unit.gallery) || family?.id === 'tags-indicators');
+    (reactModel.showcasePages.some(unit => unit.route === guideRoute && unit.gallery) || ['tags-indicators','media-identity'].includes(family?.id));
   const canonicalStudio = compactGallery && family
     ? reactModel.studioPages.find(entry => entry.current.unit === family.canonical) : null;
   const studio = focusedStudio && canonicalStudio?.family
@@ -563,7 +563,7 @@ function linksFor(route, guideRoute = route) {
     if (catalogOwner) {
       reference = referenceFor(catalogOwner);
       // The compact component's authored references stay discoverable without rendering a second article.
-      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || ['chip','tag-group'].includes(catalogOwner.id))) {
+      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || ['chip','tag-group','image','avatar'].includes(catalogOwner.id))) {
         const sections = [catalogOwner.sharedContent, catalogOwner.frameworkContent].filter(Boolean)
           .flatMap(guide => reactConsumerSections(guide).map(section => ({ ...section, blocks: reactConsumerBlocks(section.blocks) })))
           .filter(section => section.blocks.length && !/^(Playground|Interactive studio|Framework boundary|Native Web)$/i.test(section.heading));
@@ -1264,14 +1264,14 @@ const badgeData = {
   publicBadgeTypes, examples: badgeExamples,
 };
 const avatarData = {
-  id: avatar.id, title: avatar.title,
+  id: avatar.id, kind: avatar.kind, title: avatar.title, apiAvailable: avatar.apiAvailable,
   sharedContent: avatar.sharedContent, frameworkContent: avatar.frameworkContent,
   standardReferences: avatar.standardReferences,
   publicEntrypoints: avatar.publicEntrypoints,
   publicAvatarTypes, examples: avatarExamples,
 };
 const imageData = {
-  id: image.id, title: image.title,
+  id: image.id, kind: image.kind, title: image.title, apiAvailable: image.apiAvailable,
   sharedContent: image.sharedContent, frameworkContent: image.frameworkContent,
   standardReferences: image.standardReferences,
   publicEntrypoints: image.publicEntrypoints,

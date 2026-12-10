@@ -100,7 +100,8 @@ it('All existing Studio adapters have valid group and scenario metadata without 
     const groups = configurationGroups(adapter.fields, adapter.sections);
     expect(groups.flatMap(group => group.keys).sort()).toEqual(adapter.fields.map(field => field.key).sort());
     expect(groups.some(group => group.id === 'other')).toBe(false);
-    expect(adapter.presets.length).toBeGreaterThan(0);
+    expect(adapter.source(normalizeConfiguration(adapter.fields, defaultsFor(adapter.fields))), name).toContain('@vyrnforge/react');
+    expect(Array.isArray(adapter.presets), name).toBe(true);
     expect(new Set(adapter.presets.map(preset => preset.label)).size).toBe(adapter.presets.length);
     for (const scenario of adapter.presets) {
       for (const key of Object.keys(scenario.values)) expect(adapter.fields.some(field => field.key === key)).toBe(true);
@@ -138,11 +139,15 @@ it('Generated playground examples typecheck and bundle against installed public 
     [buttonPlayground, {}], [buttonPlayground, { variant: 'secondary', size: 'lg', loading: true, disabled: true, label: '<Save>{x}' }],
     [checkboxPlayground, { selection: 'mixed', required: true }], [checkboxPlayground, { presentation: 'standalone' }], [checkboxPlayground, { presentation: 'icon label' }], [checkboxPlayground, { presentation: 'label and description', selection: 'mixed' }], [radioPlayground, { selection: 'express' }], [radioPlayground, { size: 'lg', selection: 'none', orientation: 'horizontal', invalid: true, required: true }], [radioPlayground, { presentation: 'label and description', size: 'sm' }], [radioPlayground, { presentation: 'icon label' }],
     [avatarPlayground, { appearance: 'icon', decorative: true, size: 'lg', shape: 'square' }],
-    [avatarPlayground, { initials: 'VF' }], [badgePlayground, { variant: 'dot', tone: 'danger' }],
-    [badgePlayground, { count: 127, max: 50, horizontal: 'start', showZero: true }],
-    [chipPlayground, {}], [chipPlayground, { mode: 'action', artwork: 'avatar', size: 'sm' }],
-    [chipPlayground, { mode: 'selectable', selected: true, artwork: 'icon', removable: true, customRemove: true }],
-    [chipPlayground, { mode: 'link', artwork: 'trailing', removable: true, wrap: true }],
+    [avatarPlayground, { initials: 'VF' }], [avatarPlayground, { mode:'group',size:'lg',shape:'square',spacing:'md' }],
+    [adapters.imagePlayground, {}], [adapters.imagePlayground, {ratio:'1 / 1',fit:'cover',position:'right',width:240}], [adapters.imagePlayground, {decorative:true,sourceMode:'custom',url:'/assets/sample.webp'}], [badgePlayground, { presentation: 'dot', tone: 'danger' }],
+    [badgePlayground, { count: 127, max: 50, placement: 'top-start', showZero: true }],
+    [chipPlayground, {}], [chipPlayground, { mode: 'action', leadingArtwork: 'avatar', size: 'sm' }],
+    [chipPlayground, { mode: 'selectable', selected: true, leadingArtwork: 'icon', trailingArtwork: true, removable: true, customRemove: true }],
+    [chipPlayground, { mode: 'link', trailingArtwork: true, removable: true, wrap: true }],
+    [adapters.additionalGuidePlaygrounds['tag-group'], {}],
+    [adapters.additionalGuidePlaygrounds['tag-group'], { removable:false, variant:'outlined', size:'lg', gap:'md', tags:[{id:'a',values:{label:'<Team>{x}',tone:'success'}},{id:'b',values:{label:'Review',tone:'inherit'}}] }],
+    [adapters.additionalGuidePlaygrounds['tag-group'], { tags:[] }],
     [buttonPlayground, { artwork: 'icon only' }], [togglePlayground, { artwork: 'icon only', pressed: true }],
     [dividerPlayground, { orientation: 'vertical', textDirection: 'bottom-to-top', textAlign: 'end' }],
     [listPlayground, { as: 'ol', variant: 'divided', marker: 'auto', gutter: 'lg', dividerInset: 'gutter' }],

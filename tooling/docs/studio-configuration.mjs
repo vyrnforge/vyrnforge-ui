@@ -3,6 +3,9 @@
 // Bounded semantic presentation hints. Values are portable; artwork is renderer-owned.
 const visualChoices = {
   'action-variant': ['primary','secondary','ghost'],
+  'indicator-content': ['count','text','dot'],
+  'pill-variant': ['filled','outlined'],
+  'leading-adornment': ['none','icon','avatar'],
   'control-size': ['inherit','sm','md','lg'],
   shape: ['rounded','round','square'],
   tone: ['accent','neutral','success','danger','warning','info'],
@@ -11,6 +14,12 @@ const visualChoices = {
   'action-presentation': ['button','fab'],
   'typography-role': ['display-lg','display-md','display-sm','heading-lg','heading-md','heading-sm','heading-xs','title-lg','title-md','title-sm','body-lg','body-md','body-sm','label-lg','label-md','label-sm','caption','overline'],
   'text-tone': ['text','muted','accent','danger'],
+  'avatar-content': ['letter','icon','image'],
+  'avatar-shape': ['rounded','square'],
+  'avatar-spacing': ['overlap','none','sm','md','lg'],
+  'image-ratio': ['natural','1 / 1','16 / 9','3 / 4'],
+  'image-fit': ['cover','contain','fill'],
+  'image-position': ['left','center','right'],
 };
 const choice = (key, label, value, options) => ({kind:'choice',key,label,default:value,options:options.map(option=>({value:option,label:option}))});
 const boolean = (key,label) => ({kind:'boolean',key,label,default:false});

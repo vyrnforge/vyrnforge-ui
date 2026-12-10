@@ -15,8 +15,8 @@ import '@vyrnforge/web/styles/text.css';
 
 function App() {
   const [alignment, setAlignment] = useState('left');
-  function acceptSelection(next: string | string[]) {
-    if (typeof next === 'string' && next) setAlignment(next);
+  function acceptSelection(next: string) {
+    if (next) setAlignment(next);
   }
   return (
     <Flow gap="md">
