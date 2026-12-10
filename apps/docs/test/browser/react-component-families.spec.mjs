@@ -656,7 +656,7 @@ test('Typography family shares the integrated workspace without losing authored 
   await expect(studio.locator('[data-vf-docs-preview-options]')).toHaveCount(0);
   await expect(studio.getByRole('tab', { name: 'Events', exact: true })).toHaveCount(0);
   await expect(properties.getByRole('combobox', { name: 'Scenario', exact: true })).toHaveCount(0);
-  const style = properties.getByRole('combobox', { name: /^Text style/ });
+  const style = properties.getByRole('button', { name: /^Text style/ });
   await style.click();
   const list = page.getByRole('listbox', { name: 'Text style', exact: true });
   await expect(list).toBeVisible();
@@ -666,7 +666,7 @@ test('Typography family shares the integrated workspace without losing authored 
   await page.screenshot({path:testInfo.outputPath('typography-style-picker-desktop.png')});
   await heading.click();
   await expect(style).toHaveAttribute('aria-expanded', 'false');
-  const semantics = properties.getByRole('combobox', { name: /^Semantic element/ });
+  const semantics = properties.getByRole('button', { name: /^Semantic element/ });
   await semantics.click();
   await page.getByRole('option', { name: 'Level 2 heading', exact: true }).click();
   await expect(semantics).toHaveAttribute('aria-expanded','false');
