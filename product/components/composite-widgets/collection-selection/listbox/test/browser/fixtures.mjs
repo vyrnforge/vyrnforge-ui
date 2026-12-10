@@ -27,6 +27,9 @@ function mutateRequest(value) {
   document.body.dataset.mutableListboxCount = String(Number(document.body.dataset.mutableListboxCount ?? 0) + 1);
   if (Array.isArray(value)) value.splice(0, value.length);
 }
+function finishLoadingButton(h, onClick) {
+  return h('button', { id: 'finish-listbox-loading', type: 'button', hidden: true, onClick });
+}
 const web = `${before}<div id="web-list" role="listbox" aria-label="Choose an item" data-vf-listbox-root>${options('web', single)}</div><div id="web-multi" role="listbox" aria-label="Choose several" aria-multiselectable="true" data-vf-listbox-root>${options('web-multi', multiple)}</div>${after}`;
 
 export const browserFixture = {
@@ -82,7 +85,7 @@ export async function createReactStory() {
         { id: 'empty', 'aria-label': 'Loading items', 'aria-busy': loading || undefined },
         ...(loading ? [] : rows('loaded', multiple)),
       ),
-      h('button', { id: 'finish-listbox-loading', type: 'button', hidden: true, onClick: () => setLoading(false) }),
+      finishLoadingButton(h, () => setLoading(false)),
       h('p', { id: 'empty-status', role: 'status' }, 'No archived items'),
       h('button', { id: 'after', type: 'button' }, 'After'),
       h(
@@ -155,15 +158,14 @@ export async function createVueStory() {
           ),
           h(
             ListboxRoot,
-            { id: 'empty', 'aria-label': 'Loading items', 'aria-busy': loading.value || undefined },
+            {
+              id: 'empty',
+              'aria-label': 'Loading items',
+              'aria-busy': loading.value || undefined,
+            },
             () => (loading.value ? [] : rows('loaded', multiple)),
           ),
-          h('button', {
-            id: 'finish-listbox-loading',
-            type: 'button',
-            hidden: true,
-            onClick: () => (loading.value = false),
-          }),
+          finishLoadingButton(h, () => (loading.value = false)),
           h('p', { id: 'empty-status', role: 'status' }, 'No archived items'),
           h('button', { id: 'after', type: 'button' }, 'After'),
           h(

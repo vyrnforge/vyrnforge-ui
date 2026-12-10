@@ -380,7 +380,7 @@ test('single Listbox activation of the committed option does not emit a value-ch
   }
 });
 
-test('loading Listbox restores owned focus when options arrive; persistent empty state is status content', async ({ page }) => {
+test('loading Listbox recovers focus and persistent empty state uses status content', async ({ page }) => {
   test.skip(port === 'web', 'Enhanced focus recovery contract.');
   await load(page);
   const root = page.locator('#empty');
