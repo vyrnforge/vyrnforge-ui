@@ -874,8 +874,10 @@ export const FileUploaderList: DefineComponent<    {}, () => VNode<RendererNode,
 // @public (undocumented)
 export const FileUploaderRoot: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "files-change"[], "files-change", PublicProps, Readonly<{}> & Readonly<{
-"onFiles-change"?: (...args: any[]) => any;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'files-change': (_value: File[]) => true;
+}, string, PublicProps, Readonly<{}> & Readonly<{
+"onFiles-change"?: (_value: File[]) => any;
 }>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
@@ -1462,7 +1464,9 @@ defaultVisible: BooleanConstructor;
 disabled: BooleanConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:visible"[], "update:visible", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:visible': (_value: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 visible: {
 type: BooleanConstructor;
 default: undefined;
@@ -1470,7 +1474,7 @@ default: undefined;
 defaultVisible: BooleanConstructor;
 disabled: BooleanConstructor;
 }>> & Readonly<{
-"onUpdate:visible"?: (...args: any[]) => any;
+"onUpdate:visible"?: (_value: boolean) => any;
 }>, {
 disabled: boolean;
 defaultVisible: boolean;
@@ -1880,14 +1884,16 @@ default: string;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:value"[], "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: string) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 value: StringConstructor;
 defaultValue: {
 type: StringConstructor;
 default: string;
 };
 }>> & Readonly<{
-"onUpdate:value"?: (...args: any[]) => any;
+"onUpdate:value"?: (_value: string) => any;
 }>, {
 defaultValue: string;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
