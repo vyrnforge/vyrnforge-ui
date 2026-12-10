@@ -10,6 +10,7 @@
   "namedInputs": {
     "default": [
       "productGraphInputs",
+      "{workspaceRoot}/product/components/**/shared/**/*",
       "{workspaceRoot}/product/components/**/angular/**/*",
       "{workspaceRoot}/tooling/packaging/normalize-angular-apf-output.mjs"
     ]

@@ -26,7 +26,7 @@ function writer(root) {
 function graphFor(packageId, surfaces) {
   return {
     packages: [{ id: packageId, name: `@vyrnforge/${packageId}`, manifest: {} }],
-    components: surfaces.map(({ component, target, sourcePath, projectionPath, publicEntrypoints = [`@vyrnforge/${packageId}/${component}`] }) => ({
+    components: surfaces.map(({ component, target, sourcePath, additionalSourcePaths = [], projectionPath, publicEntrypoints = [`@vyrnforge/${packageId}/${component}`] }) => ({
       id: `component:${component}`,
       unitId: component,
       surfaces: {
@@ -34,7 +34,7 @@ function graphFor(packageId, surfaces) {
           package: packageId,
           target,
           authoringMode: 'product-unit',
-          authoringPaths: [sourcePath],
+          authoringPaths: [sourcePath, ...additionalSourcePaths],
           projectionPath,
           publicEntrypoints,
         },
@@ -199,4 +199,40 @@ test('named package projection stages isolate parallel build and typecheck work'
   assert.ok(existsSync(typecheck.stageRoot));
   cleanupPackageProjection(root, 'react', 'typecheck');
   assert.equal(existsSync(typecheck.stageRoot), false);
+});
+
+
+test('component-private source is projected into existing framework entrypoints without replacing port files', () => {
+  const root = fixtureRoot('vf-component-private-projection-');
+  const write = writer(root);
+  for (const name of ['react', 'angular']) {
+    write(`packages/${name}/package.json`, JSON.stringify({ name: `@vyrnforge/${name}` }));
+    write(`packages/${name}/src/index.ts`, 'export {};');
+  }
+  write('packages/react/tsconfig.json', '{}');
+  write('packages/angular/ng-package.json', JSON.stringify({ dest: 'dist', lib: { entryFile: 'src/index.ts' } }));
+  write('packages/angular/range-slider/ng-package.json', JSON.stringify({ lib: { entryFile: 'src/index.ts' } }));
+  const owner = 'product/components/composite-widgets/choice-value/range-slider/';
+  write(owner + 'shared/interval.ts', 'export const normalize = true;');
+  for (const name of ['react', 'angular']) {
+    write(owner + name + '/index.ts', "import { normalize } from './interval.js'; export const root = normalize;");
+    const destination = name === 'react' ? 'src/components/range-slider/' : 'range-slider/src/';
+    const graph = graphFor(name, [{
+      component: 'range-slider',
+      target: name,
+      sourcePath: owner + name + '/',
+      additionalSourcePaths: [owner + 'shared/'],
+      projectionPath: `packages/${name}/${destination}`,
+    }]);
+    const stage = preparePackageProjection({ root, packageId: name, graph });
+    assert.equal(stage.plan[0].sourcePaths.length, 2);
+    assert.equal(readFileSync(path.join(stage.stageRoot, destination, 'interval.ts'), 'utf8'), 'export const normalize = true;');
+    assert.equal(readFileSync(path.join(stage.stageRoot, destination, 'index.ts'), 'utf8'), "import { normalize } from './interval.js'; export const root = normalize;");
+    write(owner + name + '/interval.ts', 'export const conflicting = true;');
+    assert.throws(() => preparePackageProjection({ root, packageId: name, graph }), /Component-private projection collision/);
+    rmSync(path.join(root, owner, name, 'interval.ts'));
+    write(owner + 'shared/index.ts', 'export const invalid = true;');
+    assert.throws(() => preparePackageProjection({ root, packageId: name, graph }), /Invalid component-private module/);
+    rmSync(path.join(root, owner, 'shared/index.ts'));
+  }
 });
