@@ -52,7 +52,7 @@ export const ToggleGroupRoot = defineComponent({
         if (!value) return;
         const next = toggled(values.value, value, p.type);
         if (p.value === undefined) internal.value = next;
-        emit('update:value', p.type === 'single' ? (next[0] ?? '') : next);
+        emit('update:value', p.type === 'single' ? (next[0] ?? '') : [...next]);
       },
     });
     return () => h('div', { ...attrs, role: 'group', 'data-vf-toggle-group-root': '' }, slots.default?.());

@@ -18,6 +18,7 @@ export const browserFixture = {
 
 function record(id, value) {
   document.getElementById(id).dataset.requested = JSON.stringify(value);
+  if (document.body.dataset.mutateSelectionRequests === 'true' && Array.isArray(value)) value.splice(0, value.length);
 }
 
 export async function createReactStory({ client }) {

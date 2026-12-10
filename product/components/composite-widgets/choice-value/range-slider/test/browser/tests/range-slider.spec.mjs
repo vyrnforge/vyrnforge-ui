@@ -205,3 +205,26 @@ test('RangeSlider native endpoints follow density and fit enlarged narrow contai
   await expect(end).toHaveAccessibleName('Maximum price');
   await root.screenshot({ path: testInfo.outputPath('range-slider-narrow-200pct-forced-colors-' + port + '.png') });
 });
+
+test('consumer mutation of requested pairs cannot alter RangeSlider bounds or native form values', async ({ page }) => {
+  test.skip(port === 'web' || port === 'elements', 'Managed framework value ownership contract.');
+  await page.goto(`/components/range-slider/${port}.html`);
+  await page.locator('body').evaluate((node) => {
+    node.dataset.mutateSelectionRequests = 'true';
+  });
+  const { root, start, end } = ranges(page);
+  await start.press('ArrowRight');
+  await expect(root).toHaveAttribute('data-requested', '[25,80]');
+  await expect(start).toHaveValue('25');
+  await expect(end).toHaveValue('80');
+  await expect(end).toHaveAttribute('min', '25');
+  await end.press('ArrowLeft');
+  await expect(root).toHaveAttribute('data-requested', '[25,75]');
+  await expect(start).toHaveValue('25');
+  await expect(end).toHaveValue('75');
+  await expect(start).toHaveAttribute('max', '75');
+  expect(await page.locator('#range-form').evaluate((form) => Object.fromEntries(new FormData(form)))).toEqual({
+    lower: '25',
+    upper: '75',
+  });
+});
