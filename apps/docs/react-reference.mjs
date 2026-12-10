@@ -691,7 +691,13 @@ function compactArticleTargets(unit, links, sections, prefix, gallery = null) {
     if (example.documentationSection) targets[prefix + '-' + slug(example.documentationSection)] ??= href;
   }
   for (const section of unit.sharedContent.sections ?? []) targets[prefix + '-guidance-' + slug(section.heading)] ??= tabFor(section.heading);
-  for (const section of unit.frameworkContent?.sections ?? []) targets[prefix + '-configuration-' + slug(section.heading)] ??= tabFor(section.heading);
+  for (const section of unit.frameworkContent?.sections ?? []) {
+    const target = tabFor(section.heading);
+    targets[prefix + '-configuration-' + slug(section.heading)] ??= target;
+    targets[prefix + '-integration-' + slug(section.heading)] ??= target;
+  }
+  // Preserve the former gallery's reference destination without its layout metadata.
+  targets[prefix + '-related'] ??= '#studio-api';
   for (const group of gallery?.guidance ?? []) {
     if (group.anchorPrefix) for (const heading of group.headings) targets[group.anchorPrefix + '-' + slug(heading)] ??= tabFor(heading);
   }
@@ -1120,8 +1126,6 @@ function renderGalleryGuide(unit, links) {
     }),
     reference: () => reference,
   };
-  const renderPart = section => guidePart(section, parts[section.role](),
-    typography && section.role === 'examples' ? {'data-vf-docs-react-usage-gallery':unit.id} : {});
   if (compact) return compactUsageArticle(unit, links, presentation.sections,
     presentation.sections.find(section => section.role === 'playground').id, {
       attribute: 'data-vf-docs-react-' + (presentation.legacyGroup ?? unit.id),
@@ -1237,6 +1241,7 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   if (view === 'list-api') return listApi(list, links);
   if (view === 'app-shell' && productGuide) return appShellUsage(productGuide, links);
   if (productGuide) return view.endsWith('-api') ? productApiGuide(productGuide, links) : productUsageGuide(productGuide, links);
+  if (view === 'image' || view === 'avatar') return productUsageGuide(view === 'image' ? image : avatar, links);
   if (view === 'chip') return chipUsage(chip, links);
   if (view === 'chip-api') return chipApi(chip, links);
   if (view === 'badge-api') return badgeApi(badge, links);
@@ -1285,7 +1290,7 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   return buttonUsageGuide(button, links);
 }
 export function ReactReferencePage({ view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery }) {
-  const compactWorkspace = ['button-group', 'toggle', 'toggle-group', 'guide'].includes(view) || (productGuide?.id === 'split-button' && !view.endsWith('-api')) || Boolean(gallery && compactWorkspaceUnits.has(gallery.kind + ':' + gallery.id)) || (view === 'chip' && compactWorkspaceUnits.has('component:chip')) || Boolean(productGuide && !view.endsWith('-api') && compactWorkspaceUnits.has(productGuide.kind + ':' + productGuide.id));
+  const compactWorkspace = ['button-group', 'toggle', 'toggle-group', 'guide'].includes(view) || (productGuide?.id === 'split-button' && !view.endsWith('-api')) || Boolean(gallery && compactWorkspaceUnits.has(gallery.kind + ':' + gallery.id)) || (['chip','image','avatar'].includes(view) && compactWorkspaceUnits.has('component:' + view)) || Boolean(productGuide && !view.endsWith('-api') && compactWorkspaceUnits.has(productGuide.kind + ':' + productGuide.id));
   const nav = useNavigation(compactWorkspace);
   const { theme, change } = useTheme();
   const [search, setSearch] = useState('');

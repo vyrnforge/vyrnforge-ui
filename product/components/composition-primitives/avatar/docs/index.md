@@ -54,7 +54,7 @@ Each Avatar host is `role="img"` with the authored name as its only accessible i
 
 ## When not to use
 
-Use Image for general-purpose illustrations/photos, Icon for standalone SVG meaning, and Link/Button for interactive identity actions. Avatar does not fetch identity data, upload or crop images, provide a menu, imply presence, or supply badge overlays. Badge and Avatar-with-Badge integration are deferred until the Badge contract is established; do not invent badge primitives inside Avatar.
+Use Image for general-purpose illustrations/photos, Icon for standalone SVG meaning, and Link/Button for interactive identity actions. Avatar does not fetch identity data, upload or crop images, provide a menu, imply presence, or supply badge overlays. For an anchored count or status dot, compose the existing Badge around an Avatar; Badge owns positioning and the consumer owns the accessible meaning. Avatar has no built-in badge or presence API.
 
 ## Framework consumption
 
