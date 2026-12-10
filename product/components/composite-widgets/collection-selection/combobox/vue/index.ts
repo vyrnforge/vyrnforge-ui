@@ -88,7 +88,16 @@ export const ComboboxRoot = defineComponent({
     defaultQuery: { type: String, default: '' },
     locale: String,
   },
-  emits: ['update:value', 'update:query'],
+  emits: {
+    'update:value': (_value: string): true => {
+      void _value;
+      return true;
+    },
+    'update:query': (_query: string): true => {
+      void _query;
+      return true;
+    },
+  },
   setup(props, { slots, emit }) {
     const internalValue = ref(props.defaultValue);
     const internalQuery = ref(props.defaultQuery);

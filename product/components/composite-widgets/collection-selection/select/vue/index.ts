@@ -76,7 +76,16 @@ export const SelectRoot = defineComponent({
     open: { type: Boolean, default: undefined },
     defaultOpen: Boolean,
   },
-  emits: ['update:value', 'update:open'],
+  emits: {
+    'update:value': (_value: string): true => {
+      void _value;
+      return true;
+    },
+    'update:open': (_open: boolean): true => {
+      void _open;
+      return true;
+    },
+  },
   setup(props, { slots, emit }) {
     const initialValue = props.defaultValue;
     const internalValue = ref(initialValue);

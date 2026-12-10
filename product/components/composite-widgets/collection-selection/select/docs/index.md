@@ -4,8 +4,6 @@
 
 Select owns single-value non-editable selection from a floating listbox. NativeSelect is the default when native presentation is sufficient; Combobox owns editable filtering and MultiSelect owns multiple values. The selection key is a stable nonempty string; empty string denotes no selection. Committed value is distinct from focus and popup state. Controlled requests never override the consumer's committed value.
 
-## When to use
-
 ## Interaction and accessibility
 
 Use a button trigger, named listbox, eligible options, and native Popover/CSS Anchor Positioning. Retain native top-layer placement, collision fallback and scoped CSS inheritance. Navigation and typeahead reuse existing Core capabilities. Escape and outside dismissal do not change value; activation commits and closes, Tab continues traversal. Focus and selected indication are distinct. Options may have noninteractive artwork and descriptions, with semantic labels and text for matching. Group labels name role=group. No nested interactive controls.
@@ -25,3 +23,7 @@ Enhanced ports ignore composing keyboard events for component-owned commands, wi
 ## Uncontrolled defaults
 
 The default open input initializes uncontrolled open state once. Later consumer changes to the default input do not replace that state; use controlled open ownership for external updates.
+
+## Vue event contract
+
+The authored Vue root delivers `update:value` with a string selection key (empty string for no selection), and `update:open` with a boolean visibility request. These are separate state axes.
