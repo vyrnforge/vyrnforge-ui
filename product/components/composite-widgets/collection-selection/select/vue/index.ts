@@ -44,6 +44,7 @@ function invoke(handler: unknown, event: Event): void {
 
 interface SelectContext {
   disabled: Readonly<Ref<boolean>>;
+  readOnly: Readonly<Ref<boolean>>;
   error: Ref<string>;
   resetValue(): string;
   reset(): string;
@@ -71,6 +72,7 @@ export const SelectRoot = defineComponent({
   props: {
     id: String,
     disabled: Boolean,
+    readOnly: Boolean,
     value: String,
     defaultValue: { type: String, default: '' },
     open: { type: Boolean, default: undefined },
@@ -90,12 +92,14 @@ export const SelectRoot = defineComponent({
     const initialValue = props.defaultValue;
     const internalValue = ref(initialValue);
     const disabled = computed(() => props.disabled);
+    const readOnly = computed(() => props.readOnly);
+    const blocked = computed(() => disabled.value || readOnly.value);
     const error = ref('');
-    const internalOpen = ref(props.defaultOpen);
+    const internalOpen = ref(!blocked.value && props.defaultOpen);
     const value = computed(() => props.value ?? internalValue.value);
-    const expanded = computed(() => !disabled.value && (props.open ?? internalOpen.value));
+    const expanded = computed(() => !blocked.value && (props.open ?? internalOpen.value));
     watch(
-      disabled,
+      blocked,
       (next) => {
         if (next && props.open === undefined) internalOpen.value = false;
       },
@@ -119,6 +123,7 @@ export const SelectRoot = defineComponent({
     });
     provide(key, {
       disabled,
+      readOnly,
       error,
       resetValue: () => props.value ?? initialValue,
       reset() {
@@ -134,10 +139,10 @@ export const SelectRoot = defineComponent({
       anchor,
       surface,
       setOpen(next) {
-        if (!next || !disabled.value) openRef.value = next;
+        if (!next || !blocked.value) openRef.value = next;
       },
       setValue(next) {
-        if (disabled.value) return;
+        if (blocked.value) return;
         if (next !== value.value) {
           if (props.value === undefined) internalValue.value = next;
           emit('update:value', next);
@@ -174,6 +179,8 @@ export const SelectTrigger = defineComponent({
             select.anchor.value = node as HTMLElement | null;
           },
           disabled: Boolean(attrs.disabled === '' || attrs.disabled) || select.disabled.value,
+          'aria-disabled': select.readOnly.value || attrs['aria-disabled'],
+          'data-vf-select-readonly': select.readOnly.value ? '' : undefined,
           'aria-invalid': select.error.value ? true : attrs['aria-invalid'],
           'aria-describedby':
             [attrs['aria-describedby'], select.error.value ? `${select.listboxId.value}-error` : undefined]
@@ -186,14 +193,24 @@ export const SelectTrigger = defineComponent({
           'data-vf-select-trigger': '',
           onClick: (event: MouseEvent) => {
             invoke(attrs.onClick, event);
-            if (event.defaultPrevented || optionDisabled(event.currentTarget as HTMLButtonElement)) return;
+            if (
+              event.defaultPrevented ||
+              select.readOnly.value ||
+              optionDisabled(event.currentTarget as HTMLButtonElement)
+            )
+              return;
             if (select.open.value) select.setOpen(false);
             else openAndFocus('first');
           },
           onKeydown: (event: KeyboardEvent) => {
             invoke(attrs.onKeydown, event);
             if (event.isComposing) return;
-            if (event.defaultPrevented || optionDisabled(event.currentTarget as HTMLButtonElement)) return;
+            if (
+              event.defaultPrevented ||
+              select.readOnly.value ||
+              optionDisabled(event.currentTarget as HTMLButtonElement)
+            )
+              return;
             if (event.key === 'ArrowUp') {
               event.preventDefault();
               openAndFocus('last');

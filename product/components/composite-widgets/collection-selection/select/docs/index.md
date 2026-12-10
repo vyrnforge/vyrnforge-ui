@@ -27,3 +27,7 @@ The default open input initializes uncontrolled open state once. Later consumer 
 ## Vue event contract
 
 The authored Vue root delivers `update:value` with a string selection key (empty string for no selection), and `update:open` with a boolean visibility request. These are separate state axes.
+
+## Read-only authored Select
+
+Use `readOnly` on React, Angular and Vue roots, or `readonly` on the Elements host. Read-only blocks user selection and popup opening, keeps the trigger focusable with `aria-disabled` and shared read-only styling, and leaves the optional native select enabled for submission and validation. Disabled state takes precedence and excludes the native control from submission. Setting read-only closes an uncontrolled popup without generating an interaction request; unlocking does not reopen it. Controlled value and open inputs remain owned by the consumer. Native Web uses native select where appropriate; HTML select has no native read-only mode.
