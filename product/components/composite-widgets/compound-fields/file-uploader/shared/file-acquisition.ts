@@ -12,4 +12,3 @@ export function acceptDrop(input: HTMLInputElement, files: FileList): void {
   input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
   input.dispatchEvent(new Event('change', { bubbles: true }));
 }
-
