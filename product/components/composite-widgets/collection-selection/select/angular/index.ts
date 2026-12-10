@@ -118,6 +118,7 @@ function requestFocus(root: VfSelectRootDirective, request: FocusRequest): void 
 })
 export class VfSelectRootDirective {
   readonly disabled = input(false, { transform: booleanAttribute });
+  readonly readOnly = input(false, { transform: booleanAttribute });
   readonly error = signal('');
   private initialValue = signal<string>('');
   readonly resetValue = computed(() => this.value() ?? this.initialValue());
@@ -139,7 +140,7 @@ export class VfSelectRootDirective {
   ngOnInit() {
     this.initialValue.set(this.defaultValue());
     this.internalValue.set(this.initialValue());
-    this.internalOpen.set(this.disabled() && this.open() === undefined ? false : this.defaultOpen());
+    this.internalOpen.set((this.disabled() || this.readOnly()) && this.open() === undefined ? false : this.defaultOpen());
   }
   reset(): string {
     const next = this.value() ?? this.initialValue();
@@ -147,23 +148,25 @@ export class VfSelectRootDirective {
     this.error.set('');
     return next;
   }
-  readonly expanded = computed(() => !this.disabled() && (this.open() ?? this.internalOpen() ?? this.defaultOpen()));
+  readonly expanded = computed(
+    () => !this.disabled() && !this.readOnly() && (this.open() ?? this.internalOpen() ?? this.defaultOpen()),
+  );
 
   constructor() {
     effect(() => {
-      if (this.disabled() && this.open() === undefined) this.internalOpen.set(false);
+      if ((this.disabled() || this.readOnly()) && this.open() === undefined) this.internalOpen.set(false);
     });
   }
 
   setOpen(v: boolean): void {
-    if (v && this.disabled()) return;
+    if (v && (this.disabled() || this.readOnly())) return;
     if (v === this.expanded()) return;
     if (this.open() === undefined) this.internalOpen.set(v);
     this.openChange.emit(v);
   }
 
   setValue(v: string): void {
-    if (this.disabled()) return;
+    if (this.disabled() || this.readOnly()) return;
     if (v !== this.selected()) {
       if (this.value() === undefined) this.internalValue.set(v);
       this.valueChange.emit(v);
@@ -179,6 +182,8 @@ export class VfSelectRootDirective {
     '[attr.type]': "'button'",
     '[id]': 'root.triggerId()',
     '[disabled]': 'disabled() || root.disabled()',
+    '[attr.aria-disabled]': 'root.readOnly() ? true : ariaDisabled()',
+    '[attr.data-vf-select-readonly]': 'root.readOnly() ? "" : null',
     '[attr.aria-invalid]': 'root.error() ? true : invalid()',
     '[attr.aria-describedby]': 'description() || null',
     '[attr.aria-controls]': 'root.listboxId()',
@@ -189,6 +194,7 @@ export class VfSelectRootDirective {
 })
 export class VfSelectTriggerDirective {
   readonly disabled = input(false, { transform: booleanAttribute });
+  readonly ariaDisabled = input<string | boolean | undefined>(undefined, { alias: 'aria-disabled' });
   readonly invalid = input<string | boolean | undefined>(undefined, { alias: 'aria-invalid' });
   readonly describedBy = input<string | undefined>(undefined, { alias: 'aria-describedby' });
   readonly description = computed(() =>
@@ -200,7 +206,7 @@ export class VfSelectTriggerDirective {
     domFor(root).anchor = element;
 
     const onClick = (event: MouseEvent) => {
-      if (event.defaultPrevented || root.disabled() || optionDisabled(element)) return;
+      if (event.defaultPrevented || root.disabled() || root.readOnly() || optionDisabled(element)) return;
       if (root.expanded()) root.setOpen(false);
       else {
         root.setOpen(true);
@@ -209,7 +215,7 @@ export class VfSelectTriggerDirective {
     };
     const onKeydown = (event: KeyboardEvent) => {
       if (event.isComposing) return;
-      if (event.defaultPrevented || root.disabled() || optionDisabled(element)) return;
+      if (event.defaultPrevented || root.disabled() || root.readOnly() || optionDisabled(element)) return;
       const wasOpen = root.expanded();
       if (event.key === 'ArrowUp') {
         event.preventDefault();
@@ -378,7 +384,7 @@ export class VfSelectOptionDirective {
   constructor(readonly root: VfSelectRootDirective) {}
 
   select(event?: MouseEvent): void {
-    if (event?.defaultPrevented || this.disabled() || this.root.disabled()) return;
+    if (event?.defaultPrevented || this.disabled() || this.root.disabled() || this.root.readOnly()) return;
     if (event?.currentTarget instanceof HTMLButtonElement && optionDisabled(event.currentTarget)) return;
     this.root.setValue(this.value());
   }

@@ -535,3 +535,48 @@ test('reselecting the committed value closes Select without a duplicate value re
   await expect(body).not.toHaveAttribute('data-select-request', /.+/);
   await expect(controlledOne).toHaveAttribute('aria-selected', 'true');
 });
+
+test('read-only Select blocks value and popup interaction but preserves native submission', async ({ page }) => {
+  test.skip(port === 'web', 'Enhanced authored Select contract.');
+  await page.goto(`/components/select/${port}.html`);
+  await page.waitForFunction(() => document.body.dataset.selectReady === 'true');
+  const form = page.locator('#selection-form');
+  const trigger = page.locator('#form-choice-trigger');
+  const popup = page.locator('#form-choice-listbox');
+  const native = page.locator('#form-example select');
+  const toggle = page.locator('#form-readonly');
+  const data = () => form.evaluate((node) => new FormData(node).getAll('choice'));
+  await trigger.press('Enter');
+  await page.locator('#form-one').press('Enter');
+  await expect.poll(data).toEqual(['one']);
+  await trigger.press('Enter');
+  await expect(popup).toBeVisible();
+  await toggle.evaluate((node) => node.click());
+  await expect(popup).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-disabled', 'true');
+  await expect(trigger).toHaveAttribute('data-vf-select-readonly', '');
+  expect(await trigger.evaluate((node) => node.disabled)).toBe(false);
+  await expect(native).toBeEnabled();
+  await trigger.focus();
+  await expect(trigger).toBeFocused();
+  for (const key of ['Enter', 'Space', 'ArrowDown', 'ArrowUp']) {
+    await trigger.press(key);
+    await expect(popup).toBeHidden();
+  }
+  await trigger.evaluate((node) => node.click());
+  await expect(popup).toBeHidden();
+  await expect.poll(data).toEqual(['one']);
+  await page.locator('#form-disable').evaluate((node) => node.click());
+  await expect(native).toBeDisabled();
+  await expect.poll(data).toEqual([]);
+  await page.locator('#form-disable').evaluate((node) => node.click());
+  await expect.poll(data).toEqual(['one']);
+  await toggle.evaluate((node) => node.click());
+  await expect(trigger).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(trigger).not.toHaveAttribute('data-vf-select-readonly', '');
+  await expect(popup).toBeHidden();
+  await trigger.press('Enter');
+  await expect(popup).toBeVisible();
+  await page.locator('#form-three').press('Enter');
+  await expect.poll(data).toEqual(['three']);
+});
