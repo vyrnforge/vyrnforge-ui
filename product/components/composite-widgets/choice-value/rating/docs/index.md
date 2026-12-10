@@ -25,3 +25,7 @@ Provide a complete accessible score (for example, 4.7 out of 5). This is a non-i
 ## Accessibility and interaction
 
 Native radios preserve keyboard activation and group focus. Author meaningful labels and error relationships. For clearable ratings, use aria-describedby with a localized hint explaining that activating the selected choice again clears it. Touch commits on native activation. Focus, selected shape and forced colors do not rely only on hue. Test the final application with assistive technology.
+
+## Vue event contract
+
+Both the authored Vue `RatingRoot` and the `Rating` convenience component emit `update:value` with a numeric score. A cleared optional rating requests zero; hover remains an internal preview.
