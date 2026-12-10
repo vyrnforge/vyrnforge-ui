@@ -76,7 +76,12 @@ export const ListboxRoot = defineComponent({
     defaultValue: [String, Array] as PropType<string | string[] | undefined>,
     selectionMode: { type: String as PropType<ListboxSelectionMode>, default: 'single' },
   },
-  emits: { 'update:value': (_value: string | string[]) => true },
+  emits: {
+    'update:value': (_value: string | string[]): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(props, { attrs, slots, emit }) {
     const internal = ref<string[]>(
       typeof props.defaultValue === 'string' ? [props.defaultValue] : (props.defaultValue ?? []),
