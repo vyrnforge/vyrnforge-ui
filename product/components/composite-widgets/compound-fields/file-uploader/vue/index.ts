@@ -1,19 +1,6 @@
 import { defineComponent, h, inject, onBeforeUnmount, onMounted, provide, ref, type InjectionKey, type Ref } from 'vue';
 
-function acceptDrop(input: HTMLInputElement, files: FileList): void {
-  if (files.length === 0 || input.matches(':disabled')) return;
-  if (input.multiple || files.length === 1) input.files = files;
-  else {
-    const transfer = new DataTransfer();
-    const first = files.item(0);
-    if (!first) return;
-    transfer.items.add(first);
-    input.files = transfer.files;
-  }
-  // A drop is a native file acquisition request, not an independent file store.
-  input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-  input.dispatchEvent(new Event('change', { bubbles: true }));
-}
+import { acceptDrop } from './file-acquisition.js';
 function invoke(handler: unknown, event: Event) {
   if (typeof handler === 'function') handler(event);
   else if (Array.isArray(handler)) for (const listener of handler) if (typeof listener === 'function') listener(event);

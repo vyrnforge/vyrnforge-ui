@@ -74,12 +74,14 @@ function normalizeComponentSurface(root, manifests, component, canonicalRoot, co
   const canonicalPath = canonicalComponentSurface(root, canonicalRoot, target);
   const evidence = component?.ports?.[target] ?? null;
   if (!canonicalPath && !evidence) return null;
+  const sharedPath = `${canonicalRoot}/shared/`;
+  const shared = canonicalPath && frameworkPortNames.includes(target) && exists(root, sharedPath);
 
   return {
     target,
     package: packageForTarget[target],
     authoringMode: 'product-unit',
-    authoringPaths: canonicalPath ? [canonicalPath] : [],
+    authoringPaths: canonicalPath ? [canonicalPath, ...(shared ? [sharedPath] : [])] : [],
     projectionPath: componentPackageProjectionPath(target, componentId),
     legacyPaths: [],
     publicEntrypoints: componentPublicEntrypoints(manifests, target, componentId),
@@ -106,6 +108,7 @@ function componentFacets(root, canonicalRoot) {
     canonicalRoot: `${canonicalRoot}/`,
     legacyRoot: null,
     contract: facet('contract'),
+    shared: facet('shared'),
     docs: facet('docs'),
     examples: facet('examples'),
     test: facet('test'),

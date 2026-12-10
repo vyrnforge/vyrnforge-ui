@@ -306,6 +306,13 @@ function classifyOwnedComponent(state, filePath, owned) {
     const relative = filePath.slice(root.length);
     if (relative.startsWith('changes/')) {
       addEvidence(state, 'architecture', 'historical owner-local change provenance changed', filePath);
+    } else if (relative.startsWith('shared/')) {
+      const ports = componentPorts(component).filter((candidate) => candidate !== 'web');
+      for (const candidate of ports) state.packages.add(candidate);
+      addComponent(state, component, ports, 'component-private shared runtime changed', filePath);
+      if (ports.some((candidate) => docsPackageDependencies.has(candidate))) {
+        addEvidence(state, 'docs', 'shared component runtime is consumed by a documentation package', filePath);
+      }
     } else if (relative.startsWith('docs/') || relative.startsWith('examples/')) {
       state.components.add(component.component);
       addReason(state.reasons, `component:${component.component}`, 'component documentation/example changed', filePath);

@@ -3,20 +3,7 @@
   "configuration": {
     "fields": [
       {
-        "kind": "choice",
-        "key": "orientation",
-        "label": "Orientation",
-        "default": "horizontal",
-        "options": [
-          {
-            "value": "horizontal",
-            "label": "horizontal"
-          },
-          {
-            "value": "vertical",
-            "label": "vertical"
-          }
-        ]
+        "profile": "control-orientation-horizontal"
       },
       {
         "kind": "boolean",
@@ -25,10 +12,7 @@
         "default": false
       },
       {
-        "kind": "boolean",
-        "key": "separator",
-        "label": "Separator",
-        "default": true
+        "profile": "command-separator"
       }
     ],
     "sections": [

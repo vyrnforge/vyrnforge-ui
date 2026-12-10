@@ -1,15 +1,20 @@
 // Portable, documentation-only inspector metadata. Profiles express only
 // genuinely common fields; executable constraints stay in preview recipes.
 // Bounded semantic presentation hints. Values are portable; artwork is renderer-owned.
+const controlSizes = ['sm','md','lg'];
+const orientations = ['horizontal','vertical'];
+const logicalCorners = ['top-start','top-end','bottom-start','bottom-end'];
+const semanticTones = ['neutral','accent','danger','success','warning','info'];
+const filledOutlined = ['filled','outlined'];
 const visualChoices = {
   'action-variant': ['primary','secondary','ghost'],
   'indicator-content': ['count','text','dot'],
-  'pill-variant': ['filled','outlined'],
+  'pill-variant': filledOutlined,
   'leading-adornment': ['none','icon','avatar'],
-  'control-size': ['inherit','sm','md','lg'],
+  'control-size': ['inherit',...controlSizes],
   shape: ['rounded','round','square'],
-  tone: ['accent','neutral','success','danger','warning','info'],
-  placement: ['inline','top-start','top-end','bottom-start','bottom-end'],
+  tone: semanticTones,
+  placement: ['inline',...logicalCorners],
   artwork: ['none','icon','icon only'],
   'action-presentation': ['button','fab'],
   'typography-role': ['display-lg','display-md','display-sm','heading-lg','heading-md','heading-sm','heading-xs','title-lg','title-md','title-sm','body-lg','body-md','body-sm','label-lg','label-md','label-sm','caption','overline'],
@@ -23,15 +28,70 @@ const visualChoices = {
 };
 const choice = (key, label, value, options) => ({kind:'choice',key,label,default:value,options:options.map(option=>({value:option,label:option}))});
 const boolean = (key,label) => ({kind:'boolean',key,label,default:false});
+const sizeField = choice('size','Size','md',controlSizes);
+const toneOptions = semanticTones.map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}));
+const toneField = {kind:'choice',key:'tone',label:'Color',default:'neutral',options:toneOptions,visual:'tone'};
+const surfaceField = {kind:'choice',key:'variant',label:'Appearance',default:'filled',options:filledOutlined.map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}))};
+const labelPlacement = choice('labelPlacement','Label placement','outside',['outside','floating']);
+const actionArtwork = {...choice('artwork','Artwork','none',visualChoices.artwork),visual:'artwork'};
+const actionVariant = {...choice('variant','Variant','primary',visualChoices['action-variant']),visual:'action-variant'};
+const directionField = choice('direction','Direction','ltr',['ltr','rtl']);
+const controlledUsage = boolean('controlled','Controlled usage');
+const leadingIcons = boolean('artwork','Leading icons');
 const profiles = {
-  'control-size': choice('size','Size','md',['sm','md','lg']),
+  'field-placeholder': {kind:'text',key:'placeholder',label:'Placeholder',default:''},
+  'field-prefix': {kind:'text',key:'prefix',label:'Prefix',default:''},
+  'field-suffix': {kind:'text',key:'suffix',label:'Suffix',default:''},
+  'member-action-label': {kind:'text',key:'label',label:'Label',default:'New action'},
+  'selected': boolean('selected','Selected'),
+  'component-direction': directionField,
+  'command-direction': {...directionField,label:'Command direction'},
+  'leading-icons': leadingIcons,
+  'field-label-outside': labelPlacement,
+  'field-label-floating': {...labelPlacement,default:'floating'},
+  'field-type': choice('type','Type','text',['text','email','url','tel','search','password','number']),
+  'field-leading-icon': boolean('leadingIcon','Leading icon'),
+  'field-error': {kind:'text',key:'error',label:'Error message',default:''},
+  'field-helper': {kind:'text',key:'description',label:'Helper text',default:''},
+  clearable: boolean('clearable','Clearable'),
+  'collection-rich': boolean('rich','Rich options'),
+  'collection-grouped': boolean('grouped','Group options'),
+  'collection-popup-width': choice('popupWidth','Popup width','trigger',['trigger','content']),
+  'collection-popup-placement': choice('placement','Placement','bottom-start',[...logicalCorners.slice(2),...logicalCorners.slice(0,2)]),
+  'action-artwork': actionArtwork,
+  'action-variant': actionVariant,
+  'group-action-variant': {...actionVariant,label:'Button variant',default:'secondary'},
+  'fab-variant': {...actionVariant,key:'fabVariant',label:'FAB variant',options:actionVariant.options.filter(option=>option.value!=='ghost')},
+  'control-loading': boolean('loading','Loading'),
+  'tooltip-size': {...sizeField,key:'tooltipSize',label:'Tooltip size',default:'sm'},
+  'control-size-default': {...sizeField,default:'default',options:[{value:'default',label:'default'},...sizeField.options]},
+  'control-orientation-horizontal': choice('orientation','Orientation','horizontal',orientations),
+  'control-orientation-vertical': choice('orientation','Orientation','vertical',[...orientations].reverse()),
+  'group-orientation': {...choice('orientation','Orientation','horizontal',orientations),options:orientations.map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}))},
+  'fab-tone': {...toneField,label:'FAB tone',default:'accent',options:['accent','neutral','success','danger','warning','info'].map(value=>({...toneOptions.find(option=>option.value===value),label:value}))},
+  'fab-placement': {...choice('placement','Placement','inline',visualChoices.placement),visual:'placement'},
+  'indicator-placement': {...choice('placement','Placement','top-end',logicalCorners),options:logicalCorners.map(value=>({value,label:value[0].toUpperCase()+value.slice(1).replace('-',' ')})),visual:'placement'},
+  'surface-variant': {...surfaceField,label:'Variant',options:surfaceField.options.map(option=>({...option,label:option.value}))},
+  'open-state': boolean('open','Open'),
+  'controlled-usage': controlledUsage,
+  'controlled-source': {...controlledUsage,label:'Controlled usage source'},
+  'field-autosize': boolean('autosize','Autosize'),
+  'field-resize': choice('resize','Resize','native',['native','none','vertical','horizontal','both']),
+  'control-size': sizeField,
+  'control-size-inherit': {...sizeField,default:'inherit',options:[{value:'inherit',label:'Default'},...sizeField.options]},
+  'semantic-tone': toneField,
+  'indicator-tone': {...toneField,options:toneOptions.filter(option=>['neutral','accent','danger'].includes(option.value))},
+  'member-tone-inherit': {kind:'choice',key:'tone',label:'Color override',default:'inherit',options:[{value:'inherit',label:'Group default'},...toneOptions]},
+  'filled-outlined': surfaceField,
+  'wrap-label': boolean('wrap','Wrap label'),
   disabled: boolean('disabled','Disabled'),
   required: boolean('required','Required'),
   invalid: boolean('invalid','Invalid'),
+  'framework-selection-example': {"kind":"text","key":"selected","label":"Selected values","default":"React"},
   'collection-label': {kind:'text',key:'label',label:'Label',default:'Country'},
   'collection-placeholder': {kind:'text',key:'placeholder',label:'Placeholder',default:'Choose a country'},
   'collection-initial': {kind:'choice',key:'initial',label:'Initial value',default:'',options:[{value:'',label:'Unselected'},{value:'id',label:'Indonesia'},{value:'sg',label:'Singapore'},{value:'my',label:'Malaysia'}]},
-  'field-size-inherit': choice('fieldSize','Field size','inherit',['inherit','sm','md','lg']),
+  'field-size-inherit': choice('fieldSize','Field size','inherit',['inherit',...controlSizes]),
   'field-variant': choice('variant','Variant','outlined',['outlined','filled','underlined']),
   'field-full-width': boolean('fullWidth','Full width'),
   'modal-title': {kind:'text',key:'title',label:'Title',default:'Details'},
@@ -45,7 +105,7 @@ const profiles = {
   'native-field-appearance': choice('variant','Appearance','outlined',['outlined','filled','underlined','unstyled']),
   'field-text-align': choice('textAlign','Text alignment','start',['start','center','end']),
   'field-read-only': boolean('readOnly','Read-only'),
-  'command-artwork': {...boolean('artwork','Leading icons'),default:true},
+  'command-artwork': {...leadingIcons,default:true},
   'command-descriptions': boolean('descriptions','Descriptions'),
   'command-shortcuts': boolean('shortcuts','Shortcut labels'),
   'command-separator': {...boolean('separator','Separator'),default:true},
@@ -55,6 +115,7 @@ const profiles = {
   'file-accept': choice('accept','File hint','any',['any','.txt','image/*']),
   'anchored-placement': choice('placement','Placement','bottom-start',['bottom-start','bottom-end','top-start','top-end','left','right']),
 };
+export function studioFieldProfileNames() { return Object.keys(profiles); }
 export function studioField(profile) {
   if (!Object.hasOwn(profiles,profile)) throw new Error('Unknown Studio field profile: ' + profile);
   const field = profiles[profile];
@@ -80,24 +141,29 @@ function validValue(field,value) {
   if (field.kind === 'boolean') return typeof value === 'boolean';
   return typeof value === 'number' && Number.isFinite(value) && value >= (field.min??-Infinity) && value <= (field.max??Infinity);
 }
+// Presentation and help may vary; keys, defaults, options and semantics do not.
+function expandStudioField(entry) {
+  if (!object(entry)) throw new Error('Invalid Studio field');
+  if (!Object.hasOwn(entry,'profile')) return entry;
+  if (Object.keys(entry).some(key=>!['profile','description','visual'].includes(key)) ||
+      (entry.description!==undefined && !nonempty(entry.description))) throw new Error('Unexpected Studio profile override');
+  return {...studioField(entry.profile), ...(entry.description===undefined ? {} : {description:entry.description}),
+    ...(entry.visual===undefined ? {} : {visual:entry.visual})};
+}
 export function resolveStudioConfiguration(definition) {
   if (!object(definition) || Object.keys(definition).some(key=>!['fields','sections','presets'].includes(key)) ||
       !Array.isArray(definition.fields) || !definition.fields.length || !Array.isArray(definition.sections) || !Array.isArray(definition.presets)) throw new Error('Invalid Studio configuration');
   const fields = definition.fields.map(entry => {
-    if (!object(entry)) throw new Error('Invalid Studio field');
-    if (Object.hasOwn(entry,'profile')) {
-      if (Object.keys(entry).some(key=>!['profile','description'].includes(key)) ||
-          (entry.description!==undefined && !nonempty(entry.description))) throw new Error('Unexpected Studio profile override');
-      return { ...studioField(entry.profile), ...(entry.description===undefined ? {} : {description:entry.description}) };
-    }
-    const field = {...entry};
+    const field = {...expandStudioField(entry)};
     if (field.kind === 'collection') {
       if (Object.keys(field).some(key=>!['kind','key','label','description','default','itemFields','minItems','maxItems','itemLabelKey','itemPreviewOwnedKeys'].includes(key)) ||
           !nonempty(field.key) || !nonempty(field.label) || (field.description!==undefined && !nonempty(field.description)) ||
           !Number.isInteger(field.minItems) || !Number.isInteger(field.maxItems) || field.minItems<0 || field.maxItems>12 || field.minItems>field.maxItems ||
           !Array.isArray(field.itemFields) || !field.itemFields.length || field.itemFields.length>8 ||
-          field.itemFields.some(item=>!object(item)||!['text','boolean','choice','number'].includes(item.kind)||item.visual!==undefined)) throw new Error('Invalid Studio collection: ' + field.key);
-      field.itemFields = resolveStudioConfiguration({fields:field.itemFields,sections:[{label:'Item',keys:field.itemFields.map(item=>item.key)}],presets:[]}).fields;
+          field.itemFields.some(item=>!object(item))) throw new Error('Invalid Studio collection: ' + field.key);
+      const itemFields = field.itemFields.map(expandStudioField);
+      if (itemFields.some(item=>!['text','boolean','choice','number'].includes(item.kind)||item.visual!==undefined)) throw new Error('Invalid Studio collection: ' + field.key);
+      field.itemFields = resolveStudioConfiguration({fields:itemFields,sections:[{label:'Item',keys:itemFields.map(item=>item.key)}],presets:[]}).fields;
       if (field.itemLabelKey!==undefined && !field.itemFields.some(item=>item.key===field.itemLabelKey&&item.kind==='text')) throw new Error('Invalid Studio item label: ' + field.key);
       if (field.itemPreviewOwnedKeys!==undefined && (!Array.isArray(field.itemPreviewOwnedKeys) || new Set(field.itemPreviewOwnedKeys).size!==field.itemPreviewOwnedKeys.length || field.itemPreviewOwnedKeys.some(key=>!field.itemFields.some(item=>item.key===key)))) throw new Error('Invalid Studio preview-owned item fields: ' + field.key);
       if (!validValue(field,field.default)) throw new Error('Invalid Studio collection default: ' + field.key);

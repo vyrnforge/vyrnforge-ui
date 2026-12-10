@@ -53,10 +53,7 @@
         "profile": "field-full-width"
       },
       {
-        "kind": "boolean",
-        "key": "autosize",
-        "label": "Autosize",
-        "default": false
+        "profile": "field-autosize"
       },
       {
         "kind": "choice",
@@ -99,32 +96,7 @@
         ]
       },
       {
-        "kind": "choice",
-        "key": "resize",
-        "label": "Resize",
-        "default": "native",
-        "options": [
-          {
-            "value": "native",
-            "label": "native"
-          },
-          {
-            "value": "none",
-            "label": "none"
-          },
-          {
-            "value": "vertical",
-            "label": "vertical"
-          },
-          {
-            "value": "horizontal",
-            "label": "horizontal"
-          },
-          {
-            "value": "both",
-            "label": "both"
-          }
-        ]
+        "profile": "field-resize"
       },
       {
         "profile": "disabled"

@@ -21,40 +21,7 @@
         "profile": "field-initial-text"
       },
       {
-        "kind": "choice",
-        "key": "type",
-        "label": "Type",
-        "default": "text",
-        "options": [
-          {
-            "value": "text",
-            "label": "text"
-          },
-          {
-            "value": "email",
-            "label": "email"
-          },
-          {
-            "value": "url",
-            "label": "url"
-          },
-          {
-            "value": "tel",
-            "label": "tel"
-          },
-          {
-            "value": "search",
-            "label": "search"
-          },
-          {
-            "value": "password",
-            "label": "password"
-          },
-          {
-            "value": "number",
-            "label": "number"
-          }
-        ]
+        "profile": "field-type"
       },
       {
         "profile": "native-field-appearance"
