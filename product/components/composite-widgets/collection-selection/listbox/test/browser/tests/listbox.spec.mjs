@@ -314,7 +314,7 @@ test('Angular Listbox snapshots default selection before user interaction', asyn
   await expect(change).toHaveAttribute('data-requests', '1');
 });
 
-test('uncontrolled Listbox owns snapshots of default and emitted selection arrays', async ({ page }) => {
+test('Listbox normalizes membership and owns snapshots of defaults and emitted arrays', async ({ page }) => {
   test.skip(port === 'web' || port === 'elements', 'Framework uncontrolled value ownership contract.');
   await load(page);
   const body = page.locator('body');
@@ -330,12 +330,12 @@ test('uncontrolled Listbox owns snapshots of default and emitted selection array
   await expect(body).not.toHaveAttribute('data-mutable-listbox-count', /.+/);
   // The consumer deliberately mutates each emitted array after recording it.
   await three.press('Space');
-  await expect(body).toHaveAttribute('data-mutable-listbox-request', '["one","three"]');
+  await expect(body).toHaveAttribute('data-mutable-listbox-request', '["one","not-loaded","three"]');
   await expect(body).toHaveAttribute('data-mutable-listbox-count', '1');
   await expect(one).toHaveAttribute('aria-selected', 'true');
   await expect(three).toHaveAttribute('aria-selected', 'true');
   await one.press('Space');
-  await expect(body).toHaveAttribute('data-mutable-listbox-request', '["three"]');
+  await expect(body).toHaveAttribute('data-mutable-listbox-request', '["not-loaded","three"]');
   await expect(body).toHaveAttribute('data-mutable-listbox-count', '2');
   await expect(one).toHaveAttribute('aria-selected', 'false');
   await expect(three).toHaveAttribute('aria-selected', 'true');

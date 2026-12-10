@@ -64,6 +64,9 @@ function syncTabStops(root: HTMLElement, preferred?: HTMLElement | null) {
   if (focused && disabled(focused)) (resolved === null ? root : options[resolved])?.focus();
   else if (root.ownerDocument.activeElement === root && resolved !== null) options[resolved]?.focus();
 }
+function normalize(value: string | string[] | undefined): string[] {
+  return Array.from(new Set((typeof value === 'string' ? [value] : (value ?? [])).filter(Boolean)));
+}
 function invoke(handler: unknown, event: Event) {
   if (typeof handler === 'function') handler(event);
   else if (Array.isArray(handler)) for (const item of handler) if (typeof item === 'function') item(event);
@@ -84,12 +87,9 @@ export const ListboxRoot = defineComponent({
     },
   },
   setup(props, { attrs, slots, emit }) {
-    const internal = ref<string[]>(
-      typeof props.defaultValue === 'string' ? [props.defaultValue] : [...(props.defaultValue ?? [])],
-    );
+    const internal = ref<string[]>(normalize(props.defaultValue));
     const values = computed(() => {
-      const raw = props.value ?? internal.value;
-      const values = typeof raw === 'string' ? (raw ? [raw] : []) : raw;
+      const values = normalize(props.value ?? internal.value);
       return props.selectionMode === 'single' ? values.slice(0, 1) : values;
     });
     const mode = computed(() => props.selectionMode);
@@ -101,6 +101,7 @@ export const ListboxRoot = defineComponent({
       values,
       mode,
       select(candidate) {
+        if (!candidate) return;
         if (props.selectionMode === 'single' && values.value[0] === candidate) return;
         const next =
           props.selectionMode === 'single'
