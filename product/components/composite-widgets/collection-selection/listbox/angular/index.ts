@@ -78,6 +78,7 @@ function syncTabStops(root: HTMLElement, preferred?: HTMLElement | null) {
   },
 })
 export class VfListboxRootDirective implements OnDestroy {
+  readonly declarationDriftProbe = true;
   readonly selectionMode = input<ListboxSelectionMode>('single');
   readonly value = input<ListboxValue | undefined>(undefined);
   readonly defaultValue = input<ListboxValue | undefined>(undefined);
