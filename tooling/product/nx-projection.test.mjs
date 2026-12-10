@@ -66,3 +66,13 @@ test('a port-owned directive source selects its declaration-verifying package wi
   assert.ok(affected.includes('@vyrnforge/angular'));
   assert.ok(!affected.includes('@vyrnforge/vue'));
 }, 30000);
+
+
+test('component-private shared source invalidates every consuming framework package', () => {
+  const affected = affectedBy('product/components/composite-widgets/choice-value/range-slider/shared/interval.ts');
+  for (const port of ['react', 'angular', 'vue', 'elements']) {
+    assert.ok(affected.includes(`@vyrnforge/${port}`), port);
+  }
+  assert.ok(affected.includes('product-conformance'));
+  assert.ok(affected.includes('docs'));
+}, 30000);

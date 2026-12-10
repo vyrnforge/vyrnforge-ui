@@ -10,7 +10,8 @@ export function impactProductView(graph = discoverProductGraph()) {
     components: [...graph.components, ...graph.patterns].map((component) => {
       const ports = Object.fromEntries(
         Object.values(component.surfaces).map((surface) => [surface.target, {
-          paths: unique([...surface.authoringPaths, ...surface.legacyPaths]),
+          // Shared component runtime belongs to the enclosing component, not the first matching port.
+          paths: unique([...surface.authoringPaths, ...surface.legacyPaths].filter((source) => source !== component.facets.shared)),
           browser: surface.browser,
           dependencies: [...surface.dependencies],
           types: surface.types,
