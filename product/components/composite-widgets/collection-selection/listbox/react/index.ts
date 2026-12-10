@@ -82,7 +82,7 @@ export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function
   { value, defaultValue, selectionMode = 'single', onValueChange, onKeyDown, onFocusCapture, children, ...props },
   forwardedRef,
 ) {
-  const [internal, setInternal] = useState(() => normalize(defaultValue));
+  const [internal, setInternal] = useState(() => [...normalize(defaultValue)]);
   const normalized = normalize(value ?? internal);
   const values = selectionMode === 'single' ? normalized.slice(0, 1) : normalized;
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -93,7 +93,7 @@ export const ListboxRoot = forwardRef<HTMLDivElement, ListboxRootProps>(function
     if (selectionMode === 'single') next = [candidate];
     else next = values.includes(candidate) ? values.filter((value) => value !== candidate) : [...values, candidate];
     if (value === undefined) setInternal(next);
-    onValueChange?.(selectionMode === 'single' ? (next[0] ?? '') : next);
+    onValueChange?.(selectionMode === 'single' ? (next[0] ?? '') : [...next]);
   };
   const context = useMemo(
     () => ({ values, mode: selectionMode, select }),
