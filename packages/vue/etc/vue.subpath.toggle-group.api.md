@@ -43,7 +43,9 @@ value: PropType<string | string[] | undefined>;
 defaultValue: PropType<string | string[] | undefined>;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:value"[], "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: string | string[]) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 type: {
 type: PropType<ToggleGroupType>;
 default: string;
@@ -51,7 +53,7 @@ default: string;
 value: PropType<string | string[] | undefined>;
 defaultValue: PropType<string | string[] | undefined>;
 }>> & Readonly<{
-"onUpdate:value"?: (...args: any[]) => any;
+"onUpdate:value"?: (_value: string | string[]) => any;
 }>, {
 type: ToggleGroupType;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;

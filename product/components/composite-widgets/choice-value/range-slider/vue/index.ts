@@ -48,7 +48,12 @@ export const RangeSliderRoot = defineComponent({
     startName: String,
     endName: String,
   },
-  emits: ['update:value'],
+  emits: {
+    'update:value': (_value: [number, number]): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(p, { attrs, emit }) {
     const initial: Pair = [p.defaultValue[0], p.defaultValue[1]];
     const internal = ref<Pair>([...initial]);

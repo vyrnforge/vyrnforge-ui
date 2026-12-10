@@ -1682,7 +1682,9 @@ startName: StringConstructor;
 endName: StringConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:value"[], "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: [number, number]) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 value: PropType<readonly [number, number] | undefined>;
 defaultValue: {
 type: PropType<readonly [number, number]>;
@@ -1712,7 +1714,7 @@ required: true;
 startName: StringConstructor;
 endName: StringConstructor;
 }>> & Readonly<{
-"onUpdate:value"?: (...args: any[]) => any;
+"onUpdate:value"?: (_value: [number, number]) => any;
 }>, {
 disabled: boolean;
 defaultValue: readonly [number, number];
@@ -1752,7 +1754,9 @@ clearable: BooleanConstructor;
 getItemLabel: PropType<(value: number) => string>;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:value"[], "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: number) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 value: NumberConstructor;
 defaultValue: {
 type: NumberConstructor;
@@ -1781,7 +1785,7 @@ required: BooleanConstructor;
 clearable: BooleanConstructor;
 getItemLabel: PropType<(value: number) => string>;
 }>> & Readonly<{
-"onUpdate:value"?: (...args: any[]) => any;
+"onUpdate:value"?: (_value: number) => any;
 }>, {
 size: IconSize;
 disabled: boolean;
@@ -1830,7 +1834,9 @@ default: number;
 getItemLabel: PropType<(value: number) => string>;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:value"[], "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: number) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 value: NumberConstructor;
 defaultValue: {
 type: NumberConstructor;
@@ -1843,7 +1849,7 @@ default: number;
 };
 getItemLabel: PropType<(value: number) => string>;
 }>> & Readonly<{
-"onUpdate:value"?: (...args: any[]) => any;
+"onUpdate:value"?: (_value: number) => any;
 }>, {
 defaultValue: number;
 max: number;
@@ -1909,7 +1915,9 @@ default: string;
 name: StringConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:value"[], "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: string) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 value: StringConstructor;
 defaultValue: {
 type: StringConstructor;
@@ -1917,7 +1925,7 @@ default: string;
 };
 name: StringConstructor;
 }>> & Readonly<{
-"onUpdate:value"?: (...args: any[]) => any;
+"onUpdate:value"?: (_value: string) => any;
 }>, {
 defaultValue: string;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
@@ -2609,7 +2617,9 @@ value: PropType<string | string[] | undefined>;
 defaultValue: PropType<string | string[] | undefined>;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:value"[], "update:value", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:value': (_value: string | string[]) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 type: {
 type: PropType<ToggleGroupType>;
 default: string;
@@ -2617,7 +2627,7 @@ default: string;
 value: PropType<string | string[] | undefined>;
 defaultValue: PropType<string | string[] | undefined>;
 }>> & Readonly<{
-"onUpdate:value"?: (...args: any[]) => any;
+"onUpdate:value"?: (_value: string | string[]) => any;
 }>, {
 type: ToggleGroupType;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;

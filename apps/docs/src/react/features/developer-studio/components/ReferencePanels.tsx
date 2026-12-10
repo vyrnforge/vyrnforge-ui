@@ -29,8 +29,9 @@ function PublicApiReference({ reference, title, embedded = false }: { reference:
   </Flow>;
 }
 function InlineGuideText({ value }: { value: string }) {
-  return <>{value.split(/(`[^`]+`)/).map((part, index) => part.startsWith('`') && part.endsWith('`')
-    ? <Code key={index}>{part.slice(1, -1)}</Code> : part)}</>;
+  return <>{value.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((part, index) => part.startsWith('`') && part.endsWith('`')
+    ? <Code key={index}>{part.slice(1, -1)}</Code> : part.startsWith('**') && part.endsWith('**')
+      ? <Text as="strong" variant="label-md" key={index}>{part.slice(2,-2)}</Text> : part)}</>;
 }
 function GuideBlocks({ blocks }: { blocks: readonly StudioGuideBlock[] }) {
   return <>{blocks.map((block, index) => block.type === 'list'
@@ -42,11 +43,23 @@ const isStandardsSection = (section: StudioGuideSection) => /accessibility|keybo
 function GuideSections({ sections }: { sections: readonly StudioGuideSection[] }) {
   return <>{sections.map(section => <Flow key={section.heading} gap="xs"><Text as="h4" variant="label-md">{section.heading}</Text><GuideBlocks blocks={section.blocks} /></Flow>)}</>;
 }
+function ComponentGuideReferences({reference, panel}: {reference:StudioReference; panel:'api'|'css'|'standards'}) {
+  const sections = (reference.guidance ?? []).filter(section => {
+    const destination = /styling|token|customization|appearance|sizing/i.test(section.heading) ? 'css' : /accessibility|behavior|keyboard|semantics|guidance|usage|boundaries|when to use/i.test(section.heading) ? 'standards' : 'api';
+    return destination === panel;
+  });
+  return <>
+    {panel === 'api' && Boolean(reference.examples?.length) && <details className="vf-docs-source-disclosure"><summary>Runnable examples</summary>
+      <Flow as="ul" gap="xs" aria-label="Runnable examples">{reference.examples?.map(example => <li key={example.id}><Link href={example.href}>{example.title}</Link></li>)}</Flow>
+    </details>}
+    {sections.length > 0 && <details className="vf-docs-source-disclosure"><summary>{panel === 'api' ? 'Setup and usage reference' : panel === 'css' ? 'Authored styling guidance' : 'Authored behavior and accessibility guidance'}</summary><GuideSections sections={sections} /></details>}
+  </>;
+}
 export function ApiPanel({ reference, title }: { reference: StudioReference; title: string }) {
   const related = reference.related ?? [];
   const [selected, setSelected] = useState(related[0]?.unit ?? '');
   const active = related.find(entry => entry.unit === selected) ?? related[0];
-  if (!reference.composition && !related.length) return <PublicApiReference reference={reference} title={title} />;
+  if (!reference.composition && !related.length) return <Flow gap="sm" className="vf-docs-workspace-reference"><PublicApiReference reference={reference} title={title} embedded /><ComponentGuideReferences reference={reference} panel="api" /></Flow>;
   const relatedPanel = active && <Flow gap="sm">
     <Text as="h3" variant="heading-sm">Referenced public components</Text>
     <NativeSelect aria-label="Referenced component API" value={active.unit} onChange={event => setSelected(event.currentTarget.value)}>
@@ -61,6 +74,7 @@ export function ApiPanel({ reference, title }: { reference: StudioReference; tit
       <GuideBlocks blocks={reference.composition.intro} />
       <GuideSections sections={reference.composition.sections.filter(section => !isStandardsSection(section) && !/interactive studio/i.test(section.heading))} />
     </Flow> : <PublicApiReference reference={reference} title={title} embedded />}
+    <ComponentGuideReferences reference={reference} panel="api" />
     {relatedPanel && (reference.composition ? relatedPanel : <details className="vf-docs-source-disclosure">
       <summary>Referenced public components</summary>{relatedPanel}
     </details>)}
@@ -76,6 +90,7 @@ export function CompositionStandardsPanel({ reference, renderStandards }: { refe
       <Text variant="body-sm" tone="secondary">Referenced component mappings do not establish conformance of this composition. Validate the assembled controls and consumer behavior.</Text>
     </>}
     {reference.standards && renderStandards ? renderStandards(reference.standards) : null}
+    <ComponentGuideReferences reference={reference} panel="standards" />
     {reference.composition && renderStandards && mapped.map(entry => <details key={entry.unit} className="vf-docs-source-disclosure">
       <summary>{entry.title} standards references</summary>{renderStandards(entry.reference.standards)}
     </details>)}
@@ -97,6 +112,7 @@ export function CssPanel({ reference, ready, hasMeasurements, children }: { refe
       <Text as="h3" variant="heading-sm">Shared stylesheet</Text>
       <Code>{reference.stylesheet}</Code>
     </Flow>}
+    <ComponentGuideReferences reference={reference} panel="css" />
     {hasMeasurements ? <>
       <Text as="h3" variant="heading-sm">Computed specimen styles</Text>
       <Text variant="body-sm" tone="secondary">Observed browser values and source-backed token references. Token candidates are not necessarily winning declarations.</Text>
