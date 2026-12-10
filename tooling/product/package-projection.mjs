@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { discoverProductGraph, assertProductGraph } from './discover-product-graph.mjs';
 
@@ -46,6 +46,7 @@ export function packageProjectionPlan(root, packageId, graph = discoverProductGr
         ownerKind: owner.kind,
         target: surface.target,
         sourcePath,
+        sourcePaths: [...surface.authoringPaths],
         projectionPath: surface.projectionPath,
         packageRelativePath: packageRelativePath(packageId, surface.projectionPath),
         publicEntrypoints: [...surface.publicEntrypoints],
@@ -93,6 +94,18 @@ function overlayProductSources(root, packageId, stageRoot, plan) {
     rmSync(destination, { recursive: true, force: true });
     mkdirSync(path.dirname(destination), { recursive: true });
     cpSync(source, destination, { recursive: true });
+    for (const sharedPath of projection.sourcePaths.slice(1)) {
+      const shared = absoluteWithin(root, sharedPath, 'Component-private source');
+      if (!lstatSync(shared).isDirectory()) throw new Error(`Invalid component-private source: ${sharedPath}`);
+      for (const entry of readdirSync(shared, { withFileTypes: true })) {
+        if (!entry.isFile() || !/^[a-z][a-z0-9-]*\.ts$/.test(entry.name) || entry.name === 'index.ts') {
+          throw new Error(`Invalid component-private module: ${sharedPath}${entry.name}`);
+        }
+        const target = path.join(destination, entry.name);
+        if (existsSync(target)) throw new Error(`Component-private projection collision: ${target}`);
+        cpSync(path.join(shared, entry.name), target);
+      }
+    }
   }
 }
 
