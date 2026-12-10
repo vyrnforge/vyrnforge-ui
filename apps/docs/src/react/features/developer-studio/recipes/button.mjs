@@ -50,6 +50,7 @@ const buttonIconPreset = buttonStudio.configuration.presets.find(preset => prese
 export const buttonPlayground = {
   recipeUnit: 'component:button',
   studio: true,
+  railPresentation: {field:'presentation',value:'fab',id:'fab',presetLabel:'FAB',purpose:'Floating action button presentation'},
   measurementPreset: buttonIconPreset,
   measurementZoom: '2',
   measurementControls: config => [config.presentation==='fab'?'fabVariant':'variant','size'],

@@ -12,7 +12,7 @@ Do not use Image as a substitute for an Avatar, an interactive media viewer, a l
 
 ## Quick start
 
-Load `@vyrnforge/web/styles/image.css` through your application's stylesheet pipeline and place `data-vf-image` directly on `img`. The checked-in example below uses a self-contained image so it renders without an external image service.
+Load `@vyrnforge/web/styles/image.css` through your application's stylesheet pipeline and place `data-vf-image` directly on `img`. The checked-in runnable examples use self-contained images so they render without an external image service.
 
 ## Responsive images
 

@@ -4,24 +4,33 @@
     "fields": [
       {
         "kind": "choice",
-        "key": "width",
-        "label": "Intrinsic width",
-        "default": "320",
+        "key": "sourceMode",
+        "label": "Image source",
+        "default": "sample",
         "options": [
           {
-            "value": "160",
-            "label": "160"
+            "value": "sample",
+            "label": "Sample"
           },
           {
-            "value": "320",
-            "label": "320"
-          },
-          {
-            "value": "640",
-            "label": "640"
+            "value": "custom",
+            "label": "Custom URL"
           }
-        ],
-        "description": "Intrinsic pixel width; the browser may render it smaller inside a narrow container."
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "url",
+        "label": "Image URL",
+        "default": "",
+        "description": "Enter an image URL you control. An empty URL uses the sample."
+      },
+      {
+        "kind": "boolean",
+        "key": "decorative",
+        "label": "Decorative image",
+        "default": false,
+        "description": "Use empty alternative text only when the image conveys no additional meaning."
       },
       {
         "kind": "text",
@@ -30,73 +39,105 @@
         "default": "Illustration of green hills beneath a yellow sun"
       },
       {
-        "kind": "choice",
-        "key": "loading",
-        "label": "Loading",
-        "default": "eager",
-        "options": [
-          {
-            "value": "eager",
-            "label": "eager"
-          },
-          {
-            "value": "lazy",
-            "label": "lazy"
-          }
-        ],
-        "description": "Native browser loading hint. The already-loaded local specimen may not visibly change; inspect generated usage."
+        "kind": "number",
+        "key": "width",
+        "label": "Width (px)",
+        "default": 320,
+        "min": 80,
+        "max": 640,
+        "step": 8,
+        "description": "Requested image width, constrained by the available container."
       },
       {
         "kind": "choice",
-        "key": "decoding",
-        "label": "Decoding",
-        "default": "async",
+        "key": "ratio",
+        "label": "Aspect ratio",
+        "default": "natural",
         "options": [
           {
-            "value": "async",
-            "label": "async"
+            "value": "natural",
+            "label": "Original"
           },
           {
-            "value": "sync",
-            "label": "sync"
+            "value": "1 / 1",
+            "label": "Square (1:1)"
           },
           {
-            "value": "auto",
-            "label": "auto"
+            "value": "16 / 9",
+            "label": "Landscape (16:9)"
+          },
+          {
+            "value": "3 / 4",
+            "label": "Portrait (3:4)"
           }
         ],
-        "description": "Native decoding preference. Browsers decide when to decode the image; inspect the generated attribute."
+        "visual": "image-ratio"
+      },
+      {
+        "kind": "choice",
+        "key": "fit",
+        "label": "Image fit",
+        "default": "cover",
+        "options": [
+          {
+            "value": "cover",
+            "label": "Cover"
+          },
+          {
+            "value": "contain",
+            "label": "Contain"
+          },
+          {
+            "value": "fill",
+            "label": "Stretch"
+          }
+        ],
+        "visual": "image-fit",
+        "description": "Native CSS object-fit applied to the selected aspect ratio."
+      },
+      {
+        "kind": "choice",
+        "key": "position",
+        "label": "Image position",
+        "default": "center",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Center"
+          },
+          {
+            "value": "right",
+            "label": "Right"
+          }
+        ],
+        "visual": "image-position",
+        "description": "Physical CSS object-position; meaningful when the image is cropped."
       }
     ],
     "sections": [
       {
-        "label": "Image",
+        "label": "Content",
         "keys": [
-          "width",
+          "sourceMode",
+          "url",
+          "decorative",
           "label"
         ]
       },
       {
-        "label": "Browser loading",
+        "label": "Appearance",
         "keys": [
-          "loading",
-          "decoding"
+          "width",
+          "ratio",
+          "fit",
+          "position"
         ]
       }
     ],
-    "presets": [
-      {
-        "label": "Full size",
-        "values": {
-          "width": "640"
-        }
-      },
-      {
-        "label": "Decorative",
-        "values": {
-          "label": ""
-        }
-      }
-    ]
+    "presets": []
   }
 }

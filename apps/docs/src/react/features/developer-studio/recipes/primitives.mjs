@@ -52,12 +52,32 @@ export const iconPlayground = {
   source:c=>snippet(iconImports(studioIcons[c.icon][1],c.icon),markup('Icon',['icon={'+studioIcons[c.icon][1]+'}',attribute('size',c.size),attribute('variant',c.variant),attribute('shape',c.shape),attribute('tone',c.tone),c.label.trim()?attribute('label',c.label.trim()):''])),
 };
 const studioImageSource = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320' viewBox='0 0 640 320'%3E%3Crect width='640' height='320' fill='%23c4d6e8'/%3E%3Ccircle cx='495' cy='96' r='45' fill='%23f3dc91'/%3E%3Cpath d='M0 260 210 100 410 265 500 195 640 295V320H0Z' fill='%235b8071'/%3E%3C/svg%3E";
+function imageStyle(c) {
+  if (c.ratio === 'natural') return undefined;
+  return { aspectRatio: c.ratio, objectFit: c.fit, ...(c.fit === 'cover' && c.position !== 'center' ? {objectPosition:c.position} : {}) };
+}
+function imageProps(c) {
+  return {src: c.sourceMode === 'custom' && c.url.trim() ? c.url.trim() : studioImageSource,
+    alt: c.decorative ? '' : c.label, width:c.width,
+    ...(c.sourceMode === 'sample' || !c.url.trim() ? {height:c.width / 2} : {}),
+    style:imageStyle(c)};
+}
 export const imagePlayground = {
   recipeUnit: 'component:image',
-  studio:true, compactPresets: true, previewEvents: false,
-  ...resolveStudioConfiguration(imageStudio.configuration),
-  Preview:({config:c})=>h(Image,{src:studioImageSource,alt:c.label,width:Number(c.width),height:Number(c.width)/2,loading:c.loading,decoding:c.decoding}),
-  source:c=>snippet([importLine('Image','image')],markup('Image',[attribute('src',studioImageSource),attribute('alt',c.label),'width={'+c.width+'}','height={'+Number(c.width)/2+'}',attribute('loading',c.loading),attribute('decoding',c.decoding)])),
+  studio:true, previewEvents:false,
+  ...bindStudioConfiguration(resolveStudioConfiguration(imageStudio.configuration), {
+    url:{available:c=>c.sourceMode==='custom',hideWhenUnavailable:true},
+    label:{available:c=>!c.decorative,hideWhenUnavailable:true},
+    fit:{available:c=>c.ratio!=='natural',hideWhenUnavailable:true},
+    position:{available:c=>c.ratio!=='natural' && c.fit==='cover',hideWhenUnavailable:true},
+  }),
+  Preview:({config:c})=>h(Image,imageProps(c)),
+  source(c) {
+    const props=imageProps(c);
+    return snippet([importLine('Image','image')],markup('Image',[attribute('src',props.src),attribute('alt',props.alt),
+      attribute('width',props.width),attribute('height',props.height,undefined),
+      props.style ? 'style={'+JSON.stringify(props.style)+'}' : '']));
+  },
 };
 const layoutChildren = () => ['First','Second','Third'].map(name=>h(Button,{key:name,variant:'secondary'},name));
 export const layoutPlayground = {

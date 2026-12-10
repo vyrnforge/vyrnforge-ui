@@ -10,6 +10,8 @@ export interface StudioAdapter {
   studio?: boolean | undefined;
   /** Keep meaningful authored scenarios in the compact Properties inspector. */
   compactPresets?: boolean;
+  /** A real public owner's additional presentation, selected by the shared capability rail. */
+  railPresentation?: { field: string; value: string; id: string; presetLabel: string; purpose: string; previewTitle?: string };
   /** Passive specimens do not expose a fictional event feed. */
   previewEvents?: boolean;
   canvas?: 'wide' | undefined;
