@@ -1085,6 +1085,17 @@ function renderGalleryGuide(unit, links) {
     }),
     reference: () => reference,
   };
+  const renderPart = section => guidePart(section, parts[section.role](),
+    typography && section.role === 'examples' ? {'data-vf-docs-react-usage-gallery':unit.id} : {});
+  if (compact) return h(Flow, {as:'article', gap:'md', className:'vf-docs-article vf-docs-usage-guide vf-docs-compact-component',
+    ['data-vf-docs-react-'+(presentation.legacyGroup ?? unit.id)]:typography?unit.id:'',
+    'data-vf-docs-gallery':ownerKey},
+    h('header', {className:'vf-docs-component-header'},
+      h(Text, {as:'h1', variant:'heading-lg'}, unit.sharedContent.title),
+      h(Text, {as:'div', className:'vf-docs-lede', variant:'body-lg'}, ...renderBlocks(unit.sharedContent.intro, 'body-lg'))),
+    ...presentation.sections.filter(section => section.role === 'playground').map(renderPart),
+    h(Flow, {gap:'lg', className:'vf-docs-gallery-guidance'},
+      ...presentation.sections.filter(section => section.role !== 'playground').map(renderPart)));
   return h('div',{className:'vf-docs-content-grid vf-docs-usage-guide-layout'},
     guideToc(presentation.sections,{label:unit.title,examples,getId:example=>galleryExampleId(unit,example)}),
     h(Flow,{as:'article',gap:'2xl',className:'vf-docs-article vf-docs-usage-guide',
@@ -1242,7 +1253,7 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   return buttonUsageGuide(button, links);
 }
 export function ReactReferencePage({ view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery }) {
-  const compactWorkspace = ['button-group', 'toggle', 'toggle-group', 'guide'].includes(view) || (productGuide?.id === 'split-button' && !view.endsWith('-api'));
+  const compactWorkspace = ['button-group', 'toggle', 'toggle-group', 'guide'].includes(view) || (productGuide?.id === 'split-button' && !view.endsWith('-api')) || Boolean(gallery && compactWorkspaceUnits.has(gallery.kind + ':' + gallery.id));
   const nav = useNavigation(compactWorkspace);
   const { theme, change } = useTheme();
   const [search, setSearch] = useState('');
