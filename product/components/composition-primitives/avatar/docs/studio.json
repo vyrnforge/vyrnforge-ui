@@ -62,7 +62,7 @@
           },
           {
             "value": "custom",
-            "label": "Custom URL"
+            "label": "URL"
           }
         ]
       },
