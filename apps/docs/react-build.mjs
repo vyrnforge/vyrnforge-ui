@@ -86,7 +86,7 @@ if (!toggleGroup?.showcaseAvailable || !toggleGroup.apiAvailable || !toggleGroup
 }
 const toggleGroupSourcePath = path.join(root, path.dirname(path.dirname(toggleGroup.frameworkSourcePath)), 'index.ts');
 const toggleGroupSource = await readFile(toggleGroupSourcePath, 'utf8');
-const groupRootStart = toggleGroupSource.indexOf('export interface ToggleGroupRootProps');
+const groupRootStart = toggleGroupSource.indexOf('export interface ToggleGroupSingleProps');
 const groupRootEnd = toggleGroupSource.indexOf('function normalize(', groupRootStart);
 const groupItemStart = toggleGroupSource.indexOf('export interface ToggleGroupItemProps');
 const groupItemEnd = toggleGroupSource.indexOf('export const ToggleGroupItem', groupItemStart);
