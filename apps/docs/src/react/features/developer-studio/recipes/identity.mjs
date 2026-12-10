@@ -1,6 +1,6 @@
 import { createElement as h, useId, useState, useEffect, useRef } from 'react';
 import { Button } from '@vyrnforge/react/button';
-import { Avatar } from '@vyrnforge/react/avatar';
+import { Avatar, AvatarGroup } from '@vyrnforge/react/avatar';
 import { Badge } from '@vyrnforge/react/badge';
 import { Chip } from '@vyrnforge/react/chip';
 import { tagIcon } from '@vyrnforge/icons/tag';
@@ -29,7 +29,16 @@ function avatarProps(config) {
     ...(icon ? { icon: h(Icon, { icon: userIcon }) } :
       config.initials.trim() ? { initials: config.initials } : {}) };
 }
+function avatarGroupProps(config) {
+  return { label: String(config.groupName).trim() || 'Design team', size: config.size, shape: config.shape,
+    spacing: config.spacing, limit: Math.trunc(Number(config.limit)), total: Math.trunc(Number(config.total)) };
+}
+function avatarMembers(config) {
+  return config.members.map(item => ({ key: item.id, name: String(item.values.name).trim() || 'New member',
+    ...(item.values.initials.trim() ? { initials: item.values.initials } : {}) }));
+}
 function AvatarPreview({ config }) {
+  if (config.mode === 'group') return h(AvatarGroup, avatarGroupProps(config), ...avatarMembers(config).map(member => h(Avatar, member)));
   const props = avatarProps(config);
   return h(Flow, { align: 'center', gap: 'sm' }, measurementSpecimen(h(Avatar, props)),
     config.decorative ? h(Text, null, props.name) : null);
@@ -40,12 +49,24 @@ export const avatarPlayground = {
   measurementZoom: '2',
   measurementControls: () => ['size', 'shape'],
   ...bindStudioConfiguration(resolveStudioConfiguration(avatarStudio.configuration), {
-    "initials": { available: config => config.appearance === 'letter' || (config.appearance === 'image' && config.fallback === 'letter') },
-    "imageSource": { available: config => config.appearance === 'image' },
-    "fallback": { available: config => config.appearance === 'image' },
+    "label": { available: config => config.mode === 'single', hideWhenUnavailable: true },
+    "appearance": { available: config => config.mode === 'single', hideWhenUnavailable: true },
+    "decorative": { available: config => config.mode === 'single', hideWhenUnavailable: true },
+    "initials": { available: config => config.mode === 'single' && (config.appearance === 'letter' || (config.appearance === 'image' && config.fallback === 'letter')), hideWhenUnavailable: true },
+    "imageSource": { available: config => config.mode === 'single' && config.appearance === 'image', hideWhenUnavailable: true },
+    "fallback": { available: config => config.mode === 'single' && config.appearance === 'image', hideWhenUnavailable: true },
+    ...Object.fromEntries(['groupName', 'spacing', 'limit', 'total', 'members'].map(key => [key, { available: config => config.mode === 'group', hideWhenUnavailable: true }])),
   }),
   Preview: AvatarPreview,
   source(config) {
+    if (config.mode === 'group') {
+      const props = avatarGroupProps(config);
+      const children = avatarMembers(config).map(member => markup('Avatar', [attribute('name', member.name), attribute('initials', member.initials, undefined)])).join('\n');
+      return snippet([importLine('Avatar, AvatarGroup', 'avatar')], markup('AvatarGroup', [
+        attribute('label', props.label), attribute('size', props.size, 'md'), attribute('shape', props.shape, 'rounded'),
+        attribute('spacing', props.spacing, 'overlap'), attribute('limit', props.limit), attribute('total', props.total),
+      ], children));
+    }
     const props = avatarProps(config);
     const image = config.appearance === 'image';
     const icon = config.appearance === 'icon' || (image && config.fallback === 'icon');
