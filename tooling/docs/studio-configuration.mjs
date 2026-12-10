@@ -87,6 +87,7 @@ const profiles = {
   disabled: boolean('disabled','Disabled'),
   required: boolean('required','Required'),
   invalid: boolean('invalid','Invalid'),
+  'framework-selection-example': {"kind":"text","key":"selected","label":"Selected values","default":"React"},
   'collection-label': {kind:'text',key:'label',label:'Label',default:'Country'},
   'collection-placeholder': {kind:'text',key:'placeholder',label:'Placeholder',default:'Choose a country'},
   'collection-initial': {kind:'choice',key:'initial',label:'Initial value',default:'',options:[{value:'',label:'Unselected'},{value:'id',label:'Indonesia'},{value:'sg',label:'Singapore'},{value:'my',label:'Malaysia'}]},
