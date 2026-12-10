@@ -547,7 +547,8 @@ test('read-only Select blocks value and popup interaction but preserves native s
   const toggle = page.locator('#form-readonly');
   const data = () => form.evaluate((node) => new FormData(node).getAll('choice'));
   await trigger.press('Enter');
-  await page.locator('#form-one').press('Enter');
+  await expect(page.locator('#form-one')).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect.poll(data).toEqual(['one']);
   await trigger.press('Enter');
   await expect(popup).toBeVisible();
@@ -576,7 +577,9 @@ test('read-only Select blocks value and popup interaction but preserves native s
   await expect(trigger).not.toHaveAttribute('data-vf-select-readonly', '');
   await expect(popup).toBeHidden();
   await trigger.press('Enter');
-  await expect(popup).toBeVisible();
-  await page.locator('#form-three').press('Enter');
+  await expect(page.locator('#form-one')).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#form-three')).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect.poll(data).toEqual(['three']);
 });
