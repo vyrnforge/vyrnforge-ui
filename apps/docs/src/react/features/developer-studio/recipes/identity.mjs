@@ -31,7 +31,7 @@ function avatarProps(config) {
 }
 function avatarGroupProps(config) {
   return { label: String(config.groupName).trim() || 'Design team', size: config.size, shape: config.shape,
-    spacing: config.spacing, limit: Math.trunc(Number(config.limit)), total: Math.trunc(Number(config.total)) };
+    spacing: config.spacing, limit: Math.trunc(Number(config.limit)), total: config.members.length + Math.trunc(Number(config.additional)) };
 }
 function avatarMembers(config) {
   return config.members.map(item => ({ key: item.id, name: String(item.values.name).trim() || 'New member',
@@ -48,6 +48,7 @@ export const avatarPlayground = {
   studio: true, compactPresets: true, previewEvents: false,
   measurementZoom: '2',
   measurementControls: () => ['size', 'shape'],
+  measurementAvailable: config => config.mode !== 'group',
   ...bindStudioConfiguration(resolveStudioConfiguration(avatarStudio.configuration), {
     "label": { available: config => config.mode === 'single', hideWhenUnavailable: true },
     "appearance": { available: config => config.mode === 'single', hideWhenUnavailable: true },
@@ -55,7 +56,8 @@ export const avatarPlayground = {
     "initials": { available: config => config.mode === 'single' && (config.appearance === 'letter' || (config.appearance === 'image' && config.fallback === 'letter')), hideWhenUnavailable: true },
     "imageSource": { available: config => config.mode === 'single' && config.appearance === 'image', hideWhenUnavailable: true },
     "fallback": { available: config => config.mode === 'single' && config.appearance === 'image', hideWhenUnavailable: true },
-    ...Object.fromEntries(['groupName', 'spacing', 'limit', 'total', 'members'].map(key => [key, { available: config => config.mode === 'group', hideWhenUnavailable: true }])),
+    ...Object.fromEntries(['groupName', 'spacing', 'additional', 'members'].map(key => [key, { available: config => config.mode === 'group', hideWhenUnavailable: true }])),
+    limit: { available: config => config.mode === 'group', hideWhenUnavailable: true, maxFor: config => config.members.length },
   }),
   Preview: AvatarPreview,
   source(config) {

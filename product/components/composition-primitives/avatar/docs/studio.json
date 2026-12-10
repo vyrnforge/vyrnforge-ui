@@ -10,11 +10,11 @@
         "options": [
           {
             "value": "single",
-            "label": "single"
+            "label": "Single"
           },
           {
             "value": "group",
-            "label": "group"
+            "label": "Group"
           }
         ]
       },
@@ -27,20 +27,20 @@
       {
         "kind": "choice",
         "key": "appearance",
-        "label": "Appearance",
+        "label": "Avatar content",
         "default": "letter",
         "options": [
           {
             "value": "letter",
-            "label": "letter"
+            "label": "Initials"
           },
           {
             "value": "icon",
-            "label": "icon"
+            "label": "Icon"
           },
           {
             "value": "image",
-            "label": "image"
+            "label": "Image"
           }
         ]
       },
@@ -85,7 +85,25 @@
         "default": ""
       },
       {
-        "profile": "control-size"
+        "kind": "choice",
+        "key": "size",
+        "label": "Size",
+        "default": "md",
+        "visual": "control-size",
+        "options": [
+          {
+            "value": "sm",
+            "label": "sm"
+          },
+          {
+            "value": "md",
+            "label": "md"
+          },
+          {
+            "value": "lg",
+            "label": "lg"
+          }
+        ]
       },
       {
         "kind": "choice",
@@ -95,13 +113,14 @@
         "options": [
           {
             "value": "rounded",
-            "label": "rounded"
+            "label": "Circle"
           },
           {
             "value": "square",
-            "label": "square"
+            "label": "Square"
           }
-        ]
+        ],
+        "visual": "shape"
       },
       {
         "kind": "boolean",
@@ -118,48 +137,51 @@
       {
         "kind": "choice",
         "key": "spacing",
-        "label": "Group spacing",
+        "label": "Spacing",
         "default": "overlap",
         "options": [
           {
             "value": "overlap",
-            "label": "overlap"
+            "label": "Overlap"
           },
           {
             "value": "none",
-            "label": "none"
+            "label": "No gap"
           },
           {
             "value": "sm",
-            "label": "sm"
+            "label": "Small gap"
           },
           {
             "value": "md",
-            "label": "md"
+            "label": "Medium gap"
           },
           {
             "value": "lg",
-            "label": "lg"
+            "label": "Large gap"
           }
-        ]
+        ],
+        "description": "Choose overlap or a token-based gap between avatars."
       },
       {
         "kind": "number",
         "key": "limit",
-        "label": "Visible limit",
+        "label": "Maximum visible members",
         "default": 3,
         "min": 0,
         "max": 8,
-        "step": 1
+        "step": 1,
+        "description": "Limit the number of authored member avatars before the overflow indicator."
       },
       {
         "kind": "number",
-        "key": "total",
-        "label": "Known total",
-        "default": 6,
+        "key": "additional",
+        "label": "Additional members",
+        "default": 2,
         "min": 0,
-        "max": 30,
-        "step": 1
+        "max": 24,
+        "step": 1,
+        "description": "Members not individually supplied. The generated total is the number of authored members plus this value."
       },
       {
         "kind": "collection",
@@ -240,7 +262,7 @@
           "groupName",
           "spacing",
           "limit",
-          "total",
+          "additional",
           "members"
         ]
       }

@@ -733,6 +733,9 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await expect(group.getByRole('listitem')).toHaveCount(4);
   await expect(group.getByRole('img', { name: '+3', exact: true })).toBeVisible();
   await expect(source).toContainText('AvatarGroup');
+  await expect(studio.getByRole('button', { name: 'Inspect measurements' })).toHaveCount(0);
+  await expect(properties.getByRole('spinbutton', { name: 'Maximum visible members' })).toHaveAttribute('max', '4');
+  await expect(properties.getByRole('spinbutton', { name: 'Additional members' })).toHaveValue('2');
   const members = properties.getByRole('group', { name: 'Members', exact: true });
   await members.getByRole('button', { name: 'Edit item 1: Ada Lovelace' }).click();
   await members.getByRole('textbox', { name: 'Member name', exact: true }).fill('Alex Chen');
@@ -742,6 +745,8 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await expect(group.getByRole('listitem').first()).toContainText('GH');
   await members.getByRole('button', { name: 'Add item' }).click();
   await expect(source).toContainText('New member');
+  await expect(group.getByRole('img', { name: '+4', exact: true })).toBeVisible();
+  await expect(source).toContainText('total={7}');
   await page.screenshot({ path: testInfo.outputPath('avatar-group-desktop.png'), fullPage: true });
   await choices.locator('[data-vf-docs-capability="component:icon"]').click();
   await properties.getByRole('combobox', { name: 'Scenario' }).selectOption('Filled heart');
