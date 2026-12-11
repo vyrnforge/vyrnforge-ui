@@ -567,6 +567,13 @@ function linksFor(route, guideRoute = route) {
         const sections = [catalogOwner.sharedContent, catalogOwner.frameworkContent].filter(Boolean)
           .flatMap(guide => reactConsumerSections(guide).map(section => ({ ...section, blocks: reactConsumerBlocks(section.blocks) })))
           .filter(section => section.blocks.length && !/^(Playground|Interactive studio|Framework boundary|Native Web)$/i.test(section.heading));
+        // Generic guides used to render the framework introduction in Get started.
+        // Retain it in the same setup reference when the article is retired.
+        const frameworkIntro = catalogOwner.frameworkContent?.intro;
+        if (genericGuideById.has(model.unit) && frameworkIntro?.length) {
+          const blocks = reactConsumerBlocks(frameworkIntro);
+          if (blocks.length) sections.unshift({ heading: 'React setup', blocks });
+        }
         const unique = new Map();
         for (const section of sections) {
           const existing = unique.get(section.heading);
@@ -638,6 +645,9 @@ function linksFor(route, guideRoute = route) {
     themes: relative(dir, react + 'foundations/themes/', true),
     color: relative(dir, react + 'foundations/color/', true),
     builder: relative(dir, react + 'foundations/theme-builder/', true),
+    ...(route === 'foundations/theme-builder/' ? { themePropertyContracts: Object.fromEntries(reactModel.componentCatalog
+      .filter(owner => owner.apiAvailable && owner.studio.themeProperties.roles.length)
+      .map(owner => [owner.title, owner.studio.themeProperties])) } : {}),
     darkMode: relative(dir, react + 'foundations/dark-mode/', true),
     rtl: relative(dir, react + 'foundations/right-to-left/', true),
     styling: relative(dir, react + 'foundations/styling/', true),

@@ -1,5 +1,17 @@
 {
   "schemaVersion": 1,
+  "themeContracts": [
+    "geometry.nominal-control-height",
+    "geometry.editor-radius",
+    "typography.editor-base",
+    "typography.editor-content",
+    "typography.input-content",
+    "appearance.editor-paint",
+    "appearance.disabled-paint",
+    "appearance.focus-paint",
+    "layout.editor-spacing",
+    "motion.control"
+  ],
   "exampleFrame": {
     "forms": true
   },

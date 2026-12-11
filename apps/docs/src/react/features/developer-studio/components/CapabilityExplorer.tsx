@@ -15,6 +15,10 @@ function CapabilityGlyph({ unit }: { unit: string }) {
       unit === 'component:toggle-group' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M9 6v12m6-12v12m-11-6 1.5 1.5L8 10" /></> :
       unit === 'pattern:button-group' ? <><rect x="2" y="6" width="6" height="12" rx="1" /><rect x="9" y="6" width="6" height="12" rx="1" /><rect x="16" y="6" width="6" height="12" rx="1" /></> :
       unit === 'component:split-button' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M14 6v12M5 12h6m5-1 2 2 2-2" /></> :
+      unit === 'component:dialog' ? <><rect x="2" y="3" width="20" height="18" rx="2" strokeDasharray="2 3" /><rect x="5" y="6" width="14" height="12" rx="2" /><path d="M8 10h8m-8 4h4" /></> :
+      unit === 'component:alert-dialog' ? <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M12 7v5m0 2h.01M7 17h3m4 0h3" /></> :
+      unit === 'component:drawer' ? <><rect x="2" y="3" width="20" height="18" rx="2" /><path d="M13 3v18m3-13h3m-3 4h3" /></> :
+      unit === 'component:backdrop' ? <><rect x="3" y="4" width="18" height="16" rx="2" fill="currentColor" fillOpacity=".2" /><path d="m4 12 8-8m-8 14L18 4m-8 16L21 9m-5 11 5-5" /></> :
       unit === 'component:badge' ? <><rect x="3" y="7" width="15" height="13" rx="3" /><circle cx="18" cy="6" r="4" fill="currentColor" stroke="none" /></> :
       unit === 'component:chip' ? <><rect x="2" y="7" width="20" height="10" rx="5" /><path d="M6 12h6m4-2 4 4m0-4-4 4" /></> :
       unit === 'component:tag-group' ? <><rect x="2" y="4" width="12" height="7" rx="3" /><rect x="10" y="13" width="12" height="7" rx="3" /><path d="M5 7.5h5m3 9h5" /></> :

@@ -990,8 +990,17 @@ test('Modal family shares the compact workspace on every focused route', async (
     await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
     if (id === 'backdrop') {
       await expect(studio.getByRole('tab', { name: 'Events', exact: true })).toHaveCount(0);
-      await expect(studio.getByRole('button', { name: 'View statement', exact: true })).toBeEnabled();
+      const action = studio.getByRole('button', { name: 'View statement', exact: true });
+      await expect(action).toBeEnabled();
+      await action.click();
+      await expect(action).toBeFocused();
+      await expect(studio.getByRole('dialog')).toHaveCount(0);
     } else {
+      const scenario = studio.getByRole('combobox', { name: 'Scenario' });
+      await scenario.selectOption('Minimal composition');
+      await expect(studio.getByRole('checkbox', { name: 'Header', exact: true })).not.toBeChecked();
+      await studio.getByRole('button', { name: 'Reset playground' }).click();
+      await expect(studio.getByRole('checkbox', { name: 'Header', exact: true })).toBeChecked();
       const trigger = studio.getByRole('button', { name: 'Open ' + id.replace('-', ' '), exact: true });
       await trigger.click();
       const modal = studio.locator('[data-vf-' + id + '-root]');
@@ -1000,17 +1009,29 @@ test('Modal family shares the compact workspace on every focused route', async (
       await expect(modal).toBeHidden();
       await expect(trigger).toBeFocused();
       await studio.getByRole('tab', { name: 'Events', exact: true }).click();
-      await expect(studio.getByText('onDismissRequest', { exact: true })).toBeVisible();
-      await expect(studio.getByText('onOpenChange', { exact: true })).toBeVisible();
+      const events = studio.getByRole('table', { name: 'Preview events' });
+      await expect(events.getByRole('row').filter({ hasText: 'onDismissRequest' })).toContainText('"reason":"close-control"');
+      await expect(events.getByRole('row').filter({ hasText: 'onOpenChange' })).toContainText('"open":false');
       await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
     }
     await studio.getByRole('tab', { name: 'API', exact: true }).click();
     await expect(studio.getByRole('tab', { name: 'API', exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect.poll(async () => (await request.get('/next/react/api/components/' + id + '/')).status()).toBe(200);
+    await studio.getByText('Runnable examples', { exact: true }).click();
+    const example = studio.getByRole('list', { name: 'Runnable examples' }).getByRole('link').first();
+    await expect(example).toBeVisible();
+    const exampleUrl = new URL(await example.getAttribute('href'), page.url());
+    expect((await request.get(exampleUrl.pathname)).ok()).toBe(true);
     await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
     await page.screenshot({ path: testInfo.outputPath('modal-family-' + id + '-desktop.png'), animations: 'disabled' });
     await page.setViewportSize({ width: 375, height: 900 });
     await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     await page.screenshot({ path: testInfo.outputPath('modal-family-' + id + '-mobile.png'), animations: 'disabled' });
+    const next = id === 'dialog' ? 'drawer' : 'dialog';
+    const capability = studio.locator('[data-vf-docs-capability="component:' + next + '"]');
+    await capability.focus();
+    await capability.press('Enter');
+    await expect(capability).toHaveAttribute('aria-pressed', 'true');
+    await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + next);
   }
 });
