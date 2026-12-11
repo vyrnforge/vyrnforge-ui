@@ -1,0 +1,27 @@
+name: Isolated Dialog Boundary and Packed Evidence
+on:
+  push:
+    branches: ['qa/1490-dialog-boundary-and-pack']
+permissions:
+  contents: read
+concurrency:
+  group: qa-1490-dialog-boundary
+  cancel-in-progress: true
+jobs:
+  browser:
+    uses: ./.github/workflows/_browser-validation.yml
+    with:
+      scopes_json: '[{"port":"web","components":"dialog,alert-dialog,drawer","files":["product/components/composite-widgets/transient-surfaces/dialog/test/browser/tests/dialog.spec.mjs","product/components/composite-widgets/transient-surfaces/alert-dialog/test/browser/tests/alert-dialog.spec.mjs","product/components/composite-widgets/transient-surfaces/drawer/test/browser/tests/drawer.spec.mjs"]},{"port":"react","components":"dialog,alert-dialog,drawer","files":["product/components/composite-widgets/transient-surfaces/dialog/test/browser/tests/dialog.spec.mjs","product/components/composite-widgets/transient-surfaces/alert-dialog/test/browser/tests/alert-dialog.spec.mjs","product/components/composite-widgets/transient-surfaces/drawer/test/browser/tests/drawer.spec.mjs"]},{"port":"angular","components":"dialog,alert-dialog,drawer","files":["product/components/composite-widgets/transient-surfaces/dialog/test/browser/tests/dialog.spec.mjs","product/components/composite-widgets/transient-surfaces/alert-dialog/test/browser/tests/alert-dialog.spec.mjs","product/components/composite-widgets/transient-surfaces/drawer/test/browser/tests/drawer.spec.mjs"]},{"port":"vue","components":"dialog,alert-dialog,drawer","files":["product/components/composite-widgets/transient-surfaces/dialog/test/browser/tests/dialog.spec.mjs","product/components/composite-widgets/transient-surfaces/alert-dialog/test/browser/tests/alert-dialog.spec.mjs","product/components/composite-widgets/transient-surfaces/drawer/test/browser/tests/drawer.spec.mjs"]},{"port":"elements","components":"dialog,alert-dialog,drawer","files":["product/components/composite-widgets/transient-surfaces/dialog/test/browser/tests/dialog.spec.mjs","product/components/composite-widgets/transient-surfaces/alert-dialog/test/browser/tests/alert-dialog.spec.mjs","product/components/composite-widgets/transient-surfaces/drawer/test/browser/tests/drawer.spec.mjs"]}]'
+      revision: ${{ github.sha }}
+      browser_profile: cross
+      browsers: chromium firefox webkit
+      artifact_suffix: qa-1490-boundary
+      retention_days: 14
+  packed-elements:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - name: Verify installed Elements package closure
+        run: pnpm verify:packages --packages elements
