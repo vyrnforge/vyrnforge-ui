@@ -4,15 +4,30 @@ const entry = (category, kind, purpose, configuration, profile, tokens = []) =>
   Object.freeze({ category, kind, purpose, configuration, ...(profile ? { profile } : {}), tokens: Object.freeze(tokens) });
 
 const contracts = Object.freeze({
-  'geometry.control-size': entry('geometry', 'component', 'Applicable nominal control size; omission permits the existing scope/density fallback. The owner selects its geometry recipe.', 'scoped', 'control-size-inherit', ['--vf-control-height-sm', '--vf-control-height-md', '--vf-control-height-lg']),
-  'geometry.editor-size': entry('geometry', 'component', 'Visual editor size; separate from native numeric size and intrinsic rows/cols.', 'scoped', 'field-size-inherit', ['--vf-control-height-sm', '--vf-control-height-md', '--vf-control-height-lg']),
+  'geometry.nominal-control-height': entry('geometry', 'token', 'Nominal height tokens for action and single-line editor recipes, not native choice indicators.', 'theme', null, ['--vf-control-height-sm', '--vf-control-height-md', '--vf-control-height-lg']),
+  'geometry.choice-indicator': entry('geometry', 'token', 'Native choice indicator geometry and the separately enforced minimum target.', 'theme', null, ['--vf-space-xs', '--vf-space-lg']),
+  'geometry.text-field-radius': entry('geometry', 'token', 'Composed TextField-specific radius override.', 'theme', null, ['--vf-text-field-radius']),
+  'typography.editor-base': entry('typography', 'token', 'Shared fallback typography for editors.', 'theme', null, ['--vf-control-font-family', '--vf-control-font-size', '--vf-font-weight-regular', '--vf-line-height-normal']),
+  'typography.input-content': entry('typography', 'token', 'Native Input value and placeholder overrides.', 'theme', null, ['--vf-input-value-font', '--vf-input-placeholder-font']),
+  'typography.text-field-content': entry('typography', 'token', 'Composed field value, placeholder, label, helper and affix typography.', 'theme', null, ['--vf-text-field-value-font', '--vf-text-field-value-letter-spacing', '--vf-text-field-placeholder-font', '--vf-text-field-placeholder-letter-spacing', '--vf-text-field-label-font', '--vf-text-field-label-letter-spacing', '--vf-text-field-message-font', '--vf-text-field-message-letter-spacing', '--vf-text-field-affix-font', '--vf-text-field-affix-letter-spacing', '--vf-font-family-sans', '--vf-font-weight-medium', '--vf-font-size-xs', '--vf-font-size-sm']),
+  'typography.action-content': entry('typography', 'token', 'Action size-specific type scale and line height.', 'theme', null, ['--vf-font-size-sm', '--vf-font-size-md', '--vf-line-height-tight']),
+  'appearance.action-paint': entry('appearance', 'token', 'Ordinary action variant foregrounds, backgrounds and interaction paints.', 'theme', null, ['--vf-color-accent-background', '--vf-color-accent-background-hover', '--vf-color-accent-background-pressed', '--vf-color-accent-foreground', '--vf-color-surface', '--vf-color-surface-hover', '--vf-color-surface-pressed', '--vf-color-text', '--vf-color-border-required']),
+  'appearance.editor-paint': entry('appearance', 'token', 'Editor surface, text, border and invalid-state roles.', 'theme', null, ['--vf-editor-background', '--vf-editor-border-color', '--vf-color-surface', '--vf-color-surface-hover', '--vf-color-surface-subtle', '--vf-color-text', '--vf-color-text-muted', '--vf-color-border-required', '--vf-color-danger-border']),
+  'appearance.text-field-paint': entry('appearance', 'token', 'Composed field-specific paint overrides and status paints.', 'theme', null, ['--vf-text-field-background', '--vf-text-field-border-color', '--vf-color-danger-foreground', '--vf-color-warning-foreground', '--vf-color-success-foreground', '--vf-color-warning-border', '--vf-color-success-border']),
+  'appearance.choice-paint': entry('appearance', 'token', 'Native choice indicator surface, accent, border and invalid paint.', 'theme', null, ['--vf-color-surface', '--vf-color-surface-hover', '--vf-color-text-subtle', '--vf-color-border-required', '--vf-color-accent-background', '--vf-color-accent-background-hover', '--vf-color-danger-border']),
+  'appearance.choice-mark': entry('appearance', 'token', 'Checked/mixed checkbox mark foreground.', 'theme', null, ['--vf-color-accent-foreground']),
+  'appearance.disabled-paint': entry('appearance', 'token', 'Shared disabled semantic paint.', 'theme', null, ['--vf-color-disabled-background', '--vf-color-disabled-foreground', '--vf-color-disabled-border']),
+  'layout.action-spacing': entry('layout', 'token', 'Ordinary action spacing inputs, not arbitrary per-instance margins.', 'theme', null, ['--vf-space-xs', '--vf-space-sm']),
+  'layout.editor-spacing': entry('layout', 'token', 'Editor padding and supporting content spacing inputs.', 'theme', null, ['--vf-space-2xs', '--vf-space-xs', '--vf-space-sm', '--vf-space-md']),
+  'geometry.control-size': entry('geometry', 'component', 'Applicable nominal control size; omission permits the existing scope/density fallback. The owner selects its geometry recipe.', 'scoped', 'control-size-inherit'),
+  'geometry.editor-size': entry('geometry', 'component', 'Visual editor size; separate from native numeric size and intrinsic rows/cols.', 'scoped', 'field-size-inherit'),
   'geometry.control-radius': entry('geometry', 'token', 'Shared ordinary control corner geometry; not a universal radius prop.', 'theme', null, ['--vf-control-radius']),
-  'geometry.editor-radius': entry('geometry', 'token', 'Editor radius role with existing control and TextField customization boundaries.', 'theme', null, ['--vf-editor-radius', '--vf-text-field-radius', '--vf-control-radius']),
+  'geometry.editor-radius': entry('geometry', 'token', 'Shared editor radius and its ordinary control fallback.', 'theme', null, ['--vf-editor-radius', '--vf-control-radius']),
   'geometry.surface-radius': entry('geometry', 'token', 'Surface corner geometry, independent of control size.', 'theme', null, ['--vf-radius-surface']),
   'geometry.full-width': entry('geometry', 'component', 'Opt into full available editor width, not a native size attribute.', 'instance', 'field-full-width'),
   'geometry.density': entry('geometry', 'scope', 'Independent density preference; not a second nominal size multiplier.', 'scoped', null),
   'typography.control': entry('typography', 'token', 'Control type family, size and weight roles.', 'theme', null, ['--vf-control-font-family', '--vf-control-font-size', '--vf-control-font-weight']),
-  'typography.editor-content': entry('typography', 'token', 'Distinct value, placeholder, label, message and affix typography roles.', 'theme', null, ['--vf-editor-value-font', '--vf-editor-placeholder-font', '--vf-text-field-label-font', '--vf-text-field-message-font', '--vf-text-field-affix-font']),
+  'typography.editor-content': entry('typography', 'token', 'Shared editor value and placeholder typography roles.', 'theme', null, ['--vf-editor-value-font', '--vf-editor-placeholder-font', '--vf-editor-value-letter-spacing', '--vf-editor-placeholder-letter-spacing']),
   'typography.editor-alignment': entry('typography', 'component', 'Logical alignment of editable content.', 'instance', 'field-text-align'),
   'appearance.action-variant': entry('appearance', 'component', 'Action emphasis using the existing primary, secondary and ghost vocabulary.', 'instance', 'action-variant'),
   'appearance.editor-variant': entry('appearance', 'component', 'Composed editor appearance, not an action emphasis.', 'instance', 'field-variant'),
@@ -83,4 +98,27 @@ export function projectPropertyContractUsage(configuration) {
   }
   visit(configuration?.fields ?? []);
   return { shared, legacy, local };
+}
+
+// The owner opts into semantic theme roles, not arbitrary token strings.
+export function projectThemePropertyContracts(references = []) {
+  if (!Array.isArray(references) || new Set(references).size !== references.length) {
+    throw new Error('Invalid theme property contract references');
+  }
+  const roles = references.map(id => {
+    const contract = propertyContract(id);
+    if (contract.kind !== 'token' || contract.configuration !== 'theme' || !contract.tokens.length) {
+      throw new Error('Not a theme property contract: ' + id);
+    }
+    return contract;
+  });
+  // Each token is displayed once. The first applicable role supplies its
+  // grouping; all roles remain available in the owner contract projection.
+  const seen = new Set();
+  const tokens = roles.flatMap(role => role.tokens.flatMap(name => {
+    if (seen.has(name)) return [];
+    seen.add(name);
+    return [{ name, category: role.category, contract: role.id }];
+  }));
+  return { roles, tokens };
 }
