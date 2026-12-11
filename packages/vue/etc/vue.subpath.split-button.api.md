@@ -28,10 +28,12 @@ export const SplitButtonItem: DefineComponent<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "select"[], "select", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+select: () => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>> & Readonly<{
-onSelect?: (...args: any[]) => any;
+onSelect?: () => any;
 }>, {
 disabled: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
