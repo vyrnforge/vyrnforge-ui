@@ -525,10 +525,12 @@ export const ContextMenuItem: DefineComponent<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "select"[], "select", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+select: () => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>> & Readonly<{
-onSelect?: (...args: any[]) => any;
+onSelect?: () => any;
 }>, {
 disabled: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
@@ -545,7 +547,9 @@ default: boolean;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:open"[], "update:open", PublicProps, Readonly<ExtractPropTypes<    {
+}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:open': (_open: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 open: {
 type: BooleanConstructor;
 default: undefined;
@@ -555,7 +559,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 }>> & Readonly<{
-"onUpdate:open"?: (...args: any[]) => any;
+"onUpdate:open"?: (_open: boolean) => any;
 }>, {
 defaultOpen: boolean;
 open: boolean;
@@ -1112,10 +1116,12 @@ export const MenubarItem: DefineComponent<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "select"[], "select", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+select: () => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>> & Readonly<{
-onSelect?: (...args: any[]) => any;
+onSelect?: () => any;
 }>, {
 disabled: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
@@ -1136,7 +1142,9 @@ default: string;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:open"[], "update:open", PublicProps, Readonly<ExtractPropTypes<    {
+}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:open': (_open: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 open: {
 type: PropType<boolean | undefined>;
 default: undefined;
@@ -1150,7 +1158,7 @@ type: PropType<AnchorPlacement>;
 default: string;
 };
 }>> & Readonly<{
-"onUpdate:open"?: (...args: any[]) => any;
+"onUpdate:open"?: (_open: boolean) => any;
 }>, {
 defaultOpen: boolean;
 open: boolean | undefined;
@@ -1177,10 +1185,12 @@ export const MenuItem: DefineComponent<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "select"[], "select", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+select: () => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>> & Readonly<{
-onSelect?: (...args: any[]) => any;
+onSelect?: () => any;
 }>, {
 disabled: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
@@ -1201,7 +1211,9 @@ default: string;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:open"[], "update:open", PublicProps, Readonly<ExtractPropTypes<    {
+}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:open': (_open: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 open: {
 type: PropType<boolean | undefined>;
 default: undefined;
@@ -1215,7 +1227,7 @@ type: PropType<AnchorPlacement>;
 default: string;
 };
 }>> & Readonly<{
-"onUpdate:open"?: (...args: any[]) => any;
+"onUpdate:open"?: (_open: boolean) => any;
 }>, {
 defaultOpen: boolean;
 open: boolean | undefined;
@@ -2268,10 +2280,12 @@ export const SplitButtonItem: DefineComponent<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "select"[], "select", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+select: () => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>> & Readonly<{
-onSelect?: (...args: any[]) => any;
+onSelect?: () => any;
 }>, {
 disabled: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
