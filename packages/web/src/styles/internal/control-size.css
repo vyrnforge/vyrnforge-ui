@@ -6,7 +6,7 @@
 @layer vyrnforge.foundation {
   :where(
     [data-vf-button], input[data-vf-checkbox], input[data-vf-radio], input[data-vf-switch],
-    [data-vf-switch-presentation],
+    [data-vf-switch-presentation], [data-vf-toggle-group-item], [data-vf-segmented-control-item],
     input[data-vf-input], textarea[data-vf-textarea], select[data-vf-native-select], [data-vf-select-control], [data-vf-select-content], [data-vf-select-trigger]:not([data-vf-select-control] > [data-vf-select-trigger]),
     [data-vf-text-field],
     [data-vf-editor-size="sm"], [data-vf-editor-size="md"], [data-vf-editor-size="lg"]
@@ -21,7 +21,7 @@
   }
 
   :where(
-    :is([data-vf-button], input[data-vf-checkbox], input[data-vf-radio], input[data-vf-switch]):not([data-vf-fab], [data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"]),
+    :is([data-vf-button], input[data-vf-checkbox], input[data-vf-radio], input[data-vf-switch], [data-vf-toggle-group-item], [data-vf-segmented-control-item]):not([data-vf-fab], [data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"]),
     :is(input[data-vf-input], textarea[data-vf-textarea], select[data-vf-native-select], [data-vf-select-control], [data-vf-select-content], [data-vf-select-trigger]:not([data-vf-select-control] > [data-vf-select-trigger])):not([data-vf-editor-size="sm"], [data-vf-editor-size="md"], [data-vf-editor-size="lg"]),
     [data-vf-text-field]:not([data-vf-text-field-size="sm"], [data-vf-text-field-size="md"], [data-vf-text-field-size="lg"]),
     [data-vf-switch-presentation]:not([data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"]):not(:has(> input[data-vf-switch]:is([data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"])))
@@ -32,7 +32,7 @@
   }
 
   :where(
-    :is([data-vf-button], input[data-vf-checkbox], input[data-vf-radio], input[data-vf-switch])[data-vf-size="sm"],
+    :is([data-vf-button], input[data-vf-checkbox], input[data-vf-radio], input[data-vf-switch], [data-vf-toggle-group-item], [data-vf-segmented-control-item])[data-vf-size="sm"],
     [data-vf-switch-presentation]:has(> input[data-vf-switch][data-vf-size="sm"]),
     [data-vf-switch-presentation][data-vf-size="sm"]:not(:has(> input[data-vf-switch]:is([data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"]))),
     [data-vf-editor-size="sm"],
@@ -42,7 +42,7 @@
   }
 
   :where(
-    :is([data-vf-button], input[data-vf-checkbox], input[data-vf-radio], input[data-vf-switch])[data-vf-size="md"],
+    :is([data-vf-button], input[data-vf-checkbox], input[data-vf-radio], input[data-vf-switch], [data-vf-toggle-group-item], [data-vf-segmented-control-item])[data-vf-size="md"],
     [data-vf-switch-presentation]:has(> input[data-vf-switch][data-vf-size="md"]),
     [data-vf-switch-presentation][data-vf-size="md"]:not(:has(> input[data-vf-switch]:is([data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"]))),
     [data-vf-editor-size="md"],
@@ -52,7 +52,7 @@
   }
 
   :where(
-    :is([data-vf-button], input[data-vf-checkbox], input[data-vf-radio], input[data-vf-switch])[data-vf-size="lg"],
+    :is([data-vf-button], input[data-vf-checkbox], input[data-vf-radio], input[data-vf-switch], [data-vf-toggle-group-item], [data-vf-segmented-control-item])[data-vf-size="lg"],
     [data-vf-switch-presentation]:has(> input[data-vf-switch][data-vf-size="lg"]),
     [data-vf-switch-presentation][data-vf-size="lg"]:not(:has(> input[data-vf-switch]:is([data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"]))),
     [data-vf-editor-size="lg"],
