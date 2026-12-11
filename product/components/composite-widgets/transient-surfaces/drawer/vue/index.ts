@@ -9,6 +9,7 @@ import {
   DialogTitle,
   type DialogRootProps,
 } from '../dialog/index.js';
+import { dialogRootProps, dialogRootEmits, forwardDialogProps } from '../dialog/root-contract.js';
 export type DrawerPlacement = 'start' | 'end' | 'top' | 'bottom';
 export interface DrawerRootProps extends DialogRootProps {
   placement?: DrawerPlacement;
@@ -16,10 +17,24 @@ export interface DrawerRootProps extends DialogRootProps {
 export const DrawerRoot = defineComponent({
   name: 'VfDrawerRoot',
   inheritAttrs: false,
-  props: { placement: { type: String as PropType<DrawerPlacement>, default: 'end' } },
-  setup(props, { attrs, slots }) {
-    return () =>
-      h(DialogRoot, { ...attrs, 'data-vf-drawer-root': '', 'data-vf-placement': props.placement }, slots.default?.());
+  props: { ...dialogRootProps, placement: { type: String as PropType<DrawerPlacement>, default: 'end' } },
+  emits: dialogRootEmits,
+  setup(props, { attrs, slots, emit }) {
+    return () => {
+      return h(
+        DialogRoot,
+        {
+          ...attrs,
+          ...forwardDialogProps(props),
+          'data-vf-drawer-root': '',
+          'data-vf-placement': props.placement,
+          'onUpdate:modelValue': (value) => emit('update:modelValue', value),
+          onOpenChange: (value) => emit('openChange', value),
+          onDismissRequest: (request) => emit('dismissRequest', request),
+        },
+        slots.default?.(),
+      );
+    };
   },
 });
 export const DrawerTitle = DialogTitle;

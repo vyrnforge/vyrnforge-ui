@@ -155,10 +155,12 @@ export const AlertDialogDescription: typeof DialogDescription;
 export type AlertDialogDescriptionProps = ComponentProps<typeof AlertDialogDescription>;
 
 // @public (undocumented)
-export type AlertDialogDismissReason = DialogDismissReason;
+export type AlertDialogDismissReason = Exclude<DialogDismissReason, 'backdrop'>;
 
 // @public (undocumented)
-export type AlertDialogDismissRequest = DialogDismissRequest;
+export type AlertDialogDismissRequest = Omit<DialogDismissRequest, 'reason'> & {
+    readonly reason: AlertDialogDismissReason;
+};
 
 // @public (undocumented)
 export const AlertDialogFooter: typeof DialogFooter;
@@ -173,10 +175,12 @@ export const AlertDialogHeader: typeof DialogHeader;
 export type AlertDialogHeaderProps = ComponentProps<typeof AlertDialogHeader>;
 
 // @public (undocumented)
-export function AlertDialogRoot(props: AlertDialogRootProps): FunctionComponentElement<DialogRootProps & RefAttributes<HTMLDialogElement>>;
+export function AlertDialogRoot(input: AlertDialogRootProps): FunctionComponentElement<DialogRootProps & RefAttributes<HTMLDialogElement>>;
 
 // @public (undocumented)
-export type AlertDialogRootProps = Omit<DialogRootProps, 'backdropDismiss'>;
+export type AlertDialogRootProps = Omit<DialogRootProps, 'backdropDismiss' | 'onDismissRequest'> & {
+    onDismissRequest?: (request: AlertDialogDismissRequest) => void;
+};
 
 // @public (undocumented)
 export const AlertDialogTitle: typeof DialogTitle;

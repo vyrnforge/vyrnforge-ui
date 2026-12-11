@@ -21,3 +21,7 @@ Optional header, body and footer regions organize authored content and actions. 
 Angular provides the standalone `VfDrawerHeaderDirective` (`vfDrawerHeader`) and `VfDrawerFooterDirective` (`vfDrawerFooter`) alongside the existing Body directive. Set `divider` on either region to add its boundary, or bind `[divider]="false"` to omit it. These presentational directives map to the shared Web hooks and do not own modal state or focus.
 
 Vue exposes `DrawerHeader` and `DrawerFooter` with an optional boolean `divider` prop, alongside `DrawerBody`. The regions reuse the shared Dialog hooks and do not own focus or dismissal. In Elements, author `data-vf-drawer-header` and `data-vf-drawer-footer` (or the shared Dialog hooks) on native regions inside the owned dialog; use the shared `data-vf-dialog-divider` opt-in. The owner maps its family-specific region hooks without affecting nested dialogs.
+
+## Semantic event contracts
+
+Vue declares the inherited Dialog inputs and events directly on DrawerRoot, including typed boolean open notifications and the original cancelable dismissal request. Placement remains a separate presentation input.

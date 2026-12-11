@@ -12,11 +12,27 @@ import {
   type DialogRootProps,
 } from '../dialog/index.js';
 
-export type AlertDialogDismissReason = DialogDismissReason;
-export type AlertDialogDismissRequest = DialogDismissRequest;
-export type AlertDialogRootProps = Omit<DialogRootProps, 'backdropDismiss'>;
-export function AlertDialogRoot(props: AlertDialogRootProps) {
-  const rootProps = { ...props, role: 'alertdialog' as const, backdropDismiss: false, 'data-vf-alert-dialog-root': '' };
+export type AlertDialogDismissReason = Exclude<DialogDismissReason, 'backdrop'>;
+export type AlertDialogDismissRequest = Omit<DialogDismissRequest, 'reason'> & {
+  readonly reason: AlertDialogDismissReason;
+};
+export type AlertDialogRootProps = Omit<DialogRootProps, 'backdropDismiss' | 'onDismissRequest'> & {
+  onDismissRequest?: (request: AlertDialogDismissRequest) => void;
+};
+export function AlertDialogRoot({ onDismissRequest, ...props }: AlertDialogRootProps) {
+  const rootProps = {
+    ...props,
+    role: 'alertdialog' as const,
+    backdropDismiss: false,
+    'data-vf-alert-dialog-root': '',
+    onDismissRequest(request: DialogDismissRequest) {
+      if (request.reason === 'backdrop') {
+        request.preventDefault();
+        return;
+      }
+      onDismissRequest?.(request as AlertDialogDismissRequest);
+    },
+  };
   return createElement(DialogRoot, rootProps);
 }
 export const AlertDialogTitle = DialogTitle;

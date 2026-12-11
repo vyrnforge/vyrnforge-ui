@@ -56,6 +56,32 @@ test('alert-dialog controlled rejection keeps committed native modality', async 
   await expect(modal).not.toHaveAttribute('open', '');
 });
 
+test('cancelable dismissal is forwarded once and suppresses open-state notifications', async ({ page }) => {
+  test.skip(!['react', 'angular', 'vue'].includes(port), 'Framework cancelable request object contract.');
+  const { modal, trigger } = await openFixture(page);
+  const body = page.locator('body');
+  await body.evaluate((node) => {
+    node.dataset.preventDismiss = 'true';
+  });
+  await page.keyboard.press('Escape');
+  await expect(body).toHaveAttribute('data-dismiss-count', '1');
+  await expect(body).toHaveAttribute('data-dismiss-prevented', 'true');
+  await expect(body).not.toHaveAttribute('data-open-count', /.+/);
+  await expect(body).not.toHaveAttribute('data-model-count', /.+/);
+  await expect(modal).toHaveAttribute('open', '');
+  await expect.poll(() => modal.evaluate((el) => el.matches(':modal'))).toBe(true);
+
+  await body.evaluate((node) => {
+    delete node.dataset.preventDismiss;
+  });
+  await page.locator('#close').click();
+  await expect(body).toHaveAttribute('data-dismiss-count', '2');
+  await expect(body).toHaveAttribute('data-open-count', '1');
+  if (port === 'vue') await expect(body).toHaveAttribute('data-model-count', '1');
+  await expect(modal).not.toHaveAttribute('open', '');
+  await expect(trigger).toBeFocused();
+});
+
 test('AlertDialog backdrop never dismisses or commits a decision', async ({ page }) => {
   const { modal } = await openFixture(page);
   await page.mouse.click(3, 3);
