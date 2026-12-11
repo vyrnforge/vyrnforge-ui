@@ -82,7 +82,10 @@ default: boolean;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("update:modelValue" | "valueChange")[], "update:modelValue" | "valueChange", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:modelValue': (_value: AccordionValue) => true;
+valueChange: (_value: AccordionValue) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 id: StringConstructor;
 type: {
 type: PropType<AccordionType>;
@@ -95,8 +98,8 @@ type: BooleanConstructor;
 default: boolean;
 };
 }>> & Readonly<{
-"onUpdate:modelValue"?: (...args: any[]) => any;
-onValueChange?: (...args: any[]) => any;
+"onUpdate:modelValue"?: (_value: AccordionValue) => any;
+onValueChange?: (_value: AccordionValue) => any;
 }>, {
 type: AccordionType;
 collapsible: boolean;

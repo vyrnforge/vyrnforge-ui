@@ -11,6 +11,8 @@ import {
   type Ref,
 } from 'vue';
 import { resolveNavigationIndex, type CollectionNavigationIntent } from '@vyrnforge/core/collection-navigation';
+import { normalize, nextOpenValues, valueSnapshot } from './open-values.js';
+
 export type AccordionType = 'single' | 'multiple';
 export type AccordionValue = string | readonly string[];
 interface RootContext {
@@ -38,11 +40,6 @@ function useItem() {
   if (!value) throw new Error('Accordion item parts must be inside AccordionItem.');
   return value;
 }
-function normalize(value: AccordionValue | undefined, type: AccordionType): string[] {
-  const values = typeof value === 'string' ? [value] : (value ?? []);
-  const unique = [...new Set(values.filter(Boolean))];
-  return type === 'single' ? unique.slice(0, 1) : unique;
-}
 function token(value: string) {
   return encodeURIComponent(value).replaceAll('_', '_5F').replaceAll('%', '_');
 }
@@ -56,7 +53,16 @@ export const AccordionRoot = defineComponent({
     defaultValue: [String, Array] as PropType<AccordionValue>,
     collapsible: { type: Boolean, default: false },
   },
-  emits: ['update:modelValue', 'valueChange'],
+  emits: {
+    'update:modelValue': (_value: AccordionValue): true => {
+      void _value;
+      return true;
+    },
+    valueChange: (_value: AccordionValue): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(props, { attrs, slots, emit }) {
     const generated = useId().replaceAll(':', '');
     const id = computed(() => props.id ?? `vf-accordion-${generated}`);
@@ -69,16 +75,11 @@ export const AccordionRoot = defineComponent({
       collapsible: computed(() => props.collapsible),
       values,
       toggle(value) {
-        const current = values.value;
-        const isOpen = current.includes(value);
-        let next: string[];
-        if (props.type === 'single') next = isOpen ? (props.collapsible ? [] : [...current]) : [value];
-        else next = isOpen ? current.filter((candidate) => candidate !== value) : [...current, value];
-        if (next.length === current.length && next.every((candidate, index) => candidate === current[index])) return;
+        const next = nextOpenValues(values.value, value, props.type, props.collapsible);
+        if (!next) return;
         if (props.modelValue === undefined) internal.value = next;
-        const output: AccordionValue = props.type === 'single' ? (next[0] ?? '') : next;
-        emit('update:modelValue', output);
-        emit('valueChange', output);
+        emit('update:modelValue', valueSnapshot(next, props.type));
+        emit('valueChange', valueSnapshot(next, props.type));
       },
     });
     return () =>
