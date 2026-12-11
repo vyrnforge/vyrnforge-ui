@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { validateArtifactPayload } from './artifact-validation.mjs';
 
 export const schemaVersion = 1;
 const kinds = ['source', 'distribution', 'consumerBundle', 'change'];
@@ -91,7 +92,7 @@ export function measurementIdentity(value) {
 
 function validateMetric(metric, kind) {
   fields(metric, ['name', 'unit', 'status', 'value'], 'metric');
-  requireCondition(string(metric.name) && ['lines', 'files', 'bytes', 'lineDelta', 'byteDelta'].includes(metric.unit) &&
+  requireCondition(string(metric.name) && ['lines', 'files', 'bytes', 'entrypoints', 'lineDelta', 'byteDelta'].includes(metric.unit) &&
     statuses.includes(metric.status), 'Invalid metric');
   const signed = metric.unit === 'lineDelta' || metric.unit === 'byteDelta';
   requireCondition(!signed || kind === 'change', 'Signed units require change kind');
@@ -211,6 +212,7 @@ export function normalizeMeasurement(value) {
     requireCondition(digest(value[key].artifactSetSha256), 'Invalid artifact set digest');
     requireCondition(['measured', 'partial'].includes(value.status) ? plain(value[key].data) : value[key].data === null,
       'Invalid artifact payload status');
+    validateArtifactPayload(key, value[key].data, value.status, value.metrics);
   }
   const normalized = {
     ...value,

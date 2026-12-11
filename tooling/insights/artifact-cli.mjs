@@ -99,7 +99,9 @@ export async function measureArtifacts(options) {
             graphSchemaVersion: graph.schemaVersion, lockfileSha256, toolchain,
             configuration: { committedBuildInputs: configuration, compression, bundle: bundleConfiguration,
               preparation: 'existing packed verifier; release-style manifest; Nx cache disabled; clean package output' },
-            artifactSetSha256: hash(artifacts), artifacts, dependencies, measuredAt: new Date().toISOString(),
+            artifactSetSha256: hash({ artifacts, installationSha256: dependencies.sha256 }), artifacts, dependencies,
+            resolvedExternalDependenciesSha256: hash(dependencies.instances.filter(item => !item.name.startsWith('@vyrnforge/'))
+              .map(({ path, name, version, integrity }) => ({ path, name, version, integrity }))), measuredAt: new Date().toISOString(),
             limitations: ['Frozen repository install is an operator precondition; isolated npm transitive resolution is recorded, not independently frozen',
               'Exact installed artifact identity is verified; independent rebuild reproducibility is not established'],
           };

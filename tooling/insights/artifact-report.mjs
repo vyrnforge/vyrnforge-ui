@@ -1,34 +1,12 @@
 import { canonicalJson, measurementIdentity, normalizeMeasurement } from './contract.mjs';
 import { sha256 } from './package-archive.mjs';
-import { validateDistribution } from './distribution-collector.mjs';
-import { bundleTotals } from './bundle-engine.mjs';
+import { validateDistribution, bundleTotals, distributionMetrics, bundleMetrics, unavailableMetrics } from './artifact-validation.mjs';
 
 const hash = value => sha256(canonicalJson(value));
 const sort = (a, b) => a < b ? -1 : a > b ? 1 : 0;
-const metric = (name, unit, value, status = 'measured') => ({ name, unit, status, value: status === 'measured' ? value : null });
-const unavailableMetrics = (kind, status) => (kind === 'distribution' ? distributionMetrics(null) : bundleMetrics(null))
-  .map(item => ({ ...item, status, value: null }));
-
-function distributionMetrics(data) {
-  return [
-    metric('tarballBytes', 'bytes', data?.tarballBytes),
-    metric('unpackedPayloadBytes', 'bytes', data?.payloadBytes),
-    metric('uncompressedArchiveOverheadBytes', 'bytes', data?.archiveOverheadBytes),
-    metric('fileCount', 'files', data?.fileCount),
-    metric('publicEntrypointCount', 'files', data?.publicEntrypoints.length),
-    ...['javascript', 'css', 'declarations', 'sourceMaps', 'assets', 'other'].map(category =>
-      metric(category + 'Bytes', 'bytes', data?.byCategory[category])),
-  ];
-}
-
-function bundleMetrics(data) {
-  return ['javascript', 'css', 'assets', 'other'].flatMap(category =>
-    ['bytes', 'gzipBytes', 'brotliBytes'].map(key => metric(category + key[0].toUpperCase() + key.slice(1),
-      'bytes', data?.totals[category][key])));
-}
-
 function evidence(context, scenario, data) {
-  return Object.entries({ 'artifact-context.json': context, 'scenario.json': scenario, 'payload.json': data })
+  const { measuredAt: _attempt, ...semanticContext } = context;
+  return Object.entries({ 'artifact-context.json': semanticContext, 'scenario.json': scenario, 'payload.json': data })
     .map(([reference, content]) => ({ reference, sha256: hash(content), runId: null, runAttempt: null }));
 }
 
@@ -37,7 +15,7 @@ export function createArtifactMeasurement(context, kind, subject, scenario, data
     schemaVersion: 1, measurementKind: kind, repository: context.repository, commitSha: context.commitSha,
     baseSha: null, comparisonMode: null, subject, graphSchemaVersion: context.graphSchemaVersion,
     scenario: { id: scenario.id, version: scenario.version }, toolchain: context.toolchain,
-    configurationSha256: hash({ build: context.configuration, scenario }), lockfileSha256: context.lockfileSha256,
+    configurationSha256: hash({ build: context.configuration, scenario, resolvedExternalDependencies: context.resolvedExternalDependenciesSha256 }), lockfileSha256: context.lockfileSha256,
     measuredAt: context.measuredAt, status, evidence: evidence(context, scenario, data),
     limitations, metrics: status === 'measured' ? (kind === 'distribution' ? distributionMetrics(data) : bundleMetrics(data))
       : unavailableMetrics(kind, status),
@@ -86,13 +64,18 @@ export function validateArtifactReport(report) {
   if (!/^[a-f0-9]{40}$/u.test(context.commitSha) || !/^[a-f0-9]{40}$/u.test(context.treeSha) ||
       !/^[a-f0-9]{64}$/u.test(context.lockfileSha256)) throw new Error('Invalid source provenance');
   const { sha256: dependencyDigest, ...dependencies } = context.dependencies;
-  if (hash(dependencies) !== dependencyDigest || hash(context.artifacts) !== context.artifactSetSha256) {
+  if (hash(dependencies) !== dependencyDigest || hash({ artifacts: context.artifacts, installationSha256: dependencyDigest }) !== context.artifactSetSha256) {
     throw new Error('Artifact or dependency provenance mismatch');
   }
+  const externalIdentity = context.dependencies.instances.filter(item => !item.name.startsWith('@vyrnforge/'))
+    .map(({ path, name, version, integrity }) => ({ path, name, version, integrity }));
+  if (hash(externalIdentity) !== context.resolvedExternalDependenciesSha256) throw new Error('Resolved dependency identity mismatch');
   const names = context.artifacts.map(item => item.name);
   if (new Set(names).size !== names.length || canonicalJson(names) !== canonicalJson([...names].sort())) {
     throw new Error('Artifact inventory mismatch');
   }
+  const byPackage = new Map(distributions.filter(item => item.measurement.status === 'measured')
+    .map(item => [item.measurement.distribution.data.name, item.measurement.distribution.data]));
   for (const [kind, entries] of [['distribution', distributions], ['consumerBundle', bundles]]) {
     const ids = new Set();
     for (const { scenario, measurement } of entries) {
@@ -106,8 +89,18 @@ export function validateArtifactReport(report) {
           const artifact = context.artifacts.find(item => item.name === data.name);
           if (!artifact || artifact.tarballSha256 !== data.tarballSha256 ||
               artifact.manifestSha256 !== data.manifestSha256 || artifact.version !== data.version) throw new Error('Distribution artifact mismatch');
-        } else if (canonicalJson(bundleTotals(data.files, data.inputs)) !== canonicalJson(data.totals)) {
-          throw new Error('Bundle output arithmetic mismatch');
+        } else {
+          if (canonicalJson(bundleTotals(data.files, data.inputs)) !== canonicalJson(data.totals)) throw new Error('Bundle output arithmetic mismatch');
+          for (const input of data.inputs.filter(item => item.path !== 'insights-consumer.mjs')) {
+            const instance = context.dependencies.instances.filter(item => input.path.startsWith(item.path + '/'))
+              .sort((a, b) => b.path.length - a.path.length)[0];
+            if (!instance) throw new Error('Bundle input is not an installed package instance');
+            if (instance.name.startsWith('@vyrnforge/')) {
+              const artifact = byPackage.get(instance.name);
+              const file = artifact?.records.find(item => item.path === input.path.slice(instance.path.length + 1));
+              if (!file || file.bytes !== input.bytes || file.sha256 !== input.sha256) throw new Error('Bundle input differs from exact packed payload');
+            }
+          }
         }
       }
       const expected = createArtifactMeasurement(context, kind, normalized.subject, scenario, data, normalized.status, normalized.limitations);
@@ -115,8 +108,10 @@ export function validateArtifactReport(report) {
     }
   }
   if (canonicalJson(rootSubpathComparisons(bundles)) !== canonicalJson(comparisons)) throw new Error('Comparison evidence mismatch');
-  if (selection.kind === 'packages' && bundles.length || selection.kind === 'bundles' && distributions.length !== names.length ||
-      selection.kind === 'packages' && distributions.length !== selection.packages.length) throw new Error('Incomplete selected distribution inventory');
+  const expectedNames = selection.kind === 'packages' ? selection.packages.map(name => '@vyrnforge/' + name).sort() : names;
+  if (selection.kind === 'packages' && bundles.length || canonicalJson([...byPackage.keys()].sort()) !== canonicalJson(expectedNames)) {
+    throw new Error('Incomplete selected distribution inventory');
+  }
   const expectedStatus = bundles.some(entry => entry.measurement.status !== 'measured') ||
     unavailable.some(entry => !['notApplicable'].includes(entry.status)) ? 'partial' : 'measured';
   if (status !== expectedStatus) throw new Error('Report status mismatch');
@@ -130,7 +125,7 @@ export function serializeArtifactReport(report) {
 export function semanticArtifactReport(report) {
   const { measuredAt: _time, ...context } = report.context;
   const strip = entries => entries.map(entry => {
-    const { measuredAt: _attempt, evidence: _evidence, ...measurement } = entry.measurement;
+    const { measuredAt: _attempt, ...measurement } = entry.measurement;
     return { ...entry, measurement };
   });
   return canonicalJson({ ...report, context, distributions: strip(report.distributions), bundles: strip(report.bundles) });

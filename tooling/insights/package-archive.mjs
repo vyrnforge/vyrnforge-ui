@@ -23,7 +23,7 @@ function field(buffer) {
   return decoder.decode(end < 0 ? buffer : buffer.subarray(0, end));
 }
 function octal(buffer) {
-  const text = buffer.toString('ascii').replace(/[\0 ]+$/u, '').trimStart();
+  const text = buffer.toString('ascii').replaceAll('\0', ' ').trim();
   if (!/^[0-7]+$/u.test(text)) throw new Error('Unsupported tar numeric field');
   const n = Number.parseInt(text, 8);
   if (!Number.isSafeInteger(n)) throw new Error('Tar size overflow');
@@ -31,7 +31,7 @@ function octal(buffer) {
 }
 function safeName(name, directory) {
   const normalized = directory && name.endsWith('/') ? name.slice(0, -1) : name;
-  if (!normalized || normalized.includes('\\') || /[\u0000-\u001f\u007f]/u.test(normalized) ||
+  if (!normalized || normalized.includes('\\') || [...normalized].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) ||
       normalized.split('/').some(part => !part || part === '.' || part === '..' || part.includes(':')) ||
       (normalized !== 'package' && !normalized.startsWith('package/')) ||
       (!directory && normalized === 'package')) throw new Error('Unsafe tar path');

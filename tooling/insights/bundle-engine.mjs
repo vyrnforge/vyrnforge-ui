@@ -1,7 +1,9 @@
 import path from 'node:path';
-import { realpathSync } from 'node:fs';
+import { realpathSync, readFileSync } from 'node:fs';
 import { build, version } from 'esbuild';
-import { byteCounts, classifyPackageFile } from './package-archive.mjs';
+import { byteCounts, classifyPackageFile, sha256 } from './package-archive.mjs';
+import { bundleTotals } from './artifact-validation.mjs';
+export { bundleTotals } from './artifact-validation.mjs';
 
 export const esbuildVersion = version;
 export const bundleConfiguration = Object.freeze({
@@ -74,7 +76,9 @@ export async function measureConsumerBundle(root, scenario) {
         throw new Error('Consumer input is not an isolated installed artifact');
       }
     }
-    return { path: relative, bytes: data.bytes };
+    const bytes = relative === 'insights-consumer.mjs' ? Buffer.from(contents) : readFileSync(path.join(root, relative));
+    if (bytes.length !== data.bytes) throw new Error('Metafile input byte mismatch');
+    return { path: relative, bytes: data.bytes, sha256: sha256(bytes) };
   }).sort((a, b) => sort(a.path, b.path));
   const files = result.outputFiles.map(file => {
     const relative = relativeWithin(root, file.path);
@@ -83,38 +87,10 @@ export async function measureConsumerBundle(root, scenario) {
     const retainedInputs = Object.entries(output.inputs).map(([input, data]) => ({
       path: relativeWithin(root, input), bytesInOutput: data.bytesInOutput,
     })).sort((a, b) => sort(a.path, b.path));
-    const externalImports = output.imports.filter(entry => entry.external).map(entry => entry.path).sort();
+    const externalImports = [...new Set(output.imports.filter(entry => entry.external).map(entry => entry.path))].sort();
     return { path: relative, category: classifyPackageFile(relative), ...byteCounts(file.contents),
-      retainedInputs, externalImports, exports: [...output.exports].sort() };
+      retainedInputs, externalImports, exports: [...(output.exports ?? [])].sort() };
   }).sort((a, b) => sort(a.path, b.path));
   return { files, inputs: inputRecords, totals: bundleTotals(files, inputRecords) };
 }
 
-export function bundleTotals(files, inputs) {
-  const inputPaths = new Set(inputs.map(input => input.path));
-  if (inputPaths.size !== inputs.length || inputs.some(input => !Number.isSafeInteger(input.bytes) || input.bytes < 0)) {
-    throw new Error('Invalid bundle input evidence');
-  }
-  const seen = new Set();
-  const totals = Object.fromEntries(['javascript', 'css', 'assets', 'other'].map(kind =>
-    [kind, { bytes: 0, gzipBytes: 0, brotliBytes: 0 }]));
-  for (const file of files) {
-    if (seen.has(file.path) || !totals[file.category] || file.category !== classifyPackageFile(file.path) ||
-        !/^[a-f0-9]{64}$/u.test(file.sha256) ||
-        ![file.bytes, file.gzipBytes, file.brotliBytes].every(n => Number.isSafeInteger(n) && n >= 0)) {
-      throw new Error('Invalid bundle output');
-    }
-    seen.add(file.path);
-    const retained = new Set();
-    for (const input of file.retainedInputs) {
-      if (!inputPaths.has(input.path) || retained.has(input.path) || !Number.isSafeInteger(input.bytesInOutput) ||
-          input.bytesInOutput < 0) throw new Error('Invalid retained input');
-      retained.add(input.path);
-    }
-    if (file.retainedInputs.reduce((sum, input) => sum + input.bytesInOutput, 0) > file.bytes) {
-      throw new Error('Retained input contributions exceed emitted output');
-    }
-    for (const key of ['bytes', 'gzipBytes', 'brotliBytes']) totals[file.category][key] += file[key];
-  }
-  return totals;
-}
