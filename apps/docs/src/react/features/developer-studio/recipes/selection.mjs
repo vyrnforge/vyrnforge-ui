@@ -34,12 +34,13 @@ const selectionAttributes = config => [
 export const nativeSelectPlayground = {
   recipeUnit: 'component:native-select',
   studio: true,
+  compactPresets: true,
   measurementControls: () => ['variant','fieldSize'],
   ...resolveStudioConfiguration(nativeSelectStudio.configuration),
-  Preview({ config }) {
+  Preview({ config, report }) {
     const id = useId();
     return h(Flow, { gap: 'xs' }, h('label', { htmlFor: id }, label(config, 'Country')),
-      h(NativeSelect, { ...selectionAppearance(config), id, key: config.initial, defaultValue: config.initial },
+      h(NativeSelect, { ...selectionAppearance(config), id, key: config.initial, defaultValue: config.initial, onChange: event => report?.('onChange', { value: event.currentTarget.value }) },
         h('option', { value: '' }, config.placeholder),
         ...collectionOptions.map(option => h('option', { key: option.value, value: option.value }, option.label))));
   },
@@ -54,12 +55,14 @@ export const nativeSelectPlayground = {
 export const selectPlayground = {
   recipeUnit: 'component:select',
   studio: true,
+  compactPresets: true,
   measurementControls: () => ['variant','fieldSize'],
   ...resolveStudioConfiguration(selectStudio.configuration),
-  Preview({ config }) {
+  Preview({ config, report }) {
     const rows = collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
     const options = config.grouped ? [{ label: 'Southeast Asia', options: rows }] : rows;
     return h(Select, { ...selectionAppearance(config), key: config.initial, defaultValue: config.initial,
+      onValueChange: value => report?.('onValueChange', { value }), onOpenChange: open => report?.('onOpenChange', { open }),
       label: label(config, 'Country'), placeholder: config.placeholder, options, labelPlacement: config.labelPlacement,
       description: config.description || undefined, error: config.error || undefined,
       popupWidth: config.popupWidth, placement: config.placement, readOnly: config.readOnly,
@@ -144,7 +147,7 @@ function AutocompletePreview({ config, report }) {
     ...(config.creatable ? { creatable: true, createLabel: query => 'Create "' + query + '"', onCreateRequest: query => { setDraft(query); report?.('onCreateRequest', { length: query.length }); } } : {}),
     loading: config.results === 'loading', loadingText: 'Loading suggestions', emptyText: 'No matching countries',
     loadError: config.results === 'error' ? 'Unable to load suggestions' : undefined,
-    popupWidth: config.popupWidth, placement: config.placement, dir: config.direction,
+    popupWidth: config.popupWidth, placement: config.placement,
     ...(config.popupMinWidth !== 'inherit' ? { minPopupWidth: config.popupMinWidth } : {}),
     maxPopupHeight: config.maxPopupHeight === 'inherit' ? undefined : config.maxPopupHeight });
   const overrides = autocompleteTokens(config);
@@ -159,6 +162,7 @@ function AutocompletePreview({ config, report }) {
 export const autocompletePlayground = {
   recipeUnit: 'component:combobox',
   studio: true,
+  compactPresets: true,
   measurementControls: () => ['variant','fieldSize'],
   ...resolveStudioConfiguration(autocompleteStudio.configuration),
   Preview({ config, report }) {
@@ -190,7 +194,7 @@ export const autocompletePlayground = {
       'emptyText="No matching countries"', config.results === 'error' ? 'loadError="Unable to load suggestions"' : '',
       attribute('description', config.description, ''), attribute('error', config.error, ''),
       attribute('popupWidth', config.popupWidth, 'trigger'), attribute('placement', config.placement, 'bottom-start'),
-      attribute('dir', config.direction, 'ltr'), attribute('minPopupWidth', config.popupMinWidth, 'inherit'),
+      attribute('minPopupWidth', config.popupMinWidth, 'inherit'),
       attribute('maxPopupHeight', config.maxPopupHeight, 'inherit'), config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : ''];
     const overrides = autocompleteTokens(config);
     const themed = Object.keys(overrides).length > 0;
