@@ -1,6 +1,6 @@
 # Insights measurement tooling
 
-Private repository-only engineering measurement. Phase 00-R (#1942) owns the v1 executable envelope/source contract. Phase 01 (#1943) adds committed-revision source inventory, role classification, lexical line measurement, reconciled source views and a restricted CLI. No public runtime package, distribution/bundle measurement, history, dashboards, automated reporting or publication.
+Private repository-only engineering measurement. Phase 00-R (#1942) owns the v1 executable envelope/source contract. Phase 01 (#1943) adds committed-revision source inventory, role classification, lexical line measurement, reconciled source views and a restricted CLI. Phase 02 (#1944) adds packed distribution and consumer bundle candidate collectors. No public runtime package, history, dashboards, automated reporting or publication.
 
 ## Run from a checked-out revision
 
@@ -32,4 +32,21 @@ Repository, category, language, exclusive runtime surface, product-unit kind, re
 
 `pnpm exec vitest run --project repository-tooling tooling/insights`
 
-Public tests use synthetic fixtures only. Protected PR and exact-main evidence, actual restricted repository measurement and independent coverage review are required for Phase 01 completion. This implementation is not a release or a maturity claim. Phase 02 requires separate Control Center authorization.
+Public tests use synthetic fixtures only. Protected PR and exact-main evidence, actual restricted repository measurement and independent coverage review are required for Phase 01 completion. This implementation is not a release or a maturity claim. Phase 02 is separately authorized; Phase 03 is not authorized.
+
+## Phase 02 — packed artifact and consumer measurements (candidate)
+
+Prepare a disposable, clean committed checkout with the pinned Node/pnpm and frozen repository dependencies. The collector refuses existing package dist outputs; it never cleans user build outputs. Existing package verification performs the build, release-style manifest staging, npm pack, API/entrypoint checks, isolated npm install and smoke tests. Insights captures the same tarballs and consumer before cleanup, suppressing subprocess output. A bundle run includes distribution observations so a second pack is unnecessary.
+
+- `pnpm insights:packages --output /authorized/private/packages.json`
+- `pnpm insights:packages --packages core,web --output /authorized/private/packages.json`
+- `pnpm insights:bundles --output /authorized/private/bundles.json` (bounded representative selection)
+- `pnpm insights:bundles --components button,tabs --output /authorized/private/selected.json` (explicit component selection)
+- `pnpm insights:bundles --all-components --output /authorized/private/bundles.json` (admitted named-runtime-export coverage)
+- `pnpm insights:packages --verify-only` and `pnpm insights:bundles --all-components --verify-only` (repeat same installed artifacts without reporting numbers)
+
+Exit 0 = measured selected report; 2 = valid partial coverage; 1 = refused or failed. Existing Phase 01 restricted output rules apply. CI cannot export actual reports. A single controlled preparation packs once and reuses those exact artifacts; repeated measurement is not an independent rebuild. The isolated npm lock resolution is recorded, and direct framework peers match repository pins, but transitive versions may change between preparations. The prepared root dependency set is revalidated using a silent frozen offline pnpm install without lifecycle scripts. A lock digest alone is not proof of build reproducibility.
+
+The v1 source and change envelope shapes are unchanged. Distribution and consumerBundle extend v1 with a kind-specific payload and artifact-set digest in identity. The private report binds the exact source commit/tree, configuration, repository lockfile, package manifest/tarball hashes, installed dependency identities and evidence hashes. Per-file classifications are exclusive; compressed npm tarball bytes are not the sum of compressed files. Archive overhead is uncompressed tar size minus regular-file payload. Gzip 9 and Brotli 11 generic are applied to exact individual regular payloads or emitted output files. Shipped minification is unestablished; optimized emitted bytes and nonminified emitted bytes are distinct consumer scenarios. Compressed output sums describe separately served files, not a combined compression stream. Historical schema-1 bundle baselines are not comparable.
+
+Consumer scenarios use browser ESM/es2022, explicit conditions, production define, tree shaking, and no sourcemaps. Root/subpath comparisons use the same named export selection, peer policy and CSS policy. Representative named exports reuse the historical diagnostic witnesses. Broader scenarios select the actual discovered named runtime exports of admitted component subpaths; these are entrypoint selections, not claims of complete usable compound compositions. CSS-only, automatic React browser CSS, no explicit CSS and explicit Web CSS are separate policies. Verified Web behavior targets are separately admitted by graph projection ownership and public export targets. Tabs and Dialog compound facet exports and Elements class/registration exports are distinct from root-only witnesses. Shared tokens/foundation CSS is measured separately and in a fixed combined CSS fixture. The representative combined scenarios are bundled directly; never add independent component gzip measurements. Retained inputs, input sizes, output contributions and external imports are private evidence, not a tree-shaking score. Missing routes and unselected coverage are explicit. This candidate still requires protected CI, actual-revision QA and independent reproducibility review before Phase 02 acceptance.
