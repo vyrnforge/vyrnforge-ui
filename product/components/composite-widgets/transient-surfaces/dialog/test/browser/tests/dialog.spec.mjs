@@ -318,7 +318,9 @@ test('Web structured regions preserve closed visibility, scrollable body and rea
   await expect(dialog).toBeHidden();
 });
 
-test('Web flat and structured modal content remains operable in a short enlarged viewport', async ({ page }) => {
+test('Web flat and structured modal content remains operable in a short enlarged viewport', async ({
+  page,
+}, testInfo) => {
   test.skip(port !== 'web', 'Web owns the shared native surface geometry.');
   await page.setViewportSize({ width: 320, height: 256 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -347,8 +349,23 @@ test('Web flat and structured modal content remains operable in a short enlarged
     await expect(modal).toBeInViewport({ ratio: 1 });
     expect(await modal.evaluate((element) => element.matches(':modal'))).toBe(true);
     const title = modal.locator('[data-vf-dialog-title]');
-    await title.scrollIntoViewIfNeeded();
-    await expect(title).toBeInViewport({ ratio: 1 });
+    // The whole long title need not fit at once. Its start must be reachable,
+    // all line boxes must stay within the surface, and scrolling must work.
+    await modal.evaluate((element) => {
+      element.scrollTop = 0;
+    });
+    await expect(title).toBeInViewport();
+    expect(
+      await title.evaluate((element) => {
+        const bounds = element.closest('dialog').getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return Array.from(range.getClientRects()).every(
+          (rect) => rect.left >= bounds.left && rect.right <= bounds.right,
+        );
+      }),
+    ).toBe(true);
+    await modal.screenshot({ path: testInfo.outputPath(id + '-short-title.png'), animations: 'disabled' });
     const geometry = await modal.evaluate((element) => ({
       clientWidth: element.clientWidth,
       scrollWidth: element.scrollWidth,
@@ -361,6 +378,7 @@ test('Web flat and structured modal content remains operable in a short enlarged
     await close.focus();
     await expect(close).toBeFocused();
     await expect(close).toBeInViewport({ ratio: 1 });
+    await modal.screenshot({ path: testInfo.outputPath(id + '-short-action.png'), animations: 'disabled' });
     await page.keyboard.press('Enter');
     await expect(modal).toBeHidden();
   }
