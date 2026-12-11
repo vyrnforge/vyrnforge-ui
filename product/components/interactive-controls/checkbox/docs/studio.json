@@ -1,5 +1,13 @@
 {
   "schemaVersion": 1,
+  "themeContracts": [
+    "geometry.choice-indicator",
+    "appearance.choice-paint",
+    "appearance.choice-mark",
+    "appearance.disabled-paint",
+    "appearance.focus-paint",
+    "motion.control"
+  ],
   "configuration": {
     "fields": [
       {

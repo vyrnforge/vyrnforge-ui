@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { propertyContractIds, propertyContract, propertyContractProfile, projectPropertyContractUsage } from './property-contracts.mjs';
+import { propertyContractIds, propertyContract, propertyContractProfile, projectPropertyContractUsage, projectThemePropertyContracts } from './property-contracts.mjs';
 import { studioField, resolveStudioConfiguration } from './studio-configuration.mjs';
 import { runtimeTokenDefaults, componentThemeTokens } from '../tokens/source.mjs';
 
@@ -35,9 +35,9 @@ describe('Shared property contract catalog', () => {
     expect(()=>resolveStudioConfiguration(config({contract:'geometry.control-size',profile:'control-size'}))).toThrow('Unexpected Studio profile override');
     expect(()=>resolveStudioConfiguration(config({contract:'geometry.control-size',default:'lg'}))).toThrow('Unexpected Studio profile override');
     expect(resolveStudioConfiguration(config({contract:'geometry.control-size'}))).toEqual(resolveStudioConfiguration(config({profile:'control-size-inherit'})));
-    const copy = propertyContract('geometry.control-size');
+    const copy = propertyContract('geometry.nominal-control-height');
     copy.tokens.length=0;
-    expect(propertyContract('geometry.control-size').tokens).toHaveLength(3);
+    expect(propertyContract('geometry.nominal-control-height').tokens).toHaveLength(3);
   });
 
   it('projects reviewed shared references, legacy profiles and local fields without assigning a public API', () => {
@@ -65,4 +65,15 @@ describe('Shared property contract catalog', () => {
       expect(resolveStudioConfiguration(authored),owner).toEqual(resolveStudioConfiguration(legacy));
     }
   });
+});
+
+it('projects theme roles without duplicate controls or accidental control height on native choices', () => {
+  const projection = projectThemePropertyContracts(['geometry.control-radius','geometry.editor-radius','geometry.nominal-control-height']);
+  expect(projection.tokens.map(item => item.name)).toEqual(['--vf-control-radius','--vf-editor-radius','--vf-control-height-sm','--vf-control-height-md','--vf-control-height-lg']);
+  expect(projectThemePropertyContracts(['geometry.choice-indicator']).tokens.map(item => item.name)).toEqual(['--vf-space-xs','--vf-space-lg']);
+  expect(propertyContract('geometry.control-size').tokens).toEqual([]);
+  expect(()=>projectThemePropertyContracts(['interaction.disabled'])).toThrow('Not a theme property contract');
+  expect(()=>projectThemePropertyContracts(['geometry.control-radius','geometry.control-radius'])).toThrow('Invalid theme property contract references');
+  expect(()=>projectThemePropertyContracts(['missing'])).toThrow('Unknown property contract');
+  expect(()=>projectThemePropertyContracts('geometry.control-radius')).toThrow('Invalid theme property contract references');
 });

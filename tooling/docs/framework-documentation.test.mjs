@@ -666,3 +666,26 @@ describe('Remaining conceptual discovery families', () => {
     expect(native.componentCategories.flatMap(group => group.components).sort()).toEqual(native.componentCatalog.map(unit => unit.id).sort());
   });
 });
+
+
+describe('Owner-admitted theme properties', () => {
+  it('uses owner declarations and keeps native choice geometry independent of action height and radius', () => {
+    const owners = documentationModel('react').componentCatalog;
+    const roles = name => owners.find(owner => owner.id === name).studio.themeProperties;
+    const tokens = name => roles(name).tokens.map(item => item.name);
+    expect(tokens('button')).toContain('--vf-control-radius');
+    expect(tokens('button')).toContain('--vf-color-accent-background');
+    expect(tokens('input')).toContain('--vf-editor-radius');
+    expect(tokens('input')).not.toContain('--vf-text-field-radius');
+    expect(tokens('text-field')).toContain('--vf-text-field-radius');
+    expect(tokens('checkbox')).toContain('--vf-space-lg');
+    expect(tokens('radio')).not.toContain('--vf-control-height-md');
+    expect(tokens('radio')).not.toContain('--vf-control-radius');
+    expect(tokens('checkbox')).not.toContain('--vf-control-height-md');
+    expect(roles('avatar').roles).toEqual([]);
+    for (const name of ['button','input','text-field','checkbox','radio']) {
+      expect(new Set(tokens(name)).size).toBe(tokens(name).length);
+      expect(owners.find(owner => owner.id === name).apiAvailable).toBe(true);
+    }
+  });
+});

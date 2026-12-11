@@ -1,5 +1,16 @@
 {
   "schemaVersion": 1,
+  "themeContracts": [
+    "geometry.nominal-control-height",
+    "geometry.control-radius",
+    "typography.control",
+    "typography.action-content",
+    "appearance.action-paint",
+    "appearance.disabled-paint",
+    "appearance.focus-paint",
+    "layout.action-spacing",
+    "motion.feedback"
+  ],
   "configuration": {
     "fields": [
       {
