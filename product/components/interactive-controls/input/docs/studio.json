@@ -24,28 +24,28 @@
         "profile": "field-type"
       },
       {
-        "profile": "native-field-appearance"
+        "contract": "appearance.native-editor-variant"
       },
       {
-        "profile": "field-size-inherit"
+        "contract": "geometry.editor-size"
       },
       {
-        "profile": "field-text-align"
+        "contract": "typography.editor-alignment"
       },
       {
-        "profile": "field-full-width"
+        "contract": "geometry.full-width"
       },
       {
-        "profile": "disabled"
+        "contract": "interaction.disabled"
       },
       {
-        "profile": "field-read-only"
+        "contract": "interaction.read-only"
       },
       {
-        "profile": "required"
+        "contract": "forms.required"
       },
       {
-        "profile": "invalid"
+        "contract": "forms.invalid"
       }
     ],
     "sections": [

@@ -554,6 +554,9 @@ describe('Portable Studio page projection', () => {
     expect(model.studioPages.find(page => page.current.unit === 'component:slider').family.members.map(member => member.unit)).toEqual(['component:slider','component:range-slider','component:rating']);
     expect(model.studioPages.find(page => page.current.unit === 'component:rating').family).toBeNull();
     const choice = model.studioPages.find(page => page.current.unit === 'component:checkbox');
+    expect(choice.current.propertyContracts.shared.map(item => item.contract.id)).toContain('geometry.control-size');
+    expect(choice.current.propertyContracts.local.map(item => item.key)).toContain('selection');
+    expect(choice.current.propertyContracts.shared.map(item => item.contract.id)).not.toContain('geometry.surface-radius');
     expect(choice.current.configuration.fields.find(field=>field.key==='size')).toEqual({kind:'choice',key:'size',label:'Size',default:'inherit',visual:'control-size',options:[{value:'inherit',label:'Default'},...['sm','md','lg'].map(value=>({value,label:value}))]});
     expect(choice.family.members.find(member=>member.unit==='component:radio').configuration.fields.find(field=>field.key==='size')).toEqual(choice.current.configuration.fields.find(field=>field.key==='size'));
     expect(choice.family.members.find(member => member.unit === 'pattern:checkbox-group').exampleFrame).toEqual({ forms: true, size: 'tall' });

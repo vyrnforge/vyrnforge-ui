@@ -1,6 +1,7 @@
 import { measurementProfiles } from './measurement-profiles.mjs';
 import { normalizeGalleryPresentation } from './gallery-presentation.mjs';
 import { resolveStudioConfiguration } from './studio-configuration.mjs';
+import { projectPropertyContractUsage } from './property-contracts.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -307,7 +308,8 @@ function studioMetadata(root, owner) {
     throw new Error('Invalid Studio example frame: ' + owner.id);
   }
   return { schemaVersion: 1, exampleFrame: { forms: frame.forms ?? false, size: frame.size ?? 'regular' },
-    configuration: authored.configuration ? resolveStudioConfiguration(authored.configuration) : null };
+    configuration: authored.configuration ? resolveStudioConfiguration(authored.configuration) : null,
+    propertyContracts: projectPropertyContractUsage(authored.configuration) };
 }
 
 function normalizeOwner(root, component, framework, graph) {
@@ -487,6 +489,7 @@ function compileStudioPages(publicCatalog, families) {
       unit: owner.kind + ':' + owner.id, title: owner.title, route: owner.showcaseRoute, purpose,
       measurements: owner.measurements, componentRelations: owner.componentRelations,
       exampleFrame: owner.studio.exampleFrame, configuration: owner.studio.configuration,
+      propertyContracts: owner.studio.propertyContracts,
       examples: owner.kind === 'pattern' ? owner.examples.map(({ id, title, source }) => ({ id, title, source })) : [],
     };
   }
