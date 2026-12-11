@@ -335,7 +335,9 @@ default: number;
 slideCount: NumberConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:index"[], "update:index", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:index': (_value: number) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 index: NumberConstructor;
 defaultIndex: {
 type: NumberConstructor;
@@ -343,7 +345,7 @@ default: number;
 };
 slideCount: NumberConstructor;
 }>> & Readonly<{
-"onUpdate:index"?: (...args: any[]) => any;
+"onUpdate:index"?: (_value: number) => any;
 }>, {
 defaultIndex: number;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
@@ -368,10 +370,7 @@ indeterminate: {
 type: BooleanConstructor;
 default: boolean;
 };
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
+size: PropType<"sm" | "md" | "lg">;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -379,12 +378,8 @@ indeterminate: {
 type: BooleanConstructor;
 default: boolean;
 };
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
+size: PropType<"sm" | "md" | "lg">;
 }>> & Readonly<{}>, {
-size: "sm" | "md" | "lg";
 indeterminate: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
@@ -1749,20 +1744,12 @@ export const PreviewCardTrigger: DefineComponent<    {}, () => VNode<RendererNod
 
 // @public (undocumented)
 export const Radio: DefineComponent<ExtractPropTypes<    {
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
+size: PropType<"sm" | "md" | "lg">;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
-}>> & Readonly<{}>, {
-size: "sm" | "md" | "lg";
-}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+size: PropType<"sm" | "md" | "lg">;
+}>> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
 export const RangeSliderRoot: DefineComponent<ExtractPropTypes<    {
@@ -2330,7 +2317,9 @@ default: number;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:size"[], "update:size", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:size': (_value: number) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 size: NumberConstructor;
 defaultSize: {
 type: NumberConstructor;
@@ -2345,7 +2334,7 @@ type: NumberConstructor;
 default: number;
 };
 }>> & Readonly<{
-"onUpdate:size"?: (...args: any[]) => any;
+"onUpdate:size"?: (_value: number) => any;
 }>, {
 max: number;
 min: number;
@@ -2615,8 +2604,10 @@ export { TextVariant }
 // @public (undocumented)
 export const ToastClose: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "dismiss"[], "dismiss", PublicProps, Readonly<{}> & Readonly<{
-onDismiss?: (...args: any[]) => any;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+dismiss: () => true;
+}, string, PublicProps, Readonly<{}> & Readonly<{
+onDismiss?: () => any;
 }>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
@@ -2640,7 +2631,10 @@ default: number;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}> | null, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("openChange" | "update:open")[], "openChange" | "update:open", PublicProps, Readonly<ExtractPropTypes<    {
+}> | null, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:open': (_open: boolean) => true;
+openChange: (_open: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 open: {
 type: PropType<boolean | undefined>;
 default: undefined;
@@ -2654,8 +2648,8 @@ type: NumberConstructor;
 default: number;
 };
 }>> & Readonly<{
-onOpenChange?: (...args: any[]) => any;
-"onUpdate:open"?: (...args: any[]) => any;
+onOpenChange?: (_open: boolean) => any;
+"onUpdate:open"?: (_open: boolean) => any;
 }>, {
 defaultOpen: boolean;
 open: boolean | undefined;
@@ -2689,7 +2683,10 @@ default: boolean;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("update:pressed" | "pressedChange")[], "update:pressed" | "pressedChange", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:pressed': (_pressed: boolean) => true;
+pressedChange: (_pressed: boolean, _event: MouseEvent) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 pressed: {
 type: PropType<boolean | undefined>;
 default: undefined;
@@ -2704,8 +2701,8 @@ type: BooleanConstructor;
 default: boolean;
 };
 }>> & Readonly<{
-"onUpdate:pressed"?: (...args: any[]) => any;
-onPressedChange?: (...args: any[]) => any;
+"onUpdate:pressed"?: (_pressed: boolean) => any;
+onPressedChange?: (_pressed: boolean, _event: MouseEvent) => any;
 }>, {
 iconOnly: boolean;
 pressed: boolean | undefined;

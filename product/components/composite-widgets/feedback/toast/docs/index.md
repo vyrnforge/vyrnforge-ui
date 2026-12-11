@@ -13,3 +13,7 @@ ToastRoot supports controlled open/onOpenChange or defaultOpen. Default duration
 ## Announcement and ownership
 
 ToastViewport and ToastRoot expose the existing polite/status contract without moving focus. No severity API, standardized action slot, queue, history, mandatory provider or Snackbar alias is introduced. The application owns event classification, durable information, delivery, history and focus recovery after removing a focused control. A timed notification must not be the user's only chance to read or act.
+
+## Semantic event contracts
+
+Open-state requests carry a boolean, including expiry and explicit dismissal. Vue exposes typed `update:open` and `openChange` notifications, with the existing payload-free `dismiss` notification on ToastClose. Controlled ownership and timing policy remain unchanged; native activation remains the close control's platform contract.

@@ -16,20 +16,12 @@ import { VNode } from 'vue';
 
 // @public (undocumented)
 export const Radio: DefineComponent<ExtractPropTypes<    {
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
+size: PropType<"sm" | "md" | "lg">;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
-}>> & Readonly<{}>, {
-size: "sm" | "md" | "lg";
-}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+size: PropType<"sm" | "md" | "lg">;
+}>> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // (No @packageDocumentation comment for this package)
 
