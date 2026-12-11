@@ -15,6 +15,9 @@ function CapabilityGlyph({ unit }: { unit: string }) {
       unit === 'component:toggle-group' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M9 6v12m6-12v12m-11-6 1.5 1.5L8 10" /></> :
       unit === 'pattern:button-group' ? <><rect x="2" y="6" width="6" height="12" rx="1" /><rect x="9" y="6" width="6" height="12" rx="1" /><rect x="16" y="6" width="6" height="12" rx="1" /></> :
       unit === 'component:split-button' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M14 6v12M5 12h6m5-1 2 2 2-2" /></> :
+      unit === 'component:popover' ? <><rect x="3" y="14" width="18" height="6" rx="2" /><path d="M5 3h14v8h-5l-2 3-2-3H5zM8 7h8" /></> :
+      unit === 'component:tooltip' ? <><rect x="8" y="15" width="8" height="6" rx="2" /><path d="M3 3h18v8h-6l-3 3-3-3H3zM7 7h10" /></> :
+      unit === 'component:preview-card' ? <><rect x="4" y="3" width="16" height="14" rx="2" /><circle cx="8" cy="8" r="2" /><path d="M12 7h5m-5 4h5M5 14h12M6 21h12" /></> :
       unit === 'component:dialog' ? <><rect x="2" y="3" width="20" height="18" rx="2" strokeDasharray="2 3" /><rect x="5" y="6" width="14" height="12" rx="2" /><path d="M8 10h8m-8 4h4" /></> :
       unit === 'component:alert-dialog' ? <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M12 7v5m0 2h.01M7 17h3m4 0h3" /></> :
       unit === 'component:drawer' ? <><rect x="2" y="3" width="20" height="18" rx="2" /><path d="M13 3v18m3-13h3m-3 4h3" /></> :
