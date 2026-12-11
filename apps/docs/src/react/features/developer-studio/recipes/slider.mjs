@@ -31,7 +31,7 @@ function sliderTooltip(config) {
     format: config.percent ? value => value + '%' : undefined,
   };
 }
-function SliderPreview({ config, update }) {
+function SliderPreview({ config, update, report }) {
   const values = sliderValues(config);
   const name = label(config, 'Volume');
   const id = useId();
@@ -39,7 +39,7 @@ function SliderPreview({ config, update }) {
     disabled: config.disabled, 'aria-invalid': config.invalid || undefined,
     'aria-describedby': config.invalid ? id + '-error' : undefined,
     marks: sliderMarks(config, values), tooltip: sliderTooltip(config),
-    onChange: event => update('value', event.currentTarget.valueAsNumber) });
+    onChange: event => { const value = event.currentTarget.valueAsNumber; update('value', value); report?.('onChange', { value }); } });
   return h(Flow, { gap: 'sm', className: 'vf-docs-slider-preview' },
     h('label', { htmlFor: id }, h(Text, null, name)),
     control,
@@ -48,6 +48,8 @@ function SliderPreview({ config, update }) {
 export const sliderPlayground = {
   recipeUnit: 'component:slider',
   studio: true,
+  compactPresets: true,
+  reportsValueChanges: true,
   ...resolveStudioConfiguration(sliderStudio.configuration),
   Preview: SliderPreview,
   source(config) {
