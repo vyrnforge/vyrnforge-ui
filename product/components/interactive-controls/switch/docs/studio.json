@@ -256,5 +256,18 @@
         }
       }
     ]
-  }
+  },
+  "themeContracts": [
+    "geometry.switch-track",
+    "geometry.switch-target",
+    "appearance.switch-paint",
+    "appearance.switch-elevation",
+    "appearance.disabled-paint",
+    "appearance.focus-paint",
+    "media.switch-artwork",
+    "typography.switch-label",
+    "layout.switch-label-gap",
+    "motion.control",
+    "motion.switch-loading"
+  ]
 }

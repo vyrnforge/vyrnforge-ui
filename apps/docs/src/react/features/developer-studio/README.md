@@ -186,3 +186,7 @@ Modal recipes retain the native top layer, measured open and historical closed
 geometry, authored scenarios, and actual dismissal-request and open-change
 callbacks. Backdrop remains a decorative, pointer-transparent scrim and has
 no synthetic event feed. No public runtime or property-catalog change.
+
+### Anchored overlay compact migration candidate
+
+Popover, Tooltip and PreviewCard reuse the fully admitted family projection and integrated workspace. Their different trigger, native top-layer and content semantics remain with the existing public components. Existing scenarios remain available; the event panel observes real open-change callbacks without duplicating internal field changes. Measurement remains optional and retains actual anchored geometry. No public runtime, token or property-catalog change.

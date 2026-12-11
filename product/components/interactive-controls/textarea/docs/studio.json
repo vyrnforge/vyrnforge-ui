@@ -144,5 +144,16 @@
         }
       }
     ]
-  }
+  },
+  "themeContracts": [
+    "geometry.nominal-control-height",
+    "geometry.editor-radius",
+    "typography.editor-base",
+    "typography.editor-content",
+    "typography.textarea-content",
+    "appearance.editor-paint",
+    "appearance.disabled-paint",
+    "appearance.focus-paint",
+    "layout.editor-spacing"
+  ]
 }
