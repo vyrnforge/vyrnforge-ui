@@ -59,6 +59,8 @@ describe('Shared property contract catalog', () => {
       'interactive-controls/textarea',
       'interactive-controls/native-select',
       'interactive-controls/toggle-button',
+      'composite-widgets/collection-selection/select',
+      'composite-widgets/compound-fields/number-field',
     ];
     for (const owner of owners) {
       const authored = JSON.parse(readFileSync(new URL('../../product/components/'+owner+'/docs/studio.json',import.meta.url),'utf8')).configuration;
@@ -94,4 +96,25 @@ it('does not conflate compact, identity, switch and inherited ordinary control s
   expect(propertyContract('interaction.disabled').kind).toBe('native');
   expect(propertyContractProfile('geometry.identity-size')).toBe('control-size');
   expect(propertyContractProfile('geometry.control-size')).toBe('control-size-inherit');
+});
+
+// All admitted ordinary editors use the same size choice vocabulary and visual
+// editor; the actual public binding remains fieldSize, not native input size.
+it('reuses the common size editor for applicable action and editor showcases', () => {
+  const families = {
+    'geometry.control-size': ['interactive-controls/button', 'interactive-controls/toggle-button', 'interactive-controls/checkbox', 'interactive-controls/radio'],
+    'geometry.editor-size': ['interactive-controls/input', 'interactive-controls/textarea', 'interactive-controls/native-select', 'composite-widgets/compound-fields/text-field', 'composite-widgets/collection-selection/combobox', 'composite-widgets/collection-selection/select', 'composite-widgets/compound-fields/number-field'],
+  };
+  for (const [contract, owners] of Object.entries(families)) {
+    const profile = studioField(propertyContractProfile(contract));
+    for (const owner of owners) {
+      const authored = JSON.parse(readFileSync(new URL('../../product/components/'+owner+'/docs/studio.json',import.meta.url),'utf8')).configuration;
+      const fields = authored.fields.filter(field => field.contract === contract);
+      expect(fields, owner).toHaveLength(1);
+      const resolved = resolveStudioConfiguration(authored).fields.find(field => field.key === profile.key);
+      expect(resolved, owner).toMatchObject({ key: profile.key, kind: 'choice', default: 'inherit', visual: 'control-size', options: profile.options });
+    }
+  }
+  expect(studioField('field-size-inherit').options).toEqual(studioField('control-size-inherit').options);
+  expect(studioField('tooltip-size').key).toBe('tooltipSize');
 });
