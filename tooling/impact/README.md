@@ -65,7 +65,7 @@ Targeted packed-package validation receives `VF_PACKAGE_SCOPE` from the semantic
 
 `pnpm check:changed` emits that same plan and delegates generic affected lint/typecheck/test/build execution to Nx. It is the fast local affected path; it does not pretend to execute every specialized semantic evidence class.
 
-`pnpm validate:full` is the explicit broad/manual local safety-net command for repository checks, release intent, packed packages, docs, and the complete discovered browser-port × Chromium/Firefox/WebKit matrix. `pnpm test:browser:all-ports` derives ports from the package model rather than maintaining another port list. Local Playwright browser runtimes must already be available.
+`pnpm validate:full` is the explicit broad/manual local safety-net command for repository checks, release intent, packed packages, docs, and the complete discovered browser-port × Chromium/Firefox/WebKit matrix, plus the full documentation browser suite on the same three engines. Scheduled and release assurance execute that documentation suite after the existing broad build and retain its browser evidence without publishing Pages. The documentation runner's `all` mode deliberately clears inherited exact-file filters and requires a fresh server; focused single-engine runs retain their normal selection. `pnpm test:browser:all-ports` derives ports from the package model rather than maintaining another port list. Local Playwright browser runtimes must already be available.
 
 CI stores the semantic plan and a consolidated validation summary as reviewable evidence. The report exists so selectors, semantic fan-out, relevant skips and execution outcomes can be inspected rather than hidden in workflow path filters.
 
