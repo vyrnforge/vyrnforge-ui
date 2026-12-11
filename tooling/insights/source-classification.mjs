@@ -61,8 +61,8 @@ function excludedCategory(path, text) {
   if (parts.some(part => ['dist', 'build', 'coverage', 'test-results', 'playwright-report', '.nx'].includes(part))) return 'buildArtifact';
   if (parts.some(part => ['node_modules', 'vendor', 'third_party'].includes(part))) return 'thirdParty';
   if (parts.some(part => ['test', 'tests', '_test-support', '__tests__', 'fixtures'].includes(part)) ||
-    /\.(?:test|spec|types)\.[cm]?[jt]sx?$/u.test(file)) return 'test';
-  if (parts.includes('examples') || parts.includes('example')) return 'example';
+    /\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(file)) return 'test';
+  if (parts.includes('examples')) return 'example';
   if (parts.includes('docs') || parts.includes('documentation') || parts.includes('changes') ||
     parts.includes('.changeset') || file.endsWith('.md') && !parts.includes('etc')) return 'documentation';
   if (parts.includes('contract') || ['component.json', 'pattern.json', 'accessibility.json', 'dependencies.json'].includes(file) ||
