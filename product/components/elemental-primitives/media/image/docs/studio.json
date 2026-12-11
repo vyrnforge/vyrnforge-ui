@@ -3,27 +3,22 @@
   "configuration": {
     "fields": [
       {
-        "kind": "choice",
-        "key": "sourceMode",
-        "label": "Image source",
-        "default": "sample",
-        "options": [
-          {
-            "value": "sample",
-            "label": "Sample"
-          },
-          {
-            "value": "custom",
-            "label": "Custom URL"
-          }
-        ]
+        "profile": "image-source"
       },
       {
-        "kind": "text",
-        "key": "url",
-        "label": "Image URL",
-        "default": "",
-        "description": "Enter an image URL you control. An empty URL uses the sample."
+        "profile": "image-src"
+      },
+      {
+        "profile": "image-srcset"
+      },
+      {
+        "profile": "image-sizes"
+      },
+      {
+        "profile": "image-loading"
+      },
+      {
+        "profile": "image-decoding"
       },
       {
         "kind": "boolean",
@@ -34,7 +29,7 @@
       },
       {
         "kind": "text",
-        "key": "label",
+        "key": "alt",
         "label": "Alternative text",
         "default": "Illustration of green hills beneath a yellow sun"
       },
@@ -49,73 +44,13 @@
         "description": "Requested image width, constrained by the available container."
       },
       {
-        "kind": "choice",
-        "key": "ratio",
-        "label": "Aspect ratio",
-        "default": "natural",
-        "options": [
-          {
-            "value": "natural",
-            "label": "Original"
-          },
-          {
-            "value": "1 / 1",
-            "label": "Square (1:1)"
-          },
-          {
-            "value": "16 / 9",
-            "label": "Landscape (16:9)"
-          },
-          {
-            "value": "3 / 4",
-            "label": "Portrait (3:4)"
-          }
-        ],
-        "visual": "image-ratio"
+        "profile": "image-ratio"
       },
       {
-        "kind": "choice",
-        "key": "fit",
-        "label": "Image fit",
-        "default": "cover",
-        "options": [
-          {
-            "value": "cover",
-            "label": "Cover"
-          },
-          {
-            "value": "contain",
-            "label": "Contain"
-          },
-          {
-            "value": "fill",
-            "label": "Stretch"
-          }
-        ],
-        "visual": "image-fit",
-        "description": "Native CSS object-fit applied to the selected aspect ratio."
+        "profile": "image-fit"
       },
       {
-        "kind": "choice",
-        "key": "position",
-        "label": "Image position",
-        "default": "center",
-        "options": [
-          {
-            "value": "left",
-            "label": "Left"
-          },
-          {
-            "value": "center",
-            "label": "Center"
-          },
-          {
-            "value": "right",
-            "label": "Right"
-          }
-        ],
-        "visual": "image-position",
-        "description": "Physical CSS object-position; meaningful when the image is cropped."
+        "profile": "image-position"
       }
     ],
     "sections": [
@@ -123,18 +58,22 @@
         "label": "Content",
         "keys": [
           "sourceMode",
-          "url",
+          "src",
+          "srcSet",
+          "sizes",
+          "loading",
+          "decoding",
           "decorative",
-          "label"
+          "alt"
         ]
       },
       {
         "label": "Appearance",
         "keys": [
           "width",
-          "ratio",
-          "fit",
-          "position"
+          "aspectRatio",
+          "objectFit",
+          "objectPosition"
         ]
       }
     ],

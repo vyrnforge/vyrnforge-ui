@@ -42,3 +42,20 @@ export function measurementSpecimen(action, as = 'div') {
   return h(as,{'data-vf-docs-measurement-reservation':''},
     h(as,{'data-vf-docs-measurement-magnifier':''},action));
 }
+
+// Shared native image attributes. Samples and failure demonstrations remain recipe-owned.
+export function studioMediaProps(config, sample, unavailable = sample) {
+  const custom = config.sourceMode === 'custom';
+  const srcSet = custom ? config.srcSet.trim() : '';
+  return {src: config.sourceMode === 'broken' ? unavailable : custom && config.src.trim() ? config.src.trim() : sample,
+    ...(srcSet ? {srcSet, ...(config.sizes.trim() ? {sizes:config.sizes.trim()} : {})} : {}),
+    ...(config.loading === 'lazy' ? {loading:'lazy'} : {}),
+    ...(config.decoding !== 'auto' ? {decoding:config.decoding} : {})};
+}
+export const studioMediaAttributes = props => ['src','srcSet','sizes','loading','decoding'].map(key=>attribute(key,props[key],undefined));
+// The same availability rules apply to every image-bearing specimen.
+export function studioMediaRules(active = () => true) {
+  const custom = config=>active(config)&&config.sourceMode==='custom';
+  const rule = available=>({available,hideWhenUnavailable:true});
+  return {sourceMode:rule(active),src:rule(custom),srcSet:rule(custom),sizes:rule(config=>custom(config)&&Boolean(config.srcSet.trim())),loading:rule(active),decoding:rule(active)};
+}
