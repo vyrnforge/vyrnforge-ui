@@ -186,6 +186,30 @@ test('modal interior padding is not backdrop and rejected dismissal retains the 
   await expect(dialog).not.toHaveAttribute('open', '');
 });
 
+test('accepted native close restores meaningful focus without fabricating dismissal intent', async ({ page }) => {
+  test.skip(!['react', 'angular', 'vue'].includes(port), 'Framework-owned controlled close reconciliation.');
+  await page.goto(`/components/dialog/${port}.html`);
+  const trigger = page.locator(`#${port}-open`);
+  const modal = page.locator(`#${port}-dialog`);
+  await trigger.click();
+  await expect(modal).toHaveAttribute('open', '');
+  await modal.evaluate((dialog, triggerId) => {
+    const target = document.getElementById(triggerId);
+    if (!(target instanceof HTMLButtonElement)) throw new Error('Missing restoration target');
+    // Make native immediate restoration unavailable; the still-meaningful
+    // target returns before the asynchronously delivered native close event.
+    target.disabled = true;
+    dialog.close();
+    target.disabled = false;
+    document.body.tabIndex = -1;
+    document.body.focus();
+  }, `${port}-open`);
+  await expect(modal).not.toHaveAttribute('open', '');
+  await expect(modal).not.toHaveAttribute('data-vf-open', '');
+  await expect(trigger).toBeFocused();
+  await expect(page.locator('body')).not.toHaveAttribute('data-dismiss-reason', /.+/);
+});
+
 test('React Dialog enters using the shared recipe and never waits for an animation to close', async ({ page }) => {
   test.skip(port !== 'react', 'React public component motion evidence.');
   await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'none' });

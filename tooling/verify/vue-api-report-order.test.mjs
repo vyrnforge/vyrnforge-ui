@@ -60,3 +60,21 @@ test('other object types are not reordered', () => {
   ), false);
   assert.equal(equivalentVueDefaultPropOrder('not a report', 'not a report'), false);
 });
+
+test('preserves key-to-type association when Select has mixed boolean and string defaults', () => {
+  for (const name of ['vue.api.md', 'vue.subpath.select.api.md']) {
+    const accepted = readFileSync(new URL(`../../packages/vue/etc/${name}`, import.meta.url), 'utf8')
+      .replace(/\r\n/g, '\n');
+    const first = 'disabled: boolean;\ndefaultOpen: boolean;\nopen: boolean;\nreadOnly: boolean;\ndefaultValue: string;';
+    const second = 'defaultOpen: boolean;\ndisabled: boolean;\nopen: boolean;\nreadOnly: boolean;\ndefaultValue: string;';
+    const original = accepted.includes(first) ? first : second;
+    assert.ok(accepted.includes(original), name);
+    const generated = accepted.replace(original, original === first ? second : first);
+    assert.equal(equivalentVueDefaultPropOrder(accepted, generated), true, name);
+    for (const replacement of ['defaultValue: boolean;', 'defaultValue?: string;', 'defaultValue: number;', 'defaultValue: "";']) {
+      const changed = generated.replace('defaultValue: string;\n},', replacement + '\n},');
+      assert.notEqual(changed, generated, name);
+      assert.equal(equivalentVueDefaultPropOrder(accepted, changed), false, name);
+    }
+  }
+});

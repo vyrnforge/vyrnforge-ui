@@ -14,7 +14,20 @@ export const browserFixture = {
   },
 };
 function record(client, request) {
-  if (client) document.body.dataset.dismissReason = request.reason;
+  if (!client) return;
+  const { dataset } = document.body;
+  dataset.dismissReason = request.reason;
+  dataset.dismissCount = String(Number(dataset.dismissCount ?? 0) + 1);
+  if (dataset.preventDismiss === 'true' && typeof request.preventDefault === 'function') {
+    request.preventDefault();
+    dataset.dismissPrevented = String(request.defaultPrevented);
+  }
+}
+function recordOpen(client) {
+  if (client) {
+    const { dataset } = document.body;
+    dataset.openCount = String(Number(dataset.openCount ?? 0) + 1);
+  }
 }
 function allow(client) {
   return !client || document.body.dataset.rejectClose !== 'true';
@@ -36,6 +49,7 @@ export async function createReactStory({ client }) {
           open,
           descriptionId: 'modal-description',
           onOpenChange: (v) => {
+            recordOpen(client);
             if (allow(client)) setOpen(v);
           },
           onDismissRequest: (r) => record(client, r),
@@ -81,7 +95,12 @@ export async function createVueStory({ client }) {
               id: 'modal',
               modelValue: open.value,
               descriptionId: 'modal-description',
+              onOpenChange: () => recordOpen(client),
               'onUpdate:modelValue': (v) => {
+                if (client) {
+                  const { dataset } = document.body;
+                  dataset.modelCount = String(Number(dataset.modelCount ?? 0) + 1);
+                }
                 if (allow(client)) open.value = v;
               },
               onDismissRequest: (r) => record(client, r),
@@ -115,6 +134,7 @@ export async function createAngularStory({ client }) {
   class TestApp {
     open = signal(false);
     changed(v) {
+      recordOpen(client);
       if (allow(client)) this.open.set(v);
     }
     dismissed(r) {
