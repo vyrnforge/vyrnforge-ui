@@ -91,7 +91,10 @@ export class VfCarouselElement extends HTMLElementBase {
       'button[data-vf-carousel-previous], button[data-vf-carousel-next]',
     );
     if (!button || !this.owns(button) || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
-    const next = bounded(this.index + (button.hasAttribute('data-vf-carousel-previous') ? -1 : 1), this.slides().length);
+    const next = bounded(
+      this.index + (button.hasAttribute('data-vf-carousel-previous') ? -1 : 1),
+      this.slides().length,
+    );
     if (next === this.index) return;
     if (!this.hasAttribute('index')) this.internalIndex = next;
     this.sync();

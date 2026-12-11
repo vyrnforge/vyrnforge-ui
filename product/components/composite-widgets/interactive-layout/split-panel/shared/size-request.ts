@@ -7,7 +7,13 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Number.isFinite(value) ? value : 50));
 }
 
-export function requestedSize(event: KeyboardEvent, current: number, min: number, max: number, rtl: boolean): number | null {
+export function requestedSize(
+  event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'isComposing'>,
+  current: number,
+  min: number,
+  max: number,
+  rtl: boolean,
+): number | null {
   if (event.isComposing) return null;
   if (event.key === 'Home') return min;
   if (event.key === 'End') return max;
