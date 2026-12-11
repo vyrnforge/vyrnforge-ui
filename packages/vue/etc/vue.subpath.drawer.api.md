@@ -60,14 +60,57 @@ placement: {
 type: PropType<DrawerPlacement>;
 default: string;
 };
+id: StringConstructor;
+modelValue: {
+type: PropType<boolean | undefined>;
+default: undefined;
+};
+defaultOpen: {
+type: BooleanConstructor;
+default: boolean;
+};
+backdropDismiss: {
+type: BooleanConstructor;
+default: boolean;
+};
+titleId: StringConstructor;
+descriptionId: StringConstructor;
+initialFocus: PropType<() => HTMLElement | null>;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+dismissRequest: (_request: DialogDismissRequest) => true;
+'update:modelValue': (_value: boolean) => true;
+openChange: (_value: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 placement: {
 type: PropType<DrawerPlacement>;
 default: string;
 };
-}>> & Readonly<{}>, {
+id: StringConstructor;
+modelValue: {
+type: PropType<boolean | undefined>;
+default: undefined;
+};
+defaultOpen: {
+type: BooleanConstructor;
+default: boolean;
+};
+backdropDismiss: {
+type: BooleanConstructor;
+default: boolean;
+};
+titleId: StringConstructor;
+descriptionId: StringConstructor;
+initialFocus: PropType<() => HTMLElement | null>;
+}>> & Readonly<{
+onDismissRequest?: (_request: DialogDismissRequest) => any;
+"onUpdate:modelValue"?: (_value: boolean) => any;
+onOpenChange?: (_value: boolean) => any;
+}>, {
+modelValue: boolean | undefined;
+defaultOpen: boolean;
+backdropDismiss: boolean;
 placement: DrawerPlacement;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
