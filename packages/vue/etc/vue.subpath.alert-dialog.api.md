@@ -8,6 +8,7 @@ import { ComponentOptionsMixin } from 'vue';
 import { ComponentProvideOptions } from 'vue';
 import { DefineComponent } from 'vue';
 import { ExtractPropTypes } from 'vue';
+import { PropType } from 'vue';
 import { PublicProps } from 'vue';
 import { RendererElement } from 'vue';
 import { RendererNode } from 'vue';
@@ -34,10 +35,12 @@ export const AlertDialogDescription: DefineComponent<    {}, () => VNode<Rendere
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
-export type AlertDialogDismissReason = DialogDismissReason;
+export type AlertDialogDismissReason = Exclude<DialogDismissReason, 'backdrop'>;
 
 // @public (undocumented)
-export type AlertDialogDismissRequest = DialogDismissRequest;
+export type AlertDialogDismissRequest = Omit<DialogDismissRequest, 'reason'> & {
+    readonly reason: AlertDialogDismissReason;
+};
 
 // @public (undocumented)
 export const AlertDialogFooter: DefineComponent<ExtractPropTypes<    {
@@ -62,9 +65,46 @@ divider: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
-export const AlertDialogRoot: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
+export const AlertDialogRoot: DefineComponent<ExtractPropTypes<    {
+id: StringConstructor;
+modelValue: {
+type: PropType<boolean | undefined>;
+default: undefined;
+};
+defaultOpen: {
+type: BooleanConstructor;
+default: boolean;
+};
+titleId: StringConstructor;
+descriptionId: StringConstructor;
+initialFocus: PropType<() => HTMLElement | null>;
+}>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+dismissRequest: (_request: AlertDialogDismissRequest) => true;
+'update:modelValue': (_value: boolean) => true;
+openChange: (_value: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
+id: StringConstructor;
+modelValue: {
+type: PropType<boolean | undefined>;
+default: undefined;
+};
+defaultOpen: {
+type: BooleanConstructor;
+default: boolean;
+};
+titleId: StringConstructor;
+descriptionId: StringConstructor;
+initialFocus: PropType<() => HTMLElement | null>;
+}>> & Readonly<{
+onDismissRequest?: (_request: AlertDialogDismissRequest) => any;
+"onUpdate:modelValue"?: (_value: boolean) => any;
+onOpenChange?: (_value: boolean) => any;
+}>, {
+modelValue: boolean | undefined;
+defaultOpen: boolean;
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
 export type AlertDialogRootProps = Omit<DialogRootProps, 'backdropDismiss'>;
