@@ -210,6 +210,40 @@ test('accepted native close restores meaningful focus without fabricating dismis
   await expect(page.locator('body')).not.toHaveAttribute('data-dismiss-reason', /.+/);
 });
 
+test('rejected native close retains the original restoration target without dismissal intent', async ({ page }) => {
+  test.skip(port === 'web', 'Runtime-controlled modal recovery.');
+  await page.goto(`/components/dialog/${port}.html`);
+  const trigger = page.locator(`#${port}-open`);
+  const modal = page.locator(`#${port}-dialog`);
+  const body = page.locator('body');
+  await trigger.focus();
+  await trigger.click();
+  await expect(modal).toHaveAttribute('open', '');
+  await body.evaluate((element) => {
+    element.dataset.rejectClose = 'true';
+  });
+  await modal.evaluate((dialog, triggerId) => {
+    const target = document.getElementById(triggerId);
+    if (!(target instanceof HTMLButtonElement)) throw new Error('Missing restoration target');
+    // Native restoration cannot occur during the rejected close.
+    target.disabled = true;
+    dialog.close();
+    target.disabled = false;
+    document.body.tabIndex = -1;
+    document.body.focus();
+  }, `${port}-open`);
+  await expect(modal).toHaveAttribute('open', '');
+  await expect.poll(() => modal.evaluate((element) => element.matches(':modal'))).toBe(true);
+  await expect(body).not.toHaveAttribute('data-dismiss-reason', /.+/);
+  await body.evaluate((element) => {
+    delete element.dataset.rejectClose;
+  });
+  await page.keyboard.press('Escape');
+  await expect(modal).not.toHaveAttribute('open', '');
+  await expect(body).toHaveAttribute('data-dismiss-reason', 'escape');
+  await expect(trigger).toBeFocused();
+});
+
 test('React Dialog enters using the shared recipe and never waits for an animation to close', async ({ page }) => {
   test.skip(port !== 'react', 'React public component motion evidence.');
   await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'none' });
