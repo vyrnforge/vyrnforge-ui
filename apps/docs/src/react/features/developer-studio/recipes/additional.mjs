@@ -203,12 +203,12 @@ Object.assign(additionalGuidePlaygrounds,{
     source:c=>snippet([importLine('SplitPanelRoot, SplitPanelPane, SplitPanelResizeHandle','split-panel')],markup('SplitPanelRoot',['defaultSize={'+c.size+'}'],markup('SplitPanelPane',['id="primary-pane"'],'Primary')+'\n'+markup('SplitPanelResizeHandle',['aria-label="Primary pane"','aria-controls="primary-pane"'])+'\n'+markup('SplitPanelPane',[],'Secondary'))),
   },
   popover:{
-    studio:true,...resolveStudioConfiguration(popoverStudio.configuration),
-    Preview:({config:c,update,report})=>h(PopoverRoot,{open:c.open,placement:c.placement,onOpenChange:v=>{update('open',v);report?.('onOpenChange',{open:v});}},h(PopoverTrigger,null,label(c,'Open details')),h(PopoverContent,{'aria-label':'Details'},c.message||'Additional information.')),
-    source:c=>snippet([importLine('PopoverRoot, PopoverTrigger, PopoverContent','popover')],markup('PopoverRoot',[attribute('placement',c.placement),flag('defaultOpen',c.open)],markup('PopoverTrigger',[],content(label(c,'Open details')))+'\n'+markup('PopoverContent',['aria-label="Details"'],content(c.message||'Additional information.')))),
+    studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(popoverStudio.configuration),
+    Preview:({config:c,update,report})=>h(PopoverRoot,{open:c.open,placement:c.placement,onOpenChange:v=>{update('open',v);report?.('onOpenChange',{open:v});}},h(PopoverTrigger,{'data-vf-button':'','data-vf-variant':'secondary'},label(c,'Open details')),h(PopoverContent,{'aria-label':'Details'},c.message||'Additional information.')),
+    source:c=>snippet([importLine('PopoverRoot, PopoverTrigger, PopoverContent','popover'), "import '@vyrnforge/react/button';"],markup('PopoverRoot',[attribute('placement',c.placement),flag('defaultOpen',c.open)],markup('PopoverTrigger',['data-vf-button=""','data-vf-variant="secondary"'],content(label(c,'Open details')))+'\n'+markup('PopoverContent',['aria-label="Details"'],content(c.message||'Additional information.')))),
   },
   'preview-card':{
-    studio:true,...resolveStudioConfiguration(previewCardStudio.configuration),
+    studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(previewCardStudio.configuration),
     Preview:PreviewCardStudio,
     source:c=>snippet([importLine('PreviewCardRoot, PreviewCardTrigger, PreviewCardContent','preview-card'),importLine('Link','link')],'<>'+'\n'+indent(markup('PreviewCardRoot',[attribute('placement',c.placement),'openDelay={'+c.delay+'}','closeDelay={150}',flag('defaultOpen',c.open)],markup('PreviewCardTrigger',[],markup('Link',['href="#profile"'],content(label(c,'Profile'))))+'\n'+markup('PreviewCardContent',[],content(c.message||'Profile preview'))),2)+'\n  <p id="profile">Profile destination</p>\n</>'),
   },
