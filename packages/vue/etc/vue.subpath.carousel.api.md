@@ -45,7 +45,9 @@ default: number;
 slideCount: NumberConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:index"[], "update:index", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:index': (_value: number) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 index: NumberConstructor;
 defaultIndex: {
 type: NumberConstructor;
@@ -53,7 +55,7 @@ default: number;
 };
 slideCount: NumberConstructor;
 }>> & Readonly<{
-"onUpdate:index"?: (...args: any[]) => any;
+"onUpdate:index"?: (_value: number) => any;
 }>, {
 defaultIndex: number;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;

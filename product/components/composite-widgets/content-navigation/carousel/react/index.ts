@@ -10,6 +10,7 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react';
+import { bounded } from './bounded-index.js';
 
 interface CarouselContext {
   index: number;
@@ -32,10 +33,6 @@ function parts(children: ReactNode): ReactNode[] {
   return Children.toArray(children).flatMap((child) =>
     isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment ? parts(child.props.children) : [child],
   );
-}
-
-function bounded(index: number, count: number): number {
-  return Math.max(0, Math.min(Number.isFinite(index) ? Math.trunc(index) : 0, Math.max(0, count - 1)));
 }
 
 export interface CarouselRootProps extends ComponentPropsWithoutRef<'section'> {

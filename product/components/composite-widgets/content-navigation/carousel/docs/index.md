@@ -13,3 +13,7 @@ Name the carousel and slides. Keep navigation controls clearly named and preserv
 ## Uncontrolled defaults
 
 The default input initializes uncontrolled slide index once. Later consumer changes to the default input do not replace committed state; use the corresponding controlled input for external updates.
+
+## Shared numeric contract
+
+Index requests carry a bounded zero-based integer. Index normalization uses component-private shared source, while framework-specific collection discovery and controlled ownership remain unchanged. Vue's existing `update:index` event exposes the numeric payload, matching React and Angular. No new public subpath or interaction policy is introduced.
