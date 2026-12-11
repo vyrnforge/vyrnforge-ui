@@ -53,7 +53,12 @@ export const ContextMenuRoot = defineComponent({
     open: { type: Boolean, default: undefined },
     defaultOpen: { type: Boolean, default: false },
   },
-  emits: ['update:open'],
+  emits: {
+    'update:open': (_open: boolean): true => {
+      void _open;
+      return true;
+    },
+  },
   setup(props, { slots, emit }) {
     const internal = ref(props.defaultOpen);
     const expanded = computed(() => props.open ?? internal.value);
@@ -315,7 +320,7 @@ export const ContextMenuContent = defineComponent({
 export const ContextMenuItem = defineComponent({
   name: 'ContextMenuItem',
   props: { disabled: Boolean },
-  emits: ['select'],
+  emits: { select: (): true => true },
   inheritAttrs: false,
   setup(props, { attrs, slots, emit }) {
     const menu = useContextMenu();

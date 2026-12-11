@@ -31,3 +31,7 @@ Enhanced ports ignore composing keyboard events for component-owned commands, wi
 ## Uncontrolled defaults
 
 The default open input initializes uncontrolled open state once. Later consumer changes to the default input do not replace that state; use controlled open ownership for external updates.
+
+## Semantic event contracts
+
+Open-state changes carry a boolean. Command selection is an intent notification with no payload; the consumer owns command identity and execution. Vue declares the existing `update:open` and `select` events with those types, matching React and Angular semantics. No event name, keyboard policy or command execution responsibility changes.

@@ -1,4 +1,6 @@
 import { resolveNavigationIndex, type CollectionNavigationIntent } from '@vyrnforge/core/collection-navigation';
+import { nextOpenValues } from './open-values.js';
+
 const HTMLElementBase = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
 export type AccordionType = 'single' | 'multiple';
 export interface AccordionValueChangeDetail {
@@ -103,12 +105,8 @@ export class VfAccordionElement extends HTMLElementBase {
     }
   }
   #toggle(value: string): void {
-    const current = this.values;
-    const isOpen = current.includes(value);
-    let next: string[];
-    if (this.type === 'single') next = isOpen ? (this.hasAttribute('collapsible') ? [] : current) : [value];
-    else next = isOpen ? current.filter((candidate) => candidate !== value) : [...current, value];
-    if (next.length === current.length && next.every((value, index) => value === current[index])) return;
+    const next = nextOpenValues(this.values, value, this.type, this.hasAttribute('collapsible'));
+    if (!next) return;
     this.values = next;
     this.#sync();
     this.dispatchEvent(

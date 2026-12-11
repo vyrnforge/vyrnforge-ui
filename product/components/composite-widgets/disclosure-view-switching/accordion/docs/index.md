@@ -23,3 +23,7 @@ The default input initializes uncontrolled selection once. Later consumer change
 ## Keyboard composition
 
 Enhanced ports ignore composing keyboard events for component-owned keyboard navigation or resizing without canceling input-method behavior. Ordinary keyboard interaction resumes after composition.
+
+## Semantic state and event ownership
+
+Single mode requests a string key (empty string means closed); multiple mode requests a collection of nonempty unique string keys in selection order. Managed ports reuse component-private membership transitions and ignore empty item activation. Controlled ownership remains authoritative. Every delivered array is a snapshot; a consumer cannot mutate committed membership or the second Vue notification by modifying an earlier callback argument. Elements retains authored attribute ownership and its existing event shape. Vue's existing model and value-change notifications expose the shared string or readonly string-array contract.

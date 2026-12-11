@@ -40,7 +40,11 @@ export async function createReactStory({ client }) {
         id,
         ...options,
         onValueChange: (value) => {
-          if (client) document.getElementById(id).dataset.requested = JSON.stringify(value);
+          if (client) {
+            const { dataset } = document.getElementById(id);
+            dataset.requested = JSON.stringify(value);
+            if (dataset.mutatePayload === 'true' && Array.isArray(value)) value.length = 0;
+          }
         },
       },
       ...items,
@@ -91,8 +95,15 @@ export async function createVueStory({ client }) {
       {
         id,
         ...options,
+        onValueChange: (value) => {
+          if (client) document.getElementById(id).dataset.secondary = JSON.stringify(value);
+        },
         'onUpdate:modelValue': (value) => {
-          if (client) document.getElementById(id).dataset.requested = JSON.stringify(value);
+          if (client) {
+            const { dataset } = document.getElementById(id);
+            dataset.requested = JSON.stringify(value);
+            if (dataset.mutatePayload === 'true' && Array.isArray(value)) value.length = 0;
+          }
         },
       },
       () => items,
@@ -154,7 +165,11 @@ export async function createAngularStory({ client }) {
   class AccordionTestApp {
     probeDefault = signal('a');
     changed(id, value) {
-      if (client) document.getElementById(id).dataset.requested = JSON.stringify(value);
+      if (client) {
+        const { dataset } = document.getElementById(id);
+        dataset.requested = JSON.stringify(value);
+        if (dataset.mutatePayload === 'true' && Array.isArray(value)) value.length = 0;
+      }
     }
   }
   Component({
@@ -238,7 +253,11 @@ export async function createElementsStory({ client }) {
           for (const id of ['root', 'locked', 'multiple']) {
             const root = document.getElementById(id);
             root.addEventListener('vf-value-change', (event) => {
-              if (event.target === root) root.dataset.requested = JSON.stringify(event.detail.value);
+              if (event.target !== root) return;
+              root.dataset.requested = JSON.stringify(event.detail.value);
+              if (root.dataset.mutatePayload === 'true' && Array.isArray(event.detail.value)) {
+                event.detail.value.length = 0;
+              }
             });
           }
         }

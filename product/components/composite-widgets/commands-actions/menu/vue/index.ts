@@ -96,7 +96,12 @@ export const MenuRoot = defineComponent({
     defaultOpen: { type: Boolean, default: false },
     placement: { type: String as PropType<AnchorPlacement>, default: 'bottom-start' },
   },
-  emits: ['update:open'],
+  emits: {
+    'update:open': (_open: boolean): true => {
+      void _open;
+      return true;
+    },
+  },
   setup(props, { slots, emit }) {
     const parent = inject(contentKey, null);
     const internal = ref(props.defaultOpen);
@@ -352,7 +357,7 @@ export const MenuContent = defineComponent({
 export const MenuItem = defineComponent({
   name: 'MenuItem',
   props: { disabled: Boolean },
-  emits: ['select'],
+  emits: { select: (): true => true },
   inheritAttrs: false,
   setup(props, { attrs, slots, emit }) {
     const menu = useMenu();
