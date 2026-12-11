@@ -20,10 +20,7 @@ indeterminate: {
 type: BooleanConstructor;
 default: boolean;
 };
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
+size: PropType<"sm" | "md" | "lg">;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -31,12 +28,8 @@ indeterminate: {
 type: BooleanConstructor;
 default: boolean;
 };
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
+size: PropType<"sm" | "md" | "lg">;
 }>> & Readonly<{}>, {
-size: "sm" | "md" | "lg";
 indeterminate: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 

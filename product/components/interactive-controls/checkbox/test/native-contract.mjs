@@ -3,6 +3,11 @@ export default {
   markup: '<label for="control">Choice</label><input id="control" name="control" type="checkbox" data-vf-checkbox data-vf-size="sm">',
   angular: '<label for="control">Choice</label><input id="control" name="control" vfCheckbox size="sm" [indeterminate]="true">',
   props: { name: 'control', size: 'sm', indeterminate: true }, hydrate: true, webInlineScript: 'document.querySelector("#control").indeterminate=true;', semantics: { tag: 'INPUT', type: 'checkbox' },
+  scopedSize: {
+    markup: '<label for="control">Choice</label><input id="control" name="control" type="checkbox" data-vf-checkbox>',
+    angular: '<label for="control">Choice</label><input id="control" name="control" vfCheckbox [indeterminate]="true">',
+    props: { name: 'control', indeterminate: true },
+  },
   async assertBrowser({ control, expect, expectReducedMotion }) {
     await expectReducedMotion([
       { target: control, pseudo: '::before', label: 'checkbox painted boundary', atomic: true },

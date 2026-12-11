@@ -9,7 +9,7 @@ import { test } from 'vitest';
 // Temporary acceptance probe; never merge this file. Only pass/fail is
 // observable outside this process. No real measurement values, paths,
 // digests, reports, or error diagnostics are written or uploaded.
-const candidate = '1e099ca9753c329f33c33f3cc6e71428fc3b2bad';
+const candidate = '7902b5031aea1d88694397c17d0c1920446bfc3b';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const probe = [
   "import { execFileSync } from 'node:child_process';",

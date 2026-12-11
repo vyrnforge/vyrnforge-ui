@@ -636,7 +636,7 @@ export class VfCheckboxDirective {
     // (undocumented)
     readonly indeterminate: InputSignalWithTransform<boolean, unknown>;
     // (undocumented)
-    readonly size: InputSignal<"sm" | "md" | "lg">;
+    readonly size: InputSignal<"sm" | "md" | "lg" | undefined>;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<VfCheckboxDirective, "input[vfCheckbox]", never, {
         "indeterminate": {
@@ -2621,7 +2621,7 @@ export class VfPreviewCardTriggerDirective implements OnDestroy {
 // @public (undocumented)
 export class VfRadioDirective {
     // (undocumented)
-    readonly size: InputSignal<"sm" | "md" | "lg">;
+    readonly size: InputSignal<"sm" | "md" | "lg" | undefined>;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<VfRadioDirective, "input[vfRadio]", never, {
         "size": {

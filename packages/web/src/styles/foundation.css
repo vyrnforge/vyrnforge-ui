@@ -24,6 +24,20 @@
     --_vf-density-button-padding-block: var(--vf-space-xs);
   }
 
+  /* Prototype: inherit the selected size, not a resolved ancestor length.
+     Empty custom properties are valid switches; initial is guaranteed-invalid.
+     Resolve the selected token at each consuming control so nested token
+     overrides remain effective. Scope removal restores inherited selection. */
+  :where([data-vf-control-size="sm"], [data-vf-control-size="md"], [data-vf-control-size="lg"]) {
+    --_vf-default-control-size-sm: initial;
+    --_vf-default-control-size-md: initial;
+    --_vf-default-control-size-lg: initial;
+  }
+
+  :where([data-vf-control-size="sm"]) { --_vf-default-control-size-sm: ; }
+  :where([data-vf-control-size="md"]) { --_vf-default-control-size-md: ; }
+  :where([data-vf-control-size="lg"]) { --_vf-default-control-size-lg: ; }
+
   :where([data-vf-visually-hidden]) {
     border: 0;
     block-size: 1px;

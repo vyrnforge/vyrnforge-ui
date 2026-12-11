@@ -5,6 +5,19 @@ export default {
   props: { name: 'control', defaultValue: 'two', required: true }, select: true, semantics: { tag: 'SELECT' },
   async assertBrowser({ page, control, expect }) {
     await expect(control).toHaveValue('two');
+    await expect(control).not.toHaveAttribute('data-vf-editor-size');
+    for (const [size, height, padding] of [['sm', '32px', '8px'], ['md', '40px', '12px'], ['lg', '48px', '16px']]) {
+      await page.locator('html').evaluate((el, value) => { el.dataset.vfControlSize = value; }, size);
+      await expect(control).toHaveCSS('min-height', height);
+      await expect(control).toHaveCSS('padding-inline-start', padding);
+      await expect(control).toHaveCSS('padding-block-start', '0px');
+      await expect(control).toHaveJSProperty('size', 0);
+      await control.evaluate((el, value) => { el.dataset.vfEditorSize = value; }, size);
+      await expect(control).toHaveCSS('min-height', height);
+      await expect(control).toHaveCSS('padding-inline-start', padding);
+      await control.evaluate(el => { delete el.dataset.vfEditorSize; });
+    }
+    await page.locator('html').evaluate(el => { delete el.dataset.vfControlSize; });
     await control.blur();
     await expect.poll(() => control.evaluate((element) => getComputedStyle(element).borderColor)).toBe('rgb(113, 113, 122)');
     const normalBoundary = await control.evaluate((element) => getComputedStyle(element).borderColor);

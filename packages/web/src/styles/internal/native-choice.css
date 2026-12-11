@@ -1,10 +1,16 @@
 /* Native checkbox/radio presentation invariants. Native input semantics and
    component-owned checked/mixed/invalid paint remain with their owners.
    Rules are idempotent when both public stylesheets import this module. */
+@import "./control-size.css";
+
 @layer vyrnforge.components {
   :where(input[data-vf-checkbox]),
   :where(input[data-vf-radio]) {
-    --_vf-native-choice-indicator: var(--vf-space-lg);
+    /* Choice size is an indicator recipe, not a control-height token.
+       The existing medium fallback is independent of density. */
+    --_vf-native-choice-indicator-sm: var(--_vf-resolved-control-size-sm) calc(var(--vf-space-lg) - var(--vf-space-xs));
+    --_vf-native-choice-indicator-lg: var(--_vf-resolved-control-size-lg) calc(var(--vf-space-lg) + var(--vf-space-xs));
+    --_vf-native-choice-indicator: var(--_vf-native-choice-indicator-sm, var(--_vf-native-choice-indicator-lg, var(--vf-space-lg)));
     --_vf-native-choice-target: max(24px, var(--_vf-native-choice-indicator));
     appearance: none;
     background: transparent;
@@ -21,16 +27,6 @@
     padding: 0;
     place-items: center;
     vertical-align: middle;
-  }
-
-  :where(input[data-vf-checkbox][data-vf-size="sm"]),
-  :where(input[data-vf-radio][data-vf-size="sm"]) {
-    --_vf-native-choice-indicator: calc(var(--vf-space-lg) - var(--vf-space-xs));
-  }
-
-  :where(input[data-vf-checkbox][data-vf-size="lg"]),
-  :where(input[data-vf-radio][data-vf-size="lg"]) {
-    --_vf-native-choice-indicator: calc(var(--vf-space-lg) + var(--vf-space-xs));
   }
 
   :where(input[data-vf-checkbox])::before,

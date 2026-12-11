@@ -10,10 +10,21 @@ export default {
       await page.locator('html').evaluate((el, value) => { el.dataset.vfDensity = value; }, density);
       await expect(control).toHaveCSS('min-height', density === 'compact' ? '32px' : '40px');
       for (const [size, height] of [['sm', 32], ['md', 40], ['lg', 48]]) {
-        await control.evaluate((el, value) => { el.dataset.vfSize = value; }, size);
+        await page.locator('html').evaluate((el, value) => { el.dataset.vfControlSize = value; }, size);
         await expect(control).toHaveCSS('min-height', height + 'px');
+        await expect(control).not.toHaveAttribute('data-vf-size');
+        const scoped = await control.evaluate(el => {
+          const css = getComputedStyle(el);
+          return [css.minHeight, css.paddingInlineStart, css.paddingBlockStart, css.fontSize, css.columnGap];
+        });
+        await control.evaluate((el, value) => { el.dataset.vfSize = value; }, size);
+        expect(await control.evaluate(el => {
+          const css = getComputedStyle(el);
+          return [css.minHeight, css.paddingInlineStart, css.paddingBlockStart, css.fontSize, css.columnGap];
+        })).toEqual(scoped);
+        await control.evaluate(el => { delete el.dataset.vfSize; });
       }
-      await control.evaluate(el => { delete el.dataset.vfSize; });
+      await page.locator('html').evaluate(el => { delete el.dataset.vfControlSize; });
     }
     await page.locator('html').evaluate(el => { delete el.dataset.vfDensity; });
     await expect(control).toHaveCSS('border-color', 'rgb(113, 113, 122)');

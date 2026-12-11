@@ -14,7 +14,7 @@ export const Checkbox = defineComponent({
   inheritAttrs: false,
   props: {
     indeterminate: { type: Boolean, default: false },
-    size: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'md' },
+    size: String as PropType<'sm' | 'md' | 'lg'>,
   },
   setup(props, { attrs }) {
     const element = ref<HTMLInputElement>();

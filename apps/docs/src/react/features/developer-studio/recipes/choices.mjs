@@ -16,7 +16,7 @@ function CheckboxPreview({ config, update }) {
   const name = label(config, 'Include a gift receipt');
   const rich = config.presentation === 'label and description';
   const control = h(Checkbox, { checked: config.selection === 'checked', indeterminate: config.selection === 'mixed',
-    size: config.size, disabled: config.disabled, required: config.required,
+    size: config.size === 'inherit' ? undefined : config.size, disabled: config.disabled, required: config.required,
     ...(config.presentation === 'standalone' ? { 'aria-label': name } : {}),
     ...(rich ? { 'aria-labelledby': labelId, 'aria-describedby': descriptionId } : {}),
     onChange: e => update('selection', e.currentTarget.checked ? 'checked' : 'unchecked') });
@@ -45,7 +45,7 @@ export const checkboxPlayground = {
     const standalone = config.presentation === 'standalone';
     const name = label(config, 'Include a gift receipt');
     const checkbox = markup('Checkbox', [
-      attribute('size', config.size, 'md'),
+      attribute('size', config.size, 'inherit'),
       mixed ? 'checked={selection === "checked"}' : flag('defaultChecked', config.selection === 'checked'),
       mixed ? 'indeterminate={selection === "mixed"}' : '', flag('disabled', config.disabled),
       flag('required', config.required),
@@ -87,7 +87,7 @@ function RadioPreview({ config, update }) {
       ...radioOptions.map(value => {
         const id = name + '-' + value;
         return h(Flow, { as: 'label', direction: 'inline', align: 'center', gap: 'sm', key: value },
-          h(Radio, { name, value, size: config.size, checked: config.selection === value, disabled: config.disabled,
+          h(Radio, { name, value, size: config.size === 'inherit' ? undefined : config.size, checked: config.selection === value, disabled: config.disabled,
             required: config.required, 'aria-invalid': config.invalid || undefined,
             ...(rich ? { 'aria-labelledby': id, 'aria-describedby': id + '-description' } : {}),
             onChange: () => update('selection', value) }),
@@ -112,7 +112,7 @@ export const radioPlayground = {
     const options = radioOptions.map(value => {
       const id = value + 'Id';
       const control = markup('Radio', ['name="delivery"', attribute('value', value),
-        flag('defaultChecked', config.selection === value), attribute('size', config.size, 'md'),
+        flag('defaultChecked', config.selection === value), attribute('size', config.size, 'inherit'),
         flag('disabled', config.disabled), flag('required', config.required),
         config.invalid ? 'aria-invalid="true"' : '',
         rich ? 'aria-labelledby={' + id + '}' : '', rich ? 'aria-describedby={' + id + ' + "-description"}' : '']);

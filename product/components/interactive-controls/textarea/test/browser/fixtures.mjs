@@ -9,7 +9,7 @@ export const browserFixture = {
     const outDir = path.join(root, 'dist/browser-fixtures/components/textarea');
     await mkdir(outDir, { recursive: true });
 
-    await prepareStyles({ root, outDir, component: 'textarea', styles: ['styles/tokens.css','styles/form-controls.css','components/textarea/textarea.css'] });
+    await prepareStyles({ root, outDir, component: 'textarea', styles: ['styles/tokens.css','styles/foundation.css','styles/form-controls.css','components/textarea/textarea.css'] });
 
     const fields = `
   <form id="form">

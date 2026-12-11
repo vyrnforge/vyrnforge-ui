@@ -1,6 +1,8 @@
 /* Shared native text-entry defaults. Component owners retain geometry and semantics.
    A private nested layer keeps these defaults below owning component declarations,
    even when an aggregate or a second granular import repeats this stylesheet. */
+@import "./internal/editor-size.css";
+
 @layer vyrnforge.components.editor-base {
   :where(input[data-vf-input], textarea[data-vf-textarea]) {
     box-sizing: border-box;
@@ -89,20 +91,10 @@
     }
   }
   /* Independent appearance axes. Unstyled editors keep native semantics and a focus ring. */
-  :where([data-vf-editor-size="sm"]) {
-    --_vf-editor-height: var(--vf-control-height-sm);
-    --_vf-editor-block-padding: var(--vf-space-2xs);
-    --_vf-field-inline-padding: var(--vf-space-sm);
-  }
-  :where([data-vf-editor-size="md"]) {
-    --_vf-editor-height: var(--vf-control-height-md);
-    --_vf-editor-block-padding: var(--vf-space-xs);
-    --_vf-field-inline-padding: calc(var(--vf-space-sm) + var(--vf-space-xs));
-  }
-  :where([data-vf-editor-size="lg"]) {
-    --_vf-editor-height: var(--vf-control-height-lg);
-    --_vf-editor-block-padding: var(--vf-space-sm);
-    --_vf-field-inline-padding: var(--vf-space-md);
+  :where(input[data-vf-input], textarea[data-vf-textarea], [data-vf-editor-size="sm"], [data-vf-editor-size="md"], [data-vf-editor-size="lg"]) {
+    --_vf-editor-height: var(--_vf-nominal-editor-height);
+    --_vf-editor-block-padding: var(--_vf-nominal-editor-block-padding);
+    --_vf-field-inline-padding: var(--_vf-nominal-editor-inline-padding);
   }
   :where([data-vf-editor-full-width]) { inline-size: 100%; }
   :where([data-vf-editor-align="start"]) { text-align: start; }

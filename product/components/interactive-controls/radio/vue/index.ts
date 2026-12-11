@@ -5,7 +5,7 @@ export const Radio = defineComponent({
   name: 'VfRadio',
   inheritAttrs: false,
   props: {
-    size: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'md' },
+    size: String as PropType<'sm' | 'md' | 'lg'>,
   },
   setup(props, { attrs }) {
     return () => h('input', { ...attrs, type: 'radio', 'data-vf-radio': '', 'data-vf-size': props.size });
