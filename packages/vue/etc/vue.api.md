@@ -148,10 +148,12 @@ export const AlertDialogDescription: DefineComponent<    {}, () => VNode<Rendere
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
-export type AlertDialogDismissReason = DialogDismissReason;
+export type AlertDialogDismissReason = Exclude<DialogDismissReason, 'backdrop'>;
 
 // @public (undocumented)
-export type AlertDialogDismissRequest = DialogDismissRequest;
+export type AlertDialogDismissRequest = Omit<DialogDismissRequest, 'reason'> & {
+    readonly reason: AlertDialogDismissReason;
+};
 
 // @public (undocumented)
 export const AlertDialogFooter: DefineComponent<ExtractPropTypes<    {
@@ -176,9 +178,46 @@ divider: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
-export const AlertDialogRoot: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
+export const AlertDialogRoot: DefineComponent<ExtractPropTypes<    {
+id: StringConstructor;
+modelValue: {
+type: PropType<boolean | undefined>;
+default: undefined;
+};
+defaultOpen: {
+type: BooleanConstructor;
+default: boolean;
+};
+titleId: StringConstructor;
+descriptionId: StringConstructor;
+initialFocus: PropType<() => HTMLElement | null>;
+}>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+dismissRequest: (_request: AlertDialogDismissRequest) => true;
+'update:modelValue': (_value: boolean) => true;
+openChange: (_value: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
+id: StringConstructor;
+modelValue: {
+type: PropType<boolean | undefined>;
+default: undefined;
+};
+defaultOpen: {
+type: BooleanConstructor;
+default: boolean;
+};
+titleId: StringConstructor;
+descriptionId: StringConstructor;
+initialFocus: PropType<() => HTMLElement | null>;
+}>> & Readonly<{
+onDismissRequest?: (_request: AlertDialogDismissRequest) => any;
+"onUpdate:modelValue"?: (_value: boolean) => any;
+onOpenChange?: (_value: boolean) => any;
+}>, {
+modelValue: boolean | undefined;
+defaultOpen: boolean;
+}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
 export type AlertDialogRootProps = Omit<DialogRootProps, 'backdropDismiss'>;
@@ -598,7 +637,11 @@ descriptionId: StringConstructor;
 initialFocus: PropType<() => HTMLElement | null>;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("update:modelValue" | "openChange" | "dismissRequest")[], "update:modelValue" | "openChange" | "dismissRequest", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+dismissRequest: (_request: DialogDismissRequest) => true;
+'update:modelValue': (_value: boolean) => true;
+openChange: (_value: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 id: StringConstructor;
 modelValue: {
 type: PropType<boolean | undefined>;
@@ -616,9 +659,9 @@ titleId: StringConstructor;
 descriptionId: StringConstructor;
 initialFocus: PropType<() => HTMLElement | null>;
 }>> & Readonly<{
-"onUpdate:modelValue"?: (...args: any[]) => any;
-onOpenChange?: (...args: any[]) => any;
-onDismissRequest?: (...args: any[]) => any;
+onDismissRequest?: (_request: DialogDismissRequest) => any;
+"onUpdate:modelValue"?: (_value: boolean) => any;
+onOpenChange?: (_value: boolean) => any;
 }>, {
 modelValue: boolean | undefined;
 defaultOpen: boolean;
@@ -690,9 +733,9 @@ default: boolean;
 "onUpdate:modelValue"?: (...args: any[]) => any;
 onOpenChange?: (...args: any[]) => any;
 }>, {
-disabled: boolean;
 modelValue: boolean;
 defaultOpen: boolean;
+disabled: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
@@ -765,14 +808,57 @@ placement: {
 type: PropType<DrawerPlacement>;
 default: string;
 };
+id: StringConstructor;
+modelValue: {
+type: PropType<boolean | undefined>;
+default: undefined;
+};
+defaultOpen: {
+type: BooleanConstructor;
+default: boolean;
+};
+backdropDismiss: {
+type: BooleanConstructor;
+default: boolean;
+};
+titleId: StringConstructor;
+descriptionId: StringConstructor;
+initialFocus: PropType<() => HTMLElement | null>;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+dismissRequest: (_request: DialogDismissRequest) => true;
+'update:modelValue': (_value: boolean) => true;
+openChange: (_value: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 placement: {
 type: PropType<DrawerPlacement>;
 default: string;
 };
-}>> & Readonly<{}>, {
+id: StringConstructor;
+modelValue: {
+type: PropType<boolean | undefined>;
+default: undefined;
+};
+defaultOpen: {
+type: BooleanConstructor;
+default: boolean;
+};
+backdropDismiss: {
+type: BooleanConstructor;
+default: boolean;
+};
+titleId: StringConstructor;
+descriptionId: StringConstructor;
+initialFocus: PropType<() => HTMLElement | null>;
+}>> & Readonly<{
+onDismissRequest?: (_request: DialogDismissRequest) => any;
+"onUpdate:modelValue"?: (_value: boolean) => any;
+onOpenChange?: (_value: boolean) => any;
+}>, {
+modelValue: boolean | undefined;
+defaultOpen: boolean;
+backdropDismiss: boolean;
 placement: DrawerPlacement;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 

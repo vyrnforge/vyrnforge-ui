@@ -84,7 +84,11 @@ descriptionId: StringConstructor;
 initialFocus: PropType<() => HTMLElement | null>;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("update:modelValue" | "openChange" | "dismissRequest")[], "update:modelValue" | "openChange" | "dismissRequest", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+dismissRequest: (_request: DialogDismissRequest) => true;
+'update:modelValue': (_value: boolean) => true;
+openChange: (_value: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 id: StringConstructor;
 modelValue: {
 type: PropType<boolean | undefined>;
@@ -102,9 +106,9 @@ titleId: StringConstructor;
 descriptionId: StringConstructor;
 initialFocus: PropType<() => HTMLElement | null>;
 }>> & Readonly<{
-"onUpdate:modelValue"?: (...args: any[]) => any;
-onOpenChange?: (...args: any[]) => any;
-onDismissRequest?: (...args: any[]) => any;
+onDismissRequest?: (_request: DialogDismissRequest) => any;
+"onUpdate:modelValue"?: (_value: boolean) => any;
+onOpenChange?: (_value: boolean) => any;
 }>, {
 modelValue: boolean | undefined;
 defaultOpen: boolean;
