@@ -236,3 +236,40 @@ test('Theme Studio generates applicable styling controls from owner contracts', 
   await component.selectOption('Button');
   await page.screenshot({ path: testInfo.outputPath('catalog-theme-properties.png'), fullPage:true });
 });
+
+test('Theme Studio projects specialized Switch and editor roles without conflating native attributes', async ({ page }, testInfo) => {
+  await page.goto('/next/react/foundations/theme-builder/');
+  const studio = page.locator('[data-vf-docs-theme-builder]');
+  await studio.getByRole('navigation', { name: 'Customize theme' }).getByRole('button', { name: 'Components', exact: true }).click();
+  const component = studio.getByLabel('Component', { exact: true });
+  const property = studio.getByLabel('Component theme property', { exact: true });
+  const value = studio.getByLabel('Component property value', { exact: true });
+  const light = studio.locator('[data-vf-docs-theme-preview="light"]');
+  const dark = studio.locator('[data-vf-docs-theme-preview="dark"]');
+  const source = studio.locator('[data-vf-docs-theme-property-source]');
+  async function apply(id, next) {
+    await property.selectOption(id);
+    await value.fill(next);
+    await studio.getByRole('button', { name: 'Apply property', exact: true }).click();
+  }
+  await component.selectOption('Switch');
+  await expect(source).toHaveAttribute('data-vf-docs-theme-property-source', 'catalog');
+  await expect(property.locator('option[value="editor-radius"]')).toHaveCount(0);
+  await apply('switch-track-width', '64px');
+  const medium = preview => preview.locator('[data-vf-switch-presentation]').filter({ has: page.getByRole('switch', { name: 'md switch', exact: true }) }).locator('[data-vf-switch-track]');
+  await expect(medium(light)).toHaveCSS('width', '64px');
+  await expect(medium(dark)).not.toHaveCSS('width', '64px');
+  await page.screenshot({ path: testInfo.outputPath('catalog-switch-properties.png'), fullPage: true });
+  await component.selectOption('Textarea');
+  await expect(source).toHaveAttribute('data-vf-docs-theme-property-source', 'catalog');
+  await expect(property.locator('option[value="input-value-font"]')).toHaveCount(0);
+  await expect(property.locator('option[value="textarea-value-font"]')).toHaveCount(1);
+  await apply('editor-radius', '18px');
+  await expect(light.getByRole('textbox', { name: 'outlined Textarea', exact: true })).toHaveCSS('border-top-left-radius', '18px');
+  await component.selectOption('NativeSelect');
+  await expect(source).toHaveAttribute('data-vf-docs-theme-property-source', 'catalog');
+  await expect(property.locator('option[value="editor-placeholder-font"]')).toHaveCount(0);
+  await expect(light.getByRole('combobox', { name: 'outlined native selection', exact: true })).toHaveCSS('border-top-left-radius', '18px');
+  await expect(dark.getByRole('combobox', { name: 'outlined native selection', exact: true })).not.toHaveCSS('border-top-left-radius', '18px');
+  await page.screenshot({ path: testInfo.outputPath('catalog-native-editor-properties.png'), fullPage: true });
+});
