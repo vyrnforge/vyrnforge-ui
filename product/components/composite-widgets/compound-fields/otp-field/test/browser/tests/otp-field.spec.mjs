@@ -32,7 +32,8 @@ test('one native labelled input preserves full-code editing and form value', asy
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((el, value) => el.setAttribute('data-vf-theme', value), theme);
     await expect(page.locator('#code-root')).toHaveCSS('gap', '8px');
-    await expect(input).toHaveCSS('border-top-left-radius', '6px');
+    await expect(input).toHaveCSS('background-image', /repeating-linear-gradient/);
+    await expect(input).toHaveCSS('border-top-left-radius', '0px');
   }
 });
 test('native clipboard paste enters the whole code without focus redistribution', async ({
@@ -127,4 +128,39 @@ test('native OTPField reset restores initial text and preserves the latest contr
   await expect(input).toHaveValue('0472');
   if (port !== 'web') await expect(body).toHaveAttribute('data-otp-value-count', '2');
   expect(await form.evaluate((element) => new FormData(element).get('code'))).toBe('0472');
+});
+
+test('segmented code paint preserves native selection, responsive fallback and one form value', async ({ page }, testInfo) => {
+  const input = await openFixture(page);
+  await expect(input).toHaveCSS('background-image', /repeating-linear-gradient/);
+  await expect(input).toHaveCSS('direction', 'ltr');
+  await input.fill('0472');
+  await input.press('End');
+  expect(await input.evaluate((element) => element.scrollLeft)).toBeLessThanOrEqual(1);
+  await input.press('Home');
+  await input.press('Shift+ArrowRight');
+  expect(await input.evaluate((element) => [element.selectionStart, element.selectionEnd])).toEqual([0, 1]);
+  await expect(input).toHaveValue('0472');
+  await page.locator('html').evaluate((element) => { element.dir = 'rtl'; });
+  await expect(input).toHaveCSS('direction', 'ltr');
+  await input.evaluate((element) => {
+    element.setAttribute('data-vf-otp-field-layout', 'split');
+    element.setAttribute('data-vf-editor-size', 'lg');
+  });
+  await expect(input).toHaveCSS('background-image', /repeating-linear-gradient/);
+  expect(await input.evaluate((element) => getComputedStyle(element).getPropertyValue('--_vf-otp-divider').trim())).not.toBe('transparent');
+  await input.screenshot({ path: testInfo.outputPath('otp-segmented-rtl.png'), animations: 'disabled' });
+  await input.evaluate((element) => element.setAttribute('data-vf-otp-field-layout', 'continuous'));
+  await expect(input).toHaveCSS('background-image', 'none');
+  await input.evaluate((element) => {
+    element.removeAttribute('data-vf-otp-field-layout');
+    element.closest('[data-vf-otp-field-root]').style.inlineSize = '10rem';
+  });
+  await expect(input).toHaveCSS('background-image', 'none');
+  await expect(input).toHaveValue('0472');
+  expect(await page.locator('#otp-form').evaluate((form) => new FormData(form).get('code'))).toBe('0472');
+  await input.evaluate((element) => { element.closest('[data-vf-otp-field-root]').style.inlineSize = ''; });
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(input).toHaveCSS('background-image', 'none');
+  await expect(input).toHaveValue('0472');
 });

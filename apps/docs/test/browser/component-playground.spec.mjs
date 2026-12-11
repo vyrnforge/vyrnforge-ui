@@ -313,3 +313,23 @@ test('Button native type inspector exercises actual submit and reset semantics',
   await expect(type).toHaveValue('button');
   await expect(preview.getByRole('textbox', { name: 'Form value' })).toHaveCount(0);
 });
+
+
+test('OTPField Studio renders the real segmented editor, not a text-field placeholder', async ({page},testInfo)=>{
+  for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
+    await page.setViewportSize(viewport);
+    await page.goto('/next/react/components/otp-field/');
+    const studio=page.locator('[data-vf-docs-component-playground]');
+    const input=studio.getByRole('textbox',{name:'Example verification code',exact:true});
+    await expect(input).toHaveCount(1);
+    await expect(input).toHaveAttribute('maxlength','6');
+    await expect(input).toHaveAttribute('autocomplete','one-time-code');
+    await expect(input).toHaveCSS('background-image',/repeating-linear-gradient/);
+    await input.fill('001234');
+    await expect(input).toHaveValue('001234');
+    await input.press('End');
+    expect(await input.evaluate(el=>el.scrollLeft)).toBeLessThanOrEqual(1);
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await input.screenshot({path:testInfo.outputPath('otp-field-real-slots-'+viewport.width+'.png'),animations:'disabled'});
+  }
+});
