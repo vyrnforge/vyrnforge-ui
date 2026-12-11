@@ -30,22 +30,22 @@ export function attributeChanges(gitEvidence, base, head) {
   return gitEvidence.files.map(file => {
     const before = sourceSide(file, 'old', old);
     const after = sourceSide(file, 'new', next);
-    const comparable = before.state !== 'unavailable' && after.state !== 'unavailable';
+    const comparable = before.state === 'observed' && after.state === 'observed';
     return { ...file, before, after,
-      categoryTransition: comparable && before.record && after.record &&
-        (before.record.category !== after.record.category || before.record.availability !== after.record.availability),
-      ownershipTransition: comparable && before.record && after.record &&
-        before.record.owner.id !== after.record.owner.id,
-      surfaceTransition: comparable && before.record && after.record && before.record.surface !== after.record.surface,
+      categoryTransition: comparable ?
+        (before.record.category !== after.record.category || before.record.availability !== after.record.availability) : null,
+      ownershipTransition: comparable ?
+        before.record.owner.id !== after.record.owner.id : null,
+      surfaceTransition: comparable ? before.record.surface !== after.record.surface : null,
     };
   });
 }
 
-function physicalTotal(files, predicate = admitted) {
+export function physicalTotal(files, predicate = admitted) {
   let added = 0, deleted = 0, unavailable = false, nontext = 0;
   for (const file of files) {
     if (file.before.state === 'unavailable' || file.after.state === 'unavailable') unavailable = true;
-    const before = predicate(file.before.record), after = predicate(file.after.record);
+    const before = file.before.state === 'observed' && predicate(file.before.record), after = file.after.state === 'observed' && predicate(file.after.record);
     if (!before && !after) continue;
     if (!file.physicalLines) { nontext++; continue; }
     if (before) deleted += file.physicalLines.deleted;
