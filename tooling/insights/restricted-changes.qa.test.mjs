@@ -8,7 +8,7 @@ import { test } from 'vitest';
 
 // QA-only branch: never merge. All actual reports and subprocess output stay
 // in memory. No actual path, source, measurement or diagnostic is emitted.
-const candidate = '7bec7a7aa44066e08c72367a7a5ac843cb6f9821';
+const candidate = '6c0aff8b7a5c25358e4ee9a025900a57e3000025';
 const base = '7f8b54fb3c5373abf1912ea475fb5251adbc6070';
 const head = '34dca0ed29e430c93a496e3071dae270e129ed10';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
