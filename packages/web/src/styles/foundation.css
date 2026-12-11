@@ -24,6 +24,29 @@
     --_vf-density-button-padding-block: var(--vf-space-xs);
   }
 
+  /* Prototype: inherit the selected size, not a resolved ancestor length.
+     Empty custom properties are valid switches; initial is guaranteed-invalid.
+     Resolve the selected token at each consuming control so nested token
+     overrides remain effective. Scope removal restores inherited selection. */
+  :where([data-vf-control-size="sm"], [data-vf-control-size="md"], [data-vf-control-size="lg"]) {
+    --_vf-default-control-size-sm: initial;
+    --_vf-default-control-size-md: initial;
+    --_vf-default-control-size-lg: initial;
+  }
+
+  :where([data-vf-control-size="sm"]) { --_vf-default-control-size-sm: ; }
+  :where([data-vf-control-size="md"]) { --_vf-default-control-size-md: ; }
+  :where([data-vf-control-size="lg"]) { --_vf-default-control-size-lg: ; }
+
+  /* Bounded applicability for the resolution prototype. Do not treat this
+     as catalog-wide support or inherit ordinary control sizing into FAB. */
+  :where([data-vf-button]:not([data-vf-fab]), input[data-vf-input]) {
+    --_vf-configured-control-height-sm: var(--_vf-default-control-size-sm) var(--vf-control-height-sm);
+    --_vf-configured-control-height-md: var(--_vf-default-control-size-md) var(--vf-control-height-md);
+    --_vf-configured-control-height-lg: var(--_vf-default-control-size-lg) var(--vf-control-height-lg);
+    --_vf-configured-control-height: var(--_vf-configured-control-height-sm, var(--_vf-configured-control-height-md, var(--_vf-configured-control-height-lg)));
+  }
+
   :where([data-vf-visually-hidden]) {
     border: 0;
     block-size: 1px;

@@ -27,6 +27,39 @@ async function expectSystemButtonPaint(button) {
 test.describe('Button real-browser contract', () => {
   test.skip(port !== 'web', 'Native Web contract evidence');
 
+
+  test('prototype global nominal control height resolves at the consuming Button', async ({ page }) => {
+    await page.goto('/components/button/web.html');
+    const foundation = await build({
+      entryPoints: ['packages/web/dist/styles/foundation.css'],
+      bundle: true, write: false,
+    });
+    await page.addStyleTag({ content: foundation.outputFiles[0].text });
+    const automatic = page.locator('#external-submit');
+    const explicit = page.locator('#activation');
+    await expect(automatic).not.toHaveAttribute('data-vf-size');
+    await expect(automatic).toHaveCSS('min-height', '40px');
+    await page.locator('html').evaluate(el => { el.dataset.vfDensity = 'compact'; });
+    await expect(automatic).toHaveCSS('min-height', '32px');
+    for (const [size, height] of [['sm', '32px'], ['md', '40px'], ['lg', '48px']]) {
+      await page.locator('html').evaluate((el, value) => { el.dataset.vfControlSize = value; }, size);
+      await expect(automatic).toHaveCSS('min-height', height);
+      await expect(explicit).toHaveCSS('min-height', '40px');
+    }
+    const group = page.locator('#grouped-specimens');
+    await group.evaluate(el => { el.hidden = false; el.dataset.vfControlSize = 'sm'; });
+    const nested = page.locator('#joined-a');
+    await expect(nested).toHaveCSS('min-height', '32px');
+    await expect(automatic).toHaveCSS('min-height', '48px');
+    await group.evaluate(el => { el.style.setProperty('--vf-control-height-sm', '35px'); });
+    await expect(nested).toHaveCSS('min-height', '35px');
+    await group.evaluate(el => { delete el.dataset.vfControlSize; });
+    await expect(nested).toHaveCSS('min-height', '48px');
+    await page.locator('html').evaluate(el => { delete el.dataset.vfControlSize; });
+    await expect(automatic).toHaveCSS('min-height', '32px');
+    await expect(explicit).toHaveCSS('min-height', '40px');
+  });
+
   test('native activation, disabled, loading, forms, focus, accessibility, theme, direction, and media states', async ({ page, browserName }) => {
     await page.goto('/components/button/web.html');
 
