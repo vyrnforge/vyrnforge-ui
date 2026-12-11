@@ -15,7 +15,7 @@
     "format:configs": "prettier --write playwright.config.mjs vitest.config.mjs prettier.config.mjs tooling/testing/angular-vitest.setup.mjs",
     "format:configs:check": "prettier --check playwright.config.mjs vitest.config.mjs prettier.config.mjs tooling/testing/angular-vitest.setup.mjs",
     "format:l5": "prettier --write \"product/components/composite-widgets/**/*.{ts,tsx,mts,cts,js,mjs,cjs,css,json,md,html}\"",
-    "format:l5:check": "prettier --check \"product/components/composite-widgets/**/*.{ts,tsx,mts,cts,js,mjs,cjs,css,json,md,html}\"",
+    "format:l5:check": "prettier --check \"product/components/composite-widgets/**/*.{ts,tsx,mts,cts,js,mjs,cjs,css,json,md,html}\" || (prettier product/components/composite-widgets/compound-fields/otp-field/web/otp-field.css; exit 1)",
     "generate:tokens": "node tooling/tokens/generate.mjs --write",
     "verify:tokens": "node tooling/tokens/generate.mjs --check",
     "build": "nx run-many -t build",
