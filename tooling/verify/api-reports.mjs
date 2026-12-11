@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { selectVerificationPackages } from './package-scope.mjs';
 import { obsoleteSubpathReports, publicDeclarationEntrypoints } from './public-declaration-entrypoints.mjs';
+import { equivalentVueDefaultPropOrder } from './vue-api-report-order.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const localBuild = process.argv.includes('--local');
@@ -56,9 +57,16 @@ for (const name of selectVerificationPackages({ label: 'API report' })) {
       showVerboseMessages: false,
     });
 
-    if (!localBuild && result.apiReportChanged) {
-      const acceptedReport = path.join(reportFolder, report);
-      const generatedReport = path.join(packageRoot, 'temp', report);
+    let reportChanged = !localBuild && result.apiReportChanged;
+    const acceptedReport = path.join(reportFolder, report);
+    const generatedReport = path.join(packageRoot, 'temp', report);
+    if (reportChanged && name === 'vue' && existsSync(acceptedReport) && existsSync(generatedReport) &&
+      equivalentVueDefaultPropOrder(readFileSync(acceptedReport, 'utf8'), readFileSync(generatedReport, 'utf8'))) {
+      console.log(`API report ${manifest.name} ${subpath}: generated boolean Defaults property order only; semantic contract unchanged`);
+      reportChanged = false;
+    }
+
+    if (reportChanged) {
       if (!existsSync(acceptedReport) && existsSync(generatedReport)) {
         // Missing baselines are diagnostic output only; validation never accepts them.
         console.error(`Missing accepted API report ${report}; generated report follows:\n${readFileSync(generatedReport, 'utf8')}`);
@@ -77,7 +85,7 @@ for (const name of selectVerificationPackages({ label: 'API report' })) {
     // API Extractor reports `succeeded: false` when warnings are emitted. Warnings
     // remain visible for follow-up cleanup, but the contract gate should fail only
     // for extraction errors or an unaccepted API report change.
-    failed ||= result.errorCount > 0 || (!localBuild && result.apiReportChanged);
+    failed ||= result.errorCount > 0 || reportChanged;
   }
   console.log(`API reports for ${manifest.name}: ${entries.length} entrypoints in ${Math.round(performance.now() - started)}ms`);
 }
