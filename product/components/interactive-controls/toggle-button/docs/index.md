@@ -20,7 +20,7 @@ Use a visible text label when no widely recognized icon communicates the command
 
 ## Sizing and styling
 
-Omit size to follow inherited comfortable/compact density (40/32 CSS px at the default font scale). Explicit `sm`, `md` or `lg` keep nominal square targets of 32, 40 or 48 CSS px in both densities. Native Web omits `data-vf-size` to inherit density. Angular size signals may return `undefined` for omitted size. The public stylesheet is `@vyrnforge/web/styles/toggle-button.css`. It uses the shared Button design tokens.
+Omit size to follow applicable scoped control sizing, otherwise inherited comfortable/compact density (40/32 CSS px at the default font scale). Explicit `sm`, `md` or `lg` keep nominal square targets of 32, 40 or 48 CSS px in both densities. Native Web omits `data-vf-size` to inherit applicable scoped sizing or density. Angular size signals may return `undefined` for omitted size. The public stylesheet is `@vyrnforge/web/styles/toggle-button.css`. It uses the shared Button design tokens.
 
 ## Pressed and disabled states
 

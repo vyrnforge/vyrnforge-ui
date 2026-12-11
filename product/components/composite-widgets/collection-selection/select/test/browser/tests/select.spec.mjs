@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { build } from 'esbuild';
 import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/accessibility.mjs';
 const port = process.env.VF_COMPONENT_PORT || 'react';
 
@@ -582,4 +583,37 @@ test('read-only Select blocks value and popup interaction but preserves native s
   await expect(page.locator('#form-three')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect.poll(data).toEqual(['three']);
+});
+
+test('Select bare trigger and authored popup resolve scoped size while explicit popup size wins', async ({ page }) => {
+  await page.goto(`/components/select/${port}.html`);
+  if (port !== 'web') await page.waitForFunction(() => document.body.dataset.selectReady === 'true');
+  const css = await build({ entryPoints: ['packages/web/dist/styles/foundation.css'], bundle: true, write: false });
+  await page.addStyleTag({ content: css.outputFiles[0].text });
+  const trigger = page.locator('[data-vf-select-trigger]').first();
+  const popup = page.locator('[data-vf-select-content]').first();
+  const option = popup.locator('[data-vf-select-option]').first();
+  for (const [size, height] of [
+    ['sm', '32px'],
+    ['md', '40px'],
+    ['lg', '48px'],
+  ]) {
+    await page.locator('html').evaluate((el, value) => {
+      el.dataset.vfControlSize = value;
+    }, size);
+    await expect(trigger).toHaveCSS('min-height', height);
+  }
+  await trigger.click();
+  await expect(popup).toBeVisible();
+  await expect(option).toHaveCSS('min-height', '40px');
+  await expect(option).toHaveCSS('padding-block-start', '16px');
+  await popup.evaluate((el) => {
+    el.dataset.vfEditorSize = 'sm';
+  });
+  await expect(option).toHaveCSS('min-height', '32px');
+  await expect(option).toHaveCSS('padding-block-start', '4px');
+  await popup.evaluate((el) => {
+    delete el.dataset.vfEditorSize;
+  });
+  await expect(option).toHaveCSS('min-height', '40px');
 });

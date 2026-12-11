@@ -10,7 +10,7 @@ Use a button trigger, named listbox, eligible options, and native Popover/CSS An
 
 ## Forms and state
 
-Optional clear is independent of the trigger; required, disabled and read-only omit it. Disabled controls do not submit; read-only preserves submission. A native form-control part mirrors committed option keys and owns reset, validation and submission. No new form or overlay runtime. Shared editor/collection tokens and CSS govern sizes, variants, spacing and state. The React convenience API composes existing parts and derives the native options; other port APIs remain evidence-scoped. See React guide for implementation mapping. Candidate evidence is pending.
+Optional clear is independent of the trigger; required, disabled and read-only omit it. Disabled controls do not submit; read-only preserves submission. A native form-control part mirrors committed option keys and owns reset, validation and submission. No new form or overlay runtime. Shared editor/collection tokens and CSS govern sizes, variants, spacing and state. Omitted visual size follows applicable scoped control sizing or the existing density fallback. The composed control owns its editor geometry; the native popup in authored DOM resolves its own option recipe, with explicit popup size winning over the inherited selection. Native picker and form semantics remain independent. The React convenience API composes existing parts and derives the native options; other port APIs remain evidence-scoped. See React guide for implementation mapping. Candidate evidence is pending.
 
 ## Language and typeahead
 

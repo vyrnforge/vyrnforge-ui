@@ -370,10 +370,7 @@ indeterminate: {
 type: BooleanConstructor;
 default: boolean;
 };
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
+size: PropType<"sm" | "md" | "lg">;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -381,12 +378,8 @@ indeterminate: {
 type: BooleanConstructor;
 default: boolean;
 };
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
+size: PropType<"sm" | "md" | "lg">;
 }>> & Readonly<{}>, {
-size: "sm" | "md" | "lg";
 indeterminate: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
@@ -1751,20 +1744,12 @@ export const PreviewCardTrigger: DefineComponent<    {}, () => VNode<RendererNod
 
 // @public (undocumented)
 export const Radio: DefineComponent<ExtractPropTypes<    {
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
+size: PropType<"sm" | "md" | "lg">;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
 }>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
-size: {
-type: PropType<"sm" | "md" | "lg">;
-default: string;
-};
-}>> & Readonly<{}>, {
-size: "sm" | "md" | "lg";
-}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
+size: PropType<"sm" | "md" | "lg">;
+}>> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
 export const RangeSliderRoot: DefineComponent<ExtractPropTypes<    {

@@ -113,3 +113,46 @@ Use `renderThemeCss(fieldTheme)` and select its existing theme scope. The value,
 ### Editing primitives
 
 Use `createTheme({ tokens: { ... } })` with optional `--vf-editor-value-font`, `--vf-editor-placeholder-font`, corresponding `-letter-spacing` tokens, `--vf-editor-radius`, `--vf-editor-background`, and `--vf-editor-border-color`. They supplement the semantic control defaults; native states still govern focus, invalid and disabled presentation. Input and Textarea can override their value and placeholder fonts via `--vf-input-value-font`, `--vf-input-placeholder-font`, `--vf-textarea-value-font` and `--vf-textarea-placeholder-font`. TextField retains its existing composition-specific tokens, with shared editor fallbacks. Local CSS or the native style attribute can intentionally override individual instances. No additional theme provider is needed.
+
+
+## Scoped control sizing
+
+The scope selects a semantic nominal size for participating controls; it is not a
+new theme identity or a replacement token system. Load the aggregate
+`@vyrnforge/web/styles.css`, or the existing granular
+`@vyrnforge/web/styles/foundation.css` plus the required component styles.
+
+```html
+<html data-vf-control-size="md" data-vf-density="comfortable">
+  <!-- Omitted visual size uses Medium in participating controls. -->
+  <section data-vf-control-size="sm" data-vf-density="compact">
+    <button data-vf-button type="button">Inherit Small</button>
+    <button data-vf-button data-vf-size="md" type="button">Explicit Medium</button>
+    <input data-vf-input aria-label="Search" size="20">
+  </section>
+</html>
+```
+
+The nearest valid scope selects `sm`, `md` or `lg`; removing the attribute
+restores inherited selection or the owner's existing default. Explicit
+component size wins over the scope. Switch accepts an explicit size on its
+native input or presentation host; the input wins when both specify size.
+Density still owns independent layout rhythm and the unconfigured legacy
+fallback; it does not rescale a selected nominal size. Existing theme tokens
+remain the authority for dimensions. CSS resolves them at the consuming
+owner, not as inherited absolute lengths. Do not author private `--_vf-*`
+resolver properties.
+
+Initial coverage: ordinary Button/ToggleButton, Input, Textarea, NativeSelect,
+TextField, Select (control, bare trigger and authored popup option recipe),
+Checkbox/Radio and Switch; composed Autocomplete reuses TextField for its
+editor shell. Component-specific geometry remains intentional, including
+the native picker, multiline rows/cols, checkbox/radio indicators, switch
+track, thumb and native target floors. FAB, Avatar, Slider and other
+unreviewed families do not gain a new scope contract by association.
+Relocated overlay/portal and group defaults require explicit conformance;
+native popovers kept in authored DOM retain CSS inheritance. The scope is
+separate from createTheme: application code owns its selection and
+persistence. No framework provider, new theme singleton or global behavioral
+state is needed. This coverage statement does not imply additional
+framework component support.

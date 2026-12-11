@@ -1,5 +1,6 @@
 @import './tokens.css';
 @import './motion.css';
+@import './internal/editor-size.css';
 @layer vyrnforge.components {
   :where(
     [data-vf-listbox-root],
@@ -120,6 +121,15 @@
     background: var(--vf-editor-background, var(--vf-color-surface));
     color: inherit;
     font: var(--vf-editor-value-font, var(--vf-font-weight-regular) var(--vf-control-font-size)/var(--vf-line-height-normal) var(--vf-control-font-family));
+  }
+
+  :where([data-vf-select-trigger]:not([data-vf-select-control] > [data-vf-select-trigger])) {
+    min-block-size: var(--_vf-nominal-editor-height);
+    /* Retain the original unconfigured bare trigger's inline padding. */
+    --_vf-select-trigger-inline-sm: var(--_vf-resolved-control-size-sm) var(--vf-space-sm);
+    --_vf-select-trigger-inline-md: var(--_vf-resolved-control-size-md) calc(var(--vf-space-sm) + var(--vf-space-xs));
+    --_vf-select-trigger-inline-lg: var(--_vf-resolved-control-size-lg) var(--vf-space-md);
+    padding-inline: var(--_vf-select-trigger-inline-sm, var(--_vf-select-trigger-inline-md, var(--_vf-select-trigger-inline-lg, var(--vf-space-md))));
   }
 
   :where([data-vf-combobox-input]) {

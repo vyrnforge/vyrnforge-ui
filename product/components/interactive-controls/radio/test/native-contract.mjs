@@ -3,6 +3,11 @@ export default {
   markup: '<label for="control">Choice</label><input id="control" name="choice" value="one" type="radio" data-vf-radio data-vf-size="sm" checked>',
   angular: '<label for="control">Choice</label><input id="control" name="choice" value="one" vfRadio size="sm" checked>',
   props: { name: 'choice', value: 'one', defaultChecked: true, size: 'sm' }, semantics: { tag: 'INPUT', type: 'radio' },
+  scopedSize: {
+    markup: '<label for="control">Choice</label><input id="control" name="choice" value="one" type="radio" data-vf-radio checked>',
+    angular: '<label for="control">Choice</label><input id="control" name="choice" value="one" vfRadio checked>',
+    props: { name: 'choice', value: 'one', defaultChecked: true },
+  },
   async assertBrowser({ page, control, expect, expectReducedMotion }) {
     await expectReducedMotion([
       { target: control, pseudo: '::before', label: 'radio painted boundary', atomic: true },

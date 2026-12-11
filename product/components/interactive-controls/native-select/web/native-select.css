@@ -1,4 +1,5 @@
 @import '../../styles/tokens.css';
+@import '../../styles/internal/editor-size.css';
 
 @layer vyrnforge.components {
   :where(select[data-vf-native-select]) {
@@ -13,14 +14,14 @@
         var(--vf-control-font-family)
     );
     letter-spacing: var(--vf-editor-value-letter-spacing, normal);
-    min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
+    min-block-size: var(--_vf-nominal-editor-height);
     min-inline-size: 0;
     max-inline-size: 100%;
     /* Native select owns its intrinsic line and indicator geometry. Vertical
        padding compounds WebKit's intrinsic height; use the shared minimum
        height without imposing a fixed height or replacing the native picker. */
     padding-block: 0;
-    padding-inline: var(--_vf-density-editor-padding-inline, calc(var(--vf-space-sm) + var(--vf-space-xs)));
+    padding-inline: var(--_vf-nominal-editor-inline-padding);
   }
 
   :where(select[data-vf-native-select]:hover:not(:disabled)) {
@@ -34,18 +35,6 @@
     border-color: var(--vf-color-danger-border);
   }
 
-  :where(select[data-vf-native-select][data-vf-editor-size='sm']) {
-    min-block-size: var(--vf-control-height-sm);
-    padding-inline: var(--vf-space-sm);
-  }
-  :where(select[data-vf-native-select][data-vf-editor-size='md']) {
-    min-block-size: var(--vf-control-height-md);
-    padding-inline: calc(var(--vf-space-sm) + var(--vf-space-xs));
-  }
-  :where(select[data-vf-native-select][data-vf-editor-size='lg']) {
-    min-block-size: var(--vf-control-height-lg);
-    padding-inline: var(--vf-space-md);
-  }
   :where(select[data-vf-native-select][data-vf-editor-full-width]) {
     inline-size: 100%;
   }

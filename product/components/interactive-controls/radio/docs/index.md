@@ -24,7 +24,7 @@ Use the shared Radio CSS and accessible labels. Keep a 24 CSS-pixel minimum nati
 
 ## Sizes
 
-Use `sm`, `md` (default), or `lg` with visual diameters 20, 24, and 28 CSS pixels at the default token scale. The native target stays at least 24 CSS pixels; label typography is independent. Native Web uses `data-vf-size`; React, Angular and Vue expose `size`. Use native fieldset/legend and public layout and text primitives for grouped, horizontal, icon or descriptive labels. Selection remains a native same-name radio group.
+Use `sm`, `md`, or `lg`; omission follows applicable scoped control sizing, otherwise retains medium in either density. Explicit size wins. The visual diameters are 20, 24, and 28 CSS pixels at the default token scale. The native target stays at least 24 CSS pixels; label typography is independent. Native Web uses `data-vf-size`; React, Angular and Vue expose `size`. Use native fieldset/legend and public layout and text primitives for grouped, horizontal, icon or descriptive labels. Selection remains a native same-name radio group.
 
 ## Related controls
 
