@@ -24,13 +24,13 @@ function NumberFieldPreview({ config, report }) {
       placeholder: config.placeholder, description: config.description || undefined, error: config.error || undefined,
       prefix: config.prefix || undefined, suffix: config.suffix || undefined,
       fullWidth: config.fullWidth, required: config.required, disabled: config.disabled, readOnly: config.readOnly,
-      dir: config.rtl ? 'rtl' : undefined,
     });
 }
 
 export const numberFieldPlayground = {
   recipeUnit: 'component:number-field',
   studio: true,
+  compactPresets: true,
   measurementControls: () => ['variant','fieldSize'],
   ...resolveStudioConfiguration(numberFieldStudio.configuration),
   Preview({ config, report }) {
@@ -50,7 +50,6 @@ export const numberFieldPlayground = {
       attribute('placeholder', config.placeholder, ''), attribute('description', config.description, ''), attribute('error', config.error, ''),
       attribute('prefix', config.prefix, ''), attribute('suffix', config.suffix, ''),
       flag('fullWidth', config.fullWidth), flag('required', config.required), flag('disabled', config.disabled), flag('readOnly', config.readOnly),
-      config.rtl ? 'dir="rtl"' : '',
     ]), config.controlled ? { setup: ['const [value, setValue] = useState<number | null>(' + JSON.stringify(numericInitial(config.initial)) + ');'] } : {});
   },
 };

@@ -147,13 +147,14 @@ test('Direct family properties, callbacks, reset and sensitive-event redaction s
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({path:testInfo.outputPath('studio-button-desktop.png')});
   await page.goto('/next/react/components/text-field/');
   const textStudio = page.locator('[data-vf-docs-component-studio]');
-  await textStudio.getByRole('button',{name:'Password',exact:true}).click();
+  await textStudio.getByRole('combobox',{name:'Scenario',exact:true}).selectOption('Password');
   const input = textStudio.getByRole('region',{name:'TextField preview'}).locator('input[type=password]');
   await input.fill('never record this');
-  await textStudio.getByText('Interaction inspector',{exact:true}).click();
+  await textStudio.getByRole('tab',{name:'Events',exact:true}).click();
   await expect(textStudio.getByRole('table', {name:'Preview events'})).toContainText('onChange');
   await expect(textStudio.getByRole('table', {name:'Preview events'})).not.toContainText('never record this');
-  await textStudio.getByRole('button',{name:'Auto-expanding message',exact:true}).click();
+  await textStudio.getByRole('tab',{name:'Playground',exact:true}).click();
+  await textStudio.getByRole('combobox',{name:'Scenario',exact:true}).selectOption('Auto-expanding message');
   await expect(textStudio.locator('[data-vf-textarea]')).toBeVisible();
   await expect(textStudio.getByRole('region',{name:'Generated React usage'})).toContainText('autosize');
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await textStudio.screenshot({path:testInfo.outputPath('studio-textfield-desktop.png')});
@@ -313,3 +314,91 @@ test('Button native type inspector exercises actual submit and reset semantics',
   await expect(type).toHaveValue('button');
   await expect(preview.getByRole('textbox', { name: 'Form value' })).toHaveCount(0);
 });
+
+
+for (const id of ['input','textarea','text-field','password-field','search-field','number-field','otp-field']) {
+  test('Input family focused workspace: ' + id, async ({page,request},testInfo) => {
+    test.setTimeout(120_000);
+    for (const viewport of [{width:1440,height:1000},{width:375,height:900}]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/next/react/components/'+id+'/');
+      const studio=page.locator('[data-vf-docs-family-studio]');
+      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(7);
+      await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
+      await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
+      await expect(studio.getByRole('radiogroup',{name:'Quick preview width'})).toHaveCount(1);
+      const source=studio.getByRole('region',{name:'Generated React usage'});
+      await expect(source).toContainText('@vyrnforge/react/'+id);
+      const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+      const preview=studio.getByRole('region',{name:/ preview$/});
+      if(viewport.width<400){
+        await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview appearance'}),'Dark preview');
+        await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview direction'}),'RTL');
+        await expect(preview.locator('.vf-docs-studio-viewport')).toHaveAttribute('dir','rtl');
+        await expect(preview.locator('.vf-docs-studio-viewport')).toHaveAttribute('data-vf-theme','dark');
+      }
+      let callback='onChange',payload='"length":12';
+      const privateValue='sample-secret';
+      if(id==='input'||id==='text-field'){
+        await scenario.selectOption('Password');
+        const input=preview.locator('input[type=password]');
+        await expect(input).toBeVisible();
+        await input.fill(privateValue);
+        payload='"length":'+privateValue.length;
+        await expect(input).toHaveValue(privateValue);
+      } else if(id==='textarea'){
+        await scenario.selectOption('Auto-expanding notes');
+        const input=preview.getByRole('textbox',{name:'Notes',exact:true});
+        await input.fill(privateValue);
+        payload='"length":'+privateValue.length;
+        await expect(source).toContainText('autosize');
+      } else if(id==='password-field'){
+        const input=preview.getByLabel('Example password',{exact:true});
+        await expect(input).toHaveAttribute('type','password');
+        await input.fill(privateValue);
+        await preview.getByRole('button',{name:'Show password',exact:true}).click();
+        await expect(input).toHaveAttribute('type','text');
+        await expect(input).toHaveValue(privateValue);
+        callback='onVisibleChange';payload='"visible":true';
+      } else if(id==='search-field'){
+        await scenario.selectOption('Empty query');
+        const input=preview.getByRole('searchbox',{name:'Search projects',exact:true});
+        await input.fill(privateValue);
+        await preview.getByRole('button',{name:'Clear search',exact:true}).click();
+        await expect(input).toHaveValue('');
+        await expect(input).toBeFocused();
+        callback='onValueChange';payload='"length":0';
+      } else if(id==='number-field'){
+        await scenario.selectOption('Quantity');
+        const input=preview.getByRole('spinbutton',{name:'Quantity',exact:true});
+        await expect(input).toHaveValue('1');
+        await preview.getByRole('button',{name:'Increase Quantity',exact:true}).click();
+        await expect(input).toHaveValue('2');
+        callback='onValueChange';payload='"hasValue":true';
+        await expect(studio.getByRole('checkbox',{name:'Right to left',exact:true})).toHaveCount(0);
+      } else {
+        await scenario.selectOption('Four digit code');
+        const input=preview.getByRole('textbox',{name:'Example verification code',exact:true});
+        await input.fill('1234');
+        await expect(input).toHaveValue('1234');
+        callback='onValueChange';payload='"length":4';
+      }
+      await studio.getByRole('tab',{name:'Events',exact:true}).click();
+      const events=studio.getByRole('table',{name:'Preview events'});
+      await expect(events).toContainText(callback);
+      await expect(events).toContainText(payload);
+      await expect(events).not.toContainText(privateValue);
+      await expect(events).not.toContainText('Preview value changed');
+      await studio.getByRole('tab',{name:'API',exact:true}).click();
+      await studio.getByText('Runnable examples',{exact:true}).click();
+      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+      await expect(example).toBeVisible();
+      expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+      await studio.getByRole('button',{name:'Reset playground'}).click();
+      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({path:testInfo.outputPath(id+'-input-workspace-'+viewport.width+'.png')});
+    }
+  });
+}
