@@ -1200,6 +1200,23 @@ for (const id of ['checkbox','radio','switch','segmented-control','checkbox-grou
         const frame=studio.frameLocator('iframe[title^="Family pattern:"]');
         const source=studio.getByRole('region',{name:'React example source'});
         await expect(source).toContainText('@vyrnforge/react/'+(id==='checkbox-group'?'checkbox':'radio'));
+        const copy=studio.getByRole('button',{name:'Copy code',exact:true});
+        await expect(copy).toBeVisible();
+        await expect.poll(()=>copy.evaluate(node=>{
+          const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+          while(walker.nextNode()){
+            if(walker.currentNode.textContent.trim()==='Copy'){
+              const range=document.createRange();
+              range.selectNodeContents(walker.currentNode);
+              return range.getClientRects().length;
+            }
+          }
+          return 0;
+        })).toBe(1);
+        await expect.poll(()=>studio.getByRole('tablist',{name:'Playground sections'}).evaluate(list=>{
+          const tabs=[...list.querySelectorAll('[role="tab"]')].map(tab=>tab.getBoundingClientRect());
+          return tabs.length===4&&tabs.every((rect,i)=>i===0||rect.top>tabs[i-1].top+1||rect.left-tabs[i-1].right>=4);
+        })).toBe(true);
         if(id==='checkbox-group'){
           await frame.getByRole('checkbox',{name:'SMS',exact:true}).check();
           await frame.getByRole('button',{name:'Save preferences',exact:true}).click();

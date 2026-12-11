@@ -47,7 +47,7 @@ export function PatternExample({ member, ready, compact = false, renderStandards
   } else if (reference?.standards && renderStandards) {
     sections.push({ id: 'standards', label: 'Standards', content: <div className="vf-docs-workspace-reference">{renderStandards(reference.standards)}</div> });
   }
-  return <Flow gap="md" data-vf-docs-family-pattern-example={example.id} className={compact ? 'vf-docs-pattern-workspace' : undefined}>
+  return <Flow gap="md" data-vf-docs-family-pattern-example={example.id} className={compact ? 'vf-docs-pattern-workspace' : undefined} data-vf-docs-compact-workspace={compact ? '' : undefined}>
     {compact ? sections.length > 1 ? <StudioKnowledge selected={section} onSelect={setSection} direction={direction} ready={ready} before={preview} sections={sections} /> : <>{preview}<div id="studio-playground">{referenceSource}</div></> : <>{preview}{source}</>}
   </Flow>;
 }
