@@ -12,7 +12,7 @@
         "default": "Display name"
       },
       {
-        "profile": "field-placeholder"
+        "contract": "forms.placeholder"
       },
       {
         "kind": "text",
@@ -21,22 +21,22 @@
         "default": "Shown to your teammates."
       },
       {
-        "profile": "field-error"
+        "contract": "forms.error-content"
       },
       {
-        "profile": "field-variant"
+        "contract": "appearance.editor-variant"
       },
       {
-        "profile": "field-label-floating"
+        "contract": "forms.floating-label-placement"
       },
       {
-        "profile": "field-size-inherit"
+        "contract": "geometry.editor-size"
       },
       {
         "profile": "field-type"
       },
       {
-        "profile": "field-text-align"
+        "contract": "typography.editor-alignment"
       },
       {
         "kind": "choice",
@@ -68,7 +68,7 @@
         "profile": "field-leading-icon"
       },
       {
-        "profile": "field-full-width"
+        "contract": "geometry.full-width"
       },
       {
         "kind": "boolean",
@@ -147,13 +147,13 @@
         "profile": "field-resize"
       },
       {
-        "profile": "required"
+        "contract": "forms.required"
       },
       {
-        "profile": "disabled"
+        "contract": "interaction.disabled"
       },
       {
-        "profile": "field-read-only"
+        "contract": "interaction.read-only"
       }
     ],
     "sections": [

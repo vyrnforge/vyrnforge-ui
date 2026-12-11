@@ -81,7 +81,7 @@
         "description": "CSS length for the inset from the selected logical corner."
       },
       {
-        "profile": "action-variant",
+        "contract": "appearance.action-variant",
         "description": "Primary is the main action, secondary supports it, and ghost is a quieter command. Appearance does not change native activation.",
         "visual": "action-variant"
       },
@@ -91,20 +91,20 @@
         "visual": "action-variant"
       },
       {
-        "profile": "control-size-inherit",
+        "contract": "geometry.control-size",
         "visual": "control-size",
         "description": "Default follows inherited density for Button; FAB defaults to medium. Explicit sizes remain fixed regardless of density."
       },
       {
-        "profile": "disabled",
+        "contract": "interaction.disabled",
         "description": "Native disabled prevents activation and removes the control from sequential keyboard focus."
       },
       {
-        "profile": "control-loading",
+        "contract": "interaction.loading",
         "description": "Show a busy indicator and aria-busy. Loading alone does not block repeated activation; disable or guard the handler when required."
       },
       {
-        "profile": "action-artwork",
+        "contract": "artwork.action-preview",
         "description": "No icon, an icon with text, or a square icon-only action with an accessible name.",
         "visual": "artwork"
       },

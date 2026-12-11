@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
+import { propertyContractProfile } from './property-contracts.mjs';
 import { studioField, studioFieldProfileNames, studioSizePresentation, resolveStudioConfiguration } from './studio-configuration.mjs';
 
 describe('Shared Studio metadata', () => {
@@ -126,6 +127,7 @@ it('all authored Studio configurations resolve and exact shared definitions are 
     if (!config) continue; // checked-in example-only Studio metadata
     expect(()=>resolveStudioConfiguration(config),path).not.toThrow();
     const inspect = (field,member=false) => {
+      if (Object.hasOwn(field,'contract')) { used.add(propertyContractProfile(field.contract)); return; }
       if (field.profile) { used.add(field.profile); return; }
       if (field.kind==='collection') { field.itemFields.forEach(item=>inspect(item,true)); return; }
       const location = path+':'+field.key+(member?' (member)':'');
