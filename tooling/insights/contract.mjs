@@ -32,6 +32,10 @@ const order = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const pathValid = value => string(value) && !value.includes('\\') &&
   !value.includes('\0') && value.split('/').every(part => part && part !== '.' && part !== '..');
 
+// Git paths are POSIX-separated; literal whitespace and backslashes are valid path data.
+const sourcePathValid = value => typeof value === 'string' && value.length > 0 &&
+  !value.includes('\0') && value.split('/').every(part => part && part !== '.' && part !== '..');
+
 function uniqueStrings(value, label) {
   requireCondition(Array.isArray(value) && value.every(string) &&
     new Set(value).size === value.length, 'Invalid set: ' + label);
@@ -129,7 +133,7 @@ function validateEnvelope(value) {
 function validateRecord(record) {
   fields(record, ['path', 'category', 'availability', 'language', 'owner', 'surface',
     'packageRefs', 'surfaceRefs', 'responsibility', 'family', 'classificationReason', 'lines'], 'source record');
-  requireCondition(pathValid(record.path) && categories.has(record.category) && string(record.language), 'Invalid source path/category/language');
+  requireCondition(sourcePathValid(record.path) && categories.has(record.category) && string(record.language), 'Invalid source path/category/language');
   fields(record.owner, ['state', 'id', 'candidates', 'reason'], 'owner');
   const { state, id, candidates, reason } = record.owner;
   uniqueStrings(candidates, 'owner candidates');
