@@ -15,22 +15,22 @@
         "profile": "collection-initial"
       },
       {
-        "profile": "field-size-inherit"
+        "contract": "geometry.editor-size"
       },
       {
-        "profile": "field-variant"
+        "contract": "appearance.editor-variant"
       },
       {
-        "profile": "field-full-width"
+        "contract": "geometry.full-width"
       },
       {
-        "profile": "required"
+        "contract": "forms.required"
       },
       {
-        "profile": "disabled"
+        "contract": "interaction.disabled"
       },
       {
-        "profile": "field-label-outside"
+        "contract": "forms.full-label-placement"
       },
       {
         "kind": "choice",
@@ -97,10 +97,10 @@
         "default": false
       },
       {
-        "profile": "clearable"
+        "contract": "forms.clearable"
       },
       {
-        "profile": "field-read-only"
+        "contract": "interaction.read-only"
       },
       {
         "profile": "field-leading-icon"
@@ -328,19 +328,19 @@
         ]
       },
       {
-        "profile": "field-helper"
+        "contract": "forms.helper-content"
       },
       {
-        "profile": "field-error"
+        "contract": "forms.error-content"
       },
       {
-        "profile": "collection-popup-width"
+        "contract": "overlay.collection-width"
       },
       {
-        "profile": "collection-popup-placement"
+        "contract": "overlay.collection-placement"
       },
       {
-        "profile": "component-direction"
+        "contract": "accessibility.direction-preview"
       },
       {
         "kind": "choice",

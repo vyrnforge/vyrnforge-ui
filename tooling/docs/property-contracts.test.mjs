@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { propertyContractIds, propertyContract, propertyContractProfile, projectPropertyContractUsage } from './property-contracts.mjs';
+import { studioField, resolveStudioConfiguration } from './studio-configuration.mjs';
+import { runtimeTokenDefaults, componentThemeTokens } from '../tokens/source.mjs';
+
+describe('Shared property contract catalog', () => {
+  it('references existing token identities and existing inspector profiles without duplicating values', () => {
+    const tokens = new Set([...Object.keys(runtimeTokenDefaults), ...componentThemeTokens]);
+    const categories = new Set();
+    for (const id of propertyContractIds()) {
+      const contract = propertyContract(id);
+      categories.add(contract.category);
+      expect(contract.purpose).not.toBe('');
+      expect(contract.tokens.every(token => tokens.has(token)), id).toBe(true);
+      if (contract.profile) expect(studioField(contract.profile)).toBeDefined();
+      if (contract.kind === 'token') expect(contract.profile).toBeUndefined();
+      if (contract.configuration === 'theme') expect(contract.kind).toBe('token');
+    }
+    expect([...categories].sort()).toEqual(['accessibility','appearance','forms','geometry','interaction','layout','media','motion','overlay','typography']);
+  });
+
+  it('keeps native media loading and interactive busy state distinct', () => {
+    expect(propertyContractProfile('media.loading')).toBe('image-loading');
+    expect(propertyContractProfile('interaction.loading')).toBe('control-loading');
+    expect(studioField('image-loading').kind).toBe('choice');
+    expect(studioField('control-loading').kind).toBe('boolean');
+    expect(propertyContract('geometry.editor-size').profile).not.toBe(propertyContract('geometry.control-size').profile);
+  });
+
+  it('rejects unknown, token-only and conflicting references and semantic overrides', () => {
+    const config = field => ({fields:[field],sections:[{label:'Appearance',keys:['size']}],presets:[]});
+    expect(()=>resolveStudioConfiguration(config({contract:'unknown'}))).toThrow('Unknown property contract');
+    expect(()=>resolveStudioConfiguration(config({contract:'geometry.control-radius'}))).toThrow('Property contract has no Studio field');
+    expect(()=>resolveStudioConfiguration(config({contract:'geometry.control-size',profile:'control-size'}))).toThrow('Unexpected Studio profile override');
+    expect(()=>resolveStudioConfiguration(config({contract:'geometry.control-size',default:'lg'}))).toThrow('Unexpected Studio profile override');
+    expect(resolveStudioConfiguration(config({contract:'geometry.control-size'}))).toEqual(resolveStudioConfiguration(config({profile:'control-size-inherit'})));
+    const copy = propertyContract('geometry.control-size');
+    copy.tokens.length=0;
+    expect(propertyContract('geometry.control-size').tokens).toHaveLength(3);
+  });
+
+  it('projects reviewed shared references, legacy profiles and local fields without assigning a public API', () => {
+    const configuration = {fields:[{contract:'geometry.control-size'},{profile:'field-type'},{kind:'collection',key:'items',itemFields:[{contract:'interaction.disabled'},{kind:'text',key:'label'}]}]};
+    const result = projectPropertyContractUsage(configuration);
+    expect(result.shared.map(item=>[item.parent,item.contract.id])).toEqual([[[],'geometry.control-size'],[['items'],'interaction.disabled']]);
+    expect(result.legacy).toEqual([{parent:[],profile:'field-type'}]);
+    expect(result.local).toEqual([{parent:[],key:'items'},{parent:['items'],key:'label'}]);
+    expect(projectPropertyContractUsage(null)).toEqual({shared:[],legacy:[],local:[]});
+  });
+
+  it('preserves expanded field, section and preset output for every migrated owner', () => {
+    const owners = [
+      'interactive-controls/button','interactive-controls/input','interactive-controls/checkbox','interactive-controls/radio',
+      'composite-widgets/compound-fields/text-field','composite-widgets/collection-selection/combobox',
+    ];
+    for (const owner of owners) {
+      const authored = JSON.parse(readFileSync(new URL('../../product/components/'+owner+'/docs/studio.json',import.meta.url),'utf8')).configuration;
+      const legacy = {...authored,fields:authored.fields.map(field=>{
+        if (!Object.hasOwn(field,'contract')) return field;
+        const {contract,...rest}=field;
+        return {profile:propertyContractProfile(contract),...rest};
+      })};
+      expect(projectPropertyContractUsage(authored).shared.length,owner).toBeGreaterThan(0);
+      expect(resolveStudioConfiguration(authored),owner).toEqual(resolveStudioConfiguration(legacy));
+    }
+  });
+});

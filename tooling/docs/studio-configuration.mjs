@@ -1,3 +1,5 @@
+import { propertyContractProfile } from './property-contracts.mjs';
+
 // Portable, documentation-only inspector metadata. Profiles express only
 // genuinely common fields; executable constraints stay in preview recipes.
 // Bounded semantic presentation hints. Values are portable; artwork is renderer-owned.
@@ -172,10 +174,13 @@ function validValue(field,value) {
 // Presentation and help may vary; keys, defaults, options and semantics do not.
 function expandStudioField(entry) {
   if (!object(entry)) throw new Error('Invalid Studio field');
-  if (!Object.hasOwn(entry,'profile')) return entry;
-  if (Object.keys(entry).some(key=>!['profile','description','visual'].includes(key)) ||
+  const contract = Object.hasOwn(entry,'contract');
+  if (!contract && !Object.hasOwn(entry,'profile')) return entry;
+  const referenceKey = contract ? 'contract' : 'profile';
+  if (Object.keys(entry).some(key=>![referenceKey,'description','visual'].includes(key)) ||
       (entry.description!==undefined && !nonempty(entry.description))) throw new Error('Unexpected Studio profile override');
-  return {...studioField(entry.profile), ...(entry.description===undefined ? {} : {description:entry.description}),
+  const profile = contract ? propertyContractProfile(entry.contract) : entry.profile;
+  return {...studioField(profile), ...(entry.description===undefined ? {} : {description:entry.description}),
     ...(entry.visual===undefined ? {} : {visual:entry.visual})};
 }
 export function resolveStudioConfiguration(definition) {
