@@ -1,13 +1,10 @@
 import { Directive, ElementRef, booleanAttribute, computed, inject, input, output, signal } from '@angular/core';
 import { resolveNavigationIndex, type CollectionNavigationIntent } from '@vyrnforge/core/collection-navigation';
 
+import { normalize, nextOpenValues, valueSnapshot } from './open-values.js';
+
 export type AccordionType = 'single' | 'multiple';
 export type AccordionValue = string | readonly string[];
-function normalize(value: AccordionValue | undefined, type: AccordionType): string[] {
-  const values = typeof value === 'string' ? [value] : (value ?? []);
-  const unique = [...new Set(values.filter(Boolean))];
-  return type === 'single' ? unique.slice(0, 1) : unique;
-}
 function token(value: string): string {
   return encodeURIComponent(value).replaceAll('_', '_5F').replaceAll('%', '_');
 }
@@ -32,14 +29,10 @@ export class VfAccordionRootDirective {
   }
 
   toggle(itemValue: string): void {
-    const current = this.values();
-    const isOpen = current.includes(itemValue);
-    let next: string[];
-    if (this.type() === 'single') next = isOpen ? (this.collapsible() ? [] : [...current]) : [itemValue];
-    else next = isOpen ? current.filter((candidate) => candidate !== itemValue) : [...current, itemValue];
-    if (next.length === current.length && next.every((candidate, index) => candidate === current[index])) return;
+    const next = nextOpenValues(this.values(), itemValue, this.type(), this.collapsible());
+    if (!next) return;
     if (this.value() === undefined) this.internal.set(next);
-    this.valueChange.emit(this.type() === 'single' ? (next[0] ?? '') : next);
+    this.valueChange.emit(valueSnapshot(next, this.type()));
   }
 }
 
