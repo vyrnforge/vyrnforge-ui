@@ -79,9 +79,13 @@ export function decodeText(content) {
     const text = utf8.decode(content);
     // NUL and other non-text control bytes are not source code. A UTF-8 BOM
     // remains in the string for the language parser to handle explicitly.
-    return /[\u0000-\u0008\u000b\u000e-\u001f\u007f]/u.test(text)
-      ? { status: 'notApplicable', text: null }
-      : { status: 'measured', text };
+    for (const character of text) {
+      const code = character.codePointAt(0);
+      if (code <= 8 || code === 11 || (code >= 14 && code <= 31) || code === 127) {
+        return { status: 'notApplicable', text: null };
+      }
+    }
+    return { status: 'measured', text };
   } catch {
     return { status: 'notApplicable', text: null };
   }
