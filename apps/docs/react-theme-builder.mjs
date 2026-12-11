@@ -116,7 +116,12 @@ export function ThemeBuilder({ links }) {
     (id + ' ' + entry.description).toLowerCase().includes(foundationQuery.trim().toLowerCase()));
   const existingFoundation = draft.overrides[appearance][foundationId];
   const currentFoundation = effectiveTokenValue(current, foundationId);
-  const componentEntries = foundationEntries.filter(([id, entry]) => {
+  const reviewedProperties = links.themePropertyContracts?.[component];
+  const componentEntries = reviewedProperties ? reviewedProperties.tokens.map(({name}) => {
+    const id = name.slice('--vf-'.length);
+    if (!Object.hasOwn(catalog, id)) throw new Error('Unknown admitted theme token: ' + name);
+    return [id, catalog[id]];
+  }) : foundationEntries.filter(([id, entry]) => {
     if (!componentGroups[component].includes(entry.group)) return false;
     if (component === 'Checkbox' || component === 'Radio') return ['space-xs','space-lg','control-motion-duration','motion-easing-standard'].includes(id);
     if (component === 'FAB' && entry.group === 'control') return !id.startsWith('control-height-');
@@ -128,7 +133,14 @@ export function ThemeBuilder({ links }) {
   const [selectedComponentToken, componentEntry] = componentEntries.find(([id]) => id === componentToken) ?? componentEntries[0];
   const componentCurrent = effectiveTokenValue(current, selectedComponentToken);
   const componentOverride = draft.overrides[appearance][selectedComponentToken];
-  const sharedComponentToken = ['control','radius','fontWeight','fontSize','motion','shadow','editor','space'].includes(componentEntry.group);
+  const sharedComponentToken = componentEntry.color || ['control','radius','fontWeight','fontSize','fontFamily','lineHeight','motion','shadow','editor','space'].includes(componentEntry.group);
+  const componentTokenLabel = entry => entry.color ? friendly(entry.role) : friendly(entry.group) + ' / ' + friendly(entry.key);
+  const componentOptions = reviewedProperties ? [...new Set(reviewedProperties.tokens.map(item => item.category))].map(category =>
+    h('optgroup', { key: category, label: category[0].toUpperCase() + category.slice(1) },
+      ...reviewedProperties.tokens.filter(item => item.category === category).map(item => {
+        const id = item.name.slice('--vf-'.length);
+        return h('option', { key: id, value: id }, componentTokenLabel(catalog[id]));
+      }))) : componentEntries.map(([id, entry]) => h('option', { key: id, value: id }, componentTokenLabel(entry)));
   const visible = themeableColorRoles.filter((item) =>
     (group === 'All' || groupFor(item) === group) &&
     friendly(item).includes(query.trim().toLowerCase()) &&
@@ -166,7 +178,8 @@ export function ThemeBuilder({ links }) {
         ...Object.keys(componentGroups).filter(name => name === component || name.toLowerCase().includes(componentQuery.trim().toLowerCase())).map(name => h('option', { key: name, value: name }, name)))),
     h('label', { className: 'vf-docs-studio-field' }, h(Text, { as: 'span' }, 'Component theme property'),
       h(NativeSelect, { 'aria-label': 'Component theme property', value: selectedComponentToken, onChange: e => { setComponentToken(e.target.value); setComponentValue(''); } },
-        ...componentEntries.map(([id, entry]) => h('option', { key: id, value: id }, friendly(entry.group) + ' / ' + friendly(entry.key))))),
+        ...componentOptions)),
+    h(Text, { as: 'p', variant: 'body-sm', tone: 'secondary', 'data-vf-docs-theme-property-source': reviewedProperties ? 'catalog' : 'legacy' }, reviewedProperties ? 'Shared property catalog · reviewed styling roles for this component.' : 'Existing token groups · catalog review pending.'),
     h(Text, { as: 'p', variant: 'body-sm', tone: 'secondary' }, sharedComponentToken ? 'Shared token · changing this can affect other components.' : 'Component token · applies to this component family.'),
     h(Text, { as: 'p', variant: 'body-sm' }, (componentOverride === undefined ? 'Inherited' : 'Theme override') + ' · ' + (componentCurrent ?? 'Component CSS fallback')),
     h('label', { className: 'vf-docs-studio-field' }, h(Text, { as: 'span' }, 'Component property value'),
