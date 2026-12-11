@@ -10,8 +10,8 @@ import {
   useId,
   watch,
   type InjectionKey,
-  type PropType,
 } from 'vue';
+import { dialogRootProps, dialogRootEmits } from './root-contract.js';
 
 export type DialogDismissReason = 'escape' | 'backdrop' | 'close-control';
 
@@ -80,16 +80,8 @@ export interface DialogRootProps {
 export const DialogRoot = defineComponent({
   name: 'VfDialogRoot',
   inheritAttrs: false,
-  props: {
-    id: String,
-    modelValue: { type: Boolean as PropType<boolean | undefined>, default: undefined },
-    defaultOpen: { type: Boolean, default: false },
-    backdropDismiss: { type: Boolean, default: false },
-    titleId: String,
-    descriptionId: String,
-    initialFocus: Function as PropType<() => HTMLElement | null>,
-  },
-  emits: ['update:modelValue', 'openChange', 'dismissRequest'],
+  props: dialogRootProps,
+  emits: dialogRootEmits,
   setup(props, { attrs, slots, emit, expose }) {
     const generatedId = useId().replaceAll(':', '');
     const rootId = props.id ?? `vf-dialog-${generatedId}`;

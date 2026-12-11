@@ -11,17 +11,45 @@ import {
   type DialogDismissRequest,
   type DialogRootProps,
 } from '../dialog/index.js';
-export type AlertDialogDismissReason = DialogDismissReason;
-export type AlertDialogDismissRequest = DialogDismissRequest;
+import { dialogRootProps, dialogOpenEmits } from '../dialog/root-contract.js';
+const { backdropDismiss, ...alertDialogRootProps } = dialogRootProps;
+void backdropDismiss;
+export type AlertDialogDismissReason = Exclude<DialogDismissReason, 'backdrop'>;
+export type AlertDialogDismissRequest = Omit<DialogDismissRequest, 'reason'> & {
+  readonly reason: AlertDialogDismissReason;
+};
 export type AlertDialogRootProps = Omit<DialogRootProps, 'backdropDismiss'>;
 export const AlertDialogRoot = defineComponent({
   name: 'VfAlertDialogRoot',
   inheritAttrs: false,
-  setup(_p, { attrs, slots }) {
+  props: alertDialogRootProps,
+  emits: {
+    ...dialogOpenEmits,
+    dismissRequest: (_request: AlertDialogDismissRequest): true => {
+      void _request;
+      return true;
+    },
+  },
+  setup(props, { attrs, slots, emit }) {
     return () =>
       h(
         DialogRoot,
-        { ...attrs, role: 'alertdialog', backdropDismiss: false, 'data-vf-alert-dialog-root': '' },
+        {
+          ...attrs,
+          ...props,
+          role: 'alertdialog',
+          backdropDismiss: false,
+          'data-vf-alert-dialog-root': '',
+          'onUpdate:modelValue': (value) => emit('update:modelValue', value),
+          onOpenChange: (value) => emit('openChange', value),
+          onDismissRequest: (request) => {
+            if (request.reason === 'backdrop') {
+              request.preventDefault();
+              return;
+            }
+            emit('dismissRequest', request as AlertDialogDismissRequest);
+          },
+        },
         slots.default?.(),
       );
   },

@@ -23,3 +23,7 @@ Angular provides the standalone `VfDialogHeaderDirective` (`vfDialogHeader`) and
 Structured surfaces use a token-scaled title and responsive viewport-bounded insets and gaps to preserve usable inline space at enlarged text. Long or unusually short compositions still scroll; never truncate the title or hide an action to force everything onto one screen.
 
 Vue exposes `DialogHeader` and `DialogFooter` with an optional boolean `divider` prop, alongside `DialogBody`. The regions reuse the shared Dialog hooks and do not own focus or dismissal. In Elements, author the native regions with the shared Dialog hooks directly.
+
+## Semantic event contracts
+
+Vue exposes typed boolean `update:modelValue` and `openChange` notifications and a cancelable `dismissRequest` containing the existing reason. Drawer and AlertDialog reuse the same Vue root options and forward the original request object, without introducing separate modal state or focus handling.
