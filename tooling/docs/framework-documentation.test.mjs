@@ -690,8 +690,16 @@ describe('Owner-admitted theme properties', () => {
     expect(tokens('native-select')).toContain('--vf-editor-value-font');
     expect(tokens('native-select')).not.toContain('--vf-editor-placeholder-font');
     expect(tokens('native-select')).not.toContain('--vf-textarea-value-font');
+    expect(tokens('select')).toContain('--vf-color-accent-subtle');
+    expect(tokens('select')).toContain('--vf-shadow-popover');
+    expect(tokens('select')).not.toContain('--vf-text-field-radius');
+    expect(tokens('select')).not.toContain('--vf-input-value-font');
+    expect(tokens('combobox')).toContain('--vf-text-field-radius');
+    expect(tokens('combobox')).toContain('--vf-input-value-font');
+    expect(tokens('combobox')).toContain('--vf-shadow-popover');
+    expect(tokens('native-select')).not.toContain('--vf-shadow-popover');
     expect(roles('avatar').roles).toEqual([]);
-    for (const name of ['button','input','text-field','checkbox','radio','switch','textarea','native-select']) {
+    for (const name of ['button','input','text-field','checkbox','radio','switch','textarea','native-select','select','combobox']) {
       expect(new Set(tokens(name)).size).toBe(tokens(name).length);
       expect(owners.find(owner => owner.id === name).apiAvailable).toBe(true);
     }

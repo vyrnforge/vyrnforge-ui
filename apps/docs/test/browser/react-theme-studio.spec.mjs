@@ -273,3 +273,48 @@ test('Theme Studio projects specialized Switch and editor roles without conflati
   await expect(dark.getByRole('combobox', { name: 'outlined native selection', exact: true })).not.toHaveCSS('border-top-left-radius', '18px');
   await page.screenshot({ path: testInfo.outputPath('catalog-native-editor-properties.png'), fullPage: true });
 });
+
+
+test('Theme Studio separates collection popup and editor roles from native select', async ({ page }, testInfo) => {
+  await page.goto('/next/react/foundations/theme-builder/');
+  const studio = page.locator('[data-vf-docs-theme-builder]');
+  await studio.getByRole('navigation', { name: 'Customize theme' }).getByRole('button', { name: 'Components', exact: true }).click();
+  const component = studio.getByLabel('Component', { exact: true });
+  const property = studio.getByLabel('Component theme property', { exact: true });
+  const value = studio.getByLabel('Component property value', { exact: true });
+  const light = studio.locator('[data-vf-docs-theme-preview="light"]');
+  const dark = studio.locator('[data-vf-docs-theme-preview="dark"]');
+  const source = studio.locator('[data-vf-docs-theme-property-source]');
+  async function apply(id, next) {
+    await property.selectOption(id);
+    await value.fill(next);
+    await studio.getByRole('button', { name: 'Apply property', exact: true }).click();
+  }
+  await component.selectOption('Select');
+  await expect(source).toHaveAttribute('data-vf-docs-theme-property-source', 'catalog');
+  await expect(property.locator('option[value="text-field-radius"]')).toHaveCount(0);
+  await expect(property.locator('option[value="shadow-popover"]')).toHaveCount(1);
+  await apply('editor-radius', '18px');
+  const control = preview => preview.locator('[data-vf-select-control][data-vf-editor-variant="outlined"]');
+  await expect(control(light)).toHaveCSS('border-top-left-radius', '18px');
+  await expect(control(dark)).not.toHaveCSS('border-top-left-radius', '18px');
+  await apply('color-accent-subtle', '#ddeeff');
+  await control(light).locator('[data-vf-select-trigger]').click();
+  const popup = light.locator('[data-vf-select-content]:popover-open');
+  await expect(popup).toBeVisible();
+  await expect(popup.locator('[data-vf-select-option][aria-selected="true"]')).toHaveCSS('background-color', 'rgb(221, 238, 255)');
+  await page.screenshot({ path: testInfo.outputPath('catalog-select-popup-properties.png'), fullPage: true });
+  await page.keyboard.press('Escape');
+  await component.selectOption('Autocomplete');
+  await expect(source).toHaveAttribute('data-vf-docs-theme-property-source', 'catalog');
+  await expect(property.locator('option[value="input-value-font"]')).toHaveCount(1);
+  await expect(property.locator('option[value="shadow-popover"]')).toHaveCount(1);
+  await apply('text-field-radius', '22px');
+  const editor = preview => preview.locator('[data-vf-combobox-field]').filter({ has: page.getByRole('combobox', { name: 'outlined autocomplete', exact: true }) }).locator('[data-vf-text-field-control]');
+  await expect(editor(light)).toHaveCSS('border-top-left-radius', '22px');
+  await expect(editor(dark)).not.toHaveCSS('border-top-left-radius', '22px');
+  await page.screenshot({ path: testInfo.outputPath('catalog-autocomplete-properties.png'), fullPage: true });
+  await component.selectOption('NativeSelect');
+  await expect(source).toHaveAttribute('data-vf-docs-theme-property-source', 'catalog');
+  await expect(property.locator('option[value="shadow-popover"]')).toHaveCount(0);
+});

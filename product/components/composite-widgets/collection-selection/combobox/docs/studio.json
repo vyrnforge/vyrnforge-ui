@@ -462,5 +462,26 @@
         }
       }
     ]
-  }
+  },
+  "themeContracts": [
+    "geometry.nominal-control-height",
+    "geometry.editor-radius",
+    "typography.editor-base",
+    "typography.editor-content",
+    "appearance.disabled-paint",
+    "appearance.focus-paint",
+    "layout.editor-spacing",
+    "motion.control",
+    "geometry.collection-popup",
+    "appearance.collection-popup-paint",
+    "appearance.collection-popup-elevation",
+    "layout.collection-popup-spacing",
+    "motion.collection-popup",
+    "geometry.text-field-radius",
+    "typography.text-field-content",
+    "typography.input-content",
+    "appearance.editor-paint",
+    "appearance.text-field-paint",
+    "motion.feedback"
+  ]
 }
