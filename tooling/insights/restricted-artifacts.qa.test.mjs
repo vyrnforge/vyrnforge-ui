@@ -44,19 +44,37 @@ const probe = [
 test('restricted exact-candidate package and consumer measurements (no analytics output)', () => {
   const temporary = mkdtempSync(path.join(tmpdir(), 'vf-restricted-artifact-qa-'));
   const checkout = path.join(temporary, 'checkout');
+  // Do not inherit the parent Nx/Vitest task or pnpm lifecycle workspace.
+  // Retain runner toolchain and registry configuration, not task-local paths.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
+    !/^(NX_|VITEST|npm_lifecycle_|npm_package_|INIT_CWD$|PNPM_PACKAGE_NAME$|npm_config_(local_prefix|workspace_dir|workspace|prefix|global|user_agent)$)/iu.test(key)));
+  env.PATH = (env.PATH ?? '').split(path.delimiter).filter(entry => entry !== root && !entry.startsWith(root + path.sep)).join(path.delimiter);
+  env.CI = 'true';
+  env.NX_DAEMON = 'false';
   const run = (command, args, options = {}) => execFileSync(command, args, {
-    cwd: root, stdio: 'ignore', timeout: 900_000, ...options,
+    cwd: root, env, stdio: 'ignore', timeout: 900_000, ...options,
   });
   let outcome = 1;
   let stage = 30;
+  let installCategory = '';
   try {
     run('git', ['worktree', 'add', '--detach', checkout, candidate]);
     stage = 31;
-    run('pnpm', ['install', '--frozen-lockfile'], { cwd: checkout, timeout: 240_000 });
+    const store = run('pnpm', ['store', 'path'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+    if (!path.isAbsolute(store)) throw new Error('Invalid runner store');
+    // Match validation-dependencies/action.yml and reuse its restored store.
+    run('pnpm', ['install', '--frozen-lockfile', '--ignore-scripts', '--store-dir', store], {
+      cwd: checkout, timeout: 240_000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 16 * 1024 * 1024,
+    });
     stage = 32;
     run(process.execPath, ['--input-type=module', '-e', probe, candidate], { cwd: checkout });
     outcome = 0;
   } catch (error) {
+    if (stage === 31) {
+      const output = String(error?.stdout ?? '') + '\n' + String(error?.stderr ?? '');
+      const known = ['ERR_PNPM_OUTDATED_LOCKFILE', 'ERR_PNPM_LOCKFILE_CONFIG_MISMATCH', 'ERR_PNPM_NO_OFFLINE_TARBALL', 'ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY', 'ERR_PNPM_UNSUPPORTED_ENGINE', 'ERR_PNPM_FETCH_401', 'ERR_PNPM_FETCH_403', 'ERR_PNPM_FETCH_404', 'ERR_PNPM_FETCH_500', 'ERR_PNPM_META_FETCH_FAIL', 'ERR_PNPM_UNEXPECTED_STORE', 'ERR_PNPM_IGNORED_BUILDS'];
+      installCategory = known.find(code => output.includes(code)) ?? (error?.code === 'ETIMEDOUT' ? 'timeout' : error?.code === 'ENOENT' ? 'tool unavailable' : 'unclassified install failure');
+    }
     outcome = stage === 32 && Number.isInteger(error?.status) && error.status >= 10 && error.status <= 23 ? error.status : stage;
   } finally {
     try { run('git', ['worktree', 'remove', '--force', checkout]); } catch { if (outcome === 0) outcome = 33; }
@@ -69,5 +87,5 @@ test('restricted exact-candidate package and consumer measurements (no analytics
     [20, 'CSS policies'], [21, 'optimization scenarios'], [22, 'explicit coverage'], [23, 'unexpected measurement failure'],
     [30, 'detached checkout setup'], [31, 'frozen dependency installation'], [32, 'probe startup or timeout'], [33, 'checkout cleanup'],
   ]);
-  assert.ok(outcome === 0, 'Restricted artifact verification failed: ' + (stages.get(outcome) ?? 'execution setup'));
+  assert.ok(outcome === 0, 'Restricted artifact verification failed: ' + (stages.get(outcome) ?? 'execution setup') + (installCategory ? ' (' + installCategory + ')' : ''));
 }, 1_200_000);
