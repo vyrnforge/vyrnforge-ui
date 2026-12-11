@@ -8,7 +8,7 @@ import { test } from 'vitest';
 
 // Temporary restricted verification; never merge. Only fixed stage results
 // escape this process. No actual analytics, errors or reports are emitted.
-const candidate = 'd1f071bd89dbd9a4226883a2e68785eb20e8fc9a';
+const candidate = '7f8b54fb3c5373abf1912ea475fb5251adbc6070';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const diagnosticLabels = [
   "Select packages or bundles",
