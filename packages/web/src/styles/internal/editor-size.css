@@ -1,0 +1,22 @@
+/* Shared nominal editor recipe. Native editors, composed field shells and
+   selection controls choose size through control-size.css. Individual owners
+   retain intrinsic dimensions, borders, native picker behavior and variants. */
+@import "./control-size.css";
+
+@layer vyrnforge.foundation {
+  :where(
+    input[data-vf-input], textarea[data-vf-textarea], select[data-vf-native-select], [data-vf-select-control], [data-vf-select-content], [data-vf-select-trigger]:not([data-vf-select-control] > [data-vf-select-trigger]),
+    [data-vf-text-field],
+    [data-vf-editor-size="sm"], [data-vf-editor-size="md"], [data-vf-editor-size="lg"]
+  ) {
+    --_vf-nominal-editor-height: var(--_vf-nominal-control-height, var(--_vf-density-control-height-md, var(--vf-control-height-md)));
+    --_vf-nominal-editor-block-sm: var(--_vf-resolved-control-size-sm) var(--vf-space-2xs);
+    --_vf-nominal-editor-block-md: var(--_vf-resolved-control-size-md) var(--vf-space-xs);
+    --_vf-nominal-editor-block-lg: var(--_vf-resolved-control-size-lg) var(--vf-space-sm);
+    --_vf-nominal-editor-block-padding: var(--_vf-nominal-editor-block-sm, var(--_vf-nominal-editor-block-md, var(--_vf-nominal-editor-block-lg, var(--_vf-density-input-padding-block, 0.4375rem))));
+    --_vf-nominal-editor-inline-sm: var(--_vf-resolved-control-size-sm) var(--vf-space-sm);
+    --_vf-nominal-editor-inline-md: var(--_vf-resolved-control-size-md) calc(var(--vf-space-sm) + var(--vf-space-xs));
+    --_vf-nominal-editor-inline-lg: var(--_vf-resolved-control-size-lg) var(--vf-space-md);
+    --_vf-nominal-editor-inline-padding: var(--_vf-nominal-editor-inline-sm, var(--_vf-nominal-editor-inline-md, var(--_vf-nominal-editor-inline-lg, var(--_vf-density-editor-padding-inline, calc(var(--vf-space-sm) + var(--vf-space-xs))))));
+  }
+}

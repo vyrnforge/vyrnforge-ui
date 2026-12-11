@@ -16,7 +16,7 @@ Load `@vyrnforge/web/styles/textarea.css` and use the native element with `data-
 
 ## Presentation and multiline sizing
 
-Textarea shares the Input editor presentation: outlined, filled, underlined, unstyled; inherited density or explicit fieldSize; fullWidth and logical textAlign. Native Web uses the same data-vf-editor-* hooks. Unstyled keeps keyboard focus and native editing, without primitive border, background or padding.
+Textarea shares the Input editor presentation: outlined, filled, underlined, unstyled; applicable scoped control sizing (otherwise inherited density) or explicit fieldSize; fullWidth and logical textAlign. Native Web uses the same data-vf-editor-* hooks. Unstyled keeps keyboard focus and native editing, without primitive border, background or padding.
 
 Opt into autosize with data-vf-textarea-autosize (React autosize). In supporting browsers CSS field-sizing grows with text and wraps at the available width. Set minRows/maxRows in React; row bounds and columns are instance sizing inputs, not global theme roles. Use rows/cols for the native fallback and cols for autosizing width when not fullWidth. Without field-sizing, native rows/cols and resize remain available; automatic growth and row limits are not promised. In autosize mode vertical drag resizing is disabled in supporting browsers; horizontal or both requests retain horizontal resizing. Without autosize, data-vf-textarea-resize accepts none, vertical, horizontal or both. CSS min/max block size remain available for instance overrides.
 

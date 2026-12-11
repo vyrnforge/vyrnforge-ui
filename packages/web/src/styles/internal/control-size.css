@@ -1,0 +1,63 @@
+/* Private selection resolver. Scope flags carry the selected semantic size,
+   not a pre-resolved length. Every admitted owner resets its local flags;
+   its own family recipe resolves tokens at the point of use.
+   Switch's explicit native input takes precedence over its presentation host.
+   FAB retains its independent size and never inherits an ordinary control size. */
+@layer vyrnforge.foundation {
+  :where(
+    [data-vf-button], input[data-vf-checkbox], input[data-vf-radio], input[data-vf-switch],
+    [data-vf-switch-presentation],
+    input[data-vf-input], textarea[data-vf-textarea], select[data-vf-native-select], [data-vf-select-control], [data-vf-select-content], [data-vf-select-trigger]:not([data-vf-select-control] > [data-vf-select-trigger]),
+    [data-vf-text-field],
+    [data-vf-editor-size="sm"], [data-vf-editor-size="md"], [data-vf-editor-size="lg"]
+  ) {
+    --_vf-resolved-control-size-sm: initial;
+    --_vf-resolved-control-size-md: initial;
+    --_vf-resolved-control-size-lg: initial;
+    --_vf-nominal-control-height-sm: var(--_vf-resolved-control-size-sm) var(--vf-control-height-sm);
+    --_vf-nominal-control-height-md: var(--_vf-resolved-control-size-md) var(--vf-control-height-md);
+    --_vf-nominal-control-height-lg: var(--_vf-resolved-control-size-lg) var(--vf-control-height-lg);
+    --_vf-nominal-control-height: var(--_vf-nominal-control-height-sm, var(--_vf-nominal-control-height-md, var(--_vf-nominal-control-height-lg)));
+  }
+
+  :where(
+    :is([data-vf-button], input[data-vf-checkbox], input[data-vf-radio], input[data-vf-switch]):not([data-vf-fab], [data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"]),
+    :is(input[data-vf-input], textarea[data-vf-textarea], select[data-vf-native-select], [data-vf-select-control], [data-vf-select-content], [data-vf-select-trigger]:not([data-vf-select-control] > [data-vf-select-trigger])):not([data-vf-editor-size="sm"], [data-vf-editor-size="md"], [data-vf-editor-size="lg"]),
+    [data-vf-text-field]:not([data-vf-text-field-size="sm"], [data-vf-text-field-size="md"], [data-vf-text-field-size="lg"]),
+    [data-vf-switch-presentation]:not([data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"]):not(:has(> input[data-vf-switch]:is([data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"])))
+  ) {
+    --_vf-resolved-control-size-sm: var(--_vf-default-control-size-sm);
+    --_vf-resolved-control-size-md: var(--_vf-default-control-size-md);
+    --_vf-resolved-control-size-lg: var(--_vf-default-control-size-lg);
+  }
+
+  :where(
+    :is([data-vf-button], input[data-vf-checkbox], input[data-vf-radio], input[data-vf-switch])[data-vf-size="sm"],
+    [data-vf-switch-presentation]:has(> input[data-vf-switch][data-vf-size="sm"]),
+    [data-vf-switch-presentation][data-vf-size="sm"]:not(:has(> input[data-vf-switch]:is([data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"]))),
+    [data-vf-editor-size="sm"],
+    [data-vf-text-field][data-vf-text-field-size="sm"]
+  ) {
+    --_vf-resolved-control-size-sm: ;
+  }
+
+  :where(
+    :is([data-vf-button], input[data-vf-checkbox], input[data-vf-radio], input[data-vf-switch])[data-vf-size="md"],
+    [data-vf-switch-presentation]:has(> input[data-vf-switch][data-vf-size="md"]),
+    [data-vf-switch-presentation][data-vf-size="md"]:not(:has(> input[data-vf-switch]:is([data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"]))),
+    [data-vf-editor-size="md"],
+    [data-vf-text-field][data-vf-text-field-size="md"]
+  ) {
+    --_vf-resolved-control-size-md: ;
+  }
+
+  :where(
+    :is([data-vf-button], input[data-vf-checkbox], input[data-vf-radio], input[data-vf-switch])[data-vf-size="lg"],
+    [data-vf-switch-presentation]:has(> input[data-vf-switch][data-vf-size="lg"]),
+    [data-vf-switch-presentation][data-vf-size="lg"]:not(:has(> input[data-vf-switch]:is([data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"]))),
+    [data-vf-editor-size="lg"],
+    [data-vf-text-field][data-vf-text-field-size="lg"]
+  ) {
+    --_vf-resolved-control-size-lg: ;
+  }
+}

@@ -5,6 +5,6 @@ export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   size?: 'sm' | 'md' | 'lg';
 }
 
-export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio({ size = 'md', ...props }, ref) {
+export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio({ size, ...props }, ref) {
   return createElement('input', { ...props, ref, type: 'radio', 'data-vf-radio': '', 'data-vf-size': size });
 });

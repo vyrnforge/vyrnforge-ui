@@ -39,4 +39,17 @@ export async function buildNativeControlBrowserFixture(componentId, port) {
     writeFile,
     root,
   });
+
+  // Preserve the explicit-size fixture, and render an actual omitted-size
+  // specimen through the same public adapter when the owner supplies one.
+  if (contract.scopedSize) {
+    const scopedDir = path.join(outDir, 'scoped-size');
+    const scopedContract = { ...contract, ...contract.scopedSize };
+    await mkdir(scopedDir, { recursive: true });
+    await writeSharedStyles({ componentId, contract: scopedContract, outDir: scopedDir, root });
+    await adapter.buildNativeControlPortFixture({
+      componentId, contract: scopedContract, outDir: scopedDir,
+      page, writeClient, writeFile, root,
+    });
+  }
 }

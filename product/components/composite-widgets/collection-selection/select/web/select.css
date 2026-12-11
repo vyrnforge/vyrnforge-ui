@@ -2,6 +2,7 @@
 @import '../../styles/internal/anchored-placement.css';
 @import '../icon/icon.css';
 @import '../../styles/internal/floating-label.css';
+@import '../../styles/internal/editor-size.css';
 
 @layer vyrnforge.components {
   :where([data-vf-select-content][popover]) {
@@ -76,30 +77,15 @@
     align-items: stretch;
     box-sizing: border-box;
     min-inline-size: 0;
-    --_vf-select-height: var(--_vf-density-control-height-md, var(--vf-control-height-md));
+    --_vf-select-height: var(--_vf-nominal-editor-height);
     --_vf-select-frame: 2px;
     --_vf-select-hover-background: var(--vf-color-surface-hover);
     --_vf-select-indicator-width: 1.25rem;
-    --_vf-select-padding: var(--_vf-density-editor-padding-inline, calc(var(--vf-space-sm) + var(--vf-space-xs)));
-    --_vf-select-block-padding: var(--_vf-density-input-padding-block, 0.4375rem);
+    --_vf-select-padding: var(--_vf-nominal-editor-inline-padding);
+    --_vf-select-block-padding: var(--_vf-nominal-editor-block-padding);
     border: 1px solid var(--vf-editor-border-color, var(--vf-color-border-required));
     border-radius: var(--vf-editor-radius, var(--vf-control-radius));
     background: var(--vf-editor-background, var(--vf-color-surface));
-  }
-  :where([data-vf-select-control][data-vf-editor-size='sm']) {
-    --_vf-select-height: var(--vf-control-height-sm);
-    --_vf-select-padding: var(--vf-space-sm);
-    --_vf-select-block-padding: var(--vf-space-2xs);
-  }
-  :where([data-vf-select-control][data-vf-editor-size='md']) {
-    --_vf-select-height: var(--vf-control-height-md);
-    --_vf-select-padding: calc(var(--vf-space-sm) + var(--vf-space-xs));
-    --_vf-select-block-padding: var(--vf-space-xs);
-  }
-  :where([data-vf-select-control][data-vf-editor-size='lg']) {
-    --_vf-select-height: var(--vf-control-height-lg);
-    --_vf-select-padding: var(--vf-space-md);
-    --_vf-select-block-padding: var(--vf-space-sm);
   }
   :where([data-vf-select-control][data-vf-editor-variant='filled']) {
     background: color-mix(in srgb, var(--vf-editor-background, var(--vf-color-surface)) 88%, var(--vf-color-text));
@@ -259,13 +245,14 @@
   :where([aria-selected='true'] > [data-vf-select-option-mark]) {
     visibility: visible;
   }
-  :where([data-vf-select-content][data-vf-editor-size='sm'] [data-vf-select-option]) {
-    padding-block: var(--vf-space-xs);
-    min-block-size: var(--vf-control-height-sm);
-  }
-  :where([data-vf-select-content][data-vf-editor-size='lg'] [data-vf-select-option]) {
-    padding-block: var(--vf-space-md);
-    min-block-size: var(--vf-control-height-md);
+  :where([data-vf-select-content] [data-vf-select-option]) {
+    /* Preserve the existing option recipe; resolve inherited selection on
+       each option so local tokens and native popup DOM inheritance work. */
+    --_vf-select-option-padding-sm: var(--_vf-resolved-control-size-sm) var(--vf-space-xs);
+    --_vf-select-option-padding-lg: var(--_vf-resolved-control-size-lg) var(--vf-space-md);
+    --_vf-select-option-height-lg: var(--_vf-resolved-control-size-lg) var(--vf-control-height-md);
+    padding-block: var(--_vf-select-option-padding-sm, var(--_vf-select-option-padding-lg, var(--vf-space-sm)));
+    min-block-size: var(--_vf-select-option-height-lg, var(--vf-control-height-sm));
   }
   @media (forced-colors: active) {
     :where([data-vf-select-control], [data-vf-select-content]) {

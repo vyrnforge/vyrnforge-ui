@@ -19,7 +19,7 @@ test('Checkbox visual size maps to shared native CSS without leaking numeric siz
   }
   assertSsrElement(renderToStaticMarkup(h(Checkbox)), { tag: 'INPUT' }, {
     'data-vf-checkbox': true,
-    'data-vf-size': 'md',
+    'data-vf-size': null,
     size: null,
     type: 'checkbox',
   }, 'React Checkbox omitted visual size');

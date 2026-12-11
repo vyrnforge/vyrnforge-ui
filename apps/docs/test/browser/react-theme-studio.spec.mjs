@@ -155,3 +155,34 @@ test('Studio typed overrides, reduced motion and draft reuse', async ({ page }, 
   await expect(preview.getByText('Changes saved', { exact: true })).toBeVisible();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('theme-studio-desktop.png'), fullPage: true });
 });
+
+
+test('Theme Studio scoped size uses real component recipes without overriding explicit size', async ({ page }, testInfo) => {
+  await page.goto('/next/react/foundations/theme-builder/');
+  const studio = page.locator('[data-vf-docs-theme-builder]');
+  await studio.getByRole('navigation', { name: 'Customize theme' }).getByRole('button', { name: 'Sizing & density', exact: true }).click();
+  const preview = studio.locator('[data-vf-docs-theme-preview="light"]');
+  const scope = preview.getByRole('region', { name: 'Scoped sizing example' });
+  const specimen = scope.locator('[data-vf-docs-scoped-size-specimen]');
+  const inherited = specimen.getByRole('button', { name: 'Inherited action' });
+  const explicit = specimen.getByRole('button', { name: 'Explicit medium' });
+  const readIndicator = () => specimen.getByRole('checkbox').evaluate(el => parseFloat(getComputedStyle(el, '::before').width));
+  for (const [size, height, indicator] of [['sm', 32, 20], ['md', 40, 24], ['lg', 48, 28]]) {
+    await scope.getByLabel('Scope size').selectOption(size);
+    await expect(specimen).toHaveAttribute('data-vf-control-size', size);
+    await expect(inherited).toHaveCSS('min-height', height + 'px');
+    await expect(explicit).toHaveCSS('min-height', '40px');
+    await expect(specimen.locator('input[data-vf-input]:not([data-vf-text-field-value])')).toHaveCSS('min-height', height + 'px');
+    await expect(specimen.locator('select[data-vf-native-select]')).toHaveCSS('min-height', height + 'px');
+    await expect(specimen.locator('[data-vf-select-trigger]')).toHaveCSS('min-height', (height - 2) + 'px');
+    for (const field of await specimen.locator('[data-vf-text-field]').all()) {
+      await expect(field.locator('[data-vf-text-field-value]')).toHaveCSS('min-height', (height - 2) + 'px');
+    }
+    await expect.poll(readIndicator).toBe(indicator);
+    await expect(specimen.locator('[data-vf-switch-presentation]')).toHaveCSS('min-height', height + 'px');
+  }
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await scope.screenshot({ path: testInfo.outputPath('theme-studio-scoped-size.png') });
+  await scope.getByLabel('Scope size').selectOption('inherit');
+  await expect(specimen).not.toHaveAttribute('data-vf-control-size');
+  await expect(inherited).toHaveCSS('min-height', '40px');
+});

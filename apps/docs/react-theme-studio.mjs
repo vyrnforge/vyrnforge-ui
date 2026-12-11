@@ -17,6 +17,7 @@ import { TextField } from '@vyrnforge/react/text-field';
 import { SideNav, SideNavList, SideNavItem, SideNavLink } from '@vyrnforge/react/side-nav';
 import { Skeleton } from '@vyrnforge/react/skeleton';
 import { Button, Fab } from '@vyrnforge/react/button';
+import { ToggleButton } from '@vyrnforge/react/toggle-button';
 import { Icon } from '@vyrnforge/react/icon';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import { homeIcon } from '@vyrnforge/icons/home';
@@ -125,11 +126,43 @@ function SampleButtons() {
     ...['primary','secondary','ghost'].map(variant => h(Button, { key: variant, type: 'button', variant }, variant)),
     h(Button, { type: 'button', disabled: true }, 'Disabled'));
 }
+function ScopedSizeSample() {
+  const [size, setSize] = useState('inherit');
+  const group = useId();
+  const options = [{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }];
+  return h(Flow, { as: 'section', gap: 'sm', 'aria-label': 'Scoped sizing example' },
+    h(Text, { as: 'h4', variant: 'label-md' }, 'Scoped control size'),
+    h(Text, { as: 'p', variant: 'body-sm', tone: 'secondary' },
+      'Change one scope to size its participating controls. Explicit Medium stays Medium; each control keeps its own geometry. Other control families are not included in this example.'),
+    h(Flow, { as: 'label', gap: 'xs' }, 'Scope size',
+      h(NativeSelect, { value: size, onChange: event => setSize(event.currentTarget.value) },
+        ...[['inherit', 'Automatic'], ['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']].map(([value, label]) =>
+          h('option', { key: value, value }, label)))),
+    h(Flow, { gap: 'sm', 'data-vf-control-size': size === 'inherit' ? undefined : size,
+      'data-vf-docs-scoped-size-specimen': '' },
+      h(AutoGrid, { gap: 'sm', minItemSize: '10rem' },
+        h(Flow, { as: 'label', gap: 'xs' }, 'Input', h(Input, { defaultValue: 'Inherited size', fullWidth: true })),
+        h(TextField, { label: 'Text field', placeholder: 'Type here', fullWidth: true }),
+        h(Select, { label: 'Select', options, defaultValue: 'active', fullWidth: true }),
+        h(Autocomplete, { label: 'Autocomplete', options, defaultValue: 'active', fullWidth: true }),
+        h(Flow, { as: 'label', gap: 'xs' }, 'Native select',
+          h(NativeSelect, { defaultValue: 'active', fullWidth: true },
+            ...options.map(option => h('option', { key: option.value, value: option.value }, option.label))))),
+      h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'sm', align: 'center' },
+        h(Button, { type: 'button' }, 'Inherited action'),
+        h(Button, { type: 'button', size: 'md', variant: 'secondary' }, 'Explicit medium'),
+        h(ToggleButton, { defaultPressed: false }, 'Toggle')),
+      h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'sm', align: 'center' },
+        h(Flow, { as: 'label', direction: 'inline', align: 'center', gap: 'xs' }, h(Checkbox, { defaultChecked: true }), 'Checkbox'),
+        h(Flow, { as: 'label', direction: 'inline', align: 'center', gap: 'xs' }, h(Radio, { name: group, defaultChecked: true }), 'Radio'),
+        h(Switch, { label: 'Switch', defaultChecked: true }))));
+}
 function SampleSizes() {
   const options = [{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }];
   return h(Flow, { gap: 'lg' },
     h(Text, { as: 'p', variant: 'body-sm', tone: 'secondary' },
-      'Automatic sizes follow preview density. Explicit sizes retain their nominal geometry. Compare single-line controls; multiline content and indicators have different geometry.'),
+      'Automatic sizes follow preview density when no applicable scope is configured. Explicit sizes retain their nominal geometry. Compare single-line controls; multiline content and indicators have different geometry.'),
+    h(ScopedSizeSample),
     ...[undefined, 'sm', 'md', 'lg'].map(size => {
       const key = size ?? 'auto';
       const label = { auto: 'Automatic · inherits density', sm: 'Small', md: 'Medium', lg: 'Large' }[key];

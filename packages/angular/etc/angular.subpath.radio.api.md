@@ -10,7 +10,7 @@ import { InputSignal } from '@angular/core';
 // @public (undocumented)
 export class VfRadioDirective {
     // (undocumented)
-    readonly size: InputSignal<"sm" | "md" | "lg">;
+    readonly size: InputSignal<"sm" | "md" | "lg" | undefined>;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<VfRadioDirective, "input[vfRadio]", never, {
         "size": {

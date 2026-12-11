@@ -77,6 +77,56 @@ export async function defineNativeControlBrowserTests(componentId) {
     await expectNoAxeViolations(page);
   });
 
+
+  if (contract.scopedSize) {
+    test(`${componentId}/${port} inherits scoped indicator size without shrinking the native target`, async ({ page }, testInfo) => {
+      await page.goto(`/components/${componentId}/scoped-size/${port}.html`);
+      if (port === 'angular' && contract.hydrate) {
+        await expect(page.locator('html')).toHaveAttribute('data-vf-angular-hydrated', 'true');
+      }
+      const control = page.locator('#control');
+      const html = page.locator('html');
+      const form = page.locator('#form');
+      const geometry = () => control.evaluate(el => ({
+        indicator: parseFloat(getComputedStyle(el, '::before').width),
+        target: el.getBoundingClientRect().width,
+        height: el.getBoundingClientRect().height,
+      }));
+      await expect(control).not.toHaveAttribute('data-vf-size');
+      await expect.poll(geometry).toEqual({ indicator: 24, target: 24, height: 24 });
+      for (const density of ['comfortable', 'compact']) {
+        await html.evaluate((el, value) => { el.dataset.vfDensity = value; }, density);
+        for (const [size, indicator] of [['sm', 20], ['md', 24], ['lg', 28]]) {
+          await html.evaluate((el, value) => { el.dataset.vfControlSize = value; }, size);
+          await expect.poll(geometry).toEqual({ indicator, target: Math.max(24, indicator), height: Math.max(24, indicator) });
+          await expect(control).not.toHaveAttribute('data-vf-size');
+        }
+      }
+      await form.evaluate(el => { el.dataset.vfControlSize = 'sm'; });
+      await expect.poll(geometry).toEqual({ indicator: 20, target: 24, height: 24 });
+      await form.evaluate(el => { el.style.setProperty('--vf-space-lg', '26px'); });
+      await expect.poll(geometry).toEqual({ indicator: 22, target: 24, height: 24 });
+      await form.evaluate(el => { el.style.removeProperty('--vf-space-lg'); });
+      await control.evaluate(el => { el.dataset.vfSize = 'md'; });
+      await expect.poll(geometry).toEqual({ indicator: 24, target: 24, height: 24 });
+      await control.evaluate(el => { delete el.dataset.vfSize; });
+      await form.evaluate(el => { delete el.dataset.vfControlSize; });
+      await expect.poll(geometry).toEqual({ indicator: 28, target: 28, height: 28 });
+      await html.evaluate(el => { delete el.dataset.vfControlSize; });
+      await expect.poll(geometry).toEqual({ indicator: 24, target: 24, height: 24 });
+      await page.keyboard.press('Tab');
+      await control.focus();
+      await expect(control).toBeFocused();
+      await expectOutline(control);
+      await html.evaluate(el => { el.dataset.vfControlSize = 'sm'; el.dir = 'rtl'; });
+      await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+      await expect(control).toHaveCSS('appearance', 'auto');
+      await expect(control).toHaveCSS('width', '24px');
+      await expect(control).toBeFocused();
+      await page.screenshot({ path: testInfo.outputPath(componentId + '-scoped-small-forced-colors.png') });
+    });
+  }
+
   if (contract.reducedMotion) {
     test(`${componentId}/${port} keeps semantic paint immediate in both motion preferences`, async ({ page }) => {
       await page.goto(`/components/${componentId}/${port}.html`);
