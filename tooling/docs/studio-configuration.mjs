@@ -1,7 +1,18 @@
 // Portable, documentation-only inspector metadata. Profiles express only
 // genuinely common fields; executable constraints stay in preview recipes.
 // Bounded semantic presentation hints. Values are portable; artwork is renderer-owned.
-const controlSizes = ['sm','md','lg'];
+const sizePresentation = {
+  sm:{name:'Small (sm)',short:'S',caption:'Small',help:'Small (sm)'},
+  md:{name:'Medium (md)',short:'M',caption:'Medium',help:'Medium (md)'},
+  lg:{name:'Large (lg)',short:'L',caption:'Large',help:'Large (lg)'},
+  inherit:{name:'Default',short:'Auto',caption:'Default',help:'Default (inherits sizing from context where supported)'},
+  default:{name:'Default',short:'Default',caption:'Default',help:'Default (component-defined size)'},
+};
+const controlSizes = Object.keys(sizePresentation).filter(value=>value!=='inherit'&&value!=='default');
+/** @param {string} value */
+export function studioSizePresentation(value) {
+  return Object.hasOwn(sizePresentation,value) ? {...sizePresentation[value]} : undefined;
+}
 const orientations = ['horizontal','vertical'];
 const logicalCorners = ['top-start','top-end','bottom-start','bottom-end'];
 const semanticTones = ['neutral','accent','danger','success','warning','info'];
@@ -14,7 +25,7 @@ const visualChoices = {
   'indicator-content': ['count','text','dot'],
   'pill-variant': filledOutlined,
   'leading-adornment': ['none','icon','avatar'],
-  'control-size': ['inherit',...controlSizes],
+  'control-size': Object.keys(sizePresentation),
   shape: ['rounded','round','square'],
   tone: semanticTones,
   placement: ['inline',...logicalCorners],
@@ -31,7 +42,8 @@ const visualChoices = {
 };
 const choice = (key, label, value, options) => ({kind:'choice',key,label,default:value,options:options.map(option=>({value:option,label:option}))});
 const boolean = (key,label) => ({kind:'boolean',key,label,default:false});
-const sizeField = choice('size','Size','md',controlSizes);
+const sizeField = {...choice('size','Size','md',controlSizes),visual:'control-size'};
+const inheritedSizeField = {...sizeField,default:'inherit',options:[{value:'inherit',label:'Default'},...sizeField.options]};
 const toneOptions = semanticTones.map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}));
 const toneField = {kind:'choice',key:'tone',label:'Color',default:'neutral',options:toneOptions,visual:'tone'};
 const surfaceField = {kind:'choice',key:'variant',label:'Appearance',default:'filled',options:filledOutlined.map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}))};
@@ -80,7 +92,7 @@ const profiles = {
   'fab-variant': {...actionVariant,key:'fabVariant',label:'FAB variant',options:actionVariant.options.filter(option=>option.value!=='ghost')},
   'control-loading': boolean('loading','Loading'),
   'tooltip-size': {...sizeField,key:'tooltipSize',label:'Tooltip size',default:'sm'},
-  'control-size-default': {...sizeField,default:'default',options:[{value:'default',label:'default'},...sizeField.options]},
+  'control-size-default': {...sizeField,default:'default',options:[{value:'default',label:'Default'},...sizeField.options]},
   'control-orientation-horizontal': choice('orientation','Orientation','horizontal',orientations),
   'control-orientation-vertical': choice('orientation','Orientation','vertical',[...orientations].reverse()),
   'group-orientation': {...choice('orientation','Orientation','horizontal',orientations),options:orientations.map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}))},
@@ -94,7 +106,7 @@ const profiles = {
   'field-autosize': boolean('autosize','Autosize'),
   'field-resize': choice('resize','Resize','native',['native','none','vertical','horizontal','both']),
   'control-size': sizeField,
-  'control-size-inherit': {...sizeField,default:'inherit',options:[{value:'inherit',label:'Default'},...sizeField.options]},
+  'control-size-inherit': inheritedSizeField,
   'semantic-tone': toneField,
   'indicator-tone': {...toneField,options:toneOptions.filter(option=>['neutral','accent','danger'].includes(option.value))},
   'member-tone-inherit': {kind:'choice',key:'tone',label:'Color override',default:'inherit',options:[{value:'inherit',label:'Group default'},...toneOptions]},
@@ -107,7 +119,7 @@ const profiles = {
   'collection-label': {kind:'text',key:'label',label:'Label',default:'Country'},
   'collection-placeholder': {kind:'text',key:'placeholder',label:'Placeholder',default:'Choose a country'},
   'collection-initial': {kind:'choice',key:'initial',label:'Initial value',default:'',options:[{value:'',label:'Unselected'},{value:'id',label:'Indonesia'},{value:'sg',label:'Singapore'},{value:'my',label:'Malaysia'}]},
-  'field-size-inherit': choice('fieldSize','Field size','inherit',['inherit',...controlSizes]),
+  'field-size-inherit': {...inheritedSizeField,key:'fieldSize',label:'Field size'},
   'field-variant': choice('variant','Variant','outlined',['outlined','filled','underlined']),
   'field-full-width': boolean('fullWidth','Full width'),
   'modal-title': {kind:'text',key:'title',label:'Title',default:'Details'},
