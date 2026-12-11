@@ -1145,3 +1145,38 @@ for (const id of ['menu', 'menubar', 'context-menu', 'toolbar']) {
     }
   });
 }
+
+
+// A focused capability can be the last item of an overflowing mobile rail.
+// The shared rail must reveal it without moving focus or scrolling the page.
+test('Compact capability rail reveals active items on focused routes and resize', async ({page},testInfo)=>{
+  await page.setViewportSize({width:375,height:900});
+  await page.goto('/next/react/components/toolbar/');
+  const studio=page.locator('[data-vf-docs-family-studio]');
+  const rail=studio.locator('.vf-docs-capability-explorer');
+  const toolbar=rail.locator('[data-vf-docs-capability="component:toolbar"]');
+  await expect(toolbar).toBeEnabled();
+  await expect(toolbar).toHaveAttribute('aria-pressed','true');
+  const visible=()=>rail.evaluate(node=>{
+    const item=node.querySelector('[aria-pressed="true"]');
+    if(!item)return false;
+    const r=item.getBoundingClientRect(),g=node.getBoundingClientRect();
+    const left=g.left+node.clientLeft,right=left+node.clientWidth;
+    return r.left>=left-1&&r.right<=right+1;
+  });
+  await expect.poll(visible).toBe(true);
+  await page.setViewportSize({width:1440,height:1000});
+  await page.setViewportSize({width:375,height:900});
+  await expect.poll(visible).toBe(true);
+  const menu=rail.locator('[data-vf-docs-capability="component:menu"]');
+  await menu.focus();
+  await menu.press('Enter');
+  await expect(menu).toHaveAttribute('aria-pressed','true');
+  await expect(menu).toBeFocused();
+  await expect.poll(visible).toBe(true);
+  await toolbar.focus();
+  await toolbar.press('Enter');
+  await expect(toolbar).toBeFocused();
+  await expect.poll(visible).toBe(true);
+  await page.screenshot({path:testInfo.outputPath('toolbar-active-rail-mobile.png')});
+});
