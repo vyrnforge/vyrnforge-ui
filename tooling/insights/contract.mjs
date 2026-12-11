@@ -133,7 +133,8 @@ function validateRecord(record) {
   fields(record.owner, ['state', 'id', 'candidates', 'reason'], 'owner');
   const { state, id, candidates, reason } = record.owner;
   uniqueStrings(candidates, 'owner candidates');
-  const ownerId = value => string(value) && /^(component|capability|foundation|catalog|pattern|package):[^:\s]+$/.test(value);
+  const ownerId = value => string(value) && (/^(component|capability|foundation|catalog|pattern|package):[^:\s]+$/.test(value) ||
+    /^unit:[^:\s]+:(?:foundations|capabilities|accessibility):[^:\s]+$/.test(value));
   requireCondition(
     (state === 'owned' && ownerId(id) && candidates.length === 0 && reason === null) ||
     (state === 'notApplicable' && id === null && candidates.length === 0 && reason === null) ||
@@ -219,7 +220,7 @@ export function serializeMeasurement(value) {
 export function comparableMeasurements(left, right) {
   const a = normalizeMeasurement(left);
   const b = normalizeMeasurement(right);
-  const metricShape = item => item.metrics.map(({ name, unit }) => ({ name, unit }));
+  const metricShape = item => item.metrics.map(({ name, unit, status }) => ({ name, unit, status }));
   return a.status === 'measured' && b.status === 'measured' &&
     canonicalJson(comparisonIdentity(a)) === canonicalJson(comparisonIdentity(b)) &&
     canonicalJson(metricShape(a)) === canonicalJson(metricShape(b));

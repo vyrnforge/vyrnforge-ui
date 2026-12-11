@@ -168,3 +168,20 @@ test('a failed empty inventory cannot claim a measured zero subtotal', () => {
   assert.equal(normalizeMeasurement(value).source.coveredImplementationSloc, null);
   assert.throws(() => normalizeMeasurement({ ...value, source: { ...value.source, coveredImplementationSloc: 0 } }), /subtotal/);
 });
+
+test('measured snapshots with differing metric applicability are not comparable', () => {
+  const a = envelope();
+  const optionalMetric = { name: 'other', unit: 'lines', status: 'notApplicable', value: null };
+  const left = envelope({ metrics: [...a.metrics, optionalMetric] });
+  const right = envelope({ metrics: [...a.metrics, { ...optionalMetric, status: 'measured', value: 0 }] });
+  assert.equal(comparableMeasurements(left, right), false);
+});
+
+test('legacy graph node identity is preserved rather than replaced by an invented owner', () => {
+  const a = envelope();
+  const legacy = record('packages/example/src/foundations/demo/index.ts', {
+    category: 'foundation', owner: { ...owner, id: 'unit:example:foundations:demo' },
+  });
+  assert.equal(normalizeMeasurement({ ...a, source: { ...a.source, records: [legacy] } }).source.records[0].owner.id,
+    'unit:example:foundations:demo');
+});
