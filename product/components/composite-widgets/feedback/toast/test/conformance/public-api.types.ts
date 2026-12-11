@@ -1,6 +1,6 @@
 import type { ToastRootProps as ReactToastRootProps } from '@vyrnforge/react/toast';
 import type { VfToastRootDirective } from '@vyrnforge/angular/toast';
-import type { ToastRoot as VueToastRoot } from '@vyrnforge/vue/toast';
+import type { ToastRoot as VueToastRoot, ToastClose as VueToastClose } from '@vyrnforge/vue/toast';
 import type { VfToastElement, ToastOpenChangeDetail } from '@vyrnforge/elements/toast';
 
 const reactProps: ReactToastRootProps = {
@@ -40,3 +40,21 @@ element.defaultOpen = true;
 element.duration = 5000;
 const detail: ToastOpenChangeDetail = { open: false };
 void detail;
+
+import type { ExactUnion } from '../../../../../../_test-support/types/exact-union.js';
+
+type ModelPayload = Parameters<NonNullable<VueToastRootProps['onUpdate:open']>>[0];
+type OpenPayload = Parameters<NonNullable<VueToastRootProps['onOpenChange']>>[0];
+type CloseProps = InstanceType<typeof VueToastClose>['$props'];
+type DismissArgs = Parameters<NonNullable<CloseProps['onDismiss']>>;
+const reactPayload: ExactUnion<Parameters<NonNullable<ReactToastRootProps['onOpenChange']>>[0], boolean> = true;
+const angularPayload: ExactUnion<Parameters<VfToastRootDirective['openChange']['emit']>[0], boolean> = true;
+const elementPayload: ExactUnion<ToastOpenChangeDetail['open'], boolean> = true;
+const model: ExactUnion<ModelPayload, boolean> = true;
+const open: ExactUnion<OpenPayload, boolean> = true;
+const dismiss: ExactUnion<DismissArgs, []> = true;
+// @ts-expect-error Open state is not a string.
+const invalid: OpenPayload = 'false';
+// @ts-expect-error The Vue close notification has no payload.
+const invalidDismiss: DismissArgs = [false];
+void [reactPayload, angularPayload, elementPayload, model, open, dismiss, invalid, invalidDismiss];

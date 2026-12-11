@@ -39,3 +39,7 @@ Use Button for one-shot actions, Button Group for arranging independent commands
 Keep the accessible name stable as `aria-pressed` changes. Preserve native keyboard activation and focus, disabled behavior, RTL, forced colors and reduced motion. Automated checks do not establish human assistive-technology acceptance.
 
 The enabled pressed and unpressed color pairs remain component-owned even when consumers import the public Button stylesheet after ToggleButton. Native disabled paint remains shared with Button.
+
+## Semantic event contracts
+
+The pressed value is boolean. Vue's existing `update:pressed` carries that value; `pressedChange` also receives the original native MouseEvent, matching the native Web connector. React retains its idiomatic React event and Angular its boolean model output. Do not add a framework-specific event type to the shared pressed-state contract.

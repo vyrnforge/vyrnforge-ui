@@ -31,7 +31,10 @@ default: boolean;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("update:pressed" | "pressedChange")[], "update:pressed" | "pressedChange", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:pressed': (_pressed: boolean) => true;
+pressedChange: (_pressed: boolean, _event: MouseEvent) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 pressed: {
 type: PropType<boolean | undefined>;
 default: undefined;
@@ -46,8 +49,8 @@ type: BooleanConstructor;
 default: boolean;
 };
 }>> & Readonly<{
-"onUpdate:pressed"?: (...args: any[]) => any;
-onPressedChange?: (...args: any[]) => any;
+"onUpdate:pressed"?: (_pressed: boolean) => any;
+onPressedChange?: (_pressed: boolean, _event: MouseEvent) => any;
 }>, {
 iconOnly: boolean;
 pressed: boolean | undefined;

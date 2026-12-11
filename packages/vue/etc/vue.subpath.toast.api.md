@@ -17,8 +17,10 @@ import { VNode } from 'vue';
 // @public (undocumented)
 export const ToastClose: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "dismiss"[], "dismiss", PublicProps, Readonly<{}> & Readonly<{
-onDismiss?: (...args: any[]) => any;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+dismiss: () => true;
+}, string, PublicProps, Readonly<{}> & Readonly<{
+onDismiss?: () => any;
 }>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
@@ -42,7 +44,10 @@ default: number;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}> | null, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("openChange" | "update:open")[], "openChange" | "update:open", PublicProps, Readonly<ExtractPropTypes<    {
+}> | null, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:open': (_open: boolean) => true;
+openChange: (_open: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 open: {
 type: PropType<boolean | undefined>;
 default: undefined;
@@ -56,8 +61,8 @@ type: NumberConstructor;
 default: number;
 };
 }>> & Readonly<{
-onOpenChange?: (...args: any[]) => any;
-"onUpdate:open"?: (...args: any[]) => any;
+onOpenChange?: (_open: boolean) => any;
+"onUpdate:open"?: (_open: boolean) => any;
 }>, {
 defaultOpen: boolean;
 open: boolean | undefined;

@@ -2619,8 +2619,10 @@ export { TextVariant }
 // @public (undocumented)
 export const ToastClose: DefineComponent<    {}, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "dismiss"[], "dismiss", PublicProps, Readonly<{}> & Readonly<{
-onDismiss?: (...args: any[]) => any;
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+dismiss: () => true;
+}, string, PublicProps, Readonly<{}> & Readonly<{
+onDismiss?: () => any;
 }>, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
@@ -2644,7 +2646,10 @@ default: number;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}> | null, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("openChange" | "update:open")[], "openChange" | "update:open", PublicProps, Readonly<ExtractPropTypes<    {
+}> | null, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:open': (_open: boolean) => true;
+openChange: (_open: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 open: {
 type: PropType<boolean | undefined>;
 default: undefined;
@@ -2658,8 +2663,8 @@ type: NumberConstructor;
 default: number;
 };
 }>> & Readonly<{
-onOpenChange?: (...args: any[]) => any;
-"onUpdate:open"?: (...args: any[]) => any;
+onOpenChange?: (_open: boolean) => any;
+"onUpdate:open"?: (_open: boolean) => any;
 }>, {
 defaultOpen: boolean;
 open: boolean | undefined;
@@ -2693,7 +2698,10 @@ default: boolean;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("update:pressed" | "pressedChange")[], "update:pressed" | "pressedChange", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:pressed': (_pressed: boolean) => true;
+pressedChange: (_pressed: boolean, _event: MouseEvent) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 pressed: {
 type: PropType<boolean | undefined>;
 default: undefined;
@@ -2708,8 +2716,8 @@ type: BooleanConstructor;
 default: boolean;
 };
 }>> & Readonly<{
-"onUpdate:pressed"?: (...args: any[]) => any;
-onPressedChange?: (...args: any[]) => any;
+"onUpdate:pressed"?: (_pressed: boolean) => any;
+onPressedChange?: (_pressed: boolean, _event: MouseEvent) => any;
 }>, {
 iconOnly: boolean;
 pressed: boolean | undefined;
