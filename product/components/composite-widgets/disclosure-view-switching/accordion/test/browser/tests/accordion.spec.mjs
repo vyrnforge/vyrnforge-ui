@@ -226,7 +226,7 @@ test('Angular accordion initializes uncontrolled default once', async ({ page })
   await expect(root).toHaveAttribute('data-requested', '"b"');
 });
 
-test('multiple Accordion intent snapshots cannot mutate committed membership or later Vue notifications', async ({ page }) => {
+test('Accordion snapshots isolate committed membership and subsequent notifications', async ({ page }) => {
   test.skip(port === 'web', 'Managed accordion runtime only.');
   await page.goto(`/components/accordion/${port}.html`);
   const root = page.locator('#multiple');
