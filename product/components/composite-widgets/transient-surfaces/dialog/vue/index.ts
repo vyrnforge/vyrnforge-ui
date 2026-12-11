@@ -167,7 +167,8 @@ export const DialogRoot = defineComponent({
                 emit('update:modelValue', false);
                 emit('openChange', false);
                 void nextTick(() => {
-                  void syncDialog(false);
+                  if (desiredOpen.value) void syncDialog(false);
+                  else restoreFocus();
                 });
                 return;
               }
