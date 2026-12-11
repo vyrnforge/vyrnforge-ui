@@ -3,7 +3,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { discoverProductGraph } from '../product/discover-product-graph.mjs';
 import { repoRoot } from '../testing/discover-product-units.mjs';
-import { projectPropertyContractUsage, projectThemePropertyContracts } from './property-contracts.mjs';
+import { projectPropertyContractUsage, projectThemePropertyContracts, projectThemePresentationContracts } from './property-contracts.mjs';
+import { resolveStudioConfiguration } from './studio-configuration.mjs';
 import { projectStudioApi } from './studio-api-reference.mjs';
 
 // Discovery evidence, not a second semantic catalog. File and declaration
@@ -43,6 +44,11 @@ export function collectPropertyInventory(root = repoRoot, graph = discoverProduc
     const studio = studioPath && existsSync(path.join(root, studioPath)) ? JSON.parse(read(root, studioPath)) : null;
     const usage = projectPropertyContractUsage(studio?.configuration);
     const theme = projectThemePropertyContracts(studio?.themeContracts);
+    // Reuse the same resolved presentation choices and role projection as the
+    // documentation compiler; presentation evidence stays under its owner.
+    const themePresentations = studio?.themePresentations === undefined ? {} :
+      projectThemePresentationContracts(studio.themePresentations,
+        studio.configuration ? resolveStudioConfiguration(studio.configuration) : null);
     const surfaces = Object.values(owner.surfaces ?? {}).map(surface => ({
       target: surface.target, publicEntrypoints: [...surface.publicEntrypoints],
       sourceFiles: ordered(surface.authoringPaths.flatMap(relative => files(root, relative))),
@@ -57,7 +63,7 @@ export function collectPropertyInventory(root = repoRoot, graph = discoverProduc
       tokenReferences: ordered([...read(root, file).matchAll(/--vf-[a-z0-9-]+/g)].map(match => match[0])),
     }));
     return { id: owner.id, kind: owner.kind, sourceRoot, metadataPath: owner.metadataPath ?? null,
-      ownedFiles, surfaces, css, studio: { path: studio ? studioPath : null, ...usage, theme },
+      ownedFiles, surfaces, css, studio: { path: studio ? studioPath : null, ...usage, theme, themePresentations },
       semanticReview: 'unreviewed',
     };
   });

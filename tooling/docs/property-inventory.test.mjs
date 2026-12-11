@@ -30,6 +30,19 @@ describe('property inventory evidence', () => {
     expect(report.declarations.some(row => row.owner === 'ButtonProps' && row.name === 'size')).toBe(true);
     expect(report.review).toBe('unreviewed');
   });
+  it('retains FAB presentation evidence under Button without conflating geometry or inventing an owner', () => {
+    const button = inventory.owners.find(owner => owner.id === 'component:button');
+    const fab = button.studio.themePresentations.fab;
+    expect(fab.roles.some(role => role.id === 'geometry.fab')).toBe(true);
+    expect(fab.tokens.some(token => token.name === '--vf-fab-height-md')).toBe(true);
+    expect(fab.tokens.some(token => token.name === '--vf-control-height-md')).toBe(false);
+    expect(button.studio.theme.tokens.some(token => token.name === '--vf-fab-height-md')).toBe(false);
+    expect(inventory.owners.some(owner => owner.id === 'component:fab')).toBe(false);
+    const sideNav = inventory.owners.find(owner => owner.id === 'component:side-nav');
+    expect(sideNav.studio.themePresentations).toEqual({});
+    expect(sideNav.studio.theme.tokens.some(token => token.name === '--vf-navigation-item-height')).toBe(true);
+    expect(button.semanticReview).toBe('unreviewed');
+  });
   it('does not silently drop owners without Studio metadata or runtime public surfaces', () => {
     expect(inventory.owners.some(owner => owner.kind === 'capability' && owner.studio.path === null)).toBe(true);
     expect(inventory.owners.some(owner => owner.studio.path === null && owner.semanticReview === 'unreviewed')).toBe(true);
