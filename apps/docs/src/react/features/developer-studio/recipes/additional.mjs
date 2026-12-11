@@ -204,8 +204,8 @@ Object.assign(additionalGuidePlaygrounds,{
   },
   popover:{
     studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(popoverStudio.configuration),
-    Preview:({config:c,update,report})=>h(PopoverRoot,{open:c.open,placement:c.placement,onOpenChange:v=>{update('open',v);report?.('onOpenChange',{open:v});}},h(PopoverTrigger,null,label(c,'Open details')),h(PopoverContent,{'aria-label':'Details'},c.message||'Additional information.')),
-    source:c=>snippet([importLine('PopoverRoot, PopoverTrigger, PopoverContent','popover')],markup('PopoverRoot',[attribute('placement',c.placement),flag('defaultOpen',c.open)],markup('PopoverTrigger',[],content(label(c,'Open details')))+'\n'+markup('PopoverContent',['aria-label="Details"'],content(c.message||'Additional information.')))),
+    Preview:({config:c,update,report})=>h(PopoverRoot,{open:c.open,placement:c.placement,onOpenChange:v=>{update('open',v);report?.('onOpenChange',{open:v});}},h(PopoverTrigger,{'data-vf-button':'','data-vf-variant':'secondary'},label(c,'Open details')),h(PopoverContent,{'aria-label':'Details'},c.message||'Additional information.')),
+    source:c=>snippet([importLine('PopoverRoot, PopoverTrigger, PopoverContent','popover'), "import '@vyrnforge/react/button';"],markup('PopoverRoot',[attribute('placement',c.placement),flag('defaultOpen',c.open)],markup('PopoverTrigger',['data-vf-button=""','data-vf-variant="secondary"'],content(label(c,'Open details')))+'\n'+markup('PopoverContent',['aria-label="Details"'],content(c.message||'Additional information.')))),
   },
   'preview-card':{
     studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(previewCardStudio.configuration),
