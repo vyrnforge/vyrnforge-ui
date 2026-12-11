@@ -706,8 +706,20 @@ describe('Owner-admitted theme properties', () => {
     expect(tokens('rating')).toContain('--vf-rating-gap');
     expect(tokens('rating')).not.toContain('--vf-control-height-md');
     expect(tokens('rating')).not.toContain('--vf-slider-thumb-size');
+    expect(tokens('tooltip')).toContain('--vf-tooltip-arrow-size');
+    expect(tokens('tooltip')).not.toContain('--vf-control-height-md');
+    expect(tokens('progress')).toContain('--vf-progress-size');
+    expect(tokens('progress')).not.toContain('--vf-loading-indicator-size');
+    expect(tokens('skeleton')).toContain('--vf-skeleton-radius');
+    expect(tokens('skeleton')).not.toContain('--vf-progress-size');
+    const loading = documentationModel('react').patternCatalog.find(owner => owner.id === 'loading');
+    expect(loading.apiAvailable).toBe(true);
+    const loadingTokens = loading.studio.themeProperties.tokens.map(item => item.name);
+    expect(loadingTokens).toContain('--vf-loading-indicator-size');
+    expect(loadingTokens).not.toContain('--vf-skeleton-radius');
+    expect(loadingTokens).not.toContain('--vf-progress-size');
     expect(roles('avatar').roles).toEqual([]);
-    for (const name of ['button','input','text-field','checkbox','radio','switch','textarea','native-select','select','combobox','number-field','slider','rating']) {
+    for (const name of ['button','input','text-field','checkbox','radio','switch','textarea','native-select','select','combobox','number-field','slider','rating','tooltip','progress','skeleton']) {
       expect(new Set(tokens(name)).size).toBe(tokens(name).length);
       expect(owners.find(owner => owner.id === name).apiAvailable).toBe(true);
     }

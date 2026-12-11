@@ -66,5 +66,10 @@
         }
       }
     ]
-  }
+  },
+  "themeContracts": [
+    "geometry.loading-indicator",
+    "appearance.loading-indicator",
+    "motion.loading-indicator"
+  ]
 }

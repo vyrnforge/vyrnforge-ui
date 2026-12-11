@@ -119,7 +119,7 @@ export function ThemeBuilder({ links }) {
   // Preview names are presentation labels, not Product Graph identities.
   // FAB is a Button-family presentation with distinct styling; do not apply
   // ordinary Button roles to it. Autocomplete belongs to the Combobox owner.
-  const ownerId = component === 'FAB' ? null : component === 'Autocomplete' ? 'combobox' :
+  const ownerId = component === 'FAB' ? null : component === 'Loading' ? 'pattern:loading' : component === 'Autocomplete' ? 'combobox' :
     component.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
   const reviewedProperties = ownerId ? links.themePropertyContracts?.[ownerId] : undefined;
   const componentEntries = reviewedProperties ? reviewedProperties.tokens.map(({name}) => {

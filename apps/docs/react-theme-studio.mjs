@@ -302,7 +302,9 @@ function ComponentSamples({ component }) {
       ...(size === 'md' ? { marks: [{ value: 0, label: '0' }, { value: 50, label: '50' }, { value: 100, label: '100' }], valueLabelDisplay: 'auto' } : {}) }))));
   if (component === 'Tooltip') return h(Flow, { gap: 'sm' }, h(SampleTooltip), h(Text, { as: 'p', variant: 'body-sm' }, 'Use the pointer or keyboard to show the overlay.'));
   if (component === 'Progress') return h(Flow, { gap: 'md' }, ...[25,60,100].map(value => h(Progress, { key: value, 'aria-label': 'Progress ' + value + '%', value, max: 100 })));
-  if (component === 'Skeleton') return h(Flow, { gap: 'sm' }, ...[100,75,45].map(width => h(Skeleton, { key: width, 'aria-hidden': true, style: { inlineSize: width + '%', blockSize: '1rem' } })));
+  if (component === 'Skeleton') return h(Flow, { gap: 'sm' },
+    ...[100,75,45].map(width => h(Skeleton, { key: width, 'aria-hidden': true, style: { inlineSize: width + '%', blockSize: '1rem' } })),
+    h(Skeleton, { shape: 'block', animation: 'pulse' }), h(Skeleton, { shape: 'circle', animation: 'none' }));
   return h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'md' }, ...['spinner','dots','bars','pulse'].map(variant => h(Loading, { key: variant, 'aria-label': variant + ' loading' }, h(LoadingIndicator, { variant }))));
 }
 function ContextPreview({ view, component }) {

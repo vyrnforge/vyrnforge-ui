@@ -57,5 +57,9 @@
         }
       }
     ]
-  }
+  },
+  "themeContracts": [
+    "geometry.progress-track",
+    "appearance.progress-paint"
+  ]
 }

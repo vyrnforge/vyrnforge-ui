@@ -232,7 +232,7 @@ test('Theme Studio generates applicable styling controls from owner contracts', 
   await studio.getByRole('button', {name:'Restore property',exact:true}).click();
   await expect.poll(()=>checked.evaluate(el=>getComputedStyle(el,'::before').width)).toBe('24px');
   await component.selectOption('Tooltip');
-  await expect(source).toHaveAttribute('data-vf-docs-theme-property-source','legacy');
+  await expect(source).toHaveAttribute('data-vf-docs-theme-property-source','catalog');
   await component.selectOption('Button');
   await page.screenshot({ path: testInfo.outputPath('catalog-theme-properties.png'), fullPage:true });
 });
@@ -364,4 +364,53 @@ test('Theme Studio keeps numeric editor, range and rating geometry separate', as
   await expect(stars(dark)).not.toHaveCSS('gap', '8px');
   await expect(stars(light).locator('[data-vf-rating-star]').first()).toHaveCSS('width', '32px');
   await page.screenshot({ path: testInfo.outputPath('catalog-rating-properties.png'), fullPage: true });
+});
+
+
+test('Theme Studio separates overlay, progress, placeholder and loading indicator roles', async ({ page }, testInfo) => {
+  await page.goto('/next/react/foundations/theme-builder/');
+  const studio = page.locator('[data-vf-docs-theme-builder]');
+  await studio.getByRole('navigation', { name: 'Customize theme' }).getByRole('button', { name: 'Components', exact: true }).click();
+  const component = studio.getByLabel('Component', { exact: true });
+  const property = studio.getByLabel('Component theme property', { exact: true });
+  const value = studio.getByLabel('Component property value', { exact: true });
+  const light = studio.locator('[data-vf-docs-theme-preview="light"]');
+  const dark = studio.locator('[data-vf-docs-theme-preview="dark"]');
+  const source = studio.locator('[data-vf-docs-theme-property-source]');
+  async function choose(name, id, next) {
+    await component.selectOption(name);
+    await expect(source).toHaveAttribute('data-vf-docs-theme-property-source', 'catalog');
+    await property.selectOption(id);
+    await value.fill(next);
+    await studio.getByRole('button', { name: 'Apply property', exact: true }).click();
+  }
+  await choose('Tooltip', 'tooltip-background', '#123456');
+  await expect(property.locator('option[value="control-height-md"]')).toHaveCount(0);
+  await light.getByRole('button', { name: 'Focus or hover for help', exact: true }).hover();
+  const tooltip = light.locator('[data-vf-tooltip-content]:popover-open');
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toHaveCSS('background-color', 'rgb(18, 52, 86)');
+  await page.screenshot({ path: testInfo.outputPath('catalog-tooltip-properties.png'), fullPage: true });
+  await page.keyboard.press('Escape');
+  await choose('Progress', 'progress-size', '20px');
+  await expect(property.locator('option[value="loading-indicator-size"]')).toHaveCount(0);
+  await expect(light.getByRole('progressbar', { name: 'Progress 25%', exact: true })).toHaveCSS('height', '20px');
+  await expect(dark.getByRole('progressbar', { name: 'Progress 25%', exact: true })).not.toHaveCSS('height', '20px');
+  await page.screenshot({ path: testInfo.outputPath('catalog-progress-properties.png'), fullPage: true });
+  await component.selectOption('Skeleton');
+  const block = preview => preview.locator('[data-vf-skeleton-shape="block"]');
+  const darkRadius = await block(dark).evaluate(el => getComputedStyle(el).borderTopLeftRadius);
+  const radius = darkRadius === '21px' ? '23px' : '21px';
+  await choose('Skeleton', 'skeleton-radius', radius);
+  await expect(block(light)).toHaveCSS('border-top-left-radius', radius);
+  await expect(block(dark)).toHaveCSS('border-top-left-radius', darkRadius);
+  await expect(light.locator('[data-vf-skeleton-shape="circle"]')).toHaveCSS('border-top-left-radius', '50%');
+  await page.screenshot({ path: testInfo.outputPath('catalog-skeleton-properties.png'), fullPage: true });
+  await choose('Loading', 'loading-indicator-size', '32px');
+  const spinner = preview => preview.locator('[data-vf-loading-indicator][data-vf-loading-variant="spinner"]');
+  await expect(spinner(light)).toHaveCSS('width', '32px');
+  await expect(spinner(dark)).not.toHaveCSS('width', '32px');
+  await expect(property.locator('option[value="skeleton-radius"]')).toHaveCount(0);
+  await expect(property.locator('option[value="progress-size"]')).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath('catalog-loading-properties.png'), fullPage: true });
 });

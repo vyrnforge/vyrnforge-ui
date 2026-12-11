@@ -120,5 +120,10 @@
         }
       }
     ]
-  }
+  },
+  "themeContracts": [
+    "geometry.skeleton-placeholder",
+    "appearance.skeleton-paint",
+    "motion.skeleton-placeholder"
+  ]
 }

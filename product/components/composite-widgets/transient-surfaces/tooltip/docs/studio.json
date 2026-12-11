@@ -184,5 +184,12 @@
         }
       }
     ]
-  }
+  },
+  "themeContracts": [
+    "geometry.tooltip-bubble",
+    "appearance.tooltip-paint",
+    "typography.tooltip-content",
+    "layout.tooltip-spacing",
+    "motion.collection-popup"
+  ]
 }
