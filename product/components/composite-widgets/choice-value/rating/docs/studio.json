@@ -113,5 +113,11 @@
         }
       }
     ]
-  }
+  },
+  "themeContracts": [
+    "appearance.rating-paint",
+    "layout.rating-spacing",
+    "geometry.rating-focus",
+    "appearance.focus-paint"
+  ]
 }

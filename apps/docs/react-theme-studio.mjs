@@ -272,7 +272,9 @@ function ComponentSamples({ component }) {
     const Field = component === 'TextField' ? TextField : NumberField;
     return h(Flow, { gap: 'md' }, ...variants.map(variant =>
       h(Field, { key: variant, label: variant + ' field', variant, description: 'Supporting text', fullWidth: true,
-        ...(component === 'NumberField' ? { defaultValue: 2, min: 0, max: 100 } : { placeholder: 'Enter text' }) })),
+        ...(component === 'NumberField' ? { defaultValue: 2, min: 0, max: 100,
+          ...(variant === 'outlined' ? { stepControls: 'horizontal', incrementLabel: 'Increase outlined field', decrementLabel: 'Decrease outlined field' } :
+            variant === 'filled' ? { stepControls: 'stacked', incrementLabel: 'Increase filled field', decrementLabel: 'Decrease filled field' } : {}) } : { placeholder: 'Enter text' }) })),
       h(Field, { label: 'Invalid field', error: 'Check this value', fullWidth: true }), h(Field, { label: 'Disabled field', disabled: true, fullWidth: true }));
   }
   if (component === 'Checkbox' || component === 'Radio') {
@@ -296,7 +298,8 @@ function ComponentSamples({ component }) {
     h(Switch, { label: 'Loading', loading: true, defaultChecked: true }),
     h(Switch, { label: 'Disabled', disabled: true, defaultChecked: true }));
   if (component === 'Slider') return h(Flow, { gap: 'md' }, ...['sm','md','lg'].map(size => h('label', { key: size, className: 'vf-docs-studio-field' },
-    h(Text, { as: 'span' }, size + ' slider'), h(Slider, { size, min: 0, max: 100, defaultValue: 45 }))));
+    h(Text, { as: 'span' }, size + ' slider'), h(Slider, { size, min: 0, max: 100, defaultValue: 45,
+      ...(size === 'md' ? { marks: [{ value: 0, label: '0' }, { value: 50, label: '50' }, { value: 100, label: '100' }], valueLabelDisplay: 'auto' } : {}) }))));
   if (component === 'Tooltip') return h(Flow, { gap: 'sm' }, h(SampleTooltip), h(Text, { as: 'p', variant: 'body-sm' }, 'Use the pointer or keyboard to show the overlay.'));
   if (component === 'Progress') return h(Flow, { gap: 'md' }, ...[25,60,100].map(value => h(Progress, { key: value, 'aria-label': 'Progress ' + value + '%', value, max: 100 })));
   if (component === 'Skeleton') return h(Flow, { gap: 'sm' }, ...[100,75,45].map(width => h(Skeleton, { key: width, 'aria-hidden': true, style: { inlineSize: width + '%', blockSize: '1rem' } })));
