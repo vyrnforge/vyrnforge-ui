@@ -50,19 +50,19 @@
         "description": "Try a local image, native failed-image fallback, or your own URL."
       },
       {
-        "profile": "image-src"
+        "contract": "media.source"
       },
       {
-        "profile": "image-srcset"
+        "contract": "media.source-set"
       },
       {
-        "profile": "image-sizes"
+        "contract": "media.source-sizes"
       },
       {
-        "profile": "image-loading"
+        "contract": "media.loading"
       },
       {
-        "profile": "image-decoding"
+        "contract": "media.decoding"
       },
       {
         "kind": "choice",
@@ -90,7 +90,7 @@
         "description": "Leave empty to derive initials from the name."
       },
       {
-        "profile": "control-size",
+        "contract": "geometry.identity-size",
         "visual": "control-size"
       },
       {
