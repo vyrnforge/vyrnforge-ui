@@ -61,5 +61,15 @@
         }
       }
     ]
-  }
+  },
+  "themeContracts": [
+    "geometry.nominal-control-height",
+    "geometry.editor-radius",
+    "typography.editor-base",
+    "typography.editor-value",
+    "appearance.native-select-paint",
+    "appearance.disabled-paint",
+    "appearance.focus-paint",
+    "layout.editor-inline-spacing"
+  ]
 }

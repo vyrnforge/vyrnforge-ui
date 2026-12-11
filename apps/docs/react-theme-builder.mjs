@@ -116,7 +116,12 @@ export function ThemeBuilder({ links }) {
     (id + ' ' + entry.description).toLowerCase().includes(foundationQuery.trim().toLowerCase()));
   const existingFoundation = draft.overrides[appearance][foundationId];
   const currentFoundation = effectiveTokenValue(current, foundationId);
-  const reviewedProperties = links.themePropertyContracts?.[component];
+  // Preview names are presentation labels, not Product Graph identities.
+  // FAB is a Button-family presentation with distinct styling; do not apply
+  // ordinary Button roles to it. Autocomplete belongs to the Combobox owner.
+  const ownerId = component === 'FAB' ? null : component === 'Autocomplete' ? 'combobox' :
+    component.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  const reviewedProperties = ownerId ? links.themePropertyContracts?.[ownerId] : undefined;
   const componentEntries = reviewedProperties ? reviewedProperties.tokens.map(({name}) => {
     const id = name.slice('--vf-'.length);
     if (!Object.hasOwn(catalog, id)) throw new Error('Unknown admitted theme token: ' + name);
