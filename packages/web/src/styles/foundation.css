@@ -38,15 +38,6 @@
   :where([data-vf-control-size="md"]) { --_vf-default-control-size-md: ; }
   :where([data-vf-control-size="lg"]) { --_vf-default-control-size-lg: ; }
 
-  /* Bounded applicability for the resolution prototype. Do not treat this
-     as catalog-wide support or inherit ordinary control sizing into FAB. */
-  :where([data-vf-button]:not([data-vf-fab]), input[data-vf-input]) {
-    --_vf-configured-control-height-sm: var(--_vf-default-control-size-sm) var(--vf-control-height-sm);
-    --_vf-configured-control-height-md: var(--_vf-default-control-size-md) var(--vf-control-height-md);
-    --_vf-configured-control-height-lg: var(--_vf-default-control-size-lg) var(--vf-control-height-lg);
-    --_vf-configured-control-height: var(--_vf-configured-control-height-sm, var(--_vf-configured-control-height-md, var(--_vf-configured-control-height-lg)));
-  }
-
   :where([data-vf-visually-hidden]) {
     border: 0;
     block-size: 1px;

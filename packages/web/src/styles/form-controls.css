@@ -1,6 +1,8 @@
 /* Shared native text-entry defaults. Component owners retain geometry and semantics.
    A private nested layer keeps these defaults below owning component declarations,
    even when an aggregate or a second granular import repeats this stylesheet. */
+@import "./internal/control-size.css";
+
 @layer vyrnforge.components.editor-base {
   :where(input[data-vf-input], textarea[data-vf-textarea]) {
     box-sizing: border-box;
@@ -9,10 +11,6 @@
     --_vf-editor-height: var(--_vf-density-control-height-md, var(--vf-control-height-md));
     --_vf-editor-block-padding: var(--_vf-density-input-padding-block, 0.4375rem);
     --_vf-editor-border-block: 2px;
-  }
-
-  :where(input[data-vf-input]) {
-    --_vf-editor-height: var(--_vf-configured-control-height, var(--_vf-density-control-height-md, var(--vf-control-height-md)));
   }
 
   :where(input[data-vf-input]:not([data-vf-editor-variant="unstyled"]), textarea[data-vf-textarea]:not([data-vf-editor-variant="unstyled"])) {
@@ -93,20 +91,16 @@
     }
   }
   /* Independent appearance axes. Unstyled editors keep native semantics and a focus ring. */
-  :where([data-vf-editor-size="sm"]) {
-    --_vf-editor-height: var(--vf-control-height-sm);
-    --_vf-editor-block-padding: var(--vf-space-2xs);
-    --_vf-field-inline-padding: var(--vf-space-sm);
-  }
-  :where([data-vf-editor-size="md"]) {
-    --_vf-editor-height: var(--vf-control-height-md);
-    --_vf-editor-block-padding: var(--vf-space-xs);
-    --_vf-field-inline-padding: calc(var(--vf-space-sm) + var(--vf-space-xs));
-  }
-  :where([data-vf-editor-size="lg"]) {
-    --_vf-editor-height: var(--vf-control-height-lg);
-    --_vf-editor-block-padding: var(--vf-space-sm);
-    --_vf-field-inline-padding: var(--vf-space-md);
+  :where(input[data-vf-input], [data-vf-editor-size="sm"], [data-vf-editor-size="md"], [data-vf-editor-size="lg"]) {
+    --_vf-editor-height: var(--_vf-nominal-control-height, var(--_vf-density-control-height-md, var(--vf-control-height-md)));
+    --_vf-editor-block-padding-sm: var(--_vf-resolved-control-size-sm) var(--vf-space-2xs);
+    --_vf-editor-block-padding-md: var(--_vf-resolved-control-size-md) var(--vf-space-xs);
+    --_vf-editor-block-padding-lg: var(--_vf-resolved-control-size-lg) var(--vf-space-sm);
+    --_vf-editor-block-padding: var(--_vf-editor-block-padding-sm, var(--_vf-editor-block-padding-md, var(--_vf-editor-block-padding-lg, var(--_vf-density-input-padding-block, 0.4375rem))));
+    --_vf-field-inline-padding-sm: var(--_vf-resolved-control-size-sm) var(--vf-space-sm);
+    --_vf-field-inline-padding-md: var(--_vf-resolved-control-size-md) calc(var(--vf-space-sm) + var(--vf-space-xs));
+    --_vf-field-inline-padding-lg: var(--_vf-resolved-control-size-lg) var(--vf-space-md);
+    --_vf-field-inline-padding: var(--_vf-field-inline-padding-sm, var(--_vf-field-inline-padding-md, var(--_vf-field-inline-padding-lg, var(--_vf-density-editor-padding-inline, calc(var(--vf-space-sm) + var(--vf-space-xs))))));
   }
   :where([data-vf-editor-full-width]) { inline-size: 100%; }
   :where([data-vf-editor-align="start"]) { text-align: start; }

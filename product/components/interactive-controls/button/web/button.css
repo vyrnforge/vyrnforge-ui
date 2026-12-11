@@ -2,16 +2,26 @@
 
 @import "../../styles/tokens.css";
 @import "../../styles/loading-motion.css";
+@import "../../styles/internal/control-size.css";
 
 @layer vyrnforge.components {
   :where([data-vf-button]) {
     /* Optical inline padding and icon gaps use deliberate intermediate component-only
        steps for readable labels at sm/md/lg; they are not public spacing tokens. */
-    --_vf-button-block-size: var(--_vf-configured-control-height, var(--_vf-density-control-height-md, var(--vf-control-height-md)));
-    --_vf-button-padding-block: var(--_vf-density-button-padding-block, var(--vf-space-sm));
-    --_vf-button-padding-inline: 0.875rem;
-    --_vf-button-gap: var(--vf-space-sm);
-    --_vf-button-font-size: var(--vf-control-font-size);
+    --_vf-button-block-size: var(--_vf-nominal-control-height, var(--_vf-density-control-height-md, var(--vf-control-height-md)));
+    --_vf-button-padding-block-sm: var(--_vf-resolved-control-size-sm) var(--vf-space-xs);
+    --_vf-button-padding-block-md: var(--_vf-resolved-control-size-md) var(--vf-space-sm);
+    --_vf-button-padding-block-lg: var(--_vf-resolved-control-size-lg) var(--vf-space-sm);
+    --_vf-button-padding-block: var(--_vf-button-padding-block-sm, var(--_vf-button-padding-block-md, var(--_vf-button-padding-block-lg, var(--_vf-density-button-padding-block, var(--vf-space-sm)))));
+    --_vf-button-padding-inline-sm: var(--_vf-resolved-control-size-sm) 0.75rem;
+    --_vf-button-padding-inline-lg: var(--_vf-resolved-control-size-lg) 1.125rem;
+    --_vf-button-padding-inline: var(--_vf-button-padding-inline-sm, var(--_vf-button-padding-inline-lg, 0.875rem));
+    --_vf-button-gap-sm: var(--_vf-resolved-control-size-sm) 0.375rem;
+    --_vf-button-gap-lg: var(--_vf-resolved-control-size-lg) 0.625rem;
+    --_vf-button-gap: var(--_vf-button-gap-sm, var(--_vf-button-gap-lg, var(--vf-space-sm)));
+    --_vf-button-font-size-sm: var(--_vf-resolved-control-size-sm) var(--vf-font-size-sm);
+    --_vf-button-font-size-lg: var(--_vf-resolved-control-size-lg) var(--vf-font-size-md);
+    --_vf-button-font-size: var(--_vf-button-font-size-sm, var(--_vf-button-font-size-lg, var(--vf-control-font-size)));
     --_vf-button-background: var(--vf-color-accent-background);
     --_vf-button-background-hover: var(--vf-color-accent-background-hover);
     --_vf-button-background-pressed: var(--vf-color-accent-background-pressed);
@@ -55,27 +65,6 @@
     --_vf-button-background-pressed: var(--vf-color-surface-pressed);
     --_vf-button-foreground: var(--vf-color-text);
     --_vf-button-border: transparent;
-  }
-
-  :where([data-vf-button][data-vf-size="sm"]) {
-    --_vf-button-padding-block: var(--vf-space-xs);
-    --_vf-button-block-size: var(--vf-control-height-sm);
-    --_vf-button-padding-inline: 0.75rem;
-    --_vf-button-gap: 0.375rem;
-    --_vf-button-font-size: var(--vf-font-size-sm);
-  }
-
-  :where([data-vf-button][data-vf-size="md"]) {
-    --_vf-button-block-size: var(--vf-control-height-md);
-    --_vf-button-padding-block: var(--vf-space-sm);
-  }
-
-  :where([data-vf-button][data-vf-size="lg"]) {
-    --_vf-button-block-size: var(--vf-control-height-lg);
-    --_vf-button-padding-block: var(--vf-space-sm);
-    --_vf-button-padding-inline: 1.125rem;
-    --_vf-button-gap: 0.625rem;
-    --_vf-button-font-size: var(--vf-font-size-md);
   }
 
   /* Icon-only is a visual mode on the same native Button, not a second

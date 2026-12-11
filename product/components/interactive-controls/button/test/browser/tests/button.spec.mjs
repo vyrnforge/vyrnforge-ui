@@ -28,7 +28,7 @@ test.describe('Button real-browser contract', () => {
   test.skip(port !== 'web', 'Native Web contract evidence');
 
 
-  test('prototype global nominal control height resolves at the consuming Button', async ({ page }) => {
+  test('prototype scoped Button geometry matches explicit nominal size across densities', async ({ page }) => {
     await page.goto('/components/button/web.html');
     const foundation = await build({
       entryPoints: ['packages/web/dist/styles/foundation.css'],
@@ -41,10 +41,21 @@ test.describe('Button real-browser contract', () => {
     await expect(automatic).toHaveCSS('min-height', '40px');
     await page.locator('html').evaluate(el => { el.dataset.vfDensity = 'compact'; });
     await expect(automatic).toHaveCSS('min-height', '32px');
-    for (const [size, height] of [['sm', '32px'], ['md', '40px'], ['lg', '48px']]) {
-      await page.locator('html').evaluate((el, value) => { el.dataset.vfControlSize = value; }, size);
-      await expect(automatic).toHaveCSS('min-height', height);
-      await expect(explicit).toHaveCSS('min-height', '40px');
+    const geometry = (control) => control.evaluate(el => {
+      const style = getComputedStyle(el);
+      return [style.minHeight, style.paddingBlockStart, style.paddingInlineStart, style.columnGap, style.fontSize];
+    });
+    for (const density of ['comfortable', 'compact']) {
+      await page.locator('html').evaluate((el, value) => { el.dataset.vfDensity = value; }, density);
+      for (const [size, height] of [['sm', '32px'], ['md', '40px'], ['lg', '48px']]) {
+        await page.locator('html').evaluate((el, value) => { el.dataset.vfControlSize = value; }, size);
+        await expect(automatic).toHaveCSS('min-height', height);
+        await expect(explicit).toHaveCSS('min-height', '40px');
+        const inherited = await geometry(automatic);
+        await automatic.evaluate((el, value) => { el.dataset.vfSize = value; }, size);
+        expect(await geometry(automatic)).toEqual(inherited);
+        await automatic.evaluate(el => { delete el.dataset.vfSize; });
+      }
     }
     const group = page.locator('#grouped-specimens');
     await group.evaluate(el => { el.hidden = false; el.dataset.vfControlSize = 'sm'; });
@@ -243,7 +254,12 @@ test.describe('Button framework hydration', () => {
       await page.locator('html').evaluate(el => { el.dataset.vfDensity = 'compact'; });
       await expect(button).toHaveCSS('min-height', '32px');
       await expect(iconOnly).toHaveCSS('height', '40px');
-      await page.locator('html').evaluate(el => { delete el.dataset.vfDensity; });
+      await page.locator('html').evaluate(el => { el.dataset.vfControlSize = 'lg'; });
+      await expect(button).toHaveCSS('min-height', '48px');
+      await expect(iconOnly).toHaveCSS('height', '40px');
+      await expect(page.getByRole('button', { name: 'Floating bookmark' })).toHaveCSS('height', '64px');
+      await expect(page.getByRole('button', { name: 'Create project' })).toHaveCSS('height', '56px');
+      await page.locator('html').evaluate(el => { delete el.dataset.vfControlSize; delete el.dataset.vfDensity; });
       await densityStyles.evaluate(el => el.remove());
       await iconOnly.click();
       await expect(page.locator('body')).toHaveAttribute('data-icon-activated', 'true');
