@@ -185,7 +185,7 @@ test('Shared measurement leaders avoid crossings and retain accessible readouts 
       await page.goto('/next/react/components/'+id+'/');
       const studio=page.locator('[data-vf-docs-component-playground]');
       const inspector=studio.getByRole('region',{name:'Live measurements'});
-      if(id==='combobox') await studio.getByRole('button',{name:'Inspect measurements',exact:true}).click();
+      await studio.getByRole('button',{name:'Inspect measurements',exact:true}).click();
       await expect(inspector.locator('[data-vf-docs-measurement-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
       // Retain measured values, including unrouted facts.
       const facts=inspector.locator('[data-vf-docs-measurement-overview-fact]');
@@ -212,13 +212,8 @@ test('Shared measurement leaders avoid crossings and retain accessible readouts 
       }
       if (fullVisualReview) await inspector.locator('.vf-docs-measurement-frame').screenshot({path:testInfo.outputPath(id+'-clean-callouts-desktop.png'),animations:'disabled'});
       await page.setViewportSize({width:375,height:900});
-      if(id==='combobox'){
-        await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-        await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-      } else {
-        await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
-        await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
-      }
+      await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
       await assertRouting(inspector);
       await expect(facts.first().locator('dd')).not.toBeEmpty();

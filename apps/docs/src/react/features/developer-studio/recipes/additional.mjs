@@ -76,7 +76,7 @@ export const additionalGuidePlaygrounds={
     source:c=>snippet([importLine('RangeSliderRoot','range-slider')],markup('RangeSliderRoot',['defaultValue={'+JSON.stringify([Math.min(c.start,c.end),Math.max(c.start,c.end)])+'}','step={'+c.step+'}','startLabel="Minimum price"','endLabel="Maximum price"',flag('disabled',c.disabled),'style={{ inlineSize: "100%" }}'])),
   },
   'segmented-control':{
-    studio:true,...resolveStudioConfiguration(segmentedControlStudio.configuration),
+    studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(segmentedControlStudio.configuration),
     Preview:({config:c,update,report})=>h(SegmentedControlRoot,{value:c.selected,'aria-label':'View',onValueChange:v=>{update('selected',v);report?.('onValueChange',{value:v});}},...['List','Grid'].map(v=>h(SegmentedControlItem,{key:v,value:v,disabled:c.disabled&&v==='Grid'},v))),
     source:c=>snippet([importLine('SegmentedControlRoot, SegmentedControlItem','segmented-control')],markup('SegmentedControlRoot',[attribute('defaultValue',c.selected),'aria-label="View"'],['List','Grid'].map(v=>markup('SegmentedControlItem',[attribute('value',v),flag('disabled',c.disabled&&v==='Grid')],v)).join('\n'))),
   },

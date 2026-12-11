@@ -15,6 +15,12 @@ function CapabilityGlyph({ unit }: { unit: string }) {
       unit === 'component:toggle-group' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M9 6v12m6-12v12m-11-6 1.5 1.5L8 10" /></> :
       unit === 'pattern:button-group' ? <><rect x="2" y="6" width="6" height="12" rx="1" /><rect x="9" y="6" width="6" height="12" rx="1" /><rect x="16" y="6" width="6" height="12" rx="1" /></> :
       unit === 'component:split-button' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M14 6v12M5 12h6m5-1 2 2 2-2" /></> :
+      unit === 'component:checkbox' ? <><rect x="4" y="4" width="16" height="16" rx="3" /><path d="m8 12 3 3 5-6" /></> :
+      unit === 'component:radio' ? <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" /></> :
+      unit === 'component:switch' ? <><rect x="2" y="6" width="20" height="12" rx="6" /><circle cx="16" cy="12" r="4" fill="currentColor" stroke="none" /></> :
+      unit === 'component:segmented-control' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M12 6v12" /><rect x="3" y="7" width="8" height="10" rx="1" fill="currentColor" fillOpacity=".22" /></> :
+      unit === 'pattern:checkbox-group' ? <>{[3,10,17].map((y,i)=><g key={y}><rect x="3" y={y} width="4" height="4" rx=".7" /><path d={'M10 '+(y+2)+'h11'} />{i===0&&<path d="m4 5 1 1 2-2" />}</g>)}</> :
+      unit === 'pattern:radio-group' ? <>{[5,12,19].map((y,i)=><g key={y}><circle cx="5" cy={y} r="2.5" />{i===1&&<circle cx="5" cy={y} r="1" fill="currentColor" />}<path d={'M10 '+y+'h11'} /></g>)}</> :
       unit === 'component:native-select' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M6 12h7m3-2 2 2 2-2" /></> :
       unit === 'component:select' ? <><rect x="2" y="2" width="20" height="7" rx="2" /><path d="M6 5h6m4-1 2 2 2-2" /><rect x="2" y="11" width="20" height="11" rx="2" /><path d="M6 14h10m-10 4h8" /></> :
       unit === 'component:combobox' ? <><rect x="2" y="2" width="20" height="8" rx="2" /><path d="M5 4v4m3-2h8m2-1 2 1-2 1" /><rect x="2" y="12" width="20" height="10" rx="2" /><path d="M6 15h12m-12 4h7" /></> :

@@ -1180,3 +1180,106 @@ test('Compact capability rail reveals active items on focused routes and resize'
   await expect.poll(visible).toBe(true);
   await page.screenshot({path:testInfo.outputPath('toolbar-active-rail-mobile.png')});
 });
+
+
+for (const id of ['checkbox','radio','switch','segmented-control','checkbox-group','radio-group']) {
+  test('Choice family focused workspace: '+id, async({page,request},testInfo)=>{
+    test.setTimeout(120_000);
+    const pattern=id.endsWith('-group');
+    for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
+      await page.setViewportSize(viewport);
+      await page.goto('/next/react/'+(pattern?'patterns/':'components/')+id+'/');
+      const studio=page.locator('[data-vf-docs-family-studio]');
+      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(6);
+      const selected=studio.locator('[data-vf-docs-capability="'+(pattern?'pattern:':'component:')+id+'"]');
+      await expect(selected).toHaveAttribute('aria-pressed','true');
+      if(pattern){
+        const example=id==='checkbox-group'?'checkbox-group/preferences':'radio-group/delivery';
+        await studio.getByRole('combobox',{name:'Pattern example'}).selectOption(example);
+        const frame=studio.frameLocator('iframe[title^="Family pattern:"]');
+        const source=studio.getByRole('region',{name:'React example source'});
+        await expect(source).toContainText('@vyrnforge/react/'+(id==='checkbox-group'?'checkbox':'radio'));
+        if(id==='checkbox-group'){
+          await frame.getByRole('checkbox',{name:'SMS',exact:true}).check();
+          await frame.getByRole('button',{name:'Save preferences',exact:true}).click();
+          await expect(frame.getByRole('status')).toContainText('email, sms');
+          await frame.getByRole('button',{name:'Reset',exact:true}).click();
+          await expect(frame.getByRole('checkbox',{name:'SMS',exact:true})).not.toBeChecked();
+        }else{
+          await frame.getByRole('radio',{name:/Standard/}).check();
+          await frame.getByRole('radio',{name:/Standard/}).press('ArrowDown');
+          await expect(frame.getByRole('radio',{name:/Express/})).toBeChecked();
+          await expect(frame.getByRole('radio',{name:/Pickup/})).toBeDisabled();
+          await frame.getByRole('button',{name:'Confirm delivery',exact:true}).click();
+          await expect(frame.getByRole('status')).toContainText('Confirmed: Express');
+        }
+        await expect(studio.getByRole('tab',{name:'Events',exact:true})).toHaveCount(0);
+        await expect(studio.getByRole('button',{name:'Inspect measurements',exact:true})).toHaveCount(0);
+        await studio.getByRole('tab',{name:'API',exact:true}).click();
+        await expect(studio.getByText('Composition contract',{exact:true})).toBeVisible();
+        await expect(studio.getByText(/no standalone component API/)).toBeVisible();
+        await studio.getByRole('combobox',{name:'Referenced component API'}).selectOption('component:'+(id==='checkbox-group'?'checkbox':'radio'));
+        await expect(studio.getByRole('link',{name:/public React API/})).toBeVisible();
+      }else{
+        const preview=studio.getByRole('region',{name:/ preview$/});
+        await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/'+id);
+        const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+        if(viewport.width<400){
+          await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+          await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+        }
+        let callback='onChange',payload='"checked":true';
+        if(id==='checkbox'){
+          await scenario.selectOption('Mixed selection');
+          const control=preview.getByRole('checkbox',{name:'Include a gift receipt',exact:true});
+          await expect.poll(()=>control.evaluate(node=>node.indeterminate)).toBe(true);
+          await control.focus();
+          await control.press('Space');
+          await expect(control).toBeChecked();
+          await expect.poll(()=>control.evaluate(node=>node.indeterminate)).toBe(false);
+        }else if(id==='radio'){
+          await scenario.selectOption('Horizontal choices');
+          const control=preview.getByRole('radio',{name:'Standard',exact:true});
+          await control.focus();
+          await control.press('ArrowDown');
+          await expect(preview.getByRole('radio',{name:'Express',exact:true})).toBeChecked();
+          payload='"value":"express"';
+        }else if(id==='switch'){
+          await scenario.selectOption('Day and night');
+          const control=preview.getByRole('switch',{name:'Notifications',exact:true});
+          await expect(control).toBeChecked();
+          await control.focus();
+          await control.press('Space');
+          await expect(control).not.toBeChecked();
+          callback='onCheckedChange';payload='"checked":false';
+        }else{
+          await scenario.selectOption('Grid selected');
+          const control=preview.getByRole('radio',{name:'Grid',exact:true});
+          await expect(control).toBeChecked();
+          await control.focus();
+          await control.press('ArrowUp');
+          await expect(preview.getByRole('radio',{name:'List',exact:true})).toBeChecked();
+          callback='onValueChange';payload='"value":"List"';
+        }
+        await studio.getByRole('tab',{name:'Events',exact:true}).click();
+        const events=studio.getByRole('table',{name:'Preview events'});
+        await expect(events).toContainText(callback);
+        await expect(events).toContainText(payload);
+        await expect(events).not.toContainText('Preview value changed');
+        await studio.getByRole('tab',{name:'API',exact:true}).click();
+      }
+      await studio.getByText('Runnable examples',{exact:true}).click();
+      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+      await expect(example).toBeVisible();
+      expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      await studio.getByRole('tab',{name:'CSS',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'Standards',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({path:testInfo.outputPath(id+'-choice-workspace-'+viewport.width+'.png')});
+    }
+  });
+}

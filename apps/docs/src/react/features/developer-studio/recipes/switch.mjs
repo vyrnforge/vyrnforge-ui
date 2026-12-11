@@ -22,12 +22,12 @@ const switchArtwork = config => config.artwork === 'check / close'
   ? { checked: h(Icon, { icon: checkIcon }), unchecked: h(Icon, { icon: closeIcon }) }
   : config.artwork === 'moon / sun'
     ? { checked: h(Icon, { icon: moonIcon }), unchecked: h(Icon, { icon: sunIcon }) } : undefined;
-function SwitchPreview({ config, update }) {
+function SwitchPreview({ config, update, report }) {
   const name = label(config, 'Notifications');
   const artwork = switchArtwork(config);
   const control = h(Switch, {
     ...(config.visibleLabel ? { label: name, labelPlacement: config.labelPlacement } : { 'aria-label': name }),
-    checked: config.checked, onCheckedChange: next => update('checked', next),
+    checked: config.checked, onCheckedChange: next => { update('checked', next); report?.('onCheckedChange', { checked: next }); },
     size: config.size, shape: config.shape === 'theme' ? undefined : config.shape,
     variant: config.variant, color: config.color,
     disabled: config.disabled, readOnly: config.readOnly, loading: config.loading, required: config.required,
@@ -40,6 +40,8 @@ function SwitchPreview({ config, update }) {
 export const switchPlayground = {
   recipeUnit: 'component:switch',
   studio: true,
+  compactPresets: true,
+  reportsValueChanges: true,
   measurementZoom: 'fit',
   measurementControls: () => ['variant','size'],
   ...bindStudioConfiguration(resolveStudioConfiguration(switchStudio.configuration), {
