@@ -99,14 +99,20 @@ it('resolves shared root and member property profiles and prevents Tags and Medi
   const chip=read('product/components/composition-primitives/chip/docs/studio.json');
   const group=read('product/components/composite-widgets/collection-selection/tag-group/docs/studio.json');
   const avatar=read('product/components/composition-primitives/avatar/docs/studio.json');
-  for(const config of [badge,chip,group,avatar]) {
-    expect(config.fields).toContainEqual({profile:'control-size',visual:'control-size'});
+  for(const [config,reference] of [[badge,{profile:'control-size'}],[group,{profile:'control-size'}],
+      [chip,{contract:'geometry.compact-chip-size'}],[avatar,{contract:'geometry.identity-size'}]]) {
+    expect(config.fields).toContainEqual({...reference,visual:'control-size'});
     expect(config.fields.some(field=>field.key==='size')).toBe(false);
+    expect(resolveStudioConfiguration(config).fields.find(field=>field.key==='size')).toEqual(studioField('control-size'));
   }
-  for(const config of [chip,group]) {
-    expect(config.fields).toContainEqual({profile:'semantic-tone'});
-    expect(config.fields).toContainEqual({profile:'filled-outlined',visual:'pill-variant'});
-    expect(config.fields).toContainEqual({profile:'wrap-label'});
+  expect(chip.fields).toContainEqual({contract:'appearance.chip-tone'});
+  expect(chip.fields).toContainEqual({contract:'appearance.chip-variant',visual:'pill-variant'});
+  expect(chip.fields).toContainEqual({contract:'typography.chip-wrap'});
+  expect(group.fields).toContainEqual({profile:'semantic-tone'});
+  expect(group.fields).toContainEqual({profile:'filled-outlined',visual:'pill-variant'});
+  expect(group.fields).toContainEqual({profile:'wrap-label'});
+  for(const key of ['tone','variant','wrap']) {
+    expect(resolveStudioConfiguration(chip).fields.find(field=>field.key===key)).toEqual(resolveStudioConfiguration(group).fields.find(field=>field.key===key));
   }
   const resolved=resolveStudioConfiguration(group);
   const tones=resolved.fields.find(field=>field.key==='tone').options;

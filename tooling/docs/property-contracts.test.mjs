@@ -53,6 +53,12 @@ describe('Shared property contract catalog', () => {
     const owners = [
       'interactive-controls/button','interactive-controls/input','interactive-controls/checkbox','interactive-controls/radio',
       'composite-widgets/compound-fields/text-field','composite-widgets/collection-selection/combobox',
+      'composition-primitives/chip',
+      'composition-primitives/avatar',
+      'interactive-controls/switch',
+      'interactive-controls/textarea',
+      'interactive-controls/native-select',
+      'interactive-controls/toggle-button',
     ];
     for (const owner of owners) {
       const authored = JSON.parse(readFileSync(new URL('../../product/components/'+owner+'/docs/studio.json',import.meta.url),'utf8')).configuration;
@@ -76,4 +82,16 @@ it('projects theme roles without duplicate controls or accidental control height
   expect(()=>projectThemePropertyContracts(['geometry.control-radius','geometry.control-radius'])).toThrow('Invalid theme property contract references');
   expect(()=>projectThemePropertyContracts(['missing'])).toThrow('Unknown property contract');
   expect(()=>projectThemePropertyContracts('geometry.control-radius')).toThrow('Invalid theme property contract references');
+});
+
+it('does not conflate compact, identity, switch and inherited ordinary control sizing or native and composite disabled policies', () => {
+  const ids = ['geometry.compact-chip-size','geometry.identity-size','geometry.switch-size','geometry.control-size','geometry.editor-size'];
+  expect(new Set(ids.map(id=>propertyContract(id).id)).size).toBe(ids.length);
+  expect(propertyContract('geometry.compact-chip-size').configuration).toBe('instance');
+  expect(propertyContract('geometry.identity-size').configuration).toBe('instance');
+  expect(propertyContract('geometry.switch-size').configuration).toBe('scoped');
+  expect(propertyContract('interaction.chip-disabled').kind).toBe('component');
+  expect(propertyContract('interaction.disabled').kind).toBe('native');
+  expect(propertyContractProfile('geometry.identity-size')).toBe('control-size');
+  expect(propertyContractProfile('geometry.control-size')).toBe('control-size-inherit');
 });

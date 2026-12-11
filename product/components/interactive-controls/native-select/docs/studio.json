@@ -15,22 +15,22 @@
         "profile": "collection-initial"
       },
       {
-        "profile": "field-size-inherit"
+        "contract": "geometry.editor-size"
       },
       {
-        "profile": "field-variant"
+        "contract": "appearance.native-select-variant"
       },
       {
-        "profile": "field-full-width"
+        "contract": "geometry.full-width"
       },
       {
-        "profile": "required"
+        "contract": "forms.required"
       },
       {
-        "profile": "disabled"
+        "contract": "interaction.disabled"
       },
       {
-        "profile": "invalid"
+        "contract": "forms.invalid"
       }
     ],
     "sections": [
