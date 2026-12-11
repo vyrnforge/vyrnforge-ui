@@ -1,5 +1,6 @@
 @import "../../styles/tokens.css";
 @import "../../styles/loading-motion.css";
+@import "../../styles/internal/control-size.css";
 
 @layer vyrnforge.components {
 
@@ -9,9 +10,15 @@
     --_vf-switch-base-width: var(--vf-switch-track-width, 2.75rem);
     --_vf-switch-base-height: var(--vf-switch-track-height, 1.5rem);
     --_vf-switch-base-thumb: var(--vf-switch-thumb-size, 1.125rem);
-    --_vf-switch-size-offset: 0rem;
-    --_vf-switch-thumb-offset: 0rem;
-    --_vf-switch-height-offset: 0rem;
+    --_vf-switch-size-offset-sm: var(--_vf-resolved-control-size-sm) -0.5rem;
+    --_vf-switch-size-offset-lg: var(--_vf-resolved-control-size-lg) 0.5rem;
+    --_vf-switch-size-offset: var(--_vf-switch-size-offset-sm, var(--_vf-switch-size-offset-lg, 0rem));
+    --_vf-switch-thumb-offset-sm: var(--_vf-resolved-control-size-sm) -0.25rem;
+    --_vf-switch-thumb-offset-lg: var(--_vf-resolved-control-size-lg) 0.25rem;
+    --_vf-switch-thumb-offset: var(--_vf-switch-thumb-offset-sm, var(--_vf-switch-thumb-offset-lg, 0rem));
+    --_vf-switch-height-offset-sm: var(--_vf-resolved-control-size-sm) -0.25rem;
+    --_vf-switch-height-offset-lg: var(--_vf-resolved-control-size-lg) 0.25rem;
+    --_vf-switch-height-offset: var(--_vf-switch-height-offset-sm, var(--_vf-switch-height-offset-lg, 0rem));
     --_vf-switch-width: max(24px, calc(var(--_vf-switch-base-width) + var(--_vf-switch-size-offset)), calc(var(--_vf-switch-thumb) + 2 * (var(--_vf-switch-padding) + 1px) + 4px));
     --_vf-switch-height: max(16px, calc(var(--_vf-switch-base-height) + var(--_vf-switch-height-offset)));
     --_vf-switch-thumb: clamp(8px, calc(var(--_vf-switch-base-thumb) + var(--_vf-switch-thumb-offset)), max(8px, calc(var(--_vf-switch-height) - 2 * (var(--_vf-switch-padding) + 1px))));
@@ -22,26 +29,8 @@
     --_vf-switch-accent-foreground: var(--vf-color-accent-foreground);
     --_vf-switch-accent-hover: var(--vf-color-accent-background-hover);
     --_vf-switch-accent-pressed: var(--vf-color-accent-background-pressed);
-    --_vf-switch-target: var(--_vf-density-control-height-md, var(--vf-control-height-md));
+    --_vf-switch-target: var(--_vf-nominal-control-height, var(--_vf-density-control-height-md, var(--vf-control-height-md)));
     --_vf-switch-travel: calc(var(--_vf-switch-width) - var(--_vf-switch-thumb) - 2 * (var(--_vf-switch-padding) + 1px));
-  }
-
-  :where(input[data-vf-switch][data-vf-size="sm"], [data-vf-switch-presentation][data-vf-size="sm"], [data-vf-switch-presentation]:has(> input[data-vf-size="sm"])) {
-    --_vf-switch-size-offset: -0.5rem;
-    --_vf-switch-height-offset: -0.25rem;
-    --_vf-switch-thumb-offset: -0.25rem;
-    --_vf-switch-target: var(--vf-control-height-sm);
-  }
-
-  :where(input[data-vf-switch][data-vf-size="md"], [data-vf-switch-presentation][data-vf-size="md"], [data-vf-switch-presentation]:has(> input[data-vf-size="md"])) {
-    --_vf-switch-target: var(--vf-control-height-md);
-  }
-
-  :where(input[data-vf-switch][data-vf-size="lg"], [data-vf-switch-presentation][data-vf-size="lg"], [data-vf-switch-presentation]:has(> input[data-vf-size="lg"])) {
-    --_vf-switch-size-offset: 0.5rem;
-    --_vf-switch-height-offset: 0.25rem;
-    --_vf-switch-thumb-offset: 0.25rem;
-    --_vf-switch-target: var(--vf-control-height-lg);
   }
 
   :where(input[data-vf-switch][data-vf-shape="rounded"], [data-vf-switch-presentation][data-vf-shape="rounded"], [data-vf-switch-presentation]:has(> input[data-vf-shape="rounded"])) {

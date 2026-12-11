@@ -97,6 +97,49 @@ export default {
       }
       await page.locator('html').evaluate(el => { delete el.dataset.vfDensity; });
     }
+    // Scoped size selects the same recipe as an explicit size. Enhanced
+    // presentation keeps its independent target; bare inputs retain their floor.
+    const sizingOwner = await host.count() ? host : control;
+    const paintedTrack = await host.count() ? host.locator('[data-vf-switch-track]') : control;
+    const geometry = async () => ({
+      target: await control.boundingBox(),
+      track: await paintedTrack.boundingBox(),
+    });
+    const dimensions = async () => {
+      const { target, track } = await geometry();
+      return [target.width, target.height, track.width, track.height];
+    };
+    for (const density of ['comfortable', 'compact']) {
+      await page.locator('html').evaluate((el, value) => { el.dataset.vfDensity = value; }, density);
+      for (const [size, width, height] of [['sm', 36, 20], ['md', 44, 24], ['lg', 52, 28]]) {
+        await page.locator('html').evaluate((el, value) => { el.dataset.vfControlSize = value; }, size);
+        const scoped = await dimensions();
+        expect(scoped[0]).toBeCloseTo(width, 0);
+        expect(scoped[3]).toBeCloseTo(await host.count() ? height : Math.max(24, height), 0);
+        expect(scoped[1]).toBeGreaterThanOrEqual(24);
+        await sizingOwner.evaluate((el, value) => { el.dataset.vfSize = value; }, size);
+        expect(await dimensions()).toEqual(scoped);
+        await sizingOwner.evaluate(el => { delete el.dataset.vfSize; });
+      }
+    }
+    if (await host.count()) {
+      // An explicit native input wins over a presentation default.
+      await host.evaluate(el => { el.dataset.vfSize = 'lg'; });
+      await control.evaluate(el => { el.dataset.vfSize = 'sm'; });
+      await expect(host).toHaveCSS('min-height', '32px');
+      await expect(paintedTrack).toHaveCSS('height', '20px');
+      await control.evaluate(el => { el.dataset.vfSize = 'md'; });
+      await expect(host).toHaveCSS('min-height', '40px');
+      await expect(paintedTrack).toHaveCSS('height', '24px');
+      await control.evaluate(el => { delete el.dataset.vfSize; });
+      await expect(host).toHaveCSS('min-height', '48px');
+      await host.evaluate(el => { delete el.dataset.vfSize; });
+    }
+    await page.locator('#form').evaluate(el => { el.dataset.vfControlSize = 'sm'; });
+    expect((await dimensions())[2]).toBeCloseTo(36, 0);
+    await page.locator('#form').evaluate(el => { delete el.dataset.vfControlSize; });
+    expect((await dimensions())[2]).toBeCloseTo(52, 0);
+    await page.locator('html').evaluate(el => { delete el.dataset.vfControlSize; delete el.dataset.vfDensity; });
     const box = await control.boundingBox();
     // Test lock without relying on aria-disabled's automation restrictions.
     await control.evaluate(element => {
