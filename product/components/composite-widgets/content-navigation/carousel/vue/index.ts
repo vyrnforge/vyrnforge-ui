@@ -12,6 +12,7 @@ import {
   type Ref,
   type VNode,
 } from 'vue';
+import { bounded } from './bounded-index.js';
 
 interface CarouselContext {
   index: Readonly<Ref<number>>;
@@ -42,17 +43,18 @@ function parts(nodes: unknown): VNode[] {
   });
 }
 
-function bounded(index: number, count: number): number {
-  return Math.max(0, Math.min(Number.isFinite(index) ? Math.trunc(index) : 0, Math.max(0, count - 1)));
-}
-
 const Collection = defineComponent({
   props: {
     count: { type: Number, required: true },
     index: { type: Number, required: true },
     explicit: Boolean,
   },
-  emits: ['select'],
+  emits: {
+    select: (_index: number): true => {
+      void _index;
+      return true;
+    },
+  },
   setup(props, { slots, emit }) {
     provide(RootKey, {
       index: computed(() => props.index),
@@ -102,7 +104,12 @@ export const CarouselRoot = defineComponent({
   name: 'CarouselRoot',
   inheritAttrs: false,
   props: { index: Number, defaultIndex: { type: Number, default: 0 }, slideCount: Number },
-  emits: ['update:index'],
+  emits: {
+    'update:index': (_value: number): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(props, { attrs, slots, emit }) {
     const internalIndex = ref(props.defaultIndex);
     return () => {

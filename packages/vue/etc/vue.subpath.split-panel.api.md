@@ -40,7 +40,9 @@ default: number;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:size"[], "update:size", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:size': (_value: number) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 size: NumberConstructor;
 defaultSize: {
 type: NumberConstructor;
@@ -55,7 +57,7 @@ type: NumberConstructor;
 default: number;
 };
 }>> & Readonly<{
-"onUpdate:size"?: (...args: any[]) => any;
+"onUpdate:size"?: (_value: number) => any;
 }>, {
 max: number;
 min: number;

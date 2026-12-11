@@ -335,7 +335,9 @@ default: number;
 slideCount: NumberConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:index"[], "update:index", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:index': (_value: number) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 index: NumberConstructor;
 defaultIndex: {
 type: NumberConstructor;
@@ -343,7 +345,7 @@ default: number;
 };
 slideCount: NumberConstructor;
 }>> & Readonly<{
-"onUpdate:index"?: (...args: any[]) => any;
+"onUpdate:index"?: (_value: number) => any;
 }>, {
 defaultIndex: number;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
@@ -2330,7 +2332,9 @@ default: number;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:size"[], "update:size", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:size': (_value: number) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 size: NumberConstructor;
 defaultSize: {
 type: NumberConstructor;
@@ -2345,7 +2349,7 @@ type: NumberConstructor;
 default: number;
 };
 }>> & Readonly<{
-"onUpdate:size"?: (...args: any[]) => any;
+"onUpdate:size"?: (_value: number) => any;
 }>, {
 max: number;
 min: number;
