@@ -20,7 +20,7 @@ import { Image } from '@vyrnforge/react/image';
 import { Code, CodeBlock } from '@vyrnforge/react/code';
 import { Kbd } from '@vyrnforge/react/kbd';
 import { ToggleGroupRoot, ToggleGroupItem } from '@vyrnforge/react/toggle-group';
-import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports, measurementSpecimen } from './helpers.mjs';
+import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports, measurementSpecimen, studioMediaProps, studioMediaAttributes, studioMediaRules } from './helpers.mjs';
 
 export const textPlayground = {
   recipeUnit: 'component:text',
@@ -53,28 +53,28 @@ export const iconPlayground = {
 };
 const studioImageSource = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320' viewBox='0 0 640 320'%3E%3Crect width='640' height='320' fill='%23c4d6e8'/%3E%3Ccircle cx='495' cy='96' r='45' fill='%23f3dc91'/%3E%3Cpath d='M0 260 210 100 410 265 500 195 640 295V320H0Z' fill='%235b8071'/%3E%3C/svg%3E";
 function imageStyle(c) {
-  if (c.ratio === 'natural') return undefined;
-  return { aspectRatio: c.ratio, objectFit: c.fit, ...(c.fit === 'cover' && c.position !== 'center' ? {objectPosition:c.position} : {}) };
+  if (c.aspectRatio === 'natural') return undefined;
+  return { aspectRatio: c.aspectRatio, objectFit: c.objectFit, ...(c.objectFit === 'cover' && c.objectPosition !== 'center' ? {objectPosition:c.objectPosition} : {}) };
 }
 function imageProps(c) {
-  return {src: c.sourceMode === 'custom' && c.url.trim() ? c.url.trim() : studioImageSource,
-    alt: c.decorative ? '' : c.label, width:c.width,
-    ...(c.sourceMode === 'sample' || !c.url.trim() ? {height:c.width / 2} : {}),
+  const media = studioMediaProps(c,studioImageSource);
+  return {...media,alt:c.decorative ? '' : c.alt,width:c.width,
+    ...(media.src === studioImageSource && !media.srcSet ? {height:c.width / 2} : {}),
     style:imageStyle(c)};
 }
 export const imagePlayground = {
   recipeUnit: 'component:image',
   studio:true, previewEvents:false,
   ...bindStudioConfiguration(resolveStudioConfiguration(imageStudio.configuration), {
-    url:{available:c=>c.sourceMode==='custom',hideWhenUnavailable:true},
-    label:{available:c=>!c.decorative,hideWhenUnavailable:true},
-    fit:{available:c=>c.ratio!=='natural',hideWhenUnavailable:true},
-    position:{available:c=>c.ratio!=='natural' && c.fit==='cover',hideWhenUnavailable:true},
+    ...studioMediaRules(),
+    alt:{available:c=>!c.decorative,hideWhenUnavailable:true},
+    objectFit:{available:c=>c.aspectRatio!=='natural',hideWhenUnavailable:true},
+    objectPosition:{available:c=>c.aspectRatio!=='natural' && c.objectFit==='cover',hideWhenUnavailable:true},
   }),
   Preview:({config:c})=>h(Image,imageProps(c)),
   source(c) {
     const props=imageProps(c);
-    return snippet([importLine('Image','image')],markup('Image',[attribute('src',props.src),attribute('alt',props.alt),
+    return snippet([importLine('Image','image')],markup('Image',[...studioMediaAttributes(props),attribute('alt',props.alt),
       attribute('width',props.width),attribute('height',props.height,undefined),
       props.style ? 'style={'+JSON.stringify(props.style)+'}' : '']));
   },

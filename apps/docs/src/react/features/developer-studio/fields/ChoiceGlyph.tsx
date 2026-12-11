@@ -5,6 +5,7 @@ import { moonIcon } from '@vyrnforge/icons/moon';
 import { maximizeIcon } from '@vyrnforge/icons/maximize';
 import { minusIcon } from '@vyrnforge/icons/minus';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
+import { studioSizePresentation } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import type { Field } from '../../../../../playground-config.mjs';
 
 export type VisualChoiceKind = NonNullable<Field['visual']> | 'preview-width' | 'preview-theme' | 'preview-direction';
@@ -13,7 +14,7 @@ interface GlyphProps { kind: VisualChoiceKind; value: string }
 /** Schematic editor artwork, never an interactive or measured specimen. */
 export function ChoiceGlyph({ kind, value }: GlyphProps) {
   if (kind === 'control-size') return <Text as="span" variant="label-md" aria-hidden="true">
-    {value === 'inherit' ? 'Default' : value === 'sm' ? 'S' : value === 'md' ? 'M' : 'L'}
+    {studioSizePresentation(value)?.short ?? value}
   </Text>;
   if (kind === 'preview-width' && value === 'fluid') return <Icon icon={maximizeIcon} />;
   if (kind === 'preview-theme') return value === 'inherit' ?

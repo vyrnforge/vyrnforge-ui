@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
-import { studioField, studioFieldProfileNames, resolveStudioConfiguration } from './studio-configuration.mjs';
+import { studioField, studioFieldProfileNames, studioSizePresentation, resolveStudioConfiguration } from './studio-configuration.mjs';
 
 describe('Shared Studio metadata', () => {
   const definition = () => ({fields:[{profile:'control-size'},{profile:'disabled'}],sections:[{label:'Appearance',keys:['size']},{label:'State',keys:['disabled']}],presets:[{label:'Large',values:{size:'lg'}}]});
@@ -143,4 +143,29 @@ it('all authored Studio configurations resolve and exact shared definitions are 
   expect([...duplicateLocal.values()].filter(locations=>locations.length>1)).toEqual([]);
   // No unused profiles introduced just to disguise one-off field definitions.
   expect(studioFieldProfileNames().filter(name=>!used.has(name))).toEqual([]);
+});
+
+it('uses one size editor presentation for every supported size profile', () => {
+  for (const name of ['control-size','control-size-inherit','control-size-default','field-size-inherit','tooltip-size']) {
+    const field=studioField(name);
+    expect(field.visual).toBe('control-size');
+    for (const option of field.options) expect(studioSizePresentation(option.value)).toBeDefined();
+    expect(field.options.filter(option=>['sm','md','lg'].includes(option.value))).toEqual(studioField('control-size').options);
+  }
+  expect(studioSizePresentation('inherit').short).toBe('Auto');
+  expect(studioSizePresentation('default').short).toBe('Default');
+  expect(studioSizePresentation('unknown')).toBeUndefined();
+  expect(studioField('control-size').options.map(option=>option.value)).toEqual(['sm','md','lg']);
+});
+
+it('shares native image property definitions across Image and Avatar without inventing a public source mode prop', () => {
+  const read=path=>JSON.parse(readFileSync(new URL('../../'+path,import.meta.url),'utf8')).configuration;
+  const image=resolveStudioConfiguration(read('product/components/elemental-primitives/media/image/docs/studio.json'));
+  const avatar=resolveStudioConfiguration(read('product/components/composition-primitives/avatar/docs/studio.json'));
+  for (const key of ['src','srcSet','sizes','loading','decoding']) expect(image.fields.find(field=>field.key===key)).toEqual(avatar.fields.find(field=>field.key===key));
+  const source=fields=>fields.find(field=>field.key==='sourceMode');
+  expect(source(image.fields).editor).toBe('select');
+  expect(source(avatar.fields).editor).toBe('select');
+  expect(source(avatar.fields).options.filter(option=>option.value!=='broken')).toEqual(source(image.fields).options);
+  expect(image.fields.some(field=>['url','imageUrl','ratio','fit','position'].includes(field.key))).toBe(false);
 });

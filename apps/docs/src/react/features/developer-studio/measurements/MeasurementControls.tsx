@@ -3,6 +3,7 @@ import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
 import { ToggleButton } from '@vyrnforge/react/toggle-button';
 import { Checkbox } from '@vyrnforge/react/checkbox';
+import { studioSizePresentation } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import type { Configuration, Value } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
 import type { MeasurementModel, Layers, Layer } from './types.ts';
@@ -16,9 +17,10 @@ export function MeasurementControls({ adapter, config, update, ready }: {
   return <Flow direction="inline" wrap="wrap" align="center" gap="md" className="vf-docs-measurement-controls">
     {fields.map(field => field && <Flow key={field.key} direction="inline" wrap="wrap" gap="xs" role="group" aria-label={'Measurement ' + field.label}>
       {field.options?.map(option => {
-        const label = option.label.length <= 3 ? option.label.toUpperCase() : option.label.charAt(0).toUpperCase() + option.label.slice(1);
+        const size = field.visual === 'control-size' ? studioSizePresentation(option.value) : undefined;
+        const label = size?.short ?? (option.label.length <= 3 ? option.label.toUpperCase() : option.label.charAt(0).toUpperCase() + option.label.slice(1));
         return <Button key={option.value} type="button" size="sm" variant={config[field.key] === option.value ? 'primary' : 'ghost'}
-          aria-pressed={config[field.key] === option.value} aria-label={'Measurement ' + label} disabled={!ready} onClick={() => update(field.key, option.value)}>{label}</Button>;
+          aria-pressed={config[field.key] === option.value} aria-label={'Measurement ' + (size?.name ?? label)} title={size?.help} disabled={!ready} onClick={() => update(field.key, option.value)}>{label}</Button>;
       })}
     </Flow>)}
     {(adapter.measurementToggles?.(config) ?? []).map(toggle => <ToggleButton key={toggle.key} size="sm"
