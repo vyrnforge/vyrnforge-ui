@@ -6,7 +6,7 @@ const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const oidPattern = /^[a-f0-9]{40}$/;
 const order = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
-function git(root, args, maxBuffer = 64 * 1024 * 1024) {
+export function git(root, args, maxBuffer = 64 * 1024 * 1024) {
   // Do not let replacement objects, inherited repository overrides or a
   // partial-clone lazy fetch alter what this local revision means.
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
@@ -51,8 +51,15 @@ export function parseTree(buffer) {
   return entries.sort((a, b) => order(a.path, b.path));
 }
 
-export function collectInventory(root) {
-  const commitSha = git(root, ['rev-parse', '--verify', 'HEAD^{commit}']).toString('ascii').trim();
+export function resolveRevision(root, ref) {
+  if (typeof ref !== 'string' || !ref.trim() || ref.includes('\0')) throw new Error('Invalid revision reference');
+  const commitSha = git(root, ['rev-parse', '--verify', '--end-of-options', ref + '^{commit}']).toString('ascii').trim();
+  if (!oidPattern.test(commitSha)) throw new Error('Unsupported Git commit identity');
+  return commitSha;
+}
+
+export function collectInventory(root, ref = 'HEAD') {
+  const commitSha = resolveRevision(root, ref);
   if (!oidPattern.test(commitSha)) throw new Error('Unsupported Git commit identity');
   const treeSha = git(root, ['rev-parse', '--verify', commitSha + '^{tree}']).toString('ascii').trim();
   if (!oidPattern.test(treeSha)) throw new Error('Unsupported Git tree identity');
