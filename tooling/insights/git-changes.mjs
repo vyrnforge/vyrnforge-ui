@@ -92,26 +92,26 @@ function reconcile(records, base, head) {
   const old = new Map(base.entries.map(entry => [entry.path, entry]));
   const next = new Map(head.entries.map(entry => [entry.path, entry]));
   const seenOld = new Set(), seenNew = new Set();
-  const check = (map, seen, name, oid, mode) => {
+  const check = (inventory, map, seen, name, oid, mode) => {
     if (name === null) return null;
     const entry = map.get(name);
     const kind = mode === '160000' ? 'submodule' : mode === '120000' ? 'symlink' : 'file';
-    if (!entry || entry.oid !== oid || entry.kind !== kind || seen.has(name)) fail('Diff does not reconcile with committed inventory');
+    if (!entry || entry.oid !== oid || entry.kind !== kind || inventory.modeFor(name) !== mode || seen.has(name)) fail('Diff does not reconcile with committed inventory');
     seen.add(name);
     return entry.bytes;
   };
   const enriched = records.map(record => ({
     ...record,
-    oldBytes: check(old, seenOld, record.oldPath, record.oldOid, record.oldMode),
-    newBytes: check(next, seenNew, record.newPath, record.newOid, record.newMode),
+    oldBytes: check(base, old, seenOld, record.oldPath, record.oldOid, record.oldMode),
+    newBytes: check(head, next, seenNew, record.newPath, record.newOid, record.newMode),
   }));
   for (const [name, entry] of old) {
     const other = next.get(name);
-    if ((!other || other.oid !== entry.oid || other.kind !== entry.kind) && !seenOld.has(name)) fail('Missing old inventory change');
+    if ((!other || other.oid !== entry.oid || other.kind !== entry.kind || base.modeFor(name) !== head.modeFor(name)) && !seenOld.has(name)) fail('Missing old inventory change');
   }
   for (const [name, entry] of next) {
     const other = old.get(name);
-    if ((!other || other.oid !== entry.oid || other.kind !== entry.kind) && !seenNew.has(name)) fail('Missing new inventory change');
+    if ((!other || other.oid !== entry.oid || other.kind !== entry.kind || base.modeFor(name) !== head.modeFor(name)) && !seenNew.has(name)) fail('Missing new inventory change');
   }
   return enriched;
 }
