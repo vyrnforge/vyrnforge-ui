@@ -9,7 +9,7 @@
         "default": "Bookmark article"
       },
       {
-        "profile": "control-size-inherit",
+        "contract": "geometry.control-size",
         "visual": "control-size",
         "description": "Default follows inherited density. Explicit sizes remain fixed."
       },
@@ -36,10 +36,10 @@
         "default": false
       },
       {
-        "profile": "disabled"
+        "contract": "interaction.disabled"
       },
       {
-        "profile": "action-artwork",
+        "contract": "artwork.action-preview",
         "description": "Choose text, an icon with text, or an icon-only toggle. The label remains the accessible name.",
         "visual": "artwork"
       }

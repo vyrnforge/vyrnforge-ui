@@ -75,7 +75,7 @@ async function assertNativeMeasurement(page,id,hook,testInfo,route='components',
 
 test('Native overlay measurement targets remain real, including closed modal capture',async({page},testInfo)=>{
   test.setTimeout(150_000);
-  for(const id of ['dialog']){
+  for(const id of ['dialog','alert-dialog','drawer']){
     await test.step(id, async () => {
       await page.setViewportSize({width:1440,height:1000});
       await page.goto('/next/react/components/'+id+'/');
@@ -83,6 +83,7 @@ test('Native overlay measurement targets remain real, including closed modal cap
       const inspector=studio.getByRole('region',{name:'Live measurements'});
       const preview=studio.getByRole('region',{name:/ preview$/});
       const readout=inspector.locator('[data-vf-docs-measurement-size]');
+      await studio.getByRole('button',{name:'Inspect measurements',exact:true}).click();
       await expect(readout).toHaveText('Specimen not visible');
       const trigger=preview.getByRole('button',{name:'Open '+id.replace('-',' ')});
       await trigger.click();
@@ -91,20 +92,20 @@ test('Native overlay measurement targets remain real, including closed modal cap
       await expect.poll(()=>modal.evaluate(node=>node.matches(':modal'))).toBe(true);
       const dimensions=await modal.evaluate(node=>{const r=node.getBoundingClientRect();return Math.round(r.width*10)/10+' × '+Math.round(r.height*10)/10+' CSS px';});
       await expect(readout).toHaveText(dimensions);
-      if (fullVisualReview) await page.screenshot({path:testInfo.outputPath(id+'-actual-native-open.png'),animations:'disabled'});
+      await page.screenshot({path:testInfo.outputPath(id+'-actual-native-open.png'),animations:'disabled'});
       await modal.getByRole('button',{name:id==='alert-dialog'?'Cancel':'Close',exact:true}).click();
       await expect(modal).toBeHidden();
       await expect(readout).toHaveText('Last open: '+dimensions);
       await expect(inspector.locator('[data-vf-docs-measurement-state]')).toContainText('not live');
       await expect(trigger).toBeFocused();
-      if (fullVisualReview) await inspector.screenshot({path:testInfo.outputPath(id+'-last-observed-geometry.png'),animations:'disabled'});
+      await inspector.screenshot({path:testInfo.outputPath(id+'-last-observed-geometry.png'),animations:'disabled'});
       await page.setViewportSize({width:375,height:900});
-      await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
-      await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
+      await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
       await trigger.click();
       await expect(modal).toBeVisible();
-      if (fullVisualReview) await page.screenshot({path:testInfo.outputPath(id+'-actual-native-mobile.png'),animations:'disabled'});
+      await page.screenshot({path:testInfo.outputPath(id+'-actual-native-mobile.png'),animations:'disabled'});
       await modal.getByRole('button',{name:id==='alert-dialog'?'Cancel':'Close',exact:true}).click();
     });
   }

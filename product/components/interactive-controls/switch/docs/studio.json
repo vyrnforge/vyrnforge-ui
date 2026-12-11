@@ -31,7 +31,7 @@
         ]
       },
       {
-        "profile": "control-size"
+        "contract": "geometry.switch-size"
       },
       {
         "kind": "choice",
@@ -58,7 +58,7 @@
         ]
       },
       {
-        "profile": "surface-variant"
+        "contract": "appearance.switch-variant"
       },
       {
         "kind": "choice",
@@ -95,16 +95,16 @@
         "default": true
       },
       {
-        "profile": "disabled"
+        "contract": "interaction.disabled"
       },
       {
-        "profile": "field-read-only"
+        "contract": "interaction.switch-read-only"
       },
       {
-        "profile": "control-loading"
+        "contract": "interaction.loading"
       },
       {
-        "profile": "required"
+        "contract": "forms.required"
       },
       {
         "kind": "choice",

@@ -110,7 +110,8 @@ export async function verifyPackedPackages({
   const projects = validationPackages.map((name) => `@vyrnforge/${name}`).join(',');
   run('pnpm', ['exec', 'nx', 'run-many', '-t', 'build', `--projects=${projects}`, ...(silent ? ['--skip-nx-cache'] : [])]);
   run('node', ['tooling/verify/package-contracts.mjs']);
-  run('node', ['tooling/verify/api-reports.mjs', '--packages', validationPackages.join(',')]);
+  run('node', ['tooling/verify/api-reports.mjs', '--packages', validationPackages.join(','),
+    ...(silent ? ['--report-temp-root', path.join(outputRoot, 'api-reports')] : [])]);
 
   const tarballs = new Map();
   const publicSpecifiers = new Set();

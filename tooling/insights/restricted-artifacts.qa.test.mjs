@@ -8,7 +8,7 @@ import { test } from 'vitest';
 
 // Temporary restricted verification; never merge. Only fixed stage results
 // escape this process. No actual analytics, errors or reports are emitted.
-const candidate = '7f334f800cb9e5750e615540fedf34f1ca0a4dec';
+const candidate = '8fd2e8804150856fabbc3d0713131022427dda6d';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const diagnosticLabels = [
   "Select packages or bundles",
@@ -16,6 +16,7 @@ const diagnosticLabels = [
   "Invalid component selection",
   "Conflicting component selection",
   "Artifact measurement requires a clean checkout",
+  "Artifact checkout became dirty during capture",
   "Nonregular tracked build input not supported",
   "Tracked file is not a regular checkout input",
   "Tracked build input differs from committed revision",
