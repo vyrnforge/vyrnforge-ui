@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { validateArtifactPayload } from './artifact-validation.mjs';
 
 export const schemaVersion = 1;
 const kinds = ['source', 'distribution', 'consumerBundle', 'change'];
@@ -77,16 +78,21 @@ function comparisonIdentity(value) {
     toolchain, configurationSha256, lockfileSha256, comparisonMode };
 }
 
+function artifactPayloadKey(value) {
+  return ['distribution', 'consumerBundle'].includes(value.measurementKind) ? value.measurementKind : null;
+}
+
 export function measurementIdentity(value) {
   validateIdentity(value);
   return createHash('sha256').update(canonicalJson({
     ...comparisonIdentity(value), commitSha: value.commitSha, baseSha: value.baseSha,
+    ...(artifactPayloadKey(value) ? { artifactSetSha256: value[artifactPayloadKey(value)]?.artifactSetSha256 } : {}),
   })).digest('hex');
 }
 
 function validateMetric(metric, kind) {
   fields(metric, ['name', 'unit', 'status', 'value'], 'metric');
-  requireCondition(string(metric.name) && ['lines', 'files', 'bytes', 'lineDelta', 'byteDelta'].includes(metric.unit) &&
+  requireCondition(string(metric.name) && ['lines', 'files', 'bytes', 'entrypoints', 'lineDelta', 'byteDelta'].includes(metric.unit) &&
     statuses.includes(metric.status), 'Invalid metric');
   const signed = metric.unit === 'lineDelta' || metric.unit === 'byteDelta';
   requireCondition(!signed || kind === 'change', 'Signed units require change kind');
@@ -98,7 +104,7 @@ function validateEnvelope(value) {
   fields(value, ['schemaVersion', 'measurementKind', 'measurementId', 'repository', 'commitSha',
     'baseSha', 'comparisonMode', 'subject', 'graphSchemaVersion', 'scenario', 'toolchain',
     'configurationSha256', 'lockfileSha256', 'measuredAt', 'status', 'evidence', 'limitations',
-    'metrics', 'source'], 'envelope');
+    'metrics', 'source', ...(artifactPayloadKey(value) ? [artifactPayloadKey(value)] : [])], 'envelope');
   requireCondition(value.measurementId === measurementIdentity(value), 'Invalid measurement identity');
   requireCondition(typeof value.measuredAt === 'string' &&
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value.measuredAt) &&
@@ -200,6 +206,14 @@ export function normalizeMeasurement(value) {
   validateEnvelope(value);
   if (value.measurementKind === 'source') validateSource(value);
   else requireCondition(value.source === null, 'Source payload only applies to source kind');
+  const key = artifactPayloadKey(value);
+  if (key) {
+    fields(value[key], ['artifactSetSha256', 'data'], key + ' payload');
+    requireCondition(digest(value[key].artifactSetSha256), 'Invalid artifact set digest');
+    requireCondition(['measured', 'partial'].includes(value.status) ? plain(value[key].data) : value[key].data === null,
+      'Invalid artifact payload status');
+    validateArtifactPayload(key, value[key].data, value.status, value.metrics);
+  }
   const normalized = {
     ...value,
     limitations: [...value.limitations].sort(),
