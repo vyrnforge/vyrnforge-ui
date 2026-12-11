@@ -72,10 +72,11 @@ function limitations(change) {
 
 function configuration(change) {
   return { version: 1, git: change.git.configuration,
-    sourceBase: change.source.base?.configurationSha256 ?? null,
-    sourceHead: change.source.head?.configurationSha256 ?? null,
-    artifactBase: change.artifacts.base?.configuration ?? null,
-    artifactHead: change.artifacts.head?.configuration ?? null,
+    sourceBase: change.source.base?.measurementId ?? null,
+    sourceHead: change.source.head?.measurementId ?? null,
+    artifactBase: change.artifacts.base ? { configuration: change.artifacts.base.configuration, artifactSetSha256: change.artifacts.base.artifactSetSha256 } : null,
+    artifactHead: change.artifacts.head ? { configuration: change.artifacts.head.configuration, artifactSetSha256: change.artifacts.head.artifactSetSha256 } : null,
+    artifactObservations: change.artifacts.observations.map(row => [row.id, row.baseMeasurementId, row.headMeasurementId]),
     sourcePolicy: 'lexical-v1; independently complete admitted scope',
     artifactPolicy: 'observed compatible pairs; no causal attribution',
     attributionPolicy: 'revision-local ownership; old and new physical diff sides',
