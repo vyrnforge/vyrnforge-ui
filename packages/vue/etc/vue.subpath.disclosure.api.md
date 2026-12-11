@@ -36,7 +36,10 @@ default: boolean;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("update:modelValue" | "openChange")[], "update:modelValue" | "openChange", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:modelValue': (_value: boolean) => true;
+openChange: (_value: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 id: StringConstructor;
 panelId: StringConstructor;
 modelValue: {
@@ -52,8 +55,8 @@ type: BooleanConstructor;
 default: boolean;
 };
 }>> & Readonly<{
-"onUpdate:modelValue"?: (...args: any[]) => any;
-onOpenChange?: (...args: any[]) => any;
+"onUpdate:modelValue"?: (_value: boolean) => any;
+onOpenChange?: (_value: boolean) => any;
 }>, {
 disabled: boolean;
 modelValue: boolean;

@@ -30,7 +30,16 @@ export const DisclosureRoot = defineComponent({
     defaultOpen: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
   },
-  emits: ['update:modelValue', 'openChange'],
+  emits: {
+    'update:modelValue': (_value: boolean): true => {
+      void _value;
+      return true;
+    },
+    openChange: (_value: boolean): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(props, { attrs, slots, emit }) {
     const generated = useId().replaceAll(':', '');
     const id = computed(() => props.id ?? `vf-disclosure-${generated}`);
