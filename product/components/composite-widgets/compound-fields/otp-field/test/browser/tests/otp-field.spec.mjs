@@ -155,6 +155,10 @@ test('segmented paint preserves selection, responsive fallback and form value', 
   );
   expect(divider).not.toBe('transparent');
   await input.screenshot({ path: testInfo.outputPath('otp-segmented-rtl.png'), animations: 'disabled' });
+  await input.evaluate((element) => element.setAttribute('data-vf-editor-variant', 'underlined'));
+  const edge = await input.evaluate((element) => getComputedStyle(element).getPropertyValue('--_vf-otp-edge').trim());
+  expect(edge).toBe('transparent');
+  await input.evaluate((element) => element.removeAttribute('data-vf-editor-variant'));
   await input.evaluate((element) => element.setAttribute('data-vf-otp-field-layout', 'continuous'));
   await expect(input).toHaveCSS('background-image', 'none');
   await input.evaluate((element) => {

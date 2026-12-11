@@ -15,6 +15,8 @@
     min-inline-size: 0;
     font-variant-numeric: tabular-nums;
     --_vf-otp-divider: transparent;
+    --_vf-otp-edge: var(--_vf-field-border);
+    --_vf-otp-fill: var(--_vf-field-surface);
   }
 
   /* Keep the editor itself visible. Slots never own a value or a focus stop. */
@@ -49,8 +51,6 @@
         --_vf-otp-width: calc(var(--_vf-otp-pitch) * var(--_vf-otp-count));
         --_vf-otp-paint: calc(var(--_vf-otp-width) - var(--_vf-otp-gap));
         --_vf-otp-middle: calc(var(--_vf-otp-width) / 2 - var(--_vf-otp-gap) + 1px);
-        --_vf-otp-edge: var(--_vf-field-border);
-        --_vf-otp-fill: var(--_vf-field-surface);
         --_vf-otp-inner: calc(var(--_vf-otp-cell) - 1px);
         --_vf-otp-left-edge: var(--_vf-otp-edge) 0 1px;
         --_vf-otp-right-edge: var(--_vf-otp-edge) var(--_vf-otp-inner) var(--_vf-otp-cell);
@@ -91,7 +91,12 @@
           var(--_vf-otp-paint) 1px,
           var(--_vf-otp-paint) 1px,
           var(--_vf-otp-paint) 100%;
-        background-position: var(--_vf-otp-middle) center, left top, left top, left bottom, left top;
+        background-position:
+          var(--_vf-otp-middle) center,
+          left top,
+          left top,
+          left bottom,
+          left top;
         outline-offset: 2px;
       }
 
