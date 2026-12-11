@@ -332,7 +332,9 @@ default: number;
 slideCount: NumberConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:index"[], "update:index", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:index': (_value: number) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 index: NumberConstructor;
 defaultIndex: {
 type: NumberConstructor;
@@ -340,7 +342,7 @@ default: number;
 };
 slideCount: NumberConstructor;
 }>> & Readonly<{
-"onUpdate:index"?: (...args: any[]) => any;
+"onUpdate:index"?: (_value: number) => any;
 }>, {
 defaultIndex: number;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
@@ -522,10 +524,12 @@ export const ContextMenuItem: DefineComponent<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "select"[], "select", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+select: () => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>> & Readonly<{
-onSelect?: (...args: any[]) => any;
+onSelect?: () => any;
 }>, {
 disabled: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
@@ -542,7 +546,9 @@ default: boolean;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:open"[], "update:open", PublicProps, Readonly<ExtractPropTypes<    {
+}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:open': (_open: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 open: {
 type: BooleanConstructor;
 default: undefined;
@@ -552,7 +558,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 }>> & Readonly<{
-"onUpdate:open"?: (...args: any[]) => any;
+"onUpdate:open"?: (_open: boolean) => any;
 }>, {
 defaultOpen: boolean;
 open: boolean;
@@ -1109,10 +1115,12 @@ export const MenubarItem: DefineComponent<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "select"[], "select", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+select: () => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>> & Readonly<{
-onSelect?: (...args: any[]) => any;
+onSelect?: () => any;
 }>, {
 disabled: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
@@ -1133,7 +1141,9 @@ default: string;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:open"[], "update:open", PublicProps, Readonly<ExtractPropTypes<    {
+}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:open': (_open: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 open: {
 type: PropType<boolean | undefined>;
 default: undefined;
@@ -1147,7 +1157,7 @@ type: PropType<AnchorPlacement>;
 default: string;
 };
 }>> & Readonly<{
-"onUpdate:open"?: (...args: any[]) => any;
+"onUpdate:open"?: (_open: boolean) => any;
 }>, {
 defaultOpen: boolean;
 open: boolean | undefined;
@@ -1174,10 +1184,12 @@ export const MenuItem: DefineComponent<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "select"[], "select", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+select: () => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>> & Readonly<{
-onSelect?: (...args: any[]) => any;
+onSelect?: () => any;
 }>, {
 disabled: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
@@ -1198,7 +1210,9 @@ default: string;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:open"[], "update:open", PublicProps, Readonly<ExtractPropTypes<    {
+}>[] | undefined, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:open': (_open: boolean) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 open: {
 type: PropType<boolean | undefined>;
 default: undefined;
@@ -1212,7 +1226,7 @@ type: PropType<AnchorPlacement>;
 default: string;
 };
 }>> & Readonly<{
-"onUpdate:open"?: (...args: any[]) => any;
+"onUpdate:open"?: (_open: boolean) => any;
 }>, {
 defaultOpen: boolean;
 open: boolean | undefined;
@@ -2265,10 +2279,12 @@ export const SplitButtonItem: DefineComponent<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "select"[], "select", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+select: () => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 disabled: BooleanConstructor;
 }>> & Readonly<{
-onSelect?: (...args: any[]) => any;
+onSelect?: () => any;
 }>, {
 disabled: boolean;
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
@@ -2310,7 +2326,9 @@ default: number;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, "update:size"[], "update:size", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:size': (_value: number) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 size: NumberConstructor;
 defaultSize: {
 type: NumberConstructor;
@@ -2325,7 +2343,7 @@ type: NumberConstructor;
 default: number;
 };
 }>> & Readonly<{
-"onUpdate:size"?: (...args: any[]) => any;
+"onUpdate:size"?: (_value: number) => any;
 }>, {
 max: number;
 min: number;
