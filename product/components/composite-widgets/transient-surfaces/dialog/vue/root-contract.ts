@@ -35,10 +35,10 @@ export const dialogRootEmits = {
 // forwarding to a public component under exactOptionalPropertyTypes.
 type ResolvedDialogProps = Readonly<ExtractPropTypes<typeof dialogRootProps>>;
 export function forwardDialogProps(
-  props: Omit<ResolvedDialogProps, 'backdropDismiss'> & { backdropDismiss?: boolean },
+  props: { readonly [Key in keyof ResolvedDialogProps]?: ResolvedDialogProps[Key] | undefined },
 ): DialogRootProps {
   return {
-    defaultOpen: props.defaultOpen,
+    ...(props.defaultOpen === undefined ? {} : { defaultOpen: props.defaultOpen }),
     ...(props.id === undefined ? {} : { id: props.id }),
     ...(props.modelValue === undefined ? {} : { modelValue: props.modelValue }),
     ...(props.backdropDismiss === undefined ? {} : { backdropDismiss: props.backdropDismiss }),
