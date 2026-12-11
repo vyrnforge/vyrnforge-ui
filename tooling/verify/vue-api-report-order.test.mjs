@@ -26,23 +26,28 @@ test('recognizes only the observed generated boolean default-map permutation in 
 
 test('semantic declaration changes, comments and unrelated report differences still fail closed', () => {
   const [accepted, generated] = fixture('vue.subpath.password-field.api.md');
-  for (const change of [
-    generated.replace('defaultVisible: boolean;', 'defaultVisible: string;'),
-    generated.replace('defaultVisible: boolean;', 'defaultVisible?: boolean;'),
-    generated.replace('defaultVisible: boolean;', 'readonly defaultVisible: boolean;'),
-    generated.replace('defaultVisible: boolean;', 'differentName: boolean;'),
-    generated.replace('defaultVisible: boolean;', 'defaultVisible: boolean;\nnewDefault: boolean;'),
-    generated.replace('defaultVisible: boolean;', 'defaultVisible: boolean;\nvisible: boolean;'),
-    generated.replace('defaultVisible: boolean;', '// explanation\ndefaultVisible: boolean;'),
-    generated.replace(/(\}, \{\n)(disabled: boolean;\n(?:defaultVisible|visible): boolean;)/, '$1// first property\n$2'),
-    generated.replace(/((?:defaultVisible|visible): boolean;\n)(\}, \{\},)/, '$1// last property\n$2'),
-    generated.replace('(_value: boolean) => any;', '(_value: string) => any;'),
-    generated.replace('PasswordFieldToggle', 'OtherToggle'),
-    generated.replace('API Report File', 'Changed Report File'),
-    generated.replace("import { DefineComponent } from 'vue';", "import { DefineComponent } from 'other';"),
-  ]) {
-    assert.notEqual(change, generated);
-    assert.equal(equivalentVueDefaultPropOrder(accepted, change), false);
+  const map = generated.match(/disabled: boolean;\n(?:defaultVisible: boolean;\nvisible: boolean;|visible: boolean;\ndefaultVisible: boolean;)/)?.[0];
+  assert.ok(map, 'generated default map exists');
+  const mutations = [
+    ['type', 'defaultVisible: boolean;', 'defaultVisible: string;'],
+    ['optional', 'defaultVisible: boolean;', 'defaultVisible?: boolean;'],
+    ['readonly', 'defaultVisible: boolean;', 'readonly defaultVisible: boolean;'],
+    ['rename', 'defaultVisible: boolean;', 'differentName: boolean;'],
+    ['extra property', 'defaultVisible: boolean;', 'defaultVisible: boolean;\nnewDefault: boolean;'],
+    ['duplicate', 'defaultVisible: boolean;', 'defaultVisible: boolean;\nvisible: boolean;'],
+    ['interior comment', 'defaultVisible: boolean;', '// explanation\ndefaultVisible: boolean;'],
+    ['first comment', map, '// first property\n' + map],
+    ['last comment', map, map + '\n// last property'],
+    ['event', '(_value: boolean) => any;', '(_value: string) => any;'],
+    ['export name', 'PasswordFieldToggle', 'OtherToggle'],
+    ['header', 'API Report File', 'Changed Report File'],
+    ['import', "import { DefineComponent } from 'vue';", "import { DefineComponent } from 'other';"],
+  ];
+  for (const [label, original, replacement] of mutations) {
+    assert.ok(generated.includes(original), label);
+    const change = generated.replace(original, replacement);
+    assert.notEqual(change, generated, label);
+    assert.equal(equivalentVueDefaultPropOrder(accepted, change), false, label);
   }
 });
 
