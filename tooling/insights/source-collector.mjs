@@ -137,23 +137,33 @@ function observeSource(root, ref, measuredAt, strict) {
     } else limitations.push('Committed graph inputs contain unavailable blobs or links; runtime ownership is not authoritative');
 
     if (!strict && !graph) throw new Error('Revision Product Graph unavailable');
+    // Historical graph ownership and physical Git churn do not require a
+    // historical parser installation. Keep those observations independently
+    // when exact historical lexical toolchain provenance is unavailable.
+    const lockfileSha256 = entries.find(entry => entry.path === 'pnpm-lock.yaml')?.contentSha256;
+    let toolchain = null;
+    try {
+      if (!lockfileSha256) throw new Error('Committed lockfile unavailable');
+      const manifest = JSON.parse(readFileSync(path.join(stage, 'package.json'), 'utf8'));
+      toolchain = { node: process.version, git: execFileSync('git', ['--version'], { encoding: 'utf8' }).trim() };
+      for (const name of ['typescript', '@csstools/css-tokenizer', 'parse5']) {
+        const version = parserVersion(name);
+        if (manifest.devDependencies?.[name] !== version) throw new Error('Installed parser does not match committed pin');
+        toolchain[name] = version;
+      }
+    } catch (error) {
+      if (strict) throw error;
+      toolchain = null;
+    }
     const records = entries.map(entry => {
       const available = entry.kind === 'file' && entry.contentSha256 !== null;
       const text = available ? decodeText(readFileSync(path.join(stage, entry.path))).text : null;
       const classification = classifySource(entry, text, index);
-      const lines = linesFor(classification, text, available);
-      return { ...classification, language: languageFor(entry.path), lines };
+      return { ...classification, language: languageFor(entry.path),
+        lines: toolchain ? linesFor(classification, text, available) : unavailableLines(available ? 'unsupported' : 'missing') };
     });
     verifyOwners(records, index);
-    const lockfileSha256 = entries.find(entry => entry.path === 'pnpm-lock.yaml')?.contentSha256;
-    if (!lockfileSha256) throw new Error('Committed lockfile unavailable');
-    const manifest = JSON.parse(readFileSync(path.join(stage, 'package.json'), 'utf8'));
-    const toolchain = { node: process.version, git: execFileSync('git', ['--version'], { encoding: 'utf8' }).trim() };
-    for (const name of ['typescript', '@csstools/css-tokenizer', 'parse5']) {
-      const version = parserVersion(name);
-      if (manifest.devDependencies[name] !== version) throw new Error('Installed parser does not match committed pin');
-      toolchain[name] = version;
-    }
+    if (!toolchain) return { report: null, graph, records, lexicalStatus: 'unsupported' };
     const report = createSourceReport({
       inventory: { commitSha: inventory.commitSha, treeSha: inventory.treeSha,
         treeListingSha256: inventory.inventorySha256, entries },
@@ -161,7 +171,7 @@ function observeSource(root, ref, measuredAt, strict) {
         ...(!strict ? { revisionPolicy: 'compatible-graph-engine-v1' } : {}) },
       toolchain, graphSchemaVersion: graph?.schemaVersion ?? 3, lockfileSha256, repository, measuredAt, limitations,
     });
-    return { report, graph };
+    return { report, graph, records, lexicalStatus: 'observed' };
   } finally {
     rmSync(stage, { recursive: true, force: true });
   }

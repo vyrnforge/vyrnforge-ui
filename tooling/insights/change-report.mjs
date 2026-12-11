@@ -64,6 +64,7 @@ function limitations(change) {
   if (change.attribution.coverage.unknownChangedPaths || change.attribution.unchangedClassificationTransitions?.some(row => row.status !== 'measured')) reasons.push('Changed path classification or ownership is incomplete');
   if (change.attribution.dependencyExposure.status !== 'measured') reasons.push('Dependency exposure evidence is incomplete');
   if (change.source.status !== 'measured') reasons.push('Compatible source measurement coverage is incomplete');
+  if ([change.attribution.coverage.baseLexical, change.attribution.coverage.headLexical].includes('unsupported')) reasons.push('Historical lexical toolchain provenance unavailable; revision-local ownership is separately observed');
   if (change.artifacts.status !== 'measured') reasons.push('Compatible observed distribution or consumer-bundle coverage is incomplete');
   if (change.contracts.status !== 'measured') reasons.push('Public contract or dependency evidence is incomplete');
   if (change.validationSelection.status !== 'measured') reasons.push('Historical validation selection is unavailable');
@@ -126,6 +127,7 @@ export function validateChangeReport(report) {
     rows.ownershipTransitions === rows.files.filter(row => row.ownershipTransition === true).length, 'Change totals do not reconcile');
   require(rows.coverage.unknownChangedPaths === rows.files.filter(row => row.before.state === 'unavailable' || row.after.state === 'unavailable').length, 'Changed path coverage does not reconcile');
   require(rows.coverage.baseGraph === (rows.graphs.base !== null) && rows.coverage.headGraph === (rows.graphs.head !== null), 'Graph coverage does not reconcile');
+  for (const [graph, lexical] of [[rows.coverage.baseGraph, rows.coverage.baseLexical], [rows.coverage.headGraph, rows.coverage.headLexical]]) require(graph ? ['observed', 'unsupported'].includes(lexical) : lexical === 'missing', 'Lexical and graph coverage do not reconcile');
   if (rows.unchangedClassificationTransitions !== null) {
     const seen = new Set();
     for (const row of rows.unchangedClassificationTransitions) {
