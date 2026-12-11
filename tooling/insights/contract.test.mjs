@@ -185,3 +185,13 @@ test('legacy graph node identity is preserved rather than replaced by an invente
   assert.equal(normalizeMeasurement({ ...a, source: { ...a.source, records: [legacy] } }).source.records[0].owner.id,
     'unit:example:foundations:demo');
 });
+
+test('source paths preserve literal Git whitespace and backslashes without allowing traversal', () => {
+  const base = envelope();
+  const path = 'product/example/ unusual\\name.ts ';
+  const records = [record(path)];
+  assert.equal(normalizeMeasurement({ ...base, source: { ...base.source, records } }).source.records[0].path, path);
+  for (const invalid of ['../escape', '/absolute', 'path//file', 'path/\0file']) {
+    assert.throws(() => normalizeMeasurement({ ...base, source: { ...base.source, records: [record(invalid)] } }));
+  }
+});
