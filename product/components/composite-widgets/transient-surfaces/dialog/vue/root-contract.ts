@@ -34,9 +34,8 @@ export const dialogRootEmits = {
 // Vue resolves absent optional inputs to undefined internally. Omit them when
 // forwarding to a public component under exactOptionalPropertyTypes.
 type ResolvedDialogProps = Readonly<ExtractPropTypes<typeof dialogRootProps>>;
-export function forwardDialogProps(
-  props: { readonly [Key in keyof ResolvedDialogProps]?: ResolvedDialogProps[Key] | undefined },
-): DialogRootProps {
+type ForwardedDialogProps = { readonly [Key in keyof ResolvedDialogProps]?: ResolvedDialogProps[Key] | undefined };
+export function forwardDialogProps(props: ForwardedDialogProps): DialogRootProps {
   return {
     ...(props.defaultOpen === undefined ? {} : { defaultOpen: props.defaultOpen }),
     ...(props.id === undefined ? {} : { id: props.id }),
