@@ -12,7 +12,7 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
 }
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
-  { indeterminate = false, size = 'md', onClick, ...nativeProps },
+  { indeterminate = false, size, onClick, ...nativeProps },
   forwardedRef
 ) {
   const localRef = useRef<HTMLInputElement | null>(null);

@@ -6,5 +6,5 @@ import { Directive, input } from '@angular/core';
   host: { 'data-vf-radio': '', '[attr.data-vf-size]': 'size()', type: 'radio' },
 })
 export class VfRadioDirective {
-  readonly size = input<'sm' | 'md' | 'lg'>('md');
+  readonly size = input<'sm' | 'md' | 'lg'>();
 }

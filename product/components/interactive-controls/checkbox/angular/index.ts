@@ -11,7 +11,7 @@ import { Directive, ElementRef, HostListener, Renderer2, afterRenderEffect, bool
 })
 export class VfCheckboxDirective {
   readonly indeterminate = input(false, { transform: booleanAttribute });
-  readonly size = input<'sm' | 'md' | 'lg'>('md');
+  readonly size = input<'sm' | 'md' | 'lg'>();
   private readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef);
   private readonly renderer = inject(Renderer2);
 

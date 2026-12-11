@@ -1,10 +1,10 @@
-/* Private sizing resolver for the admitted Button and native editor surfaces.
+/* Private sizing resolver for the admitted Button, native editor and native choice surfaces.
    Scope flags carry selection rather than a resolved ancestor token length.
    Every consumer resets local flags; explicit sizes select one nominal recipe.
    The granular component CSS still resolves explicit sizes without foundation.css.
    FAB retains its independent geometry and does not opt into scoped sizing. */
 @layer vyrnforge.foundation {
-  :where([data-vf-button], input[data-vf-input], [data-vf-editor-size="sm"], [data-vf-editor-size="md"], [data-vf-editor-size="lg"]) {
+  :where([data-vf-button], input[data-vf-input], input[data-vf-checkbox], input[data-vf-radio], [data-vf-editor-size="sm"], [data-vf-editor-size="md"], [data-vf-editor-size="lg"]) {
     --_vf-resolved-control-size-sm: initial;
     --_vf-resolved-control-size-md: initial;
     --_vf-resolved-control-size-lg: initial;
@@ -14,21 +14,21 @@
     --_vf-nominal-control-height: var(--_vf-nominal-control-height-sm, var(--_vf-nominal-control-height-md, var(--_vf-nominal-control-height-lg)));
   }
 
-  :where([data-vf-button]:not([data-vf-fab], [data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"]), input[data-vf-input]:not([data-vf-editor-size="sm"], [data-vf-editor-size="md"], [data-vf-editor-size="lg"])) {
+  :where([data-vf-button]:not([data-vf-fab], [data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"]), input[data-vf-input]:not([data-vf-editor-size="sm"], [data-vf-editor-size="md"], [data-vf-editor-size="lg"]), input[data-vf-checkbox]:not([data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"]), input[data-vf-radio]:not([data-vf-size="sm"], [data-vf-size="md"], [data-vf-size="lg"])) {
     --_vf-resolved-control-size-sm: var(--_vf-default-control-size-sm);
     --_vf-resolved-control-size-md: var(--_vf-default-control-size-md);
     --_vf-resolved-control-size-lg: var(--_vf-default-control-size-lg);
   }
 
-  :where([data-vf-button][data-vf-size="sm"], [data-vf-editor-size="sm"]) {
+  :where([data-vf-button][data-vf-size="sm"], input[data-vf-checkbox][data-vf-size="sm"], input[data-vf-radio][data-vf-size="sm"], [data-vf-editor-size="sm"]) {
     --_vf-resolved-control-size-sm: ;
   }
 
-  :where([data-vf-button][data-vf-size="md"], [data-vf-editor-size="md"]) {
+  :where([data-vf-button][data-vf-size="md"], input[data-vf-checkbox][data-vf-size="md"], input[data-vf-radio][data-vf-size="md"], [data-vf-editor-size="md"]) {
     --_vf-resolved-control-size-md: ;
   }
 
-  :where([data-vf-button][data-vf-size="lg"], [data-vf-editor-size="lg"]) {
+  :where([data-vf-button][data-vf-size="lg"], input[data-vf-checkbox][data-vf-size="lg"], input[data-vf-radio][data-vf-size="lg"], [data-vf-editor-size="lg"]) {
     --_vf-resolved-control-size-lg: ;
   }
 }
