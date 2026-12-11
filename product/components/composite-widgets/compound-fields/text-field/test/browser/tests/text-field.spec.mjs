@@ -324,7 +324,6 @@ test('editor variant hover feedback preserves state and geometry', async ({ page
   }
 });
 
-
 test('TextField resolves scoped size at its composition owner without replacing the native editor', async ({ page }) => {
   await page.goto('/components/text-field/' + port + '.html');
   const css = await build({ entryPoints: ['packages/web/dist/styles/foundation.css'], bundle: true, write: false });
@@ -332,22 +331,37 @@ test('TextField resolves scoped size at its composition owner without replacing 
   const email = page.getByRole('textbox', { name: 'Email', exact: true });
   const owner = email.locator('xpath=ancestor::*[@data-vf-text-field][1]');
   await expect(owner).not.toHaveAttribute('data-vf-text-field-size');
-  const read = () => email.evaluate(el => {
-    const css = getComputedStyle(el);
-    return [css.minHeight, css.paddingBlockStart, css.paddingInlineStart];
-  });
+  const read = () =>
+    email.evaluate((el) => {
+      const css = getComputedStyle(el);
+      return [css.minHeight, css.paddingBlockStart, css.paddingInlineStart];
+    });
   for (const density of ['comfortable', 'compact']) {
-    await page.locator('html').evaluate((el, value) => { el.dataset.vfDensity = value; }, density);
-    for (const [size, height] of [['sm', 32], ['md', 40], ['lg', 48]]) {
-      await page.locator('html').evaluate((el, value) => { el.dataset.vfControlSize = value; }, size);
-      await expect(email).toHaveCSS('min-height', (height - 2) + 'px');
+    await page.locator('html').evaluate((el, value) => {
+      el.dataset.vfDensity = value;
+    }, density);
+    for (const [size, height] of [
+      ['sm', 32],
+      ['md', 40],
+      ['lg', 48],
+    ]) {
+      await page.locator('html').evaluate((el, value) => {
+        el.dataset.vfControlSize = value;
+      }, size);
+      await expect(email).toHaveCSS('min-height', height - 2 + 'px');
       const inherited = await read();
-      await owner.evaluate((el, value) => { el.dataset.vfTextFieldSize = value; }, size);
+      await owner.evaluate((el, value) => {
+        el.dataset.vfTextFieldSize = value;
+      }, size);
       expect(await read()).toEqual(inherited);
-      await owner.evaluate(el => { delete el.dataset.vfTextFieldSize; });
+      await owner.evaluate((el) => {
+        delete el.dataset.vfTextFieldSize;
+      });
     }
   }
-  await owner.evaluate(el => { el.dataset.vfTextFieldSize = 'md'; });
+  await owner.evaluate((el) => {
+    el.dataset.vfTextFieldSize = 'md';
+  });
   await expect(email).toHaveCSS('min-height', '38px');
   await email.fill('scoped@example.com');
   await expect(email).toHaveValue('scoped@example.com');

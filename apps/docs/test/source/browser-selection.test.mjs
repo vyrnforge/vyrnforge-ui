@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { docsBrowserArgs, docsBrowserFilters } from '../../run-browser.mjs';
+import { docsBrowserArgs, docsBrowserEnvironment, docsBrowserFilters } from '../../run-browser.mjs';
 
 describe('documentation browser evidence selection', () => {
   const spec = 'apps/docs/test/browser/component-playground.spec.mjs';
@@ -27,6 +27,26 @@ describe('documentation browser evidence selection', () => {
     expect(listed).toMatch(/component-playground\.spec\.mjs:\d+/);
     expect(listed).toMatch(/Total: [1-9]\d* tests? in 1 file/);
     expect(listed).not.toMatch(/(?:react-docs|native-docs|adaptive-workspace)\.spec\.mjs:\d+/);
+  });
+  it('full assurance clears inherited exact-file selection and collects all three engines', () => {
+    const focused = { ...process.env, VF_DOCS_BROWSER_FILES: JSON.stringify([spec]), VF_BROWSER_FRESH_SERVER: 'false', CI: 'true' };
+    const broad = docsBrowserEnvironment('all', focused);
+    expect(docsBrowserEnvironment('chromium', focused)).toBe(focused);
+    expect(broad.VF_DOCS_BROWSER_FILES).toBe('null');
+    expect(broad.VF_BROWSER_FRESH_SERVER).toBe('true');
+    expect(focused.VF_DOCS_BROWSER_FILES).toBe(JSON.stringify([spec]));
+    const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
+    const listed = execFileSync(pnpm, ['exec', ...docsBrowserArgs(['chromium', 'firefox', 'webkit']), '--list'], {
+      encoding: 'utf8',
+      env: broad,
+      timeout: 25_000,
+    });
+    for (const engine of ['chromium', 'firefox', 'webkit']) {
+      expect(listed).toContain('[' + engine + ']');
+    }
+    expect(listed).toMatch(/native-docs\.spec\.mjs:\d+/);
+    expect(listed).toMatch(/component-playground\.spec\.mjs:\d+/);
+    expect(listed).toMatch(/Total: [1-9]\d* tests? in (?:[2-9]|[1-9]\d+) files/);
   });
   it('keeps full-suite execution for broad plans or deleted specs', () => {
     expect(docsBrowserFilters(null)).toEqual([]);

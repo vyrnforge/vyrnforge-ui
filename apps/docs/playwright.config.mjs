@@ -23,7 +23,7 @@ export default defineConfig({
   webServer: {
     command: 'node serve.mjs',
     url: 'http://127.0.0.1:4173/next/native-web/',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !process.env.CI && process.env.VF_BROWSER_FRESH_SERVER !== 'true',
     timeout: 15_000,
   },
   projects: [
