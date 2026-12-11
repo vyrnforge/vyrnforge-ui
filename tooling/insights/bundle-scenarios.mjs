@@ -1,4 +1,5 @@
 import { components as witnesses, selectedExport, externals } from '../../product/_test-support/performance/representative-bundle-scenarios.mjs';
+import { flattenExportTargets } from '../verify/package-export-targets.mjs';
 import { publicRuntimeExports } from './bundle-engine.mjs';
 
 const ports = ['web', 'react', 'angular', 'vue', 'elements'];
@@ -10,73 +11,159 @@ const make = (component, surface, selection, imports, css, peerPolicy, minify, r
   external: peerPolicy === 'external' ? externals[surface] ?? [] : [],
 });
 
-export async function consumerScenarios(graph, root, { allComponents = false } = {}) {
+// The source exports of these compound owners were inspected. A root-only
+// named export is distinct from retaining the listed composition facets.
+// This is an import-cost fixture, not a rendered app or Angular linker build.
+const compounds = {
+  react: {
+    tabs: ['TabsRoot', 'TabsList', 'TabsTab', 'TabsPanel'],
+    dialog: ['DialogRoot', 'DialogTitle', 'DialogDescription', 'DialogHeader', 'DialogFooter', 'DialogBody', 'DialogClose'],
+  },
+  vue: {
+    tabs: ['TabsRoot', 'TabsList', 'TabsTab', 'TabsPanel'],
+    dialog: ['DialogRoot', 'DialogTitle', 'DialogDescription', 'DialogHeader', 'DialogFooter', 'DialogBody', 'DialogClose'],
+  },
+  angular: {
+    tabs: ['VfTabsRootDirective', 'VfTabsListDirective', 'VfTabsTabDirective', 'VfTabsPanelDirective'],
+    dialog: ['VfDialogRootDirective', 'VfDialogTitleDirective', 'VfDialogDescriptionDirective', 'VfDialogHeaderDirective',
+      'VfDialogFooterDirective', 'VfDialogBodyDirective', 'VfDialogCloseDirective'],
+  },
+  elements: {
+    tabs: ['VfTabsElement', 'defineTabsElement'],
+    dialog: ['VfDialogElement', 'defineDialogElement'],
+  },
+};
+
+function webBehavior(component, web) {
+  const surface = component.surfaces.web;
+  const key = './' + component.unitId;
+  if (!surface?.authoringPaths.length || !Object.hasOwn(web.manifest.exports, key)) return null;
+  // The graph currently lists Web CSS as component entrypoints. Only admit
+  // additional JS subpaths whose public targets are owned by the graph's
+  // projected component directory, not a similarly named unrelated helper.
+  const projection = surface.projectionPath?.replace(/^packages\/web\/src\//u, './dist/');
+  if (!projection) return null;
+  const prefix = projection.endsWith('/') ? projection : projection + '/';
+  const targets = flattenExportTargets(web.manifest.exports[key]);
+  return targets.some(target => target.startsWith(prefix) && /\.[cm]?js$/u.test(target)) &&
+    targets.every(target => target.startsWith(prefix)) ? web.name + '/' + component.unitId : null;
+}
+
+export function componentEntrypointInventory(graph) {
+  const web = graph.packages.find(pkg => pkg.id === 'web');
+  if (!web) throw new Error('Missing Web package ownership');
+  return graph.components.flatMap(component => ports.map(surface => ({
+    component: component.id, surface,
+    publicEntrypoints: [...new Set([...(component.surfaces[surface]?.publicEntrypoints ?? []),
+      ...(surface === 'web' && webBehavior(component, web) ? [webBehavior(component, web)] : [])])].sort(),
+  }))).sort((a, b) => (a.component + ':' + a.surface).localeCompare(b.component + ':' + b.surface));
+}
+
+export async function consumerScenarios(graph, root, { allComponents = false, components = null } = {}) {
   const scenarios = [];
   const unavailable = [];
+  const inventory = componentEntrypointInventory(graph);
   const witnessImports = new Map();
+  const web = graph.packages.find(pkg => pkg.id === 'web');
+  if (components?.some(id => !graph.components.some(component => component.unitId === id))) throw new Error('Unknown component selection');
+  const included = component => components ? components.includes(component.unitId) : allComponents || witnesses.includes(component.unitId);
+  const unavailableEntry = (component, surface, status, reason) => unavailable.push({ component, surface, status, reason });
+  const addPair = (component, port, selection, exports, packageName, publicEntry, css, peerPolicy, minify, cssPolicy) => {
+    for (const [route, specifier] of [['root', packageName], ['subpath', publicEntry]]) {
+      scenarios.push(make(component, port, selection, [{ specifier, exports }], css, peerPolicy, minify, route, cssPolicy));
+    }
+  };
   for (const component of graph.components) {
     for (const port of ports) {
       const surface = component.surfaces[port];
-      const publicEntry = surface?.publicEntrypoints[0];
-      if (!publicEntry) {
-        unavailable.push({ component: component.id, surface: port, status: 'notApplicable', reason: 'No admitted public component entrypoint' });
+      const entries = inventory.find(row => row.component === component.id && row.surface === port).publicEntrypoints;
+      if (!entries.length) {
+        unavailableEntry(component.id, port, 'notApplicable', 'No admitted public component entrypoint');
+        continue;
+      }
+      if (!included(component)) {
+        unavailableEntry(component.id, port, 'unsupported', 'Outside selected component coverage');
         continue;
       }
       const witness = witnesses.includes(component.unitId);
-      if (!witness && !allComponents) {
-        unavailable.push({ component: component.id, surface: port, status: 'unsupported', reason: 'Outside representative selection; use --all-components' });
-        continue;
+      const css = cssFor(component);
+      if (port === 'web' && css) {
+        for (const minify of [true, false]) scenarios.push(make(component.id, port, 'stylesheet', [], [css],
+          'notApplicable', minify, 'subpath', 'explicit-css-only'));
       }
-      if (port === 'web') {
-        scenarios.push(make(component.id, port, 'stylesheet', [], [publicEntry], 'notApplicable', true, 'subpath', 'explicit-css-only'));
-        scenarios.push(make(component.id, port, 'stylesheet', [], [publicEntry], 'notApplicable', false, 'subpath', 'explicit-css-only'));
-        continue;
-      }
-      const symbol = selectedExport[port]?.[component.unitId];
+      const publicEntry = entries.find(value => !value.endsWith('.css'));
+      if (!publicEntry) continue;
+      const symbol = selectedExport[port]?.[component.unitId] ??
+        (port === 'elements' && component.unitId === 'dialog' ? 'VfDialogElement' : null);
       let exports;
       try {
         exports = symbol ? [symbol] : await publicRuntimeExports(root, publicEntry, externals[port] ?? []);
       } catch {
-        unavailable.push({ component: component.id, surface: port, status: 'failed', reason: 'Installed public export discovery failed' });
+        unavailableEntry(component.id, port, 'failed', 'Installed public export discovery failed');
         continue;
       }
       if (!exports.length) {
-        unavailable.push({ component: component.id, surface: port, status: 'unsupported', reason: 'No named runtime export discovered' });
+        unavailableEntry(component.id, port, 'unsupported', 'No named runtime export discovered');
         continue;
       }
-      const selection = symbol ? 'representative-named-export' : 'all-named-runtime-exports';
+      const selection = symbol ? 'representative-named-export' :
+        port === 'web' ? 'native-public-behavior-exports' : 'all-named-runtime-exports';
       const packageName = graph.packages.find(pkg => pkg.id === surface.package)?.name;
       if (!packageName) throw new Error('Missing package ownership');
       const cssPolicy = port === 'react' ? 'automatic-browser-css' : 'no-explicit-css';
       const peerPolicy = peerPorts.includes(port) ? 'external' : 'notApplicable';
-      for (const [route, specifier] of [['root', packageName], ['subpath', publicEntry]]) {
-        scenarios.push(make(component.id, port, selection, [{ specifier, exports }], [], peerPolicy, true, route, cssPolicy));
-        if (witness) {
-          scenarios.push(make(component.id, port, selection, [{ specifier, exports }], [], peerPolicy, false, route, cssPolicy));
-          if (peerPorts.includes(port)) scenarios.push(make(component.id, port, selection, [{ specifier, exports }], [], 'included', true, route, cssPolicy));
-          const css = cssFor(component);
-          if (port !== 'react' && css) scenarios.push(make(component.id, port, selection, [{ specifier, exports }], [css], peerPolicy, true, route, 'explicit-web-css'));
-        }
+      addPair(component.id, port, selection, exports, packageName, publicEntry, [], peerPolicy, true, cssPolicy);
+      if (witness) {
+        addPair(component.id, port, selection, exports, packageName, publicEntry, [], peerPolicy, false, cssPolicy);
+        if (peerPorts.includes(port)) addPair(component.id, port, selection, exports, packageName, publicEntry, [], 'included', true, cssPolicy);
       }
-      if (symbol) {
+      if ((witness || port === 'web') && port !== 'react' && css) {
+        addPair(component.id, port, selection, exports, packageName, publicEntry, [css], peerPolicy, true, 'explicit-web-css');
+      }
+      const facets = compounds[port]?.[component.unitId];
+      if (facets) {
+        const label = port === 'elements' ? 'class-and-registration-export' : 'compound-facet-exports';
+        addPair(component.id, port, label, facets, packageName, publicEntry, [], peerPolicy, true, cssPolicy);
+        if (port !== 'react' && css) addPair(component.id, port, label, facets, packageName, publicEntry, [css],
+          peerPolicy, true, 'explicit-web-css');
+      }
+      if (symbol && witness) {
         const entries = witnessImports.get(port) ?? [];
         entries.push({ component: component.id, specifier: publicEntry, exports });
         witnessImports.set(port, entries);
       }
     }
   }
-  for (const [port, entries] of witnessImports) {
-    if (entries.length < 2) continue;
-    const imports = entries.map(({ specifier, exports }) => ({ specifier, exports }));
-    const peerPolicy = peerPorts.includes(port) ? 'external' : 'notApplicable';
-    scenarios.push(make('composition:button-tabs-dialog', port, 'combined-representative-exports', imports, [],
-      peerPolicy, true, 'subpath', port === 'react' ? 'automatic-browser-css' : 'no-explicit-css'));
-    if (port !== 'react') {
-      const css = entries.map(entry => cssFor(graph.components.find(component => component.id === entry.component))).filter(Boolean);
-      if (css.length) scenarios.push(make('composition:button-tabs-dialog', port, 'combined-representative-exports',
-        imports, css, peerPolicy, true, 'subpath', 'explicit-web-css'));
+  // Combined fixtures have a fixed complete selection. Explicit component
+  // filters do not silently change the meaning of a versioned composition.
+  if (!components) {
+    for (const [port, entries] of witnessImports) {
+      const expected = port === 'elements' ? ['component:tabs', 'component:dialog'] : witnesses.map(id => 'component:' + id);
+      if (entries.length !== expected.length || expected.some(id => !entries.some(entry => entry.component === id))) continue;
+      const ordered = [...entries].sort((a, b) => a.component.localeCompare(b.component));
+      const imports = ordered.map(({ specifier, exports }) => ({ specifier, exports }));
+      const peerPolicy = peerPorts.includes(port) ? 'external' : 'notApplicable';
+      const id = port === 'elements' ? 'composition:tabs-dialog' : 'composition:button-tabs-dialog';
+      scenarios.push(make(id, port, 'combined-representative-exports', imports, [],
+        peerPolicy, true, 'subpath', port === 'react' ? 'automatic-browser-css' : 'no-explicit-css'));
+      if (port !== 'react') {
+        const css = ordered.map(entry => cssFor(graph.components.find(component => component.id === entry.component))).filter(Boolean);
+        if (css.length === ordered.length) scenarios.push(make(id, port, 'combined-representative-exports', imports, css,
+          peerPolicy, true, 'subpath', 'explicit-web-css'));
+      }
+    }
+    const globalCss = ['styles/tokens.css', 'styles/foundation.css'].filter(key => Object.hasOwn(web.manifest.exports, './' + key))
+      .map(key => web.name + '/' + key);
+    for (const specifier of globalCss) {
+      scenarios.push(make('foundation:' + specifier.split('/').at(-1), 'web', 'stylesheet', [], [specifier],
+        'notApplicable', true, 'subpath', 'explicit-css-only'));
+    }
+    const witnessCss = witnesses.map(id => graph.components.find(component => component.unitId === id)).map(component => component && cssFor(component));
+    if (witnessCss.every(Boolean) && globalCss.length === 2) {
+      scenarios.push(make('composition:button-tabs-dialog', 'web', 'combined-style-exports', [], [...globalCss, ...witnessCss],
+        'notApplicable', true, 'subpath', 'explicit-foundation-and-component-css'));
     }
   }
-  return { scenarios: scenarios.sort((a, b) => a.id < b.id ? -1 : 1),
+  return { inventory, scenarios: scenarios.sort((a, b) => a.id < b.id ? -1 : 1),
     unavailable: unavailable.sort((a, b) => (a.component + a.surface).localeCompare(b.component + b.surface)) };
 }

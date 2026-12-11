@@ -30,6 +30,8 @@ function comparePair(root, subpath) {
   if (!a || !b || root.measurement.status !== 'measured' || subpath.measurement.status !== 'measured') {
     return { status: 'unsupported', reason: 'One or both public routes unavailable', deltas: null, retainedOnlyAtRoot: null, retainedOnlyAtSubpath: null };
   }
+  if (root.scenario.imports.length !== 1 || subpath.scenario.imports.length !== 1 ||
+      !subpath.scenario.imports[0].specifier.startsWith(root.scenario.imports[0].specifier + '/')) throw new Error('Invalid public import pair');
   const compareShape = entry => {
     const { id: _id, route: _route, imports, ...rest } = entry.scenario;
     return { ...rest, imports: imports.map(item => item.exports) };
@@ -60,7 +62,7 @@ export function rootSubpathComparisons(entries) {
 }
 
 export function validateArtifactReport(report) {
-  const { context, distributions, bundles, unavailable, selection, comparisons, status } = report;
+  const { context, distributions, bundles, unavailable, componentInventory, selection, comparisons, status } = report;
   if (!/^[a-f0-9]{40}$/u.test(context.commitSha) || !/^[a-f0-9]{40}$/u.test(context.treeSha) ||
       !/^[a-f0-9]{64}$/u.test(context.lockfileSha256)) throw new Error('Invalid source provenance');
   const { sha256: dependencyDigest, ...dependencies } = context.dependencies;
@@ -112,6 +114,32 @@ export function validateArtifactReport(report) {
   if (selection.kind === 'packages' && bundles.length || canonicalJson([...byPackage.keys()].sort()) !== canonicalJson(expectedNames)) {
     throw new Error('Incomplete selected distribution inventory');
   }
+  if (selection.kind === 'bundles') {
+    const keys = new Set();
+    for (const item of componentInventory) {
+      const key = item.component + ':' + item.surface;
+      if (keys.has(key) || !Array.isArray(item.publicEntrypoints)) throw new Error('Invalid component inventory');
+      keys.add(key);
+      const scenarios = bundles.filter(entry => entry.scenario.component === item.component && entry.scenario.surface === item.surface);
+      const states = unavailable.filter(entry => entry.component === item.component && entry.surface === item.surface);
+      if (!scenarios.length && !states.length || !item.publicEntrypoints.length &&
+          (scenarios.length || states.length !== 1 || states[0].status !== 'notApplicable')) {
+        throw new Error('Component coverage does not reconcile');
+      }
+    }
+    for (const item of unavailable) {
+      if (!keys.has(item.component + ':' + item.surface) || !['notApplicable', 'unsupported', 'failed'].includes(item.status) ||
+          typeof item.reason !== 'string' || !item.reason) throw new Error('Invalid unavailable scenario');
+    }
+    for (const { scenario } of bundles) {
+      for (const specifier of [...scenario.imports.map(item => item.specifier), ...scenario.css]) {
+        const parts = specifier.split('/');
+        const packageName = parts.slice(0, 2).join('/');
+        const exportKey = parts.length === 2 ? '.' : './' + parts.slice(2).join('/');
+        if (!byPackage.get(packageName)?.publicEntrypoints.includes(exportKey)) throw new Error('Scenario does not select a public entrypoint');
+      }
+    }
+  } else if (componentInventory.length || unavailable.length) throw new Error('Unexpected component coverage in package report');
   const expectedStatus = bundles.some(entry => entry.measurement.status !== 'measured') ||
     unavailable.some(entry => !['notApplicable'].includes(entry.status)) ? 'partial' : 'measured';
   if (status !== expectedStatus) throw new Error('Report status mismatch');

@@ -29,6 +29,7 @@ export function parseArtifactArgs(args, env = process.env) {
   const rest = [];
   let packages = null;
   let allComponents = false;
+  let components = null;
   for (let index = 1; index < args.length; index++) {
     const arg = args[index];
     if (arg === '--packages' && kind === 'packages' && packages === null) {
@@ -36,10 +37,17 @@ export function parseArtifactArgs(args, env = process.env) {
       if (!packages.length || packages.some(name => !publicPackageNames.includes(name)) || new Set(packages).size !== packages.length) {
         throw new Error('Invalid package selection');
       }
+    } else if (arg === '--components' && kind === 'bundles' && components === null) {
+      components = args[++index]?.split(',') ?? [];
+      if (!components.length || components.some(id => !/^[a-z0-9-]+$/u.test(id)) || new Set(components).size !== components.length) {
+        throw new Error('Invalid component selection');
+      }
+      components.sort();
     } else if (arg === '--all-components' && kind === 'bundles' && !allComponents) allComponents = true;
     else rest.push(arg);
   }
-  return { kind, packages: (packages ?? [...publicPackageNames]).sort(), allComponents, ...parseSourceArgs(rest, env) };
+  if (allComponents && components) throw new Error('Conflicting component selection');
+  return { kind, packages: (packages ?? [...publicPackageNames]).sort(), allComponents, components, ...parseSourceArgs(rest, env) };
 }
 
 function verifiedRevision(root) {
@@ -83,6 +91,9 @@ export async function measureArtifacts(options) {
   for (const name of publicPackageNames) {
     if (existsSync(path.join(root, 'packages', name, 'dist'))) throw new Error('Existing package output; use a fresh checkout');
   }
+  // Revalidate the preinstalled repository dependency set using its frozen lock
+  // without fetching or executing lifecycle scripts. Suppress command output.
+  run(root, 'pnpm', ['install', '--frozen-lockfile', '--offline', '--ignore-scripts']);
   const outputRoot = mkdtempSync(path.join(tmpdir(), 'vf-insights-artifacts-'));
   let report;
   try {
@@ -98,11 +109,11 @@ export async function measureArtifacts(options) {
             repository: 'vyrnforge/vyrnforge-ui', commitSha: inventory.commitSha, treeSha: inventory.treeSha,
             graphSchemaVersion: graph.schemaVersion, lockfileSha256, toolchain,
             configuration: { committedBuildInputs: configuration, compression, bundle: bundleConfiguration,
-              preparation: 'existing packed verifier; release-style manifest; Nx cache disabled; clean package output' },
+              preparation: 'existing packed verifier; frozen offline repository install; release-style manifest; Nx cache disabled; clean package output' },
             artifactSetSha256: hash({ artifacts, installationSha256: dependencies.sha256 }), artifacts, dependencies,
             resolvedExternalDependenciesSha256: hash(dependencies.instances.filter(item => !item.name.startsWith('@vyrnforge/'))
               .map(({ path, name, version, integrity }) => ({ path, name, version, integrity }))), measuredAt: new Date().toISOString(),
-            limitations: ['Frozen repository install is an operator precondition; isolated npm transitive resolution is recorded, not independently frozen',
+            limitations: ['Repository install revalidated offline with frozen lock; isolated npm transitive resolution is recorded, not independently frozen',
               'Exact installed artifact identity is verified; independent rebuild reproducibility is not established'],
           };
           const distributions = all.filter(item => options.kind === 'bundles' || options.packages.includes(item.name.split('/')[1]))
@@ -113,9 +124,11 @@ export async function measureArtifacts(options) {
             });
           const bundles = [];
           const unavailable = [];
+          let componentInventory = [];
           if (options.kind === 'bundles') {
             const plan = await consumerScenarios(graph, consumerRoot, options);
             unavailable.push(...plan.unavailable);
+            componentInventory = plan.inventory;
             for (const scenario of plan.scenarios) {
               let data = null;
               let status = 'measured';
@@ -137,8 +150,8 @@ export async function measureArtifacts(options) {
           }
           const status = bundles.some(entry => entry.measurement.status !== 'measured') ||
             unavailable.some(entry => entry.status !== 'notApplicable') ? 'partial' : 'measured';
-          const report = { context, distributions, bundles, unavailable, status,
-            selection: { kind: options.kind, packages: options.packages, allComponents: options.allComponents },
+          const report = { context, distributions, bundles, unavailable, componentInventory, status,
+            selection: { kind: options.kind, packages: options.packages, allComponents: options.allComponents, components: options.components },
             comparisons: rootSubpathComparisons(bundles) };
           serializeArtifactReport(report);
           return report;
