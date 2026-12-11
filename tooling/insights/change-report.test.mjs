@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseChangeArgs } from './change-cli.mjs';
-import { attributeChanges, classifyComparison, physicalTotal, changeAttribution } from './change-attribution.mjs';
+import { attributeChanges, classifyComparison, physicalTotal, changeAttribution, unchangedClassificationTransitions } from './change-attribution.mjs';
 import { metricDelta, compareSourceReports, compareArtifactReports } from './change-observations.mjs';
 import { validateChangeReport } from './change-report.mjs';
 
@@ -74,4 +74,34 @@ describe('measurement compatibility', () => {
   it('rejects a report without revision provenance', () => {
     expect(() => validateChangeReport({ measurement: {}, change: { git: { provenance: {} } } })).toThrow();
   });
+});
+
+it('reports unchanged-path graph-only promotion and owner transfer separately from changed files', () => {
+  const old = observation([{ ...row('stable.ts', 'componentShared', 'component:a'), availability: 'draft' }]);
+  const next = observation([row('stable.ts', 'componentShared', 'component:b')]);
+  const result = changeAttribution({ files: [] }, old, next);
+  expect(result.unchangedClassificationTransitions).toEqual([
+    expect.objectContaining({ path: 'stable.ts', status: 'measured',
+      before: expect.objectContaining({ availability: 'draft', owner: { id: 'component:a' } }),
+      after: expect.objectContaining({ availability: 'included', owner: { id: 'component:b' } }) }),
+  ]);
+  expect(result.units.map(unit => [unit.id, unit.direct, unit.classificationChangedPaths])).toEqual([
+    ['component:a', false, ['stable.ts']], ['component:b', false, ['stable.ts']],
+  ]);
+  expect(result.implementationChurn.churn).toBe(0);
+  expect(unchangedClassificationTransitions({ files: [] }, null, next)).toBeNull();
+});
+it('keeps stable owner identity across relocation and attributes deletion only to the base', () => {
+  const a = row('before.ts', 'componentShared', 'component:a');
+  const b = row('after.ts', 'componentShared', 'component:a');
+  const before = observation([a, row('gone.ts', 'foundation', 'foundation:gone')], [
+    { id: 'component:a', kind: 'component', root: 'old/' },
+    { id: 'foundation:gone', kind: 'foundation' },
+  ]);
+  const after = observation([b], [{ id: 'component:a', kind: 'component', root: 'new/' }]);
+  const result = changeAttribution({ files: [change('before.ts', 'after.ts', 0, 0, 'R'), change('gone.ts', null, 0, 4, 'D')] }, before, after);
+  expect(result.files[0].ownershipTransition).toBe(false);
+  expect(result.units.find(unit => unit.id === 'component:a')).toMatchObject({ baseExists: true, headExists: true, oldRoot: 'old/', newRoot: 'new/' });
+  expect(result.units.find(unit => unit.id === 'foundation:gone')).toMatchObject({ baseExists: true, headExists: false, implementationChurn: { deleted: 4, added: 0 } });
+  expect(result.implementationChurn.deleted).toBe(4);
 });
