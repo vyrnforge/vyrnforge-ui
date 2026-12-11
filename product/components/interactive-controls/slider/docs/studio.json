@@ -241,5 +241,14 @@
         }
       }
     ]
-  }
+  },
+  "themeContracts": [
+    "geometry.slider-track",
+    "geometry.slider-target",
+    "appearance.slider-paint",
+    "typography.slider-labels",
+    "layout.slider-marks",
+    "appearance.disabled-paint",
+    "appearance.focus-paint"
+  ]
 }
