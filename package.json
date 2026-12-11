@@ -48,7 +48,9 @@
     "changeset:status": "node tooling/release/verify-status.mjs",
     "release:version": "changeset version",
     "verify:contracts": "pnpm verify:structure && pnpm verify:testing-structure && pnpm verify:boundaries && pnpm verify:architecture && pnpm verify:package-contracts && pnpm verify:workflows",
-    "insights:source": "node tooling/insights/source-cli.mjs"
+    "insights:source": "node tooling/insights/source-cli.mjs",
+    "insights:packages": "node tooling/insights/artifact-cli.mjs packages",
+    "insights:bundles": "node tooling/insights/artifact-cli.mjs bundles"
   },
   "devDependencies": {
     "@angular/common": "22.3.0",
