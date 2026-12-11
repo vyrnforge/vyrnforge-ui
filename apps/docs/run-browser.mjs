@@ -16,6 +16,13 @@ export function docsBrowserArgs(projects) {
     ...projects.map((project) => '--project=' + project)];
 }
 
+// Full assurance must not inherit a focused suite or a development server.
+export function docsBrowserEnvironment(mode, env = process.env) {
+  return mode === 'all'
+    ? { ...env, VF_DOCS_BROWSER_FILES: 'null', VF_BROWSER_FRESH_SERVER: 'true' }
+    : env;
+}
+
 if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const mode = process.argv[2] || 'chromium';
   const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
@@ -24,11 +31,12 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     if (!['chromium', 'firefox', 'webkit'].includes(project)) throw new Error('Unknown browser project: ' + project);
   }
 
-  const selection = JSON.parse(process.env.VF_DOCS_BROWSER_FILES ?? 'null');
+  const env = docsBrowserEnvironment(mode);
+  const selection = JSON.parse(env.VF_DOCS_BROWSER_FILES ?? 'null');
   const filters = docsBrowserFilters(selection);
   console.log('Documentation browser scope: ' + (filters.length ? filters.join(', ') : 'full suite'));
-  if (process.env.VF_PLAYWRIGHT_READY !== '1') {
-    execFileSync(npx, ['playwright', 'install', '--with-deps', ...projects], { stdio: 'inherit' });
+  if (env.VF_PLAYWRIGHT_READY !== '1') {
+    execFileSync(npx, ['playwright', 'install', '--with-deps', ...projects], { stdio: 'inherit', env });
   }
-  execFileSync(npx, docsBrowserArgs(projects), { stdio: 'inherit' });
+  execFileSync(npx, docsBrowserArgs(projects), { stdio: 'inherit', env });
 }

@@ -203,11 +203,13 @@ if (!checkCommands.includes('nx run-many -t lint,typecheck,test,build') ||
   throw new Error('workflow contract: broad check must retain documentation lint, test and build evidence');
 }
 requireText(sources.broad, 'run: pnpm check', 'Broad executor must run the check including docs');
+requireText(sources.broad, 'run: node apps/docs/run-browser.mjs all', 'Broad executor must run the complete documentation browser matrix');
+requireText(sources.broad, 'test-results/docs-playwright-report', 'Broad documentation browser evidence must retain its report');
 requireText(sources.broad, 'run: pnpm changeset:status', 'Broad executor must validate current release intent');
 forbidText(sources.broad, 'run: pnpm verify:release', 'Broad executor must not repeat broad Nx release regression tests');
 forbidText(sources.broad, 'run: pnpm build:docs', 'Broad executor must not repeat the documentation build after broad check');
 const fullCommands = (rootManifest.scripts?.['validate:full'] ?? '').split('&&').map((command) => command.trim());
-if (JSON.stringify(fullCommands) !== JSON.stringify(['pnpm changeset:status', 'pnpm check', 'pnpm verify:packages --all-public', 'pnpm test:browser:all-ports'])) {
+if (JSON.stringify(fullCommands) !== JSON.stringify(['pnpm changeset:status', 'pnpm check', 'pnpm verify:packages --all-public', 'pnpm test:browser:all-ports', 'node apps/docs/run-browser.mjs all'])) {
   throw new Error('workflow contract: local full assurance must retain its broad evidence without a second docs build');
 }
 const impactSource = [sources.impact, sources.impactClassify, sources.impactHelpers].join('\n');

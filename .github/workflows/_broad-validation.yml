@@ -55,6 +55,17 @@ jobs:
         run: pnpm check
       - name: Verify packed packages, public API, and clean consumers
         run: pnpm verify:packages --all-public
+      - name: Run full documentation browser evidence on all engines
+        run: node apps/docs/run-browser.mjs all
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: docs-browser-${{ inputs.mode }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: |
+            test-results/docs-playwright-results
+            test-results/docs-playwright-report
+          if-no-files-found: warn
+          retention-days: ${{ inputs.mode == 'release' && 30 || 14 }}
       - name: Verify tracked generated artifacts are clean
         if: inputs.mode == 'release'
         run: git diff --exit-code
