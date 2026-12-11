@@ -24,9 +24,9 @@ export default {
         })).toEqual(scoped);
         await control.evaluate(el => { delete el.dataset.vfSize; });
       }
-      await control.evaluate(el => { delete el.dataset.vfSize; });
+      await page.locator('html').evaluate(el => { delete el.dataset.vfControlSize; });
     }
-    await page.locator('html').evaluate(el => { delete el.dataset.vfDensity; delete el.dataset.vfControlSize; });
+    await page.locator('html').evaluate(el => { delete el.dataset.vfDensity; });
     await expect(control).toHaveCSS('border-color', 'rgb(113, 113, 122)');
     const tokenColor = token => control.evaluate((el, name) => {
       const probe = document.createElement('span');

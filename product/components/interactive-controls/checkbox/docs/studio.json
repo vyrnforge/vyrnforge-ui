@@ -33,7 +33,7 @@
         ]
       },
       {
-        "profile": "control-size"
+        "profile": "control-size-inherit"
       },
       {
         "kind": "choice",
