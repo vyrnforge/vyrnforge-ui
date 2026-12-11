@@ -1,7 +1,7 @@
 import ts from 'typescript';
 
 // API Extractor expands Vue's inferred Defaults generic as a type literal.
-// TypeScript can emit the same required boolean keys in a different order when
+// TypeScript can emit the same required primitive keys in a different order when
 // unrelated declarations enter its program. Only that generated map is unordered.
 function normalize(report) {
   const text = report.replace(/\r\n/g, '\n');
@@ -33,13 +33,13 @@ function normalize(report) {
         const declarations = members.map((member) => member.getText(source));
         const names = members.map((member) => ts.isPropertySignature(member) &&
           ts.isIdentifier(member.name) && !member.questionToken && !member.modifiers?.length &&
-          member.type?.kind === ts.SyntaxKind.BooleanKeyword ? member.name.text : null);
+          (member.type?.kind === ts.SyntaxKind.BooleanKeyword || member.type?.kind === ts.SyntaxKind.StringKeyword) ? member.name.text : null);
         const first = members[0].getStart(source);
         const last = members.at(-1).end;
         // Refuse comments, methods, index signatures, duplicate keys, optional
         // or readonly modifiers, other types, and noncanonical formatting.
         if (names.every(Boolean) && new Set(names).size === names.length &&
-          declarations.every((declaration) => /^[A-Za-z_$][\w$]*: boolean;$/.test(declaration)) &&
+          declarations.every((declaration) => /^[A-Za-z_$][\w$]*: (?:boolean|string);$/.test(declaration)) &&
           defaults.getText(source) === `{\n${declarations.join('\n')}\n}` &&
           code.slice(first, last) === declarations.join('\n')) {
           const ordered = [...declarations].sort().join('\n');

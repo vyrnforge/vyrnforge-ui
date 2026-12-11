@@ -62,7 +62,7 @@ for (const name of selectVerificationPackages({ label: 'API report' })) {
     const generatedReport = path.join(packageRoot, 'temp', report);
     if (reportChanged && name === 'vue' && existsSync(acceptedReport) && existsSync(generatedReport) &&
       equivalentVueDefaultPropOrder(readFileSync(acceptedReport, 'utf8'), readFileSync(generatedReport, 'utf8'))) {
-      console.log(`API report ${manifest.name} ${subpath}: generated boolean Defaults property order only; semantic contract unchanged`);
+      console.log(`API report ${manifest.name} ${subpath}: generated primitive Defaults property order only; semantic contract unchanged`);
       reportChanged = false;
     }
 

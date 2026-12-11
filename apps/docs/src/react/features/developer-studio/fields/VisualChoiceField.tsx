@@ -5,6 +5,7 @@ import { Icon } from '@vyrnforge/react/icon';
 import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/segmented-control';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
+import { studioSizePresentation } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import type { EditorProps } from './types.ts';
 import { ChoiceGlyph } from './ChoiceGlyph.tsx';
 import type { VisualChoiceKind } from './ChoiceGlyph.tsx';
@@ -22,29 +23,26 @@ export function VisualChoiceGroup({ kind, label, id, value, options, disabled, o
     {options.map(option => <TooltipRoot key={option.value} placement="top">
       {/* Anchor to the visible item, not the visually hidden native radio. */}
       <TooltipTrigger><span className="vf-docs-visual-choice-option">
-        <SegmentedControlItem value={option.value} aria-label={inspector ? editorChoiceLabel(kind, option) : option.label} disabled={disabled}
-          data-vf-icon-only={compact && (inspector || kind !== 'preview-direction' && !((kind === 'control-size' || kind === 'preview-theme') && option.value === 'inherit')) ? '' : undefined}>
-          {compact ? (inspector && kind === 'control-size' && option.value === 'inherit'
-            ? <Text as="span" variant="label-md" aria-hidden="true">Auto</Text>
-            : <ChoiceGlyph kind={kind} value={option.value} />) :
+        <SegmentedControlItem value={option.value} aria-label={kind === 'control-size' || inspector ? editorChoiceLabel(kind, option) : option.label} disabled={disabled}
+          data-vf-icon-only={compact && (inspector || kind !== 'preview-direction' && !((kind === 'control-size' || kind === 'preview-theme') && option.value === 'inherit') && !(kind === 'control-size' && option.value === 'default')) ? '' : undefined}>
+          {compact ? <ChoiceGlyph kind={kind} value={option.value} /> :
             <span className="vf-docs-choice-content">
               <ChoiceGlyph kind={kind} value={option.value} />
               <Text as="span" variant="body-sm">{option.label}</Text>
             </span>}
         </SegmentedControlItem>
       </span></TooltipTrigger>
-      <TooltipContent>{option.tooltip ?? (inspector ? editorChoiceLabel(kind, option) : choiceCaption(kind, option.label))}</TooltipContent>
+      <TooltipContent>{option.tooltip ?? (kind === 'control-size' ? studioSizePresentation(option.value)?.help ?? option.label : inspector ? editorChoiceLabel(kind, option) : option.label)}</TooltipContent>
     </TooltipRoot>)}
   </SegmentedControlRoot>;
 }
 
-function choiceCaption(kind: VisualChoiceKind, label: string) {
-  if (kind === 'control-size') return ({ sm: 'Small', md: 'Medium', lg: 'Large', Default: 'Default (inherited size)' } as Record<string, string>)[label] ?? label;
-  return label;
+function choiceCaption(kind: VisualChoiceKind, option: {value:string;label:string}) {
+  return kind === 'control-size' ? studioSizePresentation(option.value)?.caption ?? option.label : option.label;
 }
 
 function editorChoiceLabel(kind: VisualChoiceKind, option: { value: string; label: string }) {
-  if (kind === 'control-size') return ({ inherit: 'Default', sm: 'Small (sm)', md: 'Medium (md)', lg: 'Large (lg)' } as Record<string, string>)[option.value] ?? option.label;
+  if (kind === 'control-size') return studioSizePresentation(option.value)?.name ?? option.label;
   if (kind === 'artwork') return ({ none: 'Text', icon: 'With icon', 'icon only': 'Icon only' } as Record<string, string>)[option.value] ?? option.label;
   return option.label;
 }
@@ -70,7 +68,7 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
   const sampleLabel = typeof config.label === 'string' ? config.label.trim().split(/\s+/)[0] || 'Label' : 'Label';
   if (cards && !compactChoices && ['action-variant', 'artwork', 'action-presentation', 'shape', 'control-size'].includes(kind)) {
     const displayLabel = (option: {value: string; label: string}) =>
-      kind === 'control-size' ? ({inherit:'Default', sm:'Small (sm)', md:'Medium (md)', lg:'Large (lg)'} as Record<string, string>)[option.value] ?? option.label :
+      kind === 'control-size' ? editorChoiceLabel(kind, option) :
       kind === 'artwork' ? ({none:'Text', icon:'With icon', 'icon only':'Icon only'} as Record<string, string>)[option.value] ?? option.label :
       option.value === 'fab' ? 'FAB' : option.label.charAt(0).toUpperCase() + option.label.slice(1);
     return <Flow gap="xs" className="vf-docs-playground-field">
@@ -81,14 +79,14 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
             <Radio name={id} value={option.value} checked={value === option.value} disabled={disabled}
               aria-label={kind === 'artwork' || kind === 'control-size' ? displayLabel(option) : option.label} onChange={() => update(option.value)} />
             <span className="vf-docs-choice-card-art" aria-hidden="true">{kind === 'control-size'
-              ? <span className="vf-docs-size-sample" data-vf-docs-size-sample={option.value}>{((compactSize ? {inherit:"Auto", sm:"S", md:"M", lg:"L"} : {inherit:"Auto", sm:"Small", md:"Medium", lg:"Large"}) as Record<string, string>)[option.value] ?? option.label}</span>
+              ? <span className="vf-docs-size-sample" data-vf-docs-size-sample={option.value}>{(compactSize ? studioSizePresentation(option.value)?.short : studioSizePresentation(option.value)?.caption) ?? option.label}</span>
               : kind === 'action-variant' || kind === 'artwork' ? <span className="vf-docs-mini-action" data-variant={kind === 'action-variant' ? option.value : 'primary'} data-artwork={kind === 'artwork' ? option.value : undefined}>
                 {kind === 'artwork' && option.value !== 'none' && <Icon icon={bookmarkIcon} />}
                 {!(kind === 'artwork' && option.value === 'icon only') && <span className="vf-docs-mini-action-label">{kind === 'artwork' ? sampleLabel : 'Save'}</span>}
               </span> : <ChoiceGlyph kind={kind} value={option.value} />}</span>
             <Text as="span" variant="body-sm">{displayLabel(option)}</Text>
           </label></TooltipTrigger>
-          <TooltipContent>{option.label}</TooltipContent>
+          <TooltipContent>{kind === 'control-size' ? studioSizePresentation(option.value)?.help ?? option.label : option.label}</TooltipContent>
         </TooltipRoot>)}
       </div>
       {description}
@@ -97,7 +95,7 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
   return <Flow gap="xs" className="vf-docs-playground-field">
     <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs" className={compactChoices ? 'vf-docs-compact-choice-heading' : undefined}>
       <Text as="span" variant="label-md">{field.label}</Text>
-      {compact && <Text as="span" variant="body-sm" tone="secondary">{selected ? (compactChoices ? editorChoiceLabel(kind, selected) : choiceCaption(field.visual, selected.label)) : ''}</Text>}
+      {compact && <Text as="span" variant="body-sm" tone="secondary">{selected ? (compactChoices ? editorChoiceLabel(kind, selected) : choiceCaption(field.visual, selected)) : ''}</Text>}
     </Flow>
     <VisualChoiceGroup kind={field.visual} label={field.label} id={id} value={String(value)} options={options}
       disabled={disabled} onValueChange={update} describedBy={describedBy} compact={compact} inspector={compactChoices} />

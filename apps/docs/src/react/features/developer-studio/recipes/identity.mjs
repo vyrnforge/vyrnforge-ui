@@ -16,7 +16,7 @@ import avatarStudio from '../../../../../../../product/components/composition-pr
 import badgeStudio from '../../../../../../../product/components/composition-primitives/badge/docs/studio.json' with { type: 'json' };
 import chipStudio from '../../../../../../../product/components/composition-primitives/chip/docs/studio.json' with { type: 'json' };
 import { Link } from '@vyrnforge/react/link';
-import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports, measurementSpecimen } from './helpers.mjs';
+import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports, measurementSpecimen, studioMediaProps, studioMediaAttributes, studioMediaRules } from './helpers.mjs';
 
 // Deterministic, self-contained illustration; no external identity service.
 const avatarSample = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#c4d6e8"/><circle cx="40" cy="29" r="14" fill="#5b8071"/><path d="M10 80c0-24 14-34 30-34s30 10 30 34" fill="#5b8071"/></svg>');
@@ -25,7 +25,7 @@ function avatarProps(config) {
   const icon = config.appearance === 'icon' || (image && config.fallback === 'icon');
   return { name: label(config, 'Ada Lovelace'), size: config.size, shape: config.shape,
     decorative: config.decorative, appearance: config.appearance,
-    ...(image ? { src: config.imageSource === 'broken' ? 'data:image/png;base64,invalid' : config.imageSource === 'custom' && config.imageUrl.trim() ? config.imageUrl.trim() : avatarSample, fallback: config.fallback } : {}),
+    ...(image ? {...studioMediaProps(config,avatarSample,'data:image/png;base64,invalid'),fallback:config.fallback} : {}),
     ...(icon ? { icon: h(Icon, { icon: userIcon }) } :
       config.initials.trim() ? { initials: config.initials } : {}) };
 }
@@ -55,9 +55,8 @@ export const avatarPlayground = {
     "appearance": { available: config => config.mode === 'single', hideWhenUnavailable: true },
     "decorative": { available: config => config.mode === 'single', hideWhenUnavailable: true },
     "initials": { available: config => config.mode === 'single' && (config.appearance === 'letter' || (config.appearance === 'image' && config.fallback === 'letter')), hideWhenUnavailable: true },
-    "imageSource": { available: config => config.mode === 'single' && config.appearance === 'image', hideWhenUnavailable: true },
+    ...studioMediaRules(config=>config.mode==='single'&&config.appearance==='image'),
     "fallback": { available: config => config.mode === 'single' && config.appearance === 'image', hideWhenUnavailable: true },
-    imageUrl: {available: config => config.mode === 'single' && config.appearance === 'image' && config.imageSource === 'custom', hideWhenUnavailable: true},
     ...Object.fromEntries(['groupName', 'spacing', 'additional', 'members'].map(key => [key, { available: config => config.mode === 'group', hideWhenUnavailable: true }])),
     limit: { available: config => config.mode === 'group', hideWhenUnavailable: true, maxFor: config => config.members.length },
   }),
@@ -77,7 +76,7 @@ export const avatarPlayground = {
     const avatar = markup('Avatar', [attribute('name', props.name), attribute('size', props.size, 'md'),
       attribute('shape', props.shape, 'rounded'), flag('decorative', props.decorative),
       attribute('appearance', props.appearance, 'letter'),
-      image ? attribute('src', props.src) : '', image ? attribute('fallback', props.fallback, 'letter') : '',
+      ...(image ? studioMediaAttributes(props) : []), image ? attribute('fallback', props.fallback, 'letter') : '',
       icon ? 'icon={<Icon icon={userIcon} />}' : attribute('initials', props.initials, undefined)]);
     return snippet([importLine('Avatar', 'avatar'), ...(icon ? iconImports('userIcon', 'user') : [])],
       props.decorative ? '<>\n' + indent(avatar + '\n<span>' + content(props.name) + '</span>', 2) + '\n</>' : avatar);
