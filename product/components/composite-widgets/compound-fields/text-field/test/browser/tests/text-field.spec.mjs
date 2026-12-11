@@ -324,18 +324,19 @@ test('editor variant hover feedback preserves state and geometry', async ({ page
   }
 });
 
-test('TextField resolves scoped size at its composition owner without replacing the native editor', async ({ page }) => {
+test('TextField resolves scoped size without replacing the native editor', async ({ page }) => {
   await page.goto('/components/text-field/' + port + '.html');
   const css = await build({ entryPoints: ['packages/web/dist/styles/foundation.css'], bundle: true, write: false });
   await page.addStyleTag({ content: css.outputFiles[0].text });
   const email = page.getByRole('textbox', { name: 'Email', exact: true });
   const owner = email.locator('xpath=ancestor::*[@data-vf-text-field][1]');
   await expect(owner).not.toHaveAttribute('data-vf-text-field-size');
-  const read = () =>
-    email.evaluate((el) => {
+  async function read() {
+    return email.evaluate((el) => {
       const css = getComputedStyle(el);
       return [css.minHeight, css.paddingBlockStart, css.paddingInlineStart];
     });
+  }
   for (const density of ['comfortable', 'compact']) {
     await page.locator('html').evaluate((el, value) => {
       el.dataset.vfDensity = value;
