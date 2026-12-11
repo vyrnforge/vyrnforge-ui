@@ -103,28 +103,15 @@
     "sections": [
       {
         "label": "Appearance",
-        "keys": [
-          "layout",
-          "variant",
-          "fieldSize"
-        ]
+        "keys": ["layout", "variant", "fieldSize"]
       },
       {
         "label": "Code",
-        "keys": [
-          "length",
-          "codeFormat",
-          "sample"
-        ]
+        "keys": ["length", "codeFormat", "sample"]
       },
       {
         "label": "State",
-        "keys": [
-          "disabled",
-          "readOnly",
-          "required",
-          "invalid"
-        ]
+        "keys": ["disabled", "readOnly", "required", "invalid"]
       }
     ],
     "presets": [

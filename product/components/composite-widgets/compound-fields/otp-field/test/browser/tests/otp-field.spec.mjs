@@ -130,7 +130,7 @@ test('native OTPField reset restores initial text and preserves the latest contr
   expect(await form.evaluate((element) => new FormData(element).get('code'))).toBe('0472');
 });
 
-test('segmented code paint preserves native selection, responsive fallback and one form value', async ({ page }, testInfo) => {
+test('segmented paint preserves selection, responsive fallback and form value', async ({ page }, testInfo) => {
   const input = await openFixture(page);
   await expect(input).toHaveCSS('background-image', /repeating-linear-gradient/);
   await expect(input).toHaveCSS('direction', 'ltr');
@@ -141,14 +141,19 @@ test('segmented code paint preserves native selection, responsive fallback and o
   await input.press('Shift+ArrowRight');
   expect(await input.evaluate((element) => [element.selectionStart, element.selectionEnd])).toEqual([0, 1]);
   await expect(input).toHaveValue('0472');
-  await page.locator('html').evaluate((element) => { element.dir = 'rtl'; });
+  await page.locator('html').evaluate((element) => {
+    element.dir = 'rtl';
+  });
   await expect(input).toHaveCSS('direction', 'ltr');
   await input.evaluate((element) => {
     element.setAttribute('data-vf-otp-field-layout', 'split');
     element.setAttribute('data-vf-editor-size', 'lg');
   });
   await expect(input).toHaveCSS('background-image', /repeating-linear-gradient/);
-  expect(await input.evaluate((element) => getComputedStyle(element).getPropertyValue('--_vf-otp-divider').trim())).not.toBe('transparent');
+  const divider = await input.evaluate((element) =>
+    getComputedStyle(element).getPropertyValue('--_vf-otp-divider').trim(),
+  );
+  expect(divider).not.toBe('transparent');
   await input.screenshot({ path: testInfo.outputPath('otp-segmented-rtl.png'), animations: 'disabled' });
   await input.evaluate((element) => element.setAttribute('data-vf-otp-field-layout', 'continuous'));
   await expect(input).toHaveCSS('background-image', 'none');
@@ -159,7 +164,9 @@ test('segmented code paint preserves native selection, responsive fallback and o
   await expect(input).toHaveCSS('background-image', 'none');
   await expect(input).toHaveValue('0472');
   expect(await page.locator('#otp-form').evaluate((form) => new FormData(form).get('code'))).toBe('0472');
-  await input.evaluate((element) => { element.closest('[data-vf-otp-field-root]').style.inlineSize = ''; });
+  await input.evaluate((element) => {
+    element.closest('[data-vf-otp-field-root]').style.inlineSize = '';
+  });
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(input).toHaveCSS('background-image', 'none');
   await expect(input).toHaveValue('0472');
