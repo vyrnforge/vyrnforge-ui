@@ -59,7 +59,16 @@ export const ToastRoot = defineComponent({
     defaultOpen: { type: Boolean, default: true },
     duration: { type: Number, default: DEFAULT_DURATION },
   },
-  emits: ['update:open', 'openChange'],
+  emits: {
+    'update:open': (_open: boolean): true => {
+      void _open;
+      return true;
+    },
+    openChange: (_open: boolean): true => {
+      void _open;
+      return true;
+    },
+  },
   setup(props, { attrs, slots, emit }) {
     const internalOpen = ref(props.defaultOpen);
     const committedOpen = computed(() => props.open ?? internalOpen.value);
@@ -194,7 +203,7 @@ export const ToastDescription = defineComponent({
 export const ToastClose = defineComponent({
   name: 'ToastClose',
   inheritAttrs: false,
-  emits: ['dismiss'],
+  emits: { dismiss: (): true => true },
   setup(_props, { attrs, slots, emit }) {
     const context = useToastContext();
     return () =>

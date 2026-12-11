@@ -18,7 +18,17 @@ export const ToggleButton = defineComponent({
     size: String as PropType<'sm' | 'md' | 'lg'>,
     iconOnly: { type: Boolean, default: false },
   },
-  emits: ['update:pressed', 'pressedChange'],
+  emits: {
+    'update:pressed': (_pressed: boolean): true => {
+      void _pressed;
+      return true;
+    },
+    pressedChange: (_pressed: boolean, _event: MouseEvent): true => {
+      void _pressed;
+      void _event;
+      return true;
+    },
+  },
   setup(props, { attrs, emit, slots }) {
     const internalPressed = ref(props.defaultPressed);
     return () => {
