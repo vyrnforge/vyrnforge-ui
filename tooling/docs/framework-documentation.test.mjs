@@ -682,8 +682,16 @@ describe('Owner-admitted theme properties', () => {
     expect(tokens('radio')).not.toContain('--vf-control-height-md');
     expect(tokens('radio')).not.toContain('--vf-control-radius');
     expect(tokens('checkbox')).not.toContain('--vf-control-height-md');
+    expect(tokens('switch')).toContain('--vf-switch-track-width');
+    expect(tokens('switch')).toContain('--vf-control-height-md');
+    expect(tokens('switch')).not.toContain('--vf-editor-radius');
+    expect(tokens('textarea')).toContain('--vf-textarea-value-font');
+    expect(tokens('textarea')).not.toContain('--vf-input-value-font');
+    expect(tokens('native-select')).toContain('--vf-editor-value-font');
+    expect(tokens('native-select')).not.toContain('--vf-editor-placeholder-font');
+    expect(tokens('native-select')).not.toContain('--vf-textarea-value-font');
     expect(roles('avatar').roles).toEqual([]);
-    for (const name of ['button','input','text-field','checkbox','radio']) {
+    for (const name of ['button','input','text-field','checkbox','radio','switch','textarea','native-select']) {
       expect(new Set(tokens(name)).size).toBe(tokens(name).length);
       expect(owners.find(owner => owner.id === name).apiAvailable).toBe(true);
     }

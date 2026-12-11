@@ -9,8 +9,9 @@ import tooltipStudio from '../../../../../../../product/components/composite-wid
 import { importLine, label, flag, attribute, content, markup, snippet, iconImports } from './helpers.mjs';
 
 const tooltipBrand = { background: '#1e3a8a', foreground: '#fff', radius: '8px', font: '400 14px/1.5 sans-serif', maxWidth: '14rem', offset: '6px', arrowSize: '6px' };
-function TooltipPreview({ config }) {
-  const help = h(TooltipRoot, { placement: config.placement, openDelay: Number(config.openDelay), closeDelay: Number(config.closeDelay) },
+function TooltipPreview({ config, report }) {
+  const help = h(TooltipRoot, { placement: config.placement, openDelay: Number(config.openDelay), closeDelay: Number(config.closeDelay),
+    onOpenChange: open => report?.('onOpenChange', { open }) },
     h(TooltipTrigger, null, h(Button, { type: 'button', variant: 'ghost', size: 'sm', iconOnly: true, 'aria-label': 'About this setting' }, h(Icon, { icon: infoIcon, size: 'sm' }))),
     h(TooltipContent, { size: config.size, arrow: config.arrow }, label(config, 'Changes apply to future sessions.')));
   return config.customTheme ? h(ThemeScope, { tokens: { tooltip: tooltipBrand } }, help) : help;
@@ -18,6 +19,7 @@ function TooltipPreview({ config }) {
 export const tooltipPlayground = {
   recipeUnit: 'component:tooltip',
   studio: true,
+  compactPresets: true,
   ...resolveStudioConfiguration(tooltipStudio.configuration),
   Preview: TooltipPreview,
   source(config) {
