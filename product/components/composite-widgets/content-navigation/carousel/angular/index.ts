@@ -1,4 +1,5 @@
 import { Directive, booleanAttribute, contentChildren, forwardRef, inject, input, output, signal } from '@angular/core';
+import { bounded } from './bounded-index.js';
 
 @Directive({
   selector: '[vfCarouselRoot]',
@@ -33,16 +34,12 @@ export class VfCarouselRootDirective {
     return this.ownedSlides().indexOf(slide);
   }
 
-  private bounded(value: number) {
-    return Math.max(0, Math.min(Number.isFinite(value) ? Math.trunc(value) : 0, Math.max(0, this.count() - 1)));
-  }
-
   current() {
-    return this.bounded(this.index() ?? this.internalIndex() ?? this.defaultIndex());
+    return bounded(this.index() ?? this.internalIndex() ?? this.defaultIndex(), this.count());
   }
 
   set(value: number) {
-    const next = this.bounded(value);
+    const next = bounded(value, this.count());
     if (this.count() === 0 || next === this.current()) return;
     if (this.index() === undefined) this.internalIndex.set(next);
     this.indexChange.emit(next);

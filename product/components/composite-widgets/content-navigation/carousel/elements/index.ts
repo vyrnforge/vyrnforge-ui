@@ -1,3 +1,5 @@
+import { bounded } from './bounded-index.js';
+
 const HTMLElementBase = globalThis.HTMLElement ?? (class {} as typeof HTMLElement);
 
 export interface CarouselIndexChangeDetail {
@@ -40,8 +42,9 @@ export class VfCarouselElement extends HTMLElementBase {
   }
 
   get index() {
-    return this.bounded(
+    return bounded(
       this.hasAttribute('index') ? Number(this.getAttribute('index')) : (this.internalIndex ?? this.defaultIndex),
+      this.slides().length,
     );
   }
 
@@ -61,10 +64,6 @@ export class VfCarouselElement extends HTMLElementBase {
     return Array.from(this.querySelectorAll<HTMLElement>('[data-vf-carousel-slide]')).filter((slide) =>
       this.owns(slide),
     );
-  }
-
-  private bounded(value: number) {
-    return Math.max(0, Math.min(Number.isFinite(value) ? Math.trunc(value) : 0, Math.max(0, this.slides().length - 1)));
   }
 
   private sync() {
@@ -92,7 +91,7 @@ export class VfCarouselElement extends HTMLElementBase {
       'button[data-vf-carousel-previous], button[data-vf-carousel-next]',
     );
     if (!button || !this.owns(button) || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
-    const next = this.bounded(this.index + (button.hasAttribute('data-vf-carousel-previous') ? -1 : 1));
+    const next = bounded(this.index + (button.hasAttribute('data-vf-carousel-previous') ? -1 : 1), this.slides().length);
     if (next === this.index) return;
     if (!this.hasAttribute('index')) this.internalIndex = next;
     this.sync();

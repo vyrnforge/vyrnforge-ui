@@ -17,3 +17,7 @@ The default input initializes uncontrolled size once. Later consumer changes to 
 ## Keyboard composition
 
 Enhanced ports ignore composing keyboard events for component-owned keyboard navigation or resizing without canceling input-method behavior. Ordinary keyboard interaction resumes after composition.
+
+## Shared numeric contract
+
+Size requests carry a bounded numeric percentage. Bounds, clamping and keyboard request calculations use component-private shared source; rendering, focus and controlled ownership stay in each port. Vue's existing `update:size` event exposes the numeric payload, matching React and Angular. No new public subpath or interaction policy is introduced.
