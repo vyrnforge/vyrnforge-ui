@@ -36,3 +36,30 @@ test('same named export through root and granular entry; actual retained inputs 
     assert.throws(() => consumerEntry([{ specifier: '@vyrnforge/synthetic', exports: ['x;'] }], []));
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+test('peer policies preserve exact emitted evidence and combined shared dependencies', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'vf-bundle-peer-fixture-'));
+  try {
+    const pkg = path.join(root, 'node_modules/@vyrnforge/synthetic');
+    const peer = path.join(root, 'node_modules/synthetic-peer');
+    mkdirSync(pkg, { recursive: true });
+    mkdirSync(peer, { recursive: true });
+    writeFileSync(path.join(peer, 'package.json'), JSON.stringify({ name: 'synthetic-peer', type: 'module', exports: './index.js' }));
+    writeFileSync(path.join(peer, 'index.js'), 'export function peer(x) { return x.toUpperCase(); }');
+    writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ name: '@vyrnforge/synthetic', type: 'module', exports: { '.': './index.js' }, sideEffects: false }));
+    writeFileSync(path.join(pkg, 'index.js'), "import { peer } from 'synthetic-peer'; export function A(x) { return peer(x); } export function B(x) { return peer(x + '!'); }");
+    const scenario = { imports: [{ specifier: '@vyrnforge/synthetic', exports: ['A'] }], css: [], external: ['synthetic-peer'], minify: true };
+    const excluded = await measureConsumerBundle(root, scenario);
+    const included = await measureConsumerBundle(root, { ...scenario, external: [] });
+    assert.ok(excluded.files.some(file => file.externalImports.includes('synthetic-peer')));
+    assert.ok(!excluded.inputs.some(input => input.path.includes('/synthetic-peer/')));
+    assert.ok(included.inputs.some(input => input.path.includes('/synthetic-peer/')));
+    assert.ok(!included.files.some(file => file.externalImports.includes('synthetic-peer')));
+    const combined = await measureConsumerBundle(root, { ...scenario, external: [],
+      imports: [{ specifier: '@vyrnforge/synthetic', exports: ['A', 'B'] }] });
+    assert.equal(combined.inputs.filter(input => input.path.includes('/synthetic-peer/')).length, 1);
+    assert.equal(combined.files.find(file => file.category === 'javascript').exports.length, 2);
+    const raw = await measureConsumerBundle(root, { ...scenario, external: [], minify: false });
+    assert.notEqual(raw.files.find(file => file.category === 'javascript').sha256, included.files.find(file => file.category === 'javascript').sha256);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

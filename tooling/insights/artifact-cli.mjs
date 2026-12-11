@@ -84,6 +84,8 @@ export async function measureArtifacts(options) {
     npm: run(root, 'npm', ['--version']), esbuild: esbuildVersion, zlib: process.versions.zlib,
     brotli: process.versions.brotli, platform: process.platform, architecture: process.arch,
     git: run(root, 'git', ['--version']) };
+  const [major, minor] = process.versions.node.split('.').map(Number);
+  if (major !== 24 || minor < 18) throw new Error('Node version differs from repository engines');
   if ('pnpm@' + toolchain.pnpm !== manifest.packageManager) throw new Error('Package manager version mismatch');
   // Do not remove existing user build output. Start from a disposable checkout
   // prepared with the repository's frozen install. A clean output directory and
