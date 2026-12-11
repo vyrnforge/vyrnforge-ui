@@ -61,7 +61,7 @@ function summaryMetrics(change) {
 function limitations(change) {
   const reasons = [];
   if (!change.attribution.coverage.baseGraph || !change.attribution.coverage.headGraph) reasons.push('One or both revision graphs could not be established with the supported discovery engine');
-  if (change.attribution.coverage.unknownChangedPaths) reasons.push('Changed path classification or ownership is incomplete');
+  if (change.attribution.coverage.unknownChangedPaths || change.attribution.unchangedClassificationTransitions?.some(row => row.status !== 'measured')) reasons.push('Changed path classification or ownership is incomplete');
   if (change.attribution.dependencyExposure.status !== 'measured') reasons.push('Dependency exposure evidence is incomplete');
   if (change.source.status !== 'measured') reasons.push('Compatible source measurement coverage is incomplete');
   if (change.artifacts.status !== 'measured') reasons.push('Compatible observed distribution or consumer-bundle coverage is incomplete');
@@ -123,6 +123,22 @@ export function validateChangeReport(report) {
   require(rows.nontextChanges === rows.files.filter(row => row.contentKind !== 'text').length &&
     rows.categoryTransitions === rows.files.filter(row => row.categoryTransition === true).length &&
     rows.ownershipTransitions === rows.files.filter(row => row.ownershipTransition === true).length, 'Change totals do not reconcile');
+  require(rows.coverage.unknownChangedPaths === rows.files.filter(row => row.before.state === 'unavailable' || row.after.state === 'unavailable').length, 'Changed path coverage does not reconcile');
+  require(rows.coverage.baseGraph === (rows.graphs.base !== null) && rows.coverage.headGraph === (rows.graphs.head !== null), 'Graph coverage does not reconcile');
+  if (rows.unchangedClassificationTransitions !== null) {
+    const seen = new Set();
+    for (const row of rows.unchangedClassificationTransitions) {
+      require(typeof row.path === 'string' && !seen.has(row.path) && !oldPaths.has(row.path) && !newPaths.has(row.path) &&
+        !same(row.before, row.after) && row.status === (row.before.category === 'unknown' || row.after.category === 'unknown' ? 'partial' : 'measured'),
+      'Invalid unchanged path classification transition');
+      seen.add(row.path);
+    }
+  }
+  for (const unit of rows.units) {
+    const owned = rows.files.filter(row => row.before.record?.owner.id === unit.id || row.after.record?.owner.id === unit.id);
+    require(unit.direct === (owned.length > 0) && same(unit.changedPaths, owned.map(row => ({ oldPath: row.oldPath, newPath: row.newPath }))), 'Direct owner evidence does not reconcile');
+    require(same(unit.classificationChangedPaths, (rows.unchangedClassificationTransitions ?? []).filter(row => row.before.owner.id === unit.id || row.after.owner.id === unit.id).map(row => row.path)), 'Owner classification transition does not reconcile');
+  }
   validateDeltas(change.source.scopes);
   validateDeltas(change.artifacts.observations);
   const normalized = normalizeMeasurement(measurement);
