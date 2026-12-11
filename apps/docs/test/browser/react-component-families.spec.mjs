@@ -973,3 +973,44 @@ test('all admitted component guides end at one Studio and preserve runnable exam
     await expect(fallback.getByRole('list',{name:'Runnable examples'}).getByRole('link').first()).toBeVisible();
   } finally { await noJs.close(); }
 });
+
+
+test('Modal family shares the compact workspace on every focused route', async ({ page, request }, testInfo) => {
+  test.setTimeout(120_000);
+  for (const id of ['dialog', 'alert-dialog', 'drawer', 'backdrop']) {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('/next/react/components/' + id + '/');
+    const studio = page.locator('[data-vf-docs-family-studio]');
+    await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
+    await expect(studio.locator('[data-vf-docs-capability="component:' + id + '"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(4);
+    await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
+    await expect(studio.getByRole('radiogroup', { name: 'Quick preview width' })).toHaveCount(1);
+    await expect(studio.getByRole('radiogroup', { name: 'Quick preview appearance' })).toHaveCount(1);
+    await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + id);
+    if (id === 'backdrop') {
+      await expect(studio.getByRole('tab', { name: 'Events', exact: true })).toHaveCount(0);
+      await expect(studio.getByRole('button', { name: 'View statement', exact: true })).toBeEnabled();
+    } else {
+      const trigger = studio.getByRole('button', { name: 'Open ' + id.replace('-', ' '), exact: true });
+      await trigger.click();
+      const modal = studio.locator('[data-vf-' + id + '-root]');
+      await expect(modal).toBeVisible();
+      await modal.getByRole('button', { name: id === 'alert-dialog' ? 'Cancel' : 'Close', exact: true }).click();
+      await expect(modal).toBeHidden();
+      await expect(trigger).toBeFocused();
+      await studio.getByRole('tab', { name: 'Events', exact: true }).click();
+      await expect(studio.getByText('onDismissRequest', { exact: true })).toBeVisible();
+      await expect(studio.getByText('onOpenChange', { exact: true })).toBeVisible();
+      await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
+    }
+    await studio.getByRole('tab', { name: 'API', exact: true }).click();
+    await expect(studio.getByRole('tab', { name: 'API', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(async () => (await request.get('/next/react/api/components/' + id + '/')).status()).toBe(200);
+    await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
+    await page.screenshot({ path: testInfo.outputPath('modal-family-' + id + '-desktop.png'), animations: 'disabled' });
+    await page.setViewportSize({ width: 375, height: 900 });
+    await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: testInfo.outputPath('modal-family-' + id + '-mobile.png'), animations: 'disabled' });
+  }
+});

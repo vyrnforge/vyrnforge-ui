@@ -33,6 +33,7 @@ function modalAdapter(id, definition) {
     const [open, setOpen] = useState(false);
     const descriptionId = useId();
     const props = { open, onOpenChange: next => { setOpen(next); report?.('onOpenChange', { open: next }); }, descriptionId,
+      onDismissRequest: request => report?.('onDismissRequest', { reason: request.reason }),
       ...(!required ? { backdropDismiss: config.backdropDismiss } : {}),
       ...(edge ? { placement: config.placement } : {}) };
     const title = h(Title, null, config.title || 'Details');
@@ -51,6 +52,7 @@ function modalAdapter(id, definition) {
   }
   return {
     studio: true,
+    compactPresets: true,
     ...resolveStudioConfiguration(definition),
     Preview,
     source(config) {
