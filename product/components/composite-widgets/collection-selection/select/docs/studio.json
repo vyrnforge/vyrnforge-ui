@@ -102,5 +102,22 @@
         }
       }
     ]
-  }
+  },
+  "themeContracts": [
+    "geometry.nominal-control-height",
+    "geometry.editor-radius",
+    "typography.editor-base",
+    "typography.editor-content",
+    "appearance.disabled-paint",
+    "appearance.focus-paint",
+    "layout.editor-spacing",
+    "motion.control",
+    "geometry.collection-popup",
+    "appearance.collection-popup-paint",
+    "appearance.collection-popup-elevation",
+    "layout.collection-popup-spacing",
+    "motion.collection-popup",
+    "typography.collection-field-label",
+    "appearance.collection-field-paint"
+  ]
 }
