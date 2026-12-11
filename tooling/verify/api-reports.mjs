@@ -9,11 +9,18 @@ import { equivalentVueDefaultPropOrder } from './vue-api-report-order.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const localBuild = process.argv.includes('--local');
+const tempRootIndex = process.argv.indexOf('--report-temp-root');
+const reportTempRoot = tempRootIndex < 0 ? null : process.argv[tempRootIndex + 1];
+if (tempRootIndex !== process.argv.lastIndexOf('--report-temp-root') ||
+    tempRootIndex >= 0 && (!reportTempRoot || !path.isAbsolute(reportTempRoot) || localBuild)) {
+  throw new Error('API report temporary root must be absolute and used only for verification');
+}
 
 let failed = false;
 for (const name of selectVerificationPackages({ label: 'API report' })) {
   const packageRoot = path.join(root, 'packages', name);
   const manifest = JSON.parse(readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
+  const reportTempFolder = reportTempRoot ? path.join(reportTempRoot, name) : path.join(packageRoot, 'temp');
   const entries = publicDeclarationEntrypoints(manifest);
   const started = performance.now();
   const configs = entries.map(({ target, report }) => ExtractorConfig.prepare({
@@ -24,7 +31,7 @@ for (const name of selectVerificationPackages({ label: 'API report' })) {
       apiReport: {
         enabled: true,
         reportFolder: '<projectFolder>/etc',
-        reportTempFolder: '<projectFolder>/temp',
+        reportTempFolder,
         reportFileName: report,
       },
       docModel: { enabled: false },
@@ -59,7 +66,7 @@ for (const name of selectVerificationPackages({ label: 'API report' })) {
 
     let reportChanged = !localBuild && result.apiReportChanged;
     const acceptedReport = path.join(reportFolder, report);
-    const generatedReport = path.join(packageRoot, 'temp', report);
+    const generatedReport = path.join(reportTempFolder, report);
     if (reportChanged && name === 'vue' && existsSync(acceptedReport) && existsSync(generatedReport) &&
       equivalentVueDefaultPropOrder(readFileSync(acceptedReport, 'utf8'), readFileSync(generatedReport, 'utf8'))) {
       console.log(`API report ${manifest.name} ${subpath}: generated primitive Defaults property order only; semantic contract unchanged`);

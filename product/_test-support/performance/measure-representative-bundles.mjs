@@ -6,20 +6,7 @@ if (mode !== '--capture') {
   throw new Error('Only --capture is supported. Schema 1 is historical, not a current comparable budget.');
 }
 
-const components = ['button', 'tabs', 'dialog'];
-const ports = ['react', 'angular', 'vue', 'elements'];
-const selectedExport = {
-  react: { button: 'Button', tabs: 'TabsRoot', dialog: 'DialogRoot' },
-  angular: { button: 'VfButtonDirective', tabs: 'VfTabsRootDirective', dialog: 'VfDialogRootDirective' },
-  vue: { button: 'Button', tabs: 'TabsRoot', dialog: 'DialogRoot' },
-  elements: { tabs: 'VfTabsElement' },
-};
-const externals = {
-  react: ['react', 'react/*'],
-  angular: ['@angular/*', 'rxjs', 'rxjs/*'],
-  vue: ['vue', 'vue/*'],
-  elements: [],
-};
+import { components, ports, selectedExport, externals } from './representative-bundle-scenarios.mjs';
 
 function byteCounts(bytes) {
   return { bytes: bytes.byteLength, gzipBytes: gzipSync(bytes, { level: 9 }).byteLength };
