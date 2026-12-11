@@ -56,3 +56,15 @@ test('unknown, conflicting, unowned and type-only source do not become runtime i
   const conflicting = { ...index, units: [...index.units, { ...component, id: 'component:other' }] };
   assert.equal(classifySource({ path: root + 'react/index.ts', kind: 'file' }, 'const x = 1;', conflicting).owner.state, 'ambiguous');
 });
+
+test('legacy non-admitted Web styling and authored package build inputs remain distinct from output', () => {
+  const legacy = classify('packages/web/styles/index.css', '@layer reset;');
+  assert.equal(legacy.owner.id, 'package:web');
+  assert.equal(legacy.category, 'styling');
+  assert.equal(legacy.availability, 'draft');
+  assert.deepEqual(legacy.packageRefs, []);
+  assert.equal(classify('packages/web/build/copy-assets.mjs').category, 'tooling');
+  assert.equal(classify('packages/web/build/public-css-variable-debt.json', '{}').category, 'tooling');
+  assert.equal(classify('packages/web/dist/styles.css').category, 'buildArtifact');
+  assert.equal(classify('packages/web/unknown.css').category, 'unknown');
+});

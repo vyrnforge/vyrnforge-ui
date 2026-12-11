@@ -11,6 +11,11 @@ const measured = record => record.lines.status === 'measured';
 const covered = record => record.category !== 'unknown' && ['measured', 'notApplicable'].includes(record.lines.status);
 const included = record => runtimeCategories.has(record.category) && record.availability === 'included';
 const draft = record => runtimeCategories.has(record.category) && record.availability === 'draft';
+const unitKind = id => {
+  const [kind, , legacyKind] = id.split(':');
+  if (kind !== 'unit') return kind;
+  return legacyKind === 'foundations' ? 'foundation' : legacyKind === 'capabilities' ? 'capability' : 'legacy-unit';
+};
 const sum = (items, select) => {
   const value = items.reduce((total, item) => total + select(item), 0);
   if (!count(value)) throw new Error('Aggregate exceeds safe integer range');
@@ -62,7 +67,7 @@ export function sourceViews(records, inventory) {
     byLanguage: group(records, entries, exclusive('language')),
     runtimeByLanguage: group(runtime, entries, exclusive('language'), unknown),
     byComponent: group(runtime.filter(record => record.owner.id?.startsWith('component:')), entries, record => [record.owner.id], unknown),
-    byUnitKind: group(runtime, entries, record => [record.owner.id.split(':')[0]], unknown),
+    byUnitKind: group(runtime, entries, record => [unitKind(record.owner.id)], unknown),
     byResponsibility: group(runtime, entries, exclusive('responsibility'), unknown),
     byFamily: group(runtime, entries, record => [record.family === null ? 'notApplicable' : record.responsibility + '/' + record.family], unknown),
     byExclusiveSurface: group(runtime, entries, exclusive('surface'), unknown),

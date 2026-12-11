@@ -9,7 +9,7 @@ import { test } from 'vitest';
 // Temporary acceptance probe; never merge this file. Only pass/fail is
 // observable outside this process. No real measurement values, paths,
 // digests, reports, or error diagnostics are written or uploaded.
-const candidate = '9d4df628ced8edfa09df49bff02034c12cac5237';
+const candidate = '1e099ca9753c329f33c33f3cc6e71428fc3b2bad';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const probe = [
   "import { execFileSync } from 'node:child_process';",
@@ -41,7 +41,9 @@ const probe = [
   "  requireCheck(generated?.category === 'generatedSource' && generated.availability === 'notApplicable' && tokens?.category === 'tokens' && tokens.lines.status === 'measured', 18);",
   "  const second = measureRepository(process.cwd(), fixed);",
   "  requireCheck(serializeSourceReport(first) === serializeSourceReport(second), 19);",
-  "  requireCheck(first.views.includedRuntime.lineStatus === 'measured', 20);",
+  "  requireCheck(rows.every(row => row.category !== 'unknown'), 20);",
+  "  requireCheck(included.every(row => ['measured', 'notApplicable'].includes(row.lines.status)), 21);",
+  "  requireCheck(first.views.includedRuntime.lineStatus === 'measured', 22);",
   "} catch { process.exit(10); }",
 ].join('\n');
 
@@ -68,7 +70,7 @@ test('restricted exact-candidate real-revision source verification (no analytics
     [10, 'collector execution'], [11, 'revision identity'], [12, 'inventory reconciliation'],
     [13, 'graph discovery'], [14, 'aggregate reconciliation'], [15, 'simple control attribution'],
     [16, 'shared composite attribution'], [17, 'capability attribution'], [18, 'generated exclusion'],
-    [19, 'repeatability'], [20, 'included-runtime coverage'],
+    [19, 'repeatability'], [20, 'classification coverage'], [21, 'runtime lexical coverage'], [22, 'included-runtime coverage'],
   ]);
   assert.ok(outcome === 0, 'Restricted verification failed: ' + (stage.get(outcome) ?? 'execution setup'));
 }, 300_000);
