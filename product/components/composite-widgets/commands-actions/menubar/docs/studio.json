@@ -36,21 +36,11 @@
     "sections": [
       {
         "label": "Presentation",
-        "keys": [
-          "artwork",
-          "descriptions",
-          "shortcuts",
-          "separator",
-          "danger",
-          "submenu"
-        ]
+        "keys": ["artwork", "descriptions", "shortcuts", "separator", "danger", "submenu"]
       },
       {
         "label": "State",
-        "keys": [
-          "disabledArchive",
-          "disabledEdit"
-        ]
+        "keys": ["disabledArchive", "disabledEdit"]
       }
     ],
     "presets": [
