@@ -15,6 +15,18 @@
     padding: 1.25rem;
   }
 
+  /* Flat modal composition keeps its ordinary content-box width. Bound the
+     actual padded surface at narrow/short viewports, including enlarged text. */
+  :where(
+    [data-vf-dialog-root]:not([data-vf-drawer-root]):not(:has(> [data-vf-dialog-header], > [data-vf-dialog-footer]))
+  ) {
+    --_vf-dialog-padding: min(1.25rem, 5vw, 5dvh);
+    padding: var(--_vf-dialog-padding);
+    max-inline-size: calc(100dvw - min(2rem, 6vw) - 2 * var(--_vf-dialog-padding) - 2px);
+    max-block-size: min(85vh, 48rem, calc(100dvh - min(2rem, 6dvh) - 2 * var(--_vf-dialog-padding) - 2px));
+    overflow-wrap: anywhere;
+  }
+
   :where([data-vf-dialog-title]) {
     font-family: var(--vf-control-font-family);
     margin-block: 0 0.75rem;

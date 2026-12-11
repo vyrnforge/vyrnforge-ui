@@ -113,3 +113,13 @@ test('output creation refuses repo paths, symlink traversal into repo and overwr
     rmSync(temp, { recursive: true, force: true });
   }
 });
+
+test('legacy graph identities aggregate under their normalized product-unit kind', () => {
+  const value = fixture([record('packages/core/src/foundations/example/index.ts', {
+    owner: { state: 'owned', id: 'unit:core:foundations:example', candidates: [], reason: null },
+    category: 'foundation', surface: 'shared', packageRefs: ['core'], surfaceRefs: ['core'], lines: lines(3),
+  })]);
+  assert.equal(value.views.byUnitKind.foundation.coveredSloc, 3);
+  assert.equal(value.views.byUnitKind.component.coveredSloc, 2);
+  assert.equal(value.views.byUnitKind.unit, undefined);
+});

@@ -163,6 +163,24 @@ test('modal interior padding is not backdrop and rejected dismissal retains the 
   await page.mouse.click(box.x + 3, box.y + 3);
   await expect(dialog).toHaveAttribute('open', '');
   await expect(page.locator('body')).not.toHaveAttribute('data-dismiss-reason', /.+/);
+  // Crossing the surface boundary in either direction is not a backdrop click.
+  for (const [from, to] of [
+    [
+      [box.x + 3, box.y + 3],
+      [5, 5],
+    ],
+    [
+      [5, 5],
+      [box.x + 3, box.y + 3],
+    ],
+  ]) {
+    await page.mouse.move(...from);
+    await page.mouse.down();
+    await page.mouse.move(...to);
+    await page.mouse.up();
+    await expect(dialog).toHaveAttribute('open', '');
+    await expect(page.locator('body')).not.toHaveAttribute('data-dismiss-reason', /.+/);
+  }
   await page.locator('body').evaluate((body) => {
     body.dataset.rejectClose = 'true';
   });
@@ -298,6 +316,72 @@ test('Web structured regions preserve closed visibility, scrollable body and rea
   await expect(footer).toBeVisible();
   await dialog.evaluate((element) => element.close());
   await expect(dialog).toBeHidden();
+});
+
+test('Web flat and structured modal content remains operable in a short enlarged viewport', async ({
+  page,
+}, testInfo) => {
+  test.skip(port !== 'web', 'Web owns the shared native surface geometry.');
+  await page.setViewportSize({ width: 320, height: 256 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/components/dialog/web.html');
+  await page.locator('html').evaluate((element) => {
+    element.dir = 'rtl';
+    element.style.fontSize = '200%';
+  });
+  for (const id of ['web-dialog', 'web-structured-dialog']) {
+    const modal = page.locator('#' + id);
+    await modal.evaluate((dialog) => {
+      if (dialog.open) dialog.close();
+      const title = dialog.querySelector('[data-vf-dialog-title]');
+      title.textContent = 'Review your account settings before continuing';
+      const content = dialog.querySelector('[data-vf-dialog-body]');
+      content.tabIndex = 0;
+      for (let index = 0; index < 20; index++) {
+        const paragraph = document.createElement('p');
+        paragraph.textContent = 'Review detail ' + (index + 1);
+        content.append(paragraph);
+      }
+      const close = dialog.querySelector('[data-vf-dialog-close]');
+      close.addEventListener('click', () => dialog.close(), { once: true });
+      dialog.showModal();
+    });
+    await expect(modal).toBeInViewport({ ratio: 1 });
+    expect(await modal.evaluate((element) => element.matches(':modal'))).toBe(true);
+    const title = modal.locator('[data-vf-dialog-title]');
+    // The whole long title need not fit at once. Its start must be reachable,
+    // all line boxes must stay within the surface, and scrolling must work.
+    await modal.evaluate((element) => {
+      element.scrollTop = 0;
+    });
+    await expect(title).toBeInViewport();
+    expect(
+      await title.evaluate((element) => {
+        const bounds = element.closest('dialog').getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return Array.from(range.getClientRects()).every(
+          (rect) => rect.left >= bounds.left && rect.right <= bounds.right,
+        );
+      }),
+    ).toBe(true);
+    await modal.screenshot({ path: testInfo.outputPath(id + '-short-title.png'), animations: 'disabled' });
+    const geometry = await modal.evaluate((element) => ({
+      clientWidth: element.clientWidth,
+      scrollWidth: element.scrollWidth,
+      clientHeight: element.clientHeight,
+      scrollHeight: element.scrollHeight,
+    }));
+    expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth + 1);
+    expect(geometry.scrollHeight).toBeGreaterThan(geometry.clientHeight);
+    const close = modal.locator('[data-vf-dialog-close]');
+    await close.focus();
+    await expect(close).toBeFocused();
+    await expect(close).toBeInViewport({ ratio: 1 });
+    await modal.screenshot({ path: testInfo.outputPath(id + '-short-action.png'), animations: 'disabled' });
+    await page.keyboard.press('Enter');
+    await expect(modal).toBeHidden();
+  }
 });
 
 test('Dialog structured sibling regions preserve native dismissal', async ({ page }, testInfo) => {

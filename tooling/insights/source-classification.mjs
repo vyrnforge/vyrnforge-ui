@@ -58,6 +58,10 @@ function excludedCategory(path, text) {
   const parts = path.split('/');
   const file = parts.at(-1);
   if (parts.includes('.vf-projection')) return 'generatedProjection';
+  // Package-local build scripts and their checked-in input configuration
+  // are authored tooling, not generated build output.
+  if (parts[0] === 'packages' && parts[2] === 'build' &&
+    /\.(?:[cm]?[jt]s|json)$/u.test(file)) return 'tooling';
   if (parts.some(part => ['dist', 'build', 'coverage', 'test-results', 'playwright-report', '.nx'].includes(part))) return 'buildArtifact';
   if (parts.some(part => ['node_modules', 'vendor', 'third_party'].includes(part))) return 'thirdParty';
   if (parts.some(part => ['test', 'tests', '_test-support', '__tests__', 'fixtures'].includes(part)) ||
@@ -149,6 +153,13 @@ export function classifySource(entry, text, index) {
       return runtime(unit.kind === 'catalog' ? 'catalog' : 'foundation', 'shared', refs, refs.length ? 'included' : 'draft');
     }
     return unknown('Product owner has no matching source facet');
+  }
+
+  // The legacy Web layer-order placeholder is outside the actual build input
+  // (packages/web/src). Retain it as non-admitted authored styling rather
+  // than claiming it is shipped or dropping it from the source universe.
+  if (pkg?.id === 'web' && path === 'packages/web/styles/index.css') {
+    return runtime('styling', 'web', [], 'draft');
   }
 
   if (pkg && within(path, 'packages/' + pkg.id + '/src')) {
