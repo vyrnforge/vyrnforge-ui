@@ -12,6 +12,8 @@ import {
 } from 'react';
 import { resolveNavigationIndex, type CollectionNavigationIntent } from '@vyrnforge/core/collection-navigation';
 
+import { normalize, nextOpenValues, valueSnapshot } from './open-values.js';
+
 export type AccordionType = 'single' | 'multiple';
 export type AccordionValue = string | readonly string[];
 interface RootContext {
@@ -38,11 +40,6 @@ function useItem() {
   const value = useContext(ItemContext);
   if (!value) throw new Error('VyrnForge Accordion item parts must be inside AccordionItem.');
   return value;
-}
-function normalize(value: AccordionValue | undefined, type: AccordionType): string[] {
-  const values = typeof value === 'string' ? [value] : (value ?? []);
-  const unique = [...new Set(values.filter(Boolean))];
-  return type === 'single' ? unique.slice(0, 1) : unique;
 }
 function token(value: string) {
   return encodeURIComponent(value).replaceAll('_', '_5F').replaceAll('%', '_');
@@ -72,17 +69,10 @@ export const AccordionRoot = forwardRef<HTMLDivElement, AccordionRootProps>(func
       collapsible,
       openValues,
       toggle(itemValue) {
-        const isOpen = openValues.includes(itemValue);
-        let next: string[];
-        if (type === 'single') next = isOpen ? (collapsible ? [] : openValues) : [itemValue];
-        else next = isOpen ? openValues.filter((candidate) => candidate !== itemValue) : [...openValues, itemValue];
-        if (
-          next === openValues ||
-          (next.length === openValues.length && next.every((candidate, index) => candidate === openValues[index]))
-        )
-          return;
+        const next = nextOpenValues(openValues, itemValue, type, collapsible);
+        if (!next) return;
         if (!controlled) setInternal(next);
-        onValueChange?.(type === 'single' ? (next[0] ?? '') : next);
+        onValueChange?.(valueSnapshot(next, type));
       },
     }),
     [collapsible, controlled, onValueChange, openValues, rootId, type],

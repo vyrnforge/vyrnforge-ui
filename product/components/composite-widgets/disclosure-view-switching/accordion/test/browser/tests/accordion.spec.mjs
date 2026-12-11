@@ -225,3 +225,24 @@ test('Angular accordion initializes uncontrolled default once', async ({ page })
   await expect(first).toHaveAttribute('aria-expanded', 'false');
   await expect(root).toHaveAttribute('data-requested', '"b"');
 });
+
+test('Accordion snapshots isolate committed membership and subsequent notifications', async ({ page }) => {
+  test.skip(port === 'web', 'Managed accordion runtime only.');
+  await page.goto(`/components/accordion/${port}.html`);
+  const root = page.locator('#multiple');
+  const comma = root.getByRole('button', { name: 'Comma item' });
+  const other = root.getByRole('button', { name: 'Other item' });
+  await root.evaluate((element) => {
+    element.dataset.mutatePayload = 'true';
+  });
+  await other.click();
+  await expect(root).toHaveAttribute('data-requested', '["a,b","c"]');
+  if (port === 'vue') await expect(root).toHaveAttribute('data-secondary', '["a,b","c"]');
+  await expect(comma).toHaveAttribute('aria-expanded', 'true');
+  await expect(other).toHaveAttribute('aria-expanded', 'true');
+  await comma.click();
+  await expect(root).toHaveAttribute('data-requested', '["c"]');
+  if (port === 'vue') await expect(root).toHaveAttribute('data-secondary', '["c"]');
+  await expect(comma).toHaveAttribute('aria-expanded', 'false');
+  await expect(other).toHaveAttribute('aria-expanded', 'true');
+});

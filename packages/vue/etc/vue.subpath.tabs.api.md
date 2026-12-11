@@ -73,7 +73,10 @@ default: string;
 };
 }>, () => VNode<RendererNode, RendererElement, {
 [key: string]: any;
-}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, ("update:modelValue" | "valueChange")[], "update:modelValue" | "valueChange", PublicProps, Readonly<ExtractPropTypes<    {
+}>, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:modelValue': (_value: string) => true;
+valueChange: (_value: string) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
 id: StringConstructor;
 modelValue: StringConstructor;
 defaultValue: StringConstructor;
@@ -90,8 +93,8 @@ type: PropType<"ltr" | "rtl">;
 default: string;
 };
 }>> & Readonly<{
-"onUpdate:modelValue"?: (...args: any[]) => any;
-onValueChange?: (...args: any[]) => any;
+"onUpdate:modelValue"?: (_value: string) => any;
+onValueChange?: (_value: string) => any;
 }>, {
 orientation: TabsOrientation;
 dir: "ltr" | "rtl";

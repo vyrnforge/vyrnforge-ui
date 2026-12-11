@@ -33,3 +33,7 @@ The default input initializes uncontrolled selection once. Later consumer change
 ## Keyboard composition
 
 Enhanced ports ignore composing keyboard events for component-owned keyboard navigation or resizing without canceling input-method behavior. Ordinary keyboard interaction resumes after composition.
+
+## Semantic event contracts
+
+Selection notifications carry the selected string key. Focus remains independent of selection in manual activation; requesting the committed selection remains a no-op. Vue's existing model and valueChange events expose this type, matching React and Angular semantics. Authored Elements and native Web contracts are unchanged.
