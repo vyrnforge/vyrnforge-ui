@@ -150,7 +150,7 @@ test('Shared measurement leaders avoid crossings and retain accessible readouts 
     // schedule a measurement frame after the viewport/theme change.
     const headingSelector = await inspector.locator('.vf-docs-component-playground-preview > h3').count()
       ? '.vf-docs-component-playground-preview > h3'
-      : '[data-vf-docs-preview-header] h3';
+      : '[data-vf-docs-preview-header] .vf-docs-measurement-heading-copy > h3';
     await expect(inspector.locator(headingSelector)).toBeVisible();
     await expect.poll(async()=>{
       const painted=await inspector.evaluate((region, selector)=>{
