@@ -25,3 +25,5 @@ import { MenuRoot, MenuTrigger, MenuContent, MenuSeparator } from '@vyrnforge/re
 ```
 
 MenubarMenu, MenubarContent and MenubarItem reuse the existing Menu parts. Give each command group a name and keep the actual command execution in onSelect. MenuRoot supports nested submenu state; Menubar does not introduce a second menu engine. MenubarTrigger accepts disabled for an unavailable top-level group. Use dir for logical arrow behavior; preserve the native button and managed roles. Keep keyboard focus distinct from an expanded group.
+
+The component inherits direction from the nearest native `dir` scope. In Developer Studio, change the shared preview direction to exercise RTL rather than setting a duplicate component-specific direction field. Consumers may still pass native `dir` on the root when an explicit override is needed.
