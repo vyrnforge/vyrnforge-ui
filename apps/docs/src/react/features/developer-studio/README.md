@@ -174,3 +174,15 @@ Direct integrated inspectors use shared icon-style SegmentedControl selection fo
 ### Reusable field definitions
 
 Reuse the existing portable field profiles in tooling/docs/studio-configuration.mjs before declaring a field locally. A shared editor is not sufficient: property values, defaults and labels should resolve from the same profile when semantics agree. A profile reference may select a validated visual presentation or add contextual help, but may not override its key, default or options. Explicit and inherited size share the same size catalog; inherited size is available only where the component contract supports it. Reuse semantic tone catalogs with deliberate supported subsets, and reuse shared collection-member fields. Product-specific choices remain local when their public semantics differ. No new runtime token, API, framework or second inspector registry.
+
+### Modal family compact migration candidate
+
+Dialog, AlertDialog, Drawer and Backdrop reuse the shared integrated workspace.
+Fully admitted showcase families inherit the compiler's canonical member model
+on every focused route; the active specimen stays the focused unit. Existing
+public API and runnable example destinations remain available. Generic compact
+guides project authored setup and usage guidance rather than dropping it.
+Modal recipes retain the native top layer, measured open and historical closed
+geometry, authored scenarios, and actual dismissal-request and open-change
+callbacks. Backdrop remains a decorative, pointer-transparent scrim and has
+no synthetic event feed. No public runtime or property-catalog change.

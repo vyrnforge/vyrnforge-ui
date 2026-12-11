@@ -9,15 +9,15 @@
         "default": "Engineering"
       },
       {
-        "profile": "filled-outlined",
+        "contract": "appearance.chip-variant",
         "visual": "pill-variant"
       },
       {
-        "profile": "control-size",
+        "contract": "geometry.compact-chip-size",
         "visual": "control-size"
       },
       {
-        "profile": "semantic-tone"
+        "contract": "appearance.chip-tone"
       },
       {
         "kind": "choice",
@@ -83,13 +83,13 @@
         "default": false
       },
       {
-        "profile": "selected"
+        "contract": "interaction.chip-selection"
       },
       {
-        "profile": "disabled"
+        "contract": "interaction.chip-disabled"
       },
       {
-        "profile": "wrap-label"
+        "contract": "typography.chip-wrap"
       }
     ],
     "sections": [

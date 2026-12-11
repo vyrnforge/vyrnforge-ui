@@ -50,9 +50,9 @@ export function parseArtifactArgs(args, env = process.env) {
   return { kind, packages: (packages ?? [...publicPackageNames]).sort(), allComponents, components, ...parseSourceArgs(rest, env) };
 }
 
-function verifiedRevision(root) {
+function verifiedRevision(root, stage) {
   const inventory = collectInventory(root);
-  if (run(root, 'git', ['status', '--porcelain', '--untracked-files=all'])) throw new Error('Artifact measurement requires a clean checkout');
+  if (run(root, 'git', ['status', '--porcelain', '--untracked-files=all'])) throw new Error(stage === 'after' ? 'Artifact checkout became dirty during capture' : 'Artifact measurement requires a clean checkout');
   const configuration = [];
   for (const entry of inventory.entries) {
     if (entry.kind !== 'file') throw new Error('Nonregular tracked build input not supported');
@@ -73,7 +73,7 @@ function verifiedRevision(root) {
 
 export async function measureArtifacts(options) {
   const root = realpathSync(moduleRoot);
-  const { inventory, configuration, lockfileSha256 } = verifiedRevision(root);
+  const { inventory, configuration, lockfileSha256 } = verifiedRevision(root, 'before');
   const graph = assertProductGraph(root);
   if (canonicalJson(graph.packages.map(pkg => pkg.id).sort()) !== canonicalJson([...publicPackageNames].sort())) {
     throw new Error('Product Graph and package model disagree');
@@ -164,7 +164,7 @@ export async function measureArtifacts(options) {
           if (semanticArtifactReport(report) !== semanticArtifactReport(repeated)) throw new Error('Repeated exact artifact measurement differs');
         }
       } });
-    const after = verifiedRevision(root);
+    const after = verifiedRevision(root, 'after');
     if (after.inventory.commitSha !== inventory.commitSha || after.inventory.treeSha !== inventory.treeSha ||
         after.lockfileSha256 !== lockfileSha256) throw new Error('Build revision changed during capture');
     if (!report) throw new Error('Missing packed consumer evidence');

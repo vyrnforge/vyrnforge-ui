@@ -89,6 +89,8 @@ function BackdropPreview({ config }) {
 export const backdropPlayground = {
   recipeUnit: 'component:backdrop',
   studio: true,
+  compactPresets: true,
+  previewEvents: false,
   ...resolveStudioConfiguration(backdropStudio.configuration),
   Preview: BackdropPreview,
   source(config) {

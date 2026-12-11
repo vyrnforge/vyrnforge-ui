@@ -4,6 +4,19 @@ const entry = (category, kind, purpose, configuration, profile, tokens = []) =>
   Object.freeze({ category, kind, purpose, configuration, ...(profile ? { profile } : {}), tokens: Object.freeze(tokens) });
 
 const contracts = Object.freeze({
+  'geometry.compact-chip-size': entry('geometry', 'component', 'Compact Chip footprint and removal affordance; existing fixed nominal default, not an inherited ordinary control height.', 'instance', 'control-size'),
+  'geometry.identity-size': entry('geometry', 'component', 'Avatar identity footprint with applicable group default; not global control sizing.', 'instance', 'control-size'),
+  'geometry.switch-size': entry('geometry', 'component', 'Switch nominal selection drives independent track, thumb and interaction target; existing Studio fixed selection, runtime scoped omission remains separate.', 'scoped', 'control-size'),
+  'appearance.chip-variant': entry('appearance', 'component', 'Chip filled or outlined surface, not action emphasis.', 'instance', 'filled-outlined'),
+  'appearance.chip-tone': entry('appearance', 'component', 'Chip semantic tone, with mode-specific paint and selection semantics.', 'instance', 'semantic-tone'),
+  'interaction.chip-selection': entry('interaction', 'component', 'Selection of a selectable Chip, not generic pressed state or a global preference.', 'instance', 'selected'),
+  'interaction.chip-disabled': entry('interaction', 'component', 'Chip mode-dependent disabled policy, including nonnative link and selectable presentation.', 'instance', 'disabled'),
+  'typography.chip-wrap': entry('typography', 'component', 'Opt in to wrapping a Chip label; distinct from clipping an editor value.', 'instance', 'wrap-label'),
+  'appearance.switch-variant': entry('appearance', 'component', 'Switch filled or outlined track presentation, not Chip surface or action emphasis.', 'instance', 'surface-variant'),
+  'interaction.switch-read-only': entry('interaction', 'component', 'Switch remains perceivable and nonmodifiable; preserve its specific native-backed interaction policy.', 'instance', 'field-read-only'),
+  'geometry.textarea-autosize': entry('geometry', 'component', 'Textarea content-driven block sizing, independent of nominal editor size and native rows.', 'instance', 'field-autosize'),
+  'geometry.textarea-resize': entry('geometry', 'component', 'Textarea native resize policy; native preview option represents omission.', 'instance', 'field-resize'),
+  'appearance.native-select-variant': entry('appearance', 'component', 'Native select editor presentation with outlined, filled or underlined choices; platform popup remains native.', 'instance', 'field-variant'),
   'geometry.nominal-control-height': entry('geometry', 'token', 'Nominal height tokens for action and single-line editor recipes, not native choice indicators.', 'theme', null, ['--vf-control-height-sm', '--vf-control-height-md', '--vf-control-height-lg']),
   'geometry.choice-indicator': entry('geometry', 'token', 'Native choice indicator geometry and the separately enforced minimum target.', 'theme', null, ['--vf-space-xs', '--vf-space-lg']),
   'geometry.text-field-radius': entry('geometry', 'token', 'Composed TextField-specific radius override.', 'theme', null, ['--vf-text-field-radius']),
