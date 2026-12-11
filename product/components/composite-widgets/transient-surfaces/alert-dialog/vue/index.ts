@@ -11,7 +11,7 @@ import {
   type DialogDismissRequest,
   type DialogRootProps,
 } from '../dialog/index.js';
-import { dialogRootProps, dialogOpenEmits } from '../dialog/root-contract.js';
+import { dialogRootProps, dialogOpenEmits, forwardDialogProps } from '../dialog/root-contract.js';
 const { backdropDismiss, ...alertDialogRootProps } = dialogRootProps;
 void backdropDismiss;
 export type AlertDialogDismissReason = Exclude<DialogDismissReason, 'backdrop'>;
@@ -36,7 +36,7 @@ export const AlertDialogRoot = defineComponent({
         DialogRoot,
         {
           ...attrs,
-          ...props,
+          ...forwardDialogProps(props),
           role: 'alertdialog',
           backdropDismiss: false,
           'data-vf-alert-dialog-root': '',

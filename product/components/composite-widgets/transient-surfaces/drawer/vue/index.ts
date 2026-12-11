@@ -9,7 +9,7 @@ import {
   DialogTitle,
   type DialogRootProps,
 } from '../dialog/index.js';
-import { dialogRootProps, dialogRootEmits } from '../dialog/root-contract.js';
+import { dialogRootProps, dialogRootEmits, forwardDialogProps } from '../dialog/root-contract.js';
 export type DrawerPlacement = 'start' | 'end' | 'top' | 'bottom';
 export interface DrawerRootProps extends DialogRootProps {
   placement?: DrawerPlacement;
@@ -21,14 +21,13 @@ export const DrawerRoot = defineComponent({
   emits: dialogRootEmits,
   setup(props, { attrs, slots, emit }) {
     return () => {
-      const { placement, ...modalProps } = props;
       return h(
         DialogRoot,
         {
           ...attrs,
-          ...modalProps,
+          ...forwardDialogProps(props),
           'data-vf-drawer-root': '',
-          'data-vf-placement': placement,
+          'data-vf-placement': props.placement,
           'onUpdate:modelValue': (value) => emit('update:modelValue', value),
           onOpenChange: (value) => emit('openChange', value),
           onDismissRequest: (request) => emit('dismissRequest', request),

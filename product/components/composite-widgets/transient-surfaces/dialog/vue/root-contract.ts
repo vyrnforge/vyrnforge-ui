@@ -1,5 +1,5 @@
-import type { PropType } from 'vue';
-import type { DialogDismissRequest } from './index.js';
+import type { ExtractPropTypes, PropType } from 'vue';
+import type { DialogDismissRequest, DialogRootProps } from './index.js';
 
 // Internal Vue options shared by the modal family. Not a package entrypoint.
 export const dialogRootProps = {
@@ -30,3 +30,20 @@ export const dialogRootEmits = {
     return true;
   },
 };
+
+// Vue resolves absent optional inputs to undefined internally. Omit them when
+// forwarding to a public component under exactOptionalPropertyTypes.
+type ResolvedDialogProps = Readonly<ExtractPropTypes<typeof dialogRootProps>>;
+export function forwardDialogProps(
+  props: Omit<ResolvedDialogProps, 'backdropDismiss'> & { backdropDismiss?: boolean },
+): DialogRootProps {
+  return {
+    defaultOpen: props.defaultOpen,
+    ...(props.id === undefined ? {} : { id: props.id }),
+    ...(props.modelValue === undefined ? {} : { modelValue: props.modelValue }),
+    ...(props.backdropDismiss === undefined ? {} : { backdropDismiss: props.backdropDismiss }),
+    ...(props.titleId === undefined ? {} : { titleId: props.titleId }),
+    ...(props.descriptionId === undefined ? {} : { descriptionId: props.descriptionId }),
+    ...(props.initialFocus === undefined ? {} : { initialFocus: props.initialFocus }),
+  };
+}
