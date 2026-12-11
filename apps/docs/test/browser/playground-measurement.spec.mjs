@@ -19,8 +19,12 @@ test('Button measures the real box model independently of the component relation
   const measurements=playground.getByRole('region',{name:'Live measurements'});
   await expect(playground.getByRole('region',{name:'Button preview'}).getByRole('status')).toHaveText('Activations: 1');
   await expect(measurements.getByRole('heading',{name:'Button measurements'})).toBeVisible();
-  await expect(measurements.getByRole('button',{name:'Measurement Default',exact:true})).toHaveText('Auto');
-  await expect(measurements.getByRole('button',{name:'Measurement Large (lg)',exact:true})).toHaveText('L');
+  // Integrated inspection keeps exactly one size editor in Properties.
+  const sizes = playground.getByRole('radiogroup',{name:'Size',exact:true});
+  await expect(sizes).toHaveCount(1);
+  await expect(sizes.getByRole('radio',{name:'Default',exact:true}).locator('..')).toContainText('Auto');
+  await expect(sizes.getByRole('radio',{name:'Large (lg)',exact:true})).toBeChecked();
+  await expect(measurements.getByRole('group',{name:'Measurement Size',exact:true})).toHaveCount(0);
   await expect(measurements.locator('[data-vf-docs-measurement-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
   for(const side of ['top','right','bottom','left']) {
     const marker=measurements.locator('[data-vf-docs-measurement-measure="padding-'+side+'"]');
