@@ -21,7 +21,7 @@ for (const viewport of [
     }
     const trigger = studio.getByRole('button', { name: 'Open details', exact: true });
     await trigger.click();
-    const popover = studio.locator('[data-vf-popover-content]');
+    const popover = studio.getByRole('region', { name: / preview$/ }).locator('[data-vf-popover-content]');
     await expect(popover).toBeVisible();
     expect(await popover.evaluate(element => element.matches(':popover-open'))).toBe(true);
     await expect(popover).toHaveCSS('opacity', '1');
@@ -57,7 +57,12 @@ for (const id of ['popover', 'tooltip', 'preview-card']) {
         await studio.getByRole('radiogroup', { name: 'Quick preview appearance' }).getByRole('radio', { name: 'Dark preview', exact: true }).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
         await studio.getByRole('radiogroup', { name: 'Quick preview direction' }).getByRole('radio', { name: 'RTL', exact: true }).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
       }
+      // Pointer hover over the direction control can leave its own help tooltip open.
+      // Use a neutral pointer location before testing keyboard dismissal of the specimen.
+      await page.mouse.move(0, 0);
       const preview = studio.getByRole('region', { name: / preview$/ });
+      await preview.focus();
+      await expect(page.locator('[popover]:popover-open')).toHaveCount(0);
       const trigger = id === 'popover' ? preview.getByRole('button', { name: 'Open details', exact: true }) :
         id === 'tooltip' ? preview.getByRole('button', { name: 'About this setting', exact: true }) :
         preview.getByRole('link', { name: 'Profile', exact: true });
@@ -71,6 +76,17 @@ for (const id of ['popover', 'tooltip', 'preview-card']) {
         return r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1;
       })).toBe(true);
       if (id === 'tooltip') await expect(surface).toHaveAttribute('role', 'tooltip');
+      await expect(page.locator('[popover]:popover-open')).toHaveCount(1);
+      if (viewport.width < 400) {
+        const canvas = studio.locator('.vf-docs-measurement-canvas');
+        await expect.poll(() => canvas.evaluate(node => {
+          const color = getComputedStyle(node).backgroundColor;
+          const probe = document.createElement('canvas').getContext('2d');
+          probe.fillStyle = color; probe.fillRect(0, 0, 1, 1);
+          const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
+          return Math.max(r, g, b);
+        })).toBeLessThan(100);
+      }
       await page.screenshot({ path: testInfo.outputPath(id + '-open-' + viewport.width + '.png') });
       await page.keyboard.press('Escape');
       await expect(surface).toBeHidden();

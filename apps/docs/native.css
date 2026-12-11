@@ -3815,10 +3815,14 @@
   }
   [data-vf-docs-compact-workspace] :is(.vf-docs-measurement:not([data-vf-docs-measurement-inspecting]) .vf-docs-measurement-canvas, .vf-docs-preview-stage) {
     border: 0; border-radius: 0;
-    background-color: var(--vf-docs-ground);
-    background-image: radial-gradient(var(--vf-docs-dot) .6px, transparent .8px);
+    background-color: var(--vf-docs-measurement-canvas-bg, var(--vf-docs-ground));
+    background-image: radial-gradient(color-mix(in srgb, var(--vf-docs-measurement-canvas-fg, var(--vf-docs-dot)) 13%, transparent) .6px, transparent .8px);
     background-size: 17px 17px;
     min-block-size: 10rem;
+  }
+  [data-vf-docs-compact-workspace] .vf-docs-preview-stage {
+    background-color: var(--vf-docs-ground);
+    background-image: radial-gradient(var(--vf-docs-dot) .6px, transparent .8px);
   }
   [data-vf-docs-compact-workspace] :is(.vf-docs-measurement:not([data-vf-docs-measurement-inspecting]), .vf-docs-preview-stage) .vf-docs-studio-viewport { min-block-size: 9rem; }
   [data-vf-docs-compact-workspace] .vf-docs-preview-stage .vf-docs-component-playground-preview { background: transparent; border: 0; padding: var(--vf-space-sm); min-block-size: 0; }
