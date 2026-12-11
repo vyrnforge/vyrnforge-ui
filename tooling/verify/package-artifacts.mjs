@@ -227,7 +227,7 @@ export async function verifyPackedPackages({
       if (!contributors.includes(allowed[0]) || contributors.some((file) => !allowed.includes(file))) {
         throw new Error('Packed Code JavaScript includes unexpected VyrnForge runtime modules: ' + contributors.join(', '));
       }
-      console.log('Packed Code JavaScript contributions: ' + contributors.join(', '));
+      if (!silent) console.log('Packed Code JavaScript contributions: ' + contributors.join(', '));
       const css = path.join(output, 'browser-consumer.css');
       if (!existsSync(css)) throw new Error('Packed React browser entry did not emit automatic CSS');
       const source = readFileSync(css, 'utf8');
