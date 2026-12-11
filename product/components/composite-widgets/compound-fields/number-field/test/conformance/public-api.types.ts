@@ -35,3 +35,20 @@ const missingNames: NumberFieldProps = { label: 'Quantity', stepControls: 'stack
 // @ts-expect-error Numeric values are numbers or null.
 const stringValue: NumberFieldProps = { label: 'Quantity', value: '3' };
 void [composed, native, missingNames, stringValue];
+
+import type { ExactUnion } from '../../../../../../_test-support/types/exact-union.js';
+import type { NumberFieldRootProps as ReactRootProps } from '@vyrnforge/react/number-field';
+
+type Value = number | null;
+type ReactPayload = Parameters<NonNullable<ReactRootProps['onValueChange']>>[0];
+type AngularRoot = InstanceType<AngularModule['VfNumberFieldRootDirective']>;
+type AngularPayload = Parameters<AngularRoot['valueChange']['emit']>[0];
+type VueProps = InstanceType<VueModule['NumberFieldRoot']>['$props'];
+type VuePayload = Parameters<NonNullable<VueProps['onUpdate:value']>>[0];
+const reactPayload: ExactUnion<ReactPayload, Value> = true;
+const angularPayload: ExactUnion<AngularPayload, Value> = true;
+const vuePayload: ExactUnion<VuePayload, Value> = true;
+const valid: VuePayload = null;
+// @ts-expect-error The public semantic value is not a coercion of arbitrary input.
+const invalid: VuePayload = '3';
+void [reactPayload, angularPayload, vuePayload, valid, invalid];
