@@ -46,33 +46,23 @@
         "visual": "avatar-content"
       },
       {
-        "kind": "choice",
-        "key": "imageSource",
-        "label": "Image source",
-        "editor": "select",
-        "default": "sample",
-        "description": "Try a local image, native failed-image fallback, or your own URL.",
-        "options": [
-          {
-            "value": "sample",
-            "label": "Sample"
-          },
-          {
-            "value": "broken",
-            "label": "Unavailable"
-          },
-          {
-            "value": "custom",
-            "label": "Custom URL"
-          }
-        ]
+        "profile": "image-source-with-failure",
+        "description": "Try a local image, native failed-image fallback, or your own URL."
       },
       {
-        "kind": "text",
-        "key": "imageUrl",
-        "label": "Image URL",
-        "default": "",
-        "description": "Enter an image URL you control. An empty URL uses the sample."
+        "profile": "image-src"
+      },
+      {
+        "profile": "image-srcset"
+      },
+      {
+        "profile": "image-sizes"
+      },
+      {
+        "profile": "image-loading"
+      },
+      {
+        "profile": "image-decoding"
       },
       {
         "kind": "choice",
@@ -252,8 +242,12 @@
           "label",
           "initials",
           "decorative",
-          "imageSource",
-          "imageUrl",
+          "sourceMode",
+          "src",
+          "srcSet",
+          "sizes",
+          "loading",
+          "decoding",
           "fallback"
         ]
       },

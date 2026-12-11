@@ -6,6 +6,9 @@ const orientations = ['horizontal','vertical'];
 const logicalCorners = ['top-start','top-end','bottom-start','bottom-end'];
 const semanticTones = ['neutral','accent','danger','success','warning','info'];
 const filledOutlined = ['filled','outlined'];
+const mediaRatios = [{value:'natural',label:'Original'},{value:'1 / 1',label:'Square (1:1)'},{value:'16 / 9',label:'Landscape (16:9)'},{value:'3 / 4',label:'Portrait (3:4)'}];
+const mediaFits = [{value:'cover',label:'Cover'},{value:'contain',label:'Contain'},{value:'fill',label:'Stretch'}];
+const mediaPositions = ['left','center','right'].map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}));
 const visualChoices = {
   'action-variant': ['primary','secondary','ghost'],
   'indicator-content': ['count','text','dot'],
@@ -22,9 +25,9 @@ const visualChoices = {
   'avatar-content': ['letter','icon','image'],
   'avatar-shape': ['rounded','square'],
   'avatar-spacing': ['overlap','none','sm','md','lg'],
-  'image-ratio': ['natural','1 / 1','16 / 9','3 / 4'],
-  'image-fit': ['cover','contain','fill'],
-  'image-position': ['left','center','right'],
+  'image-ratio': mediaRatios.map(option=>option.value),
+  'image-fit': mediaFits.map(option=>option.value),
+  'image-position': mediaPositions.map(option=>option.value),
 };
 const choice = (key, label, value, options) => ({kind:'choice',key,label,default:value,options:options.map(option=>({value:option,label:option}))});
 const boolean = (key,label) => ({kind:'boolean',key,label,default:false});
@@ -38,7 +41,20 @@ const actionVariant = {...choice('variant','Variant','primary',visualChoices['ac
 const directionField = choice('direction','Direction','ltr',['ltr','rtl']);
 const controlledUsage = boolean('controlled','Controlled usage');
 const leadingIcons = boolean('artwork','Leading icons');
+const mediaSourceOptions = [{value:'sample',label:'Sample'},{value:'broken',label:'Unavailable'},{value:'custom',label:'Custom URL'}];
+const mediaSource = {kind:'choice',key:'sourceMode',label:'Image source',default:'sample',editor:'select',options:mediaSourceOptions};
 const profiles = {
+  'image-position': {"kind":"choice","key":"objectPosition","label":"Image position","default":"center","visual":"image-position","description":"Physical CSS object-position; meaningful when the image is cropped.",options:mediaPositions},
+  'image-fit': {"kind":"choice","key":"objectFit","label":"Image fit","default":"cover","visual":"image-fit","description":"Native CSS object-fit applied to the selected aspect ratio.",options:mediaFits},
+  'image-ratio': {"kind":"choice","key":"aspectRatio","label":"Aspect ratio","default":"natural","visual":"image-ratio",options:mediaRatios},
+  'image-source': {...mediaSource,options:mediaSourceOptions.filter(option=>option.value!=='broken')},
+  'image-source-with-failure': mediaSource,
+  'image-src': {kind:'text',key:'src',label:'Image URL',default:'',description:'Enter an image URL you control. An empty URL uses the sample.'},
+  'image-srcset': {kind:'text',key:'srcSet',label:'Responsive sources (srcset)',default:'',description:'Native source candidates with width or pixel-density descriptors.'},
+  'image-sizes': {kind:'text',key:'sizes',label:'Responsive sizes',default:'',description:'Native sizes describing the rendered width for width-descriptor candidates.'},
+  'image-loading': choice('loading','Loading','eager',['eager','lazy']),
+  'image-decoding': choice('decoding','Decoding','auto',['auto','sync','async']),
+
   'field-placeholder': {kind:'text',key:'placeholder',label:'Placeholder',default:''},
   'field-prefix': {kind:'text',key:'prefix',label:'Prefix',default:''},
   'field-suffix': {kind:'text',key:'suffix',label:'Suffix',default:''},
