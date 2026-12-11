@@ -227,6 +227,25 @@ test('native file acquisition keeps drop, list, FormData, disabled state and res
   await expectNoAxeViolations(page);
 });
 
+test('mutating the delivered file array does not change committed acquisition membership', async ({ page }) => {
+  test.skip(port === 'web' || port === 'elements', 'Managed framework file snapshot contract.');
+  await page.goto(port === 'react' ? '/components/file-uploader/acquisition-react.html' : fixture);
+  const body = page.locator('body');
+  const input = page.locator('#input');
+  await body.evaluate((element) => {
+    element.dataset.mutateFiles = 'true';
+  });
+  await input.setInputFiles({ name: 'retained.txt', mimeType: 'text/plain', buffer: Buffer.from('ok') });
+  await expect(body).toHaveAttribute('data-files', 'retained.txt');
+  await expect(body).toHaveAttribute('data-count', '1');
+  await expect(page.locator('#list li')).toHaveText('retained.txt');
+  if (port === 'angular') await expect(page.locator('#list')).toHaveAttribute('data-committed-files', 'retained.txt');
+  expect(await input.evaluate((element) => Array.from(element.files, (file) => file.name))).toEqual(['retained.txt']);
+  await page.getByRole('button', { name: 'Reset files' }).click();
+  await expect(page.locator('#list li')).toHaveCount(0);
+  await expect(body).toHaveAttribute('data-count', '2');
+});
+
 test('Elements nested native file events stay with their owned uploader', async ({ page }) => {
   test.skip(port !== 'elements', 'Elements ownership regression.');
   await page.goto(fixture);
