@@ -48,15 +48,18 @@ test('restricted exact-candidate package and consumer measurements (no analytics
     cwd: root, stdio: 'ignore', timeout: 900_000, ...options,
   });
   let outcome = 1;
+  let stage = 30;
   try {
     run('git', ['worktree', 'add', '--detach', checkout, candidate]);
+    stage = 31;
     run('pnpm', ['install', '--frozen-lockfile'], { cwd: checkout, timeout: 240_000 });
+    stage = 32;
     run(process.execPath, ['--input-type=module', '-e', probe, candidate], { cwd: checkout });
     outcome = 0;
   } catch (error) {
-    outcome = Number.isInteger(error?.status) ? error.status : 1;
+    outcome = stage === 32 && Number.isInteger(error?.status) && error.status >= 10 && error.status <= 23 ? error.status : stage;
   } finally {
-    try { run('git', ['worktree', 'remove', '--force', checkout]); } catch { outcome = 1; }
+    try { run('git', ['worktree', 'remove', '--force', checkout]); } catch { if (outcome === 0) outcome = 33; }
     rmSync(temporary, { recursive: true, force: true });
   }
   const stages = new Map([
@@ -64,6 +67,7 @@ test('restricted exact-candidate package and consumer measurements (no analytics
     [13, 'archive reconciliation and compression'], [14, 'native stylesheet witnesses'], [15, 'framework named export witnesses'],
     [16, 'Elements witness'], [17, 'comparable routes'], [18, 'combined imports'], [19, 'peer policies'],
     [20, 'CSS policies'], [21, 'optimization scenarios'], [22, 'explicit coverage'], [23, 'unexpected measurement failure'],
+    [30, 'detached checkout setup'], [31, 'frozen dependency installation'], [32, 'probe startup or timeout'], [33, 'checkout cleanup'],
   ]);
   assert.ok(outcome === 0, 'Restricted artifact verification failed: ' + (stages.get(outcome) ?? 'execution setup'));
 }, 1_200_000);
