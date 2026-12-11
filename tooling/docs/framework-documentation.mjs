@@ -1,7 +1,7 @@
 import { measurementProfiles } from './measurement-profiles.mjs';
 import { normalizeGalleryPresentation } from './gallery-presentation.mjs';
 import { resolveStudioConfiguration } from './studio-configuration.mjs';
-import { projectPropertyContractUsage, projectThemePropertyContracts } from './property-contracts.mjs';
+import { projectPropertyContractUsage, projectThemePropertyContracts, projectThemePresentationContracts } from './property-contracts.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -297,7 +297,7 @@ function measurementMetadata(root, component) {
 function studioMetadata(root, owner) {
   const sourcePath = owner.facets.docs && path.join(owner.facets.docs, 'studio.json');
   const authored = exists(root, sourcePath) ? readJson(root, sourcePath) : { schemaVersion: 1 };
-  if (authored.schemaVersion !== 1 || Object.keys(authored).some(key => !['schemaVersion', 'exampleFrame', 'configuration', 'themeContracts'].includes(key))) {
+  if (authored.schemaVersion !== 1 || Object.keys(authored).some(key => !['schemaVersion', 'exampleFrame', 'configuration', 'themeContracts', 'themePresentations'].includes(key))) {
     throw new Error('Invalid Studio metadata: ' + owner.id);
   }
   const frame = authored.exampleFrame ?? {};
@@ -307,10 +307,14 @@ function studioMetadata(root, owner) {
       (frame.size !== undefined && !['regular', 'tall'].includes(frame.size))) {
     throw new Error('Invalid Studio example frame: ' + owner.id);
   }
+  const configuration = authored.configuration ? resolveStudioConfiguration(authored.configuration) : null;
   return { schemaVersion: 1, exampleFrame: { forms: frame.forms ?? false, size: frame.size ?? 'regular' },
-    configuration: authored.configuration ? resolveStudioConfiguration(authored.configuration) : null,
+    configuration,
     propertyContracts: projectPropertyContractUsage(authored.configuration),
-    themeProperties: projectThemePropertyContracts(authored.themeContracts) };
+    themeProperties: projectThemePropertyContracts(authored.themeContracts),
+    ...(authored.themePresentations === undefined ? {} : {
+      themePresentationProperties: projectThemePresentationContracts(authored.themePresentations, configuration),
+    }) };
 }
 
 function normalizeOwner(root, component, framework, graph) {

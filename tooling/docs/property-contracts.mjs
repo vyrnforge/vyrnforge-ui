@@ -74,6 +74,18 @@ const contracts = Object.freeze({
   'geometry.loading-indicator': entry('geometry', 'token', 'Loading indicator size and spinner thickness, not busy state or global control size.', 'theme', null, ['--vf-loading-indicator-size', '--vf-loading-indicator-thickness']),
   'appearance.loading-indicator': entry('appearance', 'token', 'Loading indicator and custom artwork colors; spinner track fallback remains distinct.', 'theme', null, ['--vf-loading-color', '--vf-loading-track-color', '--vf-loading-spinner-color', '--vf-loading-spinner-track-color', '--vf-loading-dots-color', '--vf-loading-bars-color', '--vf-loading-pulse-color', '--vf-loading-custom-color', '--vf-color-accent-background', '--vf-color-border', '--vf-color-text']),
   'motion.loading-indicator': entry('motion', 'token', 'Variant-specific duration overrides and shared spinner timing and easing.', 'theme', null, ['--vf-loading-indicator-duration', '--vf-loading-spinner-duration', '--vf-loading-dots-duration', '--vf-loading-bars-duration', '--vf-loading-pulse-duration', '--vf-motion-duration-loading-spin', '--vf-motion-easing-loading']),
+  'geometry.fab': entry('geometry', 'token', 'FAB nominal target size, rounded corner override and square/round variants; retains its 44px floor.', 'theme', null, ['--vf-fab-height-sm', '--vf-fab-height-md', '--vf-fab-height-lg', '--vf-fab-radius', '--vf-control-radius']),
+  'media.fab-artwork': entry('media', 'token', 'FAB artwork sizing separate from the action target.', 'theme', null, ['--vf-fab-icon-size']),
+  'typography.fab-content': entry('typography', 'token', 'FAB-specific label typography and existing shared fallbacks.', 'theme', null, ['--vf-fab-font-family', '--vf-fab-font-size', '--vf-fab-font-weight', '--vf-control-font-family', '--vf-control-font-size', '--vf-control-font-weight', '--vf-font-size-sm', '--vf-font-size-md', '--vf-line-height-tight']),
+  'layout.fab-spacing': entry('layout', 'token', 'FAB extended inline inset and gap; icon-only mode still removes padding.', 'theme', null, ['--vf-fab-padding-inline', '--vf-fab-gap', '--vf-space-sm', '--vf-space-md', '--vf-space-lg']),
+  'appearance.fab-elevation': entry('appearance', 'token', 'FAB elevation with shared medium fallback; disabled and forced-color state retain no shadow.', 'theme', null, ['--vf-fab-shadow', '--vf-shadow-md']),
+  'appearance.fab-tones': entry('appearance', 'token', 'FAB status tones and state contrast; neutral and accent remain existing action paint.', 'theme', null, ['--vf-color-success-background', '--vf-color-success-foreground', '--vf-color-success-border', '--vf-color-danger-background', '--vf-color-danger-foreground', '--vf-color-danger-border', '--vf-color-warning-background', '--vf-color-warning-foreground', '--vf-color-warning-border', '--vf-color-info-background', '--vf-color-info-foreground', '--vf-color-info-border']),
+  'geometry.navigation-item': entry('geometry', 'token', 'Navigation item minimum height and radius, with existing explicit nominal size fallback and independent bottom navigation target floor.', 'theme', null, ['--vf-navigation-item-height', '--vf-navigation-item-radius', '--vf-control-height-sm', '--vf-control-height-md', '--vf-control-height-lg', '--vf-control-radius']),
+  'layout.navigation-spacing': entry('layout', 'token', 'Navigation item inset, gap, nested indentation and group/list spacing.', 'theme', null, ['--vf-navigation-item-padding-inline', '--vf-navigation-item-gap', '--vf-navigation-nested-indent', '--vf-space-2xs', '--vf-space-xs', '--vf-space-sm', '--vf-space-md', '--vf-space-lg']),
+  'typography.navigation-content': entry('typography', 'token', 'Destination, current destination and group-label typography.', 'theme', null, ['--vf-navigation-font-size', '--vf-navigation-font-weight', '--vf-navigation-current-font-weight', '--vf-control-font-family', '--vf-font-size-xs', '--vf-font-size-sm', '--vf-font-weight-regular', '--vf-font-weight-semibold', '--vf-font-weight-bold', '--vf-letter-spacing-wider']),
+  'media.navigation-artwork': entry('media', 'token', 'Navigation leading artwork size independent of destination target.', 'theme', null, ['--vf-navigation-icon-size']),
+  'appearance.navigation-current': entry('appearance', 'token', 'Current destination indicator width, paint and variant-dependent foreground/background; state remains native navigation semantics.', 'theme', null, ['--vf-navigation-current-indicator-width', '--vf-navigation-current-indicator-color', '--vf-navigation-current-background', '--vf-navigation-current-foreground', '--vf-color-accent-subtle', '--vf-color-accent-background', '--vf-color-accent-foreground', '--vf-color-focus-ring']),
+  'appearance.navigation-surface': entry('appearance', 'token', 'Navigation text, group-label, hover and bottom-surface paint.', 'theme', null, ['--vf-color-text', '--vf-color-text-muted', '--vf-color-text-subtle', '--vf-color-border', '--vf-color-surface', '--vf-color-surface-hover']),
   'geometry.control-radius': entry('geometry', 'token', 'Shared ordinary control corner geometry; not a universal radius prop.', 'theme', null, ['--vf-control-radius']),
   'geometry.editor-radius': entry('geometry', 'token', 'Shared editor radius and its ordinary control fallback.', 'theme', null, ['--vf-editor-radius', '--vf-control-radius']),
   'geometry.surface-radius': entry('geometry', 'token', 'Surface corner geometry, independent of control size.', 'theme', null, ['--vf-radius-surface']),
@@ -174,4 +186,23 @@ export function projectThemePropertyContracts(references = []) {
     return [{ name, category: role.category, contract: role.id }];
   }));
   return { roles, tokens };
+}
+
+// A presentation is already part of the owner's existing Studio configuration.
+// It is not a new Product Graph owner or an independent token registry. Each
+// reviewed presentation declares its own applicable roles; do not silently
+// inherit ordinary owner roles when the geometry recipe differs.
+export function projectThemePresentationContracts(presentations, configuration) {
+  if (presentations === undefined) return {};
+  if (!presentations || typeof presentations !== 'object' || Array.isArray(presentations)) {
+    throw new Error('Invalid theme presentation contracts');
+  }
+  const field = configuration?.fields?.find(candidate => candidate.key === 'presentation' && candidate.kind === 'choice');
+  const choices = new Set(field?.options?.map(option => option.value) ?? []);
+  return Object.fromEntries(Object.entries(presentations).map(([name, references]) => {
+    if (!/^[a-z][a-z0-9-]*$/.test(name) || !choices.has(name)) throw new Error('Unknown theme presentation: ' + name);
+    const projection = projectThemePropertyContracts(references);
+    if (!projection.roles.length) throw new Error('Empty theme presentation contracts: ' + name);
+    return [name, projection];
+  }));
 }

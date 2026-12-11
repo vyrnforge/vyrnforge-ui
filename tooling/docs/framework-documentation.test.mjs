@@ -718,8 +718,16 @@ describe('Owner-admitted theme properties', () => {
     expect(loadingTokens).toContain('--vf-loading-indicator-size');
     expect(loadingTokens).not.toContain('--vf-skeleton-radius');
     expect(loadingTokens).not.toContain('--vf-progress-size');
+    const fab = owners.find(owner => owner.id === 'button').studio.themePresentationProperties.fab;
+    const fabTokens = fab.tokens.map(token => token.name);
+    expect(fabTokens).toContain('--vf-fab-height-md');
+    expect(fabTokens).not.toContain('--vf-control-height-md');
+    expect(tokens('button')).not.toContain('--vf-fab-height-md');
+    expect(tokens('side-nav')).toContain('--vf-navigation-item-height');
+    expect(tokens('side-nav')).toContain('--vf-navigation-current-indicator-color');
+    expect(tokens('side-nav')).not.toContain('--vf-fab-height-md');
     expect(roles('avatar').roles).toEqual([]);
-    for (const name of ['button','input','text-field','checkbox','radio','switch','textarea','native-select','select','combobox','number-field','slider','rating','tooltip','progress','skeleton']) {
+    for (const name of ['button','input','text-field','checkbox','radio','switch','textarea','native-select','select','combobox','number-field','slider','rating','tooltip','progress','skeleton','side-nav']) {
       expect(new Set(tokens(name)).size).toBe(tokens(name).length);
       expect(owners.find(owner => owner.id === name).apiAvailable).toBe(true);
     }

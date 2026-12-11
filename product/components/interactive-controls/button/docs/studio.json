@@ -11,6 +11,20 @@
     "layout.action-spacing",
     "motion.feedback"
   ],
+  "themePresentations": {
+    "fab": [
+      "geometry.fab",
+      "media.fab-artwork",
+      "typography.fab-content",
+      "layout.fab-spacing",
+      "appearance.fab-elevation",
+      "appearance.action-paint",
+      "appearance.fab-tones",
+      "appearance.disabled-paint",
+      "appearance.focus-paint",
+      "motion.feedback"
+    ]
+  },
   "configuration": {
     "fields": [
       {

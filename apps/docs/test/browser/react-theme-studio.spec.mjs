@@ -414,3 +414,44 @@ test('Theme Studio separates overlay, progress, placeholder and loading indicato
   await expect(property.locator('option[value="progress-size"]')).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('catalog-loading-properties.png'), fullPage: true });
 });
+
+
+test('Theme Studio distinguishes FAB presentation from Button and navigation destination geometry', async ({ page }, testInfo) => {
+  await page.goto('/next/react/foundations/theme-builder/');
+  const studio = page.locator('[data-vf-docs-theme-builder]');
+  await studio.getByRole('navigation', { name: 'Customize theme' }).getByRole('button', { name: 'Components', exact: true }).click();
+  const component = studio.getByLabel('Component', { exact: true });
+  const property = studio.getByLabel('Component theme property', { exact: true });
+  const value = studio.getByLabel('Component property value', { exact: true });
+  const light = studio.locator('[data-vf-docs-theme-preview="light"]');
+  const dark = studio.locator('[data-vf-docs-theme-preview="dark"]');
+  const source = studio.locator('[data-vf-docs-theme-property-source]');
+  async function apply(id, next) {
+    await property.selectOption(id);
+    await value.fill(next);
+    await studio.getByRole('button', { name: 'Apply property', exact: true }).click();
+  }
+  await component.selectOption('FAB');
+  await expect(source).toHaveAttribute('data-vf-docs-theme-property-source', 'catalog');
+  await expect(property.locator('option[value="control-height-md"]')).toHaveCount(0);
+  const fab = preview => preview.getByRole('button', { name: 'md bookmark', exact: true });
+  const darkHeight = await fab(dark).evaluate(el => getComputedStyle(el).minHeight);
+  const height = darkHeight === '72px' ? '76px' : '72px';
+  await apply('fab-height-md', height);
+  await expect(fab(light)).toHaveCSS('min-height', height);
+  await expect(fab(dark)).toHaveCSS('min-height', darkHeight);
+  await page.screenshot({ path: testInfo.outputPath('catalog-fab-properties.png'), fullPage: true });
+  await component.selectOption('Button');
+  await expect(property.locator('option[value="fab-height-md"]')).toHaveCount(0);
+  await component.selectOption('SideNav');
+  await expect(source).toHaveAttribute('data-vf-docs-theme-property-source', 'catalog');
+  await expect(property.locator('option[value="fab-height-md"]')).toHaveCount(0);
+  const destination = preview => preview.getByRole('link', { name: 'Overview', exact: true });
+  const darkNavHeight = await destination(dark).evaluate(el => getComputedStyle(el).minHeight);
+  const navHeight = darkNavHeight === '60px' ? '64px' : '60px';
+  await apply('navigation-item-height', navHeight);
+  await expect(destination(light)).toHaveCSS('min-height', navHeight);
+  await expect(destination(dark)).toHaveCSS('min-height', darkNavHeight);
+  await expect(destination(light)).toHaveAttribute('aria-current', 'page');
+  await page.screenshot({ path: testInfo.outputPath('catalog-side-nav-properties.png'), fullPage: true });
+});

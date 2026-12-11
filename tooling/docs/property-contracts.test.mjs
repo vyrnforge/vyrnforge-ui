@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { propertyContractIds, propertyContract, propertyContractProfile, projectPropertyContractUsage, projectThemePropertyContracts } from './property-contracts.mjs';
+import { propertyContractIds, propertyContract, propertyContractProfile, projectPropertyContractUsage, projectThemePropertyContracts, projectThemePresentationContracts } from './property-contracts.mjs';
 import { studioField, resolveStudioConfiguration } from './studio-configuration.mjs';
 import { runtimeTokenDefaults, componentThemeTokens } from '../tokens/source.mjs';
 
@@ -94,4 +94,16 @@ it('does not conflate compact, identity, switch and inherited ordinary control s
   expect(propertyContract('interaction.disabled').kind).toBe('native');
   expect(propertyContractProfile('geometry.identity-size')).toBe('control-size');
   expect(propertyContractProfile('geometry.control-size')).toBe('control-size-inherit');
+});
+
+it('only admits distinct theme roles for existing owner presentation choices', () => {
+  const configuration = { fields: [{ key: 'presentation', kind: 'choice', options: [{value:'button'},{value:'fab'}] }] };
+  expect(projectThemePresentationContracts(undefined, configuration)).toEqual({});
+  const result = projectThemePresentationContracts({fab:['geometry.fab']}, configuration);
+  expect(result.fab.tokens.map(token => token.name)).toContain('--vf-fab-height-md');
+  expect(result.fab.tokens.map(token => token.name)).not.toContain('--vf-control-height-md');
+  expect(()=>projectThemePresentationContracts({other:['geometry.fab']}, configuration)).toThrow('Unknown theme presentation');
+  expect(()=>projectThemePresentationContracts({fab:[]}, configuration)).toThrow('Empty theme presentation');
+  expect(()=>projectThemePresentationContracts({fab:['geometry.control-size']}, configuration)).toThrow('Not a theme property contract');
+  expect(()=>projectThemePresentationContracts([], configuration)).toThrow('Invalid theme presentation contracts');
 });

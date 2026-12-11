@@ -646,8 +646,14 @@ function linksFor(route, guideRoute = route) {
     color: relative(dir, react + 'foundations/color/', true),
     builder: relative(dir, react + 'foundations/theme-builder/', true),
     ...(route === 'foundations/theme-builder/' ? { themePropertyContracts: Object.fromEntries(reactModel.publicCatalog
-      .filter(owner => owner.apiAvailable && owner.studio.themeProperties.roles.length)
-      .map(owner => [owner.kind === 'pattern' ? 'pattern:' + owner.id : owner.id, owner.studio.themeProperties])) } : {}),
+      .filter(owner => owner.apiAvailable)
+      .flatMap(owner => {
+        const id = owner.kind === 'pattern' ? 'pattern:' + owner.id : owner.id;
+        return [
+          ...(owner.studio.themeProperties.roles.length ? [[id, owner.studio.themeProperties]] : []),
+          ...Object.entries(owner.studio.themePresentationProperties ?? {}).map(([name, properties]) => [id + ':' + name, properties]),
+        ];
+      })) } : {}),
     darkMode: relative(dir, react + 'foundations/dark-mode/', true),
     rtl: relative(dir, react + 'foundations/right-to-left/', true),
     styling: relative(dir, react + 'foundations/styling/', true),

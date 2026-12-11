@@ -168,5 +168,14 @@
         }
       }
     ]
-  }
+  },
+  "themeContracts": [
+    "geometry.navigation-item",
+    "layout.navigation-spacing",
+    "typography.navigation-content",
+    "media.navigation-artwork",
+    "appearance.navigation-current",
+    "appearance.navigation-surface",
+    "appearance.focus-paint"
+  ]
 }
