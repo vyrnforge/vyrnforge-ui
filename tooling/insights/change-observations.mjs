@@ -143,10 +143,13 @@ function artifactIdentity(report, revision, side) {
 }
 
 function artifactEntries(report) {
-  return new Map([...report.distributions, ...report.bundles].map(entry => {
+  const entries = [...report.distributions, ...report.bundles];
+  const result = new Map(entries.map(entry => {
     const m = entry.measurement;
     return [canonicalJson([m.measurementKind, m.subject, m.scenario.id]), entry];
   }));
+  if (result.size !== entries.length) throw new Error('Ambiguous artifact scenario identity');
+  return result;
 }
 
 function artifactReasons(a, b, base, head) {
@@ -192,7 +195,7 @@ export function compareArtifactReports(base, head, revision) {
       retainedOnlyAtBase: !reasons.length && lr && rr ? lr.filter(input => !rr.includes(input)) : null,
       retainedOnlyAtHead: !reasons.length && lr && rr ? rr.filter(input => !lr.includes(input)) : null };
   });
-  return { status: observations.every(row => row.status === 'measured') && base.status === 'measured' && head.status === 'measured' ? 'measured' : 'partial',
+  return { status: observations.length > 0 && observations.every(row => row.status === 'measured') && base.status === 'measured' && head.status === 'measured' ? 'measured' : 'partial',
     base: baseIdentity, head: headIdentity, reason: null, observations,
     limitations: ['Observed artifact deltas are not causal source attribution', 'Independent clean rebuild reproducibility is not established',
       'Consumer transitive dependency resolution is recorded, not independently frozen'] };
