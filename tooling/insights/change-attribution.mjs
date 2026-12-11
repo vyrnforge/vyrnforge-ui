@@ -70,6 +70,26 @@ export function classifyComparison(files) {
   return 'mixedNonimplementation';
 }
 
+// Compare classification of unchanged committed paths separately from Git churn.
+// Availability/owner/projection changes can be caused by metadata alone.
+export function unchangedClassificationTransitions(gitEvidence, base, head) {
+  if (!base || !head) return null;
+  const before = new Map(base.report.measurement.source.records.map(row => [row.path, row]));
+  const after = new Map(head.report.measurement.source.records.map(row => [row.path, row]));
+  const changed = new Set(gitEvidence.files.flatMap(file => [file.oldPath, file.newPath]));
+  const shape = row => ({
+    owner: row.owner, category: row.category, availability: row.availability,
+    surface: row.surface, responsibility: row.responsibility ?? null, family: row.family ?? null,
+    packageRefs: row.packageRefs ?? [], surfaceRefs: row.surfaceRefs ?? [],
+  });
+  return [...before.keys()].filter(path => !changed.has(path) && after.has(path))
+    .sort().flatMap(path => {
+      const old = shape(before.get(path)), next = shape(after.get(path));
+      return same(old, next) ? [] : [{ path, before: old, after: next,
+        status: old.category === 'unknown' || next.category === 'unknown' ? 'partial' : 'measured' }];
+    });
+}
+
 function graphSnapshot(observation) {
   if (!observation) return null;
   const graph = observation.graph;
@@ -115,10 +135,11 @@ function graphSnapshot(observation) {
   return { schemaVersion: graph.schemaVersion, units, edges: dedup(edges), unresolved: dedup(unresolved) };
 }
 
-function directViews(files, base, head) {
+function directViews(files, base, head, transitions) {
   const oldUnits = new Map((base?.units ?? []).map(unit => [unit.id, unit]));
   const newUnits = new Map((head?.units ?? []).map(unit => [unit.id, unit]));
   const owners = new Set(files.flatMap(file => [file.before.record?.owner.id, file.after.record?.owner.id]).filter(Boolean));
+  for (const row of transitions ?? []) for (const id of [row.before.owner.id, row.after.owner.id]) if (id) owners.add(id);
   for (const id of [...oldUnits.keys(), ...newUnits.keys()]) {
     if (base && head && (!oldUnits.has(id) || !newUnits.has(id) || !same(oldUnits.get(id), newUnits.get(id)))) owners.add(id);
   }
@@ -136,6 +157,7 @@ function directViews(files, base, head) {
       responsibility: after?.responsibility ?? before?.responsibility ?? null,
       family: after?.family ?? before?.family ?? null,
       direct: matches.length > 0,
+      classificationChangedPaths: (transitions ?? []).filter(row => row.before.owner.id === id || row.after.owner.id === id).map(row => row.path),
       directlyModifiedImplementation: matches.some(file => [file.before, file.after]
         .some(side => side.record?.owner.id === id && implementation(side.record))),
       roles: byRole, changedPaths: matches.map(file => ({ oldPath: file.oldPath, newPath: file.newPath })),
@@ -178,10 +200,12 @@ function changedOwners(files, side) {
 export function changeAttribution(gitEvidence, baseObservation, headObservation) {
   const files = attributeChanges(gitEvidence, baseObservation, headObservation);
   const base = graphSnapshot(baseObservation), head = graphSnapshot(headObservation);
+  const transitions = unchangedClassificationTransitions(gitEvidence, baseObservation, headObservation);
   const previous = new Map((base?.edges ?? []).map(edge => [canonicalJson(edge), edge]));
   const current = new Map((head?.edges ?? []).map(edge => [canonicalJson(edge), edge]));
   return {
     files, classification: classifyComparison(files),
+    unchangedClassificationTransitions: transitions,
     coverage: { baseGraph: base !== null, headGraph: head !== null,
       unknownChangedPaths: files.filter(file => file.before.state === 'unavailable' || file.after.state === 'unavailable').length },
     implementationChurn: physicalTotal(files),
@@ -191,7 +215,7 @@ export function changeAttribution(gitEvidence, baseObservation, headObservation)
     categoryTransitions: files.filter(file => file.categoryTransition === true).length,
     ownershipTransitions: files.filter(file => file.ownershipTransition === true).length,
     graphs: { base, head },
-    units: directViews(files, base, head),
+    units: directViews(files, base, head, transitions),
     dependencyEdges: base && head ? {
       added: [...current].filter(([key]) => !previous.has(key)).map(([, value]) => value),
       removed: [...previous].filter(([key]) => !current.has(key)).map(([, value]) => value),
