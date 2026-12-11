@@ -18,7 +18,7 @@ function files(root, relative) {
 }
 const read = (root, relative) => readFileSync(path.join(root, relative), 'utf8');
 
-function reportEvidence(root, surface, owner) {
+function reportEvidence(root, surface) {
   // Exact accepted subpath report, not a guessed framework API. Web CSS has
   // no API Extractor report. Absence remains an explicit review gap.
   if (surface.target === 'web' || !surface.publicEntrypoints.length) return [];
@@ -30,8 +30,8 @@ function reportEvidence(root, surface, owner) {
     const reportPath = candidate && existsSync(path.join(root, candidate)) ? candidate : null;
     const blocks = reportPath ? [...read(root, reportPath).matchAll(/\x60\x60\x60ts\s*\n([\s\S]*?)\x60\x60\x60/g)] : [];
     return { entrypoint, reportPath, review: 'unreviewed',
-      declarations: blocks.flatMap(block => projectStudioApi(block[1])),
-      limitations: ['Declared interfaces and aliases only; inherited native attributes, class members, overloads and behavior require review.'] };
+      declarations: blocks.flatMap(block => projectStudioApi(block[1], { inventory: true })),
+      limitations: ['Declared interface members, alias branches, typed class instance members and exported value signatures only; native inheritance, generic expansion, overloads, defaults and behavior require review.'] };
   });
 }
 
@@ -46,7 +46,7 @@ export function collectPropertyInventory(root = repoRoot, graph = discoverProduc
     const surfaces = Object.values(owner.surfaces ?? {}).map(surface => ({
       target: surface.target, publicEntrypoints: [...surface.publicEntrypoints],
       sourceFiles: ordered(surface.authoringPaths.flatMap(relative => files(root, relative))),
-      reports: reportEvidence(root, surface, owner),
+      reports: reportEvidence(root, surface),
       evidencePaths: ordered([surface.types, surface.ssr].filter(relative => typeof relative === 'string' && existsSync(path.join(root, relative)))),
       review: 'unreviewed',
     }));
