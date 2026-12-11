@@ -68,6 +68,9 @@ function declarationReportPaths(manifest) {
   return publicDeclarationEntrypoints(manifest).map(entry => ({ subpath: entry.subpath, report: entry.report, target: entry.target }));
 }
 
+const evidenceLink = (commitSha, path) => path === null ? null :
+  'https://github.com/vyrnforge/vyrnforge-ui/blob/' + commitSha + '/' + path.split('/').map(encodeURIComponent).join('/');
+
 function manifestChanges(baseInventory, headInventory) {
   const names = sorted([...baseInventory.entries, ...headInventory.entries].map(entry => entry.path).filter(manifestPath));
   return names.map(path => {
@@ -84,8 +87,8 @@ function manifestChanges(baseInventory, headInventory) {
       } catch { /* Explicit unsupported declaration shape. */ }
     }
     return { path, package: b.value?.name ?? a.value?.name ?? null,
-      base: { state: a.state, oid: a.oid, name: a.value?.name ?? null },
-      head: { state: b.state, oid: b.oid, name: b.value?.name ?? null },
+      base: { state: a.state, oid: a.oid, name: a.value?.name ?? null, evidence: a.state === 'absent' ? null : evidenceLink(baseInventory.commitSha, path) },
+      head: { state: b.state, oid: b.oid, name: b.value?.name ?? null, evidence: b.state === 'absent' ? null : evidenceLink(headInventory.commitSha, path) },
       status: !observed ? 'partial' : path !== 'package.json' && (exports === null || declarationEntrypoints === null) ? 'partial' : 'measured',
       exports, declarationEntrypoints,
       dependencies: observed ? ['dependencies', 'peerDependencies', 'optionalDependencies', 'devDependencies'].flatMap(section =>
@@ -136,6 +139,9 @@ function reportChanges(files, base, head) {
     }
     return { oldPath: file.oldPath, newPath: file.newPath, oldOid: file.oldOid, newOid: file.newOid,
       oldState: a.state, newState: b.state, normalization,
+      baseEvidence: evidenceLink(base.commitSha, file.oldPath), headEvidence: evidenceLink(head.commitSha, file.newPath),
+      reportContentChanged: file.oldOid !== file.newOid,
+      reviewRequired: file.oldOid !== file.newOid && normalization === null,
       symbols: x && y ? { added: y.filter(name => !x.includes(name)), removed: x.filter(name => !y.includes(name)) } : null,
       limitation: 'Accepted API report evidence, not automatic breaking-change or compatibility inference' };
   });
@@ -163,7 +169,8 @@ export function collectContractChanges(root, gitEvidence) {
     lockfile: { base: oldLock, head: newLock, changed: oldLock.state === 'unavailable' || newLock.state === 'unavailable' ? null : oldLock.oid !== newLock.oid,
       resolvedTransitiveChanges: null, limitation: 'Lockfile identity does not prove bundle inclusion or complete transitive impact' },
     releaseIntent: gitEvidence.files.filter(file => changesetPath(file.oldPath) || changesetPath(file.newPath)).map(file =>
-      ({ oldPath: file.oldPath, newPath: file.newPath, oldOid: file.oldOid, newOid: file.newOid, status: file.status })),
+      ({ oldPath: file.oldPath, newPath: file.newPath, oldOid: file.oldOid, newOid: file.newOid, status: file.status,
+        baseEvidence: evidenceLink(base.commitSha, file.oldPath), headEvidence: evidenceLink(head.commitSha, file.newPath) })),
     limitations: ['Changesets are human-reviewed release intent, not proof of compatibility',
       'Public entrypoint and accepted API report evidence does not establish semantic compatibility or release severity'],
   };
