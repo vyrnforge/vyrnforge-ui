@@ -23,7 +23,7 @@ function validPath(path) {
 
 // NUL-delimited tree records preserve whitespace and unusual UTF-8 names.
 // An undecodable pathname is a hard inventory error, never a lossy alias.
-export function parseTree(buffer) {
+export function parseTree(buffer, includeMode = false) {
   const entries = [];
   const seen = new Set();
   let offset = 0;
@@ -45,7 +45,7 @@ export function parseTree(buffer) {
       type !== 'blob' || !Number.isSafeInteger(bytes) || bytes < 0) {
       throw new Error('Inconsistent Git tree entry');
     }
-    entries.push(Object.freeze({ path, oid, bytes, kind: gitlink ? 'submodule' : mode === '120000' ? 'symlink' : 'file' }));
+    entries.push(Object.freeze({ path, oid, bytes, kind: gitlink ? 'submodule' : mode === '120000' ? 'symlink' : 'file', ...(includeMode ? { mode } : {}) }));
     offset = end + 1;
   }
   return entries.sort((a, b) => order(a.path, b.path));
@@ -64,11 +64,14 @@ export function collectInventory(root, ref = 'HEAD') {
   const treeSha = git(root, ['rev-parse', '--verify', commitSha + '^{tree}']).toString('ascii').trim();
   if (!oidPattern.test(treeSha)) throw new Error('Unsupported Git tree identity');
   const tree = git(root, ['ls-tree', '-r', '-l', '-z', '--full-tree', treeSha]);
-  const entries = parseTree(tree);
+  const treeEntries = parseTree(tree, true);
+  const modes = new Map(treeEntries.map(entry => [entry.path, entry.mode]));
+  const entries = treeEntries.map(({ mode: _mode, ...entry }) => Object.freeze(entry));
   const inventorySha256 = createHash('sha256').update(tree).digest('hex');
   const byPath = new Map(entries.map(entry => [entry.path, entry]));
   return Object.freeze({
     commitSha, treeSha, inventorySha256, entries: Object.freeze(entries),
+    modeFor(path) { return modes.get(path) ?? null; },
     readBlob(path) {
       const entry = byPath.get(path);
       if (!entry || entry.kind === 'submodule') throw new Error('Path has no inventoried blob');
