@@ -1,0 +1,23 @@
+name: Isolated Overlay Cross-engine QA
+
+on:
+  push:
+    branches: ['qa/1490-modal-combobox-cross-engine']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-1490-overlay-cross-engine
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    uses: ./.github/workflows/_browser-validation.yml
+    with:
+      scopes_json: '[{"port":"react","components":"dialog,combobox","files":["product/components/composite-widgets/transient-surfaces/dialog/test/browser/tests/dialog.spec.mjs","product/components/composite-widgets/collection-selection/combobox/test/browser/tests/combobox.spec.mjs"]},{"port":"angular","components":"dialog,combobox","files":["product/components/composite-widgets/transient-surfaces/dialog/test/browser/tests/dialog.spec.mjs","product/components/composite-widgets/collection-selection/combobox/test/browser/tests/combobox.spec.mjs"]},{"port":"vue","components":"dialog,combobox","files":["product/components/composite-widgets/transient-surfaces/dialog/test/browser/tests/dialog.spec.mjs","product/components/composite-widgets/collection-selection/combobox/test/browser/tests/combobox.spec.mjs"]},{"port":"elements","components":"dialog","files":["product/components/composite-widgets/transient-surfaces/dialog/test/browser/tests/dialog.spec.mjs"]}]'
+      revision: ${{ github.sha }}
+      browser_profile: cross
+      browsers: chromium firefox webkit
+      artifact_suffix: qa-1490
+      retention_days: 14
