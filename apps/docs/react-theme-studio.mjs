@@ -129,6 +129,7 @@ function SampleButtons() {
 function ScopedSizeSample() {
   const [size, setSize] = useState('inherit');
   const group = useId();
+  const options = [{ value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }];
   return h(Flow, { as: 'section', gap: 'sm', 'aria-label': 'Scoped sizing example' },
     h(Text, { as: 'h4', variant: 'label-md' }, 'Scoped control size'),
     h(Text, { as: 'p', variant: 'body-sm', tone: 'secondary' },
@@ -139,7 +140,14 @@ function ScopedSizeSample() {
           h('option', { key: value, value }, label)))),
     h(Flow, { gap: 'sm', 'data-vf-control-size': size === 'inherit' ? undefined : size,
       'data-vf-docs-scoped-size-specimen': '' },
-      h(Flow, { as: 'label', gap: 'xs' }, 'Input', h(Input, { defaultValue: 'Inherited size' })),
+      h(AutoGrid, { gap: 'sm', minItemSize: '10rem' },
+        h(Flow, { as: 'label', gap: 'xs' }, 'Input', h(Input, { defaultValue: 'Inherited size', fullWidth: true })),
+        h(TextField, { label: 'Text field', placeholder: 'Type here', fullWidth: true }),
+        h(Select, { label: 'Select', options, defaultValue: 'active', fullWidth: true }),
+        h(Autocomplete, { label: 'Autocomplete', options, defaultValue: 'active', fullWidth: true }),
+        h(Flow, { as: 'label', gap: 'xs' }, 'Native select',
+          h(NativeSelect, { defaultValue: 'active', fullWidth: true },
+            ...options.map(option => h('option', { key: option.value, value: option.value }, option.label))))),
       h(Flow, { direction: 'inline', wrap: 'wrap', gap: 'sm', align: 'center' },
         h(Button, { type: 'button' }, 'Inherited action'),
         h(Button, { type: 'button', size: 'md', variant: 'secondary' }, 'Explicit medium'),

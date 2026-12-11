@@ -108,3 +108,26 @@ test('Textarea retains native rows and cols without overflowing a narrow RTL con
   await page.emulateMedia({ forcedColors: 'active' });
   await page.screenshot({ path: testInfo.outputPath(`textarea-narrow-forced-colors-${port}.png`), fullPage: true });
 });
+
+
+test('Textarea uses scoped editor geometry while preserving native row and column dimensions', async ({ page }) => {
+  await page.goto(`/components/textarea/${port}.html`);
+  const editable = page.locator('#editable');
+  await expect(editable).not.toHaveAttribute('data-vf-editor-size');
+  const read = () => editable.evaluate(el => {
+    const css = getComputedStyle(el);
+    return [css.minHeight, css.paddingBlockStart, css.paddingInlineStart];
+  });
+  for (const [size, height] of [['sm', 32], ['md', 40], ['lg', 48]]) {
+    await page.locator('html').evaluate((el, value) => { el.dataset.vfControlSize = value; }, size);
+    await expect(editable).toHaveCSS('min-height', height + 'px');
+    await expect(editable).toHaveJSProperty('rows', 4);
+    await expect(editable).toHaveJSProperty('cols', 30);
+    const inherited = await read();
+    await editable.evaluate((el, value) => { el.dataset.vfEditorSize = value; }, size);
+    expect(await read()).toEqual(inherited);
+    await editable.evaluate(el => { delete el.dataset.vfEditorSize; });
+  }
+  await editable.fill('Native\nmultiline');
+  await expect(editable).toHaveValue('Native\nmultiline');
+});
