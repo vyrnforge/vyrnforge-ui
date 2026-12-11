@@ -351,8 +351,25 @@ test('controlled Combobox preserves composition during rejected and transformed 
   await input.evaluate((node) => {
     node.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, composed: true }));
   });
+  // The sequence is intentionally synthetic. Playwright fill uses browser
+  // editing commands that can end an IME session (notably in Firefox).
+  const updateComposition = (value) =>
+    input.evaluate((node, draft) => {
+      // Bypass framework value tracking just as a native edit does.
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      setter.call(node, draft);
+      node.dispatchEvent(
+        new InputEvent('input', {
+          bubbles: true,
+          composed: true,
+          inputType: 'insertCompositionText',
+          data: draft,
+          isComposing: true,
+        }),
+      );
+    }, value);
   await expect(body).not.toHaveAttribute('data-controlled-query-count');
-  await input.fill('blocked');
+  await updateComposition('blocked');
   await expect(body).toHaveAttribute('data-controlled-query', 'blocked');
   await expect(input).toHaveValue('blocked');
   await expect(react).toBeVisible();
@@ -367,7 +384,7 @@ test('controlled Combobox preserves composition during rejected and transformed 
   await input.evaluate((node) => {
     node.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, composed: true }));
   });
-  await input.fill('normalize-me');
+  await updateComposition('normalize-me');
   await expect(body).toHaveAttribute('data-controlled-query', 'normalize-me');
   await expect(input).toHaveValue('normalize-me');
   await expect(vue).toBeVisible();

@@ -57,7 +57,7 @@ export class VfDialogElement extends HTMLElementBase {
   set open(value: boolean) {
     this.toggleAttribute('open', value);
   }
-  #sync(): void {
+  #sync(captureRestoreTarget = true): void {
     const dialog = this.dialog;
     if (!dialog) return;
     if (!this.id) this.id = `vf-dialog-${Math.random().toString(36).slice(2)}`;
@@ -109,7 +109,9 @@ export class VfDialogElement extends HTMLElementBase {
     }
     if (this.open && dialog.open && !dialog.matches(':modal')) dialog.close();
     if (this.open && !dialog.open) {
-      this.#restoreTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      if (captureRestoreTarget) {
+        this.#restoreTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      }
       dialog.showModal();
     } else if (!this.open && dialog.open) dialog.close();
     dialog.toggleAttribute('data-vf-open', this.open);
@@ -146,7 +148,8 @@ export class VfDialogElement extends HTMLElementBase {
     if (this.dialog?.open) return;
     if (this.open) {
       queueMicrotask(() => {
-        if (this.isConnected) this.#sync();
+        // A rejected native close is not a new opening interaction.
+        if (this.isConnected) this.#sync(false);
       });
       return;
     }

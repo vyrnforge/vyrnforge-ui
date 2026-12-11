@@ -28,4 +28,4 @@ Vue exposes `DialogHeader` and `DialogFooter` with an optional boolean `divider`
 
 Vue exposes typed boolean `update:modelValue` and `openChange` notifications and a cancelable `dismissRequest` containing the existing reason. Drawer and AlertDialog reuse the same Vue root options and forward the original request object, without introducing separate modal state or focus handling.
 
-An accepted native close reconciles controlled open state and restores the still-valid previous focus target when focus remains on the modal or document body. A rejected close restores the native modal; neither path fabricates a user dismissal reason.
+An accepted native close reconciles controlled open state and restores the still-valid previous focus target when focus remains on the modal or document body. A rejected close restores the native modal without replacing the original focus-restoration target; neither path fabricates a user dismissal reason. Elements retains the committed host `open` attribute until the owner changes it or accepts a dismissal request.
