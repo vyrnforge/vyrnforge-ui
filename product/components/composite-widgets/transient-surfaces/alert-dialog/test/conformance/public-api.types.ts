@@ -49,5 +49,6 @@ const invalidOpen: VueOpenPayload = 'false';
 // @ts-expect-error Unsupported dismissal reasons cannot be delivered.
 const invalidReason: VueRequest['reason'] = 'backdrop';
 void [modelType, openType, vueReason, reactReason, canceled, invalidOpen, invalidReason];
+declare const vueProps: VueProps;
 // @ts-expect-error AlertDialog does not expose backdrop dismissal.
-type InvalidBackdrop = VueProps['backdropDismiss'];
+void vueProps.backdropDismiss;
