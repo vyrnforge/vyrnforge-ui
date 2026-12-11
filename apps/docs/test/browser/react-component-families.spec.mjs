@@ -739,6 +739,14 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   const source = studio.getByRole('region', { name: 'Generated React usage' });
   await expect(page.locator('[data-vf-docs-workspace-shell]')).toHaveCount(1);
   await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
+  const sourcePicker=properties.getByRole('button',{name:/^Image source/});
+  await sourcePicker.click();
+  await page.getByRole('listbox',{name:'Image source'}).getByRole('option',{name:'Custom URL',exact:true}).click();
+  await expect(properties.getByRole('textbox',{name:'Image URL',exact:true})).toBeVisible();
+  await expect(properties.getByRole('textbox',{name:'Responsive sources (srcset)',exact:true})).toBeVisible();
+  await sourcePicker.click();
+  await page.getByRole('listbox',{name:'Image source'}).getByRole('option',{name:'Sample',exact:true}).click();
+  await expect(properties.getByRole('textbox',{name:'Image URL',exact:true})).toHaveCount(0);
   await properties.getByRole('textbox', { name: 'Alternative text' }).fill('Landscape example');
   await expect(preview.locator('img')).toHaveAttribute('alt', 'Landscape example');
   await expect(source).toContainText('Landscape example');
