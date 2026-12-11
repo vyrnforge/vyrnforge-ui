@@ -1,8 +1,8 @@
 import { createElement, forwardRef } from 'react';
 import type { ButtonHTMLAttributes } from 'react';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
-export type ButtonSize = 'sm' | 'md' | 'lg';
+import type { ButtonVariant, ButtonSize } from './property-types.js';
+export type { ButtonVariant, ButtonSize } from './property-types.js';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;

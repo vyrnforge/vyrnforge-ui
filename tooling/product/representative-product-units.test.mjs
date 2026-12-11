@@ -24,7 +24,14 @@ test('Product Graph schema and exact Button package projections remain stable', 
   assert.equal(button.responsibility, 'interactive-controls');
   assert.equal(button.family, null);
   assert.equal(button.documentationGroup, 'actions');
-  assert.deepEqual(button.surfaces.react.authoringPaths, ['product/components/interactive-controls/button/react/']);
+  for (const port of ['react', 'angular', 'vue']) {
+    assert.deepEqual(button.surfaces[port].authoringPaths, [
+      `product/components/interactive-controls/button/${port}/`,
+      'product/components/interactive-controls/button/shared/',
+    ]);
+    assert.ok(button.surfaces[port].publicEntrypoints.includes(`@vyrnforge/${port}/button`));
+  }
+  assert.deepEqual(button.surfaces.web.authoringPaths, ['product/components/interactive-controls/button/web/']);
   assert.equal(button.surfaces.react.projectionPath, 'packages/react/src/components/button/');
   assert.equal(button.surfaces.angular.projectionPath, 'packages/angular/button/src/');
   assert.equal(button.surfaces.web.projectionPath, 'packages/web/src/components/button/');

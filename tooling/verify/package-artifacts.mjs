@@ -191,9 +191,20 @@ export async function verifyPackedPackages({
       .map((specifier, index) => `import type * as Surface${index} from ${JSON.stringify(specifier)};`)
       .join('\n');
     const typeTuple = sortedSpecifiers.map((_, index) => `typeof Surface${index}`).join(',');
+    // A namespace typeof witness cannot exercise type-only public exports.
+    // Check the existing Button unions from actual installed public subpaths;
+    // never require a port or a component outside the selected package closure.
+    const buttonTypeWitnesses = ['react', 'angular', 'vue']
+      .filter((port) => publicSpecifiers.has(`@vyrnforge/${port}/button`))
+      .map((port) => {
+        const specifier = JSON.stringify(`@vyrnforge/${port}/button`);
+        return `import type { ButtonSize as ${port}Size, ButtonVariant as ${port}Variant } from ${specifier};
+export type ${port}SizeContract = AssertPacked<EqualPacked<${port}Size, 'sm' | 'md' | 'lg'>>;
+export type ${port}VariantContract = AssertPacked<EqualPacked<${port}Variant, 'primary' | 'secondary' | 'ghost'>>;`;
+      }).join('\n');
     writeFileSync(
       path.join(consumerRoot, 'consumer.ts'),
-      `${typeImports}\nexport type PackedConsumerSurface=[${typeTuple}];\n`,
+      `${typeImports}\nexport type PackedConsumerSurface=[${typeTuple}];\ntype AssertPacked<T extends true> = T;\ntype EqualPacked<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;\n${buttonTypeWitnesses}\n`,
     );
     writeFileSync(path.join(consumerRoot, 'tsconfig.json'), `${JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', strict: true, noEmit: true, skipLibCheck: false }, include: ['consumer.ts'] }, null, 2)}\n`);
     run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: consumerRoot });
