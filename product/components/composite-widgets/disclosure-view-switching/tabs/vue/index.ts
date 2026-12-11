@@ -86,7 +86,16 @@ export const TabsRoot = defineComponent({
     activation: { type: String as PropType<TabsActivation>, default: 'automatic' },
     dir: { type: String as PropType<'ltr' | 'rtl'>, default: 'ltr' },
   },
-  emits: ['update:modelValue', 'valueChange'],
+  emits: {
+    'update:modelValue': (_value: string): true => {
+      void _value;
+      return true;
+    },
+    valueChange: (_value: string): true => {
+      void _value;
+      return true;
+    },
+  },
   setup(props, { attrs, slots, emit }) {
     const generatedId = useId().replaceAll(':', '');
     const rootId = computed(() => props.id ?? `vf-tabs-${generatedId}`);
