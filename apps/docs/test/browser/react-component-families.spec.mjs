@@ -1055,8 +1055,17 @@ for (const id of ['menu', 'menubar', 'context-menu', 'toolbar']) {
       const scenario = studio.getByRole('combobox',{name:'Scenario',exact:true});
       const preset = { menu:'Disabled action', menubar:'Disabled commands', 'context-menu':'Disabled action', toolbar:'Disabled command' }[id];
       await scenario.selectOption(preset);
-      const disabled = studio.getByRole('checkbox',{name:id === 'toolbar' ? 'Disable Italic' : 'Disable Archive',exact:true});
+      const disabled = id === 'toolbar' ? studio.getByRole('switch',{name:'Disable Italic',exact:true}) :
+        studio.getByRole('checkbox',{name:'Disable Archive',exact:true});
       await expect(disabled).toBeChecked();
+      if (id === 'toolbar') {
+        const toolbar = studio.getByRole('region',{name:/ preview$/}).getByRole('toolbar',{name:'Formatting'});
+        await expect(toolbar.getByRole('button',{name:'Italic',exact:true})).toBeDisabled();
+        const bold = toolbar.getByRole('button',{name:'Bold',exact:true});
+        await bold.focus();
+        await bold.press('ArrowRight');
+        await expect(toolbar.getByRole('button',{name:'Link',exact:true})).toBeFocused();
+      }
       await studio.getByRole('button',{name:'Reset playground'}).click();
       await expect(disabled).not.toBeChecked();
       if(viewport.width < 400) {
