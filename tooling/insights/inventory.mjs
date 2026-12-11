@@ -11,7 +11,7 @@ export function git(root, args, maxBuffer = 64 * 1024 * 1024) {
   // partial-clone lazy fetch alter what this local revision means.
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
   return execFileSync('git', ['--no-replace-objects', '-C', root, ...args], {
-    env: { ...env, GIT_NO_LAZY_FETCH: '1', GIT_TERMINAL_PROMPT: '0' },
+    env: { ...env, GIT_NO_LAZY_FETCH: '1', GIT_TERMINAL_PROMPT: '0', GIT_ATTR_NOSYSTEM: '1' },
     maxBuffer, stdio: ['ignore', 'pipe', 'pipe'],
   });
 }
