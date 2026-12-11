@@ -14,6 +14,8 @@ function admitted(member: StudioMember) { return hasStudioRecipe(member.unit) ||
 function previewTitle(member: StudioMember, fallback = member.title) {
   if (member.unit === 'component:number-field') return 'NumberField';
   if (member.unit === 'component:side-nav') return 'SideNav';
+  if (member.unit === 'component:toggle-button') return 'ToggleButton';
+  if (member.unit === 'component:toggle-group') return 'ToggleGroup';
   return fallback;
 }
 function adapterFor(member: StudioMember): StudioAdapter | null {

@@ -518,9 +518,9 @@ function linksFor(route, guideRoute = route) {
   const focusedStudio = reactModel.studioPages.find(entry => entry.route === guideRoute);
   // Compact families share the compiler-owned canonical specimen projection
   // on every admitted focused guide; retain the route's own current specimen.
-  const compactGallery = focusedStudio && compactWorkspaceUnits.has(focusedStudio.current.unit) &&
-    (reactModel.showcasePages.some(unit => unit.route === guideRoute && unit.gallery) || ['tags-indicators','media-identity'].includes(family?.id));
-  const canonicalStudio = compactGallery && family
+  const compactFamily = focusedStudio && family && compactWorkspaceUnits.has(focusedStudio.current.unit) &&
+    family.members.filter(member => member.pageKind === 'showcase').every(member => compactWorkspaceUnits.has(member.unit));
+  const canonicalStudio = compactFamily
     ? reactModel.studioPages.find(entry => entry.current.unit === family.canonical) : null;
   const studio = focusedStudio && canonicalStudio?.family
     ? { ...focusedStudio, family: canonicalStudio.family } : focusedStudio;
@@ -563,10 +563,17 @@ function linksFor(route, guideRoute = route) {
     if (catalogOwner) {
       reference = referenceFor(catalogOwner);
       // The compact component's authored references stay discoverable without rendering a second article.
-      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || ['chip','tag-group','image','avatar'].includes(catalogOwner.id))) {
+      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || genericGuideById.has(model.unit) || ['chip','tag-group','image','avatar'].includes(catalogOwner.id))) {
         const sections = [catalogOwner.sharedContent, catalogOwner.frameworkContent].filter(Boolean)
           .flatMap(guide => reactConsumerSections(guide).map(section => ({ ...section, blocks: reactConsumerBlocks(section.blocks) })))
           .filter(section => section.blocks.length && !/^(Playground|Interactive studio|Framework boundary|Native Web)$/i.test(section.heading));
+        // Generic guides used to render the framework introduction in Get started.
+        // Retain it in the same setup reference when the article is retired.
+        const frameworkIntro = catalogOwner.frameworkContent?.intro;
+        if (genericGuideById.has(model.unit) && frameworkIntro?.length) {
+          const blocks = reactConsumerBlocks(frameworkIntro);
+          if (blocks.length) sections.unshift({ heading: 'React setup', blocks });
+        }
         const unique = new Map();
         for (const section of sections) {
           const existing = unique.get(section.heading);
