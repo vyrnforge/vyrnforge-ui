@@ -14,10 +14,10 @@
     max-inline-size: 100%;
     min-inline-size: 0;
     font-variant-numeric: tabular-nums;
+    --_vf-otp-divider: transparent;
   }
 
-  /* The real editor paints the slots. Keep a continuous native editor when
-     space, length, placeholder or forced colors make segmentation unsuitable. */
+  /* Keep the editor itself visible. Slots never own a value or a focus stop. */
   :where([data-vf-otp-field-input][maxlength='4']) {
     --_vf-otp-count: 4;
   }
@@ -36,24 +36,32 @@
 
   @media (forced-colors: none) {
     @container vf-otp-field (min-width: 12rem) {
-      input[data-vf-otp-field-input]:is([maxlength='4'], [maxlength='5'], [maxlength='6'], [maxlength='7'], [maxlength='8']):not(
+      input[data-vf-otp-field-input]:not(
           [data-vf-otp-field-layout='continuous'],
           [data-vf-editor-variant='unstyled'],
           [placeholder]:not([placeholder=''])
-        ) {
+        ):is([maxlength='4'], [maxlength='5'], [maxlength='6'], [maxlength='7'], [maxlength='8']) {
         --_vf-otp-gap: var(--vf-space-sm);
-        --_vf-otp-pitch: min(max(2rem, var(--_vf-editor-height)), calc((100cqi - var(--vf-space-md)) / var(--_vf-otp-count)));
+        --_vf-otp-fit: calc((100cqi - var(--vf-space-md)) / var(--_vf-otp-count));
+        --_vf-otp-pitch: min(max(2rem, var(--_vf-editor-height)), var(--_vf-otp-fit));
         --_vf-otp-cell: calc(var(--_vf-otp-pitch) - var(--_vf-otp-gap));
         --_vf-otp-inset: max(0px, calc((var(--_vf-otp-cell) - 1ch) / 2));
-        --_vf-otp-paint-width: calc(var(--_vf-otp-pitch) * var(--_vf-otp-count) - var(--_vf-otp-gap));
+        --_vf-otp-width: calc(var(--_vf-otp-pitch) * var(--_vf-otp-count));
+        --_vf-otp-paint: calc(var(--_vf-otp-width) - var(--_vf-otp-gap));
+        --_vf-otp-middle: calc(var(--_vf-otp-width) / 2 - var(--_vf-otp-gap) + 1px);
         --_vf-otp-edge: var(--_vf-field-border);
         --_vf-otp-fill: var(--_vf-field-surface);
-        --_vf-otp-divider: transparent;
+        --_vf-otp-inner: calc(var(--_vf-otp-cell) - 1px);
+        --_vf-otp-left-edge: var(--_vf-otp-edge) 0 1px;
+        --_vf-otp-right-edge: var(--_vf-otp-edge) var(--_vf-otp-inner) var(--_vf-otp-cell);
+        --_vf-otp-space: transparent var(--_vf-otp-cell) var(--_vf-otp-pitch);
+        --_vf-otp-top: var(--_vf-otp-edge) 0 var(--_vf-otp-cell), var(--_vf-otp-space);
+        --_vf-otp-bottom: var(--_vf-field-border) 0 var(--_vf-otp-cell), var(--_vf-otp-space);
+        --_vf-otp-surface: var(--_vf-otp-fill) 0 var(--_vf-otp-cell), var(--_vf-otp-space);
 
-        /* Reserve the native trailing letter-spacing and caret, but stop
-           background painting at the last real slot. */
+        /* Reserve trailing native letter spacing and caret outside the last painted slot. */
         flex: none;
-        inline-size: calc(var(--_vf-otp-pitch) * var(--_vf-otp-count) + var(--_vf-otp-inset) + 2px);
+        inline-size: calc(var(--_vf-otp-width) + var(--_vf-otp-inset) + 2px);
         padding-inline: var(--_vf-otp-inset) 0;
         border: 0;
         border-radius: 0;
@@ -68,47 +76,28 @@
           linear-gradient(var(--_vf-otp-divider), var(--_vf-otp-divider)),
           repeating-linear-gradient(
             to right,
-            var(--_vf-otp-edge) 0 1px,
-            transparent 1px calc(var(--_vf-otp-cell) - 1px),
-            var(--_vf-otp-edge) calc(var(--_vf-otp-cell) - 1px) var(--_vf-otp-cell),
-            transparent var(--_vf-otp-cell) var(--_vf-otp-pitch)
+            var(--_vf-otp-left-edge),
+            transparent 1px var(--_vf-otp-inner),
+            var(--_vf-otp-right-edge),
+            var(--_vf-otp-space)
           ),
-          repeating-linear-gradient(
-            to right,
-            var(--_vf-otp-edge) 0 var(--_vf-otp-cell),
-            transparent var(--_vf-otp-cell) var(--_vf-otp-pitch)
-          ),
-          repeating-linear-gradient(
-            to right,
-            var(--_vf-field-border) 0 var(--_vf-otp-cell),
-            transparent var(--_vf-otp-cell) var(--_vf-otp-pitch)
-          ),
-          repeating-linear-gradient(
-            to right,
-            var(--_vf-otp-fill) 0 var(--_vf-otp-cell),
-            transparent var(--_vf-otp-cell) var(--_vf-otp-pitch)
-          );
+          repeating-linear-gradient(to right, var(--_vf-otp-top)),
+          repeating-linear-gradient(to right, var(--_vf-otp-bottom)),
+          repeating-linear-gradient(to right, var(--_vf-otp-surface));
         background-repeat: no-repeat;
         background-size:
           calc(var(--_vf-otp-gap) - 2px) 1px,
-          var(--_vf-otp-paint-width) 100%,
-          var(--_vf-otp-paint-width) 1px,
-          var(--_vf-otp-paint-width) 1px,
-          var(--_vf-otp-paint-width) 100%;
-        background-position:
-          calc(var(--_vf-otp-pitch) * var(--_vf-otp-count) / 2 - var(--_vf-otp-gap) + 1px) center,
-          left top,
-          left top,
-          left bottom,
-          left top;
+          var(--_vf-otp-paint) 100%,
+          var(--_vf-otp-paint) 1px,
+          var(--_vf-otp-paint) 1px,
+          var(--_vf-otp-paint) 100%;
+        background-position: var(--_vf-otp-middle) center, left top, left top, left bottom, left top;
         outline-offset: 2px;
       }
 
-      input[data-vf-otp-field-input][data-vf-otp-field-layout='split']:is(
-          [maxlength='4'],
-          [maxlength='6'],
-          [maxlength='8']
-        ):not([data-vf-editor-variant='unstyled']) {
+      input[data-vf-otp-field-input][data-vf-otp-field-layout='split'][maxlength='4'],
+      input[data-vf-otp-field-input][data-vf-otp-field-layout='split'][maxlength='6'],
+      input[data-vf-otp-field-input][data-vf-otp-field-layout='split'][maxlength='8'] {
         --_vf-otp-divider: var(--_vf-field-border);
       }
       input[data-vf-otp-field-input][data-vf-editor-variant='underlined'] {
