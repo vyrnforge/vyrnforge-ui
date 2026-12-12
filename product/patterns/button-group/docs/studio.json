@@ -3,7 +3,7 @@
   "configuration": {
     "fields": [
       {
-        "profile": "group-orientation"
+        "contract": "layout.group-orientation"
       },
       {
         "kind": "choice",
@@ -87,7 +87,7 @@
             ]
           },
           {
-            "profile": "disabled"
+            "contract": "interaction.disabled"
           }
         ],
         "default": [
