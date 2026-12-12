@@ -49,3 +49,19 @@ it('retains actual discriminated Chip branch evidence and typed Angular and Vue 
   expect(vue.declarations.some(row => row.owner === 'Button' && row.requirement === 'Declared export')).toBe(true);
   function inventoryOwner(id) { return current.owners.find(owner => owner.id === id); }
 });
+
+it('projects exact resolved Playground property fields, root and member provenance, and unreviewed binding gaps', () => {
+  const current = collectPropertyInventory(repoRoot);
+  const owner = id => current.owners.find(entry => entry.id === id);
+  const field = (id, key, parent = []) => owner(id).studio.resolvedFields.find(row=>row.key===key&&JSON.stringify(row.parent)===JSON.stringify(parent));
+  const button = field('component:button','size');
+  const select = field('component:select','fieldSize');
+  expect(button).toMatchObject({reference:{kind:'contract',id:'geometry.control-size'},default:'inherit',visual:'control-size',bindingReview:'unreviewed'});
+  expect(select).toMatchObject({reference:{kind:'contract',id:'geometry.editor-size'},default:'inherit',visual:'control-size',bindingReview:'unreviewed'});
+  expect(button.options).toEqual(select.options);
+  const member=field('component:toggle-group','selected',['items']);
+  expect(member).toMatchObject({previewOwned:true,kind:'boolean',bindingReview:'unreviewed'});
+  expect(field('component:toggle-group','size').parent).toEqual([]);
+  expect(current.owners.find(entry=>entry.kind==='capability').studio.resolvedFields).toEqual([]);
+  expect(current.owners.flatMap(entry=>entry.studio.resolvedFields).every(row=>row.bindingReview==='unreviewed')).toBe(true);
+});
