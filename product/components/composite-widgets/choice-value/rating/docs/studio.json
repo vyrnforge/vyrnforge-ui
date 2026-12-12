@@ -9,7 +9,7 @@
         "default": "Product quality"
       },
       {
-        "profile": "control-size"
+        "contract": "media.icon-size"
       },
       {
         "kind": "choice",
