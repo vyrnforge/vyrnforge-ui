@@ -1,5 +1,6 @@
 import { canonicalJson, measurementIdentity, normalizeMeasurement } from './contract.mjs';
 import { sha256 } from './package-archive.mjs';
+import { validatePortableConsumerLock } from '../verify/packed-consumer-lock.mjs';
 import { validateDistribution, bundleTotals, distributionMetrics, bundleMetrics, unavailableMetrics } from './artifact-validation.mjs';
 
 const hash = value => sha256(canonicalJson(value));
@@ -72,6 +73,35 @@ export function validateArtifactReport(report) {
   const externalIdentity = context.dependencies.instances.filter(item => !item.name.startsWith('@vyrnforge/'))
     .map(({ path, name, version, integrity }) => ({ path, name, version, integrity }));
   if (hash(externalIdentity) !== context.resolvedExternalDependenciesSha256) throw new Error('Resolved dependency identity mismatch');
+  if (context.frozenConsumer) {
+    const { lock, sha256: lockDigest, mode } = context.frozenConsumer;
+    const root = lock?.packages?.[''];
+    if (!root || !['capture', 'replay'].includes(mode) ||
+      validatePortableConsumerLock(lock, { name: root.name, dependencies: root.dependencies }).sha256 !== lockDigest ||
+      context.dependencies.consumerLockSha256 !== lockDigest ||
+      context.dependencies.policy !== 'isolated npm ci; integrity-pinned portable consumer lock') {
+      throw new Error('Frozen consumer evidence mismatch');
+    }
+    const internal = Object.keys(root.dependencies).filter(name => name.startsWith('@vyrnforge/')).sort();
+    if (canonicalJson(internal) !== canonicalJson(context.artifacts.map(item => item.name).sort())) {
+      throw new Error('Frozen consumer package inventory mismatch');
+    }
+    for (const instance of context.dependencies.instances) {
+      const row = lock.packages[instance.path];
+      if (!row || row.version !== instance.version ||
+          !instance.name.startsWith('@vyrnforge/') && row.integrity !== instance.integrity) {
+        throw new Error('Frozen consumer installed dependency mismatch');
+      }
+    }
+    for (const absent of context.dependencies.absent ?? []) {
+      const row = lock.packages[absent.path];
+      if (!row?.optional || row.version !== absent.version) throw new Error('Frozen consumer missing dependency mismatch');
+    }
+    const observed = new Set([...context.dependencies.instances, ...(context.dependencies.absent ?? [])].map(item => item.path));
+    if (Object.keys(lock.packages).filter(Boolean).some(key => !observed.has(key))) {
+      throw new Error('Incomplete frozen consumer resolution evidence');
+    }
+  } else if (context.dependencies.consumerLockSha256) throw new Error('Missing frozen consumer lock');
   const names = context.artifacts.map(item => item.name);
   if (new Set(names).size !== names.length || canonicalJson(names) !== canonicalJson([...names].sort())) {
     throw new Error('Artifact inventory mismatch');

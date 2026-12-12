@@ -9,7 +9,7 @@
         "default": "#3366ff"
       },
       {
-        "profile": "disabled"
+        "contract": "interaction.disabled"
       },
       {
         "kind": "boolean",

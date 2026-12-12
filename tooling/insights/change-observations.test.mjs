@@ -6,6 +6,8 @@ import { createArtifactMeasurement, rootSubpathComparisons } from './artifact-re
 import { distributionTotals, bundleTotals } from './artifact-validation.mjs';
 import { byteCounts, classifyPackageFile } from './package-archive.mjs';
 import { compareSourceReports, compareArtifactReports } from './change-observations.mjs';
+import { createHistorySnapshot, restoreHistoryReport } from './history-snapshot.mjs';
+import { compareRebuildObservations } from './history-rebuild-evidence.mjs';
 
 const hash = value => createHash('sha256').update(canonicalJson(value)).digest('hex');
 const baseSha = 'a'.repeat(40), headSha = 'b'.repeat(40);
@@ -67,13 +69,21 @@ function artifacts(head, code, options = {}) {
   const inventory = [{ name, version, tarballSha256, manifestSha256 }];
   const instances = [{ path: 'node_modules/' + name, name, version, integrity: 'synthetic' },
     { path: 'node_modules/external', name: 'external', version: options.external ?? '1.0.0', integrity: 'synthetic' }];
-  const dependencies = { instances };
+  const integrity = 'sha512-' + 'A'.repeat(86) + '==';
+  const lock = options.frozenMode ? { name: 'synthetic-consumer', lockfileVersion: 3, packages: {
+    '': { name: 'synthetic-consumer', dependencies: { [name]: 'file:.vyrnforge-tarballs/synthetic.tgz', external: options.external ?? '1.0.0' } },
+    ['node_modules/' + name]: { version, resolved: 'file:.vyrnforge-tarballs/synthetic.tgz', integrity },
+    'node_modules/external': { version: options.external ?? '1.0.0', resolved: 'https://registry.npmjs.org/external/-/external-1.0.0.tgz', integrity },
+  } } : null;
+  if (lock) instances[1].integrity = integrity;
+  const dependencies = { instances, ...(lock ? { policy: 'isolated npm ci; integrity-pinned portable consumer lock', consumerLockSha256: hash(lock) } : {}) };
   const context = { repository, commitSha, treeSha: head ? headTree : baseTree, graphSchemaVersion: 3,
     toolchain, configuration: options.configuration ?? { build: 'synthetic' },
     lockfileSha256: options.lock ?? lockfileSha256, measuredAt, artifacts: inventory,
     dependencies: { ...dependencies, sha256: hash(dependencies) },
     artifactSetSha256: hash({ artifacts: inventory, installationSha256: hash(dependencies) }),
-    resolvedExternalDependenciesSha256: hash(instances.slice(1)), };
+    resolvedExternalDependenciesSha256: hash(instances.slice(1)),
+    ...(lock ? { frozenConsumer: { lock, sha256: hash(lock), mode: options.frozenMode } } : {}), };
   const scenario = { id: 'release-style-packed-distribution', version: 1 };
   const distributions = [{ scenario, measurement: createArtifactMeasurement(context, 'distribution', { kind: 'package', id: name }, scenario, data) }];
   const bundleScenario = { id: 'synthetic:react:combined', version: 1, component: 'component:synthetic', surface: 'react',
@@ -137,5 +147,29 @@ describe('validated packed distribution and bundle comparisons', () => {
     expect(() => compareArtifactReports(wrong, wrong, revision)).toThrow();
     wrong.context.artifactSetSha256 = '0'.repeat(64);
     expect(() => compareArtifactReports(null, wrong, revision)).toThrow();
+  });
+});
+
+describe('history artifact wrappers and rebuild evidence', () => {
+  const capture = '00000000-0000-4000-8000-000000000011';
+  it('restores complete synthetic bundle and package report wrappers', () => {
+    const bundle = artifacts(false, 'export const Selected=1;');
+    const packages = { ...bundle, bundles: [], unavailable: [], componentInventory: [], comparisons: [],
+      selection: { kind: 'packages', packages: ['synthetic'], allComponents: false, components: null } };
+    for (const [kind, report] of [['consumerBundle', bundle], ['distribution', packages]]) {
+      const snapshot = createHistorySnapshot(kind, report, capture);
+      expect(canonicalJson(restoreHistoryReport(snapshot))).toBe(canonicalJson(report));
+    }
+  });
+  it('compares replay evidence without claiming independent execution', () => {
+    const code = 'export const Selected=1;';
+    const a = artifacts(false, code, { frozenMode: 'capture' });
+    const b = artifacts(false, code, { frozenMode: 'replay' });
+    const result = compareRebuildObservations(a, b);
+    expect(result.status).toBe('equal');
+    expect(result.independentExecution).toBe('not established by report comparison');
+    expect(compareRebuildObservations(a, artifacts(false, 'export const Selected=2;', { frozenMode: 'replay' })).status).toBe('different');
+    expect(compareRebuildObservations(a, artifacts(true, code, { frozenMode: 'replay' })).status).toBe('incompatible');
+    expect(compareRebuildObservations(a, artifacts(false, code)).status).toBe('unavailable');
   });
 });
