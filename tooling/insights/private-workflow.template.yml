@@ -9,6 +9,22 @@ on:
         description: Reviewed full source main commit SHA
         required: true
         type: string
+      trust_mode:
+        description: Protected or separately approved owner-reviewed trust boundary
+        required: true
+        type: choice
+        default: protected
+        options:
+          - protected
+          - owner-reviewed
+      reviewed_workflow_sha:
+        description: Independently reviewed private main commit (owner-reviewed mode)
+        required: false
+        type: string
+      expected_history:
+        description: Last independently verified history commit or empty (owner-reviewed mode)
+        required: false
+        type: string
       base_sha:
         description: Reviewed full comparison base SHA
         required: true
@@ -30,6 +46,10 @@ jobs:
     permissions:
       contents: write
     env:
+      VF_INSIGHTS_TRUST_MODE: ${{ inputs.trust_mode }}
+      VF_INSIGHTS_REVIEWED_WORKFLOW_SHA: ${{ inputs.reviewed_workflow_sha }}
+      VF_INSIGHTS_EXPECTED_HISTORY: ${{ inputs.expected_history }}
+      VF_INSIGHTS_OWNER_REVIEW: ${{ vars.VF_INSIGHTS_OWNER_REVIEW }}
       VF_INSIGHTS_SOURCE_SHA: ${{ inputs.source_sha }}
       VF_INSIGHTS_BASE_SHA: ${{ inputs.base_sha }}
       VF_INSIGHTS_OWNER_LOGIN: ${{ vars.VF_INSIGHTS_OWNER_LOGIN }}
@@ -44,7 +64,18 @@ jobs:
           set -eu
           [[ "$VF_INSIGHTS_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$VF_INSIGHTS_BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$GITHUB_REF_PROTECTED" == true ]]
+          if [[ "$VF_INSIGHTS_TRUST_MODE" == protected ]]; then
+            [[ "$GITHUB_REF_PROTECTED" == true ]]
+          elif [[ "$VF_INSIGHTS_TRUST_MODE" == owner-reviewed ]]; then
+            [[ "$GITHUB_REF_PROTECTED" == false ]]
+            [[ "$GITHUB_REPOSITORY_ID" == 1493477980 && "$GITHUB_ACTOR" == draglide ]]
+            [[ "$VF_INSIGHTS_OWNER_REVIEW" == reviewed-unprotected-private-trust-boundary-v1 ]]
+            [[ "$VF_INSIGHTS_REVIEWED_WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]]
+            [[ "$GITHUB_SHA" == "$VF_INSIGHTS_REVIEWED_WORKFLOW_SHA" ]]
+            [[ "$VF_INSIGHTS_EXPECTED_HISTORY" == empty || "$VF_INSIGHTS_EXPECTED_HISTORY" =~ ^[0-9a-f]{40}$ ]]
+          else
+            exit 1
+          fi
           [[ "$GITHUB_TRIGGERING_ACTOR" == "$VF_INSIGHTS_OWNER_LOGIN" ]]
           [[ "$VF_INSIGHTS_COST_ATTESTATION" == no-incremental-paid-usage-verified ]]
           [[ "$VF_INSIGHTS_VISIBILITY_ATTESTATION" == private-visibility-restricted ]]

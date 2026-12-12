@@ -94,7 +94,7 @@ async function capture(env, replay) {
 }
 
 async function publish(env) {
-  await verifyPrivateWorkflow(env);
+  const identity = await verifyPrivateWorkflow(env);
   const input = privateCaptureInputs(env);
   const stage = stagePath(env);
   // Validate all staged reports before any remote write. No caller-controlled
@@ -110,7 +110,13 @@ async function publish(env) {
   });
   const { compareRebuildObservations } = await import('./history-rebuild-evidence.mjs');
   const rebuild = compareRebuildObservations(reports.bundle, reports.replay);
-  for (const snapshot of snapshots) await writePrivateHistory(snapshot, { env });
+  let context = env;
+  for (const snapshot of snapshots) {
+    const result = await writePrivateHistory(snapshot, { env: context });
+    if (identity.mode === 'owner-reviewed') context = { ...context, VF_INSIGHTS_EXPECTED_HISTORY: result.at };
+  }
+  // Owner records the final history ref through independent authenticated
+  // readback, not from a log or a mutable repository variable.
   // The reports retain both attempts. Independent execution comes from
   // the reviewed two-checkout workflow, not this equality test alone.
   return rebuild.status === 'equal' ? 0 : 2;

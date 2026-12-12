@@ -50,3 +50,34 @@ test('measurement stage admits the private context only without writer credentia
     assert.throws(() => privateWorkflowIdentity({ ...uncredentialed, ...change }, { writer: false }));
   }
 });
+
+const reviewedSha = 'a'.repeat(40);
+const reviewed = {
+  ...env, GITHUB_REF_PROTECTED: 'false', GITHUB_REPOSITORY_ID: '1493477980',
+  GITHUB_ACTOR: 'draglide', GITHUB_TRIGGERING_ACTOR: 'draglide', VF_INSIGHTS_OWNER_LOGIN: 'draglide',
+  VF_INSIGHTS_TRUST_MODE: 'owner-reviewed',
+  VF_INSIGHTS_OWNER_REVIEW: 'reviewed-unprotected-private-trust-boundary-v1',
+  GITHUB_SHA: reviewedSha, GITHUB_WORKFLOW_SHA: reviewedSha,
+  VF_INSIGHTS_REVIEWED_WORKFLOW_SHA: reviewedSha, VF_INSIGHTS_EXPECTED_HISTORY: 'empty',
+};
+
+test('owner-reviewed mode requires explicit reviewed immutable identity and external history anchor', () => {
+  assert.equal(privateWorkflowIdentity(reviewed).expectedHistory, null);
+  const anchor = 'b'.repeat(40);
+  assert.equal(privateWorkflowIdentity({ ...reviewed, VF_INSIGHTS_EXPECTED_HISTORY: anchor }).expectedHistory, anchor);
+  for (const change of [
+    { VF_INSIGHTS_OWNER_REVIEW: '' }, { VF_INSIGHTS_TRUST_MODE: 'other' },
+    { GITHUB_SHA: anchor }, { GITHUB_WORKFLOW_SHA: anchor }, { VF_INSIGHTS_EXPECTED_HISTORY: '' },
+    { GITHUB_REPOSITORY_ID: '12345' }, { GITHUB_TRIGGERING_ACTOR: 'other' },
+    { VF_INSIGHTS_COST_ATTESTATION: '' }, { VF_INSIGHTS_VISIBILITY_ATTESTATION: '' },
+  ]) assert.throws(() => privateWorkflowIdentity({ ...reviewed, ...change }));
+});
+
+test('owner-reviewed admission rejects private main drift even with a matching dispatch SHA', async () => {
+  const request = sha => async url => ({ ok: true, json: async () =>
+    url.endsWith('/git/ref/heads/main') ? { ref: 'refs/heads/main', object: { type: 'commit', sha } } :
+      url.endsWith('/permission') ? { permission: 'admin', user: { login: 'draglide' } } :
+        { ...repo, id: 1493477980, default_branch: 'main' } });
+  assert.equal((await verifyPrivateWorkflow(reviewed, request(reviewedSha))).workflowSha, reviewedSha);
+  await assert.rejects(verifyPrivateWorkflow(reviewed, request('b'.repeat(40))));
+});

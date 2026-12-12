@@ -85,3 +85,38 @@ test('Developer Studio standalone routes share the guide recipes and preserve na
   }
 });
 
+
+for (const [route, root, item] of [
+  ['toggle-group', '[data-vf-toggle-group-root]', '[data-vf-toggle-group-item]'],
+  ['segmented-control', '[data-vf-segmented-control-root]', '[data-vf-segmented-control-item]'],
+]) {
+  test('Shared Playground group Size: '+route, async ({page}, testInfo) => {
+    // SegmentedControl uses its existing guide, not the admitted review workspace.
+    if (route === 'segmented-control') await page.goto('/next/react/components/segmented-control/');
+    const studio = route === 'segmented-control'
+      ? page.locator('[data-vf-docs-component-playground="Segmented Control"]')
+      : await openDeveloperStudio(page, route);
+    await expect(studio.getByRole('button', {name:'Copy code'})).toBeEnabled();
+    const preview = studio.getByRole('region', {name:/preview/i});
+    const specimen = preview.locator(root).first();
+    const size = studio.getByRole('radiogroup',{name:'Size',exact:true});
+    await expect(size).toHaveCount(1);
+    const select = async name => {
+      const radio = size.getByRole('radio',{name,exact:true});
+      await radio.locator('xpath=ancestor::label[1]').click();
+      await expect(radio).toBeChecked();
+    };
+    const height = () => specimen.locator(item).first().evaluate(el=>el.getBoundingClientRect().height);
+    await select('Small (sm)');
+    await expect(specimen).toHaveAttribute('data-vf-control-size','sm');
+    const small = await height();
+    await select('Large (lg)');
+    await expect(specimen).toHaveAttribute('data-vf-control-size','lg');
+    await expect.poll(height).toBeGreaterThan(small);
+    await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('data-vf-control-size="lg"');
+    await page.screenshot({path:testInfo.outputPath('playground-size-'+route+'.png')});
+    await studio.getByRole('button',{name:'Reset playground'}).click();
+    await expect(specimen).not.toHaveAttribute('data-vf-control-size',/./);
+    await expect(size.getByRole('radio',{name:'Default',exact:true})).toBeChecked();
+  });
+}

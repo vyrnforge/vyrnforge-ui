@@ -57,7 +57,7 @@ function runGit(directory, args, { input, index, allowFailure = false, token = n
 }
 
 // Shared local transaction engine. No caller-provided filesystem or remote path.
-function createLocalHistoryStore(repository, token = null) {
+function createLocalHistoryStore(repository, token = null, expectedHistory = undefined) {
   const directory = mkdtempSync(path.join(tmpdir(), 'vf-history-synthetic-'));
   let closed = false;
   const git = (args, options) => {
@@ -206,13 +206,15 @@ function createLocalHistoryStore(repository, token = null) {
   // A private remote is never configured on the repository. Only explicit fixed
   // HTTPS fetch/push commands may receive the writer token.
   let lastRemote = null;
+  let synchronized = false;
   function synchronize() {
     require(token, 'Remote operation unavailable');
     const tracking = 'refs/remotes/insights/history';
     const listed = git(['ls-remote', '--refs', privateHistoryRemote, ref], { token }).stdout.trim();
     const current = head();
     if (!listed) {
-      require(lastRemote === null, 'Private history ref disappeared');
+      require(lastRemote === null && (synchronized || expectedHistory === undefined || expectedHistory === null), 'Private history ref disappeared');
+      synchronized = true;
       if (current) git(['update-ref', '-d', ref, current]);
       return null;
     }
@@ -221,9 +223,11 @@ function createLocalHistoryStore(repository, token = null) {
     git(['fetch', '--no-tags', '--no-recurse-submodules', privateHistoryRemote, ref + ':' + tracking], { token });
     const next = git(['rev-parse', '--verify', tracking]).stdout.trim();
     require(sha(next), 'Invalid fetched history ref');
+    if (!synchronized && expectedHistory !== undefined) require(next === expectedHistory, 'Owner history anchor differs');
     if (lastRemote) require(git(['merge-base', '--is-ancestor', lastRemote, next], { allowFailure: true }).ok, 'Remote history rewritten');
     git(['update-ref', ref, next, current ?? zero]);
     lastRemote = next;
+    synchronized = true;
     verify(next);
     return next;
   }
@@ -257,8 +261,9 @@ export async function writePrivateHistory(snapshot, { env = process.env, maxRetr
   require(snapshot.content.repository === measuredRepository, 'Unexpected private source repository');
   require(Number.isSafeInteger(maxRetries) && maxRetries >= 0 && maxRetries <= 4, 'Invalid remote retry bound');
   const context = { ...env };
-  await verifyPrivateWorkflow(context);
-  const local = createLocalHistoryStore(measuredRepository, context.VF_INSIGHTS_WRITER_TOKEN);
+  const identity = await verifyPrivateWorkflow(context);
+  const local = createLocalHistoryStore(measuredRepository, context.VF_INSIGHTS_WRITER_TOKEN,
+    identity.mode === 'owner-reviewed' ? identity.expectedHistory : undefined);
   try {
     for (let retry = 0; retry <= maxRetries; retry++) {
       await verifyPrivateWorkflow(context);

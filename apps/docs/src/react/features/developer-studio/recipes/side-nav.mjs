@@ -101,7 +101,7 @@ export const sideNavPlayground = {
           [markup('SideNavBranchTrigger', [], 'Project folders'), markup('SideNavBranchContent', [], list([items[1]]))].join('\n'))), items[2]])
         : list(items);
     const nav = markup('SideNav', ['aria-label="Workspace"', attribute('variant', config.variant, 'subtle'),
-      attribute('size', config.size, 'md'), attribute('layout', config.layout, 'standard'), config.layout === 'bottom' ? '' : attribute('orientation', config.orientation, 'vertical'),
+      attribute('size', config.size), attribute('layout', config.layout, 'standard'), config.layout === 'bottom' ? '' : attribute('orientation', config.orientation, 'vertical'),
       collapsed ? 'id={id}' : '', collapsed ? 'collapsed={collapsed}' : ''], tree);
     const jsx = collapsed ? '<>\n' + indent('<Button aria-controls={id} aria-expanded={!collapsed} onClick={() => setCollapsed(value => !value)}>{collapsed ? "Expand navigation" : "Collapse navigation"}</Button>\n' + nav + '\n{collapsed && focusName && <p aria-hidden="true">Navigation: {focusName}</p>}', 2) + '\n</>' : nav;
     return snippet(imports, jsx, { setup });
