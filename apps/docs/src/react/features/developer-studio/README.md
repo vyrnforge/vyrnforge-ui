@@ -202,3 +202,7 @@ Input, Textarea, TextField, PasswordField, SearchField, NumberField and OTPField
 ### Collection selection compact migration candidate
 
 NativeSelect, Select, Combobox (Autocomplete convenience API), MultiSelect and Listbox share the integrated family workspace without changing their distinct semantics. Keep existing real advanced option rendering, filtering, sorting, result limit, managed creation, pagination and styling configuration. Use the shared direction scope rather than a duplicate Combobox preview direction. Relationships remain accessible in the integrated API reference, using the existing compiler-owned links. Native selection and custom single selection report real callbacks; multi-selection adapters avoid duplicate synthetic updates. No public runtime or token-contract change.
+
+### Choice controls compact migration candidate
+
+Checkbox, Radio, Switch and SegmentedControl retain their native input/selection semantics, authored scenarios and source-backed callbacks in the integrated family workspace. CheckboxGroup and RadioGroup remain composition patterns with their existing checked-in form examples, referenced public component APIs and composition styling/standards; no fictitious pattern runtime, property inspector, measurement profile or event stream. Specialized selection guides project authored guidance and runnable example destinations through the existing reference system. Existing property catalog and Switch theme contracts remain authoritative.

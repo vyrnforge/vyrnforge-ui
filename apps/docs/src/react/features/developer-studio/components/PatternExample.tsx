@@ -6,7 +6,8 @@ import { CodeBlock } from '@vyrnforge/react/code';
 import type { StudioMember, RenderStandards } from '../model.ts';
 import { SourceCodePanel } from './SourcePanel.tsx';
 import { StudioKnowledge } from './StudioKnowledge.tsx';
-import type { StudioSectionId } from './StudioKnowledge.tsx';
+import type { StudioSection, StudioSectionId } from './StudioKnowledge.tsx';
+import { ApiPanel, CssPanel, CompositionStandardsPanel } from './ReferencePanels.tsx';
 
 export function PatternExample({ member, ready, compact = false, renderStandards }: { member: StudioMember; ready: boolean; compact?: boolean | undefined; renderStandards?: RenderStandards | undefined }) {
   const id = useId();
@@ -37,11 +38,16 @@ export function PatternExample({ member, ready, compact = false, renderStandards
   </>;
   const source = <details className="vf-docs-source-disclosure"><summary>View checked-in React source</summary><CodeBlock tabIndex={0}>{example.source}</CodeBlock></details>;
   const referenceSource = <SourceCodePanel key={example.id} source={example.source} developerStudio ready={ready} compact checkedIn />;
-  const standards = member.reference?.standards && renderStandards ? renderStandards(member.reference.standards) : null;
-  return <Flow gap="md" data-vf-docs-family-pattern-example={example.id} className={compact ? 'vf-docs-pattern-workspace' : undefined}>
-    {compact ? standards ? <StudioKnowledge selected={section} onSelect={setSection} direction={direction} ready={ready} before={preview} sections={[
-      { id: 'playground', label: 'Playground', content: referenceSource },
-      { id: 'standards', label: 'Standards', content: <div className="vf-docs-workspace-reference">{standards}</div> },
-    ]} /> : <>{preview}<div id="studio-playground">{referenceSource}</div></> : <>{preview}{source}</>}
+  const reference = member.reference;
+  const sections: StudioSection[] = [{ id: 'playground', label: 'Playground', content: referenceSource }];
+  if (reference?.composition) {
+    sections.push({ id: 'api', label: 'API', content: <ApiPanel reference={reference} title={member.title} /> });
+    sections.push({ id: 'css', label: 'CSS', content: <CssPanel reference={reference} ready={ready} hasMeasurements={false}>{null}</CssPanel> });
+    sections.push({ id: 'standards', label: 'Standards', content: <CompositionStandardsPanel reference={reference} renderStandards={renderStandards} /> });
+  } else if (reference?.standards && renderStandards) {
+    sections.push({ id: 'standards', label: 'Standards', content: <div className="vf-docs-workspace-reference">{renderStandards(reference.standards)}</div> });
+  }
+  return <Flow gap="md" data-vf-docs-family-pattern-example={example.id} className={compact ? 'vf-docs-pattern-workspace' : undefined} data-vf-docs-compact-workspace={compact ? '' : undefined}>
+    {compact ? sections.length > 1 ? <StudioKnowledge selected={section} onSelect={setSection} direction={direction} ready={ready} before={preview} sections={sections} /> : <>{preview}<div id="studio-playground">{referenceSource}</div></> : <>{preview}{source}</>}
   </Flow>;
 }
