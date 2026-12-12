@@ -225,3 +225,12 @@ it('ToggleGroup reconciles selection and resolves duplicate or blank item values
   expect(source).toContain('value="week"');
   expect(recipe.source(normalizeConfiguration(recipe.fields,{...multiple,items:multiple.items.slice(1)}))).toContain('defaultValue={["same","month"]}');
 });
+
+it('group Size uses the existing CSS scope rather than a fictitious typed prop', () => {
+  for (const recipe of [adapters.toggleGroupPlayground, adapters.additionalGuidePlaygrounds['segmented-control']]) {
+    const source = size => recipe.source(normalizeConfiguration(recipe.fields, {...defaultsFor(recipe.fields), size}));
+    expect(source('inherit')).not.toContain('data-vf-control-size');
+    for (const size of ['sm','md','lg']) expect(source(size)).toContain('data-vf-control-size="'+size+'"');
+    expect(source('lg')).not.toMatch(/<(ToggleGroupRoot|SegmentedControlRoot)[^>]*\ssize=/);
+  }
+});

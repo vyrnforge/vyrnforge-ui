@@ -16,6 +16,15 @@ const moduleRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.
 const graphInput = name => /^(?:product|packages|documentation)\//u.test(name);
 const analyzerInput = name => name === 'package.json' || name === 'tooling/package-model.mjs' ||
   /^tooling\/(?:insights|product|testing)\/.*\.mjs$/u.test(name);
+// Current discovery can interpret another revision only when its entire inspected
+// discovery/projection import closure is byte-identical. Never execute historical tooling.
+const graphEnginePaths = Object.freeze([
+  'tooling/package-model.mjs', 'tooling/product/component-paths.mjs',
+  'tooling/product/discover-product-graph.mjs', 'tooling/product/package-layout.mjs',
+  'tooling/product/package-projection.mjs', 'tooling/testing/discover-product-units.mjs',
+  'tooling/testing/workspace-import-evidence.mjs',
+]);
+const revisionAnalyzerPaths = [...graphEnginePaths, 'tooling/insights/source-classification.mjs', 'tooling/insights/source-lines.mjs'];
 const inDirectory = (root, file) => {
   const relative = path.relative(root, file);
   return relative !== '' && !path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep);
@@ -57,9 +66,17 @@ function linesFor(record, text, available) {
 // All graph reads use a private materialization of the same committed blobs
 // used for lexical measurement, not ignored/generated worktree overlays.
 export function measureRepository(root = moduleRoot, measuredAt = new Date().toISOString()) {
+  return observeSource(root, 'HEAD', measuredAt, true).report;
+}
+
+export function observeSourceRevision(ref, root = moduleRoot, measuredAt = new Date().toISOString()) {
+  return observeSource(root, ref, measuredAt, false);
+}
+
+function observeSource(root, ref, measuredAt, strict) {
   root = realpathSync(root);
   if (root !== realpathSync(moduleRoot)) throw new Error('Collector must run from its own checkout');
-  const inventory = collectInventory(root);
+  const inventory = collectInventory(root, ref);
   const stage = mkdtempSync(path.join(tmpdir(), 'vf-insights-'));
   try {
     const entries = [];
@@ -72,7 +89,7 @@ export function measureRepository(root = moduleRoot, measuredAt = new Date().toI
       }
       const contentSha256 = content === null ? null : sha256(content);
       entries.push({ ...entry, contentSha256 });
-      if (analyzerInput(entry.path)) {
+      if (strict && analyzerInput(entry.path)) {
         const actual = path.resolve(root, entry.path);
         if (entry.kind !== 'file' || !content || !inDirectory(root, actual) ||
           !lstatSync(actual).isFile() || !inDirectory(root, realpathSync(actual)) ||
@@ -89,6 +106,18 @@ export function measureRepository(root = moduleRoot, measuredAt = new Date().toI
       }
       mkdirSync(path.dirname(target), { recursive: true });
       writeFileSync(target, content, { flag: 'wx', mode: 0o600 });
+    }
+    if (!strict) {
+      for (const name of revisionAnalyzerPaths) {
+        const actual = path.resolve(root, name);
+        if (!inDirectory(root, realpathSync(actual)) || !lstatSync(actual).isFile()) throw new Error('Revision analyzer unavailable');
+        const contentSha256 = sha256(readFileSync(actual));
+        if (graphEnginePaths.includes(name) && entries.find(entry => entry.path === name && entry.kind === 'file')?.contentSha256 !== contentSha256) {
+          throw new Error('Historical graph engine compatibility not established');
+        }
+        analyzer.push({ path: name, contentSha256 });
+      }
+      analyzer.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
     }
     let graph = null;
     let index = ownershipIndex(stage, null);
@@ -107,29 +136,42 @@ export function measureRepository(root = moduleRoot, measuredAt = new Date().toI
       }
     } else limitations.push('Committed graph inputs contain unavailable blobs or links; runtime ownership is not authoritative');
 
+    if (!strict && !graph) throw new Error('Revision Product Graph unavailable');
+    // Historical graph ownership and physical Git churn do not require a
+    // historical parser installation. Keep those observations independently
+    // when exact historical lexical toolchain provenance is unavailable.
+    const lockfileSha256 = entries.find(entry => entry.path === 'pnpm-lock.yaml')?.contentSha256;
+    let toolchain = null;
+    try {
+      if (!lockfileSha256) throw new Error('Committed lockfile unavailable');
+      const manifest = JSON.parse(readFileSync(path.join(stage, 'package.json'), 'utf8'));
+      toolchain = { node: process.version, git: execFileSync('git', ['--version'], { encoding: 'utf8' }).trim() };
+      for (const name of ['typescript', '@csstools/css-tokenizer', 'parse5']) {
+        const version = parserVersion(name);
+        if (manifest.devDependencies?.[name] !== version) throw new Error('Installed parser does not match committed pin');
+        toolchain[name] = version;
+      }
+    } catch (error) {
+      if (strict) throw error;
+      toolchain = null;
+    }
     const records = entries.map(entry => {
       const available = entry.kind === 'file' && entry.contentSha256 !== null;
       const text = available ? decodeText(readFileSync(path.join(stage, entry.path))).text : null;
       const classification = classifySource(entry, text, index);
-      const lines = linesFor(classification, text, available);
-      return { ...classification, language: languageFor(entry.path), lines };
+      return { ...classification, language: languageFor(entry.path),
+        lines: toolchain ? linesFor(classification, text, available) : unavailableLines(available ? 'unsupported' : 'missing') };
     });
     verifyOwners(records, index);
-    const lockfileSha256 = entries.find(entry => entry.path === 'pnpm-lock.yaml')?.contentSha256;
-    if (!lockfileSha256) throw new Error('Committed lockfile unavailable');
-    const manifest = JSON.parse(readFileSync(path.join(stage, 'package.json'), 'utf8'));
-    const toolchain = { node: process.version, git: execFileSync('git', ['--version'], { encoding: 'utf8' }).trim() };
-    for (const name of ['typescript', '@csstools/css-tokenizer', 'parse5']) {
-      const version = parserVersion(name);
-      if (manifest.devDependencies[name] !== version) throw new Error('Installed parser does not match committed pin');
-      toolchain[name] = version;
-    }
-    return createSourceReport({
+    if (!toolchain) return { report: null, graph, records, lexicalStatus: 'unsupported' };
+    const report = createSourceReport({
       inventory: { commitSha: inventory.commitSha, treeSha: inventory.treeSha,
         treeListingSha256: inventory.inventorySha256, entries },
-      records, configuration: { analyzer, graphSchemaVersion: graph?.schemaVersion ?? 3, parserPolicy: 'lexical-v1' },
+      records, configuration: { analyzer, graphSchemaVersion: graph?.schemaVersion ?? 3, parserPolicy: 'lexical-v1',
+        ...(!strict ? { revisionPolicy: 'compatible-graph-engine-v1' } : {}) },
       toolchain, graphSchemaVersion: graph?.schemaVersion ?? 3, lockfileSha256, repository, measuredAt, limitations,
     });
+    return { report, graph, records, lexicalStatus: 'observed' };
   } finally {
     rmSync(stage, { recursive: true, force: true });
   }

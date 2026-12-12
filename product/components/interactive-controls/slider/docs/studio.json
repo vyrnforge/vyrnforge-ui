@@ -9,7 +9,7 @@
         "default": "Volume"
       },
       {
-        "profile": "control-size-inherit",
+        "contract": "geometry.slider-size",
         "description": "Default follows inherited density; explicit sizes remain fixed.",
         "visual": "control-size"
       },
@@ -165,7 +165,7 @@
         ]
       },
       {
-        "profile": "tooltip-size"
+        "contract": "geometry.slider-tooltip-size"
       },
       {
         "kind": "boolean",
@@ -241,5 +241,14 @@
         }
       }
     ]
-  }
+  },
+  "themeContracts": [
+    "geometry.slider-track",
+    "geometry.slider-target",
+    "appearance.slider-paint",
+    "typography.slider-labels",
+    "layout.slider-marks",
+    "appearance.disabled-paint",
+    "appearance.focus-paint"
+  ]
 }

@@ -26,19 +26,123 @@
         ]
       },
       {
-        "profile": "disabled"
+        "kind": "choice",
+        "key": "layout",
+        "label": "Code layout",
+        "default": "slots",
+        "options": [
+          {
+            "value": "slots",
+            "label": "Separate slots"
+          },
+          {
+            "value": "connected",
+            "label": "Connected"
+          },
+          {
+            "value": "grouped",
+            "label": "Custom groups"
+          },
+          {
+            "value": "split",
+            "label": "Grouped halves"
+          },
+          {
+            "value": "continuous",
+            "label": "Continuous"
+          }
+        ]
       },
       {
-        "profile": "field-read-only"
+        "kind": "text",
+        "key": "groups",
+        "label": "Group lengths",
+        "default": "3,3",
+        "description": "Comma-separated positive sizes totaling the code length; used for Custom groups."
       },
       {
-        "profile": "required"
+        "kind": "choice",
+        "key": "marker",
+        "label": "Empty position marker",
+        "default": "dash",
+        "options": [
+          {
+            "value": "dash",
+            "label": "Dash"
+          },
+          {
+            "value": "none",
+            "label": "None"
+          }
+        ]
+      },
+      {
+        "contract": "appearance.native-editor-variant"
+      },
+      {
+        "contract": "geometry.editor-size"
+      },
+      {
+        "kind": "choice",
+        "key": "codeFormat",
+        "label": "Code format",
+        "default": "numeric",
+        "options": [
+          {
+            "value": "numeric",
+            "label": "Numeric"
+          },
+          {
+            "value": "text",
+            "label": "Alphanumeric"
+          }
+        ]
+      },
+      {
+        "kind": "choice",
+        "key": "sample",
+        "label": "Example value",
+        "default": "empty",
+        "options": [
+          {
+            "value": "empty",
+            "label": "Empty"
+          },
+          {
+            "value": "partial",
+            "label": "Partially filled"
+          },
+          {
+            "value": "complete",
+            "label": "Complete sample"
+          }
+        ]
+      },
+      {
+        "contract": "interaction.disabled"
+      },
+      {
+        "contract": "interaction.read-only"
+      },
+      {
+        "contract": "forms.required"
+      },
+      {
+        "contract": "forms.invalid"
       }
     ],
     "sections": [
       {
-        "label": "Input",
-        "keys": ["length", "disabled", "readOnly", "required"]
+        "label": "Appearance",
+        "keys": ["layout", "groups", "marker", "variant", "fieldSize"]
+      },
+      {
+        "label": "Code",
+        "keys": ["length", "codeFormat", "sample"]
+      },
+      {
+        "label": "State",
+        "keys": ["disabled", "readOnly", "required", "invalid"]
       }
     ],
     "presets": [
@@ -46,6 +150,59 @@
         "label": "Four digit code",
         "values": {
           "length": "4"
+        }
+      },
+      {
+        "label": "Grouped six digit code",
+        "values": {
+          "length": "6",
+          "layout": "split",
+          "sample": "partial"
+        }
+      },
+      {
+        "label": "Connected six digit code",
+        "values": {
+          "length": "6",
+          "layout": "connected",
+          "sample": "partial"
+        }
+      },
+      {
+        "label": "Three groups of two",
+        "values": {
+          "length": "6",
+          "layout": "grouped",
+          "groups": "2,2,2",
+          "sample": "partial"
+        }
+      },
+      {
+        "label": "Eight character code",
+        "values": {
+          "length": "8",
+          "codeFormat": "text",
+          "sample": "partial"
+        }
+      },
+      {
+        "label": "Read-only example",
+        "values": {
+          "sample": "complete",
+          "readOnly": true
+        }
+      },
+      {
+        "label": "Invalid code",
+        "values": {
+          "sample": "complete",
+          "invalid": true
+        }
+      },
+      {
+        "label": "Continuous editor",
+        "values": {
+          "layout": "continuous"
         }
       },
       {
