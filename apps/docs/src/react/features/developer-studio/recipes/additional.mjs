@@ -77,8 +77,8 @@ export const additionalGuidePlaygrounds={
   },
   'segmented-control':{
     studio:true,...resolveStudioConfiguration(segmentedControlStudio.configuration),
-    Preview:({config:c,update,report})=>h(SegmentedControlRoot,{value:c.selected,'aria-label':'View',onValueChange:v=>{update('selected',v);report?.('onValueChange',{value:v});}},...['List','Grid'].map(v=>h(SegmentedControlItem,{key:v,value:v,disabled:c.disabled&&v==='Grid'},v))),
-    source:c=>snippet([importLine('SegmentedControlRoot, SegmentedControlItem','segmented-control')],markup('SegmentedControlRoot',[attribute('defaultValue',c.selected),'aria-label="View"'],['List','Grid'].map(v=>markup('SegmentedControlItem',[attribute('value',v),flag('disabled',c.disabled&&v==='Grid')],v)).join('\n'))),
+    Preview:({config:c,update,report})=>h(SegmentedControlRoot,{value:c.selected,'aria-label':'View',...(c.size === 'inherit' ? {} : {'data-vf-control-size':c.size}),onValueChange:v=>{update('selected',v);report?.('onValueChange',{value:v});}},...['List','Grid'].map(v=>h(SegmentedControlItem,{key:v,value:v,disabled:c.disabled&&v==='Grid'},v))),
+    source:c=>snippet([importLine('SegmentedControlRoot, SegmentedControlItem','segmented-control')],markup('SegmentedControlRoot',[attribute('defaultValue',c.selected),'aria-label="View"',attribute('data-vf-control-size',c.size,'inherit')],['List','Grid'].map(v=>markup('SegmentedControlItem',[attribute('value',v),flag('disabled',c.disabled&&v==='Grid')],v)).join('\n'))),
   },
   listbox:{
     studio:true,...resolveStudioConfiguration(listboxStudio.configuration),
