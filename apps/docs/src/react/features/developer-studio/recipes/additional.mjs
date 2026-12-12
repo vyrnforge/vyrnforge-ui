@@ -168,7 +168,7 @@ Object.assign(additionalGuidePlaygrounds,{
     source:c=>snippet([importLine('FileUploaderRoot, FileUploaderDropzone, FileUploaderInput, FileUploaderList','file-uploader')],markup('FileUploaderRoot',[],[markup('FileUploaderDropzone',[],content(label(c,'Choose or drop files'))),markup('FileUploaderInput',['aria-label="Choose files"',...fileAttrs(c),'style={{ maxInlineSize: "100%" }}']),markup('FileUploaderList',[])].join('\n'))),
   },
   'otp-field':{
-    studio:true,reportsValueChanges:true,...resolveStudioConfiguration(otpFieldStudio.configuration),
+    studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(otpFieldStudio.configuration),
     Preview:function OTPPreview({config:c,report}){
       const id=useId();
       const length=Number(c.length),format=c.codeFormat==='text'?'alphanumeric':'numeric';
@@ -194,13 +194,13 @@ Object.assign(additionalGuidePlaygrounds,{
     },
   },
   'password-field':{
-    studio:true,...resolveStudioConfiguration(passwordFieldStudio.configuration),
+    studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(passwordFieldStudio.configuration),
     Preview:({config:c,update,report})=>h(PasswordFieldRoot,{visible:c.visible,disabled:c.disabled,onVisibleChange:v=>{update('visible',v);report?.('onVisibleChange',{visible:v});},style:fieldFrame},h(PasswordFieldInput,{'aria-label':'Example password',placeholder:'Example only',autoComplete:c.autocomplete,readOnly:c.readOnly}),h(PasswordFieldToggle,{showLabel:'Show password',hideLabel:'Hide password'})),
     source:c=>snippet([importLine('PasswordFieldRoot, PasswordFieldInput, PasswordFieldToggle','password-field')],markup('PasswordFieldRoot',[flag('defaultVisible',c.visible),flag('disabled',c.disabled)],markup('PasswordFieldInput',['aria-label="Example password"','placeholder="Example only"',attribute('autoComplete',c.autocomplete),flag('readOnly',c.readOnly)])+'\n'+markup('PasswordFieldToggle',['showLabel="Show password"','hideLabel="Hide password"']))),
   },
   'search-field':{
-    studio:true,...resolveStudioConfiguration(searchFieldStudio.configuration),
-    Preview:({config:c,update,report})=>h(SearchFieldRoot,{'aria-label':'Project search',value:c.query,style:fieldFrame,onValueChange:v=>{update('query',v);report?.('onValueChange',{value:v});}},h(SearchFieldInput,{'aria-label':'Search projects',placeholder:c.placeholder,disabled:c.disabled}),c.clear?h(SearchFieldClear,{'aria-label':'Clear search',disabled:c.disabled}):null),
+    studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(searchFieldStudio.configuration),
+    Preview:({config:c,update,report})=>h(SearchFieldRoot,{'aria-label':'Project search',value:c.query,style:fieldFrame,onValueChange:v=>{update('query',v);report?.('onValueChange',{length:v.length});}},h(SearchFieldInput,{'aria-label':'Search projects',placeholder:c.placeholder,disabled:c.disabled}),c.clear?h(SearchFieldClear,{'aria-label':'Clear search',disabled:c.disabled}):null),
     source:c=>snippet([importLine('SearchFieldRoot, SearchFieldInput'+(c.clear?', SearchFieldClear':''),'search-field')],markup('SearchFieldRoot',[attribute('defaultValue',c.query),'aria-label="Project search"'],markup('SearchFieldInput',['aria-label="Search projects"',attribute('placeholder',c.placeholder),flag('disabled',c.disabled)])+(c.clear?'\n'+markup('SearchFieldClear',['aria-label="Clear search"',flag('disabled',c.disabled)]):''))),
   },
   carousel:{

@@ -13,6 +13,7 @@ import type { Preset } from '../../../../playground-config.mjs';
 function admitted(member: StudioMember) { return hasStudioRecipe(member.unit) || member.examples.length > 0; }
 function previewTitle(member: StudioMember, fallback = member.title) {
   if (member.unit === 'component:number-field') return 'NumberField';
+  if (member.unit === 'component:text-field') return 'TextField';
   if (member.unit === 'component:side-nav') return 'SideNav';
   if (member.unit === 'component:toggle-button') return 'ToggleButton';
   if (member.unit === 'component:toggle-group') return 'ToggleGroup';

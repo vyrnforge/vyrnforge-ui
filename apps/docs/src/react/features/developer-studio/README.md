@@ -194,3 +194,7 @@ Popover, Tooltip and PreviewCard reuse the fully admitted family projection and 
 ### Command family compact migration candidate
 
 Menu, Menubar, ContextMenu and Toolbar use the existing integrated family workspace, independent public recipes and measurement profiles. Retain nested commands, disabled policy, context-menu visible fallback, managed toolbar navigation and real observed callbacks. The common environment toolbar owns preview direction; Menubar inherits the native direction rather than overriding it with a duplicate default-LTR property. Public native dir overrides remain valid. No public runtime, CSS API, token or property-catalog change.
+
+### Input family compact migration candidate
+
+Input, Textarea, TextField, PasswordField, SearchField, NumberField and OTPField reuse the integrated workspace and their existing owner configurations. Preserve authored scenarios and native field semantics. Conditional textarea rows appear only in their applicable mode; NumberField inherits shared preview direction rather than an independent RTL flag. The event inspector records only value length, presence or visibility metadata for text/password/search/OTP/numeric editing, without duplicating configuration updates or recording raw user text. No public runtime, CSS token or property-catalog change.

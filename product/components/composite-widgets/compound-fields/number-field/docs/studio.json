@@ -118,18 +118,12 @@
       },
       {
         "contract": "interaction.read-only"
-      },
-      {
-        "kind": "boolean",
-        "key": "rtl",
-        "label": "Right to left",
-        "default": false
       }
     ],
     "sections": [
       {
         "label": "Appearance",
-        "keys": ["variant", "labelPlacement", "fieldSize", "textAlign", "fullWidth", "rtl"]
+        "keys": ["variant", "labelPlacement", "fieldSize", "textAlign", "fullWidth"]
       },
       {
         "label": "Content",

@@ -15,6 +15,13 @@ function CapabilityGlyph({ unit }: { unit: string }) {
       unit === 'component:toggle-group' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M9 6v12m6-12v12m-11-6 1.5 1.5L8 10" /></> :
       unit === 'pattern:button-group' ? <><rect x="2" y="6" width="6" height="12" rx="1" /><rect x="9" y="6" width="6" height="12" rx="1" /><rect x="16" y="6" width="6" height="12" rx="1" /></> :
       unit === 'component:split-button' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M14 6v12M5 12h6m5-1 2 2 2-2" /></> :
+      unit === 'component:input' ? <><rect x="2" y="7" width="20" height="10" rx="2" /><path d="M6 10v4m3-2h7" /></> :
+      unit === 'component:textarea' ? <><rect x="2" y="3" width="20" height="18" rx="2" /><path d="M6 7h12M6 11h9M6 15h6m5 3 2-2" /></> :
+      unit === 'component:text-field' ? <><path d="M3 3h9M3 21h14" /><rect x="2" y="6" width="20" height="11" rx="2" /><path d="M6 11h10" /></> :
+      unit === 'component:password-field' ? <><rect x="2" y="7" width="20" height="10" rx="2" /><circle cx="6" cy="12" r=".8" /><circle cx="10" cy="12" r=".8" /><path d="M13 12q4-6 8 0-4 6-8 0Z" /></> :
+      unit === 'component:search-field' ? <><rect x="2" y="7" width="20" height="10" rx="2" /><circle cx="7" cy="11" r="2.5" /><path d="m9 13 2 2m3-3h5" /></> :
+      unit === 'component:number-field' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M8 6v12m8-12v12M4 12h2m12 0h2m-1-1v2m-7-4v6" /></> :
+      unit === 'component:otp-field' ? <>{[2,7,12,17].map(x=><rect key={x} x={x} y="8" width="4" height="8" rx="1" />)}<path d="M4 12h.01M9 12h.01" /></> :
       unit === 'component:menu' ? <><rect x="3" y="2" width="18" height="5" rx="1" /><path d="m16 4 2 2 2-2" /><rect x="3" y="9" width="18" height="13" rx="2" /><path d="M7 12h10M7 16h7M7 19h10" /></> :
       unit === 'component:menubar' ? <><rect x="2" y="3" width="20" height="6" rx="1" /><path d="M8 3v6m7-6v6" /><rect x="2" y="10" width="12" height="11" rx="1" /><path d="M5 13h6m-6 4h6" /></> :
       unit === 'component:context-menu' ? <><path d="M3 3v15l4-4 3 6 3-1-3-6h6L3 3z" /><rect x="12" y="5" width="10" height="11" rx="1" /><path d="M15 8h4m-4 3h4" /></> :

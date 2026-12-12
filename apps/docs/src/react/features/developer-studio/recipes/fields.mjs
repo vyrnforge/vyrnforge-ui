@@ -26,7 +26,12 @@ function nativeFieldAdapter(multiline, definition) {
   });
   return {
     studio: true,
-    ...resolveStudioConfiguration(definition),
+    compactPresets: true,
+    ...bindStudioConfiguration(resolveStudioConfiguration(definition), multiline ? {
+      rows: { available: c => !c.autosize, hideWhenUnavailable: true },
+      minRows: { available: c => c.autosize, hideWhenUnavailable: true },
+      maxRows: { available: c => c.autosize, hideWhenUnavailable: true },
+    } : {}),
     Preview({ config, report }) {
       const id = useId();
       const control = h(Component, { ...fieldProps(config), id, key: JSON.stringify([config.type, config.initial]), onChange: event => report?.('onChange', { length: event.currentTarget.value.length }) });
@@ -66,6 +71,7 @@ function textFieldProps(config) {
 export const textFieldPlayground = {
   recipeUnit: 'component:text-field',
   studio: true,
+  compactPresets: true,
   measurementControls: () => ['variant','fieldSize'],
   ...bindStudioConfiguration(resolveStudioConfiguration(textFieldStudio.configuration), {
     "type": { available: c => !c.multiline && !c.autosize, hideWhenUnavailable: true },
