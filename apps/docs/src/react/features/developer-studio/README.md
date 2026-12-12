@@ -198,3 +198,7 @@ Menu, Menubar, ContextMenu and Toolbar use the existing integrated family worksp
 ### Input family compact migration candidate
 
 Input, Textarea, TextField, PasswordField, SearchField, NumberField and OTPField reuse the integrated workspace and their existing owner configurations. Preserve authored scenarios and native field semantics. Conditional textarea rows appear only in their applicable mode; NumberField inherits shared preview direction rather than an independent RTL flag. The event inspector records only value length, presence or visibility metadata for text/password/search/OTP/numeric editing, without duplicating configuration updates or recording raw user text. No public runtime, CSS token or property-catalog change.
+
+### Collection selection compact migration candidate
+
+NativeSelect, Select, Combobox (Autocomplete convenience API), MultiSelect and Listbox share the integrated family workspace without changing their distinct semantics. Keep existing real advanced option rendering, filtering, sorting, result limit, managed creation, pagination and styling configuration. Use the shared direction scope rather than a duplicate Combobox preview direction. Relationships remain accessible in the integrated API reference, using the existing compiler-owned links. Native selection and custom single selection report real callbacks; multi-selection adapters avoid duplicate synthetic updates. No public runtime or token-contract change.

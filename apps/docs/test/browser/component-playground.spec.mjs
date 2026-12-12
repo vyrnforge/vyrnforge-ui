@@ -168,10 +168,13 @@ test('Studio relationships expose real destinations without replacing the live p
     const playground=page.locator('[data-vf-docs-component-playground]');
     const relationships=playground.getByRole('region',{name:'Component relationships'});
     if (id === 'button') await expect(relationships).toHaveCount(0);
-    else await expect(relationships).toBeVisible();
+    else {
+      await playground.getByRole('tab',{name:'API',exact:true}).click();
+      await expect(relationships).toBeVisible();
+    }
     await expect(playground.getByRole('region',{name:/ preview$/})).toHaveCount(1);
     await expect(playground.getByRole('region',{name:'Live measurements'})).toBeVisible();
-    await expect(playground.getByRole('region',{name:'Generated React usage'})).toBeVisible();
+    if (id === 'button') await expect(playground.getByRole('region',{name:'Generated React usage'})).toBeVisible();
     const response=await request.get('/next/react/components/'+id+'/relationships.json');
     expect(response.ok()).toBe(true);
     const payload=await response.json();
@@ -195,12 +198,15 @@ test('Studio relationships expose real destinations without replacing the live p
       expect(payload.componentRelations.map(edge=>edge.target).sort()).toEqual(['component:chip','component:icon','component:tag-group','component:text-field','pattern:loading']);
       for(const target of ['components/chip','components/icon','patterns/loading','components/text-field']) expect(hrefs.filter(href=>href.endsWith('/'+target+'/'))).toHaveLength(1);
       expect(hrefs.filter(href=>href.endsWith('/tag-group/') || href.endsWith('/tag-group/react/'))).toHaveLength(1);
+      await playground.getByRole('tab',{name:'Playground',exact:true}).click();
+      await expect(playground.getByRole('region',{name:'Generated React usage'})).toBeVisible();
       const editor=playground.getByRole('region',{name:'Combobox preview'}).getByRole('combobox',{name:'Country'});
       await editor.click();
       await expect(page.getByRole('listbox',{name:'Country'})).toBeVisible();
       await editor.press('Escape');
       await expect(page.getByRole('listbox',{name:'Country'})).toBeHidden();
     }
+    if (id === 'combobox') await playground.getByRole('tab',{name:'API',exact:true}).click();
     if (process.env.VF_DOCS_VISUAL_REVIEW === '1' && id !== 'button') await relationships.screenshot({path:testInfo.outputPath(id+'-relationships-desktop.png'),animations:'disabled'});
     if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await playground.screenshot({path:testInfo.outputPath(id+'-playground-measurements-desktop.png'),animations:'disabled'});
     await page.setViewportSize({width:375,height:900});
@@ -434,6 +440,101 @@ for (const id of ['input','textarea','text-field','password-field','search-field
       await studio.getByRole('button',{name:'Reset playground'}).click();
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
       await page.screenshot({path:testInfo.outputPath(id+'-input-workspace-'+viewport.width+'.png')});
+    }
+  });
+}
+
+
+for (const id of ['native-select','select','combobox','multi-select','listbox']) {
+  test('Collection family focused workspace: '+id,async({page,request},testInfo)=>{
+    test.setTimeout(120_000);
+    for (const viewport of [{width:1440,height:1000},{width:375,height:900}]){
+      await page.setViewportSize(viewport);
+      await page.goto('/next/react/components/'+id+'/');
+      const studio=page.locator('[data-vf-docs-family-studio]');
+      const preview=studio.getByRole('region',{name:/ preview$/});
+      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(5);
+      await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
+      await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/'+id);
+      await expect(studio.getByRole('radiogroup',{name:'Quick preview width'})).toHaveCount(1);
+      if(viewport.width<400){
+        await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview appearance'}),'Dark preview');
+        await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview direction'}),'RTL');
+      }
+      const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+      let event='onValueChange',payload='"value":"sg"';
+      await page.mouse.move(0,0);
+      if(id==='native-select'){
+        await scenario.selectOption('Selected country');
+        const control=preview.getByRole('combobox',{name:'Country',exact:true});
+        await expect(control).toHaveValue('id');
+        await control.selectOption('sg');
+        await expect(control).toHaveValue('sg');
+        event='onChange';
+      }else if(id==='select'){
+        await scenario.selectOption('Grouped rich options');
+        const trigger=preview.locator('[data-vf-select-trigger]');
+        await trigger.click();
+        const options=preview.getByRole('listbox');
+        await expect(options).toBeVisible();
+        await page.screenshot({path:testInfo.outputPath(id+'-collection-open-'+viewport.width+'.png')});
+        await options.getByRole('option',{name:/Singapore/}).click();
+        await expect(options).toBeHidden();
+        await expect(trigger).toContainText('Singapore');
+      }else if(id==='combobox'){
+        await scenario.selectOption('Advanced list');
+        const input=preview.getByRole('combobox',{name:'Country',exact:true});
+        await input.click();
+        const options=preview.getByRole('listbox',{name:'Country',exact:true});
+        await expect(options.getByRole('option')).toHaveCount(2);
+        await page.screenshot({path:testInfo.outputPath(id+'-collection-open-'+viewport.width+'.png')});
+        await input.press('Escape');
+        await expect(options).toBeHidden();
+        await scenario.selectOption('Managed creation');
+        await input.fill('Nova');
+        await preview.getByRole('option',{name:'Create "Nova"'}).click();
+        const dialog=preview.getByRole('dialog',{name:'Create country'});
+        await expect(dialog).toBeVisible();
+        await dialog.getByRole('button',{name:'Approve and create'}).click();
+        await expect(dialog).toBeHidden();
+        await expect(input).toHaveValue('Nova');
+        event='Create approved';payload='"optionCount":4';
+      }else if(id==='multi-select'){
+        await scenario.selectOption('Two selections');
+        const trigger=preview.getByRole('button',{name:'Choose frameworks',exact:true});
+        await trigger.click();
+        const options=preview.getByRole('listbox',{name:'Frameworks',exact:true});
+        await expect(options.getByRole('option',{name:'React',exact:true})).toHaveAttribute('aria-selected','true');
+        await page.screenshot({path:testInfo.outputPath(id+'-collection-open-'+viewport.width+'.png')});
+        const vue=options.getByRole('option',{name:'Vue',exact:true});
+        await vue.click();
+        await expect(vue).toHaveAttribute('aria-selected','true');
+        await page.keyboard.press('Escape');
+        payload='Vue';
+      }else{
+        await scenario.selectOption('Multiple selection');
+        const options=preview.getByRole('listbox',{name:'Frameworks',exact:true});
+        const vue=options.getByRole('option',{name:'Vue',exact:true});
+        await vue.click();
+        await expect(vue).toHaveAttribute('aria-selected','true');
+        payload='Vue';
+      }
+      await studio.getByRole('tab',{name:'Events',exact:true}).click();
+      const events=studio.getByRole('table',{name:'Preview events'});
+      await expect(events).toContainText(event);
+      await expect(events).toContainText(payload);
+      await expect(events).not.toContainText('Preview value changed');
+      await studio.getByRole('tab',{name:'API',exact:true}).click();
+      await studio.getByText('Runnable examples',{exact:true}).click();
+      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+      await expect(example).toBeVisible();
+      expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+      await studio.getByRole('button',{name:'Reset playground'}).click();
+      await page.mouse.move(0,0);
+      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({path:testInfo.outputPath(id+'-collection-workspace-'+viewport.width+'.png')});
     }
   });
 }
