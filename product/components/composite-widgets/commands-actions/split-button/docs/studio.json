@@ -68,7 +68,7 @@
             ]
           },
           {
-            "profile": "disabled"
+            "contract": "interaction.disabled"
           }
         ],
         "default": [
