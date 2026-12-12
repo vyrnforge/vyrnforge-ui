@@ -87,6 +87,10 @@
             ]
           },
           {
+            "contract": "geometry.control-size",
+            "description": "Default inherits the group size. An explicit size overrides it for this item."
+          },
+          {
             "profile": "disabled"
           }
         ],
@@ -97,6 +101,7 @@
               "label": "Edit",
               "kind": "button",
               "icon": "edit",
+              "size": "inherit",
               "disabled": false
             }
           },
@@ -106,6 +111,7 @@
               "label": "Copy",
               "kind": "button",
               "icon": "copy",
+              "size": "inherit",
               "disabled": false
             }
           },
@@ -115,6 +121,7 @@
               "label": "Bookmark",
               "kind": "button",
               "icon": "bookmark",
+              "size": "inherit",
               "disabled": true
             }
           }
@@ -170,6 +177,7 @@
                 "label": "Edit",
                 "kind": "button",
                 "icon": "edit",
+                "size": "inherit",
                 "disabled": false
               }
             },
@@ -179,6 +187,7 @@
                 "label": "Copy",
                 "kind": "button",
                 "icon": "copy",
+                "size": "inherit",
                 "disabled": false
               }
             }
@@ -196,6 +205,7 @@
                 "label": "Edit",
                 "kind": "button",
                 "icon": "edit",
+                "size": "inherit",
                 "disabled": false
               }
             },
@@ -205,6 +215,7 @@
                 "label": "Copy",
                 "kind": "button",
                 "icon": "copy",
+                "size": "inherit",
                 "disabled": false
               }
             },
@@ -214,6 +225,7 @@
                 "label": "Bookmark",
                 "kind": "toggle",
                 "icon": "bookmark",
+                "size": "inherit",
                 "disabled": false
               }
             }

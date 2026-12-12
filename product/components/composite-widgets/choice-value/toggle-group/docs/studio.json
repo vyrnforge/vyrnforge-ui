@@ -79,6 +79,10 @@
             ]
           },
           {
+            "contract": "geometry.control-size",
+            "description": "Default inherits the group size. An explicit size overrides it for this item."
+          },
+          {
             "profile": "disabled"
           },
           {
@@ -92,6 +96,7 @@
               "label": "Day",
               "value": "day",
               "icon": "check",
+              "size": "inherit",
               "disabled": false,
               "selected": true
             }
@@ -102,6 +107,7 @@
               "label": "Week",
               "value": "week",
               "icon": "heart",
+              "size": "inherit",
               "disabled": false,
               "selected": false
             }
@@ -112,6 +118,7 @@
               "label": "Month",
               "value": "month",
               "icon": "bookmark",
+              "size": "inherit",
               "disabled": false,
               "selected": false
             }
@@ -149,6 +156,7 @@
                 "label": "Day",
                 "value": "day",
                 "icon": "check",
+                "size": "inherit",
                 "disabled": false,
                 "selected": true
               }
@@ -159,6 +167,7 @@
                 "label": "Week",
                 "value": "week",
                 "icon": "heart",
+                "size": "inherit",
                 "disabled": false,
                 "selected": true
               }
@@ -169,6 +178,7 @@
                 "label": "Month",
                 "value": "month",
                 "icon": "bookmark",
+                "size": "inherit",
                 "disabled": false,
                 "selected": false
               }
@@ -186,6 +196,7 @@
                 "label": "Day",
                 "value": "day",
                 "icon": "check",
+                "size": "inherit",
                 "disabled": false,
                 "selected": false
               }
@@ -196,6 +207,7 @@
                 "label": "Week",
                 "value": "week",
                 "icon": "heart",
+                "size": "inherit",
                 "disabled": false,
                 "selected": false
               }
@@ -206,6 +218,7 @@
                 "label": "Month",
                 "value": "month",
                 "icon": "bookmark",
+                "size": "inherit",
                 "disabled": false,
                 "selected": false
               }
@@ -223,6 +236,7 @@
                 "label": "Day",
                 "value": "day",
                 "icon": "check",
+                "size": "inherit",
                 "disabled": false,
                 "selected": true
               }
@@ -233,6 +247,7 @@
                 "label": "Week",
                 "value": "week",
                 "icon": "heart",
+                "size": "inherit",
                 "disabled": false,
                 "selected": false
               }
@@ -243,6 +258,7 @@
                 "label": "Month",
                 "value": "month",
                 "icon": "bookmark",
+                "size": "inherit",
                 "disabled": true,
                 "selected": false
               }

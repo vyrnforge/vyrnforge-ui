@@ -234,3 +234,18 @@ it('group Size uses the existing CSS scope rather than a fictitious typed prop',
     expect(source('lg')).not.toMatch(/<(ToggleGroupRoot|SegmentedControlRoot)[^>]*\ssize=/);
   }
 });
+
+it('reuses the group Size field for item overrides without inventing component APIs', () => {
+  for (const [recipe, marker] of [[adapters.toggleGroupPlayground,'data-vf-size'],[adapters.buttonGroupPlayground,'size']]) {
+    const fields=recipe.fields;
+    const group=fields.find(field=>field.key==='size');
+    const member=fields.find(field=>field.key==='items').itemFields.find(field=>field.key==='size');
+    expect(member.options).toEqual(group.options);
+    expect(member.visual).toBe(group.visual);
+    const items=defaultsFor(fields).items;
+    const source=recipe.source(normalizeConfiguration(fields,{size:'lg',items:items.map((item,index)=>index===0?{...item,values:{...item.values,size:'sm'}}:item)}));
+    expect(source).toContain(marker+'="sm"');
+    if (marker==='data-vf-size') { expect(source).toContain('data-vf-control-size="lg"'); expect(source.match(/data-vf-size=/g)).toHaveLength(1); }
+    else expect(source).toContain('size="lg"');
+  }
+});
