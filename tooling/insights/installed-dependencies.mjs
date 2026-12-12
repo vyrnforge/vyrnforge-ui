@@ -25,7 +25,7 @@ function resolveInstance(instances, from, name) {
 // The npm lock describes the installed consumer, not the repository lock.
 // Identity is the actual installed path, version, and manifest; nested peer
 // variants remain distinct. No additive package-closure size is inferred.
-export function installedDependencyEvidence(root, distributions, pins) {
+export function installedDependencyEvidence(root, distributions, pins, frozenConsumer = null) {
   const lock = JSON.parse(readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
   if (lock.lockfileVersion < 2 || !lock.packages) throw new Error('Unsupported consumer lock');
   const instances = new Map();
@@ -87,6 +87,8 @@ export function installedDependencyEvidence(root, distributions, pins) {
     closures[item.name] = [...seen].sort();
   }
   const evidence = { instances: records, absent: absent.sort((a, b) => sort(a.path, b.path)), peers, closures,
-    policy: 'isolated npm install; direct peer versions pinned; transitive resolution recorded, not frozen across installations' };
+    policy: frozenConsumer ? 'isolated npm ci; integrity-pinned portable consumer lock' :
+      'isolated npm install; direct peer versions pinned; transitive resolution recorded, not frozen across installations',
+    ...(frozenConsumer ? { consumerLockSha256: frozenConsumer.sha256 } : {}) };
   return { ...evidence, sha256: sha256(canonicalJson(evidence)) };
 }

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { packageDefinition, publicPackageNames } from '../package-model.mjs';
 import { selectVerificationPackages } from './package-scope.mjs';
 import { flattenExportTargets } from './package-export-targets.mjs';
+import { stagePortableTarballs, installFrozenConsumer } from './packed-consumer-lock.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const rootManifest = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -90,6 +91,7 @@ export async function verifyPackedPackages({
   outputRoot = path.join(root, 'tmp/package-validation'),
   silent = false,
   onPrepared = null,
+  consumerLock = null,
 } = {}) {
   const tarballRoot = path.join(outputRoot, 'tarballs');
   function run(command, args, options = {}) {
@@ -146,7 +148,8 @@ export async function verifyPackedPackages({
 
   const consumerRoot = mkdtempSync(path.join(tmpdir(), 'vyrnforge-packed-consumer-'));
   try {
-    const dependencies = Object.fromEntries(validationPackages.map((name) => [`@vyrnforge/${name}`, `file:${tarballs.get(name)}`]));
+    const dependencies = consumerLock ? stagePortableTarballs(consumerRoot, tarballs) :
+      Object.fromEntries(validationPackages.map((name) => [`@vyrnforge/${name}`, `file:${tarballs.get(name)}`]));
     dependencies.typescript = rootVersion('typescript');
     if (validationPackages.includes('angular')) {
       Object.assign(dependencies, {
@@ -167,7 +170,8 @@ export async function verifyPackedPackages({
       });
     }
     if (validationPackages.includes('vue')) dependencies.vue = rootVersion('vue');
-    writeFileSync(path.join(consumerRoot, 'package.json'), `${JSON.stringify({ name: 'vyrnforge-packed-consumer', private: true, type: 'module', dependencies }, null, 2)}\n`);
+    const consumerManifest = { name: 'vyrnforge-packed-consumer', private: true, type: 'module', dependencies };
+    writeFileSync(path.join(consumerRoot, 'package.json'), `${JSON.stringify(consumerManifest, null, 2)}\n`);
 
     const sortedSpecifiers = [...publicSpecifiers].sort();
     // Exercise concrete private helper paths as well as generic internal roots.
@@ -207,7 +211,8 @@ export type ${port}VariantContract = AssertPacked<EqualPacked<${port}Variant, 'p
       `${typeImports}\nexport type PackedConsumerSurface=[${typeTuple}];\ntype AssertPacked<T extends true> = T;\ntype EqualPacked<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;\n${buttonTypeWitnesses}\n`,
     );
     writeFileSync(path.join(consumerRoot, 'tsconfig.json'), `${JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', strict: true, noEmit: true, skipLibCheck: false }, include: ['consumer.ts'] }, null, 2)}\n`);
-    run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: consumerRoot });
+    const frozenConsumer = consumerLock ? installFrozenConsumer({ consumerRoot, manifest: consumerManifest, mode: consumerLock, run }) : null;
+    if (!consumerLock) run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: consumerRoot });
     run('npm', ['exec', '--', 'tsc', '-p', 'tsconfig.json'], { cwd: consumerRoot });
     run(process.execPath, ['smoke.mjs'], { cwd: consumerRoot });
 
@@ -248,7 +253,7 @@ export type ${port}VariantContract = AssertPacked<EqualPacked<${port}Variant, 'p
         throw new Error('Packed React CSS must include Code + Text, but not unrelated component styles');
       }
     }
-    if (onPrepared) await onPrepared({ tarballs, consumerRoot, validationPackages });
+    if (onPrepared) await onPrepared({ tarballs, consumerRoot, validationPackages, frozenConsumer });
   } finally {
     rmSync(consumerRoot, { recursive: true, force: true });
   }
