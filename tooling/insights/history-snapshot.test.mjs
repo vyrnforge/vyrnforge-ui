@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { createSourceReport } from './source-report.mjs';
 import { canonicalJson } from './contract.mjs';
-import { createSyntheticHistoryStore } from './history-synthetic-git.mjs';
+import { createSyntheticHistoryStore, requireInitialHistoryAnchor, requireRetainedHistoryRecord } from './history-synthetic-git.mjs';
 import { createHistorySnapshot, restoreHistoryReport, historyPaths } from './history-snapshot.mjs';
 
 const sha = 'a'.repeat(40);
@@ -118,4 +118,32 @@ test('compare-and-swap retries reconcile competing transactions without losing o
   } finally {
     store.close();
   }
+});
+
+test('external history anchor refuses deletion, unexpected bootstrap and replaced heads', () => {
+  const other = 'c'.repeat(40);
+  requireInitialHistoryAnchor(null, null);
+  requireInitialHistoryAnchor(sha, sha);
+  assert.throws(() => requireInitialHistoryAnchor(sha, null));
+  assert.throws(() => requireInitialHistoryAnchor(null, sha));
+  assert.throws(() => requireInitialHistoryAnchor(sha, other));
+  assert.throws(() => requireInitialHistoryAnchor('invalid', sha));
+});
+
+test('retention verification refuses mutation and loss, while indexes may append', () => {
+  const other = 'c'.repeat(64);
+  const object = { status: 'partial' };
+  requireRetainedHistoryRecord('v1/objects/fixture.json', object, structuredClone(object));
+  assert.throws(() => requireRetainedHistoryRecord('v1/objects/fixture.json', object, { status: 'measured' }));
+  assert.throws(() => requireRetainedHistoryRecord('v1/attempts/fixture.json', object, null));
+  requireRetainedHistoryRecord('v1/index/revision/fixture.json', [digest], [digest, other]);
+  assert.throws(() => requireRetainedHistoryRecord('v1/index/revision/fixture.json', [digest, other], [digest]));
+  const store = createSyntheticHistoryStore();
+  try {
+    const a = store.write(createHistorySnapshot('source', fixture(), captureA));
+    const b = store.write(createHistorySnapshot('source', fixture(undefined, 3), captureB));
+    assert.equal(store.verifyContinuity(a.at, b.at), true);
+    assert.throws(() => store.verifyContinuity(b.at, a.at));
+    assert.throws(() => store.verifyContinuity(a.at, null));
+  } finally { store.close(); }
 });

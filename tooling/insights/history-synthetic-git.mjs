@@ -17,6 +17,22 @@ const kinds = ['revision', 'kind', 'measurement', 'scenario', 'subject', 'compar
 function require(condition, message) {
   if (!condition) throw new Error(message);
 }
+// Independent of remote transport so the admission and retention rules can
+// be tested using synthetic immutable records.
+export function requireInitialHistoryAnchor(expected, actual) {
+  require((expected === undefined || expected === null || sha(expected)) &&
+    (actual === null || sha(actual)), 'Invalid history anchor');
+  require(expected === undefined || expected === actual, 'Owner history anchor differs');
+}
+
+export function requireRetainedHistoryRecord(name, before, after) {
+  require(before !== null && after !== null, 'Previously verified history record disappeared');
+  if (name.startsWith('v1/index/')) {
+    require(Array.isArray(before) && Array.isArray(after) && before.every(digest) &&
+      after.every(digest) && before.every(id => after.includes(id)), 'History index lost an observation');
+  } else require(json(before) === json(after), 'Immutable history record changed');
+}
+
 function indexPath(type, value) {
   require(kinds.includes(type) && typeof value === 'string' && value.length > 0 && value.length <= 1024, 'Invalid history lookup');
   const key = hash({ type, value });
@@ -203,6 +219,18 @@ function createLocalHistoryStore(repository, token = null, expectedHistory = und
     }
     return true;
   }
+  function verifyContinuity(previous, next) {
+    pin(previous);
+    pin(next);
+    if (!previous) return verify(next);
+    require(next && git(['merge-base', '--is-ancestor', previous, next], { allowFailure: true }).ok,
+      'Remote history rewritten');
+    verify(previous);
+    verify(next);
+    const files = git(['ls-tree', '-r', '--name-only', previous]).stdout.trim().split('\n').filter(Boolean);
+    for (const name of files) requireRetainedHistoryRecord(name, read(previous, name), read(next, name));
+    return true;
+  }
   // A private remote is never configured on the repository. Only explicit fixed
   // HTTPS fetch/push commands may receive the writer token.
   let lastRemote = null;
@@ -213,7 +241,8 @@ function createLocalHistoryStore(repository, token = null, expectedHistory = und
     const listed = git(['ls-remote', '--refs', privateHistoryRemote, ref], { token }).stdout.trim();
     const current = head();
     if (!listed) {
-      require(lastRemote === null && (synchronized || expectedHistory === undefined || expectedHistory === null), 'Private history ref disappeared');
+      require(lastRemote === null, 'Private history ref disappeared');
+      if (!synchronized) requireInitialHistoryAnchor(expectedHistory, null);
       synchronized = true;
       if (current) git(['update-ref', '-d', ref, current]);
       return null;
@@ -223,12 +252,11 @@ function createLocalHistoryStore(repository, token = null, expectedHistory = und
     git(['fetch', '--no-tags', '--no-recurse-submodules', privateHistoryRemote, ref + ':' + tracking], { token });
     const next = git(['rev-parse', '--verify', tracking]).stdout.trim();
     require(sha(next), 'Invalid fetched history ref');
-    if (!synchronized && expectedHistory !== undefined) require(next === expectedHistory, 'Owner history anchor differs');
-    if (lastRemote) require(git(['merge-base', '--is-ancestor', lastRemote, next], { allowFailure: true }).ok, 'Remote history rewritten');
+    if (!synchronized) requireInitialHistoryAnchor(expectedHistory, next);
+    verifyContinuity(lastRemote, next);
     git(['update-ref', ref, next, current ?? zero]);
     lastRemote = next;
     synchronized = true;
-    verify(next);
     return next;
   }
   function publish(at) {
@@ -237,7 +265,7 @@ function createLocalHistoryStore(repository, token = null, expectedHistory = und
     return git(['push', '--porcelain', '--no-verify', privateHistoryRemote, at + ':' + ref], { token, allowFailure: true }).ok;
   }
   return {
-    head, write, lookup, readSnapshot, verify, synchronize, publish,
+    head, write, lookup, readSnapshot, verify, verifyContinuity, synchronize, publish,
     close() {
       if (!closed) {
         closed = true;
