@@ -9,7 +9,7 @@
         "default": "Product quality"
       },
       {
-        "profile": "control-size"
+        "contract": "media.icon-size"
       },
       {
         "kind": "choice",
@@ -113,5 +113,11 @@
         }
       }
     ]
-  }
+  },
+  "themeContracts": [
+    "appearance.rating-paint",
+    "layout.rating-spacing",
+    "geometry.rating-focus",
+    "appearance.focus-paint"
+  ]
 }

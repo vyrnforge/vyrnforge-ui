@@ -65,7 +65,7 @@
         ]
       },
       {
-        "profile": "control-size"
+        "contract": "geometry.tooltip-size"
       },
       {
         "kind": "boolean",

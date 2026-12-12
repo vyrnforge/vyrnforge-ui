@@ -93,7 +93,7 @@
         "profile": "field-label-outside"
       },
       {
-        "profile": "field-size-inherit"
+        "contract": "geometry.editor-size"
       },
       {
         "profile": "field-text-align"
@@ -174,5 +174,21 @@
         }
       }
     ]
-  }
+  },
+  "themeContracts": [
+    "geometry.nominal-control-height",
+    "geometry.editor-radius",
+    "geometry.text-field-radius",
+    "typography.editor-base",
+    "typography.editor-content",
+    "typography.input-content",
+    "typography.text-field-content",
+    "appearance.editor-paint",
+    "appearance.text-field-paint",
+    "appearance.number-step-paint",
+    "appearance.disabled-paint",
+    "appearance.focus-paint",
+    "layout.editor-spacing",
+    "motion.control"
+  ]
 }

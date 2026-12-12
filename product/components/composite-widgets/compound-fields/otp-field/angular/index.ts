@@ -1,3 +1,4 @@
+import { connectOtpPresentation, type OtpPresentation } from './presentation.js';
 import {
   Directive,
   DestroyRef,
@@ -102,10 +103,33 @@ export class VfOtpFieldInputDirective {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly inputMode = input('numeric', { alias: 'inputmode' });
   readonly autoComplete = input('one-time-code', { alias: 'autocomplete' });
-  constructor(readonly root: VfOtpFieldRootDirective) {}
+  private readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  private presentation?: OtpPresentation;
+  constructor(readonly root: VfOtpFieldRootDirective) {
+    afterNextRender(
+      () => {
+        this.presentation = connectOtpPresentation(this.element.nativeElement);
+      },
+      { injector: this.injector },
+    );
+    afterRenderEffect(
+      {
+        write: () => {
+          this.root.current();
+          this.root.maxLength();
+          this.presentation?.sync();
+        },
+      },
+      { injector: this.injector },
+    );
+    this.destroyRef.onDestroy(() => this.presentation?.dispose());
+  }
   onInput(event: Event) {
     const input = event.currentTarget as HTMLInputElement;
     if (!event.defaultPrevented && !input.matches(':disabled') && !input.readOnly) this.root.set(input.value);
     if (input.value !== this.root.current()) input.value = this.root.current();
+    this.presentation?.sync();
   }
 }

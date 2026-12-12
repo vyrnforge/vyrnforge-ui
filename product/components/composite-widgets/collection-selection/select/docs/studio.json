@@ -15,7 +15,7 @@
         "profile": "collection-initial"
       },
       {
-        "profile": "field-size-inherit"
+        "contract": "geometry.editor-size"
       },
       {
         "profile": "field-variant"

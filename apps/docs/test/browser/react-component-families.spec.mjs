@@ -1215,7 +1215,12 @@ for (const id of ['checkbox','radio','switch','segmented-control','checkbox-grou
         })).toBe(1);
         await expect.poll(()=>studio.getByRole('tablist',{name:'Playground sections'}).evaluate(list=>{
           const tabs=[...list.querySelectorAll('[role="tab"]')].map(tab=>tab.getBoundingClientRect());
-          return tabs.length===4&&tabs.every((rect,i)=>i===0||rect.top>tabs[i-1].top+1||rect.left-tabs[i-1].right>=4);
+          const bounds=list.getBoundingClientRect();
+          return tabs.length===4&&tabs.every((rect,i)=>rect.width>0&&rect.left>=bounds.left-1&&rect.right<=bounds.right+1&&tabs.slice(0,i).every(other=>{
+            const verticalGap=Math.max(rect.top-other.bottom,other.top-rect.bottom);
+            const horizontalGap=Math.max(rect.left-other.right,other.left-rect.right);
+            return verticalGap>=3||horizontalGap>=4;
+          }));
         })).toBe(true);
         if(id==='checkbox-group'){
           await frame.getByRole('checkbox',{name:'SMS',exact:true}).check();

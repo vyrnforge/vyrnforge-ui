@@ -1,6 +1,10 @@
 const guide = '<p id="otp-guide">Entrez le code à quatre caractères.</p>';
+const nativeSlots = Array.from(
+  { length: 4 },
+  () => '<span data-vf-otp-field-slot data-vf-group-start data-vf-group-end></span>',
+).join('');
 const fieldMarkup = (tag, id, label, attributes = '', extra = '') =>
-  `<${tag} id="${id}-root" data-vf-otp-field-root ${tag === 'vf-otp-field' ? 'length="4"' : ''}><label for="${id}">${label}</label><input id="${id}" name="${id}" type="text" data-vf-input data-vf-otp-field-input inputmode="numeric" autocomplete="one-time-code" maxlength="4" aria-describedby="otp-guide" ${attributes}>${extra}</${tag}>`;
+  `<${tag} id="${id}-root" data-vf-otp-field-root ${tag === 'vf-otp-field' ? 'length="4"' : ''}><label for="${id}">${label}</label><span data-vf-otp-field-presentation ${tag === 'div' ? 'data-vf-otp-field-enhanced' : ''}><input id="${id}" name="${id}" type="text" data-vf-input data-vf-otp-field-input inputmode="numeric" autocomplete="one-time-code" maxlength="4" aria-describedby="otp-guide" ${attributes}>${tag === 'div' ? '<span data-vf-otp-field-slots aria-hidden="true">' + nativeSlots + '</span>' : ''} </span>${extra}</${tag}>`;
 const web = guide + '<form id="otp-form">' + fieldMarkup('div', 'code', 'Code de vérification') + '</form>';
 const elements =
   guide +
@@ -135,7 +139,7 @@ export async function createAngularStory({ client }) {
     }
   }
   const field = (id, label, options = '', inputOptions = '') =>
-    `<div vfOtpFieldRoot id="${id}-root" [length]="4" ${options}><label for="${id}">${label}</label><input vfOtpFieldInput id="${id}" name="${id}" aria-describedby="otp-guide" ${inputOptions}></div>`;
+    `<div vfOtpFieldRoot id="${id}-root" [length]="4" ${options}><label for="${id}">${label}</label><span data-vf-otp-field-presentation><input vfOtpFieldInput id="${id}" name="${id}" aria-describedby="otp-guide" ${inputOptions}></span></div>`;
   Component({
     selector: 'vf-otp-test',
     standalone: true,

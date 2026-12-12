@@ -7,7 +7,7 @@ export function Example() {
     <Flow gap="sm">
       <label htmlFor="verification-code">Verification code</label>
       <Text as="p" id="verification-code-hint">
-        Enter the four-digit code. You can paste it.
+        Enter the four-digit code. You can paste the whole code into the field.
       </Text>
       <OTPFieldRoot length={4}>
         <OTPFieldInput id="verification-code" name="code" aria-describedby="verification-code-hint" />
