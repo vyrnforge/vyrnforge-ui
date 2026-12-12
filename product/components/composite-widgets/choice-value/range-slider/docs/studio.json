@@ -41,7 +41,7 @@
         ]
       },
       {
-        "profile": "disabled"
+        "contract": "interaction.disabled"
       }
     ],
     "sections": [
