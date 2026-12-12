@@ -18,7 +18,7 @@
         "default": "Search projects"
       },
       {
-        "profile": "disabled"
+        "contract": "interaction.disabled"
       },
       {
         "kind": "boolean",
