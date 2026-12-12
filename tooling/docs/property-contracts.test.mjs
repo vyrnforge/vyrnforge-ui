@@ -118,3 +118,89 @@ it('reuses the common size editor for applicable action and editor showcases', (
   expect(studioField('field-size-inherit').options).toEqual(studioField('control-size-inherit').options);
   expect(studioField('tooltip-size').key).toBe('tooltipSize');
 });
+
+// Every migrated reference resolves byte-equivalent authored choices/defaults.
+// The shared visual editor is reused even where runtime size meaning differs.
+it('preserves specialized and composed size fields while sharing their editor vocabulary', () => {
+  const cases = [
+    [
+      "product/components/application-structures/side-nav/docs/studio.json",
+      "control-size",
+      "geometry.navigation-size"
+    ],
+    [
+      "product/components/composite-widgets/choice-value/rating/docs/studio.json",
+      "control-size",
+      "media.icon-size"
+    ],
+    [
+      "product/components/composite-widgets/collection-selection/tag-group/docs/studio.json",
+      "control-size",
+      "geometry.compact-chip-size"
+    ],
+    [
+      "product/components/composite-widgets/disclosure-view-switching/tabs/docs/studio.json",
+      "control-size-default",
+      "geometry.tabs-size"
+    ],
+    [
+      "product/components/composite-widgets/transient-surfaces/tooltip/docs/studio.json",
+      "control-size",
+      "geometry.tooltip-size"
+    ],
+    [
+      "product/components/composition-primitives/badge/docs/studio.json",
+      "control-size",
+      "geometry.badge-size"
+    ],
+    [
+      "product/components/composition-primitives/list/docs/studio.json",
+      "control-size",
+      "geometry.list-size"
+    ],
+    [
+      "product/components/elemental-primitives/media/icon/docs/studio.json",
+      "control-size",
+      "media.icon-size"
+    ],
+    [
+      "product/components/elemental-primitives/media/image/docs/studio.json",
+      "image-sizes",
+      "media.source-sizes"
+    ],
+    [
+      "product/components/interactive-controls/slider/docs/studio.json",
+      "control-size-inherit",
+      "geometry.slider-size"
+    ],
+    [
+      "product/components/interactive-controls/slider/docs/studio.json",
+      "tooltip-size",
+      "geometry.slider-tooltip-size"
+    ],
+    [
+      "product/patterns/button-group/docs/studio.json",
+      "control-size-inherit",
+      "geometry.control-size"
+    ],
+    [
+      "product/patterns/loading/docs/studio.json",
+      "control-size",
+      "geometry.loading-size"
+    ]
+  ];
+  for (const [owner, profile, contract] of cases) {
+    const authored = JSON.parse(readFileSync(new URL('../../'+owner,import.meta.url),'utf8')).configuration;
+    const field = authored.fields.find(field => field.contract === contract);
+    expect(field,owner).toBeDefined();
+    expect(propertyContractProfile(contract),owner).toBe(profile);
+    const {contract: ignored,...rest} = field;
+    const legacy = {...authored,fields:authored.fields.map(candidate=>candidate===field?{profile,...rest}:candidate)};
+    expect(resolveStudioConfiguration(authored),owner).toEqual(resolveStudioConfiguration(legacy));
+    if (profile !== 'image-sizes') {
+      const resolved = resolveStudioConfiguration(authored).fields.find(candidate=>candidate.key===studioField(profile).key);
+      expect(resolved.visual,owner).toBe('control-size');
+      expect(resolved.options.filter(option=>['sm','md','lg'].includes(option.value)).map(option=>option.value),owner).toEqual(['sm','md','lg']);
+    }
+  }
+});
