@@ -1,0 +1,134 @@
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { privateWorkflowIdentity, verifyPrivateWorkflow } from './history-private-admission.mjs';
+import { createHistorySnapshot } from './history-snapshot.mjs';
+import { writePrivateHistory } from './history-synthetic-git.mjs';
+import { canonicalJson } from './contract.mjs';
+
+const root = realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'));
+const oid = value => typeof value === 'string' && /^[a-f0-9]{40}$/u.test(value);
+const numeric = value => typeof value === 'string' && /^[1-9][0-9]*$/u.test(value);
+const names = { source: 'source', distribution: 'distribution', bundle: 'consumerBundle', change: 'change', replay: 'consumerBundle' };
+const reportName = name => {
+  if (!Object.hasOwn(names, name)) throw new Error('Unexpected report name');
+  return name + '.json';
+};
+function require(condition) {
+  if (!condition) throw new Error('Private capture refused');
+}
+
+export function privateCaptureInputs(env) {
+  require(oid(env.VF_INSIGHTS_SOURCE_SHA) && oid(env.VF_INSIGHTS_BASE_SHA) &&
+    numeric(env.GITHUB_RUN_ID) && numeric(env.GITHUB_RUN_ATTEMPT));
+  return { source: env.VF_INSIGHTS_SOURCE_SHA, base: env.VF_INSIGHTS_BASE_SHA,
+    runId: env.GITHUB_RUN_ID, runAttempt: env.GITHUB_RUN_ATTEMPT };
+}
+
+function captureId(input, name) {
+  const value = createHash('sha256').update(canonicalJson({ input, name })).digest('hex');
+  return value.slice(0, 8) + '-' + value.slice(8, 12) + '-4' + value.slice(13, 16) +
+    '-8' + value.slice(17, 20) + '-' + value.slice(20, 32);
+}
+
+function stagePath(env, create = false) {
+  require(process.platform === 'linux' && path.isAbsolute(env.RUNNER_TEMP ?? ''));
+  const temp = realpathSync(env.RUNNER_TEMP);
+  const input = privateCaptureInputs(env);
+  const stage = path.join(temp, 'vf-insights-' + input.runId + '-' + input.runAttempt);
+  if (create) mkdirSync(stage, { mode: 0o700 });
+  const info = lstatSync(stage);
+  require(info.isDirectory() && realpathSync(stage) === stage &&
+    info.uid === process.getuid() && (info.mode & 0o077) === 0);
+  return stage;
+}
+
+function readReport(stage, name) {
+  const file = path.join(stage, reportName(name));
+  const info = lstatSync(file);
+  require(info.isFile() && info.nlink === 1 && info.uid === process.getuid() &&
+    (info.mode & 0o077) === 0 && realpathSync(file) === file && info.size <= 64 * 1024 * 1024);
+  const bytes = readFileSync(file, 'utf8');
+  const report = JSON.parse(bytes);
+  require(canonicalJson(report) + '\n' === bytes);
+  return report;
+}
+function stageReport(stage, name, report, input) {
+  createHistorySnapshot(names[name], report, captureId(input, name));
+  writeFileSync(path.join(stage, reportName(name)), canonicalJson(report) + '\n', { mode: 0o600, flag: 'wx' });
+}
+
+function verifyCheckout(input) {
+  const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  require(git(['rev-parse', 'HEAD']) === input.source && git(['rev-parse', '--is-shallow-repository']) === 'false');
+  git(['merge-base', '--is-ancestor', input.source, 'refs/remotes/origin/main']);
+  git(['merge-base', '--is-ancestor', input.base, input.source]);
+  require(!git(['status', '--porcelain', '--untracked-files=all']));
+}
+
+async function capture(env, replay) {
+  privateWorkflowIdentity(env, { writer: false });
+  const input = privateCaptureInputs(env);
+  verifyCheckout(input);
+  const stage = stagePath(env, !replay);
+  const { measureArtifacts } = await import('./artifact-cli.mjs');
+  const { publicPackageNames } = await import('../package-model.mjs');
+  const original = replay ? readReport(stage, 'bundle') : null;
+  const consumerLock = replay ? { mode: 'replay', lock: original.context.frozenConsumer.lock } : { mode: 'capture' };
+  const bundle = await measureArtifacts({ kind: 'bundles', packages: [...publicPackageNames].sort(),
+    allComponents: true, components: null, verifyOnly: false, consumerLock });
+  require(bundle.context.commitSha === input.source);
+  if (replay) {
+    stageReport(stage, 'replay', bundle, input);
+    return;
+  }
+  const { measureRepository } = await import('./source-collector.mjs');
+  const { collectChangeReport } = await import('./change-report.mjs');
+  const source = measureRepository();
+  const distribution = { ...bundle, bundles: [], unavailable: [], componentInventory: [], comparisons: [],
+    selection: { kind: 'packages', packages: [...publicPackageNames].sort(), allComponents: false, components: null },
+    status: 'measured' };
+  const change = collectChangeReport({ base: input.base, head: input.source, headSource: source, headArtifacts: bundle });
+  for (const [name, report] of Object.entries({ source, distribution, bundle, change })) stageReport(stage, name, report, input);
+}
+
+async function publish(env) {
+  await verifyPrivateWorkflow(env);
+  const input = privateCaptureInputs(env);
+  const stage = stagePath(env);
+  // Validate all staged reports before any remote write. No caller-controlled
+  // file names or destination; no report payload or metric is logged.
+  const reports = Object.fromEntries(Object.keys(names).map(name => [name, readReport(stage, name)]));
+  const snapshots = Object.entries(reports).map(([name, report]) => {
+    const snapshot = createHistorySnapshot(names[name], report, captureId(input, name));
+    require(snapshot.content.commitSha === input.source &&
+      (name !== 'change' || snapshot.content.baseSha === input.base));
+    return snapshot;
+  });
+  const { compareRebuildObservations } = await import('./history-rebuild-evidence.mjs');
+  const rebuild = compareRebuildObservations(reports.bundle, reports.replay);
+  for (const snapshot of snapshots) await writePrivateHistory(snapshot, { env });
+  // The reports retain both attempts. Independent execution comes from
+  // the reviewed two-checkout workflow, not this equality test alone.
+  return rebuild.status === 'equal' ? 0 : 2;
+}
+
+export async function runPrivateHistoryCli(args, env = process.env) {
+  try {
+    require(args.length === 1);
+    if (args[0] === 'preflight') { await verifyPrivateWorkflow(env); privateCaptureInputs(env); return 0; }
+    if (args[0] === 'capture') { await capture(env, false); return 0; }
+    if (args[0] === 'replay') { await capture(env, true); return 0; }
+    if (args[0] === 'publish') return await publish(env);
+    throw new Error('Unsupported private history command');
+  } catch {
+    // Deliberately constant diagnostic, including network and parser failures.
+    console.error('Restricted history operation failed or was refused.');
+    return 1;
+  }
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exitCode = await runPrivateHistoryCli(process.argv.slice(2));
+}

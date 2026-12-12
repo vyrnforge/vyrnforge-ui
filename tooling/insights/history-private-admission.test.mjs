@@ -6,7 +6,7 @@ const env = {
   GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REPOSITORY: privateHistoryRepository,
   GITHUB_REF: 'refs/heads/main', GITHUB_REF_PROTECTED: 'true',
   GITHUB_WORKFLOW_REF: privateHistoryRepository + '/.github/workflows/insights-capture.yml@refs/heads/main',
-  GITHUB_REPOSITORY_ID: '12345', GITHUB_ACTOR: 'synthetic-owner', VF_INSIGHTS_OWNER_LOGIN: 'synthetic-owner',
+  GITHUB_REPOSITORY_ID: '12345', GITHUB_ACTOR: 'synthetic-owner', GITHUB_TRIGGERING_ACTOR: 'synthetic-owner', VF_INSIGHTS_OWNER_LOGIN: 'synthetic-owner',
   VF_INSIGHTS_COST_ATTESTATION: 'no-incremental-paid-usage-verified',
   VF_INSIGHTS_VISIBILITY_ATTESTATION: 'private-visibility-restricted', VF_INSIGHTS_WRITER_TOKEN: 'synthetic_token',
 };
@@ -20,7 +20,7 @@ test('private history refuses public, automatic, unprotected and unattested work
     { GITHUB_EVENT_NAME: 'schedule' }, { GITHUB_REF_PROTECTED: 'false' },
     { GITHUB_REF: 'refs/heads/other' }, { GITHUB_WORKFLOW_REF: 'other' },
     { VF_INSIGHTS_COST_ATTESTATION: '' }, { VF_INSIGHTS_VISIBILITY_ATTESTATION: '' },
-    { VF_INSIGHTS_OWNER_LOGIN: 'another-owner' }, { VF_INSIGHTS_WRITER_TOKEN: '' },
+    { VF_INSIGHTS_OWNER_LOGIN: 'another-owner' }, { GITHUB_TRIGGERING_ACTOR: 'another-user' }, { VF_INSIGHTS_WRITER_TOKEN: '' },
   ]) assert.throws(() => privateWorkflowIdentity({ ...env, ...change }));
   assert.deepEqual(privateWorkflowIdentity(env), { repositoryId: '12345', actor: 'synthetic-owner' });
 });

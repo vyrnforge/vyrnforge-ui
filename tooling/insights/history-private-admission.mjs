@@ -11,7 +11,7 @@ function require(condition) {
 
 // The cost attestation is not a billing API. The owner must establish a hard
 // no-paid-usage policy before dispatch; an in-job check cannot undo charges.
-export function privateWorkflowIdentity(env = process.env) {
+export function privateWorkflowIdentity(env = process.env, { writer = true } = {}) {
   require(env.GITHUB_ACTIONS === 'true' && env.GITHUB_EVENT_NAME === 'workflow_dispatch' &&
     env.GITHUB_REPOSITORY === privateHistoryRepository && env.GITHUB_REF === 'refs/heads/main' &&
     env.GITHUB_REF_PROTECTED === 'true' &&
@@ -21,7 +21,9 @@ export function privateWorkflowIdentity(env = process.env) {
     typeof env.GITHUB_REPOSITORY_ID === 'string' && /^[1-9][0-9]*$/u.test(env.GITHUB_REPOSITORY_ID) &&
     typeof env.GITHUB_ACTOR === 'string' && /^[a-zA-Z0-9-]{1,39}$/u.test(env.GITHUB_ACTOR) &&
     typeof env.VF_INSIGHTS_OWNER_LOGIN === 'string' && env.VF_INSIGHTS_OWNER_LOGIN === env.GITHUB_ACTOR &&
-    typeof env.VF_INSIGHTS_WRITER_TOKEN === 'string' && /^[a-zA-Z0-9_]+$/u.test(env.VF_INSIGHTS_WRITER_TOKEN));
+    env.GITHUB_TRIGGERING_ACTOR === env.GITHUB_ACTOR &&
+    (writer ? typeof env.VF_INSIGHTS_WRITER_TOKEN === 'string' && /^[a-zA-Z0-9_]+$/u.test(env.VF_INSIGHTS_WRITER_TOKEN) :
+      !env.VF_INSIGHTS_WRITER_TOKEN && !env.GITHUB_TOKEN && !env.GH_TOKEN));
   return { repositoryId: env.GITHUB_REPOSITORY_ID, actor: env.GITHUB_ACTOR };
 }
 

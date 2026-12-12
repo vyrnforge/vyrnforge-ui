@@ -1,0 +1,103 @@
+# TEMPLATE ONLY: review and install in the APPROVED PRIVATE repository.
+# Do not copy into the public source repo's .github/workflows directory.
+# Owner must configure hard no-paid usage and visibility controls before enabling.
+name: Restricted Insights capture
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Reviewed full source main commit SHA
+        required: true
+        type: string
+      base_sha:
+        description: Reviewed full comparison base SHA
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: restricted-insights-capture
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    if: ${{ github.repository == 'vyrnforge/vyrnforge-insights-data' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.actor == vars.VF_INSIGHTS_OWNER_LOGIN }}
+    environment: insights-private-capture
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      VF_INSIGHTS_SOURCE_SHA: ${{ inputs.source_sha }}
+      VF_INSIGHTS_BASE_SHA: ${{ inputs.base_sha }}
+      VF_INSIGHTS_OWNER_LOGIN: ${{ vars.VF_INSIGHTS_OWNER_LOGIN }}
+      VF_INSIGHTS_COST_ATTESTATION: ${{ vars.VF_INSIGHTS_COST_ATTESTATION }}
+      VF_INSIGHTS_VISIBILITY_ATTESTATION: ${{ vars.VF_INSIGHTS_VISIBILITY_ATTESTATION }}
+      NX_DAEMON: 'false'
+      NX_SKIP_REMOTE_CACHE: 'true'
+    steps:
+      - name: Validate input before source checkout
+        shell: bash
+        run: |
+          set -eu
+          [[ "$VF_INSIGHTS_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$VF_INSIGHTS_BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$GITHUB_REF_PROTECTED" == true ]]
+          [[ "$GITHUB_TRIGGERING_ACTOR" == "$VF_INSIGHTS_OWNER_LOGIN" ]]
+          [[ "$VF_INSIGHTS_COST_ATTESTATION" == no-incremental-paid-usage-verified ]]
+          [[ "$VF_INSIGHTS_VISIBILITY_ATTESTATION" == private-visibility-restricted ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vyrnforge/vyrnforge-ui
+          ref: ${{ inputs.source_sha }}
+          path: source-a
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vyrnforge/vyrnforge-ui
+          ref: ${{ inputs.source_sha }}
+          path: source-b
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: source-a/.node-version
+          package-manager-cache: false
+      - name: Verify private repository and owner access
+        working-directory: source-a
+        env:
+          VF_INSIGHTS_WRITER_TOKEN: ${{ github.token }}
+        run: node tooling/insights/history-private-cli.mjs preflight
+      - name: Install and capture first clean checkout
+        shell: bash
+        working-directory: source-a
+        run: |
+          set -eu
+          umask 077
+          corepack enable
+          pnpm install --frozen-lockfile --ignore-scripts >/dev/null 2>&1
+          node tooling/insights/history-private-cli.mjs capture
+      - name: Install and replay from second clean checkout
+        shell: bash
+        working-directory: source-b
+        run: |
+          set -eu
+          umask 077
+          pnpm install --frozen-lockfile --ignore-scripts >/dev/null 2>&1
+          node tooling/insights/history-private-cli.mjs replay
+      - name: Validate and publish restricted snapshots
+        working-directory: source-a
+        env:
+          VF_INSIGHTS_WRITER_TOKEN: ${{ github.token }}
+        run: node tooling/insights/history-private-cli.mjs publish
+      - name: Remove staging reports
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          [[ "$GITHUB_RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          [[ "$GITHUB_RUN_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
+          rm -rf -- "$RUNNER_TEMP/vf-insights-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
