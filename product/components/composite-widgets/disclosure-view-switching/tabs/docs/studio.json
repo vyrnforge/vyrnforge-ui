@@ -3,7 +3,7 @@
   "configuration": {
     "fields": [
       {
-        "profile": "control-orientation-horizontal"
+        "contract": "layout.orientation-horizontal"
       },
       {
         "kind": "choice",
