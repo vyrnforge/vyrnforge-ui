@@ -113,7 +113,7 @@ function groupComposition(config) {
     const iconPath = item.values.icon;
     const [icon, symbol] = icons[iconPath];
     return { key: item.id, label: item.values.label.trim() || 'Action ' + (index + 1),
-      disabled: item.values.disabled, icon, symbol, iconPath, toggle: item.values.kind === 'toggle' };
+      disabled: item.values.disabled, size: item.values.size === 'inherit' ? size : item.values.size, icon, symbol, iconPath, toggle: item.values.kind === 'toggle' };
   });
   return { joined, vertical, iconOnly, artwork, size, name, items };
 }
@@ -128,7 +128,7 @@ function ButtonGroupPreview({ config, report }) {
     'data-vf-button-group': group.joined ? '' : undefined,
     'data-vf-button-group-orientation': group.joined && group.vertical ? 'vertical' : undefined,
   }, group.items.map(item => h(item.toggle ? ToggleButton : Button, {
-    key: item.key, type: 'button', size: group.size, disabled: item.disabled, iconOnly: group.iconOnly,
+    key: item.key, type: 'button', size: item.size, disabled: item.disabled, iconOnly: group.iconOnly,
     'aria-label': group.iconOnly ? item.label : undefined,
     ...(item.toggle
       ? { onPressedChange: pressed => report?.('onPressedChange', { item: item.key, pressed }) }
@@ -149,7 +149,7 @@ export const buttonGroupPlayground = {
       ...(group.artwork ? group.items.flatMap(item => iconImports(item.symbol, item.iconPath)) : [])];
     const children = group.items.map(item => markup(item.toggle ? 'ToggleButton' : 'Button', [
       attribute('type', 'button'), item.toggle ? '' : attribute('variant', config.variant, 'primary'),
-      attribute('size', group.size, undefined), flag('disabled', item.disabled), flag('iconOnly', group.iconOnly),
+      attribute('size', item.size, undefined), flag('disabled', item.disabled), flag('iconOnly', group.iconOnly),
       group.iconOnly ? attribute('aria-label', item.label) : '',
     ], [group.artwork ? '<Icon icon={' + item.symbol + '} />' : '', group.iconOnly ? '' : content(item.label)].filter(Boolean).join('\n'))).join('\n');
     return snippet(imports, markup('Flow', [

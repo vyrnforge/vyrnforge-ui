@@ -101,7 +101,7 @@ function toggleChoices(c) {
     used.add(value);
     const iconPath = item.values.icon;
     return { id:item.id, value, label:item.values.label.trim() || 'Choice ' + (index + 1),
-      disabled:item.values.disabled, selected:item.values.selected, iconPath,
+      disabled:item.values.disabled, selected:item.values.selected, size:item.values.size, iconPath,
       icon:studioIcons[iconPath]?.[0], symbol:studioIcons[iconPath]?.[1],
       adjusted:value !== item.values.value.trim() };
   });
@@ -142,6 +142,7 @@ export const toggleGroupPlayground = {
         },
       }, items.map(item => h(ToggleGroupItem, {
         key:item.id, value:item.value, disabled:item.disabled,
+        ...(item.size === 'inherit' ? {} : { 'data-vf-size':item.size }),
         ...(iconOnly ? { 'data-vf-icon-only':'', 'aria-label':item.label } : {}),
       }, c.artwork !== 'none' ? h(Icon,{icon:item.icon}) : null, iconOnly ? null : item.label))),
       items.some(item=>item.adjusted) ? h(Text,{role:'status',variant:'body-sm',tone:'secondary'},'Blank or duplicate values use a unique item ID in the preview and generated source.') : null);
@@ -152,7 +153,7 @@ export const toggleGroupPlayground = {
     return snippet([importLine('ToggleGroupRoot, ToggleGroupItem','toggle-group'),
       ...(c.artwork !== 'none' ? items.flatMap(item=>iconImports(item.symbol,item.iconPath)) : [])],
       markup('ToggleGroupRoot',[attribute('type',c.type),'defaultValue={'+JSON.stringify(groupValue(c,items))+'}',attribute('aria-label',groupName(c)),attribute('data-vf-control-size',c.size,'inherit')],
-        items.map(item=>markup('ToggleGroupItem',[attribute('value',item.value),flag('disabled',item.disabled),
+        items.map(item=>markup('ToggleGroupItem',[attribute('value',item.value),flag('disabled',item.disabled),attribute('data-vf-size',item.size,'inherit'),
           iconOnly ? attribute('data-vf-icon-only','') : '',iconOnly ? attribute('aria-label',item.label) : ''],
           [c.artwork !== 'none' ? '<Icon icon={'+item.symbol+'} />' : '',iconOnly ? '' : content(item.label)].filter(Boolean).join('\n'))).join('\n')));
   },

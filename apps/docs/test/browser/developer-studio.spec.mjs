@@ -120,3 +120,27 @@ for (const [route, root, item] of [
     await expect(size.getByRole('radio',{name:'Default',exact:true})).toBeChecked();
   });
 }
+
+test('ToggleGroup member override uses the same Size editor and preserves group inheritance', async ({page},testInfo)=>{
+  const studio=await openDeveloperStudio(page,'toggle-group');
+  const size=studio.getByRole('radiogroup',{name:'Size',exact:true});
+  await expect(size).toHaveCount(1);
+  await size.getByRole('radio',{name:'Large (lg)',exact:true}).locator('xpath=ancestor::label[1]').click();
+  await studio.getByRole('button',{name:/Edit item 1: Day/}).click();
+  await expect(size).toHaveCount(2);
+  const member=size.nth(1);
+  await expect(member.getByRole('radio',{name:'Default',exact:true})).toBeChecked();
+  await member.getByRole('radio',{name:'Small (sm)',exact:true}).locator('xpath=ancestor::label[1]').click();
+  const preview=studio.getByRole('region',{name:/preview/i});
+  const root=preview.locator('[data-vf-toggle-group-root]');
+  await expect(root).toHaveAttribute('data-vf-control-size','lg');
+  await expect(root.locator('[data-vf-toggle-group-item]').first()).toHaveAttribute('data-vf-size','sm');
+  await expect(root.locator('[data-vf-toggle-group-item]').nth(1)).not.toHaveAttribute('data-vf-size',/./);
+  const minimums=await root.locator('[data-vf-toggle-group-item]').evaluateAll(items=>items.map(item=>parseFloat(getComputedStyle(item).minBlockSize)));
+  expect(minimums[0]).toBeLessThan(minimums[1]);
+  await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('data-vf-size="sm"');
+  await page.mouse.move(0,0);
+  await studio.screenshot({path:testInfo.outputPath('playground-size-member-override.png'),animations:'disabled'});
+  await member.getByRole('radio',{name:'Default',exact:true}).locator('xpath=ancestor::label[1]').click();
+  await expect(root.locator('[data-vf-toggle-group-item]').first()).not.toHaveAttribute('data-vf-size',/./);
+});

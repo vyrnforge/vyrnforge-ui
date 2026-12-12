@@ -181,3 +181,10 @@ it('shares native image property definitions across Image and Avatar without inv
   expect(source(avatar.fields).options.filter(option=>option.value!=='broken')).toEqual(source(image.fields).options);
   expect(image.fields.some(field=>['url','imageUrl','ratio','fit','position'].includes(field.key))).toBe(false);
 });
+
+it('allows a shared Size visual field inside bounded scalar item collections', () => {
+  const config={fields:[{kind:'collection',key:'items',label:'Items',minItems:1,maxItems:2,itemFields:[{contract:'geometry.control-size'}],default:[{id:'one',values:{size:'inherit'}}]}],sections:[{label:'Items',keys:['items']}],presets:[]};
+  const item=resolveStudioConfiguration(config).fields[0].itemFields[0];
+  expect(item).toEqual(studioField('control-size-inherit'));
+  expect(()=>resolveStudioConfiguration({...config,fields:[{...config.fields[0],itemFields:[{profile:'action-variant'}],default:[{id:'one',values:{variant:'primary'}}]}]})).toThrow('Invalid Studio collection');
+});
