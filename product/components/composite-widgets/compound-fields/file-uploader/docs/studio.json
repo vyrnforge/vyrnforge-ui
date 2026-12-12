@@ -12,7 +12,7 @@
         "profile": "file-accept"
       },
       {
-        "profile": "disabled"
+        "contract": "interaction.disabled"
       },
       {
         "kind": "text",

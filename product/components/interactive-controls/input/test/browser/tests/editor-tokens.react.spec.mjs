@@ -5,7 +5,7 @@ test('typed React editor tokens reach every native Input mode and specialized ed
   const modes = ['text', 'email', 'password', 'search', 'tel', 'url', 'number', 'date', 'time', 'datetime-local', 'month', 'week', 'color'];
   for (const scope of ['central', 'local']) {
     const root = page.locator('#' + scope);
-    const names = [...modes, 'textarea', 'special-number', 'special-password', 'special-search', 'special-color', 'special-otp', 'special-combo', 'select', 'file'];
+    const names = [...modes, 'textarea', 'special-number', 'special-password', 'special-search', 'special-color', 'special-otp-continuous', 'special-combo', 'select', 'file'];
     for (const name of names) {
       const input = root.locator('[data-token-audit="' + name + '"]');
       await expect(input, name).toHaveCSS('border-top-left-radius', '11px');
@@ -13,6 +13,26 @@ test('typed React editor tokens reach every native Input mode and specialized ed
       await expect(input, name).toHaveCSS('border-top-color', 'rgb(35, 69, 103)');
       await expect(input, name).toHaveCSS('font-size', '18px');
     }
+    // Segmented OTP projects editor decoration onto visible slots; the
+    // single native input deliberately stays transparent. The continuous
+    // witness above still verifies all four shared editor tokens.
+    const otp = root.locator('[data-vf-otp-field-presentation]').filter({
+      has: page.locator('[data-token-audit="special-otp"]'),
+    });
+    const native = otp.locator('input[data-vf-otp-field-input]');
+    const slots = otp.locator('[data-vf-otp-field-slot]');
+    await expect(native).toHaveCount(1);
+    await expect(slots).toHaveCount(6);
+    await expect(native).toHaveCSS('border-top-left-radius', '0px');
+    await expect(native).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    for (const slot of await slots.all()) {
+      await expect(slot).toBeVisible();
+      await expect(slot).toHaveCSS('border-top-left-radius', '11px');
+      await expect(slot).toHaveCSS('background-color', 'rgb(242, 243, 244)');
+      await expect(slot).toHaveCSS('border-top-color', 'rgb(35, 69, 103)');
+    }
+    await expect(otp.locator('[data-vf-otp-field-slots]')).toHaveAttribute('aria-hidden', 'true');
+    await expect(root.locator('[data-token-audit="special-otp-continuous"]')).toBeVisible();
     for (const name of [...modes.map(type => 'field-' + type), 'auto']) {
       const input = root.locator('[data-token-audit="' + name + '"]');
       const shell = root.locator('[data-vf-text-field-control]').filter({ has: page.locator('[data-token-audit="' + name + '"]') });
