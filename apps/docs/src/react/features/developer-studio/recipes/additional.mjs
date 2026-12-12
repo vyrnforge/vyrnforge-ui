@@ -178,7 +178,7 @@ Object.assign(additionalGuidePlaygrounds,{
         h('label',{htmlFor:id},h(Text,{variant:'label-md'},'Example verification code')),
         h(Text,{as:'p',id:id+'-hint',variant:'body-sm',tone:'secondary'},'Enter the '+length+'-character '+format+' code. You can paste it.'),
         h(OTPFieldRoot,{key:JSON.stringify([c.length,c.codeFormat,c.sample]),length,defaultValue:sample,disabled:c.disabled,onValueChange:v=>report?.('onValueChange',{length:v.length,complete:v.length===length})},
-          h(OTPFieldInput,{id,'aria-describedby':id+'-hint'+(c.invalid?' '+id+'-error':''),inputMode:c.codeFormat,readOnly:c.readOnly,required:c.required,'aria-invalid':c.invalid||undefined,'data-vf-otp-field-layout':layout,'data-vf-editor-variant':c.variant,'data-vf-editor-size':c.fieldSize==='inherit'?undefined:c.fieldSize})),
+          h(OTPFieldInput,{id,'aria-describedby':id+'-hint'+(c.invalid?' '+id+'-error':''),inputMode:c.codeFormat,readOnly:c.readOnly,required:c.required,'aria-invalid':c.invalid||undefined,'data-vf-otp-field-layout':layout,'data-vf-otp-field-groups':c.layout==='grouped'?c.groups:undefined,'data-vf-otp-field-marker':c.marker==='dash'?'dash':undefined,'data-vf-editor-variant':c.variant,'data-vf-editor-size':c.fieldSize==='inherit'?undefined:c.fieldSize})),
         c.invalid?h(Text,{as:'p',id:id+'-error',variant:'body-sm',tone:'danger'},'Enter a valid verification code.'):null);
     },
     source:c=>{
@@ -188,7 +188,7 @@ Object.assign(additionalGuidePlaygrounds,{
         markup('Flow',['gap="sm"'],[
           markup('label',['htmlFor="verification-code"'],markup('Text',['variant="label-md"'],'Example verification code')),
           markup('Text',['as="p"','id="verification-code-hint"','variant="body-sm"','tone="secondary"'],'Enter the '+length+'-character '+format+' code. You can paste it.'),
-          markup('OTPFieldRoot',['length={'+length+'}',attribute('defaultValue',sample,''),flag('disabled',c.disabled)],markup('OTPFieldInput',['id="verification-code"',attribute('aria-describedby','verification-code-hint'+(c.invalid?' verification-code-error':'')),attribute('inputMode',c.codeFormat,'numeric'),attribute('data-vf-otp-field-layout',c.layout,'slots'),attribute('data-vf-editor-variant',c.variant,'outlined'),attribute('data-vf-editor-size',c.fieldSize,'inherit'),flag('readOnly',c.readOnly),flag('required',c.required),c.invalid?'aria-invalid="true"':''])),
+          markup('OTPFieldRoot',['length={'+length+'}',attribute('defaultValue',sample,''),flag('disabled',c.disabled)],markup('OTPFieldInput',['id="verification-code"',attribute('aria-describedby','verification-code-hint'+(c.invalid?' verification-code-error':'')),attribute('inputMode',c.codeFormat,'numeric'),attribute('data-vf-otp-field-layout',c.layout,'slots'),c.layout==='grouped'?attribute('data-vf-otp-field-groups',c.groups,''):'',c.marker==='dash'?'data-vf-otp-field-marker="dash"':'',attribute('data-vf-editor-variant',c.variant,'outlined'),attribute('data-vf-editor-size',c.fieldSize,'inherit'),flag('readOnly',c.readOnly),flag('required',c.required),c.invalid?'aria-invalid="true"':''])),
           c.invalid?markup('Text',['as="p"','id="verification-code-error"','variant="body-sm"','tone="danger"'],'Enter a valid verification code.'):''
         ].filter(Boolean).join('\n')));
     },

@@ -1,24 +1,28 @@
 # OTPField
 
-A verification-code field with one native text editor and a segmented visual presentation.
+Enter a short verification code with a single native text editor and a row of decorative code positions.
 
-## When to use
+## Appearance and composition
 
-Use OTPField for a short fixed-length numeric or alphanumeric verification code. The default presentation paints individual positions for four to eight characters without creating independent inputs. The real native editor remains visible and editable, with one accessible name, one Tab stop, native caret and selection, whole-code paste, leading zeros and one form value. Do not use multiple independent digit inputs or move focus between visual positions.
+The enhanced presentation supports four to eight ASCII characters. Rounded slots, filled and active positions, selected ranges and shared semantic focus/invalid/disabled colors distinguish entry states. The editor itself renders the real characters and owns the native caret, selection, paste, autofill assistance, leading zeros, keyboard interaction and one form value. Decorative slots are aria-hidden, noninteractive and contain no copied code text.
 
-## Appearance
+React and Vue supply the presentation wrapper. For Angular and Custom Elements, wrap the existing native OTP input in a span with `data-vf-otp-field-presentation`; the adapter supplies the decorative slots after mounting. Existing bare inputs remain a continuous editor. The wrapper is not another input or focus target.
 
-- The default layout uses separated code positions. Set `data-vf-otp-field-layout="split"` on the input to add a midpoint separator for even four-, six- or eight-character codes.
-- Set `data-vf-otp-field-layout="continuous"` to retain a conventional text editor. A continuous editor is also used for other lengths, nonempty placeholders, unstyled presentation, narrow containers and forced colors. Use this mode for complex or bidirectional text that does not fit one monospaced character per position.
-- Use the shared `data-vf-editor-size` (sm, md, lg) and `data-vf-editor-variant` (outlined, filled, underlined, unstyled) styling hooks on the input. Omission inherits the existing density and editor defaults. Slots use the existing semantic surface, border, focus, disabled and invalid colors and spacing scale. The root establishes the available inline-size container; constrain its width with normal layout CSS when needed.
-- Code positions stay left-to-right for the segmented presentation, including in RTL applications; surrounding label, guidance and page direction remain independent.
+Native Web without an enhanced adapter can use the same authored decorative structure for a fixed short code: a root with `data-vf-otp-field-root`, a span with `data-vf-otp-field-presentation` and `data-vf-otp-field-enhanced`, one native input with `data-vf-input`, `data-vf-otp-field-input`, maxlength and autocomplete, and a sibling span with `data-vf-otp-field-slots` and `aria-hidden="true"`. Author one empty span with `data-vf-otp-field-slot` for each code position; mark the first and last slot of each group with `data-vf-group-start` and `data-vf-group-end`. Static Web markup uses native selection and whole-editor focus, not automatic filled/active projection. Use the Elements enhancement when dynamic slot states are required.
 
-The painted positions are not separate interactive or measured DOM elements. Native caret and selection communicate the editing position. There is no second synchronized code value or synthetic slot focus system.
+### Enhanced input hooks
 
-## Interaction and validation
+- `data-vf-otp-field-layout`: omit for separate slots; `connected` joins all positions, `split` groups even-length codes into halves, `grouped` accepts custom group lengths, and `continuous` uses the native editor.
+- `data-vf-otp-field-groups`: comma-separated positive integers that sum to the code length; for example, `2,2,2` for six characters. Invalid groups fall back to halves when even, otherwise separate positions.
+- `data-vf-otp-field-marker="dash"`: show a decorative empty-position marker on managed slots.
+- Shared `data-vf-editor-size` (sm, md, lg) and `data-vf-editor-variant` (outlined, filled, underlined, unstyled) remain the sizing and appearance vocabulary. Slot borders, radius, spacing, font and state colors reuse existing theme roles; decorate the slot hooks with CSS for application-specific visuals.
 
-The length is a native maximum, not a verification rule. Choose numeric or text input mode for the expected code; this does not filter characters. Accept paste and native autofill assistance. Applications own character-pattern validation, completeness, verification, expiry, retry and submission. Derive completeness from the accepted value and expected length rather than introducing a second completion event or automatically submitting. Preserve leading zeros as text.
+Code positions remain left-to-right within an RTL page. The enhanced view falls back to a continuous native editor for narrow containers, forced colors, unsupported lengths, nonempty native placeholders, complex text, or unstyled appearance. Use the continuous editor for complex/bidirectional code formats. Do not override the native input geometry independently of the slot layer.
 
-## Accessibility
+## Behavior and security
 
-Provide a visible or accessible label, length/format guidance and associated error text. Use native required, readonly, disabled and invalid semantics where applicable. Never log or persist a real verification code. Native form reset, keyboard editing and controlled/uncontrolled value ownership remain unchanged. Real-device autofill and manual assistive-technology evidence remain separate acceptance requirements.
+The length is native maxlength, not an authentication rule. Numeric and alphanumeric input modes are keyboard hints, not filters. Preserve native required, readonly, disabled, pattern, form reset and controlled/uncontrolled behavior. Applications own verification, expiry, retry, and submission. Derive completeness from the accepted value and expected length; do not automatically submit or log verification codes. Masking and a separate completion callback are not part of this presentation revision.
+
+## Accessibility and migration
+
+Use one labelled input with associated length/format guidance and error text. The decorative positions are not independently focusable. Focus and selection remain native. React refs continue to resolve the actual HTMLInputElement; Vue/React DOM selectors that assumed the returned component had no wrapper must target the input explicitly. Angular and Elements opt into the enhanced presentation with the wrapper. Manual assistive-technology and real-device autofill evidence remain separate acceptance gates.

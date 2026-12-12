@@ -12,7 +12,7 @@
     {
       "id": "input",
       "label": "Native code input",
-      "description": "Actual single native editor border box; CSS-painted code positions are not separate measurable elements.",
+      "description": "Actual native editor border box, including trailing caret reservation; not an independent decorative slot.",
       "target": {
         "selector": "[data-vf-otp-field-input]"
       }

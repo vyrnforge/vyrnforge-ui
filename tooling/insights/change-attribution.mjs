@@ -24,8 +24,10 @@ function sourceSide(file, side, records) {
   return { state: 'observed', record, role: role(record) };
 }
 
+const observationRecords = observation => observation?.records ?? observation?.report?.measurement.source.records ?? null;
+
 export function attributeChanges(gitEvidence, base, head) {
-  const records = observation => observation ? new Map(observation.report.measurement.source.records.map(row => [row.path, row])) : null;
+  const records = observation => observationRecords(observation) ? new Map(observationRecords(observation).map(row => [row.path, row])) : null;
   const old = records(base), next = records(head);
   return gitEvidence.files.map(file => {
     const before = sourceSide(file, 'old', old);
@@ -74,8 +76,8 @@ export function classifyComparison(files) {
 // Availability/owner/projection changes can be caused by metadata alone.
 export function unchangedClassificationTransitions(gitEvidence, base, head) {
   if (!base || !head) return null;
-  const before = new Map(base.report.measurement.source.records.map(row => [row.path, row]));
-  const after = new Map(head.report.measurement.source.records.map(row => [row.path, row]));
+  const before = new Map(observationRecords(base).map(row => [row.path, row]));
+  const after = new Map(observationRecords(head).map(row => [row.path, row]));
   const changed = new Set(gitEvidence.files.flatMap(file => [file.oldPath, file.newPath]));
   const shape = row => ({
     owner: row.owner, category: row.category, availability: row.availability,
@@ -207,6 +209,8 @@ export function changeAttribution(gitEvidence, baseObservation, headObservation)
     files, classification: classifyComparison(files),
     unchangedClassificationTransitions: transitions,
     coverage: { baseGraph: base !== null, headGraph: head !== null,
+      baseLexical: baseObservation?.lexicalStatus ?? (baseObservation ? 'observed' : 'missing'),
+      headLexical: headObservation?.lexicalStatus ?? (headObservation ? 'observed' : 'missing'),
       unknownChangedPaths: files.filter(file => file.before.state === 'unavailable' || file.after.state === 'unavailable').length },
     implementationChurn: physicalTotal(files),
     draftImplementationChurn: physicalTotal(files, row => implementation(row) && row.availability === 'draft'),

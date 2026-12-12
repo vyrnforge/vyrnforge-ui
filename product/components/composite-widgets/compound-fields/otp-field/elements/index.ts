@@ -1,19 +1,29 @@
+import { connectOtpPresentation, type OtpPresentation } from './presentation.js';
+
 const HTMLElementBase: typeof HTMLElement = globalThis.HTMLElement ?? (class {} as typeof HTMLElement);
 
 export class VfOtpFieldElement extends HTMLElementBase {
   static get observedAttributes() {
     return ['length'];
   }
+  private presentation?: OtpPresentation;
   connectedCallback() {
     this.setAttribute('data-vf-otp-field-root', '');
     this.configureInput();
+    const input = this.input;
+    if (input) this.presentation = connectOtpPresentation(input);
     this.addEventListener('input', this.onInput);
   }
   disconnectedCallback() {
+    this.presentation?.dispose();
+    this.presentation = undefined;
     this.removeEventListener('input', this.onInput);
   }
   attributeChangedCallback() {
-    if (this.isConnected) this.configureInput();
+    if (this.isConnected) {
+      this.configureInput();
+      this.presentation?.sync();
+    }
   }
   get value() {
     return this.input?.value ?? '';
@@ -21,6 +31,7 @@ export class VfOtpFieldElement extends HTMLElementBase {
   set value(value: string) {
     const input = this.input;
     if (input) input.value = value;
+    this.presentation?.sync();
   }
   private owns(node: Element) {
     return node.closest(`[data-vf-otp-field-root],${this.localName}`) === this;

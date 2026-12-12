@@ -36,12 +36,43 @@
             "label": "Separate slots"
           },
           {
+            "value": "connected",
+            "label": "Connected"
+          },
+          {
+            "value": "grouped",
+            "label": "Custom groups"
+          },
+          {
             "value": "split",
             "label": "Grouped halves"
           },
           {
             "value": "continuous",
             "label": "Continuous"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "key": "groups",
+        "label": "Group lengths",
+        "default": "3,3",
+        "description": "Comma-separated positive sizes totaling the code length; used for Custom groups."
+      },
+      {
+        "kind": "choice",
+        "key": "marker",
+        "label": "Empty position marker",
+        "default": "dash",
+        "options": [
+          {
+            "value": "dash",
+            "label": "Dash"
+          },
+          {
+            "value": "none",
+            "label": "None"
           }
         ]
       },
@@ -103,7 +134,7 @@
     "sections": [
       {
         "label": "Appearance",
-        "keys": ["layout", "variant", "fieldSize"]
+        "keys": ["layout", "groups", "marker", "variant", "fieldSize"]
       },
       {
         "label": "Code",
@@ -126,6 +157,23 @@
         "values": {
           "length": "6",
           "layout": "split",
+          "sample": "partial"
+        }
+      },
+      {
+        "label": "Connected six digit code",
+        "values": {
+          "length": "6",
+          "layout": "connected",
+          "sample": "partial"
+        }
+      },
+      {
+        "label": "Three groups of two",
+        "values": {
+          "length": "6",
+          "layout": "grouped",
+          "groups": "2,2,2",
           "sample": "partial"
         }
       },

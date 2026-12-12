@@ -24,7 +24,7 @@
     "library": [
       "Preserve one native code input and native selection, editing, paste, autofill assistance, max length and form value. No forced focus movement, filtering or automatic verification.",
       "Preserve the native text reset default and reconcile committed state without fabricating value-change intent.",
-      "Use CSS-painted slots only when the native editor has sufficient space and a supported short code length; maintain the real input and continuous fallback in forced colors, without exposing decorative positions to assistive technology."
+      "Keep decorative slots aria-hidden, noninteractive and free of code text. Derive active, selected and filled states from the real input; preserve continuous native fallback for unsupported presentation."
     ],
     "consumer": [
       "Author a label, length/format guidance, optional pattern and errors; own verification, delivery, expiry, retry and authentication workflows."
@@ -45,7 +45,7 @@
   },
   "profileVariability": [],
   "notes": [
-    "One native input replaces independently focusable digit cells; optional segmented paint does not restore managed focus or synthetic digit editing.",
+    "One native editor remains the sole interaction, value and form owner. Decorative slot elements never create independent focus stops.",
     "Input mode is a hint, not a verification rule. Native one-time-code autofill/real authenticator interoperability and manual AT remain required evidence.",
     "Audit mapping is provisional; not a conformance claim.",
     "Native reset regressions cover leading-zero text, canceled reset, immediate native FormData and silent committed reconciliation; broader manual evidence remains open."

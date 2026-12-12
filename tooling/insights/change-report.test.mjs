@@ -105,3 +105,20 @@ it('keeps stable owner identity across relocation and attributes deletion only t
   expect(result.units.find(unit => unit.id === 'foundation:gone')).toMatchObject({ baseExists: true, headExists: false, implementationChurn: { deleted: 4, added: 0 } });
   expect(result.implementationChurn.deleted).toBe(4);
 });
+
+it('retains historical graph-only classification and physical churn without a lexical source report', () => {
+  const units = [
+    { id: 'foundation:a', kind: 'foundation', dependencies: [] },
+    { id: 'component:b', kind: 'component', dependencies: ['foundation:a'] },
+  ];
+  const old = { graph: observation([], units).graph, report: null, lexicalStatus: 'unsupported',
+    records: [{ ...row('a.ts', 'foundation', 'foundation:a'), lines: { status: 'unsupported', sloc: null } }] };
+  const next = { ...observation([row('a.ts', 'foundation', 'foundation:a')], units), lexicalStatus: 'observed' };
+  const result = changeAttribution({ files: [change('a.ts', 'a.ts', 2, 3)] }, old, next);
+  expect(result.coverage).toMatchObject({ baseGraph: true, headGraph: true, baseLexical: 'unsupported', headLexical: 'observed', unknownChangedPaths: 0 });
+  expect(result.classification).toBe('implementation');
+  expect(result.implementationChurn).toMatchObject({ status: 'measured', added: 2, deleted: 3, net: -1 });
+  expect(result.dependencyExposure.relationships.some(item => item.consumer === 'component:b')).toBe(true);
+  expect(result.unchangedClassificationTransitions).toEqual([]);
+  expect(compareSourceReports(old.report, null, {}).status).toBe('missing');
+});
