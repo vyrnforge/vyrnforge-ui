@@ -75,7 +75,6 @@ const profiles = {
   'member-action-label': {kind:'text',key:'label',label:'Label',default:'New action'},
   'selected': boolean('selected','Selected'),
   'component-direction': directionField,
-  'command-direction': {...directionField,label:'Command direction'},
   'leading-icons': leadingIcons,
   'field-label-outside': labelPlacement,
   'field-label-floating': {...labelPlacement,default:'floating'},
