@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { appendFileSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { privateWorkflowIdentity, verifyPrivateWorkflow } from './history-private-admission.mjs';
@@ -53,6 +53,30 @@ function readReport(stage, name) {
   require(canonicalJson(report) + '\n' === bytes);
   return report;
 }
+// The transfer manifest commits to the entire set and to the dispatch
+// identity; a partial or cross-run artifact is not accepted by the writer.
+export function privateReportManifest(input, reports) {
+  require(Object.keys(reports).sort().join(',') === Object.keys(names).sort().join(','));
+  return { version: 1, input, reports: Object.fromEntries(Object.keys(names).sort().map(name =>
+    [reportName(name), createHash('sha256').update(canonicalJson(reports[name]) + '\n').digest('hex')])) };
+}
+export function privateManifestDigest(manifest) {
+  return createHash('sha256').update(canonicalJson(manifest) + '\n').digest('hex');
+}
+function readStagedReports(stage) {
+  return Object.fromEntries(Object.keys(names).map(name => [name, readReport(stage, name)]));
+}
+function exactStage(stage) {
+  require(readdirSync(stage).sort().join(',') === Object.keys(names).map(reportName).sort().join(','));
+}
+function seal(env) {
+  privateWorkflowIdentity(env, { writer: false });
+  require(env.GITHUB_JOB === 'capture' && path.isAbsolute(env.GITHUB_OUTPUT ?? ''));
+  const stage = stagePath(env);
+  exactStage(stage);
+  const manifest = privateReportManifest(privateCaptureInputs(env), readStagedReports(stage));
+  appendFileSync(env.GITHUB_OUTPUT, 'manifest_sha256=' + privateManifestDigest(manifest) + '\n');
+}
 function stageReport(stage, name, report, input, createHistorySnapshot) {
   createHistorySnapshot(names[name], report, captureId(input, name));
   writeFileSync(path.join(stage, reportName(name)), canonicalJson(report) + '\n', { mode: 0o600, flag: 'wx' });
@@ -68,6 +92,7 @@ function verifyCheckout(input) {
 
 async function capture(env, replay) {
   privateWorkflowIdentity(env, { writer: false });
+  require(env.GITHUB_JOB === 'capture');
   const input = privateCaptureInputs(env);
   verifyCheckout(input);
   const stage = stagePath(env, !replay);
@@ -99,7 +124,10 @@ async function publish(env) {
   const stage = stagePath(env);
   // Validate all staged reports before any remote write. No caller-controlled
   // file names or destination; no report payload or metric is logged.
-  const reports = Object.fromEntries(Object.keys(names).map(name => [name, readReport(stage, name)]));
+  require(env.GITHUB_JOB === 'publish' && /^[a-f0-9]{64}$/u.test(env.VF_INSIGHTS_MANIFEST_SHA256 ?? ''));
+  exactStage(stage);
+  const reports = readStagedReports(stage);
+  require(privateManifestDigest(privateReportManifest(input, reports)) === env.VF_INSIGHTS_MANIFEST_SHA256);
   const { createHistorySnapshot } = await import('./history-snapshot.mjs');
   const { writePrivateHistory } = await import('./history-synthetic-git.mjs');
   const snapshots = Object.entries(reports).map(([name, report]) => {
@@ -128,6 +156,7 @@ export async function runPrivateHistoryCli(args, env = process.env) {
     if (args[0] === 'preflight') { await verifyPrivateWorkflow(env); privateCaptureInputs(env); return 0; }
     if (args[0] === 'capture') { await capture(env, false); return 0; }
     if (args[0] === 'replay') { await capture(env, true); return 0; }
+    if (args[0] === 'seal') { seal(env); return 0; }
     if (args[0] === 'publish') return await publish(env);
     throw new Error('Unsupported private history command');
   } catch {
