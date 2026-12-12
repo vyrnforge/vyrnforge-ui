@@ -4,6 +4,7 @@ const web = `<div role="group" aria-label="Formatting" id="group" data-vf-toggle
 </div>`;
 
 export const browserFixture = {
+  includeFoundation: true,
   component: 'toggle-group',
   title: 'Toggle group fixture',
   heading: 'Toggle group browser fixture',

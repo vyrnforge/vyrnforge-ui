@@ -22,7 +22,7 @@
         ]
       },
       {
-        "profile": "control-size-inherit",
+        "contract": "geometry.control-size",
         "visual": "control-size"
       },
       {

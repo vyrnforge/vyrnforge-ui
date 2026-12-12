@@ -11,6 +11,7 @@ const group = (tag, label, name, selected) =>
 const markup = (tag) =>
   `<form id="form"><button id="before" type="button">Before</button>${group(tag, 'View', 'view', 'list')}${group(tag, 'Other view', 'other', 'grid')}${group(tag, 'Empty view', 'empty', '')}<button id="after" type="button">After</button></form>`;
 export const browserFixture = {
+  includeFoundation: true,
   component: 'segmented-control',
   title: 'SegmentedControl fixture',
   heading: 'SegmentedControl browser fixture',

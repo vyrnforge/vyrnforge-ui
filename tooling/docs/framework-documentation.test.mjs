@@ -698,8 +698,16 @@ describe('Owner-admitted theme properties', () => {
     expect(tokens('combobox')).toContain('--vf-input-value-font');
     expect(tokens('combobox')).toContain('--vf-shadow-popover');
     expect(tokens('native-select')).not.toContain('--vf-shadow-popover');
+    expect(tokens('number-field')).toContain('--vf-text-field-radius');
+    expect(tokens('number-field')).toContain('--vf-control-height-md');
+    expect(tokens('slider')).toContain('--vf-slider-track-size');
+    expect(tokens('slider')).toContain('--vf-slider-thumb-size');
+    expect(tokens('slider')).not.toContain('--vf-rating-gap');
+    expect(tokens('rating')).toContain('--vf-rating-gap');
+    expect(tokens('rating')).not.toContain('--vf-control-height-md');
+    expect(tokens('rating')).not.toContain('--vf-slider-thumb-size');
     expect(roles('avatar').roles).toEqual([]);
-    for (const name of ['button','input','text-field','checkbox','radio','switch','textarea','native-select','select','combobox']) {
+    for (const name of ['button','input','text-field','checkbox','radio','switch','textarea','native-select','select','combobox','number-field','slider','rating']) {
       expect(new Set(tokens(name)).size).toBe(tokens(name).length);
       expect(owners.find(owner => owner.id === name).apiAvailable).toBe(true);
     }

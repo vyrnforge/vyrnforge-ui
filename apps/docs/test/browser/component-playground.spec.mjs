@@ -313,3 +313,38 @@ test('Button native type inspector exercises actual submit and reset semantics',
   await expect(type).toHaveValue('button');
   await expect(preview.getByRole('textbox', { name: 'Form value' })).toHaveCount(0);
 });
+
+
+test('OTPField Studio renders rounded slots with native input, grouping and active state', async ({page},testInfo)=>{
+  for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
+    await page.setViewportSize(viewport);
+    await page.goto('/next/react/components/otp-field/');
+    const studio=page.locator('[data-vf-docs-component-playground]');
+    const input=studio.getByRole('textbox',{name:'Example verification code',exact:true});
+    const host=input.locator('..');
+    const layer=host.locator('[data-vf-otp-field-slots]');
+    const slots=layer.locator('[data-vf-otp-field-slot]');
+    await expect(input).toHaveCount(1);
+    await expect(input).toHaveAttribute('maxlength','6');
+    await expect(input).toHaveAttribute('autocomplete','one-time-code');
+    await expect(layer).toBeVisible();
+    await expect(slots).toHaveCount(6);
+    await expect(slots.first()).toHaveCSS('border-top-left-radius',/[1-9]/);
+    await input.fill('048');
+    await input.press('End');
+    await expect(slots.nth(3)).toHaveAttribute('data-vf-active','');
+    await expect(layer.locator('[data-vf-filled]')).toHaveCount(3);
+    await host.screenshot({path:testInfo.outputPath('otp-rounded-active-'+viewport.width+'.png'),animations:'disabled'});
+    await input.fill('001234');
+    await expect(input).toHaveValue('001234');
+    await input.press('End');
+    expect(await input.evaluate(el=>el.scrollLeft)).toBeLessThanOrEqual(1);
+    await input.evaluate(el=>{
+      el.setAttribute('data-vf-otp-field-layout','grouped');
+      el.setAttribute('data-vf-otp-field-groups','2,2,2');
+    });
+    await expect(layer.locator('[data-vf-group-start]')).toHaveCount(3);
+    await host.screenshot({path:testInfo.outputPath('otp-grouped-'+viewport.width+'.png'),animations:'disabled'});
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+});

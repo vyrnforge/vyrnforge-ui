@@ -1,3 +1,4 @@
+import { connectOtpPresentation, type OtpPresentation } from './presentation.js';
 import {
   createContext,
   createElement,
@@ -69,10 +70,21 @@ export const OTPFieldInput = forwardRef<HTMLInputElement, OTPFieldInputProps>(fu
   const field = useOTPField();
   const input = useRef<HTMLInputElement>(null);
   const reset = useRef(field.reset);
+  const presentation = useRef<OtpPresentation | undefined>(undefined);
   useImperativeHandle(ref, () => input.current as HTMLInputElement, []);
+  useLayoutEffect(() => {
+    if (!input.current) return;
+    const connection = connectOtpPresentation(input.current);
+    presentation.current = connection;
+    return () => {
+      connection.dispose();
+      presentation.current = undefined;
+    };
+  }, []);
   useLayoutEffect(() => {
     reset.current = field.reset;
     if (input.current) input.current.defaultValue = field.resetValue;
+    presentation.current?.sync();
   });
   useEffect(() => {
     const element = input.current;
@@ -85,6 +97,7 @@ export const OTPFieldInput = forwardRef<HTMLInputElement, OTPFieldInputProps>(fu
         if (!active || event.defaultPrevented || element.form !== event.target) return;
         // A native reset can bypass the value setter observed by React.
         element.value = reset.current();
+        presentation.current?.sync();
       }, 0);
     };
     document.addEventListener('reset', onReset, true);
@@ -93,22 +106,26 @@ export const OTPFieldInput = forwardRef<HTMLInputElement, OTPFieldInputProps>(fu
       document.removeEventListener('reset', onReset, true);
     };
   }, []);
-  return createElement('input', {
-    ...props,
-    ref: input,
-    type: 'text',
-    inputMode: inputMode ?? 'numeric',
-    autoComplete: autoComplete ?? 'one-time-code',
-    maxLength: field.length,
-    value: field.value,
-    disabled: field.disabled || disabled,
-    'data-vf-input': '',
-    'data-vf-otp-field-input': '',
-    onChange: (event) => {
-      onChange?.(event);
-      if (!event.defaultPrevented && !event.currentTarget.matches(':disabled') && !event.currentTarget.readOnly) {
-        field.set(event.currentTarget.value);
-      }
-    },
-  });
+  return createElement(
+    'span',
+    { 'data-vf-otp-field-presentation': '' },
+    createElement('input', {
+      ...props,
+      ref: input,
+      type: 'text',
+      inputMode: inputMode ?? 'numeric',
+      autoComplete: autoComplete ?? 'one-time-code',
+      maxLength: field.length,
+      value: field.value,
+      disabled: field.disabled || disabled,
+      'data-vf-input': '',
+      'data-vf-otp-field-input': '',
+      onChange: (event) => {
+        onChange?.(event);
+        if (!event.defaultPrevented && !event.currentTarget.matches(':disabled') && !event.currentTarget.readOnly) {
+          field.set(event.currentTarget.value);
+        }
+      },
+    }),
+  );
 });

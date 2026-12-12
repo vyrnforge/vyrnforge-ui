@@ -318,3 +318,50 @@ test('Theme Studio separates collection popup and editor roles from native selec
   await expect(source).toHaveAttribute('data-vf-docs-theme-property-source', 'catalog');
   await expect(property.locator('option[value="shadow-popover"]')).toHaveCount(0);
 });
+
+
+test('Theme Studio keeps numeric editor, range and rating geometry separate', async ({ page }, testInfo) => {
+  await page.goto('/next/react/foundations/theme-builder/');
+  const studio = page.locator('[data-vf-docs-theme-builder]');
+  await studio.getByRole('navigation', { name: 'Customize theme' }).getByRole('button', { name: 'Components', exact: true }).click();
+  const component = studio.getByLabel('Component', { exact: true });
+  const property = studio.getByLabel('Component theme property', { exact: true });
+  const value = studio.getByLabel('Component property value', { exact: true });
+  const light = studio.locator('[data-vf-docs-theme-preview="light"]');
+  const dark = studio.locator('[data-vf-docs-theme-preview="dark"]');
+  const source = studio.locator('[data-vf-docs-theme-property-source]');
+  async function apply(id, next) {
+    await property.selectOption(id);
+    await value.fill(next);
+    await studio.getByRole('button', { name: 'Apply property', exact: true }).click();
+  }
+  await component.selectOption('NumberField');
+  await expect(source).toHaveAttribute('data-vf-docs-theme-property-source', 'catalog');
+  await apply('text-field-radius', '22px');
+  const frame = preview => preview.locator('[data-vf-number-field-layout="horizontal"] [data-vf-text-field-control]');
+  await expect(frame(light)).toHaveCSS('border-top-left-radius', '22px');
+  await expect(frame(dark)).not.toHaveCSS('border-top-left-radius', '22px');
+  await light.getByRole('button', { name: 'Increase outlined field', exact: true }).click();
+  await expect(light.getByRole('spinbutton', { name: 'outlined field', exact: true })).toHaveValue('3');
+  await page.screenshot({ path: testInfo.outputPath('catalog-number-field-properties.png'), fullPage: true });
+  await component.selectOption('Slider');
+  await expect(source).toHaveAttribute('data-vf-docs-theme-property-source', 'catalog');
+  await expect(property.locator('option[value="rating-gap"]')).toHaveCount(0);
+  await apply('slider-thumb-size', '24px');
+  const medium = preview => preview.locator('input[data-vf-slider][data-vf-size="md"]');
+  await expect(medium(light)).toHaveAttribute('data-vf-slider-enhanced', '');
+  await expect.poll(() => medium(light).evaluate(el => getComputedStyle(el).getPropertyValue('--_vf-slider-thumb').trim())).toBe('24px');
+  await expect.poll(() => medium(dark).evaluate(el => getComputedStyle(el).getPropertyValue('--_vf-slider-thumb').trim())).not.toBe('24px');
+  await expect(medium(light)).toHaveCSS('height', '40px');
+  await page.screenshot({ path: testInfo.outputPath('catalog-slider-properties.png'), fullPage: true });
+  await component.selectOption('Rating');
+  await expect(source).toHaveAttribute('data-vf-docs-theme-property-source', 'catalog');
+  await expect(property.locator('option[value="control-height-md"]')).toHaveCount(0);
+  await expect(property.locator('option[value="slider-thumb-size"]')).toHaveCount(0);
+  await apply('rating-gap', '8px');
+  const stars = preview => preview.locator('[data-vf-rating-root][data-vf-rating-enhanced][data-vf-size="md"]').filter({ has: page.getByRole('radio', { name: '3', exact: true }) }).first();
+  await expect(stars(light)).toHaveCSS('gap', '8px');
+  await expect(stars(dark)).not.toHaveCSS('gap', '8px');
+  await expect(stars(light).locator('[data-vf-rating-star]').first()).toHaveCSS('width', '32px');
+  await page.screenshot({ path: testInfo.outputPath('catalog-rating-properties.png'), fullPage: true });
+});

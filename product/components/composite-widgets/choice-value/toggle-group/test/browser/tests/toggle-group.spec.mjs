@@ -202,3 +202,34 @@ test('consumer mutation of requested arrays cannot alter uncontrolled ToggleGrou
   await expect(comma).toHaveAttribute('aria-pressed', 'false');
   await expect(other).toHaveAttribute('aria-pressed', 'true');
 });
+
+// The same DOM scope is supported by each port's existing root and item markup.
+// No framework-specific size prop or selection-state inheritance is implied.
+test('ToggleGroup resolves scoped size, member override and density fallback', async ({ page }, testInfo) => {
+  await page.goto(`/components/toggle-group/${port}.html`);
+  const group = page.locator('#group');
+  const bold = group.getByRole('button', { name: 'Bold', exact: true });
+  const italic = group.getByRole('button', { name: 'Italic', exact: true });
+  await expect(bold).toHaveCSS('min-height', '40px');
+  await page.locator('html').evaluate((el) => el.setAttribute('data-vf-density', 'compact'));
+  await expect(bold).toHaveCSS('min-height', '32px');
+  await page.locator('html').evaluate((el) => el.setAttribute('data-vf-control-size', 'lg'));
+  await expect(bold).toHaveCSS('min-height', '48px');
+  await group.evaluate((el) => el.setAttribute('data-vf-control-size', 'sm'));
+  await expect(bold).toHaveCSS('min-height', '32px');
+  await italic.evaluate((el) => el.setAttribute('data-vf-size', 'md'));
+  await expect(italic).toHaveCSS('min-height', '40px');
+  await expect(bold).toHaveAttribute('aria-pressed', 'true');
+  if (port !== 'web') {
+    const nested = group.locator('#nested');
+    const inner = nested.getByRole('button', { name: 'Inner choice', exact: true });
+    await expect(inner).toHaveCSS('min-height', '32px');
+    await nested.evaluate((el) => el.setAttribute('data-vf-control-size', 'lg'));
+    await expect(inner).toHaveCSS('min-height', '48px');
+    await expect(bold).toHaveCSS('min-height', '32px');
+  }
+  if (port === 'web') await group.screenshot({ path: testInfo.outputPath('toggle-group-scoped-size.png') });
+  await group.evaluate((el) => el.removeAttribute('data-vf-control-size'));
+  await expect(bold).toHaveCSS('min-height', '48px');
+  await expect(italic).toHaveCSS('min-height', '40px');
+});

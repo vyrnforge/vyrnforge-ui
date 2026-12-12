@@ -133,6 +133,7 @@ export const toggleGroupPlayground = {
     return h(Flow, { gap:'sm', align:'center' },
       h(ToggleGroupRoot, {
         type:c.type, value:groupValue(c,items), 'aria-label':groupName(c),
+        ...(c.size === 'inherit' ? {} : { 'data-vf-control-size': c.size }),
         onValueChange: value => {
           const selected = new Set(Array.isArray(value) ? value : value ? [value] : []);
           const ids = new Set(items.filter(item => selected.has(item.value)).map(item => item.id));
@@ -150,7 +151,7 @@ export const toggleGroupPlayground = {
     const iconOnly = c.artwork === 'icon only';
     return snippet([importLine('ToggleGroupRoot, ToggleGroupItem','toggle-group'),
       ...(c.artwork !== 'none' ? items.flatMap(item=>iconImports(item.symbol,item.iconPath)) : [])],
-      markup('ToggleGroupRoot',[attribute('type',c.type),'defaultValue={'+JSON.stringify(groupValue(c,items))+'}',attribute('aria-label',groupName(c))],
+      markup('ToggleGroupRoot',[attribute('type',c.type),'defaultValue={'+JSON.stringify(groupValue(c,items))+'}',attribute('aria-label',groupName(c)),attribute('data-vf-control-size',c.size,'inherit')],
         items.map(item=>markup('ToggleGroupItem',[attribute('value',item.value),flag('disabled',item.disabled),
           iconOnly ? attribute('data-vf-icon-only','') : '',iconOnly ? attribute('aria-label',item.label) : ''],
           [c.artwork !== 'none' ? '<Icon icon={'+item.symbol+'} />' : '',iconOnly ? '' : content(item.label)].filter(Boolean).join('\n'))).join('\n')));
