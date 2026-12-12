@@ -1035,3 +1035,148 @@ test('Modal family shares the compact workspace on every focused route', async (
     await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/' + next);
   }
 });
+
+
+// Command families share presentation and discovery, not interaction semantics.
+// Each focused route must retain its actual specimen and public entrypoint.
+for (const id of ['menu', 'menubar', 'context-menu', 'toolbar']) {
+  test('Command family focused workspace: ' + id, async ({ page, request }, testInfo) => {
+    test.setTimeout(120_000);
+    for (const viewport of [{width:1440,height:1000},{width:375,height:900}]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/next/react/components/' + id + '/');
+      const studio = page.locator('[data-vf-docs-family-studio]');
+      await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
+      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(4);
+      await expect(studio.locator('[data-vf-docs-capability="component:' + id + '"]')).toHaveAttribute('aria-pressed','true');
+      await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
+      await expect(studio.getByRole('radiogroup',{name:'Quick preview width'})).toHaveCount(1);
+      await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/' + id);
+      const scenario = studio.getByRole('combobox',{name:'Scenario',exact:true});
+      const preset = { menu:'Disabled action', menubar:'Disabled commands', 'context-menu':'Disabled action', toolbar:'Disabled command' }[id];
+      await scenario.selectOption(preset);
+      const disabled = id === 'toolbar' ? studio.getByRole('switch',{name:'Disable Italic',exact:true}) :
+        studio.getByRole('checkbox',{name:'Disable Archive',exact:true});
+      await expect(disabled).toBeChecked();
+      if (id === 'toolbar') {
+        const toolbar = studio.getByRole('region',{name:/ preview$/}).getByRole('toolbar',{name:'Formatting'});
+        await expect(toolbar.getByRole('button',{name:'Italic',exact:true})).toBeDisabled();
+        const bold = toolbar.getByRole('button',{name:'Bold',exact:true});
+        await bold.focus();
+        await bold.press('ArrowRight');
+        await expect(toolbar.getByRole('button',{name:'Link',exact:true})).toBeFocused();
+      }
+      await studio.getByRole('button',{name:'Reset playground'}).click();
+      await expect(disabled).not.toBeChecked();
+      if(viewport.width < 400) {
+        await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+        await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      }
+      const preview = studio.getByRole('region',{name:/ preview$/});
+      await page.mouse.move(0,0);
+      await preview.focus();
+      await expect(page.locator('[popover]:popover-open')).toHaveCount(0);
+      let trigger, surface, action, eventName, payload;
+      if (id === 'toolbar') {
+        const toolbar = preview.getByRole('toolbar',{name:'Formatting'});
+        await expect(toolbar).toHaveCSS('direction',viewport.width < 400 ? 'rtl' : 'ltr');
+        const bold = toolbar.getByRole('button',{name:'Bold',exact:true});
+        const italic = toolbar.getByRole('button',{name:'Italic',exact:true});
+        await bold.focus();
+        await bold.press(viewport.width < 400 ? 'ArrowLeft' : 'ArrowRight');
+        await expect(italic).toBeFocused();
+        await italic.press('Enter');
+        eventName='onClick'; payload='italic';
+      } else if (id === 'menubar') {
+        const bar = preview.getByRole('menubar',{name:'Workspace commands'});
+        await expect(bar).toHaveCSS('direction',viewport.width < 400 ? 'rtl' : 'ltr');
+        await expect(studio.getByRole('combobox',{name:'Command direction'})).toHaveCount(0);
+        const file = bar.getByRole('menuitem',{name:'File',exact:true});
+        const edit = bar.getByRole('menuitem',{name:'Edit',exact:true});
+        await file.focus();
+        await file.press(viewport.width < 400 ? 'ArrowLeft' : 'ArrowRight');
+        await expect(edit).toBeFocused();
+        trigger = edit;
+        await trigger.press('ArrowDown');
+        surface = bar.getByRole('menu',{name:'Edit',exact:true});
+        action = surface.getByRole('menuitem',{name:'Rename',exact:true});
+        eventName='onSelect'; payload='edit';
+      } else if (id === 'context-menu') {
+        trigger = preview.getByRole('group',{name:'Project file',exact:true});
+        await trigger.focus();
+        await trigger.press('Shift+F10');
+        surface = preview.getByRole('menu',{name:'File commands',exact:true});
+        action = surface.getByRole('menuitem',{name:'Open',exact:true});
+        await expect(preview.getByRole('button',{name:'File actions',exact:true})).toBeEnabled();
+        eventName='onSelect'; payload='open';
+      } else {
+        trigger = preview.getByRole('button',{name:'Actions',exact:true});
+        await trigger.focus();
+        await trigger.press('ArrowDown');
+        surface = preview.getByRole('menu',{name:'Actions',exact:true});
+        action = surface.getByRole('menuitem',{name:'Edit',exact:true});
+        eventName='onSelect'; payload='edit';
+      }
+      if (surface) {
+        await expect(surface).toBeVisible();
+        await expect.poll(()=>surface.evaluate(node=>node.matches(':popover-open'))).toBe(true);
+        await expect.poll(()=>surface.evaluate(node=>{
+          const rect=node.getBoundingClientRect();
+          return rect.left>=-1&&rect.right<=innerWidth+1&&rect.top>=-1&&rect.bottom<=innerHeight+1;
+        })).toBe(true);
+        await page.screenshot({path:testInfo.outputPath(id+'-commands-open-'+viewport.width+'.png')});
+        await action.focus();
+        await action.press('Enter');
+        await expect(surface).toBeHidden();
+        await expect(trigger).toBeFocused();
+      }
+      await studio.getByRole('tab',{name:'Events',exact:true}).click();
+      const events=studio.getByRole('table',{name:'Preview events'});
+      await expect(events.getByRole('row').filter({hasText:eventName})).toContainText('"action":"'+payload+'"');
+      await expect(events).not.toContainText('Preview value changed');
+      await studio.getByRole('tab',{name:'API',exact:true}).click();
+      await studio.getByText('Runnable examples',{exact:true}).click();
+      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+      await expect(example).toBeVisible();
+      expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({path:testInfo.outputPath(id+'-commands-workspace-'+viewport.width+'.png')});
+    }
+  });
+}
+
+
+// A focused capability can be the last item of an overflowing mobile rail.
+// The shared rail must reveal it without moving focus or scrolling the page.
+test('Compact capability rail reveals active items on focused routes and resize', async ({page},testInfo)=>{
+  await page.setViewportSize({width:375,height:900});
+  await page.goto('/next/react/components/toolbar/');
+  const studio=page.locator('[data-vf-docs-family-studio]');
+  const rail=studio.locator('.vf-docs-capability-explorer');
+  const toolbar=rail.locator('[data-vf-docs-capability="component:toolbar"]');
+  await expect(toolbar).toBeEnabled();
+  await expect(toolbar).toHaveAttribute('aria-pressed','true');
+  const visible=()=>rail.evaluate(node=>{
+    const item=node.querySelector('[aria-pressed="true"]');
+    if(!item)return false;
+    const r=item.getBoundingClientRect(),g=node.getBoundingClientRect();
+    const left=g.left+node.clientLeft,right=left+node.clientWidth;
+    return r.left>=left-1&&r.right<=right+1;
+  });
+  await expect.poll(visible).toBe(true);
+  await page.setViewportSize({width:1440,height:1000});
+  await page.setViewportSize({width:375,height:900});
+  await expect.poll(visible).toBe(true);
+  const menu=rail.locator('[data-vf-docs-capability="component:menu"]');
+  await menu.focus();
+  await menu.press('Enter');
+  await expect(menu).toHaveAttribute('aria-pressed','true');
+  await expect(menu).toBeFocused();
+  await expect.poll(visible).toBe(true);
+  await toolbar.focus();
+  await toolbar.press('Enter');
+  await expect(toolbar).toBeFocused();
+  await expect.poll(visible).toBe(true);
+  await page.screenshot({path:testInfo.outputPath('toolbar-active-rail-mobile.png')});
+});

@@ -44,7 +44,6 @@ export function privateWorkflowIdentity(env = process.env, { writer = true } = {
     workflowSha: env.VF_INSIGHTS_REVIEWED_WORKFLOW_SHA,
     expectedHistory: env.VF_INSIGHTS_EXPECTED_HISTORY === 'empty' ? null : env.VF_INSIGHTS_EXPECTED_HISTORY };
 }
-}
 
 export async function verifyPrivateWorkflow(env = process.env, request = fetch) {
   const identity = privateWorkflowIdentity(env);

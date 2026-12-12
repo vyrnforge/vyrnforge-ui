@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
@@ -15,6 +15,10 @@ function CapabilityGlyph({ unit }: { unit: string }) {
       unit === 'component:toggle-group' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M9 6v12m6-12v12m-11-6 1.5 1.5L8 10" /></> :
       unit === 'pattern:button-group' ? <><rect x="2" y="6" width="6" height="12" rx="1" /><rect x="9" y="6" width="6" height="12" rx="1" /><rect x="16" y="6" width="6" height="12" rx="1" /></> :
       unit === 'component:split-button' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M14 6v12M5 12h6m5-1 2 2 2-2" /></> :
+      unit === 'component:menu' ? <><rect x="3" y="2" width="18" height="5" rx="1" /><path d="m16 4 2 2 2-2" /><rect x="3" y="9" width="18" height="13" rx="2" /><path d="M7 12h10M7 16h7M7 19h10" /></> :
+      unit === 'component:menubar' ? <><rect x="2" y="3" width="20" height="6" rx="1" /><path d="M8 3v6m7-6v6" /><rect x="2" y="10" width="12" height="11" rx="1" /><path d="M5 13h6m-6 4h6" /></> :
+      unit === 'component:context-menu' ? <><path d="M3 3v15l4-4 3 6 3-1-3-6h6L3 3z" /><rect x="12" y="5" width="10" height="11" rx="1" /><path d="M15 8h4m-4 3h4" /></> :
+      unit === 'component:toolbar' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M9 8v8m6-8v8M5 10h1m-1 4h1m6-4h1m-1 4h1m5-4h2m-2 4h2" /></> :
       unit === 'component:popover' ? <><rect x="3" y="14" width="18" height="6" rx="2" /><path d="M5 3h14v8h-5l-2 3-2-3H5zM8 7h8" /></> :
       unit === 'component:tooltip' ? <><rect x="8" y="15" width="8" height="6" rx="2" /><path d="M3 3h18v8h-6l-3 3-3-3H3zM7 7h10" /></> :
       unit === 'component:preview-card' ? <><rect x="4" y="3" width="16" height="14" rx="2" /><circle cx="8" cy="8" r="2" /><path d="M12 7h5m-5 4h5M5 14h12M6 21h12" /></> :
@@ -42,13 +46,38 @@ interface ExplorerProps {
 }
 export function CapabilityExplorer({ members, active, currentUnit, familyLabel, explorer, ready, select, rail = false, presentationShortcuts = [] }: ExplorerProps) {
   const id = useId();
+  const railRef = useRef<HTMLDivElement>(null);
+  const activePresentation = presentationShortcuts.find(shortcut => shortcut.active)?.id;
+  // Keep the selected capability fully visible when the rail becomes horizontal.
+  // Scroll the rail itself, not the page, and do not move keyboard focus.
+  useEffect(() => {
+    const group = railRef.current;
+    if (!rail || !ready || !group) return;
+    const selected = group.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!selected) return;
+    const reveal = () => {
+      if (group.scrollWidth <= group.clientWidth + 1) return;
+      const bounds = group.getBoundingClientRect();
+      const item = selected.getBoundingClientRect();
+      const left = bounds.left + group.clientLeft;
+      const right = left + group.clientWidth;
+      if (item.width > group.clientWidth) return;
+      if (item.left < left - 1) group.scrollLeft += item.left - left;
+      else if (item.right > right + 1) group.scrollLeft += item.right - right;
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(group);
+    observer.observe(selected);
+    return () => observer.disconnect();
+  }, [rail, ready, active.unit, activePresentation]);
   const label = familyLabel.replace(/ family$/, '') + ' capability';
   const isActive = (member: StudioMember) => member.unit === active.unit && !presentationShortcuts.some(shortcut=>shortcut.active && member.unit === shortcut.unit);
   const compactNames: Record<string, string> = { 'component:toggle-button': 'ToggleButton', 'component:toggle-group': 'ToggleGroup', 'component:split-button': 'SplitButton' };
   return <Flow gap="xs" className={rail ? 'vf-docs-family-rail' : undefined}>
     {explorer ? <Flow gap="xs">
       <Text as="span" id={id} variant="label-md" className={rail ? 'vf-docs-rail-heading' : undefined}>{rail ? 'Capabilities' : label}</Text>
-      <Flow direction="inline" wrap="wrap" gap="xs" role="group" aria-label={rail ? label : undefined} aria-labelledby={rail ? undefined : id} className="vf-docs-capability-explorer">
+      <Flow ref={railRef} direction="inline" wrap="wrap" gap="xs" role="group" aria-label={rail ? label : undefined} aria-labelledby={rail ? undefined : id} className="vf-docs-capability-explorer">
         {members.map(member => <Button key={member.unit} type="button" size="md" variant={isActive(member) ? 'secondary' : 'ghost'}
           aria-pressed={isActive(member)} data-vf-docs-capability={member.unit} disabled={!ready} onClick={() => select(member.unit)}
           aria-label={rail ? compactNames[member.unit] ?? member.title : undefined} aria-describedby={rail ? id + '-' + member.unit : undefined}>

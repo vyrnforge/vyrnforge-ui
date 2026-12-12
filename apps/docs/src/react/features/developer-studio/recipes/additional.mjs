@@ -132,7 +132,7 @@ export const additionalGuidePlaygrounds={
     },
   },
   toolbar:{
-    studio:true,...resolveStudioConfiguration(toolbarStudio.configuration),
+    studio:true,compactPresets:true,...resolveStudioConfiguration(toolbarStudio.configuration),
     Preview:({config:c,report})=>h(ToolbarRoot,{'aria-label':'Formatting',orientation:c.orientation},h(ToolbarButton,{onClick:()=>report?.('onClick',{action:'bold'})},'Bold'),h(ToolbarButton,{disabled:c.disabled,onClick:()=>report?.('onClick',{action:'italic'})},'Italic'),c.separator?h(ToolbarSeparator):null,h(ToolbarButton,{onClick:()=>report?.('onClick',{action:'link'})},'Link')),
     source:c=>snippet([importLine(c.separator?'ToolbarRoot, ToolbarButton, ToolbarSeparator':'ToolbarRoot, ToolbarButton','toolbar')],markup('ToolbarRoot',['aria-label="Formatting"',attribute('orientation',c.orientation)], [markup('ToolbarButton',[],'Bold'),markup('ToolbarButton',[flag('disabled',c.disabled)],'Italic'),c.separator?markup('ToolbarSeparator',[]):'',markup('ToolbarButton',[],'Link')].filter(Boolean).join('\n'))),
   },

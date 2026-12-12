@@ -63,6 +63,8 @@ function MenuPreview({ config, update, report }) {
 export const menuPlayground = {
   recipeUnit: 'component:menu',
   studio: true,
+  compactPresets: true,
+  reportsValueChanges: true,
   ...bindStudioConfiguration(resolveStudioConfiguration(menuStudio.configuration), {
     "open": { available: c => !c.disabledTrigger, hideWhenUnavailable: true },
   }),
@@ -130,11 +132,11 @@ function MenubarPreview({ config, report }) {
   const [action, setAction] = useState('');
   const select = value => { setAction(value); report?.('onSelect', { action: value }); };
   const row = value => commandStudioRow(config, MenubarItem, value, select);
-  const group = (name, children, disabled = false) => h(MenubarMenu, { key: name },
+  const group = (name, children, disabled = false) => h(MenubarMenu, { key: name, onOpenChange: open => report?.('onOpenChange', { group: name, open }) },
     h(MenubarTrigger, { disabled }, name),
     h(MenubarContent, { 'aria-label': name }, children));
   return h(Flow, { gap: 'sm', style: { inlineSize: '100%', maxInlineSize: '32rem' } },
-    h(MenubarRoot, { 'aria-label': 'Workspace commands', dir: config.direction },
+    h(MenubarRoot, { 'aria-label': 'Workspace commands' },
       group('File', [row('open'), config.submenu ? h(MenuRoot, { key: 'export' },
         h(MenuTrigger, { 'data-vf-text-value': 'Export' }, h('span', { 'data-vf-menu-label': '' }, 'Export')),
         h(MenuContent, { 'aria-label': 'Export options' }, row('csv'), row('pdf'))) : null,
@@ -145,6 +147,7 @@ function MenubarPreview({ config, report }) {
 export const menubarPlayground = {
   recipeUnit: 'component:menubar',
   studio: true,
+  compactPresets: true,
   ...resolveStudioConfiguration(menubarStudio.configuration),
   Preview: MenubarPreview,
   source(config) {
@@ -158,7 +161,7 @@ export const menubarPlayground = {
     const group = (name, children, disabled = false) => markup('MenubarMenu', [], [
       markup('MenubarTrigger', [flag('disabled', disabled)], name),
       markup('MenubarContent', ['aria-label=' + quoted(name)], children.filter(Boolean).join('\n'))].join('\n'));
-    const jsx = markup('MenubarRoot', ['aria-label="Workspace commands"', attribute('dir', config.direction, 'ltr')], [
+    const jsx = markup('MenubarRoot', ['aria-label="Workspace commands"'], [
       group('File', [row('open'), nested, config.separator ? markup('MenuSeparator', []) : '', row('archive')]),
       group('Edit', [row('edit'), row('copy'), config.danger ? row('delete') : ''], config.disabledEdit)].join('\n'));
     return snippet(imports, jsx, { signature: '{ onAction }: { onAction: (action: string) => void }' });
@@ -186,6 +189,8 @@ function ContextMenuPreview({ config, update, report }) {
 export const contextMenuPlayground = {
   recipeUnit: 'component:context-menu',
   studio: true,
+  compactPresets: true,
+  reportsValueChanges: true,
   ...resolveStudioConfiguration(contextMenuStudio.configuration),
   Preview: ContextMenuPreview,
   source(config) {

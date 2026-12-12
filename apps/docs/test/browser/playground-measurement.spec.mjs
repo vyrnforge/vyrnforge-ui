@@ -57,9 +57,14 @@ async function assertNativeMeasurement(page,id,hook,testInfo,route='components',
   const inspector=studio.getByRole('region',{name:'Live measurements'});
   const preview=studio.getByRole('region',{name:/ preview$/});
   const specimen=preview.locator('['+hook+']').first();
+  // Compact workspace separates actual measurement from reference knowledge.
+  await studio.getByRole('button',{name:'Inspect measurements',exact:true}).click();
   if(before)await before(studio,preview,inspector);
   await expect(specimen).toBeVisible();
-  await expect(studio.getByRole('region',{name:'Component relationships'})).toBeVisible();
+  await expect(inspector.getByRole('region',{name:'Component relationships'})).toHaveCount(0);
+  const relations=await page.request.get('/next/react/'+route+'/'+id+'/relationships.json');
+  expect(relations.ok()).toBe(true);
+  expect((await relations.json()).unit).toBe('component:'+id);
   await expect(inspector.locator('[data-vf-docs-measurement-magnification]')).toHaveAttribute('data-vf-docs-measurement-magnification','1');
   await expect.poll(async()=>{
     const actual=await specimen.evaluate(node=>{const r=node.getBoundingClientRect();return Math.round(r.width*10)/10+' × '+Math.round(r.height*10)/10+' CSS px';});
@@ -67,8 +72,8 @@ async function assertNativeMeasurement(page,id,hook,testInfo,route='components',
   }).toBe(true);
   if (fullVisualReview) await inspector.screenshot({path:testInfo.outputPath(id+'-native-measurement-desktop.png'),animations:'disabled'});
   await page.setViewportSize({width:375,height:900});
-  await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
-  await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
+  await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+  await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
   if (fullVisualReview) await inspector.screenshot({path:testInfo.outputPath(id+'-native-measurement-mobile.png'),animations:'disabled'});
 }
@@ -117,7 +122,7 @@ test('Native overlay measurement targets remain real, including closed modal cap
         const surface=preview.locator('['+popup+']:popover-open').first();
         await expect(surface).toBeVisible();
         await expect(inspector.locator('[data-vf-docs-measurement-overview-fact="popup"] dd')).not.toHaveText('Not visible');
-        if (fullVisualReview) await page.screenshot({path:testInfo.outputPath(id+'-actual-open-popup.png'),animations:'disabled'});
+        await page.screenshot({path:testInfo.outputPath(id+'-actual-open-popup.png'),animations:'disabled'});
         await page.keyboard.press('Escape');
       });
     });
