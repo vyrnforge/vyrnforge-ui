@@ -195,7 +195,7 @@ export function resolveStudioConfiguration(definition) {
           !Array.isArray(field.itemFields) || !field.itemFields.length || field.itemFields.length>8 ||
           field.itemFields.some(item=>!object(item))) throw new Error('Invalid Studio collection: ' + field.key);
       const itemFields = field.itemFields.map(expandStudioField);
-      if (itemFields.some(item=>!['text','boolean','choice','number'].includes(item.kind)||item.visual!==undefined)) throw new Error('Invalid Studio collection: ' + field.key);
+      if (itemFields.some(item=>!['text','boolean','choice','number'].includes(item.kind)||(item.visual!==undefined&&item.visual!=='control-size'))) throw new Error('Invalid Studio collection: ' + field.key);
       field.itemFields = resolveStudioConfiguration({fields:itemFields,sections:[{label:'Item',keys:itemFields.map(item=>item.key)}],presets:[]}).fields;
       if (field.itemLabelKey!==undefined && !field.itemFields.some(item=>item.key===field.itemLabelKey&&item.kind==='text')) throw new Error('Invalid Studio item label: ' + field.key);
       if (field.itemPreviewOwnedKeys!==undefined && (!Array.isArray(field.itemPreviewOwnedKeys) || new Set(field.itemPreviewOwnedKeys).size!==field.itemPreviewOwnedKeys.length || field.itemPreviewOwnedKeys.some(key=>!field.itemFields.some(item=>item.key===key)))) throw new Error('Invalid Studio preview-owned item fields: ' + field.key);

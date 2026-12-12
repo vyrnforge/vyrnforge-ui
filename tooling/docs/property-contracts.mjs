@@ -5,6 +5,7 @@ const entry = (category, kind, purpose, configuration, profile, tokens = []) =>
 
 const contracts = Object.freeze({
   'geometry.compact-chip-size': entry('geometry', 'component', 'Compact Chip footprint and removal affordance; existing fixed nominal default, not an inherited ordinary control height.', 'instance', 'control-size'),
+  'geometry.identity-member-size': entry('geometry', 'component', 'Explicit Avatar member identity size overrides the authored AvatarGroup default; omission is not ordinary control sizing.', 'instance', 'control-size-inherit'),
   'geometry.identity-size': entry('geometry', 'component', 'Avatar identity footprint with applicable group default; not global control sizing.', 'instance', 'control-size'),
   'geometry.switch-size': entry('geometry', 'component', 'Switch nominal selection drives independent track, thumb and interaction target; existing Studio fixed selection, runtime scoped omission remains separate.', 'scoped', 'control-size'),
   'appearance.chip-variant': entry('appearance', 'component', 'Chip filled or outlined surface, not action emphasis.', 'instance', 'filled-outlined'),
