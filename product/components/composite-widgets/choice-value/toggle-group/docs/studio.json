@@ -3,6 +3,10 @@
   "configuration": {
     "fields": [
       {
+        "contract": "geometry.control-size",
+        "description": "Default inherits the applicable control size or density. Explicit sizes set the group item default."
+      },
+      {
         "kind": "choice",
         "key": "type",
         "label": "Selection type",
@@ -118,7 +122,7 @@
     "sections": [
       {
         "label": "Selection",
-        "keys": ["type", "artwork"]
+        "keys": ["size", "type", "artwork"]
       },
       {
         "label": "Content",
