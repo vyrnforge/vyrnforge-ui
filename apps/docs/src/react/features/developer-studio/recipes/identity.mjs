@@ -35,7 +35,8 @@ function avatarGroupProps(config) {
 }
 function avatarMembers(config) {
   return config.members.map(item => ({ key: item.id, name: String(item.values.name).trim() || 'New member',
-    ...(item.values.initials.trim() ? { initials: item.values.initials } : {}) }));
+    ...(item.values.initials.trim() ? { initials: item.values.initials } : {}),
+    ...(item.values.size === 'inherit' ? {} : {size:item.values.size}) }));
 }
 function AvatarPreview({ config }) {
   if (config.mode === 'group') return h(AvatarGroup, avatarGroupProps(config), ...avatarMembers(config).map(member => h(Avatar, member)));
@@ -64,7 +65,7 @@ export const avatarPlayground = {
   source(config) {
     if (config.mode === 'group') {
       const props = avatarGroupProps(config);
-      const children = avatarMembers(config).map(member => markup('Avatar', [attribute('name', member.name), attribute('initials', member.initials, undefined)])).join('\n');
+      const children = avatarMembers(config).map(member => markup('Avatar', [attribute('name', member.name), attribute('initials', member.initials, undefined), attribute('size', member.size, undefined)])).join('\n');
       return snippet([importLine('Avatar, AvatarGroup', 'avatar')], markup('AvatarGroup', [
         attribute('label', props.label), attribute('size', props.size, 'md'), attribute('shape', props.shape, 'rounded'),
         attribute('spacing', props.spacing, 'overlap'), attribute('limit', props.limit), attribute('total', props.total),
