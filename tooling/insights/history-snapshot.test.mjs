@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
+import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { createSourceReport } from './source-report.mjs';
 import { canonicalJson } from './contract.mjs';
-import { createSyntheticHistoryStore, requireInitialHistoryAnchor, requireRetainedHistoryRecord } from './history-synthetic-git.mjs';
+import { createSyntheticHistoryStore, openSyntheticHistoryBundle, openOwnerHistoryBundle, requireInitialHistoryAnchor, requireRetainedHistoryRecord } from './history-synthetic-git.mjs';
 import { createHistorySnapshot, createHistoryFailureSnapshot, restoreHistoryFailure, restoreHistoryReport, historyPaths } from './history-snapshot.mjs';
 
 const sha = 'a'.repeat(40);
@@ -171,4 +174,36 @@ test('failed capture is an immutable diagnostic, never a zero or a successful me
     assert.deepEqual(store.lookup('kind', 'source').ids, [good.attemptId]);
     assert.equal(store.verifyContinuity(initial.at, next.at), true);
   } finally { store.close(); }
+});
+
+test('offline pinned bundle supports read-only retrieval and recovery with exact v1 identities', () => {
+  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'vf-history-bundle-')));
+  const file = path.join(directory, 'history.bundle');
+  const store = createSyntheticHistoryStore();
+  let reader;
+  try {
+    const a = createHistorySnapshot('source', fixture(), captureA);
+    const b = createHistorySnapshot('source', fixture(undefined, 3), captureB);
+    store.write(a);
+    const { at } = store.write(b);
+    store.exportSyntheticBundle(file);
+    assert.throws(() => openSyntheticHistoryBundle(file, sha));
+    assert.throws(() => openOwnerHistoryBundle(file, at));
+    reader = openSyntheticHistoryBundle(file, at);
+    assert.equal(reader.at, at);
+    assert.equal(reader.verify(), true);
+    assert.equal(reader.write, undefined);
+    assert.equal(reader.publish, undefined);
+    assert.throws(() => reader.lookup('kind', 'source', { at: sha }));
+    const first = reader.lookup('kind', 'source', { limit: 1 });
+    const next = reader.lookup('kind', 'source', { after: first.nextAfter, limit: 1 });
+    assert.deepEqual([...first.ids, ...next.ids].sort(), [a.attemptId, b.attemptId].sort());
+    const recovered = createSyntheticHistoryStore();
+    try {
+      for (const id of [...first.ids, ...next.ids]) recovered.write(reader.readSnapshot(id));
+      assert.deepEqual(recovered.readSnapshot(a.attemptId), a);
+      assert.deepEqual(recovered.readSnapshot(b.attemptId), b);
+      assert.equal(recovered.verify(), true);
+    } finally { recovered.close(); }
+  } finally { reader?.close(); store.close(); rmSync(directory, { recursive: true, force: true }); }
 });
