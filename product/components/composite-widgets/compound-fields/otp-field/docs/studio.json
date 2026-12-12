@@ -26,13 +26,13 @@
         ]
       },
       {
-        "profile": "disabled"
+        "contract": "interaction.disabled"
       },
       {
-        "profile": "field-read-only"
+        "contract": "interaction.read-only"
       },
       {
-        "profile": "required"
+        "contract": "forms.required"
       }
     ],
     "sections": [
