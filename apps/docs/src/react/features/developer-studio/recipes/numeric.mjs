@@ -57,14 +57,16 @@ export const numberFieldPlayground = {
 export const ratingPlayground = {
   recipeUnit: 'component:rating',
   studio: true,
+  compactPresets: true,
+  reportsValueChanges: true,
   ...resolveStudioConfiguration(ratingStudio.configuration),
-  Preview({ config, update }) {
+  Preview({ config, update, report }) {
     const value = Math.min(config.max, config.value);
     const name = label(config, 'Product quality');
     return h(Rating, { 'aria-label': config.readOnly ? name + ': ' + value + ' out of ' + config.max : name,
       size: config.size, max: config.max, precision: Number(config.precision), value, readOnly: config.readOnly,
       disabled: !config.readOnly && config.disabled, clearable: !config.readOnly && config.clearable,
-      icon: config.artwork === 'heart' ? heartIcon : undefined, onValueChange: v => update('value', v) });
+      icon: config.artwork === 'heart' ? heartIcon : undefined, onValueChange: v => { update('value', v); report?.('onValueChange', { value: v }); } });
   },
   source(config) {
     const value = Math.min(config.max, config.value);

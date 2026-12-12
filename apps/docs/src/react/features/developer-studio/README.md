@@ -206,3 +206,7 @@ NativeSelect, Select, Combobox (Autocomplete convenience API), MultiSelect and L
 ### Choice controls compact migration candidate
 
 Checkbox, Radio, Switch and SegmentedControl retain their native input/selection semantics, authored scenarios and source-backed callbacks in the integrated family workspace. CheckboxGroup and RadioGroup remain composition patterns with their existing checked-in form examples, referenced public component APIs and composition styling/standards; no fictitious pattern runtime, property inspector, measurement profile or event stream. Specialized selection guides project authored guidance and runnable example destinations through the existing reference system. Existing property catalog and Switch theme contracts remain authoritative.
+
+### Range and rating compact migration candidate
+
+Slider, RangeSlider and Rating share the compiler-owned family workspace while retaining distinct native single range, coordinated interval and ordered choice/read-only score semantics. Existing configuration, tooltip, marks, precision and custom artwork are retained. Events report actual native change or public value-change callbacks, not synthetic internal field writes. Existing theme contracts and public APIs are unchanged.
