@@ -99,7 +99,7 @@ it('resolves shared root and member property profiles and prevents Tags and Medi
   const chip=read('product/components/composition-primitives/chip/docs/studio.json');
   const group=read('product/components/composite-widgets/collection-selection/tag-group/docs/studio.json');
   const avatar=read('product/components/composition-primitives/avatar/docs/studio.json');
-  for(const [config,reference] of [[badge,{profile:'control-size'}],[group,{profile:'control-size'}],
+  for(const [config,reference] of [[badge,{contract:'geometry.badge-size'}],[group,{contract:'geometry.compact-chip-size'}],
       [chip,{contract:'geometry.compact-chip-size'}],[avatar,{contract:'geometry.identity-size'}]]) {
     expect(config.fields).toContainEqual({...reference,visual:'control-size'});
     expect(config.fields.some(field=>field.key==='size')).toBe(false);
