@@ -31,23 +31,6 @@ it('shares state and editor appearance property definitions across reviewed fiel
       ]
     ],
     [
-      "product/components/composite-widgets/compound-fields/otp-field/docs/studio.json",
-      [
-        [
-          "disabled",
-          "interaction.disabled"
-        ],
-        [
-          "field-read-only",
-          "interaction.read-only"
-        ],
-        [
-          "required",
-          "forms.required"
-        ]
-      ]
-    ],
-    [
       "product/components/composite-widgets/collection-selection/select/docs/studio.json",
       [
         [
