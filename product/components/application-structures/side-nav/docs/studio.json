@@ -46,7 +46,7 @@
         ]
       },
       {
-        "profile": "control-orientation-vertical"
+        "contract": "layout.orientation-vertical"
       },
       {
         "kind": "choice",
