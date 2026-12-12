@@ -183,7 +183,14 @@ if (new Set(layoutSlugs).size !== 7 || !layoutSlugs.includes('basic')) {
 
 // Verify reference types against the product-owned public React source, not a hand-maintained API table.
 const reactButtonTypePath = path.join(root, path.dirname(path.dirname(button.frameworkSourcePath)), 'index.ts');
-const reactButtonSource = await readFile(reactButtonTypePath, 'utf8');
+const reactButtonAuthoredSource = await readFile(reactButtonTypePath, 'utf8');
+// The Button family owns these shared public type declarations. Follow the
+// Product Graph's private source facet; retain the same public API specimen.
+const buttonSharedRoot = productGraph.components.find(owner => owner.unitId === 'button').facets.shared;
+const buttonTypeExport = "export type { ButtonVariant, ButtonSize } from './property-types.js';";
+if (!buttonSharedRoot || !reactButtonAuthoredSource.includes(buttonTypeExport)) throw new Error('Missing Button shared type projection');
+const buttonSharedTypes = await readFile(path.join(root, buttonSharedRoot, 'property-types.ts'), 'utf8');
+const reactButtonSource = reactButtonAuthoredSource.replace(buttonTypeExport, buttonSharedTypes.trim());
 const publicTypesStart = reactButtonSource.indexOf('export type ButtonVariant');
 const publicTypesEnd = reactButtonSource.indexOf('export const Button =', publicTypesStart);
 if (publicTypesStart < 0 || publicTypesEnd < 0 ||

@@ -17,3 +17,7 @@ For compact, mutually exclusive visual options, apply `data-vf-icon-only` to the
 ## Vue event contract
 
 The authored Vue root emits `update:value` with a string representing the requested radio selection. Native radio grouping and form participation remain unchanged.
+
+## Scoped item sizing
+
+With the foundation stylesheet, `data-vf-control-size="sm|md|lg"` on the group or an ancestor sets the nominal item default. An explicit `data-vf-size="sm|md|lg"` on an item label takes precedence; it controls painted label geometry, not the native radio's intrinsic size. The nearest applicable scope wins, omitted size preserves the density-derived fallback, and icon-only choices retain the 32px minimum square. This is a shared Web CSS contract, not a new typed framework size prop. Selection and native radio semantics are unchanged.

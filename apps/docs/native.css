@@ -4028,7 +4028,7 @@
   .vf-docs-pattern-workspace .vf-docs-playground-source { padding: 0; border: 0; }
   .vf-docs-pattern-workspace .vf-docs-studio-editor { border-radius: 0; min-inline-size: 0; max-inline-size: 100%; }
   .vf-docs-pattern-workspace .vf-docs-studio-editor pre { min-inline-size: 0; max-inline-size: 100%; overflow: auto; }
-  .vf-docs-pattern-workspace .vf-docs-workspace-tabs { column-gap: var(--vf-space-md); row-gap: var(--vf-space-xs); flex-wrap: wrap; }
+  .vf-docs-pattern-workspace .vf-docs-workspace-tabs { display: flex; flex-flow: row wrap; justify-content: flex-start; align-items: center; gap: var(--vf-space-xs) var(--vf-space-md); min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; overflow: visible; }
   .vf-docs-pattern-workspace .vf-docs-workspace-tabs > [data-vf-tabs-tab] { flex: 0 0 auto; padding-inline: var(--vf-space-xs); white-space: nowrap; }
   .vf-docs-pattern-workspace .vf-docs-studio-editor-bar-integrated [data-vf-button] { flex: none; inline-size: max-content; max-inline-size: 100%; white-space: nowrap; overflow-wrap: normal; }
 }

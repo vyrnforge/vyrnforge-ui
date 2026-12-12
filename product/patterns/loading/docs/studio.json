@@ -19,7 +19,7 @@
         ]
       },
       {
-        "profile": "control-size"
+        "contract": "geometry.loading-size"
       },
       {
         "kind": "choice",

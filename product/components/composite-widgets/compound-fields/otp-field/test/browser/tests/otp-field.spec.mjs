@@ -32,7 +32,9 @@ test('one native labelled input preserves full-code editing and form value', asy
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((el, value) => el.setAttribute('data-vf-theme', value), theme);
     await expect(page.locator('#code-root')).toHaveCSS('gap', '8px');
-    await expect(input).toHaveCSS('border-top-left-radius', '6px');
+    const slots = page.locator('#code-root > [data-vf-otp-field-presentation] > [data-vf-otp-field-slots]');
+    await expect(slots).toBeVisible();
+    await expect(slots.locator('[data-vf-otp-field-slot]')).toHaveCount(4);
   }
 });
 test('native clipboard paste enters the whole code without focus redistribution', async ({
@@ -127,4 +129,68 @@ test('native OTPField reset restores initial text and preserves the latest contr
   await expect(input).toHaveValue('0472');
   if (port !== 'web') await expect(body).toHaveAttribute('data-otp-value-count', '2');
   expect(await form.evaluate((element) => new FormData(element).get('code'))).toBe('0472');
+});
+
+test('decorative slots preserve native selection, form value and responsive fallback', async ({ page }, testInfo) => {
+  const input = await openFixture(page);
+  const host = input.locator('..');
+  const layer = host.locator('[data-vf-otp-field-slots]');
+  const slots = layer.locator('[data-vf-otp-field-slot]');
+  await expect(layer).toHaveAttribute('aria-hidden', 'true');
+  await expect(slots).toHaveCount(4);
+  await expect(slots.first()).toHaveCSS('border-top-left-radius', /[1-9]/);
+  await expect(input).toHaveCSS('direction', 'ltr');
+  await input.fill('04');
+  await input.press('End');
+  if (port !== 'web') {
+    await expect(layer.locator('[data-vf-filled]')).toHaveCount(2);
+    await expect(slots.nth(2)).toHaveAttribute('data-vf-active', '');
+  }
+  await input.fill('0472');
+  await input.press('End');
+  expect(await input.evaluate((element) => element.scrollLeft)).toBeLessThanOrEqual(1);
+  await input.press('Home');
+  await input.press('Shift+ArrowRight');
+  expect(await input.evaluate((element) => [element.selectionStart, element.selectionEnd])).toEqual([0, 1]);
+  if (port !== 'web') await expect(slots.first()).toHaveAttribute('data-vf-selected', '');
+  await expect(input).toHaveValue('0472');
+  await page.locator('html').evaluate((element) => {
+    element.dir = 'rtl';
+  });
+  await expect(input).toHaveCSS('direction', 'ltr');
+  if (port !== 'web') {
+    await input.evaluate((element) => {
+      element.setAttribute('data-vf-otp-field-layout', 'grouped');
+      element.setAttribute('data-vf-otp-field-groups', '1,3');
+    });
+    await expect(layer.locator('[data-vf-group-start]')).toHaveCount(2);
+    await expect(slots.nth(1)).toHaveAttribute('data-vf-group-start', '');
+    await expect(slots.nth(2)).not.toHaveAttribute('data-vf-group-start', '');
+    await input.evaluate((element) => element.setAttribute('data-vf-otp-field-layout', 'connected'));
+    await expect(layer.locator('[data-vf-group-start]')).toHaveCount(1);
+    await input.evaluate((element) => {
+      element.setAttribute('data-vf-otp-field-layout', 'split');
+      element.removeAttribute('data-vf-otp-field-groups');
+    });
+    await expect(layer.locator('[data-vf-group-start]')).toHaveCount(2);
+  }
+  await host.screenshot({ path: testInfo.outputPath('otp-segmented-rtl.png'), animations: 'disabled' });
+  await input.evaluate((element) => element.setAttribute('data-vf-editor-variant', 'underlined'));
+  await expect(slots.first()).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+  await input.evaluate((element) => element.removeAttribute('data-vf-editor-variant'));
+  await input.evaluate((element) => element.setAttribute('data-vf-otp-field-layout', 'continuous'));
+  await expect(layer).toBeHidden();
+  await input.evaluate((element) => {
+    element.removeAttribute('data-vf-otp-field-layout');
+    element.closest('[data-vf-otp-field-root]').style.inlineSize = '10rem';
+  });
+  await expect(layer).toBeHidden();
+  await expect(input).toHaveValue('0472');
+  expect(await page.locator('#otp-form').evaluate((form) => new FormData(form).get('code'))).toBe('0472');
+  await input.evaluate((element) => {
+    element.closest('[data-vf-otp-field-root]').style.inlineSize = '';
+  });
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(layer).toBeHidden();
+  await expect(input).toHaveValue('0472');
 });
