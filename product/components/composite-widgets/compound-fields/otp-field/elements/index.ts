@@ -6,7 +6,7 @@ export class VfOtpFieldElement extends HTMLElementBase {
   static get observedAttributes() {
     return ['length'];
   }
-  private presentation?: OtpPresentation;
+  private presentation: OtpPresentation | undefined;
   connectedCallback() {
     this.setAttribute('data-vf-otp-field-root', '');
     this.configureInput();
