@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { createSourceReport } from './source-report.mjs';
 import { canonicalJson } from './contract.mjs';
+import { createSyntheticHistoryStore } from './history-synthetic-git.mjs';
 import { createHistorySnapshot, restoreHistoryReport, historyPaths } from './history-snapshot.mjs';
 
 const sha = 'a'.repeat(40);
@@ -72,4 +73,49 @@ test('rejects malformed, corrupted, or unsupported snapshots and invalid report 
   assert.throws(() => createHistorySnapshot('unknown', fixture(), captureA));
   assert.throws(() => createHistorySnapshot('source', { ...fixture(), extra: true }, captureA));
   assert.throws(() => createHistorySnapshot('source', fixture(), '../escape'));
+});
+
+test('synthetic Git transactions are idempotent, atomic, recoverable and pinned for readers', () => {
+  const store = createSyntheticHistoryStore();
+  try {
+    const a = createHistorySnapshot('source', fixture(), captureA);
+    const b = createHistorySnapshot('source', fixture(undefined, 3), captureB);
+    assert.throws(() => store.write(a, { beforeUpdate() { throw new Error('synthetic interruption'); } }));
+    assert.equal(store.head(), null);
+    const initial = store.write(a);
+    assert.equal(store.write(a).duplicate, true);
+    assert.equal(store.head(), initial.at);
+    assert.throws(() => store.write(createHistorySnapshot('source', fixture(undefined, 3), captureA)));
+    const next = store.write(b);
+    assert.notEqual(initial.at, next.at);
+    assert.deepEqual(store.readSnapshot(a.attemptId, initial.at), a);
+    assert.equal(store.readSnapshot(b.attemptId, initial.at), null);
+    const page = store.lookup('semantic', a.content.semanticId, { limit: 1 });
+    assert.equal(page.ids.length, 1);
+    assert.ok(page.nextAfter);
+    const tail = store.lookup('semantic', a.content.semanticId, { at: page.at, after: page.nextAfter, limit: 1 });
+    assert.deepEqual([...page.ids, ...tail.ids].sort(), [a.attemptId, b.attemptId].sort());
+    assert.deepEqual(store.lookup('revision', 'synthetic/example@' + sha).ids, [a.attemptId, b.attemptId].sort());
+    assert.equal(store.verify(), true);
+    assert.equal(store.verify(initial.at), true);
+    assert.throws(() => store.lookup('revision', 'synthetic/example@' + sha, { limit: 101 }));
+    assert.deepEqual(store.lookup('revision', 'synthetic/example@' + 'c'.repeat(40)).ids, []);
+  } finally {
+    store.close();
+  }
+});
+
+test('compare-and-swap retries reconcile competing transactions without losing observations', () => {
+  const store = createSyntheticHistoryStore();
+  try {
+    const a = createHistorySnapshot('source', fixture(), captureA);
+    const b = createHistorySnapshot('source', fixture(undefined, 3), captureB);
+    const result = store.write(a, { beforeUpdate(retry) { if (retry === 0) store.write(b); } });
+    assert.equal(result.retries, 1);
+    assert.deepEqual(store.readSnapshot(a.attemptId), a);
+    assert.deepEqual(store.readSnapshot(b.attemptId), b);
+    assert.equal(store.verify(), true);
+  } finally {
+    store.close();
+  }
 });
