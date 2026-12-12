@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { canonicalJson } from './contract.mjs';
 import { restoreHistoryReport, historyPaths } from './history-snapshot.mjs';
+import { measuredRepository, privateHistoryRemote, verifyPrivateWorkflow } from './history-private-admission.mjs';
 
 const ref = 'refs/heads/history';
 const zero = '0'.repeat(40);
@@ -33,24 +34,30 @@ function indexKeys(snapshot) {
   return [...new Set(keys.map(([type, value]) => indexPath(type, value)))].sort();
 }
 
-function runGit(directory, args, { input, index, allowFailure = false } = {}) {
-  // Disposable local Git only. Never inherit Git repository/config/credential overrides.
+function runGit(directory, args, { input, index, allowFailure = false, token = null } = {}) {
+  // Never inherit Git repository/config/credential overrides. Authentication is
+  // provided only to the fixed private remote commands, never local Git.
   const env = {
     PATH: process.env.PATH, HOME: directory, USERPROFILE: directory, GIT_CONFIG_NOSYSTEM: '1',
-    GIT_AUTHOR_NAME: 'Synthetic History', GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
-    GIT_COMMITTER_NAME: 'Synthetic History', GIT_COMMITTER_EMAIL: 'fixture@example.invalid',
+    GIT_AUTHOR_NAME: 'VyrnForge Insights', GIT_AUTHOR_EMAIL: 'insights@example.invalid',
+    GIT_COMMITTER_NAME: 'VyrnForge Insights', GIT_COMMITTER_EMAIL: 'insights@example.invalid',
     GIT_TERMINAL_PROMPT: '0', ...(index ? { GIT_INDEX_FILE: index } : {}),
+    ...(token ? { GIT_CONFIG_COUNT: '3',
+      GIT_CONFIG_KEY_0: 'http.https://github.com/.extraheader',
+      GIT_CONFIG_VALUE_0: 'Authorization: Basic ' + Buffer.from('x-access-token:' + token).toString('base64'),
+      GIT_CONFIG_KEY_1: 'http.followRedirects', GIT_CONFIG_VALUE_1: 'false',
+      GIT_CONFIG_KEY_2: 'credential.helper', GIT_CONFIG_VALUE_2: '',
+    } : {}),
   };
   const result = spawnSync('git', ['--git-dir=' + directory, ...args], {
     env, input, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true,
   });
-  if (result.error || result.status === null || result.status !== 0 && !allowFailure) throw new Error('Synthetic Git operation failed');
+  if (result.error || result.status === null || result.status !== 0 && !allowFailure) throw new Error('History Git operation failed');
   return { ok: result.status === 0, stdout: result.stdout, status: result.status };
 }
 
-// No caller-provided path, remote, credentials or production repository.
-// This backend exists solely to validate the atomic Git transaction model.
-export function createSyntheticHistoryStore() {
+// Shared local transaction engine. No caller-provided filesystem or remote path.
+function createLocalHistoryStore(repository, token = null) {
   const directory = mkdtempSync(path.join(tmpdir(), 'vf-history-synthetic-'));
   let closed = false;
   const git = (args, options) => {
@@ -120,7 +127,7 @@ export function createSyntheticHistoryStore() {
 
   function write(snapshot, { beforeUpdate = null, maxRetries = 4 } = {}) {
     restoreHistoryReport(snapshot);
-    require(snapshot.content.repository === 'synthetic/example', 'Actual analytics are refused by the synthetic backend');
+    require(snapshot.content.repository === repository, 'Unexpected measurement repository');
     require(Number.isSafeInteger(maxRetries) && maxRetries >= 0 && maxRetries <= 10, 'Invalid retry bound');
     const paths = historyPaths(snapshot);
     for (let retry = 0; retry <= maxRetries; retry++) {
@@ -149,7 +156,7 @@ export function createSyntheticHistoryStore() {
           git(['update-index', '--add', '--cacheinfo', '100644,' + blob + ',' + name], { index: idx });
         }
         const tree = git(['write-tree'], { index: idx }).stdout.trim();
-        const commit = git(['commit-tree', tree, ...(current ? ['-p', current] : []), '-m', 'Synthetic history transaction']).stdout.trim();
+        const commit = git(['commit-tree', tree, ...(current ? ['-p', current] : []), '-m', 'Insights history transaction']).stdout.trim();
         require(sha(commit), 'Invalid stored commit');
         // Test-only interleaving point for the compare-and-swap witness.
         if (beforeUpdate) beforeUpdate(retry);
@@ -196,8 +203,37 @@ export function createSyntheticHistoryStore() {
     }
     return true;
   }
+  // A private remote is never configured on the repository. Only explicit fixed
+  // HTTPS fetch/push commands may receive the writer token.
+  let lastRemote = null;
+  function synchronize() {
+    require(token, 'Remote operation unavailable');
+    const tracking = 'refs/remotes/insights/history';
+    const listed = git(['ls-remote', '--refs', privateHistoryRemote, ref], { token }).stdout.trim();
+    const current = head();
+    if (!listed) {
+      require(lastRemote === null, 'Private history ref disappeared');
+      if (current) git(['update-ref', '-d', ref, current]);
+      return null;
+    }
+    const [observed, observedRef, ...extra] = listed.split(/\\s+/u);
+    require(sha(observed) && observedRef === ref && extra.length === 0, 'Unexpected remote history ref');
+    git(['fetch', '--no-tags', '--no-recurse-submodules', privateHistoryRemote, ref + ':' + tracking], { token });
+    const next = git(['rev-parse', '--verify', tracking]).stdout.trim();
+    require(sha(next), 'Invalid fetched history ref');
+    if (lastRemote) require(git(['merge-base', '--is-ancestor', lastRemote, next], { allowFailure: true }).ok, 'Remote history rewritten');
+    git(['update-ref', ref, next, current ?? zero]);
+    lastRemote = next;
+    verify(next);
+    return next;
+  }
+  function publish(at) {
+    require(token && sha(at) && head() === at, 'Remote operation unavailable');
+    // Non-force push, so a competing writer cannot be overwritten.
+    return git(['push', '--porcelain', '--no-verify', privateHistoryRemote, at + ':' + ref], { token, allowFailure: true }).ok;
+  }
   return {
-    head, write, lookup, readSnapshot, verify,
+    head, write, lookup, readSnapshot, verify, synchronize, publish,
     close() {
       if (!closed) {
         closed = true;
@@ -205,4 +241,45 @@ export function createSyntheticHistoryStore() {
       }
     },
   };
+}
+
+// Public validation uses only synthetic reports and no network credentials.
+export function createSyntheticHistoryStore() {
+  const { synchronize: _synchronize, publish: _publish, ...store } = createLocalHistoryStore('synthetic/example');
+  return store;
+}
+
+// Private manual-workflow candidate. Fails closed before any network transfer;
+// no API or Git operation accepts a caller-supplied destination. The private
+// repo and owner access are rechecked immediately before each non-force push.
+export async function writePrivateHistory(snapshot, { env = process.env, maxRetries = 2 } = {}) {
+  restoreHistoryReport(snapshot);
+  require(snapshot.content.repository === measuredRepository, 'Unexpected private source repository');
+  require(Number.isSafeInteger(maxRetries) && maxRetries >= 0 && maxRetries <= 4, 'Invalid remote retry bound');
+  const context = { ...env };
+  await verifyPrivateWorkflow(context);
+  const local = createLocalHistoryStore(measuredRepository, context.VF_INSIGHTS_WRITER_TOKEN);
+  try {
+    for (let retry = 0; retry <= maxRetries; retry++) {
+      await verifyPrivateWorkflow(context);
+      const before = local.synchronize();
+      const next = local.write(snapshot);
+      if (next.duplicate) return { at: before, duplicate: true, retries: retry };
+      await verifyPrivateWorkflow(context);
+      const pushed = local.publish(next.at);
+      // Even a failed response may follow a successful remote commit. Read
+      // back before retrying, and refuse unexplained non-concurrent failures.
+      await verifyPrivateWorkflow(context);
+      const after = local.synchronize();
+      const saved = local.readSnapshot(snapshot.attemptId, after);
+      if (saved) {
+        require(json(saved) === json(snapshot), 'Remote history readback differs');
+        return { at: after, duplicate: false, retries: retry };
+      }
+      require(!pushed && after !== before, 'Remote history push or verification failed');
+    }
+    throw new Error('Private history write retry bound exceeded');
+  } finally {
+    local.close();
+  }
 }

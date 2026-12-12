@@ -12,7 +12,7 @@
         "profile": "image-srcset"
       },
       {
-        "profile": "image-sizes"
+        "contract": "media.source-sizes"
       },
       {
         "profile": "image-loading"
