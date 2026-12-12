@@ -78,6 +78,7 @@ const fields = () => [
   h(SearchFieldRoot, { key:'search' }, h(SearchFieldInput, props('special-search'))),
   h(ColorPickerRoot, { key:'color' }, h(ColorPickerTextInput, props('special-color'))),
   h(OTPFieldRoot, { key:'otp' }, h(OTPFieldInput, props('special-otp'))),
+  h(OTPFieldRoot, { key:'otp-continuous' }, h(OTPFieldInput, { ...props('special-otp-continuous'), 'data-vf-otp-field-layout':'continuous' })),
   h(ComboboxRoot, { key:'combo' }, h(ComboboxInput, props('special-combo')), h(ComboboxContent, null)),
   h(NativeSelect, { key:'select', ...props('select') }, h('option', null, 'Option')),
   h(FileInput, { key:'file', ...props('file') }),
