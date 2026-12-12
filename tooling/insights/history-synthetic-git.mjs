@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { lstatSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { canonicalJson } from './contract.mjs';
@@ -119,6 +119,7 @@ function createLocalHistoryStore(repository, token = null, expectedHistory = und
     const content = read(at, 'v1/objects/' + attempt.contentId.slice(0, 2) + '/' + attempt.contentId + '.json');
     const snapshot = { attemptId: id, attempt, contentId: attempt.contentId, content };
     verifyHistorySnapshot(snapshot);
+    require(snapshot.content.repository === repository, 'Unexpected measurement repository');
     return snapshot;
   }
   function index(at, name) {
@@ -264,8 +265,26 @@ function createLocalHistoryStore(repository, token = null, expectedHistory = und
     // Non-force push, so a competing writer cannot be overwritten.
     return git(['push', '--porcelain', '--no-verify', privateHistoryRemote, at + ':' + ref], { token, allowFailure: true }).ok;
   }
+  // Offline owner readback: import a self-contained Git bundle, never a
+  // user-configured remote. The independently retained anchor is mandatory.
+  function importBundle(file, anchor) {
+    require(!token && head() === null && sha(anchor) && path.isAbsolute(file) &&
+      lstatSync(file).isFile() && realpathSync(file) === file, 'Invalid offline history bundle');
+    git(['bundle', 'verify', file]);
+    const heads = git(['bundle', 'list-heads', file]).stdout.trim();
+    require(heads === anchor + ' ' + ref, 'Bundle head does not match owner anchor');
+    git(['fetch', '--no-tags', '--no-recurse-submodules', '--', file, ref + ':' + ref]);
+    require(head() === anchor, 'Fetched bundle head differs');
+    verify(anchor);
+    return anchor;
+  }
+  function exportSyntheticBundle(file) {
+    require(!token && repository === 'synthetic/example' && head() && path.isAbsolute(file),
+      'Only synthetic fixtures may use this exporter');
+    git(['bundle', 'create', file, ref]);
+  }
   return {
-    head, write, lookup, readSnapshot, verify, verifyContinuity, synchronize, publish,
+    head, write, lookup, readSnapshot, verify, verifyContinuity, synchronize, publish, importBundle, exportSyntheticBundle,
     close() {
       if (!closed) {
         closed = true;
@@ -277,7 +296,7 @@ function createLocalHistoryStore(repository, token = null, expectedHistory = und
 
 // Public validation uses only synthetic reports and no network credentials.
 export function createSyntheticHistoryStore() {
-  const { synchronize: _synchronize, publish: _publish, ...store } = createLocalHistoryStore('synthetic/example');
+  const { synchronize: _synchronize, publish: _publish, importBundle: _importBundle, ...store } = createLocalHistoryStore('synthetic/example');
   return store;
 }
 
@@ -315,4 +334,33 @@ export async function writePrivateHistory(snapshot, { env = process.env, maxRetr
   } finally {
     local.close();
   }
+}
+
+// The caller must obtain the bundle via independently authenticated owner
+// access. An offline bundle cannot prove the current visibility or head of
+// its remote. No token, network, push, or write capability is exposed.
+function openHistoryBundle(file, anchor, repository) {
+  const local = createLocalHistoryStore(repository);
+  try {
+    local.importBundle(file, anchor);
+    return {
+      at: anchor,
+      lookup(type, value, options = {}) {
+        require(!Object.hasOwn(options, 'at'), 'Reader is pinned to the owner anchor');
+        return local.lookup(type, value, { ...options, at: anchor });
+      },
+      readSnapshot(id) { return local.readSnapshot(id, anchor); },
+      verify() { return local.verify(anchor); },
+      close() { local.close(); },
+    };
+  } catch (error) {
+    local.close();
+    throw error;
+  }
+}
+export function openOwnerHistoryBundle(file, anchor) {
+  return openHistoryBundle(file, anchor, measuredRepository);
+}
+export function openSyntheticHistoryBundle(file, anchor) {
+  return openHistoryBundle(file, anchor, 'synthetic/example');
 }
