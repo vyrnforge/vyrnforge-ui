@@ -42,3 +42,11 @@ test('private admission verifies repository identity, privacy and named owner ad
   await assert.rejects(verifyPrivateWorkflow({ ...env, GITHUB_EVENT_NAME: 'push' }, async () => { calls++; }));
   assert.equal(calls, 0);
 });
+
+test('measurement stage admits the private context only without writer credentials', () => {
+  const uncredentialed = { ...env, VF_INSIGHTS_WRITER_TOKEN: '' };
+  assert.deepEqual(privateWorkflowIdentity(uncredentialed, { writer: false }), { repositoryId: '12345', actor: 'synthetic-owner' });
+  for (const change of [{ VF_INSIGHTS_WRITER_TOKEN: 'synthetic' }, { GH_TOKEN: 'synthetic' }, { GITHUB_TOKEN: 'synthetic' }]) {
+    assert.throws(() => privateWorkflowIdentity({ ...uncredentialed, ...change }, { writer: false }));
+  }
+});

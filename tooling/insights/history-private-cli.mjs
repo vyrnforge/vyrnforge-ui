@@ -4,8 +4,6 @@ import { lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { privateWorkflowIdentity, verifyPrivateWorkflow } from './history-private-admission.mjs';
-import { createHistorySnapshot } from './history-snapshot.mjs';
-import { writePrivateHistory } from './history-synthetic-git.mjs';
 import { canonicalJson } from './contract.mjs';
 
 const root = realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'));
@@ -55,7 +53,7 @@ function readReport(stage, name) {
   require(canonicalJson(report) + '\n' === bytes);
   return report;
 }
-function stageReport(stage, name, report, input) {
+function stageReport(stage, name, report, input, createHistorySnapshot) {
   createHistorySnapshot(names[name], report, captureId(input, name));
   writeFileSync(path.join(stage, reportName(name)), canonicalJson(report) + '\n', { mode: 0o600, flag: 'wx' });
 }
@@ -73,6 +71,7 @@ async function capture(env, replay) {
   const input = privateCaptureInputs(env);
   verifyCheckout(input);
   const stage = stagePath(env, !replay);
+  const { createHistorySnapshot } = await import('./history-snapshot.mjs');
   const { measureArtifacts } = await import('./artifact-cli.mjs');
   const { publicPackageNames } = await import('../package-model.mjs');
   const original = replay ? readReport(stage, 'bundle') : null;
@@ -81,7 +80,7 @@ async function capture(env, replay) {
     allComponents: true, components: null, verifyOnly: false, consumerLock });
   require(bundle.context.commitSha === input.source);
   if (replay) {
-    stageReport(stage, 'replay', bundle, input);
+    stageReport(stage, 'replay', bundle, input, createHistorySnapshot);
     return;
   }
   const { measureRepository } = await import('./source-collector.mjs');
@@ -91,7 +90,7 @@ async function capture(env, replay) {
     selection: { kind: 'packages', packages: [...publicPackageNames].sort(), allComponents: false, components: null },
     status: 'measured' };
   const change = collectChangeReport({ base: input.base, head: input.source, headSource: source, headArtifacts: bundle });
-  for (const [name, report] of Object.entries({ source, distribution, bundle, change })) stageReport(stage, name, report, input);
+  for (const [name, report] of Object.entries({ source, distribution, bundle, change })) stageReport(stage, name, report, input, createHistorySnapshot);
 }
 
 async function publish(env) {
@@ -101,6 +100,8 @@ async function publish(env) {
   // Validate all staged reports before any remote write. No caller-controlled
   // file names or destination; no report payload or metric is logged.
   const reports = Object.fromEntries(Object.keys(names).map(name => [name, readReport(stage, name)]));
+  const { createHistorySnapshot } = await import('./history-snapshot.mjs');
+  const { writePrivateHistory } = await import('./history-synthetic-git.mjs');
   const snapshots = Object.entries(reports).map(([name, report]) => {
     const snapshot = createHistorySnapshot(names[name], report, captureId(input, name));
     require(snapshot.content.commitSha === input.source &&
