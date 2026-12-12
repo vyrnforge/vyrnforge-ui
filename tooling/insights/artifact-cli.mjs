@@ -99,23 +99,25 @@ export async function measureArtifacts(options) {
   const outputRoot = mkdtempSync(path.join(tmpdir(), 'vf-insights-artifacts-'));
   let report;
   try {
-    await verifyPackedPackages({ requestedPackages: [...publicPackageNames], outputRoot, silent: true,
-      onPrepared: async ({ tarballs, consumerRoot }) => {
+    await verifyPackedPackages({ requestedPackages: [...publicPackageNames], outputRoot, silent: true, consumerLock: options.consumerLock ?? null,
+      onPrepared: async ({ tarballs, consumerRoot, frozenConsumer }) => {
         const measure = async () => {
           const all = graph.packages.map(pkg => collectDistribution(readFileSync(tarballs.get(pkg.id)),
             path.join(consumerRoot, 'node_modules', pkg.name), pkg.name, pkg.version))
             .sort((a, b) => a.name < b.name ? -1 : 1);
           const artifacts = all.map(({ name, version, tarballSha256, manifestSha256 }) => ({ name, version, tarballSha256, manifestSha256 }));
-          const dependencies = installedDependencyEvidence(consumerRoot, all, manifest.devDependencies);
+          const dependencies = installedDependencyEvidence(consumerRoot, all, manifest.devDependencies, frozenConsumer);
           const context = {
             repository: 'vyrnforge/vyrnforge-ui', commitSha: inventory.commitSha, treeSha: inventory.treeSha,
             graphSchemaVersion: graph.schemaVersion, lockfileSha256, toolchain,
             configuration: { committedBuildInputs: configuration, compression, bundle: bundleConfiguration,
               preparation: 'existing packed verifier; frozen offline repository install; release-style manifest; Nx cache disabled; clean package output' },
             artifactSetSha256: hash({ artifacts, installationSha256: dependencies.sha256 }), artifacts, dependencies,
+            ...(frozenConsumer ? { frozenConsumer } : {}),
             resolvedExternalDependenciesSha256: hash(dependencies.instances.filter(item => !item.name.startsWith('@vyrnforge/'))
               .map(({ path, name, version, integrity }) => ({ path, name, version, integrity }))), measuredAt: new Date().toISOString(),
-            limitations: ['Repository install revalidated offline with frozen lock; isolated npm transitive resolution is recorded, not independently frozen',
+            limitations: [frozenConsumer ? 'Repository install frozen; consumer npm ci used a portable integrity-pinned lock; independent replay evidence pending' :
+              'Repository install revalidated offline with frozen lock; isolated npm transitive resolution is recorded, not independently frozen',
               'Exact installed artifact identity is verified; independent rebuild reproducibility is not established'],
           };
           const distributions = all.filter(item => options.kind === 'bundles' || options.packages.includes(item.name.split('/')[1]))
