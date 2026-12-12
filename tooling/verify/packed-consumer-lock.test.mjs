@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'vitest';
@@ -62,3 +63,35 @@ test('local package staging never embeds a temporary absolute path', () => {
     assert.equal(readFileSync(path.join(root, '.vyrnforge-tarballs/synthetic.tgz'), 'utf8'), 'synthetic');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+test('real offline npm capture and replay in separate synthetic consumer directories', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'vf-portable-real-lock-'));
+  try {
+    const pkg = path.join(root, 'package');
+    const a = path.join(root, 'consumer-a');
+    const b = path.join(root, 'consumer-b');
+    for (const dir of [pkg, a, b]) mkdirSync(dir);
+    writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ name: '@vyrnforge/synthetic', version: '0.0.0', main: 'index.js' }));
+    writeFileSync(path.join(pkg, 'index.js'), 'module.exports = 1;');
+    const npm = (args, cwd) => execFileSync('npm', [...args, '--offline'], {
+      cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const packed = npm(['pack', '--ignore-scripts', '--pack-destination', root, '--silent'], pkg).trim();
+    const tarballs = new Map([['synthetic', path.join(root, path.basename(packed))]]);
+    const prepare = dir => {
+      const dependencies = stagePortableTarballs(dir, tarballs);
+      const result = { name: 'synthetic-consumer', private: true, dependencies };
+      writeFileSync(path.join(dir, 'package.json'), JSON.stringify(result));
+      return result;
+    };
+    const run = (command, args, options) => {
+      assert.equal(command, 'npm');
+      return npm(args, options.cwd);
+    };
+    const first = installFrozenConsumer({ consumerRoot: a, manifest: prepare(a), mode: { mode: 'capture' }, run });
+    const second = installFrozenConsumer({ consumerRoot: b, manifest: prepare(b), mode: { mode: 'replay', lock: first.lock }, run });
+    assert.equal(first.sha256, second.sha256);
+    assert.deepEqual(readFileSync(path.join(a, 'node_modules/@vyrnforge/synthetic/index.js')),
+      readFileSync(path.join(b, 'node_modules/@vyrnforge/synthetic/index.js')));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}, 30000);

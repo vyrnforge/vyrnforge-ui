@@ -21,6 +21,7 @@ function pathName(key) {
   while (parts.length) {
     if (parts.shift() !== 'node_modules') fail();
     const first = parts.shift();
+    if (first?.startsWith('@') && !parts.length) fail();
     name = first?.startsWith('@') ? first + '/' + parts.shift() : first;
     if (!validName(name)) fail();
   }

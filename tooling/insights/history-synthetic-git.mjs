@@ -216,7 +216,7 @@ function createLocalHistoryStore(repository, token = null) {
       if (current) git(['update-ref', '-d', ref, current]);
       return null;
     }
-    const [observed, observedRef, ...extra] = listed.split(/\\s+/u);
+    const [observed, observedRef, ...extra] = listed.split(/\s+/u);
     require(sha(observed) && observedRef === ref && extra.length === 0, 'Unexpected remote history ref');
     git(['fetch', '--no-tags', '--no-recurse-submodules', privateHistoryRemote, ref + ':' + tracking], { token });
     const next = git(['rev-parse', '--verify', tracking]).stdout.trim();
