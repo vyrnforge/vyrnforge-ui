@@ -190,3 +190,7 @@ no synthetic event feed. No public runtime or property-catalog change.
 ### Anchored overlay compact migration candidate
 
 Popover, Tooltip and PreviewCard reuse the fully admitted family projection and integrated workspace. Their different trigger, native top-layer and content semantics remain with the existing public components. Existing scenarios remain available; the event panel observes real open-change callbacks without duplicating internal field changes. Measurement remains optional and retains actual anchored geometry. No public runtime, token or property-catalog change.
+
+### Command family compact migration candidate
+
+Menu, Menubar, ContextMenu and Toolbar use the existing integrated family workspace, independent public recipes and measurement profiles. Retain nested commands, disabled policy, context-menu visible fallback, managed toolbar navigation and real observed callbacks. The common environment toolbar owns preview direction; Menubar inherits the native direction rather than overriding it with a duplicate default-LTR property. Public native dir overrides remain valid. No public runtime, CSS API, token or property-catalog change.
