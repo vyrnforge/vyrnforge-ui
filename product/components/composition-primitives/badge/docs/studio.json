@@ -63,7 +63,7 @@
         "profile": "indicator-tone"
       },
       {
-        "profile": "control-size",
+        "contract": "geometry.badge-size",
         "visual": "control-size"
       },
       {

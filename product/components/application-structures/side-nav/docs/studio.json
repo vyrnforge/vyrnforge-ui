@@ -27,7 +27,7 @@
         ]
       },
       {
-        "profile": "control-size"
+        "contract": "geometry.navigation-size"
       },
       {
         "kind": "choice",
