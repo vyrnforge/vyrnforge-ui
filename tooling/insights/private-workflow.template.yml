@@ -59,7 +59,7 @@ jobs:
     permissions:
       contents: read
     outputs:
-      manifest_sha256: ${{ steps.seal.outputs.manifest_sha256 }}
+      manifest_sha256: ${{ steps.seal.outputs.manifest_sha256 || steps.failure.outputs.manifest_sha256 }}
     steps:
       - name: Validate input before source checkout
         shell: bash
@@ -118,6 +118,8 @@ jobs:
           VF_INSIGHTS_WRITER_TOKEN: ${{ github.token }}
         run: node tooling/insights/history-private-cli.mjs preflight
       - name: Install and capture first clean checkout
+        id: first
+        continue-on-error: true
         shell: bash
         working-directory: source-a
         run: |
@@ -127,6 +129,9 @@ jobs:
           pnpm install --frozen-lockfile --ignore-scripts >/dev/null 2>&1
           node tooling/insights/history-private-cli.mjs capture
       - name: Install and replay from second clean checkout
+        id: replay
+        if: ${{ steps.first.outcome == 'success' }}
+        continue-on-error: true
         shell: bash
         working-directory: source-b
         run: |
@@ -136,8 +141,16 @@ jobs:
           node tooling/insights/history-private-cli.mjs replay
       - name: Seal complete private handoff
         id: seal
+        if: ${{ steps.first.outcome == 'success' && steps.replay.outcome == 'success' }}
         working-directory: source-a
         run: node tooling/insights/history-private-cli.mjs seal
+      - name: Seal diagnostic-only failed capture
+        id: failure
+        if: ${{ steps.first.outcome == 'failure' || steps.replay.outcome == 'failure' }}
+        working-directory: source-a
+        env:
+          VF_INSIGHTS_FAILED_STAGE: ${{ steps.first.outcome == 'failure' && 'capture' || 'replay' }}
+        run: node tooling/insights/history-private-cli.mjs seal-failure
       # Only the approved private repository may execute this workflow. This
       # temporary handoff consumes private Actions artifact allocation.
       # Never activate unless its storage/compute cost is independently bounded.
@@ -220,10 +233,14 @@ jobs:
           set -eu
           stage="$RUNNER_TEMP/vf-insights-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           chmod 700 "$stage"
-          for name in source distribution bundle change replay; do
-            [[ -f "$stage/$name.json" && ! -L "$stage/$name.json" ]]
-            chmod 600 "$stage/$name.json"
-          done
+          if [[ -f "$stage/failure.json" && ! -L "$stage/failure.json" ]]; then
+            chmod 600 "$stage/failure.json"
+          else
+            for name in source distribution bundle change replay; do
+              [[ -f "$stage/$name.json" && ! -L "$stage/$name.json" ]]
+              chmod 600 "$stage/$name.json"
+            done
+          fi
       - name: Validate complete handoff and publish restricted snapshots
         working-directory: writer
         env:

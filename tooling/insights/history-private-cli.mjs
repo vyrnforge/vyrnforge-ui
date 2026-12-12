@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { appendFileSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { privateWorkflowIdentity, verifyPrivateWorkflow } from './history-private-admission.mjs';
+import { measuredRepository, privateWorkflowIdentity, verifyPrivateWorkflow } from './history-private-admission.mjs';
 import { canonicalJson } from './contract.mjs';
 
 const root = realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'));
@@ -11,7 +11,7 @@ const oid = value => typeof value === 'string' && /^[a-f0-9]{40}$/u.test(value);
 const numeric = value => typeof value === 'string' && /^[1-9][0-9]*$/u.test(value);
 const names = { source: 'source', distribution: 'distribution', bundle: 'consumerBundle', change: 'change', replay: 'consumerBundle' };
 const reportName = name => {
-  if (!Object.hasOwn(names, name)) throw new Error('Unexpected report name');
+  if (name !== 'failure' && !Object.hasOwn(names, name)) throw new Error('Unexpected report name');
   return name + '.json';
 };
 function require(condition) {
@@ -36,7 +36,10 @@ function stagePath(env, create = false) {
   const temp = realpathSync(env.RUNNER_TEMP);
   const input = privateCaptureInputs(env);
   const stage = path.join(temp, 'vf-insights-' + input.runId + '-' + input.runAttempt);
-  if (create) mkdirSync(stage, { mode: 0o700 });
+  if (create) {
+    try { mkdirSync(stage, { mode: 0o700 }); }
+    catch (error) { if (create !== 'ensure' || error.code !== 'EEXIST') throw error; }
+  }
   const info = lstatSync(stage);
   require(info.isDirectory() && realpathSync(stage) === stage &&
     info.uid === process.getuid() && (info.mode & 0o077) === 0);
@@ -68,6 +71,32 @@ function readStagedReports(stage) {
 }
 function exactStage(stage) {
   require(readdirSync(stage).sort().join(',') === Object.keys(names).map(reportName).sort().join(','));
+}
+export function privateFailureManifest(input, failure) {
+  require(Object.keys(failure).sort().join(',') === 'failedAt,input,reason,stage' &&
+    canonicalJson(failure.input) === canonicalJson(input) &&
+    ['capture', 'replay'].includes(failure.stage) && failure.reason === 'capture-stage-failed' &&
+    typeof failure.failedAt === 'string' && Number.isFinite(Date.parse(failure.failedAt)) &&
+    new Date(failure.failedAt).toISOString() === failure.failedAt);
+  return { version: 1, input, failure: createHash('sha256').update(canonicalJson(failure) + '\n').digest('hex') };
+}
+function sealFailure(env) {
+  privateWorkflowIdentity(env, { writer: false });
+  require(env.GITHUB_JOB === 'capture' && path.isAbsolute(env.GITHUB_OUTPUT ?? '') &&
+    ['capture', 'replay'].includes(env.VF_INSIGHTS_FAILED_STAGE));
+  const input = privateCaptureInputs(env);
+  const stage = stagePath(env, 'ensure');
+  // Never publish a partial numeric batch on collection failure.
+  for (const file of readdirSync(stage)) {
+    require(Object.keys(names).map(reportName).includes(file));
+    const target = path.join(stage, file);
+    require(lstatSync(target).isFile() && realpathSync(target) === target);
+    rmSync(target);
+  }
+  const failure = { input, stage: env.VF_INSIGHTS_FAILED_STAGE, reason: 'capture-stage-failed', failedAt: new Date().toISOString() };
+  const manifest = privateFailureManifest(input, failure);
+  writeFileSync(path.join(stage, reportName('failure')), canonicalJson(failure) + '\n', { mode: 0o600, flag: 'wx' });
+  appendFileSync(env.GITHUB_OUTPUT, 'manifest_sha256=' + privateManifestDigest(manifest) + '\n');
 }
 function seal(env) {
   privateWorkflowIdentity(env, { writer: false });
@@ -125,6 +154,14 @@ async function publish(env) {
   // Validate all staged reports before any remote write. No caller-controlled
   // file names or destination; no report payload or metric is logged.
   require(env.GITHUB_JOB === 'publish' && /^[a-f0-9]{64}$/u.test(env.VF_INSIGHTS_MANIFEST_SHA256 ?? ''));
+  if (readdirSync(stage).join(',') === reportName('failure')) {
+    const failure = readReport(stage, 'failure');
+    require(privateManifestDigest(privateFailureManifest(input, failure)) === env.VF_INSIGHTS_MANIFEST_SHA256);
+    const { createHistoryFailureSnapshot } = await import('./history-snapshot.mjs');
+    const { writePrivateHistory } = await import('./history-synthetic-git.mjs');
+    await writePrivateHistory(createHistoryFailureSnapshot(measuredRepository, failure, captureId(input, 'failure')), { env });
+    return 2; // Persisted failure is still a failed workflow, not a baseline.
+  }
   exactStage(stage);
   const reports = readStagedReports(stage);
   require(privateManifestDigest(privateReportManifest(input, reports)) === env.VF_INSIGHTS_MANIFEST_SHA256);
@@ -157,6 +194,7 @@ export async function runPrivateHistoryCli(args, env = process.env) {
     if (args[0] === 'capture') { await capture(env, false); return 0; }
     if (args[0] === 'replay') { await capture(env, true); return 0; }
     if (args[0] === 'seal') { seal(env); return 0; }
+    if (args[0] === 'seal-failure') { sealFailure(env); return 0; }
     if (args[0] === 'publish') return await publish(env);
     throw new Error('Unsupported private history command');
   } catch {

@@ -3,7 +3,7 @@ import { test } from 'vitest';
 import { createSourceReport } from './source-report.mjs';
 import { canonicalJson } from './contract.mjs';
 import { createSyntheticHistoryStore, requireInitialHistoryAnchor, requireRetainedHistoryRecord } from './history-synthetic-git.mjs';
-import { createHistorySnapshot, restoreHistoryReport, historyPaths } from './history-snapshot.mjs';
+import { createHistorySnapshot, createHistoryFailureSnapshot, restoreHistoryFailure, restoreHistoryReport, historyPaths } from './history-snapshot.mjs';
 
 const sha = 'a'.repeat(40);
 const digest = 'b'.repeat(64);
@@ -145,5 +145,30 @@ test('retention verification refuses mutation and loss, while indexes may append
     assert.equal(store.verifyContinuity(a.at, b.at), true);
     assert.throws(() => store.verifyContinuity(b.at, a.at));
     assert.throws(() => store.verifyContinuity(a.at, null));
+  } finally { store.close(); }
+});
+
+test('failed capture is an immutable diagnostic, never a zero or a successful measurement', () => {
+  const failure = { input: { source: sha, base: 'c'.repeat(40), runId: '7', runAttempt: '1' },
+    stage: 'replay', reason: 'capture-stage-failed', failedAt: '2026-01-02T00:00:00.000Z' };
+  const diagnostic = createHistoryFailureSnapshot('synthetic/example', failure, captureB);
+  assert.equal(diagnostic.content.status, 'failed');
+  assert.deepEqual(diagnostic.content.measurements, []);
+  assert.equal(diagnostic.attempt.reportSha256, null);
+  assert.deepEqual(restoreHistoryFailure(diagnostic), failure);
+  assert.throws(() => restoreHistoryReport(diagnostic));
+  assert.throws(() => createHistoryFailureSnapshot('synthetic/example', { ...failure, reason: 'raw error' }, captureB));
+  const modified = structuredClone(diagnostic);
+  modified.content.failure.stage = 'capture';
+  assert.throws(() => restoreHistoryFailure(modified));
+  const store = createSyntheticHistoryStore();
+  try {
+    const good = createHistorySnapshot('source', fixture(), captureA);
+    const initial = store.write(good);
+    const next = store.write(diagnostic);
+    assert.equal(store.write(diagnostic).duplicate, true);
+    assert.deepEqual(store.lookup('kind', 'captureFailure').ids, [diagnostic.attemptId]);
+    assert.deepEqual(store.lookup('kind', 'source').ids, [good.attemptId]);
+    assert.equal(store.verifyContinuity(initial.at, next.at), true);
   } finally { store.close(); }
 });

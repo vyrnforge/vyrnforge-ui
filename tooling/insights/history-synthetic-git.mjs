@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { canonicalJson } from './contract.mjs';
-import { restoreHistoryReport, historyPaths } from './history-snapshot.mjs';
+import { verifyHistorySnapshot, historyPaths } from './history-snapshot.mjs';
 import { measuredRepository, privateHistoryRemote, verifyPrivateWorkflow } from './history-private-admission.mjs';
 
 const ref = 'refs/heads/history';
@@ -118,7 +118,7 @@ function createLocalHistoryStore(repository, token = null, expectedHistory = und
     require(digest(attempt.contentId), 'Invalid stored content identity');
     const content = read(at, 'v1/objects/' + attempt.contentId.slice(0, 2) + '/' + attempt.contentId + '.json');
     const snapshot = { attemptId: id, attempt, contentId: attempt.contentId, content };
-    restoreHistoryReport(snapshot);
+    verifyHistorySnapshot(snapshot);
     return snapshot;
   }
   function index(at, name) {
@@ -142,7 +142,7 @@ function createLocalHistoryStore(repository, token = null, expectedHistory = und
   }
 
   function write(snapshot, { beforeUpdate = null, maxRetries = 4 } = {}) {
-    restoreHistoryReport(snapshot);
+    verifyHistorySnapshot(snapshot);
     require(snapshot.content.repository === repository, 'Unexpected measurement repository');
     require(Number.isSafeInteger(maxRetries) && maxRetries >= 0 && maxRetries <= 10, 'Invalid retry bound');
     const paths = historyPaths(snapshot);
@@ -285,7 +285,7 @@ export function createSyntheticHistoryStore() {
 // no API or Git operation accepts a caller-supplied destination. The private
 // repo and owner access are rechecked immediately before each non-force push.
 export async function writePrivateHistory(snapshot, { env = process.env, maxRetries = 2 } = {}) {
-  restoreHistoryReport(snapshot);
+  verifyHistorySnapshot(snapshot);
   require(snapshot.content.repository === measuredRepository, 'Unexpected private source repository');
   require(Number.isSafeInteger(maxRetries) && maxRetries >= 0 && maxRetries <= 4, 'Invalid remote retry bound');
   const context = { ...env };

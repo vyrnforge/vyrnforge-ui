@@ -105,9 +105,47 @@ export function restoreHistoryReport(snapshot) {
   return report;
 }
 
+// Failed collection is a diagnostic attempt, not a measurement. Preserve
+// the requested revision and dispatch identity without inventing a tree,
+// measurement ID, metric, report payload, or collector error text.
+export function createHistoryFailureSnapshot(repository, failure, captureId) {
+  keys(failure, ['input', 'stage', 'reason', 'failedAt']);
+  keys(failure.input, ['source', 'base', 'runId', 'runAttempt']);
+  const { source, base, runId, runAttempt } = failure.input;
+  require(typeof repository === 'string' && /^[^/\s]+\/[^/\s]+$/u.test(repository) &&
+    oid(source) && oid(base) && typeof runId === 'string' && /^[1-9][0-9]*$/u.test(runId) &&
+    typeof runAttempt === 'string' && /^[1-9][0-9]*$/u.test(runAttempt) &&
+    ['capture', 'replay'].includes(failure.stage) && failure.reason === 'capture-stage-failed' &&
+    utc(failure.failedAt) && uuid(captureId), 'Invalid failed capture');
+  const detail = JSON.parse(canonicalJson({ input: failure.input, stage: failure.stage, reason: failure.reason }));
+  const kind = 'captureFailure';
+  const semanticId = hash({ kind, repository, commitSha: source, baseSha: base, stage: failure.stage });
+  const content = { storageSchemaVersion, kind, repository, commitSha: source, baseSha: base,
+    treeSha: null, baseTreeSha: null, measurements: [], status: 'failed', semanticId, failure: detail };
+  const contentId = hash(content);
+  const attempt = { storageSchemaVersion, contentId, captureId, timestamps: [failure.failedAt], reportSha256: null };
+  return { contentId, content, attemptId: hash(attempt), attempt };
+}
+
+export function restoreHistoryFailure(snapshot) {
+  const { content, attempt } = snapshot;
+  require(content?.kind === 'captureFailure' && Array.isArray(attempt?.timestamps) &&
+    attempt.timestamps.length === 1, 'Not a failed capture');
+  const failure = { ...content.failure, failedAt: attempt.timestamps[0] };
+  const rebuilt = createHistoryFailureSnapshot(content.repository, failure, attempt.captureId);
+  require(same(rebuilt, snapshot), 'Failed capture integrity mismatch');
+  return failure;
+}
+
+// Generic verification preserves the distinct diagnostic and report contracts.
+export function verifyHistorySnapshot(snapshot) {
+  if (snapshot?.content?.kind === 'captureFailure') return restoreHistoryFailure(snapshot);
+  return restoreHistoryReport(snapshot);
+}
+
 // Deterministic keys, not file mtimes or capture order. No storage I/O here.
 export function historyPaths(snapshot) {
-  restoreHistoryReport(snapshot);
+  verifyHistorySnapshot(snapshot);
   const prefix = 'v' + storageSchemaVersion;
   const contentId = snapshot.contentId;
   const attemptId = snapshot.attemptId;
