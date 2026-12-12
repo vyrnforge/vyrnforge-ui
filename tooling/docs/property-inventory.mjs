@@ -5,6 +5,7 @@ import { discoverProductGraph } from '../product/discover-product-graph.mjs';
 import { repoRoot } from '../testing/discover-product-units.mjs';
 import { projectPropertyContractUsage, projectThemePropertyContracts } from './property-contracts.mjs';
 import { projectStudioApi } from './studio-api-reference.mjs';
+import { resolveStudioConfiguration } from './studio-configuration.mjs';
 
 // Discovery evidence, not a second semantic catalog. File and declaration
 // presence is not proof of public behavior, applicability or conformance.
@@ -35,6 +36,33 @@ function reportEvidence(root, surface) {
   });
 }
 
+// Project the very same resolved field metadata that the guide compiler uses.
+// Authored references prove definition reuse, not execution or applicability.
+function resolvedFieldEvidence(configuration) {
+  if (!configuration) return [];
+  const resolved = resolveStudioConfiguration(configuration);
+  const rows = [];
+  function visit(authored, fields, parent = [], sections = [], previewOwned = []) {
+    for (let index = 0; index < fields.length; index++) {
+      const field = fields[index], source = authored[index];
+      const section = sections.find(entry => entry.keys.includes(field.key))?.label ?? null;
+      rows.push({
+        parent, key: field.key, label: field.label, kind: field.kind,
+        reference: source.contract ? {kind:'contract',id:source.contract}
+          : source.profile ? {kind:'profile',id:source.profile} : {kind:'local'},
+        section, default: field.default, options: field.options ?? [],
+        visual: field.visual ?? null, editor: field.editor ?? null,
+        previewOwned: previewOwned.includes(field.key),
+        bindingReview: 'unreviewed',
+      });
+      if (field.kind === 'collection') visit(source.itemFields, field.itemFields,
+        [...parent,field.key], [], field.itemPreviewOwnedKeys ?? []);
+    }
+  }
+  visit(configuration.fields, resolved.fields, [], resolved.sections);
+  return rows;
+}
+
 export function collectPropertyInventory(root = repoRoot, graph = discoverProductGraph(root)) {
   const owners = graph.units.map(owner => {
     const sourceRoot = owner.facets?.canonicalRoot ?? owner.root ?? owner.migration?.canonicalRoot ?? null;
@@ -57,7 +85,7 @@ export function collectPropertyInventory(root = repoRoot, graph = discoverProduc
       tokenReferences: ordered([...read(root, file).matchAll(/--vf-[a-z0-9-]+/g)].map(match => match[0])),
     }));
     return { id: owner.id, kind: owner.kind, sourceRoot, metadataPath: owner.metadataPath ?? null,
-      ownedFiles, surfaces, css, studio: { path: studio ? studioPath : null, ...usage, theme },
+      ownedFiles, surfaces, css, studio: { path: studio ? studioPath : null, ...usage, resolvedFields: resolvedFieldEvidence(studio?.configuration), theme },
       semanticReview: 'unreviewed',
     };
   });
