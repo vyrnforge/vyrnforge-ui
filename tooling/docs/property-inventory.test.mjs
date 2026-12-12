@@ -35,3 +35,17 @@ describe('property inventory evidence', () => {
     expect(inventory.owners.some(owner => owner.studio.path === null && owner.semanticReview === 'unreviewed')).toBe(true);
   });
 });
+
+it('retains actual discriminated Chip branch evidence and typed Angular and Vue exports without inferring support', () => {
+  const current = collectPropertyInventory(repoRoot);
+  const chip = inventoryOwner('component:chip');
+  const react = chip.surfaces.find(surface => surface.target === 'react').reports[0];
+  expect(react.declarations.some(row => row.owner === 'ChipProps' && row.name === 'size' && row.branch)).toBe(true);
+  expect(new Set(react.declarations.filter(row => row.owner === 'ChipProps' && row.name === 'href').map(row => row.branch)).size).toBe(3);
+  const button = inventoryOwner('component:button');
+  const angular = button.surfaces.find(surface => surface.target === 'angular').reports[0];
+  expect(angular.declarations.some(row => row.name === 'size' && row.type.includes('InputSignal'))).toBe(true);
+  const vue = button.surfaces.find(surface => surface.target === 'vue').reports[0];
+  expect(vue.declarations.some(row => row.owner === 'Button' && row.requirement === 'Declared export')).toBe(true);
+  function inventoryOwner(id) { return current.owners.find(owner => owner.id === id); }
+});

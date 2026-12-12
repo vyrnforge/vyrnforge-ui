@@ -1,8 +1,8 @@
 import { defineComponent, h } from 'vue';
 import type { PropType } from 'vue';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
-export type ButtonSize = 'sm' | 'md' | 'lg';
+import type { ButtonVariant, ButtonSize } from './property-types.js';
+export type { ButtonVariant, ButtonSize } from './property-types.js';
 
 export const Button = defineComponent({
   name: 'VfButton',

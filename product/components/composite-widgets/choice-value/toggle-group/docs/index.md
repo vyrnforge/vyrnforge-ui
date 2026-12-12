@@ -20,7 +20,7 @@ Single selection normally permits an empty value. If the consumer task requires 
 
 ## Layout and styling
 
-The current public ToggleGroup stylesheet supplies a horizontal inline group, token-based medium sizing, inherited density, icon-only item geometry, and pressed, disabled and focus-visible styling. It does not expose dedicated size, vertical orientation or selected-color variant APIs. Do not present those as supported features.
+The current public ToggleGroup stylesheet supplies a horizontal inline group, token-based nominal item sizing, inherited control size and density fallback, icon-only item geometry, and pressed, disabled and focus-visible styling. Apply the existing `data-vf-control-size="sm|md|lg"` scope to the group or an ancestor (with the foundation stylesheet). The nearest scope sets the default for items, and `data-vf-size="sm|md|lg"` on an individual item overrides it. When neither is authored, density continues to determine the medium fallback. Icon-only items retain their 32px minimum square. This is a Web CSS contract consumed by all ports, not a new typed size prop. Dedicated vertical orientation and selected-color variant APIs are not supported.
 
 ## Accessibility
 
