@@ -105,6 +105,8 @@ const contracts = Object.freeze({
   'forms.helper-content': entry('forms', 'component', 'Contextual field description; not validation state.', 'instance', 'field-helper'),
   'forms.error-content': entry('forms', 'component', 'Field error message; preserve accessible association.', 'instance', 'field-error'),
   'forms.clearable': entry('forms', 'component', 'Applicable clear action; no automatic business policy.', 'instance', 'clearable'),
+  'overlay.anchored-placement': entry('overlay', 'component', 'Preferred placement of a shared anchored overlay; actual collision and trigger behavior remain owner-specific.', 'instance', 'anchored-placement'),
+  'overlay.open-state': entry('overlay', 'component', 'Explicit open state of an interactive overlay; preserve owner-specific trigger, dismissal and focus policy.', 'instance', 'open-state'),
   'overlay.collection-placement': entry('overlay', 'component', 'Existing collection popup placement choices; collision policy remains separate.', 'instance', 'collection-popup-placement'),
   'overlay.collection-width': entry('overlay', 'component', 'Existing collection popup width policy.', 'instance', 'collection-popup-width'),
   'overlay.backdrop': entry('overlay', 'token', 'Modal backdrop paint, not dismissal policy.', 'theme', null, ['--vf-backdrop-color']),

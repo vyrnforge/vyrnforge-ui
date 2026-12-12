@@ -108,9 +108,9 @@ it('resolves shared root and member property profiles and prevents Tags and Medi
   expect(chip.fields).toContainEqual({contract:'appearance.chip-tone'});
   expect(chip.fields).toContainEqual({contract:'appearance.chip-variant',visual:'pill-variant'});
   expect(chip.fields).toContainEqual({contract:'typography.chip-wrap'});
-  expect(group.fields).toContainEqual({profile:'semantic-tone'});
-  expect(group.fields).toContainEqual({profile:'filled-outlined',visual:'pill-variant'});
-  expect(group.fields).toContainEqual({profile:'wrap-label'});
+  expect(group.fields).toContainEqual({contract:'appearance.chip-tone'});
+  expect(group.fields).toContainEqual({contract:'appearance.chip-variant',visual:'pill-variant'});
+  expect(group.fields).toContainEqual({contract:'typography.chip-wrap'});
   for(const key of ['tone','variant','wrap']) {
     expect(resolveStudioConfiguration(chip).fields.find(field=>field.key===key)).toEqual(resolveStudioConfiguration(group).fields.find(field=>field.key===key));
   }
