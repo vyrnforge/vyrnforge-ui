@@ -39,7 +39,7 @@
         ]
       },
       {
-        "profile": "control-size"
+        "contract": "geometry.list-size"
       },
       {
         "kind": "choice",

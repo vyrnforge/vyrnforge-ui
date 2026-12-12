@@ -58,7 +58,7 @@
         ]
       },
       {
-        "profile": "control-size",
+        "contract": "geometry.compact-chip-size",
         "visual": "control-size"
       },
       {

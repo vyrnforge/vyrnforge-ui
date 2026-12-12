@@ -99,7 +99,7 @@ it('resolves shared root and member property profiles and prevents Tags and Medi
   const chip=read('product/components/composition-primitives/chip/docs/studio.json');
   const group=read('product/components/composite-widgets/collection-selection/tag-group/docs/studio.json');
   const avatar=read('product/components/composition-primitives/avatar/docs/studio.json');
-  for(const [config,reference] of [[badge,{profile:'control-size'}],[group,{profile:'control-size'}],
+  for(const [config,reference] of [[badge,{contract:'geometry.badge-size'}],[group,{contract:'geometry.compact-chip-size'}],
       [chip,{contract:'geometry.compact-chip-size'}],[avatar,{contract:'geometry.identity-size'}]]) {
     expect(config.fields).toContainEqual({...reference,visual:'control-size'});
     expect(config.fields.some(field=>field.key==='size')).toBe(false);
@@ -128,13 +128,17 @@ it('all authored Studio configurations resolve and exact shared definitions are 
   const profiles = studioFieldProfileNames().map(name=>[name,studioField(name)]);
   const matches = [], duplicateLocal = new Map(), used = new Set();
   const sizes = studioField('control-size').options.map(option=>option.value);
+  const sizeProfiles = new Set(['control-size','control-size-inherit','control-size-default','field-size-inherit','tooltip-size']);
   for (const path of paths) {
     const config = JSON.parse(readFileSync(new URL(path,root),'utf8')).configuration;
     if (!config) continue; // checked-in example-only Studio metadata
     expect(()=>resolveStudioConfiguration(config),path).not.toThrow();
     const inspect = (field,member=false) => {
       if (Object.hasOwn(field,'contract')) { used.add(propertyContractProfile(field.contract)); return; }
-      if (field.profile) { used.add(field.profile); return; }
+      if (field.profile) {
+        if (sizeProfiles.has(field.profile)) matches.push(path+':'+field.profile+' -> reviewed semantic size contract required');
+        used.add(field.profile); return;
+      }
       if (field.kind==='collection') { field.itemFields.forEach(item=>inspect(item,true)); return; }
       const location = path+':'+field.key+(member?' (member)':'');
       const existing = profiles.find(([,profile])=>!(member&&profile.visual)&&signature(profile)===signature(field));
