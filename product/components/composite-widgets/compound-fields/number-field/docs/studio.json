@@ -18,13 +18,13 @@
         "default": "1"
       },
       {
-        "profile": "field-placeholder"
+        "contract": "forms.placeholder"
       },
       {
-        "profile": "field-helper"
+        "contract": "forms.helper-content"
       },
       {
-        "profile": "field-error"
+        "contract": "forms.error-content"
       },
       {
         "kind": "text",
@@ -87,16 +87,16 @@
         ]
       },
       {
-        "profile": "field-variant"
+        "contract": "appearance.editor-variant"
       },
       {
-        "profile": "field-label-outside"
+        "contract": "forms.full-label-placement"
       },
       {
         "contract": "geometry.editor-size"
       },
       {
-        "profile": "field-text-align"
+        "contract": "typography.editor-alignment"
       },
       {
         "profile": "field-prefix"
@@ -105,19 +105,19 @@
         "profile": "field-suffix"
       },
       {
-        "profile": "field-full-width"
+        "contract": "geometry.full-width"
       },
       {
-        "profile": "required"
+        "contract": "forms.required"
       },
       {
         "profile": "controlled-usage"
       },
       {
-        "profile": "disabled"
+        "contract": "interaction.disabled"
       },
       {
-        "profile": "field-read-only"
+        "contract": "interaction.read-only"
       }
     ],
     "sections": [

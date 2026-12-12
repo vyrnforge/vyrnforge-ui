@@ -14,7 +14,7 @@
         "visual": "control-size"
       },
       {
-        "profile": "control-orientation-horizontal"
+        "contract": "layout.orientation-horizontal"
       },
       {
         "kind": "number",
@@ -183,10 +183,10 @@
         "profile": "controlled-usage"
       },
       {
-        "profile": "disabled"
+        "contract": "interaction.disabled"
       },
       {
-        "profile": "invalid"
+        "contract": "forms.invalid"
       }
     ],
     "sections": [

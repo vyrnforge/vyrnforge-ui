@@ -12,10 +12,10 @@
         "default": false
       },
       {
-        "profile": "disabled"
+        "contract": "interaction.disabled"
       },
       {
-        "profile": "field-read-only"
+        "contract": "interaction.read-only"
       },
       {
         "kind": "choice",
