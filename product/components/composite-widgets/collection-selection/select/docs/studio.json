@@ -6,13 +6,13 @@
   "configuration": {
     "fields": [
       {
-        "profile": "collection-label"
+        "contract": "forms.collection-example-label"
       },
       {
-        "profile": "collection-placeholder"
+        "contract": "forms.collection-example-placeholder"
       },
       {
-        "profile": "collection-initial"
+        "contract": "forms.collection-example-initial"
       },
       {
         "contract": "geometry.editor-size"
@@ -42,13 +42,13 @@
         "contract": "interaction.read-only"
       },
       {
-        "profile": "field-leading-icon"
+        "contract": "media.field-leading-example"
       },
       {
-        "profile": "collection-rich"
+        "contract": "forms.collection-rich-example"
       },
       {
-        "profile": "collection-grouped"
+        "contract": "forms.collection-grouped-example"
       },
       {
         "contract": "forms.helper-content"
@@ -57,10 +57,10 @@
         "contract": "forms.error-content"
       },
       {
-        "profile": "collection-popup-width"
+        "contract": "overlay.collection-width"
       },
       {
-        "profile": "collection-popup-placement"
+        "contract": "overlay.collection-placement"
       }
     ],
     "sections": [
