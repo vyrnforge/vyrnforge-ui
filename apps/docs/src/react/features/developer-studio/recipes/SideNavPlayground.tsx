@@ -112,8 +112,8 @@ export const sideNavPlayground = {
         config.trailing && key === 'projects' ? 'trailing="4"' : '',
         collapsed ? 'title="' + name + '"' : '', collapsed ? 'onFocus={() => setFocusName("' + name + '")}' : '',
         collapsed ? 'onBlur={() => setFocusName("")}' : ''], name)));
-    const list = children => markup('SideNavList', [], children.join('\n'));
-    const group = (name, children) => markup('SideNavGroup', [], [markup('SideNavGroupLabel', [], name), list(children)].join('\n'));
+    const list = (children: readonly string[]) => markup('SideNavList', [], children.join('\n'));
+    const group = (name: string, children: readonly string[]) => markup('SideNavGroup', [], [markup('SideNavGroupLabel', [], name), list(children)].join('\n'));
     const tree = config.composition === 'grouped'
       ? [group('Workspace', items.slice(0, 2)), group('Administration', items.slice(2))].join('\n')
       : config.composition === 'branch'
