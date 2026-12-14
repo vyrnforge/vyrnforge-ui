@@ -1761,3 +1761,72 @@ for (const id of ['alert','toast','status-indicator','banner','inline-feedback',
     }
   });
 }
+
+test('Loading and progress integrated family preserves passive semantics and applicable geometry', async({page},testInfo)=>{
+  test.setTimeout(120_000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
+    await page.setViewportSize(viewport);
+    for(const id of ['loading','progress','skeleton']){
+      const pattern=id==='loading';
+      await page.goto('/next/react/'+(pattern?'patterns/':'components/')+id+'/');
+      const studio=page.locator('[data-vf-docs-family-studio]');
+      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(3);
+      await expect(studio.locator('[data-vf-docs-capability="'+(pattern?'pattern:':'component:')+id+'"]')).toHaveAttribute('aria-pressed','true');
+      const preview=studio.getByRole('region',{name:/ preview$/});
+      const source=studio.getByRole('region',{name:'Generated React usage'});
+      const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+      await expect(source).toContainText('@vyrnforge/react/'+id);
+      await expect(studio.getByRole('tab',{name:'Events',exact:true})).toHaveCount(0);
+      if(viewport.width<400){
+        await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+        await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      }
+      if(id==='loading'){
+        await scenario.selectOption('Dots');
+        const indicator=preview.locator('[data-vf-loading-indicator]');
+        await expect(indicator).toHaveAttribute('data-vf-loading-variant','dots');
+        await expect(indicator).toHaveAttribute('aria-hidden','true');
+        await expect(indicator).toHaveCSS('animation-name','none');
+        await scenario.selectOption('Custom artwork');
+        await expect(indicator).toHaveCount(0);
+        await expect(preview.locator('[data-vf-loading-custom] svg')).toBeVisible();
+        await expect(source).toContainText('LoadingCustom');
+        await expect(source).not.toContainText('size=');
+        await expect(studio.getByRole('radiogroup',{name:'Indicator',exact:true})).toHaveCount(0);
+      }else if(id==='progress'){
+        const progress=preview.getByRole('progressbar',{name:'Uploading file'});
+        await scenario.selectOption('Completed');
+        await expect(progress).toHaveAttribute('value','100');
+        await expect(progress).toHaveAttribute('max','100');
+        await expect.poll(()=>progress.evaluate(node=>node.position)).toBe(1);
+        await scenario.selectOption('Indeterminate');
+        await expect(progress).not.toHaveAttribute('value');
+        await expect.poll(()=>progress.evaluate(node=>node.position)).toBe(-1);
+        await expect(source).not.toContainText('value=');
+      }else{
+        await scenario.selectOption('Avatar placeholder');
+        const skeleton=preview.locator('[data-vf-skeleton]');
+        await expect(skeleton).toHaveAttribute('aria-hidden','true');
+        await expect(skeleton).toHaveAttribute('data-vf-skeleton-shape','circle');
+        await expect(skeleton).toHaveCSS('width','48px');
+        await expect(skeleton).toHaveCSS('height','48px');
+        await expect(skeleton).toHaveCSS('animation-name','none');
+        await expect(source).not.toContainText('borderRadius');
+        await scenario.selectOption('Static block');
+        await expect(skeleton).toHaveAttribute('data-vf-skeleton-animation','none');
+        await expect(skeleton).toHaveCSS('height','80px');
+      }
+      await studio.getByRole('tab',{name:'API',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'API',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'CSS',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'Standards',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({path:testInfo.outputPath(id+'-loading-progress-workspace-'+viewport.width+'.png')});
+    }
+  }
+});
