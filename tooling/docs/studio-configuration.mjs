@@ -52,7 +52,6 @@ const surfaceField = {kind:'choice',key:'variant',label:'Appearance',default:'fi
 const labelPlacement = choice('labelPlacement','Label placement','outside',['outside','floating']);
 const actionArtwork = {...choice('artwork','Artwork','none',visualChoices.artwork),visual:'artwork'};
 const actionVariant = {...choice('variant','Variant','primary',visualChoices['action-variant']),visual:'action-variant'};
-const directionField = choice('direction','Direction','ltr',['ltr','rtl']);
 const controlledUsage = boolean('controlled','Controlled usage');
 const leadingIcons = boolean('artwork','Leading icons');
 const mediaSourceOptions = [{value:'sample',label:'Sample'},{value:'broken',label:'Unavailable'},{value:'custom',label:'Custom URL'}];
@@ -74,7 +73,6 @@ const profiles = {
   'field-suffix': {kind:'text',key:'suffix',label:'Suffix',default:''},
   'member-action-label': {kind:'text',key:'label',label:'Label',default:'New action'},
   'selected': boolean('selected','Selected'),
-  'component-direction': directionField,
   'leading-icons': leadingIcons,
   'field-label-outside': labelPlacement,
   'field-label-floating': {...labelPlacement,default:'floating'},
@@ -109,6 +107,7 @@ const profiles = {
   'control-size': sizeField,
   'control-size-inherit': inheritedSizeField,
   'semantic-tone': toneField,
+  'switch-color': {...toneField,key:'color',default:'accent',options:['accent','success','warning','info','danger'].map(value=>({...toneOptions.find(option=>option.value===value),label:value}))},
   'indicator-tone': {...toneField,options:toneOptions.filter(option=>['neutral','accent','danger'].includes(option.value))},
   'member-tone-inherit': {kind:'choice',key:'tone',label:'Color override',default:'inherit',options:[{value:'inherit',label:'Group default'},...toneOptions]},
   'filled-outlined': surfaceField,
