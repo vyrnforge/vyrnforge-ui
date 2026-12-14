@@ -21,7 +21,7 @@ export function PreviewCanvas({ adapter, title, measurements, previewFirst = fal
   const canvas = <DraftPreviewScope theme={env.theme} className="vf-docs-playground-canvas"
     {...(measurements ? { role: 'region', 'aria-label': title + ' specimen canvas', tabIndex: 0 } : {})}>
     <Flow data-vf-docs-specimen-content="" gap="sm" align="center" justify="center" style={{ inlineSize: '100%' }}>
-      <Preview key={revision} config={config}
+      <Preview key={revision} config={config} previewDirection={env.previewDirection === 'inherit' ? env.documentDirection : env.previewDirection}
         update={adapter.studio && !adapter.reportsValueChanges ? (key, value) => { report('Preview value changed', { property: key }); update(key, value); } : update}
         report={adapter.studio ? report : undefined} />
     </Flow>

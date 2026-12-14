@@ -61,32 +61,8 @@
         "contract": "appearance.switch-variant"
       },
       {
-        "kind": "choice",
-        "key": "color",
-        "label": "Color",
-        "default": "accent",
-        "options": [
-          {
-            "value": "accent",
-            "label": "accent"
-          },
-          {
-            "value": "success",
-            "label": "success"
-          },
-          {
-            "value": "warning",
-            "label": "warning"
-          },
-          {
-            "value": "info",
-            "label": "info"
-          },
-          {
-            "value": "danger",
-            "label": "danger"
-          }
-        ]
+        "contract": "appearance.switch-color",
+        "description": "Checked track color. Unchecked, disabled and loading states retain their existing state-specific appearance."
       },
       {
         "kind": "boolean",
