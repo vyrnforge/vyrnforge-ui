@@ -2,9 +2,22 @@ import type { ComponentType, ReactNode } from 'react';
 import type { MeasurementModel } from './measurements/types.ts';
 import type { Configuration, Field, Preset, Value } from '../../../../playground-config.mjs';
 
+export type StudioFieldRule = Pick<Field, 'available' | 'maxFor' | 'hideWhenUnavailable' | 'normalizeItems'>;
+export interface StudioConfiguration {
+  fields: readonly Field[];
+  presets?: readonly Preset[];
+  sections?: readonly { label: string; keys: readonly string[] }[];
+}
+export interface StudioRecipeModel {
+  unit: string;
+  recipeInput?: unknown;
+  configuration?: StudioConfiguration | undefined;
+}
+
 /** Typed boundary to the existing recipe registry; no second registry. */
 export interface StudioAdapter {
   fields: readonly Field[];
+  configurationRules?: Record<string, StudioFieldRule> | undefined;
   presets?: readonly Preset[] | undefined;
   measurementPreset?: Preset | undefined;
   studio?: boolean | undefined;
@@ -62,8 +75,7 @@ export interface StudioProps {
   /** Fields controlled by a higher-level capability selection, never by the inspector. */
   ownedFields?: readonly string[] | undefined;
 }
-export interface StudioMember {
-  unit: string;
+export interface StudioMember extends StudioRecipeModel {
   title: string;
   purpose: string;
   href: string;
