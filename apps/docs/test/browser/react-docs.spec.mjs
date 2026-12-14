@@ -286,11 +286,15 @@ test('Studio field subscribers skip unrelated React commits and retain dependent
           </StudioStateProvider>);
       `,
     },
-    bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic',
+    bundle: true, write: false, outfile: 'studio-render-probe.js', platform: 'browser', format: 'iife', jsx: 'automatic',
     define: {'process.env.NODE_ENV':'"development"'},
   });
   await page.setContent('<div id="root"></div>');
-  await page.addScriptTag({content:bundle.outputFiles[0].text});
+  const script = bundle.outputFiles.find(file => file.path.endsWith('.js'));
+  const css = bundle.outputFiles.find(file => file.path.endsWith('.css'));
+  if (!script) throw new Error('Studio render probe did not emit JavaScript');
+  if (css) await page.addStyleTag({content:css.text});
+  await page.addScriptTag({content:script.text});
   const label = page.getByRole('textbox',{name:'Label',exact:true});
   const limit = page.getByRole('spinbutton',{name:'Limit',exact:true});
   const amount = page.getByRole('spinbutton',{name:'Amount',exact:true});
