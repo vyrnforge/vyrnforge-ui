@@ -159,6 +159,12 @@ async function capture(env, replay) {
   for (const [name, report] of Object.entries({ source, distribution, bundle, change })) stageReport(stage, name, report, input, createHistorySnapshot);
 }
 
+// Exit 3 is a verified numerical batch with incomplete coverage, not a failed write.
+export function privatePublishExitCode(status) {
+  require(['equal', 'partial', 'different', 'incompatible', 'unavailable'].includes(status));
+  return status === 'equal' ? 0 : status === 'partial' ? 3 : 2;
+}
+
 async function publish(env, recovery = false) {
   await verifyPrivateWorkflow(env);
   const input = recovery ? privateRecoveryInputs(env) : privateCaptureInputs(env);
@@ -195,7 +201,7 @@ async function publish(env, recovery = false) {
   // readback, not from a log or a mutable repository variable.
   // The reports retain both attempts. Independent execution comes from
   // the reviewed two-checkout workflow, not this equality test alone.
-  return rebuild.status === 'equal' ? 0 : 2;
+  return privatePublishExitCode(rebuild.status);
 }
 
 export async function runPrivateHistoryCli(args, env = process.env) {
