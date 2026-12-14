@@ -15,6 +15,8 @@ function CapabilityGlyph({ unit }: { unit: string }) {
       unit === 'component:toggle-group' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M9 6v12m6-12v12m-11-6 1.5 1.5L8 10" /></> :
       unit === 'pattern:button-group' ? <><rect x="2" y="6" width="6" height="12" rx="1" /><rect x="9" y="6" width="6" height="12" rx="1" /><rect x="16" y="6" width="6" height="12" rx="1" /></> :
       unit === 'component:split-button' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M14 6v12M5 12h6m5-1 2 2 2-2" /></> :
+      unit === 'component:disclosure' ? <><rect x="2" y="3" width="20" height="18" rx="2" /><path d="M2 10h20M5 6h8m3 0 2 2 2-2M5 14h12m-12 3h8" /></> :
+      unit === 'component:accordion' ? <><rect x="2" y="2" width="20" height="20" rx="2" /><path d="M2 8h20M2 16h20M5 5h8m3-1 2 2 2-2M5 12h12M5 19h8m3-1 2 2 2-2" /></> :
       unit === 'component:file-input' ? <><rect x="2" y="7" width="20" height="10" rx="2" /><path d="M9 7v10m-5-5h3m5 0h7" /></> :
       unit === 'component:file-uploader' ? <><rect x="2" y="2" width="20" height="14" rx="2" strokeDasharray="2 2" /><path d="M12 12V6m-3 3 3-3 3 3M5 20h14" /></> :
       unit === 'component:slider' ? <><path d="M3 12h18" /><circle cx="10" cy="12" r="3" fill="currentColor" /></> :
