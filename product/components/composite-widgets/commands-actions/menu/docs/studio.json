@@ -111,6 +111,9 @@
         "contract": "typography.command-descriptions"
       },
       {
+        "contract": "typography.command-shortcut-labels"
+      },
+      {
         "contract": "appearance.command-destructive-example"
       },
       {
@@ -141,7 +144,7 @@
     "sections": [
       {
         "label": "Presentation",
-        "keys": ["label", "trigger", "placement", "width", "artwork", "descriptions", "separator", "submenu", "danger"]
+        "keys": ["label", "trigger", "placement", "width", "artwork", "descriptions", "shortcuts", "separator", "submenu", "danger"]
       },
       {
         "label": "State",
@@ -172,6 +175,7 @@
         "label": "Rich commands",
         "values": {
           "descriptions": true,
+          "shortcuts": true,
           "danger": true,
           "submenu": true,
           "width": "16"
