@@ -71,7 +71,7 @@ const splitActions = c => c.items.map((item,index) => {
 });
 export const additionalGuidePlaygrounds={
   'range-slider':{
-    studio:true,...resolveStudioConfiguration(rangeSliderStudio.configuration),
+    studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(rangeSliderStudio.configuration),
     Preview:({config:c,update,report})=>h(RangeSliderRoot,{value:[Math.min(c.start,c.end),Math.max(c.start,c.end)],min:0,max:100,step:Number(c.step),startLabel:'Minimum price',endLabel:'Maximum price',disabled:c.disabled,style:{inlineSize:'100%'},onValueChange:v=>{update('start',v[0]);update('end',v[1]);report?.('onValueChange',{value:v});}}),
     source:c=>snippet([importLine('RangeSliderRoot','range-slider')],markup('RangeSliderRoot',['defaultValue={'+JSON.stringify([Math.min(c.start,c.end),Math.max(c.start,c.end)])+'}','step={'+c.step+'}','startLabel="Minimum price"','endLabel="Maximum price"',flag('disabled',c.disabled),'style={{ inlineSize: "100%" }}'])),
   },
