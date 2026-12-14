@@ -129,7 +129,7 @@ test('Native example copy projects the same busy Button hooks without duplicate 
     }}});
   });
   await page.goto('/next/native-web/components/button/');
-  const example=page.locator('[data-vf-docs-example]').filter({has:page.getByRole('button',{name:'Copy HTML',exact:true})}).first();
+  const example=page.locator('[data-vf-docs-example]').filter({has:page.locator('[data-vf-docs-copy]')}).first();
   const copy=example.locator('[data-vf-docs-copy]');
   await copy.click();
   await expect(copy).toHaveAttribute('aria-busy','true');
