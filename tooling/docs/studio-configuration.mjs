@@ -61,7 +61,12 @@ const fixedRowCounts = ['1','2','3','5'];
 const minimumRowCounts = ['1','2','3'];
 const maximumRowCounts = ['4','6','8'];
 const rowField = (key, defaultValue, options) => choice(key, {rows:'Rows',minRows:'Minimum rows',maxRows:'Maximum rows'}[key],defaultValue,options);
+const rangeStepValues = ['1','5','10','25'];
 const profiles = {
+  'range-minimum': {kind:'number',key:'min',label:'Minimum',default:0,min:-100,max:100},
+  'range-maximum': {kind:'number',key:'max',label:'Maximum',default:100,min:-99,max:200},
+  'slider-step': choice('step','Step','1',['any',...rangeStepValues.filter(value=>value!=='10')]),
+  'interval-step': choice('step','Step','5',rangeStepValues.filter(value=>value!=='25')),
   'image-position': {"kind":"choice","key":"objectPosition","label":"Image position","default":"center","visual":"image-position","description":"Physical CSS object-position; meaningful when the image is cropped.",options:mediaPositions},
   'image-fit': {"kind":"choice","key":"objectFit","label":"Image fit","default":"cover","visual":"image-fit","description":"Native CSS object-fit applied to the selected aspect ratio.",options:mediaFits},
   'image-ratio': {"kind":"choice","key":"aspectRatio","label":"Aspect ratio","default":"natural","visual":"image-ratio",options:mediaRatios},
