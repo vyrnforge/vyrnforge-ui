@@ -177,3 +177,10 @@ it('button and field recipes use typed executable modules', () => {
     expect(barrel).toContain("'./" + current + "'");
   }
 });
+
+it('identity recipes retire their legacy executable module', () => {
+  const root = 'apps/docs/src/react/features/developer-studio/recipes/';
+  expect(readdirSync(root)).not.toContain('identity.mjs');
+  expect(readdirSync(root)).toContain('IdentityPlaygrounds.tsx');
+  expect(readFileSync(root + 'index.ts', 'utf8')).toContain("'./IdentityPlaygrounds.tsx'");
+});
