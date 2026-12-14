@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useClipboardFeedback } from '../../shared/actions/useClipboardFeedback.ts';
 import type { ReactNode } from 'react';
 import { CodeBlock } from '@vyrnforge/react/code';
 import { Link } from '@vyrnforge/react/link';
@@ -25,18 +25,14 @@ export function GuideSection({ id, title, children }: { id: string; title: strin
   return <Flow as="section" gap="md" aria-labelledby={id}><Text as="h2" variant="heading-md" id={id}>{title}</Text>{children}</Flow>;
 }
 export function CodeExample({ source, label = 'Example source' }: { source: string; label?: string }) {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => { setCopied(false); }, [source]);
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(source); setCopied(true); }
-    catch { setCopied(false); }
-  };
+  const { copy, pending, feedback } = useClipboardFeedback(source);
+  const copied = feedback === 'Code copied to clipboard';
   return <div className="vf-docs-customization-code">
     <Flow direction="inline" wrap="wrap" justify="space-between" align="center" gap="sm">
       <Text as="span" variant="body-sm">{label}</Text>
-      <Button type="button" size="sm" variant="ghost" onClick={copy}>{copied ? 'Copied' : 'Copy code'}</Button>
+      <Button type="button" size="sm" variant="ghost" loading={pending !== null} aria-disabled={pending !== null || undefined} onClick={() => void copy({ key: 'source', text: source, success: 'Code copied to clipboard' })}>{copied ? 'Copied' : 'Copy code'}</Button>
     </Flow>
     <CodeBlock tabIndex={0}>{source}</CodeBlock>
-    <Text as="span" role="status" className="vf-docs-customization-copy-status" aria-live="polite">{copied ? 'Code copied to clipboard' : ''}</Text>
+    <Text as="span" role="status" className="vf-docs-customization-copy-status" aria-live="polite">{feedback}</Text>
   </div>;
 }

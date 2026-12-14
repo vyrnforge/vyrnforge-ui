@@ -365,3 +365,33 @@ test('Theme Studio keeps numeric editor, range and rating geometry separate', as
   await expect(stars(light).locator('[data-vf-rating-star]').first()).toHaveCSS('width', '32px');
   await page.screenshot({ path: testInfo.outputPath('catalog-rating-properties.png'), fullPage: true });
 });
+
+
+test('Theme file import communicates real reads and a newer file supersedes an older one', async ({page}, testInfo) => {
+  await page.addInitScript(() => {
+    window.__fileReads = [];
+    File.prototype.text = function () {
+      return new Promise(resolve => { window.__fileReads.push(resolve); });
+    };
+  });
+  await page.goto('/next/react/foundations/theme-builder/');
+  await expect(page.locator('html')).toHaveAttribute('data-vf-react-hydrated','true');
+  const studio=page.locator('[data-vf-docs-theme-builder]');
+  const input=studio.getByLabel('Or import a JSON file');
+  const status=studio.locator('[data-vf-docs-theme-file-status]');
+  const base={schemaVersion:1,name:'new-brand',preset:'blue',shades:{light:'600',dark:'300'},paletteOverrides:{},radius:12,overrides:{light:{},dark:{}}};
+  await input.setInputFiles({name:'old.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await expect(status).toHaveText('Reading theme file…');
+  await expect(input).toHaveAttribute('aria-busy','true');
+  await expect(studio.locator('[data-vf-docs-theme-file-import] [data-vf-loading-indicator]')).toBeVisible();
+  await input.scrollIntoViewIfNeeded();
+  await page.screenshot({path:testInfo.outputPath('theme-file-loading.png')});
+  await input.setInputFiles({name:'new.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await expect.poll(()=>page.evaluate(()=>window.__fileReads.length)).toBe(2);
+  await page.evaluate(draft=>window.__fileReads[1](JSON.stringify(draft)),base);
+  await expect(status).toBeEmpty();
+  await expect(input).not.toHaveAttribute('aria-busy','true');
+  await expect(studio.locator('[data-vf-docs-builder-notice]')).toContainText('Theme imported.');
+  await page.evaluate(draft=>window.__fileReads[0](JSON.stringify({...draft,preset:'teal'})),base);
+  await expect(studio.locator('[data-vf-docs-builder-palette]')).toHaveValue('blue');
+});
