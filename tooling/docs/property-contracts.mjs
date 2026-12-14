@@ -8,6 +8,8 @@ const contracts = Object.freeze({
   'geometry.identity-size': entry('geometry', 'component', 'Avatar identity footprint with applicable group default; not global control sizing.', 'instance', 'control-size'),
   'geometry.switch-size': entry('geometry', 'component', 'Switch nominal selection drives independent track, thumb and interaction target; existing Studio fixed selection, runtime scoped omission remains separate.', 'scoped', 'control-size'),
   'appearance.chip-variant': entry('appearance', 'component', 'Chip filled or outlined surface, not action emphasis.', 'instance', 'filled-outlined'),
+  'appearance.feedback-severity': entry('appearance', 'component', 'Shared semantic feedback severity independent from live announcement policy; preserve the Alert specimen default.', 'instance', 'feedback-severity'),
+  'appearance.status-severity': entry('appearance', 'component', 'Shared feedback severity with neutral represented by omission of the optional StatusIndicator prop, not an extra severity enum member.', 'instance', 'status-severity'),
   'appearance.chip-tone': entry('appearance', 'component', 'Chip semantic tone, with mode-specific paint and selection semantics.', 'instance', 'semantic-tone'),
   'interaction.chip-selection': entry('interaction', 'component', 'Selection of a selectable Chip, not generic pressed state or a global preference.', 'instance', 'selected'),
   'interaction.chip-disabled': entry('interaction', 'component', 'Chip mode-dependent disabled policy, including nonnative link and selectable presentation.', 'instance', 'disabled'),
