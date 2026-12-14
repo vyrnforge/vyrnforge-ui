@@ -15,10 +15,10 @@
         "default": "Additional information."
       },
       {
-        "profile": "anchored-placement"
+        "contract": "overlay.anchored-placement"
       },
       {
-        "profile": "open-state"
+        "contract": "overlay.open-state"
       }
     ],
     "sections": [
