@@ -1489,6 +1489,8 @@ for (const id of ['disclosure','accordion']) {
         await expect(panels.nth(0)).toBeVisible();
         await expect(panels.nth(1)).toBeVisible();
         await expect(source).toContainText('type="multiple"');
+        await expect(studio.getByRole('checkbox',{name:'Collapsible',exact:true})).toHaveCount(0);
+        await expect(source).not.toContainText('collapsible');
         await overview.focus();
         await overview.press('ArrowDown');
         await expect(details).toBeFocused();
@@ -1519,6 +1521,9 @@ for (const id of ['disclosure','accordion']) {
         await expect(preview.getByRole('button',{name:'Details',exact:true})).toBeDisabled();
         await scenario.selectOption('Expanded');
       }else{
+        await scenario.selectOption('Collapsible');
+        await expect(studio.getByRole('checkbox',{name:'Collapsible',exact:true})).toBeVisible();
+        await expect(source).toContainText('collapsible');
         await scenario.selectOption('Both sections open');
       }
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
