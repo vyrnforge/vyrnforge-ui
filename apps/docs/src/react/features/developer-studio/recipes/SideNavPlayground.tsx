@@ -106,12 +106,13 @@ export const sideNavPlayground = {
     if (config.composition === 'branch' && config.controlledBranch) {
       imports.push("import { useState } from 'react';"); setup.push('const [open, setOpen] = useState(' + config.branchOpen + ');');
     }
-    const items = navigationDestinations.map(([key, name, , symbol]) => markup('SideNavItem', [],
+    const renderItem = ([key, name, , symbol]: typeof navigationDestinations[number]) => markup('SideNavItem', [],
       markup('SideNavLink', ['href="/' + key + '"', flag('current', config.current === key),
         config.artwork ? 'leading={<Icon icon={' + symbol + '} />}' : '',
         config.trailing && key === 'projects' ? 'trailing="4"' : '',
         collapsed ? 'title="' + name + '"' : '', collapsed ? 'onFocus={() => setFocusName("' + name + '")}' : '',
-        collapsed ? 'onBlur={() => setFocusName("")}' : ''], name)));
+        collapsed ? 'onBlur={() => setFocusName("")}' : ''], name));
+    const items = [renderItem(navigationDestinations[0]), renderItem(navigationDestinations[1]), renderItem(navigationDestinations[2])] as const;
     const list = (children: readonly string[]) => markup('SideNavList', [], children.join('\n'));
     const group = (name: string, children: readonly string[]) => markup('SideNavGroup', [], [markup('SideNavGroupLabel', [], name), list(children)].join('\n'));
     const tree = config.composition === 'grouped'
