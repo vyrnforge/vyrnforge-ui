@@ -23,9 +23,11 @@ function DividerPreview({ config }) {
 export const dividerPlayground = {
   recipeUnit: 'component:divider',
   studio: true,
+  compactPresets: true,
+  previewEvents: false,
   ...bindStudioConfiguration(resolveStudioConfiguration(dividerStudio.configuration), {
-    "textAlign": { available: config => Boolean(config.label.trim()) },
-    "textDirection": { available: config => config.orientation === 'vertical' && Boolean(config.label.trim()) },
+    "textAlign": { available: config => Boolean(config.label.trim()), hideWhenUnavailable: true },
+    "textDirection": { available: config => config.orientation === 'vertical' && Boolean(config.label.trim()), hideWhenUnavailable: true },
   }),
   Preview: DividerPreview,
   source(config) {

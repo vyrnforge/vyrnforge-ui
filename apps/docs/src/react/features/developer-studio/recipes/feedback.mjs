@@ -20,7 +20,7 @@ import alertStudio from '../../../../../../../product/components/composite-widge
 import { importLine, label, flag, attribute, content, markup, snippet } from './helpers.mjs';
 
 function LoadingPreview({ config }) {
-  return h(Loading, { size: config.size },
+  return h(Loading, config.presentation === 'indicator' ? { size: config.size } : {},
     config.presentation === 'custom'
       ? h(LoadingCustom, { 'aria-hidden': true }, h('svg', { width: 32, height: 32, viewBox: '0 0 32 32' },
         h('circle', { cx: 16, cy: 16, r: 12, fill: 'none', stroke: 'currentColor', strokeWidth: 2 })))
@@ -29,9 +29,11 @@ function LoadingPreview({ config }) {
 export const loadingPlayground = {
   recipeUnit: 'pattern:loading',
   studio: true,
+  compactPresets: true,
+  previewEvents: false,
   ...bindStudioConfiguration(resolveStudioConfiguration(loadingStudio.configuration), {
-    "size": { available: c => c.presentation === 'indicator' },
-    "variant": { available: c => c.presentation === 'indicator' },
+    "size": { available: c => c.presentation === 'indicator', hideWhenUnavailable: true },
+    "variant": { available: c => c.presentation === 'indicator', hideWhenUnavailable: true },
   }),
   Preview: LoadingPreview,
   source(config) {
@@ -39,20 +41,22 @@ export const loadingPlayground = {
     const body = config.presentation === 'custom'
       ? markup(part, ['aria-hidden={true}'], '<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" strokeWidth={2} /></svg>')
       : markup(part, [attribute('variant', config.variant, 'spinner')]);
-    return snippet([importLine('Loading, ' + part, 'loading')], markup('Loading', [attribute('size', config.size, 'md')], body));
+    return snippet([importLine('Loading, ' + part, 'loading')], markup('Loading', [config.presentation === 'indicator' ? attribute('size', config.size, 'md') : ''], body));
   },
 };
 
 function skeletonStyle(config) {
   return { inlineSize: config.width + 'px', blockSize: config.shape === 'circle' ? config.width + 'px' : config.height + 'px',
-    ...(config.radius === 0 && config.shape === 'circle' ? {} : config.radius === 0 ? {} : { borderRadius: config.radius + 'px' }) };
+    ...(config.radius === 0 || config.shape === 'circle' ? {} : { borderRadius: config.radius + 'px' }) };
 }
 export const skeletonPlayground = {
   recipeUnit: 'component:skeleton',
   studio: true,
+  compactPresets: true,
+  previewEvents: false,
   ...bindStudioConfiguration(resolveStudioConfiguration(skeletonStudio.configuration), {
-    "height": { available: c => c.shape !== 'circle' },
-    "radius": { available: c => c.shape !== 'circle' },
+    "height": { available: c => c.shape !== 'circle', hideWhenUnavailable: true },
+    "radius": { available: c => c.shape !== 'circle', hideWhenUnavailable: true },
   }),
   Preview: ({ config }) => h(Skeleton, { shape: config.shape, animation: config.animation, style: skeletonStyle(config) }),
   source(config) {
@@ -65,8 +69,10 @@ export const skeletonPlayground = {
 export const progressPlayground = {
   recipeUnit: 'component:progress',
   studio: true,
+  compactPresets: true,
+  previewEvents: false,
   ...bindStudioConfiguration(resolveStudioConfiguration(progressStudio.configuration), {
-    "value": { available: c => !c.indeterminate },
+    "value": { available: c => !c.indeterminate, hideWhenUnavailable: true },
   }),
   Preview: ({ config }) => h(Progress, { 'aria-label': config.label || 'Uploading file',
     value: config.indeterminate ? undefined : config.value, max: 100, style: { blockSize: config.thickness + 'px' } }),
@@ -108,6 +114,8 @@ function StatusIndicatorPreview({ config }) {
 export const statusIndicatorPlayground = {
   recipeUnit: 'component:status-indicator',
   studio: true,
+  compactPresets: true,
+  previewEvents: false,
   ...resolveStudioConfiguration(statusIndicatorStudio.configuration),
   Preview: StatusIndicatorPreview,
   source(config) {
@@ -128,6 +136,8 @@ function AlertPreview({ config, report }) {
 export const alertPlayground = {
   recipeUnit: 'component:alert',
   studio: true,
+  compactPresets: true,
+  reportsValueChanges: true,
   ...resolveStudioConfiguration(alertStudio.configuration),
   Preview: AlertPreview,
   source(config) {

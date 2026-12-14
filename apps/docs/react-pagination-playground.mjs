@@ -37,6 +37,8 @@ export function makePaginationPlayground(source) {
   if (!marker.test(source)) throw new Error('Pagination example defaults missing');
   return {
     studio: true,
+    compactPresets: true,
+    reportsValueChanges: true,
     canvas: 'wide',
     ...paginationConfiguration,
     Preview: PaginationPreview,

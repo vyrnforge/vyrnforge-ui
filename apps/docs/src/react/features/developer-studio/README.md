@@ -222,3 +222,23 @@ Owner direction (14 December 2026): one nominal Size editor owns the entire unif
 ### Disclosure compact migration candidate
 
 Disclosure and Accordion share the compiler-owned family workspace while retaining distinct independent expansion and coordinated section-selection semantics. Preserve authored trigger labels, panel content, single/multiple mode, collapsible policy, disabled states and heading structure. Collapsible applies only in single-open mode; hide the inapplicable inspector control and omit it from multiple-mode source. Real public onOpenChange and onValueChange callbacks are recorded without duplicate synthetic configuration events. No public runtime, package, token or property-catalog change.
+
+### Destination navigation compact migration candidate
+
+SideNav, Link and Pagination share the existing compiler-owned family workspace, retaining their distinct grouped destination, native anchor and result-page navigation semantics. Preserve authored current-page state, conditional SideNav controls, branch and collapsed presentation, real link destinations in the checked-in examples, and the existing executable Pagination demo with bounded page window and jump entry. SideNav's preview selection and Pagination's page requests are application/example-owned observations, not invented component callbacks or a router. Link reports actual onClick; avoid duplicate synthetic configuration events. No public runtime, token or property-catalog change.
+
+### Application shell standalone compact migration candidate
+
+AppShell uses the shared integrated workspace with its existing wide canvas and checked-in adaptive workspace recipe, generated React and companion CSS, real application-owned observations and responsive drawer/rail/bottom navigation. Preserve focused API, example and legacy article destinations. The compiler currently does not admit Settings navigation as a separate React guide: it is a guide-only pattern with referenced AppShell React evidence and no independent runtime. Do not invent a React family member or runtime; this candidate is explicitly the standalone AppShell slice, not full application-shell family completion. No public runtime or token contract changes.
+
+### Feedback compact migration candidate
+
+Alert, Toast and StatusIndicator share the compiler-owned family workspace with Banner, Inline Feedback, Empty State and Feedback Composition. Distinguish durable contextual messages, supplemental transient status, passive named state, and application-owned composition. Keep announcement urgency independent of severity; do not invent a live region for passive indicators. Observe actual Alert dismissal and Toast close callbacks. Hide inapplicable timed duration in persistent Toast mode. Reuse existing checked-in pattern examples and their real component references without synthetic API, measurement, property or event claims. Inline Feedback uses the existing scoped form-enabled example sandbox. No package, runtime or token changes.
+
+### Loading and progress compact migration candidate
+
+Loading retains Pattern ownership and its existing explicit React presentation adapter. Progress is the native determinate/indeterminate progress element; Skeleton is a decorative placeholder. All three are passive specimens: no fake callbacks, operation controller or automatic busy state. Hide built-in indicator size/variant for fixed authored custom artwork and omit inactive size from its source. Hide progress value when indeterminate and omit its native value attribute. For circle skeletons, width determines both axes; hide height/radius and ignore stale radius overrides so the circle remains circular. Preserve the existing measurement profiles and real CSS, reduced-motion behavior and application-owned status semantics.
+
+### Layout compact migration candidate
+
+Flow/AutoGrid, Divider and SplitPanel use the existing integrated workspace. Flow and AutoGrid have distinct public props: grid mode renders the actual AutoGrid directly, exposing gap and minimum item size rather than inactive Flow controls. The existing measurement profile targets a Flow root, so grid mode suppresses that profile instead of measuring the surrounding documentation wrapper; independent AutoGrid measurement admission remains outstanding. Divider is a visual line, not an interactive separator; hide label controls when inapplicable. SplitPanel retains the real named keyboard-resizable separator, bounded percentage and observed onSizeChange callback; do not claim pointer dragging. No runtime, package or token changes.
