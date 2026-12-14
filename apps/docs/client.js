@@ -49,9 +49,14 @@ async function copyText(value) {
   textarea.style.position = 'fixed';
   textarea.style.opacity = '0';
   document.body.append(textarea);
+  const focused = document.activeElement;
   textarea.select();
-  document.execCommand('copy');
-  textarea.remove();
+  try {
+    if (!document.execCommand('copy')) throw new Error('Clipboard unavailable');
+  } finally {
+    textarea.remove();
+    if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+  }
 }
 
 function initializeTheme() {
@@ -206,20 +211,40 @@ function initializeSearch() {
 
 function initializeCopyButtons() {
   for (const button of document.querySelectorAll('[data-vf-docs-copy]')) {
+    const label = button.textContent;
+    let pending = false;
+    let resetTimer;
     button.addEventListener('click', async () => {
+      if (pending) return;
       const example = button.closest('[data-vf-docs-example]');
       const code = example?.querySelector('[data-vf-docs-source]');
       const status = example?.querySelector('[data-vf-docs-copy-status]');
       if (!code) return;
-
-      await copyText(code.textContent ?? '');
-      const previous = button.textContent;
-      button.textContent = 'Copied';
-      if (status) status.textContent = 'HTML copied to clipboard.';
-      window.setTimeout(() => {
-        button.textContent = previous;
-        if (status) status.textContent = '';
-      }, 1600);
+      pending = true;
+      window.clearTimeout(resetTimer);
+      button.textContent = label;
+      button.setAttribute('data-vf-loading', '');
+      button.setAttribute('aria-busy', 'true');
+      button.setAttribute('aria-disabled', 'true');
+      if (status) status.textContent = 'Copying…';
+      try {
+        await copyText(code.textContent ?? '');
+        button.textContent = 'Copied';
+        if (status) status.textContent = 'HTML copied to clipboard.';
+      } catch {
+        const disclosure = code.closest('details');
+        if (disclosure) disclosure.open = true;
+        if (status) status.textContent = 'Clipboard unavailable. Select and copy the source manually.';
+      } finally {
+        pending = false;
+        button.removeAttribute('data-vf-loading');
+        button.removeAttribute('aria-busy');
+        button.removeAttribute('aria-disabled');
+        resetTimer = window.setTimeout(() => {
+          button.textContent = label;
+          if (status) status.textContent = '';
+        }, 1600);
+      }
     });
   }
 }

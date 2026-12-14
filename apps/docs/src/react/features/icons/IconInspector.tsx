@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useClipboardFeedback } from '../../shared/actions/useClipboardFeedback.ts';
 import { Icon } from '@vyrnforge/react/icon';
 import { Button } from '@vyrnforge/react/button';
 import { Text } from '@vyrnforge/react/text';
@@ -9,18 +9,11 @@ import type { Artwork } from './artwork.ts';
 import { codeFor, type IconEntry } from './icon-model.ts';
 
 export function IconInspector({ selected, artwork }: { selected: IconEntry; artwork: Artwork }) {
-  const [copyStatus, setCopyStatus] = useState('');
   const { variant, shape, tone } = artwork;
   const glyph = selected.definition.variants?.[variant]?.[shape];
   const strokes = [...new Set((glyph?.paths ?? []).map(path => path.strokeWidth).filter(width => width !== undefined))];
   const snippet = codeFor(selected, artwork);
-  async function copy(value: string, message: string) {
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(value);
-      setCopyStatus(message + ' copied');
-    } catch { setCopyStatus('Clipboard unavailable. Select and copy the code manually.'); }
-  }
+  const { copy, pending, feedback } = useClipboardFeedback(snippet);
   return <Flow as="aside" gap="md" className="vf-docs-icon-inspector" aria-label="Selected icon details" data-vf-docs-icon-inspector="">
     <div className="vf-docs-icon-inspector-heading"><Text as="h3" variant="heading-sm">{selected.name}</Text><Text as="p" variant="body-sm">{selected.category}</Text></div>
     <div className="vf-docs-icon-preview"><Icon icon={selected.definition} {...artwork} label={selected.name + ' preview'} /></div>
@@ -42,10 +35,10 @@ export function IconInspector({ selected, artwork }: { selected: IconEntry; artw
     </dl>
     <Text as="p" className="vf-docs-icon-help">Stroke widths and geometry belong to the authored glyph, not a public Icon stroke prop. For custom geometry, use defineIcon; React-only SVG artwork can use SvgIcon or createSvgIcon.</Text>
     <div className="vf-docs-icon-copy">
-      <Button type="button" size="sm" variant="secondary" onClick={() => void copy(selected.name,'Icon name')}>Copy name</Button>
-      <Button type="button" size="sm" variant="secondary" onClick={() => void copy(snippet,'Usage code')}>Copy usage</Button>
+      <Button type="button" size="sm" variant="secondary" loading={pending === 'name'} aria-disabled={pending !== null || undefined} onClick={() => void copy({ key: 'name', text: selected.name, success: 'Icon name copied' })}>Copy name</Button>
+      <Button type="button" size="sm" variant="secondary" loading={pending === 'usage'} aria-disabled={pending !== null || undefined} onClick={() => void copy({ key: 'usage', text: snippet, success: 'Usage code copied' })}>Copy usage</Button>
     </div>
-    <Text as="p" role="status" aria-live="polite" className="vf-docs-icon-copy-status">{copyStatus}</Text>
+    <Text as="p" role="status" aria-live="polite" className="vf-docs-icon-copy-status">{feedback}</Text>
     <CodeBlock tabIndex={0}>{snippet}</CodeBlock>
     <Text as="p" className="vf-docs-icon-help">Gallery previews are explicitly labeled; application icons are decorative by default. Use label only for standalone meaning, or name the owning Button or Link instead.</Text>
   </Flow>;

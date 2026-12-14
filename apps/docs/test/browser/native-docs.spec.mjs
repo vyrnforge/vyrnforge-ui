@@ -118,3 +118,26 @@ test('C1 failed script load leaves native navigation usable', async ({ page }) =
   await expect(page.locator('[data-vf-docs-nav-toggle]')).toBeHidden();
   await expect(page.locator('#vf-docs-navigation')).toBeVisible();
 });
+
+
+test('Native example copy projects the same busy Button hooks without duplicate writes', async ({page}) => {
+  await page.addInitScript(() => {
+    window.__copyCount = 0;
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>{
+      window.__copyCount++;
+      return new Promise(resolve=>{window.__finishCopy=resolve;});
+    }}});
+  });
+  await page.goto('/next/native-web/components/button/');
+  const example=page.locator('[data-vf-docs-example]').filter({has:page.getByRole('button',{name:'Copy HTML',exact:true})}).first();
+  const copy=example.getByRole('button',{name:'Copy HTML',exact:true});
+  await copy.click();
+  await expect(copy).toHaveAttribute('aria-busy','true');
+  await expect(copy).toHaveAttribute('data-vf-loading','');
+  await expect(example.locator('[data-vf-docs-copy-status]')).toHaveText('Copying…');
+  await page.keyboard.press('Enter');
+  expect(await page.evaluate(()=>window.__copyCount)).toBe(1);
+  await page.evaluate(()=>window.__finishCopy());
+  await expect(example.locator('[data-vf-docs-copy-status]')).toHaveText('HTML copied to clipboard.');
+  await expect(copy).not.toHaveAttribute('aria-busy','true');
+});

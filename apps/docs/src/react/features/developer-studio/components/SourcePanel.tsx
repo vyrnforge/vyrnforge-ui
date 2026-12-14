@@ -1,4 +1,5 @@
-import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { memo, useId, useMemo, useRef } from 'react';
+import { useClipboardFeedback } from '../../../shared/actions/useClipboardFeedback.ts';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
@@ -35,35 +36,31 @@ interface SourceCodePanelProps extends Omit<SourcePanelProps, 'generateSource'> 
 /** Shared editor for generated usage and checked-in executable examples. */
 export const SourceCodePanel = memo(function SourceCodePanel({ source, revision, companionSource, developerStudio, ready, compact = false, checkedIn = false }: SourceCodePanelProps) {
   const id = useId();
-  const [feedback, setFeedback] = useState('');
   const sourceRegion = useRef<HTMLPreElement>(null);
   const cssRegion = useRef<HTMLPreElement>(null);
-  const copyRequest = useRef(0);
-  useEffect(() => {
-    setFeedback('');
-    return () => { copyRequest.current++; };
-  }, [revision, source, companionSource]);
-  async function copy(isCss = false) {
-    const request = ++copyRequest.current;
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(isCss ? companionSource ?? '' : source);
-      if (request === copyRequest.current) setFeedback(isCss ? 'Companion CSS copied.' : checkedIn ? 'React example copied.' : 'React usage copied.');
-    } catch {
-      if (request !== copyRequest.current) return;
-      const region = isCss ? cssRegion.current : sourceRegion.current;
-      region?.focus();
-      const selection = window.getSelection();
-      if (region && selection) {
-        const range = document.createRange();
-        range.selectNodeContents(region);
-        selection.removeAllRanges();
-        selection.addRange(range);
-        setFeedback('Source selected. Use your device copy command.');
-      } else setFeedback('Clipboard unavailable. Select and copy the source manually.');
-    }
+  const { copy, pending, feedback } = useClipboardFeedback(JSON.stringify([revision, source, companionSource]));
+  function copySource(isCss = false) {
+    if (!ready) return;
+    void copy({
+      key: isCss ? 'css' : 'source',
+      text: isCss ? companionSource ?? '' : source,
+      success: isCss ? 'Companion CSS copied.' : checkedIn ? 'React example copied.' : 'React usage copied.',
+      fallback: () => {
+        const region = isCss ? cssRegion.current : sourceRegion.current;
+        region?.focus();
+        const selection = window.getSelection();
+        if (region && selection) {
+          const range = document.createRange();
+          range.selectNodeContents(region);
+          selection.removeAllRanges();
+          selection.addRange(range);
+          return 'Source selected. Use your device copy command.';
+        }
+        return 'Clipboard unavailable. Select and copy the source manually.';
+      },
+    });
   }
-  const copyButton = <Button type="button" size="sm" variant="secondary" disabled={!ready} onClick={() => void copy()} aria-label="Copy code">
+  const copyButton = <Button type="button" size="sm" variant="secondary" disabled={!ready} loading={pending === 'source'} aria-disabled={pending !== null || undefined} onClick={() => copySource()} aria-label="Copy code">
     {developerStudio && <Icon icon={copyIcon} />}{compact ? 'Copy' : 'Copy code'}
   </Button>;
   const heading = <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="xs">
@@ -90,7 +87,7 @@ export const SourceCodePanel = memo(function SourceCodePanel({ source, revision,
       </div>}
       {companionSource && <details className="vf-docs-source-disclosure">
         <summary>View companion CSS (example.css)</summary>
-        <Button type="button" size="sm" variant="secondary" disabled={!ready} onClick={() => void copy(true)}>Copy CSS</Button>
+        <Button type="button" size="sm" variant="secondary" disabled={!ready} loading={pending === 'css'} aria-disabled={pending !== null || undefined} onClick={() => copySource(true)}>Copy CSS</Button>
         <CodeBlock ref={cssRegion} tabIndex={0} dir="ltr" aria-label="Companion CSS source">{companionSource}</CodeBlock>
       </details>}
       <Text role="status" variant="body-sm" className="vf-docs-playground-feedback">{feedback}</Text>

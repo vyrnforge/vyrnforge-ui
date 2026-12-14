@@ -13,6 +13,8 @@ import { Slider } from '@vyrnforge/react/slider';
 import { Text } from '@vyrnforge/react/text';
 import { Flow } from '@vyrnforge/react/layout';
 import { Segment, Picker } from './src/react/features/theme-studio/ThemeStudioControls.tsx';
+import { ThemeFileImport } from './src/react/features/theme-studio/ThemeFileImport.tsx';
+import { useClipboardFeedback } from './src/react/shared/actions/useClipboardFeedback.ts';
 import { PreviewScene } from './src/react/features/theme-studio/ThemeStudioPreview.tsx';
 import { presets, modes, defaultDraft, validSlug, validHex, permittedValue, permittedHint, historyReducer, importLegacyDraft, parseDraft, serializeDraft, draftSchema } from './theme-studio-model.mjs';
 
@@ -227,12 +229,11 @@ export function ThemeBuilder({ links }) {
     } catch (error) { setImportError(error.message); }
   };
   const formatLabel = { function: 'TypeScript', css: 'CSS', json: 'JSON', schema: 'JSON Schema', ai: 'AI prompt' }[format];
-  const copy = async () => {
+  const clipboard = useClipboardFeedback(source);
+  const copy = () => {
     if (!valid) return;
-    try {
-      await navigator.clipboard.writeText(source);
-      setExportStatus(formatLabel + ' copied');
-    } catch { setExportStatus('Clipboard unavailable; copy from the code block manually'); }
+    setExportStatus('');
+    void clipboard.copy({ key: 'theme', text: source, success: formatLabel + ' copied' });
   };
   const download = () => {
     if (!valid) return;
@@ -414,12 +415,12 @@ export function ThemeBuilder({ links }) {
       h('div', { className: 'vf-docs-customization-code' },
         h(CodeBlock, { tabIndex: 0, 'data-vf-docs-builder-code': format }, source)),
       h('div', { className: 'vf-docs-studio-inline-actions' },
-        h(Button, { type: 'button', variant: 'primary', onClick: copy, disabled: !valid,
+        h(Button, { type: 'button', variant: 'primary', onClick: copy, disabled: !valid, loading: clipboard.pending !== null, 'aria-disabled': clipboard.pending !== null || undefined,
           'data-vf-docs-builder-copy': '' }, 'Copy ' + formatLabel),
         h(Button, { type: 'button', variant: 'secondary', onClick: download,
           disabled: !valid, 'data-vf-docs-builder-download': '' }, 'Download ' + formatLabel)),
       h(Text, { as: 'p', role: 'status', 'aria-live': 'polite',
-        'data-vf-docs-builder-export-status': '' }, exportStatus),
+        'data-vf-docs-builder-export-status': '' }, exportStatus || clipboard.feedback),
       h(Text, { as: 'p' }, 'React: use createTheme and renderThemeCss, then select the theme with ThemeScope. Native Web: load generated CSS after canonical Web styles and apply data-vf-theme to a scope. Angular, Vue and Elements use the same inherited CSS contract where supported; no separate typed authoring API is claimed. ' +
         'Theme authoring does not guarantee accessibility; review interaction states and contrast.')),
     h('section', { className: 'vf-docs-studio-section', 'aria-labelledby': 'vf-studio-import' },
@@ -428,8 +429,7 @@ export function ThemeBuilder({ links }) {
       h('label', { className: 'vf-docs-studio-field' },
         h(Text, { as: 'span' }, 'Theme JSON'),
         h(Textarea, { value: importText, onChange: e => setImportText(e.target.value), rows: 5, 'aria-invalid': !!importError })),
-      h('label', { className: 'vf-docs-studio-field' }, h(Text, { as: 'span' }, 'Or import a JSON file'),
-        h(Input, { type: 'file', accept: '.json,application/json', onChange: async e => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ''; if (!file) return; try { if (file.size > 100000) throw new Error('Theme file exceeds 100 KB'); importDraft(await file.text()); } catch (error) { setImportError(error.message); } } })),
+      h(ThemeFileImport, { draft, onText: importDraft, onError: setImportError }),
       importError ? h(Text, { as: 'p', role: 'alert' }, importError) : null,
       saved.length ? h('label', { className: 'vf-docs-studio-field' }, h(Text, { as: 'span' }, 'Saved themes'), h(NativeSelect, { 'aria-label': 'Saved themes', value: savedName, onChange: e => setSavedName(e.target.value) }, h('option', { value: '' }, 'Most recent'), ...saved.map(item => h('option', { key: item.name, value: item.name }, item.name)))) : null,
       h('div', { className: 'vf-docs-studio-inline-actions' },
