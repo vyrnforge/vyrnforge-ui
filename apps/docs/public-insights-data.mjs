@@ -4,7 +4,7 @@
 const fail = () => { throw new Error('Invalid public Insights measurement summary'); };
 const keys = (value, expected) => {
   if (!value || typeof value !== 'object' || Array.isArray(value) ||
-      Object.keys(value).sort().join(',') !== [...expected].sort().join(',')) fail();
+      Object.keys(value).length !== expected.length || expected.some(key=>!Object.hasOwn(value,key))) fail();
 };
 const integer = n => Number.isSafeInteger(n) && n >= 0;
 const nullableCount = n => n === null || integer(n);
@@ -33,10 +33,12 @@ function distribution(row) {
     (row.version !== null || values.some(n => n !== null))) fail();
 }
 function bundle(row) {
-  keys(row,['component','surface','selection','route','cssPolicy','peerPolicy','status','jsBytes','jsGzipBytes','jsBrotliBytes','cssBytes','cssGzipBytes','cssBrotliBytes']);
+  keys(row,['component','surface','selection','route','cssPolicy','peerPolicy','exports','status','jsBytes','jsGzipBytes','jsBrotliBytes','cssBytes','cssGzipBytes','cssBrotliBytes']);
   if (typeof row.component !== 'string' || !/^component:[a-z0-9][a-z0-9-]{0,100}$/u.test(row.component) ||
       !oneOf(row.surface,surfaces) || !oneOf(row.selection,selections) || !oneOf(row.route,['root','subpath']) ||
-      !oneOf(row.cssPolicy,cssPolicies) || !oneOf(row.peerPolicy,['external','notApplicable']) || !oneOf(row.status,statuses)) fail();
+      !oneOf(row.cssPolicy,cssPolicies) || !oneOf(row.peerPolicy,['external','notApplicable']) || !oneOf(row.status,statuses) ||
+      !Array.isArray(row.exports) || row.exports.length > 500 || new Set(row.exports).size !== row.exports.length ||
+      row.exports.some(n=>typeof n !== 'string' || !/^[A-Za-z_$][A-Za-z0-9_$]{0,150}$/u.test(n))) fail();
   const values = [row.jsBytes,row.jsGzipBytes,row.jsBrotliBytes,row.cssBytes,row.cssGzipBytes,row.cssBrotliBytes];
   if (row.status === 'measured' ? !values.every(integer) : values.some(n => n !== null)) fail();
 }

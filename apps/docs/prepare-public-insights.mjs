@@ -40,7 +40,7 @@ export function projectPublicSnapshots(snapshots, expectedRepository = repositor
         .map(({scenario:s,measurement:m})=>{
           const t = measured(m) ? m.consumerBundle.data.totals : null;
           return {component:s.component,surface:s.surface,selection:s.selection,route:s.route,cssPolicy:s.cssPolicy,peerPolicy:s.peerPolicy,
-            status:t?'measured':'unavailable',jsBytes:t?.javascript.bytes ?? null,jsGzipBytes:t?.javascript.gzipBytes ?? null,
+            exports:[...new Set(s.imports.flatMap(i=>i.exports))].sort(),status:t?'measured':'unavailable',jsBytes:t?.javascript.bytes ?? null,jsGzipBytes:t?.javascript.gzipBytes ?? null,
             jsBrotliBytes:t?.javascript.brotliBytes ?? null,cssBytes:t?.css.bytes ?? null,
             cssGzipBytes:t?.css.gzipBytes ?? null,cssBrotliBytes:t?.css.brotliBytes ?? null};
         })};
@@ -63,7 +63,7 @@ export function runPublicProjection(args,env=process.env) {
     if (!path.isAbsolute(bundle ?? '') || !path.isAbsolute(output ?? '') ||
         attempts.length < 1 || attempts.length > 4 || !attempts.every(id=>/^[a-f0-9]{64}$/u.test(id))) throw new Error('Explicit selection required');
     const actual = realpathSync(bundle), parent = realpathSync(path.dirname(output));
-    if (actual !== bundle || !outside(actual) || !outside(parent)) throw new Error('Restricted paths required');
+    if (actual !== bundle || !lstatSync(actual).isFile() || !lstatSync(parent).isDirectory() || !outside(actual) || !outside(parent)) throw new Error('Restricted paths required');
     for (const file of [actual,path.dirname(actual),parent]) {
       const stat = lstatSync(file);
       if (stat.uid !== process.getuid() || (stat.mode & 0o077) !== 0) throw new Error('Owner-only directory and bundle required');

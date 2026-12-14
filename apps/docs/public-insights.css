@@ -29,3 +29,7 @@ meter { inline-size: min(100%, 18rem); min-inline-size: 6rem; accent-color: var(
 .skip:not(:focus) { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; }
 :focus-visible { outline: 2px solid var(--vf-color-focus-ring); outline-offset: 2px; }
 @media (max-width: 48rem) { [data-vf-app-shell-body].insight-body { grid-template-columns: minmax(0,1fr); } .insight-header { padding: var(--vf-space-md); } .insight-nav { border-inline-end: 0; } }
+
+.bundle-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-sm); }
+.metric strong { overflow-wrap: anywhere; }
+.insight-panel code { overflow-wrap: anywhere; }

@@ -1,0 +1,56 @@
+import { test, expect } from 'vitest';
+import { createSourceReport } from '../../../../tooling/insights/source-report.mjs';
+import { createHistorySnapshot } from '../../../../tooling/insights/history-snapshot.mjs';
+import { projectPublicSnapshots } from '../../prepare-public-insights.mjs';
+import { emptyPublicMeasurements, validatePublicMeasurements } from '../../public-insights-data.mjs';
+import { renderPublicInsights } from '../../public-insights.mjs';
+const sha='a'.repeat(40), digest='b'.repeat(64);
+const repository='synthetic/example', measuredAt='2026-01-01T00:00:00.000Z';
+const capture='00000000-0000-4000-8000-000000000001';
+function fixture() {
+  const records=[
+    {path:'product/synthetic/shared.ts',owner:{state:'owned',id:'component:synthetic',candidates:[],reason:null},
+      category:'componentShared',availability:'included',surface:'shared',language:'typescript',
+      responsibility:'interactive-controls',family:null,classificationReason:null,packageRefs:['react'],surfaceRefs:['react'],
+      lines:{status:'measured',physical:2,blank:0,comment:0,sloc:2}},
+    {path:'pnpm-lock.yaml',owner:{state:'notApplicable',id:null,candidates:[],reason:null},
+      category:'tooling',availability:'notApplicable',surface:null,language:'yaml',responsibility:null,family:null,
+      classificationReason:null,packageRefs:[],surfaceRefs:[],lines:{status:'unsupported',physical:null,blank:null,comment:null,sloc:null}},
+  ];
+  const entries=records.map(row=>({path:row.path,oid:sha,kind:'file',bytes:12,contentSha256:digest})).sort((a,b)=>a.path<b.path?-1:1);
+  return createHistorySnapshot('source',createSourceReport({inventory:{commitSha:sha,treeSha:sha,treeListingSha256:digest,entries},
+    records,configuration:{fixture:'never-publish'},toolchain:{parser:'synthetic'},graphSchemaVersion:3,lockfileSha256:digest,measuredAt,repository}),capture);
+}
+test('restores a verified snapshot and publishes only known admitted aggregates',()=>{
+  const stored=fixture();
+  const data=projectPublicSnapshots([stored],repository);
+  expect(data.source).toMatchObject({revision:sha,measuredAt,sloc:2,files:1,bytes:12,lineStatus:'measured'});
+  const text=JSON.stringify(data);
+  for(const secret of ['never-publish','product/synthetic/shared.ts',stored.attemptId,stored.contentId,capture,digest,repository]) expect(text).not.toContain(secret);
+  expect(data.distribution).toBeNull();
+  expect(()=>projectPublicSnapshots([stored])).toThrow();
+  expect(()=>projectPublicSnapshots([stored,stored],repository)).toThrow();
+  const corrupt=structuredClone(stored); corrupt.content.report.views.includedRuntime.coveredSloc++;
+  expect(()=>projectPublicSnapshots([corrupt],repository)).toThrow();
+  const html=renderPublicInsights({components:[],packages:[],surfaces:[]},data);
+  expect(html).toContain('Covered lexical SLOC');
+  expect(html).toContain('/commit/'+sha);
+  expect(html).not.toContain(stored.attemptId);
+});
+test('rejects unknown fields, fabricated availability and incompatible history',()=>{
+  const data=emptyPublicMeasurements();
+  expect(validatePublicMeasurements(data)).toBe(data);
+  expect(()=>validatePublicMeasurements({...data,anchor:sha})).toThrow();
+  const valid={...data,distribution:{revision:sha,measuredAt,rows:[{name:'@vyrnforge/react',version:'0.0.0-rebuild',status:'measured',tarballBytes:10,payloadBytes:20}]}};
+  expect(validatePublicMeasurements(valid)).toBe(valid);
+  for(const change of [{status:'unavailable'},{privatePath:'hidden'},{name:'@private/secret'}]){
+    const next=structuredClone(valid);Object.assign(next.distribution.rows[0],change);
+    expect(()=>validatePublicMeasurements(next)).toThrow();
+  }
+  expect(()=>validatePublicMeasurements({...data,history:{revision:sha,baseRevision:'c'.repeat(40),measuredAt,status:'measured',baseSloc:3,headSloc:4,deltaSloc:2}})).toThrow();
+  const row={component:'component:button',surface:'react',selection:'representative-named-export',route:'subpath',cssPolicy:'automatic-browser-css',peerPolicy:'external',exports:['Button'],status:'measured',jsBytes:10,jsGzipBytes:8,jsBrotliBytes:7,cssBytes:3,cssGzipBytes:5,cssBrotliBytes:5};
+  const bundles={...data,bundles:{revision:sha,measuredAt,rows:[row]}};
+  expect(validatePublicMeasurements(bundles)).toBe(bundles);
+  expect(()=>validatePublicMeasurements({...bundles,bundles:{...bundles.bundles,rows:[row,row]}})).toThrow();
+  expect(()=>validatePublicMeasurements({...bundles,bundles:{...bundles.bundles,rows:[{...row,exports:['../private']}]}})).toThrow();
+});
