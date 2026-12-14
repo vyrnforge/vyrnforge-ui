@@ -58,7 +58,7 @@ function StudioView({ adapter, title, measurements: measurementModel, componentR
   const sections: StudioSection[] = [{ id: 'playground', label: 'Playground', content: source }];
   if (integrated && reference) {
     if (adapter.studio && adapter.previewEvents !== false) sections.push({ id: 'events', label: 'Events', content: <EventInspector ready={ready} embedded focusPreview={focusPreview} /> });
-    if (reference.apiHref || reference.composition || reference.related?.length) sections.push({ id: 'api', label: 'API', content: <ApiPanel reference={reference} title={title} /> });
+    if (reference.apiHref || reference.composition || reference.related?.length) sections.push({ id: 'api', label: 'API', content: <><ApiPanel reference={reference} title={title} />{relationships}</> });
     if (measurements || reference.stylesheet || reference.composition || reference.related?.some(entry => entry.reference.stylesheet)) sections.push({ id: 'css', label: 'CSS', content: <CssPanel reference={reference} ready={ready} hasMeasurements={Boolean(measurements)}><div ref={setCssTarget} /></CssPanel> });
     if (reference.composition || reference.standards && renderStandards) sections.push({ id: 'standards', label: 'Standards', content: <CompositionStandardsPanel reference={reference} renderStandards={renderStandards} /> });
   }

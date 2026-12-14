@@ -340,9 +340,6 @@
         "contract": "overlay.collection-placement"
       },
       {
-        "contract": "accessibility.direction-preview"
-      },
-      {
         "kind": "choice",
         "key": "popupMinWidth",
         "label": "Minimum popup width",
@@ -406,7 +403,7 @@
       },
       {
         "label": "Popup",
-        "keys": ["popupWidth", "placement", "direction", "popupMinWidth", "maxPopupHeight", "popupRadius"]
+        "keys": ["popupWidth", "placement", "popupMinWidth", "maxPopupHeight", "popupRadius"]
       },
       {
         "label": "Data",

@@ -148,10 +148,13 @@ test('Shared measurement leaders avoid crossings and retain accessible readouts 
     // Check actual painted text/marker bounds and leader paths against the
     // Preview heading, not its full-width containing block. Reflow may
     // schedule a measurement frame after the viewport/theme change.
-    await expect(inspector.locator('.vf-docs-component-playground-preview > h3')).toBeVisible();
+    const headingSelector = await inspector.locator('.vf-docs-component-playground-preview > h3').count()
+      ? '.vf-docs-component-playground-preview > h3'
+      : '[data-vf-docs-preview-header] .vf-docs-measurement-heading-copy > h3';
+    await expect(inspector.locator(headingSelector)).toBeVisible();
     await expect.poll(async()=>{
-      const painted=await inspector.evaluate(region=>{
-        const heading=region.querySelector('.vf-docs-component-playground-preview > h3');
+      const painted=await inspector.evaluate((region, selector)=>{
+        const heading=region.querySelector(selector);
         const range=document.createRange();
         range.selectNodeContents(heading);
         const bounds=rect=>({x:rect.left,y:rect.top,width:rect.width,height:rect.height});
@@ -165,7 +168,7 @@ test('Shared measurement leaders avoid crossings and retain accessible readouts 
               labels:[...group.querySelectorAll('text,.vf-docs-measurement-callout-marker rect')].map(node=>bounds(node.getBoundingClientRect()))};
           })
         };
-      });
+      }, headingSelector);
       const overlap=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
       return painted.callouts.filter(callout=>painted.heading.some(r=>{
         const a={x:r.x,y:r.y},b={x:r.x+r.width,y:r.y},c={x:r.x+r.width,y:r.y+r.height},d={x:r.x,y:r.y+r.height};
@@ -182,6 +185,7 @@ test('Shared measurement leaders avoid crossings and retain accessible readouts 
       await page.goto('/next/react/components/'+id+'/');
       const studio=page.locator('[data-vf-docs-component-playground]');
       const inspector=studio.getByRole('region',{name:'Live measurements'});
+      if(id==='combobox') await studio.getByRole('button',{name:'Inspect measurements',exact:true}).click();
       await expect(inspector.locator('[data-vf-docs-measurement-size]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
       // Retain measured values, including unrouted facts.
       const facts=inspector.locator('[data-vf-docs-measurement-overview-fact]');
@@ -208,8 +212,13 @@ test('Shared measurement leaders avoid crossings and retain accessible readouts 
       }
       if (fullVisualReview) await inspector.locator('.vf-docs-measurement-frame').screenshot({path:testInfo.outputPath(id+'-clean-callouts-desktop.png'),animations:'disabled'});
       await page.setViewportSize({width:375,height:900});
-      await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
-      await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
+      if(id==='combobox'){
+        await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+        await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      } else {
+        await studio.getByRole('combobox',{name:'Preview appearance'}).selectOption('dark');
+        await studio.getByRole('combobox',{name:'Preview direction'}).selectOption('rtl');
+      }
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
       await assertRouting(inspector);
       await expect(facts.first().locator('dd')).not.toBeEmpty();

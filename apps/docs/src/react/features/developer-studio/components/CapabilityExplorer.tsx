@@ -15,6 +15,11 @@ function CapabilityGlyph({ unit }: { unit: string }) {
       unit === 'component:toggle-group' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M9 6v12m6-12v12m-11-6 1.5 1.5L8 10" /></> :
       unit === 'pattern:button-group' ? <><rect x="2" y="6" width="6" height="12" rx="1" /><rect x="9" y="6" width="6" height="12" rx="1" /><rect x="16" y="6" width="6" height="12" rx="1" /></> :
       unit === 'component:split-button' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M14 6v12M5 12h6m5-1 2 2 2-2" /></> :
+      unit === 'component:native-select' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M6 12h7m3-2 2 2 2-2" /></> :
+      unit === 'component:select' ? <><rect x="2" y="2" width="20" height="7" rx="2" /><path d="M6 5h6m4-1 2 2 2-2" /><rect x="2" y="11" width="20" height="11" rx="2" /><path d="M6 14h10m-10 4h8" /></> :
+      unit === 'component:combobox' ? <><rect x="2" y="2" width="20" height="8" rx="2" /><path d="M5 4v4m3-2h8m2-1 2 1-2 1" /><rect x="2" y="12" width="20" height="10" rx="2" /><path d="M6 15h12m-12 4h7" /></> :
+      unit === 'component:multi-select' ? <><rect x="2" y="2" width="20" height="7" rx="2" /><path d="M5 5h4m3 0h4" /><rect x="2" y="11" width="20" height="11" rx="2" /><path d="m5 14 1 1 2-2m2 1h8m-13 4 1 1 2-2m2 1h6" /></> :
+      unit === 'component:listbox' ? <><rect x="2" y="3" width="20" height="18" rx="2" /><path d="M5 7h14M5 12h14M5 17h14" /><rect x="4" y="10" width="16" height="4" rx="1" fill="currentColor" fillOpacity=".18" /></> :
       unit === 'component:input' ? <><rect x="2" y="7" width="20" height="10" rx="2" /><path d="M6 10v4m3-2h7" /></> :
       unit === 'component:textarea' ? <><rect x="2" y="3" width="20" height="18" rx="2" /><path d="M6 7h12M6 11h9M6 15h6m5 3 2-2" /></> :
       unit === 'component:text-field' ? <><path d="M3 3h9M3 21h14" /><rect x="2" y="6" width="20" height="11" rx="2" /><path d="M6 11h10" /></> :
