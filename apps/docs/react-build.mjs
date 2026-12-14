@@ -792,7 +792,7 @@ await build({
 });
 await writeFile(path.join(outRoot, 'assets/react-app-shell-workspace.css'), genericGuideById.get('component:app-shell').recipeInput.styleSource);
 await build({
-  entryPoints: [path.join(root, 'apps/docs/react-hydrate.mjs')],
+  entryPoints: [path.join(root, 'apps/docs/src/react/app/hydrate.tsx')],
   bundle: true, platform: 'browser', format: 'esm', target: 'es2022', jsx: 'automatic',
   outfile: path.join(outRoot, 'assets/react-reference.js'), logLevel: 'silent',
 });

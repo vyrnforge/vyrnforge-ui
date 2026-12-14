@@ -15,7 +15,7 @@ import { syncSelectionPreviewTheme } from './src/react/shared/preview/selection-
 import { reactConsumerBlocks } from './react-content-policy.mjs';
 import { ThemeBuilder } from './react-theme-builder.mjs';
 import { IconExplorer } from './src/react/features/icons/IconExplorer.tsx';
-import { OverlayUtility } from './react-overlay-utility.mjs';
+import { OverlayUtility } from './src/react/features/utilities/overlay/OverlayUtility.tsx';
 import { MotionUtility } from './react-motion-utility.mjs';
 import { ReferenceTable } from './src/react/features/developer-studio/components/ReferenceTable.tsx';
 import { DocumentationStudio, hasDocumentationStudio } from './src/react/features/developer-studio/DocumentationStudio.tsx';
