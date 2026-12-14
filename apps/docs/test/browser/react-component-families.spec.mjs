@@ -1830,3 +1830,77 @@ test('Loading and progress integrated family preserves passive semantics and app
     }
   }
 });
+
+test('Layout family distinguishes structural geometry, decorative divider and keyboard separator', async({page},testInfo)=>{
+  test.setTimeout(120_000);
+  for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
+    await page.setViewportSize(viewport);
+    for(const id of ['layout','divider','split-panel']){
+      await page.goto('/next/react/components/'+id+'/');
+      const studio=page.locator('[data-vf-docs-family-studio]');
+      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(3);
+      await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
+      const preview=studio.getByRole('region',{name:/ preview$/});
+      const source=studio.getByRole('region',{name:'Generated React usage'});
+      const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+      await expect(source).toContainText('@vyrnforge/react/'+id);
+      if(viewport.width<400){
+        await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+        await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      }
+      if(id==='layout'){
+        await scenario.selectOption('Vertical rhythm');
+        const flow=preview.locator('[data-vf-docs-specimen-content] > [data-vf-flow]');
+        await expect(flow).toHaveAttribute('data-vf-flow-direction','block');
+        await expect(source).toContainText('<Flow');
+        await scenario.selectOption('Intrinsic grid');
+        const grid=preview.locator('[data-vf-docs-specimen-content] > [data-vf-auto-grid]');
+        await expect(grid).toHaveCSS('display','grid');
+        await expect(grid.getByRole('button')).toHaveCount(3);
+        await expect(source).toContainText('<AutoGrid');
+        await expect(source).not.toContainText('<Flow');
+        await expect(studio.getByRole('radiogroup',{name:'Direction',exact:true})).toHaveCount(0);
+        await expect(studio.getByRole('button',{name:'Inspect measurements',exact:true})).toHaveCount(0);
+        await expect(studio.getByRole('tab',{name:'Events',exact:true})).toHaveCount(0);
+      }else if(id==='divider'){
+        await scenario.selectOption('Vertical label');
+        const line=preview.locator('[data-vf-divider]');
+        await expect(line).toHaveAttribute('data-vf-divider-orientation','vertical');
+        await expect(line).toContainText('OR');
+        await expect(line).not.toHaveAttribute('aria-hidden','true');
+        await expect(preview.getByRole('separator')).toHaveCount(0);
+        await scenario.selectOption('Decorative line');
+        await expect(line).toHaveAttribute('aria-hidden','true');
+        await expect(studio.getByRole('tab',{name:'Events',exact:true})).toHaveCount(0);
+        await expect(source).not.toContainText('textAlign=');
+      }else{
+        await scenario.selectOption('Compact primary');
+        const handle=preview.getByRole('separator',{name:'Primary pane'});
+        await expect(handle).toHaveAttribute('aria-valuenow','25');
+        await expect(handle).toHaveAttribute('aria-controls','studio-primary-pane');
+        await handle.focus();
+        await handle.press('End');
+        await expect(handle).toHaveAttribute('aria-valuenow','90');
+        await handle.press('Home');
+        await expect(handle).toHaveAttribute('aria-valuenow','10');
+        await expect(handle).toBeFocused();
+        await expect(source).toContainText('defaultSize={10}');
+        await studio.getByRole('tab',{name:'Events',exact:true}).click();
+        const events=studio.getByRole('table',{name:'Preview events'});
+        await expect(events).toContainText('onSizeChange');
+        await expect(events).toContainText('"size":10');
+        await expect(events).not.toContainText('Preview value changed');
+      }
+      await studio.getByRole('tab',{name:'API',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'API',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'CSS',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'Standards',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({path:testInfo.outputPath(id+'-layout-workspace-'+viewport.width+'.png')});
+    }
+  }
+});

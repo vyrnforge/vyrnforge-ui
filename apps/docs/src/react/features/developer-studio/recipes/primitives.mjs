@@ -82,10 +82,26 @@ export const imagePlayground = {
 const layoutChildren = () => ['First','Second','Third'].map(name=>h(Button,{key:name,variant:'secondary'},name));
 export const layoutPlayground = {
   recipeUnit: 'component:layout',
-  studio:true,canvas:'wide',
-  ...resolveStudioConfiguration(layoutStudio.configuration),
-  Preview:({config:c})=>h(Flow,{direction:c.direction,wrap:c.wrap,gap:c.gap,align:c.align,justify:c.justify,style:{inlineSize:'100%',minInlineSize:0}},c.mode==='grid'?h(AutoGrid,{gap:c.gap,minItemSize:c.minItemSize,style:{inlineSize:'100%',minInlineSize:0}},layoutChildren()):layoutChildren()),
-  source:c=>{const buttons=['First','Second','Third'].map(v=>markup('Button',[attribute('variant','secondary')],v)).join('\n');return snippet([importLine(c.mode==='grid'?'Flow, AutoGrid':'Flow','layout'),importLine('Button','button')],markup('Flow',[attribute('direction',c.direction),attribute('wrap',c.wrap),attribute('gap',c.gap),attribute('align',c.align),attribute('justify',c.justify)],c.mode==='grid'?markup('AutoGrid',[attribute('gap',c.gap),attribute('minItemSize',c.minItemSize)],buttons):buttons));},
+  studio:true,canvas:'wide',compactPresets:true,previewEvents:false,
+  // The authored profile targets a real Flow root, not an AutoGrid root.
+  measurementAvailable: c => c.mode === 'flow',
+  ...bindStudioConfiguration(resolveStudioConfiguration(layoutStudio.configuration), {
+    direction: { available: c => c.mode === 'flow', hideWhenUnavailable: true },
+    wrap: { available: c => c.mode === 'flow', hideWhenUnavailable: true },
+    align: { available: c => c.mode === 'flow', hideWhenUnavailable: true },
+    justify: { available: c => c.mode === 'flow', hideWhenUnavailable: true },
+    minItemSize: { available: c => c.mode === 'grid', hideWhenUnavailable: true },
+  }),
+  Preview:({config:c})=>c.mode==='grid'
+    ? h(AutoGrid,{gap:c.gap,minItemSize:c.minItemSize,style:{inlineSize:'100%',minInlineSize:0}},layoutChildren())
+    : h(Flow,{direction:c.direction,wrap:c.wrap,gap:c.gap,align:c.align,justify:c.justify,style:{inlineSize:'100%',minInlineSize:0}},layoutChildren()),
+  source:c=>{
+    const buttons=['First','Second','Third'].map(v=>markup('Button',[attribute('variant','secondary')],v)).join('\n');
+    const name=c.mode==='grid'?'AutoGrid':'Flow';
+    const props=c.mode==='grid'?[attribute('gap',c.gap),attribute('minItemSize',c.minItemSize)]
+      :[attribute('direction',c.direction),attribute('wrap',c.wrap),attribute('gap',c.gap),attribute('align',c.align),attribute('justify',c.justify)];
+    return snippet([importLine(name,'layout'),importLine('Button','button')],markup(name,props,buttons));
+  },
 };
 // Preserve each choice's identity as labels and public values are edited.
 function toggleChoices(c) {

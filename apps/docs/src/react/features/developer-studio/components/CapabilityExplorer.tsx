@@ -15,6 +15,9 @@ function CapabilityGlyph({ unit }: { unit: string }) {
       unit === 'component:toggle-group' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M9 6v12m6-12v12m-11-6 1.5 1.5L8 10" /></> :
       unit === 'pattern:button-group' ? <><rect x="2" y="6" width="6" height="12" rx="1" /><rect x="9" y="6" width="6" height="12" rx="1" /><rect x="16" y="6" width="6" height="12" rx="1" /></> :
       unit === 'component:split-button' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M14 6v12M5 12h6m5-1 2 2 2-2" /></> :
+      unit === 'component:layout' ? <><rect x="2" y="2" width="9" height="8" rx="1" /><rect x="13" y="2" width="9" height="8" rx="1" /><rect x="2" y="12" width="20" height="10" rx="1" /></> :
+      unit === 'component:divider' ? <><path d="M2 12h8m4 0h8" /><path d="M12 10v4" /></> :
+      unit === 'component:split-panel' ? <><rect x="2" y="3" width="20" height="18" rx="2" /><path d="M12 3v18m-3-11-2 2 2 2m6-4 2 2-2 2" /></> :
       unit === 'pattern:loading' ? <><path d="M21 12a9 9 0 1 1-9-9" /><path d="M12 3h.01m5 1.5h.01m3.5 4h.01" /></> :
       unit === 'component:progress' ? <><rect x="2" y="8" width="20" height="8" rx="4" /><path d="M6 12h7" strokeWidth="4" /></> :
       unit === 'component:skeleton' ? <><circle cx="6" cy="6" r="4" /><rect x="12" y="3" width="10" height="6" rx="2" /><rect x="2" y="13" width="20" height="3" rx="1.5" /><rect x="2" y="19" width="14" height="3" rx="1.5" /></> :
