@@ -70,10 +70,10 @@
         "contract": "interaction.disabled"
       },
       {
-        "profile": "clearable"
+        "contract": "interaction.rating-clearable"
       },
       {
-        "profile": "controlled-usage"
+        "contract": "interaction.controlled-source-example"
       }
     ],
     "sections": [

@@ -73,10 +73,10 @@
         ]
       },
       {
-        "profile": "field-prefix"
+        "contract": "forms.field-prefix"
       },
       {
-        "profile": "field-suffix"
+        "contract": "forms.field-suffix"
       },
       {
         "contract": "media.field-leading-example"
@@ -170,7 +170,7 @@
         ]
       },
       {
-        "profile": "field-resize"
+        "contract": "geometry.textarea-resize"
       },
       {
         "contract": "forms.required"

@@ -27,7 +27,7 @@
         "contract": "interaction.command-disabled-example"
       },
       {
-        "profile": "open-state"
+        "contract": "overlay.open-state"
       }
     ],
     "sections": [
