@@ -214,3 +214,7 @@ Slider, RangeSlider and Rating share the compiler-owned family workspace while r
 ### File selection compact migration candidate
 
 FileInput and FileUploader share the compiler-owned family workspace and existing acquisition configuration. Retain native chooser semantics, the uploader's keyboard-operable dropzone and local selected-file list. The event inspector observes FileInput's native onChange or FileUploader's public onFilesChange, recording only file count; no filename, content, path, transport or validation authority. The application owns any validation and transfer. No runtime, package, token or property-catalog change.
+
+### Uniform composition sizing
+
+Owner direction (14 December 2026): one nominal Size editor owns the entire uniform Button Group, ToggleGroup, SegmentedControl, AvatarGroup and TagGroup specimen. Do not expose per-member nominal Size controls or override toggles; preview and generated source use the group value consistently, including edited and newly added members. Preserve standalone component size APIs, native/CSS inheritance and separately meaningful geometry. This is a Playground presentation and composition policy, not a removal of existing public runtime overrides.
