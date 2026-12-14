@@ -15,5 +15,5 @@ export * from './SwitchPlayground.tsx';
 export * from './SideNavPlayground.tsx';
 export * from './TabsPlayground.tsx';
 export * from './menus.mjs';
-export * from './primitives.mjs';
+export * from './PrimitivePlaygrounds.tsx';
 export * from './additional.mjs';
