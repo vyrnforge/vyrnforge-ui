@@ -3,7 +3,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { ThemeScope } from '@vyrnforge/react';
 import type { ThemeDefinition } from '@vyrnforge/react';
 import { Flow } from '@vyrnforge/react/layout';
-import { previewCss } from '../../../../react-theme-authoring.mjs';
+import { previewCss } from '../../features/theme-studio/theme-authoring.ts';
 
 interface DraftPreviewScopeProps extends HTMLAttributes<HTMLElement> {
   as?: 'div' | 'section';
