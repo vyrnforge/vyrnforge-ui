@@ -248,3 +248,29 @@ it('group Size uses the existing CSS scope rather than a fictitious typed prop',
     expect(source('lg')).not.toMatch(/<(ToggleGroupRoot|SegmentedControlRoot)[^>]*\ssize=/);
   }
 });
+
+it('uniform groups discard unauthored member sizes and generate only the group-selected size', () => {
+  for (const [recipe, key, extra] of [
+    [adapters.buttonGroupPlayground, 'items', {}],
+    [adapters.toggleGroupPlayground, 'items', {}],
+    [adapters.avatarPlayground, 'members', {mode:'group'}],
+    [adapters.additionalGuidePlaygrounds['tag-group'], 'tags', {}],
+  ]) {
+    const defaults = defaultsFor(recipe.fields);
+    const injected = defaults[key].map((item,index)=>({...item,values:{...item.values,size:index===0?'sm':'md'}}));
+    const config = normalizeConfiguration(recipe.fields,{...defaults,...extra,[key]:injected,size:'lg'});
+    const expected = normalizeConfiguration(recipe.fields,{...defaults,...extra,size:'lg'});
+    expect(config[key]).toEqual(expected[key]);
+    const source = recipe.source(config);
+    expect(source).toBe(recipe.source(expected));
+    if (recipe === adapters.toggleGroupPlayground) {
+      expect(source).toContain('data-vf-control-size="lg"');
+      expect(source).not.toContain('data-vf-size=');
+    } else {
+      expect(source).toContain('size="lg"');
+    }
+    if (recipe === adapters.buttonGroupPlayground) {
+      expect([...source.matchAll(/<(?:Button|ToggleButton)\b[^>]*\bsize="lg"/g)]).toHaveLength(config[key].length);
+    }
+  }
+});
