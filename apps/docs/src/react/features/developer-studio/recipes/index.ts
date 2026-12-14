@@ -5,7 +5,7 @@ export * from './IdentityPlaygrounds.tsx';
 export * from './TogglePlayground.tsx';
 export * from './SeparatorsPlaygrounds.tsx';
 export * from './FeedbackPlaygrounds.tsx';
-export * from './dialogs.mjs';
+export * from './DialogPlaygrounds.tsx';
 export * from './FieldPlaygrounds.tsx';
 export * from './SliderPlayground.tsx';
 export * from './TooltipPlayground.tsx';

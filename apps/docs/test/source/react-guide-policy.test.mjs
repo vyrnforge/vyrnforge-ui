@@ -184,3 +184,10 @@ it('identity recipes retire their legacy executable module', () => {
   expect(readdirSync(root)).toContain('IdentityPlaygrounds.tsx');
   expect(readFileSync(root + 'index.ts', 'utf8')).toContain("'./IdentityPlaygrounds.tsx'");
 });
+
+it('modal and toast recipes retire their legacy executable module', () => {
+  const root = 'apps/docs/src/react/features/developer-studio/recipes/';
+  expect(readdirSync(root)).not.toContain('dialogs.mjs');
+  expect(readdirSync(root)).toContain('DialogPlaygrounds.tsx');
+  expect(readFileSync(root + 'index.ts', 'utf8')).toContain("'./DialogPlaygrounds.tsx'");
+});
