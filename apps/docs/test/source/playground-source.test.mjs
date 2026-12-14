@@ -234,3 +234,19 @@ it('group Size uses the existing CSS scope rather than a fictitious typed prop',
     expect(source('lg')).not.toMatch(/<(ToggleGroupRoot|SegmentedControlRoot)[^>]*\ssize=/);
   }
 });
+
+it('Button Group exposes action emphasis only where a real Button member consumes it', () => {
+  const recipe = adapters.buttonGroupPlayground;
+  const variant = recipe.fields.find(field=>field.key==='variant');
+  const defaults = defaultsFor(recipe.fields);
+  const toggles = defaults.items.map(item=>({...item,values:{...item.values,kind:'toggle'}}));
+  const allToggle = normalizeConfiguration(recipe.fields,{...defaults,items:toggles,variant:'ghost'});
+  expect(variant.hideWhenUnavailable).toBe(true);
+  expect(variant.available(allToggle)).toBe(false);
+  expect(allToggle.variant).toBe('secondary');
+  expect(recipe.source(allToggle)).not.toMatch(/<ToggleButton\b[^>]*\bvariant=/);
+  const mixed = normalizeConfiguration(recipe.fields,{...defaults,items:[defaults.items[0],...toggles.slice(1)],variant:'ghost'});
+  expect(variant.available(mixed)).toBe(true);
+  expect(recipe.source(mixed)).toMatch(/<Button\b[^>]*\bvariant="ghost"/);
+  expect(recipe.source(mixed)).not.toMatch(/<ToggleButton\b[^>]*\bvariant=/);
+});

@@ -83,6 +83,7 @@ const contracts = Object.freeze({
   'typography.editor-content': entry('typography', 'token', 'Shared editor value and placeholder typography roles.', 'theme', null, ['--vf-editor-value-font', '--vf-editor-placeholder-font', '--vf-editor-value-letter-spacing', '--vf-editor-placeholder-letter-spacing']),
   'typography.editor-alignment': entry('typography', 'component', 'Logical alignment of editable content.', 'instance', 'field-text-align'),
   'appearance.action-variant': entry('appearance', 'component', 'Action emphasis using the existing primary, secondary and ghost vocabulary.', 'instance', 'action-variant'),
+  'appearance.group-action-variant': entry('appearance', 'component', 'Group-owned action emphasis for ordinary Button members only; retain the secondary default and distinct ToggleButton pressed-state presentation.', 'instance', 'group-action-variant'),
   'appearance.editor-variant': entry('appearance', 'component', 'Composed editor appearance, not an action emphasis.', 'instance', 'field-variant'),
   'appearance.native-editor-variant': entry('appearance', 'component', 'Native editor appearance including the existing unstyled option.', 'instance', 'native-field-appearance'),
   'appearance.semantic-paint': entry('appearance', 'token', 'Semantic surface, foreground, border and action colors; state mapping remains owner-specific.', 'theme', null, ['--vf-color-surface', '--vf-color-text', '--vf-color-border', '--vf-color-accent-background', '--vf-color-accent-foreground']),
