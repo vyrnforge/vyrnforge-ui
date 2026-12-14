@@ -218,3 +218,7 @@ FileInput and FileUploader share the compiler-owned family workspace and existin
 ### Disclosure compact migration candidate
 
 Disclosure and Accordion share the compiler-owned family workspace while retaining distinct independent expansion and coordinated section-selection semantics. Preserve authored trigger labels, panel content, single/multiple mode, collapsible policy, disabled states and heading structure. Real public onOpenChange and onValueChange callbacks are recorded without duplicate synthetic configuration events. No public runtime, package, token or property-catalog change.
+
+### Destination navigation compact migration candidate
+
+SideNav, Link and Pagination share the existing compiler-owned family workspace, retaining their distinct grouped destination, native anchor and result-page navigation semantics. Preserve authored current-page state, conditional SideNav controls, branch and collapsed presentation, real link destinations in the checked-in examples, and the existing executable Pagination demo with bounded page window and jump entry. SideNav's preview selection and Pagination's page requests are application/example-owned observations, not invented component callbacks or a router. Link reports actual onClick; avoid duplicate synthetic configuration events. No public runtime, token or property-catalog change.

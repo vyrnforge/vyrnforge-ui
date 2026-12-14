@@ -239,7 +239,7 @@ Object.assign(additionalGuidePlaygrounds,{
     source:c=>snippet([importLine('FileInput','file-input')],nativeFileSource(c)),
   },
   link:{
-    studio:true,...resolveStudioConfiguration(linkStudio.configuration),
+    studio:true,reportsValueChanges:true,...resolveStudioConfiguration(linkStudio.configuration),
     Preview:({config:c,report})=>h(Flow,{gap:'sm'},h(Link,{href:'#studio-link-destination',onClick:()=>report?.('onClick',{destination:'local fragment'})},label(c,'Read details')),h(Text,{as:'p',id:'studio-link-destination',variant:'body-sm'},'A local destination.')),
     source:c=>snippet([importLine('Link','link')],'<>'+ '\n'+indent(markup('Link',['href="#details"'],content(label(c,'Read details'))),2)+'\n  <p id="details">A local destination.</p>\n</>'),
   },

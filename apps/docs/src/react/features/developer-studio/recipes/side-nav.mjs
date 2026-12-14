@@ -60,6 +60,8 @@ function SideNavPreview({ config, update, report }) {
 export const sideNavPlayground = {
   recipeUnit: 'component:side-nav',
   studio: true,
+  compactPresets: true,
+  reportsValueChanges: true,
   ...bindStudioConfiguration(resolveStudioConfiguration(sideNavStudio.configuration), {
     "orientation": { available: config => config.layout !== 'bottom', hideWhenUnavailable: true },
     "collapsed": { available: sideNavCanCollapse, hideWhenUnavailable: true },

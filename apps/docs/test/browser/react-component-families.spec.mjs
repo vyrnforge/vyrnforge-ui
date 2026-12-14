@@ -1526,3 +1526,77 @@ for (const id of ['disclosure','accordion']) {
     }
   });
 }
+
+for (const id of ['side-nav','link','pagination']) {
+  test('Destination navigation family focused workspace: '+id, async({page,request},testInfo)=>{
+    test.setTimeout(120_000);
+    for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
+      await page.setViewportSize(viewport);
+      await page.goto('/next/react/components/'+id+'/');
+      const studio=page.locator('[data-vf-docs-family-studio]');
+      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(3);
+      await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
+      const preview=studio.getByRole('region',{name:/ preview$/});
+      const source=studio.getByRole('region',{name:'Generated React usage'});
+      await expect(source).toContainText('@vyrnforge/react/'+id);
+      if(viewport.width<400){
+        await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+        await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      }
+      let callback,payload;
+      if(id==='side-nav'){
+        const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+        await scenario.selectOption('Expandable branch');
+        const nav=preview.getByRole('navigation',{name:'Workspace',exact:true});
+        const projects=nav.getByRole('link',{name:'Projects',exact:true});
+        const overview=nav.getByRole('link',{name:'Overview',exact:true});
+        await expect(overview).toHaveAttribute('aria-current','page');
+        await expect(projects).toBeVisible();
+        await expect(projects).toHaveAttribute('href',/^#/);
+        await projects.focus();
+        await projects.press('Enter');
+        await expect(projects).toHaveAttribute('aria-current','page');
+        await expect(overview).not.toHaveAttribute('aria-current','page');
+        await expect(source).toContainText('href="/projects"');
+        callback='Destination selected';payload='"destination":"projects"';
+      }else if(id==='link'){
+        const link=preview.getByRole('link',{name:'Read details',exact:true});
+        await expect(link).toHaveAttribute('href','#studio-link-destination');
+        await expect(preview.locator('#studio-link-destination')).toBeVisible();
+        await link.focus();
+        await link.press('Enter');
+        await expect.poll(()=>new URL(page.url()).hash).toBe('#studio-link-destination');
+        callback='onClick';payload='"destination":"local fragment"';
+      }else{
+        const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+        await scenario.selectOption('10,000 pages');
+        await expect(preview.getByRole('status')).toContainText('Page 5000 of 10000');
+        const next=preview.getByRole('link',{name:'Next',exact:true});
+        await expect(next).toHaveAttribute('href',/page=5001/);
+        await next.focus();
+        await next.press('Enter');
+        await expect(preview.getByRole('status')).toContainText('Page 5001 of 10000');
+        expect(await preview.getByRole('link').count()).toBeLessThan(20);
+        callback='Page requested';payload='"page":5001';
+      }
+      await studio.getByRole('tab',{name:'Events',exact:true}).click();
+      const events=studio.getByRole('table',{name:'Preview events'});
+      await expect(events).toContainText(callback);
+      await expect(events).toContainText(payload);
+      await expect(events).not.toContainText('Preview value changed');
+      await studio.getByRole('tab',{name:'API',exact:true}).click();
+      await studio.getByText('Runnable examples',{exact:true}).click();
+      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+      await expect(example).toBeVisible();
+      expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      await studio.getByRole('tab',{name:'CSS',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'Standards',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({path:testInfo.outputPath(id+'-destination-workspace-'+viewport.width+'.png')});
+    }
+  });
+}
