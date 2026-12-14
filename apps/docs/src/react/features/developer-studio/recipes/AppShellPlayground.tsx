@@ -1,5 +1,6 @@
 import { useEffect, useState, type ComponentProps } from 'react';
 import { Text } from '@vyrnforge/react/text';
+import { PendingPreview } from '../../../shared/preview/LoadingPlaceholder.tsx';
 import { bindStudioConfiguration, defaultsFor } from '../../../../../playground-config.mjs';
 import type { Configuration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
@@ -32,7 +33,8 @@ function AppShellPreview({ config, report }: PreviewProps) {
   // The existing Studio normalizer validates the authored fields before rendering;
   // this intersection narrows its heterogeneous configuration to the example contract.
   return Workspace ? <Workspace options={config as Configuration & WorkspaceOptions} embedded {...(report ? { report } : {})} /> :
-    <Text role={failed ? 'alert' : 'status'}>{failed ? 'Unable to load the workspace preview. Open the full example below.' : 'Loading workspace preview…'}</Text>;
+    failed ? <Text role="alert">Unable to load the workspace preview. Open the full example below.</Text> :
+      <PendingPreview layout="workspace" message="Loading workspace preview…" />;
 }
 
 export function makeAppShellPlayground(example: { source: string; styleSource?: string }) {

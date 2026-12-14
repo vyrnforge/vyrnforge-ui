@@ -339,10 +339,16 @@ test('Slow route navigation shows non-blocking feedback and ignores superseded r
   try {
     await nav.getByRole('link',{name:'React overview',exact:true}).click();
     await expect(status).toHaveText('Loading React overview…');
-    await expect(status.locator('[data-vf-loading-indicator]')).toBeVisible();
+    await expect(page.locator('[data-vf-docs-route-progress] progress')).toBeVisible();
+    await expect(page.locator('[data-vf-docs-route-progress] progress')).not.toHaveAttribute('value');
+    const skeleton = page.locator('[data-vf-docs-route-skeleton="guide"]');
+    await expect(skeleton).toBeVisible();
+    await expect(skeleton.locator('[data-vf-skeleton]').first()).toBeInViewport();
+    await expect(skeleton).toHaveCSS('position','absolute');
     await expect(main).toHaveAttribute('aria-busy','true');
-    await expect(editor).toHaveValue('Retain current page');
-    expect(await handle.evaluate(node=>node.isConnected)).toBe(true);
+    // The prior route is deliberately hidden from the accessibility tree while the skeleton is visible.
+    // Verify the original mounted node, not a role query that excludes hidden controls.
+    expect(await handle.evaluate(node=>({ connected: node.isConnected, value: node.value, visibility: getComputedStyle(node).visibility }))).toEqual({ connected: true, value: 'Retain current page', visibility: 'hidden' });
     await expect(nav.getByRole('link',{name:'Button',exact:true})).toHaveAttribute('aria-current','page');
     const screenshot = testInfo.outputPath('navigation-loading.png');
     await page.screenshot({path:screenshot});
@@ -350,6 +356,7 @@ test('Slow route navigation shows non-blocking feedback and ignores superseded r
     await nav.getByRole('link',{name:'Design tokens',exact:true}).click();
     await expect(nav.getByRole('link',{name:'Design tokens',exact:true})).toHaveAttribute('aria-current','page');
     await expect(status).toBeEmpty();
+    await expect(page.locator('[data-vf-docs-route-progress], [data-vf-docs-route-skeleton]')).toHaveCount(0);
     await expect(main).not.toHaveAttribute('aria-busy','true');
     release();
     await settled;
@@ -372,10 +379,17 @@ test('Navigation feedback is readable on mobile with reduced motion and clears o
     await nav.getByRole('link',{name:'Button',exact:true}).click();
     const status=page.locator('[data-vf-docs-route-status]');
     await expect(status).toHaveText('Loading Button…');
-    const spinner=status.locator('[data-vf-loading-indicator]');
-    await expect(spinner).toBeVisible();
-    await expect(spinner).toHaveCSS('animation-name','none');
-    const box=await status.locator('[data-vf-loading]').boundingBox();
+    const progress=page.locator('[data-vf-docs-route-progress]');
+    await expect(progress).toBeVisible();
+    await expect(progress.locator('progress')).toHaveCSS('opacity','0');
+    await expect(progress.locator('progress')).not.toHaveAttribute('value');
+    const skeleton=page.locator('[data-vf-docs-route-skeleton="studio"]');
+    await expect(page.getByRole('button',{name:'Menu',exact:true})).toHaveAttribute('aria-expanded','false');
+    await expect(nav).not.toBeVisible();
+    await expect(skeleton).toBeVisible();
+    await expect(skeleton.locator('[data-vf-skeleton]').first()).toBeInViewport();
+    await expect(skeleton.locator('[data-vf-skeleton]').first()).toHaveCSS('animation-name','none');
+    const box=await progress.boundingBox();
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x+box.width).toBeLessThanOrEqual(375);
     const screenshot = testInfo.outputPath('mobile-navigation-loading.png');
@@ -384,6 +398,38 @@ test('Navigation feedback is readable on mobile with reduced motion and clears o
     release();
     await expect(page).toHaveURL(/\/components\/button\/$/);
     await expect(status).toBeEmpty();
+    await expect(page.locator('[data-vf-docs-route-progress], [data-vf-docs-route-skeleton]')).toHaveCount(0);
     await expect(page.locator('#main')).toBeFocused();
   }finally{release();}
+});
+
+
+test('Cancelling pending route restores the same live editor and removes the skeleton', async ({page}) => {
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/next/react/components/button/');
+  await expect(page.locator('html')).toHaveAttribute('data-vf-react-hydrated','true');
+  const nav=page.getByRole('navigation',{name:'Documentation'});
+  const editor=page.locator('[data-vf-docs-component-playground="Button"]').getByRole('textbox',{name:'Label',exact:true});
+  await editor.fill('Preserve my edit');
+  const original=await editor.elementHandle();
+  let release;
+  const hold=new Promise(resolve=>{release=resolve;});
+  await page.route('**/next/react/page-data.json',async route=>{
+    try { await hold; await route.continue(); } catch { /* Navigation was cancelled. */ }
+  });
+  try {
+    await nav.getByRole('link',{name:'React overview',exact:true}).click();
+    await expect(page.locator('[data-vf-docs-route-skeleton]')).toBeVisible();
+    await nav.getByRole('link',{name:'Button',exact:true}).click();
+    await expect(page.locator('[data-vf-docs-route-status]')).toBeEmpty();
+    await expect(page.locator('[data-vf-docs-route-progress], [data-vf-docs-route-skeleton]')).toHaveCount(0);
+    await expect(page.locator('#main')).not.toHaveAttribute('aria-busy','true');
+    await expect(editor).toBeVisible();
+    await expect(editor).toHaveValue('Preserve my edit');
+    expect(await original.evaluate(node=>node.isConnected)).toBe(true);
+    await editor.fill('Still interactive');
+    await expect(editor).toHaveValue('Still interactive');
+    release();
+    await expect(page).toHaveURL(/\/components\/button\/$/);
+  } finally { release(); }
 });

@@ -14,6 +14,7 @@ import { DarkModeGuide } from './src/react/features/customization/DarkModeGuide.
 import { RtlGuide } from './src/react/features/customization/RtlGuide.tsx';
 import { topicTitle } from './src/react/app/topic-search.ts';
 import { syncSelectionPreviewTheme } from './src/react/shared/preview/selection-theme.ts';
+import { ExampleFrame } from './src/react/shared/preview/ExampleFrame.tsx';
 import { reactConsumerBlocks } from './react-content-policy.mjs';
 import { ThemeBuilder } from './react-theme-builder.mjs';
 import { IconExplorer } from './src/react/features/icons/IconExplorer.tsx';
@@ -299,7 +300,7 @@ function selectionGuide(unit, links) {
             'data-vf-docs-react-selection-example': example.id },
             h(Text, { as: 'h3', variant: 'heading-sm' }, example.title),
             h(Text, { as: 'p' }, example.description),
-            h('iframe', { className: 'vf-docs-react-example-frame',
+            h(ExampleFrame, { className: 'vf-docs-react-example-frame',
               'data-vf-docs-example-id': example.id, title: 'React ' + example.title + ' example',
               src: routeLinks.examples[example.id], sandbox: 'allow-scripts allow-forms', loading: 'lazy',
               onLoad: (event) => syncSelectionPreviewTheme(event.currentTarget),
@@ -431,7 +432,7 @@ function compactExample(example, links, component = 'badge', topicHeading = '') 
         h(Text, { as: 'p' }, example.description))),
     component === 'app-shell' && slug === 'adaptive-workspace' ?
       h(Text, { as: 'p' }, h(Link, { href: links[component].exampleBase + slug + '/' }, 'Open full adaptive workspace')) : null,
-    h('iframe', { className: 'vf-docs-react-example-frame',
+    h(ExampleFrame, { className: 'vf-docs-react-example-frame',
       title: 'React ' + example.title + ' ' + componentTitle + ' example',
       src: links[component].exampleBase + slug + '/',
       sandbox: links.studioPage?.current.exampleFrame.forms ? 'allow-scripts allow-forms' : 'allow-scripts', loading: slug === 'basic' ? 'eager' : 'lazy',
@@ -748,7 +749,7 @@ function renderGalleryExample(unit, example) {
       align: 'start', justify: 'space-between', className: 'vf-docs-example-header' },
       h('div', null, h(Text, { as: 'h3', variant: 'heading-sm', ...(typography ? {id:id+'-heading'} : {}) }, example.title),
         h(Text, { as: 'p' }, example.description))),
-    h('iframe', { className: 'vf-docs-react-example-frame',
+    h(ExampleFrame, { className: 'vf-docs-react-example-frame',
       title: 'React ' + name + (options.titleSuffix ? ' ' + options.titleSuffix : '') + ' example',
       src: example.href, sandbox: unit.exampleFrame.forms ? 'allow-scripts allow-forms' : 'allow-scripts',
       loading: slug === options.eager ? 'eager' : 'lazy',

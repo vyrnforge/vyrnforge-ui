@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { CodeBlock } from '@vyrnforge/react/code';
+import { ExampleFrame } from '../../../shared/preview/ExampleFrame.tsx';
 
 interface StudioExampleProps {
   topic: string;
@@ -23,7 +24,7 @@ export function StudioExample({ topic, title, topicId, example, exampleId, href,
     <Flow gap="md" className="vf-docs-knowledge-example-body">
       {children}
       <article id={exampleId} className="vf-docs-example" data-vf-docs-studio-example={example.id} aria-label={example.title + ' example'}>
-        <iframe className="vf-docs-react-example-frame" title={frameTitle} src={href} sandbox="allow-scripts" loading="lazy" style={{ minBlockSize: frameHeight }} />
+        <ExampleFrame className="vf-docs-react-example-frame" title={frameTitle} src={href} sandbox="allow-scripts" loading="lazy" style={{ minBlockSize: frameHeight }} />
         <details className="vf-docs-source-disclosure">
           <summary>{example.id.endsWith('/basic') ? 'View checked-in React source' : 'View React TSX source'}</summary>
           <CodeBlock tabIndex={0}>{example.source}</CodeBlock>
