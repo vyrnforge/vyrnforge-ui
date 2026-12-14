@@ -10,7 +10,7 @@ export * from './FieldPlaygrounds.tsx';
 export * from './SliderPlayground.tsx';
 export * from './TooltipPlayground.tsx';
 export * from './NumericPlaygrounds.tsx';
-export * from './selection.mjs';
+export * from './SelectionPlaygrounds.tsx';
 export * from './SwitchPlayground.tsx';
 export * from './SideNavPlayground.tsx';
 export * from './TabsPlayground.tsx';
