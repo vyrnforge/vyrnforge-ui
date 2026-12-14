@@ -6,11 +6,25 @@
   "tags": [
     "scope:insights"
   ],
+  "implicitDependencies": [
+    "repository-tooling"
+  ],
   "targets": {
-    "test": {
+    "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node --test apps/insights/history-session.test.mjs"
+        "command": "pnpm exec eslint apps/insights --max-warnings=0"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/tooling/insights/**/*.mjs"
+      ],
+      "options": {
+        "command": "node --test apps/insights/*.test.mjs"
       }
     }
   }

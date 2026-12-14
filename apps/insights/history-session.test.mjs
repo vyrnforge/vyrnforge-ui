@@ -7,6 +7,7 @@ import { createSourceReport } from '../../tooling/insights/source-report.mjs';
 import { createHistorySnapshot, createHistoryFailureSnapshot } from '../../tooling/insights/history-snapshot.mjs';
 import { createSyntheticHistoryStore, openSyntheticHistoryBundle } from '../../tooling/insights/history-synthetic-git.mjs';
 import { createInsightsHistorySession, openInsightsOwnerSession } from './history-session.mjs';
+import { projectReport } from './presentation.mjs';
 
 const repository = 'synthetic/example';
 const sha = 'a'.repeat(40);
@@ -94,4 +95,31 @@ test('refuses unverified reader and closes it without returning a session', () =
     at: sha, verify: () => false, close: () => { closed = true; },
   }, repository));
   assert.equal(closed, true);
+});
+
+test('source presentation preserves scoped coverage, component ownership and absent observations', () => {
+  const report = fixture();
+  const stored = createHistorySnapshot('source', report, capture);
+  const store = createSyntheticHistoryStore();
+  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'vf-insights-projection-')));
+  const file = path.join(directory, 'history.bundle');
+  let session;
+  try {
+    const { at } = store.write(stored);
+    store.exportSyntheticBundle(file);
+    session = createInsightsHistorySession(openSyntheticHistoryBundle(file, at), repository);
+    const restored = session.readAttempt(stored.attemptId);
+    const overview = projectReport(restored, 'overview');
+    assert.equal(overview.metrics[0].value, report.views.includedRuntime.coveredSloc);
+    assert.equal(overview.metrics[0].status, report.views.includedRuntime.lineStatus);
+    const components = projectReport(restored, 'components', 'component:synthetic');
+    assert.deepEqual(components.tables[0].rows[0].values.slice(-5),
+      [2, 1, 12, 'measured', 'measured']);
+    assert.equal(components.tables.find(x => x.key === 'component-files').rows.length, 1);
+    assert.equal(projectReport(restored, 'packages'), null);
+    assert.equal(projectReport(null, 'overview'), null);
+    const diagnostics = projectReport(restored, 'evidence');
+    assert.ok(diagnostics.tables.find(x => x.key === 'measurements').rows[0].values.includes('partial'));
+    assert.ok(diagnostics.tables.find(x => x.key === 'metrics').rows.some(x => x.values.includes(null)));
+  } finally { session?.close(); store.close(); rmSync(directory, { recursive: true, force: true }); }
 });
