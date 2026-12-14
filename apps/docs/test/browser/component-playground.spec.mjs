@@ -546,7 +546,7 @@ test('TextField uses one editing mode and only applicable row controls', async (
   const properties=studio.getByRole('region',{name:'Properties',exact:true});
   const preview=studio.getByRole('region',{name:'TextField preview'});
   const source=studio.getByRole('region',{name:'Generated React usage'});
-  const mode=properties.getByRole('radiogroup',{name:'Editing mode',exact:true});
+  const mode=properties.getByRole('group',{name:'Editing mode',exact:true});
   await expect(mode).toHaveCount(1);
   await expect(properties.getByRole('checkbox',{name:'Multiline',exact:true})).toHaveCount(0);
   await expect(properties.getByRole('checkbox',{name:'Autosize',exact:true})).toHaveCount(0);
@@ -557,12 +557,12 @@ test('TextField uses one editing mode and only applicable row controls', async (
   await expect(textarea).toBeVisible();
   await expect(textarea).toHaveAttribute('rows','3');
   await expect(properties.getByRole('combobox',{name:'Type',exact:true})).toHaveCount(0);
-  await expect(properties.getByRole('radiogroup',{name:'Rows',exact:true})).toHaveCount(1);
+  await expect(properties.getByRole('group',{name:'Rows',exact:true})).toHaveCount(1);
   await expect(properties.getByRole('radiogroup',{name:'Minimum rows',exact:true})).toHaveCount(0);
   await expect(source).toContainText('multiline');
   await chooseConfigurationRadio(mode,'Autosize');
   await expect(textarea).toBeVisible();
-  await expect(properties.getByRole('radiogroup',{name:'Rows',exact:true})).toHaveCount(0);
+  await expect(properties.getByRole('group',{name:'Rows',exact:true})).toHaveCount(0);
   await expect(properties.getByRole('radiogroup',{name:'Minimum rows',exact:true})).toHaveCount(1);
   await expect(properties.getByRole('radiogroup',{name:'Maximum rows',exact:true})).toHaveCount(1);
   await expect(source).toContainText('autosize');
