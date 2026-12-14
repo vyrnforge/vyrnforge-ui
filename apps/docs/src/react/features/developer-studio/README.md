@@ -214,3 +214,7 @@ Slider, RangeSlider and Rating share the compiler-owned family workspace while r
 ### File selection compact migration candidate
 
 FileInput and FileUploader share the compiler-owned family workspace and existing acquisition configuration. Retain native chooser semantics, the uploader's keyboard-operable dropzone and local selected-file list. The event inspector observes FileInput's native onChange or FileUploader's public onFilesChange, recording only file count; no filename, content, path, transport or validation authority. The application owns any validation and transfer. No runtime, package, token or property-catalog change.
+
+### Disclosure compact migration candidate
+
+Disclosure and Accordion share the compiler-owned family workspace while retaining distinct independent expansion and coordinated section-selection semantics. Preserve authored trigger labels, panel content, single/multiple mode, collapsible policy, disabled states and heading structure. Real public onOpenChange and onValueChange callbacks are recorded without duplicate synthetic configuration events. No public runtime, package, token or property-catalog change.

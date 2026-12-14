@@ -1443,3 +1443,86 @@ for (const id of ['file-input','file-uploader']) {
     }
   });
 }
+
+for (const id of ['disclosure','accordion']) {
+  test('Disclosure family focused workspace: '+id, async({page,request},testInfo)=>{
+    test.setTimeout(120_000);
+    for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
+      await page.setViewportSize(viewport);
+      await page.goto('/next/react/components/'+id+'/');
+      const studio=page.locator('[data-vf-docs-family-studio]');
+      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(2);
+      await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
+      const preview=studio.getByRole('region',{name:/ preview$/});
+      const source=studio.getByRole('region',{name:'Generated React usage'});
+      await expect(source).toContainText('@vyrnforge/react/'+id);
+      if(viewport.width<400){
+        await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+        await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      }
+      const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+      let callback,payload;
+      if(id==='disclosure'){
+        await scenario.selectOption('Expanded');
+        const trigger=preview.getByRole('button',{name:'Details',exact:true});
+        const panel=preview.locator('[data-vf-disclosure-panel]');
+        await expect(trigger).toHaveAttribute('aria-expanded','true');
+        await expect(panel).toBeVisible();
+        await expect(panel).toHaveAttribute('id',await trigger.getAttribute('aria-controls'));
+        await expect(source).toContainText('defaultOpen');
+        await trigger.focus();
+        await trigger.press('Space');
+        await expect(trigger).toBeFocused();
+        await expect(trigger).toHaveAttribute('aria-expanded','false');
+        await expect(panel).toBeHidden();
+        callback='onOpenChange';payload='"open":false';
+      }else{
+        await scenario.selectOption('Both sections open');
+        const overview=preview.getByRole('button',{name:'Overview',exact:true});
+        const details=preview.getByRole('button',{name:'Details',exact:true});
+        const panels=preview.locator('[data-vf-accordion-panel]');
+        await expect(overview).toHaveAttribute('aria-expanded','true');
+        await expect(details).toHaveAttribute('aria-expanded','true');
+        await expect(panels.nth(0)).toHaveAttribute('id',await overview.getAttribute('aria-controls'));
+        await expect(panels.nth(1)).toHaveAttribute('id',await details.getAttribute('aria-controls'));
+        await expect(panels.nth(0)).toBeVisible();
+        await expect(panels.nth(1)).toBeVisible();
+        await expect(source).toContainText('type="multiple"');
+        await overview.focus();
+        await overview.press('ArrowDown');
+        await expect(details).toBeFocused();
+        await details.press('Space');
+        await expect(details).toHaveAttribute('aria-expanded','false');
+        await expect(panels.nth(1)).toBeHidden();
+        await expect(overview).toHaveAttribute('aria-expanded','true');
+        await expect(panels.nth(0)).toBeVisible();
+        callback='onValueChange';payload='"value":["Overview"]';
+      }
+      await studio.getByRole('tab',{name:'Events',exact:true}).click();
+      const events=studio.getByRole('table',{name:'Preview events'});
+      await expect(events).toContainText(callback);
+      await expect(events).toContainText(payload);
+      await expect(events).not.toContainText('Preview value changed');
+      await studio.getByRole('tab',{name:'API',exact:true}).click();
+      await studio.getByText('Runnable examples',{exact:true}).click();
+      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+      await expect(example).toBeVisible();
+      expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      await studio.getByRole('tab',{name:'CSS',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'Standards',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+      if(id==='disclosure'){
+        await scenario.selectOption('Disabled');
+        await expect(preview.getByRole('button',{name:'Details',exact:true})).toBeDisabled();
+        await scenario.selectOption('Expanded');
+      }else{
+        await scenario.selectOption('Both sections open');
+      }
+      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({path:testInfo.outputPath(id+'-disclosure-workspace-'+viewport.width+'.png')});
+    }
+  });
+}
