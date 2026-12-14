@@ -21,6 +21,9 @@
         "contract": "interaction.disabled"
       },
       {
+        "contract": "interaction.read-only"
+      },
+      {
         "kind": "boolean",
         "key": "clear",
         "label": "Clear action",
@@ -30,7 +33,7 @@
     "sections": [
       {
         "label": "Search",
-        "keys": ["query", "placeholder", "disabled", "clear"]
+        "keys": ["query", "placeholder", "disabled", "readOnly", "clear"]
       }
     ],
     "presets": [
@@ -38,6 +41,12 @@
         "label": "Empty query",
         "values": {
           "query": ""
+        }
+      },
+      {
+        "label": "Read-only query",
+        "values": {
+          "readOnly": true
         }
       },
       {
