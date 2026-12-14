@@ -14,8 +14,8 @@ const accountTabs = [
   ['billing', 'Billing', fileIcon, 'fileIcon', 'file', 'Billing and invoices'],
   ['security', 'Security', settingsIcon, 'settingsIcon', 'settings', 'Security and access'],
 ];
-function TabsPreview({ config, update, report }) {
-  return h(TabsRoot, { value: config.selected, orientation: config.orientation, activation: config.activation, dir: config.direction,
+function TabsPreview({ config, update, report, previewDirection = 'ltr' }) {
+  return h(TabsRoot, { value: config.selected, orientation: config.orientation, activation: config.activation, dir: previewDirection,
     'data-vf-tabs-layout': config.orientation === 'vertical' && config.side ? 'side' : undefined,
     style: { inlineSize: '100%', minInlineSize: 0 },
     onValueChange: value => { report?.('onValueChange', { value }); update('selected', value); } },
@@ -53,7 +53,7 @@ export const tabsPlayground = {
     const panels = accountTabs.map(([value, name]) => markup('TabsPanel', ['value="' + value + '"'], name + ' settings'));
     return snippet(imports, markup('TabsRoot', [config.controlled ? 'value={value}' : 'defaultValue="' + config.selected + '"',
       config.controlled ? 'onValueChange={setValue}' : '', attribute('orientation', config.orientation, 'horizontal'),
-      attribute('activation', config.activation, 'automatic'), attribute('dir', config.direction, 'ltr'),
+      attribute('activation', config.activation, 'automatic'),
       config.orientation === 'vertical' && config.side ? 'data-vf-tabs-layout="side"' : '',
       'style={{ inlineSize: "100%", minInlineSize: 0 }}'], [list, ...panels].join('\n')), { setup });
   },

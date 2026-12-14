@@ -538,3 +538,46 @@ for (const id of ['native-select','select','combobox','multi-select','listbox'])
     }
   });
 }
+
+test('Tabs uses one preview direction setting for actual horizontal keyboard behavior', async ({page}, testInfo) => {
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/next/react/components/tabs/');
+  const studio=page.locator('[data-vf-docs-component-playground="Tabs"]');
+  const preview=studio.getByRole('region',{name:'Tabs preview'});
+  const root=preview.locator('[data-vf-tabs-root]');
+  const source=studio.getByRole('region',{name:'Generated React usage'});
+  await expect(studio.getByRole('button',{name:'Copy code'})).toBeEnabled();
+  // The current legacy workspace places environment tools in preview settings.
+  const settings=studio.locator('details.vf-docs-playground-preview-settings');
+  if (await settings.count() && await settings.getAttribute('open')===null) await settings.locator(':scope > summary').click();
+  const direction=studio.getByRole('combobox',{name:'Preview direction',exact:true});
+  await expect(direction).toHaveCount(1);
+  await expect(studio.getByRole('radiogroup',{name:'Direction',exact:true})).toHaveCount(0);
+  await expect(studio.getByRole('combobox',{name:'Direction',exact:true})).toHaveCount(0);
+  const overview=preview.getByRole('tab',{name:'Overview',exact:true});
+  const billing=preview.getByRole('tab',{name:'Billing',exact:true});
+  const security=preview.getByRole('tab',{name:'Security',exact:true});
+  await direction.selectOption('rtl');
+  await expect(root).toHaveAttribute('dir','rtl');
+  await overview.focus();
+  await overview.press('ArrowLeft');
+  await expect(billing).toBeFocused();
+  await expect(billing).toHaveAttribute('aria-selected','true');
+  await billing.press('ArrowRight');
+  await expect(overview).toBeFocused();
+  await expect(overview).toHaveAttribute('aria-selected','true');
+  await expect(source).not.toContainText('dir="rtl"');
+  await studio.screenshot({path:testInfo.outputPath('tabs-shared-preview-direction.png'),animations:'disabled'});
+  await direction.selectOption('ltr');
+  await expect(root).toHaveAttribute('dir','ltr');
+  await overview.focus();
+  await overview.press('ArrowRight');
+  await expect(billing).toBeFocused();
+  await billing.press('ArrowRight');
+  await expect(security).toBeFocused();
+  await direction.selectOption('inherit');
+  await page.evaluate(()=>{document.documentElement.dir='rtl';});
+  await expect(root).toHaveAttribute('dir','rtl');
+  await page.evaluate(()=>{document.documentElement.dir='ltr';});
+  await expect(root).toHaveAttribute('dir','ltr');
+});
