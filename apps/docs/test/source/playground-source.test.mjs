@@ -260,3 +260,14 @@ it('uniform groups discard unauthored member sizes and generate only the group-s
     }
   }
 });
+
+it('Tabs direction belongs to preview environment rather than authored specimen configuration', () => {
+  const recipe=adapters.tabsPlayground;
+  expect(recipe.fields.some(field=>field.key==='direction')).toBe(false);
+  expect(recipe.presets.some(preset=>Object.hasOwn(preset.values,'direction'))).toBe(false);
+  const normal=normalizeConfiguration(recipe.fields,{});
+  const stale=normalizeConfiguration(recipe.fields,{direction:'rtl'});
+  expect(stale).toEqual(normal);
+  expect(recipe.source(stale)).toBe(recipe.source(normal));
+  expect(recipe.source(normal)).not.toMatch(/<TabsRoot\b[^>]*\bdir=/);
+});

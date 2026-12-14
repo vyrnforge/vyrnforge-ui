@@ -14,6 +14,8 @@ Provide meaningful labels and corresponding panel content. Keep one selected ena
 
 The public Web stylesheet provides the tab presentation. Native markup requires authored interaction and relationship management for a functional ARIA tab interface; static styling alone is not a managed runtime. Provide readable alternative content when script is unavailable. Framework-managed implementations own their documented keyboard and selection behavior.
 
+The React `TabsRoot` uses its public `dir` property for both DOM direction and the horizontal keyboard model. Set `dir="rtl"` when the application uses RTL. The Playground's shared preview-direction setting passes the effective direction to the live specimen; it is environment state, not another component property or configuration preset. Generated usage remains independent of the preview environment.
+
 ## Presentation and responsive layout
 
 The default underline treatment and existing geometry remain unchanged. Opt into shared CSS presentation hooks on the list:
