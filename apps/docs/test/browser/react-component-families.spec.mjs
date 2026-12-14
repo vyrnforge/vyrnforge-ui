@@ -1605,3 +1605,50 @@ for (const id of ['side-nav','link','pagination']) {
     }
   });
 }
+
+test('AppShell standalone integrated workspace retains adaptive composition and source', async({page,request},testInfo)=>{
+  test.setTimeout(120_000);
+  for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
+    await page.setViewportSize(viewport);
+    await page.goto('/next/react/components/app-shell/');
+    const studio=page.locator('[data-vf-docs-react-app-shell] [data-vf-docs-component-playground]');
+    await expect(studio).toHaveAttribute('data-vf-docs-compact-workspace','');
+    await expect(studio).toHaveAttribute('data-vf-docs-playground-canvas-size','wide');
+    await expect(studio.locator('[data-vf-docs-family-rail]')).toHaveCount(0);
+    const preview=studio.getByRole('region',{name:/ preview$/});
+    const source=studio.getByRole('region',{name:'Generated React usage'});
+    const shell=preview.locator('[data-workspace-reference]');
+    await expect(shell).toBeVisible();
+    await expect(source).toContainText('@vyrnforge/react/app-shell');
+    await expect(studio.getByText('View companion CSS (example.css)',{exact:true})).toBeVisible();
+    if(viewport.width<400){
+      await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+    }
+    await studio.getByRole('combobox',{name:'Scenario',exact:true}).selectOption('Drawer navigation');
+    const opener=shell.getByRole('button',{name:'All destinations',exact:true});
+    await opener.focus();
+    await opener.press('Enter');
+    const dialog=shell.getByRole('dialog',{name:'All workspace destinations'});
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('link',{name:'Reports',exact:true}).click();
+    await expect(dialog).toBeHidden();
+    await expect(shell.getByRole('heading',{name:'Reports',exact:true})).toBeFocused();
+    await studio.getByRole('tab',{name:'Events',exact:true}).click();
+    const events=studio.getByRole('table',{name:'Preview events'});
+    await expect(events).toContainText('Destination changed');
+    await expect(events).toContainText('"destination":"reports"');
+    await studio.getByRole('tab',{name:'API',exact:true}).click();
+    await studio.getByText('Runnable examples',{exact:true}).click();
+    const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link',{name:/Adaptive workspace/i});
+    await expect(example).toBeVisible();
+    expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+    await studio.getByRole('tab',{name:'CSS',exact:true}).click();
+    await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
+    await studio.getByRole('tab',{name:'Standards',exact:true}).click();
+    await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
+    await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({path:testInfo.outputPath('app-shell-standalone-workspace-'+viewport.width+'.png')});
+  }
+});

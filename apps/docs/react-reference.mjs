@@ -635,6 +635,7 @@ function appShellUsage(unit, links) {
     { id: 'react-app-shell-tokens', heading: 'Customize layout' },
     { id: 'react-app-shell-reference', heading: 'Related guidance' },
   ];
+  if (compactWorkspaceUnits.has('component:app-shell')) return compactUsageArticle(unit, links, sections.map(section => section.id === 'react-app-shell-preview' ? { ...section, role: 'playground' } : section), 'react-app-shell-preview', { attribute: 'data-vf-docs-react-app-shell' });
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout vf-docs-app-shell-guide-layout' },
     guideToc(sections),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
