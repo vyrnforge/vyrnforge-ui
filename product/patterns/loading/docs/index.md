@@ -12,6 +12,21 @@ Use the independent Progress primitive (`<progress data-vf-progress>`, `@vyrnfor
 
 Use `data-vf-loading-custom` for authored SVG, Icon, branded artwork, composed primitives, illustrations, or other loading visuals that do not belong in a closed library variant list.
 
+## Loading across component families
+
+Choose feedback by the operation's scope, not by the name of the component. Most controls do not fetch data themselves; the application owns the request and renders the appropriate public presentation.
+
+- Initial page, card, list, table, tab panel, or dialog content: use geometry-matched Skeleton within the affected content region. Keep headings, navigation, dialog close controls, and existing task context available.
+- Refresh and pagination: keep the last usable content in place, mark the owning region busy, and show compact indeterminate feedback. Do not replace useful rows with placeholders merely because a newer request is pending.
+- Autocomplete and other asynchronous result collections: show feedback in the result region, preserve the query and focus, and accept only the latest relevant response. Use the component's existing externally controlled loading API where available; otherwise compose at the data-owning boundary.
+- Image and avatar: preserve the known aspect ratio and existing identity fallback; use a decorative Skeleton only while meaningful artwork is missing. Handle actual load failure separately.
+- Button, FAB and Switch: use their existing loading state for pending actions. Duplicate activation and disabled/read-only policy remain separate contracts. Do not block an entire screen for a local action.
+- File selection and upload: selecting or reading a local file is not an upload. Use compact pending feedback for an unknown-duration read or validation, and Progress only when actual transfer units are available. Retain cancellation and recovery controls when supported.
+
+Keep status announcements outside a busy region so they remain available during work. Never substitute an empty state for a pending response, a skeleton for known failure, or a fabricated percentage for unknown progress.
+
+The following controlled demonstration deliberately lets you start, complete, fail, or cancel a simulated collection request. It does not introduce a network client or artificial production delay. The same presentation contract applies when the application supplies real asynchronous data.
+
 ## Native Web
 
 Load `@vyrnforge/web/styles/loading.css`.

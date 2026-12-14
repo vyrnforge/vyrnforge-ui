@@ -362,7 +362,7 @@ const feedbackPatterns = compatibilityUnits('pattern', feedbackPatternIds);
 const backdrop = genericGuideById.get('component:backdrop');
 const loading = genericGuideById.get('pattern:loading');
 if (!backdrop?.apiAvailable || !loading?.apiAvailable ||
-    backdrop.examples.length !== 1 || loading.examples.length !== 1 ||
+    backdrop.examples.length !== 1 || !['loading/basic', 'loading/collection'].every(id => loading.examples.some(example => example.id === id)) ||
     !loading.publicEntrypoints.includes('@vyrnforge/react/loading') || !loading.publicStylesheet) {
   throw new Error('Backdrop and Loading require their real public examples and APIs');
 }
