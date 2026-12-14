@@ -369,3 +369,75 @@ it('Listbox and MultiSelect share specimen selection and option disable controls
   expect(multi.source(config)).not.toMatch(/<MultiSelectRoot[^>]*disabled/);
   expect(multi.source({...config,disableOption:false,disabled:true})).toMatch(/<MultiSelectRoot[^>]*disabled/);
 });
+
+it('shares numeric bounds and exposes real RangeSlider bounds and endpoint names without invented size or any step', () => {
+  const interval = adapters.additionalGuidePlaygrounds['range-slider'];
+  for (const key of ['min','max']) expect(interval.fields.find(field=>field.key===key)).toEqual(sliderPlayground.fields.find(field=>field.key===key));
+  expect(interval.fields.some(field=>field.key==='size'||field.key==='orientation')).toBe(false);
+  expect(interval.fields.find(field=>field.key==='step').options.map(option=>option.value)).toEqual(['1','5','10']);
+  const config=normalizeConfiguration(interval.fields,{...defaultsFor(interval.fields),min:-20,max:50,start:-10,end:30,startLabel:'Lower temperature',endLabel:'Upper temperature'});
+  const preview=interval.Preview({config,update(){}});
+  expect(preview.props).toMatchObject({min:-20,max:50,value:[-10,30],step:5,startLabel:'Lower temperature',endLabel:'Upper temperature'});
+  const source=interval.source(config);
+  for(const value of ['min={-20}','max={50}','defaultValue={[-10,30]}','step={5}','startLabel="Lower temperature"','endLabel="Upper temperature"']) expect(source).toContain(value);
+  const names=interval.Preview({config:{...config,startLabel:'Range',endLabel:'Range'},update(){}}).props;
+  expect(names.startLabel).not.toBe(names.endLabel);
+});
+
+it('hides inactive tooltip and read-only rating properties and resets them before generating usage', () => {
+  const tooltipKeys=['tooltipPlacement','tooltipSize','tooltipArrow','percent'];
+  const selected={...defaultsFor(sliderPlayground.fields),tooltipDisplay:'always',tooltipPlacement:'bottom',tooltipSize:'lg',tooltipArrow:true,percent:true};
+  const enabled=normalizeConfiguration(sliderPlayground.fields,selected);
+  const off=normalizeConfiguration(sliderPlayground.fields,{...selected,tooltipDisplay:'off'});
+  for(const key of tooltipKeys){
+    const field=sliderPlayground.fields.find(f=>f.key===key);
+    expect(field.hideWhenUnavailable).toBe(true);
+    expect(field.available(enabled)).toBe(true);
+    expect(field.available(off)).toBe(false);
+    expect(off[key]).toEqual(field.default);
+  }
+  expect(sliderPlayground.source(off)).not.toMatch(/\btooltip(?:=|\s)/);
+  expect(sliderPlayground.source(enabled)).toContain('arrow: true');
+  const rating=normalizeConfiguration(ratingPlayground.fields,{...defaultsFor(ratingPlayground.fields),readOnly:true,precision:'0.5',disabled:true,clearable:true,controlled:true,value:4.5});
+  for(const key of ['precision','disabled','clearable','controlled']){
+    const field=ratingPlayground.fields.find(f=>f.key===key);
+    expect(field.hideWhenUnavailable).toBe(true);
+    expect(field.available(rating)).toBe(false);
+    expect(rating[key]).toEqual(field.default);
+  }
+  expect(ratingPlayground.source(rating)).toContain('value={4.5}');
+  expect(ratingPlayground.source(rating)).not.toMatch(/\b(?:precision|disabled|clearable|onValueChange)(?:=|\s)/);
+});
+
+it('shows OTP group and marker properties only for the applicable managed slot layout', () => {
+  const otp=adapters.additionalGuidePlaygrounds['otp-field'];
+  const defaults=defaultsFor(otp.fields);
+  const fields=Object.fromEntries(otp.fields.map(f=>[f.key,f]));
+  const grouped=normalizeConfiguration(otp.fields,{...defaults,layout:'grouped',groups:'2,2,2'});
+  expect(fields.groups.available(grouped)).toBe(true);
+  expect(otp.source(grouped)).toContain('data-vf-otp-field-groups="2,2,2"');
+  const continuous=normalizeConfiguration(otp.fields,{...grouped,layout:'continuous'});
+  expect(fields.groups.available(continuous)).toBe(false);
+  expect(fields.marker.available(continuous)).toBe(false);
+  expect(otp.source(continuous)).toContain('data-vf-otp-field-layout="continuous"');
+  expect(otp.source(continuous)).not.toMatch(/data-vf-otp-field-(groups|marker)=/);
+  const unstyled=normalizeConfiguration(otp.fields,{...grouped,variant:'unstyled'});
+  expect(fields.layout.available(unstyled)).toBe(false);
+  expect(fields.groups.available(unstyled)).toBe(false);
+  expect(fields.marker.available(unstyled)).toBe(false);
+  expect(otp.source(unstyled)).not.toMatch(/data-vf-otp-field-(layout|groups|marker)=/);
+});
+
+it('binds SearchField read-only to the native input and omits a mutating clear action', () => {
+  const search=adapters.additionalGuidePlaygrounds['search-field'];
+  const config=normalizeConfiguration(search.fields,{...defaultsFor(search.fields),readOnly:true});
+  const preview=search.Preview({config,update(){}});
+  expect(preview.props.children[0].props.readOnly).toBe(true);
+  expect(preview.props.children[1]).toBeNull();
+  expect(preview.props.readOnly).toBeUndefined();
+  expect(search.source(config)).toContain('readOnly');
+  expect(search.source(config)).not.toContain('SearchFieldClear');
+  expect(search.fields.find(f=>f.key==='clear').available(config)).toBe(false);
+  const editable={...config,readOnly:false};
+  expect(search.source(editable)).toContain('SearchFieldClear');
+});
