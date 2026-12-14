@@ -3,25 +3,25 @@
   "configuration": {
     "fields": [
       {
-        "profile": "modal-title"
+        "contract": "overlay.modal-title"
       },
       {
-        "profile": "modal-message"
+        "contract": "overlay.modal-description"
       },
       {
-        "profile": "modal-header"
+        "contract": "layout.modal-header"
       },
       {
-        "profile": "modal-footer"
+        "contract": "layout.modal-footer"
       },
       {
-        "profile": "modal-dividers"
+        "contract": "layout.modal-section-dividers"
       },
       {
-        "profile": "modal-long-content"
+        "contract": "layout.modal-scroll-example"
       },
       {
-        "profile": "modal-backdrop-dismiss"
+        "contract": "overlay.modal-backdrop-dismiss"
       }
     ],
     "sections": [
