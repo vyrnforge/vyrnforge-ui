@@ -23,12 +23,12 @@ type ButtonConfig = Configuration & {
   size: NonNullable<ButtonProps['size']> | 'inherit'; shape: NonNullable<FabProps['shape']>;
   tone: NonNullable<FabProps['tone']>; disabled: boolean; loading: boolean; extended: boolean; trailing: boolean;
   artwork: 'none' | 'icon' | 'icon only'; placement: NonNullable<FloatProps['placement']> | 'inline'; offset: string;
-} satisfies StudioAdapter & { recipeUnit: string };
+};
 type GroupConfig = Configuration & {
   spacing: 'joined' | 'separate'; orientation: 'horizontal' | 'vertical'; artwork: ButtonConfig['artwork'];
   size: ButtonConfig['size']; variant: ButtonConfig['variant']; groupName: string;
   items: readonly CollectionItem[];
-} satisfies StudioAdapter & { recipeUnit: string };
+};
 function buttonProps(config: ButtonConfig) {
   return { type: config.nativeType ?? 'button', variant: config.variant, ...(config.size === 'inherit' ? {} : { size: config.size }), disabled: config.disabled, loading: config.loading,
     ...(config.artwork === 'icon only' ? { iconOnly: true, 'aria-label': label(config, 'Save changes') } : {}) };

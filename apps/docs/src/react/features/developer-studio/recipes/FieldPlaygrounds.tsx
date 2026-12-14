@@ -16,17 +16,18 @@ import { importLine, label, flag, attribute, content, indent, markup, snippet, i
 import type { Configuration } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
 type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
-type NativeConfig = Configuration & {
+type NativeFieldValues = {
   label: string; placeholder: string; initial: string; disabled: boolean; readOnly: boolean; required: boolean; invalid: boolean;
   variant: NonNullable<InputProps['variant']>; fieldSize: NonNullable<InputProps['fieldSize']> | 'inherit';
   fullWidth: boolean; textAlign: NonNullable<InputProps['textAlign']>; type: NonNullable<InputProps['type']>;
   autosize: boolean; rows: number; minRows: number; maxRows: number; resize: NonNullable<TextareaProps['resize']> | 'native';
-} satisfies StudioAdapter & { recipeUnit: string };
-type TextConfig = Configuration & Omit<NativeConfig, 'type' | 'variant'> & {
+};
+type NativeConfig = Configuration & NativeFieldValues;
+type TextConfig = Configuration & Omit<NativeFieldValues, 'type' | 'variant'> & {
   type: NonNullable<TextFieldInputProps['type']>; variant: NonNullable<TextFieldInputProps['variant']>;
   labelPlacement: NonNullable<TextFieldInputProps['labelPlacement']>; status: NonNullable<TextFieldInputProps['status']> | 'none';
   description: string; error: string; prefix: string; suffix: string; editingMode: 'single' | 'multiline' | 'autosize'; leadingIcon: boolean;
-} satisfies StudioAdapter & { recipeUnit: string };
+};
 function nativeFieldAdapter(multiline: boolean, definition: Parameters<typeof resolveStudioConfiguration>[0]): StudioAdapter {
   const name = multiline ? 'Textarea' : 'Input';
   const fieldProps = (config: NativeConfig) => ({
@@ -41,7 +42,7 @@ function nativeFieldAdapter(multiline: boolean, definition: Parameters<typeof re
     ...bindStudioConfiguration(resolveStudioConfiguration(definition), multiline ? {
       rows: { available: (c: Configuration) => !c.autosize, hideWhenUnavailable: true },
       minRows: { available: (c: Configuration) => Boolean(c.autosize), hideWhenUnavailable: true },
-      maxRows: { available: (c: Configuration) => c.autosize, hideWhenUnavailable: true },
+      maxRows: { available: (c: Configuration) => Boolean(c.autosize), hideWhenUnavailable: true },
     } : {}),
     Preview({ config: configuration, report }: PreviewProps) {
       const config = configuration as NativeConfig;
