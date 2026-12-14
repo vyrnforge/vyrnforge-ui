@@ -344,7 +344,9 @@ test('Slow route navigation shows non-blocking feedback and ignores superseded r
     await expect(editor).toHaveValue('Retain current page');
     expect(await handle.evaluate(node=>node.isConnected)).toBe(true);
     await expect(nav.getByRole('link',{name:'Button',exact:true})).toHaveAttribute('aria-current','page');
-    await testInfo.attach('navigation-loading.png',{body:await page.screenshot(),contentType:'image/png'});
+    const screenshot = testInfo.outputPath('navigation-loading.png');
+    await page.screenshot({path:screenshot});
+    await testInfo.attach('navigation-loading.png',{path:screenshot,contentType:'image/png'});
     await nav.getByRole('link',{name:'Design tokens',exact:true}).click();
     await expect(nav.getByRole('link',{name:'Design tokens',exact:true})).toHaveAttribute('aria-current','page');
     await expect(status).toBeEmpty();
@@ -376,7 +378,9 @@ test('Navigation feedback is readable on mobile with reduced motion and clears o
     const box=await status.locator('[data-vf-loading]').boundingBox();
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x+box.width).toBeLessThanOrEqual(375);
-    await testInfo.attach('mobile-navigation-loading.png',{body:await page.screenshot(),contentType:'image/png'});
+    const screenshot = testInfo.outputPath('mobile-navigation-loading.png');
+    await page.screenshot({path:screenshot});
+    await testInfo.attach('mobile-navigation-loading.png',{path:screenshot,contentType:'image/png'});
     release();
     await expect(page).toHaveURL(/\/components\/button\/$/);
     await expect(status).toBeEmpty();
