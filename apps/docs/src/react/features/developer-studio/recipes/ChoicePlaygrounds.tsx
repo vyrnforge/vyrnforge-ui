@@ -1,6 +1,6 @@
-import { createElement as h, useId, useState } from 'react';
-import { Checkbox } from '@vyrnforge/react/checkbox';
-import { Radio } from '@vyrnforge/react/radio';
+import { useId, type ComponentProps } from 'react';
+import { Checkbox, type CheckboxProps } from '@vyrnforge/react/checkbox';
+import { Radio, type RadioProps } from '@vyrnforge/react/radio';
 import { tagIcon } from '@vyrnforge/icons/tag';
 import { Icon } from '@vyrnforge/react/icon';
 import { Flow } from '@vyrnforge/react/layout';
@@ -10,27 +10,36 @@ import checkboxStudio from '../../../../../../../product/components/interactive-
 import radioStudio from '../../../../../../../product/components/interactive-controls/radio/docs/studio.json' with { type: 'json' };
 import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen } from './helpers.mjs';
 
-function CheckboxPreview({ config, update, report }) {
+import type { Configuration } from '../../../../../playground-config.mjs';
+import type { StudioAdapter } from '../model.ts';
+type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
+type CheckboxConfig = Configuration & { label: string; selection: 'checked' | 'unchecked' | 'mixed'; size: NonNullable<CheckboxProps['size']> | 'inherit'; presentation: string; disabled: boolean; required: boolean; invalid: boolean };
+type RadioConfig = Configuration & { selection: 'standard' | 'express'; size: NonNullable<RadioProps['size']> | 'inherit'; presentation: string; orientation: 'horizontal' | 'vertical'; disabled: boolean; required: boolean; invalid: boolean };
+
+function CheckboxPreview({ config: configuration, update, report }: PreviewProps) {
+  const config = configuration as CheckboxConfig;
   const labelId = useId();
   const descriptionId = labelId + '-description';
   const name = label(config, 'Include a gift receipt');
   const rich = config.presentation === 'label and description';
-  const control = h(Checkbox, { checked: config.selection === 'checked', indeterminate: config.selection === 'mixed',
-    size: config.size === 'inherit' ? undefined : config.size, disabled: config.disabled, required: config.required,
-    'aria-invalid': config.invalid || undefined,
-    ...(config.presentation === 'standalone' ? { 'aria-label': name } : {}),
-    ...(rich ? { 'aria-labelledby': labelId, 'aria-describedby': descriptionId } : {}),
-    onChange: e => { const checked = e.currentTarget.checked; update('selection', checked ? 'checked' : 'unchecked'); report?.('onChange', { checked }); } });
+  const control = <Checkbox checked={config.selection === 'checked'} indeterminate={config.selection === 'mixed'}
+    {...(config.size === 'inherit' ? {} : { size: config.size })} disabled={config.disabled} required={config.required}
+    aria-invalid={config.invalid || undefined}
+    {...(config.presentation === 'standalone' ? { 'aria-label': name } : {})}
+    {...(rich ? { 'aria-labelledby': labelId, 'aria-describedby': descriptionId } : {})}
+    onChange={e => { const checked = e.currentTarget.checked; update('selection', checked ? 'checked' : 'unchecked'); report?.('onChange', { checked }); }} />;
   // Keep the wrapper phrasing-only when the real input is nested in a label.
   const specimen = measurementSpecimen(control, 'span');
   if (config.presentation === 'standalone') return specimen;
-  return h(Flow, { as: 'label', direction: 'inline', align: 'center', gap: 'sm',
-    style: { columnGap: 'calc(var(--vf-space-xs) + var(--vf-space-xs) * var(--vf-docs-measurement-zoom, 1))', maxInlineSize: '100%' } }, specimen,
-    config.presentation === 'icon label' ? h(Icon, { icon: tagIcon }) : null,
-    rich ? h('span', { 'data-vf-flow': '', 'data-vf-flow-direction': 'block', 'data-vf-flow-gap': 'xs' },
-      h(Text, { as: 'span', id: labelId }, name),
-      h(Text, { as: 'span', variant: 'body-sm', id: descriptionId }, 'A separate receipt without prices.'))
-      : h(Text, { as: 'span' }, name));
+  return <Flow as="label" direction="inline" align="center" gap="sm"
+    style={{ columnGap: 'calc(var(--vf-space-xs) + var(--vf-space-xs) * var(--vf-docs-measurement-zoom, 1))', maxInlineSize: '100%' }}>
+    {specimen}
+    {config.presentation === 'icon label' ? <Icon icon={tagIcon} /> : null}
+    {rich ? <span data-vf-flow="" data-vf-flow-direction="block" data-vf-flow-gap="xs">
+      <Text as="span" id={labelId}>{name}</Text>
+      <Text as="span" variant="body-sm" id={descriptionId}>A separate receipt without prices.</Text>
+    </span> : <Text as="span">{name}</Text>}
+  </Flow>;
 }
 export const checkboxPlayground = {
   recipeUnit: 'component:checkbox',
@@ -41,7 +50,8 @@ export const checkboxPlayground = {
   measurementControls: () => ['size'],
   ...resolveStudioConfiguration(checkboxStudio.configuration),
   Preview: CheckboxPreview,
-  source(config) {
+  source(configuration: Configuration) {
+    const config = configuration as CheckboxConfig;
     const mixed = config.selection === 'mixed';
     const rich = config.presentation === 'label and description';
     const icon = config.presentation === 'icon label';
@@ -76,30 +86,35 @@ export const checkboxPlayground = {
     }
     return snippet(imports, markup('label', [], checkbox + '\n' + content(name)), { setup });
   },
-};
+} satisfies StudioAdapter & { recipeUnit: string };
 
-const radioOptions = ['standard', 'express'];
-const radioLabel = value => value === 'standard' ? 'Standard' : 'Express';
-const radioDescription = value => value === 'standard' ? 'Arrives in 3–5 days.' : 'Arrives the next day.';
-function RadioPreview({ config, update, report }) {
+const radioOptions = ['standard', 'express'] as const;
+const radioLabel = (value: typeof radioOptions[number]) => value === 'standard' ? 'Standard' : 'Express';
+const radioDescription = (value: typeof radioOptions[number]) => value === 'standard' ? 'Arrives in 3–5 days.' : 'Arrives the next day.';
+function RadioPreview({ config: configuration, update, report }: PreviewProps) {
+  const config = configuration as RadioConfig;
   const name = useId();
   const rich = config.presentation === 'label and description';
-  return h(Flow, { as: 'fieldset', gap: 'sm', style: { minInlineSize: 0 } },
-    h('legend', null, h(Text, { as: 'strong' }, 'Delivery')),
-    h(Flow, { direction: config.orientation === 'horizontal' ? 'inline' : 'block', wrap: 'wrap', gap: 'sm' },
-      ...radioOptions.map(value => {
+  return <Flow as="fieldset" gap="sm" style={{ minInlineSize: 0 }}>
+    <legend><Text as="strong">Delivery</Text></legend>
+    <Flow direction={config.orientation === 'horizontal' ? 'inline' : 'block'} wrap="wrap" gap="sm">
+      {radioOptions.map(value => {
         const id = name + '-' + value;
-        return h(Flow, { as: 'label', direction: 'inline', align: 'center', gap: 'sm', key: value },
-          h(Radio, { name, value, size: config.size === 'inherit' ? undefined : config.size, checked: config.selection === value, disabled: config.disabled,
-            required: config.required, 'aria-invalid': config.invalid || undefined,
-            ...(rich ? { 'aria-labelledby': id, 'aria-describedby': id + '-description' } : {}),
-            onChange: event => { if (event.currentTarget.checked) { update('selection', value); report?.('onChange', { value }); } } }),
-          config.presentation === 'icon label' ? h(Icon, { icon: tagIcon }) : null,
-          rich ? h('span', { 'data-vf-flow': '', 'data-vf-flow-direction': 'block', 'data-vf-flow-gap': 'xs' },
-            h(Text, { id }, radioLabel(value)),
-            h(Text, { id: id + '-description', variant: 'body-sm' }, radioDescription(value))) :
-            h(Text, { as: 'span' }, radioLabel(value)));
-      })));
+        return <Flow as="label" direction="inline" align="center" gap="sm" key={value}>
+          <Radio name={name} value={value} {...(config.size === 'inherit' ? {} : { size: config.size })}
+            checked={config.selection === value} disabled={config.disabled} required={config.required}
+            aria-invalid={config.invalid || undefined}
+            {...(rich ? { 'aria-labelledby': id, 'aria-describedby': id + '-description' } : {})}
+            onChange={event => { if (event.currentTarget.checked) { update('selection', value); report?.('onChange', { value }); } }} />
+          {config.presentation === 'icon label' ? <Icon icon={tagIcon} /> : null}
+          {rich ? <span data-vf-flow="" data-vf-flow-direction="block" data-vf-flow-gap="xs">
+            <Text id={id}>{radioLabel(value)}</Text>
+            <Text id={id + '-description'} variant="body-sm">{radioDescription(value)}</Text>
+          </span> : <Text as="span">{radioLabel(value)}</Text>}
+        </Flow>;
+      })}
+    </Flow>
+  </Flow>;
 }
 export const radioPlayground = {
   recipeUnit: 'component:radio',
@@ -108,7 +123,8 @@ export const radioPlayground = {
   reportsValueChanges: true,
   ...resolveStudioConfiguration(radioStudio.configuration),
   Preview: RadioPreview,
-  source(config) {
+  source(configuration: Configuration) {
+    const config = configuration as RadioConfig;
     const rich = config.presentation === 'label and description';
     const icon = config.presentation === 'icon label';
     const imports = [importLine('Radio', 'radio'), importLine('Flow', 'layout'), importLine('Text', 'text')];
@@ -133,4 +149,4 @@ export const radioPlayground = {
       markup('Flow', ['gap="sm"', ...(config.orientation === 'horizontal' ? ['direction="inline"', 'wrap="wrap"'] : [])], options.join('\n'))),
       { setup: rich ? ['const standardId = useId();', 'const expressId = useId();'] : [] });
   },
-};
+} satisfies StudioAdapter & { recipeUnit: string };
