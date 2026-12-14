@@ -189,13 +189,14 @@ test('Button family Studio switches actual component and composition recipes', a
   const groupSizes=groupStudio.getByRole('radiogroup',{name:'Size',exact:true});
   await expect(groupSizes).toHaveCount(2);
   await groupSizes.first().getByRole('radio',{name:'Large (lg)',exact:true}).locator('xpath=ancestor::label[1]').click();
-  await groupSizes.last().getByRole('radio',{name:'Small (sm)',exact:true}).locator('xpath=ancestor::label[1]').click();
+  const actionSize=groupStudio.getByRole('group',{name:'Properties for item 1: Rename',exact:true}).getByRole('radiogroup',{name:'Size',exact:true});
+  await actionSize.getByRole('radio',{name:'Small (sm)',exact:true}).locator('xpath=ancestor::label[1]').click();
   await expect(rename).toHaveAttribute('data-vf-size','sm');
   await expect(group.getByRole('button',{name:'Copy',exact:true})).toHaveAttribute('data-vf-size','lg');
   await expect(patternSource).toContainText('size="sm"');
   await page.mouse.move(0,0);
   await groupStudio.screenshot({path:testInfo.outputPath('button-group-member-size.png'),animations:'disabled'});
-  await groupSizes.last().getByRole('radio',{name:'Default',exact:true}).locator('xpath=ancestor::label[1]').click();
+  await actionSize.getByRole('radio',{name:'Default',exact:true}).locator('xpath=ancestor::label[1]').click();
   await groupSizes.first().getByRole('radio',{name:'Default',exact:true}).locator('xpath=ancestor::label[1]').click();
   await groupStudio.getByRole('button', { name: 'Edit item 3: Bookmark', exact: true }).click();
   await groupStudio.getByRole('checkbox', { name: 'Disabled', exact: true }).uncheck();
@@ -818,7 +819,7 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await members.getByRole('textbox', { name: 'Member name', exact: true }).fill('Alex Chen');
   await expect(group.getByRole('img', { name: 'Alex Chen' })).toBeVisible();
   await expect(source).toContainText('Alex Chen');
-  const avatarMemberSize=members.getByRole('radiogroup',{name:'Size',exact:true});
+  const avatarMemberSize=members.getByRole('group',{name:'Properties for item 1: Alex Chen',exact:true}).getByRole('radiogroup',{name:'Size',exact:true});
   await avatarMemberSize.getByRole('radio',{name:'Large (lg)',exact:true}).locator('xpath=ancestor::label[1]').click();
   await expect(group.getByRole('img',{name:'Alex Chen'})).toHaveAttribute('data-vf-avatar-size','lg');
   await expect(group.getByRole('img',{name:'Grace Hopper'})).toHaveAttribute('data-vf-avatar-size','md');

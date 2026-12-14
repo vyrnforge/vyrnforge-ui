@@ -128,9 +128,12 @@ test('ToggleGroup member override uses the same Size editor and preserves group 
   await size.getByRole('radio',{name:'Large (lg)',exact:true}).locator('xpath=ancestor::label[1]').click();
   await studio.getByRole('button',{name:/Edit item 1: Day/}).click();
   await expect(size).toHaveCount(2);
-  const member=size.nth(1);
+  const member=studio.getByRole('group',{name:'Properties for item 1: Day',exact:true}).getByRole('radiogroup',{name:'Size',exact:true});
   await expect(member.getByRole('radio',{name:'Default',exact:true})).toBeChecked();
-  await member.getByRole('radio',{name:'Small (sm)',exact:true}).locator('xpath=ancestor::label[1]').click();
+  const defaultRadio=member.getByRole('radio',{name:'Default',exact:true});
+  await defaultRadio.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(member.getByRole('radio',{name:'Small (sm)',exact:true})).toBeChecked();
   const preview=studio.getByRole('region',{name:/preview/i});
   const root=preview.locator('[data-vf-toggle-group-root]');
   await expect(root).toHaveAttribute('data-vf-control-size','lg');
