@@ -4197,3 +4197,29 @@
     .vf-docs-pending-panel { border-color: CanvasText; }
   }
 }
+
+@layer vfdocs {
+  .vf-docs-embedded-example, .vf-docs-embedded-example-content {
+    min-inline-size: 0;
+    inline-size: 100%;
+  }
+  .vf-docs-embedded-example-content { position: relative; }
+  .vf-docs-embedded-example-content > iframe { display: block; }
+  .vf-docs-embedded-example-placeholder {
+    position: absolute;
+    inset: 0;
+    padding: var(--vf-space-md);
+    background: var(--vf-color-surface);
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-surface);
+    box-sizing: border-box;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .vf-docs-embedded-example-content:focus-within > .vf-docs-embedded-example-placeholder {
+    display: none;
+  }
+  @media (forced-colors: active) {
+    .vf-docs-embedded-example-placeholder { border-color: CanvasText; }
+  }
+}

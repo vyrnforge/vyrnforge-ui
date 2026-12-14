@@ -2004,3 +2004,40 @@ test('Switch Color uses the shared swatch editor with actual checked-track color
   await studio.getByRole('button',{name:'Reset playground'}).click();
   await expect(specimen).toHaveAttribute('data-vf-color','accent');
 });
+
+
+test('Slow embedded pattern examples use local skeletons and keep the editor available', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/next/react/patterns/checkbox-group/');
+  const studio = page.locator('[data-vf-docs-family-studio]');
+  const picker = studio.getByRole('combobox', { name: 'Pattern example' });
+  await expect(picker).toBeEnabled();
+  const select = await picker.evaluate(node => Array.from(node.options).map(option => option.value).find(value => value !== node.value));
+  expect(select).toBeTruthy();
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  let observed = false;
+  const intercept = async route => {
+    if (route.request().resourceType() === 'document' && route.request().url().includes('/examples/')) {
+      observed = true;
+      await hold;
+    }
+    await route.continue();
+  };
+  await page.route('**/examples/**', intercept);
+  try {
+    await picker.selectOption(select);
+    const preview = studio.locator('[data-vf-docs-example-feedback="pending"]');
+    await expect.poll(() => observed).toBe(true);
+    await preview.scrollIntoViewIfNeeded();
+    await expect(preview.locator('[data-vf-docs-example-placeholder] [data-vf-skeleton]').first()).toBeVisible();
+    await expect(preview.locator('[aria-busy="true"]')).toBeAttached();
+    await expect(picker).toHaveValue(select);
+    await expect(picker).toBeEnabled();
+    await page.screenshot({ path: testInfo.outputPath('embedded-example-loading.png') });
+    release();
+    await expect(studio.locator('[data-vf-docs-example-feedback="settled"]')).toBeVisible();
+    await expect(studio.locator('[data-vf-docs-example-placeholder]')).toHaveCount(0);
+    await expect(picker).toHaveValue(select);
+  } finally { release(); await page.unroute('**/examples/**', intercept); }
+});

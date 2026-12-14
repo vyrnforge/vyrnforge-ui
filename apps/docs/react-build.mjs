@@ -780,7 +780,12 @@ async function writePage(route, page) {
     docsChrome && route === 'foundations/theme-builder/' ? themeStudioStyles : [], { docsChrome });
   const pageRoot = path.join(outRoot, dir);
   await mkdir(pageRoot, { recursive: true });
-  await writeFile(path.join(pageRoot, 'index.html'), page);
+  // Standalone examples keep their own document and native loading. A tiny
+  // non-sensitive handshake lets a sandboxed parent recognize a load completed
+  // before hydration; it is not a component-health or success signal.
+  const readiness = '<script>if(window.parent!==window){window.addEventListener("message",event=>{if(event.source!==window.parent||event.data?.type!=="vf-docs-example-ready-query")return;const reply=()=>window.parent.postMessage({type:"vf-docs-example-ready"},"*");if(document.readyState==="complete")reply();else window.addEventListener("load",reply,{once:true})})}</script>';
+  const html = docsChrome ? page : page.replace('</head>', readiness + '</head>');
+  await writeFile(path.join(pageRoot, 'index.html'), html);
 }
 await mkdir(reactRoot, { recursive: true });
 await mkdir(path.join(outRoot, 'assets'), { recursive: true });
