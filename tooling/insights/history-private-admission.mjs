@@ -11,6 +11,7 @@ function require(condition) {
   if (!condition) throw new Error('Restricted history admission refused');
 }
 
+// Credentials are opaque: check only safe transport, not issuer token structure or length.
 // The cost attestation is not a billing API. The owner must establish a hard
 // no-paid-usage policy before dispatch; an in-job check cannot undo charges.
 export function privateWorkflowIdentity(env = process.env, { writer = true } = {}) {
@@ -23,7 +24,8 @@ export function privateWorkflowIdentity(env = process.env, { writer = true } = {
     typeof env.GITHUB_ACTOR === 'string' && /^[a-zA-Z0-9-]{1,39}$/u.test(env.GITHUB_ACTOR) &&
     typeof env.VF_INSIGHTS_OWNER_LOGIN === 'string' && env.VF_INSIGHTS_OWNER_LOGIN === env.GITHUB_ACTOR &&
     env.GITHUB_TRIGGERING_ACTOR === env.GITHUB_ACTOR &&
-    (writer ? typeof env.VF_INSIGHTS_WRITER_TOKEN === 'string' && /^[a-zA-Z0-9_]+$/u.test(env.VF_INSIGHTS_WRITER_TOKEN) :
+    (writer ? typeof env.VF_INSIGHTS_WRITER_TOKEN === 'string' && env.VF_INSIGHTS_WRITER_TOKEN.length > 0 &&
+      !/[^\x21-\x7e]/u.test(env.VF_INSIGHTS_WRITER_TOKEN) :
       !env.VF_INSIGHTS_WRITER_TOKEN && !env.GITHUB_TOKEN && !env.GH_TOKEN));
   const mode = env.VF_INSIGHTS_TRUST_MODE ?? 'protected';
   if (mode === 'protected') {
