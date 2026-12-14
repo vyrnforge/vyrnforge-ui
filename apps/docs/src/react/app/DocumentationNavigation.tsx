@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { SideNav, SideNavGroup, SideNavGroupLabel, SideNavList, SideNavItem, SideNavLink } from '@vyrnforge/react/side-nav';
-import { topicTitle } from '../../../react-reference.mjs';
+import { topicTitle } from './topic-search.ts';
 import type { DocsLinks } from './page-model.ts';
 
 export const DocumentationNavigation = memo(function DocumentationNavigation({ links }: { links: DocsLinks }) {

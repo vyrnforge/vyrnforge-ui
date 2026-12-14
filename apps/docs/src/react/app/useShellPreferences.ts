@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { syncSelectionPreviewTheme } from '../../../react-reference.mjs';
+import { syncSelectionPreviewTheme } from '../shared/preview/selection-theme.ts';
 
 export type DocsTheme = 'light' | 'dark' | 'system';
 export function useTheme() {
