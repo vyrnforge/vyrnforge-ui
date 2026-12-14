@@ -276,3 +276,13 @@ it('uniform groups discard unauthored member sizes and generate only the group-s
     }
   }
 });
+
+it('Switch shared color choices generate the actual color prop, not tone or a fabricated variant', () => {
+  for (const color of ['success','warning','info','danger']) {
+    const source=switchPlayground.source(normalizeConfiguration(switchPlayground.fields,{color}));
+    expect(source).toContain('color="'+color+'"');
+    expect(source).not.toContain('tone=');
+  }
+  const defaults=switchPlayground.source(normalizeConfiguration(switchPlayground.fields,{color:'neutral'}));
+  expect(defaults).not.toContain('color=');
+});

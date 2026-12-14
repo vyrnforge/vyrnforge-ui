@@ -12,6 +12,7 @@ const contracts = Object.freeze({
   'interaction.chip-selection': entry('interaction', 'component', 'Selection of a selectable Chip, not generic pressed state or a global preference.', 'instance', 'selected'),
   'interaction.chip-disabled': entry('interaction', 'component', 'Chip mode-dependent disabled policy, including nonnative link and selectable presentation.', 'instance', 'disabled'),
   'typography.chip-wrap': entry('typography', 'component', 'Opt in to wrapping a Chip label; distinct from clipping an editor value.', 'instance', 'wrap-label'),
+  'appearance.switch-color': entry('appearance', 'component', 'Switch checked-track semantic color, with state-specific paint and the real color property; not the Chip or Badge tone contract.', 'instance', 'switch-color'),
   'appearance.switch-variant': entry('appearance', 'component', 'Switch filled or outlined track presentation, not Chip surface or action emphasis.', 'instance', 'surface-variant'),
   'interaction.switch-read-only': entry('interaction', 'component', 'Switch remains perceivable and nonmodifiable; preserve its specific native-backed interaction policy.', 'instance', 'field-read-only'),
   'geometry.textarea-autosize': entry('geometry', 'component', 'Textarea content-driven block sizing, independent of nominal editor size and native rows.', 'instance', 'field-autosize'),
