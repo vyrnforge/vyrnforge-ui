@@ -47,7 +47,7 @@
         "default": false
       },
       {
-        "profile": "leading-icons"
+        "contract": "media.tab-leading-example"
       },
       {
         "kind": "boolean",
@@ -98,7 +98,7 @@
         "default": false
       },
       {
-        "profile": "controlled-source"
+        "contract": "interaction.controlled-source-example"
       }
     ],
     "sections": [

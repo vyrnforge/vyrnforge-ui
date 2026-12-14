@@ -30,7 +30,7 @@
             "default": "New tag"
           },
           {
-            "profile": "member-tone-inherit"
+            "contract": "appearance.chip-member-tone-example"
           }
         ],
         "default": [

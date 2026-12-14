@@ -123,7 +123,7 @@
         "default": false
       },
       {
-        "profile": "open-state"
+        "contract": "overlay.open-state"
       },
       {
         "kind": "boolean",
@@ -135,7 +135,7 @@
         "contract": "interaction.command-disabled-example"
       },
       {
-        "profile": "controlled-source"
+        "contract": "interaction.controlled-source-example"
       }
     ],
     "sections": [
