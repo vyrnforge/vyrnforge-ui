@@ -547,7 +547,7 @@ function linksFor(route, guideRoute = route) {
         key === 'component:avatar' ? publicAvatarTypes :
         key === 'component:badge' ? publicBadgeTypes :
         key === 'component:chip' ? publicChipTypes :
-        typography[candidate.id]?.publicSource ?? genericGuideById.get(key)?.publicTypes;
+        typography[candidate.id]?.publicSource ?? selection[candidate.id]?.publicTypes ?? genericGuideById.get(key)?.publicTypes;
       const publicSource = key === 'component:button' ? reactButtonSource :
         key === 'component:toggle-button' ? togglePublicSource :
         key === 'component:toggle-group' ? toggleGroupSource :
@@ -570,14 +570,14 @@ function linksFor(route, guideRoute = route) {
     if (catalogOwner) {
       reference = referenceFor(catalogOwner);
       // The compact component's authored references stay discoverable without rendering a second article.
-      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || genericGuideById.has(model.unit) || ['chip','tag-group','image','avatar'].includes(catalogOwner.id))) {
+      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || genericGuideById.has(model.unit) || selection[catalogOwner.id] || ['chip','tag-group','image','avatar'].includes(catalogOwner.id))) {
         const sections = [catalogOwner.sharedContent, catalogOwner.frameworkContent].filter(Boolean)
           .flatMap(guide => reactConsumerSections(guide).map(section => ({ ...section, blocks: reactConsumerBlocks(section.blocks) })))
           .filter(section => section.blocks.length && !/^(Playground|Interactive studio|Framework boundary|Native Web)$/i.test(section.heading));
         // Generic guides used to render the framework introduction in Get started.
         // Retain it in the same setup reference when the article is retired.
         const frameworkIntro = catalogOwner.frameworkContent?.intro;
-        if (genericGuideById.has(model.unit) && frameworkIntro?.length) {
+        if ((genericGuideById.has(model.unit) || selection[catalogOwner.id]) && frameworkIntro?.length) {
           const blocks = reactConsumerBlocks(frameworkIntro);
           if (blocks.length) sections.unshift({ heading: 'React setup', blocks });
         }
@@ -606,6 +606,9 @@ function linksFor(route, guideRoute = route) {
         .map(candidate => ({ unit: candidate.kind + ':' + candidate.id, title: candidate.title, reference: referenceFor(candidate) }));
       if (related.length) reference.related = related;
       if (composition) {
+        if (selection[catalogOwner.id]) reference.examples = catalogOwner.examples.map(example => ({
+          id: example.id, title: example.title, href: relative(dir, react + 'examples/' + example.id + '/', true),
+        }));
         const text = JSON.stringify(composition);
         reference.composition = { intro: composition.intro, sections: composition.sections,
           hooks: [...new Set(text.match(/data-vf-[a-z0-9-]+/g) ?? [])] };

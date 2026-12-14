@@ -10,7 +10,7 @@ import checkboxStudio from '../../../../../../../product/components/interactive-
 import radioStudio from '../../../../../../../product/components/interactive-controls/radio/docs/studio.json' with { type: 'json' };
 import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen } from './helpers.mjs';
 
-function CheckboxPreview({ config, update }) {
+function CheckboxPreview({ config, update, report }) {
   const labelId = useId();
   const descriptionId = labelId + '-description';
   const name = label(config, 'Include a gift receipt');
@@ -19,7 +19,7 @@ function CheckboxPreview({ config, update }) {
     size: config.size === 'inherit' ? undefined : config.size, disabled: config.disabled, required: config.required,
     ...(config.presentation === 'standalone' ? { 'aria-label': name } : {}),
     ...(rich ? { 'aria-labelledby': labelId, 'aria-describedby': descriptionId } : {}),
-    onChange: e => update('selection', e.currentTarget.checked ? 'checked' : 'unchecked') });
+    onChange: e => { const checked = e.currentTarget.checked; update('selection', checked ? 'checked' : 'unchecked'); report?.('onChange', { checked }); } });
   // Keep the wrapper phrasing-only when the real input is nested in a label.
   const specimen = measurementSpecimen(control, 'span');
   if (config.presentation === 'standalone') return specimen;
@@ -34,6 +34,8 @@ function CheckboxPreview({ config, update }) {
 export const checkboxPlayground = {
   recipeUnit: 'component:checkbox',
   studio: true,
+  compactPresets: true,
+  reportsValueChanges: true,
   measurementZoom: '2',
   measurementControls: () => ['size'],
   ...resolveStudioConfiguration(checkboxStudio.configuration),
@@ -78,7 +80,7 @@ export const checkboxPlayground = {
 const radioOptions = ['standard', 'express'];
 const radioLabel = value => value === 'standard' ? 'Standard' : 'Express';
 const radioDescription = value => value === 'standard' ? 'Arrives in 3–5 days.' : 'Arrives the next day.';
-function RadioPreview({ config, update }) {
+function RadioPreview({ config, update, report }) {
   const name = useId();
   const rich = config.presentation === 'label and description';
   return h(Flow, { as: 'fieldset', gap: 'sm', style: { minInlineSize: 0 } },
@@ -90,7 +92,7 @@ function RadioPreview({ config, update }) {
           h(Radio, { name, value, size: config.size === 'inherit' ? undefined : config.size, checked: config.selection === value, disabled: config.disabled,
             required: config.required, 'aria-invalid': config.invalid || undefined,
             ...(rich ? { 'aria-labelledby': id, 'aria-describedby': id + '-description' } : {}),
-            onChange: () => update('selection', value) }),
+            onChange: event => { if (event.currentTarget.checked) { update('selection', value); report?.('onChange', { value }); } } }),
           config.presentation === 'icon label' ? h(Icon, { icon: tagIcon }) : null,
           rich ? h('span', { 'data-vf-flow': '', 'data-vf-flow-direction': 'block', 'data-vf-flow-gap': 'xs' },
             h(Text, { id }, radioLabel(value)),
@@ -101,6 +103,8 @@ function RadioPreview({ config, update }) {
 export const radioPlayground = {
   recipeUnit: 'component:radio',
   studio: true,
+  compactPresets: true,
+  reportsValueChanges: true,
   ...resolveStudioConfiguration(radioStudio.configuration),
   Preview: RadioPreview,
   source(config) {

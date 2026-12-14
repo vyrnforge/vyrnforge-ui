@@ -463,6 +463,10 @@ function selectionGuide(unit, links) {
   const sections = [...(unit.frameworkContent ? [{ id: prefix + 'setup', heading: 'Get started' }] : []), ...topics];
   const adapter = resolveStudioAdapter(links.studioPage?.current);
   const playgroundSection = { id: prefix + 'playground', heading: 'Playground' };
+  const ownerKey = (unit.guideOnly ? 'pattern:' : 'component:') + unit.id;
+  if (compactWorkspaceUnits.has(ownerKey)) return compactUsageArticle(unit, links, sections, playgroundSection.id, {
+    attribute: 'data-vf-docs-react-selection', attributeValue: unit.id,
+  });
   return h('div', { className: 'vf-docs-content-grid vf-docs-usage-guide-layout' },
     guideToc(adapter ? [playgroundSection, ...sections] : sections),
     h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article vf-docs-usage-guide',
@@ -1290,7 +1294,7 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
   return buttonUsageGuide(button, links);
 }
 export function ReactReferencePage({ view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery }) {
-  const compactWorkspace = ['button-group', 'toggle', 'toggle-group', 'guide'].includes(view) || (productGuide?.id === 'split-button' && !view.endsWith('-api')) || Boolean(gallery && compactWorkspaceUnits.has(gallery.kind + ':' + gallery.id)) || (['chip','image','avatar'].includes(view) && compactWorkspaceUnits.has('component:' + view)) || Boolean(productGuide && !view.endsWith('-api') && compactWorkspaceUnits.has(productGuide.kind + ':' + productGuide.id));
+  const compactWorkspace = ['button-group', 'toggle', 'toggle-group', 'guide'].includes(view) || (productGuide?.id === 'split-button' && !view.endsWith('-api')) || Boolean(gallery && compactWorkspaceUnits.has(gallery.kind + ':' + gallery.id)) || (['chip','image','avatar'].includes(view) && compactWorkspaceUnits.has('component:' + view)) || Boolean(productGuide && !view.endsWith('-api') && compactWorkspaceUnits.has(productGuide.kind + ':' + productGuide.id)) || Boolean(selection && !view.endsWith('-api') && compactWorkspaceUnits.has((selection.guideOnly ? 'pattern:' : 'component:') + selection.id));
   const nav = useNavigation(compactWorkspace);
   const { theme, change } = useTheme();
   const [search, setSearch] = useState('');
