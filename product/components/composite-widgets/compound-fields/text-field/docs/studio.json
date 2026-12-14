@@ -47,7 +47,7 @@
         "contract": "geometry.editor-size"
       },
       {
-        "profile": "field-type"
+        "contract": "forms.text-input-type"
       },
       {
         "contract": "typography.editor-alignment"
@@ -85,13 +85,25 @@
         "contract": "geometry.full-width"
       },
       {
-        "kind": "boolean",
-        "key": "multiline",
-        "label": "Multiline",
-        "default": false
-      },
-      {
-        "profile": "field-autosize"
+        "kind": "choice",
+        "key": "editingMode",
+        "label": "Editing mode",
+        "default": "single",
+        "options": [
+          {
+            "value": "single",
+            "label": "Single line"
+          },
+          {
+            "value": "multiline",
+            "label": "Multiline"
+          },
+          {
+            "value": "autosize",
+            "label": "Autosize"
+          }
+        ],
+        "description": "Single line uses an input; Multiline uses fixed rows; Autosize grows with content within the configured row bounds."
       },
       {
         "kind": "choice",
@@ -181,7 +193,7 @@
       },
       {
         "label": "Editing",
-        "keys": ["type", "multiline", "autosize", "rows", "minRows", "maxRows", "resize"]
+        "keys": ["editingMode", "type", "rows", "minRows", "maxRows", "resize"]
       },
       {
         "label": "State",
@@ -193,8 +205,7 @@
         "label": "Auto-expanding message",
         "values": {
           "label": "Message",
-          "autosize": true,
-          "multiline": false,
+          "editingMode": "autosize",
           "minRows": "1",
           "maxRows": "6",
           "fullWidth": true,
