@@ -70,11 +70,29 @@ const splitActions = c => c.items.map((item,index) => {
   const iconPath = item.values.icon;
   return {id:item.id,label:item.values.label.trim() || 'Action ' + (index+1),disabled:item.values.disabled,iconPath,icon:splitIcons[iconPath]?.[0],symbol:splitIcons[iconPath]?.[1]};
 });
+// Keep requested interval data identical in preview and copied usage. The real
+// RangeSlider normalizes bounds and endpoint ordering/snapping in both cases.
+function rangeSliderProps(c) {
+  const startLabel = c.startLabel.trim() || 'Minimum price';
+  const requestedEnd = c.endLabel.trim() || 'Maximum price';
+  return {value:[c.start,c.end],min:c.min,max:c.max,step:Number(c.step),
+    startLabel,endLabel:requestedEnd===startLabel?requestedEnd+' (upper)':requestedEnd,disabled:c.disabled};
+}
+const otpSlots = c => c.variant!=='unstyled' && c.layout!=='continuous';
+const otpGroups = c => otpSlots(c) && c.layout==='grouped';
+const otpMarker = c => otpSlots(c) && c.marker==='dash';
+const searchClear = c => c.clear && !c.readOnly;
 export const additionalGuidePlaygrounds={
   'range-slider':{
     studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(rangeSliderStudio.configuration),
-    Preview:({config:c,update,report})=>h(RangeSliderRoot,{value:[Math.min(c.start,c.end),Math.max(c.start,c.end)],min:0,max:100,step:Number(c.step),startLabel:'Minimum price',endLabel:'Maximum price',disabled:c.disabled,style:{inlineSize:'100%'},onValueChange:v=>{update('start',v[0]);update('end',v[1]);report?.('onValueChange',{value:v});}}),
-    source:c=>snippet([importLine('RangeSliderRoot','range-slider')],markup('RangeSliderRoot',['defaultValue={'+JSON.stringify([Math.min(c.start,c.end),Math.max(c.start,c.end)])+'}','step={'+c.step+'}','startLabel="Minimum price"','endLabel="Maximum price"',flag('disabled',c.disabled),'style={{ inlineSize: "100%" }}'])),
+    Preview:({config:c,update,report})=>h(RangeSliderRoot,{...rangeSliderProps(c),style:{inlineSize:'100%'},onValueChange:v=>{update('start',v[0]);update('end',v[1]);report?.('onValueChange',{value:v});}}),
+    source:c=>{
+      const p=rangeSliderProps(c);
+      return snippet([importLine('RangeSliderRoot','range-slider')],markup('RangeSliderRoot',[
+        'defaultValue={'+JSON.stringify(p.value)+'}',p.min===0?'':'min={'+p.min+'}',p.max===100?'':'max={'+p.max+'}',
+        'step={'+p.step+'}',attribute('startLabel',p.startLabel),attribute('endLabel',p.endLabel),
+        flag('disabled',p.disabled),'style={{ inlineSize: "100%" }}']));
+    },
   },
   'segmented-control':{
     studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(segmentedControlStudio.configuration),
@@ -169,17 +187,21 @@ Object.assign(additionalGuidePlaygrounds,{
     source:c=>snippet([importLine('FileUploaderRoot, FileUploaderDropzone, FileUploaderInput, FileUploaderList','file-uploader')],markup('FileUploaderRoot',[],[markup('FileUploaderDropzone',[],content(label(c,'Choose or drop files'))),markup('FileUploaderInput',['aria-label="Choose files"',...fileAttrs(c),'style={{ maxInlineSize: "100%" }}']),markup('FileUploaderList',[])].join('\n'))),
   },
   'otp-field':{
-    studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(otpFieldStudio.configuration),
+    studio:true,compactPresets:true,reportsValueChanges:true,...bindStudioConfiguration(resolveStudioConfiguration(otpFieldStudio.configuration), {
+      layout:{available:c=>c.variant!=='unstyled',hideWhenUnavailable:true},
+      groups:{available:otpGroups,hideWhenUnavailable:true},
+      marker:{available:otpSlots,hideWhenUnavailable:true},
+    }),
     Preview:function OTPPreview({config:c,report}){
       const id=useId();
       const length=Number(c.length),format=c.codeFormat==='text'?'alphanumeric':'numeric';
       const sample=(c.codeFormat==='text'?'A2B4C6D8':'48219375').slice(0,c.sample==='complete'?length:c.sample==='partial'?Math.floor(length/2):0);
-      const layout=c.layout==='slots'?undefined:c.layout;
+      const layout=c.variant==='unstyled'||c.layout==='slots'?undefined:c.layout;
       return h(Flow,{gap:'sm',style:fieldFrame},
         h('label',{htmlFor:id},h(Text,{variant:'label-md'},'Example verification code')),
         h(Text,{as:'p',id:id+'-hint',variant:'body-sm',tone:'secondary'},'Enter the '+length+'-character '+format+' code. You can paste it.'),
         h(OTPFieldRoot,{key:JSON.stringify([c.length,c.codeFormat,c.sample]),length,defaultValue:sample,disabled:c.disabled,onValueChange:v=>report?.('onValueChange',{length:v.length,complete:v.length===length})},
-          h(OTPFieldInput,{id,'aria-describedby':id+'-hint'+(c.invalid?' '+id+'-error':''),inputMode:c.codeFormat,readOnly:c.readOnly,required:c.required,'aria-invalid':c.invalid||undefined,'data-vf-otp-field-layout':layout,'data-vf-otp-field-groups':c.layout==='grouped'?c.groups:undefined,'data-vf-otp-field-marker':c.marker==='dash'?'dash':undefined,'data-vf-editor-variant':c.variant,'data-vf-editor-size':c.fieldSize==='inherit'?undefined:c.fieldSize})),
+          h(OTPFieldInput,{id,'aria-describedby':id+'-hint'+(c.invalid?' '+id+'-error':''),inputMode:c.codeFormat,readOnly:c.readOnly,required:c.required,'aria-invalid':c.invalid||undefined,'data-vf-otp-field-layout':layout,'data-vf-otp-field-groups':otpGroups(c)?c.groups:undefined,'data-vf-otp-field-marker':otpMarker(c)?'dash':undefined,'data-vf-editor-variant':c.variant,'data-vf-editor-size':c.fieldSize==='inherit'?undefined:c.fieldSize})),
         c.invalid?h(Text,{as:'p',id:id+'-error',variant:'body-sm',tone:'danger'},'Enter a valid verification code.'):null);
     },
     source:c=>{
@@ -189,7 +211,7 @@ Object.assign(additionalGuidePlaygrounds,{
         markup('Flow',['gap="sm"'],[
           markup('label',['htmlFor="verification-code"'],markup('Text',['variant="label-md"'],'Example verification code')),
           markup('Text',['as="p"','id="verification-code-hint"','variant="body-sm"','tone="secondary"'],'Enter the '+length+'-character '+format+' code. You can paste it.'),
-          markup('OTPFieldRoot',['length={'+length+'}',attribute('defaultValue',sample,''),flag('disabled',c.disabled)],markup('OTPFieldInput',['id="verification-code"',attribute('aria-describedby','verification-code-hint'+(c.invalid?' verification-code-error':'')),attribute('inputMode',c.codeFormat,'numeric'),attribute('data-vf-otp-field-layout',c.layout,'slots'),c.layout==='grouped'?attribute('data-vf-otp-field-groups',c.groups,''):'',c.marker==='dash'?'data-vf-otp-field-marker="dash"':'',attribute('data-vf-editor-variant',c.variant,'outlined'),attribute('data-vf-editor-size',c.fieldSize,'inherit'),flag('readOnly',c.readOnly),flag('required',c.required),c.invalid?'aria-invalid="true"':''])),
+          markup('OTPFieldRoot',['length={'+length+'}',attribute('defaultValue',sample,''),flag('disabled',c.disabled)],markup('OTPFieldInput',['id="verification-code"',attribute('aria-describedby','verification-code-hint'+(c.invalid?' verification-code-error':'')),attribute('inputMode',c.codeFormat,'numeric'),c.variant==='unstyled'?'':attribute('data-vf-otp-field-layout',c.layout,'slots'),otpGroups(c)?attribute('data-vf-otp-field-groups',c.groups,''):'',otpMarker(c)?'data-vf-otp-field-marker="dash"':'',attribute('data-vf-editor-variant',c.variant,'outlined'),attribute('data-vf-editor-size',c.fieldSize,'inherit'),flag('readOnly',c.readOnly),flag('required',c.required),c.invalid?'aria-invalid="true"':''])),
           c.invalid?markup('Text',['as="p"','id="verification-code-error"','variant="body-sm"','tone="danger"'],'Enter a valid verification code.'):''
         ].filter(Boolean).join('\n')));
     },
@@ -200,9 +222,11 @@ Object.assign(additionalGuidePlaygrounds,{
     source:c=>snippet([importLine('PasswordFieldRoot, PasswordFieldInput, PasswordFieldToggle','password-field')],markup('PasswordFieldRoot',[flag('defaultVisible',c.visible),flag('disabled',c.disabled)],markup('PasswordFieldInput',['aria-label="Example password"','placeholder="Example only"',attribute('autoComplete',c.autocomplete),flag('readOnly',c.readOnly)])+'\n'+markup('PasswordFieldToggle',['showLabel="Show password"','hideLabel="Hide password"']))),
   },
   'search-field':{
-    studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(searchFieldStudio.configuration),
-    Preview:({config:c,update,report})=>h(SearchFieldRoot,{'aria-label':'Project search',value:c.query,style:fieldFrame,onValueChange:v=>{update('query',v);report?.('onValueChange',{length:v.length});}},h(SearchFieldInput,{'aria-label':'Search projects',placeholder:c.placeholder,disabled:c.disabled}),c.clear?h(SearchFieldClear,{'aria-label':'Clear search',disabled:c.disabled}):null),
-    source:c=>snippet([importLine('SearchFieldRoot, SearchFieldInput'+(c.clear?', SearchFieldClear':''),'search-field')],markup('SearchFieldRoot',[attribute('defaultValue',c.query),'aria-label="Project search"'],markup('SearchFieldInput',['aria-label="Search projects"',attribute('placeholder',c.placeholder),flag('disabled',c.disabled)])+(c.clear?'\n'+markup('SearchFieldClear',['aria-label="Clear search"',flag('disabled',c.disabled)]):''))),
+    studio:true,compactPresets:true,reportsValueChanges:true,...bindStudioConfiguration(resolveStudioConfiguration(searchFieldStudio.configuration), {
+      clear:{available:c=>!c.readOnly,hideWhenUnavailable:true},
+    }),
+    Preview:({config:c,update,report})=>h(SearchFieldRoot,{'aria-label':'Project search',value:c.query,style:fieldFrame,onValueChange:v=>{update('query',v);report?.('onValueChange',{length:v.length});}},h(SearchFieldInput,{'aria-label':'Search projects',placeholder:c.placeholder,disabled:c.disabled,readOnly:c.readOnly}),searchClear(c)?h(SearchFieldClear,{'aria-label':'Clear search',disabled:c.disabled}):null),
+    source:c=>snippet([importLine('SearchFieldRoot, SearchFieldInput'+(searchClear(c)?', SearchFieldClear':''),'search-field')],markup('SearchFieldRoot',[attribute('defaultValue',c.query),'aria-label="Project search"'],markup('SearchFieldInput',['aria-label="Search projects"',attribute('placeholder',c.placeholder),flag('disabled',c.disabled),flag('readOnly',c.readOnly)])+(searchClear(c)?'\n'+markup('SearchFieldClear',['aria-label="Clear search"',flag('disabled',c.disabled)]):''))),
   },
   carousel:{
     studio:true,canvas:'wide',...resolveStudioConfiguration(carouselStudio.configuration),
