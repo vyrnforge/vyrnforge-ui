@@ -10,7 +10,7 @@ import { Link } from '@vyrnforge/react/link';
 import { DisclosureRoot, DisclosureTrigger, DisclosurePanel } from '@vyrnforge/react/disclosure';
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
 import { ToastRoot, ToastTitle, ToastDescription, ToastClose, ToastViewport } from '@vyrnforge/react/toast';
-import { UtilitySections, renderUtilityInline } from './react-utility-content.mjs';
+import { UtilitySections, renderUtilityInline } from './src/react/features/utilities/components/UtilitySections.tsx';
 import { reactConsumerSections } from './react-content-policy.mjs';
 
 const durations = [['default', 'Default · 120ms'], ['fast', 'Custom · 80ms'], ['none', 'Custom · 0ms']];
@@ -256,7 +256,7 @@ export function MotionUtility({ guide: sharedGuide, links }) {
         h(Text, { as: 'p', variant: 'body-sm' },
           'The browser’s reduced-motion preference always takes priority in canonical component CSS. The custom 0ms option is a consumer-scoped demonstration, not a replacement for that preference.'),
         h(Source, { motion })),
-      ...UtilitySections({ guide, prefix: 'motion-' }),
+      h(UtilitySections, { guide, prefix: 'motion-' }),
       h(Flow, { as: 'section', gap: 'sm', 'aria-labelledby': 'motion-related-links' },
         h(Text, { as: 'h2', variant: 'heading-md', id: 'motion-related-links' }, 'Related guidance'),
         h(Flow, { as: 'ul', gap: 'xs' },

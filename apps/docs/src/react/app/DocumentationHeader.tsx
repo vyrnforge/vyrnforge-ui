@@ -6,7 +6,7 @@ import { Flow } from '@vyrnforge/react/layout';
 import { Link } from '@vyrnforge/react/link';
 import { SearchFieldRoot, SearchFieldInput, SearchFieldClear } from '@vyrnforge/react/search-field';
 import { NativeSelect } from '@vyrnforge/react/native-select';
-import { topicSearchEntry } from '../../../react-reference.mjs';
+import { topicSearchEntry } from './topic-search.ts';
 import type { DocsLinks } from './page-model.ts';
 import { useTheme, type useShellNavigation, type DocsTheme } from './useShellPreferences.ts';
 
