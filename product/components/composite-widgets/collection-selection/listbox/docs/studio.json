@@ -19,19 +19,16 @@
         ]
       },
       {
-        "profile": "framework-selection-example"
+        "contract": "forms.framework-selection-example"
       },
       {
-        "kind": "boolean",
-        "key": "disabled",
-        "label": "Disable Vue",
-        "default": false
+        "contract": "interaction.framework-option-disabled-example"
       }
     ],
     "sections": [
       {
         "label": "Selection",
-        "keys": ["mode", "selected", "disabled"]
+        "keys": ["mode", "selected", "disableOption"]
       }
     ],
     "presets": [
@@ -45,7 +42,7 @@
       {
         "label": "Disabled option",
         "values": {
-          "disabled": true
+          "disableOption": true
         }
       }
     ]
