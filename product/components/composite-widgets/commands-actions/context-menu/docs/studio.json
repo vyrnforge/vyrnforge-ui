@@ -9,22 +9,22 @@
         "default": "Project file"
       },
       {
-        "profile": "command-artwork"
+        "contract": "media.command-leading-artwork"
       },
       {
-        "profile": "command-descriptions"
+        "contract": "typography.command-descriptions"
       },
       {
-        "profile": "command-shortcuts"
+        "contract": "typography.command-shortcut-labels"
       },
       {
-        "profile": "command-separator"
+        "contract": "layout.command-separator"
       },
       {
-        "profile": "command-danger"
+        "contract": "appearance.command-destructive-example"
       },
       {
-        "profile": "command-disabled-archive"
+        "contract": "interaction.command-disabled-example"
       },
       {
         "profile": "open-state"
