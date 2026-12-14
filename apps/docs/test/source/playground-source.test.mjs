@@ -7,10 +7,10 @@ import ts from 'typescript';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeConfiguration, defaultsFor, configurationGroups, bindStudioConfiguration } from '../../playground-config.mjs';
-import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../react-playground-adapters.mjs';
+import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../src/react/features/developer-studio/recipes/index.ts';
 
-import * as adapters from '../../react-playground-adapters.mjs';
-import { collectStudioRecipes, hasStudioRecipe, resolveStudioAdapter } from '../../react-studio-recipes.mjs';
+import * as adapters from '../../src/react/features/developer-studio/recipes/index.ts';
+import { collectStudioRecipes, hasStudioRecipe, resolveStudioAdapter } from '../../src/react/features/developer-studio/recipe-registry.ts';
 import { compileFrameworkDocumentation } from '../../../../tooling/docs/framework-documentation.mjs';
 import { paginationDefaults, pageWindow, validPageDraft, resultPageCount } from '../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx';
 

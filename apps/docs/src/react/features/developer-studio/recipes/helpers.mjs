@@ -25,6 +25,7 @@ export function markup(name, attributes, children) {
 }
 // Pure snippets are JSX to paste inside an existing React component. Only examples
 // whose selected behavior needs state/callbacks include a minimal component function.
+/** @param {readonly string[]} imports @param {string} jsx @param {{setup?: readonly string[], signature?: string}} [options] */
 export function snippet(imports, jsx, { setup = [], signature } = {}) {
   const body = signature || setup.length
     ? ['export function Example(' + (signature ?? '') + ') {',

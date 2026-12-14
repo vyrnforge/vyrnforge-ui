@@ -16,7 +16,7 @@ import { reactConsumerSections, reactConsumerBlocks } from './react-content-poli
 import { reviewUnits, compactWorkspaceUnits } from './src/react/features/developer-studio/review-admission.mjs';
 
 const sourceHook = registerReactSource();
-const { hasStudioRecipe } = await import('./react-studio-recipes.mjs');
+const { hasStudioRecipe } = await import('./src/react/features/developer-studio/recipe-registry.ts');
 const { ReactReferencePage } = await import('./src/react/app/DocumentationPage.tsx');
 // All static presentation imports are loaded. Keep the hook scoped to the build,
 // including any future lazy server-side source imports.

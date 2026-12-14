@@ -12,7 +12,8 @@ import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Slider } from '@vyrnforge/react/slider';
 import { Text } from '@vyrnforge/react/text';
 import { Flow } from '@vyrnforge/react/layout';
-import { Segment, Picker, PreviewScene } from './react-theme-studio.mjs';
+import { Segment, Picker } from './src/react/features/theme-studio/ThemeStudioControls.tsx';
+import { PreviewScene } from './src/react/features/theme-studio/ThemeStudioPreview.tsx';
 import { presets, modes, defaultDraft, validSlug, validHex, permittedValue, permittedHint, historyReducer, importLegacyDraft, parseDraft, serializeDraft, draftSchema } from './theme-studio-model.mjs';
 
 const categories = [['colors','Colors'],['typography','Typography'],['spacing','Spacing'],['sizing','Sizing & density'],['shape','Shape & borders'],['elevation','Elevation'],['motion','Motion'],['components','Components']];
