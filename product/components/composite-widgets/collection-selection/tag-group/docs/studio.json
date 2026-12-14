@@ -62,10 +62,10 @@
         "visual": "control-size"
       },
       {
-        "profile": "semantic-tone"
+        "contract": "appearance.chip-tone"
       },
       {
-        "profile": "filled-outlined",
+        "contract": "appearance.chip-variant",
         "visual": "pill-variant"
       },
       {
@@ -89,7 +89,7 @@
         ]
       },
       {
-        "profile": "wrap-label"
+        "contract": "typography.chip-wrap"
       }
     ],
     "sections": [
