@@ -14,6 +14,7 @@ function HeaderTools({ links, theme, change }: { links: DocsLinks; theme: DocsTh
   const [search, setSearch] = useState('');
   useEffect(() => setSearch(''), [links]);
   const pages = useMemo(() => [{ title: 'React overview', href: links.home, keywords: 'getting started setup' },
+    { title: 'Insights', href: links.insights, keywords: 'library statistics components packages exports bundle size history analytics' },
     { title: 'Design tokens', href: links.tokens,
       keywords: 'foundations tokens spacing typography colors semantic roles css variables radius motion shadows' },
     { title: 'Theming', href: links.themes,
