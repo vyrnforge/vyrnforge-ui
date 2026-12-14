@@ -7,9 +7,11 @@ import type { CollectionItem, Field, Value } from '../../../../../playground-con
 import { ScalarFieldEditor, fieldDescription } from './ScalarFieldEditor.tsx';
 import type { FieldPresentation } from './ScalarFieldEditor.tsx';
 import type { EditorProps } from './types.ts';
+import { editorMaximum, editorSampleLabel } from '../state/field-state.ts';
 
 function ItemEditor({ field, item, id, disabled, update, presentation }: { field: Field; item: CollectionItem; id: string; disabled: boolean; update: (key: string, value: Value) => void; presentation: FieldPresentation }) {
-  const props: EditorProps = { field, config: item.values, id, value: item.values[field.key] ?? field.default, disabled,
+  const props: EditorProps = { field, id, value: item.values[field.key] ?? field.default, disabled,
+    resolvedMax: editorMaximum(field, item.values), sampleLabel: editorSampleLabel(field, item.values),
     ...fieldDescription(field, id, presentation), update: value => update(field.key, value) };
   return <ScalarFieldEditor {...props} presentation={presentation} />;
 }

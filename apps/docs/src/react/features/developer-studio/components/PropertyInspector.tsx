@@ -10,7 +10,8 @@ import { NativeSelect } from '@vyrnforge/react/native-select';
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
 import { configurationGroups } from '../../../../../playground-config.mjs';
 import type { Field, Preset } from '../../../../../playground-config.mjs';
-import { useStudioActions, useStudioConfiguration } from '../state/StudioStateProvider.tsx';
+import { useStudioActions, useStudioSelector } from '../state/StudioStateProvider.tsx';
+import { useVisibleFields } from '../state/field-state.ts';
 import { PropertyField } from './PropertyField.tsx';
 
 interface PropertyInspectorProps {
@@ -33,7 +34,8 @@ interface PropertyInspectorProps {
 
 export function PropertyInspector({ fields, sections = [], presets = [], studio, developerStudio, compact = false, compactPresets = false, ownedFields = [], quickFields = [], quickId, previewFirst, ready, direction, themeControls, openPlayground }: PropertyInspectorProps) {
   const id = useId();
-  const { config, revision, scenario } = useStudioConfiguration();
+  const revision = useStudioSelector(state => state.revision);
+  const scenario = useStudioSelector(state => state.scenario);
   const { restore } = useStudioActions();
   const quickKeys = new Set(quickFields.map(field => field.key));
   const ownedKeys = new Set(ownedFields);
@@ -45,7 +47,7 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
   const [category, setCategory] = useState(() => fields.length <= 7 ? 'all' : groups[0]?.id ?? 'all');
   const [search, setSearch] = useState('');
   useEffect(() => setSearch(''), [revision]);
-  const allVisible = fields.filter(field => !field.hideWhenUnavailable || !field.available || field.available(config));
+  const allVisible = useVisibleFields(fields);
   const visible = allVisible.filter(field => !quickKeys.has(field.key) && !ownedKeys.has(field.key));
   // Compact family members have a bounded set of fields. Show each applicable
   // editor exactly once, using authored group order, with no search/category

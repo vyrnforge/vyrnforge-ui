@@ -55,6 +55,7 @@ export function useDocumentationRoute(initialPage: PageData) {
     const build = document.getElementById('vf-react-page-data')?.dataset.build;
     const shell = document.getElementById('vf-react-root');
     if (!build || !shell) return;
+    const buildId = build;
     const root = new URL(initialPage.links.home, location.href);
     let current = new URL(location.href);
     let request: AbortController | null = null;
@@ -88,7 +89,7 @@ export function useDocumentationRoute(initialPage: PageData) {
       try {
         const destination = new URL(url);
         destination.pathname = pagePath(url);
-        const next = await readPage(destination, root, build!, controller.signal);
+        const next = await readPage(destination, root, buildId, controller.signal);
         const wanted = next.styles.map(href => {
           const asset = new URL(href, destination);
           if (asset.origin !== root.origin || !asset.pathname.endsWith('.css')) throw new Error('Invalid stylesheet route');

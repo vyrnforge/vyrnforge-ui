@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createConfigurationState, reduceConfiguration } from './configuration.ts';
+import { createStudioConfigurationStore } from './configuration-store.ts';
 
 const fields = [
   { key: 'variant', label: 'Variant', kind: 'choice', default: 'primary', options: [{ value: 'primary', label: 'Primary' }, { value: 'secondary', label: 'Secondary' }] },
@@ -29,5 +30,26 @@ describe('Developer Studio configuration state', () => {
     const second = createConfigurationState(fields);
     expect(reduceConfiguration(fields, false, first, { type: 'update', key: 'variant', value: 'secondary' }).scenario).toBe('First');
     expect(second.config.variant).toBe('primary');
+  });
+});
+
+describe('recipe-local configuration subscriptions', () => {
+  it('notifies only for effective changes and retains the SSR initial snapshot', () => {
+    const initial = createConfigurationState(fields, { size: 5 });
+    const store = createStudioConfigurationStore(initial);
+    const other = createStudioConfigurationStore(initial);
+    let notifications = 0;
+    const unsubscribe = store.subscribe(() => notifications++);
+    store.dispatch(fields, true, { type: 'update', key: 'size', value: 99 });
+    expect(notifications).toBe(0);
+    store.dispatch(fields, true, { type: 'update', key: 'variant', value: 'secondary' });
+    expect(notifications).toBe(1);
+    expect(store.getSnapshot().config.variant).toBe('secondary');
+    expect(store.getServerSnapshot()).toBe(initial);
+    expect(other.getSnapshot()).toBe(initial);
+    unsubscribe();
+    store.dispatch(fields, true, { type: 'restore', values: {}, scenario: 'Default' });
+    expect(notifications).toBe(1);
+    expect(store.getSnapshot().revision).toBe(1);
   });
 });

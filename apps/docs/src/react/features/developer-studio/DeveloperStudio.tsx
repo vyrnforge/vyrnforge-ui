@@ -1,7 +1,7 @@
 import { memo, useCallback, useId, useMemo, useRef, useState } from 'react';
 import { QuickControls } from './components/QuickControls.tsx';
 import { StudioHeader } from './components/StudioHeader.tsx';
-import { StudioStateProvider, useStudioConfiguration } from './state/StudioStateProvider.tsx';
+import { StudioStateProvider, useStudioSelector } from './state/StudioStateProvider.tsx';
 import { normalizeConfiguration } from '../../../../playground-config.mjs';
 import { useStudioEnvironment } from './state/EnvironmentProvider.tsx';
 import { StudioLayout } from './components/StudioLayout.tsx';
@@ -34,9 +34,8 @@ export function DeveloperStudio(props: StudioProps) {
 // Broad context consumption ends at this cheap derivation. Static reference
 // panels and layout do not subscribe to the full component configuration.
 function StudioView(props: StudioProps) {
-  const { config } = useStudioConfiguration();
+  const measurements = useStudioSelector(({config}) => props.adapter.measurementAvailable?.(config) === false ? null : props.measurements);
   const { ready, documentDirection } = useStudioEnvironment();
-  const measurements = props.adapter.measurementAvailable?.(config) === false ? null : props.measurements;
   return <StudioViewLayout studioProps={props} measurements={measurements} ready={ready} documentDirection={documentDirection} />;
 }
 
