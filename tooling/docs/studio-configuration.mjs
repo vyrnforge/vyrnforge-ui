@@ -85,7 +85,11 @@ const rowField = (key, defaultValue, options) => choice(key, {rows:'Rows',minRow
 const rangeStepValues = ['1','5','10','25'];
 const feedbackSeverityValues = ['informational','success','warning','error','critical'];
 const typographyRole = {kind:'choice',key:'variant',label:'Text style',default:'body-md',options:typographyRoleOptions,visual:'typography-role',description:'Choose the visual typography role without changing HTML semantics.'};
+const textToneOptions = [{"value":"text","label":"Normal"},{"value":"muted","label":"Muted"},{"value":"accent","label":"Accent"},{"value":"danger","label":"Danger"}];
+const textTone = {kind:'choice',key:'tone',label:'Tone',default:'text',options:textToneOptions,visual:'text-tone'};
 const profiles = {
+  'readable-text-tone': textTone,
+  'artwork-text-tone': {...textTone,default:'accent'},
   'typography-role': typographyRole,
   'typography-role-optional': {...typographyRole,default:'default',options:[{value:'default',label:'Default code style'},...typographyRoleOptions]},
   'feedback-severity': choice('severity','Severity','warning',feedbackSeverityValues),

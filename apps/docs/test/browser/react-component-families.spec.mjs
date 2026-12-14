@@ -846,6 +846,12 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await properties.getByRole('combobox', { name: 'Scenario' }).selectOption('Filled heart');
   await expect(source).toContainText('heartIcon');
   await expect(source).toContainText('Favorite');
+  const heart = preview.locator('[data-vf-icon-name="heart"]');
+  await expect(properties.getByRole('radio',{name:'Accent',exact:true})).toBeChecked();
+  const accentColor = await heart.evaluate(node=>getComputedStyle(node).color);
+  await properties.getByRole('radio',{name:'Normal',exact:true}).check();
+  await expect.poll(()=>heart.evaluate(node=>getComputedStyle(node).color)).not.toBe(accentColor);
+  await expect(source).toContainText('tone="text"');
   await expect(studio.getByRole('tab', { name: 'Events', exact: true })).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('media-family-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });

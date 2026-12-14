@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { defaultsFor, normalizeConfiguration, changeConfiguration } from '../../playground-config.mjs';
-import { textPlayground, codePlayground } from '../../src/react/features/developer-studio/recipes/index.ts';
+import { textPlayground, codePlayground, iconPlayground } from '../../src/react/features/developer-studio/recipes/index.ts';
 
 it('shares one typography role vocabulary and preserves optional inline Code semantics', () => {
   const text = textPlayground.fields.find(field => field.key === 'variant');
@@ -21,4 +21,15 @@ it('shares one typography role vocabulary and preserves optional inline Code sem
   expect(code.available(block)).toBe(false);
   expect(codePlayground.source(block)).toContain('CodeBlock');
   expect(codePlayground.source(block)).not.toContain('variant=');
+});
+
+it('reuses the same text tone editor and canonical foreground roles for monochrome artwork', () => {
+  const text = textPlayground.fields.find(field => field.key === 'tone');
+  const icon = iconPlayground.fields.find(field => field.key === 'tone');
+  expect(icon.options).toEqual(text.options);
+  expect(icon.visual).toBe('text-tone');
+  expect(text.default).toBe('text');
+  expect(icon.default).toBe('accent');
+  const config = normalizeConfiguration(iconPlayground.fields, {...defaultsFor(iconPlayground.fields),tone:'muted'});
+  expect(iconPlayground.source(config)).toContain('tone="muted"');
 });

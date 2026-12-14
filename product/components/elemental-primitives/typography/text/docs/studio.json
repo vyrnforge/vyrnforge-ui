@@ -44,29 +44,7 @@
         "contract": "typography.text-role"
       },
       {
-        "kind": "choice",
-        "key": "tone",
-        "label": "Tone",
-        "default": "text",
-        "options": [
-          {
-            "value": "text",
-            "label": "Normal"
-          },
-          {
-            "value": "muted",
-            "label": "Muted"
-          },
-          {
-            "value": "accent",
-            "label": "Accent"
-          },
-          {
-            "value": "danger",
-            "label": "Danger"
-          }
-        ],
-        "visual": "text-tone"
+        "contract": "appearance.readable-text-tone"
       },
       {
         "kind": "text",
