@@ -1,7 +1,9 @@
-import { createContext, useCallback, useContext, useMemo, useReducer, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import type { Configuration, Field, Value } from '../../../../../playground-config.mjs';
-import { createConfigurationState, reduceConfiguration } from './configuration.ts';
+import { createConfigurationState } from './configuration.ts';
+import { createStudioConfigurationStore } from './configuration-store.ts';
+import type { StudioConfigurationStore } from './configuration-store.ts';
 import type { ConfigurationState } from './configuration.ts';
 
 export interface StudioActions {
@@ -21,7 +23,7 @@ interface InteractionState {
   clear: () => void;
 }
 
-const ConfigurationContext = createContext<ConfigurationState | null>(null);
+const ConfigurationContext = createContext<StudioConfigurationStore | null>(null);
 const ActionsContext = createContext<StudioActions | null>(null);
 const InteractionContext = createContext<InteractionState | null>(null);
 const ReportContext = createContext<InteractionState['report'] | null>(null);
@@ -31,7 +33,13 @@ function required<T>(value: T | null): T {
   return value;
 }
 
-export function useStudioConfiguration() { return required(useContext(ConfigurationContext)); }
+/** Select primitives or references that are stable in an immutable snapshot.
+ * Do not return freshly allocated objects/arrays from selectors. */
+export function useStudioSelector<T>(selector: (state: ConfigurationState) => T): T {
+  const store = required(useContext(ConfigurationContext));
+  return useSyncExternalStore(store.subscribe, () => selector(store.getSnapshot()), () => selector(store.getServerSnapshot()));
+}
+export function useStudioConfiguration() { return useStudioSelector(state => state); }
 export function useStudioActions() { return required(useContext(ActionsContext)); }
 export function useStudioReport() { return required(useContext(ReportContext)); }
 export function useStudioInteraction() { return required(useContext(InteractionContext)); }
@@ -46,11 +54,7 @@ interface StudioStateProviderProps {
 
 /** One provider per mounted recipe. Configuration, stable actions and events have separate subscriptions. */
 export function StudioStateProvider({ fields, initialValues, initialScenario, markCustom, children }: StudioStateProviderProps) {
-  const [configuration, dispatch] = useReducer(
-    (state: ConfigurationState, action: Parameters<typeof reduceConfiguration>[3]) => reduceConfiguration(fields, markCustom, state, action),
-    undefined,
-    () => createConfigurationState(fields, initialValues, initialScenario),
-  );
+  const [configuration] = useState(() => createStudioConfigurationStore(createConfigurationState(fields, initialValues, initialScenario)));
   const [events, setEvents] = useState<PreviewEvent[]>([]);
   const sequence = useRef(0);
   const clear = useCallback(() => setEvents([]), []);
@@ -58,11 +62,11 @@ export function StudioStateProvider({ fields, initialValues, initialScenario, ma
     const entry = { id: ++sequence.current, time: Date.now(), name, payload };
     setEvents(previous => [...previous.slice(-(EVENT_HISTORY_LIMIT - 1)), entry]);
   }, []);
-  const update = useCallback((key: string, value: Value) => dispatch({ type: 'update', key, value }), []);
+  const update = useCallback((key: string, value: Value) => configuration.dispatch(fields, markCustom, { type: 'update', key, value }), [configuration, fields, markCustom]);
   const restore = useCallback((values: Configuration = {}, scenario = 'Default') => {
     clear();
-    dispatch({ type: 'restore', values, scenario });
-  }, [clear]);
+    configuration.dispatch(fields, markCustom, { type: 'restore', values, scenario });
+  }, [clear, configuration, fields, markCustom]);
   const actions = useMemo(() => ({ update, restore }), [update, restore]);
   const interaction = useMemo(() => ({ events, report, clear }), [events, report, clear]);
   return (

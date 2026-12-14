@@ -1,4 +1,4 @@
-import { changeConfiguration, defaultsFor, normalizeConfiguration } from '../../../../../playground-config.mjs';
+import { changeConfiguration, defaultsFor, normalizeConfiguration, sameConfigurationValue } from '../../../../../playground-config.mjs';
 import type { Configuration, Field, Value } from '../../../../../playground-config.mjs';
 
 export interface ConfigurationState {
@@ -17,8 +17,16 @@ export function createConfigurationState(fields: readonly Field[], values: Confi
 
 export function reduceConfiguration(fields: readonly Field[], markCustom: boolean, state: ConfigurationState, action: ConfigurationAction): ConfigurationState {
   switch (action.type) {
-    case 'update':
-      return { ...state, config: changeConfiguration(fields, state.config, { [action.key]: action.value }), scenario: markCustom ? 'Custom' : state.scenario };
+    case 'update': {
+      const config = changeConfiguration(fields, state.config, { [action.key]: action.value });
+      if (fields.every(field => sameConfigurationValue(config[field.key], state.config[field.key]))) return state;
+      // Retain references for unchanged collection-valued fields too.
+      for (const field of fields) {
+        const previous = state.config[field.key];
+        if (previous !== undefined && sameConfigurationValue(config[field.key], previous)) config[field.key] = previous;
+      }
+      return { ...state, config, scenario: markCustom ? 'Custom' : state.scenario };
+    }
     case 'restore':
       return { config: normalizeConfiguration(fields, { ...defaultsFor(fields), ...action.values }), revision: state.revision + 1, scenario: action.scenario };
   }

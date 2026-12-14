@@ -11,7 +11,7 @@ import { VisualChoiceGroup } from '../fields/VisualChoiceField.tsx';
 import { normalizeConfiguration, sameConfigurationValue } from '../../../../../playground-config.mjs';
 import type { Field, Preset } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
-import { useStudioConfiguration, useStudioActions } from '../state/StudioStateProvider.tsx';
+import { useStudioSelector, useStudioActions } from '../state/StudioStateProvider.tsx';
 import { useStudioEnvironment } from '../state/EnvironmentProvider.tsx';
 import type { PreviewWidth, PreviewAppearance, PreviewDirection, PreviewDensity, SavedThemeMode } from '../state/EnvironmentProvider.tsx';
 
@@ -30,9 +30,9 @@ export function SavedThemeControls() {
 
 function EnvironmentControls({ adapter, developerStudio, omitQuick = false }: { adapter: StudioAdapter; developerStudio: boolean; omitQuick?: boolean }) {
   const env = useStudioEnvironment();
-  const { config } = useStudioConfiguration();
   const { update } = useStudioActions();
   const legacyDirection = !developerStudio && adapter.fields.some(field => field.key === 'direction');
+  const direction = useStudioSelector(({config}) => legacyDirection ? String(config.direction) : '');
   return <Flow direction="inline" wrap="wrap" align="center" gap="sm">
     {!omitQuick && <><NativeSelect aria-label="Preview width" value={env.previewWidth} disabled={!env.ready} onChange={event => env.setPreviewWidth(event.currentTarget.value as PreviewWidth)}>
       <option value="fluid">Responsive width</option>
@@ -42,7 +42,7 @@ function EnvironmentControls({ adapter, developerStudio, omitQuick = false }: { 
     <NativeSelect aria-label="Preview appearance" value={env.previewTheme} disabled={!env.ready || Boolean(env.theme)} onChange={event => env.setPreviewTheme(event.currentTarget.value as PreviewAppearance)}>
       <option value="inherit">Page appearance</option><option value="light">Light preview</option><option value="dark">Dark preview</option>
     </NativeSelect></>}
-    {!omitQuick && <NativeSelect aria-label="Preview direction" value={legacyDirection ? String(config.direction) : env.previewDirection} disabled={!env.ready}
+    {!omitQuick && <NativeSelect aria-label="Preview direction" value={legacyDirection ? direction : env.previewDirection} disabled={!env.ready}
       onChange={event => legacyDirection ? update('direction', event.currentTarget.value) : env.setPreviewDirection(event.currentTarget.value as PreviewDirection)}>
       {!legacyDirection && <option value="inherit">Page direction</option>}<option value="ltr">Left to right</option><option value="rtl">Right to left</option>
     </NativeSelect>}
@@ -64,7 +64,7 @@ interface ToolbarProps {
 }
 export function StudioToolbar({ adapter, developerStudio, previewFirst, presentations, scenarios, placement = 'all', presentationPicker, direct = false }: ToolbarProps) {
   const id = useId();
-  const { scenario } = useStudioConfiguration();
+  const scenario = useStudioSelector(state => state.scenario);
   const { restore } = useStudioActions();
   const env = useStudioEnvironment();
   if (!adapter.studio) return null;
@@ -151,14 +151,13 @@ export function StudioToolbar({ adapter, developerStudio, previewFirst, presenta
 
 export function PresentationPicker({ presets, fields, developerStudio }: { presets: readonly Preset[]; fields: readonly Field[]; developerStudio: boolean }) {
   const id = useId();
-  const { scenario, config } = useStudioConfiguration();
+  const active = useStudioSelector(({scenario,config}) => scenario === 'Default' ? presets.find(preset => {
+    const normalized = normalizeConfiguration(fields, preset.values);
+    return fields.every(field => sameConfigurationValue(normalized[field.key], config[field.key]));
+  })?.label : scenario);
   const { restore } = useStudioActions();
   const { ready } = useStudioEnvironment();
   if (!presets.length) return null;
-  const active = scenario === 'Default' ? presets.find(preset => {
-    const normalized = normalizeConfiguration(fields, preset.values);
-    return fields.every(field => sameConfigurationValue(normalized[field.key], config[field.key]));
-  })?.label : scenario;
   return <Flow gap="xs" className="vf-docs-presentation-presets">
     <Text as="span" variant="label-md" id={id}>{developerStudio ? 'Presentation' : 'Try a presentation'}</Text>
     <Flow direction="inline" wrap="wrap" gap="xs" role="group" aria-labelledby={id} className="vf-docs-studio-presentation-options">
