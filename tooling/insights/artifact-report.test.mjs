@@ -51,3 +51,24 @@ test('root and subpath require equivalent named selections and report explicit u
   const missing = { ...subpath, measurement: createArtifactMeasurement(context, 'consumerBundle', subject, subpath.scenario, null, 'unsupported', ['no export']) };
   assert.equal(rootSubpathComparisons([root, missing])[0].deltas, null);
 });
+
+test('Web root inapplicability retains null metrics and does not erase a failed subpath', () => {
+  const web = route => ({ ...scenario(route), surface: 'web',
+    id: 'synthetic:web:' + route + ':minified',
+    imports: [{ specifier: '@vyrnforge/web' + (route === 'subpath' ? '/selected' : ''), exports: ['Selected'] }] });
+  const root = { scenario: web('root'), measurement: createArtifactMeasurement(context, 'consumerBundle',
+    subject, web('root'), null, 'notApplicable', ['No named runtime exports']) };
+  const subpath = { scenario: web('subpath'), measurement: createArtifactMeasurement(context, 'consumerBundle',
+    subject, web('subpath'), payload()) };
+  assert.ok(root.measurement.metrics.every(metric => metric.status === 'notApplicable' && metric.value === null));
+  const [comparison] = rootSubpathComparisons([root, subpath]);
+  assert.equal(comparison.status, 'notApplicable');
+  assert.equal(comparison.deltas, null);
+  const failed = { ...subpath, measurement: createArtifactMeasurement(context, 'consumerBundle',
+    subject, subpath.scenario, null, 'failed', ['Build failed']) };
+  assert.equal(rootSubpathComparisons([root, failed])[0].status, 'unsupported');
+  assert.throws(() => createArtifactMeasurement(context, 'consumerBundle', subject, web('subpath'),
+    null, 'notApplicable', ['No export']));
+  assert.throws(() => createArtifactMeasurement(context, 'consumerBundle', subject, scenario(),
+    null, 'notApplicable', ['No export']));
+});

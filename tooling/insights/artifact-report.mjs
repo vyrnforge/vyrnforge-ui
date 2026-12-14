@@ -12,6 +12,11 @@ function evidence(context, scenario, data) {
 }
 
 export function createArtifactMeasurement(context, kind, subject, scenario, data, status = 'measured', limitations = []) {
+  if (status === 'notApplicable' && !(kind === 'consumerBundle' && scenario.surface === 'web' &&
+      scenario.route === 'root' && scenario.imports?.length === 1 &&
+      scenario.imports[0].specifier === '@vyrnforge/web' && data === null)) {
+    throw new Error('Inapplicable bundle measurement must be a Web root route');
+  }
   const value = {
     schemaVersion: 1, measurementKind: kind, repository: context.repository, commitSha: context.commitSha,
     baseSha: null, comparisonMode: null, subject, graphSchemaVersion: context.graphSchemaVersion,
