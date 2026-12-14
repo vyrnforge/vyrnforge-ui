@@ -8,6 +8,7 @@ import { catalog, themeableColorRoles, foundationEntries, tokenId, friendly, the
 import { Textarea } from '@vyrnforge/react/textarea';
 import { Button } from '@vyrnforge/react/button';
 import { Input } from '@vyrnforge/react/input';
+import { FileInput } from '@vyrnforge/react/file-input';
 import { Checkbox } from '@vyrnforge/react/checkbox';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Slider } from '@vyrnforge/react/slider';
@@ -588,7 +589,7 @@ export function ThemeBuilder({ links }: { links: ThemeBuilderLinks }) {
       </label>
       <label className="vf-docs-studio-field">
         <Text as="span">Or import a JSON file</Text>
-        <Input type="file" accept=".json,application/json"
+        <FileInput accept=".json,application/json"
           onChange={async e => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ''; if (!file) return; try { if (file.size > 100000) throw new Error('Theme file exceeds 100 KB'); importDraft(await file.text()); } catch (error) { setImportError(errorText(error)); } }} />
       </label>
       {importError ? <Text as="p" role="alert">{importError}</Text> : null}
