@@ -103,7 +103,13 @@ export async function consumerScenarios(graph, root, { allComponents = false, co
         continue;
       }
       if (!exports.length) {
-        unavailableEntry(component.id, port, 'unsupported', 'No named runtime export discovered');
+        // Input's admitted Web JS subpath is a type-only module. Its
+        // native behavior needs no runtime import; the stylesheet remains
+        // a real measured scenario. Never generalize this to other empty exports.
+        const typeOnlyInput = component.id === 'component:input' && port === 'web' &&
+          publicEntry === web.name + '/input' && Boolean(css);
+        unavailableEntry(component.id, port, typeOnlyInput ? 'notApplicable' : 'unsupported',
+          typeOnlyInput ? 'Reviewed type-only Web Input subpath; stylesheet measured separately' : 'No named runtime export discovered');
         continue;
       }
       const selection = symbol ? 'representative-named-export' :

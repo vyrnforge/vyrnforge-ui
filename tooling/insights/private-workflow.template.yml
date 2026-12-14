@@ -246,7 +246,16 @@ jobs:
         env:
           VF_INSIGHTS_MANIFEST_SHA256: ${{ needs.capture.outputs.manifest_sha256 }}
           VF_INSIGHTS_WRITER_TOKEN: ${{ github.token }}
-        run: node tooling/insights/history-private-cli.mjs publish
+        run: |
+          set -eu
+          code=0
+          node tooling/insights/history-private-cli.mjs publish || code=$?
+          case "$code" in
+            0) printf '%s\n' 'Storage: verified; rebuild comparison: equal. Owner acceptance remains separate.' >> "$GITHUB_STEP_SUMMARY" ;;
+            3) printf '%s\n' '::warning::Storage verified; rebuild comparison partial. Measurement acceptance remains open.'
+               printf '%s\n' 'Storage: verified; rebuild comparison: partial (NOT accepted).' >> "$GITHUB_STEP_SUMMARY" ;;
+            *) exit "$code" ;;
+          esac
       - name: Remove staging reports
         if: always()
         shell: bash
