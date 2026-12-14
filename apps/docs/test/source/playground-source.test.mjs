@@ -235,6 +235,22 @@ it('group Size uses the existing CSS scope rather than a fictitious typed prop',
   }
 });
 
+it('Button Group exposes action emphasis only where a real Button member consumes it', () => {
+  const recipe = adapters.buttonGroupPlayground;
+  const variant = recipe.fields.find(field=>field.key==='variant');
+  const defaults = defaultsFor(recipe.fields);
+  const toggles = defaults.items.map(item=>({...item,values:{...item.values,kind:'toggle'}}));
+  const allToggle = normalizeConfiguration(recipe.fields,{...defaults,items:toggles,variant:'ghost'});
+  expect(variant.hideWhenUnavailable).toBe(true);
+  expect(variant.available(allToggle)).toBe(false);
+  expect(allToggle.variant).toBe('secondary');
+  expect(recipe.source(allToggle)).not.toMatch(/<ToggleButton\b[^>]*\bvariant=/);
+  const mixed = normalizeConfiguration(recipe.fields,{...defaults,items:[defaults.items[0],...toggles.slice(1)],variant:'ghost'});
+  expect(variant.available(mixed)).toBe(true);
+  expect(recipe.source(mixed)).toMatch(/<Button\b[^>]*\bvariant="ghost"/);
+  expect(recipe.source(mixed)).not.toMatch(/<ToggleButton\b[^>]*\bvariant=/);
+});
+
 it('uniform groups discard unauthored member sizes and generate only the group-selected size', () => {
   for (const [recipe, key, extra] of [
     [adapters.buttonGroupPlayground, 'items', {}],
@@ -259,4 +275,14 @@ it('uniform groups discard unauthored member sizes and generate only the group-s
       expect([...source.matchAll(/<(?:Button|ToggleButton)\b[^>]*\bsize="lg"/g)]).toHaveLength(config[key].length);
     }
   }
+});
+
+it('Switch shared color choices generate the actual color prop, not tone or a fabricated variant', () => {
+  for (const color of ['success','warning','info','danger']) {
+    const source=switchPlayground.source(normalizeConfiguration(switchPlayground.fields,{color}));
+    expect(source).toContain('color="'+color+'"');
+    expect(source).not.toContain('tone=');
+  }
+  const defaults=switchPlayground.source(normalizeConfiguration(switchPlayground.fields,{color:'neutral'}));
+  expect(defaults).not.toContain('color=');
 });
