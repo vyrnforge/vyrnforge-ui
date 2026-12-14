@@ -1,16 +1,12 @@
 import { standardsCopy, criteriaHeading, criterionLearningNote } from './standards-presentation.mjs';
 import { visibleGuideSections } from './guide-presentation.mjs';
-import { createElement as h, Fragment, useEffect, useRef, useState } from 'react';
-import { AppShell, AppShellHeader, AppShellBody, AppShellNavigation, AppShellMain, AppShellFooter } from '@vyrnforge/react/app-shell';
-import { SideNav, SideNavGroup, SideNavGroupLabel, SideNavList, SideNavItem, SideNavLink } from '@vyrnforge/react/side-nav';
+import { createElement as h, useEffect } from 'react';
 import { Button } from '@vyrnforge/react/button';
 import { Flow, AutoGrid } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Code, CodeBlock } from '@vyrnforge/react/code';
 import { Link } from '@vyrnforge/react/link';
 import { ThemeScope, colors, tokens } from '@vyrnforge/react';
-import { SearchFieldRoot, SearchFieldInput, SearchFieldClear } from '@vyrnforge/react/search-field';
-import { NativeSelect } from '@vyrnforge/react/native-select';
 import { ColorGuide, DarkModeGuide, RtlGuide } from './react-customization.mjs';
 import { reactConsumerBlocks } from './react-content-policy.mjs';
 import { ThemeBuilder } from './react-theme-builder.mjs';
@@ -85,76 +81,9 @@ function accessibilityEvidence(references, headingTag = 'h2', structured = false
       standardsCopy.scope));
 }
 // Selection previews are sandboxed (opaque origin); only send a non-sensitive theme enum.
-function syncSelectionPreviewTheme(frame) {
+export function syncSelectionPreviewTheme(frame) {
   frame.contentWindow?.postMessage({ type: 'vf-selection-preview-theme',
     theme: document.documentElement.dataset.vfTheme }, '*');
-}
-function useTheme() {
-  const [theme, setTheme] = useState('light');
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem('vf-docs-theme');
-      if (['light', 'dark', 'system'].includes(stored)) setTheme(stored);
-    } catch { /* Optional browser preference. */ }
-  }, []);
-  useEffect(() => {
-    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
-    const apply = () => {
-      document.documentElement.dataset.vfTheme = theme === 'system'
-        ? (media?.matches ? 'dark' : 'light') : theme;
-      document.querySelectorAll('[data-vf-docs-react-selection-example] iframe').forEach(syncSelectionPreviewTheme);
-    };
-    apply();
-    media?.addEventListener('change', apply);
-    return () => media?.removeEventListener('change', apply);
-  }, [theme]);
-  return { theme, change(value) {
-    setTheme(value);
-    try { localStorage.setItem('vf-docs-theme', value); } catch { /* Optional. */ }
-  } };
-}
-function useNavigation(focusAvailable = false) {
-  const [mobile, setMobile] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [expanded, setExpanded] = useState(true);
-  const navRef = useRef(null);
-  const menuRef = useRef(null);
-  const mainRef = useRef(null);
-  useEffect(() => {
-    const media = matchMedia('(max-width: 48rem)');
-    const sync = () => {
-      if (media.matches) {
-        if (navRef.current?.contains(document.activeElement)) menuRef.current?.focus();
-        setMobile(true);
-        setExpanded(false);
-      } else {
-        if (!focusAvailable && document.activeElement === menuRef.current) {
-          const target = navRef.current?.querySelector('[aria-current="page"]')
-            || navRef.current?.querySelector('a[href]') || mainRef.current;
-          target?.focus();
-        }
-        setMobile(false);
-        setExpanded(true);
-      }
-    };
-    sync();
-    setReady(true);
-    media.addEventListener('change', sync);
-    return () => media.removeEventListener('change', sync);
-  }, [focusAvailable]);
-  useEffect(() => {
-    if (!mobile || !expanded) return;
-    const dismiss = (event) => {
-      if (event.key !== 'Escape') return;
-      if (navRef.current?.contains(document.activeElement) || document.activeElement === menuRef.current) {
-        setExpanded(false);
-        menuRef.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', dismiss);
-    return () => document.removeEventListener('keydown', dismiss);
-  }, [mobile, expanded]);
-  return { mobile, ready, expanded, setExpanded, navRef, menuRef, mainRef, visible: (!mobile && !focusAvailable) || expanded };
 }
 // Optional presentation aliases and search vocabulary are not a route inventory.
 // All discoverable product topics come from the compiler's rendered catalog.
@@ -214,62 +143,17 @@ const topicSearchHints = {
   "component:code": {"guide":"react typography code live JSX preview example semantics","api":"react code props types public entrypoint"},
   "component:kbd": {"guide":"react typography kbd live JSX preview example semantics","api":"react kbd props types public entrypoint"},
 };
-function topicTitle(topic, navigation = false) {
+export function topicTitle(topic, navigation = false) {
   const title = topicAliases[topic.unit] ?? topic.title;
   return topic.pageKind === 'api' ? title + (navigation && topic.apiOnly ? ' (API only)' : ' API') : title;
 }
-function topicSearchEntry(topic) {
+export function topicSearchEntry(topic) {
   return {
     title: topicTitle(topic), href: topic.href,
     keywords: topic.keywords + ' ' + (topicSearchHints[topic.unit]?.[topic.pageKind === 'api' ? 'api' : 'guide'] ?? ''),
   };
 }
 
-function navigation(links) {
-  const groups = [
-    { label: 'React', items: [
-      { id: 'home', title: 'React overview', href: links.home },
-    ] },
-    { label: 'Foundations', items: [
-      { id: 'tokens', title: 'Design tokens', href: links.tokens },
-      { id: 'styling', title: 'Styling & CSS', href: links.styling },
-    ] },
-    { label: 'Customization', items: [
-      { id: 'builder', title: 'Theme Studio', href: links.builder },
-      { id: 'dark-mode', title: 'Dark mode', href: links.darkMode },
-      { id: 'themes', title: 'Theming', href: links.themes },
-      { id: 'rtl', title: 'Right-to-left', href: links.rtl },
-    ] },
-    { label: 'Utilities', items: [
-      { id: 'overlay', title: 'Overlay', href: links.overlay },
-      { id: 'motion', title: 'Motion', href: links.motion },
-    ] },
-    ...links.catalog.groups.map(group => ({ label: group.label, items: group.items.map(topic => ({
-      id: topic.unit, title: topicTitle(topic, true), href: topic.href,
-    })) })),
-    { label: 'Libraries', items: [{ id: 'icon-library', title: 'VyrnForge Icons', href: links.icon.library }] },
-    { label: 'API Reference', items: links.catalog.api.map(topic => ({
-      id: topic.unit + '-api', title: topicTitle(topic, true), href: topic.href,
-    })) },
-  ];
-  const families = links.familyDiscovery ?? [];
-  const secondaryHrefs = new Set(families.flatMap(family => family.children.map(member => member.href)));
-  const visibleGroups = groups.map(group => ({
-    ...group,
-    items: group.label === 'API Reference' ? group.items : group.items.filter(entry => !secondaryHrefs.has(entry.href)),
-  })).filter(group => group.items.length);
-  return h(SideNav, { 'aria-label': 'Documentation' },
-    ...visibleGroups.map((group) => h(SideNavGroup, { key: group.label },
-      h(SideNavGroupLabel, null, group.label),
-      h(SideNavList, null, ...group.items.map((entry) => {
-        const activeChild = group.label !== 'API Reference' ? families.find(family => family.canonical.href === entry.href)
-          ?.children.find(member => member.href === links.self && member.pageKind === 'showcase') : null;
-        return h(SideNavItem, { key: entry.id },
-          h(SideNavLink, { current: entry.href === links.self, href: entry.href }, entry.title),
-          activeChild ? h(SideNavList, null, h(SideNavItem, null,
-            h(SideNavLink, { current: true, href: activeChild.href }, activeChild.title + (activeChild.pageKind === 'api' ? ' (API only)' : '')))) : null);
-      })))));
-}
 // Reusable framework-native usage gallery: all examples and source snippets come
 // from the Product Graph/compiler. Rendering owns presentation, not example truth.
 // These presentation slots select existing Product Graph Markdown sections; they
@@ -1150,7 +1034,7 @@ function renderGalleryGuide(unit, links) {
       })));
 }
 
-function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery) {
+export function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery) {
   if (view === 'developer-studio') return h(StudioPage, { links });
   if (gallery) return renderGalleryGuide(gallery, links);
   if (selection) return view.endsWith('-api') ? selectionApi(selection, links) : selectionGuide(selection, links);
@@ -1293,113 +1177,4 @@ function body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typ
       h(Text, { as: 'p' }, h(Link, { href: links.guide }, 'View Button examples')));
   }
   return buttonUsageGuide(button, links);
-}
-export function ReactReferencePage({ view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery }) {
-  const compactWorkspace = ['button-group', 'toggle', 'toggle-group', 'guide'].includes(view) || (productGuide?.id === 'split-button' && !view.endsWith('-api')) || Boolean(gallery && compactWorkspaceUnits.has(gallery.kind + ':' + gallery.id)) || (['chip','image','avatar'].includes(view) && compactWorkspaceUnits.has('component:' + view)) || Boolean(productGuide && !view.endsWith('-api') && compactWorkspaceUnits.has(productGuide.kind + ':' + productGuide.id)) || Boolean(selection && !view.endsWith('-api') && compactWorkspaceUnits.has((selection.guideOnly ? 'pattern:' : 'component:') + selection.id));
-  const nav = useNavigation(compactWorkspace);
-  const { theme, change } = useTheme();
-  const [search, setSearch] = useState('');
-  useEffect(() => { document.documentElement.dataset.vfReactHydrated = 'true'; }, []);
-  const pages = [
-    { title: 'React overview', href: links.home, keywords: 'getting started setup' },
-    { title: 'Design tokens', href: links.tokens,
-      keywords: 'foundations tokens spacing typography colors semantic roles css variables radius motion shadows' },
-    { title: 'Theming', href: links.themes,
-      keywords: 'customization foundations branded themes scope nested local override css token semantic color' },
-    { title: 'Theme Studio', href: links.builder,
-      keywords: 'customization create theme builder semantic color roles token inspector override editor export css typescript light dark brand' },
-    { title: 'Dark mode', href: links.darkMode,
-      keywords: 'customization dark light system color scheme prefers-color-scheme ssr theme scope' },
-    { title: 'Right-to-left', href: links.rtl,
-      keywords: 'customization rtl right-to-left direction arabic hebrew lang dir bidi localization internationalization' },
-    { title: 'Styling & CSS', href: links.styling,
-      keywords: 'foundations styles stylesheet css customization cascade layers browser bundler ssr hydration override reset' },
-    { title: 'Overlay utility', href: links.overlay,
-      keywords: 'utilities overlay playground popover tooltip preview card dialog drawer theme placement elevation stacking backdrop RTL customization' },
-    { title: 'Motion utility', href: links.motion,
-      keywords: 'utilities motion transitions animation duration easing keyframes reduced-motion reduced motion accessibility loading spinner shimmer css tokens' },
-    ...links.catalog.groups.flatMap(group => group.items.map(topicSearchEntry)),
-    ...links.catalog.api.map(topicSearchEntry),
-    { title: 'Floating Action Button', href: links.guide + '#react-button-floating-action-button', keywords: 'FAB floating action extended icon button' },
-    { title: 'Floating placement', href: links.layout, keywords: 'Float fixed absolute logical safe area FAB' },
-    { title: 'VyrnForge Icons', href: links.icon.library, keywords: 'icon library explorer gallery catalog search category filter copy icon names outlined filled rounded sharp' },
-  ];
-  const matches = search.trim() ? pages.filter((item) =>
-    (item.title + ' ' + item.keywords).toLowerCase().includes(search.toLowerCase().trim())) : [];
-  const headerTools = h('div', { className: 'vf-docs-header-tools' },
-          h(SearchFieldRoot, { className: 'vf-docs-search',
-            'aria-label': 'React documentation search', value: search, onValueChange: setSearch },
-            h('label', { htmlFor: 'vf-react-search', 'data-vf-visually-hidden': '' }, 'Search React documentation'),
-            h(SearchFieldInput, { id: 'vf-react-search', 'data-vf-input': '',
-              placeholder: 'Search docs', 'aria-controls': 'vf-react-results',
-              onKeyDown: (event) => {
-                if (event.key === 'Escape' && search) setSearch('');
-              } }),
-            h(SearchFieldClear, { 'aria-label': 'Clear search' }, '×'),
-            h('span', { 'data-vf-visually-hidden': '', role: 'status', 'aria-live': 'polite' },
-              search ? matches.length + ' React documentation results' : ''),
-            h('div', { id: 'vf-react-results', className: 'vf-docs-search-panel',
-              'data-vf-docs-react-results': '', hidden: !search },
-              h(Text, { as: 'p', className: 'vf-docs-search-label' }, 'React documentation results'),
-              matches.length
-                ? h(Flow, { as: 'ul', gap: 'xs' }, ...matches.map((item) =>
-                    h('li', { key: item.href + ':' + item.title }, h(Link, { href: item.href }, item.title))))
-                : h(Text, { as: 'p' }, 'No matching React documentation.'))),
-          h('div', { className: 'vf-docs-framework-control' },
-            h('label', { htmlFor: 'vf-react-framework' }, 'Framework'),
-            h(NativeSelect, { id: 'vf-react-framework', value: links.self,
-              onChange: (event) => {
-                const destination = event.currentTarget.value;
-                if (destination !== links.self) window.location.assign(destination);
-              } },
-              h('option', { value: links.native }, 'Native Web'),
-              h('option', { value: links.self }, 'React (pilot)'))),
-          h('div', { className: 'vf-docs-version-control' },
-            h('label', { htmlFor: 'vf-react-version' }, 'Version'),
-            h(NativeSelect, { id: 'vf-react-version', defaultValue: links.channel },
-              h('option', { value: links.channel }, links.channel))),
-          h('div', { className: 'vf-docs-theme-control' },
-            h('label', { htmlFor: 'vf-react-theme' }, 'Theme'),
-            h(NativeSelect, { id: 'vf-react-theme', value: theme,
-              onChange: (event) => change(event.target.value) },
-              h('option', { value: 'light' }, 'Light'),
-              h('option', { value: 'dark' }, 'Dark'),
-              h('option', { value: 'system' }, 'System'))));
-  return h(Fragment, null,
-    h(Link, { className: 'vf-docs-skip', href: '#main' }, 'Skip to content'),
-    h(AppShell, { 'data-vf-docs-shell': '', 'data-vf-docs-react': view, 'data-vf-docs-workspace-shell': compactWorkspace ? '' : undefined },
-    h(AppShellHeader, { className: 'vf-docs-header' },
-      h('div', { className: 'vf-docs-header-inner' },
-        h('div', { className: 'vf-docs-brand-row' },
-          h(Button, { ref: nav.menuRef, type: 'button', variant: 'ghost', size: 'sm',
-            className: 'vf-docs-menu-toggle', hidden: !nav.ready || (!nav.mobile && !compactWorkspace),
-            'aria-controls': 'vf-docs-navigation', 'aria-expanded': nav.visible,
-            onClick: () => {
-              if (nav.visible) nav.menuRef.current?.focus();
-              nav.setExpanded(!nav.expanded);
-            },
-          }, nav.mobile ? 'Menu' : nav.visible ? 'Focus mode' : 'Show navigation'),
-          h(Link, { className: 'vf-docs-brand', href: links.home },
-            compactWorkspace ? h('svg', { className: 'vf-docs-brand-mark', viewBox: '0 0 32 32', 'aria-hidden': 'true', focusable: 'false' },
-              h('path', { fill: 'currentColor', d: 'M0 4h8l8 15 8-15h8L16 31Z' }),
-              h('path', { fill: 'var(--vf-docs-brand-highlight)', d: 'M12 4h8l-4 8Z' })) : null,
-            h('span', { className: 'vf-docs-brand-full' }, 'VyrnForge ', h(Text, { as: 'span' }, compactWorkspace ? 'UI' : 'Docs')),
-            h('span', { className: 'vf-docs-brand-compact' }, 'VF Docs ',
-              h('span', { 'data-vf-visually-hidden': '' }, 'VyrnForge'))),
-          h('span', { className: 'vf-docs-surface' }, compactWorkspace ? 'React · TSX' : 'React · ' + links.channel)),
-        compactWorkspace ? h('details', { className: 'vf-docs-workspace-header-tools' },
-          h('summary', null, 'Search & settings'), headerTools) : headerTools)),
-    h(AppShellBody, { className: 'vf-docs-app-body' },
-      h(AppShellNavigation, { id: 'vf-docs-navigation', ref: nav.navRef,
-        hidden: !nav.visible, className: 'vf-docs-navigation-region' },
-        h('div', { className: 'vf-docs-navigation-scroll' }, navigation(links))),
-      h(AppShellMain, { id: 'main', ref: nav.mainRef, tabIndex: -1, className: 'vf-docs-main' },
-        h('nav', { className: 'vf-docs-breadcrumbs', 'aria-label': 'Documentation framework' },
-          h(Link, { href: links.native }, 'Native Web'),
-          h('span', { 'aria-hidden': 'true' }, ' / '),
-          h('span', { 'aria-current': 'page' }, 'React')),
-        body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery))),
-    h(AppShellFooter, { className: 'vf-docs-footer' },
-      h(Text, { as: 'span' }, 'VyrnForge React documentation'),
-      h(Text, { as: 'span' }, links.channel + ' channel'))));
 }

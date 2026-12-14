@@ -1,13 +1,12 @@
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import type { Field } from '../../../../../playground-config.mjs';
-import { useStudioConfiguration } from '../state/StudioStateProvider.tsx';
+import { useVisibleFields } from '../state/field-state.ts';
 import { PropertyField } from './PropertyField.tsx';
 
 /** One placement for frequently adjusted authored fields. No separate state. */
 export function QuickControls({ id, fields, ready }: { id: string; fields: readonly Field[]; ready: boolean }) {
-  const { config } = useStudioConfiguration();
-  const visible = fields.filter(field => !field.hideWhenUnavailable || !field.available || field.available(config));
+  const visible = useVisibleFields(fields);
   const sizes = visible.filter(field => field.visual === 'control-size');
   const states = visible.filter(field => field.kind === 'boolean');
   if (!visible.length) return null;

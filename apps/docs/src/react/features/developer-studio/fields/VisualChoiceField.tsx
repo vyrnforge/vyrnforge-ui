@@ -47,7 +47,7 @@ function editorChoiceLabel(kind: VisualChoiceKind, option: { value: string; labe
   return option.label;
 }
 
-export function VisualChoiceField({ field, value, id, disabled, describedBy, description, update, config, cards = false, compactSize = false, compactChoices = false }: EditorProps & { cards?: boolean; compactSize?: boolean; compactChoices?: boolean }) {
+export function VisualChoiceField({ field, value, id, disabled, describedBy, description, update, sampleLabel, cards = false, compactSize = false, compactChoices = false }: EditorProps & { cards?: boolean; compactSize?: boolean; compactChoices?: boolean }) {
   if (!field.visual) return null;
   if (field.visual === 'text-tone') return <Flow gap="xs" className="vf-docs-playground-field">
     <Text as="span" variant="label-md" id={id + '-label'}>{field.label}</Text>
@@ -65,7 +65,6 @@ export function VisualChoiceField({ field, value, id, disabled, describedBy, des
   // Card choices use the existing native Radio contract rather than making a
   // joined SegmentedControl pretend to be a grid. Labels remain visible.
   const kind = field.visual;
-  const sampleLabel = typeof config.label === 'string' ? config.label.trim().split(/\s+/)[0] || 'Label' : 'Label';
   if (cards && !compactChoices && ['action-variant', 'artwork', 'action-presentation', 'shape', 'control-size'].includes(kind)) {
     const displayLabel = (option: {value: string; label: string}) =>
       kind === 'control-size' ? editorChoiceLabel(kind, option) :
