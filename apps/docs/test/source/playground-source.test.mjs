@@ -343,3 +343,29 @@ it('TextField editing modes are exclusive and emit only applicable public props'
   expect(multiline.type).toBe('text');
   expect(autosize.rows).toBe('3');
 });
+
+it('Listbox and MultiSelect share specimen selection and option disable controls without conflating root disabled state', () => {
+  const listbox = adapters.additionalGuidePlaygrounds.listbox;
+  const multi = adapters.additionalGuidePlaygrounds['multi-select'];
+  for (const key of ['selected', 'disableOption']) {
+    expect(listbox.fields.find(field => field.key === key)).toEqual(multi.fields.find(field => field.key === key));
+  }
+  expect(listbox.fields.some(field => field.key === 'disabled')).toBe(false);
+  expect(multi.fields.find(field => field.key === 'disabled')).toMatchObject({kind:'boolean',label:'Disabled',default:false});
+  for (const mode of ['single','multiple']) {
+    const config = normalizeConfiguration(listbox.fields,{...defaultsFor(listbox.fields),mode,selected:'React, Angular',disableOption:true});
+    const preview = listbox.Preview({config,update(){}});
+    expect(preview.props.value).toEqual(mode === 'single' ? 'React' : ['React','Angular']);
+    expect(preview.props.disabled).toBeUndefined();
+    expect(preview.props.children.find(option => option.props.value === 'Vue').props.disabled).toBe(true);
+    expect(listbox.source(config)).toMatch(/<ListboxOption[^>]*value="Vue"[^>]*disabled/);
+  }
+  const config = normalizeConfiguration(multi.fields,{...defaultsFor(multi.fields),selected:'React, Angular',disableOption:true,disabled:false});
+  const preview = multi.Preview({config,update(){}});
+  expect(preview.props.value).toEqual(['React','Angular']);
+  expect(preview.props.disabled).toBe(false);
+  expect(preview.props.children[1].props.children.find(option => option.props.value === 'Vue').props.disabled).toBe(true);
+  expect(multi.source(config)).toMatch(/<MultiSelectOption[^>]*value="Vue"[^>]*disabled/);
+  expect(multi.source(config)).not.toMatch(/<MultiSelectRoot[^>]*disabled/);
+  expect(multi.source({...config,disableOption:false,disabled:true})).toMatch(/<MultiSelectRoot[^>]*disabled/);
+});

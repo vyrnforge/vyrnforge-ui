@@ -256,7 +256,7 @@ export function MotionUtility({ guide: sharedGuide, links }) {
         h(Text, { as: 'p', variant: 'body-sm' },
           'The browser’s reduced-motion preference always takes priority in canonical component CSS. The custom 0ms option is a consumer-scoped demonstration, not a replacement for that preference.'),
         h(Source, { motion })),
-      ...UtilitySections({ guide, prefix: 'motion-' }),
+      h(UtilitySections, { guide, prefix: 'motion-' }),
       h(Flow, { as: 'section', gap: 'sm', 'aria-labelledby': 'motion-related-links' },
         h(Text, { as: 'h2', variant: 'heading-md', id: 'motion-related-links' }, 'Related guidance'),
         h(Flow, { as: 'ul', gap: 'xs' },
