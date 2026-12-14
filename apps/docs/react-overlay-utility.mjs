@@ -6,7 +6,7 @@ import { NativeSelect } from '@vyrnforge/react/native-select';
 import { ThemeScope, tokens } from '@vyrnforge/react';
 import { CodeBlock } from '@vyrnforge/react/code';
 import { Link } from '@vyrnforge/react/link';
-import { UtilitySections, renderUtilityInline } from './react-utility-content.mjs';
+import { UtilitySections, renderUtilityInline } from './src/react/features/utilities/components/UtilitySections.tsx';
 import { reactConsumerSections } from './react-content-policy.mjs';
 import { PopoverRoot, PopoverTrigger, PopoverContent } from '@vyrnforge/react/popover';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
@@ -190,7 +190,7 @@ export function OverlayUtility({ guide, links }) {
       h(Text, { as: 'p', variant: 'body-sm' },
         'Trigger and close parts render their own native buttons. Their optional public Button styling hooks reuse VyrnForge’s shared Web presentation; do not nest a Button inside them. Modal backdrop, focus, and dismissal policies stay with the selected component.')),
     h(Text, { as: 'p' }, 'Customize Popover and PreviewCard elevation with ThemeScope tokens.shadow.popover and a shared shadow scale such as tokens.shadow.lg. Tooltip and modal elevation are not controlled by this override.'),
-    ...UtilitySections({ guide, prefix: 'overlay-' }),
+    h(UtilitySections, { guide, prefix: 'overlay-' }),
     h(Flow, { as: 'section', gap: 'sm', 'aria-labelledby': 'overlay-component-links' },
       h(Text, { as: 'h2', variant: 'heading-md', id: 'overlay-component-links' }, 'React component sources'),
       h(Text, { as: 'p' },
