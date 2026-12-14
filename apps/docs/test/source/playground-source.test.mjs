@@ -6,7 +6,7 @@ import { build } from 'esbuild';
 import ts from 'typescript';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeConfiguration, defaultsFor, configurationGroups } from '../../playground-config.mjs';
+import { normalizeConfiguration, defaultsFor, configurationGroups, bindStudioConfiguration } from '../../playground-config.mjs';
 import { buttonPlayground, checkboxPlayground, radioPlayground, switchPlayground, sliderPlayground, ratingPlayground, tooltipPlayground, avatarPlayground, badgePlayground, chipPlayground, togglePlayground, dividerPlayground, listPlayground, loadingPlayground, backdropPlayground, inputPlayground, textareaPlayground, textFieldPlayground, sideNavPlayground } from '../../react-playground-adapters.mjs';
 
 import * as adapters from '../../react-playground-adapters.mjs';
@@ -62,8 +62,10 @@ it('All additional recipes consume the same portable configuration as the compil
     const page = model.studioPages.find(entry => entry.current.unit === 'component:' + id);
     expect(page?.current.configuration, id).toBeTruthy();
     const configuration = page.current.configuration;
-    expect(configuration, id).toEqual({ fields: adapter.fields, sections: adapter.sections, presets: adapter.presets });
+    const bound = bindStudioConfiguration(configuration, adapter.configurationRules);
+    expect({ fields: bound.fields, sections: bound.sections, presets: bound.presets }, id).toEqual({ fields: adapter.fields, sections: adapter.sections, presets: adapter.presets });
     const resolved = resolveStudioAdapter(page.current);
+    expect(resolved.fields, id).toEqual(bound.fields);
     expect(resolved.Preview).toBe(adapter.Preview);
     expect(resolved.source).toBe(adapter.source);
     expect(defaultsFor(resolved.fields)).toEqual(defaultsFor(adapter.fields));
@@ -72,6 +74,18 @@ it('All additional recipes consume the same portable configuration as the compil
       expect(resolved.source(config)).toContain('@vyrnforge/react');
     }
   }
+});
+
+it('Accordion Studio binds collapsible only to single-open mode', () => {
+  const model = compileFrameworkDocumentation('react');
+  const adapter = resolveStudioAdapter(model.studioPages.find(page => page.current.unit === 'component:accordion').current);
+  const field = adapter.fields.find(entry => entry.key === 'collapsible');
+  expect(field.hideWhenUnavailable).toBe(true);
+  expect(field.available({ mode: 'single' })).toBe(true);
+  expect(field.available({ mode: 'multiple' })).toBe(false);
+  const defaults = defaultsFor(adapter.fields);
+  expect(adapter.source({ ...defaults, mode: 'single', collapsible: true })).toContain('collapsible');
+  expect(adapter.source({ ...defaults, mode: 'multiple', collapsible: true })).not.toContain('collapsible');
 });
 
 it('Pagination Studio uses the example defaults and bounds very large page windows', async () => {
