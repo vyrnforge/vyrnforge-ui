@@ -371,7 +371,7 @@ test('Theme file import communicates real reads and a newer file supersedes an o
   await page.addInitScript(() => {
     window.__fileReads = [];
     File.prototype.text = function () {
-      return new Promise(resolve => window.__fileReads.push(resolve));
+      return new Promise(resolve => { window.__fileReads.push(resolve); });
     };
   });
   await page.goto('/next/react/foundations/theme-builder/');
