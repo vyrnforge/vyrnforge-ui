@@ -72,9 +72,6 @@
         ]
       },
       {
-        "profile": "component-direction"
-      },
-      {
         "kind": "choice",
         "key": "selected",
         "label": "Selected tab",
@@ -111,7 +108,7 @@
       },
       {
         "label": "Behavior",
-        "keys": ["activation", "direction"]
+        "keys": ["activation"]
       },
       {
         "label": "Selection",
@@ -136,12 +133,6 @@
         "label": "Disabled tab",
         "values": {
           "disabledBilling": true
-        }
-      },
-      {
-        "label": "RTL tabs",
-        "values": {
-          "direction": "rtl"
         }
       },
       {

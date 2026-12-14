@@ -1912,3 +1912,50 @@ test('Layout family distinguishes structural geometry, decorative divider and ke
     }
   }
 });
+
+test('Button Group hides inapplicable Button variant for an all-toggle composition', async ({page}, testInfo) => {
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/next/react/components/button/');
+  const family=page.locator('[data-vf-docs-family-studio]');
+  await family.locator('[data-vf-docs-capability="pattern:button-group"]').click();
+  const studio=family.locator('[data-vf-docs-component-playground="Button Group"]');
+  const variant=studio.getByRole('radiogroup',{name:'Button variant',exact:true});
+  const source=studio.getByRole('region',{name:'Generated React usage'});
+  await expect(variant).toHaveCount(1);
+  for (const [index,name] of ['Edit','Copy','Bookmark'].entries()) {
+    await studio.getByRole('button',{name:'Edit item '+(index+1)+': '+name,exact:true}).click();
+    await studio.getByText('Toggle',{exact:true}).click();
+  }
+  await expect(variant).toHaveCount(0);
+  await expect(source).not.toContainText('variant=');
+  await expect(source).toContainText('<ToggleButton');
+  await studio.screenshot({path:testInfo.outputPath('button-group-all-toggle-appearance.png'),animations:'disabled'});
+  await studio.getByRole('button',{name:'Edit item 1: Edit',exact:true}).click();
+  // Only the action-type radio's label matches "Button" here.
+  await studio.getByRole('radiogroup',{name:'Action type',exact:true}).getByRole('radio',{name:'Button',exact:true}).check();
+  await expect(variant).toHaveCount(1);
+  await expect(source).toContainText('variant="secondary"');
+});
+
+test('Switch Color uses the shared swatch editor with actual checked-track color binding', async ({page}, testInfo) => {
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/next/react/components/switch/');
+  const studio=page.locator('[data-vf-docs-family-studio]');
+  const color=studio.getByRole('radiogroup',{name:'Color',exact:true});
+  const specimen=studio.locator('[data-vf-docs-specimen-content] [data-vf-switch-presentation]');
+  const track=specimen.locator('[data-vf-switch-track]');
+  await expect(color).toHaveCount(1);
+  await expect(color.locator('[data-vf-docs-tone]')).toHaveCount(5);
+  await expect(specimen).toHaveAttribute('data-vf-color','accent');
+  const before=await track.evaluate(el=>getComputedStyle(el).backgroundColor);
+  const success=color.getByRole('radio',{name:'success',exact:true});
+  await success.focus();
+  await success.press('Space');
+  await expect(success).toBeChecked();
+  await expect(specimen).toHaveAttribute('data-vf-color','success');
+  await expect.poll(()=>track.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(before);
+  await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('color="success"');
+  await studio.screenshot({path:testInfo.outputPath('switch-shared-color-editor.png'),animations:'disabled'});
+  await studio.getByRole('button',{name:'Reset playground'}).click();
+  await expect(specimen).toHaveAttribute('data-vf-color','accent');
+});
