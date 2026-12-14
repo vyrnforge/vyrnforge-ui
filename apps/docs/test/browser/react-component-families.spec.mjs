@@ -1305,3 +1305,78 @@ for (const id of ['checkbox','radio','switch','segmented-control','checkbox-grou
     }
   });
 }
+
+for (const id of ['slider','range-slider','rating']) {
+  test('Range and rating family focused workspace: '+id, async({page,request},testInfo)=>{
+    test.setTimeout(120_000);
+    for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
+      await page.setViewportSize(viewport);
+      await page.goto('/next/react/components/'+id+'/');
+      const studio=page.locator('[data-vf-docs-family-studio]');
+      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(3);
+      await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
+      const preview=studio.getByRole('region',{name:/ preview$/});
+      await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/'+id);
+      if(viewport.width<400){
+        await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+        await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      }
+      const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+      let callback='onValueChange',payload;
+      if(id==='slider'){
+        await scenario.selectOption('Stepped with labels');
+        const control=preview.getByRole('slider',{name:'Volume',exact:true});
+        await control.focus();
+        await control.press('Home');
+        await expect(control).toHaveValue('0');
+        callback='onChange';payload='"value":0';
+      }else if(id==='range-slider'){
+        await scenario.selectOption('Narrow range');
+        const lower=preview.getByRole('slider',{name:'Minimum price',exact:true});
+        const upper=preview.getByRole('slider',{name:'Maximum price',exact:true});
+        await expect(lower).toHaveValue('40');
+        await expect(upper).toHaveValue('60');
+        await lower.focus();
+        await lower.press('Home');
+        await expect(lower).toHaveValue('0');
+        await expect(upper).toHaveValue('60');
+        payload='"value":[0,60]';
+      }else{
+        await scenario.selectOption('Half stars');
+        const control=preview.getByRole('radio',{name:'4',exact:true});
+        await control.focus();
+        await control.press('Space');
+        await expect(control).toBeChecked();
+        payload='"value":4';
+      }
+      await studio.getByRole('tab',{name:'Events',exact:true}).click();
+      const events=studio.getByRole('table',{name:'Preview events'});
+      await expect(events).toContainText(callback);
+      await expect(events).toContainText(payload);
+      await expect(events).not.toContainText('Preview value changed');
+      await studio.getByRole('tab',{name:'API',exact:true}).click();
+      await studio.getByText('Runnable examples',{exact:true}).click();
+      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+      await expect(example).toBeVisible();
+      expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      await studio.getByRole('tab',{name:'CSS',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'Standards',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+      if(id==='rating'){
+        await scenario.selectOption('Read-only hearts');
+        await expect(preview.getByRole('img',{name:/Product quality/})).toBeVisible();
+        await expect(preview.getByRole('radio')).toHaveCount(0);
+      }
+      if(id==='range-slider'){
+        await scenario.selectOption('Disabled');
+        await expect(preview.getByRole('slider',{name:'Minimum price',exact:true})).toBeDisabled();
+        await expect(preview.getByRole('slider',{name:'Maximum price',exact:true})).toBeDisabled();
+      }
+      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({path:testInfo.outputPath(id+'-range-rating-workspace-'+viewport.width+'.png')});
+    }
+  });
+}

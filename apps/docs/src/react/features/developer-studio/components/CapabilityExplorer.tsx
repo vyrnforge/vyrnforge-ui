@@ -15,6 +15,9 @@ function CapabilityGlyph({ unit }: { unit: string }) {
       unit === 'component:toggle-group' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M9 6v12m6-12v12m-11-6 1.5 1.5L8 10" /></> :
       unit === 'pattern:button-group' ? <><rect x="2" y="6" width="6" height="12" rx="1" /><rect x="9" y="6" width="6" height="12" rx="1" /><rect x="16" y="6" width="6" height="12" rx="1" /></> :
       unit === 'component:split-button' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M14 6v12M5 12h6m5-1 2 2 2-2" /></> :
+      unit === 'component:slider' ? <><path d="M3 12h18" /><circle cx="10" cy="12" r="3" fill="currentColor" /></> :
+      unit === 'component:range-slider' ? <><path d="M3 12h18" /><circle cx="7" cy="12" r="3" fill="currentColor" /><circle cx="17" cy="12" r="3" fill="currentColor" /></> :
+      unit === 'component:rating' ? <path d="m12 3 2.7 5.7 6.3.8-4.6 4.4 1.1 6.1-5.5-3-5.5 3 1.1-6.1L3 9.5l6.3-.8L12 3Z" /> :
       unit === 'component:checkbox' ? <><rect x="4" y="4" width="16" height="16" rx="3" /><path d="m8 12 3 3 5-6" /></> :
       unit === 'component:radio' ? <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" /></> :
       unit === 'component:switch' ? <><rect x="2" y="6" width="20" height="12" rx="6" /><circle cx="16" cy="12" r="4" fill="currentColor" stroke="none" /></> :
