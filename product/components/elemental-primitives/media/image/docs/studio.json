@@ -6,19 +6,19 @@
         "profile": "image-source"
       },
       {
-        "profile": "image-src"
+        "contract": "media.source"
       },
       {
-        "profile": "image-srcset"
+        "contract": "media.source-set"
       },
       {
         "contract": "media.source-sizes"
       },
       {
-        "profile": "image-loading"
+        "contract": "media.loading"
       },
       {
-        "profile": "image-decoding"
+        "contract": "media.decoding"
       },
       {
         "kind": "boolean",
@@ -47,10 +47,10 @@
         "profile": "image-ratio"
       },
       {
-        "profile": "image-fit"
+        "contract": "media.object-fit"
       },
       {
-        "profile": "image-position"
+        "contract": "media.object-position"
       }
     ],
     "sections": [
