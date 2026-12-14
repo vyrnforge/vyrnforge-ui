@@ -1,5 +1,5 @@
-import { createElement as h, useId, useState } from 'react';
-import { Slider } from '@vyrnforge/react/slider';
+import { useId, type ComponentProps } from 'react';
+import { Slider, type SliderProps } from '@vyrnforge/react/slider';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
@@ -7,44 +7,68 @@ import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/st
 import sliderStudio from '../../../../../../../product/components/interactive-controls/slider/docs/studio.json' with { type: 'json' };
 import { importLine, label, flag, attribute, markup, snippet } from './helpers.mjs';
 
-function sliderValues(config) {
+import type { Configuration } from '../../../../../playground-config.mjs';
+import type { StudioAdapter } from '../model.ts';
+type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
+type TooltipOptions = Exclude<NonNullable<SliderProps['tooltip']>, boolean>;
+type SliderConfig = Configuration & {
+  label: string;
+  min: number;
+  max: number;
+  value: number;
+  step: string | number;
+  size: NonNullable<SliderProps['size']> | 'inherit';
+  orientation: NonNullable<SliderProps['orientation']>;
+  marks: 'none' | 'ticks' | 'labels';
+  tooltipDisplay: 'off' | NonNullable<TooltipOptions['display']>;
+  tooltipPlacement: 'auto' | NonNullable<TooltipOptions['placement']>;
+  tooltipSize: NonNullable<TooltipOptions['size']>;
+  tooltipArrow: boolean;
+  percent: boolean;
+  disabled: boolean;
+  invalid: boolean;
+  controlled: boolean;
+};
+
+function sliderValues(config: SliderConfig) {
   const min = config.min;
   const max = Math.max(min + 1, config.max);
-  const step = config.step === 'any' ? 'any' : Number(config.step);
+  const step: 'any' | number = config.step === 'any' ? 'any' : Number(config.step);
   const raw = Math.min(max, Math.max(min, config.value));
   const value = step === 'any' ? raw : Math.min(min + Math.floor((max - min) / step) * step,
     min + Math.round((raw - min) / step) * step);
   return { min, max, step, value };
 }
-function sliderMarks(config, values) {
+function sliderMarks(config: SliderConfig, values: { min: number; max: number }): NonNullable<SliderProps['marks']> {
   if (config.marks === 'ticks') return true;
   if (config.marks === 'labels') return [values.min, (values.min + values.max) / 2, values.max]
     .map(value => ({ value, label: String(value) }));
   return false;
 }
-function sliderTooltip(config) {
+function sliderTooltip(config: SliderConfig): NonNullable<SliderProps['tooltip']> {
   if (config.tooltipDisplay === 'off') return false;
   return {
     display: config.tooltipDisplay,
-    placement: config.tooltipPlacement === 'auto' ? undefined : config.tooltipPlacement,
+    ...(config.tooltipPlacement === 'auto' ? {} : { placement: config.tooltipPlacement }),
     size: config.tooltipSize,
     arrow: config.tooltipArrow,
-    format: config.percent ? value => value + '%' : undefined,
+    ...(config.percent ? { format: (value: number) => value + '%' } : {}),
   };
 }
-function SliderPreview({ config, update, report }) {
+function SliderPreview({ config: configuration, update, report }: PreviewProps) {
+  const config = configuration as SliderConfig;
   const values = sliderValues(config);
   const name = label(config, 'Volume');
   const id = useId();
-  const control = h(Slider, { ...values, id, size: config.size === 'inherit' ? undefined : config.size, orientation: config.orientation,
-    disabled: config.disabled, 'aria-invalid': config.invalid || undefined,
-    'aria-describedby': config.invalid ? id + '-error' : undefined,
-    marks: sliderMarks(config, values), tooltip: sliderTooltip(config),
-    onChange: event => { const value = event.currentTarget.valueAsNumber; update('value', value); report?.('onChange', { value }); } });
-  return h(Flow, { gap: 'sm', className: 'vf-docs-slider-preview' },
-    h('label', { htmlFor: id }, h(Text, null, name)),
-    control,
-    config.invalid ? h(Text, { id: id + '-error', as: 'p', variant: 'body-sm', tone: 'danger' }, 'Choose a permitted value.') : null);
+  return <Flow gap="sm" className="vf-docs-slider-preview">
+    <label htmlFor={id}><Text>{name}</Text></label>
+    <Slider {...values} id={id} {...(config.size === 'inherit' ? {} : { size: config.size })} orientation={config.orientation}
+      disabled={config.disabled} aria-invalid={config.invalid || undefined}
+      aria-describedby={config.invalid ? id + '-error' : undefined}
+      marks={sliderMarks(config, values)} tooltip={sliderTooltip(config)}
+      onChange={event => { const value = event.currentTarget.valueAsNumber; update('value', value); report?.('onChange', { value }); }} />
+    {config.invalid ? <Text id={id + '-error'} as="p" variant="body-sm" tone="danger">Choose a permitted value.</Text> : null}
+  </Flow>;
 }
 export const sliderPlayground = {
   recipeUnit: 'component:slider',
@@ -52,10 +76,11 @@ export const sliderPlayground = {
   compactPresets: true,
   reportsValueChanges: true,
   ...bindStudioConfiguration(resolveStudioConfiguration(sliderStudio.configuration), Object.fromEntries(
-    ['tooltipPlacement','tooltipSize','tooltipArrow','percent'].map(key=>[key,{available:c=>c.tooltipDisplay!=='off',hideWhenUnavailable:true}])
+    ['tooltipPlacement','tooltipSize','tooltipArrow','percent'].map(key=>[key,{available:(c: Configuration)=>c.tooltipDisplay!=='off',hideWhenUnavailable:true}])
   )),
   Preview: SliderPreview,
-  source(config) {
+  source(configuration: Configuration) {
+    const config = configuration as SliderConfig;
     const { min, max, step, value } = sliderValues(config);
     const imports = [importLine('Slider', 'slider')];
     const name = label(config, 'Volume');
@@ -81,4 +106,4 @@ export const sliderPlayground = {
     if (config.controlled) imports.push("import { useState } from 'react';");
     return snippet(imports, control, { setup });
   },
-};
+} satisfies StudioAdapter & { recipeUnit: string };
