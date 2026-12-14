@@ -191,6 +191,10 @@
             "key": "initials",
             "label": "Member initials",
             "default": ""
+          },
+          {
+            "contract": "geometry.identity-member-size",
+            "description": "Default uses the AvatarGroup size. An explicit size overrides it for this member."
           }
         ],
         "default": [
@@ -198,32 +202,36 @@
             "id": "ada",
             "values": {
               "name": "Ada Lovelace",
-              "initials": ""
+              "initials": "",
+              "size": "inherit"
             }
           },
           {
             "id": "grace",
             "values": {
               "name": "Grace Hopper",
-              "initials": ""
+              "initials": "",
+              "size": "inherit"
             }
           },
           {
             "id": "katherine",
             "values": {
               "name": "Katherine Johnson",
-              "initials": ""
+              "initials": "",
+              "size": "inherit"
             }
           },
           {
             "id": "alan",
             "values": {
               "name": "Alan Turing",
-              "initials": ""
+              "initials": "",
+              "size": "inherit"
             }
           }
         ],
-        "description": "Edit member names or initials, reorder members, or add and remove members. Empty initials are derived from the name."
+        "description": "Edit member names, initials or size, reorder members, or add and remove members. Empty initials are derived from the name."
       }
     ],
     "sections": [
