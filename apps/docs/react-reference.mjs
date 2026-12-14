@@ -6,7 +6,9 @@ import { Flow, AutoGrid } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Code, CodeBlock } from '@vyrnforge/react/code';
 import { Link } from '@vyrnforge/react/link';
-import { ThemeScope, colors, tokens } from '@vyrnforge/react';
+import { TokensGuide } from './src/react/features/foundations/TokensGuide.tsx';
+import { StylingGuide } from './src/react/features/foundations/StylingGuide.tsx';
+import { ThemingGuide } from './src/react/features/foundations/ThemingGuide.tsx';
 import { ColorGuide } from './src/react/features/customization/ColorGuide.tsx';
 import { DarkModeGuide } from './src/react/features/customization/DarkModeGuide.tsx';
 import { RtlGuide } from './src/react/features/customization/RtlGuide.tsx';
@@ -720,159 +722,6 @@ function dividerApi(divider, links) {
       'View Divider examples')));
 }
 
-function foundationCode(value) {
-  return h(CodeBlock, { tabIndex: 0 }, value);
-}
-function tokensGuide(links) {
-  const sample = "import { colors, tokens, Text, Flow } from '@vyrnforge/react';\n\n" +
-    '<Flow gap="md" style={{ padding: tokens.space.lg }}>\n' +
-    '  <Text as="p" tone="secondary">Supporting information</Text>\n' +
-    '  <Text as="p" style={{ color: colors.text }}>Readable text</Text>\n' +
-    '</Flow>';
-  return h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article',
-    'data-vf-docs-react-tokens': '' },
-    h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, 'Design tokens'),
-      h(Text, { as: 'p', variant: 'body-lg' },
-        'One framework-neutral visual vocabulary, delivered through public Web CSS custom properties.')),
-    h(Flow, { as: 'section', gap: 'md', 'aria-labelledby': 'react-foundation-token-basics' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-foundation-token-basics' }, 'Use semantic roles'),
-      h(Text, { as: 'p' },
-        'Choose a color for its meaning, not a hardcoded palette value. React colors.primary aliases the existing accent role; colors.secondary aliases muted text. Text and Icon also accept a tone prop.'),
-      foundationCode(sample),
-      h(Text, { as: 'p' }, 'React colors and tokens are typed CSS var() references, not resolved colors or a parallel theme engine. They follow the canonical Web stylesheet in every appearance.')),
-    h(Flow, { as: 'section', gap: 'md', 'aria-labelledby': 'react-foundation-token-catalog' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-foundation-token-catalog' }, 'Token categories'),
-      h(Text, { as: 'p' }, 'Public semantic colors cover accent, text, surface, border, danger, focus and disabled states. Public foundation values include spacing, typography, radius, shadows, control dimensions and motion. Component-specific overrides use named groups such as appShell, autoGrid, list, slider, skeleton, progress, loading, backdrop, editor and textField; use createTheme, ThemeScope tokens, or tokenStyle for scoped overrides. Optional component token references resolve only where a value is supplied; the shared stylesheet owns default fallbacks.'),
-      foundationCode("colors.accent;        // var(--vf-color-accent-background)\n" +
-        "colors.onAccent;      // var(--vf-color-accent-foreground)\n" +
-        "colors.danger;        // var(--vf-color-danger-border)\n" +
-        "tokens.space.md;      // var(--vf-space-md)\n" +
-        "tokens.fontSize.lg;   // var(--vf-font-size-lg)\n" +
-        "tokens.radius.control; // var(--vf-control-radius)"),
-      h(Text, { as: 'p' },
-        'Reference/primitive values and private --_vf-* component implementation variables are not public customization contracts. Breakpoints are static build-time inputs, not runtime CSS custom properties.')),
-    h(Flow, { as: 'section', gap: 'sm', 'aria-labelledby': 'react-foundation-token-next' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-foundation-token-next' }, 'Continue'),
-      h(Text, { as: 'p' }, h(Link, { href: links.themes }, 'Apply colors and themes')),
-      h(Text, { as: 'p' }, h(Link, { href: links.styling }, 'Load and customize CSS'))));
-}
-function stylingGuide(links) {
-  return h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article',
-    'data-vf-docs-react-styling': '' },
-    h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, 'Styling & CSS'),
-      h(Text, { as: 'p', variant: 'body-lg' },
-        'Load shared Web styles and customize applications without creating React-specific component CSS.')),
-    h(Flow, { as: 'section', gap: 'md', 'aria-labelledby': 'react-foundation-style-delivery' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-foundation-style-delivery' }, 'CSS delivery'),
-      h(Text, { as: 'p' },
-        'The canonical CSS is provided by @vyrnforge/web. Supported CSS-aware React browser bundlers can load it through browser package exports. Server rendering does not inject styles: ensure your application serves the extracted styles or imports the Web aggregate before hydration.'),
-      foundationCode("import '@vyrnforge/web/styles.css';"),
-      h(Text, { as: 'p' },
-        'The reset stylesheet is separate and opt-in. Granular Web CSS entrypoints are available when an application needs explicit component-style loading.')),
-    h(Flow, { as: 'section', gap: 'md', 'aria-labelledby': 'react-foundation-style-overrides' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-foundation-style-overrides' }, 'Application customization'),
-      h(Text, { as: 'p' },
-        'Prefer semantic tokens, documented component tokens, and public styling hooks. VyrnForge uses low-specificity namespaced cascade layers so ordinary consumer CSS can override its normal styles without !important.'),
-      foundationCode(".account-summary {\n" +
-        "  background: var(--vf-color-surface);\n" +
-        "  color: var(--vf-color-text);\n" +
-        "  border: 1px solid var(--vf-color-border);\n" +
-        "  padding: var(--vf-space-lg);\n" +
-        "}"),
-      h(Text, { as: 'p' },
-        'Avoid internal --_vf-* variables, deeply nested DOM selectors or per-component hardcoded appearance maps. Custom brand colors must preserve contrast, focus visibility, disabled states, forced colors and reduced-motion behavior.')),
-    h(Flow, { as: 'section', gap: 'sm', 'aria-labelledby': 'react-foundation-style-next' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-foundation-style-next' }, 'Related foundations'),
-      h(Text, { as: 'p' }, h(Link, { href: links.tokens }, 'Design token roles and references')),
-      h(Text, { as: 'p' }, h(Link, { href: links.themes }, 'Light, dark and custom themes'))));
-}
-function themesGuide(links) {
-  const accentExample = "import { ThemeScope, Text, Flow, Button, tokens } from '@vyrnforge/react';\n\n" +
-    '<ThemeScope theme="dark">\n' +
-    '  <Text as="p" tone="primary">Primary / accent</Text>\n' +
-    '  <Text as="p" tone="secondary">Secondary / muted</Text>\n' +
-    '  <Text as="p" tone="danger">Danger</Text>\n' +
-    '  <Button type="button" variant="primary">Primary action</Button>\n' +
-    '</ThemeScope>\n\n' +
-    '<Flow style={{ padding: tokens.space.md }}>Token-aware spacing</Flow>';
-  const localExample = '<ThemeScope theme="dark" colors={{\n' +
-    "  primary: '#a6c8ff', accentHover: '#c2d9ff', accentPressed: '#80aef2',\n" +
-    "  onAccent: '#10284f', danger: '#ff908e'\n" +
-    '}}>\n  <Text as="p" tone="primary">Custom accent</Text>\n</ThemeScope>';
-  const brandExample = '[data-vf-theme="acme-light"] {\n' +
-    '  color-scheme: light;\n' +
-    '  --vf-color-accent-background: #1758c0;\n' +
-    '  --vf-color-accent-background-hover: #0f4cad;\n' +
-    '  --vf-color-accent-background-pressed: #0b3b85;\n' +
-    '  --vf-color-accent-foreground: #fff;\n' +
-    '}\n\n[data-vf-theme="acme-dark"] {\n' +
-    '  color-scheme: dark;\n' +
-    '  --vf-color-accent-background: #a6c8ff;\n' +
-    '  --vf-color-accent-background-hover: #c2d9ff;\n' +
-    '  --vf-color-accent-background-pressed: #80aef2;\n' +
-    '  --vf-color-accent-foreground: #10284f;\n' +
-    '}';
-  return h(Flow, { as: 'article', gap: '2xl', className: 'vf-docs-article', 'data-vf-docs-react-themes': '' },
-    h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, 'Theming'),
-      h(Text, { as: 'p', variant: 'body-lg' },
-        'Light, dark, system and branded appearances using shared semantic Web tokens.')),
-    h(Flow, { as: 'section', gap: 'md', 'aria-labelledby': 'react-token-quickstart' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-token-quickstart' }, 'Use semantic colors'),
-      h(Text, { as: 'p' }, 'Text and SVG Icon accept tone="primary", "secondary", "accent" or "danger". The names resolve to CSS tokens, so light, dark and custom scopes change the colors automatically.'),
-      foundationCode(accentExample),
-      h(Text, { as: 'p' }, 'primary is the action accent; secondary means muted text. Button variants express control treatments and remain independent of text tone.')),
-    h(Flow, { as: 'section', gap: 'md', 'aria-labelledby': 'react-token-preview' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-token-preview' }, 'Light, dark and local override previews'),
-      h(AutoGrid, { gap: 'md', minItemSize: '12rem', 'data-vf-docs-react-theme-previews': '' },
-        ...[
-          { name: 'Light', theme: 'light' },
-          { name: 'Dark', theme: 'dark' },
-          { name: 'Custom dark', theme: 'dark', colors: {
-            primary: '#c6a4ff', accentHover: '#d6c0ff', accentPressed: '#aa84f2',
-            onAccent: '#18082f', danger: '#ff8f94',
-          } },
-        ].map((item) => h(ThemeScope, {
-          key: item.name, theme: item.theme, colors: item.colors, as: 'section',
-          'aria-label': item.name + ' semantic colors',
-          style: { backgroundColor: colors.surface, color: colors.text,
-            border: '1px solid ' + colors.border, borderRadius: tokens.radius.surface, padding: tokens.space.md },
-        },
-        h(Flow, { gap: 'sm' },
-          h(Text, { as: 'h3', variant: 'heading-sm' }, item.name),
-          h(Text, { as: 'p', tone: 'primary' }, 'Primary accent'),
-          h(Text, { as: 'p', tone: 'secondary' }, 'Secondary text'),
-          h(Text, { as: 'p', tone: 'danger' }, 'Danger text'),
-          h(Button, { type: 'button', variant: 'primary' }, 'Primary action'))))),
-      h(Text, { as: 'p' }, 'These regions inherit the normal CSS theme scopes. No React Context, theme registry, JavaScript color lookup or duplicate stylesheets.')),
-    h(Flow, { as: 'section', gap: 'md', 'aria-labelledby': 'react-token-local' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-token-local' }, 'Custom colors in one scope'),
-      foundationCode(localExample),
-      foundationCode("import { ThemeScope, Skeleton, Progress } from '@vyrnforge/react';\n\n<ThemeScope tokens={{ skeleton: { duration: '2s' }, progress: { size: '8px' } }}>\n  <Skeleton />\n  <Progress aria-label=\"Upload\" value={48} max={100} />\n</ThemeScope>"),
-      h(Text, { as: 'p' }, 'Pass only the roles you need. When changing primary/accent Button colors, also define accentHover, accentPressed and onAccent for coherent interactive states and contrast. A normal style prop can explicitly override a token.')),
-    h(Flow, { as: 'section', gap: 'md', 'aria-labelledby': 'react-theme-function' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-theme-function' }, 'Create a theme with a function'),
-      h(Text, { as: 'p' },
-        'For richer palettes and reusable brand variants, use createTheme from @vyrnforge/react with typed React color and token groups. It delegates to the shared theme authoring foundation. createTheme maps your own named color shades to existing public semantic roles, supplies complete light/dark defaults, and supports extension from a base theme. The output is normal CSS: no required provider or registration.'),
-      foundationCode("import { createTheme, renderThemeCss } from '@vyrnforge/react';\n\nconst oceanLight = createTheme({\n  name: 'ocean-light',\n  appearance: 'light',\n  palette: { ocean: {\n    50: '#ecfeff', 100: '#cffafe',\n    600: '#0f766e', 700: '#115e59', 800: '#134e4a',\n  } },\n  colors: {\n    accent: '{ocean.600}',\n    accentHover: '{ocean.700}',\n    accentPressed: '{ocean.800}',\n    onAccent: '#ffffff',\n    accentSubtle: '{ocean.50}',\n    accentSubtleHover: '{ocean.100}',\n  },\n  tokens: { radius: { surface: '0.75rem' } },\n});\n\nconst oceanRounded = createTheme({\n  name: 'ocean-rounded',\n  base: oceanLight,\n  tokens: { radius: { control: '0.75rem' }, skeleton: { duration: '2s' } },\n});\n\nconst css = [oceanLight, oceanRounded].map(renderThemeCss).join('\\n');\n// Write css to your app stylesheet during your build."),
-      h(Text, { as: 'p' },
-        'Author light and dark themes separately when brand contrast differs. Do not assume light colors automatically produce an accessible dark scheme. The function does not add runtime styles; deliver its CSS through your application build.')),
-    h(Flow, { as: 'section', gap: 'md', 'aria-labelledby': 'react-token-brand' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-token-brand' }, 'Custom themes for both appearances'),
-      h(Text, { as: 'p' }, 'The CSS below is the portable stylesheet output, not React configuration. Prefer createTheme with named React tokens and renderThemeCss to produce it. Then use theme="acme-light" or theme="acme-dark". No registration is needed.'),
-      foundationCode(brandExample),
-      h(Text, { as: 'p' }, 'Custom themes must set color-scheme correctly and be checked for contrast, focus and forced-colors behavior. system is a built-in opt-in appearance using prefers-color-scheme.')),
-    h(Flow, { as: 'section', gap: 'sm', 'aria-labelledby': 'react-theme-links' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-theme-links' }, 'Related foundations'),
-      h(Text, { as: 'p' }, h(Link, { href: links.tokens }, 'Explore design tokens')),
-      h(Text, { as: 'p' }, h(Link, { href: links.styling }, 'Learn CSS loading and customization')),
-      h(Text, { as: 'p' }, h(Link, { href: links.builder }, 'Create a theme in Theme Studio')),
-      h(Text, { as: 'p' }, h(Link, { href: links.darkMode }, 'Configure dark mode')),
-      h(Text, { as: 'p' }, h(Link, { href: links.rtl }, 'Use right-to-left content'))));
-}
-
 // Standard five-section gallery. Only bounded presentation options differ
 // by owner; content, public APIs and executable examples remain source-backed.
 function galleryExampleId(unit, example) {
@@ -979,13 +828,13 @@ export function body(view, links, button, toggle, buttonGroup, toggleGroup, layo
       h(Text, { as: 'p' }, h(Link, { href: links.guide }, 'Browse React Button')),
       h(Text, { as: 'p' }, h(Link, { href: links.layout }, 'Browse React Layout')));
   }
-  if (view === 'tokens') return tokensGuide(links);
+  if (view === 'tokens') return h(TokensGuide, { links });
   if (view === 'color') return h(ColorGuide, { links });
   if (view === 'builder') return h(ThemeBuilder, { links });
   if (view === 'dark-mode') return h(DarkModeGuide, { links });
   if (view === 'rtl') return h(RtlGuide, { links });
-  if (view === 'themes') return themesGuide(links);
-  if (view === 'styling') return stylingGuide(links);
+  if (view === 'themes') return h(ThemingGuide, { links });
+  if (view === 'styling') return h(StylingGuide, { links });
   if (view === 'overlay') return h(OverlayUtility, { guide: overlayGuide, links });
   if (view === 'motion') return h(MotionUtility, { guide: motionGuide, links });
   if (view === 'home') {
