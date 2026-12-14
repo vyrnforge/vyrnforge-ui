@@ -81,3 +81,17 @@ test('owner-reviewed admission rejects private main drift even with a matching d
   assert.equal((await verifyPrivateWorkflow(reviewed, request(reviewedSha))).workflowSha, reviewedSha);
   await assert.rejects(verifyPrivateWorkflow(reviewed, request('b'.repeat(40))));
 });
+
+test('accepts opaque legacy and stateless installation tokens without widening access', async () => {
+  for (const token of ['synthetic_legacy', 'ghs_123_fixture-header.fixture_payload.fixture-signature', 'x'.repeat(2048)]) {
+    const context = { ...env, VF_INSIGHTS_WRITER_TOKEN: token };
+    assert.deepEqual(await verifyPrivateWorkflow(context, async (url, options) => {
+      assert.equal(options.headers.Authorization, 'Bearer ' + token);
+      return { ok: true, json: async () => url.endsWith('/permission') ? owner : repo };
+    }), { repositoryId: '12345', actor: 'synthetic-owner' });
+    assert.throws(() => privateWorkflowIdentity(context, { writer: false }));
+  }
+  for (const token of [undefined, null, '', ' ', 'a b', 'a\r\nb', 'a\u0000b', 'a\u007fb']) {
+    assert.throws(() => privateWorkflowIdentity({ ...env, VF_INSIGHTS_WRITER_TOKEN: token }));
+  }
+});
