@@ -149,7 +149,7 @@
         "default": false
       },
       {
-        "profile": "controlled-usage"
+        "contract": "interaction.controlled-source-example"
       },
       {
         "contract": "interaction.disabled"

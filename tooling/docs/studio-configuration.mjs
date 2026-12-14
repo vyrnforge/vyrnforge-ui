@@ -56,6 +56,11 @@ const controlledUsage = boolean('controlled','Controlled usage');
 const leadingIcons = boolean('artwork','Leading icons');
 const mediaSourceOptions = [{value:'sample',label:'Sample'},{value:'broken',label:'Unavailable'},{value:'custom',label:'Custom URL'}];
 const mediaSource = {kind:'choice',key:'sourceMode',label:'Image source',default:'sample',editor:'select',options:mediaSourceOptions};
+// One bounded specimen vocabulary, with owner-specific defaults and subsets.
+const fixedRowCounts = ['1','2','3','5'];
+const minimumRowCounts = ['1','2','3'];
+const maximumRowCounts = ['4','6','8'];
+const rowField = (key, defaultValue, options) => choice(key, {rows:'Rows',minRows:'Minimum rows',maxRows:'Maximum rows'}[key],defaultValue,options);
 const rangeStepValues = ['1','5','10','25'];
 const profiles = {
   'range-minimum': {kind:'number',key:'min',label:'Minimum',default:0,min:-100,max:100},
@@ -108,6 +113,12 @@ const profiles = {
   'controlled-usage': controlledUsage,
   'controlled-source': {...controlledUsage,label:'Controlled usage source'},
   'field-autosize': boolean('autosize','Autosize'),
+  'textarea-fixed-rows': rowField('rows','3',fixedRowCounts.slice(1)),
+  'textarea-fixed-rows-compact': rowField('rows','3',fixedRowCounts),
+  'textarea-min-rows-two': rowField('minRows','2',minimumRowCounts),
+  'textarea-min-rows-one': rowField('minRows','1',minimumRowCounts),
+  'textarea-max-rows-eight': rowField('maxRows','8',maximumRowCounts),
+  'textarea-max-rows-six': rowField('maxRows','6',maximumRowCounts),
   'field-resize': choice('resize','Resize','native',['native','none','vertical','horizontal','both']),
   'control-size': sizeField,
   'control-size-inherit': inheritedSizeField,

@@ -4,7 +4,7 @@ export interface Topic { unit: string; title: string; href: string; keywords: st
 export interface FamilyMember { href: string; title: string; pageKind: string }
 export interface DocsLinks {
   home: string; self: string; native: string; channel: string; tokens: string;
-  themes: string; builder: string; darkMode: string; rtl: string; styling: string;
+  themes: string; color: string; builder: string; darkMode: string; rtl: string; styling: string;
   overlay: string; motion: string; guide: string; layout: string;
   icon: { library: string };
   catalog: { groups: { label: string; items: Topic[] }[]; api: Topic[] };

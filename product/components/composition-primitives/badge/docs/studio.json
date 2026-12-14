@@ -60,7 +60,7 @@
         "default": false
       },
       {
-        "profile": "indicator-tone"
+        "contract": "appearance.badge-tone"
       },
       {
         "contract": "geometry.badge-size",
@@ -84,7 +84,7 @@
         ]
       },
       {
-        "profile": "indicator-placement",
+        "contract": "layout.badge-anchor-origin",
         "visual": "placement"
       }
     ],
