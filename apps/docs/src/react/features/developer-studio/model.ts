@@ -17,7 +17,7 @@ export interface StudioAdapter {
   canvas?: 'wide' | undefined;
   companionSource?: string | undefined;
   sections?: readonly { label: string; keys: readonly string[] }[] | undefined;
-  Preview: ComponentType<{ config: Configuration; update: (key: string, value: Value) => void; report?: ((name: string, payload?: Record<string, unknown>) => void) | undefined }>;
+  Preview: ComponentType<{ config: Configuration; previewDirection?: 'ltr' | 'rtl'; update: (key: string, value: Value) => void; report?: ((name: string, payload?: Record<string, unknown>) => void) | undefined }>;
   source: (config: Configuration) => string;
   /** Compact recipes can leave interactive value editing to the live specimen. */
   previewOwnedFields?: readonly string[];

@@ -20,6 +20,13 @@ describe('Shared property contract catalog', () => {
     expect([...categories].sort()).toEqual(['accessibility','appearance','forms','geometry','interaction','layout','media','motion','overlay','typography']);
   });
 
+  it('keeps preview direction environment-owned without an obsolete inspector profile', () => {
+    expect(propertyContract('accessibility.direction-preview')).toMatchObject({kind:'preview',configuration:'preview'});
+    expect(propertyContract('accessibility.direction-preview').profile).toBeUndefined();
+    expect(()=>propertyContractProfile('accessibility.direction-preview')).toThrow('Property contract has no Studio field');
+    expect(()=>studioField('component-direction')).toThrow('Unknown Studio field profile');
+  });
+
   it('keeps native media loading and interactive busy state distinct', () => {
     expect(propertyContractProfile('media.loading')).toBe('image-loading');
     expect(propertyContractProfile('interaction.loading')).toBe('control-loading');
