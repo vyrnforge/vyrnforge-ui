@@ -394,7 +394,7 @@ export function ContextPreview({ view, component }: { view: PreviewView; compone
   </Flow>;
   else content = <Flow gap="md">
     <SampleButtons />
-    {(['success','warning','info','error'] as const).map(severity => <Alert key={severity} severity={severity} heading={severity}>Semantic feedback</Alert>)}
+    {(['success','warning','informational','error'] as const).map(severity => <Alert key={severity} severity={severity} heading={severity}>Semantic feedback</Alert>)}
     <ComponentSamples component="Checkbox" />
     <ComponentSamples component="Switch" />
     <ComponentSamples component="Slider" />
