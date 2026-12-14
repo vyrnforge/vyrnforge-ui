@@ -83,8 +83,8 @@ export const additionalGuidePlaygrounds={
   },
   listbox:{
     studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(listboxStudio.configuration),
-    Preview:({config:c,update,report})=>h(ListboxRoot,{selectionMode:c.mode,value:listboxValue(c),'aria-label':'Frameworks',style:{inlineSize:'100%',maxInlineSize:'18rem'},onValueChange:v=>{update('selected',Array.isArray(v)?v.join(', '):v);report?.('onValueChange',{value:v});}},...selectOptions.map(v=>h(ListboxOption,{key:v,value:v,disabled:c.disabled&&v==='Vue'},v))),
-    source:c=>snippet([importLine('ListboxRoot, ListboxOption','listbox')],markup('ListboxRoot',[attribute('selectionMode',c.mode),'defaultValue={'+JSON.stringify(listboxValue(c))+'}','aria-label="Frameworks"','style={{ inlineSize: "100%", maxInlineSize: "18rem" }}'],optionsMarkup('ListboxOption',selectOptions,c.disabled))),
+    Preview:({config:c,update,report})=>h(ListboxRoot,{selectionMode:c.mode,value:listboxValue(c),'aria-label':'Frameworks',style:{inlineSize:'100%',maxInlineSize:'18rem'},onValueChange:v=>{update('selected',Array.isArray(v)?v.join(', '):v);report?.('onValueChange',{value:v});}},...selectOptions.map(v=>h(ListboxOption,{key:v,value:v,disabled:c.disableOption&&v==='Vue'},v))),
+    source:c=>snippet([importLine('ListboxRoot, ListboxOption','listbox')],markup('ListboxRoot',[attribute('selectionMode',c.mode),'defaultValue={'+JSON.stringify(listboxValue(c))+'}','aria-label="Frameworks"','style={{ inlineSize: "100%", maxInlineSize: "18rem" }}'],optionsMarkup('ListboxOption',selectOptions,c.disableOption))),
   },
   'multi-select':{
     studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(multiSelectStudio.configuration),

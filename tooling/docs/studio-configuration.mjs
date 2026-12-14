@@ -126,6 +126,7 @@ const profiles = {
   disabled: boolean('disabled','Disabled'),
   required: boolean('required','Required'),
   invalid: boolean('invalid','Invalid'),
+  'framework-option-disabled-example': boolean('disableOption','Disable Vue'),
   'framework-selection-example': {"kind":"text","key":"selected","label":"Selected values","default":"React"},
   'collection-label': {kind:'text',key:'label',label:'Label',default:'Country'},
   'collection-placeholder': {kind:'text',key:'placeholder',label:'Placeholder',default:'Choose a country'},
