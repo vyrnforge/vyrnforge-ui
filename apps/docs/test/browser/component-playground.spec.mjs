@@ -653,9 +653,10 @@ test('TextField uses one editing mode and only applicable row controls', async (
 test('RangeSlider exposes supported bounds and endpoint names and keeps real range inputs and usage synchronized', async ({page}, testInfo) => {
   await page.setViewportSize({width:1440,height:1000});
   await page.goto('/next/react/components/range-slider/');
-  const studio=page.locator('[data-vf-docs-component-playground="RangeSlider"]');
+  const studio=page.locator('[data-vf-docs-family-studio]');
+  await expect(studio.locator('[data-vf-docs-capability="component:range-slider"]')).toHaveAttribute('aria-pressed','true');
   const properties=studio.getByRole('region',{name:'Properties',exact:true});
-  const preview=studio.getByRole('region',{name:'RangeSlider preview'});
+  const preview=studio.getByRole('region',{name:/ preview$/});
   const source=studio.getByRole('region',{name:'Generated React usage'});
   await properties.getByRole('combobox',{name:'Scenario',exact:true}).selectOption({label:'Signed interval'});
   const lower=preview.getByRole('slider',{name:'Lower temperature'});
@@ -733,7 +734,7 @@ test('OTPField and SearchField expose only relevant native input composition opt
   source=studio.getByRole('region',{name:'Generated React usage'});
   scenario=properties.getByRole('combobox',{name:'Scenario',exact:true});
   await scenario.selectOption({label:'Read-only query'});
-  const preview=studio.getByRole('region',{name:'SearchField preview'});
+  const preview=studio.getByRole('region',{name:/ preview$/});
   const input=preview.getByRole('searchbox',{name:'Search projects',exact:true});
   await expect(input).toHaveAttribute('readonly','');
   await expect(input).toHaveValue('forge');
