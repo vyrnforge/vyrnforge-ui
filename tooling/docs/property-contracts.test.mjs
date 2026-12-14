@@ -204,3 +204,22 @@ it('preserves specialized and composed size fields while sharing their editor vo
     }
   }
 });
+
+it('uniform compositions expose one nominal Size field owned by the group, never by members', () => {
+  const owners = [
+    'product/patterns/button-group',
+    'product/components/composite-widgets/choice-value/toggle-group',
+    'product/components/composite-widgets/choice-value/segmented-control',
+    'product/components/composition-primitives/avatar',
+    'product/components/composite-widgets/collection-selection/tag-group',
+  ];
+  for (const owner of owners) {
+    const authored = JSON.parse(readFileSync(new URL('../../'+owner+'/docs/studio.json',import.meta.url),'utf8')).configuration;
+    const fields = resolveStudioConfiguration(authored).fields;
+    const nominalSize = field => field.visual === 'control-size' || ['size','fieldSize'].includes(field.key);
+    expect(fields.filter(nominalSize).map(field=>field.key),owner).toEqual(['size']);
+    for (const field of fields.filter(field=>field.kind==='collection')) {
+      expect(field.itemFields.filter(nominalSize),owner).toEqual([]);
+    }
+  }
+});
