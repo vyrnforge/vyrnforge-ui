@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentProps } from 'react';
 import { Text } from '@vyrnforge/react/text';
 import { bindStudioConfiguration, defaultsFor } from '../../../../../playground-config.mjs';
 import type { Configuration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import appShellStudio from '../../../../../../../product/components/application-structures/app-shell/docs/studio.json' with { type: 'json' };
-import type { WorkspaceOptions } from '../../../../../../../product/components/application-structures/app-shell/examples/adaptive-workspace/workspace.tsx';
+import type { AdaptiveWorkspace, WorkspaceOptions } from '../../../../../../../product/components/application-structures/app-shell/examples/adaptive-workspace/workspace.tsx';
 import type { StudioAdapter } from '../model.ts';
 
-type PreviewProps = import('react').ComponentProps<StudioAdapter['Preview']>;
-type WorkspaceComponent = typeof import('../../../../../../../product/components/application-structures/app-shell/examples/adaptive-workspace/workspace.tsx').AdaptiveWorkspace;
+type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
+type WorkspaceComponent = typeof AdaptiveWorkspace;
 
 const appShellConfiguration = bindStudioConfiguration(resolveStudioConfiguration(appShellStudio.configuration), {
   headerLabel: { available: (c: Configuration) => c.header === true },

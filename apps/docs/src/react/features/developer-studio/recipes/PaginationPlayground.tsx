@@ -4,11 +4,11 @@ import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import type { Configuration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import paginationStudio from '../../../../../../../product/components/composite-widgets/content-navigation/pagination/docs/studio.json' with { type: 'json' };
-import type { PaginationOptions } from '../../../../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx';
+import type { PaginationDemo, PaginationOptions } from '../../../../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx';
 import type { StudioAdapter } from '../model.ts';
 
 type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
-type DemoComponent = typeof import('../../../../../../../product/components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx').PaginationDemo;
+type DemoComponent = typeof PaginationDemo;
 
 const effectiveTotal = (config: Configuration) => config.pageSize === 'off' ? Number(config.total) : Math.max(1, Math.ceil(Number(config.itemCount) / Number(config.pageSize)));
 const paginationConfiguration = bindStudioConfiguration(resolveStudioConfiguration(paginationStudio.configuration), {

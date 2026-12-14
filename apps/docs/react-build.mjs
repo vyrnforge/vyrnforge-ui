@@ -13,10 +13,10 @@ import { compileNativeDocumentation } from '../../tooling/docs/native-documentat
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
 import { registerReactSource } from './build-support/register-react-source.mjs';
 import { reactConsumerSections, reactConsumerBlocks } from './react-content-policy.mjs';
-import { hasStudioRecipe } from './react-studio-recipes.mjs';
 import { reviewUnits, compactWorkspaceUnits } from './src/react/features/developer-studio/review-admission.mjs';
 
 const sourceHook = registerReactSource();
+const { hasStudioRecipe } = await import('./react-studio-recipes.mjs');
 const { ReactReferencePage } = await import('./src/react/app/DocumentationPage.tsx');
 // All static presentation imports are loaded. Keep the hook scoped to the build,
 // including any future lazy server-side source imports.
