@@ -12,7 +12,7 @@
         "default": false
       },
       {
-        "profile": "command-separator"
+        "contract": "layout.command-separator"
       }
     ],
     "sections": [
