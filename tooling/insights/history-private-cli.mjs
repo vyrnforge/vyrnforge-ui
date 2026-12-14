@@ -25,6 +25,18 @@ export function privateCaptureInputs(env) {
     runId: env.GITHUB_RUN_ID, runAttempt: env.GITHUB_RUN_ATTEMPT };
 }
 
+// Recovery preserves the original capture identity, not the recovery dispatch.
+export function privateRecoveryInputs(env) {
+  const current = privateCaptureInputs(env);
+  require(env.GITHUB_JOB === 'recover' && env.VF_INSIGHTS_TRUST_MODE === 'owner-reviewed' &&
+    oid(env.VF_INSIGHTS_RECOVERY_SOURCE_SHA) && oid(env.VF_INSIGHTS_RECOVERY_BASE_SHA) &&
+    numeric(env.VF_INSIGHTS_RECOVERY_RUN_ID) && numeric(env.VF_INSIGHTS_RECOVERY_RUN_ATTEMPT) &&
+    env.VF_INSIGHTS_RECOVERY_RUN_ID !== current.runId &&
+    /^[a-f0-9]{64}$/u.test(env.VF_INSIGHTS_MANIFEST_SHA256 ?? ''));
+  return { source: env.VF_INSIGHTS_RECOVERY_SOURCE_SHA, base: env.VF_INSIGHTS_RECOVERY_BASE_SHA,
+    runId: env.VF_INSIGHTS_RECOVERY_RUN_ID, runAttempt: env.VF_INSIGHTS_RECOVERY_RUN_ATTEMPT };
+}
+
 function captureId(input, name) {
   const value = createHash('sha256').update(canonicalJson({ input, name })).digest('hex');
   return value.slice(0, 8) + '-' + value.slice(8, 12) + '-4' + value.slice(13, 16) +
@@ -147,14 +159,15 @@ async function capture(env, replay) {
   for (const [name, report] of Object.entries({ source, distribution, bundle, change })) stageReport(stage, name, report, input, createHistorySnapshot);
 }
 
-async function publish(env) {
-  const identity = await verifyPrivateWorkflow(env);
-  const input = privateCaptureInputs(env);
+async function publish(env, recovery = false) {
+  await verifyPrivateWorkflow(env);
+  const input = recovery ? privateRecoveryInputs(env) : privateCaptureInputs(env);
   const stage = stagePath(env);
   // Validate all staged reports before any remote write. No caller-controlled
   // file names or destination; no report payload or metric is logged.
-  require(env.GITHUB_JOB === 'publish' && /^[a-f0-9]{64}$/u.test(env.VF_INSIGHTS_MANIFEST_SHA256 ?? ''));
+  require(env.GITHUB_JOB === (recovery ? 'recover' : 'publish') && /^[a-f0-9]{64}$/u.test(env.VF_INSIGHTS_MANIFEST_SHA256 ?? ''));
   if (readdirSync(stage).join(',') === reportName('failure')) {
+    require(!recovery); // Only a complete, previously sealed numerical handoff is recoverable here.
     const failure = readReport(stage, 'failure');
     require(privateManifestDigest(privateFailureManifest(input, failure)) === env.VF_INSIGHTS_MANIFEST_SHA256);
     const { createHistoryFailureSnapshot } = await import('./history-snapshot.mjs');
@@ -166,7 +179,7 @@ async function publish(env) {
   const reports = readStagedReports(stage);
   require(privateManifestDigest(privateReportManifest(input, reports)) === env.VF_INSIGHTS_MANIFEST_SHA256);
   const { createHistorySnapshot } = await import('./history-snapshot.mjs');
-  const { writePrivateHistory } = await import('./history-synthetic-git.mjs');
+  const { writePrivateHistoryBatch } = await import('./history-synthetic-git.mjs');
   const snapshots = Object.entries(reports).map(([name, report]) => {
     const snapshot = createHistorySnapshot(names[name], report, captureId(input, name));
     require(snapshot.content.commitSha === input.source &&
@@ -175,11 +188,9 @@ async function publish(env) {
   });
   const { compareRebuildObservations } = await import('./history-rebuild-evidence.mjs');
   const rebuild = compareRebuildObservations(reports.bundle, reports.replay);
-  let context = env;
-  for (const snapshot of snapshots) {
-    const result = await writePrivateHistory(snapshot, { env: context });
-    if (identity.mode === 'owner-reviewed') context = { ...context, VF_INSIGHTS_EXPECTED_HISTORY: result.at };
-  }
+  console.log('Validated complete private handoff; publishing one atomic batch.');
+  await writePrivateHistoryBatch(snapshots, { env });
+  console.log('Atomic private history batch saved and verified.');
   // Owner records the final history ref through independent authenticated
   // readback, not from a log or a mutable repository variable.
   // The reports retain both attempts. Independent execution comes from
@@ -196,6 +207,7 @@ export async function runPrivateHistoryCli(args, env = process.env) {
     if (args[0] === 'seal') { seal(env); return 0; }
     if (args[0] === 'seal-failure') { sealFailure(env); return 0; }
     if (args[0] === 'publish') return await publish(env);
+    if (args[0] === 'recover') return await publish(env, true);
     throw new Error('Unsupported private history command');
   } catch {
     // Deliberately constant diagnostic, including network and parser failures.
