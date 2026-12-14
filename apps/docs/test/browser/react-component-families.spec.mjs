@@ -2027,9 +2027,9 @@ test('Slow embedded pattern examples use local skeletons and keep the editor ava
   await page.route('**/examples/**', intercept);
   try {
     await picker.selectOption(select);
+    await studio.locator('iframe[title^="Family pattern:"]').scrollIntoViewIfNeeded();
     const preview = studio.locator('[data-vf-docs-example-feedback="pending"]');
     await expect.poll(() => observed).toBe(true);
-    await preview.scrollIntoViewIfNeeded();
     await expect(preview.locator('[data-vf-docs-example-placeholder] [data-vf-skeleton]').first()).toBeVisible();
     await expect(preview.locator('[aria-busy="true"]')).toBeAttached();
     await expect(picker).toHaveValue(select);
