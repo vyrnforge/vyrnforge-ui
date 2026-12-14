@@ -657,12 +657,24 @@ describe('Remaining conceptual discovery families', () => {
         expect([...model.showcasePages, ...model.apiPages].some(page => page.route === member.route)).toBe(true);
       }
     }
-    // Settings navigation is a Native guide with a reference to an AppShell
-    // example, not an independently authored React preview or component API.
-    expect(model.componentFamilies.find(family => family.id === 'application-shell')).toBeUndefined();
+    // The guide reuses the verified React reference, not a new product API.
+    const applicationShell = model.componentFamilies.find(family => family.id === 'application-shell');
+    expect(applicationShell.members.map(member => member.unit)).toEqual(['component:app-shell','pattern:settings-navigation']);
+    const settings = model.patternCatalog.find(owner => owner.id === 'settings-navigation');
+    const shell = model.componentCatalog.find(owner => owner.id === 'app-shell');
+    const example = shell.examples.find(entry => entry.id === 'app-shell/settings-navigation');
+    expect(settings.guideOnly).toBe(true);
+    expect(settings.apiAvailable).toBe(false);
+    expect(settings.publicEntrypoints).toEqual([]);
+    expect(settings.examples).toHaveLength(1);
+    expect(settings.examples[0]).toMatchObject({ id: example.id, sourcePath: example.sourcePath, source: example.source, standalone: true, referenceOwner: 'component:app-shell' });
+    expect(model.apiPages.some(page => page.id === 'settings-navigation')).toBe(false);
+    const studio = model.studioPages.find(page => page.current.unit === 'component:app-shell');
+    expect(studio.family.members.find(member => member.unit === 'pattern:settings-navigation').examples[0]).toMatchObject({ id: example.id, source: example.source, standalone: true });
     const native = documentationModel('native-web');
     expect(native.componentFamilies.find(family => family.id === 'application-shell').members.map(member => member.unit))
       .toEqual(['component:app-shell','pattern:settings-navigation']);
+    expect(native.patternCatalog.find(owner => owner.id === 'settings-navigation').examples).toEqual([]);
     expect(native.componentCategories.flatMap(group => group.components).sort()).toEqual(native.componentCatalog.map(unit => unit.id).sort());
   });
 });

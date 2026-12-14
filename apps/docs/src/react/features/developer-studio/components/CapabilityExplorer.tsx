@@ -15,6 +15,8 @@ function CapabilityGlyph({ unit }: { unit: string }) {
       unit === 'component:toggle-group' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M9 6v12m6-12v12m-11-6 1.5 1.5L8 10" /></> :
       unit === 'pattern:button-group' ? <><rect x="2" y="6" width="6" height="12" rx="1" /><rect x="9" y="6" width="6" height="12" rx="1" /><rect x="16" y="6" width="6" height="12" rx="1" /></> :
       unit === 'component:split-button' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M14 6v12M5 12h6m5-1 2 2 2-2" /></> :
+      unit === 'component:app-shell' ? <><rect x="2" y="2" width="20" height="20" rx="2" /><path d="M2 7h20M8 7v15M4 11h2m-2 4h2m-2 4h2M11 11h8m-8 4h5" /></> :
+      unit === 'pattern:settings-navigation' ? <><rect x="2" y="3" width="20" height="18" rx="2" /><path d="M9 3v18M4 7h3M4 12h3M4 17h3M12 8h7m-7 4h4m-4 4h7" /></> :
       unit === 'component:layout' ? <><rect x="2" y="2" width="9" height="8" rx="1" /><rect x="13" y="2" width="9" height="8" rx="1" /><rect x="2" y="12" width="20" height="10" rx="1" /></> :
       unit === 'component:divider' ? <><path d="M2 12h8m4 0h8" /><path d="M12 10v4" /></> :
       unit === 'component:split-panel' ? <><rect x="2" y="3" width="20" height="18" rx="2" /><path d="M12 3v18m-3-11-2 2 2 2m6-4 2 2-2 2" /></> :

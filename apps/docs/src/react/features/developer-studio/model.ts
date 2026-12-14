@@ -67,7 +67,7 @@ export interface StudioMember {
   title: string;
   purpose: string;
   href: string;
-  examples: readonly { id: string; title: string; href: string; source: string }[];
+  examples: readonly { id: string; title: string; href: string; source: string; standalone?: boolean; referenceOwner?: string }[];
   exampleFrame?: { forms?: boolean; size?: string };
   reference?: StudioReference;
   measurements?: MeasurementModel | null;

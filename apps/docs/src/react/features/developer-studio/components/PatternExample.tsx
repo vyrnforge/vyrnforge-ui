@@ -3,6 +3,7 @@ import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { CodeBlock } from '@vyrnforge/react/code';
+import { Link } from '@vyrnforge/react/link';
 import type { StudioMember, RenderStandards } from '../model.ts';
 import { SourceCodePanel } from './SourcePanel.tsx';
 import { StudioKnowledge } from './StudioKnowledge.tsx';
@@ -32,9 +33,12 @@ export function PatternExample({ member, ready, compact = false, renderStandards
         {member.examples.map(entry => <option key={entry.id} value={entry.id}>{entry.title}</option>)}
       </NativeSelect>
     </Flow>
-    <iframe key={example.id} className="vf-docs-react-example-frame" title={'Family pattern: ' + example.title}
+    {example.standalone ? <Flow gap="sm" data-vf-docs-referenced-example="">
+      <Text as="p">This checked-in composition runs in its own document so real URL history, deep links and route focus remain intact.</Text>
+      <Link href={example.href} target="_blank" rel="noopener noreferrer">Open standalone example (new tab)</Link>
+    </Flow> : <iframe key={example.id} className="vf-docs-react-example-frame" title={'Family pattern: ' + example.title}
       src={example.href} sandbox={member.exampleFrame?.forms ? 'allow-scripts allow-forms' : 'allow-scripts'}
-      style={{ minBlockSize: member.exampleFrame?.size === 'tall' ? '19rem' : '14rem' }} />
+      style={{ minBlockSize: member.exampleFrame?.size === 'tall' ? '19rem' : '14rem' }} />}
   </>;
   const source = <details className="vf-docs-source-disclosure"><summary>View checked-in React source</summary><CodeBlock tabIndex={0}>{example.source}</CodeBlock></details>;
   const referenceSource = <SourceCodePanel key={example.id} source={example.source} developerStudio ready={ready} compact checkedIn />;
