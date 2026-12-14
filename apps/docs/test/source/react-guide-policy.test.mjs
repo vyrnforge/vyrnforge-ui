@@ -138,14 +138,20 @@ it('migrated React features are authored in typed JSX with no retired presentati
   }
 });
 
-it('Switch and Slider recipes retire legacy executable modules', () => {
+it('Switch, Slider, Tabs and SideNav recipes retire legacy executable modules', () => {
   const root = 'apps/docs/src/react/features/developer-studio/recipes/';
   const files = readdirSync(root);
   expect(files).not.toContain('switch.mjs');
   expect(files).not.toContain('slider.mjs');
+  expect(files).not.toContain('tabs.mjs');
+  expect(files).not.toContain('side-nav.mjs');
   expect(files).toContain('SwitchPlayground.tsx');
   expect(files).toContain('SliderPlayground.tsx');
+  expect(files).toContain('TabsPlayground.tsx');
+  expect(files).toContain('SideNavPlayground.tsx');
   const barrel = readFileSync(root + 'index.ts', 'utf8');
   expect(barrel).toContain("'./SwitchPlayground.tsx'");
   expect(barrel).toContain("'./SliderPlayground.tsx'");
+  expect(barrel).toContain("'./TabsPlayground.tsx'");
+  expect(barrel).toContain("'./SideNavPlayground.tsx'");
 });
