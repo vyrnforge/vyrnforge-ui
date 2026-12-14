@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { reviewUnits, compactWorkspaceUnits } from './review-admission.mjs';
-import { hasStudioRecipe, resolveStudioAdapter } from '../../../../react-studio-recipes.mjs';
+import { hasStudioRecipe, resolveStudioAdapter } from './recipe-registry.ts';
 import { DeveloperStudio } from './DeveloperStudio.tsx';
 import { CapabilityExplorer } from './components/CapabilityExplorer.tsx';
 import { PatternExample } from './components/PatternExample.tsx';
@@ -21,7 +21,7 @@ function previewTitle(member: StudioMember, fallback = member.title) {
 }
 function adapterFor(member: StudioMember): StudioAdapter | null {
   // Existing compiled model + executable registry remain the sole source of recipes.
-  return resolveStudioAdapter(member) as StudioAdapter | null;
+  return resolveStudioAdapter(member);
 }
 interface FamilyProps {
   members: readonly StudioMember[]; familyLabel: string; relatedLinks?: Record<string, string> | undefined;

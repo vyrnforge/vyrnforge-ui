@@ -22,7 +22,7 @@ import { MotionUtility } from './src/react/features/utilities/motion/MotionUtili
 import { ReferenceTable } from './src/react/features/developer-studio/components/ReferenceTable.tsx';
 import { DocumentationStudio, hasDocumentationStudio } from './src/react/features/developer-studio/DocumentationStudio.tsx';
 import { StudioPage } from './src/react/features/developer-studio/StudioPage.tsx';
-import { resolveStudioAdapter } from './react-studio-recipes.mjs';
+import { resolveStudioAdapter } from './src/react/features/developer-studio/recipe-registry.ts';
 import { compactWorkspaceUnits } from './src/react/features/developer-studio/review-admission.mjs';
 
 function slug(value) {
