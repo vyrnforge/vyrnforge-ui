@@ -197,6 +197,32 @@
       },
       {
         "kind": "boolean",
+        "key": "openOnFocus",
+        "label": "Open on focus",
+        "default": true
+      },
+      {
+        "kind": "choice",
+        "key": "closeOnSelect",
+        "label": "After selection",
+        "default": "default",
+        "options": [
+          {
+            "value": "default",
+            "label": "Mode default"
+          },
+          {
+            "value": "close",
+            "label": "Close popup"
+          },
+          {
+            "value": "keep-open",
+            "label": "Keep open"
+          }
+        ]
+      },
+      {
+        "kind": "boolean",
         "key": "autoHighlight",
         "label": "Automatic highlight",
         "default": false
@@ -340,48 +366,13 @@
         "contract": "overlay.collection-placement"
       },
       {
-        "kind": "choice",
-        "key": "popupMinWidth",
-        "label": "Minimum popup width",
-        "default": "inherit",
-        "options": [
-          {
-            "value": "inherit",
-            "label": "inherit"
-          },
-          {
-            "value": "240px",
-            "label": "240px"
-          },
-          {
-            "value": "320px",
-            "label": "320px"
-          }
-        ]
+        "contract": "overlay.collection-min-width"
       },
       {
-        "kind": "choice",
-        "key": "maxPopupHeight",
-        "label": "Maximum popup height",
-        "default": "inherit",
-        "options": [
-          {
-            "value": "inherit",
-            "label": "inherit"
-          },
-          {
-            "value": "160px",
-            "label": "160px"
-          },
-          {
-            "value": "240px",
-            "label": "240px"
-          },
-          {
-            "value": "320px",
-            "label": "320px"
-          }
-        ]
+        "contract": "overlay.collection-max-width"
+      },
+      {
+        "contract": "overlay.collection-max-height"
       }
     ],
     "sections": [
@@ -395,7 +386,7 @@
       },
       {
         "label": "Selection",
-        "keys": ["multiple", "freeSolo", "clearable"]
+        "keys": ["multiple", "freeSolo", "clearable", "openOnFocus", "closeOnSelect"]
       },
       {
         "label": "Options",
@@ -403,7 +394,7 @@
       },
       {
         "label": "Popup",
-        "keys": ["popupWidth", "placement", "popupMinWidth", "maxPopupHeight", "popupRadius"]
+        "keys": ["popupWidth", "placement", "popupMinWidth", "maxPopupWidth", "maxPopupHeight", "popupRadius"]
       },
       {
         "label": "Data",
@@ -446,6 +437,16 @@
           "showCount": true,
           "popupWidth": "content",
           "popupMinWidth": "320px"
+        }
+      },
+      {
+        "label": "Keyboard opening and persistent popup",
+        "values": {
+          "openOnFocus": false,
+          "closeOnSelect": "keep-open",
+          "popupMinWidth": "240px",
+          "maxPopupWidth": "320px",
+          "maxPopupHeight": "160px"
         }
       },
       {

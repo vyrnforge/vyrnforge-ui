@@ -12,6 +12,7 @@ import { Loading } from '@vyrnforge/react/loading';
 import { Icon } from '@vyrnforge/react/icon';
 import { userIcon } from '@vyrnforge/icons/user';
 import { Flow } from '@vyrnforge/react/layout';
+import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { studioField, resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import nativeSelectStudio from '../../../../../../../product/components/interactive-controls/native-select/docs/studio.json' with { type: 'json' };
 import selectStudio from '../../../../../../../product/components/composite-widgets/collection-selection/select/docs/studio.json' with { type: 'json' };
@@ -52,12 +53,29 @@ export const nativeSelectPlayground = {
       ['id="country"', ...selectionAttributes(config), config.initial ? '' : 'defaultValue=""'], children), 2) + '\n</>');
   },
 };
+// Convenience APIs share the same CSS-bound vocabulary; omission retains
+// their respective positioning and collision policy.
+const collectionBounds = config => ({
+  minPopupWidth: config.popupMinWidth === 'inherit' ? undefined : config.popupMinWidth,
+  maxPopupWidth: config.maxPopupWidth === 'inherit' ? undefined : config.maxPopupWidth,
+  maxPopupHeight: config.maxPopupHeight === 'inherit' ? undefined : config.maxPopupHeight,
+});
+const collectionBoundAttributes = config => [
+  attribute('minPopupWidth', config.popupMinWidth, 'inherit'),
+  attribute('maxPopupWidth', config.maxPopupWidth, 'inherit'),
+  attribute('maxPopupHeight', config.maxPopupHeight, 'inherit'),
+];
+const canClearSelect = c => !c.required && !c.readOnly && !c.disabled;
+const canClearAutocomplete = c => !c.readOnly && !c.disabled;
+const closeOnSelect = c => c.closeOnSelect === 'default' ? undefined : c.closeOnSelect === 'close';
 export const selectPlayground = {
   recipeUnit: 'component:select',
   studio: true,
   compactPresets: true,
   measurementControls: () => ['variant','fieldSize'],
-  ...resolveStudioConfiguration(selectStudio.configuration),
+  ...bindStudioConfiguration(resolveStudioConfiguration(selectStudio.configuration), {
+    clearable: {available:canClearSelect,hideWhenUnavailable:true},
+  }),
   Preview({ config, report }) {
     const rows = collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
     const options = config.grouped ? [{ label: 'Southeast Asia', options: rows }] : rows;
@@ -66,7 +84,8 @@ export const selectPlayground = {
       label: label(config, 'Country'), placeholder: config.placeholder, options, labelPlacement: config.labelPlacement,
       description: config.description || undefined, error: config.error || undefined,
       popupWidth: config.popupWidth, placement: config.placement, readOnly: config.readOnly,
-      ...(config.clearable ? { clearable: true, clearLabel: 'Clear country' } : {}),
+      ...collectionBounds(config),
+      ...(config.clearable && canClearSelect(config) ? { clearable: true, clearLabel: 'Clear country' } : {}),
       ...(config.leadingIcon ? { leading: h(Icon, { icon: userIcon }) } : {}) });
   },
   source(config) {
@@ -75,9 +94,10 @@ export const selectPlayground = {
     return snippet([importLine('Select', 'select'), ...(config.leadingIcon ? iconImports('userIcon', 'user') : [])],
       markup('Select', [attribute('label', label(config, 'Country'), ''), attribute('placeholder', config.placeholder, ''),
         'options={' + JSON.stringify(options, null, 2) + '}', ...selectionAttributes(config),
-        attribute('labelPlacement', config.labelPlacement, 'outside'), flag('readOnly', config.readOnly), flag('clearable', config.clearable),
-        config.clearable ? 'clearLabel="Clear country"' : '', attribute('description', config.description, ''),
+        attribute('labelPlacement', config.labelPlacement, 'outside'), flag('readOnly', config.readOnly), flag('clearable', config.clearable && canClearSelect(config)),
+        config.clearable && canClearSelect(config) ? 'clearLabel="Clear country"' : '', attribute('description', config.description, ''),
         attribute('error', config.error, ''), attribute('popupWidth', config.popupWidth, 'trigger'), attribute('placement', config.placement, 'bottom-start'),
+        ...collectionBoundAttributes(config),
         config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : '']));
   },
 };
@@ -129,8 +149,9 @@ function AutocompletePreview({ config, report }) {
     options, multiple: config.multiple, freeSolo: config.freeSolo,
     labelPlacement: config.labelPlacement, description: config.description || undefined, error: config.error || undefined,
     readOnly: config.readOnly, autoHighlight: config.autoHighlight, minSearchLength: Number(config.minSearchLength),
+    openOnFocus: config.openOnFocus, closeOnSelect: closeOnSelect(config),
     ...(config.multiple ? { removeLabel: label => 'Remove ' + label } : {}),
-    ...(config.clearable ? { clearable: true, clearLabel: 'Clear selection' } : {}),
+    ...(config.clearable && canClearAutocomplete(config) ? { clearable: true, clearLabel: 'Clear selection' } : {}),
     ...(config.leadingIcon ? { leading: h(Icon, { icon: userIcon }) } : {}),
     ...(config.filter === 'all' ? { filterOptions: options => options } : {}),
     ...(config.sort === 'ascending' ? { sortOptions: (a,b) => a.label.localeCompare(b.label) } : {}),
@@ -148,8 +169,7 @@ function AutocompletePreview({ config, report }) {
     loading: config.results === 'loading', loadingText: 'Loading suggestions', emptyText: 'No matching countries',
     loadError: config.results === 'error' ? 'Unable to load suggestions' : undefined,
     popupWidth: config.popupWidth, placement: config.placement,
-    ...(config.popupMinWidth !== 'inherit' ? { minPopupWidth: config.popupMinWidth } : {}),
-    maxPopupHeight: config.maxPopupHeight === 'inherit' ? undefined : config.maxPopupHeight });
+    ...collectionBounds(config) });
   const overrides = autocompleteTokens(config);
   const preview = Object.keys(overrides).length ? h(ThemeScope, { tokens: overrides }, field) : field;
   return h(Flow, { gap: 'sm', style: { inlineSize: '100%' } }, preview,
@@ -164,7 +184,9 @@ export const autocompletePlayground = {
   studio: true,
   compactPresets: true,
   measurementControls: () => ['variant','fieldSize'],
-  ...resolveStudioConfiguration(autocompleteStudio.configuration),
+  ...bindStudioConfiguration(resolveStudioConfiguration(autocompleteStudio.configuration), {
+    clearable: {available:canClearAutocomplete,hideWhenUnavailable:true},
+  }),
   Preview({ config, report }) {
     return h(AutocompletePreview, { key: JSON.stringify([config.initial, config.multiple, config.freeSolo]), config, report });
   },
@@ -179,7 +201,8 @@ export const autocompletePlayground = {
       attribute('labelPlacement', config.labelPlacement, 'outside'), flag('multiple', config.multiple), flag('freeSolo', config.freeSolo),
       config.multiple ? "removeLabel={label => 'Remove ' + label}" : '',
       managed ? 'value={value} onValueChange={setValue}' : config.initial ? 'defaultValue={' + JSON.stringify(initial) + '}' : '',
-      flag('readOnly', config.readOnly), flag('clearable', config.clearable), config.clearable ? 'clearLabel="Clear selection"' : '',
+      flag('readOnly', config.readOnly), flag('clearable', config.clearable && canClearAutocomplete(config)), config.clearable && canClearAutocomplete(config) ? 'clearLabel="Clear selection"' : '',
+      config.openOnFocus ? '' : 'openOnFocus={false}', closeOnSelect(config) === undefined ? '' : 'closeOnSelect={' + closeOnSelect(config) + '}',
       flag('autoHighlight', config.autoHighlight), config.minSearchLength !== '0' ? 'minSearchLength={' + config.minSearchLength + '}' : '',
       config.filter === 'all' ? 'filterOptions={options => options}' : '',
       config.sort === 'ascending' ? 'sortOptions={(a, b) => a.label.localeCompare(b.label)}' : config.sort === 'descending' ? 'sortOptions={(a, b) => b.label.localeCompare(a.label)}' : '',
@@ -194,8 +217,7 @@ export const autocompletePlayground = {
       'emptyText="No matching countries"', config.results === 'error' ? 'loadError="Unable to load suggestions"' : '',
       attribute('description', config.description, ''), attribute('error', config.error, ''),
       attribute('popupWidth', config.popupWidth, 'trigger'), attribute('placement', config.placement, 'bottom-start'),
-      attribute('minPopupWidth', config.popupMinWidth, 'inherit'),
-      attribute('maxPopupHeight', config.maxPopupHeight, 'inherit'), config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : ''];
+      ...collectionBoundAttributes(config), config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : ''];
     const overrides = autocompleteTokens(config);
     const themed = Object.keys(overrides).length > 0;
     const jsx = markup('Autocomplete', props);
