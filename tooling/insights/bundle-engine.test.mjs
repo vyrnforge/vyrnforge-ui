@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { test } from 'vitest';
-import { consumerEntry, measureConsumerBundle } from './bundle-engine.mjs';
+import { consumerEntry, measureConsumerBundle, missingBundleRouteStatus } from './bundle-engine.mjs';
 
 test('same named export through root and granular entry; actual retained inputs and CSS side effects', async () => {
   const root = mkdtempSync(path.join(tmpdir(), 'vf-bundle-fixture-'));
@@ -61,5 +61,33 @@ test('peer policies preserve exact emitted evidence and combined shared dependen
     assert.equal(combined.files.find(file => file.category === 'javascript').exports.length, 2);
     const raw = await measureConsumerBundle(root, { ...scenario, external: [], minify: false });
     assert.notEqual(raw.files.find(file => file.category === 'javascript').sha256, included.files.find(file => file.category === 'javascript').sha256);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('empty Web root is not applicable, but missing exports and failed discovery are not', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'vf-bundle-route-'));
+  try {
+    const pkg = path.join(root, 'node_modules/@vyrnforge/web');
+    mkdirSync(pkg, { recursive: true });
+    writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ name: '@vyrnforge/web', type: 'module',
+      exports: { '.': './index.js', './selected': './selected.js' } }));
+    writeFileSync(path.join(pkg, 'index.js'), 'export {};');
+    writeFileSync(path.join(pkg, 'selected.js'), 'export const Selected = 1;');
+    const scenario = { surface: 'web', route: 'root', imports: [{ specifier: '@vyrnforge/web', exports: ['Selected'] }],
+      css: [], external: [], minify: true };
+    const classify = async value => {
+      try { await measureConsumerBundle(root, value); } catch (error) { return missingBundleRouteStatus(root, value, error); }
+      throw new Error('Expected missing export');
+    };
+    assert.equal(await classify(scenario), 'notApplicable');
+    const subpath = { ...scenario, route: 'subpath', imports: [{ specifier: '@vyrnforge/web/selected', exports: ['Selected'] }] };
+    assert.ok((await measureConsumerBundle(root, subpath)).files.length);
+    assert.equal(await classify({ ...subpath, imports: [{ specifier: '@vyrnforge/web/selected', exports: ['Missing'] }] }), 'unsupported');
+    assert.equal(await classify({ ...scenario, surface: 'react' }), 'unsupported');
+    writeFileSync(path.join(pkg, 'index.js'), 'export const Other = 1;');
+    assert.equal(await classify(scenario), 'unsupported');
+    assert.equal(await missingBundleRouteStatus(root, scenario, new Error('Unexpected build failure')), 'failed');
+    writeFileSync(path.join(pkg, 'index.js'), 'import "absent-dependency"; export {};');
+    assert.equal(await missingBundleRouteStatus(root, scenario, { errors: [{ text: 'No matching export' }] }), 'failed');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

@@ -65,6 +65,22 @@ export async function publicRuntimeExports(root, specifier, external) {
   return js.exports.filter(name => name !== '__vfProbe').sort();
 }
 
+// An empty installed Web root namespace is evidence that a named component
+// runtime import is not applicable at the root. Other missing exports or
+// failed discovery remain unavailable evidence, not an applicable-route pass.
+export async function missingBundleRouteStatus(root, scenario, error) {
+  if (!error?.errors?.some(item => /No matching export/u.test(item.text))) return 'failed';
+  if (scenario.surface === 'web' && scenario.route === 'root' &&
+      scenario.imports.length === 1 && scenario.imports[0].specifier === '@vyrnforge/web') {
+    try {
+      if ((await publicRuntimeExports(root, '@vyrnforge/web', scenario.external)).length === 0) return 'notApplicable';
+    } catch {
+      return 'failed';
+    }
+  }
+  return 'unsupported';
+}
+
 export async function measureConsumerBundle(root, scenario) {
   root = realpathSync(root);
   const contents = consumerEntry(scenario.imports, scenario.css);
