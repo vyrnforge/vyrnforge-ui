@@ -1622,7 +1622,10 @@ test('AppShell standalone integrated workspace retains adaptive composition and 
     const studio=page.locator('[data-vf-docs-react-app-shell] [data-vf-docs-component-playground]');
     await expect(studio).toHaveAttribute('data-vf-docs-compact-workspace','');
     await expect(studio).toHaveAttribute('data-vf-docs-playground-canvas-size','wide');
-    await expect(studio.locator('[data-vf-docs-family-rail]')).toHaveCount(0);
+    const family=page.locator('[data-vf-docs-family-studio]');
+    await expect(family).toHaveAttribute('data-vf-docs-family-rail','');
+    await expect(family.locator('[data-vf-docs-capability]')).toHaveCount(2);
+    await expect(family.locator('[data-vf-docs-capability="component:app-shell"]')).toHaveAttribute('aria-pressed','true');
     const preview=studio.getByRole('region',{name:/ preview$/});
     const source=studio.getByRole('region',{name:'Generated React usage'});
     const shell=preview.locator('[data-workspace-reference]');
@@ -1910,5 +1913,47 @@ test('Layout family distinguishes structural geometry, decorative divider and ke
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
       await page.screenshot({path:testInfo.outputPath(id+'-layout-workspace-'+viewport.width+'.png')});
     }
+  }
+});
+
+test('Settings navigation guide uses the verified standalone AppShell example and no invented API', async({page,request},testInfo)=>{
+  test.setTimeout(120_000);
+  for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
+    await page.setViewportSize(viewport);
+    await page.goto('/next/react/patterns/settings-navigation/');
+    const studio=page.locator('[data-vf-docs-family-studio]');
+    await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+    await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(2);
+    await expect(studio.locator('[data-vf-docs-capability="pattern:settings-navigation"]')).toHaveAttribute('aria-pressed','true');
+    const link=studio.getByRole('link',{name:'Open standalone example (new tab)',exact:true});
+    await expect(link).toHaveAttribute('target','_blank');
+    const url=new URL(await link.getAttribute('href'),page.url());
+    expect(url.pathname).toContain('/examples/app-shell/settings-navigation/');
+    expect((await request.get(url.pathname)).ok()).toBe(true);
+    await expect(studio.locator('iframe')).toHaveCount(0);
+    await expect(studio.getByRole('region',{name:'React example source'})).toContainText('window.history.pushState');
+    await expect(studio.getByRole('tab',{name:'Events',exact:true})).toHaveCount(0);
+    await studio.getByRole('tab',{name:'API',exact:true}).click();
+    await expect(studio.getByText(/no standalone component API/)).toBeVisible();
+    await studio.getByRole('combobox',{name:'Referenced component API'}).selectOption('component:app-shell');
+    await expect(studio.getByRole('link',{name:/public React API/})).toBeVisible();
+    await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+    await page.screenshot({path:testInfo.outputPath('settings-navigation-reference-'+viewport.width+'.png')});
+    await page.goto(url.href);
+    await expect(page.getByRole('heading',{name:'Profile settings',exact:true})).toBeVisible();
+    const input=page.getByRole('textbox',{name:'Display name',exact:true});
+    await input.fill('Avery Review');
+    if(viewport.width<400){
+      await page.getByRole('button',{name:'Settings navigation',exact:true}).click();
+      await page.getByRole('dialog',{name:'Settings navigation'}).getByRole('link',{name:'Security',exact:true}).click();
+    }else{
+      await page.getByRole('navigation',{name:'Settings',exact:true}).getByRole('link',{name:'Security',exact:true}).click();
+    }
+    await expect(page.getByRole('heading',{name:'Security settings',exact:true})).toBeVisible();
+    await expect(page.getByRole('main')).toBeFocused();
+    expect(new URL(page.url()).searchParams.get('route')).toBe('/settings/security');
+    await page.goBack();
+    await expect(page.getByRole('heading',{name:'Profile settings',exact:true})).toBeVisible();
+    await expect(input).toHaveValue('Avery Review');
   }
 });
