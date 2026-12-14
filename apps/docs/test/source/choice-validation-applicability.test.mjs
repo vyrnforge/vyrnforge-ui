@@ -1,6 +1,6 @@
 import { expect,it } from 'vitest';
 import { defaultsFor,normalizeConfiguration } from '../../playground-config.mjs';
-import { checkboxPlayground, radioPlayground, switchPlayground } from '../../react-playground-adapters.mjs';
+import { checkboxPlayground, radioPlayground, switchPlayground } from '../../src/react/features/developer-studio/recipes/index.ts';
 it('reuses the same invalid field for all native choice controls',()=>{
   const invalid=radioPlayground.fields.find(f=>f.key==='invalid');
   for(const adapter of [checkboxPlayground,radioPlayground,switchPlayground]){

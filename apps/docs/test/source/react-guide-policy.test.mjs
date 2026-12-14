@@ -52,8 +52,8 @@ it('React-specific component and pattern guides use named tokens instead of lite
 
 it('React documentation uses public text, link, code and pressed controls in audited renderers', () => {
   const files = ['react-reference.mjs', 'react-theme-builder.mjs',
-    'react-theme-studio.mjs',
-    'react-playground-adapters.mjs'];
+    'src/react/features/theme-studio/ThemeStudioPreview.tsx', 'src/react/features/theme-studio/ThemeStudioSamples.tsx', 'src/react/features/theme-studio/ThemeStudioControls.tsx',
+    'src/react/features/developer-studio/recipes/index.ts'];
   const recipes = 'src/react/features/developer-studio/recipes';
   files.push(...readdirSync('apps/docs/' + recipes).filter(name => name.endsWith('.mjs')).map(name => recipes + '/' + name));
   for (const file of files) {
@@ -125,9 +125,9 @@ it('audited guide examples use public components for text, layout and controls',
 it('migrated React features are authored in typed JSX with no retired presentation modules', () => {
   const docs = 'apps/docs/';
   const root = docs + 'src/react';
-  const retired = ['react-customization.mjs','react-utility-content.mjs','react-icon-explorer.mjs','react-overlay-utility.mjs','react-hydrate.mjs','react-motion-utility.mjs'];
+  const retired = ['react-theme-studio.mjs','react-playground-adapters.mjs','react-studio-recipes.mjs','react-customization.mjs','react-utility-content.mjs','react-icon-explorer.mjs','react-overlay-utility.mjs','react-hydrate.mjs','react-motion-utility.mjs'];
   expect(readdirSync(docs).filter(name => retired.includes(name))).toEqual([]);
-  for (const dir of ['app','features/customization','features/utilities/components','features/utilities/overlay','features/utilities/motion','features/icons']) {
+  for (const dir of ['app','features/customization','features/utilities/components','features/utilities/overlay','features/utilities/motion','features/icons','features/theme-studio']) {
     const files = readdirSync(root + '/' + dir).filter(name => name.endsWith('.tsx'));
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {

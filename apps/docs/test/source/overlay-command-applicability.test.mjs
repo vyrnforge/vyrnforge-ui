@@ -1,6 +1,6 @@
 import { expect,it } from 'vitest';
 import { defaultsFor,normalizeConfiguration } from '../../playground-config.mjs';
-import { menuPlayground,menubarPlayground,contextMenuPlayground,dialogPlayground,drawerPlayground,alertDialogPlayground } from '../../react-playground-adapters.mjs';
+import { menuPlayground,menubarPlayground,contextMenuPlayground,dialogPlayground,drawerPlayground,alertDialogPlayground } from '../../src/react/features/developer-studio/recipes/index.ts';
 const cfg=(adapter,patch={})=>normalizeConfiguration(adapter.fields,{...defaultsFor(adapter.fields),...patch});
 it('shares illustrative command shortcut field and markup across all command menus',()=>{
   const field=menuPlayground.fields.find(f=>f.key==='shortcuts');

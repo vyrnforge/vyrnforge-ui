@@ -1,6 +1,6 @@
 import { expect,it } from 'vitest';
 import { defaultsFor, normalizeConfiguration } from '../../playground-config.mjs';
-import { additionalGuidePlaygrounds } from '../../react-playground-adapters.mjs';
+import { additionalGuidePlaygrounds } from '../../src/react/features/developer-studio/recipes/index.ts';
 const multi=additionalGuidePlaygrounds['multi-select'];
 it('composes the real selection summary only when enabled',()=>{
   const initial=defaultsFor(multi.fields);

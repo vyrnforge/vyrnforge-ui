@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { privateReportManifest, privateFailureManifest, privateManifestDigest, privateRecoveryInputs } from './history-private-cli.mjs';
+import { privateReportManifest, privateFailureManifest, privateManifestDigest, privateRecoveryInputs, privatePublishExitCode } from './history-private-cli.mjs';
 
 const input = { source: 'a'.repeat(40), base: 'b'.repeat(40), runId: '1', runAttempt: '1' };
 const reports = { source: { fixture: 1 }, distribution: { fixture: 2 }, bundle: { fixture: 3 },
@@ -40,4 +40,13 @@ test('recovery binds the original sealed capture rather than the new dispatch id
     { VF_INSIGHTS_RECOVERY_SOURCE_SHA: 'main' }, { VF_INSIGHTS_MANIFEST_SHA256: '' }]) {
     assert.throws(() => privateRecoveryInputs({ ...env, ...bad }));
   }
+});
+
+test('publishing exit contract distinguishes a saved partial batch from rejection', () => {
+  assert.equal(privatePublishExitCode('equal'), 0);
+  assert.equal(privatePublishExitCode('partial'), 3);
+  for (const status of ['different', 'incompatible', 'unavailable']) {
+    assert.equal(privatePublishExitCode(status), 2);
+  }
+  assert.throws(() => privatePublishExitCode('unknown'));
 });

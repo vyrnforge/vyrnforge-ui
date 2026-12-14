@@ -1,6 +1,6 @@
 import { expect,it } from 'vitest';
 import { defaultsFor, normalizeConfiguration } from '../../playground-config.mjs';
-import { selectPlayground, autocompletePlayground } from '../../react-playground-adapters.mjs';
+import { selectPlayground, autocompletePlayground } from '../../src/react/features/developer-studio/recipes/index.ts';
 
 const cfg=(adapter,patch={})=>normalizeConfiguration(adapter.fields,{...defaultsFor(adapter.fields),...patch});
 it('shares the real collection popup bound definitions without emitting inherit as CSS',()=>{
