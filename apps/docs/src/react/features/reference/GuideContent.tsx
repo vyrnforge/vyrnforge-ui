@@ -16,7 +16,7 @@ function renderInline(value: string) {
 }
 
 export function renderBlocks(blocks: readonly StudioGuideBlock[] = [], paragraphVariant: TextVariant = 'body-md') {
-  const visible: readonly StudioGuideBlock[] = reactConsumerBlocks(blocks);
+  const visible: readonly StudioGuideBlock[] = reactConsumerBlocks([...blocks]);
   return visible.map((block, i) => {
     if (block.type === 'list') return <ul key={i}>{block.items.map((item, j) => <li key={j}>{renderInline(item)}</li>)}</ul>;
     if (block.type === 'code') return <CodeBlock key={i} tabIndex={0}>{block.text}</CodeBlock>;
