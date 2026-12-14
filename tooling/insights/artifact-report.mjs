@@ -12,6 +12,11 @@ function evidence(context, scenario, data) {
 }
 
 export function createArtifactMeasurement(context, kind, subject, scenario, data, status = 'measured', limitations = []) {
+  if (status === 'notApplicable' && !(kind === 'consumerBundle' && scenario.surface === 'web' &&
+      scenario.route === 'root' && scenario.imports?.length === 1 &&
+      scenario.imports[0].specifier === '@vyrnforge/web' && data === null)) {
+    throw new Error('Inapplicable bundle measurement must be a Web root route');
+  }
   const value = {
     schemaVersion: 1, measurementKind: kind, repository: context.repository, commitSha: context.commitSha,
     baseSha: null, comparisonMode: null, subject, graphSchemaVersion: context.graphSchemaVersion,
@@ -28,6 +33,9 @@ export function createArtifactMeasurement(context, kind, subject, scenario, data
 function comparePair(root, subpath) {
   const a = root.measurement.consumerBundle.data;
   const b = subpath.measurement.consumerBundle.data;
+  if (root.measurement.status === 'notApplicable' && subpath.measurement.status === 'measured') {
+    return { status: 'notApplicable', reason: 'Installed Web root has no named runtime exports', deltas: null, retainedOnlyAtRoot: null, retainedOnlyAtSubpath: null };
+  }
   if (!a || !b || root.measurement.status !== 'measured' || subpath.measurement.status !== 'measured') {
     return { status: 'unsupported', reason: 'One or both public routes unavailable', deltas: null, retainedOnlyAtRoot: null, retainedOnlyAtSubpath: null };
   }
@@ -170,7 +178,7 @@ export function validateArtifactReport(report) {
       }
     }
   } else if (componentInventory.length || unavailable.length) throw new Error('Unexpected component coverage in package report');
-  const expectedStatus = bundles.some(entry => entry.measurement.status !== 'measured') ||
+  const expectedStatus = bundles.some(entry => !['measured', 'notApplicable'].includes(entry.measurement.status)) ||
     unavailable.some(entry => !['notApplicable'].includes(entry.status)) ? 'partial' : 'measured';
   if (status !== expectedStatus) throw new Error('Report status mismatch');
   return report;

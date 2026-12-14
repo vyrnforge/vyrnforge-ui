@@ -13,7 +13,7 @@ import { parseSourceArgs, writeRestrictedReport } from './source-cli.mjs';
 import { compression, sha256 } from './package-archive.mjs';
 import { collectDistribution } from './distribution-collector.mjs';
 import { installedDependencyEvidence } from './installed-dependencies.mjs';
-import { bundleConfiguration, esbuildVersion, measureConsumerBundle } from './bundle-engine.mjs';
+import { bundleConfiguration, esbuildVersion, measureConsumerBundle, missingBundleRouteStatus } from './bundle-engine.mjs';
 import { consumerScenarios } from './bundle-scenarios.mjs';
 import { createArtifactMeasurement, rootSubpathComparisons, semanticArtifactReport, serializeArtifactReport } from './artifact-report.mjs';
 
@@ -144,15 +144,16 @@ export async function measureArtifacts(options) {
                   limitations = ['No CSS emitted by the selected browser import'];
                 }
               } catch (error) {
-                status = error?.errors?.some(item => /No matching export/u.test(item.text)) ? 'unsupported' : 'failed';
-                limitations = [status === 'unsupported' ? 'Selected named export is unavailable through this public route' : 'Installed consumer bundle build failed'];
+                status = await missingBundleRouteStatus(consumerRoot, scenario, error);
+                limitations = [status === 'notApplicable' ? 'Installed Web root has no named runtime exports; use the measured public subpath' :
+                  status === 'unsupported' ? 'Selected named export is unavailable through this public route' : 'Installed consumer bundle build failed'];
               }
               bundles.push({ scenario, measurement: createArtifactMeasurement(context, 'consumerBundle',
                 { kind: 'consumerScenario', id: scenario.component + ':' + scenario.surface },
                 scenario, data, status, limitations) });
             }
           }
-          const status = bundles.some(entry => entry.measurement.status !== 'measured') ||
+          const status = bundles.some(entry => !['measured', 'notApplicable'].includes(entry.measurement.status)) ||
             unavailable.some(entry => entry.status !== 'notApplicable') ? 'partial' : 'measured';
           const report = { context, distributions, bundles, unavailable, componentInventory, status,
             selection: { kind: options.kind, packages: options.packages, allComponents: options.allComponents, components: options.components },
