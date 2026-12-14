@@ -3,7 +3,7 @@
   "configuration": {
     "fields": [
       {
-        "profile": "image-source"
+        "contract": "media.image-source-example"
       },
       {
         "contract": "media.source"
@@ -44,7 +44,7 @@
         "description": "Requested image width, constrained by the available container."
       },
       {
-        "profile": "image-ratio"
+        "contract": "media.image-aspect-ratio"
       },
       {
         "contract": "media.object-fit"

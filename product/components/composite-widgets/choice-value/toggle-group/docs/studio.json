@@ -23,7 +23,7 @@
         ]
       },
       {
-        "profile": "action-artwork",
+        "contract": "artwork.action-preview",
         "visual": "artwork"
       },
       {
@@ -79,10 +79,10 @@
             ]
           },
           {
-            "profile": "disabled"
+            "contract": "interaction.disabled"
           },
           {
-            "profile": "selected"
+            "contract": "interaction.toggle-group-member-selected"
           }
         ],
         "default": [
