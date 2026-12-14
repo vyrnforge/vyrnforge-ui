@@ -179,6 +179,30 @@ function frameworkExamples(root, component, framework) {
   });
 }
 
+// Referenced examples retain their original product owner and executable route.
+// A verified cross-owner example runs as a standalone document, not an embedded
+// approximation (history, URL and focus are part of the actual example contract).
+function referencedFrameworkExamples(root, component, framework) {
+  if (component.kind !== 'pattern') return [];
+  return (component.exampleReferences ?? []).flatMap(reference => {
+    const adaptation = reference.frameworks.find(entry =>
+      entry.framework === framework.exampleKey && entry.port === reference.evidence.port);
+    if (!adaptation) return [];
+    const manifest = readJson(root, reference.manifestPath);
+    return [{
+      id: reference.id,
+      title: reference.title,
+      description: manifest.description ?? '',
+      documentationSection: null,
+      language: manifest.frameworks[framework.exampleKey].language ?? 'text',
+      sourcePath: adaptation.sourcePath,
+      source: readFileSync(path.join(root, adaptation.sourcePath), 'utf8').trim(),
+      standalone: true,
+      referenceOwner: reference.owner,
+    }];
+  });
+}
+
 function accessibilityEvidence(root, component) {
   const sourcePath = `${component.facets.root}accessibility.json`;
   if (!exists(root, sourcePath)) return { sourcePath: null, value: null };
@@ -325,7 +349,8 @@ function normalizeOwner(root, component, framework, graph) {
       ? cssEntrypoint : null;
   const shared = sharedContent(root, component);
   const adaptation = frameworkContent(root, component, surface);
-  const examples = frameworkExamples(root, component, framework);
+  const examples = [...frameworkExamples(root, component, framework), ...referencedFrameworkExamples(root, component, framework)];
+  if (new Set(examples.map(example => example.id)).size !== examples.length) throw new Error('Duplicate documentation example: ' + component.id);
   const patternGuide = component.kind === 'pattern' && !Object.keys(component.surfaces).length &&
     component.documentationAvailable && (framework.id === 'native-web' || examples.length > 0);
   const cssOnlyGuide = !apiAvailable && Boolean(cssRecipeStyle && shared.content && examples.length);
@@ -491,7 +516,7 @@ function compileStudioPages(publicCatalog, families) {
       measurements: owner.measurements, componentRelations: owner.componentRelations,
       exampleFrame: owner.studio.exampleFrame, configuration: owner.studio.configuration,
       propertyContracts: owner.studio.propertyContracts,
-      examples: owner.kind === 'pattern' ? owner.examples.map(({ id, title, source }) => ({ id, title, source })) : [],
+      examples: owner.kind === 'pattern' ? owner.examples.map(({ id, title, source, standalone, referenceOwner }) => ({ id, title, source, ...(standalone ? { standalone, referenceOwner } : {}) })) : [],
     };
   }
   return publicCatalog.filter(owner => owner.showcaseAvailable).map(owner => {
