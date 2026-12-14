@@ -147,8 +147,8 @@ export const badgePlayground = {
     return snippet([importLine('Badge','badge'),importLine(avatar?'Avatar':'Button',avatar?'avatar':'button')],
       markup('Badge',[attribute('variant',props.variant,'standard'),
         props.variant==='standard'?attribute('badgeContent',props.badgeContent):'',
-        config.presentation==='count'?attribute('max',props.max,99):'',
-        flag('showZero',props.showZero),attribute('tone',props.tone,'neutral'),attribute('size',props.size,'md'),
+        config.presentation==='count'?attribute('max',config.max,99):'',
+        flag('showZero',config.presentation === 'count' && config.showZero),attribute('tone',props.tone,'neutral'),attribute('size',props.size,'md'),
         attribute('overlap',props.overlap,'rectangular'),flag('invisible',props.invisible),
         config.placement!=='top-end'?'anchorOrigin={{ vertical: '+JSON.stringify(props.anchorOrigin.vertical)+', horizontal: '+JSON.stringify(props.anchorOrigin.horizontal)+' }}':''],
       avatar?markup('Avatar',[attribute('name',badgeName(config)),'initials="AL"']):markup('Button',['type="button"','variant="secondary"',attribute('aria-label',badgeName(config))],'Inbox')));
