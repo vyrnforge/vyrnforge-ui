@@ -8,6 +8,7 @@ import { DocumentationHeader } from './DocumentationHeader.tsx';
 import { DocumentationNavigation } from './DocumentationNavigation.tsx';
 import { useShellNavigation } from './useShellPreferences.ts';
 import { useDocumentationRoute } from './useDocumentationRoute.ts';
+import { NavigationStatus } from './NavigationStatus.tsx';
 import type { PageData } from './page-model.ts';
 
 const PageContent = memo(function PageContent({ page }: { page: PageData }) {
@@ -16,7 +17,7 @@ const PageContent = memo(function PageContent({ page }: { page: PageData }) {
 });
 
 export function ReactReferencePage(initialPage: PageData) {
-  const { page, revision } = useDocumentationRoute(initialPage);
+  const { page, revision, feedback } = useDocumentationRoute(initialPage);
   const { view, links, productGuide, gallery, selection } = page;
   const compactWorkspace = ['button-group', 'toggle', 'toggle-group', 'guide'].includes(view) || (productGuide?.id === 'split-button' && !view.endsWith('-api')) || Boolean(gallery && compactWorkspaceUnits.has(gallery.kind + ':' + gallery.id)) || (['chip','image','avatar'].includes(view) && compactWorkspaceUnits.has('component:' + view)) || Boolean(productGuide && !view.endsWith('-api') && compactWorkspaceUnits.has(productGuide.kind + ':' + productGuide.id)) || Boolean(selection && !view.endsWith('-api') && compactWorkspaceUnits.has((selection.guideOnly ? 'pattern:' : 'component:') + selection.id));
   const nav = useShellNavigation(compactWorkspace);
@@ -37,5 +38,6 @@ export function ReactReferencePage(initialPage: PageData) {
       </AppShellBody>
       <AppShellFooter className="vf-docs-footer"><Text as="span">VyrnForge React documentation</Text><Text as="span">{links.channel} channel</Text></AppShellFooter>
     </AppShell>
+    <NavigationStatus feedback={feedback} />
   </>;
 }

@@ -1335,13 +1335,15 @@ for (const page of pageViews) {
     requestedTopic: page.requestedTopic ?? null };
   const initialHtml = renderToString(createElement(ReactReferencePage, props));
   const serialized = JSON.stringify(props).replaceAll('<', '\\u003c');
-  const pageStyles = [...shellStyles, ...(playgroundRoutes.has(page.route) ? [playgroundStyleAsset] : []),
+  const pageStyles = [...shellStyles,
+    resolvePublicWebStyleAsset(webModel.packageManifest, '@vyrnforge/web/styles/loading.css').assetPath,
+    ...(playgroundRoutes.has(page.route) ? [playgroundStyleAsset] : []),
     ...(['color', 'builder'].includes(page.view) ? themeStudioStyles : []),
     ...(page.view === 'icon-library' ? iconExplorerStyles : []),
     ...(page.view === 'overlay' ? overlayStyles : []),
     ...(page.view === 'motion' ? motionStyles : []),
     ...(page.view === 'app-shell' || page.unit === 'component:app-shell' ? ['/assets/react-app-shell-workspace.css'] : [])];
-  const styleHrefs = [...pageStyles, '/assets/docs.css'].map(asset => relative(dir, asset));
+  const styleHrefs = [...new Set([...pageStyles, '/assets/docs.css'])].map(asset => relative(dir, asset));
   const styles = styleHrefs.slice(0,-1).map(href => '  <link rel="stylesheet" href="' + escapeHtml(href) + '">').join('\n');
   const pageHtml = '<!doctype html><html lang="en" data-vf-theme="light" data-vf-density="comfortable"><head>' +
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
