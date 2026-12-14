@@ -1,6 +1,7 @@
 import { verifyReactDocumentationArtifacts } from './verify-artifacts.mjs';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { createElement } from 'react';
@@ -16,7 +17,7 @@ import { hasStudioRecipe } from './react-studio-recipes.mjs';
 import { reviewUnits, compactWorkspaceUnits } from './src/react/features/developer-studio/review-admission.mjs';
 
 const sourceHook = registerReactSource();
-const { ReactReferencePage } = await import('./react-reference.mjs');
+const { ReactReferencePage } = await import('./src/react/app/DocumentationPage.tsx');
 // All static presentation imports are loaded. Keep the hook scoped to the build,
 // including any future lazy server-side source imports.
 process.once('exit', () => sourceHook.deregister());
@@ -795,6 +796,7 @@ await build({
   bundle: true, platform: 'browser', format: 'esm', target: 'es2022', jsx: 'automatic',
   outfile: path.join(outRoot, 'assets/react-reference.js'), logLevel: 'silent',
 });
+const docsBuild = createHash('sha256').update(await readFile(path.join(outRoot, 'assets/react-reference.js'))).digest('hex');
 await build({
   entryPoints: [path.join(root, basicExample.sourcePath)],
   bundle: true, platform: 'browser', format: 'iife', target: 'es2022',
@@ -1333,14 +1335,14 @@ for (const page of pageViews) {
     requestedTopic: page.requestedTopic ?? null };
   const initialHtml = renderToString(createElement(ReactReferencePage, props));
   const serialized = JSON.stringify(props).replaceAll('<', '\\u003c');
-  const styles = [...shellStyles, ...(playgroundRoutes.has(page.route) ? [playgroundStyleAsset] : []),
+  const pageStyles = [...shellStyles, ...(playgroundRoutes.has(page.route) ? [playgroundStyleAsset] : []),
     ...(['color', 'builder'].includes(page.view) ? themeStudioStyles : []),
     ...(page.view === 'icon-library' ? iconExplorerStyles : []),
     ...(page.view === 'overlay' ? overlayStyles : []),
     ...(page.view === 'motion' ? motionStyles : []),
-    ...(page.view === 'app-shell' || page.unit === 'component:app-shell' ? ['/assets/react-app-shell-workspace.css'] : [])]
-    .map((asset) => '  <link rel="stylesheet" href="' +
-      escapeHtml(relative(dir, asset)) + '">').join('\n');
+    ...(page.view === 'app-shell' || page.unit === 'component:app-shell' ? ['/assets/react-app-shell-workspace.css'] : [])];
+  const styleHrefs = [...pageStyles, '/assets/docs.css'].map(asset => relative(dir, asset));
+  const styles = styleHrefs.slice(0,-1).map(href => '  <link rel="stylesheet" href="' + escapeHtml(href) + '">').join('\n');
   const pageHtml = '<!doctype html><html lang="en" data-vf-theme="light" data-vf-density="comfortable"><head>' +
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="description" content="' + escapeHtml(page.description) + '">' +
@@ -1353,10 +1355,11 @@ for (const page of pageViews) {
     '.vf-docs-react-example-frame[data-vf-docs-example-id="text/type-scale"]{min-block-size:86rem}' +
     '.vf-docs-react-example-frame[data-vf-docs-example-id="text/semantic-composition"]{min-block-size:24rem}</style>' +
     '</head><body><div id="vf-react-root">' + initialHtml + '</div>' +
-    '<script type="application/json" id="vf-react-page-data">' + serialized + '</script>' +
+    '<script type="application/json" id="vf-react-page-data" data-build="' + docsBuild + '">' + serialized + '</script>' +
     '<script type="module" src="' + escapeHtml(relative(dir, 'assets/react-reference.js')) + '"></script>' +
     '</body></html>';
   await writePage(page.route, pageHtml);
+  await writeFile(path.join(reactRoot, page.route, 'page-data.json'), JSON.stringify({ build: docsBuild, page: props, title: page.title + ' · VyrnForge', description: page.description, styles: styleHrefs }));
 }
 // Publish the same portable model that the React guide consumes. The pilot
 // is channel/package-version scoped; a repository-wide revisioned bundle is separate.

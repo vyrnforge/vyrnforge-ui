@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Button } from '@vyrnforge/react/button';
@@ -22,7 +22,8 @@ interface SourcePanelProps {
 
 export function SourcePanel({ generateSource, companionSource, developerStudio, ready, compact = false }: SourcePanelProps) {
   const { config, revision } = useStudioConfiguration();
-  return <SourceCodePanel source={generateSource(config)} revision={revision} companionSource={companionSource} developerStudio={developerStudio} ready={ready} compact={compact} />;
+  const source = useMemo(() => generateSource(config), [generateSource, config]);
+  return <SourceCodePanel source={source} revision={revision} companionSource={companionSource} developerStudio={developerStudio} ready={ready} compact={compact} />;
 }
 
 interface SourceCodePanelProps extends Omit<SourcePanelProps, 'generateSource'> {
@@ -32,7 +33,7 @@ interface SourceCodePanelProps extends Omit<SourcePanelProps, 'generateSource'> 
 }
 
 /** Shared editor for generated usage and checked-in executable examples. */
-export function SourceCodePanel({ source, revision, companionSource, developerStudio, ready, compact = false, checkedIn = false }: SourceCodePanelProps) {
+export const SourceCodePanel = memo(function SourceCodePanel({ source, revision, companionSource, developerStudio, ready, compact = false, checkedIn = false }: SourceCodePanelProps) {
   const id = useId();
   const [feedback, setFeedback] = useState('');
   const sourceRegion = useRef<HTMLPreElement>(null);
@@ -95,4 +96,4 @@ export function SourceCodePanel({ source, revision, companionSource, developerSt
       <Text role="status" variant="body-sm" className="vf-docs-playground-feedback">{feedback}</Text>
     </Flow>
   );
-}
+});

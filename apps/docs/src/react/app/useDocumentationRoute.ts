@@ -1,0 +1,159 @@
+import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
+import type { PageData, RoutePayload } from './page-model.ts';
+
+function pagePath(url: URL) {
+  return url.pathname.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
+}
+function samePage(a: URL, b: URL) {
+  return pagePath(a) === pagePath(b) && a.search === b.search;
+}
+function eligible(url: URL, root: URL) {
+  if (url.origin !== root.origin || !pagePath(url).startsWith(root.pathname)) return false;
+  const suffix = pagePath(url).slice(root.pathname.length);
+  return !suffix.startsWith('examples/') && !suffix.startsWith('assets/') && !/\.[^/]+\/$/.test(suffix);
+}
+function dataUrl(url: URL) {
+  const resource = new URL(url);
+  resource.pathname = pagePath(resource) + 'page-data.json';
+  resource.hash = ''; resource.search = '';
+  return resource;
+}
+
+async function readPage(url: URL, root: URL, build: string, signal: AbortSignal): Promise<RoutePayload> {
+  const response = await fetch(dataUrl(url), { signal, cache: 'no-cache', credentials: 'same-origin' });
+  if (!response.ok) throw new Error('Documentation route not available');
+  const result = await response.json() as RoutePayload;
+  if (result.build !== build || typeof result.page?.view !== 'string' ||
+      typeof result.page.links?.home !== 'string' || typeof result.page.links?.self !== 'string' ||
+      typeof result.title !== 'string' || !Array.isArray(result.styles) ||
+      new URL(result.page.links.home, url).href !== root.href ||
+      pagePath(new URL(result.page.links.self, url)) !== pagePath(url)) {
+    throw new Error('Incompatible documentation payload');
+  }
+  return result;
+}
+
+function waitForStyle(link: HTMLLinkElement, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const cleanup = () => { clearTimeout(timer); link.removeEventListener('load', loaded); link.removeEventListener('error', failed); signal.removeEventListener('abort', failed); };
+    const loaded = () => { cleanup(); resolve(); };
+    const failed = () => { cleanup(); reject(new Error('Documentation stylesheet unavailable')); };
+    const timer = window.setTimeout(failed, 10000);
+    link.addEventListener('load', loaded, { once: true });
+    link.addEventListener('error', failed, { once: true });
+    signal.addEventListener('abort', failed, { once: true });
+    if (signal.aborted) failed();
+  });
+}
+
+/** Only this application owns route transport. Static pages and real hrefs
+ * remain the fallback for no JS, standalone examples, other ports and failures. */
+export function useDocumentationRoute(initialPage: PageData) {
+  const [state, setState] = useState({ page: initialPage, revision: 0 });
+  useEffect(() => {
+    const build = document.getElementById('vf-react-page-data')?.dataset.build;
+    const shell = document.getElementById('vf-react-root');
+    if (!build || !shell) return;
+    const root = new URL(initialPage.links.home, location.href);
+    let current = new URL(location.href);
+    let request: AbortController | null = null;
+    let committedStyles = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'));
+    const positions = new Map<string, [number, number]>();
+    const previousRestoration = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+
+    function remember() { positions.set(current.href, [window.scrollX, window.scrollY]); }
+    function finish(url: URL, pop: boolean) {
+      const main = document.getElementById('main');
+      main?.focus({ preventScroll: true });
+      const position = pop ? positions.get(url.href) : undefined;
+      if (position) window.scrollTo(...position);
+      else if (url.hash) {
+        try { document.getElementById(decodeURIComponent(url.hash.slice(1)))?.scrollIntoView(); } catch { window.scrollTo(0, 0); }
+      } else window.scrollTo(0, 0);
+    }
+
+    async function navigate(url: URL, pop = false) {
+      request?.abort();
+      if (samePage(current, url)) { remember(); current = url; if (pop) finish(url, true); return; }
+      remember();
+      const controller = new AbortController();
+      request = controller;
+      const staged: HTMLLinkElement[] = [];
+      let committed = false;
+      try {
+        const destination = new URL(url);
+        destination.pathname = pagePath(url);
+        const next = await readPage(destination, root, build!, controller.signal);
+        const wanted = next.styles.map(href => {
+          const asset = new URL(href, destination);
+          if (asset.origin !== root.origin || !asset.pathname.endsWith('.css')) throw new Error('Invalid stylesheet route');
+          return asset.href;
+        });
+        if (new Set(wanted).size !== wanted.length) throw new Error('Duplicate stylesheets');
+        const waits: Promise<void>[] = [];
+        const nextStyles = wanted.map(href => {
+          const existing = committedStyles.find(link => link.href === href);
+          if (existing) return existing;
+          const link = document.createElement('link');
+          link.rel = 'stylesheet'; link.href = href; link.media = 'not all';
+          staged.push(link);
+          waits.push(waitForStyle(link, controller.signal));
+          document.head.append(link);
+          return link;
+        });
+        await Promise.all(waits);
+        if (controller.signal.aborted) return;
+        if (!pop) history.pushState(null, '', destination.href);
+        current = destination;
+        // Preserve identical stylesheet nodes. Commit only when route-specific
+        // styles are ready, then retire the previous page's exclusive assets.
+        if (nextStyles.length !== committedStyles.length || nextStyles.some((link, index) => link !== committedStyles[index])) {
+          for (const link of nextStyles) { link.media = ''; document.head.append(link); }
+          for (const link of committedStyles) if (!nextStyles.includes(link)) link.remove();
+        }
+        committedStyles = nextStyles; committed = true;
+        document.title = next.title;
+        document.querySelector('meta[name="description"]')?.setAttribute('content', next.description);
+        flushSync(() => setState(old => ({ page: next.page, revision: old.revision + 1 })));
+        finish(destination, pop);
+      } catch {
+        if (!controller.signal.aborted) {
+          // A failed or version-mismatched route is never a blank SPA page.
+          if (pop) location.reload(); else location.assign(url.href);
+        }
+      } finally {
+        if (!committed) staged.forEach(link => link.remove());
+        if (request === controller) request = null;
+      }
+    }
+
+    const click = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      const target = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+      if (!target || !shell.contains(target) || (target.target && target.target !== '_self') || target.hasAttribute('download') || target.relList.contains('external')) return;
+      const url = new URL(target.href, location.href);
+      if (!eligible(url, root) || samePage(current, url) || pagePath(current) === pagePath(url)) return;
+      event.preventDefault();
+      void navigate(url);
+    };
+    const pop = () => {
+      const url = new URL(location.href);
+      if (!eligible(url, root)) { location.reload(); return; }
+      void navigate(url, true);
+    };
+    const hash = () => { if (samePage(current, new URL(location.href))) current = new URL(location.href); };
+    document.addEventListener('click', click);
+    window.addEventListener('popstate', pop);
+    window.addEventListener('hashchange', hash);
+    return () => {
+      request?.abort();
+      document.removeEventListener('click', click);
+      window.removeEventListener('popstate', pop);
+      window.removeEventListener('hashchange', hash);
+      history.scrollRestoration = previousRestoration;
+    };
+  }, [initialPage]);
+  return state;
+}

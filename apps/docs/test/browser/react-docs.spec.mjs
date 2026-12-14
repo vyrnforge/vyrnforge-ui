@@ -193,3 +193,53 @@ test('React Icon Explorer renders the actual catalog with keyboard-operable filt
   } finally { await context.close(); }
 });
 
+
+test('React docs navigate by route payload without replacing the application shell', async ({ page }) => {
+  const errors = [];
+  const requests = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  page.on('request', request => { if (request.isNavigationRequest() && request.frame() === page.mainFrame()) requests.push(request.url()); });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/next/react/components/button/');
+  await expect(page.locator('html')).toHaveAttribute('data-vf-react-hydrated', 'true');
+  const original = await page.evaluate(() => {
+    window.__vfPersistent = { root: document.getElementById('vf-react-root'), header: document.querySelector('.vf-docs-header'), nav: document.getElementById('vf-docs-navigation'), main: document.getElementById('main') };
+    return performance.timeOrigin;
+  });
+  const nav = page.getByRole('navigation', { name: 'Documentation' });
+  const target = nav.getByRole('link', { name: 'React overview', exact: true });
+  await target.click();
+  await expect(page).toHaveURL(/\/next\/react\/$/);
+  await expect(nav.getByRole('link', { name: 'React overview', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#main')).toBeFocused();
+  expect(await page.evaluate(() => window.__vfPersistent.header === document.querySelector('.vf-docs-header') && window.__vfPersistent.nav === document.getElementById('vf-docs-navigation') && window.__vfPersistent.main === document.getElementById('main') && window.__vfPersistent.root === document.getElementById('vf-react-root'))).toBe(true);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Button', exact: true })).toHaveAttribute('aria-current', 'page');
+  await page.goForward();
+  await expect(nav.getByRole('link', { name: 'React overview', exact: true })).toHaveAttribute('aria-current', 'page');
+  expect(await page.evaluate(() => performance.timeOrigin)).toBe(original);
+  expect(requests).toHaveLength(1);
+  expect(errors).toEqual([]);
+});
+
+test('Header search and Studio tabs preserve the mounted specimen and inspector DOM', async ({page}) => {
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/next/react/components/button/');
+  const studio = page.locator('[data-vf-docs-component-playground="Button"]');
+  const label = studio.getByRole('textbox',{name:'Label',exact:true});
+  await label.fill('Keep my draft');
+  const specimen = studio.getByRole('region',{name:'Button preview'}).getByRole('button',{name:'Keep my draft',exact:true});
+  const handle = await specimen.elementHandle();
+  const editor = await label.elementHandle();
+  await page.getByText('Search & settings',{exact:true}).click();
+  const search = page.locator('#vf-react-search');
+  await search.fill('checkbox');
+  await expect(page.locator('#vf-react-results')).toBeVisible();
+  await search.press('Escape');
+  await studio.getByRole('tab',{name:'API',exact:true}).click();
+  await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+  await expect(label).toHaveValue('Keep my draft');
+  expect(await handle.evaluate(node=>node.isConnected)).toBe(true);
+  expect(await editor.evaluate(node=>node.isConnected)).toBe(true);
+});
