@@ -1,0 +1,31 @@
+import {test,expect} from '@playwright/test';
+
+test('Pagination only exposes numbered window controls for applicable layouts',async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:1000});
+ await page.goto('/next/react/components/pagination/');
+ const studio=page.locator('[data-vf-docs-family-studio]').first();
+ const properties=studio.getByRole('region',{name:'Properties',exact:true});
+ const preview=studio.getByRole('region',{name:/ preview$/});
+ const scenario=properties.getByRole('combobox',{name:'Scenario',exact:true});
+ const windowed=properties.getByRole('checkbox',{name:'Window page numbers',exact:true});
+ const neighbors=properties.getByRole('group',{name:'Neighbors',exact:true});
+ const nav=preview.getByRole('navigation',{name:'Result pages'});
+ await properties.getByRole('spinbutton',{name:'Total pages',exact:true}).fill('12');
+ await expect(windowed).toBeVisible();
+ await expect(neighbors).toBeVisible();
+ await scenario.selectOption('Compact');
+ await expect(nav).toHaveAttribute('data-vf-pagination-presentation','compact');
+ await expect(nav.locator('[data-vf-pagination-numbered]')).toBeHidden();
+ await expect(windowed).toHaveCount(0);
+ await expect(neighbors).toHaveCount(0);
+ await studio.screenshot({path:testInfo.outputPath('pagination-compact-applicability.png'),animations:'disabled'});
+ await properties.getByRole('spinbutton',{name:'Total pages',exact:true}).fill('12');
+ await properties.getByRole('radiogroup',{name:'Ellipsis behavior',exact:true}).getByRole('radio',{name:'static',exact:true}).check();
+ await expect(nav).toHaveAttribute('data-vf-pagination-presentation','numbered');
+ await expect(nav.locator('[data-vf-pagination-numbered]')).toBeVisible();
+ await expect(windowed).toBeVisible();
+ await expect(neighbors).toBeVisible();
+ await windowed.uncheck();
+ await expect(neighbors).toHaveCount(0);
+ await expect(nav.locator('[data-vf-pagination-numbered] [data-vf-pagination-item]')).toHaveCount(12);
+});
