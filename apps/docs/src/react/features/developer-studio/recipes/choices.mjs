@@ -17,6 +17,7 @@ function CheckboxPreview({ config, update, report }) {
   const rich = config.presentation === 'label and description';
   const control = h(Checkbox, { checked: config.selection === 'checked', indeterminate: config.selection === 'mixed',
     size: config.size === 'inherit' ? undefined : config.size, disabled: config.disabled, required: config.required,
+    'aria-invalid': config.invalid || undefined,
     ...(config.presentation === 'standalone' ? { 'aria-label': name } : {}),
     ...(rich ? { 'aria-labelledby': labelId, 'aria-describedby': descriptionId } : {}),
     onChange: e => { const checked = e.currentTarget.checked; update('selection', checked ? 'checked' : 'unchecked'); report?.('onChange', { checked }); } });
@@ -50,7 +51,7 @@ export const checkboxPlayground = {
       attribute('size', config.size, 'inherit'),
       mixed ? 'checked={selection === "checked"}' : flag('defaultChecked', config.selection === 'checked'),
       mixed ? 'indeterminate={selection === "mixed"}' : '', flag('disabled', config.disabled),
-      flag('required', config.required),
+      flag('required', config.required), config.invalid ? 'aria-invalid="true"' : '',
       standalone ? attribute('aria-label', name) : '',
       rich ? 'aria-labelledby={labelId}' : '', rich ? 'aria-describedby={descriptionId}' : '',
       mixed ? 'onChange={event => setSelection(event.currentTarget.checked ? "checked" : "unchecked")}' : '',
