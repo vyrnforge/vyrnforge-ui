@@ -15,7 +15,7 @@ import { RtlGuide } from './src/react/features/customization/RtlGuide.tsx';
 import { topicTitle } from './src/react/app/topic-search.ts';
 import { syncSelectionPreviewTheme } from './src/react/shared/preview/selection-theme.ts';
 import { reactConsumerBlocks } from './react-content-policy.mjs';
-import { ThemeBuilder } from './react-theme-builder.mjs';
+import { ThemeBuilder } from './src/react/features/theme-studio/ThemeBuilder.tsx';
 import { IconExplorer } from './src/react/features/icons/IconExplorer.tsx';
 import { OverlayUtility } from './src/react/features/utilities/overlay/OverlayUtility.tsx';
 import { MotionUtility } from './src/react/features/utilities/motion/MotionUtility.tsx';

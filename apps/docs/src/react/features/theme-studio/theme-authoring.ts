@@ -7,7 +7,7 @@ import type { ThemeDraft, ThemeMode, TokenValueType, CatalogDescriptor } from '.
 type TokenGroup = Exclude<keyof typeof tokens, 'color'>;
 interface ColorEntry extends CatalogDescriptor { color: true; role: ColorRole; description: string }
 interface TokenEntry extends CatalogDescriptor { color?: false; group: TokenGroup; key: string; valueType: TokenValueType; baseline: string | undefined; description: string }
-type CatalogEntry = ColorEntry | TokenEntry;
+export type CatalogEntry = ColorEntry | TokenEntry;
 // The shared compiler is JavaScript. Its admitted definitions and resolved
 // string values are the boundary, not a replicated token inventory.
 const definitions: Readonly<Record<string, { type: string; reference?: string; emit?: string }>> = runtimeTokenDefinitions;
@@ -61,7 +61,11 @@ function overridesFor(draft: ThemeDraft, mode: ThemeMode) {
   }
   return { roleEdits, groups };
 }
-export const themeValue = (theme: ThemeDefinition, role: ColorRole) => theme.variables[colors[role].slice(4, -1)];
+export function themeValue(theme: ThemeDefinition, role: ColorRole): string {
+  const value = theme.variables[colors[role].slice(4, -1)];
+  if (value === undefined) throw new Error('Theme is missing semantic color: ' + role);
+  return value;
+}
 
 function luminance(hex: string) {
   const rgb = [1, 3, 5].map(at => {
