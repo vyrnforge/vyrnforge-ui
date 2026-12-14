@@ -40,6 +40,6 @@ test('loopback host, origin, method, session and bounded query admission', async
     assert.equal(reads, 1);
     assert.equal((await call('/api/view?id=' + 'a'.repeat(64) + '&page=overview', auth)).body, '{"view":null}');
     assert.equal(reads, 2);
-  } finally { await new Promise(resolve => server.close(resolve)); }
+  } finally { await new Promise(resolve => { server.close(resolve); }); }
   assert.equal(closed, true);
 });

@@ -56,7 +56,7 @@ test('synthetic integrated workspace: selection, drilldown, keyboard, theme, mob
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();
-    if (server?.listening) await new Promise(resolve => server.close(resolve));
+    if (server?.listening) await new Promise(resolve => { server.close(resolve); });
     else session?.close();
     store.close();
     rmSync(directory, { recursive: true, force: true });
