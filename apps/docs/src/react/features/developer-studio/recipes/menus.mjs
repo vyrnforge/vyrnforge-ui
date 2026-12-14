@@ -31,6 +31,12 @@ const exportItems = [
   ['csv', 'CSV', fileIcon, 'fileIcon', 'file', 'Comma-separated data'],
   ['pdf', 'PDF', fileIcon, 'fileIcon', 'file', 'Portable document'],
 ];
+// Shared illustrative labels, never registered keyboard commands.
+const commandShortcut = action => commandStudioItems[action]?.[5] || '';
+const shortcutPreview = (config, action) => config.shortcuts && commandShortcut(action)
+  ? h('span', { 'data-vf-menu-trailing': '', 'aria-hidden': true }, commandShortcut(action)) : null;
+const shortcutSource = (config, action) => config.shortcuts && commandShortcut(action)
+  ? markup('span', ['data-vf-menu-trailing=""', 'aria-hidden="true"'], commandShortcut(action)) : '';
 function MenuPreview({ config, update, report }) {
   const [lastAction, setLastAction] = useState('');
   const name = label(config, 'Actions');
@@ -40,7 +46,8 @@ function MenuPreview({ config, update, report }) {
     'data-vf-text-value': title, 'aria-description': config.descriptions ? description : undefined, 'data-vf-menu-tone': value === 'delete' ? 'danger' : undefined,
     disabled: value === 'archive' && config.disabledArchive, onSelect: () => select(value) },
     art(icon), h('span', { 'data-vf-menu-label': '' }, title,
-      config.descriptions ? h('span', { 'data-vf-menu-description': '' }, description) : null));
+      config.descriptions ? h('span', { 'data-vf-menu-description': '' }, description) : null),
+    shortcutPreview(config, value === 'duplicate' ? 'copy' : value));
   return h(Flow, { gap: 'sm', style: { maxInlineSize: '28rem', inlineSize: '100%' } },
     h(Flow, { direction: 'inline', align: 'center', justify: 'space-between', wrap: 'wrap', gap: 'sm',
       style: { border: '1px solid var(--vf-color-border)', borderRadius: 'var(--vf-radius-surface)', padding: 'var(--vf-space-md)' } },
@@ -79,7 +86,8 @@ export const menuPlayground = {
     const item = ([value, title, , symbol, path, description]) => markup('MenuItem', ['aria-label=' + quoted(title), 'data-vf-text-value=' + quoted(title), config.descriptions ? 'aria-description=' + quoted(description) : '',
       value === 'delete' ? 'data-vf-menu-tone="danger"' : '', flag('disabled', value === 'archive' && config.disabledArchive),
       'onSelect={() => onAction("' + value + '")}'], [art(symbol, path), markup('span', ['data-vf-menu-label=""'], [title,
-        config.descriptions ? markup('span', ['data-vf-menu-description=""'], description) : ''].filter(Boolean).join('\n'))].filter(Boolean).join('\n'));
+        config.descriptions ? markup('span', ['data-vf-menu-description=""'], description) : ''].filter(Boolean).join('\n')),
+        shortcutSource(config, value === 'duplicate' ? 'copy' : value)].filter(Boolean).join('\n'));
     const nested = config.submenu ? markup('MenuRoot', [], [
       markup('MenuTrigger', ['aria-label="Export"', 'data-vf-text-value="Export"'], [art('downloadIcon', 'download'), markup('span', ['data-vf-menu-label=""'], 'Export')].filter(Boolean).join('\n')),
       markup('MenuContent', ['aria-label="Export options"'], exportItems.map(item).join('\n'))].join('\n')) : '';
@@ -106,7 +114,7 @@ const commandStudioItems = {
   pdf: ['PDF', fileIcon, 'fileIcon', 'file', 'Export as PDF', ''],
 };
 function commandStudioRow(config, Part, action, select) {
-  const [title, icon, , , description, shortcut] = commandStudioItems[action];
+  const [title, icon, , , description] = commandStudioItems[action];
   return h(Part, { key: action, 'aria-label': title, 'data-vf-text-value': title,
     'aria-description': config.descriptions ? description : undefined,
     disabled: action === 'archive' && config.disabledArchive,
@@ -115,10 +123,10 @@ function commandStudioRow(config, Part, action, select) {
     config.artwork ? h('span', { 'data-vf-menu-leading': '', 'aria-hidden': true }, h(Icon, { icon })) : null,
     h('span', { 'data-vf-menu-label': '' }, title,
       config.descriptions ? h('span', { 'data-vf-menu-description': '' }, description) : null),
-    config.shortcuts && shortcut ? h('span', { 'data-vf-menu-trailing': '', 'aria-hidden': true }, shortcut) : null);
+    shortcutPreview(config, action));
 }
 function commandStudioSourceRow(config, part, action, imports) {
-  const [title, , symbol, path, description, shortcut] = commandStudioItems[action];
+  const [title, , symbol, path, description] = commandStudioItems[action];
   if (config.artwork) imports.push(...iconImports(symbol, path));
   return markup(part, ['aria-label=' + quoted(title), 'data-vf-text-value=' + quoted(title),
     config.descriptions ? 'aria-description=' + quoted(description) : '',
@@ -126,7 +134,7 @@ function commandStudioSourceRow(config, part, action, imports) {
     action === 'delete' ? 'data-vf-menu-tone="danger"' : '', 'onSelect={() => onAction("' + action + '")}'],
     [config.artwork ? markup('span', ['data-vf-menu-leading=""', 'aria-hidden="true"'], '<Icon icon={' + symbol + '} />') : '',
       markup('span', ['data-vf-menu-label=""'], [title, config.descriptions ? markup('span', ['data-vf-menu-description=""'], description) : ''].filter(Boolean).join('\n')),
-      config.shortcuts && shortcut ? markup('span', ['data-vf-menu-trailing=""', 'aria-hidden="true"'], shortcut) : ''].filter(Boolean).join('\n'));
+      shortcutSource(config, action)].filter(Boolean).join('\n'));
 }
 function MenubarPreview({ config, report }) {
   const [action, setAction] = useState('');

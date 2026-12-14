@@ -31,6 +31,7 @@ function SwitchPreview({ config, update, report }) {
     size: config.size, shape: config.shape === 'theme' ? undefined : config.shape,
     variant: config.variant, color: config.color,
     disabled: config.disabled, readOnly: config.readOnly, loading: config.loading, required: config.required,
+    'aria-invalid': config.invalid || undefined,
     ...(artwork && config.artworkPlacement === 'thumb' ? { thumbArtwork: artwork } : {}),
     ...(artwork && config.artworkPlacement === 'track' ? { trackArtwork: artwork } : {}),
     ...(config.artwork === 'state labels' ? { trackLabels: { checked: config.checkedLabel, unchecked: config.uncheckedLabel } } : {}),
@@ -64,7 +65,7 @@ export const switchPlayground = {
       attribute('size', config.size, 'md'), config.shape === 'theme' ? '' : attribute('shape', config.shape),
       attribute('variant', config.variant, 'filled'), attribute('color', config.color, 'accent'),
       flag('defaultChecked', config.checked), flag('disabled', config.disabled), flag('readOnly', config.readOnly),
-      flag('loading', config.loading), flag('required', config.required)];
+      flag('loading', config.loading), flag('required', config.required), config.invalid ? 'aria-invalid="true"' : ''];
     if (config.artwork === 'state labels') {
       props.push('trackLabels={{ checked: ' + JSON.stringify(config.checkedLabel) + ', unchecked: ' + JSON.stringify(config.uncheckedLabel) + ' }}');
     } else if (config.artwork !== 'none') {
