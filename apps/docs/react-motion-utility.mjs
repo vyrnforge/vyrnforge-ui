@@ -10,7 +10,7 @@ import { Link } from '@vyrnforge/react/link';
 import { DisclosureRoot, DisclosureTrigger, DisclosurePanel } from '@vyrnforge/react/disclosure';
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
 import { ToastRoot, ToastTitle, ToastDescription, ToastClose, ToastViewport } from '@vyrnforge/react/toast';
-import { UtilitySections, renderUtilityInline } from './react-utility-content.mjs';
+import { UtilitySections, renderUtilityInline } from './src/react/features/utilities/components/UtilitySections.tsx';
 import { reactConsumerSections } from './react-content-policy.mjs';
 
 const durations = [['default', 'Default · 120ms'], ['fast', 'Custom · 80ms'], ['none', 'Custom · 0ms']];

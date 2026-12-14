@@ -6,7 +6,7 @@ import { NativeSelect } from '@vyrnforge/react/native-select';
 import { ThemeScope, tokens } from '@vyrnforge/react';
 import { CodeBlock } from '@vyrnforge/react/code';
 import { Link } from '@vyrnforge/react/link';
-import { UtilitySections, renderUtilityInline } from './react-utility-content.mjs';
+import { UtilitySections, renderUtilityInline } from './src/react/features/utilities/components/UtilitySections.tsx';
 import { reactConsumerSections } from './react-content-policy.mjs';
 import { PopoverRoot, PopoverTrigger, PopoverContent } from '@vyrnforge/react/popover';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
