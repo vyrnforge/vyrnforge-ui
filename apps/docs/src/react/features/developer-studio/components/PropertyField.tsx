@@ -1,7 +1,7 @@
 import { memo, useId } from 'react';
 import type { Field, Value } from '../../../../../playground-config.mjs';
 import { useStudioActions, useStudioSelector } from '../state/StudioStateProvider.tsx';
-import { fieldAvailable, editorMaximum, editorSampleLabel } from '../state/field-state.ts';
+import { fieldAvailable, editorMinimum, editorMaximum, editorSampleLabel } from '../state/field-state.ts';
 import { CollectionField } from '../fields/CollectionField.tsx';
 import { ScalarFieldEditor, fieldDescription } from '../fields/ScalarFieldEditor.tsx';
 import type { FieldPresentation } from '../fields/ScalarFieldEditor.tsx';
@@ -12,11 +12,12 @@ export const PropertyField = memo(function PropertyField({ field, disabled, ...p
   const value = useStudioSelector(({config}) => config[field.key] ?? field.default);
   const available = useStudioSelector(({config}) => fieldAvailable(field, config));
   const revision = useStudioSelector(state => field.kind === 'collection' ? state.revision : 0);
+  const resolvedMin = useStudioSelector(({config}) => editorMinimum(field, config));
   const resolvedMax = useStudioSelector(({config}) => editorMaximum(field, config));
   const sampleLabel = useStudioSelector(({config}) => editorSampleLabel(field, config));
   const { update } = useStudioActions();
   const props: EditorProps = {
-    field, id, value, resolvedMax, sampleLabel,
+    field, id, value, resolvedMin, resolvedMax, sampleLabel,
     disabled: disabled || !available,
     ...fieldDescription(field, id, presentation),
     update: (value: Value) => update(field.key, value),

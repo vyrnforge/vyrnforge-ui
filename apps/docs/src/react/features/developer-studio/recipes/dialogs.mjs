@@ -53,7 +53,9 @@ function modalAdapter(id, definition) {
   return {
     studio: true,
     compactPresets: true,
-    ...resolveStudioConfiguration(definition),
+    ...bindStudioConfiguration(resolveStudioConfiguration(definition), {
+      dividers: { available: config => config.header || config.footer, hideWhenUnavailable: true },
+    }),
     Preview,
     source(config) {
       return ["import { useId, useState } from 'react';", importLine(modalNames[id].filter(name => (config.header || name !== headerName) && (config.footer || name !== footerName)).join(', '), id),

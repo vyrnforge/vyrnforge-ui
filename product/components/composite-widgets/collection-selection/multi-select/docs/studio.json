@@ -15,6 +15,18 @@
         "default": "Choose frameworks"
       },
       {
+        "kind": "boolean",
+        "key": "selectionSummary",
+        "label": "Selected items summary",
+        "default": false
+      },
+      {
+        "kind": "text",
+        "key": "emptySummaryLabel",
+        "label": "Empty summary label",
+        "default": "None selected"
+      },
+      {
         "contract": "interaction.disabled"
       },
       {
@@ -24,7 +36,7 @@
     "sections": [
       {
         "label": "Selection",
-        "keys": ["selected", "label"]
+        "keys": ["selected", "label", "selectionSummary", "emptySummaryLabel"]
       },
       {
         "label": "State",
@@ -36,6 +48,13 @@
         "label": "Two selections",
         "values": {
           "selected": "React, Angular"
+        }
+      },
+      {
+        "label": "Removable selection summary",
+        "values": {
+          "selected": "React, Angular",
+          "selectionSummary": true
         }
       },
       {

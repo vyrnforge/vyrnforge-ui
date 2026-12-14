@@ -72,14 +72,15 @@ export const progressPlayground = {
   compactPresets: true,
   previewEvents: false,
   ...bindStudioConfiguration(resolveStudioConfiguration(progressStudio.configuration), {
-    "value": { available: c => !c.indeterminate, hideWhenUnavailable: true },
+    "max": { available: c => !c.indeterminate, hideWhenUnavailable: true },
+    "value": { available: c => !c.indeterminate, hideWhenUnavailable: true, maxFor: c => Number(c.max) },
   }),
   Preview: ({ config }) => h(Progress, { 'aria-label': config.label || 'Uploading file',
-    value: config.indeterminate ? undefined : config.value, max: 100, style: { blockSize: config.thickness + 'px' } }),
+    value: config.indeterminate ? undefined : config.value, max: config.indeterminate ? undefined : config.max, style: { blockSize: config.thickness + 'px' } }),
   source(config) {
     return snippet([importLine('Progress', 'progress')], markup('Progress', [
       attribute('aria-label', config.label || 'Uploading file'), config.indeterminate ? '' : attribute('value', config.value),
-      'max={100}', 'style={{ blockSize: "' + config.thickness + 'px" }}']));
+      config.indeterminate ? '' : 'max={' + config.max + '}', 'style={{ blockSize: "' + config.thickness + 'px" }}']));
   },
 };
 

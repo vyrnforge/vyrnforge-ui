@@ -11,7 +11,7 @@
  *   options?: readonly {value: string, label: string}[],
  *   editor?: 'select',
  *   visual?: 'indicator-content' | 'pill-variant' | 'leading-adornment' | 'avatar-content' | 'avatar-shape' | 'avatar-spacing' | 'image-ratio' | 'image-fit' | 'image-position' | 'typography-role' | 'text-tone' | 'action-variant' | 'control-size' | 'shape' | 'tone' | 'placement' | 'artwork' | 'action-presentation',
- *   min?: number, max?: number, maxFor?: (config: Configuration) => number, step?: number,
+ *   min?: number, max?: number, minFor?: (config: Configuration) => number, maxFor?: (config: Configuration) => number, step?: number,
  *   available?: (config: Configuration) => boolean, hideWhenUnavailable?: boolean}} Field
  * @typedef {{label: string, values: Configuration, kind?: 'presentation'}} Preset
  */
@@ -20,6 +20,19 @@
 export function defaultsFor(fields) {
   return Object.fromEntries(fields.map(field => [field.key, Array.isArray(field.default)
     ? field.default.map(item => ({ id: item.id, values: { ...item.values } })) : field.default]));
+}
+
+/** Resolve numeric bounds once for normalization and every inspector renderer.
+ * Lower bound wins when a recipe supplies an inverted interval, preserving the
+ * previous maxFor clamping rule. Recipes declare dependencies before dependents.
+ * @param {Field} field
+ * @param {Configuration} config
+ */
+export function numericFieldBounds(field, config) {
+  const min = field.minFor ? Math.max(field.min ?? -Infinity, field.minFor(config)) : field.min;
+  const upper = field.maxFor ? Math.min(field.max ?? Infinity, field.maxFor(config)) : field.max;
+  const max = min === undefined || upper === undefined ? upper : Math.max(min, upper);
+  return { min, max };
 }
 
 /**
@@ -48,10 +61,10 @@ export function normalizeConfiguration(fields, values) {
   }
   // Dependent numeric bounds are resolved after all authored fields have been read.
   for (const field of fields) {
-    if (field.kind === 'number' && field.maxFor) {
-      const upper = Math.min(field.max ?? Infinity, field.maxFor(result));
+    if (field.kind === 'number' && (field.minFor || field.maxFor)) {
+      const { min, max } = numericFieldBounds(field, result);
       const value = Number(result[field.key]);
-      result[field.key] = Math.max(field.min ?? -Infinity, Math.min(upper, field.step === 1 ? Math.round(value) : value));
+      result[field.key] = Math.max(min ?? -Infinity, Math.min(max ?? Infinity, field.step === 1 ? Math.round(value) : value));
     }
   }
   // Only monotonic disabling is supported; dependencies must have valid defaults.
@@ -107,6 +120,23 @@ export function configurationGroups(fields, sections) {
   return groups;
 }
 
+/** Project visible fields in authored group order. Empty groups have no
+ * inspector category. The same projection drives compact and full views.
+ * @param {readonly Field[]} fields
+ * @param {readonly {label:string, keys:readonly string[]}[]} sections
+ * @param {readonly Field[]} visible
+ */
+export function visibleConfigurationGroups(fields, sections, visible) {
+  const byKey = new Map(visible.map(field => [field.key, field]));
+  return configurationGroups(fields, sections).flatMap(group => {
+    const items = group.keys.flatMap(key => {
+      const field = byKey.get(key);
+      return field ? [field] : [];
+    });
+    return items.length ? [{...group, keys: items.map(field => field.key), items}] : [];
+  });
+}
+
 /**
  * Bind executable recipe-local field rules to a portable configuration.
  * Metadata remains serializable; executable constraints never enter the page model.
@@ -114,8 +144,9 @@ export function configurationGroups(fields, sections) {
 export function bindStudioConfiguration(configuration, rules = {}) {
   const keys = new Set(configuration.fields.map(field => field.key));
   for (const [key, rule] of Object.entries(rules)) {
-    if (!keys.has(key) || !rule || Object.keys(rule).some(name => !['available', 'maxFor', 'hideWhenUnavailable', 'normalizeItems'].includes(name)) ||
+    if (!keys.has(key) || !rule || Object.keys(rule).some(name => !['available', 'minFor', 'maxFor', 'hideWhenUnavailable', 'normalizeItems'].includes(name)) ||
         (rule.available !== undefined && typeof rule.available !== 'function') ||
+        (rule.minFor !== undefined && (typeof rule.minFor !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'number')) ||
         (rule.maxFor !== undefined && (typeof rule.maxFor !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'number')) ||
         (rule.hideWhenUnavailable !== undefined && typeof rule.hideWhenUnavailable !== 'boolean') ||
         (rule.normalizeItems !== undefined && (typeof rule.normalizeItems !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'collection'))) {

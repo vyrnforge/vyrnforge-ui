@@ -9,36 +9,7 @@
         "default": "Connected"
       },
       {
-        "kind": "choice",
-        "key": "severity",
-        "label": "Severity",
-        "default": "success",
-        "options": [
-          {
-            "value": "neutral",
-            "label": "neutral"
-          },
-          {
-            "value": "informational",
-            "label": "informational"
-          },
-          {
-            "value": "success",
-            "label": "success"
-          },
-          {
-            "value": "warning",
-            "label": "warning"
-          },
-          {
-            "value": "error",
-            "label": "error"
-          },
-          {
-            "value": "critical",
-            "label": "critical"
-          }
-        ]
+        "contract": "appearance.status-severity"
       }
     ],
     "sections": [

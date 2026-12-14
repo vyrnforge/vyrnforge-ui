@@ -4,21 +4,47 @@
     "fields": [
       {
         "kind": "number",
+        "key": "min",
+        "label": "Minimum primary pane (%)",
+        "default": 10,
+        "min": 0,
+        "max": 100,
+        "step": 1
+      },
+      {
+        "kind": "number",
+        "key": "max",
+        "label": "Maximum primary pane (%)",
+        "default": 90,
+        "min": 0,
+        "max": 100,
+        "step": 1
+      },
+      {
+        "kind": "number",
         "key": "size",
         "label": "Primary pane (%)",
         "default": 50,
-        "min": 10,
-        "max": 90,
+        "min": 0,
+        "max": 100,
         "step": 1
       }
     ],
     "sections": [
       {
         "label": "Layout",
-        "keys": ["size"]
+        "keys": ["min", "max", "size"]
       }
     ],
     "presets": [
+      {
+        "label": "Bounded primary",
+        "values": {
+          "min": 30,
+          "max": 70,
+          "size": 50
+        }
+      },
       {
         "label": "Compact primary",
         "values": {

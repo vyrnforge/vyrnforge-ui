@@ -68,6 +68,9 @@
       },
       {
         "contract": "forms.required"
+      },
+      {
+        "contract": "forms.invalid"
       }
     ],
     "sections": [
@@ -89,7 +92,8 @@
         "keys": [
           "selection",
           "disabled",
-          "required"
+          "required",
+          "invalid"
         ]
       }
     ],
@@ -98,6 +102,13 @@
         "label": "Mixed selection",
         "values": {
           "selection": "mixed"
+        }
+      },
+      {
+        "label": "Invalid required choice",
+        "values": {
+          "required": true,
+          "invalid": true
         }
       },
       {

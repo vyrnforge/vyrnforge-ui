@@ -61,6 +61,15 @@
       },
       {
         "contract": "overlay.collection-placement"
+      },
+      {
+        "contract": "overlay.collection-min-width"
+      },
+      {
+        "contract": "overlay.collection-max-width"
+      },
+      {
+        "contract": "overlay.collection-max-height"
       }
     ],
     "sections": [
@@ -78,7 +87,7 @@
       },
       {
         "label": "Popup",
-        "keys": ["popupWidth", "placement"]
+        "keys": ["popupWidth", "placement", "popupMinWidth", "maxPopupWidth", "maxPopupHeight"]
       },
       {
         "label": "State",
@@ -91,6 +100,22 @@
         "values": {
           "grouped": true,
           "rich": true
+        }
+      },
+      {
+        "label": "Bounded popup",
+        "values": {
+          "popupWidth": "content",
+          "popupMinWidth": "240px",
+          "maxPopupWidth": "320px",
+          "maxPopupHeight": "160px"
+        }
+      },
+      {
+        "label": "Required selection",
+        "values": {
+          "initial": "id",
+          "required": true
         }
       },
       {

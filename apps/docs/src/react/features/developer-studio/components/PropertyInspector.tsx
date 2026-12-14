@@ -8,7 +8,7 @@ import { Link } from '@vyrnforge/react/link';
 import { TooltipRoot, TooltipTrigger, TooltipContent } from '@vyrnforge/react/tooltip';
 import { NativeSelect } from '@vyrnforge/react/native-select';
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
-import { configurationGroups } from '../../../../../playground-config.mjs';
+import { visibleConfigurationGroups } from '../../../../../playground-config.mjs';
 import type { Field, Preset } from '../../../../../playground-config.mjs';
 import { useStudioActions, useStudioSelector } from '../state/StudioStateProvider.tsx';
 import { useVisibleFields } from '../state/field-state.ts';
@@ -40,28 +40,24 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
   const quickKeys = new Set(quickFields.map(field => field.key));
   const ownedKeys = new Set(ownedFields);
   const direct = compact && developerStudio;
-  const groups = (studio ? configurationGroups(fields, sections) : []).map(group => ({
-    ...group, keys: group.keys.filter(key => !quickKeys.has(key)),
-  })).filter(group => group.keys.length > 0);
-  const categories = [...groups, { id: 'all', label: 'All properties', keys: [] }];
-  const [category, setCategory] = useState(() => fields.length <= 7 ? 'all' : groups[0]?.id ?? 'all');
-  const [search, setSearch] = useState('');
-  useEffect(() => setSearch(''), [revision]);
   const allVisible = useVisibleFields(fields);
   const visible = allVisible.filter(field => !quickKeys.has(field.key) && !ownedKeys.has(field.key));
-  // Compact family members have a bounded set of fields. Show each applicable
-  // editor exactly once, using authored group order, with no search/category
-  // gate or duplicated help catalogue.
-  const directGroups = groups.map(group => ({ ...group,
-    items: group.keys.flatMap(key => visible.filter(field => field.key === key)) })).filter(group => group.items.length > 0);
+  // Both workspace modes use the same ordered, applicable group projection.
+  const groups = studio || sections.length ? visibleConfigurationGroups(fields, sections, visible) : [];
+  const categories = [...groups, { id: 'all', label: 'All properties', keys: [] }];
+  const [category, setCategory] = useState(() => fields.length <= 7 ? 'all' : groups[0]?.id ?? 'all');
+  const activeCategory = categories.some(group => group.id === category) ? category : 'all';
+  const [search, setSearch] = useState('');
+  useEffect(() => setSearch(''), [revision]);
+  useEffect(() => { if (category !== activeCategory) setCategory(activeCategory); }, [category, activeCategory]);
   const match = (field: Field) => !search.trim() || (field.label + ' ' + field.key + ' ' + (field.description ?? '')).toLowerCase().includes(search.trim().toLowerCase());
   const compactEditors = developerStudio && fields.some(field => field.visual !== undefined);
   const renderFields = (items: readonly Field[]) => items.map(field => <PropertyField key={field.key} field={field} disabled={!ready} compactHelp={compactEditors} visualCards={compact && developerStudio} quietHelp={compact} compactSize={compact} compactChoices={direct} immediate={direct && field.kind === 'boolean' && ['loading', 'pressed', 'disabled'].includes(field.key)} />);
   const quickMatches = search.trim() ? allVisible.filter(field => quickKeys.has(field.key) && match(field)) : [];
-  const activeGroups = (category === 'all' ? groups : groups.filter(group => group.id === category)).map(group => {
-    const items = visible.filter(field => group.keys.includes(field.key) && match(field));
+  const activeGroups = (activeCategory === 'all' ? groups : groups.filter(group => group.id === activeCategory)).map(group => {
+    const items = group.items.filter(match);
     return items.length ? (
-      <Flow as="fieldset" gap="sm" key={group.id} className={'vf-docs-playground-options' + (developerStudio && category !== 'all' ? ' vf-docs-review-group-single' : '')}>
+      <Flow as="fieldset" gap="sm" key={group.id} className={'vf-docs-playground-options' + (developerStudio && activeCategory !== 'all' ? ' vf-docs-review-group-single' : '')}>
         <legend><Text as="span" variant="body-sm" tone="secondary">{group.label}</Text></legend>
         <AutoGrid minItemSize={developerStudio ? '14rem' : '20rem'} gap={developerStudio ? 'sm' : 'md'}>{renderFields(items)}</AutoGrid>
       </Flow>
@@ -72,7 +68,7 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
     <Input type="search" aria-label="Find properties" placeholder="Find a property…" value={search} disabled={!ready}
       onChange={event => { setSearch(event.currentTarget.value); setCategory('all'); }} />
     <label htmlFor={id + '-category'}><Text as="span" variant="body-sm">Property group</Text></label>
-    <NativeSelect id={id + '-category'} value={category} disabled={!ready}
+    <NativeSelect id={id + '-category'} value={activeCategory} disabled={!ready}
       onChange={event => { setCategory(event.currentTarget.value); setSearch(''); }}>
       {categories.map(group => <option key={group.id} value={group.id}>{group.label}</option>)}
     </NativeSelect>
@@ -80,7 +76,7 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
   const searchInput = <Input type="search" aria-label="Find properties" placeholder="Find a property…" value={search} disabled={!ready}
     onChange={event => { setSearch(event.currentTarget.value); setCategory('all'); }} />;
   const booleanFields = visible.filter(field => field.kind === 'boolean');
-  const matchingCount = visible.filter(field => match(field) && (category === 'all' || categories.some(group => group.id === category && group.keys.includes(field.key)))).length;
+  const matchingCount = visible.filter(field => match(field) && (activeCategory === 'all' || groups.some(group => group.id === activeCategory && group.keys.includes(field.key)))).length;
   return (
     <Flow as="section" className="vf-docs-playground-configuration" gap={developerStudio ? 'sm' : 'md'} aria-labelledby={id + '-config'}>
       <Flow direction="inline" align="center" justify="space-between" wrap="wrap" gap="xs" className="vf-docs-studio-properties-heading">
@@ -102,7 +98,7 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
             {presets.map(preset => <option key={preset.label} value={preset.label}>{preset.label}</option>)}
           </NativeSelect>
         </Flow>}
-        {directGroups.map(group => <Flow as="fieldset" key={group.id} gap="sm" className="vf-docs-playground-options vf-docs-review-group-single">
+        {groups.map(group => <Flow as="fieldset" key={group.id} gap="sm" className="vf-docs-playground-options vf-docs-review-group-single">
           <legend><Text as="span" variant="label-md" tone="secondary">{group.label}</Text></legend>
           {renderFields(group.items)}
         </Flow>)}
@@ -120,21 +116,21 @@ export function PropertyInspector({ fields, sections = [], presets = [], studio,
 
             </Flow>
           ) : (
-            <TabsRoot value={category} onValueChange={next => { setCategory(next); if (next !== 'all') setSearch(''); }} dir={direction} className="vf-docs-studio-inspector">
+            <TabsRoot value={activeCategory} onValueChange={next => { setCategory(next); if (next !== 'all') setSearch(''); }} dir={direction} className="vf-docs-studio-inspector">
               <TabsList aria-label="Configuration categories" className="vf-docs-studio-tabs">
                 {categories.map(group => <TabsTab key={group.id} value={group.id} disabled={!ready}>{group.label}</TabsTab>)}
               </TabsList>
               {categories.map(group => <TabsPanel key={group.id} value={group.id}>
-                {category === group.id && <Flow gap="md">{groupContent}</Flow>}
+                {activeCategory === group.id && <Flow gap="md">{groupContent}</Flow>}
               </TabsPanel>)}
             </TabsRoot>
           )}
         </Flow>
       ) : sections.length ? (
         <Flow gap="md">
-          {sections.map(section => <Flow as="fieldset" key={section.label} gap="sm" className="vf-docs-playground-options">
-            <legend><Text as="span" variant="body-sm" tone="secondary">{section.label}</Text></legend>
-            <AutoGrid minItemSize="11rem" gap="sm">{renderFields(visible.filter(field => section.keys.includes(field.key)))}</AutoGrid>
+          {groups.map(group => <Flow as="fieldset" key={group.id} gap="sm" className="vf-docs-playground-options">
+            <legend><Text as="span" variant="body-sm" tone="secondary">{group.label}</Text></legend>
+            <AutoGrid minItemSize="11rem" gap="sm">{renderFields(group.items)}</AutoGrid>
           </Flow>)}
         </Flow>
       ) : (

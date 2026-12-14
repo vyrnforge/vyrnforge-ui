@@ -19,7 +19,7 @@ type DividerConfig = Configuration & {
   textDirection: NonNullable<DividerProps['textDirection']>;
   label: string;
 };
-type ListConfig = Configuration & Required<Pick<ListProps, 'as' | 'variant' | 'size' | 'spacing' | 'marker' | 'gutter' | 'dividerInset'>>;
+type ListConfig = Configuration & Required<Pick<ListProps, 'as' | 'variant' | 'size' | 'spacing' | 'marker' | 'gutter' | 'dividerInset' | 'indent' | 'start'>>;
 
 function dividerProps(config: DividerConfig) {
   return { orientation: config.orientation, textAlign: config.textAlign,
@@ -56,7 +56,8 @@ export const dividerPlayground = {
 const listItems = ['Design tokens', 'Components', 'Documentation'];
 function listProps(config: ListConfig) {
   return { as: config.as, variant: config.variant, size: config.size, spacing: config.spacing,
-    marker: config.marker, gutter: config.gutter, dividerInset: config.dividerInset };
+    marker: config.marker, gutter: config.gutter, indent: config.indent, dividerInset: config.dividerInset,
+    ...(config.as === 'ol' && config.start !== 1 ? { start: config.start } : {}) };
 }
 function ListPreview({ config }: PreviewProps) {
   return <List {...listProps(config as ListConfig)} aria-label="Project areas" style={{ inlineSize: '100%', maxInlineSize: '20rem' }}>
@@ -66,8 +67,10 @@ function ListPreview({ config }: PreviewProps) {
 export const listPlayground = {
   recipeUnit: 'component:list',
   studio: true,
+  compactPresets: true,
   ...bindStudioConfiguration(resolveStudioConfiguration(listStudio.configuration), {
-    "dividerInset": { available: (config: Configuration) => config.variant !== 'plain' },
+    "dividerInset": { available: (config: Configuration) => config.variant !== 'plain', hideWhenUnavailable: true },
+    "start": { available: (config: Configuration) => config.as === 'ol', hideWhenUnavailable: true },
   }),
   Preview: ListPreview,
   source(config: Configuration) {
@@ -76,6 +79,7 @@ export const listPlayground = {
       markup('List', [attribute('as', props.as, 'ul'), attribute('variant', props.variant, 'plain'),
         attribute('size', props.size, 'md'), attribute('spacing', props.spacing, 'none'),
         attribute('marker', props.marker, 'none'), attribute('gutter', props.gutter, 'auto'),
+        attribute('indent', props.indent, 'none'), attribute('start', props.start, undefined),
         attribute('dividerInset', props.dividerInset, 'none'), 'aria-label="Project areas"'],
       listItems.map(item => markup('ListItem', [], item)).join('\n')));
   },
