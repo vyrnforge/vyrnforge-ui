@@ -45,8 +45,8 @@ export function ThemeFileImport({ draft, onText, onError }: {
       }
     }
   }
-  return <div className="vf-docs-studio-field" style={{ minInlineSize: 0 }}>
-    <Text as="label" htmlFor={id}>Or import a JSON file</Text>
+  return <div className="vf-docs-studio-field" data-vf-docs-theme-file-import="" style={{ minInlineSize: 0 }}>
+    <label htmlFor={id}><Text>Or import a JSON file</Text></label>
     <FileInput id={id} accept=".json,application/json" style={{ inlineSize: '100%', maxInlineSize: '100%', minInlineSize: 0 }}
       aria-busy={pending || undefined} onChange={event => {
         const file = event.currentTarget.files?.[0];

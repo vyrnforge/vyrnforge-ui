@@ -383,7 +383,7 @@ test('Theme file import communicates real reads and a newer file supersedes an o
   await input.setInputFiles({name:'old.json',mimeType:'application/json',buffer:Buffer.from('{}')});
   await expect(status).toHaveText('Reading theme file…');
   await expect(input).toHaveAttribute('aria-busy','true');
-  await expect(studio.locator('[data-vf-loading-indicator]')).toBeVisible();
+  await expect(studio.locator('[data-vf-docs-theme-file-import] [data-vf-loading-indicator]')).toBeVisible();
   await input.scrollIntoViewIfNeeded();
   await page.screenshot({path:testInfo.outputPath('theme-file-loading.png')});
   await input.setInputFiles({name:'new.json',mimeType:'application/json',buffer:Buffer.from('{}')});
