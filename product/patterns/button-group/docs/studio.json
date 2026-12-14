@@ -26,11 +26,12 @@
         "visual": "control-size"
       },
       {
-        "profile": "group-action-variant",
+        "contract": "appearance.group-action-variant",
+        "description": "Applies to ordinary Button members only. ToggleButton retains its pressed-state appearance.",
         "visual": "action-variant"
       },
       {
-        "profile": "action-artwork",
+        "contract": "artwork.action-preview",
         "visual": "artwork"
       },
       {

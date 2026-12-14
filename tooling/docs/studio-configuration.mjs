@@ -109,6 +109,7 @@ const profiles = {
   'control-size': sizeField,
   'control-size-inherit': inheritedSizeField,
   'semantic-tone': toneField,
+  'switch-color': {...toneField,key:'color',default:'accent',options:['accent','success','warning','info','danger'].map(value=>({...toneOptions.find(option=>option.value===value),label:value}))},
   'indicator-tone': {...toneField,options:toneOptions.filter(option=>['neutral','accent','danger'].includes(option.value))},
   'member-tone-inherit': {kind:'choice',key:'tone',label:'Color override',default:'inherit',options:[{value:'inherit',label:'Group default'},...toneOptions]},
   'filled-outlined': surfaceField,
