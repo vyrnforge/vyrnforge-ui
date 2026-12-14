@@ -207,3 +207,39 @@ test('offline pinned bundle supports read-only retrieval and recovery with exact
     } finally { recovered.close(); }
   } finally { reader?.close(); store.close(); rmSync(directory, { recursive: true, force: true }); }
 });
+
+test('batch transaction publishes all observations once, supports partial recovery, and rejects conflicts atomically', () => {
+  const store = createSyntheticHistoryStore();
+  try {
+    const a = createHistorySnapshot('source', fixture(), captureA);
+    const b = createHistorySnapshot('source', fixture(undefined, 3), captureB);
+    assert.throws(() => store.writeBatch([a, b], { beforeUpdate() { throw new Error('interrupted'); } }));
+    assert.equal(store.head(), null);
+    const initial = store.write(a);
+    const conflicting = createHistorySnapshot('source', fixture(undefined, 4), captureA);
+    assert.throws(() => store.writeBatch([b, conflicting]));
+    assert.equal(store.head(), initial.at);
+    assert.equal(store.readSnapshot(b.attemptId), null);
+    const recovered = store.writeBatch([a, b]);
+    assert.equal(recovered.duplicate, false);
+    assert.equal(store.verifyContinuity(initial.at, recovered.at), true);
+    assert.deepEqual(store.readSnapshot(a.attemptId), a);
+    assert.deepEqual(store.readSnapshot(b.attemptId), b);
+    assert.equal(store.writeBatch([a, b]).duplicate, true);
+    assert.equal(store.head(), recovered.at);
+    assert.throws(() => store.writeBatch([a, a]));
+    assert.throws(() => store.writeBatch([]));
+  } finally { store.close(); }
+});
+test('a new complete batch is one pinned commit and preserves distinct observations sharing content', () => {
+  const store = createSyntheticHistoryStore();
+  try {
+    const a = createHistorySnapshot('source', fixture(), captureA);
+    const b = createHistorySnapshot('source', fixture('2026-01-02T00:00:00.000Z'), captureB);
+    const result = store.writeBatch([a, b]);
+    assert.equal(store.head(), result.at);
+    assert.deepEqual(store.lookup('revision', 'synthetic/example@' + sha).ids, [a.attemptId, b.attemptId].sort());
+    assert.equal(store.verify(), true);
+    assert.equal(a.contentId, b.contentId);
+  } finally { store.close(); }
+});

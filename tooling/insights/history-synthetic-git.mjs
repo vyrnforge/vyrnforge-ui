@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { lstatSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { lstatSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { canonicalJson } from './contract.mjs';
@@ -13,6 +13,7 @@ const sha = value => typeof value === 'string' && /^[a-f0-9]{40}$/u.test(value);
 const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value);
 const hash = value => createHash('sha256').update(canonicalJson(value)).digest('hex');
 const json = value => canonicalJson(value) + '\n';
+const blobId = raw => createHash('sha1').update('blob ' + Buffer.byteLength(raw) + '\0').update(raw).digest('hex');
 const kinds = ['revision', 'kind', 'measurement', 'scenario', 'subject', 'comparison', 'capture', 'semantic'];
 function require(condition, message) {
   if (!condition) throw new Error(message);
@@ -142,96 +143,129 @@ function createLocalHistoryStore(repository, token = null, expectedHistory = und
     return { at, ids, nextAfter: list.length > limit ? ids.at(-1) : null };
   }
 
-  function write(snapshot, { beforeUpdate = null, maxRetries = 4 } = {}) {
-    verifyHistorySnapshot(snapshot);
-    require(snapshot.content.repository === repository, 'Unexpected measurement repository');
-    require(Number.isSafeInteger(maxRetries) && maxRetries >= 0 && maxRetries <= 10, 'Invalid retry bound');
-    const paths = historyPaths(snapshot);
-    for (let retry = 0; retry <= maxRetries; retry++) {
-      const current = head();
-      const prior = readSnapshot(snapshot.attemptId, current);
-      if (prior) {
-        require(json(prior) === json(snapshot), 'Existing attempt differs');
-        for (const key of indexKeys(snapshot)) require(index(current, key).includes(snapshot.attemptId), 'Existing attempt index is incomplete');
-        return { at: current, duplicate: true, retries: retry };
-      }
-      const captured = index(current, indexPath('capture', snapshot.attempt.captureId));
-      require(captured.length === 0, 'Capture identity reused with different content');
-      const existing = read(current, paths.content);
-      require(existing === null || json(existing) === json(snapshot.content), 'Existing content differs');
-      const updates = new Map([[paths.attempt, snapshot.attempt]]);
-      if (!existing) updates.set(paths.content, snapshot.content);
-      for (const key of indexKeys(snapshot)) updates.set(key, [...new Set([...index(current, key), snapshot.attemptId])].sort());
-
-      const staging = mkdtempSync(path.join(tmpdir(), 'vf-history-index-'));
-      const idx = path.join(staging, 'index');
-      try {
-        git(['read-tree', ...(current ? [current] : ['--empty'])], { index: idx });
-        for (const [name, value] of [...updates].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) {
-          const blob = git(['hash-object', '-w', '--stdin'], { input: json(value) }).stdout.trim();
-          require(sha(blob), 'Invalid stored blob');
-          git(['update-index', '--add', '--cacheinfo', '100644,' + blob + ',' + name], { index: idx });
-        }
-        const tree = git(['write-tree'], { index: idx }).stdout.trim();
-        const commit = git(['commit-tree', tree, ...(current ? ['-p', current] : []), '-m', 'Insights history transaction']).stdout.trim();
-        require(sha(commit), 'Invalid stored commit');
-        // Test-only interleaving point for the compare-and-swap witness.
-        if (beforeUpdate) beforeUpdate(retry);
-        const updated = git(['update-ref', ref, commit, current ?? zero], { allowFailure: true });
-        if (!updated.ok) {
-          require(head() !== current, 'History ref update failed');
-          continue;
-        }
-        require(json(readSnapshot(snapshot.attemptId, commit)) === json(snapshot), 'Persisted snapshot differs');
-        for (const key of indexKeys(snapshot)) require(index(commit, key).includes(snapshot.attemptId), 'Persisted index differs');
-        return { at: commit, duplicate: false, retries: retry };
-      } finally {
-        rmSync(staging, { recursive: true, force: true });
-      }
-    }
-    throw new Error('History write retry bound exceeded');
-  }
-
-  // Full reconstruction is an explicit verification operation, not normal lookup.
-  function verify(at = head()) {
+  // The commit pins a canonical tree. Validate each distinct report once and
+  // reconstruct every index; compare the complete expected blob inventory to
+  // the actual tree instead of spawning two Git processes per index entry.
+  // This remains a full v1 integrity check; no coverage/status is changed.
+  const verified = new Map();
+  function records(at) {
     pin(at);
-    if (!at) return true;
-    const files = git(['ls-tree', '-r', '--name-only', at]).stdout.trim().split('\n').filter(Boolean);
+    if (!at) return new Map();
+    if (verified.has(at)) return verified.get(at);
+    const tree = git(['ls-tree', '-r', '-z', at]).stdout.split('\0').filter(Boolean);
+    const entries = new Map();
+    for (const line of tree) {
+      const match = /^100644 blob ([a-f0-9]{40})\t(.+)$/u.exec(line);
+      require(match && !entries.has(match[2]), 'Unexpected history tree entry');
+      entries.set(match[2], match[1]);
+    }
     const expected = new Map();
-    for (const file of files.filter(name => name.startsWith('v1/attempts/'))) {
+    const contents = new Map();
+    for (const file of entries.keys()) {
+      if (!file.startsWith('v1/attempts/')) continue;
       const id = path.posix.basename(file, '.json');
       require(file === attemptPath(id), 'Invalid attempt path');
-      const snapshot = readSnapshot(id, at);
-      require(snapshot, 'Missing stored attempt');
-      const paths = historyPaths(snapshot);
-      expected.set(paths.attempt, snapshot.attempt);
-      expected.set(paths.content, snapshot.content);
+      const attempt = read(at, file);
+      require(attempt && digest(attempt.contentId), 'Invalid stored content identity');
+      const contentPath = 'v1/objects/' + attempt.contentId.slice(0, 2) + '/' + attempt.contentId + '.json';
+      if (!contents.has(contentPath)) contents.set(contentPath, read(at, contentPath));
+      const content = contents.get(contentPath);
+      const snapshot = { attemptId: id, attempt, contentId: attempt.contentId, content };
+      verifyHistorySnapshot(snapshot);
+      require(content.repository === repository, 'Unexpected measurement repository');
+      expected.set(file, attempt);
+      expected.set(contentPath, content);
       for (const key of indexKeys(snapshot)) {
         const ids = expected.get(key) ?? [];
         ids.push(id);
         expected.set(key, ids);
       }
     }
-    require(canonicalJson(files.sort()) === canonicalJson([...expected.keys()].sort()), 'Unexpected or missing history records');
+    require(entries.size === expected.size, 'Unexpected or missing history records');
     for (const [name, value] of expected) {
       if (name.startsWith('v1/index/')) value.sort();
-      require(json(read(at, name)) === json(value), 'History index reconstruction mismatch');
+      require(entries.get(name) === blobId(json(value)), 'History index reconstruction mismatch');
       if (name.includes('/capture/')) require(value.length === 1, 'Duplicate capture identity');
     }
-    return true;
+    // Bounded cache of pinned immutable revisions, never a mutable ref.
+    verified.set(at, expected);
+    if (verified.size > 2) verified.delete(verified.keys().next().value);
+    return expected;
   }
+  function verify(at = head()) { records(at); return true; }
   function verifyContinuity(previous, next) {
-    pin(previous);
-    pin(next);
+    pin(previous); pin(next);
     if (!previous) return verify(next);
     require(next && git(['merge-base', '--is-ancestor', previous, next], { allowFailure: true }).ok,
       'Remote history rewritten');
-    verify(previous);
-    verify(next);
-    const files = git(['ls-tree', '-r', '--name-only', previous]).stdout.trim().split('\n').filter(Boolean);
-    for (const name of files) requireRetainedHistoryRecord(name, read(previous, name), read(next, name));
+    const before = records(previous), after = records(next);
+    for (const [name, value] of before) requireRetainedHistoryRecord(name, value, after.get(name) ?? null);
     return true;
   }
+
+  function writeBatch(snapshots, { beforeUpdate = null, maxRetries = 4 } = {}) {
+    require(Array.isArray(snapshots) && snapshots.length > 0 && snapshots.length <= 5, 'Invalid history batch');
+    require(Number.isSafeInteger(maxRetries) && maxRetries >= 0 && maxRetries <= 10, 'Invalid retry bound');
+    // Validate the entire batch before staging any write.
+    for (const snapshot of snapshots) {
+      verifyHistorySnapshot(snapshot);
+      require(snapshot.content.repository === repository, 'Unexpected measurement repository');
+    }
+    require(new Set(snapshots.map(s => s.attemptId)).size === snapshots.length &&
+      new Set(snapshots.map(s => s.attempt.captureId)).size === snapshots.length, 'Duplicate batch identity');
+    for (let retry = 0; retry <= maxRetries; retry++) {
+      const current = head(), existing = records(current), updates = new Map();
+      const get = name => updates.has(name) ? updates.get(name) : existing.get(name);
+      for (const snapshot of snapshots) {
+        const { attemptId, contentId, attempt, content } = snapshot;
+        const names = historyPaths(snapshot);
+        const prior = get(names.attempt);
+        if (prior) {
+          require(json(prior) === json(attempt) && json(get(names.content)) === json(content), 'Existing attempt differs');
+          for (const key of indexKeys(snapshot)) require(get(key)?.includes(attemptId), 'Existing attempt index is incomplete');
+          continue;
+        }
+        require(!(get(indexPath('capture', attempt.captureId))?.length), 'Capture identity reused with different content');
+        const object = get(names.content);
+        require(!object || json(object) === json(content), 'Existing content differs');
+        updates.set(names.attempt, attempt);
+        if (!object) updates.set(names.content, content);
+        for (const key of indexKeys(snapshot)) updates.set(key, [...new Set([...(get(key) ?? []), attemptId])].sort());
+      }
+      if (!updates.size) return { at: current, duplicate: true, retries: retry };
+      const staging = mkdtempSync(path.join(tmpdir(), 'vf-history-index-'));
+      const idx = path.join(staging, 'index');
+      try {
+        git(['read-tree', ...(current ? [current] : ['--empty'])], { index: idx });
+        const ordered = [...updates].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+        const files = ordered.map(([name, value], i) => {
+          const file = path.join(staging, 'record-' + i);
+          writeFileSync(file, json(value), { mode: 0o600, flag: 'wx' });
+          return file;
+        });
+        // Git writes every blob in one process and updates the index in one
+        // process. Paths are generated locally, never taken from reports.
+        const blobs = git(['hash-object', '-w', '--stdin-paths'], { input: files.join('\n') + '\n' }).stdout.trim().split('\n');
+        require(blobs.length === ordered.length && blobs.every(sha), 'Invalid stored blobs');
+        git(['update-index', '--index-info'], { index: idx,
+          input: ordered.map(([name], i) => '100644 ' + blobs[i] + '\t' + name + '\n').join('') });
+        const tree = git(['write-tree'], { index: idx }).stdout.trim();
+        const commit = git(['commit-tree', tree, ...(current ? ['-p', current] : []), '-m', 'Insights history transaction']).stdout.trim();
+        require(sha(commit), 'Invalid stored commit');
+        verifyContinuity(current, commit);
+        if (beforeUpdate) beforeUpdate(retry);
+        const updated = git(['update-ref', ref, commit, current ?? zero], { allowFailure: true });
+        if (!updated.ok) {
+          require(head() !== current, 'History ref update failed');
+          continue;
+        }
+        return { at: commit, duplicate: false, retries: retry };
+      } finally { rmSync(staging, { recursive: true, force: true }); }
+    }
+    throw new Error('History write retry bound exceeded');
+  }
+  function write(snapshot, options) { return writeBatch([snapshot], options); }
+
   // A private remote is never configured on the repository. Only explicit fixed
   // HTTPS fetch/push commands may receive the writer token.
   let lastRemote = null;
@@ -284,7 +318,7 @@ function createLocalHistoryStore(repository, token = null, expectedHistory = und
     git(['bundle', 'create', file, ref]);
   }
   return {
-    head, write, lookup, readSnapshot, verify, verifyContinuity, synchronize, publish, importBundle, exportSyntheticBundle,
+    head, write, writeBatch, lookup, readSnapshot, verify, verifyContinuity, synchronize, publish, importBundle, exportSyntheticBundle,
     close() {
       if (!closed) {
         closed = true;
@@ -303,9 +337,15 @@ export function createSyntheticHistoryStore() {
 // Private manual-workflow candidate. Fails closed before any network transfer;
 // no API or Git operation accepts a caller-supplied destination. The private
 // repo and owner access are rechecked immediately before each non-force push.
-export async function writePrivateHistory(snapshot, { env = process.env, maxRetries = 2 } = {}) {
-  verifyHistorySnapshot(snapshot);
-  require(snapshot.content.repository === measuredRepository, 'Unexpected private source repository');
+export async function writePrivateHistory(snapshot, options) {
+  return writePrivateHistoryBatch([snapshot], options);
+}
+export async function writePrivateHistoryBatch(snapshots, { env = process.env, maxRetries = 2 } = {}) {
+  require(Array.isArray(snapshots) && snapshots.length > 0 && snapshots.length <= 5, 'Invalid history batch');
+  for (const snapshot of snapshots) {
+    verifyHistorySnapshot(snapshot);
+    require(snapshot.content.repository === measuredRepository, 'Unexpected private source repository');
+  }
   require(Number.isSafeInteger(maxRetries) && maxRetries >= 0 && maxRetries <= 4, 'Invalid remote retry bound');
   const context = { ...env };
   const identity = await verifyPrivateWorkflow(context);
@@ -315,7 +355,7 @@ export async function writePrivateHistory(snapshot, { env = process.env, maxRetr
     for (let retry = 0; retry <= maxRetries; retry++) {
       await verifyPrivateWorkflow(context);
       const before = local.synchronize();
-      const next = local.write(snapshot);
+      const next = local.writeBatch(snapshots);
       if (next.duplicate) return { at: before, duplicate: true, retries: retry };
       await verifyPrivateWorkflow(context);
       const pushed = local.publish(next.at);
@@ -323,11 +363,9 @@ export async function writePrivateHistory(snapshot, { env = process.env, maxRetr
       // back before retrying, and refuse unexplained non-concurrent failures.
       await verifyPrivateWorkflow(context);
       const after = local.synchronize();
-      const saved = local.readSnapshot(snapshot.attemptId, after);
-      if (saved) {
-        require(json(saved) === json(snapshot), 'Remote history readback differs');
-        return { at: after, duplicate: false, retries: retry };
-      }
+      const saved = snapshots.map(snapshot => local.readSnapshot(snapshot.attemptId, after));
+      for (const [i, value] of saved.entries()) if (value) require(json(value) === json(snapshots[i]), 'Remote history readback differs');
+      if (saved.every(Boolean)) return { at: after, duplicate: false, retries: retry };
       require(!pushed && after !== before, 'Remote history push or verification failed');
     }
     throw new Error('Private history write retry bound exceeded');
