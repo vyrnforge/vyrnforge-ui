@@ -148,7 +148,7 @@ async function capture(env, replay) {
 }
 
 async function publish(env) {
-  const identity = await verifyPrivateWorkflow(env);
+  await verifyPrivateWorkflow(env);
   const input = privateCaptureInputs(env);
   const stage = stagePath(env);
   // Validate all staged reports before any remote write. No caller-controlled
@@ -166,7 +166,7 @@ async function publish(env) {
   const reports = readStagedReports(stage);
   require(privateManifestDigest(privateReportManifest(input, reports)) === env.VF_INSIGHTS_MANIFEST_SHA256);
   const { createHistorySnapshot } = await import('./history-snapshot.mjs');
-  const { writePrivateHistory } = await import('./history-synthetic-git.mjs');
+  const { writePrivateHistoryBatch } = await import('./history-synthetic-git.mjs');
   const snapshots = Object.entries(reports).map(([name, report]) => {
     const snapshot = createHistorySnapshot(names[name], report, captureId(input, name));
     require(snapshot.content.commitSha === input.source &&
@@ -175,11 +175,9 @@ async function publish(env) {
   });
   const { compareRebuildObservations } = await import('./history-rebuild-evidence.mjs');
   const rebuild = compareRebuildObservations(reports.bundle, reports.replay);
-  let context = env;
-  for (const snapshot of snapshots) {
-    const result = await writePrivateHistory(snapshot, { env: context });
-    if (identity.mode === 'owner-reviewed') context = { ...context, VF_INSIGHTS_EXPECTED_HISTORY: result.at };
-  }
+  console.log('Validated complete private handoff; publishing one atomic batch.');
+  await writePrivateHistoryBatch(snapshots, { env });
+  console.log('Atomic private history batch saved and verified.');
   // Owner records the final history ref through independent authenticated
   // readback, not from a log or a mutable repository variable.
   // The reports retain both attempts. Independent execution comes from
