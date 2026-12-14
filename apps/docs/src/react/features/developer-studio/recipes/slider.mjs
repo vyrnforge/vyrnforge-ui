@@ -2,6 +2,7 @@ import { createElement as h, useId, useState } from 'react';
 import { Slider } from '@vyrnforge/react/slider';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
+import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import sliderStudio from '../../../../../../../product/components/interactive-controls/slider/docs/studio.json' with { type: 'json' };
 import { importLine, label, flag, attribute, markup, snippet } from './helpers.mjs';
@@ -50,7 +51,9 @@ export const sliderPlayground = {
   studio: true,
   compactPresets: true,
   reportsValueChanges: true,
-  ...resolveStudioConfiguration(sliderStudio.configuration),
+  ...bindStudioConfiguration(resolveStudioConfiguration(sliderStudio.configuration), Object.fromEntries(
+    ['tooltipPlacement','tooltipSize','tooltipArrow','percent'].map(key=>[key,{available:c=>c.tooltipDisplay!=='off',hideWhenUnavailable:true}])
+  )),
   Preview: SliderPreview,
   source(config) {
     const { min, max, step, value } = sliderValues(config);
