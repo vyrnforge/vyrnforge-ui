@@ -6,13 +6,13 @@
   "configuration": {
     "fields": [
       {
-        "profile": "collection-label"
+        "contract": "forms.collection-example-label"
       },
       {
-        "profile": "collection-placeholder"
+        "contract": "forms.collection-example-placeholder"
       },
       {
-        "profile": "collection-initial"
+        "contract": "forms.collection-example-initial"
       },
       {
         "contract": "geometry.editor-size"
