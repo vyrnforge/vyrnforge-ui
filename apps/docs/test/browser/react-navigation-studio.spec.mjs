@@ -16,7 +16,7 @@ test('React Pagination Studio uses one inline editor for any destination and ada
   const after = nav.getByRole('button', { name: 'Jump to any page, after current page', exact: true });
   const input = nav.getByRole('textbox', { name: 'Go to page' });
   const status = preview.getByRole('status');
-  await studio.getByRole('combobox', { name: 'Preview width' }).selectOption('1024');
+  await studio.getByRole('radiogroup', { name: 'Quick preview width' }).getByRole('radio', { name: '1024 px', exact: true }).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
   await expect(selected).toHaveAccessibleName('Page 50');
   await expect(status).toHaveText('Page 50 of 120');
   await expect(before).toBeVisible();
@@ -52,7 +52,7 @@ test('React Pagination Studio uses one inline editor for any destination and ada
   await input.press('Enter');
   await expect(selected).toHaveAccessibleName('Page 85');
   await expect(selected).toBeFocused();
-  await studio.getByRole('combobox', { name: 'Preview width' }).selectOption('320');
+  await studio.getByRole('radiogroup', { name: 'Quick preview width' }).getByRole('radio', { name: '320 px', exact: true }).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
   // Adaptive presentation may expose links or the inline editor. The
   // committed page must survive a documentation-only preview width change.
   await expect(status).toHaveText('Page 85 of 120');
