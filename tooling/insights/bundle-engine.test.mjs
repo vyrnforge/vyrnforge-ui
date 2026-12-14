@@ -4,6 +4,7 @@ import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { test } from 'vitest';
 import { consumerEntry, measureConsumerBundle, missingBundleRouteStatus } from './bundle-engine.mjs';
+import { consumerScenarios } from './bundle-scenarios.mjs';
 
 test('same named export through root and granular entry; actual retained inputs and CSS side effects', async () => {
   const root = mkdtempSync(path.join(tmpdir(), 'vf-bundle-fixture-'));
@@ -89,5 +90,36 @@ test('empty Web root is not applicable, but missing exports and failed discovery
     assert.equal(await missingBundleRouteStatus(root, scenario, new Error('Unexpected build failure')), 'failed');
     writeFileSync(path.join(pkg, 'index.js'), 'import "absent-dependency"; export {};');
     assert.equal(await missingBundleRouteStatus(root, scenario, { errors: [{ text: 'No matching export' }] }), 'failed');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('only reviewed type-only Web Input with CSS is an inapplicable runtime route', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'vf-type-only-route-'));
+  try {
+    const pkg = path.join(root, 'node_modules/@vyrnforge/web');
+    mkdirSync(pkg, { recursive: true });
+    writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ name: '@vyrnforge/web', type: 'module',
+      exports: { './input': './input.js', './other': './other.js', './styles/input.css': './input.css' } }));
+    writeFileSync(path.join(pkg, 'input.js'), 'export {};');
+    writeFileSync(path.join(pkg, 'other.js'), 'export {};');
+    writeFileSync(path.join(pkg, 'input.css'), 'input { color: red; }');
+    const component = (id, css) => ({ id: 'component:' + id, unitId: id,
+      surfaces: { web: { package: 'web', publicEntrypoints: ['@vyrnforge/web/' + id, ...(css ? ['@vyrnforge/web/styles/input.css'] : [])], authoringPaths: [] } } });
+    const graph = { components: [component('input', true), component('other', true)],
+      packages: [{ id: 'web', name: '@vyrnforge/web', manifest: { exports: {} } }] };
+    const plan = await consumerScenarios(graph, root, { allComponents: true });
+    const web = plan.unavailable.filter(row => row.surface === 'web');
+    assert.equal(web.find(row => row.component === 'component:input').status, 'notApplicable');
+    assert.equal(web.find(row => row.component === 'component:other').status, 'unsupported');
+    const css = plan.scenarios.filter(row => row.component === 'component:input');
+    assert.equal(css.length, 2);
+    assert.ok((await measureConsumerBundle(root, css[0])).files.some(file => file.category === 'css'));
+    graph.components[0] = component('input', false);
+    const noCss = await consumerScenarios(graph, root, { allComponents: true });
+    assert.equal(noCss.unavailable.find(row => row.component === 'component:input' && row.surface === 'web').status, 'unsupported');
+    graph.components[0] = component('input', true);
+    writeFileSync(path.join(pkg, 'input.js'), 'import "absent-dependency"; export {};');
+    const broken = await consumerScenarios(graph, root, { allComponents: true });
+    assert.equal(broken.unavailable.find(row => row.component === 'component:input' && row.surface === 'web').status, 'failed');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
