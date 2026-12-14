@@ -4,7 +4,7 @@ export * from './choices.mjs';
 export * from './identity.mjs';
 export * from './TogglePlayground.tsx';
 export * from './SeparatorsPlaygrounds.tsx';
-export * from './feedback.mjs';
+export * from './FeedbackPlaygrounds.tsx';
 export * from './dialogs.mjs';
 export * from './fields.mjs';
 export * from './SliderPlayground.tsx';
