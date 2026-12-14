@@ -433,3 +433,30 @@ test('Cancelling pending route restores the same live editor and removes the ske
     await expect(page).toHaveURL(/\/components\/button\/$/);
   } finally { release(); }
 });
+
+
+test('Studio clipboard feedback uses the public Button loading state and ignores duplicate activation', async ({page}, testInfo) => {
+  await page.addInitScript(() => {
+    window.__copyCount = 0;
+    Object.defineProperty(navigator, 'clipboard', {configurable:true, value:{writeText: () => {
+      window.__copyCount++;
+      return new Promise(resolve => { window.__finishCopy = resolve; });
+    }}});
+  });
+  await page.goto('/next/react/components/button/');
+  await expect(page.locator('html')).toHaveAttribute('data-vf-react-hydrated','true');
+  const source=page.locator('[data-vf-docs-component-playground="Button"] .vf-docs-playground-source');
+  const copy=source.getByRole('button',{name:'Copy code',exact:true});
+  await copy.click();
+  await expect(copy).toHaveAttribute('aria-busy','true');
+  await expect(copy).toHaveAttribute('data-vf-loading','');
+  await expect(source.getByRole('status')).toHaveText('Copying…');
+  await expect(copy).toBeFocused();
+  await page.keyboard.press('Enter');
+  expect(await page.evaluate(()=>window.__copyCount)).toBe(1);
+  await page.screenshot({path:testInfo.outputPath('copy-action-loading.png')});
+  await page.evaluate(()=>window.__finishCopy());
+  await expect(copy).not.toHaveAttribute('aria-busy','true');
+  await expect(source.getByRole('status')).toHaveText('React usage copied.');
+  await expect(copy).toBeFocused();
+});

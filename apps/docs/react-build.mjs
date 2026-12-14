@@ -481,6 +481,7 @@ const playgroundStyleAsset = '/assets/react-playground.css';
 // The Color studio alone needs these public controls; other docs pages do not
 // pay for unrelated component styles or invent docs-specific component skins.
 const themeStudioStyles = [
+  '@vyrnforge/web/styles/file-input.css',
   '@vyrnforge/web/styles/color-picker.css',
   '@vyrnforge/web/styles/textarea.css',
   '@vyrnforge/web/styles/text-field.css',
