@@ -4129,3 +4129,34 @@
     .vf-docs-type-option [data-vf-text] { color:inherit; }
   }
 }
+
+/* React route transport feedback: non-blocking and outside the changing main region. */
+@layer vfdocs {
+  .vf-docs-route-status {
+    position: fixed;
+    inset-inline-end: var(--vf-space-md);
+    inset-block-end: max(var(--vf-space-md), env(safe-area-inset-bottom));
+    max-inline-size: calc(100% - 2 * var(--vf-space-md));
+    pointer-events: none;
+    z-index: 60;
+  }
+  .vf-docs-route-status-card {
+    display: flex;
+    align-items: center;
+    gap: var(--vf-space-sm);
+    padding: var(--vf-space-sm) var(--vf-space-md);
+    border: 1px solid var(--vf-color-border-required);
+    border-radius: var(--vf-radius-surface);
+    background: var(--vf-color-surface);
+    color: var(--vf-color-text);
+    box-shadow: var(--vf-shadow-md);
+    overflow-wrap: anywhere;
+  }
+  .vf-docs-route-status-card [data-vf-loading-indicator] { flex: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .vf-docs-route-status-card [data-vf-loading-indicator] { animation: none; }
+  }
+  @media (forced-colors: active) {
+    .vf-docs-route-status-card { border-color: CanvasText; }
+  }
+}

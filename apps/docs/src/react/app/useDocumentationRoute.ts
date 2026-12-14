@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { PageData, RoutePayload } from './page-model.ts';
+import { createNavigationFeedback } from './navigation-feedback.ts';
 
 function pagePath(url: URL) {
   return url.pathname.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
@@ -51,6 +52,7 @@ function waitForStyle(link: HTMLLinkElement, signal: AbortSignal) {
  * remain the fallback for no JS, standalone examples, other ports and failures. */
 export function useDocumentationRoute(initialPage: PageData) {
   const [state, setState] = useState({ page: initialPage, revision: 0 });
+  const [feedback] = useState(createNavigationFeedback);
   useEffect(() => {
     const build = document.getElementById('vf-react-page-data')?.dataset.build;
     const shell = document.getElementById('vf-react-root');
@@ -89,14 +91,18 @@ export function useDocumentationRoute(initialPage: PageData) {
       } else window.scrollTo(0, 0);
     }
 
-    async function navigate(url: URL, pop = false) {
+    async function navigate(url: URL, pop = false, label = '') {
       request?.abort();
-      if (samePage(current, url)) { remember(); current = url; request = null; document.getElementById('main')?.removeAttribute('aria-busy'); if (pop) finish(url, true); return; }
+      if (samePage(current, url)) { remember(); current = url; request = null; feedback.set(''); document.getElementById('main')?.removeAttribute('aria-busy'); if (pop) finish(url, true); return; }
       remember();
       const controller = new AbortController();
       request = controller;
       const main = document.getElementById('main');
       main?.setAttribute('aria-busy', 'true');
+      feedback.set(label ? 'Loading ' + label + '…' : 'Loading page…');
+      let timedOut = false;
+      let fallback = false;
+      const deadline = window.setTimeout(() => { timedOut = true; controller.abort(); }, 15000);
       const staged: HTMLLinkElement[] = [];
       let committed = false;
       try {
@@ -121,7 +127,10 @@ export function useDocumentationRoute(initialPage: PageData) {
           return link;
         });
         await Promise.all(waits);
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted) {
+          if (timedOut) throw new Error('Documentation navigation timed out');
+          return;
+        }
         if (!pop) history.pushState(null, '', destination.href);
         current = destination;
         // Preserve identical stylesheet nodes. Commit only when route-specific
@@ -142,13 +151,19 @@ export function useDocumentationRoute(initialPage: PageData) {
         flushSync(() => setState(old => ({ page: next.page, revision: old.revision + 1 })));
         finish(destination, pop);
       } catch {
-        if (!controller.signal.aborted) {
-          // A failed or version-mismatched route is never a blank SPA page.
+        if (request === controller && (!controller.signal.aborted || timedOut)) {
+          // Keep feedback visible while the browser takes over native navigation.
+          fallback = true;
+          feedback.set('Opening page…');
           if (pop) location.reload(); else location.assign(url.href);
         }
       } finally {
+        window.clearTimeout(deadline);
         if (!committed) staged.forEach(link => link.remove());
-        if (request === controller) { request = null; main?.removeAttribute('aria-busy'); }
+        if (request === controller) {
+          request = null;
+          if (!fallback) { feedback.set(''); main?.removeAttribute('aria-busy'); }
+        }
       }
     }
 
@@ -159,9 +174,20 @@ export function useDocumentationRoute(initialPage: PageData) {
       const href = target.getAttribute('href');
       if (!href) return;
       const url = new URL(href, current);
-      if (!eligible(url, root) || samePage(current, url) || pagePath(current) === pagePath(url)) return;
+      if (!eligible(url, root)) return;
+      if (samePage(current, url)) {
+        if (request) {
+          request.abort(); request = null; feedback.set('');
+          document.getElementById('main')?.removeAttribute('aria-busy');
+          // Preserve native anchor scrolling, but avoid reloading the active page.
+          if (!url.hash) event.preventDefault();
+        }
+        return;
+      }
+      if (pagePath(current) === pagePath(url)) return;
       event.preventDefault();
-      void navigate(url);
+      const label = (target.getAttribute('aria-label') ?? target.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 80);
+      void navigate(url, false, label);
     };
     const pop = () => {
       const url = new URL(location.href);
@@ -173,13 +199,15 @@ export function useDocumentationRoute(initialPage: PageData) {
     window.addEventListener('popstate', pop);
     window.addEventListener('hashchange', hash);
     return () => {
-      request?.abort();
+      request?.abort(); request = null;
+      feedback.set('');
+      document.getElementById('main')?.removeAttribute('aria-busy');
       document.removeEventListener('click', click);
       window.removeEventListener('popstate', pop);
       window.removeEventListener('hashchange', hash);
       styleBoundary.remove();
       history.scrollRestoration = previousRestoration;
     };
-  }, [initialPage]);
-  return state;
+  }, [initialPage, feedback]);
+  return { ...state, feedback };
 }
