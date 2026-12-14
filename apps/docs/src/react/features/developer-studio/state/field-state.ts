@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { numericFieldBounds } from '../../../../../playground-config.mjs';
 import type { Configuration, Field } from '../../../../../playground-config.mjs';
 import { useStudioSelector } from './StudioStateProvider.tsx';
 
@@ -6,8 +7,11 @@ import { useStudioSelector } from './StudioStateProvider.tsx';
 export function fieldAvailable(field: Field, config: Configuration) {
   return field.available?.(config) !== false;
 }
+export function editorMinimum(field: Field, config: Configuration) {
+  return numericFieldBounds(field, config).min;
+}
 export function editorMaximum(field: Field, config: Configuration) {
-  return field.maxFor ? Math.min(field.max ?? Infinity, field.maxFor(config)) : field.max;
+  return numericFieldBounds(field, config).max;
 }
 export function editorSampleLabel(field: Field, config: Configuration) {
   return field.visual === 'artwork' && typeof config.label === 'string' ? config.label.trim().split(/\s+/)[0] || 'Label' : 'Label';

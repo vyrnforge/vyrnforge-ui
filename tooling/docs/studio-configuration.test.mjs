@@ -126,9 +126,8 @@ it('all authored Studio configurations resolve and exact shared definitions are 
   expect(paths.length).toBeGreaterThan(0);
   const signature = field=>JSON.stringify([field.kind,field.key,field.label,field.default,field.options?.map(option=>[option.value,option.label]),field.min,field.max,field.step,field.editor]);
   const profiles = studioFieldProfileNames().map(name=>[name,studioField(name)]);
-  const matches = [], duplicateLocal = new Map(), used = new Set();
+  const matches = [], legacyReferences = [], duplicateLocal = new Map(), used = new Set();
   const sizes = studioField('control-size').options.map(option=>option.value);
-  const sizeProfiles = new Set(['control-size','control-size-inherit','control-size-default','field-size-inherit','tooltip-size']);
   for (const path of paths) {
     const config = JSON.parse(readFileSync(new URL(path,root),'utf8')).configuration;
     if (!config) continue; // checked-in example-only Studio metadata
@@ -136,7 +135,7 @@ it('all authored Studio configurations resolve and exact shared definitions are 
     const inspect = (field,member=false) => {
       if (Object.hasOwn(field,'contract')) { used.add(propertyContractProfile(field.contract)); return; }
       if (field.profile) {
-        if (sizeProfiles.has(field.profile)) matches.push(path+':'+field.profile+' -> reviewed semantic size contract required');
+        legacyReferences.push(path+':'+field.profile+(member?' (member)':''));
         used.add(field.profile); return;
       }
       if (field.kind==='collection') { field.itemFields.forEach(item=>inspect(item,true)); return; }
@@ -151,6 +150,7 @@ it('all authored Studio configurations resolve and exact shared definitions are 
     };
     config.fields.forEach(field=>inspect(field));
   }
+  expect(legacyReferences).toEqual([]);
   expect(matches).toEqual([]);
   expect([...duplicateLocal.values()].filter(locations=>locations.length>1)).toEqual([]);
   // No unused profiles introduced just to disguise one-off field definitions.

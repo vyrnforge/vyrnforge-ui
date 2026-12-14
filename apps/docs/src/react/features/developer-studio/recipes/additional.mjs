@@ -32,7 +32,7 @@ import linkStudio from '../../../../../../../product/components/interactive-cont
 import { RangeSliderRoot } from '@vyrnforge/react/range-slider';
 import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/segmented-control';
 import { ListboxRoot, ListboxOption } from '@vyrnforge/react/listbox';
-import { MultiSelectRoot, MultiSelectTrigger, MultiSelectContent, MultiSelectOption } from '@vyrnforge/react/multi-select';
+import { MultiSelectRoot, MultiSelectTrigger, MultiSelectContent, MultiSelectOption, MultiSelectSelection } from '@vyrnforge/react/multi-select';
 import { TagGroupRoot, TagGroupItem } from '@vyrnforge/react/tag-group';
 import { Chip } from '@vyrnforge/react/chip';
 import { SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem } from '@vyrnforge/react/split-button';
@@ -55,6 +55,8 @@ import { importLine, label, flag, attribute, content, indent, markup, snippet, i
 const selectOptions=['React','Vue','Angular'];
 const normalizedSelection=c=>[...new Set(c.selected.split(',').map(v=>v.trim()).filter(v=>selectOptions.includes(v)))];
 const optionsMarkup=(component,options,disabled)=>options.map(v=>markup(component,[attribute('value',v),flag('disabled',disabled&&v==='Vue')],v)).join('\n');
+const multiSelectSummaryItems = selectOptions.map(value=>({value,label:value,removeLabel:'Remove '+value}));
+const multiSelectSummaryProps = c => ({items:multiSelectSummaryItems,label:'Selected frameworks',emptyLabel:c.emptySummaryLabel.trim()||'None selected',locale:'en'});
 function listboxValue(c){const values=normalizedSelection(c);return c.mode==='multiple'?values:values[0]??'';}
 const tagsFor=c=>c.tags.map(item=>({id:item.id,label:item.values.label.trim()||'New tag',tone:item.values.tone}));
 const tagGap=c=>'var(--vf-space-'+c.gap+')';
@@ -105,9 +107,17 @@ export const additionalGuidePlaygrounds={
     source:c=>snippet([importLine('ListboxRoot, ListboxOption','listbox')],markup('ListboxRoot',[attribute('selectionMode',c.mode),'defaultValue={'+JSON.stringify(listboxValue(c))+'}','aria-label="Frameworks"','style={{ inlineSize: "100%", maxInlineSize: "18rem" }}'],optionsMarkup('ListboxOption',selectOptions,c.disableOption))),
   },
   'multi-select':{
-    studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(multiSelectStudio.configuration),
-    Preview:({config:c,update,report})=>h(MultiSelectRoot,{value:normalizedSelection(c),disabled:c.disabled,onValueChange:v=>{update('selected',v.join(', '));report?.('onValueChange',{value:v});}},h(MultiSelectTrigger,null,label(c,'Choose frameworks')),h(MultiSelectContent,{'aria-label':'Frameworks'},...selectOptions.map(v=>h(MultiSelectOption,{key:v,value:v,disabled:c.disableOption&&v==='Vue'},v)))),
-    source:c=>snippet([importLine('MultiSelectRoot, MultiSelectTrigger, MultiSelectContent, MultiSelectOption','multi-select')],markup('MultiSelectRoot',['defaultValue={'+JSON.stringify(normalizedSelection(c))+'}',flag('disabled',c.disabled)],markup('MultiSelectTrigger',[],content(label(c,'Choose frameworks')))+'\n'+markup('MultiSelectContent',['aria-label="Frameworks"'],optionsMarkup('MultiSelectOption',selectOptions,c.disableOption)))),
+    studio:true,compactPresets:true,reportsValueChanges:true,...bindStudioConfiguration(resolveStudioConfiguration(multiSelectStudio.configuration), {
+      emptySummaryLabel:{available:c=>c.selectionSummary,hideWhenUnavailable:true},
+    }),
+    Preview:({config:c,update,report})=>h(MultiSelectRoot,{value:normalizedSelection(c),disabled:c.disabled,selectionSummary:c.selectionSummary,onValueChange:v=>{update('selected',v.join(', '));report?.('onValueChange',{value:v});}},h(MultiSelectTrigger,null,label(c,'Choose frameworks')),h(MultiSelectContent,{'aria-label':'Frameworks'},...selectOptions.map(v=>h(MultiSelectOption,{key:v,value:v,disabled:c.disableOption&&v==='Vue'},v))),...(c.selectionSummary?[h(MultiSelectSelection,multiSelectSummaryProps(c))]:[])),
+    source:c=>{
+      const summary=multiSelectSummaryProps(c);
+      return snippet([importLine('MultiSelectRoot, MultiSelectTrigger, MultiSelectContent, MultiSelectOption'+(c.selectionSummary?', MultiSelectSelection':''),'multi-select')],
+        markup('MultiSelectRoot',['defaultValue={'+JSON.stringify(normalizedSelection(c))+'}',flag('disabled',c.disabled),flag('selectionSummary',c.selectionSummary)],
+          [markup('MultiSelectTrigger',[],content(label(c,'Choose frameworks'))),markup('MultiSelectContent',['aria-label="Frameworks"'],optionsMarkup('MultiSelectOption',selectOptions,c.disableOption)),
+            c.selectionSummary?markup('MultiSelectSelection',['items={'+JSON.stringify(summary.items,null,2)+'}',attribute('label',summary.label),attribute('emptyLabel',summary.emptyLabel),attribute('locale',summary.locale)]):''].filter(Boolean).join('\n')));
+    },
   },
   'tag-group':{
     studio:true,reportsValueChanges:true,...resolveStudioConfiguration(tagGroupStudio.configuration),
@@ -229,7 +239,9 @@ Object.assign(additionalGuidePlaygrounds,{
     source:c=>snippet([importLine('SearchFieldRoot, SearchFieldInput'+(searchClear(c)?', SearchFieldClear':''),'search-field')],markup('SearchFieldRoot',[attribute('defaultValue',c.query),'aria-label="Project search"'],markup('SearchFieldInput',['aria-label="Search projects"',attribute('placeholder',c.placeholder),flag('disabled',c.disabled),flag('readOnly',c.readOnly)])+(searchClear(c)?'\n'+markup('SearchFieldClear',['aria-label="Clear search"',flag('disabled',c.disabled)]):''))),
   },
   carousel:{
-    studio:true,canvas:'wide',...resolveStudioConfiguration(carouselStudio.configuration),
+    studio:true,canvas:'wide',compactPresets:true,...bindStudioConfiguration(resolveStudioConfiguration(carouselStudio.configuration), {
+      index:{maxFor:c=>slideCount(c)-1},
+    }),
     Preview:({config:c,update,report})=>h(CarouselRoot,{'aria-label':'Featured items',index:carouselIndex(c),style:fieldFrame,onIndexChange:v=>{update('index',v);report?.('onIndexChange',{index:v});}},h(CarouselViewport,null,...carouselNodes(c)),h(CarouselPrevious,null,'Previous'),h(CarouselNext,null,'Next')),
     source:c=>snippet([importLine('CarouselRoot, CarouselViewport, CarouselSlide, CarouselPrevious, CarouselNext','carousel')],markup('CarouselRoot',['aria-label="Featured items"','defaultIndex={'+carouselIndex(c)+'}'],markup('CarouselViewport',[],slideLabels.slice(0,slideCount(c)).map((v,i)=>markup('CarouselSlide',[attribute('aria-label',(i+1)+' of '+slideCount(c))],v)).join('\n'))+'\n'+markup('CarouselPrevious',[],'Previous')+'\n'+markup('CarouselNext',[],'Next'))),
   },
@@ -244,9 +256,12 @@ Object.assign(additionalGuidePlaygrounds,{
     source:c=>snippet([importLine('DisclosureRoot, DisclosureTrigger, DisclosurePanel','disclosure')],markup('DisclosureRoot',[flag('defaultOpen',c.open),flag('disabled',c.disabled)],disclosureChildren(c))),
   },
   'split-panel':{
-    studio:true,canvas:'wide',compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(splitPanelStudio.configuration),
-    Preview:({config:c,update,report})=>h(SplitPanelRoot,{size:c.size,style:{inlineSize:'100%',minInlineSize:0},onSizeChange:v=>{update('size',v);report?.('onSizeChange',{size:v});}},h(SplitPanelPane,{id:'studio-primary-pane'},'Primary'),h(SplitPanelResizeHandle,{'aria-label':'Primary pane','aria-controls':'studio-primary-pane'}),h(SplitPanelPane,null,'Secondary')),
-    source:c=>snippet([importLine('SplitPanelRoot, SplitPanelPane, SplitPanelResizeHandle','split-panel')],markup('SplitPanelRoot',['defaultSize={'+c.size+'}'],markup('SplitPanelPane',['id="primary-pane"'],'Primary')+'\n'+markup('SplitPanelResizeHandle',['aria-label="Primary pane"','aria-controls="primary-pane"'])+'\n'+markup('SplitPanelPane',[],'Secondary'))),
+    studio:true,canvas:'wide',compactPresets:true,reportsValueChanges:true,...bindStudioConfiguration(resolveStudioConfiguration(splitPanelStudio.configuration), {
+      max:{minFor:c=>Number(c.min)},
+      size:{minFor:c=>Number(c.min),maxFor:c=>Number(c.max)},
+    }),
+    Preview:({config:c,update,report})=>h(SplitPanelRoot,{size:c.size,min:c.min,max:c.max,style:{inlineSize:'100%',minInlineSize:0},onSizeChange:v=>{update('size',v);report?.('onSizeChange',{size:v});}},h(SplitPanelPane,{id:'studio-primary-pane'},'Primary'),h(SplitPanelResizeHandle,{'aria-label':'Primary pane','aria-controls':'studio-primary-pane'}),h(SplitPanelPane,null,'Secondary')),
+    source:c=>snippet([importLine('SplitPanelRoot, SplitPanelPane, SplitPanelResizeHandle','split-panel')],markup('SplitPanelRoot',['defaultSize={'+c.size+'}',c.min===10?'':'min={'+c.min+'}',c.max===90?'':'max={'+c.max+'}'],markup('SplitPanelPane',['id="primary-pane"'],'Primary')+'\n'+markup('SplitPanelResizeHandle',['aria-label="Primary pane"','aria-controls="primary-pane"'])+'\n'+markup('SplitPanelPane',[],'Secondary'))),
   },
   popover:{
     studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(popoverStudio.configuration),

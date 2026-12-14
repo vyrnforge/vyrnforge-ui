@@ -83,6 +83,9 @@
         "contract": "forms.required"
       },
       {
+        "contract": "forms.invalid"
+      },
+      {
         "kind": "choice",
         "key": "artwork",
         "label": "Artwork",
@@ -205,7 +208,7 @@
       },
       {
         "label": "State",
-        "keys": ["checked", "disabled", "readOnly", "loading", "required"]
+        "keys": ["checked", "disabled", "readOnly", "loading", "required", "invalid"]
       },
       {
         "label": "Theme",
@@ -223,6 +226,14 @@
         "label": "State labels",
         "values": {
           "artwork": "state labels"
+        }
+      },
+      {
+        "label": "Invalid required setting",
+        "values": {
+          "checked": false,
+          "required": true,
+          "invalid": true
         }
       },
       {

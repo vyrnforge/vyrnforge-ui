@@ -62,7 +62,10 @@ const minimumRowCounts = ['1','2','3'];
 const maximumRowCounts = ['4','6','8'];
 const rowField = (key, defaultValue, options) => choice(key, {rows:'Rows',minRows:'Minimum rows',maxRows:'Maximum rows'}[key],defaultValue,options);
 const rangeStepValues = ['1','5','10','25'];
+const feedbackSeverityValues = ['informational','success','warning','error','critical'];
 const profiles = {
+  'feedback-severity': choice('severity','Severity','warning',feedbackSeverityValues),
+  'status-severity': choice('severity','Severity','success',['neutral',...feedbackSeverityValues]),
   'range-minimum': {kind:'number',key:'min',label:'Minimum',default:0,min:-100,max:100},
   'range-maximum': {kind:'number',key:'max',label:'Maximum',default:100,min:-99,max:200},
   'slider-step': choice('step','Step','1',['any',...rangeStepValues.filter(value=>value!=='10')]),
@@ -93,6 +96,9 @@ const profiles = {
   clearable: boolean('clearable','Clearable'),
   'collection-rich': boolean('rich','Rich options'),
   'collection-grouped': boolean('grouped','Group options'),
+  'collection-popup-min-width': choice('popupMinWidth','Minimum popup width','inherit',['inherit','240px','320px']),
+  'collection-popup-max-width': choice('maxPopupWidth','Maximum popup width','inherit',['inherit','320px','480px','640px']),
+  'collection-popup-max-height': choice('maxPopupHeight','Maximum popup height','inherit',['inherit','160px','240px','320px']),
   'collection-popup-width': choice('popupWidth','Popup width','trigger',['trigger','content']),
   'collection-popup-placement': choice('placement','Placement','bottom-start',[...logicalCorners.slice(2),...logicalCorners.slice(0,2)]),
   'action-artwork': actionArtwork,

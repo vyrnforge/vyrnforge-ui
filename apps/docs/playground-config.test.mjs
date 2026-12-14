@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { defaultsFor, normalizeConfiguration, changeConfiguration, jsxText, configurationGroups } from './playground-config.mjs';
+import { defaultsFor, normalizeConfiguration, changeConfiguration, jsxText, configurationGroups, visibleConfigurationGroups, numericFieldBounds, bindStudioConfiguration } from './playground-config.mjs';
 
 const fields = [
   { key: 'enabled', kind: 'boolean', default: false, label: 'Enabled' },
@@ -60,4 +60,34 @@ test('recipe-local collection reconciliation sees normalized scalar mode and ret
     {kind:'collection',key:'items',label:'Items',minItems:1,maxItems:4,itemFields:[{kind:'boolean',key:'selected',label:'Selected',default:false}],default:[{id:'one',values:{selected:true}},{id:'two',values:{selected:true}}],normalizeItems:(items,config)=>config.mode==='multiple'?items:items.map((item,index)=>({...item,values:{selected:index===0&&item.values.selected}}))}];
   assert.deepEqual(normalizeConfiguration(fields,{}).items.map(item=>item.values.selected),[true,false]);
   assert.deepEqual(normalizeConfiguration(fields,{mode:'multiple'}).items.map(item=>item.values.selected),[true,true]);
+});
+
+test('dependent numeric lower and upper bounds are shared with editor and resolve in declared order', () => {
+  const fields = [
+    {key:'min',kind:'number',label:'Minimum',default:10,min:0,max:100},
+    {key:'max',kind:'number',label:'Maximum',default:90,min:0,max:100,minFor:config=>Number(config.min)},
+    {key:'size',kind:'number',label:'Size',default:50,min:0,max:100,step:1,minFor:config=>Number(config.min),maxFor:config=>Number(config.max)},
+  ];
+  const low = normalizeConfiguration(fields,{min:30,max:70,size:5});
+  assert.deepEqual(low,{min:30,max:70,size:30});
+  assert.deepEqual(numericFieldBounds(fields[2],low),{min:30,max:70});
+  assert.deepEqual(changeConfiguration(fields,low,{size:99}),{min:30,max:70,size:70});
+  assert.deepEqual(changeConfiguration(fields,low,{min:80}),{min:80,max:80,size:80});
+  assert.deepEqual(numericFieldBounds({min:10,maxFor:()=>5},{}),{min:10,max:10});
+  assert.throws(()=>bindStudioConfiguration({fields:[{key:'x',kind:'text'}]},{x:{minFor:()=>1}}),/Invalid Studio field rule/);
+});
+
+test('visible groups preserve authored order and omit empty or externally owned properties', () => {
+  const fields = [
+    {key:'mode',kind:'choice',label:'Mode',default:'basic'},
+    {key:'alpha',kind:'text',label:'Alpha',default:''},
+    {key:'beta',kind:'text',label:'Beta',default:''},
+    {key:'advanced',kind:'boolean',label:'Advanced',default:false},
+  ];
+  const sections=[{label:'Mode',keys:['mode']},{label:'Content',keys:['beta','alpha']},{label:'Advanced',keys:['advanced']}];
+  const groups=visibleConfigurationGroups(fields,sections,[fields[1],fields[2]]);
+  assert.deepEqual(groups.map(group=>[group.label,group.keys]),[['Content',['beta','alpha']]]);
+  assert.deepEqual(groups[0].items,[fields[2],fields[1]]);
+  assert.deepEqual(visibleConfigurationGroups(fields,sections,[]),[]);
+  assert.throws(()=>visibleConfigurationGroups(fields,[{label:'Invalid',keys:['missing']}],[]),/Invalid inspector field/);
 });
