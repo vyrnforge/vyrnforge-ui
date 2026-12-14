@@ -16,10 +16,10 @@ type NumberConfig = Configuration & Required<Pick<NumberFieldProps, 'variant' | 
   controlled: boolean; stepControls: NonNullable<NumberFieldProps['stepControls']>;
   fieldSize: NonNullable<NumberFieldProps['fieldSize']> | 'inherit';
   placeholder: string; description: string; error: string; prefix: string; suffix: string;
-} satisfies StudioAdapter & { recipeUnit: string };
+};
 type RatingConfig = Configuration & Required<Pick<RatingProps, 'size' | 'max' | 'value' | 'readOnly' | 'disabled' | 'clearable'>> & {
   label: string; precision: '1' | '0.5'; artwork: string; controlled: boolean;
-} satisfies StudioAdapter & { recipeUnit: string };
+};
 
 function numericInitial(value: string) {
   return value.trim() !== '' && Number.isFinite(Number(value)) ? Number(value) : null;
