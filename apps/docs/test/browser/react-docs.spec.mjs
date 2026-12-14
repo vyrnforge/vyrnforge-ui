@@ -243,3 +243,14 @@ test('Header search and Studio tabs preserve the mounted specimen and inspector 
   expect(await handle.evaluate(node=>node.isConnected)).toBe(true);
   expect(await editor.evaluate(node=>node.isConnected)).toBe(true);
 });
+
+test('React route transport preserves real links and falls back on unavailable route data', async ({page}) => {
+  await page.goto('/next/react/components/button/');
+  await expect(page.locator('html')).toHaveAttribute('data-vf-react-hydrated','true');
+  const original = await page.evaluate(() => performance.timeOrigin);
+  await page.route('**/next/react/page-data.json', route => route.fulfill({status:503,body:'unavailable'}));
+  await page.getByRole('navigation',{name:'Documentation'}).getByRole('link',{name:'React overview',exact:true}).click();
+  await expect(page).toHaveURL(/\/next\/react\/$/);
+  await expect(page.locator('html')).toHaveAttribute('data-vf-react-hydrated','true');
+  expect(await page.evaluate(() => performance.timeOrigin)).not.toBe(original);
+});

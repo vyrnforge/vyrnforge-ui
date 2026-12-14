@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { AppShellHeader } from '@vyrnforge/react/app-shell';
 import { Button } from '@vyrnforge/react/button';
 import { Text } from '@vyrnforge/react/text';
@@ -13,6 +13,7 @@ import { useTheme, type useShellNavigation, type DocsTheme } from './useShellPre
 function HeaderTools({ links }: { links: DocsLinks }) {
   const { theme, change } = useTheme();
   const [search, setSearch] = useState('');
+  useEffect(() => setSearch(''), [links]);
   const pages = useMemo(() => [{ title: 'React overview', href: links.home, keywords: 'getting started setup' },
     { title: 'Design tokens', href: links.tokens,
       keywords: 'foundations tokens spacing typography colors semantic roles css variables radius motion shadows' },
@@ -48,7 +49,7 @@ function HeaderTools({ links }: { links: DocsLinks }) {
       <div id="vf-react-results" className="vf-docs-search-panel" data-vf-docs-react-results="" hidden={!search}>
         <Text as="p" className="vf-docs-search-label">React documentation results</Text>
         {matches.length ? <Flow as="ul" gap="xs">{matches.map(item => <li key={item.href + ':' + item.title}>
-          <Link href={item.href} onClick={() => setSearch('')}>{item.title}</Link></li>)}</Flow> : <Text as="p">No matching React documentation.</Text>}
+          <Link href={item.href}>{item.title}</Link></li>)}</Flow> : <Text as="p">No matching React documentation.</Text>}
       </div>
     </SearchFieldRoot>
     <div className="vf-docs-framework-control">

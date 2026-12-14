@@ -26,7 +26,7 @@ async function readPage(url: URL, root: URL, build: string, signal: AbortSignal)
   const result = await response.json() as RoutePayload;
   if (result.build !== build || typeof result.page?.view !== 'string' ||
       typeof result.page.links?.home !== 'string' || typeof result.page.links?.self !== 'string' ||
-      typeof result.title !== 'string' || !Array.isArray(result.styles) ||
+      typeof result.title !== 'string' || typeof result.description !== 'string' || !Array.isArray(result.styles) ||
       new URL(result.page.links.home, url).href !== root.href ||
       pagePath(new URL(result.page.links.self, url)) !== pagePath(url)) {
     throw new Error('Incompatible documentation payload');
@@ -59,6 +59,9 @@ export function useDocumentationRoute(initialPage: PageData) {
     let current = new URL(location.href);
     let request: AbortController | null = null;
     let committedStyles = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'));
+    const styleBoundary = document.createComment('documentation route styles');
+    const finalStyle = committedStyles.at(-1);
+    if (finalStyle) finalStyle.after(styleBoundary); else document.head.append(styleBoundary);
     const positions = new Map<string, [number, number]>();
     const previousRestoration = history.scrollRestoration;
     history.scrollRestoration = 'manual';
@@ -110,8 +113,13 @@ export function useDocumentationRoute(initialPage: PageData) {
         // Preserve identical stylesheet nodes. Commit only when route-specific
         // styles are ready, then retire the previous page's exclusive assets.
         if (nextStyles.length !== committedStyles.length || nextStyles.some((link, index) => link !== committedStyles[index])) {
-          for (const link of nextStyles) { link.media = ''; document.head.append(link); }
           for (const link of committedStyles) if (!nextStyles.includes(link)) link.remove();
+          let boundary: Node = styleBoundary;
+          for (const link of [...nextStyles].reverse()) {
+            link.media = '';
+            if (link.nextSibling !== boundary) document.head.insertBefore(link, boundary);
+            boundary = link;
+          }
         }
         committedStyles = nextStyles; committed = true;
         document.title = next.title;
@@ -133,7 +141,9 @@ export function useDocumentationRoute(initialPage: PageData) {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       const target = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
       if (!target || !shell.contains(target) || (target.target && target.target !== '_self') || target.hasAttribute('download') || target.relList.contains('external')) return;
-      const url = new URL(target.href, location.href);
+      const href = target.getAttribute('href');
+      if (!href) return;
+      const url = new URL(href, current);
       if (!eligible(url, root) || samePage(current, url) || pagePath(current) === pagePath(url)) return;
       event.preventDefault();
       void navigate(url);
@@ -152,6 +162,7 @@ export function useDocumentationRoute(initialPage: PageData) {
       document.removeEventListener('click', click);
       window.removeEventListener('popstate', pop);
       window.removeEventListener('hashchange', hash);
+      styleBoundary.remove();
       history.scrollRestoration = previousRestoration;
     };
   }, [initialPage]);
