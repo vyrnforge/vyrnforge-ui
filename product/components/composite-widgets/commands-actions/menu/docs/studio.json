@@ -105,16 +105,16 @@
         ]
       },
       {
-        "profile": "command-artwork"
+        "contract": "media.command-leading-artwork"
       },
       {
-        "profile": "command-descriptions"
+        "contract": "typography.command-descriptions"
       },
       {
-        "profile": "command-danger"
+        "contract": "appearance.command-destructive-example"
       },
       {
-        "profile": "command-separator"
+        "contract": "layout.command-separator"
       },
       {
         "kind": "boolean",
@@ -132,7 +132,7 @@
         "default": false
       },
       {
-        "profile": "command-disabled-archive"
+        "contract": "interaction.command-disabled-example"
       },
       {
         "profile": "controlled-source"
