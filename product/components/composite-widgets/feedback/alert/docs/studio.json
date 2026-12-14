@@ -15,32 +15,7 @@
         "default": "Your changes remain available."
       },
       {
-        "kind": "choice",
-        "key": "severity",
-        "label": "Severity",
-        "default": "warning",
-        "options": [
-          {
-            "value": "informational",
-            "label": "informational"
-          },
-          {
-            "value": "success",
-            "label": "success"
-          },
-          {
-            "value": "warning",
-            "label": "warning"
-          },
-          {
-            "value": "error",
-            "label": "error"
-          },
-          {
-            "value": "critical",
-            "label": "critical"
-          }
-        ]
+        "contract": "appearance.feedback-severity"
       },
       {
         "kind": "choice",

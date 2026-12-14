@@ -239,7 +239,9 @@ Object.assign(additionalGuidePlaygrounds,{
     source:c=>snippet([importLine('SearchFieldRoot, SearchFieldInput'+(searchClear(c)?', SearchFieldClear':''),'search-field')],markup('SearchFieldRoot',[attribute('defaultValue',c.query),'aria-label="Project search"'],markup('SearchFieldInput',['aria-label="Search projects"',attribute('placeholder',c.placeholder),flag('disabled',c.disabled),flag('readOnly',c.readOnly)])+(searchClear(c)?'\n'+markup('SearchFieldClear',['aria-label="Clear search"',flag('disabled',c.disabled)]):''))),
   },
   carousel:{
-    studio:true,canvas:'wide',...resolveStudioConfiguration(carouselStudio.configuration),
+    studio:true,canvas:'wide',compactPresets:true,...bindStudioConfiguration(resolveStudioConfiguration(carouselStudio.configuration), {
+      index:{maxFor:c=>slideCount(c)-1},
+    }),
     Preview:({config:c,update,report})=>h(CarouselRoot,{'aria-label':'Featured items',index:carouselIndex(c),style:fieldFrame,onIndexChange:v=>{update('index',v);report?.('onIndexChange',{index:v});}},h(CarouselViewport,null,...carouselNodes(c)),h(CarouselPrevious,null,'Previous'),h(CarouselNext,null,'Next')),
     source:c=>snippet([importLine('CarouselRoot, CarouselViewport, CarouselSlide, CarouselPrevious, CarouselNext','carousel')],markup('CarouselRoot',['aria-label="Featured items"','defaultIndex={'+carouselIndex(c)+'}'],markup('CarouselViewport',[],slideLabels.slice(0,slideCount(c)).map((v,i)=>markup('CarouselSlide',[attribute('aria-label',(i+1)+' of '+slideCount(c))],v)).join('\n'))+'\n'+markup('CarouselPrevious',[],'Previous')+'\n'+markup('CarouselNext',[],'Next'))),
   },
@@ -254,9 +256,12 @@ Object.assign(additionalGuidePlaygrounds,{
     source:c=>snippet([importLine('DisclosureRoot, DisclosureTrigger, DisclosurePanel','disclosure')],markup('DisclosureRoot',[flag('defaultOpen',c.open),flag('disabled',c.disabled)],disclosureChildren(c))),
   },
   'split-panel':{
-    studio:true,canvas:'wide',compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(splitPanelStudio.configuration),
-    Preview:({config:c,update,report})=>h(SplitPanelRoot,{size:c.size,style:{inlineSize:'100%',minInlineSize:0},onSizeChange:v=>{update('size',v);report?.('onSizeChange',{size:v});}},h(SplitPanelPane,{id:'studio-primary-pane'},'Primary'),h(SplitPanelResizeHandle,{'aria-label':'Primary pane','aria-controls':'studio-primary-pane'}),h(SplitPanelPane,null,'Secondary')),
-    source:c=>snippet([importLine('SplitPanelRoot, SplitPanelPane, SplitPanelResizeHandle','split-panel')],markup('SplitPanelRoot',['defaultSize={'+c.size+'}'],markup('SplitPanelPane',['id="primary-pane"'],'Primary')+'\n'+markup('SplitPanelResizeHandle',['aria-label="Primary pane"','aria-controls="primary-pane"'])+'\n'+markup('SplitPanelPane',[],'Secondary'))),
+    studio:true,canvas:'wide',compactPresets:true,reportsValueChanges:true,...bindStudioConfiguration(resolveStudioConfiguration(splitPanelStudio.configuration), {
+      max:{minFor:c=>Number(c.min)},
+      size:{minFor:c=>Number(c.min),maxFor:c=>Number(c.max)},
+    }),
+    Preview:({config:c,update,report})=>h(SplitPanelRoot,{size:c.size,min:c.min,max:c.max,style:{inlineSize:'100%',minInlineSize:0},onSizeChange:v=>{update('size',v);report?.('onSizeChange',{size:v});}},h(SplitPanelPane,{id:'studio-primary-pane'},'Primary'),h(SplitPanelResizeHandle,{'aria-label':'Primary pane','aria-controls':'studio-primary-pane'}),h(SplitPanelPane,null,'Secondary')),
+    source:c=>snippet([importLine('SplitPanelRoot, SplitPanelPane, SplitPanelResizeHandle','split-panel')],markup('SplitPanelRoot',['defaultSize={'+c.size+'}',c.min===10?'':'min={'+c.min+'}',c.max===90?'':'max={'+c.max+'}'],markup('SplitPanelPane',['id="primary-pane"'],'Primary')+'\n'+markup('SplitPanelResizeHandle',['aria-label="Primary pane"','aria-controls="primary-pane"'])+'\n'+markup('SplitPanelPane',[],'Secondary'))),
   },
   popover:{
     studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(popoverStudio.configuration),

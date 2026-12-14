@@ -62,7 +62,10 @@ const minimumRowCounts = ['1','2','3'];
 const maximumRowCounts = ['4','6','8'];
 const rowField = (key, defaultValue, options) => choice(key, {rows:'Rows',minRows:'Minimum rows',maxRows:'Maximum rows'}[key],defaultValue,options);
 const rangeStepValues = ['1','5','10','25'];
+const feedbackSeverityValues = ['informational','success','warning','error','critical'];
 const profiles = {
+  'feedback-severity': choice('severity','Severity','warning',feedbackSeverityValues),
+  'status-severity': choice('severity','Severity','success',['neutral',...feedbackSeverityValues]),
   'range-minimum': {kind:'number',key:'min',label:'Minimum',default:0,min:-100,max:100},
   'range-maximum': {kind:'number',key:'max',label:'Maximum',default:100,min:-99,max:200},
   'slider-step': choice('step','Step','1',['any',...rangeStepValues.filter(value=>value!=='10')]),

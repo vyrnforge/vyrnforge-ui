@@ -82,6 +82,39 @@
         ]
       },
       {
+        "kind": "number",
+        "key": "start",
+        "label": "Starting number",
+        "default": 1,
+        "min": -100,
+        "max": 1000,
+        "step": 1
+      },
+      {
+        "kind": "choice",
+        "key": "indent",
+        "label": "Indent",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "none"
+          },
+          {
+            "value": "sm",
+            "label": "sm"
+          },
+          {
+            "value": "md",
+            "label": "md"
+          },
+          {
+            "value": "lg",
+            "label": "lg"
+          }
+        ]
+      },
+      {
         "kind": "choice",
         "key": "gutter",
         "label": "Gutter",
@@ -129,11 +162,11 @@
     "sections": [
       {
         "label": "Appearance",
-        "keys": ["variant", "size", "spacing", "gutter", "dividerInset"]
+        "keys": ["variant", "size", "spacing", "gutter", "indent", "dividerInset"]
       },
       {
         "label": "Semantics",
-        "keys": ["as", "marker"]
+        "keys": ["as", "marker", "start"]
       }
     ],
     "presets": [
@@ -142,6 +175,15 @@
         "values": {
           "as": "ol",
           "marker": "auto"
+        }
+      },
+      {
+        "label": "Continued ordered list",
+        "values": {
+          "as": "ol",
+          "marker": "auto",
+          "start": 5,
+          "indent": "md"
         }
       },
       {
