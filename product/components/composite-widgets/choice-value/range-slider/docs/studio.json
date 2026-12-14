@@ -52,26 +52,15 @@
     "sections": [
       {
         "label": "Range",
-        "keys": [
-          "min",
-          "max",
-          "start",
-          "end",
-          "step"
-        ]
+        "keys": ["min", "max", "start", "end", "step"]
       },
       {
         "label": "Content",
-        "keys": [
-          "startLabel",
-          "endLabel"
-        ]
+        "keys": ["startLabel", "endLabel"]
       },
       {
         "label": "State",
-        "keys": [
-          "disabled"
-        ]
+        "keys": ["disabled"]
       }
     ],
     "presets": [

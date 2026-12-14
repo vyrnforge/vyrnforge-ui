@@ -702,7 +702,7 @@ test('Slider tooltip and Rating input options only appear when applicable', asyn
   studio=page.locator('[data-vf-docs-component-playground="Rating"]');
   properties=studio.getByRole('region',{name:'Properties',exact:true});
   await properties.getByRole('combobox',{name:'Scenario',exact:true}).selectOption({label:'Review score'});
-  for(const name of ['Precision','Clearable','Controlled usage','Disabled']) await expect(properties.getByText(name,{exact:true})).toHaveCount(0);
+  for(const name of ['Precision','Clearable','Controlled usage','Controlled usage source','Disabled']) await expect(properties.getByText(name,{exact:true})).toHaveCount(0);
   const preview=studio.getByRole('region',{name:'Rating preview'});
   await expect(preview.getByRole('img',{name:'Product quality: 4.5 out of 5'})).toBeVisible();
   await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('value={4.5}');
