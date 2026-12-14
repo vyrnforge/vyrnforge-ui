@@ -6,7 +6,7 @@
   "configuration": {
     "fields": [
       {
-        "profile": "framework-selection-example"
+        "contract": "forms.framework-selection-example"
       },
       {
         "kind": "text",
@@ -15,16 +15,10 @@
         "default": "Choose frameworks"
       },
       {
-        "kind": "boolean",
-        "key": "disabled",
-        "label": "Disable control",
-        "default": false
+        "contract": "interaction.disabled"
       },
       {
-        "kind": "boolean",
-        "key": "disableOption",
-        "label": "Disable Vue",
-        "default": false
+        "contract": "interaction.framework-option-disabled-example"
       }
     ],
     "sections": [

@@ -99,6 +99,8 @@ const contracts = Object.freeze({
   'media.source-sizes': entry('media', 'native', 'Native responsive source size hints, not visual control size.', 'instance', 'image-sizes'),
   'media.loading': entry('media', 'native', 'Native image loading strategy, not a busy indicator.', 'instance', 'image-loading'),
   'media.decoding': entry('media', 'native', 'Native image decoding hint.', 'instance', 'image-decoding'),
+  'forms.framework-selection-example': entry('forms', 'preview', 'Authored framework selection specimen; Listbox uses scalar or array membership according to its mode, MultiSelect uses array membership. Not a public selected string prop.', 'preview', 'framework-selection-example'),
+  'interaction.framework-option-disabled-example': entry('interaction', 'preview', 'Disable the Vue option in the authored framework specimen, not the collection root or the documentation framework.', 'preview', 'framework-option-disabled-example'),
   'interaction.disabled': entry('interaction', 'native', 'Disable applicable native-backed interaction; preserve owner-specific semantics.', 'instance', 'disabled'),
   'interaction.read-only': entry('interaction', 'component', 'Read-only editing policy, distinct from disabled.', 'instance', 'field-read-only'),
   'interaction.loading': entry('interaction', 'component', 'Owner-supported busy presentation; never a global state.', 'instance', 'control-loading'),
