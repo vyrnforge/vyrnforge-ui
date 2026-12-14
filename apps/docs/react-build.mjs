@@ -1336,7 +1336,7 @@ for (const page of pageViews) {
   const initialHtml = renderToString(createElement(ReactReferencePage, props));
   const serialized = JSON.stringify(props).replaceAll('<', '\\u003c');
   const pageStyles = [...shellStyles,
-    resolvePublicWebStyleAsset(webModel.packageManifest, '@vyrnforge/web/styles/loading.css').assetPath,
+    ...['loading', 'progress', 'skeleton'].map(id => resolvePublicWebStyleAsset(webModel.packageManifest, '@vyrnforge/web/styles/' + id + '.css').assetPath),
     ...(playgroundRoutes.has(page.route) ? [playgroundStyleAsset] : []),
     ...(['color', 'builder'].includes(page.view) ? themeStudioStyles : []),
     ...(page.view === 'icon-library' ? iconExplorerStyles : []),

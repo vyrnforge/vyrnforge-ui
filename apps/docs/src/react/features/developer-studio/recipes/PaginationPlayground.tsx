@@ -1,5 +1,6 @@
 import { useEffect, useState, type ComponentProps } from 'react';
 import { Text } from '@vyrnforge/react/text';
+import { PendingPreview } from '../../../shared/preview/LoadingPlaceholder.tsx';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import type { Configuration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
@@ -36,7 +37,8 @@ function PaginationPreview({ config, update, report }: PreviewProps) {
     onPageChange={page => { report?.('Page requested', { page }); update('page', page); }}
     onPageSizeChange={size => { update('page', 1); update('pageSize', size); report?.('Page size changed', { size: Number(size) }); }}
     hrefFor={page => '../../examples/pagination/basic/?page=' + page + (options.pageSize === 'off' ? '&total=' + options.total : '&items=' + options.itemCount + '&size=' + options.pageSize)}
-  /> : <Text role={failed ? 'alert' : 'status'}>{failed ? 'Unable to load the Pagination preview. Open the full example below.' : 'Loading Pagination preview…'}</Text>;
+  /> : failed ? <Text role="alert">Unable to load the Pagination preview. Open the full example below.</Text> :
+    <PendingPreview layout="pagination" message="Loading Pagination preview…" />;
 }
 
 export function makePaginationPlayground(source: string) {

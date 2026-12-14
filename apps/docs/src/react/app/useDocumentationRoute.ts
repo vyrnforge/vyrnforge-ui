@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { PageData, RoutePayload } from './page-model.ts';
 import { createNavigationFeedback } from './navigation-feedback.ts';
+import type { PlaceholderLayout } from '../shared/preview/LoadingPlaceholder.tsx';
 
 function pagePath(url: URL) {
   return url.pathname.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
@@ -59,7 +60,16 @@ export function useDocumentationRoute(initialPage: PageData) {
     if (!build || !shell) return;
     const buildId = build;
     const root = new URL(initialPage.links.home, location.href);
-    let current = new URL(location.href);
+    const initialUrl = new URL(location.href);
+    let current = initialUrl;
+    const layoutFor = (url: URL): PlaceholderLayout => {
+      const destination = pagePath(url);
+      if (destination === pagePath(new URL(initialPage.links.builder, initialUrl))) return 'theme';
+      if (destination === pagePath(new URL(initialPage.links.icon.library, initialUrl))) return 'icons';
+      const relative = destination.slice(root.pathname.length);
+      if (relative.startsWith('components/') || relative.startsWith('patterns/')) return 'studio';
+      return 'guide';
+    };
     let request: AbortController | null = null;
     let committedStyles = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'));
     const styleBoundary = document.createComment('documentation route styles');
@@ -99,7 +109,19 @@ export function useDocumentationRoute(initialPage: PageData) {
       request = controller;
       const main = document.getElementById('main');
       main?.setAttribute('aria-busy', 'true');
-      feedback.set(label ? 'Loading ' + label + '…' : 'Loading page…');
+      const message = label ? 'Loading ' + label + '…' : 'Loading page…';
+      const layout = layoutFor(url);
+      feedback.set(message, layout);
+      // No minimum-visible duration: cached and quick routes commit immediately.
+      const progressTimer = window.setTimeout(() => {
+        if (request === controller && !controller.signal.aborted) feedback.set(message, layout, 'progress');
+      }, 150);
+      const skeletonTimer = window.setTimeout(() => {
+        // Keep previously scrolled content and current focus visible. The progress bar remains global.
+        if (request === controller && !controller.signal.aborted && (main?.getBoundingClientRect().top ?? -1) >= 0) {
+          feedback.set(message, layout, 'skeleton');
+        }
+      }, 400);
       let timedOut = false;
       let fallback = false;
       const deadline = window.setTimeout(() => { timedOut = true; controller.abort(); }, 15000);
@@ -154,11 +176,13 @@ export function useDocumentationRoute(initialPage: PageData) {
         if (request === controller && (!controller.signal.aborted || timedOut)) {
           // Keep feedback visible while the browser takes over native navigation.
           fallback = true;
-          feedback.set('Opening page…');
+          feedback.set('Opening page…', layout, 'progress');
           if (pop) location.reload(); else location.assign(url.href);
         }
       } finally {
         window.clearTimeout(deadline);
+        window.clearTimeout(progressTimer);
+        window.clearTimeout(skeletonTimer);
         if (!committed) staged.forEach(link => link.remove());
         if (request === controller) {
           request = null;

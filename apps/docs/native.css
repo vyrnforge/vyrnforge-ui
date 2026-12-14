@@ -4132,31 +4132,68 @@
 
 /* React route transport feedback: non-blocking and outside the changing main region. */
 @layer vfdocs {
-  .vf-docs-route-status {
+  .vf-docs-route-progress {
     position: fixed;
-    inset-inline-end: var(--vf-space-md);
-    inset-block-end: max(var(--vf-space-md), env(safe-area-inset-bottom));
-    max-inline-size: calc(100% - 2 * var(--vf-space-md));
-    pointer-events: none;
+    inset-block-start: 0;
+    inset-inline: 0;
     z-index: 60;
+    pointer-events: none;
+    line-height: 0;
   }
-  .vf-docs-route-status-card {
+  .vf-docs-route-progress progress {
+    display: block;
+    --vf-progress-size: 0.1875rem;
+    --vf-progress-radius: 0;
+    --vf-progress-track-color: var(--vf-color-surface-hover);
+  }
+  .vf-docs-main:has(> .vf-docs-route-skeleton):not(:focus-within) {
+    position: relative;
+    min-block-size: 24rem;
+  }
+  .vf-docs-route-skeleton {
+    position: absolute;
+    inset: 0;
+    padding: inherit;
     display: flex;
-    align-items: center;
-    gap: var(--vf-space-sm);
-    padding: var(--vf-space-sm) var(--vf-space-md);
-    border: 1px solid var(--vf-color-border-required);
-    border-radius: var(--vf-radius-surface);
+    flex-direction: column;
+    gap: var(--vf-space-md);
     background: var(--vf-color-surface);
-    color: var(--vf-color-text);
-    box-shadow: var(--vf-shadow-md);
-    overflow-wrap: anywhere;
+    overflow: hidden;
+    pointer-events: none;
   }
-  .vf-docs-route-status-card [data-vf-loading-indicator] { flex: none; }
+  /* Preserve the mounted source route and its scroll geometry, without leaving
+     invisible controls operable. Do not hide a region that contains focus. */
+  .vf-docs-main:has(> .vf-docs-route-skeleton):not(:focus-within) > .vf-docs-route-skeleton ~ * {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .vf-docs-main:focus-within > .vf-docs-route-skeleton { display: none; }
+  .vf-docs-pending-panel {
+    padding: var(--vf-space-md);
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-surface);
+    min-inline-size: 0;
+  }
+  .vf-docs-pending-studio, .vf-docs-pending-workspace {
+    display: grid;
+    gap: var(--vf-space-md);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .vf-docs-pending-workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
+  @media (max-width: 48rem) {
+    .vf-docs-pending-studio, .vf-docs-pending-workspace { grid-template-columns: minmax(0, 1fr); }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .vf-docs-route-status-card [data-vf-loading-indicator] { animation: none; }
+    .vf-docs-route-progress progress { opacity: 0; }
+    .vf-docs-route-progress::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--vf-color-accent-background);
+    }
   }
   @media (forced-colors: active) {
-    .vf-docs-route-status-card { border-color: CanvasText; }
+    .vf-docs-route-progress::after { background: Highlight; }
+    .vf-docs-pending-panel { border-color: CanvasText; }
   }
 }

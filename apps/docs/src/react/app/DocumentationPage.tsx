@@ -8,7 +8,7 @@ import { DocumentationHeader } from './DocumentationHeader.tsx';
 import { DocumentationNavigation } from './DocumentationNavigation.tsx';
 import { useShellNavigation } from './useShellPreferences.ts';
 import { useDocumentationRoute } from './useDocumentationRoute.ts';
-import { NavigationStatus } from './NavigationStatus.tsx';
+import { NavigationStatus, NavigationSkeleton } from './NavigationStatus.tsx';
 import type { PageData } from './page-model.ts';
 
 const PageContent = memo(function PageContent({ page }: { page: PageData }) {
@@ -32,6 +32,7 @@ export function ReactReferencePage(initialPage: PageData) {
           <div className="vf-docs-navigation-scroll"><DocumentationNavigation links={links} /></div>
         </AppShellNavigation>
         <AppShellMain id="main" ref={nav.mainRef} tabIndex={-1} className="vf-docs-main">
+          <NavigationSkeleton feedback={feedback} />
           <nav className="vf-docs-breadcrumbs" aria-label="Documentation framework"><Link href={links.native}>Native Web</Link><span aria-hidden="true"> / </span><span aria-current="page">React</span></nav>
           <PageContent key={revision} page={page} />
         </AppShellMain>

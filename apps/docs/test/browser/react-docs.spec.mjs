@@ -339,7 +339,11 @@ test('Slow route navigation shows non-blocking feedback and ignores superseded r
   try {
     await nav.getByRole('link',{name:'React overview',exact:true}).click();
     await expect(status).toHaveText('Loading React overview…');
-    await expect(status.locator('[data-vf-loading-indicator]')).toBeVisible();
+    await expect(page.locator('[data-vf-docs-route-progress] progress')).toBeVisible();
+    await expect(page.locator('[data-vf-docs-route-progress] progress')).not.toHaveAttribute('value');
+    const skeleton = page.locator('[data-vf-docs-route-skeleton="guide"]');
+    await expect(skeleton).toBeVisible();
+    await expect(skeleton.locator('[data-vf-skeleton]').first()).toBeVisible();
     await expect(main).toHaveAttribute('aria-busy','true');
     await expect(editor).toHaveValue('Retain current page');
     expect(await handle.evaluate(node=>node.isConnected)).toBe(true);
@@ -350,6 +354,7 @@ test('Slow route navigation shows non-blocking feedback and ignores superseded r
     await nav.getByRole('link',{name:'Design tokens',exact:true}).click();
     await expect(nav.getByRole('link',{name:'Design tokens',exact:true})).toHaveAttribute('aria-current','page');
     await expect(status).toBeEmpty();
+    await expect(page.locator('[data-vf-docs-route-progress], [data-vf-docs-route-skeleton]')).toHaveCount(0);
     await expect(main).not.toHaveAttribute('aria-busy','true');
     release();
     await settled;
@@ -372,10 +377,14 @@ test('Navigation feedback is readable on mobile with reduced motion and clears o
     await nav.getByRole('link',{name:'Button',exact:true}).click();
     const status=page.locator('[data-vf-docs-route-status]');
     await expect(status).toHaveText('Loading Button…');
-    const spinner=status.locator('[data-vf-loading-indicator]');
-    await expect(spinner).toBeVisible();
-    await expect(spinner).toHaveCSS('animation-name','none');
-    const box=await status.locator('[data-vf-loading]').boundingBox();
+    const progress=page.locator('[data-vf-docs-route-progress]');
+    await expect(progress).toBeVisible();
+    await expect(progress.locator('progress')).toHaveCSS('opacity','0');
+    await expect(progress.locator('progress')).not.toHaveAttribute('value');
+    const skeleton=page.locator('[data-vf-docs-route-skeleton="studio"]');
+    await expect(skeleton).toBeAttached();
+    await expect(skeleton.locator('[data-vf-skeleton]').first()).toHaveCSS('animation-name','none');
+    const box=await progress.boundingBox();
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x+box.width).toBeLessThanOrEqual(375);
     const screenshot = testInfo.outputPath('mobile-navigation-loading.png');
@@ -384,6 +393,7 @@ test('Navigation feedback is readable on mobile with reduced motion and clears o
     release();
     await expect(page).toHaveURL(/\/components\/button\/$/);
     await expect(status).toBeEmpty();
+    await expect(page.locator('[data-vf-docs-route-progress], [data-vf-docs-route-skeleton]')).toHaveCount(0);
     await expect(page.locator('#main')).toBeFocused();
   }finally{release();}
 });
