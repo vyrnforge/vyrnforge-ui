@@ -63,8 +63,8 @@ function textFieldProps(config) {
     textAlign: config.textAlign, disabled: config.disabled, readOnly: config.readOnly, required: config.required,
     prefix: config.prefix || undefined, suffix: config.suffix || undefined,
     status: config.status === 'none' ? undefined : config.status,
-    ...(config.autosize ? { autosize: true, minRows: Number(config.minRows), maxRows: Number(config.maxRows), resize: config.resize === 'native' ? undefined : config.resize }
-      : config.multiline ? { multiline: true, rows: Number(config.rows), resize: config.resize === 'native' ? undefined : config.resize } : { type: config.type }),
+    ...((config.editingMode === 'autosize') ? { autosize: true, minRows: Number(config.minRows), maxRows: Number(config.maxRows), resize: config.resize === 'native' ? undefined : config.resize }
+      : (config.editingMode === 'multiline') ? { multiline: true, rows: Number(config.rows), resize: config.resize === 'native' ? undefined : config.resize } : { type: config.type }),
     ...(config.leadingIcon ? { leading: h(Icon, { icon: userIcon }) } : {}),
   };
 }
@@ -74,11 +74,11 @@ export const textFieldPlayground = {
   compactPresets: true,
   measurementControls: () => ['variant','fieldSize'],
   ...bindStudioConfiguration(resolveStudioConfiguration(textFieldStudio.configuration), {
-    "type": { available: c => !c.multiline && !c.autosize, hideWhenUnavailable: true },
-    "rows": { available: c => c.multiline && !c.autosize, hideWhenUnavailable: true },
-    "minRows": { available: c => c.autosize, hideWhenUnavailable: true },
-    "maxRows": { available: c => c.autosize, hideWhenUnavailable: true },
-    "resize": { available: c => c.multiline || c.autosize, hideWhenUnavailable: true },
+    "type": { available: c => c.editingMode === 'single', hideWhenUnavailable: true },
+    "rows": { available: c => c.editingMode === 'multiline', hideWhenUnavailable: true },
+    "minRows": { available: c => c.editingMode === 'autosize', hideWhenUnavailable: true },
+    "maxRows": { available: c => c.editingMode === 'autosize', hideWhenUnavailable: true },
+    "resize": { available: c => c.editingMode !== 'single', hideWhenUnavailable: true },
   }),
   Preview({ config, report }) {
     const [value, setValue] = useState('');
@@ -95,10 +95,10 @@ export const textFieldPlayground = {
       markup('TextField', [attribute('label', p.label, ''), attribute('placeholder', config.placeholder, ''),
         attribute('description', config.description, ''), attribute('error', config.error, ''),
         attribute('variant', config.variant, 'outlined'), attribute('labelPlacement', config.labelPlacement, 'outside'), attribute('fieldSize', config.fieldSize, 'inherit'),
-        config.autosize ? 'autosize' : config.multiline ? 'multiline' : attribute('type', config.type, 'text'),
-        config.multiline && !config.autosize ? 'rows={' + Number(config.rows) + '}' : '',
-        config.autosize ? 'minRows={' + Number(config.minRows) + '}' : '', config.autosize ? 'maxRows={' + Number(config.maxRows) + '}' : '',
-        config.multiline || config.autosize ? attribute('resize', config.resize, 'native') : '', attribute('textAlign', config.textAlign, 'start'),
+        (config.editingMode === 'autosize') ? 'autosize' : (config.editingMode === 'multiline') ? 'multiline' : attribute('type', config.type, 'text'),
+        config.editingMode === 'multiline' ? 'rows={' + Number(config.rows) + '}' : '',
+        (config.editingMode === 'autosize') ? 'minRows={' + Number(config.minRows) + '}' : '', (config.editingMode === 'autosize') ? 'maxRows={' + Number(config.maxRows) + '}' : '',
+        config.editingMode !== 'single' ? attribute('resize', config.resize, 'native') : '', attribute('textAlign', config.textAlign, 'start'),
         attribute('status', config.status, 'none'), attribute('prefix', config.prefix, ''), attribute('suffix', config.suffix, ''),
         config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : '',
         flag('fullWidth', config.fullWidth), flag('required', config.required), flag('disabled', config.disabled), flag('readOnly', config.readOnly)]));

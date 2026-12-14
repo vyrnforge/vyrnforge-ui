@@ -169,7 +169,7 @@ it('Generated playground examples typecheck and bundle against installed public 
     [loadingPlayground, { presentation: 'placeholder', shape: 'circle' }], [loadingPlayground, { presentation: 'custom' }],
     [backdropPlayground, {}], [backdropPlayground, { hidden: true, opacity: 0.5 }],
     [inputPlayground, { type: 'email', required: true }], [textareaPlayground, { rows: '5', invalid: true }],
-    [textFieldPlayground, {}], [textFieldPlayground, { multiline: true, autosize: true, fieldSize: 'lg', error: 'Try again' }],
+    [textFieldPlayground, {}], [textFieldPlayground, { editingMode: 'autosize', fieldSize: 'lg', error: 'Try again' }],
     [textFieldPlayground, { leadingIcon: true, prefix: '$', variant: 'filled', fullWidth: true }],
     [textFieldPlayground, { variant: 'underlined', labelPlacement: 'floating' }],
     [textFieldPlayground, { variant: 'outlined', labelPlacement: 'outside' }],
@@ -249,6 +249,22 @@ it('group Size uses the existing CSS scope rather than a fictitious typed prop',
   }
 });
 
+it('Button Group exposes action emphasis only where a real Button member consumes it', () => {
+  const recipe = adapters.buttonGroupPlayground;
+  const variant = recipe.fields.find(field=>field.key==='variant');
+  const defaults = defaultsFor(recipe.fields);
+  const toggles = defaults.items.map(item=>({...item,values:{...item.values,kind:'toggle'}}));
+  const allToggle = normalizeConfiguration(recipe.fields,{...defaults,items:toggles,variant:'ghost'});
+  expect(variant.hideWhenUnavailable).toBe(true);
+  expect(variant.available(allToggle)).toBe(false);
+  expect(allToggle.variant).toBe('secondary');
+  expect(recipe.source(allToggle)).not.toMatch(/<ToggleButton\b[^>]*\bvariant=/);
+  const mixed = normalizeConfiguration(recipe.fields,{...defaults,items:[defaults.items[0],...toggles.slice(1)],variant:'ghost'});
+  expect(variant.available(mixed)).toBe(true);
+  expect(recipe.source(mixed)).toMatch(/<Button\b[^>]*\bvariant="ghost"/);
+  expect(recipe.source(mixed)).not.toMatch(/<ToggleButton\b[^>]*\bvariant=/);
+});
+
 it('uniform groups discard unauthored member sizes and generate only the group-selected size', () => {
   for (const [recipe, key, extra] of [
     [adapters.buttonGroupPlayground, 'items', {}],
@@ -273,4 +289,57 @@ it('uniform groups discard unauthored member sizes and generate only the group-s
       expect([...source.matchAll(/<(?:Button|ToggleButton)\b[^>]*\bsize="lg"/g)]).toHaveLength(config[key].length);
     }
   }
+});
+
+it('Switch shared color choices generate the actual color prop, not tone or a fabricated variant', () => {
+  for (const color of ['success','warning','info','danger']) {
+    const source=switchPlayground.source(normalizeConfiguration(switchPlayground.fields,{color}));
+    expect(source).toContain('color="'+color+'"');
+    expect(source).not.toContain('tone=');
+  }
+  const defaults=switchPlayground.source(normalizeConfiguration(switchPlayground.fields,{color:'neutral'}));
+  expect(defaults).not.toContain('color=');
+});
+
+it('Tabs direction belongs to preview environment rather than authored specimen configuration', () => {
+  const recipe=adapters.tabsPlayground;
+  expect(recipe.fields.some(field=>field.key==='direction')).toBe(false);
+  expect(recipe.presets.some(preset=>Object.hasOwn(preset.values,'direction'))).toBe(false);
+  const normal=normalizeConfiguration(recipe.fields,{});
+  const stale=normalizeConfiguration(recipe.fields,{direction:'rtl'});
+  expect(stale).toEqual(normal);
+  expect(recipe.source(stale)).toBe(recipe.source(normal));
+  expect(recipe.source(normal)).not.toMatch(/<TabsRoot\b[^>]*\bdir=/);
+});
+
+it('TextField editing modes are exclusive and emit only applicable public props', () => {
+  const recipe=textFieldPlayground;
+  expect(recipe.fields.filter(field=>['multiline','autosize','editingMode'].includes(field.key)).map(field=>field.key)).toEqual(['editingMode']);
+  const patch={type:'password',rows:'5',minRows:'2',maxRows:'8',resize:'both'};
+  const single=normalizeConfiguration(recipe.fields,{...patch,editingMode:'single'});
+  const multiline=normalizeConfiguration(recipe.fields,{...patch,editingMode:'multiline'});
+  const autosize=normalizeConfiguration(recipe.fields,{...patch,editingMode:'autosize'});
+  const visible=config=>recipe.fields.filter(field=>!field.available||field.available(config)).map(field=>field.key);
+  expect(visible(single)).toContain('type');
+  expect(visible(single)).not.toContain('resize');
+  expect(visible(multiline)).toContain('rows');
+  expect(visible(multiline)).not.toContain('minRows');
+  expect(visible(autosize)).toContain('minRows');
+  expect(visible(autosize)).not.toContain('rows');
+  const singleSource=recipe.source(single);
+  expect(singleSource).toContain('type="password"');
+  expect(singleSource).not.toMatch(/\b(?:multiline|autosize|rows|resize|minRows|maxRows)\b/);
+  const fixedSource=recipe.source(multiline);
+  expect(fixedSource).toContain('multiline');
+  expect(fixedSource).toContain('rows={5}');
+  expect(fixedSource).toContain('resize="both"');
+  expect(fixedSource).not.toMatch(/\b(?:type|autosize|minRows|maxRows)=/);
+  const autoSource=recipe.source(autosize);
+  expect(autoSource).toContain('autosize');
+  expect(autoSource).toContain('minRows={2}');
+  expect(autoSource).toContain('maxRows={8}');
+  expect(autoSource).not.toMatch(/\b(?:type|rows)=|\bmultiline\b/);
+  expect(single.rows).toBe('3');
+  expect(multiline.type).toBe('text');
+  expect(autosize.rows).toBe('3');
 });

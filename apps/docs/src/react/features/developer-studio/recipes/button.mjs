@@ -140,7 +140,9 @@ export const buttonGroupPlayground = {
   recipeUnit: 'pattern:button-group',
   studio: true,
   reportsValueChanges: true,
-  ...resolveStudioConfiguration(buttonGroupStudio.configuration),
+  ...bindStudioConfiguration(resolveStudioConfiguration(buttonGroupStudio.configuration), {
+    variant: { available: c => c.items.some(item => item.values.kind === 'button'), hideWhenUnavailable: true },
+  }),
   Preview: ButtonGroupPreview,
   source(config) {
     const group = groupComposition(config);
