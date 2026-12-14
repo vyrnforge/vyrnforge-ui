@@ -343,7 +343,8 @@ test('Slow route navigation shows non-blocking feedback and ignores superseded r
     await expect(page.locator('[data-vf-docs-route-progress] progress')).not.toHaveAttribute('value');
     const skeleton = page.locator('[data-vf-docs-route-skeleton="guide"]');
     await expect(skeleton).toBeVisible();
-    await expect(skeleton.locator('[data-vf-skeleton]').first()).toBeVisible();
+    await expect(skeleton.locator('[data-vf-skeleton]').first()).toBeInViewport();
+    await expect(skeleton).toHaveCSS('position','absolute');
     await expect(main).toHaveAttribute('aria-busy','true');
     // The prior route is deliberately hidden from the accessibility tree while the skeleton is visible.
     // Verify the original mounted node, not a role query that excludes hidden controls.
@@ -383,7 +384,10 @@ test('Navigation feedback is readable on mobile with reduced motion and clears o
     await expect(progress.locator('progress')).toHaveCSS('opacity','0');
     await expect(progress.locator('progress')).not.toHaveAttribute('value');
     const skeleton=page.locator('[data-vf-docs-route-skeleton="studio"]');
-    await expect(skeleton).toBeAttached();
+    await expect(page.getByRole('button',{name:'Menu',exact:true})).toHaveAttribute('aria-expanded','false');
+    await expect(nav).not.toBeVisible();
+    await expect(skeleton).toBeVisible();
+    await expect(skeleton.locator('[data-vf-skeleton]').first()).toBeInViewport();
     await expect(skeleton.locator('[data-vf-skeleton]').first()).toHaveCSS('animation-name','none');
     const box=await progress.boundingBox();
     expect(box.x).toBeGreaterThanOrEqual(0);
