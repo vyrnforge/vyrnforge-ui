@@ -1,4 +1,4 @@
-import { iconEntries } from './catalog.ts';
+import type { iconEntries } from './catalog.ts';
 import type { Artwork } from './artwork.ts';
 export type IconEntry = typeof iconEntries[number];
 export function codeFor(entry: IconEntry, {variant,shape,size,tone}: Artwork) {

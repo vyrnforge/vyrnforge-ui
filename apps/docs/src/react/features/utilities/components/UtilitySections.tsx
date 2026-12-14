@@ -15,7 +15,7 @@ export function UtilitySections({ guide, prefix }: { guide: { sections: readonly
   const sections: readonly StudioGuideSection[] = reactConsumerSections(guide);
   return <>{sections.map(section => {
     const id = prefix + section.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const blocks: readonly StudioGuideBlock[] = reactConsumerBlocks(section.blocks);
+    const blocks: readonly StudioGuideBlock[] = reactConsumerBlocks([...section.blocks]);
     return <Flow as="section" gap="sm" key={section.heading} aria-labelledby={id}>
       <Text as="h2" variant="heading-md" id={id}>{section.heading}</Text>
       {blocks.map((block,index) => block.type === 'list'
