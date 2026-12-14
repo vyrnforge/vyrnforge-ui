@@ -9,4 +9,4 @@ await build({
   bundle: true, format: 'esm', platform: 'browser', target: 'es2022',
   jsx: 'automatic', minify: true, define: { 'process.env.NODE_ENV': '"production"' },
 });
-await writeFile(new URL('index.html', output), '<!doctype html><html lang="en" data-vf-theme="system"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VyrnForge Insights</title><link rel="stylesheet" href="/app.css"></head><body><div id="root"></div><script type="module" src="/app.js"></script></body></html>');
+await writeFile(new URL('index.html', output), '<!doctype html><html lang="en" data-vf-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VyrnForge Insights</title><link rel="stylesheet" href="/app.css"></head><body><div id="root"></div><script type="module" src="/app.js"></script></body></html>');

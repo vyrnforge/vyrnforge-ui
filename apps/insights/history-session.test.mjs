@@ -3,42 +3,12 @@ import { test } from 'node:test';
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { createSourceReport } from '../../tooling/insights/source-report.mjs';
 import { createHistorySnapshot, createHistoryFailureSnapshot } from '../../tooling/insights/history-snapshot.mjs';
 import { createSyntheticHistoryStore, openSyntheticHistoryBundle } from '../../tooling/insights/history-synthetic-git.mjs';
 import { createInsightsHistorySession, openInsightsOwnerSession } from './history-session.mjs';
 import { projectReport } from './presentation.mjs';
 
-const repository = 'synthetic/example';
-const sha = 'a'.repeat(40);
-const base = 'c'.repeat(40);
-const hash = 'b'.repeat(64);
-const measuredAt = '2026-01-01T00:00:00.000Z';
-const capture = '00000000-0000-4000-8000-000000000001';
-const failedCapture = '00000000-0000-4000-8000-000000000002';
-
-function fixture() {
-  const records = [{
-    path: 'product/synthetic/shared.ts', owner: { state: 'owned', id: 'component:synthetic', candidates: [], reason: null },
-    category: 'componentShared', availability: 'included', surface: 'shared', language: 'typescript',
-    responsibility: 'interactive-controls', family: null, classificationReason: null,
-    packageRefs: ['react'], surfaceRefs: ['react'],
-    lines: { status: 'measured', physical: 2, blank: 0, comment: 0, sloc: 2 },
-  }, {
-    path: 'pnpm-lock.yaml', owner: { state: 'notApplicable', id: null, candidates: [], reason: null },
-    category: 'tooling', availability: 'notApplicable', surface: null, language: 'yaml',
-    responsibility: null, family: null, classificationReason: null, packageRefs: [], surfaceRefs: [],
-    lines: { status: 'unsupported', physical: null, blank: null, comment: null, sloc: null },
-  }];
-  const entries = records.map(row => ({
-    path: row.path, oid: sha, kind: 'file', bytes: 12, contentSha256: hash,
-  })).sort((a, b) => a.path < b.path ? -1 : 1);
-  return createSourceReport({
-    inventory: { commitSha: sha, treeSha: sha, treeListingSha256: hash, entries },
-    records, configuration: { fixture: true }, toolchain: { parser: 'synthetic' },
-    graphSchemaVersion: 3, lockfileSha256: hash, measuredAt, repository,
-  });
-}
+import { repository, sha, base, measuredAt, capture, failedCapture, fixture } from './synthetic-fixture.mjs';
 
 test('pinned history metadata, bounded pagination, exact selection and failure separation', () => {
   const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'vf-insights-session-')));

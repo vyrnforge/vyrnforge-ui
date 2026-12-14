@@ -50,6 +50,15 @@
       "options": {
         "command": "node --test apps/insights/*.test.mjs"
       }
+    },
+    "browser": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        "build"
+      ],
+      "options": {
+        "command": "node --test apps/insights/browser-smoke.mjs"
+      }
     }
   }
 }

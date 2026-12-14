@@ -68,7 +68,7 @@ function DataTable({ table, onDetail }: { table: Table; onDetail: (key: string) 
             <Button onClick={() => { setSort({ index: i, direction: sort?.index === i && sort.direction === 1 ? -1 : 1 }); setPage(0); }}>{col}{sort?.index === i ? (sort.direction === 1 ? ' ↑' : ' ↓') : ''}</Button>
           </th>)}{details && <th scope="col">Detail</th>}</tr></thead>
           <tbody>{rows.slice(visible * 20, visible * 20 + 20).map(r => <tr key={r.key}>{r.values.map((v, i) => i === 0 ? <th key={i} scope="row">{display(v)}</th> : <td key={i} className={typeof v === 'number' ? 'numeric' : undefined}>{display(v)}</td>)}
-            {details && <td>{r.detail !== null && <Button aria-label={'Inspect ' + display(r.values[0])} onClick={() => onDetail(r.detail!)}>Inspect</Button>}</td>}</tr>)}</tbody></table>
+            {details && <td>{r.detail !== null && <Button aria-label={'Inspect ' + display(r.values[0])} onClick={() => { if (r.detail !== null) onDetail(r.detail); }}>Inspect</Button>}</td>}</tr>)}</tbody></table>
         </div>}
       <div className="row"><span role="status">{rows.length ? number.format(visible * 20 + 1) + '–' + number.format(Math.min(rows.length, visible * 20 + 20)) : '0'} of {number.format(rows.length)} rows</span>
         <Button disabled={visible === 0} onClick={() => setPage(visible - 1)}>Previous</Button><Button disabled={visible >= last} onClick={() => setPage(visible + 1)}>Next</Button></div>
@@ -94,9 +94,8 @@ function Workspace({ code, lock }: { code: string; lock: () => void }) {
   const [viewState, setViewState] = useState('idle');
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
-  const main = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const entry = pages.find(x => x[0] === page)!;
+  const entry = pages.find(x => x[0] === page) ?? pages[0];
   const kind = page === 'evidence' ? evidenceKind : entry[2];
   const selected = attempts?.entries.find(x => x.attemptId === choice);
   useEffect(() => {
@@ -104,7 +103,13 @@ function Workspace({ code, lock }: { code: string; lock: () => void }) {
     window.addEventListener('hashchange', change);
     return () => window.removeEventListener('hashchange', change);
   }, []);
-  useEffect(() => { document.documentElement.setAttribute('data-vf-theme', theme); }, [theme]);
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => { document.documentElement.dataset.vfTheme = theme === 'system' ? (media.matches ? 'dark' : 'light') : theme; };
+    apply();
+    media.addEventListener('change', apply);
+    return () => media.removeEventListener('change', apply);
+  }, [theme]);
   useEffect(() => {
     const c = new AbortController();
     setListState('loading'); setAttempts(null); setChoice(''); setDetail(null); setError('');
@@ -143,7 +148,7 @@ function Workspace({ code, lock }: { code: string; lock: () => void }) {
     <AppShellBody className="insights-body">
       <AppShellNavigation className="sidebar"><SideNav aria-label="Insights destinations"><SideNavGroup><SideNavGroupLabel>Engineering</SideNavGroupLabel><SideNavList>{pages.map(([id, label]) => <SideNavItem key={id}><SideNavLink href={'#' + id} current={page === id}>{label}</SideNavLink></SideNavItem>)}</SideNavList></SideNavGroup></SideNav>
       <p className="side-note">Read-only verified history. No collectors, network refresh, or writes.</p></AppShellNavigation>
-      <AppShellMain className="workspace" ref={main}>
+      <AppShellMain className="workspace">
         <Flow gap="lg">
           <header><p className="eyebrow">Insights / {entry[1]}</p><h1 ref={heading} tabIndex={-1}>{entry[1]}</h1><p className="muted">Select a stored attempt. Remote freshness is unknown in offline mode.</p></header>
           <section className="panel" aria-label="History selection"><Flow gap="md">
@@ -181,4 +186,5 @@ function App() {
         <Flow gap="md"><label htmlFor="access">Local access code</label><Input id="access" type="password" autoComplete="off" required value={draft} onChange={e => setDraft(e.target.value)} /><Button type="submit" disabled={!/^[a-f0-9]{64}$/.test(draft.trim())}>Open workspace</Button></Flow>
       </form></Flow></section></main>;
 }
-createRoot(document.getElementById('root')!).render(<App />);
+const root = document.getElementById('root');
+if (root) createRoot(root).render(<App />);

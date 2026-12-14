@@ -4,7 +4,6 @@ import { runtimeCategories } from '../../tooling/insights/source-classification.
 const metric = (label, value, unit, status = 'measured') => ({ label, value: value ?? null, unit, status });
 const row = (key, values, detail = null) => ({ key, values, detail });
 const table = (key, title, columns, rows) => ({ key, title, columns, rows });
-const statusMetric = item => metric(item.name, item.value, item.unit, item.status);
 const aggregateCells = data => [data.coveredSloc, data.files, data.coveredBytes, data.lineStatus, data.byteStatus];
 const aggregateColumns = ['Scope', 'Covered lexical SLOC', 'Files', 'Covered bytes', 'Line coverage', 'Byte coverage'];
 const groups = (key, title, values) => table(key, title, aggregateColumns,
@@ -20,10 +19,10 @@ function source(report, page, detail) {
     const runtime = views.includedRuntime;
     return view('Overview', 'Admitted implementation scope; covered observations, not an overall quality score. Shared source is counted once. The report envelope may be partial even when admitted runtime is covered.',
       [metric('Admitted lexical SLOC', runtime.coveredSloc, 'lines', runtime.lineStatus),
-        metric('Admitted implementation files', runtime.files, 'files'),
+        metric('Known admitted implementation files', runtime.files, 'files', measurement.source.coverage.unknownPaths ? 'partial' : 'measured'),
         metric('Covered implementation bytes', runtime.coveredBytes, 'bytes', runtime.byteStatus),
         metric('Shared implementation SLOC', views.sharedImplementation.coveredSloc, 'lines', views.sharedImplementation.lineStatus),
-        metric('Components with admitted source', Object.keys(views.byComponent).length, 'components')],
+        metric('Components with known admitted source', Object.keys(views.byComponent).length, 'components', measurement.source.coverage.unknownPaths ? 'partial' : 'measured')],
       [groups('surfaces', 'Exclusive source by surface', views.byExclusiveSurface),
         groups('kinds', 'Product-unit kinds with admitted source', views.byUnitKind),
         groups('categories', 'Source roles (whole inventory, including excluded and draft)', views.byCategory)]);
@@ -149,8 +148,8 @@ function evidence(record) {
       measurements.map(m => row(m.measurementId, [m.measurementId, m.measurementKind, m.subject.id, m.schemaVersion, m.scenario.id, m.scenario.version, m.status, m.measuredAt, stringList(m.limitations)]))),
       table('metrics', 'Normalized observations', ['Measurement identity', 'Metric', 'Unit', 'Value', 'Status'],
         measurements.flatMap(m => m.metrics.map(x => row(m.measurementId + ':' + x.name, [m.measurementId, x.name, x.unit, x.value, x.status])))),
-      table('provenance', 'Artifact and method provenance', ['Measurement identity', 'Configuration SHA-256', 'Lockfile SHA-256', 'Graph schema'],
-        measurements.map(m => row(m.measurementId, [m.measurementId, m.configurationSha256, m.lockfileSha256, m.graphSchemaVersion]))),
+      table('provenance', 'Artifact and method provenance', ['Measurement identity', 'Configuration SHA-256', 'Lockfile SHA-256', 'Graph schema', 'Toolchain'],
+        measurements.map(m => row(m.measurementId, [m.measurementId, m.configurationSha256, m.lockfileSha256, m.graphSchemaVersion, JSON.stringify(m.toolchain)]))),
       table('references', 'Evidence references', ['Measurement identity', 'Reference', 'SHA-256'],
         measurements.flatMap(m => m.evidence.map(x => row(m.measurementId + ':' + x.reference, [m.measurementId, x.reference, x.sha256]))))]);
 }
