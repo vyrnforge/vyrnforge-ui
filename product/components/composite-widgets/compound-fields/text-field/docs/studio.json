@@ -79,7 +79,7 @@
         "profile": "field-suffix"
       },
       {
-        "profile": "field-leading-icon"
+        "contract": "media.field-leading-example"
       },
       {
         "contract": "geometry.full-width"
