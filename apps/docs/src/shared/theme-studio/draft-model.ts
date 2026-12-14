@@ -132,7 +132,7 @@ export function validateDraft(input: unknown, catalog: DraftCatalog): ThemeDraft
   ownKeys(paletteOverrides, levels, 'theme.paletteOverrides');
   ownKeys(overrides, modes, 'theme.overrides');
   if (typeof radius !== 'number' || !Number.isInteger(radius) || radius < 0 || radius > 24) fail('theme.radius: expected an integer from 0 to 24');
-  function modeValues(mode: ThemeMode) {
+  function modeValues(mode: ThemeMode, shades: Record<string, unknown>, overrides: Record<string, unknown>) {
     const shade = shades[mode];
     if (typeof shade !== 'string' || !levels.includes(shade)) fail('theme.shades.' + mode + ': unknown shade');
     const raw = overrides[mode];
@@ -145,8 +145,8 @@ export function validateDraft(input: unknown, catalog: DraftCatalog): ThemeDraft
     }
     return { shade, values: ordered(values) };
   }
-  const light = modeValues('light');
-  const dark = modeValues('dark');
+  const light = modeValues('light', shades, overrides);
+  const dark = modeValues('dark', shades, overrides);
   const palette: Record<string, string> = {};
   for (const [shade, value] of Object.entries(paletteOverrides)) {
     if (!validHex(value)) fail('theme.paletteOverrides.' + shade + ': expected #RRGGBB');
