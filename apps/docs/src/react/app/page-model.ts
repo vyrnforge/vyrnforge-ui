@@ -3,7 +3,7 @@
 export interface Topic { unit: string; title: string; href: string; keywords: string; pageKind?: string; apiOnly?: boolean }
 export interface FamilyMember { href: string; title: string; pageKind: string }
 export interface DocsLinks {
-  home: string; self: string; native: string; channel: string; tokens: string;
+  home: string; self: string; native: string; channel: string; tokens: string; insights: string;
   themes: string; color: string; builder: string; darkMode: string; rtl: string; styling: string;
   overlay: string; motion: string; guide: string; layout: string;
   icon: { library: string };

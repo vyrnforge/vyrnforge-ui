@@ -653,6 +653,7 @@ function linksFor(route, guideRoute = route) {
       return source ? [[unit.kind+':'+unit.id, 'https://github.com/vyrnforge/vyrnforge-ui/tree/main/'+source]] : [];
     })),
     home: relative(dir, react, true),
+    insights: relative(dir, channel + '/insights/', true),
     tokens: relative(dir, react + 'foundations/tokens/', true),
     themes: relative(dir, react + 'foundations/themes/', true),
     color: relative(dir, react + 'foundations/color/', true),
