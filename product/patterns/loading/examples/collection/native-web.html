@@ -1,0 +1,82 @@
+<section id="vf-loading-collection" data-vf-flow data-vf-flow-gap="md" style="inline-size: 100%; max-inline-size: 32rem">
+  <h2 data-vf-text data-vf-text-variant="heading-md">Project collection</h2>
+  <p data-vf-text data-vf-text-variant="body-sm">Simulated request: choose when it completes, fails or is cancelled.</p>
+  <div data-vf-flow data-vf-flow-direction="inline" data-vf-flow-wrap="wrap" data-vf-flow-gap="sm">
+    <button type="button" data-vf-button data-request="start">Start load</button>
+    <button type="button" data-vf-button data-vf-variant="secondary" data-request="complete" aria-disabled="true">Complete request</button>
+    <button type="button" data-vf-button data-vf-variant="secondary" data-request="fail" aria-disabled="true">Fail request</button>
+    <button type="button" data-vf-button data-vf-variant="secondary" data-request="cancel" aria-disabled="true">Cancel request</button>
+  </div>
+  <div data-vf-flow data-vf-flow-direction="inline" data-vf-flow-align="center" data-vf-flow-gap="sm">
+    <span data-refresh-indicator data-vf-loading data-vf-loading-size="sm" aria-hidden="true" hidden>
+      <span data-vf-loading-indicator data-vf-loading-variant="spinner" aria-hidden="true"></span>
+    </span>
+    <p data-vf-text role="status">No data loaded.</p>
+  </div>
+  <section data-vf-flow data-vf-flow-gap="sm" aria-label="Project results" aria-busy="false">
+    <div data-placeholders data-vf-flow data-vf-flow-gap="sm" aria-hidden="true" hidden>
+      <div data-vf-skeleton data-vf-skeleton-shape="block" aria-hidden="true" style="block-size: 2.5rem"></div>
+      <div data-vf-skeleton data-vf-skeleton-shape="block" aria-hidden="true" style="block-size: 2.5rem"></div>
+      <div data-vf-skeleton data-vf-skeleton-shape="block" aria-hidden="true" style="block-size: 2.5rem"></div>
+    </div>
+    <ul data-vf-list data-vf-list-variant="divided" role="list" aria-label="Projects" hidden>
+      <li data-vf-list-item><div data-vf-list-item-layout><div data-vf-list-item-content>Design tokens</div></div></li>
+      <li data-vf-list-item><div data-vf-list-item-layout><div data-vf-list-item-content>Components</div></div></li>
+      <li data-vf-list-item><div data-vf-list-item-layout><div data-vf-list-item-content>Documentation</div></div></li>
+    </ul>
+    <p data-empty data-vf-text data-vf-text-tone="secondary">No project data available.</p>
+  </section>
+</section>
+<script type="module">
+  // The demo controls settle a simulated operation; no timer or network client.
+  const root = document.querySelector('#vf-loading-collection');
+  const start = root.querySelector('[data-request="start"]');
+  const status = root.querySelector('[role="status"]');
+  const results = root.querySelector('[aria-label="Project results"]');
+  const list = results.querySelector('[data-vf-list]');
+  const placeholders = results.querySelector('[data-placeholders]');
+  const empty = results.querySelector('[data-empty]');
+  const spinner = root.querySelector('[data-refresh-indicator]');
+  const controls = [...root.querySelectorAll('[data-request]')].filter(control => control !== start);
+  let loaded = false;
+  let pending = false;
+  function present(message) {
+    start.textContent = loaded ? 'Refresh projects' : 'Start load';
+    start.toggleAttribute('data-vf-loading', pending);
+    if (pending) {
+      start.setAttribute('aria-busy', 'true');
+      start.setAttribute('aria-disabled', 'true');
+    } else {
+      start.removeAttribute('aria-busy');
+      start.removeAttribute('aria-disabled');
+    }
+    controls.forEach(control => control.setAttribute('aria-disabled', String(!pending)));
+    results.setAttribute('aria-busy', String(pending));
+    list.hidden = !loaded;
+    placeholders.hidden = loaded || !pending;
+    empty.hidden = loaded || pending;
+    spinner.hidden = !loaded || !pending;
+    status.textContent = message;
+  }
+  start.addEventListener('click', () => {
+    if (pending) return;
+    pending = true;
+    present(loaded ? 'Refreshing projects…' : 'Loading projects…');
+  });
+  controls.forEach(control => control.addEventListener('click', () => {
+    if (!pending) return;
+    pending = false;
+    const outcome = control.dataset.request;
+    if (outcome === 'complete') {
+      if (loaded) list.lastElementChild.querySelector('[data-vf-list-item-content]').textContent = 'Updated documentation';
+      loaded = true;
+      present('Projects loaded.');
+    } else if (outcome === 'fail') {
+      present(loaded ? 'Refresh failed. Previous projects retained.' : 'Load failed. Start again to retry.');
+    } else {
+      present(loaded ? 'Refresh cancelled. Previous projects retained.' : 'Load cancelled.');
+    }
+  }));
+  present('No data loaded.');
+  root.setAttribute('data-collection-ready', '');
+</script>
