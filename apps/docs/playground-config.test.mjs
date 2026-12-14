@@ -91,3 +91,18 @@ test('visible groups preserve authored order and omit empty or externally owned 
   assert.deepEqual(visibleConfigurationGroups(fields,sections,[]),[]);
   assert.throws(()=>visibleConfigurationGroups(fields,[{label:'Invalid',keys:['missing']}],[]),/Invalid inspector field/);
 });
+
+
+test('explicit integer fields normalize before dependent bounds and inside collection members', () => {
+  const fields = [
+    {key:'count',kind:'number',label:'Count',default:4,min:0,max:999,step:1},
+    {key:'current',kind:'number',label:'Current',default:1,min:0,maxFor:config=>Number(config.count),step:1},
+    {key:'opacity',kind:'number',label:'Opacity',default:1,min:0,max:1,step:0.1},
+    {key:'unconstrained',kind:'number',label:'Value',default:0},
+    {key:'items',kind:'collection',label:'Items',minItems:1,maxItems:2,itemFields:[{key:'quantity',kind:'number',label:'Quantity',default:1,min:1,max:9,step:1}],default:[{id:'one',values:{quantity:1}}]},
+  ];
+  const next = normalizeConfiguration(fields,{count:3.6,current:8.9,opacity:0.4,unconstrained:2.75,items:[{id:'one',values:{quantity:2.7}}]});
+  assert.deepEqual(next,{count:4,current:4,opacity:0.4,unconstrained:2.75,items:[{id:'one',values:{quantity:3}}]});
+  assert.equal(changeConfiguration(fields,next,{count:-0.6}).count,0);
+  assert.equal(changeConfiguration(fields,next,{count:1000.4}).count,999);
+});
