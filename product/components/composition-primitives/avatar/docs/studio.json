@@ -46,7 +46,7 @@
         "visual": "avatar-content"
       },
       {
-        "profile": "image-source-with-failure",
+        "contract": "media.avatar-source-example",
         "description": "Try a local image, native failed-image fallback, or your own URL."
       },
       {

@@ -61,7 +61,7 @@
         "visual": "shape"
       },
       {
-        "profile": "fab-tone",
+        "contract": "appearance.fab-tone",
         "description": "Semantic FAB color. Use accent by default; reserve status colors for actions whose meaning warrants them.",
         "visual": "tone"
       },
@@ -80,7 +80,7 @@
         "description": "Move the artwork after the visible label in an extended FAB."
       },
       {
-        "profile": "fab-placement",
+        "contract": "layout.fab-placement-example",
         "description": "Place the FAB inline or at a logical corner of its positioned container. Avoid covering focused controls or critical content.",
         "visual": "placement"
       },
@@ -97,7 +97,7 @@
         "visual": "action-variant"
       },
       {
-        "profile": "fab-variant",
+        "contract": "appearance.fab-variant",
         "description": "Primary or secondary visual emphasis for a floating action.",
         "visual": "action-variant"
       },
