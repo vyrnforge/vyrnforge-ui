@@ -7,13 +7,37 @@
     "scope:insights"
   ],
   "implicitDependencies": [
-    "repository-tooling"
+    "repository-tooling",
+    "@vyrnforge/react",
+    "@vyrnforge/web"
   ],
   "targets": {
     "lint": {
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm exec eslint apps/insights --max-warnings=0"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        "^build"
+      ],
+      "options": {
+        "command": "pnpm exec tsc -p apps/insights/tsconfig.json"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        "^build",
+        "typecheck"
+      ],
+      "outputs": [
+        "{workspaceRoot}/dist/insights"
+      ],
+      "options": {
+        "command": "node apps/insights/build.mjs"
       }
     },
     "test": {

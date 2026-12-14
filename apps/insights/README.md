@@ -1,19 +1,23 @@
 # VyrnForge Insights — internal application
 
-Phase 05-A candidate, refs #1947. This directory owns consuming-application queries, navigation, presentation and local operating policy. It is not a package, public Docs route, second collector, or acceptance record.
+Phase 05-A/B candidate, refs #1947. This directory owns consuming-application queries, navigation, presentation and local operating policy. It is not a package, public Docs route, second collector, or acceptance record.
 
-## Architecture decision candidate
+## Architecture
 
-Use a separate local-first application, initially on Linux consistent with the existing owner CLI. Prefer React and the existing Web CSS foundation, root workspace toolchain and Nx application conventions; confirm exact public entrypoints before integrating shell and controls. No additional runtime dependency is required for the read boundary. Semantic tables and app-local visualizations are preferred over a new grid/chart runtime. No public documentation build or Pages integration.
+Separate local-first React application, initially on Linux consistent with the existing owner CLI. Reuses public React shell, navigation, controls, layout and skeleton entrypoints, canonical Web styles, root esbuild/TypeScript/Nx toolchain and native semantic tables. No new runtime dependency, chart/grid runtime or public deployment. Six views project selected validated stored attempts; no interpolation or synthetic production values.
 
-The owner independently authenticates, confirms restricted repository visibility, retrieves the history ref, verifies its externally retained anchor and creates a self-contained private Git bundle following tooling/insights/HISTORY.md. No browser credential, remote proxy, capture workflow, write operation or new storage format. The owner-supplied bundle and anchor must remain outside this checkout; the app never discovers either from a browser request. Refresh means reopening newly owner-verified data, not collecting measurements. No live remote freshness assertion is possible offline.
+The owner independently authenticates, confirms restricted repository visibility, retrieves the history ref, verifies its externally retained anchor and creates a self-contained private Git bundle following tooling/insights/HISTORY.md. The bundle and anchor stay outside the source checkout. No browser GitHub credentials, remote proxy, capture workflow, write operation or new storage format. Reload re-queries pinned data; refreshing the underlying history requires restarting with a newly owner-verified bundle. Remote freshness cannot be asserted offline.
 
-The candidate server-side session reuses the pinned owner reader, complete existing history integrity verification, and report restoration. Query kinds, exact revision/comparison keys, attempt identities and cursors are bounded. Index kind membership can include a report containing a witness of another measurement kind; the actual stored report kind is preserved, not relabeled. List pages return metadata only; selected attempts return validated restored reports or distinct failure diagnostics. No missing observation becomes zero. All data stays in memory after retrieval by the existing disposable local reader; no new persistent cache. Session lifecycle is explicitly closed. No network listener is introduced in this slice.
+The server-side session reuses the pinned owner reader, complete existing history integrity verification, and report restoration. Index kind membership can include reports containing witnesses of another kind; actual stored kind is preserved. Fixed loopback-only HTTP, exact Host and same-origin admission, ephemeral 256-bit local access code (owner interactive terminal only, held in browser memory), no-store responses, restricted CSP, no cross-origin access or arbitrary path, Git arguments, raw report endpoint, third-party resources or telemetry. Do not expose the listener through a proxy, tunnel or port forwarding. Local same-user compromise is outside this boundary.
 
-Future UI transport (not implemented): bind loopback only, exact Host and same-origin request admission, no cross-origin access, no-store responses, no arbitrary paths or Git arguments, no third-party resources or telemetry. Expose only fixed read operations and presentation projections, not raw filesystem or arbitrary report URLs. Keep actual private data out of public artifacts, tests, logs and screenshots. Test hostile browser requests before real-data use.
+## Candidate local operation (after validation)
+
+1. Use the supported frozen workspace and independently verified owner-only bundle per tooling/insights/HISTORY.md.
+2. Run `pnpm exec nx run insights:build`.
+3. On Linux in an interactive local terminal, run `node apps/insights/serve.mjs /absolute/private/history.bundle <externally-retained-history-anchor>` (substitute the actual locally retained anchor; never paste it into issues or logs).
+4. Open the printed loopback URL and enter the one-session access code. Select a stored report; use kind, exact revision or exact base/head queries. Use the evidence view for unavailable or failed observations. Lock clears browser application state; stop the local server when done.
+5. To refresh history, close the server, independently retrieve and verify a new bundle, then reopen. Never launch production sessions in CI.
 
 ## Validation and scope
 
-Run the synthetic test target from a frozen, supported workspace: `pnpm exec nx run insights:test`. Tests use existing canonical synthetic history builders and validators, never the private repository. No owner report should be supplied to CI.
-
-This is the first bounded implementation slice, not the dashboard. AppShell/SideNav, six functional views, actual-report integration, performance, visual, browser and accessibility checks, private refresh and formal acceptance remain open. No Phase 04 acceptance item is closed by this work. No Phase 06, remote deployment, package publication or capture dispatch authorized.
+Synthetic tests: `pnpm exec nx run insights:test`. Type check/build: `pnpm exec nx run insights:build`. No private report should be supplied to public CI. Real owner report integration, historical compatibility, private refresh workflow, browser/keyboard/AT, responsive visual verification, measured performance, governance and formal acceptance remain open. No Phase 04 acceptance item is closed. No Phase 06, remote deployment, package publication or capture dispatch authorized.
