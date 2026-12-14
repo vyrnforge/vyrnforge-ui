@@ -210,3 +210,7 @@ Checkbox, Radio, Switch and SegmentedControl retain their native input/selection
 ### Range and rating compact migration candidate
 
 Slider, RangeSlider and Rating share the compiler-owned family workspace while retaining distinct native single range, coordinated interval and ordered choice/read-only score semantics. Existing configuration, tooltip, marks, precision and custom artwork are retained. Events report actual native change or public value-change callbacks, not synthetic internal field writes. Existing theme contracts and public APIs are unchanged.
+
+### File selection compact migration candidate
+
+FileInput and FileUploader share the compiler-owned family workspace and existing acquisition configuration. Retain native chooser semantics, the uploader's keyboard-operable dropzone and local selected-file list. The event inspector observes FileInput's native onChange or FileUploader's public onFilesChange, recording only file count; no filename, content, path, transport or validation authority. The application owns any validation and transfer. No runtime, package, token or property-catalog change.
