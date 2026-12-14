@@ -75,7 +75,7 @@ export function CollectionField({ field, value, disabled, id, description, descr
                 size="sm" variant="ghost" disabled={disabled} aria-label={'Edit item ' + (index + 1) + ': ' + label}
                 aria-expanded={open} aria-controls={open ? itemId : undefined} onClick={() => setExpanded(open ? null : item.id)}>{open ? 'Done' : 'Edit'}</Button>
             </Flow>
-            {open && <Flow id={itemId} gap="sm">
+            {open && <Flow id={itemId} gap="sm" role="group" aria-label={'Properties for item ' + (index + 1) + ': ' + label}>
               {(field.itemFields ?? []).filter(entry => !field.itemPreviewOwnedKeys?.includes(entry.key)).map(entry => <ItemEditor key={entry.key} field={entry} item={item} id={itemId + '-' + entry.key} disabled={disabled} presentation={presentation}
                 update={(key, next) => {
                   if (isCollectionValue(next)) return;
