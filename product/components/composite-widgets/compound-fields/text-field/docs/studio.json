@@ -47,7 +47,7 @@
         "contract": "geometry.editor-size"
       },
       {
-        "profile": "field-type"
+        "contract": "forms.text-input-type"
       },
       {
         "contract": "typography.editor-alignment"

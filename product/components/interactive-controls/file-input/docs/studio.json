@@ -6,10 +6,10 @@
   "configuration": {
     "fields": [
       {
-        "profile": "file-multiple"
+        "contract": "forms.file-multiple"
       },
       {
-        "profile": "file-accept"
+        "contract": "forms.file-accept-hint"
       },
       {
         "contract": "interaction.disabled"
