@@ -106,6 +106,10 @@ for (const [route, root, item] of [
       await radio.locator('xpath=ancestor::label[1]').click();
       await expect(radio).toBeChecked();
     };
+    if (route === 'toggle-group') {
+      await studio.getByRole('button',{name:'Edit item 1: Day',exact:true}).click();
+      await expect(size).toHaveCount(1);
+    }
     const height = () => specimen.locator(item).first().evaluate(el=>el.getBoundingClientRect().height);
     await select('Small (sm)');
     await expect(specimen).toHaveAttribute('data-vf-control-size','sm');
@@ -113,6 +117,9 @@ for (const [route, root, item] of [
     await select('Large (lg)');
     await expect(specimen).toHaveAttribute('data-vf-control-size','lg');
     await expect.poll(height).toBeGreaterThan(small);
+    await expect(specimen.locator(item+'[data-vf-size]')).toHaveCount(0);
+    const minimums = await specimen.locator(item).evaluateAll(items=>items.map(el=>getComputedStyle(el).minBlockSize));
+    expect(new Set(minimums).size).toBe(1);
     await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('data-vf-control-size="lg"');
     await page.screenshot({path:testInfo.outputPath('playground-size-'+route+'.png')});
     await studio.getByRole('button',{name:'Reset playground'}).click();

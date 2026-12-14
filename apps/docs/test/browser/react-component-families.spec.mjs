@@ -186,6 +186,12 @@ test('Button family Studio switches actual component and composition recipes', a
   const rename = group.getByRole('button', { name: 'Rename' });
   await expect(rename).toBeVisible();
   await expect(patternSource).toContainText('Rename');
+  const groupSize = groupStudio.getByRole('radiogroup',{name:'Size',exact:true});
+  await expect(groupSize).toHaveCount(1);
+  await groupSize.getByRole('radio',{name:'Large (lg)',exact:true}).locator('xpath=ancestor::label[1]').click();
+  for (const button of await group.getByRole('button').all()) await expect(button).toHaveAttribute('data-vf-size','lg');
+  await expect(patternSource).toContainText('size="lg"');
+  await groupSize.getByRole('radio',{name:'Default',exact:true}).locator('xpath=ancestor::label[1]').click();
   await groupStudio.getByRole('button', { name: 'Edit item 3: Bookmark', exact: true }).click();
   await groupStudio.getByRole('checkbox', { name: 'Disabled', exact: true }).uncheck();
   await groupStudio.getByText('Toggle', { exact: true }).click();
@@ -807,6 +813,8 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await members.getByRole('textbox', { name: 'Member name', exact: true }).fill('Alex Chen');
   await expect(group.getByRole('img', { name: 'Alex Chen' })).toBeVisible();
   await expect(source).toContainText('Alex Chen');
+  await expect(studio.getByRole('radiogroup',{name:'Size',exact:true})).toHaveCount(1);
+  await expect(members.getByRole('radiogroup',{name:'Size',exact:true})).toHaveCount(0);
   await members.getByRole('button', { name: 'Move item 1 down' }).click();
   await expect(group.getByRole('listitem').first()).toContainText('GH');
   await members.getByRole('button', { name: 'Add item' }).click();
@@ -814,7 +822,7 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await expect(group.getByRole('img', { name: '+4', exact: true })).toBeVisible();
   await expect(source).toContainText('total={7}');
   await properties.getByRole('radio',{name:'Small (sm)',exact:true}).check();
-  await expect(group.locator('[data-vf-avatar]').first()).toHaveAttribute('data-vf-avatar-size','sm');
+  for (const avatar of await group.locator('[data-vf-avatar]').all()) await expect(avatar).toHaveAttribute('data-vf-avatar-size','sm');
   await properties.getByRole('radio',{name:'Medium gap',exact:true}).check();
   await expect(group).toHaveAttribute('data-vf-avatar-group-spacing','md');
   await page.keyboard.press('Escape');
