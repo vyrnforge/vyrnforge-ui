@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { defaultDraft, validateDraft, parseDraft, serializeDraft, historyReducer, importLegacyDraft, draftSchema, permittedValue } from '../../theme-studio-model.mjs';
+import { defaultDraft, validateDraft, parseDraft, serializeDraft, historyReducer, importLegacyDraft, draftSchema, permittedValue } from '../../src/shared/theme-studio/draft-model.ts';
 const catalog = { 'color-accent-background': { color: true, description: 'Accent' }, 'space-md': { description: 'Spacing' } };
 describe('Theme Studio portable draft', () => {
   it('round trips deterministically and rejects unknown versions, keys and unsafe values', () => {
