@@ -199,8 +199,9 @@ test('React Icon Explorer renders the actual catalog with keyboard-operable filt
 test('React docs navigate by route payload without replacing the application shell', async ({ page }) => {
   const errors = [];
   const requests = [];
+  const payloads = [];
   page.on('pageerror', error => errors.push(String(error)));
-  page.on('request', request => { if (request.isNavigationRequest() && request.frame() === page.mainFrame()) requests.push(request.url()); });
+  page.on('request', request => { if (request.isNavigationRequest() && request.frame() === page.mainFrame()) requests.push(request.url()); if (request.url().endsWith('/page-data.json')) payloads.push(request.url()); });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/next/react/components/button/');
   await expect(page.locator('html')).toHaveAttribute('data-vf-react-hydrated', 'true');
@@ -222,6 +223,7 @@ test('React docs navigate by route payload without replacing the application she
   await expect(nav.getByRole('link', { name: 'React overview', exact: true })).toHaveAttribute('aria-current', 'page');
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(original);
   expect(requests).toHaveLength(1);
+  expect(payloads).toHaveLength(1);
   expect(errors).toEqual([]);
 });
 

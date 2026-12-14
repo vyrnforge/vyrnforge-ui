@@ -64,6 +64,17 @@ export function useDocumentationRoute(initialPage: PageData) {
     const finalStyle = committedStyles.at(-1);
     if (finalStyle) finalStyle.after(styleBoundary); else document.head.append(styleBoundary);
     const positions = new Map<string, [number, number]>();
+    // A bounded per-document cache keeps back/forward navigation on the same
+    // loaded build fast without retaining an entire documentation catalog.
+    const cache = new Map<string, RoutePayload>();
+    cache.set(pagePath(current), { build: buildId, page: initialPage, title: document.title,
+      description: document.querySelector('meta[name="description"]')?.getAttribute('content') ?? '',
+      styles: committedStyles.map(link => link.href) });
+    const cachePage = (url: URL, payload: RoutePayload) => {
+      const key = pagePath(url);
+      cache.delete(key); cache.set(key, payload);
+      if (cache.size > 8) { const oldest = cache.keys().next().value; if (oldest !== undefined) cache.delete(oldest); }
+    };
     const previousRestoration = history.scrollRestoration;
     history.scrollRestoration = 'manual';
 
@@ -80,16 +91,18 @@ export function useDocumentationRoute(initialPage: PageData) {
 
     async function navigate(url: URL, pop = false) {
       request?.abort();
-      if (samePage(current, url)) { remember(); current = url; if (pop) finish(url, true); return; }
+      if (samePage(current, url)) { remember(); current = url; request = null; document.getElementById('main')?.removeAttribute('aria-busy'); if (pop) finish(url, true); return; }
       remember();
       const controller = new AbortController();
       request = controller;
+      const main = document.getElementById('main');
+      main?.setAttribute('aria-busy', 'true');
       const staged: HTMLLinkElement[] = [];
       let committed = false;
       try {
         const destination = new URL(url);
         destination.pathname = pagePath(url);
-        const next = await readPage(destination, root, buildId, controller.signal);
+        const next = cache.get(pagePath(destination)) ?? await readPage(destination, root, buildId, controller.signal);
         const wanted = next.styles.map(href => {
           const asset = new URL(href, destination);
           if (asset.origin !== root.origin || !asset.pathname.endsWith('.css')) throw new Error('Invalid stylesheet route');
@@ -123,6 +136,7 @@ export function useDocumentationRoute(initialPage: PageData) {
           }
         }
         committedStyles = nextStyles; committed = true;
+        cachePage(destination, next);
         document.title = next.title;
         document.querySelector('meta[name="description"]')?.setAttribute('content', next.description);
         flushSync(() => setState(old => ({ page: next.page, revision: old.revision + 1 })));
@@ -134,7 +148,7 @@ export function useDocumentationRoute(initialPage: PageData) {
         }
       } finally {
         if (!committed) staged.forEach(link => link.remove());
-        if (request === controller) request = null;
+        if (request === controller) { request = null; main?.removeAttribute('aria-busy'); }
       }
     }
 

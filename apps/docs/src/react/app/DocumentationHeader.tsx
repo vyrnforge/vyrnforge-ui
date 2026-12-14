@@ -10,8 +10,7 @@ import { topicSearchEntry } from '../../../react-reference.mjs';
 import type { DocsLinks } from './page-model.ts';
 import { useTheme, type useShellNavigation, type DocsTheme } from './useShellPreferences.ts';
 
-function HeaderTools({ links }: { links: DocsLinks }) {
-  const { theme, change } = useTheme();
+function HeaderTools({ links, theme, change }: { links: DocsLinks; theme: DocsTheme; change: (value: DocsTheme) => void }) {
   const [search, setSearch] = useState('');
   useEffect(() => setSearch(''), [links]);
   const pages = useMemo(() => [{ title: 'React overview', href: links.home, keywords: 'getting started setup' },
@@ -70,6 +69,7 @@ function HeaderTools({ links }: { links: DocsLinks }) {
 }
 
 export const DocumentationHeader = memo(function DocumentationHeader({ links, compact, nav }: { links: DocsLinks; compact: boolean; nav: ReturnType<typeof useShellNavigation> }) {
+  const { theme, change } = useTheme();
   return <AppShellHeader className="vf-docs-header"><div className="vf-docs-header-inner">
     <div className="vf-docs-brand-row">
       <Button ref={nav.menuRef} type="button" variant="ghost" size="sm" className="vf-docs-menu-toggle"
@@ -86,6 +86,6 @@ export const DocumentationHeader = memo(function DocumentationHeader({ links, co
       </Link>
       <span className="vf-docs-surface">{compact ? 'React · TSX' : 'React · ' + links.channel}</span>
     </div>
-    {compact ? <details className="vf-docs-workspace-header-tools"><summary>Search &amp; settings</summary><HeaderTools links={links} /></details> : <HeaderTools links={links} />}
+    {compact ? <details className="vf-docs-workspace-header-tools"><summary>Search &amp; settings</summary><HeaderTools links={links} theme={theme} change={change} /></details> : <HeaderTools links={links} theme={theme} change={change} />}
   </div></AppShellHeader>;
 });
