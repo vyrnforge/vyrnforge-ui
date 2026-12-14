@@ -539,25 +539,39 @@ for (const id of ['native-select','select','combobox','multi-select','listbox'])
   });
 }
 
-test('Tabs uses one preview direction setting for actual horizontal keyboard behavior', async ({page}, testInfo) => {
+test('Tabs uses the shared compact workspace with single property and direction ownership', async ({page}, testInfo) => {
+  test.setTimeout(120_000);
   await page.setViewportSize({width:1440,height:1000});
   await page.goto('/next/react/components/tabs/');
   const studio=page.locator('[data-vf-docs-component-playground="Tabs"]');
   const preview=studio.getByRole('region',{name:'Tabs preview'});
   const root=preview.locator('[data-vf-tabs-root]');
   const source=studio.getByRole('region',{name:'Generated React usage'});
+  const properties=studio.getByRole('region',{name:'Properties',exact:true});
   await expect(studio.getByRole('button',{name:'Copy code'})).toBeEnabled();
-  // The current legacy workspace places environment tools in preview settings.
-  const settings=studio.locator('details.vf-docs-playground-preview-settings');
-  if (await settings.count() && await settings.getAttribute('open')===null) await settings.locator(':scope > summary').click();
-  const direction=studio.getByRole('combobox',{name:'Preview direction',exact:true});
+  await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
+  await expect(studio.locator('[data-vf-docs-preview-panel]')).toHaveCount(1);
+  await expect(studio.getByRole('tablist',{name:'Playground sections'}).getByRole('tab')).toHaveText(['Playground','Events','API','CSS','Standards']);
+  for (const name of ['Orientation','Appearance','Size']) {
+    await expect(properties.getByRole('radiogroup',{name,exact:true})).toHaveCount(1);
+    await expect(studio.getByRole('group',{name:'Measurement '+name,exact:true})).toHaveCount(0);
+  }
+  await chooseConfigurationRadio(properties.getByRole('radiogroup',{name:'Size',exact:true}),'Large (lg)');
+  await expect(root.locator('[data-vf-tabs-list]')).toHaveAttribute('data-vf-tabs-size','lg');
+  await expect(source).toContainText('data-vf-tabs-size="lg"');
+  await studio.getByRole('button',{name:'Inspect measurements',exact:true}).click();
+  await expect(studio.getByRole('radiogroup',{name:'Size',exact:true})).toHaveCount(1);
+  await expect(studio.getByRole('group',{name:'Measurement Size',exact:true})).toHaveCount(0);
+  await studio.getByRole('button',{name:'Inspect measurements',exact:true}).click();
+  const direction=studio.getByRole('radiogroup',{name:'Quick preview direction',exact:true});
   await expect(direction).toHaveCount(1);
   await expect(studio.getByRole('radiogroup',{name:'Direction',exact:true})).toHaveCount(0);
   await expect(studio.getByRole('combobox',{name:'Direction',exact:true})).toHaveCount(0);
+  await expect(studio.getByRole('combobox',{name:'Preview direction',exact:true})).toHaveCount(0);
   const overview=preview.getByRole('tab',{name:'Overview',exact:true});
   const billing=preview.getByRole('tab',{name:'Billing',exact:true});
   const security=preview.getByRole('tab',{name:'Security',exact:true});
-  await direction.selectOption('rtl');
+  await chooseConfigurationRadio(direction,'RTL');
   await expect(root).toHaveAttribute('dir','rtl');
   await overview.focus();
   await overview.press('ArrowLeft');
@@ -567,17 +581,35 @@ test('Tabs uses one preview direction setting for actual horizontal keyboard beh
   await expect(overview).toBeFocused();
   await expect(overview).toHaveAttribute('aria-selected','true');
   await expect(source).not.toContainText('dir="rtl"');
-  await studio.screenshot({path:testInfo.outputPath('tabs-shared-preview-direction.png'),animations:'disabled'});
-  await direction.selectOption('ltr');
+  await page.mouse.move(1,1);
+  await studio.screenshot({path:testInfo.outputPath('tabs-compact-rtl-desktop.png'),animations:'disabled'});
+  await studio.getByRole('tab',{name:'Events',exact:true}).click();
+  const events=studio.getByRole('table',{name:'Preview events'});
+  await expect(events).toContainText('onValueChange');
+  await expect(events).not.toContainText('Preview value changed');
+  await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+  await chooseConfigurationRadio(direction,'LTR');
   await expect(root).toHaveAttribute('dir','ltr');
   await overview.focus();
   await overview.press('ArrowRight');
   await expect(billing).toBeFocused();
   await billing.press('ArrowRight');
   await expect(security).toBeFocused();
-  await direction.selectOption('inherit');
+  await properties.getByRole('combobox',{name:'Scenario',exact:true}).selectOption({label:'Manual activation'});
+  await overview.focus();
+  await overview.press('ArrowRight');
+  await expect(billing).toBeFocused();
+  await expect(overview).toHaveAttribute('aria-selected','true');
+  await billing.press('Enter');
+  await expect(billing).toHaveAttribute('aria-selected','true');
+  await chooseConfigurationRadio(direction,'Page direction');
   await page.evaluate(()=>{document.documentElement.dir='rtl';});
   await expect(root).toHaveAttribute('dir','rtl');
   await page.evaluate(()=>{document.documentElement.dir='ltr';});
   await expect(root).toHaveAttribute('dir','ltr');
+  await chooseConfigurationRadio(direction,'RTL');
+  await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview appearance',exact:true}),'Dark preview');
+  await page.setViewportSize({width:390,height:844});
+  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.screenshot({path:testInfo.outputPath('tabs-compact-dark-rtl-mobile.png'),fullPage:true,animations:'disabled'});
 });

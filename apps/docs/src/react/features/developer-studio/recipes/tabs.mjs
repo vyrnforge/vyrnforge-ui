@@ -30,6 +30,8 @@ function TabsPreview({ config, update, report, previewDirection = 'ltr' }) {
 export const tabsPlayground = {
   recipeUnit: 'component:tabs',
   studio: true,
+  compactPresets: true,
+  reportsValueChanges: true,
   measurementControls: () => ['orientation','appearance','size'],
   ...bindStudioConfiguration(resolveStudioConfiguration(tabsStudio.configuration), {
     "overflow": { available: c => c.orientation === 'horizontal', hideWhenUnavailable: true },
