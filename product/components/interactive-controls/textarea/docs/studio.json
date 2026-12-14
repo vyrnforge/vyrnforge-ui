@@ -21,24 +21,7 @@
         "contract": "forms.initial-text"
       },
       {
-        "kind": "choice",
-        "key": "rows",
-        "label": "Rows",
-        "default": "3",
-        "options": [
-          {
-            "value": "2",
-            "label": "2"
-          },
-          {
-            "value": "3",
-            "label": "3"
-          },
-          {
-            "value": "5",
-            "label": "5"
-          }
-        ]
+        "contract": "geometry.textarea-fixed-rows"
       },
       {
         "contract": "appearance.native-editor-variant"
@@ -56,44 +39,10 @@
         "contract": "geometry.textarea-autosize"
       },
       {
-        "kind": "choice",
-        "key": "minRows",
-        "label": "Minimum rows",
-        "default": "2",
-        "options": [
-          {
-            "value": "1",
-            "label": "1"
-          },
-          {
-            "value": "2",
-            "label": "2"
-          },
-          {
-            "value": "3",
-            "label": "3"
-          }
-        ]
+        "contract": "geometry.textarea-min-rows-two"
       },
       {
-        "kind": "choice",
-        "key": "maxRows",
-        "label": "Maximum rows",
-        "default": "8",
-        "options": [
-          {
-            "value": "4",
-            "label": "4"
-          },
-          {
-            "value": "6",
-            "label": "6"
-          },
-          {
-            "value": "8",
-            "label": "8"
-          }
-        ]
+        "contract": "geometry.textarea-max-rows-eight"
       },
       {
         "contract": "geometry.textarea-resize"

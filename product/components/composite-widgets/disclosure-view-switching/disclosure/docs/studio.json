@@ -15,7 +15,7 @@
         "default": "Additional information."
       },
       {
-        "profile": "open-state"
+        "contract": "interaction.disclosure-open"
       },
       {
         "contract": "interaction.disabled"

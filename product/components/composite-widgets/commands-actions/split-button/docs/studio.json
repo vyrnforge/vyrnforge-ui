@@ -41,7 +41,7 @@
         "itemLabelKey": "label",
         "itemFields": [
           {
-            "profile": "member-action-label"
+            "contract": "forms.action-member-label-example"
           },
           {
             "kind": "choice",
