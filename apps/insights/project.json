@@ -1,0 +1,17 @@
+{
+  "name": "insights",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/insights",
+  "projectType": "application",
+  "tags": [
+    "scope:insights"
+  ],
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node --test apps/insights/history-session.test.mjs"
+      }
+    }
+  }
+}
