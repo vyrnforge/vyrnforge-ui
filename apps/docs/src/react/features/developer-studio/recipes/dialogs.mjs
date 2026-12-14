@@ -92,8 +92,10 @@ function ToastPreview({config,report}) {
 export const toastPlayground = {
   recipeUnit: 'component:toast',
   studio: true,
+  compactPresets: true,
+  reportsValueChanges: true,
   ...bindStudioConfiguration(resolveStudioConfiguration(toastStudio.configuration), {
-    "duration": { available:c=>!c.persistent },
+    "duration": { available:c=>!c.persistent, hideWhenUnavailable:true },
   }),
   Preview:ToastPreview,
   source(config) {

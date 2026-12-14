@@ -108,6 +108,8 @@ function StatusIndicatorPreview({ config }) {
 export const statusIndicatorPlayground = {
   recipeUnit: 'component:status-indicator',
   studio: true,
+  compactPresets: true,
+  previewEvents: false,
   ...resolveStudioConfiguration(statusIndicatorStudio.configuration),
   Preview: StatusIndicatorPreview,
   source(config) {
@@ -128,6 +130,8 @@ function AlertPreview({ config, report }) {
 export const alertPlayground = {
   recipeUnit: 'component:alert',
   studio: true,
+  compactPresets: true,
+  reportsValueChanges: true,
   ...resolveStudioConfiguration(alertStudio.configuration),
   Preview: AlertPreview,
   source(config) {

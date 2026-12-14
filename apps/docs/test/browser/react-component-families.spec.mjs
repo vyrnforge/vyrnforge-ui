@@ -1652,3 +1652,112 @@ test('AppShell standalone integrated workspace retains adaptive composition and 
     await page.screenshot({path:testInfo.outputPath('app-shell-standalone-workspace-'+viewport.width+'.png')});
   }
 });
+
+for (const id of ['alert','toast','status-indicator','banner','inline-feedback','empty-state','feedback-composition']) {
+  test('Feedback family focused workspace: '+id, async({page,request},testInfo)=>{
+    test.setTimeout(120_000);
+    const pattern=['banner','inline-feedback','empty-state','feedback-composition'].includes(id);
+    for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
+      await page.setViewportSize(viewport);
+      await page.goto('/next/react/'+(pattern?'patterns/':'components/')+id+'/');
+      const studio=page.locator('[data-vf-docs-family-studio]');
+      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(7);
+      await expect(studio.locator('[data-vf-docs-capability="'+(pattern?'pattern:':'component:')+id+'"]')).toHaveAttribute('aria-pressed','true');
+      if(pattern){
+        await studio.getByRole('combobox',{name:'Pattern example'}).selectOption(id+'/basic');
+        const frame=studio.frameLocator('iframe[title^="Family pattern:"]');
+        const source=studio.getByRole('region',{name:'React example source'});
+        const importId=id==='inline-feedback'?'input':id==='empty-state'?'button':'alert';
+        await expect(source).toContainText('@vyrnforge/react/'+importId);
+        if(id==='banner'){
+          await expect(frame.getByRole('region',{name:'Service information'})).toContainText('Scheduled maintenance');
+          await expect(frame.getByRole('link',{name:'Details',exact:true})).toHaveAttribute('href','#maintenance');
+        }else if(id==='inline-feedback'){
+          const input=frame.getByRole('textbox',{name:'Email address'});
+          await frame.getByRole('button',{name:'Save',exact:true}).click();
+          await expect(input).toBeFocused();
+          await expect(input).toHaveAttribute('aria-invalid','true');
+          await expect(input).toHaveAccessibleDescription('Enter a complete email address.');
+          await input.fill('example@example.test');
+          await expect(input).not.toHaveAttribute('aria-invalid','true');
+        }else if(id==='empty-state'){
+          await frame.getByRole('button',{name:'Create report',exact:true}).click();
+          await expect(frame.getByRole('status')).toHaveText('Example report created');
+        }else{
+          await frame.getByRole('button',{name:'Refresh',exact:true}).click();
+          const region=frame.getByRole('region',{name:'Account summary'});
+          await expect(region).toHaveAttribute('aria-busy','true');
+          await frame.getByRole('button',{name:'Simulate failure',exact:true}).click();
+          await expect(region).toHaveAttribute('aria-busy','false');
+          await expect(frame.getByText('Refresh failed',{exact:true})).toBeVisible();
+          await frame.getByRole('button',{name:'Retry',exact:true}).click();
+          await frame.getByRole('button',{name:'Complete example',exact:true}).click();
+          await expect(frame.getByRole('status')).toHaveText('Account updated');
+        }
+        await expect(studio.getByRole('tab',{name:'Events',exact:true})).toHaveCount(0);
+        await studio.getByRole('tab',{name:'API',exact:true}).click();
+        await expect(studio.getByText('Composition contract',{exact:true})).toBeVisible();
+        await expect(studio.getByText(/no standalone component API/)).toBeVisible();
+      }else{
+        const preview=studio.getByRole('region',{name:/ preview$/});
+        const source=studio.getByRole('region',{name:'Generated React usage'});
+        await expect(source).toContainText('@vyrnforge/react/'+id);
+        if(viewport.width<400){
+          await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+          await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+        }
+        const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+        if(id==='alert'){
+          await scenario.selectOption('Dismissible warning');
+          const alert=preview.locator('[data-vf-alert]');
+          await expect(alert).toHaveAttribute('data-vf-feedback-severity','warning');
+          await expect(alert.getByRole('alert')).toHaveCount(0);
+          await preview.getByRole('button',{name:'Dismiss feedback',exact:true}).press('Enter');
+          await expect(alert).toHaveCount(0);
+          await expect(preview.getByRole('button',{name:'Restore message',exact:true})).toBeFocused();
+          await studio.getByRole('tab',{name:'Events',exact:true}).click();
+          await expect(studio.getByRole('table',{name:'Preview events'})).toContainText('onDismiss');
+          await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+          await scenario.selectOption('Critical announcement');
+          await expect(alert.getByRole('alert')).toBeVisible();
+          await expect(source).toContainText('announcement="assertive"');
+        }else if(id==='toast'){
+          await scenario.selectOption('Persistent notification');
+          await expect(studio.getByRole('spinbutton',{name:'Duration (ms)',exact:true})).toHaveCount(0);
+          await expect(source).toContainText('duration={0}');
+          await preview.getByRole('button',{name:'Show notification',exact:true}).press('Enter');
+          await expect(preview.getByRole('status')).toContainText('Saved');
+          await preview.getByRole('button',{name:'Dismiss notification',exact:true}).press('Enter');
+          await expect(preview.locator('[data-vf-toast-root]')).toHaveCount(0);
+          await studio.getByRole('tab',{name:'Events',exact:true}).click();
+          const events=studio.getByRole('table',{name:'Preview events'});
+          await expect(events).toContainText('onOpenChange');
+          await expect(events).toContainText('"open":false');
+          await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+          await preview.getByRole('button',{name:'Show notification',exact:true}).click();
+        }else{
+          await scenario.selectOption('Critical status');
+          const status=preview.locator('[data-vf-status-indicator]');
+          await expect(status).toContainText('Unavailable');
+          await expect(status).toHaveAttribute('data-vf-feedback-severity','critical');
+          await expect(status.locator('[data-vf-status-indicator-dot]')).toHaveAttribute('aria-hidden','true');
+          await expect(status).not.toHaveAttribute('role','status');
+          await expect(studio.getByRole('tab',{name:'Events',exact:true})).toHaveCount(0);
+        }
+        await studio.getByRole('tab',{name:'API',exact:true}).click();
+        await studio.getByText('Runnable examples',{exact:true}).click();
+        const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+        await expect(example).toBeVisible();
+        expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      }
+      await studio.getByRole('tab',{name:'CSS',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'Standards',exact:true}).click();
+      await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
+      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({path:testInfo.outputPath(id+'-feedback-workspace-'+viewport.width+'.png')});
+    }
+  });
+}

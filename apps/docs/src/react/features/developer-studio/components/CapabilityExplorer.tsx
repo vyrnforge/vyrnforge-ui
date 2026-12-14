@@ -15,6 +15,13 @@ function CapabilityGlyph({ unit }: { unit: string }) {
       unit === 'component:toggle-group' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M9 6v12m6-12v12m-11-6 1.5 1.5L8 10" /></> :
       unit === 'pattern:button-group' ? <><rect x="2" y="6" width="6" height="12" rx="1" /><rect x="9" y="6" width="6" height="12" rx="1" /><rect x="16" y="6" width="6" height="12" rx="1" /></> :
       unit === 'component:split-button' ? <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M14 6v12M5 12h6m5-1 2 2 2-2" /></> :
+      unit === 'component:alert' ? <><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M6 9v3m0 3h.01M10 9h8m-8 4h6" /></> :
+      unit === 'component:toast' ? <><rect x="4" y="8" width="18" height="12" rx="2" /><path d="M8 12h8m-8 4h5M2 4h12m4 0h3" /></> :
+      unit === 'component:status-indicator' ? <><circle cx="5" cy="12" r="2.5" fill="currentColor" /><path d="M11 12h10" /></> :
+      unit === 'pattern:banner' ? <><rect x="2" y="3" width="20" height="18" rx="2" /><path d="M2 9h20M5 6h10m-10 7h13m-13 4h8" /></> :
+      unit === 'pattern:inline-feedback' ? <><rect x="2" y="4" width="20" height="9" rx="2" /><path d="M5 8h9M3 17h13m3-1v2" /></> :
+      unit === 'pattern:empty-state' ? <><rect x="2" y="2" width="20" height="20" rx="2" strokeDasharray="2 2" /><path d="M8 8h8v5H8zM6 17h12" /></> :
+      unit === 'pattern:feedback-composition' ? <><rect x="2" y="2" width="20" height="8" rx="2" /><path d="M5 6h10m3-1v2M12 10v4" /><rect x="2" y="14" width="9" height="8" rx="2" /><rect x="13" y="14" width="9" height="8" rx="2" /></> :
       unit === 'component:side-nav' ? <><rect x="2" y="3" width="20" height="18" rx="2" /><path d="M9 3v18M4 7h3M4 12h3M4 17h3M12 7h7m-7 5h5" /></> :
       unit === 'component:link' ? <><path d="M9 15l6-6m-5-2 3-3a4 4 0 0 1 6 6l-3 3m-2 4-3 3a4 4 0 0 1-6-6l3-3" /></> :
       unit === 'component:pagination' ? <><path d="m5 9-3 3 3 3m14-6 3 3-3 3" /><rect x="8" y="7" width="8" height="10" rx="2" /><path d="M11 10h2v4" /></> :
