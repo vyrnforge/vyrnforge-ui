@@ -3,7 +3,7 @@ import { Code, CodeBlock } from '@vyrnforge/react/code';
 import { Link } from '@vyrnforge/react/link';
 import { createElement as h, useEffect, useReducer, useState } from 'react';
 import { renderThemeCss, colors } from '@vyrnforge/react';
-import { catalog, themeableColorRoles, foundationEntries, tokenId, friendly, themeDefinitions, themeValue, contrast, effectiveTokenValue, savedTheme, savedThemes, storeTheme } from './react-theme-authoring.mjs';
+import { catalog, themeableColorRoles, foundationEntries, tokenId, friendly, themeDefinitions, themeValue, contrast, effectiveTokenValue, savedTheme, savedThemes, storeTheme } from './src/react/features/theme-studio/theme-authoring.ts';
 import { Textarea } from '@vyrnforge/react/textarea';
 import { Button } from '@vyrnforge/react/button';
 import { Input } from '@vyrnforge/react/input';
@@ -14,7 +14,7 @@ import { Text } from '@vyrnforge/react/text';
 import { Flow } from '@vyrnforge/react/layout';
 import { Segment, Picker } from './src/react/features/theme-studio/ThemeStudioControls.tsx';
 import { PreviewScene } from './src/react/features/theme-studio/ThemeStudioPreview.tsx';
-import { presets, modes, defaultDraft, validSlug, validHex, permittedValue, permittedHint, historyReducer, importLegacyDraft, parseDraft, serializeDraft, draftSchema } from './theme-studio-model.mjs';
+import { presets, modes, defaultDraft, validSlug, validHex, permittedValue, permittedHint, historyReducer, importLegacyDraft, parseDraft, serializeDraft, draftSchema } from './src/shared/theme-studio/draft-model.ts';
 
 const categories = [['colors','Colors'],['typography','Typography'],['spacing','Spacing'],['sizing','Sizing & density'],['shape','Shape & borders'],['elevation','Elevation'],['motion','Motion'],['components','Components']];
 const componentGroups = { SideNav: ['navigation'], FAB: ['fab','control','radius','fontSize','fontWeight','shadow','motion','space'], Button: ['control','radius','fontWeight','fontSize','motion'], Checkbox: ['space','motion'], Radio: ['space','motion'], Switch: ['switch','control','motion','space'], Input: ['input','editor','control'], Textarea: ['textarea','editor','control'], TextField: ['textField','editor','control'], NumberField: ['textField','editor','control'], NativeSelect: ['editor','control'], Select: ['editor','textField','control','space'], Autocomplete: ['editor','textField','input','control','space','loading','motion','shadow'], Slider: ['slider','control'], Rating: ['rating'], Tooltip: ['tooltip','shadow'], Progress: ['progress'], Skeleton: ['skeleton'], Loading: ['loading','motion'] };

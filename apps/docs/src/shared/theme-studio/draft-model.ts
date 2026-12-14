@@ -26,32 +26,43 @@ export const presets = [
     400: '#fbbf24', 500: '#f59e0b', 600: '#b45309', 700: '#92400e',
     800: '#78350f', 900: '#451a03', 950: '#301202',
   } },
-];
+] as const;
 
-
-// Documentation-owned, framework-neutral draft. Canonical token IDs are
-// supplied from the admitted shared catalog; no second token-value source.
-export const modes = ['light', 'dark'];
-export const validSlug = name => typeof name === 'string' && name.length <= 80 &&
+// Portable documentation draft, independent of a renderer or theme engine.
+export const modes = ['light', 'dark'] as const;
+export type ThemeMode = typeof modes[number];
+export type PresetId = typeof presets[number]['id'];
+export interface ThemeDraft {
+  schemaVersion: 1;
+  name: string;
+  preset: PresetId;
+  shades: Record<ThemeMode, string>;
+  paletteOverrides: Record<string, string>;
+  radius: number;
+  overrides: Record<ThemeMode, Record<string, string>>;
+}
+export const validSlug = (name: unknown): name is string => typeof name === 'string' && name.length <= 80 &&
   /^[a-z][a-z0-9-]*$/.test(name) && !['light', 'dark', 'system'].includes(name);
-export const validHex = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
-export const defaultDraft = () => ({
+export const validHex = (value: unknown): value is string => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+export const defaultDraft = (): ThemeDraft => ({
   schemaVersion: 1, name: 'my-brand', preset: 'blue',
   shades: { light: '600', dark: '300' }, paletteOverrides: {}, radius: 12,
   overrides: { light: {}, dark: {} },
 });
-const isMap = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-const ownKeys = (value, allowed, path) => {
+function isMap(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+function ownKeys(value: unknown, allowed: readonly string[], path: string): asserts value is Record<string, unknown> {
   if (!isMap(value)) throw new TypeError(path + ' must be an object');
   for (const key of Object.keys(value)) {
     if (!allowed.includes(key)) throw new TypeError(path + '.' + key + ': unknown field');
   }
-};
-const fail = message => { throw new TypeError(message); };
+}
+function fail(message: string): never { throw new TypeError(message); }
 // This intentionally accepts a constrained text-value authoring subset, not
 // arbitrary CSS. CSS URLs, escapes, declarations and external references are
 // excluded from imported previews. Semantic colors use six-digit hex.
-export const safeTokenValue = value => typeof value === 'string' && value.length <= 256 &&
+export const safeTokenValue = (value: unknown): value is string => typeof value === 'string' && value.length <= 256 &&
   !!value.trim() && /^[a-z0-9#.,%() +*/'"-]+$/i.test(value) &&
   !/\/\*|\*\/|(?:url|image|image-set|cross-fade|element|paint|attr|env|var)\s*\(/i.test(value) &&
   !/[\r\n]/.test(value);
@@ -71,18 +82,29 @@ const patterns = {
   font: new RegExp('^(?:(?:normal|italic|oblique|[1-9][0-9]{0,2}|1000) +)*' + length + '(?:/(?:' + number + '|' + length + '))? +[a-zA-Z0-9"\\x27 ,\\-]+$'),
   shadow: new RegExp('^(?:none|(?:inset +)?-?' + length + ' +-?' + length + '(?: +' + length + ')?(?: +-?' + length + ')? +(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|rgb\\([0-9. /,%]+\\)|rgba\\([0-9. ,%]+\\)))$'),
 };
-export const valueType = entry => entry.color ? 'color' : entry.valueType ?? 'dimension';
-export function permittedValue(entry, value) {
+
+export type TokenValueType = keyof typeof patterns;
+export interface CatalogDescriptor {
+  color?: boolean;
+  valueType?: TokenValueType;
+  description?: string;
+}
+export type DraftCatalog = Readonly<Record<string, CatalogDescriptor>>;
+export function isTokenValueType(value: unknown): value is TokenValueType {
+  return typeof value === 'string' && Object.hasOwn(patterns, value);
+}
+export const valueType = (entry: CatalogDescriptor): TokenValueType => entry.color ? 'color' : entry.valueType ?? 'dimension';
+export function permittedValue(entry: CatalogDescriptor, value: unknown): value is string {
   if (!safeTokenValue(value) || value !== value.trim()) return false;
   const type = valueType(entry);
   if (!patterns[type]?.test(value)) return false;
   if (type === 'easing' && value.startsWith('cubic-bezier')) {
-    const values = value.slice(13, -1).split(',').map(Number);
-    return values[0] >= 0 && values[0] <= 1 && values[2] >= 0 && values[2] <= 1;
+    const [x1, , x2] = value.slice(13, -1).split(',').map(Number);
+    return x1 !== undefined && x2 !== undefined && x1 >= 0 && x1 <= 1 && x2 >= 0 && x2 <= 1;
   }
   return type !== 'number' || Number(value) > 0;
 }
-export function permittedHint(entry) {
+export function permittedHint(entry: CatalogDescriptor) {
   return ({ color: '#RRGGBB', paint: '#RRGGBB, #RRGGBBAA or transparent',
     dimension: 'Nonnegative length (e.g. 8px, 1rem, 50%)',
     'letter-spacing': 'Length, including negative values, or normal',
@@ -94,76 +116,91 @@ export function permittedHint(entry) {
     shadow: 'none or a single shadow (e.g. 0 2px 8px #00000033)',
   })[valueType(entry)];
 }
-export function validateDraft(input, catalog) {
+
+const ordered = (map: Record<string, string>): Record<string, string> =>
+  Object.fromEntries(Object.entries(map).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+
+export function validateDraft(input: unknown, catalog: DraftCatalog): ThemeDraft {
   ownKeys(input, ['schemaVersion','name','preset','shades','paletteOverrides','radius','overrides'], 'theme');
   if (input.schemaVersion !== 1) fail('theme.schemaVersion: expected version 1; unsupported versions cannot be imported');
-  if (!validSlug(input.name)) fail('theme.name: use a lowercase slug, excluding light, dark and system');
+  const { name, radius, shades, paletteOverrides, overrides } = input;
+  if (!validSlug(name)) fail('theme.name: use a lowercase slug, excluding light, dark and system');
   const preset = presets.find(p => p.id === input.preset);
   if (!preset) fail('theme.preset: choose a supported preset');
   const levels = Object.keys(preset.shades);
-  ownKeys(input.shades, modes, 'theme.shades');
-  ownKeys(input.paletteOverrides, levels, 'theme.paletteOverrides');
-  ownKeys(input.overrides, modes, 'theme.overrides');
-  if (!Number.isInteger(input.radius) || input.radius < 0 || input.radius > 24) fail('theme.radius: expected an integer from 0 to 24');
-  for (const mode of modes) {
-    if (!levels.includes(input.shades[mode])) fail('theme.shades.' + mode + ': unknown shade');
-    ownKeys(input.overrides[mode], Object.keys(catalog), 'theme.overrides.' + mode);
-    for (const [id, value] of Object.entries(input.overrides[mode])) {
-      if (!permittedValue(catalog[id], value)) {
-        fail('theme.overrides.' + mode + '.' + id + ': expected ' + permittedHint(catalog[id]));
-      }
+  ownKeys(shades, modes, 'theme.shades');
+  ownKeys(paletteOverrides, levels, 'theme.paletteOverrides');
+  ownKeys(overrides, modes, 'theme.overrides');
+  if (typeof radius !== 'number' || !Number.isInteger(radius) || radius < 0 || radius > 24) fail('theme.radius: expected an integer from 0 to 24');
+  function modeValues(mode: ThemeMode) {
+    const shade = shades[mode];
+    if (typeof shade !== 'string' || !levels.includes(shade)) fail('theme.shades.' + mode + ': unknown shade');
+    const raw = overrides[mode];
+    ownKeys(raw, Object.keys(catalog), 'theme.overrides.' + mode);
+    const values: Record<string, string> = {};
+    for (const [id, value] of Object.entries(raw)) {
+      const entry = catalog[id];
+      if (!entry || !permittedValue(entry, value)) fail('theme.overrides.' + mode + '.' + id + ': expected ' + (entry ? permittedHint(entry) : 'an admitted token'));
+      values[id] = value;
     }
+    return { shade, values: ordered(values) };
   }
-  for (const [shade, value] of Object.entries(input.paletteOverrides)) {
+  const light = modeValues('light');
+  const dark = modeValues('dark');
+  const palette: Record<string, string> = {};
+  for (const [shade, value] of Object.entries(paletteOverrides)) {
     if (!validHex(value)) fail('theme.paletteOverrides.' + shade + ': expected #RRGGBB');
+    palette[shade] = value;
   }
-  const ordered = map => Object.fromEntries(Object.entries(map).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
-  return { schemaVersion: 1, name: input.name, preset: input.preset,
-    shades: { light: input.shades.light, dark: input.shades.dark },
-    paletteOverrides: ordered(input.paletteOverrides), radius: input.radius,
-    overrides: { light: ordered(input.overrides.light), dark: ordered(input.overrides.dark) } };
+  return { schemaVersion: 1, name, preset: preset.id, shades: { light: light.shade, dark: dark.shade },
+    paletteOverrides: ordered(palette), radius, overrides: { light: light.values, dark: dark.values } };
 }
-export function parseDraft(text, catalog) {
+
+export function parseDraft(text: unknown, catalog: DraftCatalog): ThemeDraft {
   if (typeof text !== 'string' || text.length > 100000) fail('Theme JSON exceeds 100,000 characters');
-  let input;
+  let input: unknown;
   try { input = JSON.parse(text); } catch { fail('Invalid JSON: check quotes, commas and braces'); }
   return validateDraft(input, catalog);
 }
-export function serializeDraft(draft, catalog) {
+export function serializeDraft(draft: ThemeDraft, catalog: DraftCatalog) {
   return JSON.stringify(validateDraft(draft, catalog), null, 2);
 }
-export function importLegacyDraft(raw, catalog) {
+export function importLegacyDraft(raw: string | null, catalog: DraftCatalog): ThemeDraft | null {
   if (!raw || raw.length > 1600) return null;
   try {
-    const input = JSON.parse(raw);
-    if (!modes.includes(input.appearance)) return null;
+    const input: unknown = JSON.parse(raw);
+    if (!isMap(input) || (input.appearance !== 'light' && input.appearance !== 'dark')) return null;
     return validateDraft({ ...defaultDraft(), preset: input.palette, radius: input.radius,
       shades: { ...defaultDraft().shades, [input.appearance]: input.shade },
       paletteOverrides: input.custom }, catalog);
   } catch { return null; }
 }
-export function historyReducer(state, action) {
+
+export interface ThemeHistory { past: ThemeDraft[]; present: ThemeDraft; future: ThemeDraft[] }
+export type ThemeHistoryAction =
+  | { type: 'undo' } | { type: 'redo' }
+  | { type: 'replace'; draft: ThemeDraft }
+  | { type: 'edit'; update: (draft: ThemeDraft) => ThemeDraft };
+export function historyReducer(state: ThemeHistory, action: ThemeHistoryAction): ThemeHistory {
   if (action.type === 'undo') {
-    if (!state.past.length) return state;
-    return { past: state.past.slice(0, -1), present: state.past.at(-1),
-      future: [state.present, ...state.future] };
+    const previous = state.past.at(-1);
+    if (!previous) return state;
+    return { past: state.past.slice(0, -1), present: previous, future: [state.present, ...state.future] };
   }
   if (action.type === 'redo') {
-    if (!state.future.length) return state;
-    return { past: [...state.past, state.present].slice(-100), present: state.future[0],
-      future: state.future.slice(1) };
+    const next = state.future[0];
+    if (!next) return state;
+    return { past: [...state.past, state.present].slice(-100), present: next, future: state.future.slice(1) };
   }
-  if (action.type === 'replace') {
-    return { past: [], present: action.draft, future: [] };
-  }
+  if (action.type === 'replace') return { past: [], present: action.draft, future: [] };
   if (action.type !== 'edit') return state;
   const next = action.update(state.present);
   if (JSON.stringify(next) === JSON.stringify(state.present)) return state;
   return { past: [...state.past, state.present].slice(-100), present: next, future: [] };
 }
-export function draftSchema(catalog) {
+export function draftSchema(catalog: DraftCatalog) {
   const levels = Object.keys(presets[0].shades);
-  const object = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
+  const object = (properties: Record<string, unknown>, required: readonly string[] = []) => ({ type: 'object', properties, required, additionalProperties: false });
   const hex = { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' };
   const overrides = object(Object.fromEntries(Object.entries(catalog).map(([id, entry]) =>
     [id, { type: 'string', minLength: 1, maxLength: 256, pattern: patterns[valueType(entry)].source, description: entry.description + '. ' + permittedHint(entry) }])));
@@ -177,3 +214,4 @@ export function draftSchema(catalog) {
       overrides: object({ light: overrides, dark: overrides }, modes),
     }, ['schemaVersion','name','preset','shades','paletteOverrides','radius','overrides']) };
 }
+
