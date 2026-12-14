@@ -16,7 +16,7 @@ import { reactConsumerBlocks } from './react-content-policy.mjs';
 import { ThemeBuilder } from './react-theme-builder.mjs';
 import { IconExplorer } from './src/react/features/icons/IconExplorer.tsx';
 import { OverlayUtility } from './src/react/features/utilities/overlay/OverlayUtility.tsx';
-import { MotionUtility } from './react-motion-utility.mjs';
+import { MotionUtility } from './src/react/features/utilities/motion/MotionUtility.tsx';
 import { ReferenceTable } from './src/react/features/developer-studio/components/ReferenceTable.tsx';
 import { DocumentationStudio, hasDocumentationStudio } from './src/react/features/developer-studio/DocumentationStudio.tsx';
 import { StudioPage } from './src/react/features/developer-studio/StudioPage.tsx';
