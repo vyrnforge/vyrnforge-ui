@@ -1,7 +1,7 @@
 import { it, expect } from 'vitest';
 import { readFile } from 'node:fs/promises';
-import { makePaginationPlayground } from '../../react-pagination-playground.mjs';
-import { makeAppShellPlayground } from '../../react-app-shell-playground.mjs';
+import { makePaginationPlayground } from '../../src/react/features/developer-studio/recipes/PaginationPlayground.tsx';
+import { makeAppShellPlayground } from '../../src/react/features/developer-studio/recipes/AppShellPlayground.tsx';
 import { build } from 'esbuild';
 import ts from 'typescript';
 import path from 'node:path';

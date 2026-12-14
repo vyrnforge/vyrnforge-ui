@@ -2,8 +2,8 @@
 // the adapter, rather than repeated in a central component inventory.
 import * as exportedAdapters from './react-playground-adapters.mjs';
 import { bindStudioConfiguration } from './playground-config.mjs';
-import { makeAppShellPlayground } from './react-app-shell-playground.mjs';
-import { makePaginationPlayground } from './react-pagination-playground.mjs';
+import { makeAppShellPlayground } from './src/react/features/developer-studio/recipes/AppShellPlayground.tsx';
+import { makePaginationPlayground } from './src/react/features/developer-studio/recipes/PaginationPlayground.tsx';
 
 export function collectStudioRecipes(exports) {
   const entries = [

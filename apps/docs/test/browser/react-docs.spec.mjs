@@ -316,3 +316,74 @@ test('Studio field subscribers skip unrelated React commits and retain dependent
   expect(afterLimit.amount).toBeGreaterThan(afterLabel.amount);
   await testInfo.attach('studio-render-commits.json',{body:JSON.stringify({before,afterLabel,afterLimit},null,2),contentType:'application/json'});
 });
+
+test('Slow route navigation shows non-blocking feedback and ignores superseded responses', async ({page}, testInfo) => {
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/next/react/components/button/');
+  await expect(page.locator('html')).toHaveAttribute('data-vf-react-hydrated','true');
+  const nav=page.getByRole('navigation',{name:'Documentation'});
+  const status=page.locator('[data-vf-docs-route-status]');
+  const main=page.locator('#main');
+  const timeOrigin=await page.evaluate(()=>performance.timeOrigin);
+  const editor=page.locator('[data-vf-docs-component-playground="Button"]').getByRole('textbox',{name:'Label',exact:true});
+  await editor.fill('Retain current page');
+  const handle=await editor.elementHandle();
+  let release;
+  const held=new Promise(resolve=>{release=resolve;});
+  let finished;
+  const settled=new Promise(resolve=>{finished=resolve;});
+  await page.route('**/next/react/page-data.json',async route=>{
+    try { await held; await route.continue(); } catch { /* Superseded browser request. */ }
+    finally { finished(); }
+  });
+  try {
+    await nav.getByRole('link',{name:'React overview',exact:true}).click();
+    await expect(status).toHaveText('Loading React overview…');
+    await expect(status.locator('[data-vf-loading-indicator]')).toBeVisible();
+    await expect(main).toHaveAttribute('aria-busy','true');
+    await expect(editor).toHaveValue('Retain current page');
+    expect(await handle.evaluate(node=>node.isConnected)).toBe(true);
+    await expect(nav.getByRole('link',{name:'Button',exact:true})).toHaveAttribute('aria-current','page');
+    const screenshot = testInfo.outputPath('navigation-loading.png');
+    await page.screenshot({path:screenshot});
+    await testInfo.attach('navigation-loading.png',{path:screenshot,contentType:'image/png'});
+    await nav.getByRole('link',{name:'Design tokens',exact:true}).click();
+    await expect(nav.getByRole('link',{name:'Design tokens',exact:true})).toHaveAttribute('aria-current','page');
+    await expect(status).toBeEmpty();
+    await expect(main).not.toHaveAttribute('aria-busy','true');
+    release();
+    await settled;
+    await expect(nav.getByRole('link',{name:'Design tokens',exact:true})).toHaveAttribute('aria-current','page');
+    expect(await page.evaluate(()=>performance.timeOrigin)).toBe(timeOrigin);
+  } finally { release(); }
+});
+
+test('Navigation feedback is readable on mobile with reduced motion and clears on completion',async({page},testInfo)=>{
+  await page.setViewportSize({width:375,height:812});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/next/react/');
+  await expect(page.locator('html')).toHaveAttribute('data-vf-react-hydrated','true');
+  await page.getByRole('button',{name:'Menu',exact:true}).click();
+  const nav=page.getByRole('navigation',{name:'Documentation'});
+  let release;
+  const held=new Promise(resolve=>{release=resolve;});
+  await page.route('**/next/react/components/button/page-data.json',async route=>{await held;await route.continue();});
+  try {
+    await nav.getByRole('link',{name:'Button',exact:true}).click();
+    const status=page.locator('[data-vf-docs-route-status]');
+    await expect(status).toHaveText('Loading Button…');
+    const spinner=status.locator('[data-vf-loading-indicator]');
+    await expect(spinner).toBeVisible();
+    await expect(spinner).toHaveCSS('animation-name','none');
+    const box=await status.locator('[data-vf-loading]').boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x+box.width).toBeLessThanOrEqual(375);
+    const screenshot = testInfo.outputPath('mobile-navigation-loading.png');
+    await page.screenshot({path:screenshot});
+    await testInfo.attach('mobile-navigation-loading.png',{path:screenshot,contentType:'image/png'});
+    release();
+    await expect(page).toHaveURL(/\/components\/button\/$/);
+    await expect(status).toBeEmpty();
+    await expect(page.locator('#main')).toBeFocused();
+  }finally{release();}
+});
