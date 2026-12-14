@@ -1443,3 +1443,27 @@ for (const id of ['file-input','file-uploader']) {
     }
   });
 }
+
+test('Button Group hides inapplicable Button variant for an all-toggle composition', async ({page}, testInfo) => {
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/next/react/components/button/');
+  const family=page.locator('[data-vf-docs-family-studio]');
+  await family.locator('[data-vf-docs-capability="pattern:button-group"]').click();
+  const studio=family.locator('[data-vf-docs-component-playground="Button Group"]');
+  const variant=studio.getByRole('radiogroup',{name:'Button variant',exact:true});
+  const source=studio.getByRole('region',{name:'Generated React usage'});
+  await expect(variant).toHaveCount(1);
+  for (const [index,name] of ['Edit','Copy','Bookmark'].entries()) {
+    await studio.getByRole('button',{name:'Edit item '+(index+1)+': '+name,exact:true}).click();
+    await studio.getByText('Toggle',{exact:true}).click();
+  }
+  await expect(variant).toHaveCount(0);
+  await expect(source).not.toContainText('variant=');
+  await expect(source).toContainText('<ToggleButton');
+  await studio.screenshot({path:testInfo.outputPath('button-group-all-toggle-appearance.png'),animations:'disabled'});
+  await studio.getByRole('button',{name:'Edit item 1: Edit',exact:true}).click();
+  // Only the action-type radio's label matches "Button" here.
+  await studio.getByRole('radiogroup',{name:'Action type',exact:true}).getByRole('radio',{name:'Button',exact:true}).check();
+  await expect(variant).toHaveCount(1);
+  await expect(source).toContainText('variant="secondary"');
+});
