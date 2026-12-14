@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { savedTheme, themeDefinitions } from '../../../../../react-theme-authoring.mjs';
+import { savedTheme, themeDefinitions } from '../../theme-studio/theme-authoring.ts';
 import type { ThemeDefinition } from '@vyrnforge/react';
 
 export type PreviewWidth = 'fluid' | '320' | '480' | '768' | '1024';
