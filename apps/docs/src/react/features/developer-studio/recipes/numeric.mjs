@@ -2,6 +2,7 @@ import { NumberField } from '@vyrnforge/react/number-field';
 import { createElement as h, useState } from 'react';
 import { Rating } from '@vyrnforge/react/rating';
 import { heartIcon } from '@vyrnforge/icons/heart';
+import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import numberFieldStudio from '../../../../../../../product/components/composite-widgets/compound-fields/number-field/docs/studio.json' with { type: 'json' };
 import ratingStudio from '../../../../../../../product/components/composite-widgets/choice-value/rating/docs/studio.json' with { type: 'json' };
@@ -59,7 +60,9 @@ export const ratingPlayground = {
   studio: true,
   compactPresets: true,
   reportsValueChanges: true,
-  ...resolveStudioConfiguration(ratingStudio.configuration),
+  ...bindStudioConfiguration(resolveStudioConfiguration(ratingStudio.configuration), Object.fromEntries(
+    ['precision','disabled','clearable','controlled'].map(key=>[key,{available:c=>!c.readOnly,hideWhenUnavailable:true}])
+  )),
   Preview({ config, update, report }) {
     const value = Math.min(config.max, config.value);
     const name = label(config, 'Product quality');

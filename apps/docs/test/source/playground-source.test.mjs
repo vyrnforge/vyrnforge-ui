@@ -369,3 +369,42 @@ it('Listbox and MultiSelect share specimen selection and option disable controls
   expect(multi.source(config)).not.toMatch(/<MultiSelectRoot[^>]*disabled/);
   expect(multi.source({...config,disableOption:false,disabled:true})).toMatch(/<MultiSelectRoot[^>]*disabled/);
 });
+
+it('shares numeric bounds and exposes real RangeSlider bounds and endpoint names without invented size or any step', () => {
+  const interval = adapters.additionalGuidePlaygrounds['range-slider'];
+  for (const key of ['min','max']) expect(interval.fields.find(field=>field.key===key)).toEqual(sliderPlayground.fields.find(field=>field.key===key));
+  expect(interval.fields.some(field=>field.key==='size'||field.key==='orientation')).toBe(false);
+  expect(interval.fields.find(field=>field.key==='step').options.map(option=>option.value)).toEqual(['1','5','10']);
+  const config=normalizeConfiguration(interval.fields,{...defaultsFor(interval.fields),min:-20,max:50,start:-10,end:30,startLabel:'Lower temperature',endLabel:'Upper temperature'});
+  const preview=interval.Preview({config,update(){}});
+  expect(preview.props).toMatchObject({min:-20,max:50,value:[-10,30],step:5,startLabel:'Lower temperature',endLabel:'Upper temperature'});
+  const source=interval.source(config);
+  for(const value of ['min={-20}','max={50}','defaultValue={[-10,30]}','step={5}','startLabel="Lower temperature"','endLabel="Upper temperature"']) expect(source).toContain(value);
+  const names=interval.Preview({config:{...config,startLabel:'Range',endLabel:'Range'},update(){}}).props;
+  expect(names.startLabel).not.toBe(names.endLabel);
+});
+
+it('hides inactive tooltip and read-only rating properties and resets them before generating usage', () => {
+  const tooltipKeys=['tooltipPlacement','tooltipSize','tooltipArrow','percent'];
+  const selected={...defaultsFor(sliderPlayground.fields),tooltipDisplay:'always',tooltipPlacement:'bottom',tooltipSize:'lg',tooltipArrow:true,percent:true};
+  const enabled=normalizeConfiguration(sliderPlayground.fields,selected);
+  const off=normalizeConfiguration(sliderPlayground.fields,{...selected,tooltipDisplay:'off'});
+  for(const key of tooltipKeys){
+    const field=sliderPlayground.fields.find(f=>f.key===key);
+    expect(field.hideWhenUnavailable).toBe(true);
+    expect(field.available(enabled)).toBe(true);
+    expect(field.available(off)).toBe(false);
+    expect(off[key]).toEqual(field.default);
+  }
+  expect(sliderPlayground.source(off)).not.toMatch(/\btooltip(?:=|\s)/);
+  expect(sliderPlayground.source(enabled)).toContain('arrow: true');
+  const rating=normalizeConfiguration(ratingPlayground.fields,{...defaultsFor(ratingPlayground.fields),readOnly:true,precision:'0.5',disabled:true,clearable:true,controlled:true,value:4.5});
+  for(const key of ['precision','disabled','clearable','controlled']){
+    const field=ratingPlayground.fields.find(f=>f.key===key);
+    expect(field.hideWhenUnavailable).toBe(true);
+    expect(field.available(rating)).toBe(false);
+    expect(rating[key]).toEqual(field.default);
+  }
+  expect(ratingPlayground.source(rating)).toContain('value={4.5}');
+  expect(ratingPlayground.source(rating)).not.toMatch(/\b(?:precision|disabled|clearable|onValueChange)(?:=|\s)/);
+});

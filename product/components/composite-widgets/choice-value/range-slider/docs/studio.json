@@ -3,55 +3,75 @@
   "configuration": {
     "fields": [
       {
+        "contract": "forms.range-minimum"
+      },
+      {
+        "contract": "forms.range-maximum"
+      },
+      {
         "kind": "number",
         "key": "start",
         "label": "Lower value",
         "default": 20,
-        "min": 0,
-        "max": 100,
-        "step": 1
+        "min": -100,
+        "max": 200,
+        "step": 1,
+        "description": "Requested endpoint. The public component orders, clamps and snaps the interval to the configured bounds and step."
       },
       {
         "kind": "number",
         "key": "end",
         "label": "Upper value",
         "default": 80,
-        "min": 0,
-        "max": 100,
-        "step": 1
+        "min": -100,
+        "max": 200,
+        "step": 1,
+        "description": "Requested endpoint. The public component orders, clamps and snaps the interval to the configured bounds and step."
       },
       {
-        "kind": "choice",
-        "key": "step",
-        "label": "Step",
-        "default": "5",
-        "options": [
-          {
-            "value": "1",
-            "label": "1"
-          },
-          {
-            "value": "5",
-            "label": "5"
-          },
-          {
-            "value": "10",
-            "label": "10"
-          }
-        ]
+        "contract": "forms.interval-step"
       },
       {
         "contract": "interaction.disabled"
+      },
+      {
+        "kind": "text",
+        "key": "startLabel",
+        "label": "Lower endpoint label",
+        "default": "Minimum price",
+        "description": "Accessible name of the lower range input."
+      },
+      {
+        "kind": "text",
+        "key": "endLabel",
+        "label": "Upper endpoint label",
+        "default": "Maximum price",
+        "description": "Use a name distinct from the lower endpoint."
       }
     ],
     "sections": [
       {
         "label": "Range",
-        "keys": ["start", "end", "step"]
+        "keys": [
+          "min",
+          "max",
+          "start",
+          "end",
+          "step"
+        ]
+      },
+      {
+        "label": "Content",
+        "keys": [
+          "startLabel",
+          "endLabel"
+        ]
       },
       {
         "label": "State",
-        "keys": ["disabled"]
+        "keys": [
+          "disabled"
+        ]
       }
     ],
     "presets": [
@@ -60,6 +80,18 @@
         "values": {
           "start": 40,
           "end": 60
+        }
+      },
+      {
+        "label": "Signed interval",
+        "values": {
+          "min": -20,
+          "max": 50,
+          "start": -10,
+          "end": 30,
+          "step": "5",
+          "startLabel": "Lower temperature",
+          "endLabel": "Upper temperature"
         }
       },
       {

@@ -17,20 +17,10 @@
         "contract": "layout.orientation-horizontal"
       },
       {
-        "kind": "number",
-        "key": "min",
-        "label": "Minimum",
-        "default": 0,
-        "min": -100,
-        "max": 100
+        "contract": "forms.range-minimum"
       },
       {
-        "kind": "number",
-        "key": "max",
-        "label": "Maximum",
-        "default": 100,
-        "min": -99,
-        "max": 200
+        "contract": "forms.range-maximum"
       },
       {
         "kind": "number",
@@ -41,28 +31,7 @@
         "max": 200
       },
       {
-        "kind": "choice",
-        "key": "step",
-        "label": "Step",
-        "default": "1",
-        "options": [
-          {
-            "value": "any",
-            "label": "any"
-          },
-          {
-            "value": "1",
-            "label": "1"
-          },
-          {
-            "value": "5",
-            "label": "5"
-          },
-          {
-            "value": "25",
-            "label": "25"
-          }
-        ]
+        "contract": "forms.slider-step"
       },
       {
         "kind": "choice",

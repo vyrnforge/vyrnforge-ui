@@ -70,11 +70,25 @@ const splitActions = c => c.items.map((item,index) => {
   const iconPath = item.values.icon;
   return {id:item.id,label:item.values.label.trim() || 'Action ' + (index+1),disabled:item.values.disabled,iconPath,icon:splitIcons[iconPath]?.[0],symbol:splitIcons[iconPath]?.[1]};
 });
+// Keep requested interval data identical in preview and copied usage. The real
+// RangeSlider normalizes bounds and endpoint ordering/snapping in both cases.
+function rangeSliderProps(c) {
+  const startLabel = c.startLabel.trim() || 'Minimum price';
+  const requestedEnd = c.endLabel.trim() || 'Maximum price';
+  return {value:[c.start,c.end],min:c.min,max:c.max,step:Number(c.step),
+    startLabel,endLabel:requestedEnd===startLabel?requestedEnd+' (upper)':requestedEnd,disabled:c.disabled};
+}
 export const additionalGuidePlaygrounds={
   'range-slider':{
     studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(rangeSliderStudio.configuration),
-    Preview:({config:c,update,report})=>h(RangeSliderRoot,{value:[Math.min(c.start,c.end),Math.max(c.start,c.end)],min:0,max:100,step:Number(c.step),startLabel:'Minimum price',endLabel:'Maximum price',disabled:c.disabled,style:{inlineSize:'100%'},onValueChange:v=>{update('start',v[0]);update('end',v[1]);report?.('onValueChange',{value:v});}}),
-    source:c=>snippet([importLine('RangeSliderRoot','range-slider')],markup('RangeSliderRoot',['defaultValue={'+JSON.stringify([Math.min(c.start,c.end),Math.max(c.start,c.end)])+'}','step={'+c.step+'}','startLabel="Minimum price"','endLabel="Maximum price"',flag('disabled',c.disabled),'style={{ inlineSize: "100%" }}'])),
+    Preview:({config:c,update,report})=>h(RangeSliderRoot,{...rangeSliderProps(c),style:{inlineSize:'100%'},onValueChange:v=>{update('start',v[0]);update('end',v[1]);report?.('onValueChange',{value:v});}}),
+    source:c=>{
+      const p=rangeSliderProps(c);
+      return snippet([importLine('RangeSliderRoot','range-slider')],markup('RangeSliderRoot',[
+        'defaultValue={'+JSON.stringify(p.value)+'}',p.min===0?'':'min={'+p.min+'}',p.max===100?'':'max={'+p.max+'}',
+        'step={'+p.step+'}',attribute('startLabel',p.startLabel),attribute('endLabel',p.endLabel),
+        flag('disabled',p.disabled),'style={{ inlineSize: "100%" }}']));
+    },
   },
   'segmented-control':{
     studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(segmentedControlStudio.configuration),
