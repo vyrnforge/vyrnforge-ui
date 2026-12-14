@@ -219,6 +219,10 @@ FileInput and FileUploader share the compiler-owned family workspace and existin
 
 Owner direction (14 December 2026): one nominal Size editor owns the entire uniform Button Group, ToggleGroup, SegmentedControl, AvatarGroup and TagGroup specimen. Do not expose per-member nominal Size controls or override toggles; preview and generated source use the group value consistently, including edited and newly added members. Preserve standalone component size APIs, native/CSS inheritance and separately meaningful geometry. This is a Playground presentation and composition policy, not a removal of existing public runtime overrides.
 
+### Tabs compact workspace and direction ownership
+
+Tabs adopts the existing integrated workspace rather than displaying duplicate orientation, appearance and Size controls in the legacy measurement toolbar and configuration inspector. Retain authored scenarios, actual selection and activation behavior, measured geometry and the CSS hooks used by the public recipe. The shared environment owns direction; pass its effective direction to the actual TabsRoot dir property so RTL keyboard navigation agrees with the rendered layout. Record only the observed onValueChange callback, not the internal configuration write. Generated source remains environment-independent. No new runtime API, editor, token, or second workspace registry.
+
 ### Disclosure compact migration candidate
 
 Disclosure and Accordion share the compiler-owned family workspace while retaining distinct independent expansion and coordinated section-selection semantics. Preserve authored trigger labels, panel content, single/multiple mode, collapsible policy, disabled states and heading structure. Collapsible applies only in single-open mode; hide the inapplicable inspector control and omit it from multiple-mode source. Real public onOpenChange and onValueChange callbacks are recorded without duplicate synthetic configuration events. No public runtime, package, token or property-catalog change.
