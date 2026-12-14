@@ -703,7 +703,17 @@ test('Typography family shares the integrated workspace without losing authored 
   await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
   await choices.locator('[data-vf-docs-capability="component:code"]').click();
   await expect(choices.locator('[aria-pressed="true"]')).toHaveAttribute('data-vf-docs-capability', 'component:code');
+  const codeStyle = properties.getByRole('button', { name: /^Text style/ });
+  const inlineCode = preview.locator('code[data-vf-code]');
+  await expect(inlineCode).not.toHaveAttribute('data-vf-text-variant', /.+/);
+  await codeStyle.click();
+  await page.getByRole('listbox', { name: 'Text style', exact: true }).getByRole('option', { name: 'Body large', exact: true }).click();
+  await expect(inlineCode).toHaveAttribute('data-vf-text-variant', 'body-lg');
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('variant="body-lg"');
+  await page.screenshot({path:testInfo.outputPath('typography-code-role-desktop.png')});
   await properties.getByRole('radio', { name: 'Block', exact: true }).check();
+  await expect(codeStyle).toHaveCount(0);
+  await expect(studio.getByRole('region', { name: 'Generated React usage' })).not.toContainText('variant=');
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('CodeBlock');
   await expect(preview.locator('pre')).toHaveCount(1);
   await expect(preview.locator('code')).toHaveCount(1);

@@ -4,6 +4,8 @@ const entry = (category, kind, purpose, configuration, profile, tokens = []) =>
   Object.freeze({ category, kind, purpose, configuration, ...(profile ? { profile } : {}), tokens: Object.freeze(tokens) });
 
 const contracts = Object.freeze({
+  'typography.text-role': entry('typography', 'component', 'Shared public TextVariant vocabulary; Text has a body-md default independent of its semantic HTML element.', 'instance', 'typography-role'),
+  'typography.optional-text-role': entry('typography', 'component', 'Shared TextVariant vocabulary on inline Code; default omits the optional property and preserves native code typography. Not a CodeBlock property.', 'instance', 'typography-role-optional'),
   'geometry.compact-chip-size': entry('geometry', 'component', 'Compact Chip footprint and removal affordance; existing fixed nominal default, not an inherited ordinary control height.', 'instance', 'control-size'),
   'geometry.identity-size': entry('geometry', 'component', 'Avatar identity footprint with applicable group default; not global control sizing.', 'instance', 'control-size'),
   'geometry.switch-size': entry('geometry', 'component', 'Switch nominal selection drives independent track, thumb and interaction target; existing Studio fixed selection, runtime scoped omission remains separate.', 'scoped', 'control-size'),

@@ -10,7 +10,7 @@ export function TypographyRoleField({field,value,disabled,id,description,describ
   const groups = new Map<string, SelectOptionData[]>();
   for (const option of field.options ?? []) {
     const role = option.value.split('-')[0] ?? '';
-    const label = role === 'caption' || role === 'overline' ? 'Supporting text' : role.charAt(0).toUpperCase() + role.slice(1);
+    const label = role === 'default' ? 'Component default' : role === 'caption' || role === 'overline' ? 'Supporting text' : role.charAt(0).toUpperCase() + role.slice(1);
     const entries = groups.get(label) ?? [];
     entries.push(option);
     groups.set(label, entries);
@@ -21,7 +21,7 @@ export function TypographyRoleField({field,value,disabled,id,description,describ
       {...(describedBy ? {'aria-describedby':describedBy} : {})}
       onValueChange={next => { if (next) update(next); }}
       renderOption={option => <span className="vf-docs-type-option">
-        <span className="vf-docs-type-option-sample" aria-hidden="true"><Text as="span" variant={option.value as TextVariant}>Aa</Text></span>
+        <span className="vf-docs-type-option-sample" aria-hidden="true">{option.value === 'default' ? <span>Aa</span> : <Text as="span" variant={option.value as TextVariant}>Aa</Text>}</span>
         <span className="vf-docs-type-option-label"><Text as="span" variant="body-sm">{option.label}</Text></span>
       </span>} />
     {description}

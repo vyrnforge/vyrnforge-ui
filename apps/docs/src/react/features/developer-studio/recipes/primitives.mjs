@@ -32,9 +32,11 @@ export const textPlayground = {
 export const codePlayground = {
   recipeUnit: 'component:code',
   studio:true, previewEvents: false,
-  ...resolveStudioConfiguration(codeStudio.configuration),
-  Preview:({config:c})=>c.presentation==='block'?h(Flow,{gap:'sm',style:{inlineSize:'100%',minInlineSize:0}},h(CodeBlock,null,c.label)):h(Code,null,c.label),
-  source:c=>snippet([importLine(c.presentation==='block'?'CodeBlock':'Code','code')],markup(c.presentation==='block'?'CodeBlock':'Code',[],content(c.label))),
+  ...bindStudioConfiguration(resolveStudioConfiguration(codeStudio.configuration), {
+    variant:{available:c=>c.presentation==='inline',hideWhenUnavailable:true},
+  }),
+  Preview:({config:c})=>c.presentation==='block'?h(Flow,{gap:'sm',style:{inlineSize:'100%',minInlineSize:0}},h(CodeBlock,null,c.label)):h(Code,c.variant==='default'?{}:{variant:c.variant},c.label),
+  source:c=>snippet([importLine(c.presentation==='block'?'CodeBlock':'Code','code')],markup(c.presentation==='block'?'CodeBlock':'Code',c.presentation==='inline'?[attribute('variant',c.variant,'default')]:[],content(c.label))),
 };
 export const kbdPlayground = {
   recipeUnit: 'component:kbd',
