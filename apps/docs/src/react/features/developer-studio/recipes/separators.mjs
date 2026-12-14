@@ -52,6 +52,7 @@ function ListPreview({ config }) {
 export const listPlayground = {
   recipeUnit: 'component:list',
   studio: true,
+  compactPresets: true,
   ...bindStudioConfiguration(resolveStudioConfiguration(listStudio.configuration), {
     "dividerInset": { available: config => config.variant !== 'plain', hideWhenUnavailable: true },
     "start": { available: config => config.as === 'ol', hideWhenUnavailable: true },

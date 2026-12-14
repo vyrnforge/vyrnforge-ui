@@ -120,6 +120,23 @@ export function configurationGroups(fields, sections) {
   return groups;
 }
 
+/** Project visible fields in authored group order. Empty groups have no
+ * inspector category. The same projection drives compact and full views.
+ * @param {readonly Field[]} fields
+ * @param {readonly {label:string, keys:readonly string[]}[]} sections
+ * @param {readonly Field[]} visible
+ */
+export function visibleConfigurationGroups(fields, sections, visible) {
+  const byKey = new Map(visible.map(field => [field.key, field]));
+  return configurationGroups(fields, sections).flatMap(group => {
+    const items = group.keys.flatMap(key => {
+      const field = byKey.get(key);
+      return field ? [field] : [];
+    });
+    return items.length ? [{...group, keys: items.map(field => field.key), items}] : [];
+  });
+}
+
 /**
  * Bind executable recipe-local field rules to a portable configuration.
  * Metadata remains serializable; executable constraints never enter the page model.
