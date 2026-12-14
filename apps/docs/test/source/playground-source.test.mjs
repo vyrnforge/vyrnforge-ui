@@ -408,3 +408,36 @@ it('hides inactive tooltip and read-only rating properties and resets them befor
   expect(ratingPlayground.source(rating)).toContain('value={4.5}');
   expect(ratingPlayground.source(rating)).not.toMatch(/\b(?:precision|disabled|clearable|onValueChange)(?:=|\s)/);
 });
+
+it('shows OTP group and marker properties only for the applicable managed slot layout', () => {
+  const otp=adapters.additionalGuidePlaygrounds['otp-field'];
+  const defaults=defaultsFor(otp.fields);
+  const fields=Object.fromEntries(otp.fields.map(f=>[f.key,f]));
+  const grouped=normalizeConfiguration(otp.fields,{...defaults,layout:'grouped',groups:'2,2,2'});
+  expect(fields.groups.available(grouped)).toBe(true);
+  expect(otp.source(grouped)).toContain('data-vf-otp-field-groups="2,2,2"');
+  const continuous=normalizeConfiguration(otp.fields,{...grouped,layout:'continuous'});
+  expect(fields.groups.available(continuous)).toBe(false);
+  expect(fields.marker.available(continuous)).toBe(false);
+  expect(otp.source(continuous)).toContain('data-vf-otp-field-layout="continuous"');
+  expect(otp.source(continuous)).not.toMatch(/data-vf-otp-field-(groups|marker)=/);
+  const unstyled=normalizeConfiguration(otp.fields,{...grouped,variant:'unstyled'});
+  expect(fields.layout.available(unstyled)).toBe(false);
+  expect(fields.groups.available(unstyled)).toBe(false);
+  expect(fields.marker.available(unstyled)).toBe(false);
+  expect(otp.source(unstyled)).not.toMatch(/data-vf-otp-field-(layout|groups|marker)=/);
+});
+
+it('binds SearchField read-only to the native input and omits a mutating clear action', () => {
+  const search=adapters.additionalGuidePlaygrounds['search-field'];
+  const config=normalizeConfiguration(search.fields,{...defaultsFor(search.fields),readOnly:true});
+  const preview=search.Preview({config,update(){}});
+  expect(preview.props.children[0].props.readOnly).toBe(true);
+  expect(preview.props.children[1]).toBeNull();
+  expect(preview.props.readOnly).toBeUndefined();
+  expect(search.source(config)).toContain('readOnly');
+  expect(search.source(config)).not.toContain('SearchFieldClear');
+  expect(search.fields.find(f=>f.key==='clear').available(config)).toBe(false);
+  const editable={...config,readOnly:false};
+  expect(search.source(editable)).toContain('SearchFieldClear');
+});

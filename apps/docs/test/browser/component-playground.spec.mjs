@@ -711,3 +711,38 @@ test('Slider tooltip and Rating input options only appear when applicable', asyn
   await studio.getByRole('button',{name:'Reset playground'}).click();
   await expect(properties.getByText('Precision',{exact:true})).toBeVisible();
 });
+
+test('OTPField and SearchField expose only relevant native input composition options', async ({page},testInfo) => {
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/next/react/components/otp-field/');
+  let studio=page.locator('[data-vf-docs-family-studio]');
+  let properties=studio.getByRole('region',{name:'Properties',exact:true});
+  let source=studio.getByRole('region',{name:'Generated React usage'});
+  let scenario=properties.getByRole('combobox',{name:'Scenario',exact:true});
+  await expect(properties.getByRole('textbox',{name:'Group lengths',exact:true})).toHaveCount(0);
+  await scenario.selectOption({label:'Three groups of two'});
+  await expect(properties.getByRole('textbox',{name:'Group lengths',exact:true})).toHaveValue('2,2,2');
+  await expect(studio.getByRole('textbox',{name:'Example verification code',exact:true})).toHaveAttribute('data-vf-otp-field-groups','2,2,2');
+  await scenario.selectOption({label:'Continuous editor'});
+  await expect(properties.getByRole('textbox',{name:'Group lengths',exact:true})).toHaveCount(0);
+  await expect(properties.getByText('Empty position marker',{exact:true})).toHaveCount(0);
+  await expect(source).not.toContainText(/data-vf-otp-field-(groups|marker)=/);
+  await page.goto('/next/react/components/search-field/');
+  studio=page.locator('[data-vf-docs-family-studio]');
+  properties=studio.getByRole('region',{name:'Properties',exact:true});
+  source=studio.getByRole('region',{name:'Generated React usage'});
+  scenario=properties.getByRole('combobox',{name:'Scenario',exact:true});
+  await scenario.selectOption({label:'Read-only query'});
+  const preview=studio.getByRole('region',{name:'SearchField preview'});
+  const input=preview.getByRole('searchbox',{name:'Search projects',exact:true});
+  await expect(input).toHaveAttribute('readonly','');
+  await expect(input).toHaveValue('forge');
+  await expect(preview.getByRole('button',{name:'Clear search',exact:true})).toHaveCount(0);
+  await expect(properties.getByText('Clear action',{exact:true})).toHaveCount(0);
+  await expect(source).toContainText('readOnly');
+  await expect(source).not.toContainText('SearchFieldClear');
+  await page.mouse.move(1,1);
+  await studio.screenshot({path:testInfo.outputPath('search-field-readonly-applicable.png'),animations:'disabled'});
+  await studio.getByRole('button',{name:'Reset playground'}).click();
+  await expect(preview.getByRole('button',{name:'Clear search',exact:true})).toBeVisible();
+});
