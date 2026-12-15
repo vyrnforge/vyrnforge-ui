@@ -67,6 +67,6 @@ test('public Insights is reachable from both documentation surfaces and supports
   expect(await page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/next/react/');
-  await page.getByRole('link', { name: 'Library Insights', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Documentation', exact: true }).getByRole('link', { name: 'Library Insights', exact: true }).click();
   await expect(page).toHaveURL(/\/next\/insights\/$/);
 });
