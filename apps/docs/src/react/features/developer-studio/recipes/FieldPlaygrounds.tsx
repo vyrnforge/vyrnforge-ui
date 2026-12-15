@@ -11,7 +11,7 @@ import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/st
 import inputStudio from '../../../../../../../product/components/interactive-controls/input/docs/studio.json' with { type: 'json' };
 import textareaStudio from '../../../../../../../product/components/interactive-controls/textarea/docs/studio.json' with { type: 'json' };
 import textFieldStudio from '../../../../../../../product/components/composite-widgets/compound-fields/text-field/docs/studio.json' with { type: 'json' };
-import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports, measurementSpecimen } from './helpers.mjs';
+import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports, measurementSpecimen } from './helpers.tsx';
 
 import type { Configuration } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';

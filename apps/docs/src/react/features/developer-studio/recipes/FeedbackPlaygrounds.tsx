@@ -17,7 +17,7 @@ import progressStudio from '../../../../../../../product/components/composition-
 import backdropStudio from '../../../../../../../product/components/composition-primitives/backdrop/docs/studio.json' with { type: 'json' };
 import statusIndicatorStudio from '../../../../../../../product/components/composition-primitives/status-indicator/docs/studio.json' with { type: 'json' };
 import alertStudio from '../../../../../../../product/components/composite-widgets/feedback/alert/docs/studio.json' with { type: 'json' };
-import { importLine, label, flag, attribute, content, markup, snippet } from './helpers.mjs';
+import { importLine, label, flag, attribute, content, markup, snippet } from './helpers.tsx';
 
 import type { Configuration } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';

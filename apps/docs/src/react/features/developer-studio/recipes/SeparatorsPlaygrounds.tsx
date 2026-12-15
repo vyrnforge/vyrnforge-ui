@@ -7,7 +7,7 @@ import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import dividerStudio from '../../../../../../../product/components/composition-primitives/divider/docs/studio.json' with { type: 'json' };
 import listStudio from '../../../../../../../product/components/composition-primitives/list/docs/studio.json' with { type: 'json' };
-import { importLine, attribute, content, markup, snippet } from './helpers.mjs';
+import { importLine, attribute, content, markup, snippet } from './helpers.tsx';
 
 import type { Configuration } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
