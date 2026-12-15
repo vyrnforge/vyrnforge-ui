@@ -27,5 +27,5 @@ test('Switch press feedback keeps the target and respects reduced motion', async
   await expect(thumb).toHaveCSS('scale', 'none');
   await page.mouse.up();
   await expect(control).not.toBeChecked();
-  await thumb.locator('../..').screenshot({ path: testInfo.outputPath('switch-precision-rest.png') });
+  await control.locator('..').screenshot({ path: testInfo.outputPath('switch-precision-rest.png') });
 });
