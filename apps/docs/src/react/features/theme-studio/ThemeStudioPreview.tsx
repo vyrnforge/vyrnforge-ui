@@ -95,10 +95,10 @@ export function PreviewScene({ theme, view, component = 'Button', direction = 'l
           padding: tokens.space.md, border: '1px solid ' + tokens.color.border, borderRadius: tokens.radius.surface, cursor: 'pointer' }}>
           <Checkbox checked={optedIn} onChange={(e) => setOptedIn(e.target.checked)}
             aria-labelledby={radioGroup + '-updates-label'} aria-describedby={radioGroup + '-updates-help'} />
-          <Flow as="span" gap="xs">
+          <span style={{ display: 'grid', gap: tokens.space.xs, minInlineSize: 0, overflowWrap: 'anywhere' }}>
             <Text as="span" variant="label-md" id={radioGroup + '-updates-label'}>Send product updates</Text>
             <Text as="span" variant="body-sm" tone="secondary" id={radioGroup + '-updates-help'}>Release notes and important workspace announcements.</Text>
-          </Flow>
+          </span>
         </label>
         <fieldset style={{ display: 'grid', gap: tokens.space.sm, border: 0, margin: 0, padding: 0, minInlineSize: 0 }}>
           <legend style={{ marginBlockEnd: tokens.space.xs }}>Delivery method</legend>
@@ -110,10 +110,10 @@ export function PreviewScene({ theme, view, component = 'Button', direction = 'l
                 border: '1px solid ' + (delivery === method ? tokens.color.accent : tokens.color.borderRequired) }}>
               <Radio name={radioGroup} value={method} checked={delivery === method} onChange={() => setDelivery(method)}
                 aria-labelledby={radioGroup + '-' + method + '-label'} aria-describedby={radioGroup + '-' + method + '-help'} />
-              <Flow as="span" gap="xs">
+              <span style={{ display: 'grid', gap: tokens.space.xs, minInlineSize: 0, overflowWrap: 'anywhere' }}>
                 <Text as="span" variant="label-md" id={radioGroup + '-' + method + '-label'}>{label}</Text>
                 <Text as="span" variant="body-sm" tone="secondary" id={radioGroup + '-' + method + '-help'}>{detail}</Text>
-              </Flow>
+              </span>
             </label>)}
         </fieldset>
       </Flow>
