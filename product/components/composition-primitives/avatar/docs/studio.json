@@ -153,6 +153,13 @@
         "visual": "avatar-spacing"
       },
       {
+        "kind": "boolean",
+        "key": "limitMembers",
+        "label": "Limit visible members",
+        "default": true,
+        "description": "Turn off to omit limit and render every supplied member."
+      },
+      {
         "kind": "number",
         "key": "limit",
         "label": "Maximum visible members",
@@ -171,6 +178,13 @@
         "max": 24,
         "step": 1,
         "description": "Members not individually supplied. The generated total is the number of authored members plus this value."
+      },
+      {
+        "kind": "text",
+        "key": "overflowLabel",
+        "label": "Overflow label template",
+        "default": "",
+        "description": "Optional accessible name, for example {count} more reviewers. Include {count} to use the actual hidden count; otherwise the native +N label is retained."
       },
       {
         "kind": "collection",
@@ -256,8 +270,10 @@
         "keys": [
           "groupName",
           "spacing",
+          "limitMembers",
           "limit",
-          "additional"
+          "additional",
+          "overflowLabel"
         ]
       },
       {
