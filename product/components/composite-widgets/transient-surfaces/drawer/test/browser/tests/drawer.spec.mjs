@@ -82,7 +82,8 @@ test('cancelable dismissal is forwarded once and suppresses open-state notificat
 });
 
 test('Drawer end placement follows logical direction and fits viewport', async ({ page }) => {
-  const { modal } = await openFixture(page);
+  const { modal, trigger } = await openFixture(page);
+  await expect(modal).toHaveAttribute('data-vf-placement', 'end');
   const viewport = page.viewportSize();
   const box = await modal.boundingBox();
   if (!box || !viewport) throw new Error('Missing geometry');
@@ -91,9 +92,28 @@ test('Drawer end placement follows logical direction and fits viewport', async (
   expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 2);
   await page.locator('html').evaluate((el) => (el.dir = 'rtl'));
   await expect.poll(async () => Math.abs((await modal.boundingBox())?.x ?? Infinity)).toBeLessThan(3);
+
+  if (port !== 'web') {
+    await page.setViewportSize({ width: 320, height: 480 });
+    await page.locator('html').evaluate((el) => {
+      el.style.fontSize = '200%';
+    });
+    await expect(modal).toHaveAttribute('data-vf-placement', 'end');
+    await expect.poll(async () => Math.abs((await modal.boundingBox())?.x ?? Infinity)).toBeLessThan(3);
+    const narrow = await modal.boundingBox();
+    if (!narrow) throw new Error('Missing narrow geometry');
+    expect(narrow.x + narrow.width).toBeLessThanOrEqual(322);
+    expect(narrow.y).toBeGreaterThanOrEqual(-2);
+    expect(narrow.y + narrow.height).toBeLessThanOrEqual(482);
+    expect(await modal.evaluate((el) => el.matches(':modal'))).toBe(true);
+  }
+  await page.keyboard.press('Escape');
+  await expect(modal).not.toHaveAttribute('open', '');
+  await expect(trigger).toBeFocused();
 });
 
 test('Drawer placement remains edge-attached, bounded and logical under RTL and enlarged text', async ({ page }) => {
+  test.skip(port !== 'web', 'Web owns the exhaustive shared CSS placement matrix.');
   await page.setViewportSize({ width: 320, height: 480 });
   const { modal, trigger } = await openFixture(page);
   await page.evaluate(() => {

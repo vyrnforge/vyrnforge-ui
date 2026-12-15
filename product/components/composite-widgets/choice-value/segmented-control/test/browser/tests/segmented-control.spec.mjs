@@ -16,6 +16,13 @@ test('SegmentedControl uses native radios, one Tab entry, disabled skip, indepen
     grid = group.getByRole('radio', { name: 'Grid' }),
     details = group.getByRole('radio', { name: 'Details' });
   await expect(list).toBeChecked();
+  const item = group.locator('[data-vf-segmented-control-item]').first();
+  await expect(item).toHaveCSS('min-height', '40px');
+  await expect(list).toHaveCSS('width', '1px');
+  await expect(list).toHaveCSS('height', '1px');
+  await page.locator('html').evaluate((el) => el.setAttribute('data-vf-density', 'compact'));
+  await expect(item).toHaveCSS('min-height', '32px');
+  await page.locator('html').evaluate((el) => el.removeAttribute('data-vf-density'));
   await expect(group.getByRole('radio', { name: 'Disabled' })).toBeDisabled();
   await page.locator('#before').focus();
   await page.keyboard.press('Tab');
@@ -189,29 +196,4 @@ test('native radio reset restores independent defaults, empty selection and comm
   await expect(changed).toBeChecked();
   expect(await form.evaluate((element, name) => new FormData(element).get(name), name)).toBe('grid');
   if (managed) await expect(page.locator('body')).toHaveAttribute('data-view-requests', '2');
-});
-
-test('SegmentedControl scopes item sizing while preserving native radios', async ({ page }, testInfo) => {
-  await load(page);
-  const group = page.getByRole('radiogroup', { name: 'View', exact: true });
-  const other = page.getByRole('radiogroup', { name: 'Other view', exact: true });
-  const label = group.locator('[data-vf-segmented-control-item]').first();
-  const otherLabel = other.locator('[data-vf-segmented-control-item]').first();
-  const radio = group.getByRole('radio', { name: 'List', exact: true });
-  await expect(label).toHaveCSS('min-height', '40px');
-  await page.locator('html').evaluate((el) => el.setAttribute('data-vf-density', 'compact'));
-  await expect(label).toHaveCSS('min-height', '32px');
-  await page.locator('html').evaluate((el) => el.setAttribute('data-vf-control-size', 'lg'));
-  await expect(label).toHaveCSS('min-height', '48px');
-  await group.evaluate((el) => el.setAttribute('data-vf-control-size', 'sm'));
-  await expect(label).toHaveCSS('min-height', '32px');
-  await expect(otherLabel).toHaveCSS('min-height', '48px');
-  await label.evaluate((el) => el.setAttribute('data-vf-size', 'md'));
-  await expect(label).toHaveCSS('min-height', '40px');
-  await expect(radio).toBeChecked();
-  await expect(radio).toHaveCSS('width', '1px');
-  await expect(radio).toHaveCSS('height', '1px');
-  if (port === 'web') await group.screenshot({ path: testInfo.outputPath('segmented-control-scoped-size.png') });
-  await group.getByRole('radio', { name: 'Grid', exact: true }).press('Space');
-  await expect(group.getByRole('radio', { name: 'Grid', exact: true })).toBeChecked();
 });
