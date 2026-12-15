@@ -269,6 +269,14 @@ it('Button Group exposes action emphasis only where a real Button member consume
   expect(variant.available(mixed)).toBe(true);
   expect(recipe.source(mixed)).toMatch(/<Button\b[^>]*\bvariant="ghost"/);
   expect(recipe.source(mixed)).not.toMatch(/<ToggleButton\b[^>]*\bvariant=/);
+  const members=defaults.items.map((item,index)=>({...item,values:{...item.values,kind:index===1?'toggle':'button',loading:true,initialPressed:true}}));
+  const state=normalizeConfiguration(recipe.fields,{...defaults,items:members});
+  expect(state.items.map(item=>[item.values.loading,item.values.initialPressed])).toEqual([[true,false],[false,true],[true,false]]);
+  const code=recipe.source(state);
+  expect(code).toMatch(/<Button\b[^>]*\bloading/);
+  expect(code).toMatch(/<ToggleButton\b[^>]*\bdefaultPressed/);
+  expect(code).not.toMatch(/<ToggleButton\b[^>]*\bloading/);
+  expect(code).not.toMatch(/<Button\b[^>]*\bdefaultPressed/);
 });
 
 it('uniform groups discard unauthored member sizes and generate only the group-selected size', () => {

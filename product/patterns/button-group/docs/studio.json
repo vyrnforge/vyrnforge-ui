@@ -89,6 +89,16 @@
           },
           {
             "contract": "interaction.disabled"
+          },
+          {
+            "contract": "interaction.loading"
+          },
+          {
+            "kind": "boolean",
+            "key": "initialPressed",
+            "label": "Initially pressed",
+            "default": false,
+            "description": "Initial uncontrolled ToggleButton state. Changing this setting starts a fresh toggle."
           }
         ],
         "default": [
@@ -98,7 +108,9 @@
               "label": "Edit",
               "kind": "button",
               "icon": "edit",
-              "disabled": false
+              "disabled": false,
+              "loading": false,
+              "initialPressed": false
             }
           },
           {
@@ -107,7 +119,9 @@
               "label": "Copy",
               "kind": "button",
               "icon": "copy",
-              "disabled": false
+              "disabled": false,
+              "loading": false,
+              "initialPressed": false
             }
           },
           {
@@ -116,7 +130,9 @@
               "label": "Bookmark",
               "kind": "button",
               "icon": "bookmark",
-              "disabled": true
+              "disabled": true,
+              "loading": false,
+              "initialPressed": false
             }
           }
         ]
@@ -171,7 +187,9 @@
                 "label": "Edit",
                 "kind": "button",
                 "icon": "edit",
-                "disabled": false
+                "disabled": false,
+                "loading": false,
+                "initialPressed": false
               }
             },
             {
@@ -180,7 +198,9 @@
                 "label": "Copy",
                 "kind": "button",
                 "icon": "copy",
-                "disabled": false
+                "disabled": false,
+                "loading": false,
+                "initialPressed": false
               }
             }
           ]
@@ -197,7 +217,9 @@
                 "label": "Edit",
                 "kind": "button",
                 "icon": "edit",
-                "disabled": false
+                "disabled": false,
+                "loading": false,
+                "initialPressed": false
               }
             },
             {
@@ -206,7 +228,9 @@
                 "label": "Copy",
                 "kind": "button",
                 "icon": "copy",
-                "disabled": false
+                "disabled": false,
+                "loading": false,
+                "initialPressed": false
               }
             },
             {
@@ -215,7 +239,9 @@
                 "label": "Bookmark",
                 "kind": "toggle",
                 "icon": "bookmark",
-                "disabled": false
+                "disabled": false,
+                "loading": false,
+                "initialPressed": false
               }
             }
           ]
