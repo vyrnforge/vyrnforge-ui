@@ -14,7 +14,8 @@
     color: inherit;
     cursor: pointer;
     display: flex;
-    font: var(--vf-control-font-weight) var(--vf-control-font-size)/var(--vf-line-height-normal) var(--vf-control-font-family);
+    font: var(--vf-control-font-weight) var(--vf-control-font-size)/var(--vf-line-height-normal)
+      var(--vf-control-font-family);
     gap: var(--vf-space-sm);
     overflow-wrap: anywhere;
     inline-size: 100%;
