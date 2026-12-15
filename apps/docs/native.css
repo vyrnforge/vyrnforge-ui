@@ -4258,3 +4258,23 @@
     .vf-docs-insight-surfaces li[data-current="true"] { border-color: Highlight; }
   }
 }
+
+/* Component Intelligence analytical overview. */
+@layer vfdocs {
+  .vf-docs-insight-adoption, .vf-docs-insight-result, .vf-docs-insight-comparison, .vf-docs-insight-chart { display: grid; gap: var(--vf-space-sm); min-inline-size: 0; }
+  .vf-docs-insight-controls { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr) minmax(0,1fr); gap: var(--vf-space-sm); }
+  .vf-docs-insight-controls label { display: grid; gap: var(--vf-space-xs); min-inline-size: 0; font-size: var(--vf-font-size-sm); }
+  .vf-docs-insight-controls select { min-inline-size: 0; inline-size: 100%; text-overflow: ellipsis; }
+  .vf-docs-component-insights .vf-docs-insight-intro { border-inline-start: 0; padding-inline-start: 0; }
+  .vf-docs-component-insights .vf-docs-insight-metric { background: none; border: 0; border-radius: 0; padding: var(--vf-space-sm) 0; }
+  .vf-docs-component-insights .vf-docs-insight-section { border: 0; border-block-start: 1px solid var(--vf-color-border); border-radius: 0; padding: var(--vf-space-md) 0; }
+  .vf-docs-component-insights [data-vf-docs-size-headline] { border-block: 1px solid var(--vf-color-border); }
+  .vf-docs-insight-comparison { border-block-start: 1px solid var(--vf-color-border); padding-block-start: var(--vf-space-md); }
+  .vf-docs-insight-bar { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr) minmax(4rem,auto); align-items: center; gap: var(--vf-space-sm); font-size: var(--vf-font-size-sm); font-variant-numeric: tabular-nums; }
+  .vf-docs-insight-bar meter { inline-size: 100%; min-inline-size: 0; accent-color: var(--vf-color-accent-background); }
+  .vf-docs-insight-bar > span:last-child { text-align: end; }
+  @media (max-width: 40rem) {
+    .vf-docs-insight-controls { grid-template-columns: minmax(0,1fr); }
+    .vf-docs-insight-bar { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(4rem,auto); }
+  }
+}

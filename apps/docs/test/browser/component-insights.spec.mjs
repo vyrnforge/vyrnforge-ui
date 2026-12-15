@@ -21,6 +21,15 @@ test('component Insights follows the active owner, preserves existing tabs and s
   expect(Number(values[0].replace(/[^0-9]/g,''))).toBeGreaterThan(0);
   expect(Number(values[2].replace(/[^0-9]/g,''))).toBeGreaterThan(0);
   await expect(panel.getByText(/Documentation-build preview/).first()).toBeVisible();
+  const format=panel.getByLabel('Output format',{exact:true});
+  await format.selectOption('brotli');
+  await expect(headline.getByText('JavaScript · brotli',{exact:true})).toBeVisible();
+  const scenario=panel.getByLabel('Import scenario',{exact:true});
+  const root=await scenario.locator('option').filter({hasText:'Package root'}).first().getAttribute('value');
+  expect(root).not.toBeNull();
+  await scenario.selectOption(root);
+  await expect(panel.getByRole('region',{name:'Compatible import comparison'})).toBeVisible();
+  await format.selectOption('gzip');
   await expect(panel.getByRole('table',{name:'Component bundle observations'})).toContainText('subpath');
   await expect(panel.getByRole('table',{name:'Component bundle observations'})).toContainText('root');
   await expect(panel.getByRole('link',{name:'Compare library-wide insights'})).toHaveAttribute('href',/insights\/$/);
