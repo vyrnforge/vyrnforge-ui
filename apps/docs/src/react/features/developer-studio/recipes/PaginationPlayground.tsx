@@ -12,12 +12,14 @@ type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
 type DemoComponent = typeof PaginationDemo;
 
 const effectiveTotal = (config: Configuration) => config.pageSize === 'off' ? Number(config.total) : Math.max(1, Math.ceil(Number(config.itemCount) / Number(config.pageSize)));
+// Static ellipses force numbered layout; adaptive can show numbered links at wider sizes.
+const numberedControlsApplicable = (config: Configuration) => config.jump === 'static' || config.presentation !== 'compact';
 const paginationConfiguration = bindStudioConfiguration(resolveStudioConfiguration(paginationStudio.configuration), {
   total: { maxFor: () => 1000000, available: (config: Configuration) => config.pageSize === 'off', hideWhenUnavailable: true },
   itemCount: { maxFor: () => 10000000, available: (config: Configuration) => config.pageSize !== 'off', hideWhenUnavailable: true },
   page: { maxFor: effectiveTotal },
-  windowed: { available: (config: Configuration) => effectiveTotal(config) <= 50, hideWhenUnavailable: true },
-  neighbors: { available: (config: Configuration) => config.windowed === true, hideWhenUnavailable: true },
+  windowed: { available: (config: Configuration) => numberedControlsApplicable(config) && effectiveTotal(config) <= 50, hideWhenUnavailable: true },
+  neighbors: { available: (config: Configuration) => numberedControlsApplicable(config) && config.windowed === true, hideWhenUnavailable: true },
   presentation: { available: (config: Configuration) => config.jump === 'inline', hideWhenUnavailable: true },
 });
 

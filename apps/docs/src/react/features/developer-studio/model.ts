@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { MeasurementModel } from './measurements/types.ts';
+import type { ComponentInsightsModel } from './components/ComponentInsightsPanel.tsx';
 import type { Configuration, Field, Preset, Value } from '../../../../playground-config.mjs';
 
 export type StudioFieldRule = Pick<Field, 'available' | 'maxFor' | 'hideWhenUnavailable' | 'normalizeItems'>;
@@ -47,6 +48,7 @@ export interface StudioApiRow { owner: string; name: string; type: string; requi
 export type StudioGuideBlock = { type: 'paragraph' | 'code'; text: string; language?: string } | { type: 'list'; items: readonly string[] };
 export interface StudioGuideSection { heading: string; blocks: readonly StudioGuideBlock[]; }
 export interface StudioReference {
+  insights?: ComponentInsightsModel | null;
   entrypoints: readonly string[];
   publicTypes?: string;
   apiRows?: readonly StudioApiRow[];

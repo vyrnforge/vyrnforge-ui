@@ -39,7 +39,7 @@ test('Integrated Button workspace preserves live specimen, events, API, CSS and 
   await page.goto('/next/react/components/button/');
   const guide = page.locator('[data-vf-docs-react-component="button"]');
   const tabs = guide.getByRole('tablist', { name: 'Playground sections' });
-  await expect(tabs.getByRole('tab')).toHaveText(['Playground', 'Events', 'API', 'CSS', 'Standards']);
+  await expect(tabs.getByRole('tab')).toHaveText(['Playground', 'Events', 'API', 'CSS', 'Standards', 'Insights']);
   await expect(tabs.getByRole('tab', { name: 'Playground' })).toHaveAttribute('aria-selected', 'true');
   await expect(guide.locator('[data-vf-docs-studio-example]')).toHaveCount(0);
   await expect(guide.locator('[data-vf-docs-standards-disclosure]')).toHaveCount(0);
@@ -86,6 +86,11 @@ test('Integrated Button workspace preserves live specimen, events, API, CSS and 
   expect(await specimenHandle.evaluate(node => node.isConnected)).toBe(true);
   await expect(preview.getByRole('status')).toHaveText('Activations: 1');
   await studio.screenshot({ path: testInfo.outputPath('button-integrated-standards.png') });
+  await tabs.getByRole('tab', { name: 'Insights' }).click();
+  await expect(studio.getByRole('tabpanel', { name: 'Insights' })).toContainText('Declared surfaces');
+  await expect(studio.getByRole('textbox', { name: 'Label', exact: true })).toHaveValue('Publish');
+  await expect(preview.getByRole('status')).toHaveText('Activations: 1');
+  expect(await specimenHandle.evaluate(node => node.isConnected)).toBe(true);
   await tabs.getByRole('tab', { name: 'Playground' }).click();
   await expect(code).toContainText('Publish');
   await expect(specimen).toBeVisible();
@@ -102,6 +107,8 @@ test('Integrated Button workspace preserves live specimen, events, API, CSS and 
     await expect(offline.getByRole('link', { name: /WCAG 2\.2/ })).toBeVisible();
     await offline.locator('.vf-docs-knowledge-fallback > summary').filter({ hasText: /^API$/ }).click();
     await expect(offline.getByRole('link', { name: 'Button public React API' })).toBeVisible();
+    await offline.locator('.vf-docs-knowledge-fallback > summary').filter({ hasText: /^Insights$/ }).click();
+    await expect(offline.locator('[data-vf-docs-component-insights="component:button"]')).toBeVisible();
     await expect(offline.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/button');
   } finally {
     await context.close();

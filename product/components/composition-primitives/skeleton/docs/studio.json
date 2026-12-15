@@ -61,9 +61,16 @@
         "step": 1
       },
       {
+        "kind": "boolean",
+        "key": "customRadius",
+        "label": "Override corner radius",
+        "default": false,
+        "description": "Use an explicit CSS border radius instead of the shape default. Zero creates square corners."
+      },
+      {
         "kind": "number",
         "key": "radius",
-        "label": "Custom radius (px; 0 uses shape default)",
+        "label": "Corner radius (px)",
         "default": 0,
         "min": 0,
         "max": 80,
@@ -77,7 +84,7 @@
       },
       {
         "label": "Geometry",
-        "keys": ["width", "height", "radius"]
+        "keys": ["width", "height", "customRadius", "radius"]
       }
     ],
     "presets": [

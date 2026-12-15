@@ -8,6 +8,8 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { compileFrameworkDocumentation, parseMarkdownDocument, projectGenericGuideRoutes, projectRenderedDocumentationCatalog } from '../../tooling/docs/framework-documentation.mjs';
 import { discoverProductGraph } from '../../tooling/product/discover-product-graph.mjs';
+import { projectComponentInsights } from './component-insights.mjs';
+import { readDocumentationMeasurements } from './public-build-insights.mjs';
 import { projectStudioApi } from '../../tooling/docs/studio-api-reference.mjs';
 import { compileNativeDocumentation } from '../../tooling/docs/native-documentation.mjs';
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
@@ -27,6 +29,7 @@ const outRoot = path.join(root, 'dist/docs');
 const channel = process.env.VYRNFORGE_DOCS_CHANNEL || 'next';
 const reactRoot = path.join(outRoot, channel, 'react');
 const productGraph = discoverProductGraph(root);
+const {measurements:publicMeasurements,origins:measurementOrigins} = await readDocumentationMeasurements(root,productGraph);
 const reactModel = compileFrameworkDocumentation('react', root);
 const webModel = compileFrameworkDocumentation('native-web', root);
 const nativeModel = compileNativeDocumentation(root);
@@ -362,7 +365,7 @@ const feedbackPatterns = compatibilityUnits('pattern', feedbackPatternIds);
 const backdrop = genericGuideById.get('component:backdrop');
 const loading = genericGuideById.get('pattern:loading');
 if (!backdrop?.apiAvailable || !loading?.apiAvailable ||
-    backdrop.examples.length !== 1 || loading.examples.length !== 1 ||
+    backdrop.examples.length !== 1 || !['loading/basic', 'loading/collection'].every(id => loading.examples.some(example => example.id === id)) ||
     !loading.publicEntrypoints.includes('@vyrnforge/react/loading') || !loading.publicStylesheet) {
   throw new Error('Backdrop and Loading require their real public examples and APIs');
 }
@@ -533,6 +536,11 @@ function linksFor(route, guideRoute = route) {
     ? reactModel.studioPages.find(entry => entry.current.unit === family.canonical) : null;
   const studio = focusedStudio && canonicalStudio?.family
     ? { ...focusedStudio, family: canonicalStudio.family } : focusedStudio;
+  const insightsFor = candidate => {
+    if (candidate?.kind !== 'component') return null;
+    const data = projectComponentInsights(productGraph,publicMeasurements,'component:'+candidate.id,'react',candidate.examples.length,measurementOrigins);
+    return data ? {...data,libraryHref:relative(dir,channel+'/insights/',true)} : null;
+  };
   const bindSpecimen = model => {
     const owner = genericGuideById.get(model.unit);
     const compact = compactWorkspaceUnits.has(studio.current.unit) && compactWorkspaceUnits.has(model.unit);
@@ -571,6 +579,7 @@ function linksFor(route, guideRoute = route) {
     let reference;
     if (catalogOwner) {
       reference = referenceFor(catalogOwner);
+      reference.insights = insightsFor(catalogOwner);
       // The compact component's authored references stay discoverable without rendering a second article.
       if (catalogOwner.kind === 'component' && (catalogOwner.gallery || genericGuideById.has(model.unit) || selection[catalogOwner.id] || ['chip','tag-group','image','avatar'].includes(catalogOwner.id))) {
         const sections = [catalogOwner.sharedContent, catalogOwner.frameworkContent].filter(Boolean)
@@ -642,6 +651,7 @@ function linksFor(route, guideRoute = route) {
     studioReview: studioReviewPages.map(page => ({ unit: page.unit, title: page.componentTitle,
       href: relative(dir, react + page.route, true), guideHref: relative(dir, react + page.guideRoute, true),
       apiHref: page.apiRoute && renderedRoutes.has(page.apiRoute) ? relative(dir, react + page.apiRoute, true) : null })),
+    componentInsights: insightsFor(reactModel.publicCatalog.find(unit => unit.showcaseRoute === route)),
     measurements: reactModel.publicCatalog.find(unit => unit.showcaseRoute === guideRoute)?.measurements ?? null,
     componentRelations: reactModel.publicCatalog.find(unit => unit.showcaseRoute === guideRoute)?.componentRelations ?? null,
     componentRelationLinks: Object.fromEntries(reactModel.publicCatalog.flatMap(unit => {
@@ -653,6 +663,7 @@ function linksFor(route, guideRoute = route) {
       return source ? [[unit.kind+':'+unit.id, 'https://github.com/vyrnforge/vyrnforge-ui/tree/main/'+source]] : [];
     })),
     home: relative(dir, react, true),
+    insights: relative(dir, channel + '/insights/', true),
     tokens: relative(dir, react + 'foundations/tokens/', true),
     themes: relative(dir, react + 'foundations/themes/', true),
     color: relative(dir, react + 'foundations/color/', true),

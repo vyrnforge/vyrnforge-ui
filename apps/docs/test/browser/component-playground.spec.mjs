@@ -551,7 +551,7 @@ test('Tabs uses the shared compact workspace with single property and direction 
   await expect(studio.getByRole('button',{name:'Copy code'})).toBeEnabled();
   await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
   await expect(studio.locator('[data-vf-docs-preview-panel]')).toHaveCount(1);
-  await expect(studio.getByRole('tablist',{name:'Playground sections'}).getByRole('tab')).toHaveText(['Playground','Events','API','CSS','Standards']);
+  await expect(studio.getByRole('tablist',{name:'Playground sections'}).getByRole('tab')).toHaveText(['Playground','Events','API','CSS','Standards','Insights']);
   for (const name of ['Orientation','Appearance','Size']) {
     await expect(properties.getByRole('radiogroup',{name,exact:true})).toHaveCount(1);
     await expect(studio.getByRole('group',{name:'Measurement '+name,exact:true})).toHaveCount(0);

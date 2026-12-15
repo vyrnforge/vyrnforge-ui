@@ -47,7 +47,7 @@ export const loadingPlayground = {
 
 function skeletonStyle(config) {
   return { inlineSize: config.width + 'px', blockSize: config.shape === 'circle' ? config.width + 'px' : config.height + 'px',
-    ...(config.radius === 0 || config.shape === 'circle' ? {} : { borderRadius: config.radius + 'px' }) };
+    ...(!config.customRadius || config.shape === 'circle' ? {} : { borderRadius: config.radius + 'px' }) };
 }
 export const skeletonPlayground = {
   recipeUnit: 'component:skeleton',
@@ -56,7 +56,8 @@ export const skeletonPlayground = {
   previewEvents: false,
   ...bindStudioConfiguration(resolveStudioConfiguration(skeletonStudio.configuration), {
     "height": { available: c => c.shape !== 'circle', hideWhenUnavailable: true },
-    "radius": { available: c => c.shape !== 'circle', hideWhenUnavailable: true },
+    "customRadius": { available: c => c.shape !== 'circle', hideWhenUnavailable: true },
+    "radius": { available: c => c.shape !== 'circle' && c.customRadius, hideWhenUnavailable: true },
   }),
   Preview: ({ config }) => h(Skeleton, { shape: config.shape, animation: config.animation, style: skeletonStyle(config) }),
   source(config) {
@@ -90,7 +91,7 @@ function BackdropPreview({ config }) {
       border: '1px solid ' + colors.borderRequired, borderRadius: tokens.radius.surface } },
       h(Text, { as: 'p' }, 'Account summary'),
       h(Button, { type: 'button', variant: 'secondary' }, 'View statement'),
-      h(Backdrop, { hidden: config.hidden, style: { opacity: config.opacity } })),
+      h(Backdrop, { hidden: config.hidden, ...(config.hidden || config.opacity === 1 ? {} : { style: { opacity: config.opacity } }) })),
     h(Text, { as: 'p', variant: 'body-sm' }, 'The scrim is visual-only; the underlying action is not disabled.'));
 }
 export const backdropPlayground = {
@@ -98,14 +99,16 @@ export const backdropPlayground = {
   studio: true,
   compactPresets: true,
   previewEvents: false,
-  ...resolveStudioConfiguration(backdropStudio.configuration),
+  ...bindStudioConfiguration(resolveStudioConfiguration(backdropStudio.configuration), {
+    opacity: { available: c => !c.hidden, hideWhenUnavailable: true },
+  }),
   Preview: BackdropPreview,
   source(config) {
     // A positioned containing block is necessary to demonstrate the local scrim.
     return snippet([importLine('Backdrop', 'backdrop'), importLine('Button', 'button')],
       markup('div', ['style={{ position: "relative", isolation: "isolate" }}'],
         '<Button type="button" variant="secondary">View statement</Button>\n' +
-        markup('Backdrop', [flag('hidden', config.hidden), config.opacity !== 1 ? 'style={{ opacity: ' + config.opacity + ' }}' : ''])));
+        markup('Backdrop', [flag('hidden', config.hidden), !config.hidden && config.opacity !== 1 ? 'style={{ opacity: ' + config.opacity + ' }}' : ''])));
   },
 };
 
