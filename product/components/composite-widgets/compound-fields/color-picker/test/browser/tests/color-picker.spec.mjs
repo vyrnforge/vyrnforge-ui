@@ -12,8 +12,8 @@ test('public ColorPicker CSS resolves canonical spacing and control radius in li
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
     await expect(root).toHaveCSS('gap', '8px');
-    await expect(swatch).toHaveCSS('border-top-left-radius', '6px');
-    await expect(swatch).toHaveCSS('border-top-right-radius', '6px');
+    await expect(swatch).toHaveCSS('border-top-left-radius', '8px');
+    await expect(swatch).toHaveCSS('border-top-right-radius', '8px');
   }
 });
 
