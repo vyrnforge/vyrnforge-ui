@@ -115,3 +115,23 @@ test('Native Web enhances selection with the same public scenario model',async({
   await expect(section.locator('[data-vf-insight-result]')).toContainText('Exact measured fixture');
   await expect(section.locator('[data-vf-insight-dependencies]')).toContainText('Raw emitted output');
 });
+
+test('cross-integration comparison exposes actual measurements and missing peer closure honestly',async({page})=>{
+  await page.goto('/next/react/components/button/#studio-insights');
+  const panel=page.getByRole('tabpanel',{name:'Insights'}).locator('[data-vf-docs-component-insights="component:button"]');
+  const integration=panel.getByRole('combobox',{name:'Integration',exact:true});
+  const headline=panel.locator('[data-vf-docs-size-headline]');
+  for(const surface of ['angular','vue']){
+    await integration.selectOption(surface);
+    const exact=await headline.locator('.vf-docs-insight-metric dd > span:last-child').first().textContent();
+    expect(Number(exact.replace(/[^0-9]/g,''))).toBeGreaterThan(0);
+    const scenario=panel.getByRole('combobox',{name:'Import scenario',exact:true});
+    const absent=await scenario.locator('option').filter({hasText:'Peers included'}).first().getAttribute('value');
+    expect(absent).not.toBeNull();
+    await scenario.selectOption(absent);
+    await expect(headline.locator('.vf-docs-insight-value').first()).toHaveText('Unavailable');
+    await expect(panel.getByText(/Not measured ·/).first()).toBeVisible();
+  }
+  await expect(panel.getByRole('table',{name:'Framework observations'})).toContainText('Angular');
+  await expect(panel.getByRole('table',{name:'Framework observations'})).toContainText('Vue');
+});
