@@ -203,8 +203,8 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
       }
     }
     const form = page.getByRole('form', { name: 'Foundation settings' });
-    expect(await form.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-color-border').trim())).toBe('#3f3f46');
-    await form.evaluate((element) => element.style.setProperty('--vf-color-border-required', '#3f3f46'));
+    expect(await form.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-color-border').trim())).toBe('#34455b');
+    await form.evaluate((element) => element.style.setProperty('--vf-color-border-required', '#34455b'));
     await expect(page.getByRole('button', { name: 'Small action' })).toHaveCSS('border-color', 'rgb(52, 69, 91)');
     await expect(appearance).toHaveCSS('border-color', 'rgb(52, 69, 91)');
   });
@@ -299,7 +299,7 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
     await expect(cancel).toBeFocused();
     await expect(cancel).toHaveCSS('outline-style', 'solid');
     await expect(cancel).toHaveCSS('outline-width', '2px');
-    await form.evaluate((element) => element.style.setProperty('--vf-color-border-required', '#3f3f46'));
+    await form.evaluate((element) => element.style.setProperty('--vf-color-border-required', '#34455b'));
     await expect(small).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
     await expect(appearance).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
     await expect(updates.locator('xpath=following-sibling::*[@data-vf-switch-track]')).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
