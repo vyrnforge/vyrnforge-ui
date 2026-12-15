@@ -37,15 +37,15 @@ test('public Toolbar CSS resolves canonical spacing, control radius, and separat
   const item = page.locator('#bold');
   const separator = page.locator('[data-vf-toolbar-separator]').first();
   const borderByTheme = {
-    light: 'rgb(212, 212, 216)',
-    dark: 'rgb(63, 63, 70)',
+    light: 'rgb(196, 208, 223)',
+    dark: 'rgb(52, 69, 91)',
   };
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
     await expect(toolbar).toHaveCSS('gap', '4px');
     await expect(item).toHaveCSS('padding-left', '8px');
     await expect(item).toHaveCSS('padding-right', '8px');
-    await expect(item).toHaveCSS('border-radius', '6px');
+    await expect(item).toHaveCSS('border-radius', '8px');
     await expect(separator).toHaveCSS('background-color', borderByTheme[theme]);
   }
 
