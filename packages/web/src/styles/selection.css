@@ -17,6 +17,17 @@
     font: var(--vf-editor-value-font, var(--vf-font-weight-regular) var(--vf-control-font-size)/var(--vf-line-height-normal) var(--vf-control-font-family));
   }
 
+  /* Floating collections have a distinct surface role; inline Listbox stays flat. */
+  :where([data-vf-select-content][popover], [data-vf-combobox-content][popover], [data-vf-multi-select-content][popover]) {
+    background: var(--vf-color-surface-elevated, var(--vf-color-surface));
+    border-radius: var(--vf-radius-surface);
+    box-shadow: var(--vf-shadow-popover, var(--vf-shadow-md));
+  }
+
+  :where([data-vf-select-group-label], [data-vf-combobox-group-label]) {
+    font-weight: var(--vf-font-weight-semibold);
+  }
+
   /* Shared native popup fit geometry. Each owner retains its own placement,
      position-try fallback list, closed state and adaptive popup-width policy. */
   :where(
@@ -116,7 +127,7 @@
   :where([data-vf-select-trigger]:not([data-vf-select-control] > [data-vf-select-trigger]), [data-vf-multi-select-trigger], [data-vf-combobox-input]) {
     min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
     padding: 0 var(--vf-space-md);
-    border: 1px solid var(--vf-editor-border-color, var(--vf-color-border));
+    border: 1px solid var(--vf-editor-border-color, var(--vf-color-border-required));
     border-radius: var(--vf-editor-radius, var(--vf-control-radius));
     background: var(--vf-editor-background, var(--vf-color-surface));
     color: inherit;
@@ -151,6 +162,10 @@
   }
   :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):is(:disabled,[aria-disabled="true"]) { color: var(--vf-color-disabled-foreground); cursor: not-allowed; }
   @media (forced-colors: active) {
+    :where([data-vf-select-content][popover], [data-vf-combobox-content][popover], [data-vf-multi-select-content][popover]) {
+      border-color: CanvasText;
+      box-shadow: none;
+    }
     :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option])[aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
     :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):focus-visible { outline-color: Highlight; }
     :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):is(:disabled,[aria-disabled="true"]) { color: GrayText; }
