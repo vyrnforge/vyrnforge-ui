@@ -1432,6 +1432,7 @@ for (const page of pageViews) {
   const initialHtml = renderToString(createElement(ReactReferencePage, props));
   const serialized = JSON.stringify(props).replaceAll('<', '\\u003c');
   const pageStyles = [...shellStyles, '/assets/react-documentation-chrome.css',
+    ...(page.view === 'home' || page.view === 'catalog-components' ? ['switch', 'avatar', 'chip', 'status-indicator'].map(id => resolvePublicWebStyleAsset(webModel.packageManifest, '@vyrnforge/web/styles/' + id + '.css').assetPath) : []),
     ...(page.view === 'home' || page.view.startsWith('catalog-') ? ['/assets/react-reference-discovery.css'] : []),
     ...['loading', 'progress', 'skeleton'].map(id => resolvePublicWebStyleAsset(webModel.packageManifest, '@vyrnforge/web/styles/' + id + '.css').assetPath),
     ...(playgroundRoutes.has(page.route) ? [playgroundStyleAsset] : []),

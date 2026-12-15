@@ -263,6 +263,12 @@ test('React discovery showcases real local component interactions and remains re
   await page.setViewportSize({width:1440,height:900});
   await page.goto('/next/react/');
   const showcase=page.locator('[data-vf-docs-showcase]');
+  for(const id of ['switch','avatar','chip','status-indicator']) {
+    const style=page.locator('head link[rel=stylesheet][href$="/'+id+'.css"]');
+    await expect(style).toHaveCount(1);
+    expect(await style.evaluate(link=>Boolean(link.sheet))).toBe(true);
+  }
+  await expect(showcase.locator('[data-vf-switch-presentation]')).toBeVisible();
   await expect(showcase.getByRole('progressbar',{name:'Example checklist progress'})).toHaveAttribute('value','2');
   await showcase.getByRole('button',{name:'Mark reviewed',exact:true}).click();
   await expect(showcase.getByRole('progressbar',{name:'Example checklist progress'})).toHaveAttribute('value','3');
