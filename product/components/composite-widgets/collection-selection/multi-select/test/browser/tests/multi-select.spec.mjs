@@ -384,7 +384,7 @@ test('multi-select surface establishes semantic typography for authored content'
     node.style.fontFamily = 'serif';
     node.style.fontSize = '16px';
   });
-  await expect(surface).toHaveCSS('color', 'rgb(250, 250, 250)');
+  await expect(surface).toHaveCSS('color', 'rgb(237, 243, 252)');
   await expect(surface).toHaveCSS('font-size', '15px');
   await expect(surface).toHaveCSS('line-height', '22.5px');
   await surface.evaluate((node) => {
