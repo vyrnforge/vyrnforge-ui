@@ -7,9 +7,7 @@ const themes = [
   ['dark', 'rgb(130, 200, 250)'],
 ];
 
-test('public RangeSlider CSS resolves canonical root spacing and selected accent in light and dark themes', async ({
-  page,
-}, testInfo) => {
+test('public RangeSlider CSS resolves canonical root spacing and selected accent in light and dark themes', async ({ page }, testInfo) => {
   await page.goto('/components/range-slider/web.html');
   const { root, start } = ranges(page);
   // The fixture owns its page surface; the standalone component CSS does not.
