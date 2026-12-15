@@ -12,6 +12,7 @@ import { SourcePanel } from './components/SourcePanel.tsx';
 import { EventInspector } from './components/EventInspector.tsx';
 import { ComponentRelationships } from './components/ComponentRelationships.tsx';
 import { ApiPanel, CssPanel, CompositionStandardsPanel } from './components/ReferencePanels.tsx';
+import { ComponentInsightsPanel } from './components/ComponentInsightsPanel.tsx';
 import type { StudioSectionId, StudioSection } from './components/StudioKnowledge.tsx';
 import type { StudioProps } from './model.ts';
 
@@ -70,6 +71,7 @@ const StudioViewLayout = memo(function StudioViewLayout({ studioProps, measureme
       if (reference.apiHref || reference.composition || reference.related?.length) sections.push({ id: 'api', label: 'API', content: <><ApiPanel reference={reference} title={title} />{relationships}</> });
       if (measurements || reference.stylesheet || reference.composition || reference.related?.some(entry => entry.reference.stylesheet)) sections.push({ id: 'css', label: 'CSS', content: <CssPanel reference={reference} ready={ready} hasMeasurements={Boolean(measurements)}><div ref={setCssTarget} /></CssPanel> });
       if (reference.composition || reference.standards && renderStandards) sections.push({ id: 'standards', label: 'Standards', content: <CompositionStandardsPanel reference={reference} renderStandards={renderStandards} /> });
+      if (reference.insights) sections.push({ id: 'insights', label: 'Insights', content: <ComponentInsightsPanel insights={reference.insights} /> });
     }
 
     return {

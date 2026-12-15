@@ -267,7 +267,7 @@ test('Button family Studio switches actual component and composition recipes', a
     await expect(template.getByRole('region', { name: 'Preview controls' })).toHaveCount(0);
     await expect(template.locator('[data-vf-docs-preview-options]')).toHaveCount(0);
     await expect(template.locator('[data-vf-docs-preview-header]').getByRole('button', { name: 'Preview environment settings' })).toHaveCount(1);
-    await expect(template.getByRole('tablist', { name: 'Playground sections' }).getByRole('tab')).toHaveText(['Playground', 'Events', 'API', 'CSS', 'Standards']);
+    await expect(template.getByRole('tablist', { name: 'Playground sections' }).getByRole('tab')).toHaveText(['Playground', 'Events', 'API', 'CSS', 'Standards', ...(unit === 'pattern:button-group' ? [] : ['Insights'])]);
     await expect(template.getByRole('region', { name: 'Generated React usage' })).toHaveCount(1);
     await page.mouse.move(0, 0);
     await template.screenshot({ path: testInfo.outputPath('shared-template-' + name + '-desktop.png') });
@@ -286,7 +286,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(nav.locator('a[href="../../patterns/button-group/"]')).toHaveCount(0);
   await page.goto('/next/react/components/toggle-button/');
   const toggleGuide = page.locator('[data-vf-docs-react-toggle]');
-  await expect(toggleGuide.getByRole('tablist', { name: 'Playground sections' }).getByRole('tab')).toHaveText(['Playground', 'Events', 'API', 'CSS', 'Standards']);
+  await expect(toggleGuide.getByRole('tablist', { name: 'Playground sections' }).getByRole('tab')).toHaveText(['Playground', 'Events', 'API', 'CSS', 'Standards', 'Insights']);
   await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
   const studio = toggleGuide.locator('[data-vf-docs-component-playground="ToggleButton"]');
   const artwork = studio.getByRole('radiogroup', { name: 'Artwork', exact: true });
@@ -500,7 +500,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await page.goto('/next/react/components/split-button/');
   const split = page.locator('[data-vf-docs-react-split-button]');
   await expect(split.getByRole('tablist', { name: 'Playground sections' })).toBeVisible();
-  await expect(split.getByRole('tablist', { name: 'Playground sections' }).getByRole('tab')).toHaveText(['Playground', 'Events', 'API', 'CSS', 'Standards']);
+  await expect(split.getByRole('tablist', { name: 'Playground sections' }).getByRole('tab')).toHaveText(['Playground', 'Events', 'API', 'CSS', 'Standards', 'Insights']);
   const splitStudio = split.locator('[data-vf-docs-component-playground="Split Button"]');
   const splitSpecimen = splitStudio.getByRole('region', { name: 'Split Button preview' });
   await splitStudio.getByRole('textbox', { name: 'Trigger name', exact: true }).fill('Export options');

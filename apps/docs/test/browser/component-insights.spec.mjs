@@ -1,0 +1,60 @@
+import { test, expect } from '@playwright/test';
+import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
+
+test('component Insights follows the active owner, preserves existing tabs and supports responsive reading', async ({page},testInfo)=>{
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/next/react/components/button/#studio-insights');
+  const studio=page.locator('[data-vf-docs-family-studio]');
+  const tab=studio.getByRole('tab',{name:'Insights',exact:true});
+  await expect(tab).toHaveAttribute('aria-selected','true');
+  const panel=studio.getByRole('tabpanel',{name:'Insights'});
+  await expect(panel.locator('[data-vf-docs-component-insights="component:button"]')).toBeVisible();
+  await expect(panel.getByRole('heading',{name:'Framework availability',exact:true})).toBeVisible();
+  await expect(panel.getByRole('heading',{name:'Consumer bundle scenarios',exact:true})).toBeVisible();
+  await expect(panel.getByRole('heading',{name:'Implementation history',exact:true})).toBeVisible();
+  await expect(panel.getByText('Declared surfaces',{exact:true})).toBeVisible();
+  await expect(panel.getByRole('link',{name:'Compare library-wide insights'})).toHaveAttribute('href',/insights\/$/);
+  await expectNoAxeViolations(page,{include:'[data-vf-docs-component-insights="component:button"]'});
+  await panel.screenshot({path:testInfo.outputPath('button-insights-desktop-light.png'),animations:'disabled'});
+  await studio.screenshot({path:testInfo.outputPath('button-insights-workspace-desktop-light.png'),animations:'disabled'});
+  await tab.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(studio.getByRole('tab',{name:'Standards',exact:true})).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(studio.getByRole('tabpanel',{name:'Standards'})).toBeVisible();
+  const choices=studio.getByRole('group',{name:'Button capability',exact:true});
+  await choices.locator('[data-vf-docs-capability="component:toggle-button"]').click();
+  await studio.getByRole('tab',{name:'Insights',exact:true}).click();
+  await expect(studio.getByRole('tabpanel',{name:'Insights'}).locator('[data-vf-docs-component-insights="component:toggle-button"]')).toBeVisible();
+  await expect(studio.locator('[data-vf-docs-component-insights="component:button"]')).toHaveCount(0);
+  await choices.locator('[data-vf-docs-capability="pattern:button-group"]').click();
+  await expect(studio.getByRole('tab',{name:'Insights',exact:true})).toHaveCount(0);
+  // A same-document hash navigation intentionally preserves the active family member.
+  // Reload the focused Button route to verify its independent mobile entry state.
+  await page.reload();
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.getByRole('tabpanel',{name:'Insights'}).locator('[data-vf-docs-component-insights="component:button"]')).toBeVisible();
+  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.locator('.vf-docs-workspace-header-tools > summary').click();
+  await page.getByLabel('Theme',{exact:true}).selectOption('dark');
+  await page.locator('.vf-docs-workspace-header-tools > summary').click();
+  await expect(page.locator('html')).toHaveAttribute('data-vf-theme','dark');
+  await expectNoAxeViolations(page,{include:'[data-vf-docs-component-insights="component:button"]'});
+  await page.locator('[data-vf-docs-component-insights="component:button"]').screenshot({path:testInfo.outputPath('button-insights-mobile-dark.png'),animations:'disabled'});
+});
+
+test('Native Web component guide contains the same owner-scoped Insights without scripting',async({browser})=>{
+  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  try {
+    const page=await context.newPage();
+    await page.goto('/next/native-web/components/button/');
+    const section=page.locator('[data-vf-docs-component-insights="component:button"]');
+    await expect(section).toBeVisible();
+    await expect(section.getByRole('heading',{name:/button insights/i})).toBeVisible();
+    await expect(section.getByText('Declared surfaces',{exact:true})).toBeVisible();
+    await expect(page.getByRole('link',{name:'Insights',exact:true})).toHaveAttribute('href',/#component-insights/);
+    await expect(section.getByRole('link',{name:'Compare library-wide insights'})).toHaveAttribute('href',/insights\/$/);
+    await page.goto('/next/native-web/patterns/button-group/');
+    await expect(page.locator('[data-vf-docs-component-insights]')).toHaveCount(0);
+  } finally { await context.close(); }
+});

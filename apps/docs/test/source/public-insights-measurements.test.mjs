@@ -4,6 +4,7 @@ import { createHistorySnapshot } from '../../../../tooling/insights/history-snap
 import { projectPublicSnapshots } from '../../prepare-public-insights.mjs';
 import { emptyPublicMeasurements, validatePublicMeasurements } from '../../public-insights-data.mjs';
 import { renderPublicInsights } from '../../public-insights.mjs';
+import { projectComponentInsights } from '../../component-insights.mjs';
 const sha='a'.repeat(40), digest='b'.repeat(64);
 const repository='synthetic/example', measuredAt='2026-01-01T00:00:00.000Z';
 const capture='00000000-0000-4000-8000-000000000001';
@@ -24,7 +25,22 @@ function fixture() {
 test('restores a verified snapshot and publishes only known admitted aggregates',()=>{
   const stored=fixture();
   const data=projectPublicSnapshots([stored],repository);
-  expect(data.source).toMatchObject({revision:sha,measuredAt,sloc:2,files:1,bytes:12,lineStatus:'measured'});
+  expect(data.schemaVersion).toBe(2);
+  expect(data.source).toMatchObject({revision:sha,measuredAt,sloc:2,files:1,bytes:12,lineStatus:'measured',
+    components:[{component:'component:synthetic',sloc:2,files:1,bytes:12,lineStatus:'measured'}]});
+  const graph={components:[
+    {id:'component:synthetic',name:'Synthetic',surfaces:{react:{publicEntrypoints:['@vyrnforge/react/synthetic']}}},
+    {id:'component:other',name:'Other',surfaces:{react:{publicEntrypoints:['@vyrnforge/react/other']}}},
+  ]};
+  expect(projectComponentInsights(graph,data,'component:synthetic','react',1).source.sloc).toBe(2);
+  expect(projectComponentInsights(graph,data,'component:other','react',0).source).toBeNull();
+  expect(projectComponentInsights(graph,data,'pattern:synthetic','react',1)).toBeNull();
+  expect(projectComponentInsights(graph,data,'component:synthetic','web',1)).toBeNull();
+  expect(projectComponentInsights(graph,emptyPublicMeasurements(),'component:synthetic','react',1).source).toBeNull();
+  const leaked=structuredClone(data);leaked.source.components[0].path='private';
+  expect(()=>validatePublicMeasurements(leaked)).toThrow();
+  const duplicate=structuredClone(data);duplicate.source.components.push(duplicate.source.components[0]);
+  expect(()=>validatePublicMeasurements(duplicate)).toThrow();
   const text=JSON.stringify(data);
   for(const secret of ['never-publish','product/synthetic/shared.ts',stored.attemptId,stored.contentId,capture,digest,repository]) expect(text).not.toContain(secret);
   expect(data.distribution).toBeNull();

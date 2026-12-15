@@ -10,6 +10,7 @@ import { SourceCodePanel } from './SourcePanel.tsx';
 import { StudioKnowledge } from './StudioKnowledge.tsx';
 import type { StudioSection, StudioSectionId } from './StudioKnowledge.tsx';
 import { ApiPanel, CssPanel, CompositionStandardsPanel } from './ReferencePanels.tsx';
+import { ComponentInsightsPanel } from './ComponentInsightsPanel.tsx';
 
 export function PatternExample({ member, ready, compact = false, renderStandards }: { member: StudioMember; ready: boolean; compact?: boolean | undefined; renderStandards?: RenderStandards | undefined }) {
   const id = useId();
@@ -52,6 +53,7 @@ export function PatternExample({ member, ready, compact = false, renderStandards
   } else if (reference?.standards && renderStandards) {
     sections.push({ id: 'standards', label: 'Standards', content: <div className="vf-docs-workspace-reference">{renderStandards(reference.standards)}</div> });
   }
+  if (reference?.insights) sections.push({ id: 'insights', label: 'Insights', content: <ComponentInsightsPanel insights={reference.insights} /> });
   return <Flow gap="md" data-vf-docs-family-pattern-example={example.id} className={compact ? 'vf-docs-pattern-workspace' : undefined} data-vf-docs-compact-workspace={compact ? '' : undefined}>
     {compact ? sections.length > 1 ? <StudioKnowledge selected={section} onSelect={setSection} direction={direction} ready={ready} before={preview} sections={sections} /> : <>{preview}<div id="studio-playground">{referenceSource}</div></> : <>{preview}{source}</>}
   </Flow>;

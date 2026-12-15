@@ -28,7 +28,7 @@ summary as the file above through a normal protected PR. Do not commit the input
 bundle, raw reports, anchor, attempt IDs, logs or local command history.
 
 Source subtotals preserve partial coverage; authored bytes are not bundle size.
-Package tarball bytes and unpacked payload are distinct. The v1 bundle
+Package tarball bytes and unpacked payload are distinct. The bundle
 projection intentionally selects minified single-component scenarios with
 external or inapplicable peers; excludes combined, compound, nonminified and
 peer-included scenarios. JS/CSS raw/gzip/Brotli measures remain separate and
@@ -41,3 +41,9 @@ snapshot, not a remote freshness claim.
 
 Future extensions require deliberate schema/visibility review. Internal
 dashboard hosting, storage migrations and new measurement captures are out of scope.
+
+## Component Insights (schema v2)
+
+The exporter now emits schema v2. The build still accepts reviewed v1 summaries; their component source/history fields remain unavailable rather than inferred. V2 adds only canonical admitted-source aggregates keyed by public component identity and lexical comparisons from the stored owner-specific comparison scope. These are not package totals, dependent exposure, or a sum of bundle scenarios. Global unknown classification and incomplete line/byte coverage remain visible. A component absent from a measurement is unavailable, not zero. All measurements still require owner review before publication; neither schema imports raw records into Pages.
+
+Component documentation reuses this same summary and public Product Graph declarations. The React Developer Studio tab follows the active public component owner, including family switches; Native Web presents equivalent HTML-first information. Guide-only patterns do not inherit a component's measurements. Library-level totals and cross-component comparisons remain at the shared Insights destination.
