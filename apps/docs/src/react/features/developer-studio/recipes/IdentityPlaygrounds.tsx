@@ -15,7 +15,7 @@ import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/st
 import avatarStudio from '../../../../../../../product/components/composition-primitives/avatar/docs/studio.json' with { type: 'json' };
 import badgeStudio from '../../../../../../../product/components/composition-primitives/badge/docs/studio.json' with { type: 'json' };
 import chipStudio from '../../../../../../../product/components/composition-primitives/chip/docs/studio.json' with { type: 'json' };
-import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports, measurementSpecimen, studioMediaProps, studioMediaAttributes, studioMediaRules } from './helpers.tsx';
+import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen, studioMediaProps, studioMediaAttributes, studioMediaRules } from './helpers.tsx';
 
 import type { Configuration, CollectionItem } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
