@@ -14,6 +14,6 @@ it('composes the real selection summary only when enabled',()=>{
   const off=normalizeConfiguration(multi.fields,{...config,selectionSummary:false});
   expect(multi.fields.find(f=>f.key==='emptySummaryLabel').available(off)).toBe(false);
   expect(off.emptySummaryLabel).toBe(initial.emptySummaryLabel);
-  expect(multi.Preview({config:off,update(){}}).props.children).toHaveLength(2);
+  expect(multi.Preview({config:off,update(){}}).props.children.filter(Boolean)).toHaveLength(2);
   expect(multi.source(off)).not.toContain('MultiSelectSelection');
 });
