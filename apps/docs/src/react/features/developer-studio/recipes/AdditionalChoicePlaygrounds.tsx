@@ -23,7 +23,7 @@ import { TagGroupRoot, TagGroupItem } from '@vyrnforge/react/tag-group';
 import { Chip, type ChipProps } from '@vyrnforge/react/chip';
 import { SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem } from '@vyrnforge/react/split-button';
 import { ToolbarRoot, ToolbarButton, ToolbarSeparator, type ToolbarRootProps } from '@vyrnforge/react/toolbar';
-import { importLine, label, flag, attribute, content, markup, snippet, iconImports } from './helpers.mjs';
+import { importLine, label, flag, attribute, content, markup, snippet, iconImports } from './helpers.tsx';
 
 import type { Configuration, CollectionItem } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';

@@ -10,7 +10,7 @@ import { Text } from '@vyrnforge/react/text';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import sideNavStudio from '../../../../../../../product/components/application-structures/side-nav/docs/studio.json' with { type: 'json' };
-import { importLine, flag, attribute, indent, markup, snippet } from './helpers.mjs';
+import { importLine, flag, attribute, indent, markup, snippet } from './helpers.tsx';
 
 import type { Configuration } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';

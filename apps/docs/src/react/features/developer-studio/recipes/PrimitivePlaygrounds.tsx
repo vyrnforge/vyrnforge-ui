@@ -20,7 +20,7 @@ import { Image, type ImageProps } from '@vyrnforge/react/image';
 import { Code, CodeBlock } from '@vyrnforge/react/code';
 import { Kbd } from '@vyrnforge/react/kbd';
 import { ToggleGroupRoot, ToggleGroupItem } from '@vyrnforge/react/toggle-group';
-import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen, studioMediaProps, studioMediaAttributes, studioMediaRules } from './helpers.mjs';
+import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen, studioMediaProps, studioMediaAttributes, studioMediaRules } from './helpers.tsx';
 
 import type { Configuration, CollectionItem } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';

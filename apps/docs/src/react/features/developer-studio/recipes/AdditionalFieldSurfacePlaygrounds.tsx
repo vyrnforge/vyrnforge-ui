@@ -29,7 +29,7 @@ import { PopoverRoot, PopoverTrigger, PopoverContent, type PopoverRootProps } fr
 import { PreviewCardRoot, PreviewCardTrigger, PreviewCardContent, type PreviewCardRootProps } from '@vyrnforge/react/preview-card';
 import { FileInput } from '@vyrnforge/react/file-input';
 import { Link } from '@vyrnforge/react/link';
-import { importLine, label, flag, attribute, content, indent, markup, snippet } from './helpers.mjs';
+import { importLine, label, flag, attribute, content, indent, markup, snippet } from './helpers.tsx';
 
 import type { Configuration } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
