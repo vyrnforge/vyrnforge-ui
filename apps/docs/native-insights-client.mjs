@@ -30,4 +30,7 @@ for(const section of document.querySelectorAll('[data-vf-docs-component-insights
   encoding.addEventListener('change',()=>update());
   update(true);
   controls.hidden=false;
+  const nav=[...section.querySelectorAll('.vf-docs-insight-nav a')];
+  const updateLocation=()=>{const active=nav.find(link=>link.hash===location.hash)??nav[0];for(const link of nav){if(link===active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}};
+  window.addEventListener('hashchange',updateLocation);updateLocation();
 }

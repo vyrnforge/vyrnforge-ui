@@ -15,6 +15,7 @@ test('component Insights follows the active owner, preserves existing tabs and s
   await expect(knowledge.locator(':scope > .vf-docs-workspace-inspector')).toBeHidden();
   const geometry=await panel.evaluate(el=>({panel:el.getBoundingClientRect().width,workspace:el.parentElement.getBoundingClientRect().width}));
   expect(geometry.panel).toBeGreaterThan(geometry.workspace*.98);
+  await expect(panel.getByRole('link',{name:'Overview',exact:true})).toHaveAttribute('aria-current','location');
   await expect(panel.getByRole('heading',{name:'Framework availability',exact:true})).toBeVisible();
   await expect(panel.getByRole('heading',{name:'Consumer bundle scenarios',exact:true})).toBeVisible();
   await expect(panel.getByRole('heading',{name:'Implementation history',exact:true})).toBeVisible();
@@ -53,6 +54,9 @@ test('component Insights follows the active owner, preserves existing tabs and s
   await expect(panel.getByRole('table',{name:'Component bundle observations'})).toContainText('root');
   await expect(panel.getByRole('link',{name:'Compare library-wide insights'})).toHaveAttribute('href',/insights\/$/);
   await expectNoAxeViolations(page,{include:'[data-vf-docs-component-insights="component:button"]'});
+  await panel.getByRole('link',{name:'Source architecture',exact:true}).click();
+  await expect(panel.getByRole('link',{name:'Source architecture',exact:true})).toHaveAttribute('aria-current','location');
+  await panel.getByRole('link',{name:'Overview',exact:true}).click();
   await panel.locator('.vf-docs-insight-adoption').screenshot({path:testInfo.outputPath('button-insights-overview-desktop-light.png'),animations:'disabled'});
   await panel.screenshot({path:testInfo.outputPath('button-insights-desktop-light.png'),animations:'disabled'});
   await studio.screenshot({path:testInfo.outputPath('button-insights-workspace-desktop-light.png'),animations:'disabled'});

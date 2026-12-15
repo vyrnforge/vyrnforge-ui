@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { scenarioLabel, scenarioKey, selectScenario, outputBytes, compareRoutes, deltaLabel, fixtureLines, readableBytes, statusLabel, groupLabel, frameworkObservations } from '../../../../../component-insights-analysis.mjs';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
@@ -154,6 +154,11 @@ function SourceArchitecture({source}:{source:ComponentInsightsModel['source']}) 
 }
 export function ComponentInsightsPanel({insights}:{insights:ComponentInsightsModel}) {
   const prefix='vf-insights-'+insights.unit.replace(':','-');
+  const [section,setSection]=useState('overview');
+  useEffect(()=>{
+    const sync=()=>{const target=window.location.hash.slice(1);setSection(sections.find(([id])=>target===prefix+'-'+id)?.[0]??'overview');};
+    sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync);
+  },[prefix]);
   const current=insights.surfaces.find(surface=>surface.id===insights.surface);
   const frameworkRows=frameworkObservations(insights) as FrameworkRow[];
   const {source,history}=insights;
@@ -163,7 +168,7 @@ export function ComponentInsightsPanel({insights}:{insights:ComponentInsightsMod
       <Text as="h2" variant="heading-lg">{insights.title} insights</Text>
       <Text as="p" variant="body-sm" tone="secondary">Understand the cost of adopting {insights.title}: imports, dependencies and implementation evidence.</Text>
     </Flow>
-    <nav className="vf-docs-insight-nav" aria-label="Component intelligence sections">{sections.map(([id,label],index)=><Link key={id} href={'#'+prefix+'-'+id}><span aria-hidden="true" className="vf-docs-insight-nav-index">{String(index+1).padStart(2,'0')}</span>{label}</Link>)}</nav>
+    <nav className="vf-docs-insight-nav" aria-label="Component intelligence sections">{sections.map(([id,label])=><Link key={id} href={'#'+prefix+'-'+id} aria-current={section===id?'location':undefined}>{label}</Link>)}</nav>
     <AdoptionCost key={insights.unit+':'+insights.surface} insights={insights} prefix={prefix}/>
     <section id={prefix+'-source'} className="vf-docs-insight-section vf-docs-insight-anchor" aria-label="Source architecture">
       <Text as="h3" variant="heading-sm">Source architecture</Text>
