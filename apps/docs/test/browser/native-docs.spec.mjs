@@ -142,3 +142,18 @@ test('Native example copy projects the same busy Button hooks without duplicate 
   await expect(example.locator('[data-vf-docs-copy-status]')).toHaveText('HTML copied to clipboard.');
   await expect(copy).not.toHaveAttribute('aria-busy','true');
 });
+
+// Product-owned AppShell and SideNav suites prove the adaptive navigation
+// contracts. Here prove only the published Native guide initializes the
+// corresponding example scripts and renders the authored destinations.
+test('Native documentation initializes published navigation examples', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/next/native-web/components/app-shell/');
+  const shell = page.locator('[data-adaptive-shell]');
+  await expect(shell).toHaveAttribute('data-adaptive-mode', 'mobile');
+  await expect(shell.getByRole('button', { name: 'All destinations' })).toBeVisible();
+  await page.goto('/next/native-web/components/side-nav/');
+  const nav = page.getByRole('navigation', { name: 'Adaptive website destinations' });
+  await expect(nav).toHaveAttribute('data-overflow-ready', '');
+  await expect(nav.getByRole('button', { name: 'More' })).toBeVisible();
+});
