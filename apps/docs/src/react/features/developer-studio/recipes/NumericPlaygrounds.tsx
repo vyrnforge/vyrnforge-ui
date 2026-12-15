@@ -80,9 +80,12 @@ export const ratingPlayground = {
   studio: true,
   compactPresets: true,
   reportsValueChanges: true,
-  ...bindStudioConfiguration(resolveStudioConfiguration(ratingStudio.configuration), Object.fromEntries(
-    ['precision','disabled','clearable','controlled'].map(key=>[key,{available:(c: Configuration)=>!c.readOnly,hideWhenUnavailable:true}])
-  )),
+  ...bindStudioConfiguration(resolveStudioConfiguration(ratingStudio.configuration), {
+    ...Object.fromEntries(
+      ['precision','disabled','clearable','controlled'].map(key=>[key,{available:(c: Configuration)=>!c.readOnly,hideWhenUnavailable:true}])
+    ),
+    value: { maxFor: (c: Configuration) => Number(c.max) },
+  }),
   Preview({ config: configuration, update, report }: PreviewProps) {
     const config = configuration as RatingConfig;
     const value = Math.min(config.max, config.value);
