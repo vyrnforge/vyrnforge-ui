@@ -590,7 +590,7 @@ function linksFor(route, guideRoute = route) {
         // Generic guides used to render the framework introduction in Get started.
         // Retain it in the same setup reference when the article is retired.
         const frameworkIntro = catalogOwner.frameworkContent?.intro;
-        if ((catalogOwner.id === 'button' || genericGuideById.has(model.unit) || selection[catalogOwner.id]) && frameworkIntro?.length) {
+        if ((['button','text'].includes(catalogOwner.id) || genericGuideById.has(model.unit) || selection[catalogOwner.id]) && frameworkIntro?.length) {
           const blocks = reactConsumerBlocks(frameworkIntro);
           if (blocks.length) sections.unshift({ heading: 'React setup', blocks });
         }
@@ -602,8 +602,8 @@ function linksFor(route, guideRoute = route) {
         reference.guidance = [...unique.values()];
         reference.examples = catalogOwner.examples.map(example => {
           const route = exampleRouteFor(catalogOwner, example);
-          if (catalogOwner.id === 'button' && !writtenExampleRoutes.has(route)) {
-            throw new Error('Button Studio references an unpublished example: ' + route);
+          if (['button','text'].includes(catalogOwner.id) && !writtenExampleRoutes.has(route)) {
+            throw new Error(catalogOwner.id + ' Studio references an unpublished example: ' + route);
           }
           return {id:example.id,title:example.title,href:relative(dir, react + route, true)};
         });
@@ -1242,17 +1242,20 @@ for (const page of studioReviewPages) {
 }
 const renderedCatalog = projectRenderedDocumentationCatalog(reactModel, renderedRoutes);
 
-// Button has migrated its reading content into the integrated Studio panels.
-// Preserve its former address as a native redirect, not a second React page.
-const retiredButtonLearning = button.showcaseRoute + 'learn/';
-const retiredButtonDestination = relative(directory(retiredButtonLearning), channel + '/react/' + button.showcaseRoute, true) + '#studio-api';
-await writePage(retiredButtonLearning, '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
-  '<title>Button Playground · VyrnForge</title><meta http-equiv="refresh" content="0;url=' +
-  escapeHtml(retiredButtonDestination) + '"></head><body><a href="' + escapeHtml(retiredButtonDestination) +
-  '">Open the Button Playground and API</a></body></html>');
+// Temporary migration gate: retire reading routes only after their content
+// and capabilities have been projected into the integrated workspace.
+const retiredLearningUnits = new Set(['component:button','component:text']);
+for (const owner of reactModel.showcasePages.filter(owner => retiredLearningUnits.has(owner.kind + ':' + owner.id) && renderedRoutes.has(owner.route))) {
+  const oldRoute = owner.route + 'learn/';
+  const destination = relative(directory(oldRoute), channel + '/react/' + owner.route, true) + '#studio-api';
+  await writePage(oldRoute, '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    '<title>' + escapeHtml(owner.title) + ' Playground · VyrnForge</title><meta http-equiv="refresh" content="0;url=' +
+    escapeHtml(destination) + '"></head><body><a href="' + escapeHtml(destination) +
+    '">Open the ' + escapeHtml(owner.title) + ' Playground and API</a></body></html>');
+}
 // Other reviewed reading routes remain until their own replacement is audited.
 const learningPages = reactModel.showcasePages.filter(owner =>
-  owner.kind + ':' + owner.id !== 'component:button' &&
+  !retiredLearningUnits.has(owner.kind + ':' + owner.id) &&
   renderedRoutes.has(owner.route) && reviewUnits.has(owner.kind + ':' + owner.id) &&
   compactWorkspaceUnits.has(owner.kind + ':' + owner.id) && owner.sharedContent
 ).map(owner => ({ route: owner.route + 'learn/', view: 'learning-guide', guideRoute: owner.route, owner,

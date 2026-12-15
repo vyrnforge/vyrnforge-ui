@@ -731,6 +731,7 @@ test('Typography family shares the integrated workspace without losing authored 
   await expect(textSource).not.toContainText('tone=');
   await studio.getByRole('tab', { name: 'API', exact: true }).click();
   await expect(studio.getByRole('link', { name: /public React API/ })).toBeVisible();
+  await expect(page.getByRole('link',{name:'Read Text usage guide',exact:true})).toHaveCount(0);
   await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
   await choices.locator('[data-vf-docs-capability="component:code"]').click();
   await expect(choices.locator('[aria-pressed="true"]')).toHaveAttribute('data-vf-docs-capability', 'component:code');

@@ -185,7 +185,7 @@ test('Button consolidates authored guidance and checked-in example links into it
   await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/button');
 });
 
-test('Retired Button learning URL resolves to the integrated workspace without JavaScript',async({browser},testInfo)=>{
+test('Retired Button and Text learning URLs resolve to the integrated workspace without JavaScript',async({browser},testInfo)=>{
   const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});
   try{
     const page=await context.newPage();
@@ -200,6 +200,25 @@ test('Retired Button learning URL resolves to the integrated workspace without J
     await page.screenshot({path:testInfo.outputPath('react-button-integrated-mobile.png'),fullPage:true});
     await api.getByRole('link',{name:'Button public React API',exact:true}).click();
     await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
+    await page.goto('/next/react/components/text/learn/');
+    await expect(page).toHaveURL(new RegExp('/next/react/components/text/#studio-api
+});
+
+));
+    await expect(page.locator('[data-vf-docs-learning-guide]')).toHaveCount(0);
+    const textApi=page.locator('#studio-api');
+    await textApi.locator(':scope > summary').click();
+    await textApi.getByText('Setup and usage reference',{exact:true}).click();
+    await expect(textApi).toContainText('@vyrnforge/react/text');
+    await textApi.getByText('Runnable examples',{exact:true}).click();
+    const textExamples=textApi.getByRole('list',{name:'Runnable examples'});
+    await expect(textExamples.getByRole('link')).toHaveCount(3);
+    for(const link of await textExamples.getByRole('link').all()){
+      const href=await link.evaluate(el=>el.href);
+      expect((await page.request.get(href)).ok(),href).toBe(true);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+    await page.screenshot({path:testInfo.outputPath('react-text-integrated-mobile.png'),fullPage:true});
   }finally{await context.close();}
 });
 
