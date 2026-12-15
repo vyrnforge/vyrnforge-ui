@@ -77,7 +77,7 @@
         "key": "trailing",
         "label": "Trailing icon",
         "default": false,
-        "description": "Move the artwork after the visible label in an extended FAB."
+        "description": "Move the artwork after the visible label in a Button with icon or extended FAB."
       },
       {
         "contract": "layout.fab-placement-example",
@@ -138,7 +138,7 @@
             "label": "Reset"
           }
         ],
-        "description": "Select Submit or Reset to try native form behavior. The demo prevents navigation."
+        "description": "Select Submit or Reset to try native form behavior for Button or FAB. The demo prevents navigation."
       }
     ],
     "sections": [

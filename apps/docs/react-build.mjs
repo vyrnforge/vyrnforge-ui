@@ -583,14 +583,14 @@ function linksFor(route, guideRoute = route) {
       reference = referenceFor(catalogOwner);
       reference.insights = insightsFor(catalogOwner);
       // The compact component's authored references stay discoverable without rendering a second article.
-      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || genericGuideById.has(model.unit) || selection[catalogOwner.id] || ['chip','tag-group','image','avatar'].includes(catalogOwner.id))) {
+      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || genericGuideById.has(model.unit) || selection[catalogOwner.id] || ['button','chip','tag-group','image','avatar'].includes(catalogOwner.id))) {
         const sections = [catalogOwner.sharedContent, catalogOwner.frameworkContent].filter(Boolean)
           .flatMap(guide => reactConsumerSections(guide).map(section => ({ ...section, blocks: reactConsumerBlocks(section.blocks) })))
           .filter(section => section.blocks.length && !/^(Playground|Interactive studio|Framework boundary|Native Web)$/i.test(section.heading));
         // Generic guides used to render the framework introduction in Get started.
         // Retain it in the same setup reference when the article is retired.
         const frameworkIntro = catalogOwner.frameworkContent?.intro;
-        if ((genericGuideById.has(model.unit) || selection[catalogOwner.id]) && frameworkIntro?.length) {
+        if ((catalogOwner.id === 'button' || genericGuideById.has(model.unit) || selection[catalogOwner.id]) && frameworkIntro?.length) {
           const blocks = reactConsumerBlocks(frameworkIntro);
           if (blocks.length) sections.unshift({ heading: 'React setup', blocks });
         }
@@ -601,10 +601,10 @@ function linksFor(route, guideRoute = route) {
         }
         reference.guidance = [...unique.values()];
         reference.examples = catalogOwner.examples.map(example => {
-          const slug = example.id.slice(catalogOwner.id.length + 1);
-          const route = catalogOwner.gallery?.legacyGroup === 'typography'
-            ? 'examples/typography/' + catalogOwner.id + (slug === 'basic' ? '/' : '/' + slug + '/')
-            : 'examples/' + example.id + '/';
+          const route = exampleRouteFor(catalogOwner, example);
+          if (catalogOwner.id === 'button' && !writtenExampleRoutes.has(route)) {
+            throw new Error('Button Studio references an unpublished example: ' + route);
+          }
           return {id:example.id,title:example.title,href:relative(dir, react + route, true)};
         });
       }
@@ -1242,9 +1242,17 @@ for (const page of studioReviewPages) {
 }
 const renderedCatalog = projectRenderedDocumentationCatalog(reactModel, renderedRoutes);
 
-// Reading routes reuse the existing reviewed workspace admission; no parallel
-// component inventory, authoring source or recipe is introduced.
+// Button has migrated its reading content into the integrated Studio panels.
+// Preserve its former address as a native redirect, not a second React page.
+const retiredButtonLearning = button.showcaseRoute + 'learn/';
+const retiredButtonDestination = relative(directory(retiredButtonLearning), channel + '/react/' + button.showcaseRoute, true) + '#studio-api';
+await writePage(retiredButtonLearning, '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+  '<title>Button Playground · VyrnForge</title><meta http-equiv="refresh" content="0;url=' +
+  escapeHtml(retiredButtonDestination) + '"></head><body><a href="' + escapeHtml(retiredButtonDestination) +
+  '">Open the Button Playground and API</a></body></html>');
+// Other reviewed reading routes remain until their own replacement is audited.
 const learningPages = reactModel.showcasePages.filter(owner =>
+  owner.kind + ':' + owner.id !== 'component:button' &&
   renderedRoutes.has(owner.route) && reviewUnits.has(owner.kind + ':' + owner.id) &&
   compactWorkspaceUnits.has(owner.kind + ':' + owner.id) && owner.sharedContent
 ).map(owner => ({ route: owner.route + 'learn/', view: 'learning-guide', guideRoute: owner.route, owner,

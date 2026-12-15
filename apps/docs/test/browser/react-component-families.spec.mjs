@@ -30,7 +30,17 @@ test('Button family Studio switches actual component and composition recipes', a
   await expect(studio.locator('[data-vf-fab]')).toBeVisible();
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('Fab');
   await expect(studio.getByRole('radiogroup', { name: 'Presentation', exact: true })).toHaveCount(0);
-  await expect(studio.getByRole('combobox', { name: 'Native type' })).toHaveCount(0);
+  const fabType = studio.getByRole('combobox', { name: 'Native type' });
+  await expect(fabType).toHaveValue('button');
+  await fabType.selectOption('reset');
+  await expect(studio.locator('[data-vf-fab]')).toHaveAttribute('type','reset');
+  const formValue = studio.getByRole('textbox',{name:'Form value'});
+  await formValue.fill('Edited FAB form');
+  await studio.locator('[data-vf-fab]').click();
+  await expect(formValue).toHaveValue('Example');
+  await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('type="reset"');
+  await fabType.selectOption('button');
+  await expect(formValue).toHaveCount(0);
   await expect(studio.getByRole('radiogroup', { name: 'FAB shape' })).toBeVisible();
   await expect(studio.getByRole('combobox', { name: 'Property group' })).toHaveCount(0);
   await expect(studio.getByRole('textbox', { name: 'Placement offset' })).toBeVisible();
