@@ -263,9 +263,9 @@ test('React discovery showcases real local component interactions and remains re
   await page.setViewportSize({width:1440,height:900});
   await page.goto('/next/react/');
   const showcase=page.locator('[data-vf-docs-showcase]');
-  await expect(showcase.getByRole('progressbar',{name:'Example checklist progress'})).toHaveAttribute('aria-valuenow','2');
+  await expect(showcase.getByRole('progressbar',{name:'Example checklist progress'})).toHaveAttribute('value','2');
   await showcase.getByRole('button',{name:'Mark reviewed',exact:true}).click();
-  await expect(showcase.getByRole('progressbar',{name:'Example checklist progress'})).toHaveAttribute('aria-valuenow','3');
+  await expect(showcase.getByRole('progressbar',{name:'Example checklist progress'})).toHaveAttribute('value','3');
   await expect(showcase.getByRole('status')).toContainText('Checklist complete');
   await showcase.getByRole('switch',{name:'Review notifications'}).uncheck();
   await expect(showcase.getByRole('status')).toContainText('Notifications off');
