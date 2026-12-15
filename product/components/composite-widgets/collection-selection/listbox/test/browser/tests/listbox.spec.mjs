@@ -165,7 +165,7 @@ test('listbox surface establishes semantic typography for authored content', asy
     node.style.fontFamily = 'serif';
     node.style.fontSize = '16px';
   });
-  await expect(surface).toHaveCSS('color', 'rgb(250, 250, 250)');
+  await expect(surface).toHaveCSS('color', 'rgb(237, 243, 252)');
   await expect(surface).toHaveCSS('font-size', '15px');
   await expect(surface).toHaveCSS('line-height', '22.5px');
   await surface.evaluate((node) => {
@@ -188,8 +188,8 @@ test('listbox surface establishes semantic typography for authored content', asy
 });
 
 for (const [theme, selectedPaint, pressedSelection, hoverPaint, pressedPaint] of [
-  ['light', 'rgb(243, 247, 255)', 'rgb(219, 232, 255)', 'rgb(244, 244, 245)', 'rgb(228, 228, 231)'],
-  ['dark', 'rgb(11, 31, 77)', 'rgb(18, 49, 111)', 'rgb(39, 39, 42)', 'rgb(63, 63, 70)'],
+  ['light', 'rgb(237, 246, 255)', 'rgb(214, 233, 249)', 'rgb(237, 242, 248)', 'rgb(225, 232, 241)'],
+  ['dark', 'rgb(16, 43, 66)', 'rgb(24, 62, 94)', 'rgb(32, 44, 60)', 'rgb(52, 69, 91)'],
 ]) {
   test(`Listbox preserves committed selection throughout pointer press in ${theme}`, async ({ page }, testInfo) => {
     test.skip(port !== 'web', 'Shared authored Web presentation contract.');
