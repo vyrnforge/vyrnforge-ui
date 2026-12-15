@@ -16,10 +16,10 @@ export async function readPublicMeasurements(root) {
 
 const stamp = section => ({revision:section.revision,measuredAt:section.measuredAt});
 export function primaryBundleObservation(rows,currentSurface) {
-  const candidates=rows.filter(row=>row.surface===currentSurface&&row.route==='subpath'&&row.status==='measured');
+  const candidates=rows.filter(row=>row.surface===currentSurface&&row.route==='subpath'&&row.status==='measured'&&row.minify!==false&&row.peerPolicy!=='included');
   if(currentSurface==='web') return candidates.find(row=>row.cssPolicy==='explicit-web-css')??
     candidates.find(row=>row.selection==='stylesheet')??candidates[0]??null;
-  return candidates.find(row=>row.cssPolicy==='automatic-browser-css')??candidates[0]??null;
+  return candidates.find(row=>row.cssPolicy==='automatic-browser-css')??candidates.find(row=>row.cssPolicy==='explicit-web-css')??candidates[0]??null;
 }
 export function projectComponentInsights(graph, measurements, unit, currentSurface, exampleCount, origins={}) {
   const owner = graph.components.find(candidate => candidate.id === unit);

@@ -20,3 +20,11 @@ test('public projection emits only declarations, not raw graph or private eviden
   expect(html).toContain('Not available publicly yet');
   expect(html).toContain('not verified framework support');
 });
+
+test('library explorer does not imply measured support from a declaration',()=>{
+  const data={components:[{id:'a',title:'A',surfaces:['react']}],surfaces:[{id:'react',label:'React',components:1},{id:'vue',label:'Vue',components:0}],packages:[]};
+  const html=renderPublicInsights(data);
+  expect(html).toContain('data-explorer-surface="react"><span>Not measured');
+  expect(html).toContain('data-explorer-surface="vue">Not declared');
+  expect(html).not.toContain('Open component Insights');
+});

@@ -18,7 +18,7 @@ const outside = file => {
   return relative === '..' || relative.startsWith('..'+path.sep) || path.isAbsolute(relative);
 };
 export function projectPublicSnapshots(snapshots, expectedRepository = repository) {
-  const output = {...emptyPublicMeasurements(),schemaVersion:2};
+  const output = {...emptyPublicMeasurements(),schemaVersion:3};
   const seen = new Set();
   for (const snapshot of snapshots) {
     const kind = snapshot.content.kind;
@@ -28,7 +28,7 @@ export function projectPublicSnapshots(snapshots, expectedRepository = repositor
     // Existing canonical report reconstruction rechecks the content and attempt.
     const report = restoreHistoryReport(snapshot);
     if (kind === 'source') {
-      output.source = projectSourceSummary(report);
+      output.source = projectSourceSummary(report,true);
     } else if (kind === 'distribution') {
       output.distribution = {...stamp(report.context),rows:report.distributions.map(({measurement:m}) => {
         const d = measured(m) ? m.distribution.data : null;
@@ -39,7 +39,7 @@ export function projectPublicSnapshots(snapshots, expectedRepository = repositor
       output.bundles = {...stamp(report.context),rows:report.bundles.filter(({scenario:s})=>isPublicBundleScenario(s))
         .map(({scenario:s,measurement:m})=>{
           const t = measured(m) ? m.consumerBundle.data.totals : null;
-          return projectBundleObservation(s,t);
+          return projectBundleObservation(s,t,{files:measured(m)?m.consumerBundle.data.files:[],status:m.status});
         })};
     } else {
       const m = report.change.source.scopes.find(s=>s.id==='repository:implementation')?.metrics.find(x=>x.name==='authoredSloc');

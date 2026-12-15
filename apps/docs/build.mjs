@@ -7,6 +7,7 @@ import { renderNativeComponentInsights } from './native-component-insights.mjs';
 import { standardsCopy, criteriaHeading, criterionLearningNote } from './standards-presentation.mjs';
 import { visibleGuideSections } from './guide-presentation.mjs';
 import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { build } from 'esbuild';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileNativeDocumentation, parseMarkdownDocument } from '../../tooling/docs/native-documentation.mjs';
@@ -908,7 +909,7 @@ function renderComponent(page) {
           </div>
           <div class="vf-docs-examples" data-vf-flow data-vf-flow-direction="block" data-vf-flow-gap="xl">${examples}</div>
         </section>` : ''}
-        ${insightsId ? renderNativeComponentInsights(insights,insightsId,artifactHref(currentPageDirectory,channel+'/insights/')) : ''}
+        ${insightsId ? renderNativeComponentInsights(insights,insightsId,artifactHref(currentPageDirectory,channel+'/insights/'),artifactHref(currentPageDirectory,'assets/native-insights-client.js')) : ''}
         <section aria-labelledby="${escapeHtml(referenceId)}">
           <h2 id="${escapeHtml(referenceId)}">Reference</h2>
           <ul>
@@ -1019,6 +1020,8 @@ await mkdir(path.join(outRoot, 'assets'), { recursive: true });
 await cp(path.join(root, 'packages/web/dist'), path.join(outRoot, 'assets/vyrnforge-web'), { recursive: true });
 await cp(path.join(root, 'apps/docs/native.css'), path.join(outRoot, 'assets/docs.css'));
 await cp(path.join(root, 'apps/docs/client.js'), path.join(outRoot, 'assets/docs.js'));
+// Emit a browser-served JS asset using the existing pinned docs bundler.
+await build({entryPoints:[path.join(root,'apps/docs/native-insights-client.mjs')],bundle:true,platform:'browser',format:'esm',target:'es2022',outfile:path.join(outRoot,'assets/native-insights-client.js'),logLevel:'silent'});
 
 await writePage('', renderHome());
 await writePage('components/', renderComponentsIndex());
@@ -1078,7 +1081,7 @@ await writeFile(path.join(channelRoot, 'index.html'), '<!doctype html><html lang
 await writeFile(path.join(outRoot, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./${channel}/native-web/"><title>VyrnForge documentation</title></head><body><a href="./${channel}/native-web/">Open VyrnForge documentation</a></body></html>`);
 
 verifyNativeDocumentationArtifacts(channelRoot, model);
-await buildPublicInsights(root, channelRoot, insightsGraph, publicMeasurements, measurementOrigins);
 await import('./react-build.mjs');
+await buildPublicInsights(root, channelRoot, insightsGraph, publicMeasurements, measurementOrigins);
 
 process.stdout.write(`native documentation build -> ${path.relative(root, nativeRoot)} (${model.componentCatalog.length} public component${model.componentCatalog.length === 1 ? '' : 's'}, ${model.patternCatalog.length} pattern${model.patternCatalog.length === 1 ? '' : 's'}, ${model.showcasePages.length} showcase${model.showcasePages.length === 1 ? '' : 's'})\n`);

@@ -26,7 +26,8 @@ function fixture() {
 test('restores a verified snapshot and publishes only known admitted aggregates',()=>{
   const stored=fixture();
   const data=projectPublicSnapshots([stored],repository);
-  expect(data.schemaVersion).toBe(2);
+  expect(data.schemaVersion).toBe(3);
+  expect(data.source.components[0].breakdown).toEqual(expect.arrayContaining([expect.objectContaining({dimension:'surface',id:'shared',sloc:2}),expect.objectContaining({dimension:'category',id:'componentShared',sloc:2})]));
   expect(data.source).toMatchObject({revision:sha,measuredAt,sloc:2,files:1,bytes:12,lineStatus:'measured',
     components:[{component:'component:synthetic',sloc:2,files:1,bytes:12,lineStatus:'measured'}]});
   const graph={components:[
@@ -83,4 +84,17 @@ test('headline selects measured current-surface subpath, not a root or unrelated
   expect(primaryBundleObservation([{...row,route:'root'},{...row,surface:'web'},row],'react')).toBe(row);
   expect(primaryBundleObservation([projectBundleObservation(scenario,null)],'react')).toBeNull();
   expect(primaryBundleObservation([row],'web')).toBeNull();
+});
+
+test('v3 retains exact fixture specifiers and reconciled safe output groups',()=>{
+  const scenario={id:'component:button:react:representative-named-export:subpath:external:minified:automatic-browser-css',version:1,component:'component:button',surface:'react',route:'subpath',selection:'representative-named-export',cssPolicy:'automatic-browser-css',peerPolicy:'external',minify:true,imports:[{specifier:'@vyrnforge/react/button',exports:['Button']}],css:[]};
+  const totals={javascript:{bytes:100,gzipBytes:80,brotliBytes:70},css:{bytes:25,gzipBytes:20,brotliBytes:18}};
+  const files=[{category:'javascript',bytes:100,retainedInputs:[{path:'node_modules/@vyrnforge/react/dist/private-file.js',bytesInOutput:60},{path:'node_modules/secret-package/index.js',bytesInOutput:25}]},{category:'css',bytes:25,retainedInputs:[]}];
+  const row=projectBundleObservation(scenario,totals,{files,status:'measured'});
+  const data={...emptyPublicMeasurements(),schemaVersion:3,bundles:{revision:sha,measuredAt,rows:[row]}};
+  expect(validatePublicMeasurements(data)).toBe(data);
+  expect(row.composition.javascript).toEqual(expect.arrayContaining([{id:'@vyrnforge/react',bytes:60},{id:'other-retained',bytes:25},{id:'unattributed',bytes:15}]));
+  expect(JSON.stringify(data)).not.toMatch(/secret-package|private-file|node_modules/);
+  const invalid=structuredClone(data);invalid.bundles.rows[0].composition.javascript[0].bytes++;
+  expect(()=>validatePublicMeasurements(invalid)).toThrow();
 });
