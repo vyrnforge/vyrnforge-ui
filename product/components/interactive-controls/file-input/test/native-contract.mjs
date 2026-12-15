@@ -4,7 +4,7 @@ export default {
   angular: '<label for="control">File</label><input id="control" name="upload" vfFileInput accept=".txt,text/plain" capture="environment" multiple>', props: { name: 'upload', accept: '.txt,text/plain', capture: 'environment', multiple: true }, semantics: { tag: 'INPUT', type: 'file' },
   async assertBrowser({ control, expect }) {
     await control.blur();
-    await expect(control).toHaveCSS('border-color', 'rgb(113, 113, 122)');
+    await expect(control).toHaveCSS('border-color', 'rgb(86, 103, 123)');
     await expect(control).toHaveAttribute('accept', '.txt,text/plain');
     await expect(control).toHaveAttribute('capture', 'environment');
     expect(await control.evaluate((element) => element.multiple)).toBe(true);
