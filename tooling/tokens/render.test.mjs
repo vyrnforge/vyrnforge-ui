@@ -27,6 +27,9 @@ test('preserves current light, dark, and system runtime output semantics', () =>
   assert.equal(light['--vf-font-family-display'], 'var(--vf-font-family-sans)');
   assert.equal(dark['--vf-color-accent-background'], '#82c8fa');
   assert.equal(dark['--vf-color-border-required'], '#a4b4c9');
+  assert.equal(light['--vf-color-surface-canvas'], '#f2f5fa');
+  assert.equal(dark['--vf-color-surface-canvas'], '#0b1018');
+  assert.equal(dark['--vf-color-surface-elevated'], '#1c2838');
 });
 
 test('runtime CSS aliases preserve a validated authoring relationship', () => {
@@ -71,7 +74,7 @@ test('default surfaces, actions and feedback colors have accessible contrast in 
     return (values[0] + 0.05) / (values[1] + 0.05);
   }
   for (const theme of [runtimeTokenDefaults, { ...runtimeTokenDefaults, ...darkThemeOverrides }]) {
-    for (const surface of ['surface', 'surface-subtle', 'surface-hover', 'surface-pressed']) {
+    for (const surface of ['surface', 'surface-subtle', 'surface-canvas', 'surface-elevated', 'surface-hover', 'surface-pressed']) {
       for (const role of ['text', 'text-muted', 'text-subtle']) {
         assert.ok(contrast(theme['--vf-color-' + role], theme['--vf-color-' + surface]) >= 4.5, role + ' on ' + surface);
       }
