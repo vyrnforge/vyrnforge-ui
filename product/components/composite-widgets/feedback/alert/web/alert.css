@@ -10,6 +10,7 @@
     gap: var(--vf-space-sm);
     padding: var(--vf-space-md);
     border: 1px solid var(--_vf-feedback-border);
+    border-inline-start-width: 3px;
     border-radius: var(--vf-radius-surface);
     background: var(--_vf-feedback-background);
     color: var(--_vf-feedback-foreground);
@@ -31,6 +32,7 @@
   }
   :where([data-vf-alert-heading]) {
     font-weight: var(--vf-font-weight-semibold);
+    line-height: var(--vf-line-height-compact);
     margin-block-end: var(--vf-space-xs);
   }
   :where([data-vf-alert-actions]) {

@@ -152,7 +152,19 @@ test('decorative slots preserve native selection, form value and responsive fall
   await input.press('Home');
   await input.press('Shift+ArrowRight');
   expect(await input.evaluate((element) => [element.selectionStart, element.selectionEnd])).toEqual([0, 1]);
-  if (port !== 'web') await expect(slots.first()).toHaveAttribute('data-vf-selected', '');
+  if (port !== 'web') {
+    await expect(slots.first()).toHaveAttribute('data-vf-selected', '');
+    const expected = await slots.first().evaluate((element) => {
+      const probe = document.createElement('span');
+      probe.style.backgroundColor = 'var(--vf-color-accent-subtle)';
+      element.append(probe);
+      const paint = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return paint;
+    });
+    await expect(slots.first()).toHaveCSS('background-color', expected);
+    await expect(slots.first()).not.toHaveCSS('box-shadow', 'none');
+  }
   await expect(input).toHaveValue('0472');
   await page.locator('html').evaluate((element) => {
     element.dir = 'rtl';

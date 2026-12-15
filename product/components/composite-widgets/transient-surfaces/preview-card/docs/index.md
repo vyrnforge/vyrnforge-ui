@@ -8,7 +8,7 @@ Use PreviewCard to provide optional contextual information without replacing the
 
 ## Accessibility
 
-Use a focusable named trigger and preserve keyboard focus, dismissal and pointer activity. Do not require touch users to depend on hover-only information.
+Use a focusable named trigger and preserve keyboard focus, dismissal and pointer activity. Do not require touch users to depend on hover-only information. Scrollable anchored content contains overscroll, while the underlying trigger remains independent.
 
 ## Uncontrolled defaults
 

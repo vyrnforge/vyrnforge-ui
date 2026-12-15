@@ -270,7 +270,7 @@ test('React Dialog enters using the shared recipe and never waits for an animati
   const dialog = page.locator('#react-dialog');
   await trigger.click();
   await expect(dialog).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
-  await expect(dialog).toHaveCSS('animation-duration', '0.32s');
+  await expect(dialog).toHaveCSS('animation-duration', '0.22s');
   await expect(page.locator('#react-initial')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).not.toHaveAttribute('open', '');

@@ -3,7 +3,8 @@
 @layer vyrnforge.components {
   [data-vf-carousel-root] {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: minmax(24px, auto) minmax(0, 1fr) minmax(24px, auto);
+    min-inline-size: 0;
     align-items: center;
     gap: var(--vf-space-sm);
   }
@@ -16,12 +17,46 @@
   }
   [data-vf-carousel-previous],
   [data-vf-carousel-next] {
-    min-inline-size: 2.5rem;
-    min-block-size: 2.5rem;
-    border: 1px solid var(--vf-color-border);
+    box-sizing: border-box;
+    min-inline-size: max(24px, var(--_vf-density-control-height-md, var(--vf-control-height-md)));
+    min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
+    max-inline-size: 100%;
+    padding-inline: var(--vf-space-xs);
+    font-family: var(--vf-control-font-family);
+    font-size: var(--vf-control-font-size);
+    font-weight: var(--vf-control-font-weight);
+    line-height: var(--vf-line-height-tight);
+    overflow-wrap: anywhere;
+    border: 1px solid var(--vf-color-border-required);
     border-radius: var(--vf-control-radius);
     background: var(--vf-color-surface);
     color: inherit;
+    cursor: pointer;
+  }
+  :is([data-vf-carousel-previous], [data-vf-carousel-next]):hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--vf-color-surface-hover);
+  }
+  :is([data-vf-carousel-previous], [data-vf-carousel-next]):active:not(:disabled, [aria-disabled='true']) {
+    background: var(--vf-color-surface-pressed);
+  }
+  :is([data-vf-carousel-previous], [data-vf-carousel-next]):focus-visible {
+    outline: 2px solid var(--vf-color-focus-ring);
+    outline-offset: 2px;
+  }
+  :is([data-vf-carousel-previous], [data-vf-carousel-next]):is(:disabled, [aria-disabled='true']) {
+    color: var(--vf-color-disabled-foreground);
+    border-color: var(--vf-color-disabled-border);
+    background: var(--vf-color-disabled-background);
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    :is([data-vf-carousel-previous], [data-vf-carousel-next]):focus-visible {
+      outline-color: Highlight;
+    }
+    :is([data-vf-carousel-previous], [data-vf-carousel-next]):is(:disabled, [aria-disabled='true']) {
+      color: GrayText;
+      border-color: GrayText;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {

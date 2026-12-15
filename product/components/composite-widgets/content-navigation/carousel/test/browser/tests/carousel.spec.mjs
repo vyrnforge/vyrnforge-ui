@@ -108,8 +108,12 @@ test('public Carousel CSS resolves canonical spacing and control radius in light
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
     await expect(root).toHaveCSS('gap', '8px');
-    await expect(next).toHaveCSS('border-top-left-radius', '6px');
-    await expect(next).toHaveCSS('border-top-right-radius', '6px');
+    await expect(next).toHaveCSS('border-top-left-radius', '8px');
+    await expect(next).toHaveCSS('border-top-right-radius', '8px');
+    await next.focus();
+    await expect(next).toHaveCSS('outline-width', '2px');
+    await expect(next).toHaveCSS('outline-style', 'solid');
+    await expect(page.locator('#prev')).toHaveCSS('cursor', 'not-allowed');
   }
 });
 

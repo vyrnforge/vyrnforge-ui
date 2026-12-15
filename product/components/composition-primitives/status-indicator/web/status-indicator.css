@@ -8,6 +8,8 @@
     color: var(--_vf-feedback-foreground);
     font-family: var(--vf-font-family-sans);
     font-size: var(--vf-font-size-sm);
+    font-weight: var(--vf-font-weight-medium);
+    line-height: var(--vf-line-height-compact);
     overflow-wrap: anywhere;
     max-inline-size: 100%;
   }

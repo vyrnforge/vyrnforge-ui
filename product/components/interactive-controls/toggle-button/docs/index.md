@@ -24,7 +24,7 @@ Omit size to follow applicable scoped control sizing, otherwise inherited comfor
 
 ## Pressed and disabled states
 
-Pressed describes the committed on/off state; disabled describes whether the command can be activated. A disabled toggle can remain pressed. Keep the same accessible name in both states, preserve native disabled behavior, and make the pressed state visible in normal and forced-colors modes. A read-only bookmark can remain saved even when the user cannot change it.
+Pressed describes the committed on/off state; disabled describes whether the command can be activated. A disabled toggle can remain pressed. Keep the same accessible name in both states, preserve native disabled behavior, and make the pressed state visible in normal and forced-colors modes. The enabled pressed appearance adds an inset boundary rather than a floating shadow; forced colors retain the system selected pair. A read-only bookmark can remain saved even when the user cannot change it.
 
 ## Controlled and uncontrolled state
 

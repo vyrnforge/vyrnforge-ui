@@ -29,7 +29,7 @@ test('radio dot is centered and proportional with native selection, focus and fo
   expect(geometry.height).toBe(geometry.width);
   expect(geometry.left).toBe(geometry.right);
   expect(geometry.top).toBe(geometry.bottom);
-  expect(geometry.indicator).toBe(20);
+  expect(geometry.indicator).toBe(16);
   expect(geometry.left).toBe('2px');
   expect(geometry.dotWidth).toBeCloseTo(geometry.indicator / 2, 1);
   expect(geometry.ringColor).toBe(geometry.dotColor);
@@ -130,9 +130,9 @@ test('radio sizes separate visual indicator from native target', async ({ page }
         ringColor: ring.borderTopColor, dotColor: dot.backgroundColor, gapColor: ring.backgroundColor };
     });
   });
-  expect(measurements.map(m => m.indicator)).toEqual([20, 24, 28]);
+  expect(measurements.map(m => m.indicator)).toEqual([16, 20, 24]);
   expect(measurements.map(m => m.target)).toEqual([24, 24, 28]);
-  expect(measurements.map(m => m.gap)).toEqual([3, 4, 5]);
+  expect(measurements.map(m => m.gap)).toEqual([2, 3, 4]);
   for (const m of measurements) {
     expect(m.height).toBe(m.target);
     expect(m.indicatorHeight).toBe(m.indicator);

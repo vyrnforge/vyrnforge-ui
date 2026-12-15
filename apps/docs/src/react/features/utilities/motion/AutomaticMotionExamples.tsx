@@ -27,7 +27,7 @@ export function AutomaticMotionExamples({theme,overlayHref}:{theme:PreviewTheme;
   return <Flow as="section" gap="md" aria-labelledby="motion-component-examples-title" data-vf-docs-component-motion="">
     <Text as="h2" variant="heading-md" id="motion-component-examples-title">Built-in component motion</Text>
     <Text as="p">These public React components animate their own visible state by default. No manual Motion wrapper or native styling hook is required. Closing and selection still commit immediately.</Text>
-    <UtilitySelect<Speed> id="motion-component-duration" label="Component entrance duration" value={speed} options={ [['default','Default · 320ms'],['slow','Slow · 480ms'],['none','No animation · 0ms']] } onChange={setSpeed}/>
+    <UtilitySelect<Speed> id="motion-component-duration" label="Component entrance duration" value={speed} options={ [['default','Default · 220ms'],['slow','Slow · 480ms'],['none','No animation · 0ms']] } onChange={setSpeed}/>
     <ThemeScope theme={theme} motion={motion} className="vf-docs-customization-preview"><Flow gap="lg">
       <DisclosureRoot><DisclosureTrigger>Show details</DisclosureTrigger><DisclosurePanel><Text as="p">The disclosure panel is revealed without delaying its open state.</Text></DisclosurePanel></DisclosureRoot>
       <TabsRoot defaultValue="overview"><TabsList aria-label="Motion example tabs"><TabsTab value="overview">Overview</TabsTab><TabsTab value="details">Details</TabsTab></TabsList>

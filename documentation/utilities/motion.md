@@ -12,7 +12,7 @@ Motion is the shared timing, easing, loading cadence, and reduced-motion foundat
 ## Existing reusable tokens
 
 - `--vf-control-motion-duration` — default `120ms` for eligible geometric control feedback; the foundation remaps it to `0ms` under `prefers-reduced-motion: reduce`.
-- `--vf-motion-duration-enter` — default `320ms` for one-shot entrance effects, independent of control feedback.
+- `--vf-motion-duration-enter` — default `220ms` for one-shot entrance effects, independent of control feedback.
 - `--vf-motion-easing-standard` — default `cubic-bezier(0.2, 0, 0, 1)` for control transitions.
 - `--vf-motion-duration-loading-spin` — default `700ms` for the shared spinner.
 - `--vf-motion-duration-loading-shimmer` — default `1400ms` for a structured loading placeholder.
@@ -31,7 +31,7 @@ Shared entrance effects use the canonical Web foundation. Their names and visual
 - `fade-slide` — opacity and translation together.
 - `pop` — a restrained, one-shot overshoot before settling.
 
-The optional logical entrance direction applies to `slide` and `fade-slide`: `block-start`, `block-end` (default), `inline-start` or `inline-end`. Inline directions adapt to RTL. Entrance effects use `--vf-motion-duration-enter` (default `320ms`), separate from 120ms control feedback, and stop for reduced-motion preference regardless of consumer timing overrides.
+The optional logical entrance direction applies to `slide` and `fade-slide`: `block-start`, `block-end` (default), `inline-start` or `inline-end`. Inline directions adapt to RTL. Entrance effects use `--vf-motion-duration-enter` (default `220ms`), separate from 120ms control feedback, and stop for reduced-motion preference regardless of consumer timing overrides.
 
 Each effect runs once on entrance. Presence, exit, dismissal and focus restoration remain component/application responsibilities. Replaying by remounting a focusable child may disturb focus; do not await animation events to commit UI state.
 

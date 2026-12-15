@@ -165,9 +165,9 @@ test('context trigger has visible neutral focus and preserves forced colors', as
   await expect(target).toHaveCSS('outline-style', 'solid');
   await expect(target).toHaveCSS('outline-width', '2px');
   await expect(target).toHaveCSS('outline-offset', '1px');
-  await expect(target).toHaveCSS('outline-color', 'rgb(24, 24, 27)');
+  await expect(target).toHaveCSS('outline-color', 'rgb(20, 35, 55)');
   await page.locator('html').evaluate((el) => el.setAttribute('data-vf-theme', 'dark'));
-  await expect(target).toHaveCSS('outline-color', 'rgb(250, 250, 250)');
+  await expect(target).toHaveCSS('outline-color', 'rgb(237, 243, 252)');
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(target).toHaveCSS('outline-style', 'solid');
   await expect(target).toHaveCSS('outline-width', '2px');
@@ -183,10 +183,10 @@ test('ContextMenu enabled press uses shared command feedback', async ({ page }, 
   await menu.evaluate((node) => node.showPopover({ source: document.querySelector('#target') }));
   const enabled = page.locator('#web-open');
   await enabled.hover();
-  await expect(enabled).toHaveCSS('background-color', 'rgb(39, 39, 42)');
+  await expect(enabled).toHaveCSS('background-color', 'rgb(32, 44, 60)');
   await page.mouse.down();
   await expect.poll(() => enabled.evaluate((node) => node.matches(':active'))).toBe(true);
-  await expect(enabled).toHaveCSS('background-color', 'rgb(63, 63, 70)');
+  await expect(enabled).toHaveCSS('background-color', 'rgb(52, 69, 91)');
   await menu.screenshot({ path: testInfo.outputPath('context-menu-pressed-dark.png') });
   await page.mouse.up();
 });

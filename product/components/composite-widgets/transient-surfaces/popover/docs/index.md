@@ -8,7 +8,7 @@ Use Popover for a local anchored surface with content. Its provider does not ren
 
 ## Accessibility
 
-Name the trigger and meaningful popup content. Preserve native positioning, dismissal and focus behavior. Do not simulate an opened popup inside the measurement canvas.
+Name the trigger and meaningful popup content. Preserve native positioning, dismissal and focus behavior. Scrollable anchored content contains overscroll without taking ownership of the surrounding page. Do not simulate an opened popup inside the measurement canvas.
 
 ## Uncontrolled defaults
 

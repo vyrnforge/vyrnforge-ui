@@ -27,7 +27,7 @@ export default {
       await page.locator('html').evaluate(el => { delete el.dataset.vfControlSize; });
     }
     await page.locator('html').evaluate(el => { delete el.dataset.vfDensity; });
-    await expect(control).toHaveCSS('border-color', 'rgb(113, 113, 122)');
+    await expect(control).toHaveCSS('border-color', 'rgb(86, 103, 123)');
     const tokenColor = token => control.evaluate((el, name) => {
       const probe = document.createElement('span');
       probe.style.color = 'var(' + name + ')';

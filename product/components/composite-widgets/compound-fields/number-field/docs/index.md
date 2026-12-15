@@ -16,7 +16,7 @@ The numeric value is a finite number or null (empty); zero is not empty. Invalid
 
 ## Formatting boundary
 
-Prefix/suffix are decorative context, not submitted content. A label or description must identify meaningful units. Step is a constraint, not a display precision instruction. NumberField does not group thousands, pad fractional digits, scale percentages, convert currency, or promise arbitrary-precision decimal arithmetic. Use Intl.NumberFormat for read-only display; use a separately authored text editing/parsing policy for localized formatted numeric editing when required. Currency minor-unit conversion and rounding belong to application policy.
+The default numeric editor uses tabular digit spacing when the active font provides it. Prefix/suffix are decorative context, not submitted content. A label or description must identify meaningful units. Step is a constraint, not a display precision instruction. NumberField does not group thousands, pad fractional digits, scale percentages, convert currency, or promise arbitrary-precision decimal arithmetic. Use Intl.NumberFormat for read-only display; use a separately authored text editing/parsing policy for localized formatted numeric editing when required. Currency minor-unit conversion and rounding belong to application policy.
 
 ## Native Web
 

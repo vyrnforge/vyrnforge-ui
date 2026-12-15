@@ -83,7 +83,10 @@
   /* Native headings stay outside ul/ol; sticky positioning is opt in. */
   :where([data-vf-list-subheader]) {
     background-color: var(--vf-color-surface);
-    color: var(--vf-color-text);
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-font-size-sm);
+    font-weight: var(--vf-font-weight-semibold);
+    line-height: var(--vf-line-height-compact);
     padding-block: var(--vf-space-sm);
     padding-inline: var(--vf-space-md);
   }
@@ -111,6 +114,11 @@
   :where([data-vf-list-item-leading], [data-vf-list-item-trailing]) {
     flex: 0 0 auto;
     min-inline-size: 0;
+  }
+
+  :where([data-vf-list-item-trailing]) {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
   }
 
   :where([data-vf-list-item-content]) {

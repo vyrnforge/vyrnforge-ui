@@ -9,12 +9,17 @@
     [data-vf-multi-select-content]
   ) {
     gap: var(--vf-space-xs);
+    box-sizing: border-box;
     padding: var(--vf-space-xs);
     border: 1px solid var(--vf-color-border);
     border-radius: var(--vf-control-radius);
     background: var(--vf-color-surface);
     color: var(--vf-color-text);
     font: var(--vf-editor-value-font, var(--vf-font-weight-regular) var(--vf-control-font-size)/var(--vf-line-height-normal) var(--vf-control-font-family));
+  }
+
+  :where([data-vf-select-group-label], [data-vf-combobox-group-label]) {
+    font-weight: var(--vf-font-weight-semibold);
   }
 
   /* Shared native popup fit geometry. Each owner retains its own placement,
@@ -24,6 +29,10 @@
     [data-vf-combobox-content][popover],
     [data-vf-multi-select-content][popover]
   ) {
+    /* Floating collections have a distinct surface role; inline Listbox stays flat. */
+    background: var(--vf-color-surface-elevated, var(--vf-color-surface));
+    border-radius: var(--vf-radius-surface);
+    box-shadow: var(--vf-shadow-popover, var(--vf-shadow-md));
     position: fixed;
     inset: auto;
     margin: 0;
@@ -31,6 +40,7 @@
     max-inline-size: calc(100vw - 1rem);
     max-block-size: calc(100vh - 1rem);
     overflow: auto;
+    overscroll-behavior: contain;
   }
 
   :where([data-vf-select-content][popover], [data-vf-combobox-content][popover]) {
@@ -53,6 +63,11 @@
     color: var(--vf-color-text-muted);
     font-size: var(--vf-font-size-sm);
     overflow-wrap: anywhere;
+  }
+
+  :where([data-vf-select-group] + [data-vf-select-group], [data-vf-combobox-group] + [data-vf-combobox-group]) {
+    border-block-start: 1px solid var(--vf-color-border);
+    padding-block-start: var(--vf-space-xs);
   }
 
   /* A shared import must never override the native closed-popover state. */
@@ -79,6 +94,7 @@
     [data-vf-combobox-option],
     [data-vf-multi-select-option]
   ) {
+    box-sizing: border-box;
     min-block-size: var(--vf-control-height-sm);
     padding-block: var(--vf-space-sm);
     padding-inline: var(--vf-space-md);
@@ -116,7 +132,7 @@
   :where([data-vf-select-trigger]:not([data-vf-select-control] > [data-vf-select-trigger]), [data-vf-multi-select-trigger], [data-vf-combobox-input]) {
     min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
     padding: 0 var(--vf-space-md);
-    border: 1px solid var(--vf-editor-border-color, var(--vf-color-border));
+    border: 1px solid var(--vf-editor-border-color, var(--vf-color-border-required));
     border-radius: var(--vf-editor-radius, var(--vf-control-radius));
     background: var(--vf-editor-background, var(--vf-color-surface));
     color: inherit;
@@ -144,6 +160,11 @@
 
   :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):hover:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]) { background: var(--vf-color-surface-hover); }
   :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):active:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]) { background: var(--vf-color-surface-pressed); }
+  @media (forced-colors: none) {
+    :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-multi-select-option])[aria-selected="true"]:not(:disabled, [aria-disabled="true"]) {
+      box-shadow: inset 0 0 0 1px var(--vf-color-accent-background);
+    }
+  }
   /* A momentary press must not replace the committed selection with neutral paint.
      In forced colors, keep the system Highlight/HighlightText pair throughout. */
   @media (forced-colors: none) {
@@ -151,6 +172,10 @@
   }
   :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):is(:disabled,[aria-disabled="true"]) { color: var(--vf-color-disabled-foreground); cursor: not-allowed; }
   @media (forced-colors: active) {
+    :where([data-vf-select-content][popover], [data-vf-combobox-content][popover], [data-vf-multi-select-content][popover]) {
+      border-color: CanvasText;
+      box-shadow: none;
+    }
     :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option])[aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
     :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):focus-visible { outline-color: Highlight; }
     :where([data-vf-listbox-option], [data-vf-select-option], [data-vf-combobox-option], [data-vf-multi-select-option]):is(:disabled,[aria-disabled="true"]) { color: GrayText; }
@@ -159,7 +184,7 @@
     :where([data-vf-select-content]:popover-open:not([data-vf-motion]),
       [data-vf-combobox-content]:popover-open:not([data-vf-motion]),
       [data-vf-multi-select-content]:popover-open:not([data-vf-motion])) {
-      animation: vf-motion-enter-reveal var(--vf-motion-duration-enter, 320ms) var(--vf-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+      animation: vf-motion-enter-reveal var(--vf-motion-duration-enter, 220ms) var(--vf-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
     }
   }
 }

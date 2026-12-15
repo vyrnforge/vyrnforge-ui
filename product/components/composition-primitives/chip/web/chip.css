@@ -142,6 +142,10 @@
     border-radius: inherit;
     gap: var(--vf-space-xs);
   }
+  /* Chip owns the outer selected boundary; nested ToggleButton must not paint another. */
+  [data-vf-chip] > [data-vf-chip-primary][aria-pressed="true"] {
+    box-shadow: none;
+  }
   :where([data-vf-chip]) > [data-vf-chip-primary] {
     flex: 1 1 auto;
     text-align: start;

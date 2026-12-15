@@ -94,8 +94,13 @@ test('public PasswordField CSS resolves the canonical control radius in light an
   const toggle = page.getByRole('button', { name: showLabel, exact: true });
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
-    await expect(toggle).toHaveCSS('border-top-right-radius', '6px');
-    await expect(toggle).toHaveCSS('border-bottom-right-radius', '6px');
+    await expect(toggle).toHaveCSS('border-top-right-radius', '8px');
+    await expect(toggle).toHaveCSS('border-bottom-right-radius', '8px');
+    await expect(toggle).toHaveCSS('border-top-color', theme === 'light' ? 'rgb(86, 103, 123)' : 'rgb(164, 180, 201)');
+    await page.keyboard.press('Tab');
+    await toggle.focus();
+    await expect(toggle).toHaveCSS('outline-width', '2px');
+    await expect(toggle).toHaveCSS('outline-style', 'solid');
   }
   await page.locator('html').evaluate((node) => {
     node.dir = 'rtl';

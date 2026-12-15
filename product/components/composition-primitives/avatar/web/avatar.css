@@ -118,6 +118,7 @@
   }
 
   :where([data-vf-avatar-overflow]) {
+    font-variant-numeric: tabular-nums;
     font-size: var(--vf-font-size-xs);
   }
 

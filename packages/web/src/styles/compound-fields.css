@@ -7,6 +7,8 @@
   ) {
     display: inline-flex;
     align-items: stretch;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
   }
 
@@ -41,6 +43,62 @@
     border: 1px solid var(--vf-color-border);
     background: var(--vf-color-surface);
     color: inherit;
+  }
+
+  /* Joined text editors keep their independent native action and focus stops.
+     Do not let the action consume the whole editor at constrained widths. */
+  :where([data-vf-password-field-input], [data-vf-search-field-input]) {
+    flex: 1 1 auto;
+    border-color: var(--vf-editor-border-color, var(--vf-color-border-required));
+  }
+
+  :where([data-vf-password-field-toggle], [data-vf-search-field-clear]) {
+    box-sizing: border-box;
+    min-inline-size: max(24px, var(--_vf-density-control-height-md, var(--vf-control-height-md)));
+    max-inline-size: max(24px, 50%);
+    overflow-wrap: anywhere;
+    white-space: normal;
+    padding-inline: var(--vf-space-sm);
+    border-color: var(--vf-editor-border-color, var(--vf-color-border-required));
+    font: var(--vf-control-font-weight) var(--vf-control-font-size)/var(--vf-line-height-tight) var(--vf-control-font-family);
+    cursor: pointer;
+  }
+
+  :where([data-vf-password-field-toggle], [data-vf-search-field-clear]):hover:not(:disabled) {
+    background: var(--vf-color-surface-hover);
+  }
+  :where([data-vf-password-field-toggle], [data-vf-search-field-clear]):active:not(:disabled) {
+    background: var(--vf-color-surface-pressed);
+  }
+  :where([data-vf-password-field-toggle], [data-vf-search-field-clear]):disabled {
+    background: var(--vf-color-disabled-background);
+    color: var(--vf-color-disabled-foreground);
+    border-color: var(--vf-color-disabled-border);
+    cursor: not-allowed;
+  }
+  :where([data-vf-password-field-input], [data-vf-search-field-input]):focus-visible {
+    outline: 2px solid var(--vf-color-focus-ring);
+    outline-offset: 0;
+    position: relative;
+    z-index: 1;
+  }
+  :where([data-vf-password-field-toggle], [data-vf-search-field-clear]):focus-visible {
+    outline: 2px solid var(--vf-color-focus-ring);
+    outline-offset: 2px;
+    position: relative;
+    z-index: 2;
+  }
+  @media (forced-colors: active) {
+    :where([data-vf-password-field-input], [data-vf-search-field-input], [data-vf-password-field-toggle], [data-vf-search-field-clear]) {
+      border-color: FieldText;
+    }
+    :where([data-vf-password-field-toggle], [data-vf-search-field-clear]):disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+    :where([data-vf-password-field-input], [data-vf-search-field-input], [data-vf-password-field-toggle], [data-vf-search-field-clear]):focus-visible {
+      outline-color: Highlight;
+    }
   }
 
   /* Joined input/action geometry. Keep the original attribute specificity;

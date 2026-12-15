@@ -37,6 +37,12 @@ test('app shell preserves landmarks, shared chrome, full-bleed desktop structure
   await page.locator('html').evaluate((node) => node.setAttribute('data-vf-theme', 'light'));
   expect(presentation.navBorder).toBe('1px');
   expect(presentation.navBackground).not.toBe(presentation.shellBackground);
+  expect(presentation.shellBackground).toBe('rgb(242, 245, 250)');
+  expect(presentation.navBackground).toBe('rgb(255, 255, 255)');
+  await page.locator('html').evaluate((node) => node.setAttribute('data-vf-theme', 'dark'));
+  await expect(page.locator('[data-vf-app-shell]')).toHaveCSS('background-color', 'rgb(11, 16, 24)');
+  await expect(page.locator('[data-vf-app-shell-navigation]')).toHaveCSS('background-color', 'rgb(21, 30, 43)');
+  await page.locator('html').evaluate((node) => node.setAttribute('data-vf-theme', 'light'));
   await page.setViewportSize({ width: 640, height: 800 });
   await expect(page.locator('[data-vf-app-shell-body]')).toBeVisible();
   const mobileNavigation = await page.locator('[data-vf-app-shell-navigation]').evaluate((node) => {

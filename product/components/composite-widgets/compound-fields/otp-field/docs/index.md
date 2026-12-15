@@ -4,7 +4,7 @@ Enter a short verification code with a single native text editor and a row of de
 
 ## Appearance and composition
 
-The enhanced presentation supports four to eight ASCII characters. Rounded slots, filled and active positions, selected ranges and shared semantic focus/invalid/disabled colors distinguish entry states. The editor itself renders the real characters and owns the native caret, selection, paste, autofill assistance, leading zeros, keyboard interaction and one form value. Decorative slots are aria-hidden, noninteractive and contain no copied code text.
+The enhanced presentation supports four to eight ASCII characters. Rounded slots, filled and active positions, selected ranges and shared semantic focus/invalid/disabled colors distinguish entry states. Selected ranges use the accent-subtle surface with the existing neutral focus boundary; the active caret position retains its own surface treatment. The editor itself renders the real characters and owns the native caret, selection, paste, autofill assistance, leading zeros, keyboard interaction and one form value. Decorative slots are aria-hidden, noninteractive and contain no copied code text.
 
 React and Vue supply the presentation wrapper. For Angular and Custom Elements, wrap the existing native OTP input in a span with `data-vf-otp-field-presentation`; the adapter supplies the decorative slots after mounting. Existing bare inputs remain a continuous editor. The wrapper is not another input or focus target.
 

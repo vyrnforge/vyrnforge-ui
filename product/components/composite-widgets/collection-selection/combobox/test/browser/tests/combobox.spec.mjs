@@ -36,7 +36,7 @@ test('Web combobox exposes authored relationships and canonical styling', async 
   await assertOpenCombobox(page, input);
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
-    await expect(input).toHaveCSS('border-radius', '6px');
+    await expect(input).toHaveCSS('border-radius', '8px');
   }
 });
 
@@ -410,7 +410,7 @@ test('combobox surface establishes semantic typography for authored content', as
     node.style.fontFamily = 'serif';
     node.style.fontSize = '16px';
   });
-  await expect(surface).toHaveCSS('color', 'rgb(250, 250, 250)');
+  await expect(surface).toHaveCSS('color', 'rgb(237, 243, 252)');
   await expect(surface).toHaveCSS('font-size', '15px');
   await expect(surface).toHaveCSS('line-height', '22.5px');
   await surface.evaluate((node) => {

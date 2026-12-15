@@ -29,3 +29,7 @@ The managed framework ports deliver a separate array for a value-change request.
 ## Selection identity and ordering
 
 Author stable, unique, nonempty string keys; labels and DOM positions are not semantic identities. Managed React, Angular and Vue selection arrays represent ordered membership: repeated keys and the empty sentinel are discarded, first occurrence order is retained, new selections append, and removing a key preserves the order of other keys. A key absent from the currently rendered collection remains committed; filtering, loading and reordering options do not implicitly clear selection or emit requests. The owner decides whether a permanently removed item should also be removed from selection, using controlled values when reconciliation is required. The Elements port owns authored DOM membership rather than an independent array; its selected options follow authored collection order. Native form data and authored summaries, where applicable, follow their native or documented presentation order. Do not interpret any of these orders as a business ranking.
+
+## Presentation
+
+The shared selected option boundary distinguishes committed membership from keyboard focus. Inline collections retain their preferred width when space allows and may fit narrower containing blocks; native popup placement remains unchanged.

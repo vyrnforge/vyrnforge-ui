@@ -2,6 +2,7 @@
   [data-vf-file-uploader-root] {
     display: grid;
     gap: var(--vf-space-md);
+    min-inline-size: 0;
   }
   [data-vf-file-uploader-dropzone] {
     display: grid;
@@ -9,13 +10,56 @@
     color: var(--vf-color-text);
     min-block-size: 6rem;
     place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+    cursor: pointer;
     padding: var(--vf-space-md);
-    border: 1px dashed var(--vf-color-border);
+    border: 1px dashed var(--vf-color-border-required);
     border-radius: var(--vf-radius-surface);
     background: var(--vf-color-surface-subtle);
+  }
+  [data-vf-file-uploader-dropzone]:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--vf-color-surface-hover);
+    border-color: var(--vf-color-accent-background);
+  }
+  [data-vf-file-uploader-dropzone]:active:not(:disabled, [aria-disabled='true']) {
+    background: var(--vf-color-surface-pressed);
+  }
+  [data-vf-file-uploader-dropzone]:is(:disabled, [aria-disabled='true']) {
+    background: var(--vf-color-disabled-background);
+    border-color: var(--vf-color-disabled-border);
+    color: var(--vf-color-disabled-foreground);
+    cursor: not-allowed;
+  }
+  [data-vf-file-uploader-list] {
+    margin-block: 0;
+    padding-inline-start: var(--vf-space-lg);
+    display: grid;
+    gap: var(--vf-space-xs);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    color: var(--vf-color-text);
+    font-size: var(--vf-font-size-sm);
   }
   [data-vf-file-uploader-dropzone]:focus-visible {
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 2px;
+  }
+  @media (forced-colors: active) {
+    [data-vf-file-uploader-dropzone] {
+      border-color: ButtonText;
+      background: ButtonFace;
+      color: ButtonText;
+    }
+    [data-vf-file-uploader-dropzone]:is(:disabled, [aria-disabled='true']) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+    [data-vf-file-uploader-dropzone]:focus-visible {
+      outline-color: Highlight;
+    }
   }
 }

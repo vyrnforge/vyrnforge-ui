@@ -20,6 +20,11 @@ test('options-based React autocomplete keeps editable focus, real label, committ
   await expect(page.getByRole('option', { name: 'Indonesia', exact: true })).toBeHidden();
   await input.press('ArrowDown');
   await expect(input).toBeFocused();
+  const highlighted = page.getByRole('option', { name: 'Singapore', exact: true });
+  await expect(highlighted).toHaveAttribute('data-vf-combobox-active', '');
+  await expect(highlighted).toHaveCSS('outline-width', '2px');
+  await expect(highlighted).toHaveCSS('outline-style', 'solid');
+  await expect(highlighted).not.toHaveAttribute('data-vf-combobox-committed', '');
   await input.press('Enter');
   await expect(input).toHaveValue('Singapore');
   await expect(input).toHaveAttribute('aria-expanded', 'false');
@@ -33,6 +38,8 @@ test('options-based React autocomplete keeps editable focus, real label, committ
   const popup = page.locator('#country-auto-popup');
   await expect(popup).toBeVisible();
   await expect(popup).toHaveCSS('opacity', '1');
+  await expect(highlighted).toHaveAttribute('data-vf-combobox-committed', '');
+  await expect(highlighted).toHaveCSS('box-shadow', /inset/);
   const width = await popup.evaluate((element) => element.getBoundingClientRect().width);
   const editorWidth = await input.evaluate(
     (element) => element.closest('[data-vf-text-field-control]').getBoundingClientRect().width,
@@ -151,6 +158,7 @@ test('advanced Autocomplete limits mounted custom options and exposes state, gro
   await expect(popup.getByRole('status')).toHaveText('Showing 2 of 5');
   await input.press('ArrowDown');
   await expect(listbox.locator('[data-highlighted="true"]')).toHaveText('Alpha');
+  await expect(listbox.locator('[data-vf-combobox-active]')).toHaveCSS('outline-style', 'solid');
   await input.press('Tab');
   await expect(popup.getByRole('button', { name: 'Load additional options' })).toBeFocused();
   await page.keyboard.press('Enter');

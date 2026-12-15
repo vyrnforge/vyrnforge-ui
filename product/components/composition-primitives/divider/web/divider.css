@@ -61,7 +61,9 @@
   }
 
   :where([data-vf-divider-label]) {
-    color: inherit;
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-font-size-sm);
+    line-height: var(--vf-line-height-normal);
     flex: 0 1 auto;
     min-inline-size: 0;
     overflow-wrap: anywhere;
@@ -92,6 +94,7 @@
   @media (forced-colors: active) {
     :where([data-vf-divider]) { background-color: CanvasText; }
     :where([data-vf-divider][data-vf-divider-labeled]) { background-color: transparent; }
+    :where([data-vf-divider-label]) { color: CanvasText; }
     :where([data-vf-divider][data-vf-divider-labeled])::before,
     :where([data-vf-divider][data-vf-divider-labeled])::after { background-color: CanvasText; }
   }

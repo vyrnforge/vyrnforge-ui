@@ -8,7 +8,7 @@ Use List when rows need composed content, supporting text, identity imagery, met
 
 ## Anatomy and reuse
 
-A List host contains ListItem children. Each ListItem is a native `li` with optional leading and trailing slots and authored body content. Compose existing Avatar, Icon, Image, Text, Badge, Button, Link, and layout components as needed. The slots position content; they do not replace those components or synthesize accessible names. Multiple controls in a row retain their own native tab stops and focus indicators. Do not make the entire row a button by adding `onClick` to `li`.
+A List host contains ListItem children. Each ListItem is a native `li` with optional leading and trailing slots and authored body content. Compose existing Avatar, Icon, Image, Text, Badge, Button, Link, and layout components as needed. Trailing content wraps within the row's available width. The slots position content; they do not replace those components or synthesize accessible names. Multiple controls in a row retain their own native tab stops and focus indicators. Do not make the entire row a button by adding `onClick` to `li`.
 
 ## Variants, sizing and spacing
 

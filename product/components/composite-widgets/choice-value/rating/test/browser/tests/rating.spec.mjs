@@ -197,14 +197,25 @@ test('generated Rating preserves native fractional selection, clear and read-onl
   await expectNoAxeViolations(page);
 });
 
-test('enhanced native paint follows checked choice, hover and logical direction', async ({ page }) => {
+test('enhanced native paint follows checked choice, hover and logical direction', async ({ page }, testInfo) => {
   await open(page);
   const group = page.getByRole('radiogroup', { name: 'Fractional rating' });
   const artwork = group.locator('[data-vf-rating-artwork]');
   const fill = (index) =>
     artwork.nth(index).evaluate((el) => getComputedStyle(el).getPropertyValue('--_vf-rating-fill').trim());
   await expect.poll(() => fill(3)).toBe('50%');
-  await group.getByRole('radio', { name: '2.5', exact: true }).hover();
+  const preview = group.getByRole('radio', { name: '2.5', exact: true });
+  for (const [theme, color] of [
+    ['light', 'rgb(86, 103, 123)'],
+    ['dark', 'rgb(164, 180, 201)'],
+  ]) {
+    await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
+    await expect(artwork.first()).toHaveCSS('color', color);
+    await group.screenshot({ path: testInfo.outputPath('rating-precision-' + theme + '.png') });
+  }
+  await preview.hover();
+  await expect(preview.locator('..')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(group.getByRole('radio', { name: '3.5', exact: true })).toBeChecked();
   await expect.poll(() => fill(2)).toBe('50%');
   await expect.poll(() => fill(3)).toBe('0%');
   await page.locator('body').hover({ position: { x: 1, y: 1 } });

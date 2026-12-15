@@ -1,6 +1,6 @@
 # Toast
 
-Toast is concise, supplemental, transient status feedback.
+Toast is concise, supplemental, transient status feedback. The title and supporting description wrap independently of the close target; the description uses secondary typography. The visual surface remains a floating notification, not a modal or a mandatory action.
 
 ## When to use
 

@@ -3,15 +3,57 @@
 @layer vyrnforge.components {
   [data-vf-color-picker-root] {
     gap: var(--vf-space-sm);
+    align-items: center;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    max-inline-size: 100%;
   }
   [data-vf-color-picker-input] {
     inline-size: 3rem;
-    min-block-size: 2.5rem;
+    min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
+    box-sizing: border-box;
+    flex: none;
+    padding: var(--vf-space-xs);
+    background: var(--vf-editor-background, var(--vf-color-surface));
+    border: 1px solid var(--vf-editor-border-color, var(--vf-color-border-required));
+    border-radius: var(--vf-editor-radius, var(--vf-control-radius));
+    cursor: pointer;
+  }
+  [data-vf-color-picker-text] {
+    box-sizing: border-box;
+    flex: 1 1 8rem;
+    max-inline-size: 100%;
+    min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
+    border-color: var(--vf-editor-border-color, var(--vf-color-border-required));
+    font-variant-numeric: tabular-nums;
+  }
+  :where([data-vf-color-picker-input], [data-vf-color-picker-text]):focus-visible {
+    outline: 2px solid var(--vf-color-focus-ring);
+    outline-offset: 2px;
+  }
+  [data-vf-color-picker-text]:is(:user-invalid, [aria-invalid='true']):not(:disabled) {
+    border-color: var(--vf-color-danger-border);
+  }
+  :where([data-vf-color-picker-input], [data-vf-color-picker-text]):disabled {
+    background: var(--vf-color-disabled-background);
+    border-color: var(--vf-color-disabled-border);
+    color: var(--vf-color-disabled-foreground);
+    cursor: not-allowed;
   }
   [data-vf-color-picker-swatch] {
     inline-size: 2.5rem;
     block-size: 2.5rem;
-    border: 1px solid var(--vf-color-border);
+    flex: none;
+    box-sizing: border-box;
+    border: 1px solid var(--vf-color-border-required);
     border-radius: var(--vf-control-radius);
+  }
+  @media (forced-colors: active) {
+    :where([data-vf-color-picker-input], [data-vf-color-picker-text]):focus-visible {
+      outline-color: Highlight;
+    }
+    [data-vf-color-picker-swatch] {
+      border-color: CanvasText;
+    }
   }
 }

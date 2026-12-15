@@ -91,6 +91,14 @@ Built-in controls apply semantic foreground, background, border and state paint 
 RTL direction, localization, reduced motion and density remain independent
 from theme identities, following the existing VyrnForge foundation contracts.
 
+## Surface hierarchy and Precision defaults
+
+`surface-canvas` (`--vf-color-surface-canvas`) is the application canvas; `surface` is the ordinary content surface; `surface-subtle` is an understated in-flow surface. `surface-elevated` is reserved for floating collections, menus, dialogs, and transient feedback. Interactive hover/pressed and selected colors remain separate roles. Light surfaces may share the same paint while differing in elevation and purpose. Dark elevated surfaces are intentionally lighter than the canvas.
+
+React exposes the same roles through `colors.surfaceCanvas` and `colors.surfaceElevated`. All appearances and custom theme definitions include both roles. If a previous custom theme changed only `--vf-color-surface` and expected that color on popovers, explicitly customize `--vf-color-surface-elevated` as well. Likewise, set the canvas role for custom application shells. Verify all foreground, focus and state pairs when authoring a brand theme.
+
+The Precision defaults use 8px-equivalent control and 12px-equivalent surface radii; ordinary sm/md/lg control heights remain 32/40/48px-equivalent. Existing consumer token overrides still apply.
+
 ## Customize TextField as a component
 
 Optional component-owned tokens are accepted by the same pure theme authoring function. They are not a second theme system: shared Web CSS resolves absent values from the existing semantic roles at the point of consumption.

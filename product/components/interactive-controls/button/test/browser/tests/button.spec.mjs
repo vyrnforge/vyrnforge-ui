@@ -137,7 +137,7 @@ test.describe('Button real-browser contract', () => {
     await expect(plain).toHaveCSS('outline-style', 'solid');
     await expect(plain).toHaveCSS('outline-width', '2px');
     await expect(plain).toHaveCSS('outline-offset', '1px');
-    await expect(plain).toHaveCSS('outline-color', 'rgb(24, 24, 27)');
+    await expect(plain).toHaveCSS('outline-color', 'rgb(20, 35, 55)');
 
     // Capture a known focused Button inside the padded visual matrix.
     await small.focus();
@@ -504,4 +504,43 @@ test('FAB preserves native button semantics and independent busy state with toke
   expect(await fab.evaluate(el => getComputedStyle(el, '::before').animationName)).toBe('none');
   await fab.evaluate(el => { el.disabled = true; });
   await expect(fab).toBeDisabled();
+});
+
+
+test('text actions reflow without shrinking icon targets and FAB press lowers elevation', async ({ page }, testInfo) => {
+  test.skip(port !== 'web', 'Shared CSS presentation witness');
+  await page.goto('/components/button/web.html');
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'none' });
+  await page.evaluate(() => {
+    const section = document.createElement('section');
+    section.id = 'precision-action-reflow';
+    section.style.inlineSize = '160px';
+    section.innerHTML = '<button type="button" data-vf-button>InternationalizationSettings</button><button type="button" data-vf-button data-vf-fab>WorkspacePreferences</button>';
+    document.body.append(section);
+    document.documentElement.style.fontSize = '200%';
+    document.documentElement.dir = 'rtl';
+  });
+  const host = page.locator('#precision-action-reflow');
+  for (const action of await host.getByRole('button').all()) {
+    expect(await action.evaluate((element) => {
+      const bounds = element.getBoundingClientRect();
+      const parent = element.parentElement.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return bounds.width <= parent.width + 1 && Array.from(range.getClientRects()).every((rect) => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1);
+    })).toBe(true);
+  }
+  const fab = host.getByRole('button', { name: 'WorkspacePreferences' });
+  const resting = await fab.evaluate((element) => getComputedStyle(element).boxShadow);
+  expect(resting).not.toBe('none');
+  await fab.hover();
+  await page.mouse.down();
+  await expect(fab).not.toHaveCSS('box-shadow', resting);
+  await page.mouse.up();
+  await expect(fab).toHaveCSS('box-shadow', resting);
+  await fab.focus();
+  await expect(fab).toBeFocused();
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await expect(fab).toHaveCSS('box-shadow', 'none');
+  await host.screenshot({ path: testInfo.outputPath('precision-actions-narrow-rtl.png') });
 });

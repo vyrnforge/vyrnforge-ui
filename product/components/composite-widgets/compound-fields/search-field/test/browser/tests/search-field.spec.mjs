@@ -80,8 +80,8 @@ test('public SearchField CSS resolves the canonical control radius in light and 
   const clear = page.locator('#clear');
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
-    await expect(clear).toHaveCSS('border-top-right-radius', '6px');
-    await expect(clear).toHaveCSS('border-bottom-right-radius', '6px');
+    await expect(clear).toHaveCSS('border-top-right-radius', '8px');
+    await expect(clear).toHaveCSS('border-bottom-right-radius', '8px');
   }
   await page.locator('html').evaluate((node) => {
     node.dir = 'rtl';
@@ -249,7 +249,7 @@ test('search uses semantic boundaries and focus', async ({ page }, testInfo) => 
   const clear = page.locator('#clear');
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((node, value) => node.setAttribute('data-vf-theme', value), theme);
-    const expected = theme === 'light' ? 'rgb(113, 113, 122)' : 'rgb(161, 161, 170)';
+    const expected = theme === 'light' ? 'rgb(86, 103, 123)' : 'rgb(164, 180, 201)';
     await expect(input).toHaveCSS('border-top-color', expected);
     await expect(clear).toHaveCSS('border-top-color', expected);
     const family = await input.evaluate((node) => getComputedStyle(node).fontFamily);

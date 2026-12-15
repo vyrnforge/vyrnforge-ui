@@ -4,7 +4,7 @@ A primary action paired with a menu of related alternatives.
 
 ## When to use
 
-Use a split button when a common action has a clear default and other related commands should remain available. Keep the primary action and disclosure trigger independent.
+Use a split button when a common action has a clear default and other related commands should remain available. Keep the primary action and disclosure trigger independent. Both use shared automatic control height and typography, with separate hover, pressed, disabled and focus states. Long primary labels can wrap without consuming the independent disclosure target.
 
 ## Accessibility
 

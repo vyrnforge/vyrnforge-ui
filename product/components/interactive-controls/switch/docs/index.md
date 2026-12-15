@@ -22,7 +22,7 @@ Use checked for the initial checked value, required for a native required checke
 
 ## Styling and accessibility
 
-Use the canonical Web stylesheet through the public style entrypoint. Existing semantic, control sizing, focus and motion tokens supply the presentation. The enhanced markup follows dir, honors reduced motion and preserves system colors. Keep external labels and descriptions in ordinary native or layout composition. No new theme provider is needed. Shared public --vf-switch-* custom properties control geometry and paint using the existing theme pipeline. Keep any loading operation and status message application-owned.
+Use the canonical Web stylesheet through the public style entrypoint. Existing semantic, control sizing, focus and motion tokens supply the presentation. The enhanced markup follows dir, honors reduced motion and preserves system colors. Keep external labels and descriptions in ordinary native or layout composition. Enabled switches compress the decorative thumb during a press when motion is allowed; the native hit area and checked travel do not change. Reduced-motion and forced-colors modes omit the compression. No new theme provider is needed. Shared public --vf-switch-* custom properties control geometry and paint using the existing theme pipeline. Keep any loading operation and status message application-owned.
 
 ## Angular and Vue
 

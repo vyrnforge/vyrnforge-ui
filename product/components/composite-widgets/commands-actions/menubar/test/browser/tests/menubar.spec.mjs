@@ -72,8 +72,8 @@ test('public Menubar CSS resolves canonical surface, border, spacing, and geomet
   const bar = page.locator('#bar');
   const file = page.locator('#file');
   const colorsByTheme = {
-    light: { surface: 'rgb(255, 255, 255)', border: 'rgb(212, 212, 216)' },
-    dark: { surface: 'rgb(24, 24, 27)', border: 'rgb(63, 63, 70)' },
+    light: { surface: 'rgb(255, 255, 255)', border: 'rgb(196, 208, 223)' },
+    dark: { surface: 'rgb(21, 30, 43)', border: 'rgb(52, 69, 91)' },
   };
 
   for (const theme of ['light', 'dark']) {
@@ -83,10 +83,10 @@ test('public Menubar CSS resolves canonical surface, border, spacing, and geomet
     await expect(bar).toHaveCSS('gap', '4px');
     await expect(bar).toHaveCSS('padding-top', '4px');
     await expect(bar).toHaveCSS('padding-left', '4px');
-    await expect(bar).toHaveCSS('border-radius', '8px');
+    await expect(bar).toHaveCSS('border-radius', '12px');
     await expect(file).toHaveCSS('padding-left', '8px');
     await expect(file).toHaveCSS('padding-right', '8px');
-    await expect(file).toHaveCSS('border-radius', '6px');
+    await expect(file).toHaveCSS('border-radius', '8px');
   }
 
   await page.locator('#before').focus();
@@ -94,7 +94,7 @@ test('public Menubar CSS resolves canonical surface, border, spacing, and geomet
   await expect(file).toBeFocused();
   await expect(file).toHaveCSS('outline-style', 'solid');
   await expect(file).toHaveCSS('outline-width', '2px');
-  await expect(file).toHaveCSS('outline-color', 'rgb(250, 250, 250)');
+  await expect(file).toHaveCSS('outline-color', 'rgb(237, 243, 252)');
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(bar).toHaveCSS('border-top-width', '1px');
   await expect(file).toHaveCSS('outline-style', 'solid');

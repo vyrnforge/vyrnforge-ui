@@ -11,7 +11,7 @@
 @layer vyrnforge.foundation {
   :where([data-vf-motion="fade"], [data-vf-motion="grow"], [data-vf-motion="slide"],
     [data-vf-motion="zoom"], [data-vf-motion="fade-slide"], [data-vf-motion="pop"]) {
-    animation-duration: var(--vf-motion-duration-enter, 320ms);
+    animation-duration: var(--vf-motion-duration-enter, 220ms);
     animation-timing-function: var(--vf-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
     animation-fill-mode: both;
     animation-iteration-count: 1;

@@ -132,6 +132,9 @@
         box-shadow: inset 0 0 0 2px var(--_vf-otp-active);
         background: var(--_vf-otp-active-surface);
       }
+      [data-vf-otp-field-slot][data-vf-selected] {
+        background: var(--vf-color-accent-subtle);
+      }
       [data-vf-otp-field-enhanced]:has([data-vf-active], [data-vf-selected])
         > input[data-vf-otp-field-input]:focus-visible {
         outline: none;

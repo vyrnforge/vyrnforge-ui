@@ -290,6 +290,14 @@
     border-color: var(--vf-switch-checked-track-color, var(--_vf-switch-accent-pressed));
   }
 
+  @media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+    /* Compress the artwork, not the native hit area or logical thumb travel. */
+    :where(input[data-vf-switch]:active:not(:disabled):not([aria-readonly="true"]):not([aria-busy="true"]):not([aria-disabled="true"]):not([data-vf-switch-presentation] > input))::before,
+    :where([data-vf-switch-presentation] > input[data-vf-switch]:active:not(:disabled):not([aria-readonly="true"]):not([aria-busy="true"]):not([aria-disabled="true"]) + [data-vf-switch-track] > [data-vf-switch-thumb]) {
+      scale: 0.9;
+    }
+  }
+
   :where(input[data-vf-switch]:focus-visible:not([data-vf-switch-presentation] > input)),
   :where([data-vf-switch-presentation] > input[data-vf-switch]:focus-visible + [data-vf-switch-track]) {
     outline: 2px solid var(--vf-color-focus-ring);

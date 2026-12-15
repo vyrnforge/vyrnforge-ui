@@ -36,6 +36,10 @@
     margin: 0;
   }
 
+  :where([data-vf-number-field-input]) {
+    font-variant-numeric: tabular-nums;
+  }
+
   :where([data-vf-number-field-actions]) {
     display: inline-flex;
     align-items: center;
