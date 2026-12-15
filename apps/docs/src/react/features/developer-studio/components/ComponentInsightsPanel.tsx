@@ -45,9 +45,9 @@ function Metric({label,observation,detail}:{label:string;observation:string;deta
 function Missing({label}:{label:string}) {
   return <Text as="p" variant="body-sm" tone="secondary">{label}</Text>;
 }
-function Bar({label,n,max,unit='bytes'}:{label:string;n:number;max:number;unit?:'bytes'|'lines'|'files'}) {
+function Bar({label,n,max,unit='bytes',series}:{label:string;n:number;max:number;unit?:'bytes'|'lines'|'files';series?:'root'|'subpath'}) {
   const exact=unit==='bytes'?bytes(n):value(n)+' '+unit;
-  return <div className="vf-docs-insight-bar"><span>{label}</span><meter aria-label={label} aria-valuetext={exact} min={0} max={Math.max(1,max)} value={n}/><span>{exact}</span></div>;
+  return <div className="vf-docs-insight-bar" data-vf-insight-series={series}><span>{label}</span><meter aria-label={label} aria-valuetext={exact} min={0} max={Math.max(1,max)} value={n}/><span>{exact}</span></div>;
 }
 function DependencyComposition({row}:{row:Bundle|null}) {
   if(!row?.composition) return <Missing label="Retained input attribution is not published for this scenario." />;
@@ -74,8 +74,10 @@ function AdoptionCost({insights,prefix}:{insights:ComponentInsightsModel;prefix:
   const comparison=compareRoutes(rows,row,encoding) as Comparison|null;
   const format=encoding==='raw'?(row?.minify===false?'non-minified':'minified'):encoding;
   const fixture=fixtureLines(row) as string[]|null;
+  const cssReduction=comparison&&comparison.root.css>0&&comparison.cssDelta<0?(-comparison.cssDelta/comparison.root.css*100).toFixed(1):null;
   return <>
     <section id={prefix+'-overview'} className="vf-docs-insight-adoption vf-docs-insight-anchor" aria-label="Measured adoption footprint">
+      <div className="vf-docs-insight-section-heading"><Text as="h3" variant="heading-sm">Adoption footprint</Text><Text as="p" variant="caption" tone="secondary">Select the exact consumer fixture</Text></div>
       <div className="vf-docs-insight-controls">
         <div className="vf-docs-insight-field"><label htmlFor={id+'-integration'}>Integration</label><NativeSelect id={id+'-integration'} value={surface} onChange={event=>{setSurface(event.currentTarget.value);setSelected('');}}>
           {insights.surfaces.filter(item=>item.entrypoints.length>0).map(item=><option key={item.id} value={item.id}>{item.label}</option>)}
@@ -94,19 +96,18 @@ function AdoptionCost({insights,prefix}:{insights:ComponentInsightsModel;prefix:
           <Metric label={'CSS · '+format} observation={readableBytes(output.css)} detail={bytes(output.css)} />
           <Metric label="Covered source lines" observation={value(insights.source?.sloc??null)} detail={insights.source?insights.source.lineStatus+' lexical coverage · all surfaces':'Owned implementation'} />
         </dl>
-        {row?<Text as="p" variant="body-sm">{statusLabel(row.status)} · {scenarioLabel(row)}</Text>:<Missing label="No measured fixture for this integration." />}
-        {fixture?<div className="vf-docs-insight-fixture"><Text as="p" variant="label-md">Exact measured fixture</Text><CodeBlock dir="ltr" tabIndex={0}>{fixture.join('\n')}</CodeBlock><Text as="p" variant="caption" tone="secondary">Retained-export benchmark, not a complete running application.</Text></div>:row&&<Text as="p" variant="body-sm"><Code dir="ltr">{row.exports.join(', ')||'Stylesheet only'}</Code> · Exact fixture specifiers are absent in this older snapshot.</Text>}
-        {row&&insights.bundles&&<Provenance stamp={insights.bundles} />}
+        {row?<div className="vf-docs-insight-scenario-context"><span data-vf-insight-status={row.status}>{statusLabel(row.status)}</span><Text as="p" variant="caption" tone="secondary">{scenarioLabel(row)}</Text></div>:<Missing label="No measured fixture for this integration." />}
         {comparison?<section className="vf-docs-insight-comparison" aria-label="Compatible import comparison">
-          <Text as="h3" variant="heading-sm">Compare import routes</Text>
-          <Text as="p" variant="body-sm" tone="secondary">Matching exports, build, CSS and peer policy · {format} output.</Text>
-          {(['javascript','css'] as const).map(kind=><div key={kind} className="vf-docs-insight-chart">
+          <div className="vf-docs-insight-section-heading"><div><Text as="h3" variant="heading-sm">Compare import routes</Text><Text as="p" variant="caption" tone="secondary">Matching exports, build, CSS and peer policy · {format} output.</Text></div>{cssReduction!==null&&<div className="vf-docs-insight-finding"><strong>{cssReduction}%</strong><span>less CSS via subpath</span></div>}</div>
+          <div className="vf-docs-insight-chart-grid">{(['javascript','css'] as const).map(kind=><div key={kind} className="vf-docs-insight-chart">
             <strong>{kind==='javascript'?'JavaScript':'CSS'}</strong>
-            {(['root','subpath'] as const).map(route=><Bar key={route} label={route==='root'?'Package root':'Component subpath'} n={comparison[route][kind]} max={Math.max(comparison.root[kind],comparison.subpath[kind])}/>)}
+            {(['root','subpath'] as const).map(route=><Bar key={route} series={route} label={route==='root'?'Package root':'Component subpath'} n={comparison[route][kind]} max={Math.max(comparison.root[kind],comparison.subpath[kind])}/>)}
             <Text as="p" variant="body-sm">{deltaLabel(kind==='javascript'?comparison.javascriptDelta:comparison.cssDelta)}</Text>
-          </div>)}
+          </div>)}</div>
           <Text as="p" variant="caption" tone="secondary">Observed fixture differences, not universal application savings.</Text>
         </section>:<Missing label="No compatible measured root/subpath pair for this selection." />}
+        {fixture?<div className="vf-docs-insight-fixture"><Text as="p" variant="label-md">Exact measured fixture</Text><CodeBlock dir="ltr" tabIndex={0}>{fixture.join('\n')}</CodeBlock><Text as="p" variant="caption" tone="secondary">Retained-export benchmark, not a complete running application.</Text></div>:row&&<Text as="p" variant="body-sm"><Code dir="ltr">{row.exports.join(', ')||'Stylesheet only'}</Code> · Exact fixture specifiers are absent in this older snapshot.</Text>}
+        {row&&insights.bundles&&<Provenance stamp={insights.bundles} />}
       </div>
     </section>
     <section id={prefix+'-bundle'} className="vf-docs-insight-section vf-docs-insight-anchor" aria-label="Bundle analysis">
@@ -158,11 +159,11 @@ export function ComponentInsightsPanel({insights}:{insights:ComponentInsightsMod
   const {source,history}=insights;
   return <Flow as="section" gap="lg" className="vf-docs-workspace-reference vf-docs-component-insights" data-vf-docs-component-insights={insights.unit} aria-label={insights.title+' insights'}>
     <Flow gap="xs" className="vf-docs-insight-intro">
-      <Text as="p" variant="overline" tone="secondary">Component intelligence · {current?.label}</Text>
+      <div className="vf-docs-insight-eyebrow"><Text as="p" variant="overline" tone="secondary">Component intelligence</Text><span>{current?.label}</span></div>
       <Text as="h2" variant="heading-lg">{insights.title} insights</Text>
-      <Text as="p" variant="body-sm" tone="secondary">Measured adoption footprint, architecture and revision evidence. Fixture sizes are not the cost of an entire application.</Text>
+      <Text as="p" variant="body-sm" tone="secondary">Understand the cost of adopting {insights.title}: imports, dependencies and implementation evidence.</Text>
     </Flow>
-    <nav className="vf-docs-insight-nav" aria-label="Component intelligence sections">{sections.map(([id,label])=><Link key={id} href={'#'+prefix+'-'+id}>{label}</Link>)}</nav>
+    <nav className="vf-docs-insight-nav" aria-label="Component intelligence sections">{sections.map(([id,label],index)=><Link key={id} href={'#'+prefix+'-'+id}><span aria-hidden="true" className="vf-docs-insight-nav-index">{String(index+1).padStart(2,'0')}</span>{label}</Link>)}</nav>
     <AdoptionCost key={insights.unit+':'+insights.surface} insights={insights} prefix={prefix}/>
     <section id={prefix+'-source'} className="vf-docs-insight-section vf-docs-insight-anchor" aria-label="Source architecture">
       <Text as="h3" variant="heading-sm">Source architecture</Text>

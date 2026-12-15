@@ -45,7 +45,7 @@ export function StudioKnowledge({ sections, selected, onSelect, direction, ready
         </details>)}
     </div>
   </div>;
-  return <TabsRoot className={className} data-vf-docs-studio-knowledge="" value={selected} dir={direction} activation="manual"
+  return <TabsRoot className={className} data-vf-docs-studio-knowledge="" data-vf-docs-knowledge-view={selected} value={selected} dir={direction} activation="manual"
     onValueChange={value => { const next = sections.find(section => section.id === value); if (next) onSelect(next.id); }}>
     {before}
     <TabsList aria-label="Playground sections" className="vf-docs-knowledge-tabs vf-docs-workspace-tabs">

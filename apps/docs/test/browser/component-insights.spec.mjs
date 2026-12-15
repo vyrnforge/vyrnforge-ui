@@ -9,6 +9,12 @@ test('component Insights follows the active owner, preserves existing tabs and s
   await expect(tab).toHaveAttribute('aria-selected','true');
   const panel=studio.getByRole('tabpanel',{name:'Insights'});
   await expect(panel.locator('[data-vf-docs-component-insights="component:button"]')).toBeVisible();
+  const knowledge=studio.locator('[data-vf-docs-studio-knowledge]');
+  await expect(knowledge).toHaveAttribute('data-vf-docs-knowledge-view','insights');
+  await expect(knowledge.locator(':scope > [data-vf-docs-preview-panel]')).toBeHidden();
+  await expect(knowledge.locator(':scope > .vf-docs-workspace-inspector')).toBeHidden();
+  const geometry=await panel.evaluate(el=>({panel:el.getBoundingClientRect().width,workspace:el.parentElement.getBoundingClientRect().width}));
+  expect(geometry.panel).toBeGreaterThan(geometry.workspace*.98);
   await expect(panel.getByRole('heading',{name:'Framework availability',exact:true})).toBeVisible();
   await expect(panel.getByRole('heading',{name:'Consumer bundle scenarios',exact:true})).toBeVisible();
   await expect(panel.getByRole('heading',{name:'Implementation history',exact:true})).toBeVisible();
@@ -33,6 +39,7 @@ test('component Insights follows the active owner, preserves existing tabs and s
   await scenario.selectOption(root);
   const comparison=panel.getByRole('region',{name:'Compatible import comparison'});
   await expect(comparison).toBeVisible();
+  await expect(comparison.locator('.vf-docs-insight-finding')).toContainText('less CSS via subpath');
   const observed=await comparison.locator('meter').evaluateAll(elements=>elements.map(element=>({label:element.getAttribute('aria-label'),value:element.value,max:element.max})));
   expect(observed).toHaveLength(4);
   expect(observed[0].max).toBe(observed[1].max);
@@ -46,6 +53,7 @@ test('component Insights follows the active owner, preserves existing tabs and s
   await expect(panel.getByRole('table',{name:'Component bundle observations'})).toContainText('root');
   await expect(panel.getByRole('link',{name:'Compare library-wide insights'})).toHaveAttribute('href',/insights\/$/);
   await expectNoAxeViolations(page,{include:'[data-vf-docs-component-insights="component:button"]'});
+  await panel.locator('.vf-docs-insight-adoption').screenshot({path:testInfo.outputPath('button-insights-overview-desktop-light.png'),animations:'disabled'});
   await panel.screenshot({path:testInfo.outputPath('button-insights-desktop-light.png'),animations:'disabled'});
   await studio.screenshot({path:testInfo.outputPath('button-insights-workspace-desktop-light.png'),animations:'disabled'});
   await tab.focus();
@@ -53,6 +61,8 @@ test('component Insights follows the active owner, preserves existing tabs and s
   await expect(studio.getByRole('tab',{name:'Standards',exact:true})).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(studio.getByRole('tabpanel',{name:'Standards'})).toBeVisible();
+  await expect(knowledge.locator(':scope > [data-vf-docs-preview-panel]')).toBeVisible();
+  await expect(knowledge.locator(':scope > .vf-docs-workspace-inspector')).toBeVisible();
   const choices=studio.getByRole('group',{name:'Button capability',exact:true});
   await choices.locator('[data-vf-docs-capability="component:toggle-button"]').click();
   await studio.getByRole('tab',{name:'Insights',exact:true}).click();
