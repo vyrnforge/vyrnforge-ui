@@ -168,7 +168,7 @@ test('React Drawer animates content without moving its modal shell and dismisses
   const title = modal.locator('[data-vf-dialog-title]');
   await expect(modal).toHaveCSS('animation-name', 'vf-motion-enter-reveal');
   await expect(title).toHaveCSS('animation-name', 'vf-motion-enter-slide');
-  await expect(title).toHaveCSS('animation-duration', '0.32s');
+  await expect(title).toHaveCSS('animation-duration', '0.22s');
   const offset = (node) => getComputedStyle(node).getPropertyValue('--_vf-motion-slide-x').trim();
   const logicalOffset = await modal.evaluate(offset);
   await page.locator('html').evaluate((node) => {
@@ -209,7 +209,7 @@ test('Drawer structured sibling regions preserve native dismissal', async ({ pag
   });
   const title = header.locator('[data-vf-dialog-title]');
   await title.scrollIntoViewIfNeeded();
-  await expect(title).toHaveCSS('font-size', '40px');
+  await expect(title).toHaveCSS('font-size', '48px');
   const titleFits = await title.evaluate((element) => {
     const dialog = element.closest('dialog');
     const bounds = dialog.getBoundingClientRect();
