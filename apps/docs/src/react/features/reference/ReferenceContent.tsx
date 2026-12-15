@@ -2,6 +2,7 @@ import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { ReactOverview } from './ReactOverview.tsx';
 import { ReferenceCatalog } from './ReferenceCatalog.tsx';
+import { LearningGuide } from './LearningGuide.tsx';
 import { Link } from '@vyrnforge/react/link';
 import { TokensGuide } from '../foundations/TokensGuide.tsx';
 import { StylingGuide } from '../foundations/StylingGuide.tsx';
@@ -48,6 +49,7 @@ function UnavailableGuide({links,requestedTopic}:{links:DocsLinks;requestedTopic
 /** Dispatch only compiler-admitted pages. The route payload is the single input. */
 export function ReferenceContent({page}:{page:PageData}) {
   const {view,links,button,toggle,buttonGroup,toggleGroup,layout,typography,icon,image,avatar,divider,badge,chip,list,overlayGuide,motionGuide,requestedTopic,selection,productGuide,gallery}=page;
+  if(view==='learning-guide')return <LearningGuide guide={required(page.learningGuide,'learning guide')}/>;
   if(view==='developer-studio')return <StudioPage links={links}/>;
   if(gallery)return renderGalleryGuide(gallery,links);
   if(selection)return view.endsWith('-api')?selectionApi(selection,links):selectionGuide(selection,links);
