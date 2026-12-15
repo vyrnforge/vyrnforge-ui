@@ -17,6 +17,7 @@ import imageStudio from '../../../../../../../product/components/elemental-primi
 import layoutStudio from '../../../../../../../product/components/composition-primitives/layout/docs/studio.json' with { type: 'json' };
 import toggleGroupStudio from '../../../../../../../product/components/composite-widgets/choice-value/toggle-group/docs/studio.json' with { type: 'json' };
 import { Image, type ImageProps } from '@vyrnforge/react/image';
+import { StudioImagePreview } from '../../reference/StudioImagePreview.tsx';
 import { Code, CodeBlock } from '@vyrnforge/react/code';
 import { Kbd } from '@vyrnforge/react/kbd';
 import { ToggleGroupRoot, ToggleGroupItem } from '@vyrnforge/react/toggle-group';
@@ -100,7 +101,10 @@ export const imagePlayground = {
     objectFit:{available:(c: Configuration)=>c.aspectRatio!=='natural',hideWhenUnavailable:true},
     objectPosition:{available:(c: Configuration)=>c.aspectRatio!=='natural' && c.objectFit==='cover',hideWhenUnavailable:true},
   }),
-  Preview: ({ config }: PreviewProps) => <Image {...imageProps(config as ImageConfig)} />,
+  Preview: ({ config }: PreviewProps) => {
+    const props=imageProps(config as ImageConfig);
+    return props.src===studioImageSource&&!props.srcSet?<Image {...props}/>:<StudioImagePreview {...props}/>;
+  },
   source(configuration: Configuration) {
     const c = configuration as ImageConfig;
     const props=imageProps(c);
