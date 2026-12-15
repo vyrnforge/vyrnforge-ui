@@ -17,7 +17,7 @@ import imageStudio from '../../../../../../../product/components/elemental-primi
 import layoutStudio from '../../../../../../../product/components/composition-primitives/layout/docs/studio.json' with { type: 'json' };
 import toggleGroupStudio from '../../../../../../../product/components/composite-widgets/choice-value/toggle-group/docs/studio.json' with { type: 'json' };
 import { Image, type ImageProps } from '@vyrnforge/react/image';
-import { StudioImagePreview } from '../../reference/StudioImagePreview.tsx';
+import { StudioImagePreview } from '../components/StudioImagePreview.tsx';
 import { Code, CodeBlock } from '@vyrnforge/react/code';
 import { Kbd } from '@vyrnforge/react/kbd';
 import { ToggleGroupRoot, ToggleGroupItem } from '@vyrnforge/react/toggle-group';

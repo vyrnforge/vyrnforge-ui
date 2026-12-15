@@ -5,9 +5,10 @@ export function isAccessibilitySection(heading) {
 }
 
 // Never lose an executable example because its former section was retired.
-/** @param {readonly import('./src/react/features/developer-studio/model.ts').StudioGuideSection[]} sections
+/** @template {{heading: string, blocks: readonly unknown[]}} Section
+ * @param {readonly Section[]} sections
  * @param {readonly {documentationSection?: string | null}[]} examples
- * @returns {readonly (import('./src/react/features/developer-studio/model.ts').StudioGuideSection & {sourceHeading?: string})[]}
+ * @returns {readonly (Section & {sourceHeading?: string})[]}
  */
 export function visibleGuideSections(sections, examples = []) {
   return sections.flatMap(section => {
