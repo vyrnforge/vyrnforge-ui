@@ -17,7 +17,24 @@ const selections = ['representative-named-export','native-public-behavior-export
 const cssPolicies = ['automatic-browser-css','no-explicit-css','explicit-web-css','explicit-css-only'];
 const statuses = ['measured','unavailable'];
 const coverage = ['measured','partial','notApplicable'];
-const sourceKeys = ['revision','measuredAt','files','sloc','bytes','lineStatus','byteStatus','unknownPaths','unavailableLineFiles','unknownByteFiles'];
+const sourceCountKeys = ['files','sloc','bytes','lineStatus','byteStatus','unavailableLineFiles','unknownByteFiles'];
+const sourceKeys = ['revision','measuredAt','unknownPaths',...sourceCountKeys];
+const componentId = value => typeof value === 'string' && /^component:[a-z0-9][a-z0-9-]{0,100}$/u.test(value);
+function sourceCounts(s, unknownPaths) {
+  if (![s.files,s.unavailableLineFiles,s.unknownByteFiles].every(integer) ||
+      !nullableCount(s.sloc) || !integer(s.bytes) || !oneOf(s.lineStatus,coverage) ||
+      !oneOf(s.byteStatus,['measured','partial']) || s.unavailableLineFiles > s.files || s.unknownByteFiles > s.files ||
+      (s.lineStatus === 'measured' && (s.sloc === null || unknownPaths || s.unavailableLineFiles)) ||
+      (s.lineStatus === 'notApplicable' && s.sloc !== null) ||
+      (s.byteStatus === 'measured' && s.unknownByteFiles)) fail();
+}
+const deltaKeys = ['status','baseSloc','headSloc','deltaSloc'];
+function lexicalDelta(h) {
+  if (!oneOf(h.status,statuses) ||
+      (h.status === 'measured' ? (!integer(h.baseSloc) || !integer(h.headSloc) ||
+      h.deltaSloc !== h.headSloc - h.baseSloc) :
+      [h.baseSloc,h.headSloc,h.deltaSloc].some(n=>n!==null))) fail();
+}
 function stamp(row) { if (!revision(row.revision) || !timestamp(row.measuredAt)) fail(); }
 function rows(section, limit, validate, identity) {
   if (!Array.isArray(section.rows) || section.rows.length > limit) fail();
@@ -44,16 +61,19 @@ function bundle(row) {
 }
 export function validatePublicMeasurements(data) {
   keys(data,['schemaVersion','source','distribution','bundles','history']);
-  if (data.schemaVersion !== 1) fail();
+  if (![1,2].includes(data.schemaVersion)) fail();
+  const componentRows = data.schemaVersion === 2;
   if (data.source !== null) {
     const s = data.source;
-    keys(s,sourceKeys); stamp(s);
-    if (![s.files,s.unknownPaths,s.unavailableLineFiles,s.unknownByteFiles].every(integer) ||
-        !nullableCount(s.sloc) || !integer(s.bytes) || !oneOf(s.lineStatus,coverage) ||
-        !oneOf(s.byteStatus,['measured','partial']) || s.unavailableLineFiles > s.files || s.unknownByteFiles > s.files ||
-        (s.lineStatus === 'measured' && (s.sloc === null || s.unknownPaths || s.unavailableLineFiles)) ||
-        (s.lineStatus === 'notApplicable' && s.sloc !== null) ||
-        (s.byteStatus === 'measured' && s.unknownByteFiles)) fail();
+    keys(s,componentRows?[...sourceKeys,'components']:sourceKeys); stamp(s);
+    if (!integer(s.unknownPaths)) fail();
+    sourceCounts(s,s.unknownPaths);
+    if (componentRows) rows({rows:s.components},1000,row=>{
+      keys(row,['component',...sourceCountKeys]);
+      if (!componentId(row.component) || row.files > s.files || row.bytes > s.bytes ||
+          (row.sloc !== null && (s.sloc === null || row.sloc > s.sloc))) fail();
+      sourceCounts(row,s.unknownPaths);
+    },row=>row.component);
   }
   if (data.distribution !== null) {
     keys(data.distribution,['revision','measuredAt','rows']); stamp(data.distribution);
@@ -65,11 +85,14 @@ export function validatePublicMeasurements(data) {
   }
   if (data.history !== null) {
     const h = data.history;
-    keys(h,['revision','measuredAt','baseRevision','status','baseSloc','headSloc','deltaSloc']); stamp(h);
-    if (!revision(h.baseRevision) || h.baseRevision === h.revision || !oneOf(h.status,statuses) ||
-        (h.status === 'measured' ? (!integer(h.baseSloc) || !integer(h.headSloc) ||
-        h.deltaSloc !== h.headSloc - h.baseSloc) :
-        [h.baseSloc,h.headSloc,h.deltaSloc].some(n=>n!==null))) fail();
+    keys(h,['revision','measuredAt','baseRevision',...deltaKeys,...(componentRows?['components']:[])]); stamp(h);
+    if (!revision(h.baseRevision) || h.baseRevision === h.revision) fail();
+    lexicalDelta(h);
+    if (componentRows) rows({rows:h.components},1000,row=>{
+      keys(row,['component',...deltaKeys]);
+      if (!componentId(row.component)) fail();
+      lexicalDelta(row);
+    },row=>row.component);
   }
   return data;
 }

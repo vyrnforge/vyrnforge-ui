@@ -1,8 +1,9 @@
-import { mkdir, writeFile, copyFile, readFile } from 'node:fs/promises';
+import { mkdir, writeFile, copyFile } from 'node:fs/promises';
 import path from 'node:path';
 import { discoverProductGraph } from '../../tooling/product/discover-product-graph.mjs';
 import { documentationFrameworks } from '../../tooling/docs/framework-documentation.mjs';
 import { emptyPublicMeasurements, validatePublicMeasurements } from './public-insights-data.mjs';
+import { readPublicMeasurements } from './component-insights.mjs';
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const count = new Intl.NumberFormat('en');
@@ -80,12 +81,7 @@ export function renderPublicInsights(data, measurements=emptyPublicMeasurements(
 
 export async function buildPublicInsights(root, channelRoot) {
   const data = projectPublicInsights(discoverProductGraph(root));
-  let measurements = emptyPublicMeasurements();
-  try {
-    measurements = validatePublicMeasurements(JSON.parse(await readFile(path.join(root,'documentation/site/public-insights-measurements.json'),'utf8')));
-  } catch (error) {
-    if (error?.code !== 'ENOENT') throw new Error('Public Insights measurement summary rejected');
-  }
+  const measurements = await readPublicMeasurements(root);
   const destination = path.join(channelRoot, 'insights');
   await mkdir(destination, { recursive: true });
   await writeFile(path.join(destination, 'index.html'), renderPublicInsights(data,measurements));

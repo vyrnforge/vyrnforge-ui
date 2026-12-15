@@ -9,13 +9,17 @@ import { emptyPublicMeasurements, validatePublicMeasurements, isPublicBundleScen
 const repository = 'vyrnforge/vyrnforge-ui';
 const root = realpathSync(fileURLToPath(new URL('../../',import.meta.url)));
 const measured = value => value?.status === 'measured';
+const sourceCounts = r => ({files:r.files,sloc:r.coveredSloc,bytes:r.coveredBytes,
+  lineStatus:r.lineStatus,byteStatus:r.byteStatus,unavailableLineFiles:r.unavailableLineFiles,unknownByteFiles:r.unknownByteFiles});
+const lexicalDelta = m => ({status:measured(m)?'measured':'unavailable',
+  baseSloc:measured(m)?m.base:null,headSloc:measured(m)?m.head:null,deltaSloc:measured(m)?m.delta:null});
 const stamp = envelope => ({revision:envelope.commitSha,measuredAt:envelope.measuredAt});
 const outside = file => {
   const relative = path.relative(root,file);
   return relative === '..' || relative.startsWith('..'+path.sep) || path.isAbsolute(relative);
 };
 export function projectPublicSnapshots(snapshots, expectedRepository = repository) {
-  const output = emptyPublicMeasurements();
+  const output = {...emptyPublicMeasurements(),schemaVersion:2};
   const seen = new Set();
   for (const snapshot of snapshots) {
     const kind = snapshot.content.kind;
@@ -26,9 +30,8 @@ export function projectPublicSnapshots(snapshots, expectedRepository = repositor
     const report = restoreHistoryReport(snapshot);
     if (kind === 'source') {
       const r = report.views.includedRuntime;
-      output.source = {...stamp(report.measurement),files:r.files,sloc:r.coveredSloc,bytes:r.coveredBytes,
-        lineStatus:r.lineStatus,byteStatus:r.byteStatus,unknownPaths:report.measurement.source.coverage.unknownPaths,
-        unavailableLineFiles:r.unavailableLineFiles,unknownByteFiles:r.unknownByteFiles};
+      output.source = {...stamp(report.measurement),...sourceCounts(r),unknownPaths:report.measurement.source.coverage.unknownPaths,
+        components:Object.entries(report.views.byComponent).map(([component,counts])=>({component,...sourceCounts(counts)}))};
     } else if (kind === 'distribution') {
       output.distribution = {...stamp(report.context),rows:report.distributions.map(({measurement:m}) => {
         const d = measured(m) ? m.distribution.data : null;
@@ -46,10 +49,10 @@ export function projectPublicSnapshots(snapshots, expectedRepository = repositor
         })};
     } else {
       const m = report.change.source.scopes.find(s=>s.id==='repository:implementation')?.metrics.find(x=>x.name==='authoredSloc');
-      const available = measured(m);
-      output.history = {...stamp(report.measurement),baseRevision:report.measurement.baseSha,
-        status:available?'measured':'unavailable',baseSloc:available?m.base:null,
-        headSloc:available?m.head:null,deltaSloc:available?m.delta:null};
+      output.history = {...stamp(report.measurement),baseRevision:report.measurement.baseSha,...lexicalDelta(m),
+        components:report.change.source.scopes.filter(scope=>scope.id.startsWith('owner:component:'))
+          .map(scope=>({component:scope.id.slice('owner:'.length),
+            ...lexicalDelta(scope.metrics.find(metric=>metric.name==='authoredSloc'))}))};
     }
   }
   return validatePublicMeasurements(output);
