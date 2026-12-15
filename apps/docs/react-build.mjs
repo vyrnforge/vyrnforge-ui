@@ -632,6 +632,14 @@ function linksFor(route, guideRoute = route) {
   const topicLink = topic => ({ ...topic, href: relative(dir, react + topic.route, true) });
   return {
     channel,
+    reactPackage: {
+      name: reactModel.packageManifest.name, version: reactModel.packageManifest.version,
+      private: reactModel.packageManifest.private === true,
+      reactPeer: reactModel.packageManifest.peerDependencies?.react ?? 'Not declared',
+      reactDomPeer: reactModel.packageManifest.peerDependencies?.['react-dom'] ?? 'Not declared',
+    },
+    catalogIndex: { components: relative(dir, react + 'components/', true), patterns: relative(dir, react + 'patterns/', true),
+      componentApi: relative(dir, react + 'api/components/', true), patternApi: relative(dir, react + 'api/patterns/', true) },
     catalog: {
       groups: renderedCatalog.groups.map(group => ({ ...group, items: group.items.map(topicLink) })),
       api: renderedCatalog.api.map(topicLink),
@@ -1117,7 +1125,11 @@ for (const entry of [...toggleExamples, ...toggleGroup.examples, ...buttonGroup.
 }
 
 const pageViews = [
-  { route: '', view: 'home', title: 'React overview', description: 'VyrnForge React documentation pilot' },
+  { route: '', view: 'home', title: 'React overview', description: 'Get started with VyrnForge React, shared foundations, components and patterns' },
+  { route: 'components/', view: 'catalog-components', title: 'React components', description: 'Browse available React component guides and API reference' },
+  { route: 'patterns/', view: 'catalog-patterns', title: 'React patterns', description: 'Browse React patterns and runnable compositions' },
+  { route: 'api/components/', view: 'catalog-component-api', title: 'React component API reference', description: 'Source-backed public React component APIs' },
+  { route: 'api/patterns/', view: 'catalog-pattern-api', title: 'React pattern API reference', description: 'Source-backed public React pattern APIs' },
   { route: 'foundations/tokens/', view: 'tokens', title: 'React design tokens',
     description: 'Shared semantic tokens, color roles and foundation scales in React' },
   { route: 'foundations/themes/', view: 'themes', title: 'React theming',
