@@ -37,7 +37,7 @@ test('Button family Studio switches actual component and composition recipes', a
   await studio.getByRole('button', { name: 'Reset playground' }).click();
   await expect(fab).toHaveAttribute('aria-pressed', 'true');
   await expect(studio.locator('[data-vf-fab]')).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath('button-family-fab-direct-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-fab-direct-desktop.png') });
   await choice('component:button').click();
   await expect(choice('component:button')).toHaveAttribute('aria-pressed', 'true');
   await expect(studio.locator('[data-vf-fab]')).toHaveCount(0);
@@ -87,18 +87,18 @@ test('Button family Studio switches actual component and composition recipes', a
   await expect(page.getByRole('navigation', { name: 'Documentation', exact: true })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Show navigation' })).toBeFocused();
   await expect.poll(async () => (await studio.boundingBox())?.width ?? 0).toBeGreaterThan(beforeFocus.width);
-  await page.screenshot({ path: testInfo.outputPath('button-family-focus-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-focus-desktop.png') });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.evaluate(() => window.scrollTo(0, 0));
   const codeTop = await studio.getByRole('region', { name: 'Generated React usage' }).evaluate(node => node.getBoundingClientRect().top);
   expect(codeTop).toBeLessThan(820);
-  await page.screenshot({ path: testInfo.outputPath('button-family-reference-size-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-reference-size-desktop.png') });
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.getByRole('button', { name: 'Show navigation' }).click();
   await expect(page.getByRole('navigation', { name: 'Documentation', exact: true })).toBeVisible();
   await studio.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: testInfo.outputPath('button-family-rail-desktop.png') });
-  await studio.screenshot({ path: testInfo.outputPath('button-family-rail-workspace.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-rail-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({ path: testInfo.outputPath('button-family-rail-workspace.png') });
   const headerTools = page.locator('.vf-docs-workspace-header-tools');
   await headerTools.locator(':scope > summary').click();
   const theme = page.getByLabel('Theme', { exact: true });
@@ -109,7 +109,7 @@ test('Button family Studio switches actual component and composition recipes', a
   const rtlRail = await rail.boundingBox(), rtlCanvas = await studio.locator('[data-vf-docs-component-playground]').boundingBox();
   expect(rtlRail && rtlCanvas).toBeTruthy();
   expect(rtlRail.x).toBeGreaterThanOrEqual(rtlCanvas.x + rtlCanvas.width - 1);
-  await studio.screenshot({ path: testInfo.outputPath('button-family-rail-dark-rtl.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({ path: testInfo.outputPath('button-family-rail-dark-rtl.png') });
   await headerTools.locator(':scope > summary').click();
   await theme.selectOption('light');
   await headerTools.locator(':scope > summary').click();
@@ -117,12 +117,12 @@ test('Button family Studio switches actual component and composition recipes', a
   await page.setViewportSize({ width: 768, height: 1024 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await studio.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: testInfo.outputPath('button-family-rail-tablet.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-rail-tablet.png') });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect.poll(() => specimen.evaluate(node => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(844);
-  await page.screenshot({ path: testInfo.outputPath('button-family-reference-size-mobile.png'), fullPage: true });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-reference-size-mobile.png'), fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
   expect(await choices.getByRole('button').count()).toBeGreaterThan(1);
   await choice('component:toggle-button').focus();
@@ -157,7 +157,7 @@ test('Button family Studio switches actual component and composition recipes', a
   await expect(studio.getByRole('table', { name: 'Preview events' })).toContainText('onClick');
   await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
   await studio.getByRole('button', { name: 'Reset playground' }).click();
-  await page.screenshot({ path: testInfo.outputPath('button-family-split-direct-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-split-direct-desktop.png') });
   await studio.getByRole('button', { name: 'Inspect measurements', exact: true }).click();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('button-family-split-measurement-desktop.png') });
   await choose('pattern:button-group');
@@ -229,7 +229,7 @@ test('Button family Studio switches actual component and composition recipes', a
   await expect(group.getByRole('button', { name: 'Bookmark' })).toBeDisabled();
   await groupStudio.scrollIntoViewIfNeeded();
   await page.mouse.move(0, 0);
-  await page.screenshot({ path: testInfo.outputPath('button-family-pattern-clean-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-family-pattern-clean-desktop.png') });
   await page.setViewportSize({ width: 320, height: 900 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await choose('component:toggle-button');
@@ -245,7 +245,7 @@ test('Button family Studio switches actual component and composition recipes', a
   await expect.poll(() => choices.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
   await expect(choice('component:toggle-button')).toHaveAccessibleDescription(/\S+/);
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('@vyrnforge/react/toggle-button');
-  await studio.screenshot({ path: testInfo.outputPath('button-family-toggle-mobile.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({ path: testInfo.outputPath('button-family-toggle-mobile.png') });
   await expect(studio.locator('[data-vf-docs-component-measurements="component:toggle-button"]')).toBeVisible();
   await studio.getByRole('button', { name: 'Inspect measurements', exact: true }).click();
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.locator('.vf-docs-measurement-frame').screenshot({ path: testInfo.outputPath('button-family-toggle-measurement-mobile.png') });
@@ -270,7 +270,7 @@ test('Button family Studio switches actual component and composition recipes', a
     await expect(template.getByRole('tablist', { name: 'Playground sections' }).getByRole('tab')).toHaveText(['Playground', 'Events', 'API', 'CSS', 'Standards', ...(unit === 'pattern:button-group' ? [] : ['Insights'])]);
     await expect(template.getByRole('region', { name: 'Generated React usage' })).toHaveCount(1);
     await page.mouse.move(0, 0);
-    await template.screenshot({ path: testInfo.outputPath('shared-template-' + name + '-desktop.png') });
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await template.screenshot({ path: testInfo.outputPath('shared-template-' + name + '-desktop.png') });
   }
 });
 
@@ -304,7 +304,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(studio.getByRole('table', { name: 'Preview events' }).locator('tbody tr')).toHaveCount(1);
   await expect(studio.getByRole('table', { name: 'Preview events' })).toContainText('onPressedChange');
   await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
-  await studio.screenshot({ path: testInfo.outputPath('toggle-button-workspace-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({ path: testInfo.outputPath('toggle-button-workspace-desktop.png') });
   await studio.getByRole('radio', { name: 'Uncontrolled', exact: true }).check();
   const toggleSpecimen = studio.getByRole('region', { name: 'ToggleButton preview' }).getByRole('button', { name: 'Bookmark article' });
   const toggleSource = studio.getByRole('region', { name: 'Generated React usage' });
@@ -341,7 +341,7 @@ test('React primary family navigation retains deep links and distinct API links'
   });
   expect(unpressedPaint.actual).toBe(unpressedPaint.expected);
   expect(formattingPaint).not.toBe(unpressedPaint.actual);
-  await page.screenshot({ path: testInfo.outputPath('toggle-button-formatting-example.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('toggle-button-formatting-example.png') });
   await page.goto('/next/react/examples/toggle-button/sizes/');
   const sizes = page;
   await sizes.getByRole('button', { name: 'Bookmark icon (lg)', exact: true }).click();
@@ -382,7 +382,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await groupStudio.getByRole('combobox', { name: 'Filter callbacks' }).selectOption('');
   await expect(groupStudio.getByRole('columnheader', { name: 'Observed payload' })).toBeVisible();
   await expect(groupStudio.getByRole('table', { name: 'Preview events' }).locator('tbody tr').first()).toContainText('["week"]');
-  await groupStudio.screenshot({ path: testInfo.outputPath('toggle-group-event-history-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await groupStudio.screenshot({ path: testInfo.outputPath('toggle-group-event-history-desktop.png') });
   await expect(groupStudio.getByRole('table', { name: 'Preview events' })).not.toContainText('Preview value changed');
   await groupStudio.getByRole('tab', { name: 'Playground', exact: true }).click();
   await groupStudio.getByRole('button', { name: 'Edit item 2: Week', exact: true }).click();
@@ -411,7 +411,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(groupPreview.getByRole('button', { name: 'Month', exact: true })).toBeEnabled();
   await page.setViewportSize({ width: 375, height: 900 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  await groupGuide.locator('[data-vf-docs-component-playground="ToggleGroup"]').screenshot({ path: testInfo.outputPath('toggle-group-workspace-mobile.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await groupGuide.locator('[data-vf-docs-component-playground="ToggleGroup"]').screenshot({ path: testInfo.outputPath('toggle-group-workspace-mobile.png') });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await groupGuide.getByRole('tab', { name: 'API', exact: true }).click();
   await expect(groupGuide.getByRole('link', { name: 'ToggleGroup public React API' })).toBeVisible();
@@ -421,25 +421,25 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(apiTable).toContainText('onValueChange');
   await expect(apiTable).not.toContainText('defaultValue');
   await groupGuide.getByRole('searchbox', { name: 'Find API declarations' }).fill('');
-  await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-api-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-api-desktop.png') });
   await groupGuide.getByRole('tab', { name: 'CSS', exact: true }).click();
   const groupCss = groupGuide.getByRole('tabpanel', { name: 'CSS' });
   await expect(groupCss.locator('[data-vf-docs-measurement-metric="Border box"]')).toHaveText(/\d+(\.\d+)? × \d+(\.\d+)? CSS px/);
   await groupCss.getByRole('tab', { name: 'Surface', exact: true }).click();
   await expect(groupCss.getByRole('table', { name: 'Observed CSS values' })).toBeVisible();
   await expect(groupCss.locator('[data-vf-docs-measurement-property="background-color"]')).not.toHaveText('—');
-  await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-css-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-css-desktop.png') });
   await groupGuide.getByRole('tab', { name: 'Standards', exact: true }).click();
   await expect(groupGuide.getByRole('table', { name: 'WCAG requirements' })).toBeVisible();
   await expect(groupGuide.getByText('These mappings are not a conformance claim.', {exact:false})).toBeVisible();
-  await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-standards-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-standards-desktop.png') });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   const mobileStandards = groupStudio.getByRole('table', { name: 'WCAG requirements' });
   await expect(mobileStandards.getByRole('columnheader', { name: 'Criterion' })).toHaveCSS('white-space', 'nowrap');
   await expect(mobileStandards.locator('tbody tr').first().locator('td').first().locator('[data-vf-code]')).toHaveCSS('white-space', 'nowrap');
   await expect.poll(() => mobileStandards.evaluate(node => node.parentElement.scrollWidth - node.parentElement.clientWidth)).toBeGreaterThan(0);
-  await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-standards-mobile.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await groupStudio.screenshot({ path: testInfo.outputPath('shared-reference-standards-mobile.png') });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/next/react/examples/toggle-group/basic/');
   const groupExample = page;
@@ -456,15 +456,15 @@ test('React primary family navigation retains deep links and distinct API links'
   await compositionApi.getByRole('combobox', { name: 'Referenced component API' }).selectOption('component:button');
   await expect(compositionApi.getByRole('link', { name: 'Button public React API' })).toBeVisible();
   await expect(compositionApi.getByRole('table', { name: 'Public API declarations' })).toContainText('ButtonProps');
-  await focusedGroup.screenshot({ path: testInfo.outputPath('composition-api-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await focusedGroup.screenshot({ path: testInfo.outputPath('composition-api-desktop.png') });
   await focusedGroup.getByRole('tab', { name: 'CSS', exact: true }).click();
   await expect(focusedGroup.getByRole('table', { name: 'Composition styling hooks' })).toContainText('data-vf-button-group');
   await expect(focusedGroup.getByRole('table', { name: 'Referenced stylesheets' })).toContainText('@vyrnforge/web/styles/button.css');
-  await focusedGroup.screenshot({ path: testInfo.outputPath('composition-css-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await focusedGroup.screenshot({ path: testInfo.outputPath('composition-css-desktop.png') });
   await focusedGroup.getByRole('tab', { name: 'Standards', exact: true }).click();
   await expect(focusedGroup.getByRole('tabpanel', { name: 'Standards' })).toContainText('individual names and Tab stops');
   await expect(focusedGroup.getByRole('tabpanel', { name: 'Standards' })).toContainText('do not establish conformance');
-  await focusedGroup.screenshot({ path: testInfo.outputPath('composition-standards-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await focusedGroup.screenshot({ path: testInfo.outputPath('composition-standards-desktop.png') });
   await focusedGroup.getByRole('tab', { name: 'Playground', exact: true }).click();
   await expect(focusedGroup.getByRole('tab', { name: 'Events', exact: true })).toBeVisible();
   await expect(focusedGroup.locator('iframe')).toHaveCount(0);
@@ -481,7 +481,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(focusedGroup.getByRole('group', { name: 'Document commands' }).locator('[data-vf-icon-only]')).toHaveCount(2);
   await expect(focusedGroup.getByRole('region', { name: 'Generated React usage' })).toContainText('aria-label="Edit"');
   await page.mouse.move(0, 0);
-  await page.screenshot({ path: testInfo.outputPath('button-group-focused-icon-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('button-group-focused-icon-desktop.png') });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   const mobileSizes = focusedGroup.getByRole('radiogroup', { name: 'Size', exact: true }).locator('[data-vf-segmented-control-item]');
@@ -491,7 +491,7 @@ test('React primary family navigation retains deep links and distinct API links'
     return new Set(cards).size === 1;
   }).toBe(true);
   await page.mouse.move(0, 0);
-  await focusedGroup.screenshot({ path: testInfo.outputPath('button-group-workspace-mobile.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await focusedGroup.screenshot({ path: testInfo.outputPath('button-group-workspace-mobile.png') });
   await page.setViewportSize({ width: 1440, height: 1000 });
   // The independent, executable formatting example remains available.
   await page.goto('/next/react/examples/button-group/toggles/');
@@ -530,10 +530,10 @@ test('React primary family navigation retains deep links and distinct API links'
   await expect(splitStudio.getByRole('region', { name: 'Generated React usage' })).not.toContainText('Export PDF');
   await splitStudio.getByRole('button', { name: 'Reset playground' }).click();
   await page.mouse.move(0,0);
-  await splitStudio.screenshot({ path: testInfo.outputPath('split-button-collection-desktop.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await splitStudio.screenshot({ path: testInfo.outputPath('split-button-collection-desktop.png') });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  await splitStudio.screenshot({ path: testInfo.outputPath('split-button-collection-mobile.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await splitStudio.screenshot({ path: testInfo.outputPath('split-button-collection-mobile.png') });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/next/react/examples/split-button/basic/');
   const save = page;
@@ -542,7 +542,7 @@ test('React primary family navigation retains deep links and distinct API links'
   await save.getByRole('button', { name: 'More save options' }).click();
   await save.getByRole('menuitem', { name: 'Save as copy' }).click();
   await expect(save.getByRole('status')).toHaveText('Saved as copy');
-  await page.screenshot({ path: testInfo.outputPath('split-button-action-example.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('split-button-action-example.png') });
   await page.goto('/next/react/components/toggle-group/');
   await expect(nav.locator('a[aria-current="page"]')).toHaveText('Toggle Group');
   await expect(nav.getByRole('link', { name: 'Button', exact: true })).toHaveAttribute('href', '../button/');
@@ -625,7 +625,7 @@ test('shared compact inspector consumes its track at every workspace width', asy
       await check(name, width, 'light-ltr');
       if ([1600, 390].includes(width)) {
         await page.mouse.move(0, 0);
-        await studio.screenshot({ path: testInfo.outputPath('inspector-' + name.toLowerCase().replaceAll(' ', '-') + '-' + width + '.png') });
+        if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({ path: testInfo.outputPath('inspector-' + name.toLowerCase().replaceAll(' ', '-') + '-' + width + '.png') });
       }
     }
   }
@@ -643,7 +643,7 @@ test('shared compact inspector consumes its track at every workspace width', asy
     await check(name, 1440, 'expanded-dark-rtl');
   }
   await choices.getByRole('button', { name: 'Button Group', exact: true }).click();
-  await studio.screenshot({ path: testInfo.outputPath('inspector-button-group-expanded-dark-rtl.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({ path: testInfo.outputPath('inspector-button-group-expanded-dark-rtl.png') });
   await testInfo.attach('shared-inspector-computed-geometry', { body: JSON.stringify(evidence, null, 2), contentType: 'application/json' });
 });
 
@@ -673,7 +673,7 @@ test('Typography family shares the integrated workspace without losing authored 
   await expect(list.getByRole('group', { name: 'Heading', exact: true })).toBeVisible();
   const heading = list.getByRole('option', { name: 'Heading large', exact: true });
   await expect(heading.locator('[data-vf-text-variant="heading-lg"]')).toBeVisible();
-  await page.screenshot({path:testInfo.outputPath('typography-style-picker-desktop.png'),animations:'disabled'});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('typography-style-picker-desktop.png'),animations:'disabled'});
   await heading.click();
   await expect(style).toHaveAttribute('aria-expanded', 'false');
   const semantics = properties.getByRole('button', { name: /^Semantic element/ });
@@ -685,13 +685,13 @@ test('Typography family shares the integrated workspace without losing authored 
   await properties.getByRole('radio',{name:'Accent',exact:true}).check();
   await expect.poll(()=>initialText.evaluate(node=>getComputedStyle(node).color)).not.toBe(normalColor);
   await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('tone="accent"');
-  await page.screenshot({path:testInfo.outputPath('typography-text-inspector-desktop.png')});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('typography-text-inspector-desktop.png')});
   await page.setViewportSize({width:390,height:844});
   await style.click();
   await expect(list).toBeVisible();
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
   await expect.poll(()=>list.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1 && r.right<=innerWidth+1 && r.top>=-1 && r.bottom<=innerHeight+1;})).toBe(true);
-  await page.screenshot({path:testInfo.outputPath('typography-style-picker-mobile.png'),animations:'disabled'});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('typography-style-picker-mobile.png'),animations:'disabled'});
   await page.keyboard.press('Escape');
   await expect(style).toBeFocused();
   await page.setViewportSize({width:1440,height:900});
@@ -710,7 +710,7 @@ test('Typography family shares the integrated workspace without losing authored 
   await page.getByRole('listbox', { name: 'Text style', exact: true }).getByRole('option', { name: 'Body large', exact: true }).click();
   await expect(inlineCode).toHaveAttribute('data-vf-text-variant', 'body-lg');
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('variant="body-lg"');
-  await page.screenshot({path:testInfo.outputPath('typography-code-role-desktop.png')});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('typography-code-role-desktop.png')});
   await properties.getByRole('radio', { name: 'Block', exact: true }).check();
   await expect(codeStyle).toHaveCount(0);
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).not.toContainText('variant=');
@@ -724,18 +724,18 @@ test('Typography family shares the integrated workspace without losing authored 
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('Shift');
   await properties.getByRole('button', { name: 'Reset playground' }).click();
   await expect(preview.locator('kbd')).toHaveText('Ctrl');
-  await page.screenshot({ path: testInfo.outputPath('typography-family-desktop.png'), fullPage: true });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('typography-family-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect.poll(() => preview.evaluate(node => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(844);
-  await page.screenshot({ path: testInfo.outputPath('typography-family-mobile.png'), fullPage: true });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('typography-family-mobile.png'), fullPage: true });
   await studio.getByRole('radio', { name: 'Dark preview', exact: true }).check();
   await studio.getByRole('radio', { name: 'RTL', exact: true }).check();
   await expect(studio.locator('.vf-docs-studio-viewport')).toHaveAttribute('dir', 'rtl');
   await expect(studio.locator('.vf-docs-studio-viewport')).toHaveAttribute('data-vf-theme', 'dark');
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  await studio.screenshot({ path: testInfo.outputPath('typography-family-dark-rtl.png') });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({ path: testInfo.outputPath('typography-family-dark-rtl.png') });
   await studio.getByRole('button', { name: 'Reset preview environment' }).click();
   await expect(preview.locator('kbd')).toHaveText('Ctrl');
   await page.goto('/next/react/components/code/');
@@ -778,7 +778,7 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await expect(properties.getByRole('radiogroup',{name:'Image position'})).toHaveCount(0);
   await page.keyboard.press('Escape');
   await page.mouse.move(1,1);
-  await page.screenshot({path:testInfo.outputPath('media-image-refined-desktop.png'),fullPage:true,animations:'disabled'});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('media-image-refined-desktop.png'),fullPage:true,animations:'disabled'});
   await expect(preview.locator('img')).toHaveAttribute('alt', '');
   await page.goto('/next/react/components/avatar/');
   await expect(choices.locator('[data-vf-docs-capability="component:avatar"]')).toHaveAttribute('aria-pressed','true');
@@ -805,7 +805,7 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await expect(avatar).toHaveCSS('border-radius','0px');
   await page.keyboard.press('Escape');
   await page.mouse.move(1,1);
-  await page.screenshot({path:testInfo.outputPath('media-avatar-refined-desktop.png'),fullPage:true,animations:'disabled'});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('media-avatar-refined-desktop.png'),fullPage:true,animations:'disabled'});
   const groupChoice=choices.getByRole('button',{name:'AvatarGroup',exact:true});
   await groupChoice.click();
   await expect(groupChoice).toHaveAttribute('aria-pressed','true');
@@ -837,10 +837,10 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await expect(group).toHaveAttribute('data-vf-avatar-group-spacing','md');
   await page.keyboard.press('Escape');
   await page.mouse.move(1,1);
-  await page.screenshot({ path: testInfo.outputPath('avatar-group-desktop.png'), fullPage: true,animations:'disabled' });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('avatar-group-desktop.png'), fullPage: true,animations:'disabled' });
   await page.setViewportSize({width:390,height:844});
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-  await page.screenshot({path:testInfo.outputPath('media-avatar-group-refined-mobile.png'),fullPage:true});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('media-avatar-group-refined-mobile.png'),fullPage:true});
   await page.setViewportSize({width:1440,height:900});
   await choices.locator('[data-vf-docs-capability="component:icon"]').click();
   await properties.getByRole('combobox', { name: 'Scenario' }).selectOption('Filled heart');
@@ -853,11 +853,11 @@ test('Media family preserves native image semantics and actual Avatar fallback',
   await expect.poll(()=>heart.evaluate(node=>getComputedStyle(node).color)).not.toBe(accentColor);
   await expect(source).toContainText('tone="text"');
   await expect(studio.getByRole('tab', { name: 'Events', exact: true })).toHaveCount(0);
-  await page.screenshot({ path: testInfo.outputPath('media-family-desktop.png'), fullPage: true });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('media-family-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: testInfo.outputPath('media-family-mobile.png'), fullPage: true });
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('media-family-mobile.png'), fullPage: true });
 });
 
 test('Tags and indicators use purposeful conditional properties and editable collections', async ({page}, testInfo) => {
@@ -873,10 +873,10 @@ test('Tags and indicators use purposeful conditional properties and editable col
   const capture = async name => {
     await page.mouse.move(0,0);
     await page.evaluate(() => window.scrollTo(0,0));
-    await page.screenshot({path:testInfo.outputPath(name+'-desktop.png'),fullPage:true});
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(name+'-desktop.png'),fullPage:true});
     await page.setViewportSize({width:390,height:844});
     await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-    await page.screenshot({path:testInfo.outputPath(name+'-mobile.png'),fullPage:true});
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(name+'-mobile.png'),fullPage:true});
     await page.setViewportSize({width:1440,height:900});
   };
   await capture('badge-studio');
@@ -944,10 +944,10 @@ test('Tags and indicators use purposeful conditional properties and editable col
   await tags.getByRole('textbox',{name:'Tag label'}).fill('Release ready');
   await expect(group.getByRole('button',{name:'Remove Release ready'})).toBeVisible();
   await expect(source).toContainText('Release ready');
-  await page.screenshot({path:testInfo.outputPath('tags-family-desktop.png'),fullPage:true});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('tags-family-desktop.png'),fullPage:true});
   await page.setViewportSize({width:390,height:844});
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-  await page.screenshot({path:testInfo.outputPath('tags-family-mobile.png'),fullPage:true});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('tags-family-mobile.png'),fullPage:true});
   await page.goto('/next/react/components/chip/');
   await expect(page.locator('[data-vf-docs-capability="component:chip"]')).toHaveAttribute('aria-pressed','true');
   await page.goto('/next/react/components/tag-group/');
@@ -983,10 +983,10 @@ test('all admitted component guides end at one Studio and preserve runnable exam
   await page.goto('/next/react/components/text/#react-typography-text-basic');
   await expect(page).toHaveURL(/examples\/typography\/text\/$/);
   await page.goto('/next/react/components/text/');
-  await page.screenshot({path:testInfo.outputPath('studio-only-typography-desktop.png'),fullPage:true});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('studio-only-typography-desktop.png'),fullPage:true});
   await page.setViewportSize({width:390,height:844});
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-  await page.screenshot({path:testInfo.outputPath('studio-only-typography-mobile.png'),fullPage:true});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('studio-only-typography-mobile.png'),fullPage:true});
   const noJs=await browser.newContext({javaScriptEnabled:false});
   try {
     const fallback=await noJs.newPage();
@@ -1047,10 +1047,10 @@ test('Modal family shares the compact workspace on every focused route', async (
     const exampleUrl = new URL(await example.getAttribute('href'), page.url());
     expect((await request.get(exampleUrl.pathname)).ok()).toBe(true);
     await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
-    await page.screenshot({ path: testInfo.outputPath('modal-family-' + id + '-desktop.png'), animations: 'disabled' });
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('modal-family-' + id + '-desktop.png'), animations: 'disabled' });
     await page.setViewportSize({ width: 375, height: 900 });
     await expect.poll(() => page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-    await page.screenshot({ path: testInfo.outputPath('modal-family-' + id + '-mobile.png'), animations: 'disabled' });
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('modal-family-' + id + '-mobile.png'), animations: 'disabled' });
     const next = id === 'dialog' ? 'drawer' : 'dialog';
     const capability = studio.locator('[data-vf-docs-capability="component:' + next + '"]');
     await capability.focus();
@@ -1148,7 +1148,7 @@ for (const id of ['menu', 'menubar', 'context-menu', 'toolbar']) {
           const rect=node.getBoundingClientRect();
           return rect.left>=-1&&rect.right<=innerWidth+1&&rect.top>=-1&&rect.bottom<=innerHeight+1;
         })).toBe(true);
-        await page.screenshot({path:testInfo.outputPath(id+'-commands-open-'+viewport.width+'.png')});
+        if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-commands-open-'+viewport.width+'.png')});
         await action.focus();
         await action.press('Enter');
         await expect(surface).toBeHidden();
@@ -1165,7 +1165,7 @@ for (const id of ['menu', 'menubar', 'context-menu', 'toolbar']) {
       expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
       await studio.getByRole('tab',{name:'Playground',exact:true}).click();
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      await page.screenshot({path:testInfo.outputPath(id+'-commands-workspace-'+viewport.width+'.png')});
+      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-commands-workspace-'+viewport.width+'.png')});
     }
   });
 }
@@ -1202,7 +1202,7 @@ test('Compact capability rail reveals active items on focused routes and resize'
   await toolbar.press('Enter');
   await expect(toolbar).toBeFocused();
   await expect.poll(visible).toBe(true);
-  await page.screenshot({path:testInfo.outputPath('toolbar-active-rail-mobile.png')});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('toolbar-active-rail-mobile.png')});
 });
 
 
@@ -1325,7 +1325,7 @@ for (const id of ['checkbox','radio','switch','segmented-control','checkbox-grou
       await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
       await studio.getByRole('tab',{name:'Playground',exact:true}).click();
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      await page.screenshot({path:testInfo.outputPath(id+'-choice-workspace-'+viewport.width+'.png')});
+      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-choice-workspace-'+viewport.width+'.png')});
     }
   });
 }
@@ -1400,7 +1400,7 @@ for (const id of ['slider','range-slider','rating']) {
         await expect(preview.getByRole('slider',{name:'Maximum price',exact:true})).toBeDisabled();
       }
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      await page.screenshot({path:testInfo.outputPath(id+'-range-rating-workspace-'+viewport.width+'.png')});
+      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-range-rating-workspace-'+viewport.width+'.png')});
     }
   });
 }
@@ -1463,7 +1463,7 @@ for (const id of ['file-input','file-uploader']) {
       if(id==='file-uploader') await expect(preview.getByRole('button',{name:'Choose or drop files',exact:true})).toHaveAttribute('aria-disabled','true');
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
       await scenario.selectOption('Multiple text files');
-      await page.screenshot({path:testInfo.outputPath(id+'-file-selection-workspace-'+viewport.width+'.png')});
+      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-file-selection-workspace-'+viewport.width+'.png')});
     }
   });
 }
@@ -1551,7 +1551,7 @@ for (const id of ['disclosure','accordion']) {
         await scenario.selectOption('Both sections open');
       }
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      await page.screenshot({path:testInfo.outputPath(id+'-disclosure-workspace-'+viewport.width+'.png')});
+      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-disclosure-workspace-'+viewport.width+'.png')});
     }
   });
 }
@@ -1625,7 +1625,7 @@ for (const id of ['side-nav','link','pagination']) {
       await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
       await studio.getByRole('tab',{name:'Playground',exact:true}).click();
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      await page.screenshot({path:testInfo.outputPath(id+'-destination-workspace-'+viewport.width+'.png')});
+      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-destination-workspace-'+viewport.width+'.png')});
     }
   });
 }
@@ -1676,7 +1676,7 @@ test('AppShell standalone integrated workspace retains adaptive composition and 
     await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
     await studio.getByRole('tab',{name:'Playground',exact:true}).click();
     await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-    await page.screenshot({path:testInfo.outputPath('app-shell-standalone-workspace-'+viewport.width+'.png')});
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('app-shell-standalone-workspace-'+viewport.width+'.png')});
   }
 });
 
@@ -1784,7 +1784,7 @@ for (const id of ['alert','toast','status-indicator','banner','inline-feedback',
       await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
       await studio.getByRole('tab',{name:'Playground',exact:true}).click();
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      await page.screenshot({path:testInfo.outputPath(id+'-feedback-workspace-'+viewport.width+'.png')});
+      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-feedback-workspace-'+viewport.width+'.png')});
     }
   });
 }
@@ -1853,7 +1853,7 @@ test('Loading and progress integrated family preserves passive semantics and app
       await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
       await studio.getByRole('tab',{name:'Playground',exact:true}).click();
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      await page.screenshot({path:testInfo.outputPath(id+'-loading-progress-workspace-'+viewport.width+'.png')});
+      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-loading-progress-workspace-'+viewport.width+'.png')});
     }
   }
 });
@@ -1927,7 +1927,7 @@ test('Layout family distinguishes structural geometry, decorative divider and ke
       await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
       await studio.getByRole('tab',{name:'Playground',exact:true}).click();
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      await page.screenshot({path:testInfo.outputPath(id+'-layout-workspace-'+viewport.width+'.png')});
+      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-layout-workspace-'+viewport.width+'.png')});
     }
   }
 });
@@ -1954,7 +1954,7 @@ test('Settings navigation guide uses the verified standalone AppShell example an
     await studio.getByRole('combobox',{name:'Referenced component API'}).selectOption('component:app-shell');
     await expect(studio.getByRole('link',{name:/public React API/})).toBeVisible();
     await studio.getByRole('tab',{name:'Playground',exact:true}).click();
-    await page.screenshot({path:testInfo.outputPath('settings-navigation-reference-'+viewport.width+'.png')});
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('settings-navigation-reference-'+viewport.width+'.png')});
     await page.goto(url.href);
     await expect(page.getByRole('heading',{name:'Profile settings',exact:true})).toBeVisible();
     const input=page.getByRole('textbox',{name:'Display name',exact:true});
@@ -1990,7 +1990,7 @@ test('Button Group hides inapplicable Button variant for an all-toggle compositi
   await expect(variant).toHaveCount(0);
   await expect(source).not.toContainText('variant=');
   await expect(source).toContainText('<ToggleButton');
-  await studio.screenshot({path:testInfo.outputPath('button-group-all-toggle-appearance.png'),animations:'disabled'});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({path:testInfo.outputPath('button-group-all-toggle-appearance.png'),animations:'disabled'});
   await studio.getByRole('button',{name:'Edit item 1: Edit',exact:true}).click();
   // Only the action-type radio's label matches "Button" here.
   await studio.getByRole('radiogroup',{name:'Action type',exact:true}).getByRole('radio',{name:'Button',exact:true}).check();
@@ -2016,7 +2016,7 @@ test('Switch Color uses the shared swatch editor with actual checked-track color
   await expect(specimen).toHaveAttribute('data-vf-color','success');
   await expect.poll(()=>track.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(before);
   await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('color="success"');
-  await studio.screenshot({path:testInfo.outputPath('switch-shared-color-editor.png'),animations:'disabled'});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({path:testInfo.outputPath('switch-shared-color-editor.png'),animations:'disabled'});
   await studio.getByRole('button',{name:'Reset playground'}).click();
   await expect(specimen).toHaveAttribute('data-vf-color','accent');
 });
@@ -2050,7 +2050,7 @@ test('Slow embedded pattern examples use local skeletons and keep the editor ava
     await expect(preview.locator('[aria-busy="true"]')).toBeAttached();
     await expect(picker).toHaveValue(select);
     await expect(picker).toBeEnabled();
-    await page.screenshot({ path: testInfo.outputPath('embedded-example-loading.png') });
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({ path: testInfo.outputPath('embedded-example-loading.png') });
     release();
     await expect(studio.locator('[data-vf-docs-example-feedback="settled"]')).toBeVisible();
     await expect(studio.locator('[data-vf-docs-example-placeholder]')).toHaveCount(0);
