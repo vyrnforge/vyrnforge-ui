@@ -2,7 +2,8 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { assertProductGraph } from './discover-product-graph.mjs';
 
-// Read-only regression snapshot for the already migrated product contracts.
+// Current product responsibility and public projection witnesses.
+// Canonical component migration-field semantics are covered by product-graph.test.mjs.
 // Discover and validate once; do not rescan the repository for every family.
 const graph = assertProductGraph();
 
@@ -87,7 +88,7 @@ const expectedSurfaces = {
   text: ['angular', 'react', 'vue', 'web'],
 };
 
-test('canonical component migrations have one product owner', () => {
+test('Button, Icon and Text retain approved component ownership and surfaces', () => {
 
   for (const [id, surfaces] of Object.entries(expectedSurfaces)) {
     const component = graph.components.find((candidate) => candidate.unitId === id);
@@ -95,14 +96,9 @@ test('canonical component migrations have one product owner', () => {
     const canonicalRoot = `product/components/${expectedRoots[id]}/`;
     assert.equal(component.facets.canonicalRoot, canonicalRoot);
     assert.ok(component.responsibility, `${id} must have an approved source responsibility`);
-    assert.equal(component.facets.legacyRoot, null);
-    assert.equal(component.metadataSource, 'product-unit');
-    assert.equal(component.migration.state, 'product-unit');
     assert.deepEqual(Object.keys(component.surfaces).sort(), surfaces);
 
     for (const surface of Object.values(component.surfaces)) {
-      assert.equal(surface.authoringMode, 'product-unit');
-      assert.equal(surface.legacyPaths.length, 0);
       assert.ok(surface.authoringPaths[0].startsWith(canonicalRoot));
       assert.ok(surface.projectionPath?.startsWith(`packages/${surface.package}/`));
     }
@@ -132,20 +128,15 @@ test('retired inherited elemental-primitive candidates stay out of the Product G
   }
 });
 
-test('Native-first interactive controls retain stable package projections after source migration', () => {
+test('Native-first interactive controls retain approved ownership and public projections', () => {
   for (const id of ['link', 'checkbox', 'switch', 'native-select', 'slider', 'file-input', 'input', 'textarea', 'radio', 'toggle-button']) {
     const component = graph.components.find((entry) => entry.unitId === id);
     assert.ok(component, id + ' must remain discoverable');
     assert.equal(component.id, 'component:' + id);
     assert.equal(component.responsibility, 'interactive-controls');
     assert.equal(component.facets.canonicalRoot, 'product/components/interactive-controls/' + id + '/');
-    assert.equal(component.facets.legacyRoot, null);
-    assert.equal(component.metadataSource, 'product-unit');
-    assert.equal(component.migration.state, 'product-unit');
     assert.deepEqual(Object.keys(component.surfaces).sort(), ['angular', 'react', 'vue', 'web']);
     for (const surface of Object.values(component.surfaces)) {
-      assert.equal(surface.authoringMode, 'product-unit');
-      assert.deepEqual(surface.legacyPaths, []);
       assert.ok(surface.authoringPaths[0].startsWith(component.facets.canonicalRoot));
       assert.ok(surface.projectionPath?.startsWith('packages/' + surface.package + '/'));
       assert.ok(surface.publicEntrypoints.length > 0);
@@ -161,13 +152,8 @@ test('Composite families retain canonical ownership and stable five-port project
     assert.equal(component.responsibility, 'composite-widgets');
     assert.equal(component.family, compositeFamily[id]);
     assert.equal(component.facets.canonicalRoot, 'product/components/composite-widgets/' + compositeFamily[id] + '/' + id + '/');
-    assert.equal(component.facets.legacyRoot, null);
-    assert.equal(component.metadataSource, 'product-unit');
-    assert.equal(component.migration.state, 'product-unit');
     assert.deepEqual(Object.keys(component.surfaces).sort(), ['angular', 'elements', 'react', 'vue', 'web']);
     for (const surface of Object.values(component.surfaces)) {
-      assert.equal(surface.authoringMode, 'product-unit');
-      assert.deepEqual(surface.legacyPaths, []);
       assert.ok(surface.authoringPaths[0].startsWith(component.facets.canonicalRoot));
       assert.ok(surface.projectionPath?.startsWith('packages/' + surface.package + '/'));
       assert.ok(surface.publicEntrypoints.length > 0);
@@ -181,8 +167,6 @@ test('AppShell and SideNav retain canonical five-port projections', () => {
     assert.ok(component, id + ' must be discovered');
     assert.equal(component.responsibility, 'application-structures');
     assert.equal(component.facets.canonicalRoot, 'product/components/application-structures/' + id + '/');
-    assert.equal(component.facets.legacyRoot, null);
-    assert.equal(component.migration.state, 'product-unit');
     assert.deepEqual(Object.keys(component.surfaces).sort(), ['angular', 'elements', 'react', 'vue', 'web']);
   }
 });
@@ -192,8 +176,6 @@ test('Layout keeps Web as styling authority and projects only thin React authori
   assert.ok(component);
   assert.equal(component.responsibility, 'composition-primitives');
   assert.equal(component.facets.canonicalRoot, 'product/components/composition-primitives/layout/');
-  assert.equal(component.facets.legacyRoot, null);
-  assert.equal(component.migration.state, 'product-unit');
   assert.deepEqual(Object.keys(component.surfaces).sort(), ['react', 'web']);
   assert.deepEqual(component.surfaces.web.publicEntrypoints, ['@vyrnforge/web/styles/layout.css']);
   assert.deepEqual(component.surfaces.react.publicEntrypoints, ['@vyrnforge/react/layout']);
@@ -237,9 +219,6 @@ test('Elemental-primitives responsibility families preserve deliberate Native We
     assert.equal(component.id, 'component:' + id);
     assert.equal(component.responsibility, 'elemental-primitives');
     assert.equal(component.facets.canonicalRoot, 'product/components/elemental-primitives/typography/' + id + '/');
-    assert.equal(component.facets.legacyRoot, null);
-    assert.equal(component.metadataSource, 'product-unit');
-    assert.equal(component.migration.state, 'product-unit');
     assert.deepEqual(Object.keys(component.surfaces), ['web', 'react']);
     assert.deepEqual(component.surfaces.react.authoringPaths, ['product/components/elemental-primitives/typography/' + id + '/react/']);
     assert.equal(component.surfaces.react.projectionPath, 'packages/react/src/components/' + id + '/');
@@ -254,9 +233,6 @@ test('Elemental-primitives responsibility families preserve deliberate Native We
   assert.equal(image.id, 'component:image');
   assert.equal(image.responsibility, 'elemental-primitives');
   assert.equal(image.facets.canonicalRoot, 'product/components/elemental-primitives/media/image/');
-  assert.equal(image.facets.legacyRoot, null);
-  assert.equal(image.metadataSource, 'product-unit');
-  assert.equal(image.migration.state, 'product-unit');
   assert.deepEqual(Object.keys(image.surfaces).sort(), ['react', 'web']);
   assert.deepEqual(image.surfaces.web.authoringPaths, ['product/components/elemental-primitives/media/image/web/']);
   assert.equal(image.surfaces.web.projectionPath, 'packages/web/src/components/image/');
