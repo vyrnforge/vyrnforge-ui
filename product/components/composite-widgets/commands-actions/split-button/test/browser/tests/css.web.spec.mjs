@@ -2,14 +2,14 @@ import { test, expect } from '@playwright/test';
 
 const expectedThemeColors = {
   light: {
-    background: 'rgb(36, 94, 219)',
+    background: 'rgb(23, 94, 149)',
     foreground: 'rgb(255, 255, 255)',
-    border: 'rgb(212, 212, 216)',
+    border: 'rgb(196, 208, 223)',
   },
   dark: {
-    background: 'rgb(141, 180, 255)',
-    foreground: 'rgb(11, 31, 77)',
-    border: 'rgb(63, 63, 70)',
+    background: 'rgb(130, 200, 250)',
+    foreground: 'rgb(16, 43, 66)',
+    border: 'rgb(52, 69, 91)',
   },
 };
 
@@ -27,10 +27,10 @@ test('public SplitButton CSS resolves canonical accent, border, control radius a
       await expect(control).toHaveCSS('color', expected.foreground);
       await expect(control).toHaveCSS('border-top-color', expected.border);
     }
-    await expect(action).toHaveCSS('border-top-left-radius', '6px');
+    await expect(action).toHaveCSS('border-top-left-radius', '8px');
     await expect(action).toHaveCSS('border-top-right-radius', '0px');
     await expect(trigger).toHaveCSS('border-top-left-radius', '0px');
-    await expect(trigger).toHaveCSS('border-top-right-radius', '6px');
+    await expect(trigger).toHaveCSS('border-top-right-radius', '8px');
   }
 
   // Preserve the independent light-theme RTL corner check without reloading
@@ -40,7 +40,7 @@ test('public SplitButton CSS resolves canonical accent, border, control radius a
     element.setAttribute('dir', 'rtl');
   });
   await expect(action).toHaveCSS('border-top-left-radius', '0px');
-  await expect(action).toHaveCSS('border-top-right-radius', '6px');
-  await expect(trigger).toHaveCSS('border-top-left-radius', '6px');
+  await expect(action).toHaveCSS('border-top-right-radius', '8px');
+  await expect(trigger).toHaveCSS('border-top-left-radius', '8px');
   await expect(trigger).toHaveCSS('border-top-right-radius', '0px');
 });
