@@ -3,6 +3,7 @@
   [data-vf-toolbar-root] {
     display: flex;
     align-items: center;
+    min-inline-size: 0;
     gap: var(--vf-space-xs);
   }
   [data-vf-toolbar-root][data-vf-orientation='vertical'] {
@@ -12,7 +13,7 @@
   [data-vf-toolbar-item] {
     display: inline-flex;
     min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
-    min-inline-size: 1.5rem;
+    min-inline-size: max(24px, 1.5rem);
     box-sizing: border-box;
     align-items: center;
     justify-content: center;
@@ -25,9 +26,21 @@
     font-size: var(--vf-control-font-size);
     font-weight: var(--vf-control-font-weight);
     line-height: var(--vf-line-height-tight);
+    overflow-wrap: anywhere;
   }
-  [data-vf-toolbar-item]:hover {
+  [data-vf-toolbar-item]:hover:not(:disabled, [aria-disabled='true']) {
     background: var(--vf-color-surface-hover);
+  }
+  [data-vf-toolbar-item]:active:not(:disabled, [aria-disabled='true']) {
+    background: var(--vf-color-surface-pressed);
+  }
+  [data-vf-toolbar-item][aria-pressed='true']:not(:disabled, [aria-disabled='true']) {
+    background: var(--vf-color-accent-subtle);
+    border-color: var(--vf-color-accent-background);
+  }
+  [data-vf-toolbar-item]:is(:disabled, [aria-disabled='true']) {
+    color: var(--vf-color-disabled-foreground);
+    cursor: not-allowed;
   }
   [data-vf-toolbar-item]:focus-visible {
     outline: 2px solid var(--vf-color-focus-ring);
@@ -37,5 +50,23 @@
     align-self: stretch;
     inline-size: 1px;
     background: var(--vf-color-border);
+  }
+  [data-vf-toolbar-root][data-vf-orientation='vertical'] > [data-vf-toolbar-separator] {
+    inline-size: auto;
+    block-size: 1px;
+  }
+  @media (forced-colors: active) {
+    [data-vf-toolbar-item]:focus-visible {
+      outline-color: Highlight;
+    }
+    [data-vf-toolbar-item][aria-pressed='true']:not(:disabled, [aria-disabled='true']) {
+      background: Highlight;
+      color: HighlightText;
+      border-color: Highlight;
+      forced-color-adjust: none;
+    }
+    [data-vf-toolbar-item]:is(:disabled, [aria-disabled='true']) {
+      color: GrayText;
+    }
   }
 }

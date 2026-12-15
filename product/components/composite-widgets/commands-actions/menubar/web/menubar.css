@@ -15,6 +15,8 @@
     min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
     font-family: var(--vf-control-font-family);
     font-size: var(--vf-control-font-size);
+    font-weight: var(--vf-control-font-weight);
+    line-height: var(--vf-line-height-tight);
     padding: 0 var(--vf-space-sm);
     border: 0;
     border-radius: var(--vf-control-radius);
@@ -22,10 +24,14 @@
     color: inherit;
     cursor: pointer;
   }
-  [data-vf-menubar-trigger][aria-expanded='true'],
   [data-vf-menubar-trigger]:hover:not(:disabled),
   [data-vf-menubar-trigger]:focus-visible {
     background: var(--vf-color-surface-hover);
+  }
+
+  [data-vf-menubar-trigger][aria-expanded='true']:not(:disabled) {
+    background: var(--vf-color-accent-subtle);
+    box-shadow: inset 0 0 0 1px var(--vf-color-accent-background);
   }
 
   [data-vf-menubar-trigger]:disabled {

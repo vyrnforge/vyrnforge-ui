@@ -8,7 +8,7 @@ The managed trigger opens the named command menu on right-click or ContextMenu/S
 
 ## Command presentation
 
-Use the same Menu row hooks for artwork, labels, descriptions and trailing supplemental text; use danger tone for destructive commands. Shortcut labels do not register shortcuts. Do not place interactive controls inside command items. The current ContextMenu contract exposes flat commands, not nested or checked/radio items. Use Menu or another appropriate composition when those requirements differ.
+Use the same Menu row hooks for artwork, labels, descriptions and trailing supplemental text, including the logical label spacing and bounded trailing column; use danger tone for destructive commands. Shortcut labels do not register shortcuts. Do not place interactive controls inside command items. The current ContextMenu contract exposes flat commands, not nested or checked/radio items. Use Menu or another appropriate composition when those requirements differ.
 
 ## Native Web
 
