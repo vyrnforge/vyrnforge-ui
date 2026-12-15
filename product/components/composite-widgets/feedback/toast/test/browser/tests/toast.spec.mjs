@@ -67,8 +67,8 @@ test('public Toast CSS preserves surface, token rhythm, elevation, close focus a
   const toast = page.locator('#controlled-toast');
   const close = page.locator('#controlled-close');
   const colorsByTheme = {
-    light: { surface: 'rgb(255, 255, 255)', border: 'rgb(212, 212, 216)' },
-    dark: { surface: 'rgb(24, 24, 27)', border: 'rgb(63, 63, 70)' },
+    light: { surface: 'rgb(255, 255, 255)', border: 'rgb(196, 208, 223)' },
+    dark: { surface: 'rgb(21, 30, 43)', border: 'rgb(52, 69, 91)' },
   };
 
   for (const theme of ['light', 'dark']) {
