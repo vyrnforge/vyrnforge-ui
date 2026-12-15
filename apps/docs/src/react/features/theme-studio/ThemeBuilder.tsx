@@ -77,7 +77,7 @@ function AccentContrast({ theme }: { theme: ThemeDefinition }) {
         {ratio >= 4.5 ? 'Accent meets 4.5:1 for normal text' :
         'Accent below 4.5:1 for normal text'}
       </Text>
-      {([['Text on surface','text','surface'],['Muted text on surface','muted','surface'],['Focus on surface','focus','surface'],['Accent hover','onAccent','accentHover'],['Accent pressed','onAccent','accentPressed']] as const).map(([label,fg,bg]) => { const threshold = fg === 'focus' ? 3 : 4.5; const value = contrast(themeValue(theme,fg),themeValue(theme,bg)); return <Text key={label} as="p" variant="body-sm">{label + ': ' + value.toFixed(2) + ':1 · ' + (value >= threshold ? 'Pass' : 'Review')}</Text>; })}
+      {([['Text on surface','text','surface'],['Muted text on surface','muted','surface'],['Focus on surface','focus','surface'],['Text on canvas','text','surfaceCanvas'],['Text on elevated surface','text','surfaceElevated'],['Focus on elevated surface','focus','surfaceElevated'],['Accent hover','onAccent','accentHover'],['Accent pressed','onAccent','accentPressed']] as const).map(([label,fg,bg]) => { const threshold = fg === 'focus' ? 3 : 4.5; const value = contrast(themeValue(theme,fg),themeValue(theme,bg)); return <Text key={label} as="p" variant="body-sm">{label + ': ' + value.toFixed(2) + ':1 · ' + (value >= threshold ? 'Pass' : 'Review')}</Text>; })}
     </div>
     <Text as="span" className="vf-docs-studio-contrast-state">{ratio >= 4.5 ? 'Pass' : 'Review'}</Text>
   </div>;
