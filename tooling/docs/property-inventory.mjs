@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -53,7 +54,9 @@ function resolvedFieldEvidence(configuration) {
         section, default: field.default, options: field.options ?? [],
         visual: field.visual ?? null, editor: field.editor ?? null,
         previewOwned: previewOwned.includes(field.key),
-        bindingReview: 'unreviewed',
+        min: field.min ?? null, max: field.max ?? null, step: field.step ?? null,
+        description: field.description ?? null,
+        sourceReview: 'unreviewed', bindingReview: 'unreviewed',
       });
       if (field.kind === 'collection') visit(source.itemFields, field.itemFields,
         [...parent,field.key], [], field.itemPreviewOwnedKeys ?? []);
@@ -89,7 +92,62 @@ export function collectPropertyInventory(root = repoRoot, graph = discoverProduc
       semanticReview: 'unreviewed',
     };
   });
-  return { schemaVersion: 1, purpose: 'Property review evidence, not semantic coverage or support certification', owners };
+  const evidencePath = path.join(root, 'tooling/docs/property-review-evidence.json');
+  const records = existsSync(evidencePath) ? JSON.parse(readFileSync(evidencePath, 'utf8')) : [];
+  return applyPropertyReviewEvidence({ schemaVersion: 2, purpose: 'Property review evidence, not semantic coverage or support certification', owners }, records, root);
+}
+
+
+const dispositions = new Set(['reused', 'definition-migration', 'editor-convergence', 'binding-correction', 'missing', 'intentional-exception', 'inapplicable']);
+
+// Review records are repository-only observations, never configuration input.
+// Pin exact reviewed blobs; changing even a shared dependency conservatively
+// makes the finding stale. Do not promote a source review to behavioral proof.
+function matchesReviewedBlob(root, relative, expected) {
+  if (typeof relative !== 'string' || path.isAbsolute(relative) || relative.split('/').includes('..') || !/^[a-f0-9]{40}$/.test(expected)) return false;
+  const file = path.join(root, relative);
+  if (!existsSync(file) || !statSync(file).isFile()) return false;
+  const content = readFileSync(file);
+  return createHash('sha1').update('blob ' + content.length + '\0').update(content).digest('hex') === expected;
+}
+
+export function applyPropertyReviewEvidence(inventory, records, root) {
+  if (!Array.isArray(records)) throw new Error('Property review evidence must be an array');
+  const seen = new Set();
+  const ownerById = new Map(inventory.owners.map(owner => [owner.id, owner]));
+  const findings = records.map(record => {
+    if (!record || typeof record.owner !== 'string' || record.scope !== 'react-studio' ||
+        typeof record.subject !== 'string' || !record.subject.trim() ||
+        !(record.fieldPath === null || Array.isArray(record.fieldPath) && record.fieldPath.length > 0 && record.fieldPath.every(key => typeof key === 'string' && key.length > 0)) ||
+        !dispositions.has(record.disposition) || typeof record.rationale !== 'string' || !record.rationale.trim() ||
+        !/^[a-f0-9]{40}$/.test(record.reviewedAt) || !record.sources || Array.isArray(record.sources) || typeof record.sources !== 'object' || !Object.keys(record.sources).length) {
+      throw new Error('Invalid property review evidence');
+    }
+    const key = JSON.stringify([record.owner, record.scope, record.subject, record.fieldPath]);
+    if (seen.has(key)) throw new Error('Duplicate property review evidence: ' + key);
+    seen.add(key);
+    const owner = ownerById.get(record.owner);
+    const field = record.fieldPath && owner?.studio.resolvedFields.find(row =>
+      JSON.stringify([...row.parent, row.key]) === JSON.stringify(record.fieldPath));
+    const staleSources = Object.entries(record.sources).filter(([file, sha]) => !matchesReviewedBlob(root, file, sha)).map(([file]) => file);
+    const status = !owner || (record.fieldPath && !field) || staleSources.length ? 'stale' : 'current';
+    if (status === 'current' && field) field.sourceReview = 'reviewed';
+    return { ...record, status, staleSources };
+  });
+  const fields = inventory.owners.flatMap(owner => owner.studio.resolvedFields);
+  const surfaces = inventory.owners.flatMap(owner => owner.surfaces);
+  return { ...inventory, reviewFindings: findings, summary: {
+    owners: inventory.owners.length,
+    surfaces: surfaces.length,
+    studioFields: fields.length,
+    sourceReviewedFields: fields.filter(field => field.sourceReview === 'reviewed').length,
+    sourceUnreviewedFields: fields.filter(field => field.sourceReview === 'unreviewed').length,
+    bindingReviewedFields: fields.filter(field => field.bindingReview !== 'unreviewed').length,
+    bindingUnreviewedFields: fields.filter(field => field.bindingReview === 'unreviewed').length,
+    semanticUnreviewedOwners: inventory.owners.filter(owner => owner.semanticReview === 'unreviewed').length,
+    currentFindings: findings.filter(finding => finding.status === 'current').length,
+    staleFindings: findings.filter(finding => finding.status === 'stale').length,
+  }};
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

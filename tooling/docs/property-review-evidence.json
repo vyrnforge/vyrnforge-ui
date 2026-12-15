@@ -1,0 +1,84 @@
+[
+  {
+    "owner": "component:input",
+    "scope": "react-studio",
+    "subject": "nominal editor size",
+    "fieldPath": [
+      "fieldSize"
+    ],
+    "disposition": "reused",
+    "rationale": "Shared geometry.editor-size resolves inherit/sm/md/lg and the control-size visual editor. FieldPlaygrounds omits fieldSize for inherit in both preview and source; Input maps explicit values to data-vf-editor-size. Native HTML numeric size remains a distinct input attribute. Source review only; geometry, reset and keyboard evidence are separate.",
+    "reviewedAt": "56b1a93c566f5f84e25a5cb325fcf4249bc30f48",
+    "sources": {
+      "tooling/docs/property-contracts.mjs": "ced2fa3c34fb1495b86dcf00f930ce0ab11afa43",
+      "tooling/docs/studio-configuration.mjs": "2a71176704b63f3e221f8278a838fea402868e83",
+      "apps/docs/src/react/features/developer-studio/fields/ScalarFieldEditor.tsx": "818c1de73938f97c9469e1f85dcc55f6b62e6493",
+      "apps/docs/src/react/features/developer-studio/fields/VisualChoiceField.tsx": "08e3de9482f0463b668aec40282f0fb0af2aea2b",
+      "product/components/interactive-controls/input/docs/studio.json": "4a546430a4a040d31979b75f90c7653a12b4f2b6",
+      "product/components/interactive-controls/input/react/index.ts": "ba2b1e98d6106f3867b3abaada11176b13e03b3a",
+      "product/components/interactive-controls/input/web/input.css": "329443c0f463fc1d8330a0b5b195e5e30cd05782",
+      "apps/docs/src/react/features/developer-studio/recipes/FieldPlaygrounds.tsx": "8f997276145dabf809dcedc702c33f8a7f87afde",
+      "packages/web/src/styles/internal/editor-size.css": "0ff108ec445a4bb9edf43152a88a55ebc846b90f"
+    }
+  },
+  {
+    "owner": "component:select",
+    "scope": "react-studio",
+    "subject": "nominal editor size",
+    "fieldPath": [
+      "fieldSize"
+    ],
+    "disposition": "reused",
+    "rationale": "Shared geometry.editor-size uses inherit/sm/md/lg and the existing visual editor. SelectionPlaygrounds shares selectionAppearance/selectionAttributes and omits fieldSize for inherit. Select maps explicit fieldSize onto control and popup content. Source review only; actual rendered geometry and port evidence remain separate.",
+    "reviewedAt": "56b1a93c566f5f84e25a5cb325fcf4249bc30f48",
+    "sources": {
+      "tooling/docs/property-contracts.mjs": "ced2fa3c34fb1495b86dcf00f930ce0ab11afa43",
+      "tooling/docs/studio-configuration.mjs": "2a71176704b63f3e221f8278a838fea402868e83",
+      "apps/docs/src/react/features/developer-studio/fields/ScalarFieldEditor.tsx": "818c1de73938f97c9469e1f85dcc55f6b62e6493",
+      "apps/docs/src/react/features/developer-studio/fields/VisualChoiceField.tsx": "08e3de9482f0463b668aec40282f0fb0af2aea2b",
+      "product/components/composite-widgets/collection-selection/select/docs/studio.json": "45cfa952d565482b1aa4fa81604f6bec147cfe6c",
+      "product/components/composite-widgets/collection-selection/select/react/index.ts": "fdc7e62dee65cac18521e510d6d7c875e911e2ca",
+      "apps/docs/src/react/features/developer-studio/recipes/SelectionPlaygrounds.tsx": "d9611f1bd6c46ed420718d9569c4c43c360bb44b",
+      "product/components/composite-widgets/collection-selection/select/web/select.css": "e136db90671cd47ccf18ceabf84b879e10e196da",
+      "packages/web/src/styles/internal/editor-size.css": "0ff108ec445a4bb9edf43152a88a55ebc846b90f"
+    }
+  },
+  {
+    "owner": "component:otp-field",
+    "scope": "react-studio",
+    "subject": "nominal editor size",
+    "fieldPath": [
+      "fieldSize"
+    ],
+    "disposition": "intentional-exception",
+    "rationale": "Shares geometry.editor-size and editor options, but the recipe uses the supported input data-vf-editor-size attribute, not a fictitious root fieldSize prop. OTP slot CSS explicitly handles sm/md/lg; omit marker for inherit. The specialized slot geometry need not equal an ordinary text input height. Source review only.",
+    "reviewedAt": "56b1a93c566f5f84e25a5cb325fcf4249bc30f48",
+    "sources": {
+      "tooling/docs/property-contracts.mjs": "ced2fa3c34fb1495b86dcf00f930ce0ab11afa43",
+      "tooling/docs/studio-configuration.mjs": "2a71176704b63f3e221f8278a838fea402868e83",
+      "apps/docs/src/react/features/developer-studio/fields/ScalarFieldEditor.tsx": "818c1de73938f97c9469e1f85dcc55f6b62e6493",
+      "apps/docs/src/react/features/developer-studio/fields/VisualChoiceField.tsx": "08e3de9482f0463b668aec40282f0fb0af2aea2b",
+      "product/components/composite-widgets/compound-fields/otp-field/docs/studio.json": "47b681bac3d402bb745e6a92d352de2064f07a3c",
+      "product/components/composite-widgets/compound-fields/otp-field/react/index.ts": "c41236b686189fc08d504153ec4233986e35aa4a",
+      "product/components/composite-widgets/compound-fields/otp-field/web/otp-field.css": "6ee319e75bb41265ba398feb6e7ec112ed464763",
+      "apps/docs/src/react/features/developer-studio/recipes/AdditionalFieldSurfacePlaygrounds.tsx": "7afe3e13c354cb06d670c84ca2b6e046267224e9"
+    }
+  },
+  {
+    "owner": "component:search-field",
+    "scope": "react-studio",
+    "subject": "nominal editor size",
+    "fieldPath": null,
+    "disposition": "inapplicable",
+    "rationale": "SearchField guidance explicitly states no explicit size API; the native search input and independent clear action inherit shared density. React root has no nominal size prop and Studio intentionally does not offer a root Size editor. This disposition is for root nominal sizing only, not native numeric size, scoped density, or child/composition styling.",
+    "reviewedAt": "56b1a93c566f5f84e25a5cb325fcf4249bc30f48",
+    "sources": {
+      "product/components/composite-widgets/compound-fields/search-field/docs/index.md": "1c11930eef0c8f58678ea85c4075aa2d7fb34400",
+      "product/components/composite-widgets/compound-fields/search-field/docs/studio.json": "3d81001870d85cdd7f3185cae42ce04fce3b6498",
+      "product/components/composite-widgets/compound-fields/search-field/react/index.ts": "0c8fdc6e14c59386a01ac42c7fbcac917afd3bce",
+      "product/components/composite-widgets/compound-fields/search-field/web/search-field.css": "f6aa3a0e07ed5227a02256ebb4f11e4f5738cbfb",
+      "packages/web/src/styles/compound-fields.css": "870e6c574a455ea625ed83423e945a024ef454ed",
+      "apps/docs/src/react/features/developer-studio/recipes/AdditionalFieldSurfacePlaygrounds.tsx": "7afe3e13c354cb06d670c84ca2b6e046267224e9"
+    }
+  }
+]
