@@ -98,6 +98,13 @@
     line-height: var(--vf-line-height-tight);
   }
 
+  /* Compact viewports preserve word-level reflow at enlarged text sizes. */
+  @media (max-width: 30rem) {
+    :where([data-vf-dialog-title], [data-vf-dialog-header] [data-vf-dialog-title]) {
+      font-size: var(--vf-font-size-lg);
+    }
+  }
+
   :where([data-vf-dialog-root][open]:has(> [data-vf-dialog-header]) > [data-vf-dialog-body]),
   :where([data-vf-dialog-root][open]:has(> [data-vf-dialog-footer]) > [data-vf-dialog-body]) {
     flex: 1 1 auto;
