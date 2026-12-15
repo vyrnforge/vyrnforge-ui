@@ -2,6 +2,7 @@ import { AutoGrid, Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Link } from '@vyrnforge/react/link';
 import { topicTitle } from '../../app/topic-search.ts';
+import { discoverySpecimens } from './DiscoverySpecimens.tsx';
 import type { DocsLinks, Topic } from '../../app/page-model.ts';
 
 export function CatalogGroup({label,items,apis,level='h3',id}:{label:string;items:readonly Topic[];apis:readonly Topic[];level?:'h2'|'h3';id?:string}) {
@@ -39,10 +40,12 @@ export function ReferenceCatalog({links,view}:{links:DocsLinks;view:CatalogView}
   const prefix=kind+':';
   const guides=links.catalog.groups.flatMap(group=>group.items).filter(topic=>topic.unit.startsWith(prefix));
   const apis=links.catalog.api.filter(topic=>topic.unit.startsWith(prefix));
+  const featured=kind==='component'&&!api?guides.filter(topic=>discoverySpecimens[topic.unit]):[];
+  const featuredUnits=new Set(featured.map(topic=>topic.unit));
   const grouped=links.catalog.groups.flatMap(group=>{
     const topics=group.items.filter(topic=>topic.unit.startsWith(prefix));
     const units=new Set(topics.map(topic=>topic.unit));
-    const items=api?apis.filter(topic=>units.has(topic.unit)):topics;
+    const items=api?apis.filter(topic=>units.has(topic.unit)):topics.filter(topic=>!featuredUnits.has(topic.unit));
     return items.length?[{label:group.label,items}]:[];
   });
   const guideUnits=new Set(guides.map(topic=>topic.unit));
@@ -59,9 +62,27 @@ export function ReferenceCatalog({links,view}:{links:DocsLinks;view:CatalogView}
       </Flow>
     </Flow>
     <Flow direction="inline" gap="sm" align="center" wrap="wrap" as="nav" aria-label="Catalog categories" className="vf-docs-discovery-category-links">
+      {featured.length?<Link href="#catalog-live-specimens">Live specimens</Link>:null}
       {grouped.map((group,index)=><Link key={group.label} href={'#catalog-category-'+index}>{group.label}</Link>)}
       {apiOnly.length?<Link href="#catalog-api-only">API reference only</Link>:null}
     </Flow>
+    {featured.length?<Flow as="section" gap="md" id="catalog-live-specimens" data-vf-docs-live-specimens="">
+      <Text as="h2" variant="heading-md">Explore live components</Text>
+      <Text as="p" tone="secondary" variant="body-sm">A selection of real components to try. All other guides remain available below.</Text>
+      <AutoGrid minItemSize="14rem" gap="md">
+        {featured.map(topic=>{
+          const Specimen=discoverySpecimens[topic.unit];
+          const references=apis.filter(reference=>reference.unit===topic.unit&&reference.href!==topic.href);
+          return <Flow as="article" key={topic.href} gap="sm" className="vf-docs-specimen-card">
+            <div className="vf-docs-specimen-card-stage">{Specimen?<Specimen/>:null}</div>
+            <Flow direction="inline" wrap="wrap" align="center" justify="space-between" gap="sm">
+              <Text as="h3" variant="heading-sm"><Link href={topic.href}>{topicTitle(topic,true)}</Link></Text>
+              {references.map(reference=><Link key={reference.href} href={reference.href} aria-label={topicTitle(reference)} className="vf-docs-discovery-api-link">API</Link>)}
+            </Flow>
+          </Flow>;
+        })}
+      </AutoGrid>
+    </Flow>:null}
     <AutoGrid minItemSize="15rem" gap="md" data-vf-docs-catalog-groups="">
       {grouped.map((group,index)=><CatalogGroup key={group.label} label={group.label} items={group.items} apis={api?[]:apis} level="h2" id={'catalog-category-'+index}/>)}
     </AutoGrid>

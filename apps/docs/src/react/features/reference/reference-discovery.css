@@ -121,3 +121,61 @@
     .vf-docs-discovery-primary[data-vf-link] { color: LinkText; background: Canvas; border-color: LinkText; }
   }
 }
+
+@layer vfdocs {
+  .vf-docs-showcase-hero {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));
+    gap:var(--vf-space-xl);
+    align-items:center;
+    padding:var(--vf-space-lg);
+    border:1px solid var(--vf-color-border);
+    border-radius:var(--vf-radius-surface);
+    background:linear-gradient(140deg, color-mix(in srgb, var(--vf-color-focus-ring) 10%, var(--vf-color-surface)), var(--vf-color-surface) 65%);
+  }
+  .vf-docs-showcase-hero .vf-docs-discovery-intro {min-inline-size:0;}
+  .vf-docs-showcase-hero h1[data-vf-text] {max-inline-size:13ch;}
+  .vf-docs-showcase-hero .vf-docs-lede {max-inline-size:34ch;}
+  .vf-docs-showcase {
+    min-inline-size:0;
+    padding:var(--vf-space-md);
+    border:1px solid var(--vf-color-border);
+    border-radius:var(--vf-radius-surface);
+    background:var(--vf-color-surface-subtle);
+  }
+  .vf-docs-showcase-surface {
+    min-inline-size:0;
+    padding:var(--vf-space-lg);
+    border:1px solid var(--vf-color-border);
+    border-radius:var(--vf-radius-surface);
+    background:var(--vf-color-surface);
+  }
+  .vf-docs-showcase p[data-vf-text],.vf-docs-showcase h2[data-vf-text] {margin:0;}
+  .vf-docs-showcase-setting {padding-block:var(--vf-space-sm);border-block:1px solid var(--vf-color-border);}
+  .vf-docs-specimen-card {
+    min-inline-size:0;
+    padding:var(--vf-space-sm);
+    border:1px solid var(--vf-color-border);
+    border-radius:var(--vf-radius-surface);
+    background:var(--vf-color-surface);
+  }
+  .vf-docs-specimen-card-stage {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-inline-size:0;
+    min-block-size:7rem;
+    padding:var(--vf-space-md);
+    border:1px solid var(--vf-color-border);
+    border-radius:var(--vf-control-radius);
+    background:var(--vf-color-surface-subtle);
+  }
+  .vf-docs-specimen-card h3[data-vf-text]{margin:0;min-inline-size:0;}
+  .vf-docs-specimen-card-stage > * {max-inline-size:100%;}
+  @media(max-width:30rem){
+    .vf-docs-showcase-hero,.vf-docs-showcase,.vf-docs-showcase-surface {padding:var(--vf-space-sm);}
+  }
+  @media(forced-colors:active){
+    .vf-docs-showcase-hero,.vf-docs-showcase,.vf-docs-showcase-surface,.vf-docs-specimen-card,.vf-docs-specimen-card-stage {background:Canvas;border-color:CanvasText;}
+  }
+}

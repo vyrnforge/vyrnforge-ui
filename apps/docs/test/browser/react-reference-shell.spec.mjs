@@ -257,3 +257,34 @@ test('React discovery pages preserve responsive reading and keyboard links in li
   await expect(catalog.getByRole('heading',{name:'Components',level:1})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
+
+
+test('React discovery showcases real local component interactions and remains responsive',async({page},testInfo)=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/next/react/');
+  const showcase=page.locator('[data-vf-docs-showcase]');
+  await expect(showcase.getByRole('progressbar',{name:'Example checklist progress'})).toHaveAttribute('aria-valuenow','2');
+  await showcase.getByRole('button',{name:'Mark reviewed',exact:true}).click();
+  await expect(showcase.getByRole('progressbar',{name:'Example checklist progress'})).toHaveAttribute('aria-valuenow','3');
+  await expect(showcase.getByRole('status')).toContainText('Checklist complete');
+  await showcase.getByRole('switch',{name:'Review notifications'}).uncheck();
+  await expect(showcase.getByRole('status')).toContainText('Notifications off');
+  await showcase.getByRole('button',{name:'Reset',exact:true}).click();
+  await expect(showcase.getByRole('status')).toContainText('Notifications on');
+  await page.screenshot({path:testInfo.outputPath('react-showcase-desktop-light.png'),animations:'disabled'});
+  await page.getByLabel('Theme',{exact:true}).selectOption('dark');
+  await page.screenshot({path:testInfo.outputPath('react-showcase-desktop-dark.png'),animations:'disabled'});
+  await page.goto('/next/react/components/');
+  const cards=page.locator('[data-vf-docs-live-specimens]');
+  await expect(cards).toBeVisible();
+  await expect(cards.getByRole('article').first()).toBeVisible();
+  await cards.getByRole('button',{name:'Select',exact:true}).click();
+  await expect(cards.getByRole('button',{name:'Selected',exact:true})).toBeVisible();
+  await page.screenshot({path:testInfo.outputPath('react-showcase-catalog-desktop.png'),animations:'disabled'});
+  await page.setViewportSize({width:320,height:720});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  await page.screenshot({path:testInfo.outputPath('react-showcase-catalog-mobile.png'),animations:'disabled'});
+  await page.goto('/next/react/');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  await page.screenshot({path:testInfo.outputPath('react-showcase-mobile.png'),animations:'disabled'});
+});

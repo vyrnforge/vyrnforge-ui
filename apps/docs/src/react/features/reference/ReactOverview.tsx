@@ -5,6 +5,7 @@ import { Link } from '@vyrnforge/react/link';
 import { Button } from '@vyrnforge/react/button';
 import { topicTitle } from '../../app/topic-search.ts';
 import { CatalogGroup } from './ReferenceCatalog.tsx';
+import { ShowcaseComposition } from './DiscoverySpecimens.tsx';
 import type { DocsLinks } from '../../app/page-model.ts';
 import { required } from './reference-model.ts';
 
@@ -34,15 +35,18 @@ export function ReactOverview({links}:{links:DocsLinks}) {
   ] as const;
   return <Flow as="article" gap="2xl" className="vf-docs-article" data-vf-docs-react-overview="">
     <Flow as="header" gap="lg" className="vf-docs-component-header vf-docs-discovery-header">
-      <Flow gap="sm" className="vf-docs-discovery-intro">
+      <div className="vf-docs-showcase-hero">
+      <Flow gap="md" className="vf-docs-discovery-intro">
         <Text as="p" variant="overline" className="vf-docs-eyebrow">React · {links.channel}</Text>
         <Text as="h1" variant="heading-lg">VyrnForge React</Text>
-        <Text as="p" variant="body-lg" className="vf-docs-lede">Build themeable interfaces with typed React components, shared design tokens and native web semantics.</Text>
+        <Text as="p" variant="body-lg" className="vf-docs-lede">One foundation. Thoughtful interfaces. Build with typed React components, shared design tokens and native web semantics.</Text>
         <Flow direction="inline" wrap="wrap" gap="sm" align="center">
           <Link className="vf-docs-discovery-primary" href="#react-getting-started">Getting started <span aria-hidden="true">→</span></Link>
           <Link href={links.catalogIndex.components}>Browse components</Link>
         </Flow>
       </Flow>
+      <ShowcaseComposition/>
+      </div>
       <AutoGrid minItemSize="13rem" gap="sm" className="vf-docs-discovery-paths" aria-label="Explore the documentation">
         <Flow gap="xs" className="vf-docs-discovery-card">
           <Text as="p" variant="overline" tone="secondary">01 · Learn</Text>
