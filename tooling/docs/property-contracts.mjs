@@ -31,7 +31,7 @@ const contracts = Object.freeze({
   'geometry.textarea-resize': entry('geometry', 'component', 'Textarea native resize policy; native preview option represents omission.', 'instance', 'field-resize'),
   'appearance.native-select-variant': entry('appearance', 'component', 'Native select editor presentation with outlined, filled or underlined choices; platform popup remains native.', 'instance', 'field-variant'),
   'geometry.nominal-control-height': entry('geometry', 'token', 'Nominal height tokens for action and single-line editor recipes, not native choice indicators.', 'theme', null, ['--vf-control-height-sm', '--vf-control-height-md', '--vf-control-height-lg']),
-  'geometry.choice-indicator': entry('geometry', 'token', 'Native choice indicator geometry and the separately enforced minimum target.', 'theme', null, ['--vf-space-xs', '--vf-space-lg']),
+  'geometry.choice-indicator': entry('geometry', 'token', 'Native choice indicator geometry and the separately enforced minimum target.', 'theme', null, ['--vf-space-xs', '--vf-space-md', '--vf-space-lg']),
   'geometry.text-field-radius': entry('geometry', 'token', 'Composed TextField-specific radius override.', 'theme', null, ['--vf-text-field-radius']),
   'typography.editor-base': entry('typography', 'token', 'Shared fallback typography for editors.', 'theme', null, ['--vf-control-font-family', '--vf-control-font-size', '--vf-font-weight-regular', '--vf-line-height-normal']),
   'typography.input-content': entry('typography', 'token', 'Native Input value and placeholder overrides.', 'theme', null, ['--vf-input-value-font', '--vf-input-placeholder-font']),
