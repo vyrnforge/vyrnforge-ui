@@ -33,17 +33,34 @@ export function ReactOverview({links}:{links:DocsLinks}) {
     [links.motion,'Motion','Use shared transitions and reduced-motion behavior.'],
   ] as const;
   return <Flow as="article" gap="2xl" className="vf-docs-article" data-vf-docs-react-overview="">
-    <Flow as="header" gap="md" className="vf-docs-component-header">
-      <Text as="p" variant="overline" className="vf-docs-eyebrow">React · {links.channel}</Text>
-      <Text as="h1" variant="heading-lg">VyrnForge React</Text>
-      <Text as="p" variant="body-lg" className="vf-docs-lede">Build accessible, themeable interfaces with typed React components, shared design tokens and native web semantics. Learn the foundation, explore live examples, and compose the capabilities your application needs.</Text>
-      <Flow direction="inline" wrap="wrap" gap="md" align="center">
-        <Link href="#react-getting-started">Getting started</Link>
-        <Link href={links.catalogIndex.components}>Browse components</Link>
-        <Link href={links.catalogIndex.patterns}>Browse patterns</Link>
-        <Link href={links.builder}>Open Theme Studio</Link>
+    <Flow as="header" gap="lg" className="vf-docs-component-header vf-docs-discovery-header">
+      <Flow gap="sm" className="vf-docs-discovery-intro">
+        <Text as="p" variant="overline" className="vf-docs-eyebrow">React · {links.channel}</Text>
+        <Text as="h1" variant="heading-lg">VyrnForge React</Text>
+        <Text as="p" variant="body-lg" className="vf-docs-lede">Build themeable interfaces with typed React components, shared design tokens and native web semantics.</Text>
+        <Flow direction="inline" wrap="wrap" gap="sm" align="center">
+          <Link className="vf-docs-discovery-primary" href="#react-getting-started">Getting started <span aria-hidden="true">→</span></Link>
+          <Link href={links.catalogIndex.components}>Browse components</Link>
+        </Flow>
       </Flow>
-      <Text as="p" variant="body-sm" tone="secondary">{pkg.private?'Private rebuild package — not a public registry installation.':'Package version '+pkg.version} {links.channel==='next'?'This documentation describes the next development build.':''}</Text>
+      <AutoGrid minItemSize="13rem" gap="sm" className="vf-docs-discovery-paths" aria-label="Explore the documentation">
+        <Flow gap="xs" className="vf-docs-discovery-card">
+          <Text as="p" variant="overline" tone="secondary">01 · Learn</Text>
+          <Text as="h2" variant="heading-sm"><Link href="#react-foundations">Understand the foundation</Link></Text>
+          <Text as="p" variant="body-sm" tone="secondary">Tokens, CSS, behavior and responsive design.</Text>
+        </Flow>
+        <Flow gap="xs" className="vf-docs-discovery-card">
+          <Text as="p" variant="overline" tone="secondary">02 · Build</Text>
+          <Text as="h2" variant="heading-sm"><Link href={links.catalogIndex.patterns}>Browse patterns</Link></Text>
+          <Text as="p" variant="body-sm" tone="secondary">Practical compositions, live examples and public source.</Text>
+        </Flow>
+        <Flow gap="xs" className="vf-docs-discovery-card">
+          <Text as="p" variant="overline" tone="secondary">03 · Customize</Text>
+          <Text as="h2" variant="heading-sm"><Link href={links.builder}>Open Theme Studio</Link></Text>
+          <Text as="p" variant="body-sm" tone="secondary">Explore appearance and export theme settings.</Text>
+        </Flow>
+      </AutoGrid>
+      <Text as="p" variant="body-sm" tone="secondary" className="vf-docs-discovery-build-note">{pkg.private?'Private rebuild package — not a public registry installation.':'Package version '+pkg.version} {links.channel==='next'?'This documentation describes the next development build.':''}</Text>
     </Flow>
     <Flow as="section" gap="md" aria-labelledby="react-getting-started">
       <Text as="h2" variant="heading-md" id="react-getting-started">Getting started</Text>
@@ -60,11 +77,18 @@ export function ReactOverview({links}:{links:DocsLinks}) {
       </Flow>
       <Flow gap="sm">
         <Text as="h3" variant="heading-sm">3. Render your first component</Text>
-        <CodeBlock tabIndex={0}>{example}</CodeBlock>
-        <Flow gap="sm" align="start" style={{padding:'var(--vf-space-md)',border:'1px solid var(--vf-color-border)',borderRadius:'var(--vf-radius-surface)'}}>
-          <Text as="p" variant="body-sm" tone="secondary">Rendered example</Text>
-          <Button type="button">Save changes</Button>
-        </Flow>
+        <div className="vf-docs-discovery-example">
+          <Flow gap="xs" className="vf-docs-discovery-code">
+            <Text as="p" variant="overline" tone="secondary">React source</Text>
+            <CodeBlock tabIndex={0}>{example}</CodeBlock>
+          </Flow>
+          <Flow gap="sm" className="vf-docs-discovery-preview">
+            <Text as="p" variant="overline" tone="secondary">Rendered example</Text>
+            <Flow gap="sm" align="center" justify="center" className="vf-docs-discovery-preview-stage">
+              <Button type="button">Save changes</Button>
+            </Flow>
+          </Flow>
+        </div>
         <Text as="p">This is a native button with VyrnForge styling. Your application supplies its action, state and data. <Link href={links.guide}>Explore Button and its Playground.</Link> <Link href={links.api}>Read Button API.</Link></Text>
       </Flow>
     </Flow>
@@ -72,7 +96,7 @@ export function ReactOverview({links}:{links:DocsLinks}) {
       <Text as="h2" variant="heading-md" id="react-foundations">Foundations &amp; customization</Text>
       <Text as="p">Use the shared foundation before introducing one-off styles or interaction logic.</Text>
       <AutoGrid minItemSize="15rem" gap="lg">
-        {foundationLinks.map(([href,label,description])=><Flow key={href} gap="xs" style={{minInlineSize:0,borderBlockStart:'1px solid var(--vf-color-border)',paddingBlockStart:'var(--vf-space-sm)'}}>
+        {foundationLinks.map(([href,label,description])=><Flow key={href} gap="xs" className="vf-docs-discovery-card">
           <Text as="h3" variant="heading-sm"><Link href={href}>{label}</Link></Text>
           <Text as="p" variant="body-sm" tone="secondary">{description}</Text>
         </Flow>)}
@@ -80,7 +104,7 @@ export function ReactOverview({links}:{links:DocsLinks}) {
     </Flow>
     <Flow as="section" gap="md" aria-labelledby="react-component-catalog">
       <Text as="h2" variant="heading-md" id="react-component-catalog">Components &amp; patterns</Text>
-      <Text as="p">Browse the available React guides by responsibility. Each guide teaches usage and composition; API links open source-backed reference pages where available.</Text>
+      <Text as="p">Browse {guides.length} available React guides and {links.catalog.api.length} API destinations by responsibility. API links open source-backed reference pages where available.</Text>
       <Flow direction="inline" wrap="wrap" gap="md"><Link href={links.catalogIndex.componentApi}>All component APIs</Link><Link href={links.catalogIndex.patternApi}>All pattern APIs</Link></Flow>
       <AutoGrid minItemSize="15rem" gap="lg" data-vf-docs-overview-catalog="">
         {links.catalog.groups.filter(group=>group.items.length).map(group=><CatalogGroup key={group.label} label={group.label} items={group.items} apis={links.catalog.api}/>)}

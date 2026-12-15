@@ -106,7 +106,7 @@ test('framework navigation, React SSR content and native links remain available 
 });
 
 
-test('React overview teaches the current package setup and exposes every rendered catalog route without JavaScript',async({browser})=>{
+test('React overview teaches the current package setup and exposes every rendered catalog route without JavaScript',async({browser},testInfo)=>{
   const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});
   try {
     const page=await context.newPage();
@@ -128,7 +128,7 @@ test('React overview teaches the current package setup and exposes every rendere
       await expect(overview.locator('[data-vf-docs-overview-catalog], [data-vf-docs-overview-api-only]').locator('a[href="'+topic.route+'"]'),topic.route).toHaveCount(1);
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
-    await page.screenshot({path:'test-results/react-overview-mobile.png',fullPage:true});
+    await page.screenshot({path:testInfo.outputPath('react-overview-mobile.png'),fullPage:true});
   }finally{await context.close();}
 });
 
@@ -183,7 +183,7 @@ test('React learning guide connects authored usage, real examples, Playground an
   await expect(page.getByRole('heading',{name:'Button',level:1})).toBeVisible();
 });
 
-test('React learning routes remain readable without JS and use real checked-in example links',async({browser})=>{
+test('React learning routes remain readable without JS and use real checked-in example links',async({browser},testInfo)=>{
   const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});
   try{
     const page=await context.newPage();
@@ -192,7 +192,7 @@ test('React learning routes remain readable without JS and use real checked-in e
     await expect(reading.getByRole('heading',{name:'Button usage guide',level:1})).toBeVisible();
     await expect(reading.getByRole('heading',{name:'Runnable examples',exact:true})).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
-    await page.screenshot({path:'test-results/react-button-learning-mobile.png',fullPage:true});
+    await page.screenshot({path:testInfo.outputPath('react-button-learning-mobile.png'),fullPage:true});
     await reading.getByRole('link',{name:'Public React API',exact:true}).click();
     await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
   }finally{await context.close();}
@@ -212,4 +212,38 @@ test('AppShell learning guide distinguishes authored scenarios from published ex
     const href=await link.evaluate(el=>el.href);
     expect((await page.request.get(href)).ok(),href).toBe(true);
   }
+});
+
+
+test('React discovery pages preserve responsive reading and keyboard links in light, dark and forced colors',async({page},testInfo)=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/next/react/');
+  const overview=page.locator('[data-vf-docs-react-overview]');
+  await expect(overview.getByRole('heading',{name:'VyrnForge React',level:1})).toBeVisible();
+  await expect(overview.locator('.vf-docs-discovery-paths .vf-docs-discovery-card')).toHaveCount(3);
+  const primary=overview.getByRole('link',{name:'Getting started',exact:true});
+  await primary.focus();
+  await expect(primary).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#react-getting-started$/);
+  await page.goto('/next/react/');
+  await page.getByLabel('Theme',{exact:true}).selectOption('light');
+  await page.screenshot({path:testInfo.outputPath('react-overview-desktop-light.png'),animations:'disabled'});
+  await page.getByLabel('Theme',{exact:true}).selectOption('dark');
+  await page.screenshot({path:testInfo.outputPath('react-overview-desktop-dark.png'),animations:'disabled'});
+  await page.goto('/next/react/components/');
+  const catalog=page.locator('[data-vf-docs-react-catalog]');
+  await expect(catalog.getByRole('navigation',{name:'Catalog categories'})).toBeVisible();
+  const category=catalog.getByRole('navigation',{name:'Catalog categories'}).getByRole('link').first();
+  const href=await category.getAttribute('href');
+  await category.click();
+  await expect(page.locator(href)).toBeInViewport();
+  await page.goto('/next/react/components/');
+  await page.screenshot({path:testInfo.outputPath('react-catalog-desktop-dark.png'),animations:'disabled'});
+  await page.setViewportSize({width:320,height:720});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  await page.screenshot({path:testInfo.outputPath('react-catalog-mobile-dark.png'),animations:'disabled'});
+  await page.emulateMedia({forcedColors:'active',reducedMotion:'reduce'});
+  await expect(catalog.getByRole('heading',{name:'Components',level:1})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
