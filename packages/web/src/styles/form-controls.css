@@ -101,8 +101,8 @@
   :where([data-vf-editor-align="center"]) { text-align: center; }
   :where([data-vf-editor-align="end"]) { text-align: end; }
   :where([data-vf-editor-variant="filled"]) {
-    --_vf-field-surface-default: color-mix(in srgb, var(--vf-editor-background, var(--vf-color-surface)) 88%, var(--vf-color-text));
-    --_vf-field-hover-surface: color-mix(in srgb, var(--vf-color-surface-hover) 88%, var(--vf-color-text));
+    --_vf-field-surface-default: color-mix(in srgb, var(--vf-editor-background, var(--vf-color-surface)) 94%, var(--vf-color-text));
+    --_vf-field-hover-surface: color-mix(in srgb, var(--vf-color-surface-hover) 94%, var(--vf-color-text));
     --_vf-editor-border-block: 3px;
     border-block-start-color: transparent;
     border-inline-color: transparent;
