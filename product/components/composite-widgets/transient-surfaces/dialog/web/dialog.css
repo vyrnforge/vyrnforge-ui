@@ -4,7 +4,8 @@
 
 @layer vyrnforge.components {
   :where([data-vf-dialog-root]) {
-    background: var(--vf-color-surface);
+    background: var(--vf-color-surface-elevated, var(--vf-color-surface));
+    box-shadow: var(--vf-shadow-lg);
     border: 1px solid var(--vf-color-border);
     border-radius: var(--vf-radius-surface);
     color: var(--vf-color-text);
@@ -12,7 +13,7 @@
     max-block-size: min(85vh, 48rem);
     margin: auto;
     overflow: auto;
-    padding: 1.25rem;
+    padding: var(--vf-space-lg);
   }
 
   /* Flat modal composition keeps its ordinary content-box width. Bound the
@@ -20,7 +21,7 @@
   :where(
     [data-vf-dialog-root]:not([data-vf-drawer-root]):not(:has(> [data-vf-dialog-header], > [data-vf-dialog-footer]))
   ) {
-    --_vf-dialog-padding: min(1.25rem, 5vw, 5dvh);
+    --_vf-dialog-padding: min(var(--vf-space-lg), 5vw, 5dvh);
     padding: var(--_vf-dialog-padding);
     max-inline-size: calc(100dvw - min(2rem, 6vw) - 2 * var(--_vf-dialog-padding) - 2px);
     max-block-size: min(85vh, 48rem, calc(100dvh - min(2rem, 6dvh) - 2 * var(--_vf-dialog-padding) - 2px));
@@ -28,12 +29,17 @@
   }
 
   :where([data-vf-dialog-title]) {
-    font-family: var(--vf-control-font-family);
-    margin-block: 0 0.75rem;
+    font-family: var(--vf-font-family-display);
+    font-size: var(--vf-font-size-xl);
+    font-weight: var(--vf-font-weight-semibold);
+    line-height: var(--vf-line-height-tight);
+    letter-spacing: var(--vf-letter-spacing-tight);
+    margin-block: 0 var(--vf-space-sm);
   }
 
   :where([data-vf-dialog-description]) {
-    margin-block: 0 1rem;
+    margin-block: 0 var(--vf-space-md);
+    color: var(--vf-color-text-muted);
   }
 
   /* Opt-in structure; closed dialogs retain native hidden display. */
@@ -42,7 +48,7 @@
     display: flex;
     flex-direction: column;
     gap: min(var(--vf-space-md), 3vw);
-    padding: min(1.25rem, 5vw);
+    padding: min(var(--vf-space-lg), 5vw);
   }
 
   /* Keep usable inline space at narrow viewports and enlarged root text.
@@ -87,9 +93,9 @@
   }
 
   :where([data-vf-dialog-header] [data-vf-dialog-title]) {
-    font-size: var(--vf-font-size-lg);
+    font-size: var(--vf-font-size-xl);
     font-weight: var(--vf-font-weight-semibold);
-    line-height: var(--vf-line-height-compact);
+    line-height: var(--vf-line-height-tight);
   }
 
   :where([data-vf-dialog-root][open]:has(> [data-vf-dialog-header]) > [data-vf-dialog-body]),
@@ -121,6 +127,7 @@
   @media (forced-colors: active) {
     :where([data-vf-dialog-root]) {
       border-color: CanvasText;
+      box-shadow: none;
       forced-color-adjust: auto;
     }
 
