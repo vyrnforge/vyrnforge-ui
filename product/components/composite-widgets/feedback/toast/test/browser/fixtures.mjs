@@ -20,7 +20,7 @@ export const browserFixture = {
       await writeFile(
         path.join(outDir, 'web.html'),
         page(
-          `${controls}<div id="viewport" data-vf-toast-viewport aria-live="polite" aria-relevant="additions text"><div id="controlled-toast" data-vf-toast-root role="status" data-vf-open><strong>Saved</strong><p>Your changes are available.</p><button id="controlled-close" type="button" data-vf-toast-close aria-label="Tutup notifikasi">×</button></div></div>`,
+          `${controls}<div id="viewport" data-vf-toast-viewport aria-live="polite" aria-relevant="additions text"><div id="controlled-toast" data-vf-toast-root role="status" data-vf-open><strong data-vf-toast-title>Saved</strong><p data-vf-toast-description>Your changes are available.</p><button id="controlled-close" type="button" data-vf-toast-close aria-label="Tutup notifikasi">×</button></div></div>`,
         ),
       );
     }
