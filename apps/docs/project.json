@@ -24,7 +24,10 @@
   "implicitDependencies": [
     "@vyrnforge/web",
     "@vyrnforge/react",
-    "@vyrnforge/icons"
+    "@vyrnforge/icons",
+    "@vyrnforge/angular",
+    "@vyrnforge/vue",
+    "@vyrnforge/elements"
   ],
   "targets": {
     "build": {

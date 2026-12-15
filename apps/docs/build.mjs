@@ -1081,7 +1081,7 @@ await writeFile(path.join(channelRoot, 'index.html'), '<!doctype html><html lang
 await writeFile(path.join(outRoot, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./${channel}/native-web/"><title>VyrnForge documentation</title></head><body><a href="./${channel}/native-web/">Open VyrnForge documentation</a></body></html>`);
 
 verifyNativeDocumentationArtifacts(channelRoot, model);
-await buildPublicInsights(root, channelRoot, insightsGraph, publicMeasurements, measurementOrigins);
 await import('./react-build.mjs');
+await buildPublicInsights(root, channelRoot, insightsGraph, publicMeasurements, measurementOrigins);
 
 process.stdout.write(`native documentation build -> ${path.relative(root, nativeRoot)} (${model.componentCatalog.length} public component${model.componentCatalog.length === 1 ? '' : 's'}, ${model.patternCatalog.length} pattern${model.patternCatalog.length === 1 ? '' : 's'}, ${model.showcasePages.length} showcase${model.showcasePages.length === 1 ? '' : 's'})\n`);

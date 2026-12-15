@@ -19,7 +19,7 @@ import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/st
 import menuStudio from '../../../../../../../product/components/composite-widgets/commands-actions/menu/docs/studio.json' with { type: 'json' };
 import menubarStudio from '../../../../../../../product/components/composite-widgets/commands-actions/menubar/docs/studio.json' with { type: 'json' };
 import contextMenuStudio from '../../../../../../../product/components/composite-widgets/commands-actions/context-menu/docs/studio.json' with { type: 'json' };
-import { importLine, label, flag, quoted, attribute, content, markup, snippet, iconImports } from './helpers.mjs';
+import { importLine, label, flag, quoted, attribute, content, markup, snippet, iconImports } from './helpers.tsx';
 
 import type { Configuration } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';

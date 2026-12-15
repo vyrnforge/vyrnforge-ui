@@ -8,8 +8,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Product identities remain recipe-owned. Legacy recipe exports enter through
- * this single checked boundary until all family modules are typed. */
+/** Product identities remain recipe-owned. All executable exports are typed;
+ * runtime checks retain actionable diagnostics for malformed registry input. */
 export function collectStudioRecipes(exports: Record<string, unknown>) {
   const entries: [unknown, unknown][] = Object.entries(exports)
     .filter(([name]) => name.endsWith('Playground'))
@@ -32,7 +32,9 @@ export function collectStudioRecipes(exports: Record<string, unknown>) {
   return Object.freeze(registry);
 }
 
-const recipes = collectStudioRecipes(exportedAdapters);
+type AuthoredRecipe = StudioAdapter & { recipeUnit: string };
+const authoredExports: Record<string, AuthoredRecipe | Readonly<Record<string, StudioAdapter>>> = exportedAdapters;
+const recipes = collectStudioRecipes(authoredExports);
 const factories: Readonly<Record<string, (input: unknown) => StudioAdapter>> = Object.freeze({
   'component:app-shell': input => {
     if (!isRecord(input) || typeof input.source !== 'string') throw new Error('AppShell example source missing');
@@ -47,14 +49,16 @@ for (const unit of Object.keys(factories)) {
   if (Object.hasOwn(recipes, unit)) throw new Error('Duplicate Studio recipe: ' + unit);
 }
 
+function isStudioAdapter(value: unknown): value is StudioAdapter {
+  return isRecord(value) && Array.isArray(value.fields) && typeof value.Preview === 'function' && typeof value.source === 'function';
+}
+
 function existingRecipe(unit: string): StudioAdapter | null {
   if (!Object.hasOwn(recipes, unit)) return null;
   const candidate = recipes[unit];
   if (!isRecord(candidate) || !Array.isArray(candidate.fields)) throw new Error('Missing Studio recipe fields: ' + unit);
-  // Legacy family modules already share this shape; the registry checks identity,
-  // executable members and field presence. Field-level rules remain normalized by
-  // the portable configuration engine. No assertion is needed at UI call sites.
-  return candidate as unknown as StudioAdapter;
+  if (!isStudioAdapter(candidate)) throw new Error('Invalid Studio recipe: ' + unit);
+  return candidate;
 }
 
 export function resolveStudioAdapter(model?: StudioRecipeModel | null): StudioAdapter | null {

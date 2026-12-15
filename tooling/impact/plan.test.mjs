@@ -317,7 +317,8 @@ test('component, mixed, shared and unknown changes select the correct independen
     'product/components/interactive-controls/button/angular/index.ts',
   ]);
   assert.equal(component.selectors.componentsRequired, true);
-  assert.equal(component.selectors.docsRequired, false);
+  // Public documentation measurements now depend on the built Angular surface.
+  assert.equal(component.selectors.docsRequired, true);
 
   const mixed = planFor([
     'apps/docs/native.css',

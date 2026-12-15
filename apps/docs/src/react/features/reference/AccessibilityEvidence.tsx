@@ -7,7 +7,7 @@ import { ReferenceTable } from '../developer-studio/components/ReferenceTable.ts
 
 interface StandardReference { label: string; url?: string | null }
 interface CriterionReference { id: string; label?: string | null; url?: string | null }
-interface AccessibilityReferences {
+export interface AccessibilityReferences {
   standards: readonly StandardReference[];
   criteria?: readonly CriterionReference[];
   hasNativeReference?: boolean;

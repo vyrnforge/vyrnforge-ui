@@ -19,7 +19,7 @@ const statuses = ['measured','unavailable'];
 const extendedStatuses = [...statuses,'partial','failed','unsupported','notApplicable','missing'];
 const extendedSelections = [...selections,'compound-facet-exports','class-and-registration-export','combined-representative-exports','combined-style-exports'];
 const extendedCssPolicies = [...cssPolicies,'explicit-foundation-and-component-css'];
-export const compositionGroups = [...packages,'react','react-dom','scheduler','other-retained','fixture','unattributed'];
+export const compositionGroups = [...packages,'react','react-dom','scheduler','tslib','other-retained','fixture','unattributed'];
 const sourceSurfaces = [...surfaces,'core','shared','notApplicable'];
 const sourceCategories = ['foundation','tokens','styling','componentShared','framework','behavior','catalog','packageRuntime','runtimeAsset'];
 const publicSpecifier = value => typeof value==='string' && value.length<=240 &&
