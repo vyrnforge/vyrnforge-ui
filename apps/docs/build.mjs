@@ -1,5 +1,8 @@
 import { verifyNativeDocumentationArtifacts } from './verify-artifacts.mjs';
 import { buildPublicInsights } from './public-insights.mjs';
+import { discoverProductGraph } from '../../tooling/product/discover-product-graph.mjs';
+import { readPublicMeasurements, projectComponentInsights } from './component-insights.mjs';
+import { renderNativeComponentInsights } from './native-component-insights.mjs';
 import { standardsCopy, criteriaHeading, criterionLearningNote } from './standards-presentation.mjs';
 import { visibleGuideSections } from './guide-presentation.mjs';
 import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
@@ -21,6 +24,8 @@ if (registry.mode !== 'native-html-first' || registry.framework !== 'native-web'
 }
 
 const model = compileNativeDocumentation(root);
+const insightsGraph = discoverProductGraph(root);
+const publicMeasurements = await readPublicMeasurements(root);
 const overlayGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/overlay.md'), 'utf8'));
 const overlayRoute = 'utilities/overlay/';
 const motionGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/motion.md'), 'utf8'));
@@ -242,7 +247,7 @@ function documentationNavigation(currentPageDirectory, currentRoute = '') {
       }).join('')}</ul>
     </div>`).join('\n');
 
-  return `<nav data-vf-side-nav aria-label="Documentation"><div data-vf-side-nav-group><p data-vf-side-nav-group-label>Explore</p><ul data-vf-side-nav-list><li data-vf-side-nav-item><a data-vf-side-nav-link href="${artifactHref(currentPageDirectory, channel + '/insights/')}">Insights</a></li></ul></div>${groups}</nav>`;
+  return `<nav data-vf-side-nav aria-label="Documentation"><div data-vf-side-nav-group><p data-vf-side-nav-group-label>Explore</p><ul data-vf-side-nav-list><li data-vf-side-nav-item><a data-vf-side-nav-link href="${artifactHref(currentPageDirectory, channel + '/insights/')}">Library Insights</a></li></ul></div>${groups}</nav>`;
 }
 
 function pageSearchText(page) {
@@ -838,12 +843,15 @@ function renderComponent(page) {
   const usageId = uniqueId('Usage preview');
   const examplesId = remainingExamples.length ? uniqueId('More examples') : null;
   const referenceId = uniqueId('Reference');
+  const insights = page.kind === 'component' ? projectComponentInsights(insightsGraph,publicMeasurements,'component:'+page.id,'web',page.examples.length) : null;
+  const insightsId = insights ? uniqueId('Component insights') : null;
   const toc = [
     { id: setupId, label: 'Native Web setup' },
     { id: usageId, label: 'Usage preview' },
     ...sectionModels.map((section) => ({ id: section.id, label: section.heading })),
     ...framework.toc,
     ...(examplesId ? [{ id: examplesId, label: 'More examples' }] : []),
+    ...(insightsId ? [{ id: insightsId, label: 'Insights' }] : []),
     { id: referenceId, label: 'Reference' },
   ];
 
@@ -899,6 +907,7 @@ function renderComponent(page) {
           </div>
           <div class="vf-docs-examples" data-vf-flow data-vf-flow-direction="block" data-vf-flow-gap="xl">${examples}</div>
         </section>` : ''}
+        ${insightsId ? renderNativeComponentInsights(insights,insightsId,artifactHref(currentPageDirectory,channel+'/insights/')) : ''}
         <section aria-labelledby="${escapeHtml(referenceId)}">
           <h2 id="${escapeHtml(referenceId)}">Reference</h2>
           <ul>
@@ -1068,7 +1077,7 @@ await writeFile(path.join(channelRoot, 'index.html'), '<!doctype html><html lang
 await writeFile(path.join(outRoot, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./${channel}/native-web/"><title>VyrnForge documentation</title></head><body><a href="./${channel}/native-web/">Open VyrnForge documentation</a></body></html>`);
 
 verifyNativeDocumentationArtifacts(channelRoot, model);
-await buildPublicInsights(root, channelRoot);
+await buildPublicInsights(root, channelRoot, insightsGraph, publicMeasurements);
 await import('./react-build.mjs');
 
 process.stdout.write(`native documentation build -> ${path.relative(root, nativeRoot)} (${model.componentCatalog.length} public component${model.componentCatalog.length === 1 ? '' : 's'}, ${model.patternCatalog.length} pattern${model.patternCatalog.length === 1 ? '' : 's'}, ${model.showcasePages.length} showcase${model.showcasePages.length === 1 ? '' : 's'})\n`);

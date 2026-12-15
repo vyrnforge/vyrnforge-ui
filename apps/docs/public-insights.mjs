@@ -79,9 +79,9 @@ export function renderPublicInsights(data, measurements=emptyPublicMeasurements(
   <section id="method" class="insight-panel" data-vf-flow data-vf-flow-gap="sm"><h2>Methodology &amp; limitations</h2><p>Source: public Product Graph and package manifests in the documentation build. Counts describe declared availability, not the result of a test run. Measurement summaries, when available, use the existing verified measurement architecture and a reviewed field allowlist. No data is fetched at runtime, no private history is included, and missing measurements are never reported as zero.</p><a data-vf-link href="https://github.com/vyrnforge/vyrnforge-ui">View public source repository</a></section></main></div></div></body></html>`;
 }
 
-export async function buildPublicInsights(root, channelRoot) {
-  const data = projectPublicInsights(discoverProductGraph(root));
-  const measurements = await readPublicMeasurements(root);
+export async function buildPublicInsights(root, channelRoot, graph = discoverProductGraph(root), reviewedMeasurements = null) {
+  const data = projectPublicInsights(graph);
+  const measurements = reviewedMeasurements ?? await readPublicMeasurements(root);
   const destination = path.join(channelRoot, 'insights');
   await mkdir(destination, { recursive: true });
   await writeFile(path.join(destination, 'index.html'), renderPublicInsights(data,measurements));
