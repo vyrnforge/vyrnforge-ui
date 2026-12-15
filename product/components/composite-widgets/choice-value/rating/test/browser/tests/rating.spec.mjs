@@ -205,7 +205,10 @@ test('enhanced native paint follows checked choice, hover and logical direction'
     artwork.nth(index).evaluate((el) => getComputedStyle(el).getPropertyValue('--_vf-rating-fill').trim());
   await expect.poll(() => fill(3)).toBe('50%');
   const preview = group.getByRole('radio', { name: '2.5', exact: true });
-  for (const [theme, color] of [['light', 'rgb(86, 103, 123)'], ['dark', 'rgb(164, 180, 201)']]) {
+  for (const [theme, color] of [
+    ['light', 'rgb(86, 103, 123)'],
+    ['dark', 'rgb(164, 180, 201)'],
+  ]) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
     await expect(artwork.first()).toHaveCSS('color', color);
     await group.screenshot({ path: testInfo.outputPath('rating-precision-' + theme + '.png') });
