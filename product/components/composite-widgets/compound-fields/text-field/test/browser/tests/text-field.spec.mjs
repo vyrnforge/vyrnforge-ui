@@ -179,7 +179,6 @@ test('editor variants preserve surfaces, insets and scoped size', async ({ page 
     await expect(shell(filled)).not.toHaveCSS('border-top-left-radius', '0px');
   }
 
-
   // Continue the same native gallery with scoped size and explicit override checks.
   await page.locator('html').evaluate((el) => {
     delete el.dataset.vfTheme;
