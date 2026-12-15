@@ -6,14 +6,13 @@ import { openOwnerHistoryBundle } from '../../tooling/insights/history-synthetic
 import { restoreHistoryReport } from '../../tooling/insights/history-snapshot.mjs';
 import { emptyPublicMeasurements, validatePublicMeasurements, isPublicBundleScenario } from './public-insights-data.mjs';
 
+import { projectSourceSummary, projectBundleObservation, measurementStamp as stamp } from './public-insights-projection.mjs';
+
 const repository = 'vyrnforge/vyrnforge-ui';
 const root = realpathSync(fileURLToPath(new URL('../../',import.meta.url)));
 const measured = value => value?.status === 'measured';
-const sourceCounts = r => ({files:r.files,sloc:r.coveredSloc,bytes:r.coveredBytes,
-  lineStatus:r.lineStatus,byteStatus:r.byteStatus,unavailableLineFiles:r.unavailableLineFiles,unknownByteFiles:r.unknownByteFiles});
 const lexicalDelta = m => ({status:measured(m)?'measured':'unavailable',
   baseSloc:measured(m)?m.base:null,headSloc:measured(m)?m.head:null,deltaSloc:measured(m)?m.delta:null});
-const stamp = envelope => ({revision:envelope.commitSha,measuredAt:envelope.measuredAt});
 const outside = file => {
   const relative = path.relative(root,file);
   return relative === '..' || relative.startsWith('..'+path.sep) || path.isAbsolute(relative);
@@ -29,9 +28,7 @@ export function projectPublicSnapshots(snapshots, expectedRepository = repositor
     // Existing canonical report reconstruction rechecks the content and attempt.
     const report = restoreHistoryReport(snapshot);
     if (kind === 'source') {
-      const r = report.views.includedRuntime;
-      output.source = {...stamp(report.measurement),...sourceCounts(r),unknownPaths:report.measurement.source.coverage.unknownPaths,
-        components:Object.entries(report.views.byComponent).map(([component,counts])=>({component,...sourceCounts(counts)}))};
+      output.source = projectSourceSummary(report);
     } else if (kind === 'distribution') {
       output.distribution = {...stamp(report.context),rows:report.distributions.map(({measurement:m}) => {
         const d = measured(m) ? m.distribution.data : null;
@@ -42,10 +39,7 @@ export function projectPublicSnapshots(snapshots, expectedRepository = repositor
       output.bundles = {...stamp(report.context),rows:report.bundles.filter(({scenario:s})=>isPublicBundleScenario(s))
         .map(({scenario:s,measurement:m})=>{
           const t = measured(m) ? m.consumerBundle.data.totals : null;
-          return {component:s.component,surface:s.surface,selection:s.selection,route:s.route,cssPolicy:s.cssPolicy,peerPolicy:s.peerPolicy,
-            exports:[...new Set(s.imports.flatMap(i=>i.exports))].sort(),status:t?'measured':'unavailable',jsBytes:t?.javascript.bytes ?? null,jsGzipBytes:t?.javascript.gzipBytes ?? null,
-            jsBrotliBytes:t?.javascript.brotliBytes ?? null,cssBytes:t?.css.bytes ?? null,
-            cssGzipBytes:t?.css.gzipBytes ?? null,cssBrotliBytes:t?.css.brotliBytes ?? null};
+          return projectBundleObservation(s,t);
         })};
     } else {
       const m = report.change.source.scopes.find(s=>s.id==='repository:implementation')?.metrics.find(x=>x.name==='authoredSloc');

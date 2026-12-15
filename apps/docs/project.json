@@ -16,7 +16,9 @@
       "{workspaceRoot}/product/components/**/accessibility.json",
       "{workspaceRoot}/product/patterns/**/docs/**/*",
       "{workspaceRoot}/product/patterns/**/examples/**/*",
-      "{workspaceRoot}/product/patterns/**/accessibility.json"
+      "{workspaceRoot}/product/patterns/**/accessibility.json",
+      "{workspaceRoot}/tooling/insights/**/*.mjs",
+      "{workspaceRoot}/product/_test-support/performance/representative-bundle-scenarios.mjs"
     ]
   },
   "implicitDependencies": [
@@ -36,6 +38,12 @@
         "^production",
         {
           "env": "VYRNFORGE_DOCS_CHANNEL"
+        },
+        {
+          "runtime": "git rev-parse HEAD"
+        },
+        {
+          "runtime": "git status --porcelain --untracked-files=no"
         }
       ],
       "outputs": [
