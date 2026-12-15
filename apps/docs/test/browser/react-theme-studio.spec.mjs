@@ -40,7 +40,7 @@ test('Theme Builder edits independent light/dark tokens, filters roles and expor
   await expect.poll(async () => light.evaluate((el) => getComputedStyle(el).backgroundColor))
     .toBe('rgb(239, 239, 239)');
   await expect.poll(async () => dark.evaluate((el) => getComputedStyle(el).backgroundColor))
-    .toBe('rgb(24, 24, 27)');
+    .toBe('rgb(21, 30, 43)');
   await builder.locator('[data-vf-docs-builder-changed-only]').check();
   await expect(roles.getByRole('button')).toHaveCount(1);
   await builder.getByRole('radiogroup', { name: 'Builder editing appearance' })
@@ -52,7 +52,7 @@ test('Theme Builder edits independent light/dark tokens, filters roles and expor
     .toBe('rgb(34, 34, 34)');
   await builder.locator('[data-vf-docs-builder-restore-role]').click();
   await expect.poll(async () => dark.evaluate((el) => getComputedStyle(el).backgroundColor))
-    .toBe('rgb(24, 24, 27)');
+    .toBe('rgb(21, 30, 43)');
   await builder.locator('[data-vf-docs-builder-name]').fill('acme');
   await builder.getByRole('radiogroup', { name: 'Builder export format' })
     .getByRole('radio', { name: 'CSS' }).check();
