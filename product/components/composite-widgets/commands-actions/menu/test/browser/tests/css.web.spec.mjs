@@ -22,8 +22,8 @@ test('public Menu CSS preserves surface, token rhythm, elevation and forced-colo
   });
   const separator = page.locator('#web-separator');
   const colorsByTheme = {
-    light: { surface: 'rgb(255, 255, 255)', border: 'rgb(212, 212, 216)' },
-    dark: { surface: 'rgb(24, 24, 27)', border: 'rgb(63, 63, 70)' },
+    light: { surface: 'rgb(255, 255, 255)', border: 'rgb(196, 208, 223)' },
+    dark: { surface: 'rgb(21, 30, 43)', border: 'rgb(52, 69, 91)' },
   };
 
   for (const theme of ['light', 'dark']) {
@@ -31,8 +31,8 @@ test('public Menu CSS preserves surface, token rhythm, elevation and forced-colo
     await expect(menu).toHaveCSS('background-color', colorsByTheme[theme].surface);
     await expect(menu).toHaveCSS('border-top-color', colorsByTheme[theme].border);
     await expect(separator).toHaveCSS('background-color', colorsByTheme[theme].border);
-    await expect(menu).toHaveCSS('border-radius', '8px');
-    await expect(item).toHaveCSS('border-radius', '6px');
+    await expect(menu).toHaveCSS('border-radius', '12px');
+    await expect(item).toHaveCSS('border-radius', '8px');
   }
 
   await expect(menu).toHaveCSS('padding-top', '8px');
