@@ -793,6 +793,7 @@ async function verifyStyles(dir, extra = [], { docsChrome = true } = {}) {
     if (!info?.isFile()) throw new Error('React documentation stylesheet missing: ' + name);
   }
 }
+const writtenExampleRoutes = new Set();
 async function writePage(route, page) {
   const dir = directory(route);
   const docsChrome = !route.startsWith('examples/');
@@ -809,6 +810,7 @@ async function writePage(route, page) {
   const readiness = '<script>if(window.parent!==window){window.addEventListener("message",event=>{if(event.source!==window.parent||event.data?.type!=="vf-docs-example-ready-query")return;const reply=()=>window.parent.postMessage({type:"vf-docs-example-ready"},"*");if(document.readyState==="complete")reply();else window.addEventListener("load",reply,{once:true})})}</script>';
   const html = docsChrome ? page : page.replace('</head>', readiness + '</head>');
   await writeFile(path.join(pageRoot, 'index.html'), html);
+  if (!docsChrome) writtenExampleRoutes.add(route);
 }
 await mkdir(reactRoot, { recursive: true });
 await mkdir(path.join(outRoot, 'assets'), { recursive: true });
@@ -1276,14 +1278,22 @@ async function learningGuideFor(page) {
     ...(owner.frameworkContent?.intro ?? []),
     ...(owner.frameworkContent?.sections.find(section => section.heading === 'React setup')?.blocks ?? []),
   ]);
-  const examples = await Promise.all(owner.examples.map(async example => {
-    const route = exampleRouteFor(owner, example);
-    if (!(await stat(path.join(reactRoot, route, 'index.html')).catch(() => null))?.isFile()) {
-      throw new Error('Learning guide references an unbuilt example: ' + route);
+  const projectedOwner = genericGuideById.get(owner.kind + ':' + owner.id) ?? owner;
+  const projectedExamples = new Map(projectedOwner.examples.map(example => [example.id, example]));
+  const examples = [], unpublishedExamples = [];
+  for (const authored of owner.examples) {
+    const example = projectedExamples.get(authored.id);
+    const route = exampleRouteFor(owner, authored);
+    if (!example || !writtenExampleRoutes.has(route)) {
+      unpublishedExamples.push({id:authored.id,title:authored.title});
+      continue;
     }
-    return {id:example.id,title:example.title,description:example.description,source:example.source,href:relative(dir,react+route,true)};
-  }));
-  return {title:owner.title,intro:owner.sharedContent.intro,sections:[...merged.values()],setup,examples,
+    if (!(await stat(path.join(reactRoot, route, 'index.html')).catch(() => null))?.isFile()) {
+      throw new Error('Learning guide references a missing published example: ' + route);
+    }
+    examples.push({id:example.id,title:example.title,description:example.description,source:example.source,styleSource:example.styleSource,href:relative(dir,react+route,true)});
+  }
+  return {title:owner.title,intro:owner.sharedContent.intro,sections:[...merged.values()],setup,examples,unpublishedExamples,
     standards:owner.standardReferences,playgroundHref:relative(dir,react+page.guideRoute,true),
     apiHref:owner.apiRoute && renderedRoutes.has(owner.apiRoute) ? relative(dir,react+owner.apiRoute,true) : null};
 }

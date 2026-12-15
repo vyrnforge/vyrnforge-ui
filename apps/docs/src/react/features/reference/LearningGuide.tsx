@@ -13,7 +13,8 @@ export interface LearningGuideModel {
   intro:readonly StudioGuideBlock[];
   setup:readonly StudioGuideBlock[];
   sections:readonly StudioGuideSection[];
-  examples:readonly (GuideExample & {href:string})[];
+  examples:readonly (GuideExample & {href:string;styleSource?:string})[];
+  unpublishedExamples:readonly {id:string;title:string}[];
   standards?: AccessibilityReferences | null;
   playgroundHref:string;
   apiHref:string|null;
@@ -43,8 +44,14 @@ export function LearningGuide({guide}:{guide:LearningGuideModel}) {
           {example.description?<Text as="p">{example.description}</Text>:null}
           <Link href={example.href}>{'Run '+example.title}</Link>
           <details className="vf-docs-source-disclosure"><summary>View React TSX source</summary><CodeBlock tabIndex={0}>{example.source}</CodeBlock></details>
+          {example.styleSource?<details className="vf-docs-source-disclosure"><summary>View companion CSS</summary><CodeBlock tabIndex={0}>{example.styleSource}</CodeBlock></details>:null}
         </Flow>)
       ]):null}
+      {guide.unpublishedExamples.length?<Flow as="section" gap="xs" data-vf-docs-unpublished-examples="">
+        <Text as="h2" variant="heading-md">Examples not published in this build</Text>
+        <Text as="p" tone="secondary">These authored scenarios do not have a runnable documentation page in the current build.</Text>
+        <Flow as="ul" gap="xs">{guide.unpublishedExamples.map(example=><li key={example.id}>{example.title}</li>)}</Flow>
+      </Flow>:null}
       <Flow direction="inline" wrap="wrap" gap="md">
         <Link href={guide.playgroundHref}>Back to Playground</Link>
         {guide.apiHref?<Link href={guide.apiHref}>Explore the API reference</Link>:null}

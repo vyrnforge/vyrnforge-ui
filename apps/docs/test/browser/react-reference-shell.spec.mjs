@@ -197,3 +197,19 @@ test('React learning routes remain readable without JS and use real checked-in e
     await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
   }finally{await context.close();}
 });
+
+
+test('AppShell learning guide distinguishes authored scenarios from published examples',async({page})=>{
+  await page.goto('/next/react/components/app-shell/learn/');
+  const reading=page.locator('[data-vf-docs-learning-guide]');
+  await expect(reading.getByRole('heading',{name:'AppShell usage guide',level:1})).toBeVisible();
+  await expect(reading.locator('[data-vf-docs-learning-example]')).toHaveCount(2);
+  await expect(reading.locator('[data-vf-docs-learning-example="app-shell/adaptive-workspace"]')).toContainText('View companion CSS');
+  const unpublished=reading.locator('[data-vf-docs-unpublished-examples]');
+  await expect(unpublished).toBeVisible();
+  await expect(unpublished.locator('a')).toHaveCount(0);
+  for(const link of await reading.locator('[data-vf-docs-learning-example] a').all()){
+    const href=await link.evaluate(el=>el.href);
+    expect((await page.request.get(href)).ok(),href).toBe(true);
+  }
+});
