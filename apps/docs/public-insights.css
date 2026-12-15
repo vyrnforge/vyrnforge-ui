@@ -53,3 +53,17 @@ meter { inline-size: min(100%, 18rem); min-inline-size: 6rem; accent-color: var(
 @media (max-width: 22rem) {
   .insight-metrics, .insight-nav [data-vf-side-nav-list] { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Analytical overview: flatten the card shell and keep comparison values aligned. */
+#overview .insight-metrics > .insight-panel { background: none; border: 0; border-block-start: 1px solid var(--vf-color-border); border-radius: 0; padding: var(--vf-space-sm) 0; }
+.insight-explorer-controls { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: var(--vf-space-sm); align-items: end; min-inline-size: 0; }
+.insight-field { display: grid; gap: var(--vf-space-xs); min-inline-size: 0; }
+.insight-field label { font-size: var(--vf-font-size-sm); color: var(--vf-color-text-muted); }
+.insight-field :is(input,select) { inline-size: 100%; min-inline-size: 0; }
+.insight-component-values { display: flex; flex-wrap: wrap; gap: var(--vf-space-xs) var(--vf-space-sm); font-variant-numeric: tabular-nums; }
+td small, td > a, td details code { display: block; margin-block-start: var(--vf-space-xs); }
+td small { color: var(--vf-color-text-muted); font-size: var(--vf-font-size-xs); }
+#components .table-scroll, #measurements .table-scroll { min-inline-size: 0; }
+#components td[data-explorer-surface] { min-inline-size: min(12rem,60vw); }
+#measurements td:nth-child(3) { min-inline-size: min(16rem,65vw); }
+@media(max-width:32rem) { .insight-explorer-controls { grid-template-columns: minmax(0,1fr); } }
