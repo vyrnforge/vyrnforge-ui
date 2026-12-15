@@ -54,6 +54,7 @@ export interface StudioReference {
   publicTypes?: string;
   apiRows?: readonly StudioApiRow[];
   apiHref: string | null;
+  learningHref?: string | null;
   stylesheet: string | null;
   standards?: AccessibilityReferences | null;
   guidance?: readonly StudioGuideSection[];

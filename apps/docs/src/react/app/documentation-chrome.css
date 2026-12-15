@@ -1,0 +1,14 @@
+/* React application chrome; do not change native or shared component styling. */
+@layer vfdocs {
+  [data-vf-docs-react-header] .vf-docs-brand {display:inline-flex;align-items:center;gap:var(--vf-space-xs);}
+  [data-vf-docs-react-header] .vf-docs-brand-mark {color:var(--vf-color-focus-ring);}
+  @media(max-width:48rem) {
+    [data-vf-docs-react-header] .vf-docs-header-inner {gap:var(--vf-space-xs);}
+    [data-vf-docs-react-header] .vf-docs-brand-row {display:flex;align-items:center;gap:var(--vf-space-sm);flex-wrap:wrap;}
+    [data-vf-docs-react-header] .vf-docs-brand {flex:1 1 auto;min-inline-size:0;}
+    [data-vf-docs-react-header] .vf-docs-brand-mark {inline-size:1.5rem;block-size:1.5rem;}
+    [data-vf-docs-react-header] .vf-docs-workspace-header-tools {inline-size:100%;margin-inline-start:0;}
+    [data-vf-docs-react-header] .vf-docs-workspace-header-tools > summary {min-block-size:2.75rem;box-sizing:border-box;}
+    [data-vf-docs-react-header] .vf-docs-workspace-header-tools[open] > summary {inline-size:100%;}
+  }
+}
