@@ -205,3 +205,11 @@ it('collection selection recipes retire their legacy executable module', () => {
   expect(readdirSync(root)).toContain('SelectionPlaygrounds.tsx');
   expect(readFileSync(root + 'index.ts', 'utf8')).toContain("'./SelectionPlaygrounds.tsx'");
 });
+
+it('all live Studio recipes are typed modules', () => {
+  const root = 'apps/docs/src/react/features/developer-studio/recipes/';
+  const files = readdirSync(root);
+  expect(files.filter(file => file.endsWith('.mjs') && file !== 'helpers.mjs')).toEqual([]);
+  expect(files).toContain('AdditionalChoicePlaygrounds.tsx');
+  expect(files).toContain('AdditionalFieldSurfacePlaygrounds.tsx');
+});
