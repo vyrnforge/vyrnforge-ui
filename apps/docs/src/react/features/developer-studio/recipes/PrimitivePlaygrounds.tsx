@@ -7,6 +7,7 @@ import { Icon, type IconProps } from '@vyrnforge/react/icon';
 import { userIcon } from '@vyrnforge/icons/user';
 import { AutoGrid, Flow, type FlowProps } from '@vyrnforge/react/layout';
 import { Text, type TextElement, type TextVariant, type TextTone } from '@vyrnforge/react/text';
+import { colors } from '@vyrnforge/react';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import textStudio from '../../../../../../../product/components/elemental-primitives/typography/text/docs/studio.json' with { type: 'json' };
@@ -26,7 +27,7 @@ import { importLine, label, flag, attribute, content, markup, snippet, iconImpor
 import type { Configuration, CollectionItem } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
 type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
-type TextConfig = Configuration & { as: TextElement; variant: TextVariant; tone: TextTone; label: string };
+type TextConfig = Configuration & { as: TextElement; variant: TextVariant; tone: TextTone | 'inherit'; label: string; abbreviationTitle: string; dateTime: string };
 type CodeConfig = Configuration & { presentation: 'block' | 'inline'; label: string; variant: TextVariant | 'default' };
 type IconConfig = Configuration & Required<Pick<IconProps, 'size' | 'variant' | 'shape' | 'tone' | 'label'>> & { icon: keyof typeof studioIcons };
 type ImageConfig = Configuration & { aspectRatio: string; objectFit: NonNullable<CSSProperties['objectFit']>; objectPosition: string; decorative: boolean; alt: string; width: number };
@@ -36,14 +37,28 @@ type ToggleConfig = Configuration & { type: 'single' | 'multiple'; artwork: stri
 export const textPlayground = {
   recipeUnit: 'component:text',
   studio: true, previewEvents: false,
-  ...resolveStudioConfiguration(textStudio.configuration),
+  ...bindStudioConfiguration(resolveStudioConfiguration(textStudio.configuration), {
+    abbreviationTitle:{available:(c:Configuration)=>c.as==='abbr',hideWhenUnavailable:true},
+    dateTime:{available:(c:Configuration)=>c.as==='time',hideWhenUnavailable:true},
+  }),
   Preview({ config }: PreviewProps) {
     const c = config as TextConfig;
-    return <Text as={c.as} variant={c.variant} tone={c.tone}>{label(c, 'Readable content')}</Text>;
+    const props = {variant:c.variant,...(c.tone==='inherit'?{}:{tone:c.tone}),
+      ...(c.tone==='onAccent'?{style:{backgroundColor:colors.accent}}:{})};
+    const children=label(c,'Readable content');
+    if(c.as==='figcaption') return <figure><p>Figure content</p><Text as="figcaption" {...props}>{children}</Text></figure>;
+    if(c.as==='time') return <Text as="time" {...props} dateTime={c.dateTime.trim()||'2026-01-01'}>{children}</Text>;
+    if(c.as==='abbr') return <Text as="abbr" {...props} {...(c.abbreviationTitle.trim()?{title:c.abbreviationTitle.trim()}:{})}>{children}</Text>;
+    return <Text as={c.as} {...props}>{children}</Text>;
   },
   source: (configuration: Configuration) => {
     const c = configuration as TextConfig;
-    return snippet([importLine('Text','text')],markup('Text',[attribute('as',c.as),attribute('variant',c.variant),attribute('tone',c.tone)],content(label(c,'Readable content'))));
+    const text=markup('Text',[attribute('as',c.as),attribute('variant',c.variant),
+      attribute('tone',c.tone,'inherit'),c.tone==='onAccent'?'style={{ backgroundColor: colors.accent }}':'',
+      c.as==='time'?attribute('dateTime',c.dateTime.trim()||'2026-01-01'):'',
+      c.as==='abbr'&&c.abbreviationTitle.trim()?attribute('title',c.abbreviationTitle.trim()):''],content(label(c,'Readable content')));
+    return snippet([importLine('Text','text'),...(c.tone==='onAccent'?["import { colors } from '@vyrnforge/react';"]:[])],
+      c.as==='figcaption'?markup('figure',[],'<p>Figure content</p>\n'+text):text);
   },
 } satisfies StudioAdapter & { recipeUnit: string };
 export const codePlayground = {
