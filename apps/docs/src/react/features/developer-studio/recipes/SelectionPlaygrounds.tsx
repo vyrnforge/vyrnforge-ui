@@ -1,14 +1,13 @@
-import { tokens, ThemeScope } from '@vyrnforge/react';
-import { Select } from '@vyrnforge/react/select';
-import { Autocomplete } from '@vyrnforge/react/combobox';
-import { NativeSelect } from '@vyrnforge/react/native-select';
+import { ThemeScope } from '@vyrnforge/react';
+import { Select, type SelectProps, type SelectOptionData } from '@vyrnforge/react/select';
+import { Autocomplete, type AutocompleteProps, type AutocompleteFreeValue, type AutocompleteOptionData, type AutocompleteOptionState, type AutocompleteResultState, type AutocompleteSelectionProps } from '@vyrnforge/react/combobox';
+import { NativeSelect, type NativeSelectProps } from '@vyrnforge/react/native-select';
 import { TextField } from '@vyrnforge/react/text-field';
-import { createElement as h, useId, useState } from 'react';
+import { useId, useState, type ComponentProps } from 'react';
 import { Button } from '@vyrnforge/react/button';
 import { checkIcon } from '@vyrnforge/icons/check';
 import { Avatar } from '@vyrnforge/react/avatar';
 import { DialogHeader, DialogBody, DialogFooter, DialogRoot, DialogTitle } from '@vyrnforge/react/dialog';
-import { Loading } from '@vyrnforge/react/loading';
 import { Icon } from '@vyrnforge/react/icon';
 import { userIcon } from '@vyrnforge/icons/user';
 import { Flow } from '@vyrnforge/react/layout';
@@ -17,16 +16,40 @@ import { studioField, resolveStudioConfiguration } from '../../../../../../../to
 import nativeSelectStudio from '../../../../../../../product/components/interactive-controls/native-select/docs/studio.json' with { type: 'json' };
 import selectStudio from '../../../../../../../product/components/composite-widgets/collection-selection/select/docs/studio.json' with { type: 'json' };
 import autocompleteStudio from '../../../../../../../product/components/composite-widgets/collection-selection/combobox/docs/studio.json' with { type: 'json' };
-import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports } from './helpers.mjs';
+import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports } from './helpers.tsx';
 
-const collectionOptions = studioField('collection-initial').options.filter(option => option.value !== '');
-const selectionAppearance = config => ({
-  fieldSize: config.fieldSize === 'inherit' ? undefined : config.fieldSize,
-  variant: config.variant === 'outlined' ? undefined : config.variant,
+import type { Configuration } from '../../../../../playground-config.mjs';
+import type { StudioAdapter } from '../model.ts';
+type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
+type SelectionConfig = Configuration & {
+  label: string; fieldSize: NonNullable<NativeSelectProps['fieldSize']> | 'inherit'; variant: NonNullable<NativeSelectProps['variant']>;
+  fullWidth: boolean; required: boolean; disabled: boolean; invalid: boolean; initial: string; placeholder: string;
+};
+type SelectConfig = SelectionConfig & {
+  popupMinWidth: string; maxPopupWidth: string; maxPopupHeight: string; popupWidth: NonNullable<SelectProps['popupWidth']>;
+  placement: NonNullable<SelectProps['placement']>; readOnly: boolean; clearable: boolean; rich: boolean; grouped: boolean;
+  labelPlacement: NonNullable<SelectProps['labelPlacement']>; description: string; error: string; leadingIcon: boolean;
+};
+type AutoConfig = SelectConfig & {
+  freeSolo: boolean; multiple: boolean; valueFont: string | number; labelFont: string | number; popupRadius: string; optionPadding: string; listGap: string;
+  results: 'empty' | 'loading' | 'error' | 'available'; paginate: boolean; creatable: boolean; autoHighlight: boolean; minSearchLength: string;
+  openOnFocus: boolean; closeOnSelect: 'default' | 'close' | 'keep'; filter: string; sort: string; customRow: boolean;
+  limit: string; hideSelectedOptions: boolean; showCount: boolean;
+};
+type SelectionState =
+  | { mode: 'single'; value: string }
+  | { mode: 'multiple'; value: readonly string[] }
+  | { mode: 'free-single'; value: AutocompleteFreeValue | null }
+  | { mode: 'free-multiple'; value: readonly AutocompleteFreeValue[] };
+
+const collectionOptions: readonly SelectOptionData[] = studioField('collection-initial').options.filter((option: SelectOptionData) => option.value !== '');
+const selectionAppearance = (config: SelectionConfig) => ({
+  ...(config.fieldSize === 'inherit' ? {} : { fieldSize: config.fieldSize }),
+  ...(config.variant === 'outlined' ? {} : { variant: config.variant }),
   fullWidth: config.fullWidth, required: config.required, disabled: config.disabled,
-  'aria-invalid': config.invalid || undefined,
+  ...(config.invalid ? { 'aria-invalid': true as const } : {}),
 });
-const selectionAttributes = config => [
+const selectionAttributes = (config: SelectionConfig) => [
   attribute('fieldSize', config.fieldSize, 'inherit'), attribute('variant', config.variant, 'outlined'),
   flag('fullWidth', config.fullWidth), flag('required', config.required), flag('disabled', config.disabled),
   config.invalid ? 'aria-invalid={true}' : '',
@@ -38,36 +61,41 @@ export const nativeSelectPlayground = {
   compactPresets: true,
   measurementControls: () => ['variant','fieldSize'],
   ...resolveStudioConfiguration(nativeSelectStudio.configuration),
-  Preview({ config, report }) {
+  Preview({ config: configuration, report }: PreviewProps) {
+    const config = configuration as SelectionConfig;
     const id = useId();
-    return h(Flow, { gap: 'xs' }, h('label', { htmlFor: id }, label(config, 'Country')),
-      h(NativeSelect, { ...selectionAppearance(config), id, key: config.initial, defaultValue: config.initial, onChange: event => report?.('onChange', { value: event.currentTarget.value }) },
-        h('option', { value: '' }, config.placeholder),
-        ...collectionOptions.map(option => h('option', { key: option.value, value: option.value }, option.label))));
+    return <Flow gap="xs">
+      <label htmlFor={id}>{label(config, 'Country')}</label>
+      <NativeSelect {...selectionAppearance(config)} id={id} key={config.initial} defaultValue={config.initial} onChange={event => report?.('onChange', { value: event.currentTarget.value })}>
+        <option value="">{config.placeholder}</option>
+        {collectionOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </NativeSelect>
+    </Flow>;
   },
-  source(config) {
+  source(configuration: Configuration) {
+    const config = configuration as SelectionConfig;
     const children = [markup('option', ['value=""'], content(config.placeholder)),
       ...collectionOptions.map(option => markup('option', [attribute('value', option.value, '')], option.label))].join('\n');
     return snippet([importLine('NativeSelect', 'native-select')], '<>\n  <label htmlFor="country">' +
       content(label(config, 'Country')) + '</label>\n' + indent(markup('NativeSelect',
       ['id="country"', ...selectionAttributes(config), config.initial ? '' : 'defaultValue=""'], children), 2) + '\n</>');
   },
-};
+} satisfies StudioAdapter & { recipeUnit: string };
 // Convenience APIs share the same CSS-bound vocabulary; omission retains
 // their respective positioning and collision policy.
-const collectionBounds = config => ({
-  minPopupWidth: config.popupMinWidth === 'inherit' ? undefined : config.popupMinWidth,
-  maxPopupWidth: config.maxPopupWidth === 'inherit' ? undefined : config.maxPopupWidth,
-  maxPopupHeight: config.maxPopupHeight === 'inherit' ? undefined : config.maxPopupHeight,
+const collectionBounds = (config: SelectConfig) => ({
+  ...(config.popupMinWidth === 'inherit' ? {} : { minPopupWidth: config.popupMinWidth }),
+  ...(config.maxPopupWidth === 'inherit' ? {} : { maxPopupWidth: config.maxPopupWidth }),
+  ...(config.maxPopupHeight === 'inherit' ? {} : { maxPopupHeight: config.maxPopupHeight }),
 });
-const collectionBoundAttributes = config => [
+const collectionBoundAttributes = (config: SelectConfig) => [
   attribute('minPopupWidth', config.popupMinWidth, 'inherit'),
   attribute('maxPopupWidth', config.maxPopupWidth, 'inherit'),
   attribute('maxPopupHeight', config.maxPopupHeight, 'inherit'),
 ];
-const canClearSelect = c => !c.required && !c.readOnly && !c.disabled;
-const canClearAutocomplete = c => !c.readOnly && !c.disabled;
-const closeOnSelect = c => c.closeOnSelect === 'default' ? undefined : c.closeOnSelect === 'close';
+const canClearSelect = (c: Configuration) => !c.required && !c.readOnly && !c.disabled;
+const canClearAutocomplete = (c: Configuration) => !c.readOnly && !c.disabled;
+const closeOnSelect = (c: AutoConfig) => c.closeOnSelect === 'default' ? undefined : c.closeOnSelect === 'close';
 export const selectPlayground = {
   recipeUnit: 'component:select',
   studio: true,
@@ -76,19 +104,20 @@ export const selectPlayground = {
   ...bindStudioConfiguration(resolveStudioConfiguration(selectStudio.configuration), {
     clearable: {available:canClearSelect,hideWhenUnavailable:true},
   }),
-  Preview({ config, report }) {
+  Preview({ config: configuration, report }: PreviewProps) {
+    const config = configuration as SelectConfig;
     const rows = collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
     const options = config.grouped ? [{ label: 'Southeast Asia', options: rows }] : rows;
-    return h(Select, { ...selectionAppearance(config), key: config.initial, defaultValue: config.initial,
-      onValueChange: value => report?.('onValueChange', { value }), onOpenChange: open => report?.('onOpenChange', { open }),
-      label: label(config, 'Country'), placeholder: config.placeholder, options, labelPlacement: config.labelPlacement,
-      description: config.description || undefined, error: config.error || undefined,
-      popupWidth: config.popupWidth, placement: config.placement, readOnly: config.readOnly,
-      ...collectionBounds(config),
-      ...(config.clearable && canClearSelect(config) ? { clearable: true, clearLabel: 'Clear country' } : {}),
-      ...(config.leadingIcon ? { leading: h(Icon, { icon: userIcon }) } : {}) });
+    return <Select {...selectionAppearance(config)} key={config.initial} defaultValue={config.initial}
+      onValueChange={value => report?.('onValueChange', { value })} onOpenChange={open => report?.('onOpenChange', { open })}
+      label={label(config, 'Country')} placeholder={config.placeholder} options={options} labelPlacement={config.labelPlacement}
+      {...(config.description ? { description: config.description } : {})} {...(config.error ? { error: config.error } : {})}
+      popupWidth={config.popupWidth} placement={config.placement} readOnly={config.readOnly} {...collectionBounds(config)}
+      {...(config.clearable && canClearSelect(config) ? { clearable: true as const, clearLabel: 'Clear country' } : {})}
+      {...(config.leadingIcon ? { leading: <Icon icon={userIcon} /> } : {})} />;
   },
-  source(config) {
+  source(configuration: Configuration) {
+    const config = configuration as SelectConfig;
     const rows = collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
     const options = config.grouped ? [{ label: 'Southeast Asia', options: rows }] : rows;
     return snippet([importLine('Select', 'select'), ...(config.leadingIcon ? iconImports('userIcon', 'user') : [])],
@@ -100,84 +129,109 @@ export const selectPlayground = {
         ...collectionBoundAttributes(config),
         config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : '']));
   },
-};
+} satisfies StudioAdapter & { recipeUnit: string };
 
 const extraAutocompleteOptions = [{ value: 'th', label: 'Thailand' }, { value: 'vn', label: 'Vietnam' }, { value: 'ph', label: 'Philippines' }];
-function autocompleteOptions(config) {
+function autocompleteOptions(config: AutoConfig): AutocompleteOptionData[] {
   return collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
 }
-function autocompleteInitial(config) {
+function initialSelection(config: AutoConfig): SelectionState {
   if (config.freeSolo) {
-    const selected = config.initial ? { kind: 'option', value: config.initial } : null;
-    return config.multiple ? selected ? [selected] : [] : selected;
+    const selected: AutocompleteFreeValue | null = config.initial ? { kind: 'option', value: config.initial } : null;
+    return config.multiple ? { mode: 'free-multiple', value: selected ? [selected] : [] } : { mode: 'free-single', value: selected };
   }
-  return config.multiple ? config.initial ? [config.initial] : [] : config.initial;
+  return config.multiple ? { mode: 'multiple', value: config.initial ? [config.initial] : [] } : { mode: 'single', value: config.initial };
 }
-function autocompleteTokens(config) {
+function autocompleteInitial(config: AutoConfig) { return initialSelection(config).value; }
+function autocompleteTokens(config: AutoConfig) {
   return {
     ...(config.valueFont !== 'inherit' ? { editor: { valueFont: config.valueFont + 'px/1.5 sans-serif' } } : {}),
     ...(config.labelFont !== 'inherit' ? { textField: { labelFont: '500 ' + config.labelFont + 'px/1.4 sans-serif' } } : {}),
   };
 }
-function autocompleteSlots(config) {
+function autocompleteSlots(config: AutoConfig) {
   return {
     ...(config.popupRadius !== 'inherit' ? { popup: { style: { borderRadius: config.popupRadius } } } : {}),
     ...(config.optionPadding !== 'inherit' ? { option: { style: { paddingBlock: config.optionPadding } } } : {}),
     ...(config.listGap !== 'inherit' ? { listbox: { style: { gap: config.listGap } } } : {}),
   };
 }
-function AutocompletePreview({ config, report }) {
-  const [value, setValue] = useState(() => autocompleteInitial(config));
-  const [added, setAdded] = useState([]);
+function AutocompletePreview({ config: configuration, report }: Pick<PreviewProps, 'config' | 'report'>) {
+  const config = configuration as AutoConfig;
+  const [selection, setSelection] = useState(() => initialSelection(config));
+  const [added, setAdded] = useState<AutocompleteOptionData[]>([]);
   const [more, setMore] = useState(false);
-  const [draft, setDraft] = useState(null);
+  const [draft, setDraft] = useState<string | null>(null);
   const options = [...(config.results === 'empty' ? [] : autocompleteOptions(config)), ...(more && config.paginate ? extraAutocompleteOptions : []), ...added];
   const approve = () => {
-    const name = draft.trim();
+    const name = draft?.trim();
     if (!name || options.some(option => option.label.toLowerCase() === name.toLowerCase())) return;
     const value = 'custom:' + name;
     setAdded(old => [...old, { value, label: name }]);
-    const selected = config.freeSolo ? { kind: 'option', value } : value;
-    setValue(old => config.multiple ? [...old, selected] : selected);
+    const selected: AutocompleteFreeValue = { kind: 'option', value };
+    setSelection(old => {
+      switch (old.mode) {
+        case 'free-multiple': return { mode: old.mode, value: [...old.value, selected] };
+        case 'free-single': return { mode: old.mode, value: selected };
+        case 'multiple': return { mode: old.mode, value: [...old.value, value] };
+        case 'single': return { mode: old.mode, value };
+      }
+    });
     setDraft(null);
     report?.('Create approved', { optionCount: options.length + 1 });
   };
-  const field = h(Autocomplete, { ...selectionAppearance(config), value, onValueChange: next => {
-    setValue(next); report?.('onValueChange', { selectedCount: Array.isArray(next) ? next.length : next ? 1 : 0 });
-  }, onOpenChange: open => report?.('onOpenChange', { open }), onQueryChange: query => report?.('onQueryChange', { length: query.length }),
-    label: label(config, 'Country'), placeholder: config.placeholder,
-    options, multiple: config.multiple, freeSolo: config.freeSolo,
-    labelPlacement: config.labelPlacement, description: config.description || undefined, error: config.error || undefined,
+  const change = (next: SelectionState) => {
+    setSelection(next);
+    report?.('onValueChange', { selectedCount: Array.isArray(next.value) ? next.value.length : next.value ? 1 : 0 });
+  };
+  const removeLabel = (name: string) => 'Remove ' + name;
+  let selectionProps: AutocompleteSelectionProps;
+  switch (selection.mode) {
+    case 'free-multiple': selectionProps = { multiple: true, freeSolo: true, value: selection.value, removeLabel, onValueChange: value => change({ mode: 'free-multiple', value }) }; break;
+    case 'free-single': selectionProps = { freeSolo: true, value: selection.value, onValueChange: value => change({ mode: 'free-single', value }) }; break;
+    case 'multiple': selectionProps = { multiple: true, value: selection.value, removeLabel, onValueChange: value => change({ mode: 'multiple', value }) }; break;
+    case 'single': selectionProps = { value: selection.value, onValueChange: value => change({ mode: 'single', value }) }; break;
+  }
+  const close = closeOnSelect(config);
+  const fieldProps: AutocompleteProps<AutocompleteOptionData> = {
+    ...selectionAppearance(config), ...selectionProps, options,
+    onOpenChange: open => report?.('onOpenChange', { open }), onQueryChange: query => report?.('onQueryChange', { length: query.length }),
+    label: label(config, 'Country'), placeholder: config.placeholder, labelPlacement: config.labelPlacement,
+    ...(config.description ? { description: config.description } : {}), ...(config.error ? { error: config.error } : {}),
     readOnly: config.readOnly, autoHighlight: config.autoHighlight, minSearchLength: Number(config.minSearchLength),
-    openOnFocus: config.openOnFocus, closeOnSelect: closeOnSelect(config),
-    ...(config.multiple ? { removeLabel: label => 'Remove ' + label } : {}),
-    ...(config.clearable && canClearAutocomplete(config) ? { clearable: true, clearLabel: 'Clear selection' } : {}),
-    ...(config.leadingIcon ? { leading: h(Icon, { icon: userIcon }) } : {}),
-    ...(config.filter === 'all' ? { filterOptions: options => options } : {}),
-    ...(config.sort === 'ascending' ? { sortOptions: (a,b) => a.label.localeCompare(b.label) } : {}),
-    ...(config.sort === 'descending' ? { sortOptions: (a,b) => b.label.localeCompare(a.label) } : {}),
-    ...(config.grouped ? { groupBy: option => option.label[0], renderGroupLabel: group => h('strong', null, group) } : {}),
-    ...(config.customRow ? { renderOption: (option, state) => h(Flow, { direction: 'inline', gap: 'sm', align: 'center' },
-      h(Avatar, { name: option.label, decorative: true, size: 'sm' }),
-      h('span', null, option.label, h('small', { style: { display: 'block' } }, option.value.toUpperCase())),
-      state.selected ? h(Icon, { icon: checkIcon }) : null) } : {}),
+    openOnFocus: config.openOnFocus, ...(close === undefined ? {} : { closeOnSelect: close }),
+    ...(config.clearable && canClearAutocomplete(config) ? { clearable: true as const, clearLabel: 'Clear selection' } : {}),
+    ...(config.leadingIcon ? { leading: <Icon icon={userIcon} /> } : {}),
+    ...(config.filter === 'all' ? { filterOptions: (rows: readonly AutocompleteOptionData[]) => rows } : {}),
+    ...(config.sort === 'ascending' ? { sortOptions: (a: AutocompleteOptionData,b: AutocompleteOptionData) => a.label.localeCompare(b.label) } : {}),
+    ...(config.sort === 'descending' ? { sortOptions: (a: AutocompleteOptionData,b: AutocompleteOptionData) => b.label.localeCompare(a.label) } : {}),
+    ...(config.grouped ? { groupBy: (option: AutocompleteOptionData) => option.label[0] ?? '', renderGroupLabel: (group: string) => <strong>{group}</strong> } : {}),
+    ...(config.customRow ? { renderOption: (option: AutocompleteOptionData, state: AutocompleteOptionState) => <Flow direction="inline" gap="sm" align="center">
+      <Avatar name={option.label} decorative size="sm" /><span>{option.label}<small style={{ display: 'block' }}>{option.value.toUpperCase()}</small></span>
+      {state.selected ? <Icon icon={checkIcon} /> : null}
+    </Flow> } : {}),
     ...(config.limit !== 'all' ? { limit: Number(config.limit) } : {}),
     hideSelectedOptions: config.hideSelectedOptions, slotStyles: autocompleteSlots(config),
-    ...(config.showCount ? { renderFooter: state => 'Showing ' + state.shown + ' of ' + state.matched } : {}),
+    ...(config.showCount ? { renderFooter: (state: AutocompleteResultState) => 'Showing ' + state.shown + ' of ' + state.matched } : {}),
     ...(config.paginate ? { hasMore: !more, loadMoreLabel: 'Load more countries', onLoadMore: () => { setMore(true); report?.('onLoadMore'); } } : {}),
-    ...(config.creatable ? { creatable: true, createLabel: query => 'Create "' + query + '"', onCreateRequest: query => { setDraft(query); report?.('onCreateRequest', { length: query.length }); } } : {}),
+    ...(config.creatable ? { creatable: true, createLabel: (query: string) => 'Create "' + query + '"', onCreateRequest: (query: string) => { setDraft(query); report?.('onCreateRequest', { length: query.length }); } } : {}),
     loading: config.results === 'loading', loadingText: 'Loading suggestions', emptyText: 'No matching countries',
-    loadError: config.results === 'error' ? 'Unable to load suggestions' : undefined,
-    popupWidth: config.popupWidth, placement: config.placement,
-    ...collectionBounds(config) });
+    ...(config.results === 'error' ? { loadError: 'Unable to load suggestions' } : {}),
+    popupWidth: config.popupWidth, placement: config.placement, ...collectionBounds(config),
+  };
+  const field = <Autocomplete {...fieldProps} />;
   const overrides = autocompleteTokens(config);
-  const preview = Object.keys(overrides).length ? h(ThemeScope, { tokens: overrides }, field) : field;
-  return h(Flow, { gap: 'sm', style: { inlineSize: '100%' } }, preview,
-    config.creatable ? h(DialogRoot, { open: draft !== null, onOpenChange: open => { if (!open) setDraft(null); } },
-      h(DialogHeader, null, h(DialogTitle, null, 'Create country')),
-      h(DialogBody, null, h(TextField, { label: 'New country name', value: draft ?? '', onChange: e => setDraft(e.currentTarget.value) })),
-      h(DialogFooter, null, h(Button, { type: 'button', variant: 'secondary', onClick: () => setDraft(null) }, 'Cancel'),
-        h(Button, { type: 'button', onClick: approve, disabled: !draft?.trim() || options.some(option => option.label.toLowerCase() === draft?.trim().toLowerCase()) }, 'Approve and create'))) : null);
+  const preview = Object.keys(overrides).length ? <ThemeScope tokens={overrides}>{field}</ThemeScope> : field;
+  return <Flow gap="sm" style={{ inlineSize: '100%' }}>
+    {preview}
+    {config.creatable ? <DialogRoot open={draft !== null} onOpenChange={open => { if (!open) setDraft(null); }}>
+      <DialogHeader><DialogTitle>Create country</DialogTitle></DialogHeader>
+      <DialogBody><TextField label="New country name" value={draft ?? ''} onChange={e => setDraft(e.currentTarget.value)} /></DialogBody>
+      <DialogFooter><Button type="button" variant="secondary" onClick={() => setDraft(null)}>Cancel</Button>
+        <Button type="button" onClick={approve} disabled={!draft?.trim() || options.some(option => option.label.toLowerCase() === draft?.trim().toLowerCase())}>Approve and create</Button>
+      </DialogFooter>
+    </DialogRoot> : null}
+  </Flow>;
 }
 export const autocompletePlayground = {
   recipeUnit: 'component:combobox',
@@ -187,10 +241,11 @@ export const autocompletePlayground = {
   ...bindStudioConfiguration(resolveStudioConfiguration(autocompleteStudio.configuration), {
     clearable: {available:canClearAutocomplete,hideWhenUnavailable:true},
   }),
-  Preview({ config, report }) {
-    return h(AutocompletePreview, { key: JSON.stringify([config.initial, config.multiple, config.freeSolo]), config, report });
+  Preview({ config, report }: PreviewProps) {
+    return <AutocompletePreview key={JSON.stringify([config.initial, config.multiple, config.freeSolo])} config={config} report={report} />;
   },
-  source(config) {
+  source(configuration: Configuration) {
+    const config = configuration as AutoConfig;
     const options = config.results === 'empty' ? [] : autocompleteOptions(config);
     const initial = autocompleteInitial(config);
     const managed = config.creatable || config.paginate;
@@ -246,4 +301,4 @@ export const autocompletePlayground = {
       '  <DialogFooter><Button type="button" variant="secondary" onClick={() => setDraft(null)}>Cancel</Button><Button type="button" onClick={approve} disabled={!draft?.trim() || options.some(option => option.label.toLowerCase() === draft?.trim().toLowerCase())}>Approve and create</Button></DialogFooter>\n</DialogRoot>';
     return snippet(imports, '<>\n' + indent(field, 2) + '\n' + indent(dialog, 2) + '\n</>', { setup });
   },
-};
+} satisfies StudioAdapter & { recipeUnit: string };

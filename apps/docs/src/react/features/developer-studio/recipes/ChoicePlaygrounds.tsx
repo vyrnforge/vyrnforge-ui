@@ -8,7 +8,7 @@ import { Text } from '@vyrnforge/react/text';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import checkboxStudio from '../../../../../../../product/components/interactive-controls/checkbox/docs/studio.json' with { type: 'json' };
 import radioStudio from '../../../../../../../product/components/interactive-controls/radio/docs/studio.json' with { type: 'json' };
-import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen } from './helpers.mjs';
+import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen } from './helpers.tsx';
 
 import type { Configuration } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';

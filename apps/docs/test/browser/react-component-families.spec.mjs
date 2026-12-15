@@ -2057,3 +2057,39 @@ test('Slow embedded pattern examples use local skeletons and keep the editor ava
     await expect(picker).toHaveValue(select);
   } finally { release(); await page.unroute('**/examples/**', intercept); }
 });
+
+
+test('Image Studio reflects real slow, successful and failed custom image requests', async ({page}) => {
+  await page.setViewportSize({width:1440,height:900});
+  let release;
+  const held=new Promise(resolve=>{release=resolve;});
+  await page.route('**/docs-delayed-media.svg',async route=>{
+    await held;
+    await route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="green"/></svg>'});
+  });
+  await page.route('**/docs-failed-media.svg',route=>route.abort());
+  try {
+    await page.goto('/next/react/components/image/');
+    const studio=page.locator('[data-vf-docs-family-studio]');
+    const properties=studio.getByRole('region',{name:'Properties',exact:true});
+    const preview=studio.locator('[data-vf-docs-specimen-content]');
+    await properties.getByRole('radio',{name:'Square (1:1)',exact:true}).check();
+    await properties.getByRole('button',{name:/^Image source/}).click();
+    await page.getByRole('listbox',{name:'Image source'}).getByRole('option',{name:'Custom URL',exact:true}).click();
+    const input=properties.getByRole('textbox',{name:'Image URL',exact:true});
+    await input.fill('/docs-delayed-media.svg');
+    const feedback=preview.locator('[data-vf-docs-image-feedback]');
+    await expect(feedback).toHaveAttribute('data-vf-docs-image-feedback','pending');
+    await expect(feedback.locator('[aria-busy=true]')).toHaveCount(1);
+    await expect(feedback.locator('[data-vf-skeleton]')).toBeVisible();
+    await expect(feedback.getByRole('status')).toHaveText('Loading image…');
+    release();
+    await expect(feedback).toHaveAttribute('data-vf-docs-image-feedback','loaded');
+    await expect(feedback.locator('[data-vf-skeleton]')).toHaveCount(0);
+    await expect(feedback.locator('[aria-busy=true]')).toHaveCount(0);
+    await input.fill('/docs-failed-media.svg');
+    await expect(feedback).toHaveAttribute('data-vf-docs-image-feedback','failed');
+    await expect(feedback.getByRole('status')).toHaveText('Image could not be loaded.');
+    await expect(feedback.locator('[data-vf-skeleton]')).toHaveCount(0);
+  } finally {release();}
+});

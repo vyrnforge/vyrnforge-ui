@@ -1,3 +1,4 @@
+import type { AccessibilityReferences } from '../reference/AccessibilityEvidence.tsx';
 import type { ComponentType, ReactNode } from 'react';
 import type { MeasurementModel } from './measurements/types.ts';
 import type { ComponentInsightsModel } from './components/ComponentInsightsPanel.tsx';
@@ -54,13 +55,13 @@ export interface StudioReference {
   apiRows?: readonly StudioApiRow[];
   apiHref: string | null;
   stylesheet: string | null;
-  standards?: unknown;
+  standards?: AccessibilityReferences | null;
   guidance?: readonly StudioGuideSection[];
   examples?: readonly { id: string; title: string; href: string }[];
   composition?: { intro: readonly StudioGuideBlock[]; sections: readonly StudioGuideSection[]; hooks: readonly string[] };
   related?: readonly { unit: string; title: string; reference: StudioReference }[];
 }
-export type RenderStandards = (references: unknown) => ReactNode;
+export type RenderStandards = (references: AccessibilityReferences | null | undefined) => ReactNode;
 
 export interface StudioProps {
   adapter: StudioAdapter;
