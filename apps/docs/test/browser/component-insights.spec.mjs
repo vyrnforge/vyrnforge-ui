@@ -23,11 +23,12 @@ test('component Insights follows the active owner, preserves existing tabs and s
   const exact=await headline.locator('.vf-docs-insight-metric dd > span:last-child').allTextContents();
   console.info('PUBLIC_INSIGHTS_BUTTON_DEFAULT '+JSON.stringify({values,exact}));
   await expect(panel.getByText(/Documentation-build preview/).first()).toBeVisible();
-  const format=panel.getByLabel('Output format',{exact:true});
+  const format=panel.getByRole('combobox',{name:'Output format',exact:true});
+  await expect(format).toHaveValue('gzip');
   await format.selectOption('brotli');
   await expect(headline.getByText('JavaScript · brotli',{exact:true})).toBeVisible();
-  const scenario=panel.getByLabel('Import scenario',{exact:true});
-  const root=await scenario.locator('option').filter({hasText:'Package root'}).filter({hasText:'Selected peers external'}).filter({hasNotText:'Non-minified'}).first().getAttribute('value');
+  const scenario=panel.getByRole('combobox',{name:'Import scenario',exact:true});
+  const root=await scenario.locator('option').filter({hasText:'Package root'}).filter({hasText:'Representative export'}).filter({hasText:'Selected peers external'}).filter({hasNotText:'Non-minified'}).first().getAttribute('value');
   expect(root).not.toBeNull();
   await scenario.selectOption(root);
   const comparison=panel.getByRole('region',{name:'Compatible import comparison'});
@@ -95,11 +96,15 @@ test('Native Web component guide contains the same owner-scoped Insights without
 });
 
 test('Native Web enhances selection with the same public scenario model',async({page})=>{
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
   await page.goto('/next/native-web/components/button/');
   const section=page.locator('[data-vf-docs-component-insights="component:button"]');
-  await expect(section.getByLabel('Output format',{exact:true})).toBeVisible();
-  await section.getByLabel('Integration',{exact:true}).selectOption('react');
-  await section.getByLabel('Output format',{exact:true}).selectOption('brotli');
+  await expect(section.locator('[data-vf-insight-controls]')).toBeVisible();
+  expect(errors).toEqual([]);
+  await expect(section.getByRole('combobox',{name:'Output format',exact:true})).toBeVisible();
+  await section.getByRole('combobox',{name:'Integration',exact:true}).selectOption('react');
+  await section.getByRole('combobox',{name:'Output format',exact:true}).selectOption('brotli');
   await expect(section.locator('[data-vf-docs-size-headline]')).toContainText('JavaScript · brotli');
   await expect(section.locator('[data-vf-insight-result]')).toContainText('Exact measured fixture');
   await expect(section.locator('[data-vf-insight-dependencies]')).toContainText('Raw emitted output');

@@ -77,16 +77,16 @@ function AdoptionCost({insights,prefix}:{insights:ComponentInsightsModel;prefix:
   return <>
     <section id={prefix+'-overview'} className="vf-docs-insight-adoption vf-docs-insight-anchor" aria-label="Measured adoption footprint">
       <div className="vf-docs-insight-controls">
-        <label htmlFor={id+'-integration'}>Integration<NativeSelect id={id+'-integration'} value={surface} onChange={event=>{setSurface(event.currentTarget.value);setSelected('');}}>
+        <div className="vf-docs-insight-field"><label htmlFor={id+'-integration'}>Integration</label><NativeSelect id={id+'-integration'} value={surface} onChange={event=>{setSurface(event.currentTarget.value);setSelected('');}}>
           {insights.surfaces.filter(item=>item.entrypoints.length>0).map(item=><option key={item.id} value={item.id}>{item.label}</option>)}
-        </NativeSelect></label>
-        <label htmlFor={id+'-scenario'}>Import scenario<NativeSelect id={id+'-scenario'} value={row?scenarioKey(row):''} disabled={!candidates.length} onChange={event=>setSelected(event.currentTarget.value)}>
+        </NativeSelect></div>
+        <div className="vf-docs-insight-field"><label htmlFor={id+'-scenario'}>Import scenario</label><NativeSelect id={id+'-scenario'} value={row?scenarioKey(row):''} disabled={!candidates.length} onChange={event=>setSelected(event.currentTarget.value)}>
           {!candidates.length&&<option value="">No published observations</option>}
           {candidates.map(item=><option key={scenarioKey(item)} value={scenarioKey(item)}>{scenarioLabel(item)}{item.status!=='measured'?' · '+statusLabel(item.status):''}</option>)}
-        </NativeSelect></label>
-        <label htmlFor={id+'-format'}>Output format<NativeSelect id={id+'-format'} value={encoding} onChange={event=>setEncoding(event.currentTarget.value as Encoding)}>
+        </NativeSelect></div>
+        <div className="vf-docs-insight-field"><label htmlFor={id+'-format'}>Output format</label><NativeSelect id={id+'-format'} value={encoding} onChange={event=>setEncoding(event.currentTarget.value as Encoding)}>
           <option value="gzip">Gzip</option><option value="brotli">Brotli</option><option value="raw">Raw output</option>
-        </NativeSelect></label>
+        </NativeSelect></div>
       </div>
       <div className="vf-docs-insight-result">
         <dl className="vf-docs-insight-metrics" data-vf-docs-size-headline aria-live="polite">
@@ -144,8 +144,8 @@ function SourceArchitecture({source}:{source:ComponentInsightsModel['source']}) 
     <Provenance stamp={source}/>
     <Text as="p" variant="body-sm" tone="secondary">Exclusive authored ownership only. Shared dependency exposure is non-additive and excluded. Source size is not runtime performance or quality.</Text>
     {source.breakdown?<><div className="vf-docs-insight-controls vf-docs-insight-controls-two">
-      <label htmlFor={id+'-dimension'}>Group by<NativeSelect id={id+'-dimension'} value={dimension} onChange={event=>setDimension(event.currentTarget.value as 'surface'|'category')}><option value="surface">Exclusive integration</option><option value="category">Implementation role</option></NativeSelect></label>
-      <label htmlFor={id+'-source-metric'}>Metric<NativeSelect id={id+'-source-metric'} value={metric} onChange={event=>setMetric(event.currentTarget.value as 'sloc'|'bytes'|'files')}><option value="sloc">Lexical SLOC</option><option value="bytes">Authored bytes</option><option value="files">Files</option></NativeSelect></label>
+      <div className="vf-docs-insight-field"><label htmlFor={id+'-dimension'}>Group by</label><NativeSelect id={id+'-dimension'} value={dimension} onChange={event=>setDimension(event.currentTarget.value as 'surface'|'category')}><option value="surface">Exclusive integration</option><option value="category">Implementation role</option></NativeSelect></div>
+      <div className="vf-docs-insight-field"><label htmlFor={id+'-source-metric'}>Metric</label><NativeSelect id={id+'-source-metric'} value={metric} onChange={event=>setMetric(event.currentTarget.value as 'sloc'|'bytes'|'files')}><option value="sloc">Lexical SLOC</option><option value="bytes">Authored bytes</option><option value="files">Files</option></NativeSelect></div>
     </div><div className="vf-docs-insight-chart">{groups.map(group=>group[metric]===null?<Text key={group.id} as="p" variant="body-sm">{groupLabel(group.id)} · Unavailable</Text>:<Bar key={group.id} label={groupLabel(group.id)} n={group[metric] as number} max={maximum} unit={metric==='sloc'?'lines':metric}/>)}</div>
     <details className="vf-docs-source-disclosure"><summary>Exact source counts and coverage</summary><ReferenceTable label="Source ownership observations" columns={['Group','SLOC','Files','Bytes','Coverage']} rows={groups.map(group=>({key:group.id,cells:[groupLabel(group.id),value(group.sloc),value(group.files),bytes(group.bytes),group.lineStatus+' lines / '+group.byteStatus+' bytes']}))}/></details></>:<Missing label="Exclusive breakdown is unavailable in this older reviewed snapshot." />}
     <Text as="p" variant="caption" tone="secondary">{value(source.unknownPaths)} unclassified repository paths; {value(source.unavailableLineFiles)} owned files without line coverage; {value(source.unknownByteFiles)} without byte coverage. Covered subtotals can be partial.</Text>

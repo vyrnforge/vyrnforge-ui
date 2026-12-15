@@ -48,7 +48,8 @@ test('Native search displays results, clears and restores focus, and handles no 
   await input.press('Escape');
   await expect(panel).toBeHidden();
   await expect(input).toBeFocused();
-  expect(await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  const overflow=await page.locator('html').evaluate(el=>({delta:el.scrollWidth-el.clientWidth,outer:[...el.querySelectorAll('[data-vf-docs-component-insights], .vf-docs-insight-section, .vf-docs-insight-bar, .vf-docs-reference-table-scroll')].filter(item=>item.getBoundingClientRect().right>el.clientWidth+1).map(item=>item.className)}));
+  expect(overflow.delta,JSON.stringify(overflow)).toBeLessThanOrEqual(1);
 });
 
 test('Native responsive shell preserves reachable navigation and focus at enlarged text', async ({ page }) => {
