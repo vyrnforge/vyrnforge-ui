@@ -18,6 +18,7 @@ test('public Listbox CSS resolves canonical compact spacing, radius, and focus r
     await expect(option).toHaveCSS('padding-top', '8px');
     await expect(option).toHaveCSS('padding-bottom', '8px');
     await expect(option).toHaveCSS('border-radius', '8px');
+    await expect(option).toHaveCSS('box-shadow', /inset/);
 
     await page.locator('#before').focus();
     await page.keyboard.press('Tab');
@@ -25,4 +26,7 @@ test('public Listbox CSS resolves canonical compact spacing, radius, and focus r
     await expect(option).toHaveCSS('outline-width', '2px');
     await expect(option).toHaveCSS('outline-color', focusRingByTheme[theme]);
   }
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(option).toHaveCSS('box-shadow', 'none');
+  await expect(option).toHaveAttribute('aria-selected', 'true');
 });

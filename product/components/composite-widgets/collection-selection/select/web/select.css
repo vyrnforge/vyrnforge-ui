@@ -50,7 +50,7 @@
   :where([data-vf-select-label]) {
     font: var(
       --vf-text-field-label-font,
-      var(--vf-font-weight-medium) var(--vf-font-size-sm)/var(--vf-line-height-normal) var(--vf-font-family-sans)
+      var(--vf-font-weight-semibold) var(--vf-font-size-sm)/var(--vf-line-height-normal) var(--vf-font-family-sans)
     );
     letter-spacing: var(--vf-text-field-label-letter-spacing, normal);
     overflow-wrap: anywhere;
@@ -227,6 +227,8 @@
     gap: var(--vf-space-sm);
   }
   :where([data-vf-select-option-body]) {
+    display: grid;
+    gap: var(--vf-space-2xs);
     min-inline-size: 0;
     flex: 1 1 auto;
   }
@@ -237,6 +239,11 @@
   :where([data-vf-select-option-description]) {
     color: inherit;
     font-size: var(--vf-font-size-sm);
+  }
+  @media (forced-colors: none) {
+    :where([data-vf-select-option]:not(:disabled, [aria-disabled='true']) [data-vf-select-option-description]) {
+      color: var(--vf-color-text-muted);
+    }
   }
   :where([data-vf-select-option-mark]) {
     visibility: hidden;

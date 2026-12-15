@@ -4,7 +4,7 @@
 @layer vyrnforge.components {
   /* Inline collections keep their preferred width; native popovers must fit the viewport. */
   [data-vf-multi-select-content]:where(:not([popover])) {
-    min-inline-size: 12rem;
+    min-inline-size: min(12rem, 100%);
   }
 }
 
