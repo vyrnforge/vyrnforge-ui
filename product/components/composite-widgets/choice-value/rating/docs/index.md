@@ -16,7 +16,7 @@ Controlled values are committed by their owner. Hover is only a preview; disable
 
 ## Custom artwork and themes
 
-Use the existing IconDefinition outlined and filled variants. Rating clips the filled layer in logical direction. Theme tokens control filled, empty and hover colors and target spacing; text belongs to the surrounding composition.
+Use the existing IconDefinition outlined and filled variants. Rating clips the filled layer in logical direction. Theme tokens control filled, empty and hover colors and target spacing; the default empty outline uses the required-boundary role and fine-pointer hover reveals the specific choice target without changing the committed value. Text belongs to the surrounding composition.
 
 ## Read-only scores
 
