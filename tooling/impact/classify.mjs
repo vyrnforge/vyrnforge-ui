@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { productSpecPath, repositoryFileExists } from '../testing/browser-file-selection.mjs';
-import { packageDefinition } from '../package-model.mjs';
+import { packageDefinition, publicPackageNames } from '../package-model.mjs';
 import { browserSpecPort } from '../testing/browser-spec-scope.mjs';
 import { selectProductBrowserSpecFiles } from './browser-spec-selection.mjs';
 import { discoverProductGraph } from '../product/discover-product-graph.mjs';
@@ -434,6 +434,35 @@ function docsBrowserSelection(paths, state, docsTestOnly) {
   }
 }
 
+// Match the actual Vitest package project admission rule. Only independent
+// existing package test leaves qualify; shared helpers and deletions do not.
+function isolatedPackageTestFiles(paths, state) {
+  if (state.repositoryWide || state.ssrOnlyPackages || !paths.length ||
+      state.evidence.size !== 1 || !state.evidence.has('architecture') ||
+      state.components.size || state.ownedUnits.size) return null;
+  const selected = new Map();
+  for (const file of paths) {
+    if (isExistingToolingTest(file)) continue;
+    const owner = /^packages\/([\w-]+)\/test\/(?:[\w.-]+\/)*[\w.-]+\.test\.mjs$/.exec(file)?.[1];
+    if (!publicPackageNames.includes(owner) ||
+        file.split('/').some(part => ['node_modules', 'dist', '.', '..'].includes(part)) ||
+        !repositoryFileExists(file)) return null;
+    try {
+      const project = JSON.parse(readFileSync(new URL('../../packages/' + owner + '/project.json', import.meta.url), 'utf8'));
+      if (project.name !== '@vyrnforge/' + owner || !project.targets?.test ||
+          !project.targets?.lint || !project.targets?.typecheck || !project.targets?.build) return null;
+    } catch {
+      return null;
+    }
+    const files = selected.get(owner) ?? new Set();
+    files.add(file);
+    selected.set(owner, files);
+  }
+  if (!selected.size || selected.size !== state.packages.size ||
+      [...state.packages].some(owner => !selected.has(owner))) return null;
+  return Object.fromEntries([...selected.keys()].sort().map(owner => [owner, [...selected.get(owner)].sort()]));
+}
+
 function finishImpact(paths, mode, discovery, state) {
   // Independent leaf evidence can compose across documentation and product
   // owners without becoming a runtime change. Helpers and unknown paths do not
@@ -441,6 +470,11 @@ function finishImpact(paths, mode, discovery, state) {
   const docsTestOnly = !state.repositoryWide && paths.some(isDocsTest) &&
     paths.every(file => isDocsTest(file) || isExistingToolingTest(file) || isOwnedProductBrowserSpec(discovery, file));
   const docsBrowserFiles = docsBrowserSelection(paths, state, docsTestOnly);
+  // Only existing independent test leaves can narrow unit evidence. Deletions,
+  // helpers, runtime changes and broad recovery retain the full project.
+  const docsSourceTestFiles = docsTestOnly && paths.every(repositoryFileExists)
+    ? [...new Set(paths.filter(isDocsSourceTest))].sort()
+    : null;
   const referenceDocsRequired = state.evidence.has('docs');
   // Isolated Playwright specs and proven browser-only support are not inputs
   // of product Vitest or conformance type tests. Keep lint, repository
@@ -498,7 +532,9 @@ function finishImpact(paths, mode, discovery, state) {
     browserScopes,
     browserSpecFiles,
     ssrOnlyPackages: state.ssrOnlyPackages,
+    packageTestFiles: isolatedPackageTestFiles(paths, state),
     docsBrowserFiles,
+    docsSourceTestFiles,
     packageArtifactPackages,
     unknownPaths: [...state.unknownPaths].sort(),
     repositoryWide: state.repositoryWide,

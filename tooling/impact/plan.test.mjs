@@ -385,6 +385,8 @@ test('isolated documentation test edits select only their actual browser evidenc
   assert.equal(sourceOnly.selectors.docsBrowserRequired, false);
   assert.equal(sourceOnly.selectors.docsDeployRequired, false);
   assert.deepEqual(sourceOnly.docsBrowserFiles, []);
+  assert.deepEqual(sourceOnly.docsSourceTestFiles, [source]);
+  assert.deepEqual(planFor([browser]).docsSourceTestFiles, []);
   for (const file of [
     'apps/docs/measurement-callout-routing.test.mjs',
     'apps/docs/src/react/features/developer-studio/measurements/inspection.test.mjs',
@@ -394,11 +396,13 @@ test('isolated documentation test edits select only their actual browser evidenc
     assert.equal(plan.selectors.docsDeployRequired, false, file);
     assert.equal(plan.selectors.docsBrowserRequired, false, file);
     assert.deepEqual(plan.docsBrowserFiles, [], file);
+    assert.deepEqual(plan.docsSourceTestFiles, [file], file);
   }
   // Deleting or renaming evidence cannot silently skip the old coverage.
   for (const file of ['apps/docs/test/source/deleted.test.mjs', 'apps/docs/test/browser/deleted.spec.mjs']) {
     const plan = planFor([source, file]);
     assert.equal(plan.docsBrowserFiles, null, file);
+    assert.equal(plan.docsSourceTestFiles, null, file);
     assert.equal(plan.selectors.docsBrowserRequired, true, file);
     assert.equal(plan.selectors.docsDeployRequired, false, file);
   }
@@ -406,9 +410,12 @@ test('isolated documentation test edits select only their actual browser evidenc
   assert.equal(tests.selectors.docsBrowserRequired, true);
   assert.equal(tests.selectors.docsDeployRequired, false);
   assert.deepEqual(tests.docsBrowserFiles, [browser, second]);
+  assert.deepEqual(tests.docsSourceTestFiles, [source]);
+  assert.deepEqual(planFor([source, 'apps/docs/measurement-callout-routing.test.mjs', source]).docsSourceTestFiles, ['apps/docs/measurement-callout-routing.test.mjs', source]);
   for (const other of ['apps/docs/native.css', 'apps/docs/test/browser/shared-helper.mjs', 'apps/docs/playwright.config.mjs', 'product/components/interactive-controls/button/react/index.ts', 'unclassified/new.txt']) {
     const plan = planFor([browser, other]);
     assert.equal(plan.docsBrowserFiles, null, other);
+    assert.equal(plan.docsSourceTestFiles, null, other);
     assert.equal(plan.selectors.docsBrowserRequired, true, other);
     assert.equal(plan.selectors.docsDeployRequired, true, other);
   }
@@ -428,6 +435,7 @@ test('independent product and documentation leaf evidence composes without promo
     assert.equal(plan.selectors.docsDeployRequired, false);
     assert.equal(plan.selectors.docsBrowserRequired, docs.includes(browser));
     assert.deepEqual(plan.docsBrowserFiles, docs.includes(browser) ? [browser] : []);
+    assert.deepEqual(plan.docsSourceTestFiles, docs.includes(source) ? [source] : []);
     assert.deepEqual(plan.browserScopes, productOnly.browserScopes);
     assert.deepEqual(plan.browserSpecFiles, productOnly.browserSpecFiles);
   }
@@ -470,6 +478,7 @@ test('existing tooling leaf tests compose with docs and product evidence without
     assert.equal(unit.selectors.docsBrowserRequired, false);
     assert.equal(unit.selectors.docsDeployRequired, false);
     assert.deepEqual(unit.docsBrowserFiles, []);
+    assert.deepEqual(unit.docsSourceTestFiles, [source]);
     assert.equal(unit.selectors.componentsRequired, false);
     assert.ok(unit.toolingTestFiles.includes(tooling));
 
@@ -484,6 +493,7 @@ test('existing tooling leaf tests compose with docs and product evidence without
     assert.equal(mixed.selectors.docsBrowserRequired, true);
     assert.equal(mixed.selectors.docsDeployRequired, false);
     assert.deepEqual(mixed.docsBrowserFiles, [browser]);
+    assert.deepEqual(mixed.docsSourceTestFiles, [source]);
     assert.deepEqual(mixed.browserScopes, productOnly.browserScopes);
     assert.deepEqual(mixed.browserSpecFiles, productOnly.browserSpecFiles);
     assert.ok(mixed.toolingTestFiles.includes(tooling));
@@ -500,6 +510,7 @@ test('existing tooling leaf tests compose with docs and product evidence without
     const plan = planFor([tooling, source, browser, product], { mode });
     assert.equal(plan.repositoryWide, true);
     assert.equal(plan.docsBrowserFiles, null);
+    assert.equal(plan.docsSourceTestFiles, null);
     assert.equal(plan.browserSpecFiles, null);
   }
 });
@@ -552,6 +563,7 @@ test('package-local Vitest changes select package checks without product browser
   const testPath = 'packages/react/test/components/chip/ssr.test.mjs';
   const plan = planFor([testPath]);
   assert.deepEqual(plan.packages, ['react']);
+  assert.deepEqual(plan.packageTestFiles, { react: [testPath] });
   assert.equal(plan.selectors.componentsRequired, true);
   assert.equal(plan.selectors.docsRequired, false);
   assert.equal(plan.selectors.browserRequired, false);
@@ -559,12 +571,43 @@ test('package-local Vitest changes select package checks without product browser
   const product = 'product/components/composite-widgets/collection-selection/combobox/test/browser/tests/combobox.spec.mjs';
   const mixed = planFor([testPath, product]);
   assert.ok(mixed.components.includes('combobox'));
+  assert.equal(mixed.packageTestFiles, null);
   assert.equal(mixed.selectors.browserRequired, true);
   assert.equal(mixed.selectors.docsRequired, false);
   for (const path of ['packages/react/src/internal/example.ts', 'packages/react/test/shared-helper.mjs', 'packages/react/package.json']) {
     assert.equal(planFor([testPath, path]).selectors.docsRequired, true, path);
   }
   assert.equal(planFor([testPath, 'apps/docs/native.css']).selectors.docsRequired, true);
+});
+
+test('isolated existing package test leaves select exact owner files and retain conservative fallbacks', () => {
+  const react = 'packages/react/test/components/chip/ssr.test.mjs';
+  const web = 'packages/web/test/foundation/visually-hidden.test.mjs';
+  const tooling = 'tooling/testing/browser-file-selection.test.mjs';
+  for (const mode of ['pr', 'main', 'local']) {
+    const plan = planFor([web, react, react, tooling], { mode });
+    assert.deepEqual(plan.packageTestFiles, { react: [react], web: [web] });
+    assert.equal(plan.selectors.componentsRequired, true);
+    assert.equal(plan.selectors.docsRequired, false);
+    assert.equal(plan.selectors.browserRequired, false);
+    assert.ok(plan.toolingTestFiles.includes(tooling));
+  }
+  for (const other of [
+    'packages/react/test/components/chip/deleted.test.mjs',
+    'packages/react/test/shared-helper.mjs',
+    'packages/react/src/internal/example.ts',
+    'packages/core/test/nonexistent.test.mjs',
+    'apps/docs/test/source/browser-selection.test.mjs',
+    'tooling/testing/browser-file-selection.mjs',
+    'pnpm-lock.yaml',
+    'unknown/file.txt',
+  ]) {
+    assert.equal(planFor([react, other]).packageTestFiles, null, other);
+  }
+  for (const options of [{ mode: 'scheduled' }, { mode: 'release' }, { mode: 'main', forceBroad: true }]) {
+    assert.equal(planFor([react], options).packageTestFiles, null);
+  }
+  assert.equal(planFor([tooling]).packageTestFiles, null);
 });
 
 test('repository maintenance checks follow their actual inputs and broad safety nets', () => {
