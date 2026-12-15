@@ -39,7 +39,7 @@
     inline-size: 100%;
   }
   :where(select[data-vf-native-select][data-vf-editor-variant='filled']) {
-    background: color-mix(in srgb, var(--vf-editor-background, var(--vf-color-surface)) 94%, var(--vf-color-text));
+    background: color-mix(in srgb, var(--vf-editor-background, var(--vf-color-surface)) 88%, var(--vf-color-text));
     border-block-start-color: transparent;
     border-inline-color: transparent;
     border-block-end-width: 2px;
