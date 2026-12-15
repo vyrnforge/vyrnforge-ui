@@ -5,34 +5,15 @@ import {
   resolveNavigationIndex,
 } from '../core/index.ts';
 
-const items = [
-  { eligible: true },
-  { eligible: false },
-  { eligible: true },
-];
-
-test('resolves ordered movement, edges, eligibility and looping', () => {
-  assert.equal(resolveNavigationIndex(items, 0, 'next'), 2);
-  assert.equal(resolveNavigationIndex(items, 2, 'next'), 0);
-  assert.equal(resolveNavigationIndex(items, 0, 'previous'), 2);
-  assert.equal(resolveNavigationIndex(items, 1, 'first'), 0);
-  assert.equal(resolveNavigationIndex(items, 1, 'last'), 2);
-  assert.equal(resolveNavigationIndex(items, 2, 'next', { loop: false }), null);
-  assert.equal(resolveNavigationIndex(items, 0, 'previous', { loop: false }), null);
-});
-
-test('treats omitted eligibility as eligible', () => {
-  assert.equal(resolveNavigationIndex([{}, { eligible: false }, {}], 0, 'next'), 2);
-});
-
-test('handles empty, fully ineligible and invalid-current collections deterministically', () => {
-  assert.equal(resolveNavigationIndex([], 0, 'next'), null);
-  assert.equal(resolveNavigationIndex([{ eligible: false }, { eligible: false }], 0, 'next'), null);
-  assert.equal(resolveNavigationIndex(items, -1, 'next'), 0);
-  assert.equal(resolveNavigationIndex(items, -1, 'previous'), 2);
-  assert.equal(resolveNavigationIndex(items, 99, 'next'), 0);
-  assert.equal(resolveNavigationIndex(items, 99, 'previous'), 2);
-  assert.equal(resolveNavigationIndex(items, Number.NaN, 'next'), 0);
+// The exhaustive explicit-eligibility/loop matrix below owns ordinary movement,
+// empty collections, fully ineligible collections and invalid-current outcomes.
+test('omitted eligibility and loop options preserve default navigation', () => {
+  const values = [{}, { eligible: false }, {}];
+  assert.equal(resolveNavigationIndex(values, 0, 'next'), 2);
+  assert.equal(resolveNavigationIndex(values, 2, 'next'), 0);
+  assert.equal(resolveNavigationIndex(values, 0, 'previous'), 2);
+  assert.equal(resolveNavigationIndex(values, 99, 'next'), 0);
+  assert.equal(resolveNavigationIndex(values, 99, 'previous'), 2);
 });
 
 test('maps arrows by orientation and writing direction', () => {

@@ -23,8 +23,8 @@
         ]
       },
       {
-        "profile": "controlled-usage",
-        "description": "Use value and onValueChange for application-owned selection; otherwise use the component's own defaultValue and native interaction."
+        "contract": "interaction.controlled-editor-example",
+        "description": "Use value and onValueChange for application-owned selection; otherwise use the component's own defaultValue."
       },
       {
         "contract": "artwork.action-preview",
@@ -43,9 +43,7 @@
         "minItems": 2,
         "maxItems": 6,
         "itemLabelKey": "label",
-        "itemPreviewOwnedKeys": [
-          "selected"
-        ],
+        "itemPreviewOwnedKeys": ["selected"],
         "itemFields": [
           {
             "kind": "text",
@@ -128,19 +126,11 @@
     "sections": [
       {
         "label": "Selection",
-        "keys": [
-          "size",
-          "type",
-          "controlled",
-          "artwork"
-        ]
+        "keys": ["size", "type", "controlled", "artwork"]
       },
       {
         "label": "Content",
-        "keys": [
-          "groupName",
-          "items"
-        ]
+        "keys": ["groupName", "items"]
       }
     ],
     "presets": [

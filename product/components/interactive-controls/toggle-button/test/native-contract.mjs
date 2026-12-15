@@ -6,10 +6,14 @@ export default {
   async assertBrowser({ page, control, expect }) {
     await expect(control).toHaveAttribute('aria-pressed', 'false');
     await expect(control).not.toHaveAttribute('data-vf-size');
+    const port = process.env.VF_COMPONENT_PORT || 'web';
     for (const density of ['comfortable', 'compact']) {
       await page.locator('html').evaluate((el, value) => { el.dataset.vfDensity = value; }, density);
       await expect(control).toHaveCSS('min-height', density === 'compact' ? '32px' : '40px');
-      for (const [size, height] of [['sm', 32], ['md', 40], ['lg', 48]]) {
+      // Preserve inherited rhythm on every port, but repeat the full explicit
+      // versus scoped CSS comparison only on the canonical Web owner.
+      const sizes = port === 'web' ? [['sm', 32], ['md', 40], ['lg', 48]] : density === 'compact' ? [['lg', 48]] : [];
+      for (const [size, height] of sizes) {
         await page.locator('html').evaluate((el, value) => { el.dataset.vfControlSize = value; }, size);
         await expect(control).toHaveCSS('min-height', height + 'px');
         await expect(control).not.toHaveAttribute('data-vf-size');
