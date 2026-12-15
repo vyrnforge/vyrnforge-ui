@@ -815,6 +815,7 @@ async function writePage(route, page) {
 await mkdir(reactRoot, { recursive: true });
 await mkdir(path.join(outRoot, 'assets'), { recursive: true });
 await writeFile(path.join(outRoot, 'assets/react-reference-discovery.css'), await readFile(path.join(root, 'apps/docs/src/react/features/reference/reference-discovery.css')));
+await writeFile(path.join(outRoot, 'assets/react-documentation-chrome.css'), await readFile(path.join(root, 'apps/docs/src/react/app/documentation-chrome.css')));
 
 await build({
   stdin: { contents: playgroundStyles.map(id => '@import "@vyrnforge/web/styles/' + id + '.css";').join('\n'),
@@ -1430,7 +1431,7 @@ for (const page of pageViews) {
     requestedTopic: page.requestedTopic ?? null };
   const initialHtml = renderToString(createElement(ReactReferencePage, props));
   const serialized = JSON.stringify(props).replaceAll('<', '\\u003c');
-  const pageStyles = [...shellStyles,
+  const pageStyles = [...shellStyles, '/assets/react-documentation-chrome.css',
     ...(page.view === 'home' || page.view.startsWith('catalog-') ? ['/assets/react-reference-discovery.css'] : []),
     ...['loading', 'progress', 'skeleton'].map(id => resolvePublicWebStyleAsset(webModel.packageManifest, '@vyrnforge/web/styles/' + id + '.css').assetPath),
     ...(playgroundRoutes.has(page.route) ? [playgroundStyleAsset] : []),

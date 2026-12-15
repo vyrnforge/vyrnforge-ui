@@ -75,7 +75,8 @@ function HeaderTools({ links, theme, change }: { links: DocsLinks; theme: DocsTh
 
 export const DocumentationHeader = memo(function DocumentationHeader({ links, compact, nav }: { links: DocsLinks; compact: boolean; nav: ReturnType<typeof useShellNavigation> }) {
   const { theme, change } = useTheme();
-  return <AppShellHeader className="vf-docs-header"><div className="vf-docs-header-inner">
+  const collapseTools = compact || nav.mobile;
+  return <AppShellHeader className="vf-docs-header" data-vf-docs-react-header=""><div className="vf-docs-header-inner">
     <div className="vf-docs-brand-row">
       <Button ref={nav.menuRef} type="button" variant="ghost" size="sm" className="vf-docs-menu-toggle"
         hidden={!nav.ready || (!nav.mobile && !compact)} aria-controls="vf-docs-navigation" aria-expanded={nav.visible}
@@ -83,14 +84,14 @@ export const DocumentationHeader = memo(function DocumentationHeader({ links, co
         {nav.mobile ? 'Menu' : nav.visible ? 'Focus mode' : 'Show navigation'}
       </Button>
       <Link className="vf-docs-brand" href={links.home}>
-        {compact && <svg className="vf-docs-brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-          <path fill="currentColor" d="M0 4h8l8 15 8-15h8L16 31Z" /><path fill="var(--vf-docs-brand-highlight)" d="M12 4h8l-4 8Z" />
+        {<svg className="vf-docs-brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M0 4h8l8 15 8-15h8L16 31Z" /><path fill="var(--vf-docs-brand-highlight, currentColor)" d="M12 4h8l-4 8Z" />
         </svg>}
         <span className="vf-docs-brand-full">VyrnForge <Text as="span">{compact ? 'UI' : 'Docs'}</Text></span>
         <span className="vf-docs-brand-compact">VF Docs <span data-vf-visually-hidden="">VyrnForge</span></span>
       </Link>
       <span className="vf-docs-surface">{compact ? 'React · TSX' : 'React · ' + links.channel}</span>
     </div>
-    {compact ? <details className="vf-docs-workspace-header-tools"><summary>Search &amp; settings</summary><HeaderTools links={links} theme={theme} change={change} /></details> : <HeaderTools links={links} theme={theme} change={change} />}
+    {collapseTools ? <details className="vf-docs-workspace-header-tools"><summary>Search &amp; settings</summary><HeaderTools links={links} theme={theme} change={change} /></details> : <HeaderTools links={links} theme={theme} change={change} />}
   </div></AppShellHeader>;
 });

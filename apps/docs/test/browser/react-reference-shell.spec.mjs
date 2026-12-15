@@ -288,3 +288,25 @@ test('React discovery showcases real local component interactions and remains re
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   await page.screenshot({path:testInfo.outputPath('react-showcase-mobile.png'),animations:'disabled'});
 });
+
+
+test('React mobile documentation uses a compact keyboard-operable settings disclosure',async({page},testInfo)=>{
+  await page.setViewportSize({width:375,height:812});
+  await page.goto('/next/react/');
+  const header=page.locator('[data-vf-docs-react-header]');
+  const settings=header.locator('details.vf-docs-workspace-header-tools');
+  await expect(settings).toBeVisible();
+  await expect(settings).not.toHaveAttribute('open','');
+  await expect(header.getByRole('combobox',{name:'Theme'})).toBeHidden();
+  const height=await header.evaluate(el=>el.getBoundingClientRect().height);
+  expect(height).toBeLessThan(180);
+  await settings.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(header.getByRole('searchbox',{name:'Search React documentation'})).toBeVisible();
+  await expect(header.getByRole('combobox',{name:'Framework'})).toBeVisible();
+  await header.getByRole('combobox',{name:'Theme'}).selectOption('dark');
+  await settings.locator('summary').click();
+  await expect(settings).not.toHaveAttribute('open','');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  await page.screenshot({path:testInfo.outputPath('react-mobile-compact-chrome.png'),animations:'disabled'});
+});
