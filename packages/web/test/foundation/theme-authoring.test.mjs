@@ -140,3 +140,18 @@ test('generated scoped themes rebind canonical aliases only when their targets a
   assert.equal(explicit.variables['--vf-control-font-family'], 'monospace');
   assert.equal(createTheme({ name: 'unrelated' }).variables['--vf-control-font-family'], undefined);
 });
+
+
+test('canvas and elevated surfaces are independently themeable and reset by appearance', () => {
+  const light = createTheme({ name: 'precision-light', appearance: 'light' });
+  const dark = createTheme({ name: 'precision-dark', appearance: 'dark' });
+  assert.equal(light.variables['--vf-color-surface-canvas'], '#f2f5fa');
+  assert.equal(light.variables['--vf-color-surface-elevated'], '#ffffff');
+  assert.equal(dark.variables['--vf-color-surface-canvas'], '#0b1018');
+  assert.equal(dark.variables['--vf-color-surface-elevated'], '#1c2838');
+  const custom = createTheme({ name: 'precision-brand', base: dark, colors: { 'surface-canvas': '#080f18', 'surface-elevated': '#223344' } });
+  assert.equal(custom.variables['--vf-color-surface'], dark.variables['--vf-color-surface']);
+  assert.equal(custom.variables['--vf-color-surface-canvas'], '#080f18');
+  assert.equal(custom.variables['--vf-color-surface-elevated'], '#223344');
+  assert.equal(dark.variables['--vf-color-surface-elevated'], '#1c2838');
+});
