@@ -252,7 +252,8 @@
     place-items: center;
     inline-size: var(--_vf-switch-thumb);
     transform: translateX(0);
-    transition: transform var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
+    transition: transform var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
+      scale var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
   :where(input[data-vf-switch]:hover:not(:disabled):not([aria-readonly="true"]):not([aria-busy="true"]):not([aria-disabled="true"]):not(:checked):not([data-vf-switch-presentation] > input)),
@@ -288,6 +289,14 @@
          [data-vf-switch-presentation] > input[data-vf-switch]:active:checked:not(:disabled):not([aria-readonly="true"]):not([aria-busy="true"]):not([aria-disabled="true"]) + [data-vf-switch-track]) {
     background: var(--vf-switch-checked-track-color, var(--_vf-switch-accent-pressed));
     border-color: var(--vf-switch-checked-track-color, var(--_vf-switch-accent-pressed));
+  }
+
+  @media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+    /* Compress the artwork, not the native hit area or logical thumb travel. */
+    :where(input[data-vf-switch]:active:not(:disabled):not([aria-readonly="true"]):not([aria-busy="true"]):not([aria-disabled="true"]):not([data-vf-switch-presentation] > input))::before,
+    :where([data-vf-switch-presentation] > input[data-vf-switch]:active:not(:disabled):not([aria-readonly="true"]):not([aria-busy="true"]):not([aria-disabled="true"]) + [data-vf-switch-track] > [data-vf-switch-thumb]) {
+      scale: 0.9;
+    }
   }
 
   :where(input[data-vf-switch]:focus-visible:not([data-vf-switch-presentation] > input)),
