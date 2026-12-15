@@ -22,11 +22,11 @@ test('preserves current light, dark, and system runtime output semantics', () =>
   assert.deepEqual(systemDark, darkThemeOverrides);
   assert.deepEqual(systemLight, Object.fromEntries(Object.keys(darkThemeOverrides).map((name) => [name, runtimeTokenDefaults[name]])));
   // Keep the previously explicit default-role regression witnesses scoped.
-  assert.equal(light['--vf-color-accent-background'], '#245edb');
-  assert.equal(light['--vf-color-border-required'], '#71717a');
+  assert.equal(light['--vf-color-accent-background'], '#175e95');
+  assert.equal(light['--vf-color-border-required'], '#5d6d82');
   assert.equal(light['--vf-font-family-display'], 'var(--vf-font-family-sans)');
-  assert.equal(dark['--vf-color-accent-background'], '#8db4ff');
-  assert.equal(dark['--vf-color-border-required'], '#a1a1aa');
+  assert.equal(dark['--vf-color-accent-background'], '#82c8fa');
+  assert.equal(dark['--vf-color-border-required'], '#a4b4c9');
 });
 
 test('runtime CSS aliases preserve a validated authoring relationship', () => {
@@ -71,6 +71,17 @@ test('feedback colors have accessible default text and border contrast in both a
     return (values[0] + 0.05) / (values[1] + 0.05);
   }
   for (const theme of [runtimeTokenDefaults, { ...runtimeTokenDefaults, ...darkThemeOverrides }]) {
+    for (const surface of ['surface', 'surface-subtle']) {
+      for (const role of ['text', 'text-muted', 'text-subtle']) {
+        assert.ok(contrast(theme['--vf-color-' + role], theme['--vf-color-' + surface]) >= 4.5, role + ' on ' + surface);
+      }
+      for (const role of ['border-required', 'focus-ring']) {
+        assert.ok(contrast(theme['--vf-color-' + role], theme['--vf-color-' + surface]) >= 3, role + ' on ' + surface);
+      }
+    }
+    for (const state of ['accent-background', 'accent-background-hover', 'accent-background-pressed']) {
+      assert.ok(contrast(theme['--vf-color-accent-foreground'], theme['--vf-color-' + state]) >= 4.5, state + ' text contrast');
+    }
     for (const tone of ['danger', 'success', 'warning', 'info']) {
       const prefix = '--vf-color-' + tone;
       const foreground = theme[prefix + '-foreground'];
