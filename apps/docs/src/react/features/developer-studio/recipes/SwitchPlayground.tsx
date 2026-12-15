@@ -84,7 +84,8 @@ export const switchPlayground = {
     const imports = [importLine('Switch', 'switch')];
     const props = [attribute(config.visibleLabel ? 'label' : 'aria-label', name),
       config.visibleLabel ? attribute('labelPlacement', config.labelPlacement, 'end') : '',
-      attribute('size', config.size, 'md'), config.shape === 'theme' ? '' : attribute('shape', config.shape),
+      // Studio selects a fixed nominal size; omission would inherit consumer scope.
+      attribute('size', config.size), config.shape === 'theme' ? '' : attribute('shape', config.shape),
       attribute('variant', config.variant, 'filled'), attribute('color', config.color, 'accent'),
       flag('defaultChecked', config.checked), flag('disabled', config.disabled), flag('readOnly', config.readOnly),
       flag('loading', config.loading), flag('required', config.required), config.invalid ? 'aria-invalid="true"' : ''];

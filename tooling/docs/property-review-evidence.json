@@ -1,0 +1,221 @@
+[
+  {
+    "owner": "component:input",
+    "scope": "react-studio",
+    "subject": "nominal editor size",
+    "fieldPath": [
+      "fieldSize"
+    ],
+    "disposition": "reused",
+    "rationale": "Shared geometry.editor-size resolves inherit/sm/md/lg and the control-size visual editor. FieldPlaygrounds omits fieldSize for inherit in both preview and source; Input maps explicit values to data-vf-editor-size. Native HTML numeric size remains a distinct input attribute. Source review only; geometry, reset and keyboard evidence are separate.",
+    "reviewedAt": "56b1a93c566f5f84e25a5cb325fcf4249bc30f48",
+    "sources": {
+      "tooling/docs/property-contracts.mjs": "ced2fa3c34fb1495b86dcf00f930ce0ab11afa43",
+      "tooling/docs/studio-configuration.mjs": "2a71176704b63f3e221f8278a838fea402868e83",
+      "apps/docs/src/react/features/developer-studio/fields/ScalarFieldEditor.tsx": "818c1de73938f97c9469e1f85dcc55f6b62e6493",
+      "apps/docs/src/react/features/developer-studio/fields/VisualChoiceField.tsx": "08e3de9482f0463b668aec40282f0fb0af2aea2b",
+      "product/components/interactive-controls/input/docs/studio.json": "4a546430a4a040d31979b75f90c7653a12b4f2b6",
+      "product/components/interactive-controls/input/react/index.ts": "ba2b1e98d6106f3867b3abaada11176b13e03b3a",
+      "product/components/interactive-controls/input/web/input.css": "329443c0f463fc1d8330a0b5b195e5e30cd05782",
+      "apps/docs/src/react/features/developer-studio/recipes/FieldPlaygrounds.tsx": "8f997276145dabf809dcedc702c33f8a7f87afde",
+      "packages/web/src/styles/internal/editor-size.css": "0ff108ec445a4bb9edf43152a88a55ebc846b90f"
+    }
+  },
+  {
+    "owner": "component:select",
+    "scope": "react-studio",
+    "subject": "nominal editor size",
+    "fieldPath": [
+      "fieldSize"
+    ],
+    "disposition": "reused",
+    "rationale": "Shared geometry.editor-size uses inherit/sm/md/lg and the existing visual editor. SelectionPlaygrounds shares selectionAppearance/selectionAttributes and omits fieldSize for inherit. Select maps explicit fieldSize onto control and popup content. Source review only; actual rendered geometry and port evidence remain separate.",
+    "reviewedAt": "56b1a93c566f5f84e25a5cb325fcf4249bc30f48",
+    "sources": {
+      "tooling/docs/property-contracts.mjs": "ced2fa3c34fb1495b86dcf00f930ce0ab11afa43",
+      "tooling/docs/studio-configuration.mjs": "2a71176704b63f3e221f8278a838fea402868e83",
+      "apps/docs/src/react/features/developer-studio/fields/ScalarFieldEditor.tsx": "818c1de73938f97c9469e1f85dcc55f6b62e6493",
+      "apps/docs/src/react/features/developer-studio/fields/VisualChoiceField.tsx": "08e3de9482f0463b668aec40282f0fb0af2aea2b",
+      "product/components/composite-widgets/collection-selection/select/docs/studio.json": "45cfa952d565482b1aa4fa81604f6bec147cfe6c",
+      "product/components/composite-widgets/collection-selection/select/react/index.ts": "fdc7e62dee65cac18521e510d6d7c875e911e2ca",
+      "apps/docs/src/react/features/developer-studio/recipes/SelectionPlaygrounds.tsx": "d9611f1bd6c46ed420718d9569c4c43c360bb44b",
+      "product/components/composite-widgets/collection-selection/select/web/select.css": "e136db90671cd47ccf18ceabf84b879e10e196da",
+      "packages/web/src/styles/internal/editor-size.css": "0ff108ec445a4bb9edf43152a88a55ebc846b90f"
+    }
+  },
+  {
+    "owner": "component:otp-field",
+    "scope": "react-studio",
+    "subject": "nominal editor size",
+    "fieldPath": [
+      "fieldSize"
+    ],
+    "disposition": "intentional-exception",
+    "rationale": "Shares geometry.editor-size and editor options, but the recipe uses the supported input data-vf-editor-size attribute, not a fictitious root fieldSize prop. OTP slot CSS explicitly handles sm/md/lg; omit marker for inherit. The specialized slot geometry need not equal an ordinary text input height. Source review only.",
+    "reviewedAt": "56b1a93c566f5f84e25a5cb325fcf4249bc30f48",
+    "sources": {
+      "tooling/docs/property-contracts.mjs": "ced2fa3c34fb1495b86dcf00f930ce0ab11afa43",
+      "tooling/docs/studio-configuration.mjs": "2a71176704b63f3e221f8278a838fea402868e83",
+      "apps/docs/src/react/features/developer-studio/fields/ScalarFieldEditor.tsx": "818c1de73938f97c9469e1f85dcc55f6b62e6493",
+      "apps/docs/src/react/features/developer-studio/fields/VisualChoiceField.tsx": "08e3de9482f0463b668aec40282f0fb0af2aea2b",
+      "product/components/composite-widgets/compound-fields/otp-field/docs/studio.json": "47b681bac3d402bb745e6a92d352de2064f07a3c",
+      "product/components/composite-widgets/compound-fields/otp-field/react/index.ts": "c41236b686189fc08d504153ec4233986e35aa4a",
+      "product/components/composite-widgets/compound-fields/otp-field/web/otp-field.css": "6ee319e75bb41265ba398feb6e7ec112ed464763",
+      "apps/docs/src/react/features/developer-studio/recipes/AdditionalFieldSurfacePlaygrounds.tsx": "7afe3e13c354cb06d670c84ca2b6e046267224e9"
+    }
+  },
+  {
+    "owner": "component:search-field",
+    "scope": "react-studio",
+    "subject": "nominal editor size",
+    "fieldPath": null,
+    "disposition": "inapplicable",
+    "rationale": "SearchField guidance explicitly states no explicit size API; the native search input and independent clear action inherit shared density. React root has no nominal size prop and Studio intentionally does not offer a root Size editor. This disposition is for root nominal sizing only, not native numeric size, scoped density, or child/composition styling.",
+    "reviewedAt": "56b1a93c566f5f84e25a5cb325fcf4249bc30f48",
+    "sources": {
+      "product/components/composite-widgets/compound-fields/search-field/docs/index.md": "1c11930eef0c8f58678ea85c4075aa2d7fb34400",
+      "product/components/composite-widgets/compound-fields/search-field/docs/studio.json": "3d81001870d85cdd7f3185cae42ce04fce3b6498",
+      "product/components/composite-widgets/compound-fields/search-field/react/index.ts": "0c8fdc6e14c59386a01ac42c7fbcac917afd3bce",
+      "product/components/composite-widgets/compound-fields/search-field/web/search-field.css": "f6aa3a0e07ed5227a02256ebb4f11e4f5738cbfb",
+      "packages/web/src/styles/compound-fields.css": "870e6c574a455ea625ed83423e945a024ef454ed",
+      "apps/docs/src/react/features/developer-studio/recipes/AdditionalFieldSurfacePlaygrounds.tsx": "7afe3e13c354cb06d670c84ca2b6e046267224e9"
+    }
+  },
+  {
+    "owner": "component:button",
+    "scope": "react-studio",
+    "subject": "nominal control size",
+    "fieldPath": [
+      "size"
+    ],
+    "disposition": "reused",
+    "rationale": "Shared geometry.control-size and Size visual editor; inherit omits size in both preview and source. Button scope resolves nominal size; Fab omission defaults to medium and CSS has distinct fixed FAB geometry. Do not equate their physical heights.",
+    "reviewedAt": "7f069fd309434b441928e316bcdde38bbac746ac",
+    "sources": {
+      "tooling/docs/property-contracts.mjs": "ced2fa3c34fb1495b86dcf00f930ce0ab11afa43",
+      "tooling/docs/studio-configuration.mjs": "2a71176704b63f3e221f8278a838fea402868e83",
+      "apps/docs/src/react/features/developer-studio/fields/ScalarFieldEditor.tsx": "818c1de73938f97c9469e1f85dcc55f6b62e6493",
+      "apps/docs/src/react/features/developer-studio/fields/VisualChoiceField.tsx": "08e3de9482f0463b668aec40282f0fb0af2aea2b",
+      "product/components/interactive-controls/button/docs/studio.json": "59de80667945ce675f61cb51ec81666e5cfc575e",
+      "product/components/interactive-controls/button/react/index.ts": "07cdd847a35644084b64a7af67fd3cf0d21850e7",
+      "product/components/interactive-controls/button/web/button.css": "a8bcf3f7dfcd29e8808877b8c563062ab43cccd6",
+      "apps/docs/src/react/features/developer-studio/recipes/ButtonPlaygrounds.tsx": "38a4e8569ce3432795137f0c0ad9a26f8774e373",
+      "packages/web/src/styles/internal/control-size.css": "7b23bd042296f5b2e9f71c0e7091ac1f3b97d449"
+    }
+  },
+  {
+    "owner": "component:checkbox",
+    "scope": "react-studio",
+    "subject": "nominal control size",
+    "fieldPath": [
+      "size"
+    ],
+    "disposition": "reused",
+    "rationale": "Shared geometry.control-size uses inherit/sm/md/lg; preview and generated source omit inherit. Checkbox typed size maps to data-vf-size; shared native-choice CSS resolves its indicator and separate minimum target, not ordinary button height.",
+    "reviewedAt": "7f069fd309434b441928e316bcdde38bbac746ac",
+    "sources": {
+      "tooling/docs/property-contracts.mjs": "ced2fa3c34fb1495b86dcf00f930ce0ab11afa43",
+      "tooling/docs/studio-configuration.mjs": "2a71176704b63f3e221f8278a838fea402868e83",
+      "apps/docs/src/react/features/developer-studio/fields/ScalarFieldEditor.tsx": "818c1de73938f97c9469e1f85dcc55f6b62e6493",
+      "apps/docs/src/react/features/developer-studio/fields/VisualChoiceField.tsx": "08e3de9482f0463b668aec40282f0fb0af2aea2b",
+      "product/components/interactive-controls/checkbox/docs/studio.json": "1dd33b83956420ec330e8a2ce47a07c00a190750",
+      "product/components/interactive-controls/checkbox/react/index.ts": "4d2e4e91de51cb55df80a7014a0340277932fb9d",
+      "product/components/interactive-controls/checkbox/web/checkbox.css": "135967964e13414c029fc0e4055a1558cdd7798b",
+      "apps/docs/src/react/features/developer-studio/recipes/ChoicePlaygrounds.tsx": "ee59adf946f161a1c724a67dafb9d2d2690cc3d2",
+      "packages/web/src/styles/internal/control-size.css": "7b23bd042296f5b2e9f71c0e7091ac1f3b97d449",
+      "packages/web/src/styles/internal/native-choice.css": "d9c7fb1412c3c9f9b2c8a6e6f913421daa264c0a"
+    }
+  },
+  {
+    "owner": "component:radio",
+    "scope": "react-studio",
+    "subject": "nominal control size",
+    "fieldPath": [
+      "size"
+    ],
+    "disposition": "reused",
+    "rationale": "Shared geometry.control-size; preview and generated source omit inherit and apply explicit sizes to every authored radio. Native numeric input size is omitted from the public Radio props; shared native-choice CSS owns indicator geometry, with distinct native radio semantics.",
+    "reviewedAt": "7f069fd309434b441928e316bcdde38bbac746ac",
+    "sources": {
+      "tooling/docs/property-contracts.mjs": "ced2fa3c34fb1495b86dcf00f930ce0ab11afa43",
+      "tooling/docs/studio-configuration.mjs": "2a71176704b63f3e221f8278a838fea402868e83",
+      "apps/docs/src/react/features/developer-studio/fields/ScalarFieldEditor.tsx": "818c1de73938f97c9469e1f85dcc55f6b62e6493",
+      "apps/docs/src/react/features/developer-studio/fields/VisualChoiceField.tsx": "08e3de9482f0463b668aec40282f0fb0af2aea2b",
+      "product/components/interactive-controls/radio/docs/studio.json": "1cc435504395e92b4222ab19d76567b35ff7f776",
+      "product/components/interactive-controls/radio/react/index.ts": "eb03e694cb8dfa826d6bc09d8a7707b81f2f72bd",
+      "product/components/interactive-controls/radio/web/radio.css": "79082abcdd4dd70cb48dd8c97d004af01adc5d04",
+      "apps/docs/src/react/features/developer-studio/recipes/ChoicePlaygrounds.tsx": "ee59adf946f161a1c724a67dafb9d2d2690cc3d2",
+      "packages/web/src/styles/internal/control-size.css": "7b23bd042296f5b2e9f71c0e7091ac1f3b97d449",
+      "packages/web/src/styles/internal/native-choice.css": "d9c7fb1412c3c9f9b2c8a6e6f913421daa264c0a"
+    }
+  },
+  {
+    "owner": "component:switch",
+    "scope": "react-studio",
+    "subject": "nominal control size",
+    "fieldPath": [
+      "size"
+    ],
+    "disposition": "binding-correction",
+    "rationale": "Studio deliberately selects explicit sm/md/lg (default md) via geometry.switch-size. Runtime omitted size inherits scope/density; old generated source omitted md while preview supplied it. Candidate emits all explicit selections. Track/thumb and target remain independent; source and browser regression added; behavioral acceptance remains separate.",
+    "reviewedAt": "7f069fd309434b441928e316bcdde38bbac746ac",
+    "sources": {
+      "tooling/docs/property-contracts.mjs": "ced2fa3c34fb1495b86dcf00f930ce0ab11afa43",
+      "tooling/docs/studio-configuration.mjs": "2a71176704b63f3e221f8278a838fea402868e83",
+      "apps/docs/src/react/features/developer-studio/fields/ScalarFieldEditor.tsx": "818c1de73938f97c9469e1f85dcc55f6b62e6493",
+      "apps/docs/src/react/features/developer-studio/fields/VisualChoiceField.tsx": "08e3de9482f0463b668aec40282f0fb0af2aea2b",
+      "product/components/interactive-controls/switch/docs/studio.json": "c2a6ebf52f2d421d3c6c378d983d8e84181aaacd",
+      "product/components/interactive-controls/switch/react/index.ts": "d01292958ca5fd92c233eb44ad2ed9779ad1988b",
+      "product/components/interactive-controls/switch/web/switch.css": "9b794f4ed1637919b4dc9ae7daa85222037f47ef",
+      "apps/docs/src/react/features/developer-studio/recipes/SwitchPlayground.tsx": "dd31ea17ee97443aedfd83b41d90a6458db78e69",
+      "packages/web/src/styles/internal/control-size.css": "7b23bd042296f5b2e9f71c0e7091ac1f3b97d449",
+      "product/components/interactive-controls/switch/docs/index.md": "e4a0e2274a36b6486d1cd021fc69a791cf7754d5",
+      "apps/docs/test/source/switch-size-source.test.mjs": "412f6df510e1060474e8c2f31d72bfc82c7e9737",
+      "apps/docs/test/browser/switch-size-source.spec.mjs": "bf1ef33b2fbcd6f30780b82fc6d42e63d3828de7"
+    }
+  },
+  {
+    "owner": "component:slider",
+    "scope": "react-studio",
+    "subject": "nominal control size",
+    "fieldPath": [
+      "size"
+    ],
+    "disposition": "intentional-exception",
+    "rationale": "geometry.slider-size reuses the shared Size editor and inherit/sm/md/lg. Recipe omits inherit in both preview and source. Slider CSS handles explicit sizes and density fallback separately; it is not in the ordinary control-size scope resolver, so do not imply global scope parity. Actual track/thumb/target geometry and cross-port conformance remain open.",
+    "reviewedAt": "7f069fd309434b441928e316bcdde38bbac746ac",
+    "sources": {
+      "tooling/docs/property-contracts.mjs": "ced2fa3c34fb1495b86dcf00f930ce0ab11afa43",
+      "tooling/docs/studio-configuration.mjs": "2a71176704b63f3e221f8278a838fea402868e83",
+      "apps/docs/src/react/features/developer-studio/fields/ScalarFieldEditor.tsx": "818c1de73938f97c9469e1f85dcc55f6b62e6493",
+      "apps/docs/src/react/features/developer-studio/fields/VisualChoiceField.tsx": "08e3de9482f0463b668aec40282f0fb0af2aea2b",
+      "product/components/interactive-controls/slider/docs/studio.json": "5b5e7eae89733f7788460ca2f987c937ecea9232",
+      "product/components/interactive-controls/slider/react/index.ts": "b082b564feea9f8c2d2a1277ec7f3afe739da7e2",
+      "product/components/interactive-controls/slider/web/slider.css": "c973d6876e707284d64d637b9ba609658f0f092c",
+      "apps/docs/src/react/features/developer-studio/recipes/SliderPlayground.tsx": "5d6e395ed9f16b29e5fa8310a4fbf82ce13a7b22",
+      "packages/web/src/styles/internal/control-size.css": "7b23bd042296f5b2e9f71c0e7091ac1f3b97d449"
+    }
+  },
+  {
+    "owner": "component:slider",
+    "scope": "react-studio",
+    "subject": "nested tooltip size",
+    "fieldPath": [
+      "tooltipSize"
+    ],
+    "disposition": "reused",
+    "rationale": "geometry.slider-tooltip-size reuses the size vocabulary with a distinct key and default sm; preview passes nested tooltip size, source omits sm matching the Web helper default; field is unavailable when tooltip off. Not the slider's root target size.",
+    "reviewedAt": "7f069fd309434b441928e316bcdde38bbac746ac",
+    "sources": {
+      "tooling/docs/property-contracts.mjs": "ced2fa3c34fb1495b86dcf00f930ce0ab11afa43",
+      "tooling/docs/studio-configuration.mjs": "2a71176704b63f3e221f8278a838fea402868e83",
+      "apps/docs/src/react/features/developer-studio/fields/ScalarFieldEditor.tsx": "818c1de73938f97c9469e1f85dcc55f6b62e6493",
+      "apps/docs/src/react/features/developer-studio/fields/VisualChoiceField.tsx": "08e3de9482f0463b668aec40282f0fb0af2aea2b",
+      "product/components/interactive-controls/slider/docs/studio.json": "5b5e7eae89733f7788460ca2f987c937ecea9232",
+      "product/components/interactive-controls/slider/react/index.ts": "b082b564feea9f8c2d2a1277ec7f3afe739da7e2",
+      "product/components/interactive-controls/slider/web/slider.css": "c973d6876e707284d64d637b9ba609658f0f092c",
+      "apps/docs/src/react/features/developer-studio/recipes/SliderPlayground.tsx": "5d6e395ed9f16b29e5fa8310a4fbf82ce13a7b22",
+      "product/components/interactive-controls/slider/web/index.ts": "c03ebc8054823e95000571656689b9bcbe7de885"
+    }
+  }
+]

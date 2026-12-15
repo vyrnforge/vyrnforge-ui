@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { discoverProductGraph } from '../product/discover-product-graph.mjs';
 import { repoRoot } from '../testing/discover-product-units.mjs';
-import { collectPropertyInventory } from './property-inventory.mjs';
+import { collectPropertyInventory, applyPropertyReviewEvidence } from './property-inventory.mjs';
 
 describe('property inventory evidence', () => {
   const graph = discoverProductGraph();
@@ -64,4 +65,44 @@ it('projects exact resolved Playground property fields, root and member provenan
   expect(field('component:toggle-group','size').parent).toEqual([]);
   expect(current.owners.find(entry=>entry.kind==='capability').studio.resolvedFields).toEqual([]);
   expect(current.owners.flatMap(entry=>entry.studio.resolvedFields).every(row=>row.bindingReview==='unreviewed')).toBe(true);
+});
+
+it('reports source-review coverage separately from binding and owner conformance', () => {
+  const inventory = collectPropertyInventory(repoRoot);
+  const fields = inventory.owners.flatMap(owner => owner.studio.resolvedFields);
+  expect(inventory.summary.studioFields).toBe(fields.length);
+  expect(inventory.summary.sourceReviewedFields + inventory.summary.sourceUnreviewedFields).toBe(fields.length);
+  expect(inventory.summary.bindingReviewedFields).toBe(0);
+  expect(inventory.summary.bindingUnreviewedFields).toBe(fields.length);
+  expect(inventory.summary.semanticUnreviewedOwners).toBe(inventory.owners.length);
+  expect(inventory.reviewFindings.some(finding => finding.owner === 'component:search-field' && finding.fieldPath === null && finding.disposition === 'inapplicable')).toBe(true);
+  const rating = inventory.owners.find(owner => owner.id === 'component:rating');
+  expect(rating.studio.resolvedFields.find(field => field.key === 'max')).toMatchObject({min:1,max:10,step:1});
+});
+it('preserves stale observations without counting them as current source evidence', () => {
+  const records = JSON.parse(readFileSync(path.join(repoRoot, 'tooling/docs/property-review-evidence.json'), 'utf8'));
+  const original = records.find(record => record.owner === 'component:input');
+  const makeInventory = () => ({owners:[{id:original.owner,semanticReview:'unreviewed',surfaces:[],studio:{resolvedFields:[{key:'fieldSize',parent:[],sourceReview:'unreviewed',bindingReview:'unreviewed'}]}}]});
+  // Use an actual current blob for this isolated fixture, not a fragile assumption
+  // that the historical review remains current after later source edits.
+  const file = Object.keys(original.sources)[0];
+  const bytes = readFileSync(path.join(repoRoot, file));
+  const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  const fresh = {...original,sources:{[file]:blob}};
+  const base = makeInventory();
+  const reviewed = applyPropertyReviewEvidence(base, [fresh], repoRoot);
+  expect(reviewed.reviewFindings[0].status).toBe('current');
+  expect(reviewed.summary.sourceReviewedFields).toBe(1);
+  expect(reviewed.summary.bindingReviewedFields).toBe(0);
+  expect(base.owners[0].studio.resolvedFields[0].sourceReview).toBe('unreviewed');
+  const stale = {...original,sources:{[file]:'0'.repeat(40)}};
+  expect(applyPropertyReviewEvidence(reviewed,[stale],repoRoot).summary.sourceReviewedFields).toBe(0);
+  const result = applyPropertyReviewEvidence(makeInventory(), [stale], repoRoot);
+  expect(result.reviewFindings[0].status).toBe('stale');
+  expect(result.summary.sourceReviewedFields).toBe(0);
+  expect(result.summary.staleFindings).toBe(1);
+  expect(() => applyPropertyReviewEvidence(makeInventory(), [stale,stale], repoRoot)).toThrow('Duplicate property review evidence');
+  const missing = applyPropertyReviewEvidence({owners:[]}, [original], repoRoot);
+  expect(missing.reviewFindings[0].status).toBe('stale');
+  expect(missing.summary.sourceReviewedFields).toBe(0);
 });
