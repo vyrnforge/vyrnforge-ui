@@ -79,15 +79,15 @@ test('public ToggleGroup CSS resolves canonical subtle surface and control radii
   const group = page.locator('#group');
   const item = page.locator('#bold');
   const subtleSurfaceByTheme = {
-    light: 'rgb(250, 250, 250)',
-    dark: 'rgb(9, 9, 11)',
+    light: 'rgb(242, 245, 250)',
+    dark: 'rgb(11, 16, 24)',
   };
 
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
     await expect(group).toHaveCSS('background-color', subtleSurfaceByTheme[theme]);
-    await expect(group).toHaveCSS('border-radius', '6px');
-    await expect(item).toHaveCSS('border-radius', '4px');
+    await expect(group).toHaveCSS('border-radius', '8px');
+    await expect(item).toHaveCSS('border-radius', '6px');
   }
 
   await page.emulateMedia({ forcedColors: 'active' });
@@ -112,7 +112,7 @@ test('icon-only ToggleGroup options stay square and selected state is distinguis
   await expect(button).toHaveCSS('width', '40px');
   await expect(button).toHaveCSS('height', '40px');
   await expect(button).toHaveCSS('padding-inline-start', '0px');
-  await expect(button).toHaveCSS('background-color', 'rgb(243, 247, 255)');
+  await expect(button).toHaveCSS('background-color', 'rgb(237, 246, 255)');
   await page.evaluate(() => {
     document.body.style.background = 'var(--vf-color-surface)';
     document.body.style.color = 'var(--vf-color-text)';
@@ -121,7 +121,7 @@ test('icon-only ToggleGroup options stay square and selected state is distinguis
   await page.locator('html').evaluate((el) => {
     el.dataset.vfTheme = 'dark';
   });
-  await expect(button).toHaveCSS('background-color', 'rgb(11, 31, 77)');
+  await expect(button).toHaveCSS('background-color', 'rgb(16, 43, 66)');
   await expectNoAxeViolations(page);
   await button.focus();
   await expect(button).toBeFocused();
