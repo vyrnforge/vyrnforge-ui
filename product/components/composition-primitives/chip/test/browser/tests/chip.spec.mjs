@@ -110,7 +110,7 @@ test('navigation retains native link keyboard semantics and disabled links canno
 });
 
 
-test('default removal mark has independent geometry and contrast across tones and themes', async ({ page }, testInfo) => {
+test('default removal geometry, contrast and semantic tone paint across themes', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 900, height: 600 });
   // Measure the settled theme colors, not an intermediate transition frame.
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -158,6 +158,28 @@ test('default removal mark has independent geometry and contrast across tones an
       expect(item.circleContrast, item.id + ' circle contrast: ' + item.colors.join(' / ')).toBeGreaterThanOrEqual(3);
       expect(item.inkContrast, item.id + ' mark contrast: ' + item.colors.join(' / ')).toBeGreaterThanOrEqual(3);
     }
+    for (const tone of ['success', 'warning', 'info']) {
+      for (const variant of ['filled', 'outlined']) {
+        const chip = page.locator('#remove-' + tone + '-' + variant);
+        await expect(chip).toBeVisible();
+        const values = await chip.evaluate((el, tone) => {
+          const css = getComputedStyle(el);
+          const probe = document.createElement('span');
+          probe.style.color = 'var(--vf-color-' + tone + '-foreground)';
+          el.append(probe);
+          const fg = getComputedStyle(probe).color;
+          probe.style.color = 'var(--vf-color-' + tone + '-background)';
+          const bg = getComputedStyle(probe).color;
+          probe.style.color = 'var(--vf-color-' + tone + '-border)';
+          const border = getComputedStyle(probe).color;
+          probe.remove();
+          return { fg, bg, border, color: css.color, background: css.backgroundColor, outline: css.borderTopColor };
+        }, tone);
+        expect(values.color).toBe(values.fg);
+        if (variant === 'filled') expect(values.background).toBe(values.bg);
+        else expect(values.outline).toBe(values.border);
+      }
+    }
     await expect(page.locator('#remove-custom [data-vf-chip-default-remove]')).toHaveCount(0);
     await expect(page.locator('#remove-custom [data-vf-chip-remove]')).toHaveAttribute('data-vf-icon-only', '');
     await expect(page.getByRole('button', { name: 'Remove remove-disabled' })).toBeDisabled();
@@ -195,6 +217,10 @@ test('default removal mark has independent geometry and contrast across tones an
   expect(colors.background).toBe(colors.expected.background);
   expect(colors.foreground).not.toBe(colors.background);
   if (colors.supportsAdjustment) await expect(mark).toHaveCSS('forced-color-adjust', 'none');
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });
+  await expect(page.locator('#remove-success-filled')).toBeVisible();
+  await expect(page.locator('#remove-warning-outlined')).toContainText('warning');
+  await expect(page.locator('#remove-success-filled')).toHaveCSS('border-top-style', 'solid');
   await page.screenshot({ path: testInfo.outputPath('chip-removal-circle-forced-colors.png'), fullPage: true });
 });
 
@@ -236,43 +262,6 @@ test('Chip removal is a localized target; all remaining primary surface is actio
     await expect(chip).toHaveAttribute('data-remove-clicks', '1');
     await expect(chip).toHaveAttribute('data-primary-clicks', '3');
   }
-});
-
-test('semantic feedback Chip tones use canonical foreground, fill and outline in both themes', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(url);
-  for (const theme of ['light', 'dark']) {
-    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-    await page.locator('html').evaluate((el, value) => { el.dataset.vfTheme = value; }, theme);
-    for (const tone of ['success', 'warning', 'info']) {
-      for (const variant of ['filled', 'outlined']) {
-        const chip = page.locator('#remove-' + tone + '-' + variant);
-        await expect(chip).toBeVisible();
-        const values = await chip.evaluate((el, tone) => {
-          const css = getComputedStyle(el);
-          const probe = document.createElement('span');
-          probe.style.color = 'var(--vf-color-' + tone + '-foreground)';
-          el.append(probe);
-          const fg = getComputedStyle(probe).color;
-          probe.style.color = 'var(--vf-color-' + tone + '-background)';
-          const bg = getComputedStyle(probe).color;
-          probe.style.color = 'var(--vf-color-' + tone + '-border)';
-          const border = getComputedStyle(probe).color;
-          probe.remove();
-          return { fg, bg, border, color: css.color, background: css.backgroundColor, outline: css.borderTopColor };
-        }, tone);
-        expect(values.color).toBe(values.fg);
-        if (variant === 'filled') expect(values.background).toBe(values.bg);
-        else expect(values.outline).toBe(values.border);
-      }
-    }
-    // The same complete gallery has already been scanned in both themes
-    // by the removal contrast scenario. Keep the distinct semantic paint checks.
-  }
-  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });
-  await expect(page.locator('#remove-success-filled')).toBeVisible();
-  await expect(page.locator('#remove-warning-outlined')).toContainText('warning');
-  await expect(page.locator('#remove-success-filled')).toHaveCSS('border-top-style', 'solid');
 });
 
 
