@@ -211,7 +211,7 @@ export const additionalFieldSurfacePlaygrounds = {
   'preview-card':{
     studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(previewCardStudio.configuration),
     Preview:PreviewCardStudio,
-    source: (configuration: Configuration) => { const c = configuration as PreviewCardConfig; return snippet([importLine('PreviewCardRoot, PreviewCardTrigger, PreviewCardContent','preview-card'),importLine('Link','link')],'<>'+'\n'+indent(markup('PreviewCardRoot',[attribute('placement',c.placement),'openDelay={'+c.delay+'}','closeDelay={150}',flag('defaultOpen',c.open)],markup('PreviewCardTrigger',[],markup('Link',['href="#profile"'],content(label(c,'Profile'))))+'\n'+markup('PreviewCardContent',[],content(c.message||'Profile preview'))),2)+'\n  <p id="profile">Profile destination</p>\n</>'); },
+    source: (configuration: Configuration) => { const c = configuration as PreviewCardConfig; return snippet([importLine('PreviewCardRoot, PreviewCardTrigger, PreviewCardContent','preview-card'),importLine('Link','link'),importLine('Text','text')],'<>'+'\n'+indent(markup('PreviewCardRoot',[attribute('placement',c.placement),'openDelay={'+c.delay+'}','closeDelay={150}',flag('defaultOpen',c.open)],markup('PreviewCardTrigger',[],markup('Link',['href="#profile"'],content(label(c,'Profile'))))+'\n'+markup('PreviewCardContent',[],content(c.message||'Profile preview'))),2)+'\n  <Text as="p" id="profile">Profile destination</Text>\n</>'); },
   },
   'file-input':{
     studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(fileInputStudio.configuration),
@@ -227,6 +227,6 @@ export const additionalFieldSurfacePlaygrounds = {
       const c = config as Configuration;
       return <Flow gap="sm"><Link href="#studio-link-destination" onClick={()=>report?.('onClick',{destination:'local fragment'})}>{label(c,'Read details')}</Link><Text as="p" id="studio-link-destination" variant="body-sm">A local destination.</Text></Flow>;
     },
-    source: (configuration: Configuration) => { const c = configuration as Configuration; return snippet([importLine('Link','link')],'<>'+ '\n'+indent(markup('Link',['href="#details"'],content(label(c,'Read details'))),2)+'\n  <p id="details">A local destination.</p>\n</>'); },
+    source: (configuration: Configuration) => { const c = configuration as Configuration; return snippet([importLine('Link','link'),importLine('Text','text')],'<>'+ '\n'+indent(markup('Link',['href="#details"'],content(label(c,'Read details'))),2)+'\n  <Text as="p" id="details">A local destination.</Text>\n</>'); },
   },
 } satisfies Record<string, StudioAdapter>;
