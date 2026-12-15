@@ -29,6 +29,9 @@
     --_vf-radio-fill: var(--vf-color-surface-hover);
     --_vf-radio-border: var(--vf-color-text-subtle);
   }
+  :where(input[data-vf-radio]:active:not(:disabled):not(:checked)) {
+    --_vf-radio-fill: var(--vf-color-surface-pressed);
+  }
   :where(input[data-vf-radio]:checked) {
     --_vf-radio-ring: 2px;
     --_vf-radio-border: var(--vf-color-accent-background);
@@ -36,6 +39,10 @@
   :where(input[data-vf-radio]:checked:hover:not(:disabled)) {
     --_vf-radio-border: var(--vf-color-accent-background-hover);
     color: var(--vf-color-accent-background-hover);
+  }
+  :where(input[data-vf-radio]:checked:active:not(:disabled)) {
+    --_vf-radio-border: var(--vf-color-accent-background-pressed);
+    color: var(--vf-color-accent-background-pressed);
   }
   :where(input[data-vf-radio]:checked)::after {
     transform: scale(1);
