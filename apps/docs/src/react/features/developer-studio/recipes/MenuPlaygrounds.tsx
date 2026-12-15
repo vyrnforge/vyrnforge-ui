@@ -90,7 +90,7 @@ export const menuPlayground = {
   compactPresets: true,
   reportsValueChanges: true,
   ...bindStudioConfiguration(resolveStudioConfiguration(menuStudio.configuration), {
-    "open": { available: c => !c.disabledTrigger, hideWhenUnavailable: true },
+    "open": { available: (c: Configuration) => !c.disabledTrigger, hideWhenUnavailable: true },
   }),
   Preview: MenuPreview,
   source(configuration: Configuration) {
