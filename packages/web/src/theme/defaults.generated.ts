@@ -13,10 +13,10 @@ export const themeDefaults = {
     "--vf-color-surface-pressed": "#e1e8f1",
     "--vf-color-text": "#142337",
     "--vf-color-text-muted": "#52667f",
-    "--vf-color-text-subtle": "#5d6d82",
+    "--vf-color-text-subtle": "#56677b",
     "--vf-color-border": "#c4d0df",
     "--vf-color-border-strong": "#a4b4c9",
-    "--vf-color-border-required": "#5d6d82",
+    "--vf-color-border-required": "#56677b",
     "--vf-color-danger-border": "#dc2626",
     "--vf-color-danger-background": "#fef2f2",
     "--vf-color-danger-foreground": "#b91c1c",
@@ -65,7 +65,7 @@ export const themeDefaults = {
     "--vf-color-info-border": "#38bdf8",
     "--vf-color-focus-ring": "#edf3fc",
     "--vf-color-disabled-background": "#202c3c",
-    "--vf-color-disabled-foreground": "#5d6d82",
+    "--vf-color-disabled-foreground": "#56677b",
     "--vf-color-disabled-border": "#34455b"
   }
 } as const;
