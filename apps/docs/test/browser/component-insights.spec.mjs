@@ -13,6 +13,16 @@ test('component Insights follows the active owner, preserves existing tabs and s
   await expect(panel.getByRole('heading',{name:'Consumer bundle scenarios',exact:true})).toBeVisible();
   await expect(panel.getByRole('heading',{name:'Implementation history',exact:true})).toBeVisible();
   await expect(panel.getByText('Declared surfaces',{exact:true})).toBeVisible();
+  const headline = panel.locator('[data-vf-docs-size-headline]');
+  await expect(headline.getByText('JavaScript · gzip',{exact:true})).toBeVisible();
+  await expect(headline.getByText('CSS · gzip',{exact:true})).toBeVisible();
+  const values = await headline.locator('.vf-docs-insight-value').allTextContents();
+  expect(values).toHaveLength(3);
+  expect(Number(values[0].replace(/[^0-9]/g,''))).toBeGreaterThan(0);
+  expect(Number(values[2].replace(/[^0-9]/g,''))).toBeGreaterThan(0);
+  await expect(panel.getByText(/Documentation-build preview/).first()).toBeVisible();
+  await expect(panel.getByRole('table',{name:'Component bundle observations'})).toContainText('subpath');
+  await expect(panel.getByRole('table',{name:'Component bundle observations'})).toContainText('root');
   await expect(panel.getByRole('link',{name:'Compare library-wide insights'})).toHaveAttribute('href',/insights\/$/);
   await expectNoAxeViolations(page,{include:'[data-vf-docs-component-insights="component:button"]'});
   await panel.screenshot({path:testInfo.outputPath('button-insights-desktop-light.png'),animations:'disabled'});
@@ -52,6 +62,11 @@ test('Native Web component guide contains the same owner-scoped Insights without
     await expect(section).toBeVisible();
     await expect(section.getByRole('heading',{name:/button insights/i})).toBeVisible();
     await expect(section.getByText('Declared surfaces',{exact:true})).toBeVisible();
+    const values=await section.locator('[data-vf-docs-size-headline] .vf-docs-insight-value').allTextContents();
+    expect(values).toHaveLength(3);
+    expect(Number(values[1].replace(/[^0-9]/g,''))).toBeGreaterThan(0);
+    expect(Number(values[2].replace(/[^0-9]/g,''))).toBeGreaterThan(0);
+    await expect(section.getByText(/Documentation-build preview/).first()).toBeVisible();
     await expect(page.getByRole('link',{name:'Insights',exact:true})).toHaveAttribute('href',/#component-insights/);
     await expect(section.getByRole('link',{name:'Compare library-wide insights'})).toHaveAttribute('href',/insights\/$/);
     await page.goto('/next/native-web/patterns/button-group/');

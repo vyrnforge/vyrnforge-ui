@@ -4,7 +4,8 @@ import { createHistorySnapshot } from '../../../../tooling/insights/history-snap
 import { projectPublicSnapshots } from '../../prepare-public-insights.mjs';
 import { emptyPublicMeasurements, validatePublicMeasurements } from '../../public-insights-data.mjs';
 import { renderPublicInsights } from '../../public-insights.mjs';
-import { projectComponentInsights } from '../../component-insights.mjs';
+import { projectComponentInsights, primaryBundleObservation } from '../../component-insights.mjs';
+import { projectBundleObservation } from '../../public-insights-projection.mjs';
 const sha='a'.repeat(40), digest='b'.repeat(64);
 const repository='synthetic/example', measuredAt='2026-01-01T00:00:00.000Z';
 const capture='00000000-0000-4000-8000-000000000001';
@@ -69,4 +70,17 @@ test('rejects unknown fields, fabricated availability and incompatible history',
   expect(validatePublicMeasurements(bundles)).toBe(bundles);
   expect(()=>validatePublicMeasurements({...bundles,bundles:{...bundles.bundles,rows:[row,row]}})).toThrow();
   expect(()=>validatePublicMeasurements({...bundles,bundles:{...bundles.bundles,rows:[{...row,exports:['../private']}]}})).toThrow();
+});
+
+test('headline selects measured current-surface subpath, not a root or unrelated surface',()=>{
+  const scenario={component:'component:button',surface:'react',route:'subpath',selection:'representative-named-export',
+    cssPolicy:'automatic-browser-css',peerPolicy:'external',imports:[{exports:['Button']}]};
+  const totals={javascript:{bytes:100,gzipBytes:80,brotliBytes:70},css:{bytes:25,gzipBytes:20,brotliBytes:18}};
+  const row=projectBundleObservation(scenario,totals);
+  expect(row.jsGzipBytes).toBe(80);
+  expect(row.cssBrotliBytes).toBe(18);
+  expect(projectBundleObservation(scenario,null).jsGzipBytes).toBeNull();
+  expect(primaryBundleObservation([{...row,route:'root'},{...row,surface:'web'},row],'react')).toBe(row);
+  expect(primaryBundleObservation([projectBundleObservation(scenario,null)],'react')).toBeNull();
+  expect(primaryBundleObservation([row],'web')).toBeNull();
 });
