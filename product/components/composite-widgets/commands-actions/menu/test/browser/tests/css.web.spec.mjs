@@ -23,7 +23,7 @@ test('public Menu CSS preserves surface, token rhythm, elevation and forced-colo
   const separator = page.locator('#web-separator');
   const colorsByTheme = {
     light: { surface: 'rgb(255, 255, 255)', border: 'rgb(196, 208, 223)' },
-    dark: { surface: 'rgb(21, 30, 43)', border: 'rgb(52, 69, 91)' },
+    dark: { surface: 'rgb(28, 40, 56)', border: 'rgb(52, 69, 91)' },
   };
 
   for (const theme of ['light', 'dark']) {
