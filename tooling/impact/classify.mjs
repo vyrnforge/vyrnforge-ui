@@ -463,6 +463,18 @@ function isolatedPackageTestFiles(paths, state) {
   return Object.fromEntries([...selected.keys()].sort().map(owner => [owner, [...selected.get(owner)].sort()]));
 }
 
+// Explicitly audited source-only tests have no generated site or workspace
+// package artifact dependency. New/unknown tests retain the build by default.
+// A new artifact dependency in one of these tests must update this admission;
+// a missing prerequisite fails the test rather than silently skipping it.
+const buildIndependentDocsTests = new Set([
+  'apps/docs/measurement-callout-routing.test.mjs',
+  'apps/docs/playground-config.test.mjs',
+  'apps/docs/src/react/features/developer-studio/components/source-tokens.test.mjs',
+  'apps/docs/src/react/features/developer-studio/measurements/inspection.test.mjs',
+  'apps/docs/src/react/features/developer-studio/state/configuration.test.mjs',
+]);
+
 function finishImpact(paths, mode, discovery, state) {
   // Independent leaf evidence can compose across documentation and product
   // owners without becoming a runtime change. Helpers and unknown paths do not
@@ -488,6 +500,10 @@ function finishImpact(paths, mode, discovery, state) {
         && /^test\/browser\/tests\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/.test(filePath.slice(owned.root.length));
     });
   const docsRequired = state.evidence.has('docs');
+  const docsBuildRequired = docsRequired && !(
+    docsBrowserFiles?.length === 0 && docsSourceTestFiles?.length > 0 &&
+    docsSourceTestFiles.every(file => buildIndependentDocsTests.has(file))
+  );
   const semanticEvidence = ordered(state.evidence, evidenceOrder);
   const browserPorts = ordered(state.browserPorts, preferredPortOrder);
   const browserScopes = browserPorts.map((port) => ({
@@ -540,7 +556,7 @@ function finishImpact(paths, mode, discovery, state) {
     repositoryWide: state.repositoryWide,
     semanticEvidence,
     validationScopes: logicalValidationScopes(state, discovery, browserScopes, packageArtifactPackages),
-    executionPrerequisites: executionPrerequisites(state, browserScopes, packageArtifactPackages),
+    executionPrerequisites: executionPrerequisites(state, browserScopes, packageArtifactPackages, docsBuildRequired),
     selectors: {
       toolingLintRequired: paths.some((file) => file.startsWith('tooling/') && !file.startsWith('tooling/docs/')),
       standaloneDocsToolingLintRequired: !docsRequired && paths.some((file) => file.startsWith('tooling/docs/')),
@@ -560,6 +576,7 @@ function finishImpact(paths, mode, discovery, state) {
       packageArtifactsRequired: state.evidence.has('package-artifacts'),
       browserRequired: state.evidence.has('browser') || state.evidence.has('visual'),
       docsRequired,
+      docsBuildRequired,
       docsBrowserRequired: docsRequired && (docsBrowserFiles === null || docsBrowserFiles.length > 0),
       docsDeployRequired: referenceDocsRequired && !docsTestOnly,
       releaseRequired: state.evidence.has('release'),

@@ -60,6 +60,7 @@ jobs:
       browser_ports: ${{ steps.plan.outputs.browser_ports }}
       browser_scopes: ${{ steps.plan.outputs.browser_scopes }}
       docs_required: ${{ steps.plan.outputs.docs_required }}
+      docs_build_required: ${{ steps.plan.outputs.docs_build_required }}
       docs_browser_required: ${{ steps.plan.outputs.docs_browser_required }}
       docs_browser_files: ${{ steps.plan.outputs.docs_browser_files }}
       docs_source_test_files: ${{ steps.plan.outputs.docs_source_test_files }}
@@ -239,8 +240,11 @@ jobs:
         if: needs.plan.outputs.docs_source_test_files == 'null'
         run: pnpm exec nx run-many -t lint,test,build --projects=docs
       - name: Lint and build Reference Pages for isolated evidence
-        if: needs.plan.outputs.docs_source_test_files != 'null'
+        if: needs.plan.outputs.docs_source_test_files != 'null' && needs.plan.outputs.docs_build_required != 'false'
         run: pnpm exec nx run-many -t lint,build --projects=docs
+      - name: Lint build-independent documentation evidence
+        if: needs.plan.outputs.docs_source_test_files != 'null' && needs.plan.outputs.docs_build_required == 'false'
+        run: pnpm exec nx run docs:lint
       - name: Run selected documentation unit tests
         if: needs.plan.outputs.docs_source_test_files != 'null' && needs.plan.outputs.docs_source_test_files != '[]'
         env:

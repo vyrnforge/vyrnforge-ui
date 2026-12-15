@@ -421,6 +421,47 @@ test('isolated documentation test edits select only their actual browser evidenc
   }
 });
 
+test('audited pure docs test leaves retain lint and exact unit evidence without generated build prerequisites', () => {
+  const pure = [
+    'apps/docs/measurement-callout-routing.test.mjs',
+    'apps/docs/playground-config.test.mjs',
+    'apps/docs/src/react/features/developer-studio/components/source-tokens.test.mjs',
+    'apps/docs/src/react/features/developer-studio/measurements/inspection.test.mjs',
+    'apps/docs/src/react/features/developer-studio/state/configuration.test.mjs',
+  ];
+  const tooling = 'tooling/testing/browser-file-selection.test.mjs';
+  for (const mode of ['pr', 'main', 'local']) {
+    for (const file of pure) {
+      const plan = planFor([file], { mode });
+      assert.equal(plan.selectors.docsRequired, true, file);
+      assert.equal(plan.selectors.docsBuildRequired, false, file);
+      assert.equal(plan.selectors.docsBrowserRequired, false, file);
+      assert.equal(plan.selectors.docsDeployRequired, false, file);
+      assert.deepEqual(plan.docsSourceTestFiles, [file]);
+      assert.ok(!plan.executionPrerequisites.includes('docs-build-inputs'));
+    }
+    const mixed = planFor([...pure, tooling], { mode });
+    assert.equal(mixed.selectors.docsBuildRequired, false);
+    assert.deepEqual(mixed.docsSourceTestFiles, [...pure].sort());
+  }
+  for (const other of [
+    'apps/docs/test/source/browser-selection.test.mjs',
+    'apps/docs/test/source/playground-source.test.mjs',
+    'apps/docs/test/source/deleted.test.mjs',
+    'apps/docs/test/browser/component-playground.spec.mjs',
+    'apps/docs/playground-config.mjs',
+    'pnpm-lock.yaml',
+  ]) {
+    const plan = planFor([pure[0], other]);
+    assert.equal(plan.selectors.docsBuildRequired, true, other);
+    assert.ok(plan.executionPrerequisites.includes('docs-build-inputs'), other);
+  }
+  for (const options of [{ mode: 'scheduled' }, { mode: 'release' }, { mode: 'main', forceBroad: true }]) {
+    assert.equal(planFor(pure, options).selectors.docsBuildRequired, true);
+  }
+  assert.equal(planFor([tooling]).selectors.docsBuildRequired, false);
+});
+
 test('independent product and documentation leaf evidence composes without promotion or unrelated scopes', () => {
   const product = 'product/components/interactive-controls/button/test/browser/tests/button.spec.mjs';
   const browser = 'apps/docs/test/browser/component-playground.spec.mjs';

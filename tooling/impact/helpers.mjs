@@ -213,7 +213,7 @@ export function logicalValidationScopes(state, discovery, browserScopes, package
   });
 }
 
-export function executionPrerequisites(state, browserScopes, packageArtifactPackages) {
+export function executionPrerequisites(state, browserScopes, packageArtifactPackages, docsBuildRequired = state.evidence.has('docs')) {
   const prerequisites = new Set(['dependencies']);
   for (const scope of browserScopes) {
     prerequisites.add('browser-runtime');
@@ -221,6 +221,6 @@ export function executionPrerequisites(state, browserScopes, packageArtifactPack
     for (const component of scope.components) prerequisites.add(`fixture:${scope.port}:${component}`);
   }
   for (const packageName of packageArtifactPackages) prerequisites.add(`build:${packageName}`);
-  if (state.evidence.has('docs')) prerequisites.add('docs-build-inputs');
+  if (docsBuildRequired) prerequisites.add('docs-build-inputs');
   return [...prerequisites].sort();
 }
