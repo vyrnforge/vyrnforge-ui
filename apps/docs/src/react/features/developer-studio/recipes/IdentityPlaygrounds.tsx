@@ -24,7 +24,7 @@ type AvatarConfig = Configuration & {
   mode: 'single' | 'group'; label: string; size: NonNullable<AvatarProps['size']>; shape: NonNullable<AvatarProps['shape']>;
   decorative: boolean; appearance: NonNullable<AvatarProps['appearance']>; fallback: NonNullable<AvatarProps['fallback']>;
   initials: string; groupName: string; spacing: NonNullable<AvatarGroupProps['spacing']>;
-  limit: number; additional: number; members: readonly CollectionItem[];
+  limitMembers: boolean; limit: number; additional: number; overflowLabel: string; members: readonly CollectionItem[];
 };
 type BadgeConfig = Configuration & {
   presentation: 'count' | 'dot' | 'text'; placement: `${BadgeAnchorOrigin['vertical']}-${BadgeAnchorOrigin['horizontal']}`;
@@ -47,9 +47,18 @@ function avatarProps(config: AvatarConfig): AvatarProps {
     ...(icon ? { icon: <Icon icon={userIcon} /> } :
       config.initials.trim() ? { initials: config.initials } : {}) };
 }
+function avatarOverflowTemplate(config: AvatarConfig): string | undefined {
+  const template = String(config.overflowLabel ?? '').trim();
+  return template.includes('{count}') ? template : undefined;
+}
 function avatarGroupProps(config: AvatarConfig): AvatarGroupProps {
+  const template = avatarOverflowTemplate(config);
+  const additional = Math.trunc(Number(config.additional));
   return { label: String(config.groupName).trim() || 'Design team', size: config.size, shape: config.shape,
-    spacing: config.spacing, limit: Math.trunc(Number(config.limit)), total: config.members.length + Math.trunc(Number(config.additional)) };
+    spacing: config.spacing,
+    ...(config.limitMembers ? {limit: Math.trunc(Number(config.limit))} : {}),
+    ...(additional > 0 ? {total: config.members.length + additional} : {}),
+    ...(template === undefined ? {} : {formatOverflow: (count: number) => template.split('{count}').join(String(count))}) };
 }
 function avatarMembers(config: AvatarConfig) {
   return config.members.map(item => ({ key: item.id, name: String(item.values.name).trim() || 'New member',
@@ -79,8 +88,8 @@ export const avatarPlayground = {
     "initials": { available: (config: Configuration) => config.mode === 'single' && (config.appearance === 'letter' || (config.appearance === 'image' && config.fallback === 'letter')), hideWhenUnavailable: true },
     ...studioMediaRules((config: Configuration)=>config.mode==='single'&&config.appearance==='image'),
     "fallback": { available: (config: Configuration) => config.mode === 'single' && config.appearance === 'image', hideWhenUnavailable: true },
-    ...Object.fromEntries(['groupName', 'spacing', 'additional', 'members'].map(key => [key, { available: (config: Configuration) => config.mode === 'group', hideWhenUnavailable: true }])),
-    limit: { available: (config: Configuration) => config.mode === 'group', hideWhenUnavailable: true, maxFor: (config: Configuration) => Array.isArray(config.members) ? config.members.length : 0 },
+    ...Object.fromEntries(['groupName', 'spacing', 'limitMembers', 'additional', 'overflowLabel', 'members'].map(key => [key, { available: (config: Configuration) => config.mode === 'group', hideWhenUnavailable: true }])),
+    limit: { available: (config: Configuration) => config.mode === 'group' && Boolean(config.limitMembers), hideWhenUnavailable: true, maxFor: (config: Configuration) => Array.isArray(config.members) ? config.members.length : 0 },
   }),
   Preview: AvatarPreview,
   source(configuration: Configuration) {
@@ -91,6 +100,7 @@ export const avatarPlayground = {
       return snippet([importLine('Avatar, AvatarGroup', 'avatar')], markup('AvatarGroup', [
         attribute('label', props.label), attribute('size', props.size, 'md'), attribute('shape', props.shape, 'rounded'),
         attribute('spacing', props.spacing, 'overlap'), attribute('limit', props.limit), attribute('total', props.total),
+        props.formatOverflow ? 'formatOverflow={(count) => ' + JSON.stringify(avatarOverflowTemplate(config)) + '.split("{count}").join(String(count))}' : '',
       ], children));
     }
     const props = avatarProps(config);
@@ -101,8 +111,9 @@ export const avatarPlayground = {
       attribute('appearance', props.appearance, 'letter'),
       ...(image ? studioMediaAttributes(props) : []), image ? attribute('fallback', props.fallback, 'letter') : '',
       icon ? 'icon={<Icon icon={userIcon} />}' : attribute('initials', props.initials, undefined)]);
-    return snippet([importLine('Avatar', 'avatar'), ...(icon ? iconImports('userIcon', 'user') : [])],
-      props.decorative ? '<>\n' + indent(avatar + '\n<span>' + content(props.name) + '</span>', 2) + '\n</>' : avatar);
+    return snippet([importLine('Avatar', 'avatar'), ...(icon ? iconImports('userIcon', 'user') : []),
+      ...(props.decorative ? [importLine('Flow', 'layout'), importLine('Text', 'text')] : [])],
+      props.decorative ? markup('Flow', ['align="center"', 'gap="sm"'], avatar + '\n' + markup('Text', [], content(props.name))) : avatar);
   },
 } satisfies StudioAdapter & { recipeUnit: string };
 
