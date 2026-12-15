@@ -72,8 +72,8 @@ test('public TagGroup CSS resolves canonical spacing and subtle surface in light
   const root = page.locator('#root');
   const tag = page.locator('#tag');
   const backgroundByTheme = {
-    light: 'rgb(250, 250, 250)',
-    dark: 'rgb(9, 9, 11)',
+    light: 'rgb(242, 245, 250)',
+    dark: 'rgb(11, 16, 24)',
   };
   for (const [theme, background] of Object.entries(backgroundByTheme)) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
