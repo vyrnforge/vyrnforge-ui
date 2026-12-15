@@ -72,6 +72,9 @@ export function useDocumentationRoute(initialPage: PageData) {
     };
     let request: AbortController | null = null;
     let committedStyles = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'));
+    // Pin resolved asset URLs before history changes the document base.
+    // Otherwise moving a reused relative link requests it at the new route depth.
+    for (const link of committedStyles) link.href = link.href;
     const styleBoundary = document.createComment('documentation route styles');
     const finalStyle = committedStyles.at(-1);
     if (finalStyle) finalStyle.after(styleBoundary); else document.head.append(styleBoundary);
