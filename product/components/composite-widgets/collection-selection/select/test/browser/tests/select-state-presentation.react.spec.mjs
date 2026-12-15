@@ -20,8 +20,8 @@ function field(page, variant, state) {
 }
 
 for (const [theme, disabledBackground, readonlyBackground, dangerBorder] of [
-  ['light', 'rgb(244, 244, 245)', 'rgb(250, 250, 250)', 'rgb(220, 38, 38)'],
-  ['dark', 'rgb(39, 39, 42)', 'rgb(9, 9, 11)', 'rgb(248, 113, 113)'],
+  ['light', 'rgb(237, 242, 248)', 'rgb(242, 245, 250)', 'rgb(220, 38, 38)'],
+  ['dark', 'rgb(32, 44, 60)', 'rgb(11, 16, 24)', 'rgb(248, 113, 113)'],
 ]) {
   test(`Select combined disabled and readonly paint in ${theme}`, async ({ page }, testInfo) => {
     await load(page, theme);

@@ -53,10 +53,10 @@ test('dark defaults are complete and derived themes inherit without mutation', (
     colors: { 'accent-subtle': '{brand.200}' },
   });
   assert.equal(derived.appearance, 'dark');
-  assert.equal(derived.variables['--vf-color-text'], '#fafafa');
+  assert.equal(derived.variables['--vf-color-text'], '#edf3fc');
   assert.equal(derived.variables['--vf-color-accent-background'], '#67e8f9');
   assert.equal(derived.variables['--vf-color-accent-subtle'], '#a5f3fc');
-  assert.equal(base.variables['--vf-color-accent-subtle'], '#0b1f4d');
+  assert.equal(base.variables['--vf-color-accent-subtle'], '#102b42');
   assert.equal(derived.palette.brand['500'], '#06b6d4');
   assert.match(renderThemeCss(derived), /color-scheme: dark;/);
 });
@@ -93,7 +93,7 @@ test('feedback colors are themeable without changing action accent', () => {
   assert.equal(theme.variables['--vf-color-success-foreground'], '#ffffff');
   assert.equal(theme.variables['--vf-color-warning-border'], '#ffcc00');
   assert.equal(theme.variables['--vf-color-info-background'], '#123456');
-  assert.equal(theme.variables['--vf-color-accent-background'], '#8db4ff');
+  assert.equal(theme.variables['--vf-color-accent-background'], '#82c8fa');
   assert.match(renderThemeCss(theme), /--vf-color-success-foreground: #ffffff;/);
 });
 
@@ -139,4 +139,19 @@ test('generated scoped themes rebind canonical aliases only when their targets a
   const explicit = createTheme({ name: 'explicit-type', base: theme, tokens: { '--vf-control-font-family': 'monospace' } });
   assert.equal(explicit.variables['--vf-control-font-family'], 'monospace');
   assert.equal(createTheme({ name: 'unrelated' }).variables['--vf-control-font-family'], undefined);
+});
+
+
+test('canvas and elevated surfaces are independently themeable and reset by appearance', () => {
+  const light = createTheme({ name: 'precision-light', appearance: 'light' });
+  const dark = createTheme({ name: 'precision-dark', appearance: 'dark' });
+  assert.equal(light.variables['--vf-color-surface-canvas'], '#f2f5fa');
+  assert.equal(light.variables['--vf-color-surface-elevated'], '#ffffff');
+  assert.equal(dark.variables['--vf-color-surface-canvas'], '#0b1018');
+  assert.equal(dark.variables['--vf-color-surface-elevated'], '#1c2838');
+  const custom = createTheme({ name: 'precision-brand', base: dark, colors: { 'surface-canvas': '#080f18', 'surface-elevated': '#223344' } });
+  assert.equal(custom.variables['--vf-color-surface'], dark.variables['--vf-color-surface']);
+  assert.equal(custom.variables['--vf-color-surface-canvas'], '#080f18');
+  assert.equal(custom.variables['--vf-color-surface-elevated'], '#223344');
+  assert.equal(dark.variables['--vf-color-surface-elevated'], '#1c2838');
 });

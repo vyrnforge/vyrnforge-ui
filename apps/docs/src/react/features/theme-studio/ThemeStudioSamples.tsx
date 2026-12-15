@@ -129,6 +129,22 @@ function SampleSurface({ children, elevation }: { children: ReactNode; elevation
     {children}
   </Flow>;
 }
+function SampleSurfaceHierarchy() {
+  return <Flow gap="sm" aria-label="Surface hierarchy" data-vf-docs-surface-sample="canvas"
+    style={{ background: tokens.color.surfaceCanvas, padding: tokens.space.md, border: '1px solid ' + tokens.color.border, borderRadius: tokens.radius.surface }}>
+    <Text as="p" variant="label-md">Application canvas</Text>
+    <Flow gap="sm" data-vf-docs-surface-sample="content"
+      style={{ background: tokens.color.surface, padding: tokens.space.md, border: '1px solid ' + tokens.color.border, borderRadius: tokens.radius.surface }}>
+      <Text as="p" variant="label-md">Content surface</Text>
+      <Text as="p" variant="body-sm" tone="secondary">Flat containment for ordinary content.</Text>
+      <Flow gap="xs" data-vf-docs-surface-sample="elevated"
+        style={{ background: tokens.color.surfaceElevated, padding: tokens.space.sm, border: '1px solid ' + tokens.color.border, borderRadius: tokens.radius.surface, boxShadow: tokens.shadow.md }}>
+        <Text as="p" variant="label-md">Elevated surface specimen</Text>
+        <Text as="p" variant="body-sm" tone="secondary">Paint and shadow for floating content.</Text>
+      </Flow>
+    </Flow>
+  </Flow>;
+}
 function SampleTooltip() {
   return <TooltipRoot placement="bottom" openDelay={0}>
     <TooltipTrigger>
@@ -376,6 +392,7 @@ export function ContextPreview({ view, component }: { view: PreviewView; compone
     <SampleButtons />
   </SampleSurface>;
   else if (view === 'elevation') content = <Flow gap="lg">
+    <SampleSurfaceHierarchy />
     <SampleSurface>
       <Text as="h4" variant="heading-sm">Ordinary surface</Text>
       <Text as="p">Flat containment with a border.</Text>
@@ -393,6 +410,7 @@ export function ContextPreview({ view, component }: { view: PreviewView; compone
     <ComponentSamples component="Loading" />
   </Flow>;
   else content = <Flow gap="md">
+    <SampleSurfaceHierarchy />
     <SampleButtons />
     {(['success','warning','informational','error'] as const).map(severity => <Alert key={severity} severity={severity} heading={severity}>Semantic feedback</Alert>)}
     <ComponentSamples component="Checkbox" />

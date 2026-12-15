@@ -19,7 +19,7 @@ test('public NumberField CSS resolves the canonical control radius in light and 
   const input = page.locator('#input');
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
-    await expect(input).toHaveCSS('border-radius', '6px');
+    await expect(input).toHaveCSS('border-radius', '8px');
   }
 });
 

@@ -67,8 +67,8 @@ test('public Toast CSS preserves surface, token rhythm, elevation, close focus a
   const toast = page.locator('#controlled-toast');
   const close = page.locator('#controlled-close');
   const colorsByTheme = {
-    light: { surface: 'rgb(255, 255, 255)', border: 'rgb(212, 212, 216)' },
-    dark: { surface: 'rgb(24, 24, 27)', border: 'rgb(63, 63, 70)' },
+    light: { surface: 'rgb(255, 255, 255)', border: 'rgb(196, 208, 223)' },
+    dark: { surface: 'rgb(28, 40, 56)', border: 'rgb(52, 69, 91)' },
   };
 
   for (const theme of ['light', 'dark']) {
@@ -82,6 +82,8 @@ test('public Toast CSS preserves surface, token rhythm, elevation, close focus a
   await expect(viewport).toHaveCSS('bottom', '16px');
   await expect(viewport).toHaveCSS('z-index', 'auto');
   await expect(toast).toHaveCSS('row-gap', '4px');
+  await expect(toast).toHaveCSS('min-inline-size', '0px');
+  await expect(toast.locator('[data-vf-toast-description]')).toHaveCSS('overflow-wrap', 'anywhere');
   await expect(toast).toHaveCSS('column-gap', '16px');
   await expect(toast).toHaveCSS('padding-left', '16px');
   await expect(toast).not.toHaveCSS('box-shadow', 'none');

@@ -5,6 +5,7 @@
     border: 1px solid var(--vf-color-border);
     border-radius: var(--vf-radius-surface);
     overflow: clip;
+    background: var(--vf-color-surface);
   }
   :where([data-vf-accordion-item] + [data-vf-accordion-item]) {
     border-block-start: 1px solid var(--vf-color-border);
@@ -32,6 +33,9 @@
   }
   :where([data-vf-accordion-trigger]:hover:not(:disabled)) {
     background: var(--vf-color-surface-hover);
+  }
+  :where([data-vf-accordion-trigger][aria-expanded='true']:not(:disabled)) {
+    color: var(--vf-color-accent-background);
   }
   :where([data-vf-accordion-trigger]:focus-visible) {
     outline: 3px solid var(--vf-color-focus-ring);

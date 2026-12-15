@@ -13,13 +13,13 @@
     --_vf-type-display-lg-font-family: var(--vf-font-family-display);
     --_vf-type-display-lg-font-size: clamp(var(--vf-font-size-4xl), 2rem + 4vw, var(--vf-font-size-6xl));
     --_vf-type-display-lg-font-weight: var(--vf-font-weight-bold);
-    --_vf-type-display-lg-line-height: var(--vf-line-height-none);
+    --_vf-type-display-lg-line-height: var(--vf-line-height-tight);
     --_vf-type-display-lg-letter-spacing: var(--vf-letter-spacing-tighter);
 
     --_vf-type-display-md-font-family: var(--vf-font-family-display);
     --_vf-type-display-md-font-size: clamp(var(--vf-font-size-3xl), 1.75rem + 3vw, var(--vf-font-size-5xl));
     --_vf-type-display-md-font-weight: var(--vf-font-weight-bold);
-    --_vf-type-display-md-line-height: var(--vf-line-height-none);
+    --_vf-type-display-md-line-height: var(--vf-line-height-tight);
     --_vf-type-display-md-letter-spacing: var(--vf-letter-spacing-tighter);
 
     --_vf-type-display-sm-font-family: var(--vf-font-family-display);
@@ -29,7 +29,7 @@
     --_vf-type-display-sm-letter-spacing: var(--vf-letter-spacing-tight);
 
     --_vf-type-heading-lg-font-size: var(--vf-font-size-3xl);
-    --_vf-type-heading-lg-font-weight: var(--vf-font-weight-semibold);
+    --_vf-type-heading-lg-font-weight: var(--vf-font-weight-bold);
     --_vf-type-heading-lg-line-height: var(--vf-line-height-tight);
     --_vf-type-heading-lg-letter-spacing: var(--vf-letter-spacing-tight);
 

@@ -357,195 +357,146 @@ test('OTPField Studio renders rounded slots with native input, grouping and acti
 });
 
 
-for (const id of ['input','textarea','text-field','password-field','search-field','number-field','otp-field']) {
+// Representative documentation adapters: multiline source, sensitive event
+// redaction, and numeric callbacks. Product-owned specs cover the native
+// editors; dedicated Studio tests cover TextField, SearchField and OTPField.
+for (const [id, viewport] of [
+  ['textarea', {width:1440,height:1000}],
+  ['password-field', {width:375,height:900}],
+  ['number-field', {width:1440,height:1000}],
+]) {
   test('Input family focused workspace: ' + id, async ({page,request},testInfo) => {
     test.setTimeout(120_000);
-    const verifiedExamplePaths = new Set();
-    for (const viewport of [{width:1440,height:1000},{width:375,height:900}]) {
-      await page.setViewportSize(viewport);
-      await page.goto('/next/react/components/'+id+'/');
-      const studio=page.locator('[data-vf-docs-family-studio]');
-      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
-      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(7);
-      await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
-      await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
-      await expect(studio.getByRole('radiogroup',{name:'Quick preview width'})).toHaveCount(1);
-      const source=studio.getByRole('region',{name:'Generated React usage'});
-      await expect(source).toContainText('@vyrnforge/react/'+id);
-      const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
-      const preview=studio.getByRole('region',{name:/ preview$/});
-      if(viewport.width<400){
-        await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview appearance'}),'Dark preview');
-        await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview direction'}),'RTL');
-        await expect(preview.locator('.vf-docs-studio-viewport')).toHaveAttribute('dir','rtl');
-        await expect(preview.locator('.vf-docs-studio-viewport')).toHaveAttribute('data-vf-theme','dark');
-      }
-      let callback='onChange',payload='"length":12';
-      const privateValue='sample-secret';
-      if(id==='input'||id==='text-field'){
-        await scenario.selectOption('Password');
-        const input=preview.locator('input[type=password]');
-        await expect(input).toBeVisible();
-        await input.fill(privateValue);
-        payload='"length":'+privateValue.length;
-        await expect(input).toHaveValue(privateValue);
-      } else if(id==='textarea'){
-        await scenario.selectOption('Auto-expanding notes');
-        const input=preview.getByRole('textbox',{name:'Notes',exact:true});
-        await input.fill(privateValue);
-        payload='"length":'+privateValue.length;
-        await expect(source).toContainText('autosize');
-      } else if(id==='password-field'){
-        const input=preview.getByLabel('Example password',{exact:true});
-        await expect(input).toHaveAttribute('type','password');
-        await input.fill(privateValue);
-        await preview.getByRole('button',{name:'Show password',exact:true}).click();
-        await expect(input).toHaveAttribute('type','text');
-        await expect(input).toHaveValue(privateValue);
-        callback='onVisibleChange';payload='"visible":true';
-      } else if(id==='search-field'){
-        await scenario.selectOption('Empty query');
-        const input=preview.getByRole('searchbox',{name:'Search projects',exact:true});
-        await input.fill(privateValue);
-        await preview.getByRole('button',{name:'Clear search',exact:true}).click();
-        await expect(input).toHaveValue('');
-        await expect(input).toBeFocused();
-        callback='onValueChange';payload='"length":0';
-      } else if(id==='number-field'){
-        await scenario.selectOption('Quantity');
-        const input=preview.getByRole('spinbutton',{name:'Quantity',exact:true});
-        await expect(input).toHaveValue('1');
-        await preview.getByRole('button',{name:'Increase Quantity',exact:true}).click();
-        await expect(input).toHaveValue('2');
-        callback='onValueChange';payload='"hasValue":true';
-        await expect(studio.getByRole('checkbox',{name:'Right to left',exact:true})).toHaveCount(0);
-      } else {
-        await scenario.selectOption('Four digit code');
-        const input=preview.getByRole('textbox',{name:'Example verification code',exact:true});
-        await input.fill('1234');
-        await expect(input).toHaveValue('1234');
-        callback='onValueChange';payload='"length":4';
-      }
-      await studio.getByRole('tab',{name:'Events',exact:true}).click();
-      const events=studio.getByRole('table',{name:'Preview events'});
-      await expect(events).toContainText(callback);
-      await expect(events).toContainText(payload);
-      await expect(events).not.toContainText(privateValue);
-      await expect(events).not.toContainText('Preview value changed');
-      await studio.getByRole('tab',{name:'API',exact:true}).click();
-      await studio.getByText('Runnable examples',{exact:true}).click();
-      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
-      await expect(example).toBeVisible();
-      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
-      if (!verifiedExamplePaths.has(examplePath)) {
-        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
-        verifiedExamplePaths.add(examplePath);
-      }
-      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
-      await studio.getByRole('button',{name:'Reset playground'}).click();
-      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-input-workspace-'+viewport.width+'.png')});
+    await page.setViewportSize(viewport);
+    await page.goto('/next/react/components/'+id+'/');
+    const studio=page.locator('[data-vf-docs-family-studio]');
+    await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+    await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(7);
+    await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
+    await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
+    await expect(studio.getByRole('radiogroup',{name:'Quick preview width'})).toHaveCount(1);
+    const source=studio.getByRole('region',{name:'Generated React usage'});
+    await expect(source).toContainText('@vyrnforge/react/'+id);
+    const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+    const preview=studio.getByRole('region',{name:/ preview$/});
+    if(viewport.width<400){
+      await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview appearance'}),'Dark preview');
+      await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview direction'}),'RTL');
+      await expect(preview.locator('.vf-docs-studio-viewport')).toHaveAttribute('dir','rtl');
+      await expect(preview.locator('.vf-docs-studio-viewport')).toHaveAttribute('data-vf-theme','dark');
     }
+    let callback='onChange',payload='"length":12';
+    const privateValue='sample-secret';
+    if(id==='textarea'){
+      await scenario.selectOption('Auto-expanding notes');
+      const input=preview.getByRole('textbox',{name:'Notes',exact:true});
+      await input.fill(privateValue);
+      payload='"length":'+privateValue.length;
+      await expect(source).toContainText('autosize');
+    } else if(id==='password-field'){
+      const input=preview.getByLabel('Example password',{exact:true});
+      await expect(input).toHaveAttribute('type','password');
+      await input.fill(privateValue);
+      await preview.getByRole('button',{name:'Show password',exact:true}).click();
+      await expect(input).toHaveAttribute('type','text');
+      await expect(input).toHaveValue(privateValue);
+      callback='onVisibleChange';payload='"visible":true';
+    } else {
+      await scenario.selectOption('Quantity');
+      const input=preview.getByRole('spinbutton',{name:'Quantity',exact:true});
+      await expect(input).toHaveValue('1');
+      await preview.getByRole('button',{name:'Increase Quantity',exact:true}).click();
+      await expect(input).toHaveValue('2');
+      callback='onValueChange';payload='"hasValue":true';
+      await expect(studio.getByRole('checkbox',{name:'Right to left',exact:true})).toHaveCount(0);
+    }
+    await studio.getByRole('tab',{name:'Events',exact:true}).click();
+    const events=studio.getByRole('table',{name:'Preview events'});
+    await expect(events).toContainText(callback);
+    await expect(events).toContainText(payload);
+    await expect(events).not.toContainText(privateValue);
+    await expect(events).not.toContainText('Preview value changed');
+    await studio.getByRole('tab',{name:'API',exact:true}).click();
+    await studio.getByText('Runnable examples',{exact:true}).click();
+    const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+    await expect(example).toBeVisible();
+    const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+    expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+    await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+    await studio.getByRole('button',{name:'Reset playground'}).click();
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-input-workspace-'+viewport.width+'.png')});
   });
 }
 
 
-for (const id of ['native-select','select','combobox','multi-select','listbox']) {
+// Native selection and managed Autocomplete represent the distinct consumer
+// event paths. Select popup binding and MultiSelect summaries have dedicated
+// Studio integration cases; collection semantics belong to product tests.
+for (const [id, viewport] of [
+  ['native-select', {width:1440,height:1000}],
+  ['combobox', {width:375,height:900}],
+]) {
   test('Collection family focused workspace: '+id,async({page,request},testInfo)=>{
     test.setTimeout(120_000);
-    const verifiedExamplePaths = new Set();
-    for (const viewport of [{width:1440,height:1000},{width:375,height:900}]){
-      await page.setViewportSize(viewport);
-      await page.goto('/next/react/components/'+id+'/');
-      const studio=page.locator('[data-vf-docs-family-studio]');
-      const preview=studio.getByRole('region',{name:/ preview$/});
-      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
-      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(5);
-      await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
-      await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/'+id);
-      await expect(studio.getByRole('radiogroup',{name:'Quick preview width'})).toHaveCount(1);
-      if(viewport.width<400){
-        await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview appearance'}),'Dark preview');
-        await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview direction'}),'RTL');
-      }
-      const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
-      let event='onValueChange',payload='"value":"sg"';
-      await page.mouse.move(0,0);
-      if(id==='native-select'){
-        await scenario.selectOption('Selected country');
-        const control=preview.getByRole('combobox',{name:'Country',exact:true});
-        await expect(control).toHaveValue('id');
-        await control.selectOption('sg');
-        await expect(control).toHaveValue('sg');
-        event='onChange';
-      }else if(id==='select'){
-        await scenario.selectOption('Grouped rich options');
-        const trigger=preview.locator('[data-vf-select-trigger]');
-        await trigger.click();
-        const options=preview.getByRole('listbox');
-        await expect(options).toBeVisible();
-        if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-collection-open-'+viewport.width+'.png')});
-        await options.getByRole('option',{name:/Singapore/}).click();
-        await expect(options).toBeHidden();
-        await expect(trigger).toContainText('Singapore');
-      }else if(id==='combobox'){
-        await scenario.selectOption('Advanced list');
-        const input=preview.getByRole('combobox',{name:'Country',exact:true});
-        await input.click();
-        const options=preview.getByRole('listbox',{name:'Country',exact:true});
-        await expect(options.getByRole('option')).toHaveCount(2);
-        if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-collection-open-'+viewport.width+'.png')});
-        await input.press('Escape');
-        await expect(options).toBeHidden();
-        await scenario.selectOption('Managed creation');
-        await input.fill('Nova');
-        await preview.getByRole('option',{name:'Create "Nova"'}).click();
-        const dialog=preview.getByRole('dialog',{name:'Create country'});
-        await expect(dialog).toBeVisible();
-        await dialog.getByRole('button',{name:'Approve and create'}).click();
-        await expect(dialog).toBeHidden();
-        await expect(input).toHaveValue('Nova');
-        event='Create approved';payload='"optionCount":4';
-      }else if(id==='multi-select'){
-        await scenario.selectOption('Two selections');
-        const trigger=preview.getByRole('button',{name:'Choose frameworks',exact:true});
-        await trigger.click();
-        const options=preview.getByRole('listbox',{name:'Frameworks',exact:true});
-        await expect(options.getByRole('option',{name:'React',exact:true})).toHaveAttribute('aria-selected','true');
-        if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-collection-open-'+viewport.width+'.png')});
-        const vue=options.getByRole('option',{name:'Vue',exact:true});
-        await vue.click();
-        await expect(vue).toHaveAttribute('aria-selected','true');
-        await page.keyboard.press('Escape');
-        payload='Vue';
-      }else{
-        await scenario.selectOption('Multiple selection');
-        const options=preview.getByRole('listbox',{name:'Frameworks',exact:true});
-        const vue=options.getByRole('option',{name:'Vue',exact:true});
-        await vue.click();
-        await expect(vue).toHaveAttribute('aria-selected','true');
-        payload='Vue';
-      }
-      await studio.getByRole('tab',{name:'Events',exact:true}).click();
-      const events=studio.getByRole('table',{name:'Preview events'});
-      await expect(events).toContainText(event);
-      await expect(events).toContainText(payload);
-      await expect(events).not.toContainText('Preview value changed');
-      await studio.getByRole('tab',{name:'API',exact:true}).click();
-      await studio.getByText('Runnable examples',{exact:true}).click();
-      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
-      await expect(example).toBeVisible();
-      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
-      if (!verifiedExamplePaths.has(examplePath)) {
-        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
-        verifiedExamplePaths.add(examplePath);
-      }
-      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
-      await studio.getByRole('button',{name:'Reset playground'}).click();
-      await page.mouse.move(0,0);
-      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-collection-workspace-'+viewport.width+'.png')});
+    await page.setViewportSize(viewport);
+    await page.goto('/next/react/components/'+id+'/');
+    const studio=page.locator('[data-vf-docs-family-studio]');
+    const preview=studio.getByRole('region',{name:/ preview$/});
+    await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+    await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(5);
+    await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
+    await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/'+id);
+    await expect(studio.getByRole('radiogroup',{name:'Quick preview width'})).toHaveCount(1);
+    if(viewport.width<400){
+      await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview appearance'}),'Dark preview');
+      await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview direction'}),'RTL');
     }
+    const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+    let event='onValueChange',payload='"value":"sg"';
+    await page.mouse.move(0,0);
+    if(id==='native-select'){
+      await scenario.selectOption('Selected country');
+      const control=preview.getByRole('combobox',{name:'Country',exact:true});
+      await expect(control).toHaveValue('id');
+      await control.selectOption('sg');
+      await expect(control).toHaveValue('sg');
+      event='onChange';
+    }else{
+      await scenario.selectOption('Advanced list');
+      const input=preview.getByRole('combobox',{name:'Country',exact:true});
+      await input.click();
+      const options=preview.getByRole('listbox',{name:'Country',exact:true});
+      await expect(options.getByRole('option')).toHaveCount(2);
+      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-collection-open-'+viewport.width+'.png')});
+      await input.press('Escape');
+      await expect(options).toBeHidden();
+      await scenario.selectOption('Managed creation');
+      await input.fill('Nova');
+      await preview.getByRole('option',{name:'Create "Nova"'}).click();
+      const dialog=preview.getByRole('dialog',{name:'Create country'});
+      await expect(dialog).toBeVisible();
+      await dialog.getByRole('button',{name:'Approve and create'}).click();
+      await expect(dialog).toBeHidden();
+      await expect(input).toHaveValue('Nova');
+      event='Create approved';payload='"optionCount":4';
+    }
+    await studio.getByRole('tab',{name:'Events',exact:true}).click();
+    const events=studio.getByRole('table',{name:'Preview events'});
+    await expect(events).toContainText(event);
+    await expect(events).toContainText(payload);
+    await expect(events).not.toContainText('Preview value changed');
+    await studio.getByRole('tab',{name:'API',exact:true}).click();
+    await studio.getByText('Runnable examples',{exact:true}).click();
+    const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+    await expect(example).toBeVisible();
+    const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+    expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+    await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+    await studio.getByRole('button',{name:'Reset playground'}).click();
+    await page.mouse.move(0,0);
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-collection-workspace-'+viewport.width+'.png')});
   });
 }
 

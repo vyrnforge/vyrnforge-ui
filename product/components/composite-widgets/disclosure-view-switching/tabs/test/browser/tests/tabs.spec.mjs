@@ -28,7 +28,7 @@ test.describe('Tabs Web semantic and styling contract', () => {
     await expect(selected).toHaveCSS('outline-style', 'solid');
     await expect(selected).toHaveCSS('outline-width', '3px');
     await expect(selected).toHaveCSS('outline-offset', '2px');
-    await expect(selected).toHaveCSS('outline-color', 'rgb(24, 24, 27)');
+    await expect(selected).toHaveCSS('outline-color', 'rgb(20, 35, 55)');
     if (browserName === 'chromium') {
       await expect(frame).toHaveScreenshot('tabs-focus-visible.png');
     }
@@ -233,7 +233,7 @@ test('optional Tabs scroll, size, selection and forced colors', async ({ page })
   });
   await expect(selected).toHaveCSS('min-height', '48px');
   await expect(selected).toHaveCSS('border-top-width', '1px');
-  await expect(selected).toHaveCSS('border-top-color', 'rgb(36, 94, 219)');
+  await expect(selected).toHaveCSS('border-top-color', 'rgb(23, 94, 149)');
   expect(await list.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
   await security.focus();
   await expect(security).toBeFocused();

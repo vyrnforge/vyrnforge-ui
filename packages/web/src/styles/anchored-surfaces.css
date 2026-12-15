@@ -17,6 +17,7 @@
     overflow-wrap: anywhere;
     max-block-size: calc(100dvh - 1rem);
     overflow: auto;
+    overscroll-behavior: contain;
   }
   @media (forced-colors: active) {
     :where([data-vf-popover-content], [data-vf-preview-card-content]) {

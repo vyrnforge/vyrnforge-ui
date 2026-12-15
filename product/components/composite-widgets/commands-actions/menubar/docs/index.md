@@ -8,7 +8,7 @@ A named menubar contains menu triggers. Managed adapters expose one tab stop for
 
 ## Command presentation
 
-Reuse the Menu row hooks for leading artwork, label, description, trailing text, and danger tone. Shortcut labels are illustrative unless the application independently implements the shortcut; they do not register keyboard bindings. A selected/checked menu command requires a separately supported semantic contract; do not simulate it with decorative styling.
+An open top-level command group has an accent inset boundary distinct from keyboard focus. Reuse the Menu row hooks for leading artwork, label, description, trailing text, and danger tone. Shortcut labels are illustrative unless the application independently implements the shortcut; they do not register keyboard bindings. A selected/checked menu command requires a separately supported semantic contract; do not simulate it with decorative styling.
 
 ## Native Web
 

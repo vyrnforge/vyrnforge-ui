@@ -3,13 +3,11 @@ import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/a
 import { ranges } from './range-fixture.mjs';
 
 const themes = [
-  ['light', 'rgb(36, 94, 219)'],
-  ['dark', 'rgb(141, 180, 255)'],
+  ['light', 'rgb(23, 94, 149)'],
+  ['dark', 'rgb(130, 200, 250)'],
 ];
 
-test('public RangeSlider CSS resolves canonical root spacing and selected accent in light and dark themes', async ({
-  page,
-}) => {
+test('RangeSlider CSS preserves themed spacing, accent and focus', async ({ page }, testInfo) => {
   await page.goto('/components/range-slider/web.html');
   const { root, start } = ranges(page);
   // The fixture owns its page surface; the standalone component CSS does not.
@@ -21,6 +19,14 @@ test('public RangeSlider CSS resolves canonical root spacing and selected accent
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
     await expect(root).toHaveCSS('gap', '8px');
     await expect(start).toHaveCSS('accent-color', accentColor);
+    await start.focus();
+    await start.press('Tab');
+    const end = ranges(page).end;
+    await expect(end).toBeFocused();
+    await expect(end).toHaveCSS('outline-style', 'solid');
+    await expect(end).toHaveCSS('outline-width', '2px');
+    await expect(end).toHaveCSS('outline-offset', '2px');
+    await root.screenshot({ path: testInfo.outputPath('range-slider-precision-' + theme + '.png') });
     await expectNoAxeViolations(page);
   }
 });

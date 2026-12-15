@@ -11,6 +11,7 @@
     letter-spacing: var(--vf-editor-value-letter-spacing, normal);
     min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
     min-inline-size: 0;
+    max-inline-size: 100%;
     padding: var(--vf-space-xs);
   }
 
@@ -22,9 +23,9 @@
     cursor: pointer;
     font: inherit;
     font-weight: var(--vf-font-weight-semibold);
-    margin-inline-end: 0.75rem;
+    margin-inline-end: calc(var(--vf-space-sm) + var(--vf-space-xs));
     min-block-size: var(--vf-control-height-sm);
-    padding-inline: 0.75rem;
+    padding-inline: calc(var(--vf-space-sm) + var(--vf-space-xs));
   }
 
   :where(input[data-vf-file-input]:hover:not(:disabled)) { background: var(--vf-color-surface-hover); }

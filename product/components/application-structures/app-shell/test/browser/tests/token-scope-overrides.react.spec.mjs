@@ -17,10 +17,10 @@ test.describe('STD-03 nested theme and consumer token overrides', () => {
     const brandScope = page.getByRole('region', { name: 'Consumer brand scope' });
     const brandAction = page.getByRole('button', { name: 'Brand action' });
 
-    await expect(darkAction).toHaveCSS('background-color', 'rgb(141, 180, 255)');
+    await expect(darkAction).toHaveCSS('background-color', 'rgb(130, 200, 250)');
     await expect(consumerAccent).toHaveCSS('background-color', 'rgb(185, 28, 28)');
     await expect(brandAction).toHaveCSS('background-color', 'rgb(15, 118, 110)');
-    await expect(rootAction).toHaveCSS('background-color', 'rgb(36, 94, 219)');
+    await expect(rootAction).toHaveCSS('background-color', 'rgb(23, 94, 149)');
 
     await expect(root.locator(':scope > [data-vf-flow]')).toHaveCSS('gap', '16px');
     await expect(darkScope.locator('[data-vf-flow]')).toHaveCSS('gap', '16px');
@@ -66,16 +66,16 @@ test.describe('STD-03 nested theme and consumer token overrides', () => {
     const systemAction = page.getByRole('button', { name: 'System action' });
     const rootAction = page.getByRole('button', { name: 'Root action' });
 
-    await expect(rootAction).toHaveCSS('background-color', 'rgb(36, 94, 219)');
-    await expect(systemAction).toHaveCSS('background-color', 'rgb(141, 180, 255)');
+    await expect(rootAction).toHaveCSS('background-color', 'rgb(23, 94, 149)');
+    await expect(systemAction).toHaveCSS('background-color', 'rgb(130, 200, 250)');
     await expect(systemAction).toHaveCSS('min-height', '40px');
 
     await systemScope.evaluate((element) => element.setAttribute('data-vf-density', 'compact'));
     await expect(systemAction).toHaveCSS('min-height', '32px');
-    await expect(systemAction).toHaveCSS('background-color', 'rgb(141, 180, 255)');
+    await expect(systemAction).toHaveCSS('background-color', 'rgb(130, 200, 250)');
 
     await systemScope.evaluate((element) => element.setAttribute('data-vf-theme', 'light'));
     await expect(systemAction).toHaveCSS('min-height', '32px');
-    await expect(systemAction).toHaveCSS('background-color', 'rgb(36, 94, 219)');
+    await expect(systemAction).toHaveCSS('background-color', 'rgb(23, 94, 149)');
   });
 });

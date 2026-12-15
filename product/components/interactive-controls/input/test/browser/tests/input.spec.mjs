@@ -24,7 +24,7 @@ test('Input preserves native form semantics and shared styling across ports', as
   await editable.fill('changed');
   await expect(editable).toHaveValue('changed');
   await expect(readonly).toHaveAttribute('readonly', '');
-  await expect(readonly).toHaveCSS('background-color', 'rgb(250, 250, 250)');
+  await expect(readonly).toHaveCSS('background-color', 'rgb(242, 245, 250)');
   await expect(disabled).toBeDisabled();
 
   const formData = await page.locator('#form').evaluate((form) => Object.fromEntries(new FormData(form).entries()));
@@ -61,7 +61,7 @@ test('Input preserves native form semantics and shared styling across ports', as
   expect(modeFormData.accent).toBe('#245edb');
 
   await editable.blur();
-  await expect.poll(() => editable.evaluate((input) => getComputedStyle(input).borderColor)).toBe('rgb(113, 113, 122)');
+  await expect.poll(() => editable.evaluate((input) => getComputedStyle(input).borderColor)).toBe('rgb(86, 103, 123)');
   const normalBorder = await editable.evaluate((input) => getComputedStyle(input).borderColor);
   const invalidBorder = await appInvalid.evaluate((input) => getComputedStyle(input).borderColor);
   expect(invalidBorder).not.toBe(normalBorder);
@@ -71,7 +71,7 @@ test('Input preserves native form semantics and shared styling across ports', as
   await page.locator('html').evaluate((html) => html.setAttribute('data-vf-theme', 'dark'));
   await expect
     .poll(() => editable.evaluate((input) => getComputedStyle(input).backgroundColor))
-    .toBe('rgb(24, 24, 27)');
+    .toBe('rgb(21, 30, 43)');
 
   await expectNoAxeViolations(page);
   // Reset the actually edited native fields without loading the same fixture again.

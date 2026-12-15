@@ -28,7 +28,7 @@ Disabled inputs cannot be changed or submitted. Required and readonly are not ap
 
 ## Accessibility and styling
 
-Use native labels, visible keyboard focus, accessible value context and shared semantic tokens. Preserve native keyboard behavior, directionality, touch and forced colors. Theme customization uses createTheme public tokens; do not use component-specific styling props. Enhanced presentation must not replace the native input or its form participation.
+Use native labels, visible keyboard focus, accessible value context and shared semantic tokens. Preserve native keyboard behavior, directionality, touch and forced colors. Theme customization uses createTheme public tokens; do not use component-specific styling props. Enhanced presentation must not replace the native input or its form participation. The Precision thumb uses a surface inset ring inside the existing circular accent artwork, retaining the same thumb bounds, track, tooltip anchor, active halo and keyboard focus ring.
 
 ## Related controls
 

@@ -190,7 +190,7 @@ test('Retired Button learning URL resolves to the integrated workspace without J
   try{
     const page=await context.newPage();
     await page.goto('/next/react/components/button/learn/');
-    await expect(page).toHaveURL(/\\/next\\/react\\/components\\/button\\/#studio-api$/);
+    await expect(page).toHaveURL(/\/next\/react\/components\/button\/#studio-api$/);
     await expect(page.locator('[data-vf-docs-learning-guide]')).toHaveCount(0);
     const api=page.locator('#studio-api');
     await api.locator(':scope > summary').click();
@@ -199,7 +199,7 @@ test('Retired Button learning URL resolves to the integrated workspace without J
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
     await page.screenshot({path:testInfo.outputPath('react-button-integrated-mobile.png'),fullPage:true});
     await api.getByRole('link',{name:'Button public React API',exact:true}).click();
-    await expect(page).toHaveURL(/\\/next\\/react\\/api\\/components\\/button\\/$/);
+    await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
   }finally{await context.close();}
 });
 

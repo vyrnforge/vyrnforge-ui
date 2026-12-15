@@ -5,6 +5,7 @@
     align-items: center;
     display: flex;
     flex-wrap: wrap;
+    min-inline-size: 0;
     gap: var(--vf-navigation-item-gap, var(--vf-space-xs));
   }
 
@@ -45,6 +46,14 @@
   }
 
   :where(
+    a[href][data-vf-pagination-item]:not([aria-current='page']):active,
+    a[href][data-vf-pagination-previous]:active,
+    a[href][data-vf-pagination-next]:active
+  ) {
+    background: var(--vf-color-surface-pressed);
+  }
+
+  :where(
     [data-vf-pagination-item]:not([href]):not([aria-current='page']),
     [data-vf-pagination-previous]:not([href]),
     [data-vf-pagination-next]:not([href])
@@ -57,7 +66,7 @@
     :where([data-vf-pagination-item], [data-vf-pagination-previous], [data-vf-pagination-next]):not(
       [aria-current='page']
     )[href] {
-    border-color: var(--vf-color-border);
+    border-color: var(--vf-color-border-required);
   }
 
   :where([data-vf-pagination-directional]:dir(rtl)) {
@@ -76,7 +85,12 @@
   }
 
   :where([data-vf-pagination-range][aria-expanded='true']) {
-    background: var(--vf-color-surface-hover);
+    background: var(--vf-color-accent-subtle);
+    box-shadow: inset 0 0 0 1px var(--vf-color-accent-background);
+  }
+  :where([data-vf-pagination-range]):focus-visible {
+    outline: 2px solid var(--vf-color-focus-ring);
+    outline-offset: 1px;
   }
 
   :where([data-vf-pagination-presentation]) {
@@ -171,6 +185,14 @@
   }
 
   @media (forced-colors: active) {
+    :where([data-vf-pagination-range][aria-expanded='true']) {
+      background: Highlight;
+      color: HighlightText;
+      box-shadow: none;
+    }
+    :where([data-vf-pagination-range]):focus-visible {
+      outline-color: Highlight;
+    }
     :where([data-vf-pagination-item][aria-current='page']) {
       background: Highlight;
       border-color: Highlight;

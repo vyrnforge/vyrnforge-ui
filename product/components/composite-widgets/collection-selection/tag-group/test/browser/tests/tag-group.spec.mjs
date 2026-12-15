@@ -72,8 +72,8 @@ test('public TagGroup CSS resolves canonical spacing and subtle surface in light
   const root = page.locator('#root');
   const tag = page.locator('#tag');
   const backgroundByTheme = {
-    light: 'rgb(250, 250, 250)',
-    dark: 'rgb(9, 9, 11)',
+    light: 'rgb(242, 245, 250)',
+    dark: 'rgb(11, 16, 24)',
   };
   for (const [theme, background] of Object.entries(backgroundByTheme)) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
@@ -82,5 +82,11 @@ test('public TagGroup CSS resolves canonical spacing and subtle surface in light
     await expect(tag).toHaveCSS('padding-left', '8px');
     await expect(tag).toHaveCSS('padding-right', '8px');
     await expect(tag).toHaveCSS('background-color', background);
+    const remove = page.locator('#remove');
+    await expect(remove).toHaveCSS('min-inline-size', '24px');
+    await expect(remove).toHaveCSS('min-block-size', '24px');
+    await page.keyboard.press('Tab');
+    await remove.focus();
+    await expect(remove).toHaveCSS('outline-width', '2px');
   }
 });

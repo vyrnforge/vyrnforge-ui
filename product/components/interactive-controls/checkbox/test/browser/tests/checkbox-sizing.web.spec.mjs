@@ -63,7 +63,7 @@ test('Web checkbox size and state matrix preserves indicator, target and focus',
         indicatorHeight: parseFloat(indicator.height), mark: parseFloat(mark.height), markWidth: parseFloat(mark.width), mixedWidth: parseFloat(getComputedStyle(document.getElementById(size + '-mixed'), '::after').width), radius: parseFloat(indicator.borderRadius) };
     });
   });
-  expect(values.map(value => value.indicator)).toEqual([20, 24, 28]);
+  expect(values.map(value => value.indicator)).toEqual([16, 20, 24]);
   expect(values.map(value => value.target)).toEqual([24, 24, 28]);
   for (const value of values) {
     expect(value.target).toBe(value.height);
@@ -82,7 +82,7 @@ test('Web checkbox size and state matrix preserves indicator, target and focus',
   }
   const small = page.locator('#sm-unchecked');
   const bounds = await small.boundingBox();
-  // The 2px gutter outside the visible 20px indicator still activates the native input.
+  // The 4px gutter outside the visible 16px indicator still activates the native input.
   await page.mouse.click(bounds.x + 1, bounds.y + bounds.height / 2);
   await expect(small).toBeChecked();
   await small.press('Space');

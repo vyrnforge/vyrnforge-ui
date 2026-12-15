@@ -24,7 +24,7 @@ export type PublicRuntimeTokenName = (typeof publicRuntimeTokens)[number];
 export function renderThemeCss(theme: ThemeDefinition): string;
 
 // @public (undocumented)
-export const themeableColorRoles: readonly ["accent-background", "accent-background-hover", "accent-background-pressed", "accent-foreground", "accent-subtle", "accent-subtle-hover", "surface", "surface-subtle", "surface-hover", "surface-pressed", "text", "text-muted", "text-subtle", "border", "border-strong", "border-required", "danger-border", "danger-background", "danger-foreground", "success-foreground", "success-background", "success-border", "warning-foreground", "warning-background", "warning-border", "info-foreground", "info-background", "info-border", "focus-ring", "disabled-background", "disabled-foreground", "disabled-border"];
+export const themeableColorRoles: readonly ["accent-background", "accent-background-hover", "accent-background-pressed", "accent-foreground", "accent-subtle", "accent-subtle-hover", "surface", "surface-subtle", "surface-canvas", "surface-elevated", "surface-hover", "surface-pressed", "text", "text-muted", "text-subtle", "border", "border-strong", "border-required", "danger-border", "danger-background", "danger-foreground", "success-foreground", "success-background", "success-border", "warning-foreground", "warning-background", "warning-border", "info-foreground", "info-background", "info-border", "focus-ring", "disabled-background", "disabled-foreground", "disabled-border"];
 
 // @public (undocumented)
 export type ThemeAppearance = 'light' | 'dark';

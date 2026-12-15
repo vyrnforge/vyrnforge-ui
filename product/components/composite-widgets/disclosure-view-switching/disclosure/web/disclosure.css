@@ -14,12 +14,18 @@
     color: inherit;
     cursor: pointer;
     display: flex;
-    font: inherit;
+    font: var(--vf-control-font-weight) var(--vf-control-font-size)/var(--vf-line-height-normal)
+      var(--vf-control-font-family);
+    gap: var(--vf-space-sm);
+    overflow-wrap: anywhere;
     inline-size: 100%;
     justify-content: space-between;
-    min-block-size: 2.5rem;
+    min-block-size: var(--vf-control-height-md);
     padding: 0.625rem 0.75rem;
     text-align: start;
+  }
+  :where([data-vf-disclosure-trigger]:hover:not(:disabled):not([aria-disabled='true'])) {
+    background: var(--vf-color-surface-hover);
   }
   :where([data-vf-disclosure-trigger]:focus-visible) {
     outline: 3px solid var(--vf-color-focus-ring);

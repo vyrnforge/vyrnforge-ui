@@ -19,7 +19,7 @@ test('Select Web baseline exposes authored listbox semantics and canonical styli
 
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
-    await expect(trigger).toHaveCSS('border-radius', '6px');
+    await expect(trigger).toHaveCSS('border-radius', '8px');
   }
 });
 
@@ -364,7 +364,7 @@ test('select surface establishes semantic typography for authored content', asyn
     node.style.fontFamily = 'serif';
     node.style.fontSize = '16px';
   });
-  await expect(surface).toHaveCSS('color', 'rgb(250, 250, 250)');
+  await expect(surface).toHaveCSS('color', 'rgb(237, 243, 252)');
   await expect(surface).toHaveCSS('font-size', '15px');
   await expect(surface).toHaveCSS('line-height', '22.5px');
   await surface.evaluate((node) => {
@@ -424,10 +424,10 @@ test('Select native popup preserves selected paint until pointer release', async
   await page.locator('[data-vf-select-trigger]').first().click();
   const selected = page.locator('#web-one');
   await selected.hover();
-  await expect(selected).toHaveCSS('background-color', 'rgb(11, 31, 77)');
+  await expect(selected).toHaveCSS('background-color', 'rgb(16, 43, 66)');
   await page.mouse.down();
   await expect.poll(() => selected.evaluate((node) => node.matches(':active'))).toBe(true);
-  await expect(selected).toHaveCSS('background-color', 'rgb(18, 49, 111)');
+  await expect(selected).toHaveCSS('background-color', 'rgb(24, 62, 94)');
   await expect(selected).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('listbox', { name: 'Choose an option' }).screenshot({
     path: testInfo.outputPath('select-selected-pressed-dark.png'),

@@ -14,7 +14,7 @@ export interface MotionProps extends Omit<HTMLAttributes<HTMLElement>, 'color'> 
   active?: boolean;
   /** Logical slide origin; includes RTL adaptation. */
   direction?: MotionDirection;
-  /** Optional per-instance timing in milliseconds; default is Web's 320ms token. */
+  /** Optional per-instance timing in milliseconds; default is Web's 220ms token. */
   duration?: number;
 }
 

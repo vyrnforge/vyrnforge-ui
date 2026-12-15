@@ -4,7 +4,7 @@ Two layout panes separated by a keyboard-resizable separator.
 
 ## When to use
 
-Use SplitPanel for a bounded horizontal allocation of space between panes. This implementation exposes keyboard resizing; pointer dragging is not claimed.
+Use SplitPanel for a bounded horizontal allocation of space between panes. This implementation exposes keyboard resizing; pointer dragging is not claimed. The existing separator geometry is retained; keyboard focus adds a visible accent cue and independent outline, with system Highlight in forced colors. Pane scrolling stays within the allocated pane.
 
 ## Accessibility
 

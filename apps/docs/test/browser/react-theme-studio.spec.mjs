@@ -19,8 +19,12 @@ test('Theme Builder edits independent light/dark tokens, filters roles and expor
     .getByRole('link')).toHaveCount(4);
   await builder.getByRole('radiogroup', { name: 'Customization mode' }).getByRole('radio', { name: 'Advanced' }).check();
   const roles = builder.locator('[data-vf-docs-builder-roles]');
-  await expect(roles.getByRole('button')).toHaveCount(32);
-  await expect(roles.locator('button[data-vf-toggle-button]')).toHaveCount(32);
+  await expect(roles.getByRole('button')).toHaveCount(34);
+  await expect(roles.locator('button[data-vf-toggle-button]')).toHaveCount(34);
+  await builder.locator('#vf-builder-group').selectOption('Surfaces');
+  await expect(roles.getByRole('button')).toHaveCount(6);
+  await expect(roles.getByRole('button', { name: /surface canvas/ })).toBeVisible();
+  await expect(roles.getByRole('button', { name: /surface elevated/ })).toBeVisible();
   await builder.locator('#vf-builder-group').selectOption('Feedback');
   await expect(roles.getByRole('button')).toHaveCount(9);
   await expect(roles.getByRole('button', { name: /success foreground/ })).toBeVisible();
@@ -40,7 +44,7 @@ test('Theme Builder edits independent light/dark tokens, filters roles and expor
   await expect.poll(async () => light.evaluate((el) => getComputedStyle(el).backgroundColor))
     .toBe('rgb(239, 239, 239)');
   await expect.poll(async () => dark.evaluate((el) => getComputedStyle(el).backgroundColor))
-    .toBe('rgb(24, 24, 27)');
+    .toBe('rgb(21, 30, 43)');
   await builder.locator('[data-vf-docs-builder-changed-only]').check();
   await expect(roles.getByRole('button')).toHaveCount(1);
   await builder.getByRole('radiogroup', { name: 'Builder editing appearance' })
@@ -52,7 +56,7 @@ test('Theme Builder edits independent light/dark tokens, filters roles and expor
     .toBe('rgb(34, 34, 34)');
   await builder.locator('[data-vf-docs-builder-restore-role]').click();
   await expect.poll(async () => dark.evaluate((el) => getComputedStyle(el).backgroundColor))
-    .toBe('rgb(24, 24, 27)');
+    .toBe('rgb(21, 30, 43)');
   await builder.locator('[data-vf-docs-builder-name]').fill('acme');
   await builder.getByRole('radiogroup', { name: 'Builder export format' })
     .getByRole('radio', { name: 'CSS' }).check();
@@ -60,6 +64,8 @@ test('Theme Builder edits independent light/dark tokens, filters roles and expor
   await expect(css).toContainText('[data-vf-theme="acme-light"]');
   await expect(css).toContainText('[data-vf-theme="acme-dark"]');
   await expect(css).toContainText('--vf-color-surface: #efefef;');
+  await expect(css).toContainText('--vf-color-surface-canvas: #f2f5fa;');
+  await expect(css).toContainText('--vf-color-surface-elevated: #1c2838;');
   await builder.locator('[data-vf-docs-builder-copy]').click();
   await expect(builder.locator('[data-vf-docs-builder-export-status]'))
     .toContainText(/copied|unavailable/i);
@@ -167,7 +173,7 @@ test('Theme Studio scoped size uses real component recipes without overriding ex
   const inherited = specimen.getByRole('button', { name: 'Inherited action' });
   const explicit = specimen.getByRole('button', { name: 'Explicit medium' });
   const readIndicator = () => specimen.getByRole('checkbox').evaluate(el => parseFloat(getComputedStyle(el, '::before').width));
-  for (const [size, height, indicator] of [['sm', 32, 20], ['md', 40, 24], ['lg', 48, 28]]) {
+  for (const [size, height, indicator] of [['sm', 32, 16], ['md', 40, 20], ['lg', 48, 24]]) {
     await scope.getByLabel('Scope size').selectOption(size);
     await expect(specimen).toHaveAttribute('data-vf-control-size', size);
     await expect(inherited).toHaveCSS('min-height', height + 'px');
@@ -227,10 +233,17 @@ test('Theme Studio generates applicable styling controls from owner contracts', 
   await value.fill('28px');
   await studio.getByRole('button', {name:'Apply property',exact:true}).click();
   const checked = light.getByRole('checkbox',{name:'Selected',exact:true});
-  await expect.poll(()=>checked.evaluate(el=>getComputedStyle(el,'::before').width)).toBe('28px');
+  await expect.poll(()=>checked.evaluate(el=>getComputedStyle(el,'::before').width)).toBe('20px');
   await expect(checked).toHaveCSS('min-height','28px');
   await studio.getByRole('button', {name:'Restore property',exact:true}).click();
-  await expect.poll(()=>checked.evaluate(el=>getComputedStyle(el,'::before').width)).toBe('24px');
+  await expect(checked).toHaveCSS('min-height','24px');
+  await property.selectOption('space-md');
+  await value.fill('22px');
+  await studio.getByRole('button', {name:'Apply property',exact:true}).click();
+  await expect.poll(()=>checked.evaluate(el=>getComputedStyle(el,'::before').width)).toBe('26px');
+  await expect(checked).toHaveCSS('min-height','26px');
+  await studio.getByRole('button', {name:'Restore property',exact:true}).click();
+  await expect.poll(()=>checked.evaluate(el=>getComputedStyle(el,'::before').width)).toBe('20px');
   await component.selectOption('Tooltip');
   await expect(source).toHaveAttribute('data-vf-docs-theme-property-source','legacy');
   await component.selectOption('Button');
@@ -394,4 +407,62 @@ test('Theme file import communicates real reads and a newer file supersedes an o
   await expect(studio.locator('[data-vf-docs-builder-notice]')).toContainText('Theme imported.');
   await page.evaluate(draft=>window.__fileReads[0](JSON.stringify({...draft,preset:'teal'})),base);
   await expect(studio.locator('[data-vf-docs-builder-palette]')).toHaveValue('blue');
+});
+
+
+test('Precision surface specimens respond to scoped authoring and preserve the other appearance', async ({ page }, testInfo) => {
+  await page.goto('/next/react/foundations/theme-builder/');
+  const studio = page.locator('[data-vf-docs-theme-builder]');
+  await studio.getByRole('radiogroup', { name: 'Customization mode' }).getByRole('radio', { name: 'Advanced' }).check();
+  await studio.getByRole('navigation', { name: 'Customize theme' }).getByRole('button', { name: 'Colors', exact: true }).click();
+  const light = studio.locator('[data-vf-docs-theme-preview="light"]');
+  const dark = studio.locator('[data-vf-docs-theme-preview="dark"]');
+  const surface = (scope, kind) => scope.locator('[data-vf-docs-surface-sample="' + kind + '"]');
+  await expect(surface(light, 'canvas')).toHaveCSS('background-color', 'rgb(242, 245, 250)');
+  await expect(surface(dark, 'canvas')).toHaveCSS('background-color', 'rgb(11, 16, 24)');
+  await expect(surface(dark, 'content')).toHaveCSS('background-color', 'rgb(21, 30, 43)');
+  await expect(surface(dark, 'elevated')).toHaveCSS('background-color', 'rgb(28, 40, 56)');
+  await expect(surface(dark, 'content')).toHaveCSS('box-shadow', 'none');
+  await expect(surface(dark, 'elevated')).not.toHaveCSS('box-shadow', 'none');
+  await studio.locator('#vf-builder-group').selectOption('Surfaces');
+  await studio.locator('[data-vf-docs-builder-roles]').getByRole('button', { name: /surface elevated/ }).click();
+  await studio.locator('[data-vf-docs-studio-picker="builder-role"]').getByRole('textbox', { name: 'Builder role hex', exact: true }).fill('#e3edf7');
+  await expect(surface(light, 'elevated')).toHaveCSS('background-color', 'rgb(227, 237, 247)');
+  await expect(surface(light, 'content')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(surface(dark, 'elevated')).toHaveCSS('background-color', 'rgb(28, 40, 56)');
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') {
+    await page.screenshot({ path: testInfo.outputPath('precision-surface-scopes.png'), fullPage: true, animations: 'disabled' });
+  }
+});
+
+
+test('Precision form composition retains native label activation, descriptions and independent preview state', async ({ page }, testInfo) => {
+  await page.goto('/next/react/foundations/theme-builder/');
+  const studio = page.locator('[data-vf-docs-theme-builder]');
+  await studio.getByRole('radiogroup', { name: 'Builder preview scene' }).getByRole('radio', { name: 'Form', exact: true }).check();
+  const light = studio.locator('[data-vf-docs-theme-preview="light"]');
+  const dark = studio.locator('[data-vf-docs-theme-preview="dark"]');
+  const preferences = light.getByRole('region', { name: 'Notification preferences' });
+  const updates = preferences.getByRole('checkbox', { name: 'Send product updates' });
+  await expect(updates).toHaveAccessibleDescription('Release notes and important workspace announcements.');
+  await expect(updates).toBeChecked();
+  await preferences.getByText('Release notes and important workspace announcements.').click();
+  await expect(updates).not.toBeChecked();
+  await expect(dark.getByRole('checkbox', { name: 'Send product updates' })).toBeChecked();
+  const sms = preferences.getByRole('radio', { name: 'SMS', exact: true });
+  await expect(sms).toHaveAccessibleDescription('Receive a short notification on your phone.');
+  await preferences.getByText('Receive a short notification on your phone.').click();
+  await expect(sms).toBeChecked();
+  await expect(dark.getByRole('radio', { name: 'Email', exact: true })).toBeChecked();
+  await sms.press('ArrowUp');
+  await expect(preferences.getByRole('radio', { name: 'Email', exact: true })).toBeChecked();
+  await light.getByRole('button', { name: 'Reset fields' }).click();
+  await expect(updates).toBeChecked();
+  await studio.getByRole('radiogroup', { name: 'Preview direction' }).getByRole('radio', { name: 'RTL' }).check();
+  await studio.getByRole('radiogroup', { name: 'Preview viewport' }).getByRole('radio', { name: '320px' }).check();
+  await expect(light).toHaveAttribute('dir', 'rtl');
+  const fits = await preferences.evaluate(node => node.scrollWidth <= node.clientWidth + 1);
+  expect(fits).toBe(true);
+  await preferences.screenshot({ path: testInfo.outputPath('precision-choices-light-narrow-rtl.png'), animations: 'disabled' });
+  await dark.getByRole('region', { name: 'Notification preferences' }).screenshot({ path: testInfo.outputPath('precision-choices-dark-narrow-rtl.png'), animations: 'disabled' });
 });

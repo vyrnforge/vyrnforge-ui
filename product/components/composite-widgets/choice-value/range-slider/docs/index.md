@@ -12,7 +12,7 @@ Give both endpoints distinct accessible names. Each native input supports keyboa
 
 ## Responsive layout
 
-Both native range targets follow inherited comfortable or compact density, without changing their value or selection semantics. The paired controls retain their preferred 12rem minimum when space permits and shrink to the containing width when constrained or text is enlarged. Native track and thumb presentation remains browser-owned.
+Both native range targets follow inherited comfortable or compact density, without changing their value or selection semantics. The paired controls retain their preferred 12rem minimum when space permits and shrink to the containing width when constrained or text is enlarged. Native track and thumb presentation remains browser-owned. Each endpoint has an explicit semantic keyboard focus outline, with system Highlight in forced colors.
 
 ## Vue event contract
 

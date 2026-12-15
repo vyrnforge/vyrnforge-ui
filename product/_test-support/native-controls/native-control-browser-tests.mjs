@@ -93,27 +93,29 @@ export async function defineNativeControlBrowserTests(componentId) {
         height: el.getBoundingClientRect().height,
       }));
       await expect(control).not.toHaveAttribute('data-vf-size');
-      await expect.poll(geometry).toEqual({ indicator: 24, target: 24, height: 24 });
+      await expect.poll(geometry).toEqual({ indicator: 20, target: 24, height: 24 });
       for (const density of ['comfortable', 'compact']) {
         await html.evaluate((el, value) => { el.dataset.vfDensity = value; }, density);
-        for (const [size, indicator] of [['sm', 20], ['md', 24], ['lg', 28]]) {
+        for (const [size, indicator, target] of [['sm', 16, 24], ['md', 20, 24], ['lg', 24, 28]]) {
           await html.evaluate((el, value) => { el.dataset.vfControlSize = value; }, size);
-          await expect.poll(geometry).toEqual({ indicator, target: Math.max(24, indicator), height: Math.max(24, indicator) });
+          await expect.poll(geometry).toEqual({ indicator, target, height: target });
           await expect(control).not.toHaveAttribute('data-vf-size');
         }
       }
       await form.evaluate(el => { el.dataset.vfControlSize = 'sm'; });
-      await expect.poll(geometry).toEqual({ indicator: 20, target: 24, height: 24 });
-      await form.evaluate(el => { el.style.setProperty('--vf-space-lg', '26px'); });
-      await expect.poll(geometry).toEqual({ indicator: 22, target: 24, height: 24 });
-      await form.evaluate(el => { el.style.removeProperty('--vf-space-lg'); });
+      await expect.poll(geometry).toEqual({ indicator: 16, target: 24, height: 24 });
+      await form.evaluate(el => { el.style.setProperty('--vf-space-lg', '30px'); });
+      await expect.poll(geometry).toEqual({ indicator: 16, target: 26, height: 26 });
+      await form.evaluate(el => { el.style.setProperty('--vf-space-md', '18px'); });
+      await expect.poll(geometry).toEqual({ indicator: 18, target: 26, height: 26 });
+      await form.evaluate(el => { el.style.removeProperty('--vf-space-lg'); el.style.removeProperty('--vf-space-md'); });
       await control.evaluate(el => { el.dataset.vfSize = 'md'; });
-      await expect.poll(geometry).toEqual({ indicator: 24, target: 24, height: 24 });
+      await expect.poll(geometry).toEqual({ indicator: 20, target: 24, height: 24 });
       await control.evaluate(el => { delete el.dataset.vfSize; });
       await form.evaluate(el => { delete el.dataset.vfControlSize; });
-      await expect.poll(geometry).toEqual({ indicator: 28, target: 28, height: 28 });
+      await expect.poll(geometry).toEqual({ indicator: 24, target: 28, height: 28 });
       await html.evaluate(el => { delete el.dataset.vfControlSize; });
-      await expect.poll(geometry).toEqual({ indicator: 24, target: 24, height: 24 });
+      await expect.poll(geometry).toEqual({ indicator: 20, target: 24, height: 24 });
       await page.keyboard.press('Tab');
       await control.focus();
       await expect(control).toBeFocused();

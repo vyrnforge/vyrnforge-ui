@@ -18,7 +18,7 @@ test('Tooltip CSS resolves compact descriptive typography and theme tokens', asy
 
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
-    await expect(tooltip).toHaveCSS('border-radius', '6px');
+    await expect(tooltip).toHaveCSS('border-radius', '8px');
     await expect(tooltip).toHaveCSS('font-size', '14px');
     await expect(tooltip).toHaveCSS('font-weight', '400');
     expect(await tooltip.evaluate((element) => getComputedStyle(element).fontFamily)).toContain('ui-sans-serif');
@@ -38,7 +38,7 @@ test('Tooltip CSS resolves compact descriptive typography and theme tokens', asy
     element.style.removeProperty('--vf-tooltip-radius');
   });
   await page.emulateMedia({ forcedColors: 'active' });
-  await expect(tooltip).toHaveCSS('border-radius', '6px');
+  await expect(tooltip).toHaveCSS('border-radius', '8px');
   await expect(tooltip).toHaveCSS('font-size', '14px');
   await expect(tooltip).toHaveCSS('font-weight', '400');
 });

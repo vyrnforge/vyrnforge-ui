@@ -175,8 +175,8 @@ test('disabled command rows use shared disabled paint without enabled hover', as
       '<span data-vf-menu-leading aria-hidden="true">+</span><span data-vf-menu-label>Locked<span data-vf-menu-description>Unavailable</span></span><span data-vf-menu-trailing>Ctrl+L</span>';
   });
   for (const [theme, foreground] of [
-    ['light', 'rgb(161, 161, 170)'],
-    ['dark', 'rgb(113, 113, 122)'],
+    ['light', 'rgb(164, 180, 201)'],
+    ['dark', 'rgb(86, 103, 123)'],
   ]) {
     await page.locator('html').evaluate((node, value) => node.setAttribute('data-vf-theme', value), theme);
     await locked.hover();
@@ -213,8 +213,8 @@ test('disabled command rows use shared disabled paint without enabled hover', as
 });
 
 for (const [theme, hoverPaint, pressedPaint] of [
-  ['light', 'rgb(244, 244, 245)', 'rgb(228, 228, 231)'],
-  ['dark', 'rgb(39, 39, 42)', 'rgb(63, 63, 70)'],
+  ['light', 'rgb(237, 242, 248)', 'rgb(225, 232, 241)'],
+  ['dark', 'rgb(32, 44, 60)', 'rgb(52, 69, 91)'],
 ]) {
   test(`Menu enabled press differs from hover and disabled paint in ${theme}`, async ({ page }, testInfo) => {
     test.skip(port !== 'web', 'Shared authored Web presentation contract.');

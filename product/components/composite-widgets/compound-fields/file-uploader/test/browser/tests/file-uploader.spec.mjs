@@ -40,8 +40,8 @@ test('public FileUploader CSS resolves the canonical subtle surface and focus ri
   await page.goto('/components/file-uploader/web.html');
   const dropzone = page.locator('#dropzone');
   const expectedByTheme = {
-    light: { background: 'rgb(250, 250, 250)', focus: 'rgb(24, 24, 27)' },
-    dark: { background: 'rgb(9, 9, 11)', focus: 'rgb(250, 250, 250)' },
+    light: { background: 'rgb(242, 245, 250)', focus: 'rgb(20, 35, 55)' },
+    dark: { background: 'rgb(11, 16, 24)', focus: 'rgb(237, 243, 252)' },
   };
 
   for (const [theme, expected] of Object.entries(expectedByTheme)) {
@@ -50,6 +50,10 @@ test('public FileUploader CSS resolves the canonical subtle surface and focus ri
     await dropzone.focus();
     await expect(dropzone).toHaveCSS('outline-width', '2px');
     await expect(dropzone).toHaveCSS('outline-color', expected.focus);
+    await expect(dropzone).toHaveCSS('border-top-style', 'dashed');
+    await dropzone.hover();
+    await expect(dropzone).not.toHaveCSS('background-color', expected.background);
+    await page.locator('h1').hover();
   }
 });
 

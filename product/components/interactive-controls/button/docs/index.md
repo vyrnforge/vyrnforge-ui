@@ -52,7 +52,7 @@ The demonstration uses a labeled Input and local handlers to show submit, reset 
 
 Without an applicable scoped size, inherited `comfortable|compact` density affects omitted-size geometry (40 or 32 CSS px nominally), independently of explicit `sm|md|lg` and theme. Native Web omits `data-vf-size` for inherited sizing; the framework adapters emit that marker only for an explicit size (FAB retains its independent default). Existing explicit `md` in compact scopes now stays medium; omit it to inherit compact geometry. Angular size signals may return `undefined` for omitted size. Compact must not compromise focus visibility, accessible names or target usability. There is no global `large` density.
 
-Check narrow layouts, 200% text, RTL, forced colors and reduced motion rather than treating a smaller target as automatically appropriate.
+Text actions wrap within their available width and may grow vertically at enlarged text sizes. Icon-only actions retain their square target. Check narrow layouts, 200% text, RTL, forced colors and reduced motion rather than treating a smaller target as automatically appropriate.
 
 The executable Density gallery compares explicit and inherited sizes alongside search/filter commands, labeled fields and choices. Change appearance, density and direction independently; the composition owns wrapping and spacing, not a new control runtime. Multiline fields, native picker affordances and choice artwork retain their distinct geometry. Commands demonstrate local interaction only.
 
@@ -81,6 +81,8 @@ Documentation completeness and rollout may differ across frameworks. An implemen
 Button has no built-in asynchronous operation, busy-state controller, form submission handler, or programmatic focus manager. Consumer code owns these concerns. The component's keyboard, form, accessibility, visual, and runtime expectations are defined by the canonical Button Contract; automated browser checks and component evidence prove only their tested revision and surfaces, not universal assistive-technology or production readiness.
 
 ## Floating Action Button
+
+The default floating elevation reduces during a press, without changing the native action bounds. A consumer-defined FAB shadow remains authoritative; forced colors and disabled presentation suppress elevation.
 
 Use FAB for a prominent, spatially separated immediate command. It is an elevated Button presentation, not another interaction model. A standard FAB is icon-only; give it a localized accessible name. Extended FAB has visible text and optional decorative artwork. Use small (44px), medium (56px), or large (64px), rounded, round (circle or pill), or square shape. The shared CSS enforces a minimum 44px target even under compact density.
 

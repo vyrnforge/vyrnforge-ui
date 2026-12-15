@@ -4,7 +4,7 @@ A named group of related commands with managed keyboard navigation.
 
 ## When to use
 
-Use a toolbar for a set of frequently used actions. Horizontal and vertical orientation define the keyboard navigation axis. Separators communicate command grouping.
+Use a toolbar for a set of frequently used actions. Horizontal and vertical orientation define the keyboard navigation axis. Separators communicate command grouping and follow the toolbar orientation. Native pressed buttons retain a distinct persistent selected boundary; disabled commands do not acquire enabled hover feedback.
 
 ## Density and composition
 

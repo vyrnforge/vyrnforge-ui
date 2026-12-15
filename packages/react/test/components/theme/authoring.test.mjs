@@ -18,6 +18,8 @@ test('React theme references are canonical Web tokens, not hardcoded light/dark 
   assert.equal(tokens.fontSize['6xl'], 'var(--vf-font-size-6xl)');
   assert.equal(tokens.fontFamily.display, 'var(--vf-font-family-display)');
   assert.equal(colors.surfacePressed, 'var(--vf-color-surface-pressed)');
+  assert.equal(colors.surfaceCanvas, 'var(--vf-color-surface-canvas)');
+  assert.equal(colors.surfaceElevated, 'var(--vf-color-surface-elevated)');
   assert.equal(colors.disabledBorder, 'var(--vf-color-disabled-border)');
 
   // Every exposed React alias must resolve to an existing canonical Web runtime token.

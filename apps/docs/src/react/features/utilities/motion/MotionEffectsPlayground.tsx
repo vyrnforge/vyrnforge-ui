@@ -46,7 +46,7 @@ export function MotionEffectsPlayground({theme,motion}:{theme:PreviewTheme;motio
   const restart=<T,>(set:(value:T)=>void)=>(next:T)=>{set(next);setReplay(value=>value+1);};
   return <Flow as="section" gap="md" aria-labelledby="motion-effects-title" data-vf-docs-motion-effects="">
     <Text as="h2" variant="heading-md" id="motion-effects-title">Reusable entrance effects</Text>
-    <Text as="p">The public React Motion component wraps real components with shared Web CSS effects. Entrance timing defaults to 320ms; Button and Switch feedback remains at 120ms.</Text>
+    <Text as="p">The public React Motion component wraps real components with shared Web CSS effects. Entrance timing defaults to 220ms; Button and Switch feedback remains at 120ms.</Text>
     <AutoGrid minItemSize="9rem" gap="md">
       <UtilitySelect id="motion-effect" label="Effect" value={effect} options={effects} onChange={restart(setEffect)}/>
       <UtilitySelect id="motion-entrance-duration" label="Entrance duration" value={entranceDuration} options={entranceDurations} onChange={restart(setEntranceDuration)}/>

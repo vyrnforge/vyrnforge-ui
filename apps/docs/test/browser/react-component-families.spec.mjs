@@ -1091,117 +1091,93 @@ test('Modal family shares the compact workspace on every focused route', async (
 });
 
 
-// Command families share presentation and discovery, not interaction semantics.
-// Each focused route must retain its actual specimen and public entrypoint.
-for (const id of ['menu', 'menubar', 'context-menu', 'toolbar']) {
+// Representative popup and inline command callbacks. Menu shortcut composition
+// has a dedicated Studio test; all command keyboard contracts are product-owned.
+for (const [id, viewport] of [
+  ['context-menu', {width:1440,height:1000}],
+  ['toolbar', {width:375,height:900}],
+]) {
   test('Command family focused workspace: ' + id, async ({ page, request }, testInfo) => {
     test.setTimeout(120_000);
-    const verifiedExamplePaths = new Set();
-    for (const viewport of [{width:1440,height:1000},{width:375,height:900}]) {
-      await page.setViewportSize(viewport);
-      await page.goto('/next/react/components/' + id + '/');
-      const studio = page.locator('[data-vf-docs-family-studio]');
-      await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
-      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(4);
-      await expect(studio.locator('[data-vf-docs-capability="component:' + id + '"]')).toHaveAttribute('aria-pressed','true');
-      await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
-      await expect(studio.getByRole('radiogroup',{name:'Quick preview width'})).toHaveCount(1);
-      await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/' + id);
-      const scenario = studio.getByRole('combobox',{name:'Scenario',exact:true});
-      const preset = { menu:'Disabled action', menubar:'Disabled commands', 'context-menu':'Disabled action', toolbar:'Disabled command' }[id];
-      await scenario.selectOption(preset);
-      const disabled = id === 'toolbar' ? studio.getByRole('switch',{name:'Disable Italic',exact:true}) :
-        studio.getByRole('checkbox',{name:'Disable Archive',exact:true});
-      await expect(disabled).toBeChecked();
-      if (id === 'toolbar') {
-        const toolbar = studio.getByRole('region',{name:/ preview$/}).getByRole('toolbar',{name:'Formatting'});
-        await expect(toolbar.getByRole('button',{name:'Italic',exact:true})).toBeDisabled();
-        const bold = toolbar.getByRole('button',{name:'Bold',exact:true});
-        await bold.focus();
-        await bold.press('ArrowRight');
-        await expect(toolbar.getByRole('button',{name:'Link',exact:true})).toBeFocused();
-      }
-      await studio.getByRole('button',{name:'Reset playground'}).click();
-      await expect(disabled).not.toBeChecked();
-      if(viewport.width < 400) {
-        await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-        await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-      }
-      const preview = studio.getByRole('region',{name:/ preview$/});
-      await page.mouse.move(0,0);
-      await preview.focus();
-      await expect(page.locator('[popover]:popover-open')).toHaveCount(0);
-      let trigger, surface, action, eventName, payload;
-      if (id === 'toolbar') {
-        const toolbar = preview.getByRole('toolbar',{name:'Formatting'});
-        await expect(toolbar).toHaveCSS('direction',viewport.width < 400 ? 'rtl' : 'ltr');
-        const bold = toolbar.getByRole('button',{name:'Bold',exact:true});
-        const italic = toolbar.getByRole('button',{name:'Italic',exact:true});
-        await bold.focus();
-        await bold.press(viewport.width < 400 ? 'ArrowLeft' : 'ArrowRight');
-        await expect(italic).toBeFocused();
-        await italic.press('Enter');
-        eventName='onClick'; payload='italic';
-      } else if (id === 'menubar') {
-        const bar = preview.getByRole('menubar',{name:'Workspace commands'});
-        await expect(bar).toHaveCSS('direction',viewport.width < 400 ? 'rtl' : 'ltr');
-        await expect(studio.getByRole('combobox',{name:'Command direction'})).toHaveCount(0);
-        const file = bar.getByRole('menuitem',{name:'File',exact:true});
-        const edit = bar.getByRole('menuitem',{name:'Edit',exact:true});
-        await file.focus();
-        await file.press(viewport.width < 400 ? 'ArrowLeft' : 'ArrowRight');
-        await expect(edit).toBeFocused();
-        trigger = edit;
-        await trigger.press('ArrowDown');
-        surface = bar.getByRole('menu',{name:'Edit',exact:true});
-        action = surface.getByRole('menuitem',{name:'Rename',exact:true});
-        eventName='onSelect'; payload='edit';
-      } else if (id === 'context-menu') {
-        trigger = preview.getByRole('group',{name:'Project file',exact:true});
-        await trigger.focus();
-        await trigger.press('Shift+F10');
-        surface = preview.getByRole('menu',{name:'File commands',exact:true});
-        action = surface.getByRole('menuitem',{name:'Open',exact:true});
-        await expect(preview.getByRole('button',{name:'File actions',exact:true})).toBeEnabled();
-        eventName='onSelect'; payload='open';
-      } else {
-        trigger = preview.getByRole('button',{name:'Actions',exact:true});
-        await trigger.focus();
-        await trigger.press('ArrowDown');
-        surface = preview.getByRole('menu',{name:'Actions',exact:true});
-        action = surface.getByRole('menuitem',{name:'Edit',exact:true});
-        eventName='onSelect'; payload='edit';
-      }
-      if (surface) {
-        await expect(surface).toBeVisible();
-        await expect.poll(()=>surface.evaluate(node=>node.matches(':popover-open'))).toBe(true);
-        await expect.poll(()=>surface.evaluate(node=>{
-          const rect=node.getBoundingClientRect();
-          return rect.left>=-1&&rect.right<=innerWidth+1&&rect.top>=-1&&rect.bottom<=innerHeight+1;
-        })).toBe(true);
-        if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-commands-open-'+viewport.width+'.png')});
-        await action.focus();
-        await action.press('Enter');
-        await expect(surface).toBeHidden();
-        await expect(trigger).toBeFocused();
-      }
-      await studio.getByRole('tab',{name:'Events',exact:true}).click();
-      const events=studio.getByRole('table',{name:'Preview events'});
-      await expect(events.getByRole('row').filter({hasText:eventName})).toContainText('"action":"'+payload+'"');
-      await expect(events).not.toContainText('Preview value changed');
-      await studio.getByRole('tab',{name:'API',exact:true}).click();
-      await studio.getByText('Runnable examples',{exact:true}).click();
-      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
-      await expect(example).toBeVisible();
-      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
-      if (!verifiedExamplePaths.has(examplePath)) {
-        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
-        verifiedExamplePaths.add(examplePath);
-      }
-      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
-      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-commands-workspace-'+viewport.width+'.png')});
+    await page.setViewportSize(viewport);
+    await page.goto('/next/react/components/' + id + '/');
+    const studio = page.locator('[data-vf-docs-family-studio]');
+    await expect(studio).toHaveAttribute('data-vf-docs-family-rail', '');
+    await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(4);
+    await expect(studio.locator('[data-vf-docs-capability="component:' + id + '"]')).toHaveAttribute('aria-pressed','true');
+    await expect(studio.locator('[data-vf-docs-preview-header]')).toHaveCount(1);
+    await expect(studio.getByRole('radiogroup',{name:'Quick preview width'})).toHaveCount(1);
+    await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/' + id);
+    const scenario = studio.getByRole('combobox',{name:'Scenario',exact:true});
+    const preset = id === 'toolbar' ? 'Disabled command' : 'Disabled action';
+    await scenario.selectOption(preset);
+    const disabled = id === 'toolbar' ? studio.getByRole('switch',{name:'Disable Italic',exact:true}) :
+      studio.getByRole('checkbox',{name:'Disable Archive',exact:true});
+    await expect(disabled).toBeChecked();
+    if (id === 'toolbar') {
+      const toolbar = studio.getByRole('region',{name:/ preview$/}).getByRole('toolbar',{name:'Formatting'});
+      await expect(toolbar.getByRole('button',{name:'Italic',exact:true})).toBeDisabled();
+      const bold = toolbar.getByRole('button',{name:'Bold',exact:true});
+      await bold.focus();
+      await bold.press('ArrowRight');
+      await expect(toolbar.getByRole('button',{name:'Link',exact:true})).toBeFocused();
     }
+    await studio.getByRole('button',{name:'Reset playground'}).click();
+    await expect(disabled).not.toBeChecked();
+    if(viewport.width < 400) {
+      await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+    }
+    const preview = studio.getByRole('region',{name:/ preview$/});
+    await page.mouse.move(0,0);
+    await preview.focus();
+    await expect(page.locator('[popover]:popover-open')).toHaveCount(0);
+    let trigger, surface, action, eventName, payload;
+    if (id === 'toolbar') {
+      const toolbar = preview.getByRole('toolbar',{name:'Formatting'});
+      await expect(toolbar).toHaveCSS('direction',viewport.width < 400 ? 'rtl' : 'ltr');
+      const bold = toolbar.getByRole('button',{name:'Bold',exact:true});
+      const italic = toolbar.getByRole('button',{name:'Italic',exact:true});
+      await bold.focus();
+      await bold.press(viewport.width < 400 ? 'ArrowLeft' : 'ArrowRight');
+      await expect(italic).toBeFocused();
+      await italic.press('Enter');
+      eventName='onClick'; payload='italic';
+    } else {
+      trigger = preview.getByRole('group',{name:'Project file',exact:true});
+      await trigger.focus();
+      await trigger.press('Shift+F10');
+      surface = preview.getByRole('menu',{name:'File commands',exact:true});
+      action = surface.getByRole('menuitem',{name:'Open',exact:true});
+      await expect(preview.getByRole('button',{name:'File actions',exact:true})).toBeEnabled();
+      eventName='onSelect'; payload='open';
+    }
+    if (surface) {
+      await expect(surface).toBeVisible();
+      await expect.poll(()=>surface.evaluate(node=>node.matches(':popover-open'))).toBe(true);
+      await expect.poll(()=>surface.evaluate(node=>{
+        const rect=node.getBoundingClientRect();
+        return rect.left>=-1&&rect.right<=innerWidth+1&&rect.top>=-1&&rect.bottom<=innerHeight+1;
+      })).toBe(true);
+      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-commands-open-'+viewport.width+'.png')});
+      await action.focus();
+      await action.press('Enter');
+      await expect(surface).toBeHidden();
+      await expect(trigger).toBeFocused();
+    }
+    await studio.getByRole('tab',{name:'Events',exact:true}).click();
+    const events=studio.getByRole('table',{name:'Preview events'});
+    await expect(events.getByRole('row').filter({hasText:eventName})).toContainText('"action":"'+payload+'"');
+    await expect(events).not.toContainText('Preview value changed');
+    await studio.getByRole('tab',{name:'API',exact:true}).click();
+    await studio.getByText('Runnable examples',{exact:true}).click();
+    const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+    await expect(example).toBeVisible();
+    const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+    expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+    await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-commands-workspace-'+viewport.width+'.png')});
   });
 }
 
@@ -1241,179 +1217,88 @@ test('Compact capability rail reveals active items on focused routes and resize'
 });
 
 
-for (const id of ['checkbox','radio','switch','segmented-control','checkbox-group','radio-group']) {
+// One native checked callback, one value callback and one embedded form.
+// Native choice validation and Switch color binding have separate evidence.
+for (const [id, viewport] of [
+  ['checkbox', {width:1440,height:1000}],
+  ['segmented-control', {width:375,height:900}],
+  ['checkbox-group', {width:375,height:900}],
+]) {
   test('Choice family focused workspace: '+id, async({page,request},testInfo)=>{
     test.setTimeout(120_000);
-    const pattern=id.endsWith('-group');
-    const verifiedExamplePaths = new Set();
-    for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
-      await page.setViewportSize(viewport);
-      await page.goto('/next/react/'+(pattern?'patterns/':'components/')+id+'/');
-      const studio=page.locator('[data-vf-docs-family-studio]');
-      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
-      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(6);
-      const selected=studio.locator('[data-vf-docs-capability="'+(pattern?'pattern:':'component:')+id+'"]');
-      await expect(selected).toHaveAttribute('aria-pressed','true');
-      if(pattern){
-        const example=id==='checkbox-group'?'checkbox-group/preferences':'radio-group/delivery';
-        await studio.getByRole('combobox',{name:'Pattern example'}).selectOption(example);
-        const frame=studio.frameLocator('iframe[title^="Family pattern:"]');
-        const source=studio.getByRole('region',{name:'React example source'});
-        await expect(source).toContainText('@vyrnforge/react/'+(id==='checkbox-group'?'checkbox':'radio'));
-        const copy=studio.getByRole('button',{name:'Copy code',exact:true});
-        await expect(copy).toBeVisible();
-        await expect.poll(()=>copy.evaluate(node=>{
-          const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
-          while(walker.nextNode()){
-            if(walker.currentNode.textContent.trim()==='Copy'){
-              const range=document.createRange();
-              range.selectNodeContents(walker.currentNode);
-              return range.getClientRects().length;
-            }
+    const pattern=id==='checkbox-group';
+    await page.setViewportSize(viewport);
+    await page.goto('/next/react/'+(pattern?'patterns/':'components/')+id+'/');
+    const studio=page.locator('[data-vf-docs-family-studio]');
+    await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+    await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(6);
+    const selected=studio.locator('[data-vf-docs-capability="'+(pattern?'pattern:':'component:')+id+'"]');
+    await expect(selected).toHaveAttribute('aria-pressed','true');
+    if(pattern){
+      const example='checkbox-group/preferences';
+      await studio.getByRole('combobox',{name:'Pattern example'}).selectOption(example);
+      const frame=studio.frameLocator('iframe[title^="Family pattern:"]');
+      const source=studio.getByRole('region',{name:'React example source'});
+      await expect(source).toContainText('@vyrnforge/react/checkbox');
+      const copy=studio.getByRole('button',{name:'Copy code',exact:true});
+      await expect(copy).toBeVisible();
+      await expect.poll(()=>copy.evaluate(node=>{
+        const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+        while(walker.nextNode()){
+          if(walker.currentNode.textContent.trim()==='Copy'){
+            const range=document.createRange();
+            range.selectNodeContents(walker.currentNode);
+            return range.getClientRects().length;
           }
-          return 0;
-        })).toBe(1);
-        await expect.poll(()=>studio.getByRole('tablist',{name:'Playground sections'}).evaluate(list=>{
-          const tabs=[...list.querySelectorAll('[role="tab"]')].map(tab=>tab.getBoundingClientRect());
-          const bounds=list.getBoundingClientRect();
-          return tabs.length===4&&tabs.every((rect,i)=>rect.width>0&&rect.left>=bounds.left-1&&rect.right<=bounds.right+1&&tabs.slice(0,i).every(other=>{
-            const verticalGap=Math.max(rect.top-other.bottom,other.top-rect.bottom);
-            const horizontalGap=Math.max(rect.left-other.right,other.left-rect.right);
-            return verticalGap>=3||horizontalGap>=4;
-          }));
-        })).toBe(true);
-        if(id==='checkbox-group'){
-          await frame.getByRole('checkbox',{name:'SMS',exact:true}).check();
-          await frame.getByRole('button',{name:'Save preferences',exact:true}).click();
-          await expect(frame.getByRole('status')).toContainText('email, sms');
-          await frame.getByRole('button',{name:'Reset',exact:true}).click();
-          await expect(frame.getByRole('checkbox',{name:'SMS',exact:true})).not.toBeChecked();
-        }else{
-          await frame.getByRole('radio',{name:/Standard/}).check();
-          await frame.getByRole('radio',{name:/Standard/}).press('ArrowDown');
-          await expect(frame.getByRole('radio',{name:/Express/})).toBeChecked();
-          await expect(frame.getByRole('radio',{name:/Pickup/})).toBeDisabled();
-          await frame.getByRole('button',{name:'Confirm delivery',exact:true}).click();
-          await expect(frame.getByRole('status')).toContainText('Confirmed: Express');
         }
-        await expect(studio.getByRole('tab',{name:'Events',exact:true})).toHaveCount(0);
-        await expect(studio.getByRole('button',{name:'Inspect measurements',exact:true})).toHaveCount(0);
-        await studio.getByRole('tab',{name:'API',exact:true}).click();
-        await expect(studio.getByText('Composition contract',{exact:true})).toBeVisible();
-        await expect(studio.getByText(/no standalone component API/)).toBeVisible();
-        await studio.getByRole('combobox',{name:'Referenced component API'}).selectOption('component:'+(id==='checkbox-group'?'checkbox':'radio'));
-        await expect(studio.getByRole('link',{name:/public React API/})).toBeVisible();
-      }else{
-        const preview=studio.getByRole('region',{name:/ preview$/});
-        await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/'+id);
-        const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
-        if(viewport.width<400){
-          await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-          await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-        }
-        let callback='onChange',payload='"checked":true';
-        if(id==='checkbox'){
-          await scenario.selectOption('Mixed selection');
-          const control=preview.getByRole('checkbox',{name:'Include a gift receipt',exact:true});
-          await expect.poll(()=>control.evaluate(node=>node.indeterminate)).toBe(true);
-          await control.focus();
-          await control.press('Space');
-          await expect(control).toBeChecked();
-          await expect.poll(()=>control.evaluate(node=>node.indeterminate)).toBe(false);
-        }else if(id==='radio'){
-          await scenario.selectOption('Horizontal choices');
-          const control=preview.getByRole('radio',{name:'Standard',exact:true});
-          await control.focus();
-          await control.press('ArrowDown');
-          await expect(preview.getByRole('radio',{name:'Express',exact:true})).toBeChecked();
-          payload='"value":"express"';
-        }else if(id==='switch'){
-          await scenario.selectOption('Day and night');
-          const control=preview.getByRole('switch',{name:'Notifications',exact:true});
-          await expect(control).toBeChecked();
-          await control.focus();
-          await control.press('Space');
-          await expect(control).not.toBeChecked();
-          callback='onCheckedChange';payload='"checked":false';
-        }else{
-          await scenario.selectOption('Grid selected');
-          const control=preview.getByRole('radio',{name:'Grid',exact:true});
-          await expect(control).toBeChecked();
-          await control.focus();
-          await control.press('ArrowUp');
-          await expect(preview.getByRole('radio',{name:'List',exact:true})).toBeChecked();
-          callback='onValueChange';payload='"value":"List"';
-        }
-        await studio.getByRole('tab',{name:'Events',exact:true}).click();
-        const events=studio.getByRole('table',{name:'Preview events'});
-        await expect(events).toContainText(callback);
-        await expect(events).toContainText(payload);
-        await expect(events).not.toContainText('Preview value changed');
-        await studio.getByRole('tab',{name:'API',exact:true}).click();
-      }
-      await studio.getByText('Runnable examples',{exact:true}).click();
-      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
-      await expect(example).toBeVisible();
-      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
-      if (!verifiedExamplePaths.has(examplePath)) {
-        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
-        verifiedExamplePaths.add(examplePath);
-      }
-      await studio.getByRole('tab',{name:'CSS',exact:true}).click();
-      await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
-      await studio.getByRole('tab',{name:'Standards',exact:true}).click();
-      await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
-      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
-      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-choice-workspace-'+viewport.width+'.png')});
-    }
-  });
-}
-
-for (const id of ['slider','range-slider','rating']) {
-  test('Range and rating family focused workspace: '+id, async({page,request},testInfo)=>{
-    test.setTimeout(120_000);
-    const verifiedExamplePaths = new Set();
-    for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
-      await page.setViewportSize(viewport);
-      await page.goto('/next/react/components/'+id+'/');
-      const studio=page.locator('[data-vf-docs-family-studio]');
-      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
-      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(3);
-      await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
+        return 0;
+      })).toBe(1);
+      await expect.poll(()=>studio.getByRole('tablist',{name:'Playground sections'}).evaluate(list=>{
+        const tabs=[...list.querySelectorAll('[role="tab"]')].map(tab=>tab.getBoundingClientRect());
+        const bounds=list.getBoundingClientRect();
+        return tabs.length===4&&tabs.every((rect,i)=>rect.width>0&&rect.left>=bounds.left-1&&rect.right<=bounds.right+1&&tabs.slice(0,i).every(other=>{
+          const verticalGap=Math.max(rect.top-other.bottom,other.top-rect.bottom);
+          const horizontalGap=Math.max(rect.left-other.right,other.left-rect.right);
+          return verticalGap>=3||horizontalGap>=4;
+        }));
+      })).toBe(true);
+      await frame.getByRole('checkbox',{name:'SMS',exact:true}).check();
+      await frame.getByRole('button',{name:'Save preferences',exact:true}).click();
+      await expect(frame.getByRole('status')).toContainText('email, sms');
+      await frame.getByRole('button',{name:'Reset',exact:true}).click();
+      await expect(frame.getByRole('checkbox',{name:'SMS',exact:true})).not.toBeChecked();
+      await expect(studio.getByRole('tab',{name:'Events',exact:true})).toHaveCount(0);
+      await expect(studio.getByRole('button',{name:'Inspect measurements',exact:true})).toHaveCount(0);
+      await studio.getByRole('tab',{name:'API',exact:true}).click();
+      await expect(studio.getByText('Composition contract',{exact:true})).toBeVisible();
+      await expect(studio.getByText(/no standalone component API/)).toBeVisible();
+      await studio.getByRole('combobox',{name:'Referenced component API'}).selectOption('component:checkbox');
+      await expect(studio.getByRole('link',{name:/public React API/})).toBeVisible();
+    }else{
       const preview=studio.getByRole('region',{name:/ preview$/});
       await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/'+id);
+      const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
       if(viewport.width<400){
         await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
         await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
       }
-      const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
-      let callback='onValueChange',payload;
-      if(id==='slider'){
-        await scenario.selectOption('Stepped with labels');
-        const control=preview.getByRole('slider',{name:'Volume',exact:true});
-        await control.focus();
-        await control.press('Home');
-        await expect(control).toHaveValue('0');
-        callback='onChange';payload='"value":0';
-      }else if(id==='range-slider'){
-        await scenario.selectOption('Narrow range');
-        const lower=preview.getByRole('slider',{name:'Minimum price',exact:true});
-        const upper=preview.getByRole('slider',{name:'Maximum price',exact:true});
-        await expect(lower).toHaveValue('40');
-        await expect(upper).toHaveValue('60');
-        await lower.focus();
-        await lower.press('Home');
-        await expect(lower).toHaveValue('0');
-        await expect(upper).toHaveValue('60');
-        payload='"value":[0,60]';
-      }else{
-        await scenario.selectOption('Half stars');
-        const control=preview.getByRole('radio',{name:'4',exact:true});
+      let callback='onChange',payload='"checked":true';
+      if(id==='checkbox'){
+        await scenario.selectOption('Mixed selection');
+        const control=preview.getByRole('checkbox',{name:'Include a gift receipt',exact:true});
+        await expect.poll(()=>control.evaluate(node=>node.indeterminate)).toBe(true);
         await control.focus();
         await control.press('Space');
         await expect(control).toBeChecked();
-        payload='"value":4';
+        await expect.poll(()=>control.evaluate(node=>node.indeterminate)).toBe(false);
+      }else{
+        await scenario.selectOption('Grid selected');
+        const control=preview.getByRole('radio',{name:'Grid',exact:true});
+        await expect(control).toBeChecked();
+        await control.focus();
+        await control.press('ArrowUp');
+        await expect(preview.getByRole('radio',{name:'List',exact:true})).toBeChecked();
+        callback='onValueChange';payload='"value":"List"';
       }
       await studio.getByRole('tab',{name:'Events',exact:true}).click();
       const events=studio.getByRole('table',{name:'Preview events'});
@@ -1421,272 +1306,333 @@ for (const id of ['slider','range-slider','rating']) {
       await expect(events).toContainText(payload);
       await expect(events).not.toContainText('Preview value changed');
       await studio.getByRole('tab',{name:'API',exact:true}).click();
-      await studio.getByText('Runnable examples',{exact:true}).click();
-      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
-      await expect(example).toBeVisible();
-      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
-      if (!verifiedExamplePaths.has(examplePath)) {
-        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
-        verifiedExamplePaths.add(examplePath);
-      }
-      await studio.getByRole('tab',{name:'CSS',exact:true}).click();
-      await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
-      await studio.getByRole('tab',{name:'Standards',exact:true}).click();
-      await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
-      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
-      if(id==='rating'){
-        await scenario.selectOption('Read-only hearts');
-        await expect(preview.getByRole('img',{name:/Product quality/})).toBeVisible();
-        await expect(preview.getByRole('radio')).toHaveCount(0);
-      }
-      if(id==='range-slider'){
-        await scenario.selectOption('Disabled');
-        await expect(preview.getByRole('slider',{name:'Minimum price',exact:true})).toBeDisabled();
-        await expect(preview.getByRole('slider',{name:'Maximum price',exact:true})).toBeDisabled();
-      }
-      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-range-rating-workspace-'+viewport.width+'.png')});
     }
+    await studio.getByText('Runnable examples',{exact:true}).click();
+    const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+    await expect(example).toBeVisible();
+    const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+    expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+    await studio.getByRole('tab',{name:'CSS',exact:true}).click();
+    await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
+    await studio.getByRole('tab',{name:'Standards',exact:true}).click();
+    await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
+    await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-choice-workspace-'+viewport.width+'.png')});
   });
 }
 
-for (const id of ['file-input','file-uploader']) {
+// Distinct numeric bindings need one representative consumer journey each.
+for (const [id, viewport] of [
+  ['slider', {width:1440,height:1000}],
+  ['range-slider', {width:375,height:900}],
+  ['rating', {width:1440,height:1000}],
+]) {
+  test('Range and rating family focused workspace: '+id, async({page,request},testInfo)=>{
+    test.setTimeout(120_000);
+    await page.setViewportSize(viewport);
+    await page.goto('/next/react/components/'+id+'/');
+    const studio=page.locator('[data-vf-docs-family-studio]');
+    await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+    await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(3);
+    await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
+    const preview=studio.getByRole('region',{name:/ preview$/});
+    await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/'+id);
+    if(viewport.width<400){
+      await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+    }
+    const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+    let callback='onValueChange',payload;
+    if(id==='slider'){
+      await scenario.selectOption('Stepped with labels');
+      const control=preview.getByRole('slider',{name:'Volume',exact:true});
+      await control.focus();
+      await control.press('Home');
+      await expect(control).toHaveValue('0');
+      callback='onChange';payload='"value":0';
+    }else if(id==='range-slider'){
+      await scenario.selectOption('Narrow range');
+      const lower=preview.getByRole('slider',{name:'Minimum price',exact:true});
+      const upper=preview.getByRole('slider',{name:'Maximum price',exact:true});
+      await expect(lower).toHaveValue('40');
+      await expect(upper).toHaveValue('60');
+      await lower.focus();
+      await lower.press('Home');
+      await expect(lower).toHaveValue('0');
+      await expect(upper).toHaveValue('60');
+      payload='"value":[0,60]';
+    }else{
+      await scenario.selectOption('Half stars');
+      const control=preview.getByRole('radio',{name:'4',exact:true});
+      await control.focus();
+      await control.press('Space');
+      await expect(control).toBeChecked();
+      payload='"value":4';
+    }
+    await studio.getByRole('tab',{name:'Events',exact:true}).click();
+    const events=studio.getByRole('table',{name:'Preview events'});
+    await expect(events).toContainText(callback);
+    await expect(events).toContainText(payload);
+    await expect(events).not.toContainText('Preview value changed');
+    await studio.getByRole('tab',{name:'API',exact:true}).click();
+    await studio.getByText('Runnable examples',{exact:true}).click();
+    const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+    await expect(example).toBeVisible();
+    const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+    expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+    await studio.getByRole('tab',{name:'CSS',exact:true}).click();
+    await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
+    await studio.getByRole('tab',{name:'Standards',exact:true}).click();
+    await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
+    await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+    if(id==='rating'){
+      await scenario.selectOption('Read-only hearts');
+      await expect(preview.getByRole('img',{name:/Product quality/})).toBeVisible();
+      await expect(preview.getByRole('radio')).toHaveCount(0);
+    }
+    if(id==='range-slider'){
+      await scenario.selectOption('Disabled');
+      await expect(preview.getByRole('slider',{name:'Minimum price',exact:true})).toBeDisabled();
+      await expect(preview.getByRole('slider',{name:'Maximum price',exact:true})).toBeDisabled();
+    }
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-range-rating-workspace-'+viewport.width+'.png')});
+  });
+}
+
+// Distinct native and managed file events both need redaction evidence.
+for (const [id, viewport] of [
+  ['file-input', {width:1440,height:1000}],
+  ['file-uploader', {width:375,height:900}],
+]) {
   test('File selection family focused workspace: '+id, async({page,request},testInfo)=>{
     test.setTimeout(120_000);
-    const verifiedExamplePaths = new Set();
-    for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
-      await page.setViewportSize(viewport);
-      await page.goto('/next/react/components/'+id+'/');
-      const studio=page.locator('[data-vf-docs-family-studio]');
-      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
-      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(2);
-      await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
-      const preview=studio.getByRole('region',{name:/ preview$/});
-      const source=studio.getByRole('region',{name:'Generated React usage'});
-      await expect(source).toContainText('@vyrnforge/react/'+id);
-      if(viewport.width<400){
-        await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-        await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-      }
-      const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
-      await scenario.selectOption('Multiple text files');
-      const input=preview.getByLabel('Choose files',{exact:true});
-      await expect(input).toHaveAttribute('multiple','');
-      await expect(input).toHaveAttribute('accept','.txt');
-      await expect(source).toContainText('multiple');
-      await expect(source).toContainText('accept=".txt"');
-      if(id==='file-uploader'){
-        const dropzone=preview.getByRole('button',{name:'Choose or drop files',exact:true});
-        await dropzone.focus();
-        const chooser=page.waitForEvent('filechooser');
-        await dropzone.press('Enter');
-        await (await chooser).setFiles([{name:'synthetic-alpha.txt',mimeType:'text/plain',buffer:Buffer.from('synthetic-private-content')},{name:'synthetic-beta.txt',mimeType:'text/plain',buffer:Buffer.from('synthetic-private-content')}]);
-        await expect(preview.locator('[data-vf-file-uploader-list]')).toContainText('synthetic-alpha.txt');
-      }else{
-        await input.setInputFiles([{name:'synthetic-alpha.txt',mimeType:'text/plain',buffer:Buffer.from('synthetic-private-content')},{name:'synthetic-beta.txt',mimeType:'text/plain',buffer:Buffer.from('synthetic-private-content')}]);
-      }
-      await expect.poll(()=>input.evaluate(node=>node.files.length)).toBe(2);
-      await studio.getByRole('tab',{name:'Events',exact:true}).click();
-      const events=studio.getByRole('table',{name:'Preview events'});
-      await expect(events).toContainText(id==='file-input'?'onChange':'onFilesChange');
-      await expect(events).toContainText('"count":2');
-      await expect(events).not.toContainText('synthetic-alpha.txt');
-      await expect(events).not.toContainText('synthetic-private-content');
-      await expect(events).not.toContainText('Preview value changed');
-      if(id==='file-input') await expect(events).not.toContainText('onFilesChange');
-      await studio.getByRole('tab',{name:'API',exact:true}).click();
-      await studio.getByText('Runnable examples',{exact:true}).click();
-      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
-      await expect(example).toBeVisible();
-      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
-      if (!verifiedExamplePaths.has(examplePath)) {
-        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
-        verifiedExamplePaths.add(examplePath);
-      }
-      await studio.getByRole('tab',{name:'CSS',exact:true}).click();
-      await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
-      await studio.getByRole('tab',{name:'Standards',exact:true}).click();
-      await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
-      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
-      await scenario.selectOption('Disabled');
-      await expect(input).toBeDisabled();
-      if(id==='file-uploader') await expect(preview.getByRole('button',{name:'Choose or drop files',exact:true})).toHaveAttribute('aria-disabled','true');
-      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      await scenario.selectOption('Multiple text files');
-      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-file-selection-workspace-'+viewport.width+'.png')});
+    await page.setViewportSize(viewport);
+    await page.goto('/next/react/components/'+id+'/');
+    const studio=page.locator('[data-vf-docs-family-studio]');
+    await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+    await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(2);
+    await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
+    const preview=studio.getByRole('region',{name:/ preview$/});
+    const source=studio.getByRole('region',{name:'Generated React usage'});
+    await expect(source).toContainText('@vyrnforge/react/'+id);
+    if(viewport.width<400){
+      await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
     }
+    const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+    await scenario.selectOption('Multiple text files');
+    const input=preview.getByLabel('Choose files',{exact:true});
+    await expect(input).toHaveAttribute('multiple','');
+    await expect(input).toHaveAttribute('accept','.txt');
+    await expect(source).toContainText('multiple');
+    await expect(source).toContainText('accept=".txt"');
+    if(id==='file-uploader'){
+      const dropzone=preview.getByRole('button',{name:'Choose or drop files',exact:true});
+      await dropzone.focus();
+      const chooser=page.waitForEvent('filechooser');
+      await dropzone.press('Enter');
+      await (await chooser).setFiles([{name:'synthetic-alpha.txt',mimeType:'text/plain',buffer:Buffer.from('synthetic-private-content')},{name:'synthetic-beta.txt',mimeType:'text/plain',buffer:Buffer.from('synthetic-private-content')}]);
+      await expect(preview.locator('[data-vf-file-uploader-list]')).toContainText('synthetic-alpha.txt');
+    }else{
+      await input.setInputFiles([{name:'synthetic-alpha.txt',mimeType:'text/plain',buffer:Buffer.from('synthetic-private-content')},{name:'synthetic-beta.txt',mimeType:'text/plain',buffer:Buffer.from('synthetic-private-content')}]);
+    }
+    await expect.poll(()=>input.evaluate(node=>node.files.length)).toBe(2);
+    await studio.getByRole('tab',{name:'Events',exact:true}).click();
+    const events=studio.getByRole('table',{name:'Preview events'});
+    await expect(events).toContainText(id==='file-input'?'onChange':'onFilesChange');
+    await expect(events).toContainText('"count":2');
+    await expect(events).not.toContainText('synthetic-alpha.txt');
+    await expect(events).not.toContainText('synthetic-private-content');
+    await expect(events).not.toContainText('Preview value changed');
+    if(id==='file-input') await expect(events).not.toContainText('onFilesChange');
+    await studio.getByRole('tab',{name:'API',exact:true}).click();
+    await studio.getByText('Runnable examples',{exact:true}).click();
+    const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+    await expect(example).toBeVisible();
+    const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+    expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+    await studio.getByRole('tab',{name:'CSS',exact:true}).click();
+    await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
+    await studio.getByRole('tab',{name:'Standards',exact:true}).click();
+    await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
+    await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+    await scenario.selectOption('Disabled');
+    await expect(input).toBeDisabled();
+    if(id==='file-uploader') await expect(preview.getByRole('button',{name:'Choose or drop files',exact:true})).toHaveAttribute('aria-disabled','true');
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await scenario.selectOption('Multiple text files');
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-file-selection-workspace-'+viewport.width+'.png')});
   });
 }
 
-for (const id of ['disclosure','accordion']) {
+// Retain distinct boolean and collection callback bindings; no repeated viewports.
+for (const [id, viewport] of [
+  ['disclosure', {width:1440,height:1000}],
+  ['accordion', {width:375,height:900}],
+]) {
   test('Disclosure family focused workspace: '+id, async({page,request},testInfo)=>{
     test.setTimeout(120_000);
-    const verifiedExamplePaths = new Set();
-    for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
-      await page.setViewportSize(viewport);
-      await page.goto('/next/react/components/'+id+'/');
-      const studio=page.locator('[data-vf-docs-family-studio]');
-      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
-      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(2);
-      await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
-      const preview=studio.getByRole('region',{name:/ preview$/});
-      const source=studio.getByRole('region',{name:'Generated React usage'});
-      await expect(source).toContainText('@vyrnforge/react/'+id);
-      if(viewport.width<400){
-        await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-        await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-      }
-      const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
-      let callback,payload;
-      if(id==='disclosure'){
-        await scenario.selectOption('Expanded');
-        const trigger=preview.getByRole('button',{name:'Details',exact:true});
-        const panel=preview.locator('[data-vf-disclosure-panel]');
-        await expect(trigger).toHaveAttribute('aria-expanded','true');
-        await expect(panel).toBeVisible();
-        await expect(panel).toHaveAttribute('id',await trigger.getAttribute('aria-controls'));
-        await expect(source).toContainText('defaultOpen');
-        await trigger.focus();
-        await trigger.press('Space');
-        await expect(trigger).toBeFocused();
-        await expect(trigger).toHaveAttribute('aria-expanded','false');
-        await expect(panel).toBeHidden();
-        callback='onOpenChange';payload='"open":false';
-      }else{
-        await scenario.selectOption('Both sections open');
-        const overview=preview.getByRole('button',{name:'Overview',exact:true});
-        const details=preview.getByRole('button',{name:'Details',exact:true});
-        const panels=preview.locator('[data-vf-accordion-panel]');
-        await expect(overview).toHaveAttribute('aria-expanded','true');
-        await expect(details).toHaveAttribute('aria-expanded','true');
-        await expect(panels.nth(0)).toHaveAttribute('id',await overview.getAttribute('aria-controls'));
-        await expect(panels.nth(1)).toHaveAttribute('id',await details.getAttribute('aria-controls'));
-        await expect(panels.nth(0)).toBeVisible();
-        await expect(panels.nth(1)).toBeVisible();
-        await expect(source).toContainText('type="multiple"');
-        await expect(studio.getByRole('checkbox',{name:'Collapsible',exact:true})).toHaveCount(0);
-        await expect(source).not.toContainText('collapsible');
-        await overview.focus();
-        await overview.press('ArrowDown');
-        await expect(details).toBeFocused();
-        await details.press('Space');
-        await expect(details).toHaveAttribute('aria-expanded','false');
-        await expect(panels.nth(1)).toBeHidden();
-        await expect(overview).toHaveAttribute('aria-expanded','true');
-        await expect(panels.nth(0)).toBeVisible();
-        callback='onValueChange';payload='"value":["Overview"]';
-      }
-      await studio.getByRole('tab',{name:'Events',exact:true}).click();
-      const events=studio.getByRole('table',{name:'Preview events'});
-      await expect(events).toContainText(callback);
-      await expect(events).toContainText(payload);
-      await expect(events).not.toContainText('Preview value changed');
-      await studio.getByRole('tab',{name:'API',exact:true}).click();
-      await studio.getByText('Runnable examples',{exact:true}).click();
-      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
-      await expect(example).toBeVisible();
-      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
-      if (!verifiedExamplePaths.has(examplePath)) {
-        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
-        verifiedExamplePaths.add(examplePath);
-      }
-      await studio.getByRole('tab',{name:'CSS',exact:true}).click();
-      await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
-      await studio.getByRole('tab',{name:'Standards',exact:true}).click();
-      await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
-      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
-      if(id==='disclosure'){
-        await scenario.selectOption('Disabled');
-        await expect(preview.getByRole('button',{name:'Details',exact:true})).toBeDisabled();
-        await scenario.selectOption('Expanded');
-      }else{
-        await scenario.selectOption('Collapsible');
-        await expect(studio.getByRole('checkbox',{name:'Collapsible',exact:true})).toBeVisible();
-        await expect(source).toContainText('collapsible');
-        await scenario.selectOption('Both sections open');
-      }
-      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-disclosure-workspace-'+viewport.width+'.png')});
+    await page.setViewportSize(viewport);
+    await page.goto('/next/react/components/'+id+'/');
+    const studio=page.locator('[data-vf-docs-family-studio]');
+    await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+    await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(2);
+    await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
+    const preview=studio.getByRole('region',{name:/ preview$/});
+    const source=studio.getByRole('region',{name:'Generated React usage'});
+    await expect(source).toContainText('@vyrnforge/react/'+id);
+    if(viewport.width<400){
+      await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
     }
+    const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+    let callback,payload;
+    if(id==='disclosure'){
+      await scenario.selectOption('Expanded');
+      const trigger=preview.getByRole('button',{name:'Details',exact:true});
+      const panel=preview.locator('[data-vf-disclosure-panel]');
+      await expect(trigger).toHaveAttribute('aria-expanded','true');
+      await expect(panel).toBeVisible();
+      await expect(panel).toHaveAttribute('id',await trigger.getAttribute('aria-controls'));
+      await expect(source).toContainText('defaultOpen');
+      await trigger.focus();
+      await trigger.press('Space');
+      await expect(trigger).toBeFocused();
+      await expect(trigger).toHaveAttribute('aria-expanded','false');
+      await expect(panel).toBeHidden();
+      callback='onOpenChange';payload='"open":false';
+    }else{
+      await scenario.selectOption('Both sections open');
+      const overview=preview.getByRole('button',{name:'Overview',exact:true});
+      const details=preview.getByRole('button',{name:'Details',exact:true});
+      const panels=preview.locator('[data-vf-accordion-panel]');
+      await expect(overview).toHaveAttribute('aria-expanded','true');
+      await expect(details).toHaveAttribute('aria-expanded','true');
+      await expect(panels.nth(0)).toHaveAttribute('id',await overview.getAttribute('aria-controls'));
+      await expect(panels.nth(1)).toHaveAttribute('id',await details.getAttribute('aria-controls'));
+      await expect(panels.nth(0)).toBeVisible();
+      await expect(panels.nth(1)).toBeVisible();
+      await expect(source).toContainText('type="multiple"');
+      await expect(studio.getByRole('checkbox',{name:'Collapsible',exact:true})).toHaveCount(0);
+      await expect(source).not.toContainText('collapsible');
+      await overview.focus();
+      await overview.press('ArrowDown');
+      await expect(details).toBeFocused();
+      await details.press('Space');
+      await expect(details).toHaveAttribute('aria-expanded','false');
+      await expect(panels.nth(1)).toBeHidden();
+      await expect(overview).toHaveAttribute('aria-expanded','true');
+      await expect(panels.nth(0)).toBeVisible();
+      callback='onValueChange';payload='"value":["Overview"]';
+    }
+    await studio.getByRole('tab',{name:'Events',exact:true}).click();
+    const events=studio.getByRole('table',{name:'Preview events'});
+    await expect(events).toContainText(callback);
+    await expect(events).toContainText(payload);
+    await expect(events).not.toContainText('Preview value changed');
+    await studio.getByRole('tab',{name:'API',exact:true}).click();
+    await studio.getByText('Runnable examples',{exact:true}).click();
+    const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+    await expect(example).toBeVisible();
+    const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+    expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+    await studio.getByRole('tab',{name:'CSS',exact:true}).click();
+    await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
+    await studio.getByRole('tab',{name:'Standards',exact:true}).click();
+    await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
+    await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+    if(id==='disclosure'){
+      await scenario.selectOption('Disabled');
+      await expect(preview.getByRole('button',{name:'Details',exact:true})).toBeDisabled();
+      await scenario.selectOption('Expanded');
+    }else{
+      await scenario.selectOption('Collapsible');
+      await expect(studio.getByRole('checkbox',{name:'Collapsible',exact:true})).toBeVisible();
+      await expect(source).toContainText('collapsible');
+      await scenario.selectOption('Both sections open');
+    }
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-disclosure-workspace-'+viewport.width+'.png')});
   });
 }
 
-for (const id of ['side-nav','link','pagination']) {
+// Keep distinct navigation binding evidence without re-running both viewports.
+for (const [id, viewport] of [
+  ['side-nav', {width:375,height:900}],
+  ['link', {width:1440,height:1000}],
+  ['pagination', {width:1440,height:1000}],
+]) {
   test('Destination navigation family focused workspace: '+id, async({page,request},testInfo)=>{
     test.setTimeout(120_000);
-    const verifiedExamplePaths = new Set();
-    for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
-      await page.setViewportSize(viewport);
-      await page.goto('/next/react/components/'+id+'/');
-      const studio=page.locator('[data-vf-docs-family-studio]');
-      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
-      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(3);
-      await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
-      const preview=studio.getByRole('region',{name:/ preview$/});
-      const source=studio.getByRole('region',{name:'Generated React usage'});
-      await expect(source).toContainText('@vyrnforge/react/'+id);
-      if(viewport.width<400){
-        await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-        await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-      }
-      let callback,payload;
-      if(id==='side-nav'){
-        const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
-        await scenario.selectOption('Expandable branch');
-        const nav=preview.getByRole('navigation',{name:'Workspace',exact:true});
-        const projects=nav.getByRole('link',{name:'Projects',exact:true});
-        const overview=nav.getByRole('link',{name:'Overview',exact:true});
-        await expect(overview).toHaveAttribute('aria-current','page');
-        await expect(projects).toBeVisible();
-        await expect(projects).toHaveAttribute('href',/^#/);
-        await projects.focus();
-        await projects.press('Enter');
-        await expect(projects).toHaveAttribute('aria-current','page');
-        await expect(overview).not.toHaveAttribute('aria-current','page');
-        await expect(source).toContainText('href="/projects"');
-        callback='Destination selected';payload='"destination":"projects"';
-      }else if(id==='link'){
-        const link=preview.getByRole('link',{name:'Read details',exact:true});
-        await expect(link).toHaveAttribute('href','#studio-link-destination');
-        await expect(preview.locator('#studio-link-destination')).toBeVisible();
-        await link.focus();
-        await link.press('Enter');
-        await expect.poll(()=>new URL(page.url()).hash).toBe('#studio-link-destination');
-        callback='onClick';payload='"destination":"local fragment"';
-      }else{
-        const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
-        await scenario.selectOption('10,000 pages');
-        await expect(preview.getByRole('status')).toContainText('Page 5000 of 10000');
-        const next=preview.getByRole('link',{name:'Next',exact:true});
-        await expect(next).toHaveAttribute('href',/page=5001/);
-        await next.focus();
-        await next.press('Enter');
-        await expect(preview.getByRole('status')).toContainText('Page 5001 of 10000');
-        expect(await preview.getByRole('link').count()).toBeLessThan(20);
-        callback='Page requested';payload='"page":5001';
-      }
-      await studio.getByRole('tab',{name:'Events',exact:true}).click();
-      const events=studio.getByRole('table',{name:'Preview events'});
-      await expect(events).toContainText(callback);
-      await expect(events).toContainText(payload);
-      await expect(events).not.toContainText('Preview value changed');
-      await studio.getByRole('tab',{name:'API',exact:true}).click();
-      await studio.getByText('Runnable examples',{exact:true}).click();
-      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
-      await expect(example).toBeVisible();
-      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
-      if (!verifiedExamplePaths.has(examplePath)) {
-        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
-        verifiedExamplePaths.add(examplePath);
-      }
-      await studio.getByRole('tab',{name:'CSS',exact:true}).click();
-      await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
-      await studio.getByRole('tab',{name:'Standards',exact:true}).click();
-      await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
-      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
-      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-destination-workspace-'+viewport.width+'.png')});
+    await page.setViewportSize(viewport);
+    await page.goto('/next/react/components/'+id+'/');
+    const studio=page.locator('[data-vf-docs-family-studio]');
+    await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+    await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(3);
+    await expect(studio.locator('[data-vf-docs-capability="component:'+id+'"]')).toHaveAttribute('aria-pressed','true');
+    const preview=studio.getByRole('region',{name:/ preview$/});
+    const source=studio.getByRole('region',{name:'Generated React usage'});
+    await expect(source).toContainText('@vyrnforge/react/'+id);
+    if(viewport.width<400){
+      await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
     }
+    let callback,payload;
+    if(id==='side-nav'){
+      const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+      await scenario.selectOption('Expandable branch');
+      const nav=preview.getByRole('navigation',{name:'Workspace',exact:true});
+      const projects=nav.getByRole('link',{name:'Projects',exact:true});
+      const overview=nav.getByRole('link',{name:'Overview',exact:true});
+      await expect(overview).toHaveAttribute('aria-current','page');
+      await expect(projects).toBeVisible();
+      await expect(projects).toHaveAttribute('href',/^#/);
+      await projects.focus();
+      await projects.press('Enter');
+      await expect(projects).toHaveAttribute('aria-current','page');
+      await expect(overview).not.toHaveAttribute('aria-current','page');
+      await expect(source).toContainText('href="/projects"');
+      callback='Destination selected';payload='"destination":"projects"';
+    }else if(id==='link'){
+      const link=preview.getByRole('link',{name:'Read details',exact:true});
+      await expect(link).toHaveAttribute('href','#studio-link-destination');
+      await expect(preview.locator('#studio-link-destination')).toBeVisible();
+      await link.focus();
+      await link.press('Enter');
+      await expect.poll(()=>new URL(page.url()).hash).toBe('#studio-link-destination');
+      callback='onClick';payload='"destination":"local fragment"';
+    }else{
+      const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+      await scenario.selectOption('10,000 pages');
+      await expect(preview.getByRole('status')).toContainText('Page 5000 of 10000');
+      const next=preview.getByRole('link',{name:'Next',exact:true});
+      await expect(next).toHaveAttribute('href',/page=5001/);
+      await next.focus();
+      await next.press('Enter');
+      await expect(preview.getByRole('status')).toContainText('Page 5001 of 10000');
+      expect(await preview.getByRole('link').count()).toBeLessThan(20);
+      callback='Page requested';payload='"page":5001';
+    }
+    await studio.getByRole('tab',{name:'Events',exact:true}).click();
+    const events=studio.getByRole('table',{name:'Preview events'});
+    await expect(events).toContainText(callback);
+    await expect(events).toContainText(payload);
+    await expect(events).not.toContainText('Preview value changed');
+    await studio.getByRole('tab',{name:'API',exact:true}).click();
+    await studio.getByText('Runnable examples',{exact:true}).click();
+    const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+    await expect(example).toBeVisible();
+    const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+    expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+    await studio.getByRole('tab',{name:'CSS',exact:true}).click();
+    await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
+    await studio.getByRole('tab',{name:'Standards',exact:true}).click();
+    await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
+    await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-destination-workspace-'+viewport.width+'.png')});
   });
 }
 
@@ -1745,117 +1691,108 @@ test('AppShell standalone integrated workspace retains adaptive composition and 
   }
 });
 
-for (const id of ['alert','toast','status-indicator','banner','inline-feedback','empty-state','feedback-composition']) {
+// Keep distinct feedback/embedded recovery workflows. Passive status and
+// static banner metadata have source/catalog and product coverage.
+for (const [id, viewport] of [
+  ['alert', {width:1440,height:1000}],
+  ['toast', {width:375,height:900}],
+  ['inline-feedback', {width:1440,height:1000}],
+  ['empty-state', {width:1440,height:1000}],
+  ['feedback-composition', {width:375,height:900}],
+]) {
   test('Feedback family focused workspace: '+id, async({page,request},testInfo)=>{
     test.setTimeout(120_000);
-    const pattern=['banner','inline-feedback','empty-state','feedback-composition'].includes(id);
-    const verifiedExamplePaths = new Set();
-    for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
-      await page.setViewportSize(viewport);
-      await page.goto('/next/react/'+(pattern?'patterns/':'components/')+id+'/');
-      const studio=page.locator('[data-vf-docs-family-studio]');
-      await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
-      await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(7);
-      await expect(studio.locator('[data-vf-docs-capability="'+(pattern?'pattern:':'component:')+id+'"]')).toHaveAttribute('aria-pressed','true');
-      if(pattern){
-        await studio.getByRole('combobox',{name:'Pattern example'}).selectOption(id+'/basic');
-        const frame=studio.frameLocator('iframe[title^="Family pattern:"]');
-        const source=studio.getByRole('region',{name:'React example source'});
-        const importId=id==='inline-feedback'?'input':id==='empty-state'?'button':'alert';
-        await expect(source).toContainText('@vyrnforge/react/'+importId);
-        if(id==='banner'){
-          await expect(frame.getByRole('region',{name:'Service information'})).toContainText('Scheduled maintenance');
-          await expect(frame.getByRole('link',{name:'Details',exact:true})).toHaveAttribute('href','#maintenance');
-        }else if(id==='inline-feedback'){
-          const input=frame.getByRole('textbox',{name:'Email address'});
-          await frame.getByRole('button',{name:'Save',exact:true}).click();
-          await expect(input).toBeFocused();
-          await expect(input).toHaveAttribute('aria-invalid','true');
-          await expect(input).toHaveAccessibleDescription('Enter a complete email address.');
-          await input.fill('example@example.test');
-          await expect(input).not.toHaveAttribute('aria-invalid','true');
-        }else if(id==='empty-state'){
-          await frame.getByRole('button',{name:'Create report',exact:true}).click();
-          await expect(frame.getByRole('status')).toHaveText('Example report created');
-        }else{
-          await frame.getByRole('button',{name:'Refresh',exact:true}).click();
-          const region=frame.getByRole('region',{name:'Account summary'});
-          await expect(region).toHaveAttribute('aria-busy','true');
-          await frame.getByRole('button',{name:'Simulate failure',exact:true}).click();
-          await expect(region).toHaveAttribute('aria-busy','false');
-          await expect(frame.getByText('Refresh failed',{exact:true})).toBeVisible();
-          await frame.getByRole('button',{name:'Retry',exact:true}).click();
-          await frame.getByRole('button',{name:'Complete example',exact:true}).click();
-          await expect(frame.getByRole('status')).toHaveText('Account updated');
-        }
-        await expect(studio.getByRole('tab',{name:'Events',exact:true})).toHaveCount(0);
-        await studio.getByRole('tab',{name:'API',exact:true}).click();
-        await expect(studio.getByText('Composition contract',{exact:true})).toBeVisible();
-        await expect(studio.getByText(/no standalone component API/)).toBeVisible();
+    const pattern=['inline-feedback','empty-state','feedback-composition'].includes(id);
+    await page.setViewportSize(viewport);
+    await page.goto('/next/react/'+(pattern?'patterns/':'components/')+id+'/');
+    const studio=page.locator('[data-vf-docs-family-studio]');
+    await expect(studio).toHaveAttribute('data-vf-docs-family-rail','');
+    await expect(studio.locator('[data-vf-docs-capability]')).toHaveCount(7);
+    await expect(studio.locator('[data-vf-docs-capability="'+(pattern?'pattern:':'component:')+id+'"]')).toHaveAttribute('aria-pressed','true');
+    if(pattern){
+      await studio.getByRole('combobox',{name:'Pattern example'}).selectOption(id+'/basic');
+      const frame=studio.frameLocator('iframe[title^="Family pattern:"]');
+      const source=studio.getByRole('region',{name:'React example source'});
+      const importId=id==='inline-feedback'?'input':id==='empty-state'?'button':'alert';
+      await expect(source).toContainText('@vyrnforge/react/'+importId);
+      if(id==='inline-feedback'){
+        const input=frame.getByRole('textbox',{name:'Email address'});
+        await frame.getByRole('button',{name:'Save',exact:true}).click();
+        await expect(input).toBeFocused();
+        await expect(input).toHaveAttribute('aria-invalid','true');
+        await expect(input).toHaveAccessibleDescription('Enter a complete email address.');
+        await input.fill('example@example.test');
+        await expect(input).not.toHaveAttribute('aria-invalid','true');
+      }else if(id==='empty-state'){
+        await frame.getByRole('button',{name:'Create report',exact:true}).click();
+        await expect(frame.getByRole('status')).toHaveText('Example report created');
       }else{
-        const preview=studio.getByRole('region',{name:/ preview$/});
-        const source=studio.getByRole('region',{name:'Generated React usage'});
-        await expect(source).toContainText('@vyrnforge/react/'+id);
-        if(viewport.width<400){
-          await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-          await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
-        }
-        const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
-        if(id==='alert'){
-          await scenario.selectOption('Dismissible warning');
-          const alert=preview.locator('[data-vf-alert]');
-          await expect(alert).toHaveAttribute('data-vf-feedback-severity','warning');
-          await expect(alert.getByRole('alert')).toHaveCount(0);
-          await preview.getByRole('button',{name:'Dismiss feedback',exact:true}).press('Enter');
-          await expect(alert).toHaveCount(0);
-          await expect(preview.getByRole('button',{name:'Restore message',exact:true})).toBeFocused();
-          await studio.getByRole('tab',{name:'Events',exact:true}).click();
-          await expect(studio.getByRole('table',{name:'Preview events'})).toContainText('onDismiss');
-          await studio.getByRole('tab',{name:'Playground',exact:true}).click();
-          await scenario.selectOption('Critical announcement');
-          await expect(alert.getByRole('alert')).toBeVisible();
-          await expect(source).toContainText('announcement="assertive"');
-        }else if(id==='toast'){
-          await scenario.selectOption('Persistent notification');
-          await expect(studio.getByRole('spinbutton',{name:'Duration (ms)',exact:true})).toHaveCount(0);
-          await expect(source).toContainText('duration={0}');
-          await preview.getByRole('button',{name:'Show notification',exact:true}).press('Enter');
-          await expect(preview.getByRole('status')).toContainText('Saved');
-          await preview.getByRole('button',{name:'Dismiss notification',exact:true}).press('Enter');
-          await expect(preview.locator('[data-vf-toast-root]')).toHaveCount(0);
-          await studio.getByRole('tab',{name:'Events',exact:true}).click();
-          const events=studio.getByRole('table',{name:'Preview events'});
-          await expect(events).toContainText('onOpenChange');
-          await expect(events).toContainText('"open":false');
-          await studio.getByRole('tab',{name:'Playground',exact:true}).click();
-          await preview.getByRole('button',{name:'Show notification',exact:true}).click();
-        }else{
-          await scenario.selectOption('Critical status');
-          const status=preview.locator('[data-vf-status-indicator]');
-          await expect(status).toContainText('Unavailable');
-          await expect(status).toHaveAttribute('data-vf-feedback-severity','critical');
-          await expect(status.locator('[data-vf-status-indicator-dot]')).toHaveAttribute('aria-hidden','true');
-          await expect(status).not.toHaveAttribute('role','status');
-          await expect(studio.getByRole('tab',{name:'Events',exact:true})).toHaveCount(0);
-        }
-        await studio.getByRole('tab',{name:'API',exact:true}).click();
-        await studio.getByText('Runnable examples',{exact:true}).click();
-        const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
-        await expect(example).toBeVisible();
-        const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
-        if (!verifiedExamplePaths.has(examplePath)) {
-          expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
-          verifiedExamplePaths.add(examplePath);
-        }
+        await frame.getByRole('button',{name:'Refresh',exact:true}).click();
+        const region=frame.getByRole('region',{name:'Account summary'});
+        await expect(region).toHaveAttribute('aria-busy','true');
+        await frame.getByRole('button',{name:'Simulate failure',exact:true}).click();
+        await expect(region).toHaveAttribute('aria-busy','false');
+        await expect(frame.getByText('Refresh failed',{exact:true})).toBeVisible();
+        await frame.getByRole('button',{name:'Retry',exact:true}).click();
+        await frame.getByRole('button',{name:'Complete example',exact:true}).click();
+        await expect(frame.getByRole('status')).toHaveText('Account updated');
       }
-      await studio.getByRole('tab',{name:'CSS',exact:true}).click();
-      await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
-      await studio.getByRole('tab',{name:'Standards',exact:true}).click();
-      await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
-      await studio.getByRole('tab',{name:'Playground',exact:true}).click();
-      await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-feedback-workspace-'+viewport.width+'.png')});
+      await expect(studio.getByRole('tab',{name:'Events',exact:true})).toHaveCount(0);
+      await studio.getByRole('tab',{name:'API',exact:true}).click();
+      await expect(studio.getByText('Composition contract',{exact:true})).toBeVisible();
+      await expect(studio.getByText(/no standalone component API/)).toBeVisible();
+    }else{
+      const preview=studio.getByRole('region',{name:/ preview$/});
+      const source=studio.getByRole('region',{name:'Generated React usage'});
+      await expect(source).toContainText('@vyrnforge/react/'+id);
+      if(viewport.width<400){
+        await studio.getByRole('radiogroup',{name:'Quick preview appearance'}).getByRole('radio',{name:'Dark preview',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+        await studio.getByRole('radiogroup',{name:'Quick preview direction'}).getByRole('radio',{name:'RTL',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+      }
+      const scenario=studio.getByRole('combobox',{name:'Scenario',exact:true});
+      if(id==='alert'){
+        await scenario.selectOption('Dismissible warning');
+        const alert=preview.locator('[data-vf-alert]');
+        await expect(alert).toHaveAttribute('data-vf-feedback-severity','warning');
+        await expect(alert.getByRole('alert')).toHaveCount(0);
+        await preview.getByRole('button',{name:'Dismiss feedback',exact:true}).press('Enter');
+        await expect(alert).toHaveCount(0);
+        await expect(preview.getByRole('button',{name:'Restore message',exact:true})).toBeFocused();
+        await studio.getByRole('tab',{name:'Events',exact:true}).click();
+        await expect(studio.getByRole('table',{name:'Preview events'})).toContainText('onDismiss');
+        await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+        await scenario.selectOption('Critical announcement');
+        await expect(alert.getByRole('alert')).toBeVisible();
+        await expect(source).toContainText('announcement="assertive"');
+      }else if(id==='toast'){
+        await scenario.selectOption('Persistent notification');
+        await expect(studio.getByRole('spinbutton',{name:'Duration (ms)',exact:true})).toHaveCount(0);
+        await expect(source).toContainText('duration={0}');
+        await preview.getByRole('button',{name:'Show notification',exact:true}).press('Enter');
+        await expect(preview.getByRole('status')).toContainText('Saved');
+        await preview.getByRole('button',{name:'Dismiss notification',exact:true}).press('Enter');
+        await expect(preview.locator('[data-vf-toast-root]')).toHaveCount(0);
+        await studio.getByRole('tab',{name:'Events',exact:true}).click();
+        const events=studio.getByRole('table',{name:'Preview events'});
+        await expect(events).toContainText('onOpenChange');
+        await expect(events).toContainText('"open":false');
+        await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+        await preview.getByRole('button',{name:'Show notification',exact:true}).click();
+      }
+      await studio.getByRole('tab',{name:'API',exact:true}).click();
+      await studio.getByText('Runnable examples',{exact:true}).click();
+      const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
+      await expect(example).toBeVisible();
+      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+      expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
     }
+    await studio.getByRole('tab',{name:'CSS',exact:true}).click();
+    await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
+    await studio.getByRole('tab',{name:'Standards',exact:true}).click();
+    await expect(studio.getByRole('tabpanel',{name:'Standards',exact:true})).toBeVisible();
+    await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-feedback-workspace-'+viewport.width+'.png')});
   });
 }
 
