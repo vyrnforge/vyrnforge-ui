@@ -17,13 +17,6 @@
     font: var(--vf-editor-value-font, var(--vf-font-weight-regular) var(--vf-control-font-size)/var(--vf-line-height-normal) var(--vf-control-font-family));
   }
 
-  /* Floating collections have a distinct surface role; inline Listbox stays flat. */
-  :where([data-vf-select-content][popover], [data-vf-combobox-content][popover], [data-vf-multi-select-content][popover]) {
-    background: var(--vf-color-surface-elevated, var(--vf-color-surface));
-    border-radius: var(--vf-radius-surface);
-    box-shadow: var(--vf-shadow-popover, var(--vf-shadow-md));
-  }
-
   :where([data-vf-select-group-label], [data-vf-combobox-group-label]) {
     font-weight: var(--vf-font-weight-semibold);
   }
@@ -35,6 +28,10 @@
     [data-vf-combobox-content][popover],
     [data-vf-multi-select-content][popover]
   ) {
+    /* Floating collections have a distinct surface role; inline Listbox stays flat. */
+    background: var(--vf-color-surface-elevated, var(--vf-color-surface));
+    border-radius: var(--vf-radius-surface);
+    box-shadow: var(--vf-shadow-popover, var(--vf-shadow-md));
     position: fixed;
     inset: auto;
     margin: 0;
