@@ -46,7 +46,7 @@ export const textPlayground = {
     const props = {variant:c.variant,...(c.tone==='inherit'?{}:{tone:c.tone}),
       ...(c.tone==='onAccent'?{style:{backgroundColor:colors.accent}}:{})};
     const children=label(c,'Readable content');
-    if(c.as==='figcaption') return <figure><p>Figure content</p><Text as="figcaption" {...props}>{children}</Text></figure>;
+    if(c.as==='figcaption') return <figure><Text as="p">Figure content</Text><Text as="figcaption" {...props}>{children}</Text></figure>;
     if(c.as==='time') return <Text as="time" {...props} dateTime={c.dateTime.trim()||'2026-01-01'}>{children}</Text>;
     if(c.as==='abbr') return <Text as="abbr" {...props} {...(c.abbreviationTitle.trim()?{title:c.abbreviationTitle.trim()}:{})}>{children}</Text>;
     return <Text as={c.as} {...props}>{children}</Text>;
@@ -58,7 +58,7 @@ export const textPlayground = {
       c.as==='time'?attribute('dateTime',c.dateTime.trim()||'2026-01-01'):'',
       c.as==='abbr'&&c.abbreviationTitle.trim()?attribute('title',c.abbreviationTitle.trim()):''],content(label(c,'Readable content')));
     return snippet([importLine('Text','text'),...(c.tone==='onAccent'?["import { colors } from '@vyrnforge/react';"]:[])],
-      c.as==='figcaption'?markup('figure',[],'<p>Figure content</p>\n'+text):text);
+      c.as==='figcaption'?markup('figure',[],markup('Text',['as="p"'],'Figure content')+'\n'+text):text);
   },
 } satisfies StudioAdapter & { recipeUnit: string };
 export const codePlayground = {

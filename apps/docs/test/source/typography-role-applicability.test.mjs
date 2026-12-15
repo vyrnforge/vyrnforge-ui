@@ -23,12 +23,17 @@ it('shares one typography role vocabulary and preserves optional inline Code sem
   expect(codePlayground.source(block)).not.toContain('variant=');
 });
 
-it('reuses the same text tone editor and canonical foreground roles for monochrome artwork', () => {
+it('shares canonical foreground roles while retaining contextual Text tone choices', () => {
   const text = textPlayground.fields.find(field => field.key === 'tone');
   const icon = iconPlayground.fields.find(field => field.key === 'tone');
-  expect(icon.options).toEqual(text.options);
+  expect(text.options.filter(option => icon.options.some(common => common.value === option.value))).toEqual(icon.options);
+  expect(text.options.map(option=>option.value)).toEqual(['inherit','text','muted','accent','danger','subtle','onAccent']);
+  expect(text.editor).toBe('select');
   expect(icon.visual).toBe('text-tone');
-  expect(text.default).toBe('text');
+  expect(text.default).toBe('inherit');
+  const initial = normalizeConfiguration(textPlayground.fields, defaultsFor(textPlayground.fields));
+  expect(textPlayground.Preview({config:initial}).props.tone).toBeUndefined();
+  expect(textPlayground.source(initial)).not.toContain('tone=');
   expect(icon.default).toBe('accent');
   const config = normalizeConfiguration(iconPlayground.fields, {...defaultsFor(iconPlayground.fields),tone:'muted'});
   expect(iconPlayground.source(config)).toContain('tone="muted"');
