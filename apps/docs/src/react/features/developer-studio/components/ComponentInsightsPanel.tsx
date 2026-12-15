@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { scenarioLabel, outputBytes, compareRoutes, deltaLabel } from '../../../../../component-insights-analysis.mjs';
+import { scenarioLabel, scenarioKey, selectScenario, outputBytes, compareRoutes, deltaLabel, fixtureLines, readableBytes, statusLabel, groupLabel, frameworkObservations } from '../../../../../component-insights-analysis.mjs';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Code } from '@vyrnforge/react/code';
@@ -8,153 +8,188 @@ import { ReferenceTable } from './ReferenceTable.tsx';
 
 type Stamp = { revision: string; measuredAt: string; basis?: 'committed-source' | 'documentation-build' | 'reviewed' };
 type Coverage = 'measured' | 'partial' | 'notApplicable';
-type Counts = { files: number; sloc: number | null; bytes: number; lineStatus: Coverage; byteStatus: Coverage; unknownPaths: number; unavailableLineFiles: number; unknownByteFiles: number };
-type Bundle = { component: string; surface: string; route: string; selection: string; cssPolicy: string; peerPolicy: string; exports: string[]; status: string;
-  jsBytes: number | null; jsGzipBytes: number | null; jsBrotliBytes: number | null; cssBytes: number | null; cssGzipBytes: number | null; cssBrotliBytes: number | null };
+type Counts = { files: number; sloc: number | null; bytes: number; lineStatus: Coverage; byteStatus: Coverage; unavailableLineFiles: number; unknownByteFiles: number };
+type SourceGroup = Counts & {dimension:'surface'|'category';id:string};
+type Contribution = {id:string;bytes:number};
+type Bundle = { component:string; surface: string; route: string; selection: string; cssPolicy: string; peerPolicy: string; exports: string[]; status: string;
+  jsBytes: number | null; jsGzipBytes: number | null; jsBrotliBytes: number | null; cssBytes: number | null; cssGzipBytes: number | null; cssBrotliBytes: number | null;
+  scenarioId?:string;scenarioVersion?:number;minify?:boolean;imports?:{specifier:string;exports:string[]}[];stylesheets?:string[];
+  composition?:{javascript:Contribution[];css:Contribution[]}|null };
 export interface ComponentInsightsModel {
   unit: string; title: string; surface: string; exampleCount: number; libraryHref: string;
   surfaces: { id: string; label: string; entrypoints: string[] }[];
-  source: (Stamp & Counts) | null;
+  source: (Stamp & Counts & {unknownPaths:number;breakdown?:SourceGroup[]}) | null;
   bundles: (Stamp & { rows: Bundle[] }) | null;
   primaryBundle: Bundle | null;
   history: (Stamp & { baseRevision: string; status: string; baseSloc: number | null; headSloc: number | null; deltaSloc: number | null }) | null;
 }
+type Encoding='raw'|'gzip'|'brotli';
+type ComparedOutputs={javascript:number;css:number};
+type Comparison={root:ComparedOutputs;subpath:ComparedOutputs;javascriptDelta:number;cssDelta:number};
+type FrameworkRow={surface:ComponentInsightsModel['surfaces'][number];selected:Bundle|null;source:SourceGroup|null;status:string};
 const count = new Intl.NumberFormat('en');
-const value = (n: number | null) => n === null ? 'Unavailable' : count.format(n);
-const bytes = (n: number | null) => n === null ? 'Unavailable' : count.format(n) + ' B';
-function Revision({sha}: {sha:string}) {
+const value = (n:number|null) => n===null?'Unavailable':count.format(n);
+const bytes = (n:number|null) => n===null?'Unavailable':count.format(n)+' B';
+const sections=[['overview','Overview'],['bundle','Bundle analysis'],['dependencies','Dependencies'],['source','Source architecture'],['frameworks','Framework comparison'],['history','History & evolution'],['evidence','Quality & evidence']];
+function Revision({sha}:{sha:string}) {
   return <Link href={'https://github.com/vyrnforge/vyrnforge-ui/commit/'+sha}><Code>{sha.slice(0,12)}</Code></Link>;
 }
-function Provenance({stamp}: {stamp:Stamp}) {
-  const basis = stamp.basis==='documentation-build'?'Documentation-build preview (not a packed release benchmark)':stamp.basis==='committed-source'?'Committed public source':'Reviewed public snapshot';
-  return <Text as="p" variant="body-sm" tone="secondary">{basis} · <time dateTime={stamp.measuredAt}>{stamp.measuredAt.slice(0,10)} UTC</time> · revision <Revision sha={stamp.revision} />.</Text>;
+function Provenance({stamp}:{stamp:Stamp}) {
+  const basis=stamp.basis==='documentation-build'?'Documentation-build preview (not a packed release benchmark)':stamp.basis==='committed-source'?'Committed public source':'Reviewed public snapshot';
+  return <Text as="p" variant="caption" tone="secondary">{basis} · <time dateTime={stamp.measuredAt}>{stamp.measuredAt.slice(0,10)} UTC</time> · revision <Revision sha={stamp.revision} />.</Text>;
 }
-function Metric({label,observation,detail}: {label:string;observation:string;detail:string}) {
-  return <div className="vf-docs-insight-metric">
-    <dt>{label}</dt><dd><span className="vf-docs-insight-value">{observation}</span><Text as="span" variant="caption" tone="secondary">{detail}</Text></dd>
-  </div>;
+function Metric({label,observation,detail}:{label:string;observation:string;detail:string}) {
+  return <div className="vf-docs-insight-metric"><dt>{label}</dt><dd><span className="vf-docs-insight-value">{observation}</span><Text as="span" variant="caption" tone="secondary">{detail}</Text></dd></div>;
 }
-function Missing({label}: {label:string}) {
-  return <div className="vf-docs-insight-unavailable"><Text as="strong" variant="label-md">{label}</Text><Text as="span" variant="body-sm" tone="secondary">Not published</Text></div>;
+function Missing({label}:{label:string}) {
+  return <Text as="p" variant="body-sm" tone="secondary">{label}</Text>;
 }
-function ByteSeries({raw,gzip,brotli}: {raw:number|null;gzip:number|null;brotli:number|null}) {
-  return <dl className="vf-docs-insight-byte-series"><div><dt>Raw</dt><dd>{bytes(raw)}</dd></div><div><dt>Gzip</dt><dd>{bytes(gzip)}</dd></div><div><dt>Brotli</dt><dd>{bytes(brotli)}</dd></div></dl>;
+function Bar({label,n,max,unit='bytes'}:{label:string;n:number;max:number;unit?:'bytes'|'lines'|'files'}) {
+  const exact=unit==='bytes'?bytes(n):value(n)+' '+unit;
+  return <div className="vf-docs-insight-bar"><span>{label}</span><meter aria-label={label} aria-valuetext={exact} min={0} max={Math.max(1,max)} value={n}/><span>{exact}</span></div>;
 }
-type Encoding = 'raw'|'gzip'|'brotli';
-type ComparedOutputs = {javascript:number;css:number};
-type Comparison = {root:ComparedOutputs;subpath:ComparedOutputs;javascriptDelta:number;cssDelta:number};
-function AdoptionCost({insights}: {insights:ComponentInsightsModel}) {
-  const id=useId();
-  const rows=insights.bundles?.rows??[];
+function DependencyComposition({row}:{row:Bundle|null}) {
+  if(!row?.composition) return <Missing label="Retained input attribution is not published for this scenario." />;
+  return <>
+    <Text as="p" variant="body-sm" tone="secondary">Raw emitted output by retained package group, not declared dependencies. Compression cannot be attributed to individual inputs. Unknown package identities are grouped; unattributed output includes bundler overhead.</Text>
+    {(['javascript','css'] as const).map(kind=>{
+      const groups=row.composition?.[kind]??[];
+      const total=kind==='javascript'?row.jsBytes:row.cssBytes;
+      return <div key={kind} className="vf-docs-insight-chart">
+        <strong>{kind==='javascript'?'JavaScript':'CSS'} · {bytes(total)}</strong>
+        {kind==='javascript'&&row.selection==='stylesheet'?<Missing label="JavaScript not selected in this stylesheet fixture." />:groups.length?groups.slice().sort((a,b)=>b.bytes-a.bytes).map(group=><Bar key={group.id} label={groupLabel(group.id)} n={group.bytes} max={total??1}/>):<Missing label="No retained output bytes." />}
+      </div>;
+    })}
+  </>;
+}
+function AdoptionCost({insights,prefix}:{insights:ComponentInsightsModel;prefix:string}) {
+  const id=useId(),rows=insights.bundles?.rows??[];
   const [surface,setSurface]=useState(insights.surface);
-  const [selected,setSelected]=useState(-1);
+  const [selected,setSelected]=useState('');
   const [encoding,setEncoding]=useState<Encoding>('gzip');
   const candidates=rows.filter(row=>row.surface===surface);
-  const preferred=surface===insights.surface?insights.primaryBundle:null;
-  const row=candidates[selected]??preferred??candidates.find(item=>item.route==='subpath'&&item.status==='measured')??candidates[0]??null;
+  const row=selectScenario(rows,surface,selected,insights.primaryBundle) as Bundle|null;
   const output=outputBytes(row,encoding) as {javascript:number|null;css:number|null};
   const comparison=compareRoutes(rows,row,encoding) as Comparison|null;
-  const format=encoding==='raw'?'minified':encoding;
-  return <section className="vf-docs-insight-adoption" aria-label="Measured adoption footprint">
-    <div className="vf-docs-insight-controls">
-      <label htmlFor={id+'-integration'}>Integration<select id={id+'-integration'} data-vf-native-select value={surface} onChange={event=>{setSurface(event.target.value);setSelected(-1);}}>
-        {insights.surfaces.filter(item=>item.entrypoints.length>0).map(item=><option key={item.id} value={item.id}>{item.label}</option>)}
-      </select></label>
-      <label htmlFor={id+'-scenario'}>Import scenario<select id={id+'-scenario'} data-vf-native-select value={row?candidates.indexOf(row):-1} disabled={!candidates.length} onChange={event=>setSelected(Number(event.target.value))}>
-        {!candidates.length&&<option value={-1}>No published observations</option>}
-        {candidates.map((item,i)=><option key={i} value={i}>{scenarioLabel(item)}{item.status!=='measured'?' (unavailable)':''}</option>)}
-      </select></label>
-      <label htmlFor={id+'-format'}>Output format<select id={id+'-format'} data-vf-native-select value={encoding} onChange={event=>setEncoding(event.target.value as Encoding)}>
-        <option value="gzip">Gzip</option><option value="brotli">Brotli</option><option value="raw">Minified</option>
-      </select></label>
-    </div>
-    <div className="vf-docs-insight-result" aria-live="polite">
-      <dl className="vf-docs-insight-metrics" data-vf-docs-size-headline>
-        <Metric label={'JavaScript · '+format} observation={row?.selection==='stylesheet'?'Not selected':bytes(output.javascript)} detail="Selected import scenario" />
-        <Metric label={'CSS · '+format} observation={bytes(output.css)} detail="Styles emitted by that scenario" />
-        <Metric label="Covered source lines" observation={value(insights.source?.sloc??null)} detail={insights.source?insights.source.lineStatus+' lexical coverage · all surfaces':'Owned implementation'} />
-      </dl>
-      {row&&<Text as="p" variant="body-sm"><Code dir="ltr">{row.exports.join(', ')||'Stylesheet only'}</Code> · {scenarioLabel(row)}</Text>}
-      {row&&insights.bundles&&<Provenance stamp={insights.bundles} />}
-      {comparison?<section className="vf-docs-insight-comparison" aria-label="Compatible import comparison">
-        <Text as="h3" variant="heading-sm">Compare import routes</Text>
-        <Text as="p" variant="body-sm" tone="secondary">Same export selection, CSS policy and peer policy · {format} output.</Text>
-        {(['javascript','css'] as const).map(kind=>{
-          const max=Math.max(1,comparison.root[kind],comparison.subpath[kind]);
-          return <div key={kind} className="vf-docs-insight-chart">
+  const format=encoding==='raw'?(row?.minify===false?'non-minified':'minified'):encoding;
+  const fixture=fixtureLines(row) as string[]|null;
+  return <>
+    <section id={prefix+'-overview'} className="vf-docs-insight-adoption vf-docs-insight-anchor" aria-label="Measured adoption footprint">
+      <div className="vf-docs-insight-controls">
+        <label htmlFor={id+'-integration'}>Integration<select id={id+'-integration'} data-vf-native-select value={surface} onChange={event=>{setSurface(event.target.value);setSelected('');}}>
+          {insights.surfaces.filter(item=>item.entrypoints.length>0).map(item=><option key={item.id} value={item.id}>{item.label}</option>)}
+        </select></label>
+        <label htmlFor={id+'-scenario'}>Import scenario<select id={id+'-scenario'} data-vf-native-select value={row?scenarioKey(row):''} disabled={!candidates.length} onChange={event=>setSelected(event.target.value)}>
+          {!candidates.length&&<option value="">No published observations</option>}
+          {candidates.map(item=><option key={scenarioKey(item)} value={scenarioKey(item)}>{scenarioLabel(item)}{item.status!=='measured'?' · '+statusLabel(item.status):''}</option>)}
+        </select></label>
+        <label htmlFor={id+'-format'}>Output format<select id={id+'-format'} data-vf-native-select value={encoding} onChange={event=>setEncoding(event.target.value as Encoding)}>
+          <option value="gzip">Gzip</option><option value="brotli">Brotli</option><option value="raw">Raw output</option>
+        </select></label>
+      </div>
+      <div className="vf-docs-insight-result">
+        <dl className="vf-docs-insight-metrics" data-vf-docs-size-headline aria-live="polite">
+          <Metric label={'JavaScript · '+format} observation={row?.selection==='stylesheet'?'Not selected':readableBytes(output.javascript)} detail={bytes(output.javascript)} />
+          <Metric label={'CSS · '+format} observation={readableBytes(output.css)} detail={bytes(output.css)} />
+          <Metric label="Covered source lines" observation={value(insights.source?.sloc??null)} detail={insights.source?insights.source.lineStatus+' lexical coverage · all surfaces':'Owned implementation'} />
+        </dl>
+        {row?<Text as="p" variant="body-sm">{statusLabel(row.status)} · {scenarioLabel(row)}</Text>:<Missing label="No measured fixture for this integration." />}
+        {fixture?<div className="vf-docs-insight-fixture"><Text as="p" variant="label-md">Exact measured fixture</Text><pre dir="ltr"><code>{fixture.join('\n')}</code></pre><Text as="p" variant="caption" tone="secondary">Retained-export benchmark, not a complete running application.</Text></div>:row&&<Text as="p" variant="body-sm"><Code dir="ltr">{row.exports.join(', ')||'Stylesheet only'}</Code> · Exact fixture specifiers are absent in this older snapshot.</Text>}
+        {row&&insights.bundles&&<Provenance stamp={insights.bundles} />}
+        {comparison?<section className="vf-docs-insight-comparison" aria-label="Compatible import comparison">
+          <Text as="h3" variant="heading-sm">Compare import routes</Text>
+          <Text as="p" variant="body-sm" tone="secondary">Matching exports, build, CSS and peer policy · {format} output.</Text>
+          {(['javascript','css'] as const).map(kind=><div key={kind} className="vf-docs-insight-chart">
             <strong>{kind==='javascript'?'JavaScript':'CSS'}</strong>
-            {(['root','subpath'] as const).map(route=><div className="vf-docs-insight-bar" key={route}>
-              <span>{route==='root'?'Package root':'Component subpath'}</span>
-              <meter aria-label={kind+' '+route} min={0} max={max} value={comparison[route][kind]}/>
-              <span>{bytes(comparison[route][kind])}</span>
-            </div>)}
+            {(['root','subpath'] as const).map(route=><Bar key={route} label={route==='root'?'Package root':'Component subpath'} n={comparison[route][kind]} max={Math.max(comparison.root[kind],comparison.subpath[kind])}/>)}
             <Text as="p" variant="body-sm">{deltaLabel(kind==='javascript'?comparison.javascriptDelta:comparison.cssDelta)}</Text>
-          </div>;
-        })}
-        <Text as="p" variant="caption" tone="secondary">Observed fixture differences, not universal application savings.</Text>
-      </section>:<Text as="p" variant="body-sm" tone="secondary">No compatible measured root/subpath pair for this selection.</Text>}
-    </div>
-  </section>;
+          </div>)}
+          <Text as="p" variant="caption" tone="secondary">Observed fixture differences, not universal application savings.</Text>
+        </section>:<Missing label="No compatible measured root/subpath pair for this selection." />}
+      </div>
+    </section>
+    <section id={prefix+'-bundle'} className="vf-docs-insight-section vf-docs-insight-anchor" aria-label="Bundle analysis">
+      <Text as="h3" variant="heading-sm">Bundle analysis</Text>
+      <Text as="h4" variant="heading-sm">Consumer bundle scenarios</Text>
+      <Text as="p" variant="body-sm" tone="secondary">Compare exact observations for the selected integration. Raw means emitted output before compression; minification and peer inclusion are fixture properties. Compressed totals sum separately emitted files.</Text>
+      {candidates.length?<ReferenceTable label="Component bundle observations" columns={['Scenario','JavaScript','CSS','Status']} rows={candidates.map(item=>{
+        const v=outputBytes(item,encoding) as {javascript:number|null;css:number|null};
+        return {key:scenarioKey(item),cells:[<Flow gap="xs">{scenarioLabel(item)}<Code dir="ltr">{item.exports.join(', ')||'Stylesheet'}</Code><Text as="span" variant="caption" tone="secondary">{item.route}</Text></Flow>,bytes(v.javascript),bytes(v.css),statusLabel(item.status)]};
+      })}/>:<Missing label="No public bundle measurements for this integration." />}
+      {row&&<details className="vf-docs-source-disclosure"><summary>Selected scenario: all output formats</summary><ReferenceTable label="Selected output bytes" columns={['Format','JavaScript','CSS']} rows={(['raw','gzip','brotli'] as const).map(kind=>{
+        const v=outputBytes(row,kind) as {javascript:number|null;css:number|null};
+        return {key:kind,cells:[kind==='raw'?'Raw':kind==='gzip'?'Gzip':'Brotli',bytes(v.javascript),bytes(v.css)]};
+      })}/></details>}
+    </section>
+    <section id={prefix+'-dependencies'} className="vf-docs-insight-section vf-docs-insight-anchor" aria-label="Dependency intelligence">
+      <Text as="h3" variant="heading-sm">Dependencies</Text>
+      <DependencyComposition row={row}/>
+    </section>
+  </>;
 }
-export function ComponentInsightsPanel({insights}: {insights:ComponentInsightsModel}) {
-  const current = insights.surfaces.find(surface=>surface.id===insights.surface);
-  const available = insights.surfaces.filter(surface=>surface.entrypoints.length).length;
-  const {source,bundles,history} = insights;
+function SourceArchitecture({source}:{source:ComponentInsightsModel['source']}) {
+  const id=useId();
+  const [dimension,setDimension]=useState<'surface'|'category'>('surface');
+  const [metric,setMetric]=useState<'sloc'|'bytes'|'files'>('sloc');
+  if(!source) return <Missing label="Component source measurements are not published." />;
+  const groups=source.breakdown?.filter(group=>group.dimension===dimension)??[];
+  const maximum=Math.max(1,...groups.map(group=>group[metric]??0));
+  return <>
+    <dl className="vf-docs-insight-metrics">
+      <Metric label="Covered lexical SLOC" observation={value(source.sloc)} detail={source.lineStatus+' line coverage'}/>
+      <Metric label="Known admitted files" observation={value(source.files)} detail="Owned implementation"/>
+      <Metric label="Covered authored bytes" observation={readableBytes(source.bytes)} detail={bytes(source.bytes)}/>
+    </dl>
+    <Provenance stamp={source}/>
+    <Text as="p" variant="body-sm" tone="secondary">Exclusive authored ownership only. Shared dependency exposure is non-additive and excluded. Source size is not runtime performance or quality.</Text>
+    {source.breakdown?<><div className="vf-docs-insight-controls vf-docs-insight-controls-two">
+      <label htmlFor={id+'-dimension'}>Group by<select id={id+'-dimension'} data-vf-native-select value={dimension} onChange={event=>setDimension(event.target.value as 'surface'|'category')}><option value="surface">Exclusive integration</option><option value="category">Implementation role</option></select></label>
+      <label htmlFor={id+'-source-metric'}>Metric<select id={id+'-source-metric'} data-vf-native-select value={metric} onChange={event=>setMetric(event.target.value as 'sloc'|'bytes'|'files')}><option value="sloc">Lexical SLOC</option><option value="bytes">Authored bytes</option><option value="files">Files</option></select></label>
+    </div><div className="vf-docs-insight-chart">{groups.map(group=>group[metric]===null?<Text key={group.id} as="p" variant="body-sm">{groupLabel(group.id)} · Unavailable</Text>:<Bar key={group.id} label={groupLabel(group.id)} n={group[metric] as number} max={maximum} unit={metric==='sloc'?'lines':metric}/>)}</div>
+    <details className="vf-docs-source-disclosure"><summary>Exact source counts and coverage</summary><ReferenceTable label="Source ownership observations" columns={['Group','SLOC','Files','Bytes','Coverage']} rows={groups.map(group=>({key:group.id,cells:[groupLabel(group.id),value(group.sloc),value(group.files),bytes(group.bytes),group.lineStatus+' lines / '+group.byteStatus+' bytes']}))}/></details></>:<Missing label="Exclusive breakdown is unavailable in this older reviewed snapshot." />}
+    <Text as="p" variant="caption" tone="secondary">{value(source.unknownPaths)} unclassified repository paths; {value(source.unavailableLineFiles)} owned files without line coverage; {value(source.unknownByteFiles)} without byte coverage. Covered subtotals can be partial.</Text>
+  </>;
+}
+export function ComponentInsightsPanel({insights}:{insights:ComponentInsightsModel}) {
+  const prefix='vf-insights-'+useId();
+  const current=insights.surfaces.find(surface=>surface.id===insights.surface);
+  const frameworkRows=frameworkObservations(insights) as FrameworkRow[];
+  const {source,history}=insights;
   return <Flow as="section" gap="lg" className="vf-docs-workspace-reference vf-docs-component-insights" data-vf-docs-component-insights={insights.unit} aria-label={insights.title+' insights'}>
     <Flow gap="xs" className="vf-docs-insight-intro">
       <Text as="p" variant="overline" tone="secondary">Component intelligence · {current?.label}</Text>
       <Text as="h2" variant="heading-lg">{insights.title} insights</Text>
-      <Text as="p" variant="body-sm" tone="secondary">See the measured cost of using this component. Bundle sizes describe a specific minified import, not the current playground configuration or the cost of an entire application.</Text>
+      <Text as="p" variant="body-sm" tone="secondary">Measured adoption footprint, architecture and revision evidence. Fixture sizes are not the cost of an entire application.</Text>
     </Flow>
-    <AdoptionCost key={insights.unit+":"+insights.surface} insights={insights} />
-    <Flow gap="sm" className="vf-docs-insight-section">
-      <Text as="h3" variant="heading-sm">Measured implementation footprint</Text>
-      {source ? <>
-        <Provenance stamp={source} />
-        <dl className="vf-docs-insight-metrics">
-          <Metric label="Covered lexical SLOC" observation={value(source.sloc)} detail={source.lineStatus+' line coverage'} />
-          <Metric label="Known admitted files" observation={value(source.files)} detail="Owned implementation" />
-          <Metric label="Covered authored bytes" observation={bytes(source.bytes)} detail={source.byteStatus+' byte coverage'} />
-        </dl>
-        <Text as="p" variant="caption" tone="secondary">{value(source.unknownPaths)} unclassified repository paths; {value(source.unavailableLineFiles)} owned files without line coverage; {value(source.unknownByteFiles)} without byte coverage. Covered subtotals are not complete totals when coverage is partial.</Text>
-      </> : <Missing label="Component source size" />}
-      <Text as="h3" variant="heading-sm">Consumer bundle scenarios</Text>
-      {bundles ? <>
-        <Provenance stamp={bundles} />
-        <Text as="p" variant="body-sm" tone="secondary">Selected minified single-component scenarios. Compare root and subpath rows with the same selection and policy. React is externalized in React scenarios; other retained dependencies may contribute to the observed size. JavaScript and CSS are separate; compression totals are per emitted file, not combined transfer cost.</Text>
-        <ReferenceTable label="Component bundle observations" columns={['Surface / route','Selection / exports','CSS / peer policy','JavaScript','CSS','Status']} rows={bundles.rows.map((row,index)=>({key:index,cells:[
-          <Flow gap="xs">{insights.surfaces.find(s=>s.id===row.surface)?.label ?? row.surface}<Text as="span" variant="caption" tone="secondary">{row.route}</Text></Flow>,
-          <Flow gap="xs">{row.selection}{row.exports.length>0&&<Code dir="ltr">{row.exports.join(', ')}</Code>}</Flow>,
-          row.cssPolicy+' / '+row.peerPolicy,<ByteSeries raw={row.jsBytes} gzip={row.jsGzipBytes} brotli={row.jsBrotliBytes} />,<ByteSeries raw={row.cssBytes} gzip={row.cssGzipBytes} brotli={row.cssBrotliBytes} />,row.status
-        ]}))} />
-      </> : <Missing label="Component bundle measurements" />}
-      <Text as="h3" variant="heading-sm">Implementation history</Text>
-      {history ? <>
-        <Provenance stamp={history} />
-        <Text as="p" variant="body-sm">Base <Revision sha={history.baseRevision} /> → head <Revision sha={history.revision} /></Text>
-        {history.status==='measured'?<dl className="vf-docs-insight-metrics">
-          <Metric label="Base lexical SLOC" observation={value(history.baseSloc)} detail="Comparable source" />
-          <Metric label="Head lexical SLOC" observation={value(history.headSloc)} detail="Comparable source" />
-          <Metric label="Change" observation={history.deltaSloc!==null&&history.deltaSloc>0?'+'+value(history.deltaSloc):value(history.deltaSloc)} detail="Lexical SLOC difference" />
-        </dl>:<Missing label="Compatible component comparison" />}
-      </>:<Missing label="Component history" />}
-      {(!source||!bundles||!history)&&<Text as="p" variant="caption" tone="secondary">Missing observations are not zero. Historical and packed-release measurements require a reviewed public snapshot. No private history is exposed.</Text>}
-    </Flow>
-    <Flow gap="sm" className="vf-docs-insight-section">
-      <Text as="h3" variant="heading-sm">Framework availability</Text>
-      <dl className="vf-docs-insight-metrics">
-      <Metric label="Declared surfaces" observation={available+' / '+insights.surfaces.length} detail="Public entrypoint declarations" />
-      <Metric label="Public entrypoints" observation={value(current?.entrypoints.length ?? null)} detail={current?.label ?? 'Current surface'} />
-      <Metric label="Documented examples" observation={value(insights.exampleCount)} detail={current?.label ?? 'Current surface'} />
-    </dl>
-      <div className="vf-docs-insight-coverage" aria-hidden="true">{insights.surfaces.map(surface=><span key={surface.id} data-declared={surface.entrypoints.length?'true':'false'} />)}</div>
-      <ul className="vf-docs-insight-surfaces" role="list">{insights.surfaces.map(surface=><li key={surface.id} data-current={surface.id===insights.surface?'true':undefined}>
-        <Text as="span" variant="label-md">{surface.label}</Text>
-        <Text as="span" variant="body-sm" tone="secondary">{surface.entrypoints.length?surface.entrypoints.length+' declared '+(surface.entrypoints.length===1?'entrypoint':'entrypoints'):'Not declared'}{surface.id===insights.surface?' · Current docs':''}</Text>
-      </li>)}</ul>
-      {current && <details className="vf-docs-source-disclosure"><summary>View {current.label} entrypoints</summary><Flow gap="xs">{current.entrypoints.map(entrypoint=><Code key={entrypoint} dir="ltr">{entrypoint}</Code>)}</Flow></details>}
-      <Text as="p" variant="caption" tone="secondary">Declarations are not test evidence, framework maturity or package publication.</Text>
-    </Flow>
-    <Link href={insights.libraryHref}>Compare library-wide insights</Link>
+    <nav className="vf-docs-insight-nav" aria-label="Component intelligence sections">{sections.map(([id,label])=><a key={id} data-vf-link href={'#'+prefix+'-'+id}>{label}</a>)}</nav>
+    <AdoptionCost key={insights.unit+':'+insights.surface} insights={insights} prefix={prefix}/>
+    <section id={prefix+'-source'} className="vf-docs-insight-section vf-docs-insight-anchor" aria-label="Source architecture">
+      <Text as="h3" variant="heading-sm">Source architecture</Text>
+      <Text as="h4" variant="heading-sm">Measured implementation footprint</Text>
+      <SourceArchitecture key={insights.unit} source={source}/>
+    </section>
+    <section id={prefix+'-frameworks'} className="vf-docs-insight-section vf-docs-insight-anchor" aria-label="Framework comparison">
+      <Text as="h3" variant="heading-sm">Framework comparison</Text>
+      <Text as="h4" variant="heading-sm">Framework availability</Text>
+      <Text as="p" variant="body-sm"><strong>Declared surfaces</strong>: {frameworkRows.filter(item=>item.surface.entrypoints.length>0).length} / {frameworkRows.length}. Separate fixtures below are not ranked: CSS and peer policies may differ.</Text>
+      <ReferenceTable label="Framework observations" columns={['Integration','Fixture · gzip','JS','CSS','Exclusive SLOC','Coverage']} rows={frameworkRows.map(item=>{
+        const output=outputBytes(item.selected,'gzip') as {javascript:number|null;css:number|null};
+        return {key:item.surface.id,cells:[item.surface.label,item.selected?scenarioLabel(item.selected):'No fixture',bytes(output.javascript),bytes(output.css),value(item.source?.sloc??null),item.status]};
+      })}/>
+      {current&&<details className="vf-docs-source-disclosure"><summary>View {current.label} entrypoints</summary><Flow gap="xs">{current.entrypoints.map(entrypoint=><Code key={entrypoint} dir="ltr">{entrypoint}</Code>)}</Flow></details>}
+      <Text as="p" variant="caption" tone="secondary">Declarations are not verified support, maturity or package publication. Exclusive source excludes shared implementation.</Text>
+    </section>
+    <section id={prefix+'-history'} className="vf-docs-insight-section vf-docs-insight-anchor" aria-label="History and evolution">
+      <Text as="h3" variant="heading-sm">History &amp; evolution</Text>
+      <Text as="h4" variant="heading-sm">Implementation history</Text>
+      {history?<><Provenance stamp={history}/><Text as="p" variant="body-sm">Base <Revision sha={history.baseRevision}/> → head <Revision sha={history.revision}/></Text>
+        {history.status==='measured'&&history.baseSloc!==null&&history.headSloc!==null?<><Bar label="Baseline lexical SLOC" n={history.baseSloc} max={Math.max(history.baseSloc,history.headSloc)} unit="lines"/><Bar label="Head lexical SLOC" n={history.headSloc} max={Math.max(history.baseSloc,history.headSloc)} unit="lines"/><Text as="p">Change: {history.deltaSloc!==null&&history.deltaSloc>0?'+':''}{value(history.deltaSloc)} lines{history.baseSloc>0&&history.deltaSloc!==null?' · '+(history.deltaSloc/history.baseSloc*100).toFixed(1)+'%':''}.</Text></>:<Missing label="No compatible lexical comparison."/>}</>:<Missing label="No comparable public historical observations. Trends are not inferred."/>}
+    </section>
+    <section id={prefix+'-evidence'} className="vf-docs-insight-section vf-docs-insight-anchor" aria-label="Quality and evidence">
+      <Text as="h3" variant="heading-sm">Quality &amp; evidence</Text>
+      <Text as="p" variant="body-sm">Measurement provenance is shown with each observation. Component-level accessibility, browser, keyboard, framework integration, SSR and packed-artifact results are not yet projected as revision-scoped public evidence.</Text>
+      <Text as="p" variant="caption" tone="secondary">No quality score or compliance claim is inferred from bundle size, source size or framework declarations.</Text>
+      <Link href={insights.libraryHref}>Compare library-wide insights</Link>
+    </section>
   </Flow>;
 }

@@ -908,7 +908,7 @@ function renderComponent(page) {
           </div>
           <div class="vf-docs-examples" data-vf-flow data-vf-flow-direction="block" data-vf-flow-gap="xl">${examples}</div>
         </section>` : ''}
-        ${insightsId ? renderNativeComponentInsights(insights,insightsId,artifactHref(currentPageDirectory,channel+'/insights/')) : ''}
+        ${insightsId ? renderNativeComponentInsights(insights,insightsId,artifactHref(currentPageDirectory,channel+'/insights/'),artifactHref(currentPageDirectory,'assets/native-insights-client.mjs')) : ''}
         <section aria-labelledby="${escapeHtml(referenceId)}">
           <h2 id="${escapeHtml(referenceId)}">Reference</h2>
           <ul>
@@ -1019,6 +1019,7 @@ await mkdir(path.join(outRoot, 'assets'), { recursive: true });
 await cp(path.join(root, 'packages/web/dist'), path.join(outRoot, 'assets/vyrnforge-web'), { recursive: true });
 await cp(path.join(root, 'apps/docs/native.css'), path.join(outRoot, 'assets/docs.css'));
 await cp(path.join(root, 'apps/docs/client.js'), path.join(outRoot, 'assets/docs.js'));
+for (const file of ['component-insights-analysis.mjs','native-insights-adoption.mjs','native-insights-client.mjs']) await cp(path.join(root,'apps/docs',file),path.join(outRoot,'assets',file));
 
 await writePage('', renderHome());
 await writePage('components/', renderComponentsIndex());

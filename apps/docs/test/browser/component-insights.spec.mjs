@@ -25,11 +25,14 @@ test('component Insights follows the active owner, preserves existing tabs and s
   await format.selectOption('brotli');
   await expect(headline.getByText('JavaScript · brotli',{exact:true})).toBeVisible();
   const scenario=panel.getByLabel('Import scenario',{exact:true});
-  const root=await scenario.locator('option').filter({hasText:'Package root'}).first().getAttribute('value');
+  const root=await scenario.locator('option').filter({hasText:'Package root'}).filter({hasText:'Selected peers external'}).filter({hasNotText:'Non-minified'}).first().getAttribute('value');
   expect(root).not.toBeNull();
   await scenario.selectOption(root);
   await expect(panel.getByRole('region',{name:'Compatible import comparison'})).toBeVisible();
   await format.selectOption('gzip');
+  await expect(panel.getByText('Exact measured fixture',{exact:true})).toBeVisible();
+  await expect(panel.getByRole('region',{name:'Dependency intelligence'})).toContainText('Raw emitted output');
+  await expect(panel.getByRole('region',{name:'Source architecture'})).toContainText('Exclusive authored ownership');
   await expect(panel.getByRole('table',{name:'Component bundle observations'})).toContainText('subpath');
   await expect(panel.getByRole('table',{name:'Component bundle observations'})).toContainText('root');
   await expect(panel.getByRole('link',{name:'Compare library-wide insights'})).toHaveAttribute('href',/insights\/$/);
@@ -81,4 +84,15 @@ test('Native Web component guide contains the same owner-scoped Insights without
     await page.goto('/next/native-web/patterns/button-group/');
     await expect(page.locator('[data-vf-docs-component-insights]')).toHaveCount(0);
   } finally { await context.close(); }
+});
+
+test('Native Web enhances selection with the same public scenario model',async({page})=>{
+  await page.goto('/next/native-web/components/button/');
+  const section=page.locator('[data-vf-docs-component-insights="component:button"]');
+  await expect(section.getByLabel('Output format',{exact:true})).toBeVisible();
+  await section.getByLabel('Integration',{exact:true}).selectOption('react');
+  await section.getByLabel('Output format',{exact:true}).selectOption('brotli');
+  await expect(section.locator('[data-vf-docs-size-headline]')).toContainText('JavaScript · brotli');
+  await expect(section.locator('[data-vf-insight-result]')).toContainText('Exact measured fixture');
+  await expect(section.locator('[data-vf-insight-dependencies]')).toContainText('Raw emitted output');
 });
