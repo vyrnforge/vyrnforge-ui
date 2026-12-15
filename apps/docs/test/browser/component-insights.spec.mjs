@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility.mjs';
 
 test('component Insights follows the active owner, preserves existing tabs and supports responsive reading', async ({page},testInfo)=>{
   await page.setViewportSize({width:1440,height:1000});
@@ -13,7 +14,9 @@ test('component Insights follows the active owner, preserves existing tabs and s
   await expect(panel.getByRole('heading',{name:'Implementation history',exact:true})).toBeVisible();
   await expect(panel.getByText('Declared surfaces',{exact:true})).toBeVisible();
   await expect(panel.getByRole('link',{name:'Compare library-wide insights'})).toHaveAttribute('href',/insights\/$/);
+  await expectNoAxeViolations(page,{include:'[data-vf-docs-component-insights="component:button"]'});
   await panel.screenshot({path:testInfo.outputPath('button-insights-desktop-light.png'),animations:'disabled'});
+  await studio.screenshot({path:testInfo.outputPath('button-insights-workspace-desktop-light.png'),animations:'disabled'});
   await tab.focus();
   await page.keyboard.press('ArrowLeft');
   await expect(studio.getByRole('tab',{name:'Standards',exact:true})).toBeFocused();
@@ -26,12 +29,17 @@ test('component Insights follows the active owner, preserves existing tabs and s
   await expect(studio.locator('[data-vf-docs-component-insights="component:button"]')).toHaveCount(0);
   await choices.locator('[data-vf-docs-capability="pattern:button-group"]').click();
   await expect(studio.getByRole('tab',{name:'Insights',exact:true})).toHaveCount(0);
-  await page.goto('/next/react/components/button/#studio-insights');
+  // A same-document hash navigation intentionally preserves the active family member.
+  // Reload the focused Button route to verify its independent mobile entry state.
+  await page.reload();
   await page.setViewportSize({width:390,height:844});
   await expect(page.getByRole('tabpanel',{name:'Insights'}).locator('[data-vf-docs-component-insights="component:button"]')).toBeVisible();
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.locator('.vf-docs-workspace-header-tools > summary').click();
   await page.getByLabel('Theme',{exact:true}).selectOption('dark');
+  await page.locator('.vf-docs-workspace-header-tools > summary').click();
   await expect(page.locator('html')).toHaveAttribute('data-vf-theme','dark');
+  await expectNoAxeViolations(page,{include:'[data-vf-docs-component-insights="component:button"]'});
   await page.locator('[data-vf-docs-component-insights="component:button"]').screenshot({path:testInfo.outputPath('button-insights-mobile-dark.png'),animations:'disabled'});
 });
 
