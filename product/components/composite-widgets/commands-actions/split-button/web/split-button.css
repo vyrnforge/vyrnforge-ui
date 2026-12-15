@@ -11,8 +11,10 @@
   [data-vf-split-button-trigger] {
     min-block-size: var(--_vf-density-control-height-md, var(--vf-control-height-md));
     box-sizing: border-box;
-    font: var(--vf-control-font-weight) var(--vf-control-font-size)/var(--vf-line-height-tight)
-      var(--vf-control-font-family);
+    font-family: var(--vf-control-font-family);
+    font-size: var(--vf-control-font-size);
+    font-weight: var(--vf-control-font-weight);
+    line-height: var(--vf-line-height-tight);
     cursor: pointer;
     border: 1px solid var(--vf-color-border);
     background: var(--vf-color-accent-background);
@@ -38,35 +40,37 @@
     border-end-start-radius: 0;
     border-end-end-radius: var(--vf-control-radius);
   }
-  [data-vf-split-button-root] :where([data-vf-split-button-action], [data-vf-split-button-trigger]):hover:not(:disabled) {
-    background: var(--vf-color-accent-background-hover);
+  @media (forced-colors: none) {
+    :is([data-vf-split-button-action], [data-vf-split-button-trigger]):hover:not(:disabled) {
+      background: var(--vf-color-accent-background-hover);
+    }
+    :is([data-vf-split-button-action], [data-vf-split-button-trigger]):active:not(:disabled),
+    [data-vf-split-button-trigger][aria-expanded='true']:not(:disabled) {
+      background: var(--vf-color-accent-background-pressed);
+    }
   }
-  [data-vf-split-button-root] :where([data-vf-split-button-action], [data-vf-split-button-trigger]):active:not(:disabled),
-  [data-vf-split-button-root] :where([data-vf-split-button-trigger][aria-expanded='true']:not(:disabled)) {
-    background: var(--vf-color-accent-background-pressed);
-  }
-  [data-vf-split-button-root] :where([data-vf-split-button-action], [data-vf-split-button-trigger]):focus-visible {
+  :is([data-vf-split-button-action], [data-vf-split-button-trigger]):focus-visible {
     position: relative;
     z-index: 1;
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 2px;
   }
-  [data-vf-split-button-root] :where([data-vf-split-button-action], [data-vf-split-button-trigger]):disabled {
+  :is([data-vf-split-button-action], [data-vf-split-button-trigger]):disabled {
     background: var(--vf-color-disabled-background);
     color: var(--vf-color-disabled-foreground);
     border-color: var(--vf-color-disabled-border);
     cursor: not-allowed;
   }
   @media (forced-colors: active) {
-    [data-vf-split-button-root] :where([data-vf-split-button-action], [data-vf-split-button-trigger]) {
+    :is([data-vf-split-button-action], [data-vf-split-button-trigger]) {
       background: ButtonFace;
       color: ButtonText;
       border-color: ButtonText;
     }
-    [data-vf-split-button-root] :where([data-vf-split-button-action], [data-vf-split-button-trigger]):focus-visible {
+    :is([data-vf-split-button-action], [data-vf-split-button-trigger]):focus-visible {
       outline-color: Highlight;
     }
-    [data-vf-split-button-root] :where([data-vf-split-button-action], [data-vf-split-button-trigger]):disabled {
+    :is([data-vf-split-button-action], [data-vf-split-button-trigger]):disabled {
       color: GrayText;
       border-color: GrayText;
     }
