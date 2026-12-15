@@ -7,13 +7,13 @@
     padding: var(--vf-space-sm);
     border: 1px solid var(--vf-color-border);
     border-radius: var(--vf-radius-surface);
-    background: var(--vf-color-surface);
+    background: var(--vf-color-surface-elevated, var(--vf-color-surface));
     color: var(--vf-color-text);
     font-family: var(--vf-control-font-family);
     font-size: var(--vf-control-font-size);
     line-height: 1.4;
     box-sizing: border-box;
-    box-shadow: var(--vf-shadow-md);
+    box-shadow: var(--vf-shadow-popover, var(--vf-shadow-md));
   }
 
   :where([data-vf-menu-content][popover], [data-vf-context-menu-content][popover]) {
