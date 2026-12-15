@@ -20,7 +20,7 @@ test('icon-only ToggleButton has a square target and keeps native pressed/focus 
   await expect(toggle).toBeFocused();
   await toggle.press('Space');
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-  await expect(toggle).toHaveCSS('background-color', 'rgb(243, 247, 255)');
+  await expect(toggle).toHaveCSS('background-color', 'rgb(237, 246, 255)');
   await page.evaluate(() => { document.documentElement.dataset.vfDensity = 'compact'; });
   const compact = await toggle.evaluate(el => {
     const rect = el.getBoundingClientRect();
