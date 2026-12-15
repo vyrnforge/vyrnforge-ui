@@ -88,17 +88,20 @@ test('Drawer authored end placement follows logical direction and fits the viewp
     await page.locator('html').evaluate((el, value) => (el.dir = value), dir);
     await expect
       .poll(() =>
-        modal.evaluate((el, direction) => {
-          const rect = el.getBoundingClientRect();
-          const right = window.innerWidth - rect.right;
-          const bottom = window.innerHeight - rect.bottom;
-          const edge = direction === 'rtl' ? rect.left : right;
-          return {
-            attached: Math.abs(edge) < 3,
-            contained: rect.left >= -2 && right >= -2 && rect.top >= -2 && bottom >= -2,
-            modal: el.matches(':modal'),
-          };
-        }, dir),
+        modal.evaluate(
+          (el, direction) => {
+            const rect = el.getBoundingClientRect();
+            const right = window.innerWidth - rect.right;
+            const bottom = window.innerHeight - rect.bottom;
+            const edge = direction === 'rtl' ? rect.left : right;
+            return {
+              attached: Math.abs(edge) < 3,
+              contained: rect.left >= -2 && right >= -2 && rect.top >= -2 && bottom >= -2,
+              modal: el.matches(':modal'),
+            };
+          },
+          dir,
+        ),
       )
       .toEqual({ attached: true, contained: true, modal: true });
   };
@@ -121,7 +124,7 @@ test('Drawer authored end placement follows logical direction and fits the viewp
 });
 
 if (port === 'web') {
-  test('Web Drawer placement remains edge-attached, bounded and logical under RTL and enlarged text', async ({ page }) => {
+  test('Web Drawer placement covers all edges, RTL and enlarged text', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 480 });
     const { modal, trigger } = await openFixture(page);
     await page.evaluate(() => {
