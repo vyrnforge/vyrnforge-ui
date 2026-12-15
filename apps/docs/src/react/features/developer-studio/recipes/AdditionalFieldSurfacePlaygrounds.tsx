@@ -169,7 +169,7 @@ export const additionalFieldSurfacePlaygrounds = {
     studio:true,compactPresets:true,reportsValueChanges:true,...bindStudioConfiguration(resolveStudioConfiguration(accordionStudio.configuration), { collapsible: { available: (c: Configuration) => c.mode === 'single', hideWhenUnavailable: true } }),
     Preview({config,update,report}: PreviewProps) {
       const c = config as AccordionConfig;
-      return <AccordionRoot type={c.mode} value={accordionValue(c)} collapsible={c.mode==='single'&&c.collapsible} style={fieldFrame} onValueChange={v=>{update('selected',Array.isArray(v)?v.join(', '):v);report?.('onValueChange',{value:v});}}>
+      return <AccordionRoot type={c.mode} value={accordionValue(c)} collapsible={c.mode==='single'&&c.collapsible} style={fieldFrame} onValueChange={v=>{update('selected',typeof v === 'string' ? v : v.join(', '));report?.('onValueChange',{value:v});}}>
         {accordionSections.map(v=><AccordionItem key={v} value={v} disabled={c.disabled&&v==='Details'}><AccordionHeader level={4}><AccordionTrigger>{v}</AccordionTrigger></AccordionHeader><AccordionPanel>{v+' content.'}</AccordionPanel></AccordionItem>)}
       </AccordionRoot>;
     },

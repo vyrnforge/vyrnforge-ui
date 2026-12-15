@@ -52,12 +52,14 @@ const tagName=(c: TagConfig)=>c.groupName.trim()||'Project tags';
 function TagStudio({config,report,update}: PreviewProps){
   const c = config as TagConfig;
   return <TagGroupRoot aria-label={tagName(c)} style={{ gap: tagGap(c) }}>
-    {tagsFor(c).map(tag => <TagGroupItem key={tag.id}>
-      <Chip size={c.size} variant={c.variant} tone={tagTone(c,tag)} wrap={c.wrap}
-        {...(c.removable ? { removeLabel: 'Remove '+tag.label, onRemove: () => {
+    {tagsFor(c).map(tag => {
+      const props = { size: c.size, variant: c.variant, tone: tagTone(c,tag), wrap: c.wrap };
+      return <TagGroupItem key={tag.id}>
+        {c.removable ? <Chip {...props} removeLabel={'Remove '+tag.label} onRemove={() => {
           update('tags', c.tags.filter(item=>item.id!==tag.id)); report?.('onRemove',{removed:tag.label,id:tag.id});
-        } } : {})}>{tag.label}</Chip>
-    </TagGroupItem>)}
+        }}>{tag.label}</Chip> : <Chip {...props}>{tag.label}</Chip>}
+      </TagGroupItem>;
+    })}
   </TagGroupRoot>;
 }
 const splitIcons = {copy:[copyIcon,'copyIcon'],bookmark:[bookmarkIcon,'bookmarkIcon'],edit:[editIcon,'editIcon']} as const;

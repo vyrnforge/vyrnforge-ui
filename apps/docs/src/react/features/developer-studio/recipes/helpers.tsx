@@ -52,7 +52,7 @@ export function studioMediaProps(config: Configuration, sample: string, unavaila
     ...(config.loading === 'lazy' ? {loading:'lazy'} : {}),
     ...(config.decoding === 'sync' || config.decoding === 'async' ? {decoding:config.decoding} : {})};
 }
-export const studioMediaAttributes = (props: MediaProps) => (['src','srcSet','sizes','loading','decoding'] as const).map(key=>attribute(key,props[key],undefined));
+export const studioMediaAttributes = (props: { [K in keyof MediaProps]?: MediaProps[K] | undefined }) => (['src','srcSet','sizes','loading','decoding'] as const).map(key=>attribute(key,props[key],undefined));
 export function studioMediaRules(active: (config: Configuration) => boolean = () => true) {
   const custom = (config: Configuration) => active(config)&&config.sourceMode==='custom';
   const rule = (available: (config: Configuration) => boolean) => ({available,hideWhenUnavailable:true});
