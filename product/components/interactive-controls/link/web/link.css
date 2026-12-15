@@ -8,8 +8,10 @@
     font-weight: var(--vf-font-weight-medium);
     text-decoration-color: currentColor;
     text-decoration-line: underline;
+    text-decoration-skip-ink: auto;
+    overflow-wrap: anywhere;
     text-decoration-thickness: 0.075em;
-    text-underline-offset: 0.18em;
+    text-underline-offset: 0.2em;
     transition: text-decoration-thickness var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
@@ -24,6 +26,7 @@
 
   :where(a[data-vf-link]:focus-visible) {
     border-radius: 0.25rem;
+    text-decoration-thickness: 0.12em;
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 3px;
   }

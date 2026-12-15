@@ -67,6 +67,15 @@
     --_vf-button-border: transparent;
   }
 
+  /* Text actions may grow vertically at narrow widths and enlarged text.
+     Keep the square icon-only geometry independent of this wrapping recipe. */
+  :where([data-vf-button]:not([data-vf-icon-only])) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
   /* Icon-only is a visual mode on the same native Button, not a second
      semantic control. Use a square target, never the text-button padding. */
   :where([data-vf-button][data-vf-icon-only]) {
@@ -202,6 +211,10 @@
     --_vf-button-background: var(--vf-color-surface);
     --_vf-button-background-hover: var(--vf-color-surface-hover);
     --_vf-button-background-pressed: var(--vf-color-surface-pressed);
+  }
+
+  :where([data-vf-button][data-vf-fab]:active:not(:disabled)) {
+    box-shadow: var(--vf-fab-shadow, var(--vf-shadow-sm));
   }
 
   :where([data-vf-button][data-vf-fab]:disabled) {
