@@ -1,21 +1,9 @@
 import { createElement as h, useId, useState } from 'react';
-import { List } from '@vyrnforge/react/list';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Icon } from '@vyrnforge/react/icon';
-import { chevronDownIcon } from '@vyrnforge/icons/chevron-down';
-import { copyIcon } from '@vyrnforge/icons/copy';
-import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
-import { editIcon } from '@vyrnforge/icons/edit';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
-import rangeSliderStudio from '../../../../../../../product/components/composite-widgets/choice-value/range-slider/docs/studio.json' with { type: 'json' };
-import segmentedControlStudio from '../../../../../../../product/components/composite-widgets/choice-value/segmented-control/docs/studio.json' with { type: 'json' };
-import listboxStudio from '../../../../../../../product/components/composite-widgets/collection-selection/listbox/docs/studio.json' with { type: 'json' };
-import multiSelectStudio from '../../../../../../../product/components/composite-widgets/collection-selection/multi-select/docs/studio.json' with { type: 'json' };
-import tagGroupStudio from '../../../../../../../product/components/composite-widgets/collection-selection/tag-group/docs/studio.json' with { type: 'json' };
-import splitButtonStudio from '../../../../../../../product/components/composite-widgets/commands-actions/split-button/docs/studio.json' with { type: 'json' };
-import toolbarStudio from '../../../../../../../product/components/composite-widgets/commands-actions/toolbar/docs/studio.json' with { type: 'json' };
 import colorPickerStudio from '../../../../../../../product/components/composite-widgets/compound-fields/color-picker/docs/studio.json' with { type: 'json' };
 import fileUploaderStudio from '../../../../../../../product/components/composite-widgets/compound-fields/file-uploader/docs/studio.json' with { type: 'json' };
 import otpFieldStudio from '../../../../../../../product/components/composite-widgets/compound-fields/otp-field/docs/studio.json' with { type: 'json' };
@@ -29,14 +17,6 @@ import popoverStudio from '../../../../../../../product/components/composite-wid
 import previewCardStudio from '../../../../../../../product/components/composite-widgets/transient-surfaces/preview-card/docs/studio.json' with { type: 'json' };
 import fileInputStudio from '../../../../../../../product/components/interactive-controls/file-input/docs/studio.json' with { type: 'json' };
 import linkStudio from '../../../../../../../product/components/interactive-controls/link/docs/studio.json' with { type: 'json' };
-import { RangeSliderRoot } from '@vyrnforge/react/range-slider';
-import { SegmentedControlRoot, SegmentedControlItem } from '@vyrnforge/react/segmented-control';
-import { ListboxRoot, ListboxOption } from '@vyrnforge/react/listbox';
-import { MultiSelectRoot, MultiSelectTrigger, MultiSelectContent, MultiSelectOption, MultiSelectSelection } from '@vyrnforge/react/multi-select';
-import { TagGroupRoot, TagGroupItem } from '@vyrnforge/react/tag-group';
-import { Chip } from '@vyrnforge/react/chip';
-import { SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem } from '@vyrnforge/react/split-button';
-import { ToolbarRoot, ToolbarButton, ToolbarSeparator } from '@vyrnforge/react/toolbar';
 import { ColorPickerRoot, ColorPickerInput, ColorPickerTextInput, ColorPickerSwatch } from '@vyrnforge/react/color-picker';
 import { FileUploaderRoot, FileUploaderInput, FileUploaderDropzone, FileUploaderList } from '@vyrnforge/react/file-uploader';
 import { OTPFieldRoot, OTPFieldInput } from '@vyrnforge/react/otp-field';
@@ -51,122 +31,6 @@ import { PreviewCardRoot, PreviewCardTrigger, PreviewCardContent } from '@vyrnfo
 import { FileInput } from '@vyrnforge/react/file-input';
 import { Link } from '@vyrnforge/react/link';
 import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports } from './helpers.mjs';
-
-const selectOptions=['React','Vue','Angular'];
-const normalizedSelection=c=>[...new Set(c.selected.split(',').map(v=>v.trim()).filter(v=>selectOptions.includes(v)))];
-const optionsMarkup=(component,options,disabled)=>options.map(v=>markup(component,[attribute('value',v),flag('disabled',disabled&&v==='Vue')],v)).join('\n');
-const multiSelectSummaryItems = selectOptions.map(value=>({value,label:value,removeLabel:'Remove '+value}));
-const multiSelectSummaryProps = c => ({items:multiSelectSummaryItems,label:'Selected frameworks',emptyLabel:c.emptySummaryLabel.trim()||'None selected',locale:'en'});
-function listboxValue(c){const values=normalizedSelection(c);return c.mode==='multiple'?values:values[0]??'';}
-const tagsFor=c=>c.tags.map(item=>({id:item.id,label:item.values.label.trim()||'New tag',tone:item.values.tone}));
-const tagGap=c=>'var(--vf-space-'+c.gap+')';
-const tagTone=(c,tag)=>tag.tone==='inherit'?c.tone:tag.tone;
-const tagName=c=>c.groupName.trim()||'Project tags';
-function TagStudio({config:c,report,update}){
-  return h(TagGroupRoot,{'aria-label':tagName(c),style:{gap:tagGap(c)}},...tagsFor(c).map(tag=>h(TagGroupItem,{key:tag.id},h(Chip,{size:c.size,variant:c.variant,tone:tagTone(c,tag),wrap:c.wrap,...(c.removable?{removeLabel:'Remove '+tag.label,onRemove:()=>{update('tags',c.tags.filter(item=>item.id!==tag.id));report?.('onRemove',{removed:tag.label,id:tag.id});}}:{})},tag.label))));
-}
-const splitIcons = {copy:[copyIcon,'copyIcon'],bookmark:[bookmarkIcon,'bookmarkIcon'],edit:[editIcon,'editIcon']};
-const splitTriggerName = c => c.triggerName.trim() || 'More save options';
-const splitMenuName = c => c.menuName.trim() || 'Save options';
-const splitActions = c => c.items.map((item,index) => {
-  const iconPath = item.values.icon;
-  return {id:item.id,label:item.values.label.trim() || 'Action ' + (index+1),disabled:item.values.disabled,iconPath,icon:splitIcons[iconPath]?.[0],symbol:splitIcons[iconPath]?.[1]};
-});
-// Keep requested interval data identical in preview and copied usage. The real
-// RangeSlider normalizes bounds and endpoint ordering/snapping in both cases.
-function rangeSliderProps(c) {
-  const startLabel = c.startLabel.trim() || 'Minimum price';
-  const requestedEnd = c.endLabel.trim() || 'Maximum price';
-  return {value:[c.start,c.end],min:c.min,max:c.max,step:Number(c.step),
-    startLabel,endLabel:requestedEnd===startLabel?requestedEnd+' (upper)':requestedEnd,disabled:c.disabled};
-}
-const otpSlots = c => c.variant!=='unstyled' && c.layout!=='continuous';
-const otpGroups = c => otpSlots(c) && c.layout==='grouped';
-const otpMarker = c => otpSlots(c) && c.marker==='dash';
-const searchClear = c => c.clear && !c.readOnly;
-export const additionalGuidePlaygrounds={
-  'range-slider':{
-    studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(rangeSliderStudio.configuration),
-    Preview:({config:c,update,report})=>h(RangeSliderRoot,{...rangeSliderProps(c),style:{inlineSize:'100%'},onValueChange:v=>{update('start',v[0]);update('end',v[1]);report?.('onValueChange',{value:v});}}),
-    source:c=>{
-      const p=rangeSliderProps(c);
-      return snippet([importLine('RangeSliderRoot','range-slider')],markup('RangeSliderRoot',[
-        'defaultValue={'+JSON.stringify(p.value)+'}',p.min===0?'':'min={'+p.min+'}',p.max===100?'':'max={'+p.max+'}',
-        'step={'+p.step+'}',attribute('startLabel',p.startLabel),attribute('endLabel',p.endLabel),
-        flag('disabled',p.disabled),'style={{ inlineSize: "100%" }}']));
-    },
-  },
-  'segmented-control':{
-    studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(segmentedControlStudio.configuration),
-    Preview:({config:c,update,report})=>h(SegmentedControlRoot,{value:c.selected,'aria-label':'View',...(c.size === 'inherit' ? {} : {'data-vf-control-size':c.size}),onValueChange:v=>{update('selected',v);report?.('onValueChange',{value:v});}},...['List','Grid'].map(v=>h(SegmentedControlItem,{key:v,value:v,disabled:c.disabled&&v==='Grid'},v))),
-    source:c=>snippet([importLine('SegmentedControlRoot, SegmentedControlItem','segmented-control')],markup('SegmentedControlRoot',[attribute('defaultValue',c.selected),'aria-label="View"',attribute('data-vf-control-size',c.size,'inherit')],['List','Grid'].map(v=>markup('SegmentedControlItem',[attribute('value',v),flag('disabled',c.disabled&&v==='Grid')],v)).join('\n'))),
-  },
-  listbox:{
-    studio:true,compactPresets:true,reportsValueChanges:true,...resolveStudioConfiguration(listboxStudio.configuration),
-    Preview:({config:c,update,report})=>h(ListboxRoot,{selectionMode:c.mode,value:listboxValue(c),'aria-label':'Frameworks',style:{inlineSize:'100%',maxInlineSize:'18rem'},onValueChange:v=>{update('selected',Array.isArray(v)?v.join(', '):v);report?.('onValueChange',{value:v});}},...selectOptions.map(v=>h(ListboxOption,{key:v,value:v,disabled:c.disableOption&&v==='Vue'},v))),
-    source:c=>snippet([importLine('ListboxRoot, ListboxOption','listbox')],markup('ListboxRoot',[attribute('selectionMode',c.mode),'defaultValue={'+JSON.stringify(listboxValue(c))+'}','aria-label="Frameworks"','style={{ inlineSize: "100%", maxInlineSize: "18rem" }}'],optionsMarkup('ListboxOption',selectOptions,c.disableOption))),
-  },
-  'multi-select':{
-    studio:true,compactPresets:true,reportsValueChanges:true,...bindStudioConfiguration(resolveStudioConfiguration(multiSelectStudio.configuration), {
-      emptySummaryLabel:{available:c=>c.selectionSummary,hideWhenUnavailable:true},
-    }),
-    Preview:({config:c,update,report})=>h(MultiSelectRoot,{value:normalizedSelection(c),disabled:c.disabled,selectionSummary:c.selectionSummary,onValueChange:v=>{update('selected',v.join(', '));report?.('onValueChange',{value:v});}},h(MultiSelectTrigger,null,label(c,'Choose frameworks')),h(MultiSelectContent,{'aria-label':'Frameworks'},...selectOptions.map(v=>h(MultiSelectOption,{key:v,value:v,disabled:c.disableOption&&v==='Vue'},v))),...(c.selectionSummary?[h(MultiSelectSelection,multiSelectSummaryProps(c))]:[])),
-    source:c=>{
-      const summary=multiSelectSummaryProps(c);
-      return snippet([importLine('MultiSelectRoot, MultiSelectTrigger, MultiSelectContent, MultiSelectOption'+(c.selectionSummary?', MultiSelectSelection':''),'multi-select')],
-        markup('MultiSelectRoot',['defaultValue={'+JSON.stringify(normalizedSelection(c))+'}',flag('disabled',c.disabled),flag('selectionSummary',c.selectionSummary)],
-          [markup('MultiSelectTrigger',[],content(label(c,'Choose frameworks'))),markup('MultiSelectContent',['aria-label="Frameworks"'],optionsMarkup('MultiSelectOption',selectOptions,c.disableOption)),
-            c.selectionSummary?markup('MultiSelectSelection',['items={'+JSON.stringify(summary.items,null,2)+'}',attribute('label',summary.label),attribute('emptyLabel',summary.emptyLabel),attribute('locale',summary.locale)]):''].filter(Boolean).join('\n')));
-    },
-  },
-  'tag-group':{
-    studio:true,reportsValueChanges:true,...resolveStudioConfiguration(tagGroupStudio.configuration),
-    Preview:TagStudio,
-    source:c=>{
-      const attrs=[attribute('size',c.size,'md'),attribute('variant',c.variant,'filled'),flag('wrap',c.wrap)];
-      const rootAttrs=[attribute('aria-label',tagName(c)),'style={{ gap: '+JSON.stringify(tagGap(c))+' }}'];
-      const tags=tagsFor(c);
-      const body=c.removable
-        ? '{tags.map(tag => (\n  <TagGroupItem key={tag.id}>\n    <Chip '+[...attrs.filter(Boolean),'tone={tag.tone}','removeLabel={"Remove " + tag.label}','onRemove={() => setTags(items => items.filter(item => item.id !== tag.id))}'].join(' ')+'>{tag.label}</Chip>\n  </TagGroupItem>\n))}'
-        : tags.map(tag=>markup('TagGroupItem',[],markup('Chip',[...attrs,attribute('tone',tagTone(c,tag),'neutral')],content(tag.label)))).join('\n');
-      return snippet([importLine('TagGroupRoot, TagGroupItem','tag-group'),importLine('Chip','chip'),...(c.removable?["import { useState } from 'react';", "import type { ChipTone } from '@vyrnforge/react/chip';"]:[])],
-        markup('TagGroupRoot',rootAttrs,body),c.removable?{setup:['const [tags, setTags] = useState<Array<{ id: string; label: string; tone: ChipTone }>>('+JSON.stringify(tags.map(tag=>({...tag,tone:tagTone(c,tag)})))+');']}:{}); 
-    },
-  },
-  'split-button': {
-    studio: true, ...resolveStudioConfiguration(splitButtonStudio.configuration),
-    Preview: function SplitPreview({ config: c, report }) {
-      const [lastAction, setLastAction] = useState('');
-      const activate = (name, event, id) => { setLastAction(name); report?.(event, { action: name, ...(id ? { item:id } : {}) }); };
-      const items = splitActions(c);
-      return h(Flow, { gap: 'sm', align: 'center' },
-        h(SplitButtonRoot, null,
-          h(SplitButtonAction, { disabled: c.disabled, onClick: () => activate(label(c, 'Save'), 'onClick') }, label(c, 'Save')),
-          h(SplitButtonTrigger, { 'aria-label': splitTriggerName(c), disabled: c.disableMenu }, h(Icon, { icon: chevronDownIcon })),
-          h(SplitButtonContent, { 'aria-label': splitMenuName(c) },
-            items.map(item=>h(SplitButtonItem, { key:item.id, disabled:item.disabled, onSelect:()=>activate(item.label,'onSelect',item.id) },
-              item.icon ? h(Icon,{icon:item.icon}) : null,item.label)))),
-        h(Text, { role: 'status', variant: 'body-sm', tone: 'secondary' }, lastAction));
-    },
-    source: c => {
-      const items = splitActions(c);
-      return snippet(["import { useState } from 'react';", importLine('SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem', 'split-button'),
-        ...iconImports('chevronDownIcon', 'chevron-down'), ...items.filter(item=>item.icon).flatMap(item=>iconImports(item.symbol,item.iconPath)), importLine('Flow', 'layout'), importLine('Text', 'text')],
-        markup('Flow', ['gap="sm"', 'align="center"'],
-          markup('SplitButtonRoot', [], markup('SplitButtonAction', [flag('disabled', c.disabled), 'onClick={() => setLastAction(' + JSON.stringify(label(c, 'Save')) + ')}'], content(label(c, 'Save'))) + '\n' +
-            markup('SplitButtonTrigger', [attribute('aria-label',splitTriggerName(c)), flag('disabled', c.disableMenu)], '<Icon icon={chevronDownIcon} />') + '\n' +
-            markup('SplitButtonContent', [attribute('aria-label',splitMenuName(c))], items.map(item => markup('SplitButtonItem', [flag('disabled',item.disabled),'onSelect={() => setLastAction(' + JSON.stringify(item.label) + ')}'], [item.icon ? '<Icon icon={'+item.symbol+'} />' : '',content(item.label)].filter(Boolean).join('\n'))).join('\n'))) + '\n' +
-          markup('Text', ['role="status"', 'variant="body-sm"', 'tone="secondary"'], '{lastAction}')),
-        { setup: ["const [lastAction, setLastAction] = useState('');"] });
-    },
-  },
-  toolbar:{
-    studio:true,compactPresets:true,...resolveStudioConfiguration(toolbarStudio.configuration),
-    Preview:({config:c,report})=>h(ToolbarRoot,{'aria-label':'Formatting',orientation:c.orientation},h(ToolbarButton,{onClick:()=>report?.('onClick',{action:'bold'})},'Bold'),h(ToolbarButton,{disabled:c.disabled,onClick:()=>report?.('onClick',{action:'italic'})},'Italic'),c.separator?h(ToolbarSeparator):null,h(ToolbarButton,{onClick:()=>report?.('onClick',{action:'link'})},'Link')),
-    source:c=>snippet([importLine(c.separator?'ToolbarRoot, ToolbarButton, ToolbarSeparator':'ToolbarRoot, ToolbarButton','toolbar')],markup('ToolbarRoot',['aria-label="Formatting"',attribute('orientation',c.orientation)], [markup('ToolbarButton',[],'Bold'),markup('ToolbarButton',[flag('disabled',c.disabled)],'Italic'),c.separator?markup('ToolbarSeparator',[]):'',markup('ToolbarButton',[],'Link')].filter(Boolean).join('\n'))),
-  },
-};
-
 
 const fieldFrame={inlineSize:'100%',minInlineSize:0,maxInlineSize:'24rem'};
 const demoColor=c=>/^#[0-9a-f]{6}$/i.test(c.color)?c.color.toLowerCase():'#3366ff';
@@ -185,7 +49,7 @@ function PreviewCardStudio({config:c,report,update}){
   const id=useId();
   return h(Flow,{gap:'sm'},h(PreviewCardRoot,{open:c.open,placement:c.placement,openDelay:Number(c.delay),closeDelay:150,onOpenChange:v=>{update('open',v);report?.('onOpenChange',{open:v});}},h(PreviewCardTrigger,null,h(Link,{href:'#'+id},label(c,'Profile'))),h(PreviewCardContent,null,c.message||'Profile preview')),h(Text,{as:'p',id,variant:'body-sm'},'Profile destination'));
 }
-Object.assign(additionalGuidePlaygrounds,{
+export const remainingGuidePlaygrounds = {
   'color-picker':{
     studio:true,...resolveStudioConfiguration(colorPickerStudio.configuration),
     Preview:({config:c,update,report})=>h(ColorPickerRoot,{value:demoColor(c),disabled:c.disabled,style:fieldFrame,onValueChange:v=>{update('color',v);report?.('onValueChange',{value:v});}},h(ColorPickerInput,{'aria-label':'Choose color'}),h(ColorPickerTextInput,{'aria-label':'Color value'}),c.swatch?h(ColorPickerSwatch):null),
@@ -283,4 +147,4 @@ Object.assign(additionalGuidePlaygrounds,{
     Preview:({config:c,report})=>h(Flow,{gap:'sm'},h(Link,{href:'#studio-link-destination',onClick:()=>report?.('onClick',{destination:'local fragment'})},label(c,'Read details')),h(Text,{as:'p',id:'studio-link-destination',variant:'body-sm'},'A local destination.')),
     source:c=>snippet([importLine('Link','link')],'<>'+ '\n'+indent(markup('Link',['href="#details"'],content(label(c,'Read details'))),2)+'\n  <p id="details">A local destination.</p>\n</>'),
   },
-});
+};
