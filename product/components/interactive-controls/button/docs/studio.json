@@ -73,10 +73,7 @@
         "description": "Show a text label alongside the FAB icon. A standard FAB is icon-only."
       },
       {
-        "kind": "boolean",
-        "key": "trailing",
-        "label": "Trailing icon",
-        "default": false,
+        "contract": "artwork.trailing-action-example",
         "description": "Move the artwork after the visible label in a Button with icon or extended FAB."
       },
       {
@@ -120,24 +117,7 @@
         "visual": "artwork"
       },
       {
-        "kind": "choice",
-        "key": "nativeType",
-        "label": "Native type",
-        "default": "button",
-        "options": [
-          {
-            "value": "button",
-            "label": "Button"
-          },
-          {
-            "value": "submit",
-            "label": "Submit"
-          },
-          {
-            "value": "reset",
-            "label": "Reset"
-          }
-        ],
+        "contract": "forms.native-action-type",
         "description": "Select Submit or Reset to try native form behavior for Button or FAB. The demo prevents navigation."
       }
     ],

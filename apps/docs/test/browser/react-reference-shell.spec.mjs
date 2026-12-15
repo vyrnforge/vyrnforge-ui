@@ -185,7 +185,7 @@ test('Button consolidates authored guidance and checked-in example links into it
   await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/button');
 });
 
-test('Retired Button and Text learning URLs resolve to the integrated workspace without JavaScript',async({browser},testInfo)=>{
+test('Retired Button, Text and ToggleButton learning URLs resolve to the integrated workspace without JavaScript',async({browser},testInfo)=>{
   const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});
   try{
     const page=await context.newPage();
@@ -216,6 +216,21 @@ test('Retired Button and Text learning URLs resolve to the integrated workspace 
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
     await page.screenshot({path:testInfo.outputPath('react-text-integrated-mobile.png'),fullPage:true});
+    await page.goto('/next/react/components/toggle-button/learn/');
+    await expect(page).toHaveURL(url => url.pathname.endsWith('/next/react/components/toggle-button/') && url.hash === '#studio-api');
+    await expect(page.locator('[data-vf-docs-learning-guide]')).toHaveCount(0);
+    const toggleApi=page.locator('#studio-api');
+    await toggleApi.locator(':scope > summary').click();
+    await toggleApi.getByText('Setup and usage reference',{exact:true}).click();
+    await expect(toggleApi).toContainText('@vyrnforge/react/toggle-button');
+    await toggleApi.getByText('Runnable examples',{exact:true}).click();
+    const toggleExamples=toggleApi.getByRole('list',{name:'Runnable examples'});
+    await expect(toggleExamples.getByRole('link')).toHaveCount(7);
+    for(const link of await toggleExamples.getByRole('link').all()){
+      const href=await link.evaluate(el=>el.href);
+      expect((await page.request.get(href)).ok(),href).toBe(true);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   }finally{await context.close();}
 });
 

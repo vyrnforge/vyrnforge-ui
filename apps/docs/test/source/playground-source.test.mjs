@@ -163,7 +163,7 @@ it('Generated playground examples typecheck and bundle against installed public 
     [adapters.additionalGuidePlaygrounds['tag-group'], {}],
     [adapters.additionalGuidePlaygrounds['tag-group'], { removable:false, variant:'outlined', size:'lg', gap:'md', tags:[{id:'a',values:{label:'<Team>{x}',tone:'success'}},{id:'b',values:{label:'Review',tone:'inherit'}}] }],
     [adapters.additionalGuidePlaygrounds['tag-group'], { tags:[] }],
-    [buttonPlayground, { artwork: 'icon only' }], [togglePlayground, { artwork: 'icon only', pressed: true }],
+    [buttonPlayground, { artwork: 'icon only' }], [togglePlayground, { artwork: 'icon only', pressed: true }], [togglePlayground,{artwork:'icon',trailing:true,nativeType:'reset',ownership:'uncontrolled'}], [togglePlayground,{nativeType:'submit'}],
     [dividerPlayground, { orientation: 'vertical', textDirection: 'bottom-to-top', textAlign: 'end' }],
     [listPlayground, { as: 'ol', variant: 'divided', marker: 'auto', gutter: 'lg', dividerInset: 'gutter' }],
     [loadingPlayground, {}], [loadingPlayground, { presentation: 'progress', value: 72 }],
