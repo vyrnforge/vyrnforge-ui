@@ -64,3 +64,7 @@ if (bundleControls) {
   next.addEventListener('click',()=>{index++;apply();});
   bundleControls.hidden=false;apply();
 }
+
+const sectionLinks=[...document.querySelectorAll('.insight-nav a[href^="#"]')];
+function updateSectionLocation(){const hash=location.hash||'#overview';for(const link of sectionLinks){if(link.hash===hash)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}}
+window.addEventListener('hashchange',updateSectionLocation);updateSectionLocation();

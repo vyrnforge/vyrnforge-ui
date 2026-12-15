@@ -6,7 +6,12 @@ test('public Insights is reachable from both documentation surfaces and supports
   await page.getByRole('link', { name: 'Library Insights', exact: true }).click();
   await expect(page).toHaveURL(/\/next\/insights\/$/);
   await expect(page.getByRole('heading', { name: 'VyrnForge Insights', level: 1 })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Framework coverage table' })).toBeVisible();
+  const coverage=page.getByRole('region', { name: 'Framework coverage table' });
+  await expect(coverage).toBeVisible();
+  await expect(coverage.getByRole('meter',{name:'React measured',exact:true})).toBeVisible();
+  const measured=await coverage.getByRole('meter',{name:'React measured',exact:true}).evaluate(el=>({value:el.value,max:el.max}));
+  expect(measured.value).toBeGreaterThan(0);
+  expect(measured.value).toBeLessThanOrEqual(measured.max);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByLabel('Theme', { exact: true }).selectOption('light');
   const typography = await page.locator('h1').evaluate(el => ({ heading: getComputedStyle(el).fontFamily, root: getComputedStyle(document.documentElement).fontFamily, token: getComputedStyle(document.documentElement).getPropertyValue('--vf-font-family-sans').trim() }));
@@ -15,6 +20,8 @@ test('public Insights is reachable from both documentation surfaces and supports
   expect(typography.root).toContain('sans-serif');
   await page.keyboard.press('Control+Home');
   await page.screenshot({ path: testInfo.outputPath('insights-overview-desktop-light.png'), animations: 'disabled' });
+  await page.getByRole('link',{name:'Explore components',exact:true}).click();
+  await expect(page.locator('.insight-nav a[href="#components"]')).toHaveAttribute('aria-current','location');
   await page.getByLabel('Filter components').fill('unlikely-missing-component-1234');
   await expect(page.locator('#insight-filter-status')).toHaveText(/0 of \d+ components/);
   await page.getByLabel('Filter components').clear();
