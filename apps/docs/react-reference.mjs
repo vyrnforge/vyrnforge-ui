@@ -1,4 +1,5 @@
-import { standardsCopy, criteriaHeading, criterionLearningNote } from './standards-presentation.mjs';
+import { accessibilityEvidence, evidenceDisclosure } from './src/react/features/reference/AccessibilityEvidence.tsx';
+import { renderBlocks } from './src/react/features/reference/GuideContent.tsx';
 import { visibleGuideSections } from './guide-presentation.mjs';
 import { createElement as h, useEffect } from 'react';
 import { Button } from '@vyrnforge/react/button';
@@ -15,7 +16,6 @@ import { RtlGuide } from './src/react/features/customization/RtlGuide.tsx';
 import { topicTitle } from './src/react/app/topic-search.ts';
 import { syncSelectionPreviewTheme } from './src/react/shared/preview/selection-theme.ts';
 import { ExampleFrame } from './src/react/shared/preview/ExampleFrame.tsx';
-import { reactConsumerBlocks } from './react-content-policy.mjs';
 import { ThemeBuilder } from './src/react/features/theme-studio/ThemeBuilder.tsx';
 import { IconExplorer } from './src/react/features/icons/IconExplorer.tsx';
 import { OverlayUtility } from './src/react/features/utilities/overlay/OverlayUtility.tsx';
@@ -28,64 +28,6 @@ import { compactWorkspaceUnits } from './src/react/features/developer-studio/rev
 
 function slug(value) {
   return String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-}
-function renderInline(value) {
-  // The compiler owns authored content; React renders its inline semantics without injecting HTML.
-  return String(value).split(/(`[^`]+`|\*\*[^*]+\*\*)/g).filter(Boolean).map((token, index) => {
-    if (token.startsWith('`') && token.endsWith('`'))
-      return h(Code, { key: index }, token.slice(1, -1));
-    if (token.startsWith('**') && token.endsWith('**'))
-      return h(Text, { as: 'strong', variant: 'label-md', key: index }, token.slice(2, -2));
-    return token;
-  });
-}
-function renderBlocks(blocks = [], paragraphVariant = 'body-md') {
-  return reactConsumerBlocks(blocks).map((block, i) => {
-    if (block.type === 'list') return h('ul', { key: i },
-      block.items.map((item, j) => h('li', { key: j }, ...renderInline(item))));
-    if (block.type === 'code') return h(CodeBlock, { key: i, tabIndex: 0 }, block.text);
-    return h(Text, { as: 'p', variant: paragraphVariant, key: i }, ...renderInline(block.text));
-  });
-}
-function accessibilityEvidence(references, headingTag = 'h2', structured = false) {
-  if (!references) return null;
-  const criteria = references.criteria ?? [];
-  const hasBaselineNote = Boolean(references.nativeBaseline && !references.hasNativeReference);
-  if (structured) return h(Flow, { as: 'section', gap: 'sm', className: 'vf-docs-standards', 'data-vf-docs-accessibility': '', 'aria-label': 'Accessibility references' },
-    h(Text, { as: 'h3', variant: 'heading-sm' }, standardsCopy.title),
-    h(Text, { variant: 'body-sm', tone: 'secondary' }, 'Recorded mapping: ' + references.mappingStatus + ' · Review: ' + references.reviewStatus),
-    references.nativeBaseline ? h(Text, { variant: 'body-sm' }, standardsCopy.baselineLabel + ': ' + references.nativeBaseline) : null,
-    h(Flow, { as: 'ul', direction: 'inline', wrap: 'wrap', gap: 'xs', className: 'vf-docs-standards-primary', 'aria-label': 'Standards' },
-      ...references.standards.map((standard, i) => h('li', { key: i }, standard.url ? h(Link, { href: standard.url }, standard.label) : h(Text, { as: 'span' }, standard.label)))),
-    criteria.length ? h(ReferenceTable, { label: 'WCAG requirements', columns: ['Criterion','Requirement','Application guidance'], rows: criteria.map(criterion => ({ key: criterion.id, cells: [h(Code, null, criterion.id), criterion.url ? h(Link, { href: criterion.url }, criterion.label) : criterion.label ?? 'Unresolved reference', criterionLearningNote(criterion) ?? 'Consult the normative reference.'] })) }) : null,
-    h(Text, { variant: 'body-sm', tone: 'secondary' }, (references.reviewStatus === 'review-required' ? standardsCopy.reviewRequired + ' ' : '') + standardsCopy.scope + ' These mappings are not a conformance claim.'));
-
-  return h(Flow, { as: 'section', gap: 'sm', className: 'vf-docs-standards',
-    'data-vf-docs-accessibility': '', 'aria-labelledby': 'react-accessibility-heading' },
-    h(headingTag, { id: 'react-accessibility-heading' }, standardsCopy.heading),
-    h(Flow, { as: 'ul', direction: 'inline', wrap: 'wrap', gap: 'xs',
-      className: 'vf-docs-standards-primary', 'aria-label': 'Standards' },
-      ...references.standards.map((standard, i) => h('li', { key: i },
-        standard.url
-          ? h(Link, { href: standard.url }, standard.label)
-          : h(Text, { as: 'span' }, standard.label)))),
-    (criteria.length || hasBaselineNote)
-      ? h('details', { className: 'vf-docs-standards-details' },
-          h('summary', null, criteriaHeading(criteria.length)),
-          criteria.length ? h(AutoGrid, { as: 'ul', minItemSize: '20rem', gap: 'sm',
-             'aria-label': 'WCAG requirements' },
-            ...criteria.map((criterion, i) =>
-              h('li', { key: i }, criterion.url
-                ? h(Link, { href: criterion.url },
-                    h(Code, null, criterion.id), ' ', criterion.label)
-                : h(Text, { as: 'span' }, criterion.id),
-                criterionLearningNote(criterion) ? h(Text, { as: 'p', className: 'vf-docs-criterion-note' }, criterionLearningNote(criterion)) : null))) : null,
-          hasBaselineNote ? h(Text, { as: 'p', className: 'vf-docs-standards-baseline' },
-            standardsCopy.baselineLabel + ': ' + references.nativeBaseline) : null)
-      : null,
-    h(Text, { as: 'p', className: 'vf-docs-standards-note' },
-      references.reviewStatus === 'review-required' ? standardsCopy.reviewRequired + ' ' : '',
-      standardsCopy.scope));
 }
 // Reusable framework-native usage gallery: all examples and source snippets come
 // from the Product Graph/compiler. Rendering owns presentation, not example truth.
@@ -141,13 +83,6 @@ function guideHeader(content, eyebrow, references, quickLinks = []) {
 function guidePart(section, children, extra = {}) {
   return h(Flow, { as: 'section', gap: 'md', key: section.id, 'aria-labelledby': section.id, ...extra },
     h(Text, { as: 'h2', variant: 'heading-md', id: section.id }, section.heading), ...children);
-}
-function evidenceDisclosure(references) {
-  if (!references) return null;
-  return h('details', { key: 'evidence', className: 'vf-docs-reference-details',
-    'data-vf-docs-standards-disclosure': '' },
-    h('summary', null, standardsCopy.title),
-    accessibilityEvidence(references));
 }
 function exampleJumpLinks(label, examples, getId) {
   // Section links belong in the quiet page sidebar; examples themselves are
