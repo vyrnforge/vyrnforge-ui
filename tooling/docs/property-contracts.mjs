@@ -4,7 +4,7 @@ const entry = (category, kind, purpose, configuration, profile, tokens = []) =>
   Object.freeze({ category, kind, purpose, configuration, ...(profile ? { profile } : {}), tokens: Object.freeze(tokens) });
 
 const contracts = Object.freeze({
-  'appearance.readable-text-tone': entry('appearance', 'component', 'Shared readable semantic foreground roles, with normal Text default; not Badge or Chip surface severity.', 'instance', 'readable-text-tone'),
+  'appearance.readable-text-tone': entry('appearance', 'component', 'Shared readable semantic foreground roles and omitted/inherited Text color; primary/accent and secondary/muted are aliases. On-accent foreground requires an accent surface; not Badge or Chip surface severity.', 'instance', 'readable-text-tone'),
   'appearance.artwork-text-tone': entry('appearance', 'component', 'Same readable semantic foreground roles for monochrome Icon artwork; retain accent-colored specimen default. Primary/accent and secondary/muted are public aliases, not extra colors.', 'instance', 'artwork-text-tone'),
   'typography.text-role': entry('typography', 'component', 'Shared public TextVariant vocabulary; Text has a body-md default independent of its semantic HTML element.', 'instance', 'typography-role'),
   'typography.optional-text-role': entry('typography', 'component', 'Shared TextVariant vocabulary on inline Code; default omits the optional property and preserves native code typography. Not a CodeBlock property.', 'instance', 'typography-role-optional'),
@@ -103,6 +103,8 @@ const contracts = Object.freeze({
   'appearance.focus-paint': entry('accessibility', 'token', 'Visible focus color; focus semantics remain part of the owner contract.', 'theme', null, ['--vf-color-focus-ring']),
   'appearance.elevation': entry('appearance', 'token', 'Shared shadow roles and overlay elevation.', 'theme', null, ['--vf-shadow-sm', '--vf-shadow-md', '--vf-shadow-lg', '--vf-shadow-popover']),
   'layout.spacing': entry('layout', 'token', 'Shared spacing scale; padding/gap recipes remain with their owners.', 'theme', null, ['--vf-space-xs', '--vf-space-sm', '--vf-space-md', '--vf-space-lg']),
+  'forms.native-action-type': entry('forms', 'native', 'Native button, submit and reset behavior on action controls; default button prevents accidental form submission.', 'instance', 'native-action-type'),
+  'artwork.trailing-action-example': entry('media', 'preview', 'Place composed artwork after a visible action label; not a public trailing boolean.', 'preview', 'trailing-action'),
   'artwork.action-preview': entry('media', 'preview', 'Studio artwork specimen selection, not a universal artwork prop.', 'preview', 'action-artwork'),
   'media.object-fit': entry('media', 'native', 'Native CSS image fit; not a global theme preference.', 'instance', 'image-fit'),
   'media.object-position': entry('media', 'native', 'Native CSS image position.', 'instance', 'image-position'),

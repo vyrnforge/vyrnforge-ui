@@ -162,53 +162,77 @@ test('React catalog indexes are real routes with compiler-backed discovery and p
 });
 
 
-test('React learning guide connects authored usage, real examples, Playground and API',async({page})=>{
-  const failedStyles=[];
-  page.on('response',response=>{if(response.request().resourceType()==='stylesheet'&&!response.ok())failedStyles.push(response.url());});
+test('Button consolidates authored guidance and checked-in example links into its Studio',async({page})=>{
   await page.goto('/next/react/components/button/');
-  const origin=await page.evaluate(()=>performance.timeOrigin);
-  const shellStyles=await page.locator('head link[rel=stylesheet]').evaluateAll(links=>links.map(link=>link.href));
-  await page.locator('.vf-docs-component-header').getByRole('link',{name:'Read Button usage guide',exact:true}).click();
-  await expect(page).toHaveURL(/\/next\/react\/components\/button\/learn\/$/);
-  const reading=page.locator('[data-vf-docs-learning-guide]');
-  await expect(reading.getByRole('heading',{name:'Button usage guide',level:1})).toBeVisible();
-  await expect(reading.getByRole('heading',{name:'When to use',exact:true})).toBeVisible();
-  await expect(reading.getByRole('heading',{name:'States and async work',exact:true})).toBeVisible();
-  await expect(reading).toContainText('Loading does not automatically prevent repeat activation.');
-  await expect(reading.locator('[data-vf-docs-learning-example]')).toHaveCount(8);
-  const basic=reading.locator('[data-vf-docs-learning-example="button/basic"]');
-  await basic.locator('summary').click();
-  await expect(basic.locator('details')).toHaveAttribute('open','');
-  expect(await page.evaluate(()=>performance.timeOrigin)).toBe(origin);
-  expect(await page.locator('head link[rel=stylesheet]').evaluateAll(links=>links.every(link=>link.sheet!==null))).toBe(true);
-  expect(failedStyles).toEqual([]);
-  await expect(basic).toContainText('@vyrnforge/react/button');
-  await expect(basic.getByRole('link',{name:/^Run /})).toHaveAttribute('href','../../../examples/button-basic/');
-  await expect(reading.getByRole('heading',{name:'Accessibility',exact:true})).toHaveCount(0);
-  await expect(page.locator('[data-vf-docs-developer-studio]')).toHaveCount(0);
-  await reading.getByRole('link',{name:'Open Playground',exact:true}).click();
-  await expect(page).toHaveURL(/\/next\/react\/components\/button\/$/);
-  await expect(page.getByRole('heading',{name:'Button',level:1})).toBeVisible();
-  expect(await page.evaluate(()=>performance.timeOrigin)).toBe(origin);
-  expect(await page.locator('head link[rel=stylesheet]').evaluateAll(links=>links.map(link=>link.href))).toEqual(shellStyles);
-  expect(failedStyles).toEqual([]);
+  const studio=page.locator('[data-vf-docs-family-studio]');
+  await expect(page.locator('[data-vf-docs-learning-guide]')).toHaveCount(0);
+  await expect(page.getByRole('link',{name:'Read Button usage guide',exact:true})).toHaveCount(0);
+  await studio.getByRole('tab',{name:'API',exact:true}).click();
+  await studio.getByText('Setup and usage reference',{exact:true}).click();
+  await expect(studio).toContainText('Loading does not automatically prevent repeat activation.');
+  await studio.getByText('Runnable examples',{exact:true}).click();
+  const examples=studio.getByRole('list',{name:'Runnable examples'});
+  await expect(examples.getByRole('link')).toHaveCount(8);
+  await expect(examples.getByRole('link',{name:'Basic buttons',exact:true})).toHaveAttribute('href','../../examples/button-basic/');
+  for(const link of await examples.getByRole('link').all()){
+    const href=await link.evaluate(el=>el.href);
+    expect((await page.request.get(href)).ok(),href).toBe(true);
+  }
+  await studio.getByRole('tab',{name:'Standards',exact:true}).click();
+  await studio.getByText('Authored behavior and accessibility guidance',{exact:true}).click();
+  await expect(studio).toContainText('Provide a clear accessible name');
+  await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+  await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/button');
 });
 
-test('React learning routes remain readable without JS and use real checked-in example links',async({browser},testInfo)=>{
+test('Retired Button, Text and ToggleButton learning URLs resolve to the integrated workspace without JavaScript',async({browser},testInfo)=>{
   const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});
   try{
     const page=await context.newPage();
     await page.goto('/next/react/components/button/learn/');
-    const reading=page.locator('[data-vf-docs-learning-guide]');
-    await expect(reading.getByRole('heading',{name:'Button usage guide',level:1})).toBeVisible();
-    await expect(reading.getByRole('heading',{name:'Runnable examples',exact:true})).toBeVisible();
+    await expect(page).toHaveURL(/\/next\/react\/components\/button\/#studio-api$/);
+    await expect(page.locator('[data-vf-docs-learning-guide]')).toHaveCount(0);
+    const api=page.locator('#studio-api');
+    await api.locator(':scope > summary').click();
+    await api.getByText('Setup and usage reference',{exact:true}).click();
+    await expect(api).toContainText('Loading does not automatically prevent repeat activation.');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
-    await page.screenshot({path:testInfo.outputPath('react-button-learning-mobile.png'),fullPage:true});
-    await reading.getByRole('link',{name:'Public React API',exact:true}).click();
+    await page.screenshot({path:testInfo.outputPath('react-button-integrated-mobile.png'),fullPage:true});
+    await api.getByRole('link',{name:'Button public React API',exact:true}).click();
     await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
+    await page.goto('/next/react/components/text/learn/');
+    await expect(page).toHaveURL(url => url.pathname.endsWith('/next/react/components/text/') && url.hash === '#studio-api');
+    await expect(page.locator('[data-vf-docs-learning-guide]')).toHaveCount(0);
+    const textApi=page.locator('#studio-api');
+    await textApi.locator(':scope > summary').click();
+    await textApi.getByText('Setup and usage reference',{exact:true}).click();
+    await expect(textApi).toContainText('@vyrnforge/react/text');
+    await textApi.getByText('Runnable examples',{exact:true}).click();
+    const textExamples=textApi.getByRole('list',{name:'Runnable examples'});
+    await expect(textExamples.getByRole('link')).toHaveCount(3);
+    for(const link of await textExamples.getByRole('link').all()){
+      const href=await link.evaluate(el=>el.href);
+      expect((await page.request.get(href)).ok(),href).toBe(true);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+    await page.screenshot({path:testInfo.outputPath('react-text-integrated-mobile.png'),fullPage:true});
+    await page.goto('/next/react/components/toggle-button/learn/');
+    await expect(page).toHaveURL(url => url.pathname.endsWith('/next/react/components/toggle-button/') && url.hash === '#studio-api');
+    await expect(page.locator('[data-vf-docs-learning-guide]')).toHaveCount(0);
+    const toggleApi=page.locator('#studio-api');
+    await toggleApi.locator(':scope > summary').click();
+    await toggleApi.getByText('Setup and usage reference',{exact:true}).click();
+    await expect(toggleApi).toContainText('@vyrnforge/react/toggle-button');
+    await toggleApi.getByText('Runnable examples',{exact:true}).click();
+    const toggleExamples=toggleApi.getByRole('list',{name:'Runnable examples'});
+    await expect(toggleExamples.getByRole('link')).toHaveCount(7);
+    for(const link of await toggleExamples.getByRole('link').all()){
+      const href=await link.evaluate(el=>el.href);
+      expect((await page.request.get(href)).ok(),href).toBe(true);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   }finally{await context.close();}
 });
-
 
 test('AppShell learning guide distinguishes authored scenarios from published examples',async({page})=>{
   await page.goto('/next/react/components/app-shell/learn/');

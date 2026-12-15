@@ -1,4 +1,4 @@
-import { useState, type ComponentProps } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Button, Fab, type ButtonProps, type FabProps } from '@vyrnforge/react/button';
 import { ToggleButton } from '@vyrnforge/react/toggle-button';
 import { editIcon } from '@vyrnforge/icons/edit';
@@ -7,12 +7,11 @@ import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import { Icon } from '@vyrnforge/react/icon';
 import { Flow, Float, type FloatProps } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
-import { Input } from '@vyrnforge/react/input';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import buttonStudio from '../../../../../../../product/components/interactive-controls/button/docs/studio.json' with { type: 'json' };
 import buttonGroupStudio from '../../../../../../../product/patterns/button-group/docs/studio.json' with { type: 'json' };
-import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen } from './helpers.tsx';
+import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen, nativeActionForm, nativeActionSource } from './helpers.tsx';
 
 import type { Configuration, CollectionItem } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
@@ -38,30 +37,29 @@ function ButtonPreview({ config: configuration, report }: PreviewProps) {
   const config = configuration as ButtonConfig;
   const [count, setCount] = useState(0);
   const activate = () => { setCount(n => n + 1); report?.('onClick', { presentation: config.presentation }); };
+  const inForm = (action: ReactNode) => nativeActionForm(config.nativeType,action,report);
   if (config.presentation === 'fab') {
     const name = label(config, 'Save bookmark');
-    const action = <Fab {...(config.size === 'inherit' ? {} : { size: config.size })} variant={config.fabVariant}
+    const action = <Fab {...(config.size === 'inherit' ? {} : { size: config.size })} type={config.nativeType ?? 'button'} variant={config.fabVariant}
       shape={config.shape} tone={config.tone} extended={config.extended} loading={config.loading}
       disabled={config.disabled} aria-label={config.extended ? undefined : name} onClick={activate}>
       {config.trailing && config.extended ? name : null}<Icon icon={bookmarkIcon} />
       {!config.trailing && config.extended ? name : null}
     </Fab>;
     return <Flow gap="sm" align="center" style={{ inlineSize: '100%', minInlineSize: 0 }}>
-      {config.placement === 'inline' ? measurementSpecimen(action) : <div style={{ position: 'relative', minBlockSize: '12rem', inlineSize: '100%', border: '1px solid currentColor' }}>
+      {inForm(config.placement === 'inline' ? measurementSpecimen(action) : <div style={{ position: 'relative', minBlockSize: '12rem', inlineSize: '100%', border: '1px solid currentColor' }}>
         <Float placement={config.placement} blockOffset={config.offset} inlineOffset={config.offset}>{measurementSpecimen(action)}</Float>
-      </div>}
+      </div>)}
       <Text role="status" variant="body-sm" className="vf-docs-playground-feedback">{count ? 'Activations: ' + count : ''}</Text>
     </Flow>;
   }
   const action = measurementSpecimen(<Button {...buttonProps(config)} onClick={activate}>
-    {config.artwork !== 'none' ? <Icon icon={bookmarkIcon} /> : null}
+    {config.artwork !== 'none' && !(config.artwork === 'icon' && config.trailing) ? <Icon icon={bookmarkIcon} /> : null}
     {config.artwork !== 'icon only' ? label(config, 'Save changes') : null}
+    {config.artwork === 'icon' && config.trailing ? <Icon icon={bookmarkIcon} /> : null}
   </Button>);
-  const nativeForm = config.nativeType === 'submit' || config.nativeType === 'reset';
   return <Flow align="center" gap="sm" className="vf-docs-button-specimen">
-    {nativeForm ? <Flow as="form" gap="sm" align="center" onSubmit={event => { event.preventDefault(); report?.('onSubmit', {}); }} onReset={() => report?.('onReset', {})}>
-      <label>Form value <Input name="example" defaultValue="Example" /></label>{action}
-    </Flow> : action}
+    {inForm(action)}
     <Text role="status" variant="body-sm" className="vf-docs-playground-feedback">{count ? 'Activations: ' + count : ''}</Text>
   </Flow>;
 }
@@ -78,29 +76,29 @@ export const buttonPlayground = {
     "shape": { hideWhenUnavailable: true, available: (c: Configuration) => c.presentation === 'fab' },
     "tone": { hideWhenUnavailable: true, available: (c: Configuration) => c.presentation === 'fab' },
     "extended": { hideWhenUnavailable: true, available: (c: Configuration) => c.presentation === 'fab' },
-    "trailing": { hideWhenUnavailable: true, available: (c: Configuration) => c.presentation === 'fab' && Boolean(c.extended) },
+    "trailing": { hideWhenUnavailable: true, available: (c: Configuration) => c.presentation === 'fab' ? Boolean(c.extended) : c.artwork === 'icon' },
     "placement": { hideWhenUnavailable: true, available: (c: Configuration) => c.presentation === 'fab' },
     "offset": { hideWhenUnavailable: true, available: (c: Configuration) => c.presentation === 'fab' && c.placement !== 'inline' },
     "variant": { hideWhenUnavailable: true, available: (c: Configuration) => c.presentation === 'button' },
-    "nativeType": { hideWhenUnavailable: true, available: (c: Configuration) => c.presentation === 'button' },
     "fabVariant": { hideWhenUnavailable: true, available: (c: Configuration) => c.presentation === 'fab' },
     "artwork": { hideWhenUnavailable: true, available: (c: Configuration) => c.presentation === 'button' },
   }),
   Preview: ButtonPreview,
   source(configuration: Configuration) {
     const config = configuration as ButtonConfig;
+    const sourceFor = (imports: string[], action: string) => nativeActionSource(config.nativeType,imports,action);
     if (config.presentation === 'fab') {
       const name = label(config, 'Save bookmark');
       const artwork = '<Icon icon={bookmarkIcon} />';
       const children = config.extended ? (config.trailing ? content(name) + '\n' + artwork : artwork + '\n' + content(name)) : artwork;
-      const action = markup('Fab', [attribute('size', config.size, 'inherit'),
+      const action = markup('Fab', [attribute('type', config.nativeType, 'button'), attribute('size', config.size, 'inherit'),
         attribute('variant', config.fabVariant, 'primary'),
         attribute('shape', config.shape, 'rounded'), attribute('tone', config.tone, 'accent'),
         flag('extended', config.extended), flag('disabled', config.disabled), flag('loading', config.loading),
         config.extended ? '' : attribute('aria-label', name)], children);
       const imports = [importLine('Fab', 'button'), ...iconImports('bookmarkIcon', 'bookmark')];
-      if (config.placement === 'inline') return snippet(imports, action);
-      return snippet([...imports, importLine('Float', 'layout')],
+      if (config.placement === 'inline') return sourceFor(imports, action);
+      return sourceFor([...imports, importLine('Float', 'layout')],
         markup('div', ['style={{ position: "relative", minHeight: "12rem" }}'],
           markup('Float', [attribute('placement', config.placement, 'bottom-end'),
             attribute('blockOffset', config.offset, '1rem'), attribute('inlineOffset', config.offset, '1rem')], action)));
@@ -109,14 +107,11 @@ export const buttonPlayground = {
     const action = markup('Button', [attribute('type', props.type), attribute('variant', props.variant, 'primary'),
       attribute('size', props.size, undefined), flag('disabled', props.disabled), flag('loading', props.loading),
       flag('iconOnly', props.iconOnly), props.iconOnly ? attribute('aria-label', props['aria-label']) : ''],
-      [config.artwork !== 'none' ? '<Icon icon={bookmarkIcon} />' : '',
-        props.iconOnly ? '' : content(label(config, 'Save changes'))].filter(Boolean).join('\n'));
+      [config.artwork !== 'none' && !(config.artwork === 'icon' && config.trailing) ? '<Icon icon={bookmarkIcon} />' : '',
+        props.iconOnly ? '' : content(label(config, 'Save changes')),
+        config.artwork === 'icon' && config.trailing ? '<Icon icon={bookmarkIcon} />' : ''].filter(Boolean).join('\n'));
     const imports = [importLine('Button', 'button'), ...(config.artwork !== 'none' ? iconImports('bookmarkIcon', 'bookmark') : [])];
-    if (props.type === 'submit' || props.type === 'reset') {
-      return snippet([...imports, importLine('Input', 'input')], markup('form', ['onSubmit={event => event.preventDefault()}'],
-        '<label>Form value <Input name="example" defaultValue="Example" /></label>\n' + action), { signature: '' , setup: ['// Native form behavior; handle submission in your application.'] });
-    }
-    return snippet(imports, action);
+    return sourceFor(imports, action);
   },
 } satisfies StudioAdapter & { recipeUnit: string };
 

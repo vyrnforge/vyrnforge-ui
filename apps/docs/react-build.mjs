@@ -583,14 +583,14 @@ function linksFor(route, guideRoute = route) {
       reference = referenceFor(catalogOwner);
       reference.insights = insightsFor(catalogOwner);
       // The compact component's authored references stay discoverable without rendering a second article.
-      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || genericGuideById.has(model.unit) || selection[catalogOwner.id] || ['chip','tag-group','image','avatar'].includes(catalogOwner.id))) {
+      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || genericGuideById.has(model.unit) || selection[catalogOwner.id] || ['button','toggle-button','chip','tag-group','image','avatar'].includes(catalogOwner.id))) {
         const sections = [catalogOwner.sharedContent, catalogOwner.frameworkContent].filter(Boolean)
           .flatMap(guide => reactConsumerSections(guide).map(section => ({ ...section, blocks: reactConsumerBlocks(section.blocks) })))
           .filter(section => section.blocks.length && !/^(Playground|Interactive studio|Framework boundary|Native Web)$/i.test(section.heading));
         // Generic guides used to render the framework introduction in Get started.
         // Retain it in the same setup reference when the article is retired.
         const frameworkIntro = catalogOwner.frameworkContent?.intro;
-        if ((genericGuideById.has(model.unit) || selection[catalogOwner.id]) && frameworkIntro?.length) {
+        if ((['button','text','toggle-button'].includes(catalogOwner.id) || genericGuideById.has(model.unit) || selection[catalogOwner.id]) && frameworkIntro?.length) {
           const blocks = reactConsumerBlocks(frameworkIntro);
           if (blocks.length) sections.unshift({ heading: 'React setup', blocks });
         }
@@ -601,10 +601,10 @@ function linksFor(route, guideRoute = route) {
         }
         reference.guidance = [...unique.values()];
         reference.examples = catalogOwner.examples.map(example => {
-          const slug = example.id.slice(catalogOwner.id.length + 1);
-          const route = catalogOwner.gallery?.legacyGroup === 'typography'
-            ? 'examples/typography/' + catalogOwner.id + (slug === 'basic' ? '/' : '/' + slug + '/')
-            : 'examples/' + example.id + '/';
+          const route = exampleRouteFor(catalogOwner, example);
+          if (['button','text','toggle-button'].includes(catalogOwner.id) && !writtenExampleRoutes.has(route)) {
+            throw new Error(catalogOwner.id + ' Studio references an unpublished example: ' + route);
+          }
           return {id:example.id,title:example.title,href:relative(dir, react + route, true)};
         });
       }
@@ -1242,9 +1242,20 @@ for (const page of studioReviewPages) {
 }
 const renderedCatalog = projectRenderedDocumentationCatalog(reactModel, renderedRoutes);
 
-// Reading routes reuse the existing reviewed workspace admission; no parallel
-// component inventory, authoring source or recipe is introduced.
+// Temporary migration gate: retire reading routes only after their content
+// and capabilities have been projected into the integrated workspace.
+const retiredLearningUnits = new Set(['component:button','component:text','component:toggle-button']);
+for (const owner of reactModel.showcasePages.filter(owner => retiredLearningUnits.has(owner.kind + ':' + owner.id) && renderedRoutes.has(owner.route))) {
+  const oldRoute = owner.route + 'learn/';
+  const destination = relative(directory(oldRoute), channel + '/react/' + owner.route, true) + '#studio-api';
+  await writePage(oldRoute, '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    '<title>' + escapeHtml(owner.title) + ' Playground · VyrnForge</title><meta http-equiv="refresh" content="0;url=' +
+    escapeHtml(destination) + '"></head><body><a href="' + escapeHtml(destination) +
+    '">Open the ' + escapeHtml(owner.title) + ' Playground and API</a></body></html>');
+}
+// Other reviewed reading routes remain until their own replacement is audited.
 const learningPages = reactModel.showcasePages.filter(owner =>
+  !retiredLearningUnits.has(owner.kind + ':' + owner.id) &&
   renderedRoutes.has(owner.route) && reviewUnits.has(owner.kind + ':' + owner.id) &&
   compactWorkspaceUnits.has(owner.kind + ':' + owner.id) && owner.sharedContent
 ).map(owner => ({ route: owner.route + 'learn/', view: 'learning-guide', guideRoute: owner.route, owner,

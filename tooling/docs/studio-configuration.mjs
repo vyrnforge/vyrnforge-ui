@@ -88,8 +88,14 @@ const typographyRole = {kind:'choice',key:'variant',label:'Text style',default:'
 const textToneOptions = [{"value":"text","label":"Normal"},{"value":"muted","label":"Muted"},{"value":"accent","label":"Accent"},{"value":"danger","label":"Danger"}];
 const textTone = {kind:'choice',key:'tone',label:'Tone',default:'text',options:textToneOptions,visual:'text-tone'};
 const profiles = {
-  'readable-text-tone': textTone,
+  // Text has inherited color and contextual foreground roles. Icon keeps its
+  // existing compact artwork subset; the same shared choice editor is reused.
+  'readable-text-tone': {kind:'choice',key:'tone',label:'Tone',default:'inherit',editor:'select',options:[
+    {value:'inherit',label:'Inherit'},...textToneOptions,{value:'subtle',label:'Subtle'},{value:'onAccent',label:'On accent'},
+  ],description:'Inherit omits tone. Primary/accent and secondary/muted are equivalent public aliases; onAccent is previewed on an accent surface.'},
   'artwork-text-tone': {...textTone,default:'accent'},
+  'native-action-type': {kind:'choice',key:'nativeType',label:'Native type',default:'button',options:[{value:'button',label:'Button'},{value:'submit',label:'Submit'},{value:'reset',label:'Reset'}]},
+  'trailing-action': boolean('trailing','Trailing icon'),
   'typography-role': typographyRole,
   'typography-role-optional': {...typographyRole,default:'default',options:[{value:'default',label:'Default code style'},...typographyRoleOptions]},
   'feedback-severity': choice('severity','Severity','warning',feedbackSeverityValues),

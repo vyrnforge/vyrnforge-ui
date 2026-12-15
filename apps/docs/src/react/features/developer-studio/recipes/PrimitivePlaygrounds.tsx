@@ -1,4 +1,4 @@
-import type { ComponentProps, CSSProperties } from 'react';
+import { useState, type ComponentProps, type CSSProperties } from 'react';
 import { Button } from '@vyrnforge/react/button';
 import { checkIcon } from '@vyrnforge/icons/check';
 import { heartIcon } from '@vyrnforge/icons/heart';
@@ -7,6 +7,7 @@ import { Icon, type IconProps } from '@vyrnforge/react/icon';
 import { userIcon } from '@vyrnforge/icons/user';
 import { AutoGrid, Flow, type FlowProps } from '@vyrnforge/react/layout';
 import { Text, type TextElement, type TextVariant, type TextTone } from '@vyrnforge/react/text';
+import { colors } from '@vyrnforge/react';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import textStudio from '../../../../../../../product/components/elemental-primitives/typography/text/docs/studio.json' with { type: 'json' };
@@ -26,24 +27,38 @@ import { importLine, label, flag, attribute, content, markup, snippet, iconImpor
 import type { Configuration, CollectionItem } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
 type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
-type TextConfig = Configuration & { as: TextElement; variant: TextVariant; tone: TextTone; label: string };
+type TextConfig = Configuration & { as: TextElement; variant: TextVariant; tone: TextTone | 'inherit'; label: string; abbreviationTitle: string; dateTime: string };
 type CodeConfig = Configuration & { presentation: 'block' | 'inline'; label: string; variant: TextVariant | 'default' };
 type IconConfig = Configuration & Required<Pick<IconProps, 'size' | 'variant' | 'shape' | 'tone' | 'label'>> & { icon: keyof typeof studioIcons };
 type ImageConfig = Configuration & { aspectRatio: string; objectFit: NonNullable<CSSProperties['objectFit']>; objectPosition: string; decorative: boolean; alt: string; width: number };
 type LayoutConfig = Configuration & Required<Pick<FlowProps<'div'>, 'direction' | 'wrap' | 'gap' | 'align' | 'justify'>> & { mode: 'flow' | 'grid'; minItemSize: string };
-type ToggleConfig = Configuration & { type: 'single' | 'multiple'; artwork: string; size: string; groupName: string; items: readonly CollectionItem[] };
+type ToggleConfig = Configuration & { type: 'single' | 'multiple'; controlled: boolean; artwork: string; size: string; groupName: string; items: readonly CollectionItem[] };
 
 export const textPlayground = {
   recipeUnit: 'component:text',
   studio: true, previewEvents: false,
-  ...resolveStudioConfiguration(textStudio.configuration),
+  ...bindStudioConfiguration(resolveStudioConfiguration(textStudio.configuration), {
+    abbreviationTitle:{available:(c:Configuration)=>c.as==='abbr',hideWhenUnavailable:true},
+    dateTime:{available:(c:Configuration)=>c.as==='time',hideWhenUnavailable:true},
+  }),
   Preview({ config }: PreviewProps) {
     const c = config as TextConfig;
-    return <Text as={c.as} variant={c.variant} tone={c.tone}>{label(c, 'Readable content')}</Text>;
+    const props = {variant:c.variant,...(c.tone==='inherit'?{}:{tone:c.tone}),
+      ...(c.tone==='onAccent'?{style:{backgroundColor:colors.accent}}:{})};
+    const children=label(c,'Readable content');
+    if(c.as==='figcaption') return <figure><Text as="p">Figure content</Text><Text as="figcaption" {...props}>{children}</Text></figure>;
+    if(c.as==='time') return <Text as="time" {...props} dateTime={c.dateTime.trim()||'2026-01-01'}>{children}</Text>;
+    if(c.as==='abbr') return <Text as="abbr" {...props} {...(c.abbreviationTitle.trim()?{title:c.abbreviationTitle.trim()}:{})}>{children}</Text>;
+    return <Text as={c.as} {...props}>{children}</Text>;
   },
   source: (configuration: Configuration) => {
     const c = configuration as TextConfig;
-    return snippet([importLine('Text','text')],markup('Text',[attribute('as',c.as),attribute('variant',c.variant),attribute('tone',c.tone)],content(label(c,'Readable content'))));
+    const text=markup('Text',[attribute('as',c.as),attribute('variant',c.variant),
+      attribute('tone',c.tone,'inherit'),c.tone==='onAccent'?'style={{ backgroundColor: colors.accent }}':'',
+      c.as==='time'?attribute('dateTime',c.dateTime.trim()||'2026-01-01'):'',
+      c.as==='abbr'&&c.abbreviationTitle.trim()?attribute('title',c.abbreviationTitle.trim()):''],content(label(c,'Readable content')));
+    return snippet([importLine('Text','text'),...(c.tone==='onAccent'?["import { colors } from '@vyrnforge/react';"]:[])],
+      c.as==='figcaption'?markup('figure',[],markup('Text',['as="p"'],'Figure content')+'\n'+text):text);
   },
 } satisfies StudioAdapter & { recipeUnit: string };
 export const codePlayground = {
@@ -176,6 +191,41 @@ function groupValue(c: ToggleConfig, items: ReturnType<typeof toggleChoices>) {
   return c.type === 'single' ? selected[0] ?? '' : selected;
 }
 const groupName = (c: ToggleConfig) => c.groupName.trim() || 'Period';
+function ToggleGroupPreview({config,update,report}:PreviewProps) {
+  const c = config as ToggleConfig;
+  const items = toggleChoices(c);
+  const iconOnly = c.artwork === 'icon only';
+  const value = groupValue(c, items);
+  const signature = (next: string | string[]) => JSON.stringify([c.type,c.controlled,next]);
+  const [snapshot,setSnapshot] = useState(() => ({observed:signature(value),initial:value,revision:0}));
+  // Native uncontrolled state is not replaced on activation. A change in
+  // authored selection, identity or ownership intentionally starts a fresh specimen.
+  if(snapshot.observed!==signature(value)) {
+    setSnapshot({observed:signature(value),initial:value,revision:snapshot.revision+1});
+  }
+  const onValueChange = (next: string | string[]) => {
+    const selected = new Set(Array.isArray(next) ? next : next ? [next] : []);
+    const ids = new Set(items.filter(item => selected.has(item.value)).map(item => item.id));
+    const nextItems = c.items.map(item => ({...item,values:{...item.values,selected:ids.has(item.id)}}));
+    const ordered = items.filter(item=>selected.has(item.value)).map(item=>item.value);
+    const observed = c.type==='single'?ordered[0]??'':ordered;
+    setSnapshot(previous=>({...previous,observed:signature(observed)}));
+    update('items', nextItems);
+    report?.('onValueChange',{value:next});
+  };
+  const choiceProps = Array.isArray(value)
+    ? {type:'multiple' as const,...(c.controlled?{value}:{defaultValue:Array.isArray(snapshot.initial)?snapshot.initial:value})}
+    : {type:'single' as const,...(c.controlled?{value}:{defaultValue:typeof snapshot.initial==='string'?snapshot.initial:value})};
+  return <Flow gap="sm" align="center">
+    <ToggleGroupRoot key={snapshot.revision} {...choiceProps} aria-label={groupName(c)} data-vf-control-size={c.size === 'inherit' ? undefined : c.size} onValueChange={onValueChange}>
+      {items.map(item => <ToggleGroupItem key={item.id} value={item.value} disabled={item.disabled}
+        {...(iconOnly ? { 'data-vf-icon-only': '', 'aria-label': item.label } : {})}>
+        {c.artwork !== 'none' ? <Icon icon={item.icon} /> : null}{iconOnly ? null : item.label}
+      </ToggleGroupItem>)}
+    </ToggleGroupRoot>
+    {items.some(item => item.adjusted) ? <Text role="status" variant="body-sm" tone="secondary">Blank or duplicate values use a unique item ID in the preview and generated source.</Text> : null}
+  </Flow>;
+}
 export const toggleGroupPlayground = {
   recipeUnit: 'component:toggle-group',
   studio: true,
@@ -183,37 +233,18 @@ export const toggleGroupPlayground = {
   ...bindStudioConfiguration(resolveStudioConfiguration(toggleGroupStudio.configuration), {
     items: { normalizeItems: reconcileToggleChoices },
   }),
-  Preview({ config, update, report }: PreviewProps) {
-    const c = config as ToggleConfig;
-    const items = toggleChoices(c);
-    const iconOnly = c.artwork === 'icon only';
-    const onValueChange = (value: string | string[]) => {
-      const selected = new Set(Array.isArray(value) ? value : value ? [value] : []);
-      const ids = new Set(items.filter(item => selected.has(item.value)).map(item => item.id));
-      update('items', c.items.map(item => ({ ...item, values: { ...item.values, selected: ids.has(item.id) } })));
-      report?.('onValueChange', { value });
-    };
-    const value = groupValue(c, items);
-    const choiceProps = Array.isArray(value) ? { type: 'multiple' as const, value } : { type: 'single' as const, value };
-    return <Flow gap="sm" align="center">
-      <ToggleGroupRoot {...choiceProps} aria-label={groupName(c)} data-vf-control-size={c.size === 'inherit' ? undefined : c.size} onValueChange={onValueChange}>
-        {items.map(item => <ToggleGroupItem key={item.id} value={item.value} disabled={item.disabled}
-          {...(iconOnly ? { 'data-vf-icon-only': '', 'aria-label': item.label } : {})}>
-          {c.artwork !== 'none' ? <Icon icon={item.icon} /> : null}{iconOnly ? null : item.label}
-        </ToggleGroupItem>)}
-      </ToggleGroupRoot>
-      {items.some(item => item.adjusted) ? <Text role="status" variant="body-sm" tone="secondary">Blank or duplicate values use a unique item ID in the preview and generated source.</Text> : null}
-    </Flow>;
-  },
+  Preview: ToggleGroupPreview,
   source: (configuration: Configuration) => {
     const c = configuration as ToggleConfig;
     const items = toggleChoices(c);
     const iconOnly = c.artwork === 'icon only';
-    return snippet([importLine('ToggleGroupRoot, ToggleGroupItem','toggle-group'),
+    const initial = JSON.stringify(groupValue(c,items));
+    return snippet([...(c.controlled?["import { useState } from 'react';"]:[]),importLine('ToggleGroupRoot, ToggleGroupItem','toggle-group'),
       ...(c.artwork !== 'none' ? items.flatMap(item=>iconImports(item.symbol,item.iconPath)) : [])],
-      markup('ToggleGroupRoot',[attribute('type',c.type),'defaultValue={'+JSON.stringify(groupValue(c,items))+'}',attribute('aria-label',groupName(c)),attribute('data-vf-control-size',c.size,'inherit')],
+      markup('ToggleGroupRoot',[attribute('type',c.type),c.controlled?'value={value}':'defaultValue={'+initial+'}',c.controlled?'onValueChange={setValue}':'',attribute('aria-label',groupName(c)),attribute('data-vf-control-size',c.size,'inherit')],
         items.map(item=>markup('ToggleGroupItem',[attribute('value',item.value),flag('disabled',item.disabled),
           iconOnly ? attribute('data-vf-icon-only','') : '',iconOnly ? attribute('aria-label',item.label) : ''],
-          [c.artwork !== 'none' ? '<Icon icon={'+item.symbol+'} />' : '',iconOnly ? '' : content(item.label)].filter(Boolean).join('\n'))).join('\n')));
+          [c.artwork !== 'none' ? '<Icon icon={'+item.symbol+'} />' : '',iconOnly ? '' : content(item.label)].filter(Boolean).join('\n'))).join('\n')),
+      c.controlled?{setup:['const [value, setValue] = useState'+(c.type==='multiple'?'<string[]>':'<string>')+'('+initial+');']}:{});
   },
 } satisfies StudioAdapter & { recipeUnit: string };
