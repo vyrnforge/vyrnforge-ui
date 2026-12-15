@@ -4292,3 +4292,5 @@
   .vf-docs-component-insights .vf-docs-reference-table { min-inline-size: 30rem; }
   @media (max-width: 40rem) { .vf-docs-insight-controls-two { grid-template-columns: minmax(0,1fr); } }
 }
+
+@layer vfdocs { .vf-docs-insight-fixture [data-vf-code-block] { max-inline-size: 100%; white-space: pre-wrap; overflow-wrap: anywhere; } }

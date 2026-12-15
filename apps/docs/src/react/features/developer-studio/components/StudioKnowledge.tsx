@@ -28,7 +28,8 @@ export function StudioKnowledge({ sections, selected, onSelect, direction, ready
   useEffect(() => {
     if (!ready) return;
     const navigate = () => {
-      const value = window.location.hash.replace(/^#studio-/, '') as StudioSectionId;
+      const hash = window.location.hash;
+      const value = (hash.startsWith('#vf-insights-') ? 'insights' : hash.replace(/^#studio-/, '')) as StudioSectionId;
       if (sectionIds.split(' ').includes(value)) onSelect(value);
     };
     navigate();

@@ -2,7 +2,8 @@ import { useId, useState } from 'react';
 import { scenarioLabel, scenarioKey, selectScenario, outputBytes, compareRoutes, deltaLabel, fixtureLines, readableBytes, statusLabel, groupLabel, frameworkObservations } from '../../../../../component-insights-analysis.mjs';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
-import { Code } from '@vyrnforge/react/code';
+import { Code, CodeBlock } from '@vyrnforge/react/code';
+import { NativeSelect } from '@vyrnforge/react/native-select';
 import { Link } from '@vyrnforge/react/link';
 import { ReferenceTable } from './ReferenceTable.tsx';
 
@@ -76,16 +77,16 @@ function AdoptionCost({insights,prefix}:{insights:ComponentInsightsModel;prefix:
   return <>
     <section id={prefix+'-overview'} className="vf-docs-insight-adoption vf-docs-insight-anchor" aria-label="Measured adoption footprint">
       <div className="vf-docs-insight-controls">
-        <label htmlFor={id+'-integration'}>Integration<select id={id+'-integration'} data-vf-native-select value={surface} onChange={event=>{setSurface(event.target.value);setSelected('');}}>
+        <label htmlFor={id+'-integration'}>Integration<NativeSelect id={id+'-integration'} value={surface} onChange={event=>{setSurface(event.currentTarget.value);setSelected('');}}>
           {insights.surfaces.filter(item=>item.entrypoints.length>0).map(item=><option key={item.id} value={item.id}>{item.label}</option>)}
-        </select></label>
-        <label htmlFor={id+'-scenario'}>Import scenario<select id={id+'-scenario'} data-vf-native-select value={row?scenarioKey(row):''} disabled={!candidates.length} onChange={event=>setSelected(event.target.value)}>
+        </NativeSelect></label>
+        <label htmlFor={id+'-scenario'}>Import scenario<NativeSelect id={id+'-scenario'} value={row?scenarioKey(row):''} disabled={!candidates.length} onChange={event=>setSelected(event.currentTarget.value)}>
           {!candidates.length&&<option value="">No published observations</option>}
           {candidates.map(item=><option key={scenarioKey(item)} value={scenarioKey(item)}>{scenarioLabel(item)}{item.status!=='measured'?' · '+statusLabel(item.status):''}</option>)}
-        </select></label>
-        <label htmlFor={id+'-format'}>Output format<select id={id+'-format'} data-vf-native-select value={encoding} onChange={event=>setEncoding(event.target.value as Encoding)}>
+        </NativeSelect></label>
+        <label htmlFor={id+'-format'}>Output format<NativeSelect id={id+'-format'} value={encoding} onChange={event=>setEncoding(event.currentTarget.value as Encoding)}>
           <option value="gzip">Gzip</option><option value="brotli">Brotli</option><option value="raw">Raw output</option>
-        </select></label>
+        </NativeSelect></label>
       </div>
       <div className="vf-docs-insight-result">
         <dl className="vf-docs-insight-metrics" data-vf-docs-size-headline aria-live="polite">
@@ -94,7 +95,7 @@ function AdoptionCost({insights,prefix}:{insights:ComponentInsightsModel;prefix:
           <Metric label="Covered source lines" observation={value(insights.source?.sloc??null)} detail={insights.source?insights.source.lineStatus+' lexical coverage · all surfaces':'Owned implementation'} />
         </dl>
         {row?<Text as="p" variant="body-sm">{statusLabel(row.status)} · {scenarioLabel(row)}</Text>:<Missing label="No measured fixture for this integration." />}
-        {fixture?<div className="vf-docs-insight-fixture"><Text as="p" variant="label-md">Exact measured fixture</Text><pre dir="ltr"><code>{fixture.join('\n')}</code></pre><Text as="p" variant="caption" tone="secondary">Retained-export benchmark, not a complete running application.</Text></div>:row&&<Text as="p" variant="body-sm"><Code dir="ltr">{row.exports.join(', ')||'Stylesheet only'}</Code> · Exact fixture specifiers are absent in this older snapshot.</Text>}
+        {fixture?<div className="vf-docs-insight-fixture"><Text as="p" variant="label-md">Exact measured fixture</Text><CodeBlock dir="ltr" tabIndex={0}>{fixture.join('\n')}</CodeBlock><Text as="p" variant="caption" tone="secondary">Retained-export benchmark, not a complete running application.</Text></div>:row&&<Text as="p" variant="body-sm"><Code dir="ltr">{row.exports.join(', ')||'Stylesheet only'}</Code> · Exact fixture specifiers are absent in this older snapshot.</Text>}
         {row&&insights.bundles&&<Provenance stamp={insights.bundles} />}
         {comparison?<section className="vf-docs-insight-comparison" aria-label="Compatible import comparison">
           <Text as="h3" variant="heading-sm">Compare import routes</Text>
@@ -143,15 +144,15 @@ function SourceArchitecture({source}:{source:ComponentInsightsModel['source']}) 
     <Provenance stamp={source}/>
     <Text as="p" variant="body-sm" tone="secondary">Exclusive authored ownership only. Shared dependency exposure is non-additive and excluded. Source size is not runtime performance or quality.</Text>
     {source.breakdown?<><div className="vf-docs-insight-controls vf-docs-insight-controls-two">
-      <label htmlFor={id+'-dimension'}>Group by<select id={id+'-dimension'} data-vf-native-select value={dimension} onChange={event=>setDimension(event.target.value as 'surface'|'category')}><option value="surface">Exclusive integration</option><option value="category">Implementation role</option></select></label>
-      <label htmlFor={id+'-source-metric'}>Metric<select id={id+'-source-metric'} data-vf-native-select value={metric} onChange={event=>setMetric(event.target.value as 'sloc'|'bytes'|'files')}><option value="sloc">Lexical SLOC</option><option value="bytes">Authored bytes</option><option value="files">Files</option></select></label>
+      <label htmlFor={id+'-dimension'}>Group by<NativeSelect id={id+'-dimension'} value={dimension} onChange={event=>setDimension(event.currentTarget.value as 'surface'|'category')}><option value="surface">Exclusive integration</option><option value="category">Implementation role</option></NativeSelect></label>
+      <label htmlFor={id+'-source-metric'}>Metric<NativeSelect id={id+'-source-metric'} value={metric} onChange={event=>setMetric(event.currentTarget.value as 'sloc'|'bytes'|'files')}><option value="sloc">Lexical SLOC</option><option value="bytes">Authored bytes</option><option value="files">Files</option></NativeSelect></label>
     </div><div className="vf-docs-insight-chart">{groups.map(group=>group[metric]===null?<Text key={group.id} as="p" variant="body-sm">{groupLabel(group.id)} · Unavailable</Text>:<Bar key={group.id} label={groupLabel(group.id)} n={group[metric] as number} max={maximum} unit={metric==='sloc'?'lines':metric}/>)}</div>
     <details className="vf-docs-source-disclosure"><summary>Exact source counts and coverage</summary><ReferenceTable label="Source ownership observations" columns={['Group','SLOC','Files','Bytes','Coverage']} rows={groups.map(group=>({key:group.id,cells:[groupLabel(group.id),value(group.sloc),value(group.files),bytes(group.bytes),group.lineStatus+' lines / '+group.byteStatus+' bytes']}))}/></details></>:<Missing label="Exclusive breakdown is unavailable in this older reviewed snapshot." />}
     <Text as="p" variant="caption" tone="secondary">{value(source.unknownPaths)} unclassified repository paths; {value(source.unavailableLineFiles)} owned files without line coverage; {value(source.unknownByteFiles)} without byte coverage. Covered subtotals can be partial.</Text>
   </>;
 }
 export function ComponentInsightsPanel({insights}:{insights:ComponentInsightsModel}) {
-  const prefix='vf-insights-'+useId();
+  const prefix='vf-insights-'+insights.unit.replace(':','-');
   const current=insights.surfaces.find(surface=>surface.id===insights.surface);
   const frameworkRows=frameworkObservations(insights) as FrameworkRow[];
   const {source,history}=insights;
@@ -161,7 +162,7 @@ export function ComponentInsightsPanel({insights}:{insights:ComponentInsightsMod
       <Text as="h2" variant="heading-lg">{insights.title} insights</Text>
       <Text as="p" variant="body-sm" tone="secondary">Measured adoption footprint, architecture and revision evidence. Fixture sizes are not the cost of an entire application.</Text>
     </Flow>
-    <nav className="vf-docs-insight-nav" aria-label="Component intelligence sections">{sections.map(([id,label])=><a key={id} data-vf-link href={'#'+prefix+'-'+id}>{label}</a>)}</nav>
+    <nav className="vf-docs-insight-nav" aria-label="Component intelligence sections">{sections.map(([id,label])=><Link key={id} href={'#'+prefix+'-'+id}>{label}</Link>)}</nav>
     <AdoptionCost key={insights.unit+':'+insights.surface} insights={insights} prefix={prefix}/>
     <section id={prefix+'-source'} className="vf-docs-insight-section vf-docs-insight-anchor" aria-label="Source architecture">
       <Text as="h3" variant="heading-sm">Source architecture</Text>

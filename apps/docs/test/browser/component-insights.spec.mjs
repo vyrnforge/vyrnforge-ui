@@ -20,6 +20,8 @@ test('component Insights follows the active owner, preserves existing tabs and s
   expect(values).toHaveLength(3);
   expect(Number(values[0].replace(/[^0-9]/g,''))).toBeGreaterThan(0);
   expect(Number(values[2].replace(/[^0-9]/g,''))).toBeGreaterThan(0);
+  const exact=await headline.locator('.vf-docs-insight-metric dd > span:last-child').allTextContents();
+  console.info('PUBLIC_INSIGHTS_BUTTON_DEFAULT '+JSON.stringify({values,exact}));
   await expect(panel.getByText(/Documentation-build preview/).first()).toBeVisible();
   const format=panel.getByLabel('Output format',{exact:true});
   await format.selectOption('brotli');
@@ -28,7 +30,13 @@ test('component Insights follows the active owner, preserves existing tabs and s
   const root=await scenario.locator('option').filter({hasText:'Package root'}).filter({hasText:'Selected peers external'}).filter({hasNotText:'Non-minified'}).first().getAttribute('value');
   expect(root).not.toBeNull();
   await scenario.selectOption(root);
-  await expect(panel.getByRole('region',{name:'Compatible import comparison'})).toBeVisible();
+  const comparison=panel.getByRole('region',{name:'Compatible import comparison'});
+  await expect(comparison).toBeVisible();
+  const observed=await comparison.locator('meter').evaluateAll(elements=>elements.map(element=>({label:element.getAttribute('aria-label'),value:element.value,max:element.max})));
+  expect(observed).toHaveLength(4);
+  expect(observed[0].max).toBe(observed[1].max);
+  expect(observed[2].max).toBe(observed[3].max);
+  console.info('PUBLIC_INSIGHTS_BUTTON_BROTLI_COMPARISON '+JSON.stringify(observed));
   await format.selectOption('gzip');
   await expect(panel.getByText('Exact measured fixture',{exact:true})).toBeVisible();
   await expect(panel.getByRole('region',{name:'Dependency intelligence'})).toContainText('Raw emitted output');
