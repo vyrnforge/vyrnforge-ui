@@ -4,6 +4,7 @@ import { Link } from '@vyrnforge/react/link';
 import { Text } from '@vyrnforge/react/text';
 import { body } from '../../../react-reference.mjs';
 import { compactWorkspaceUnits } from '../features/developer-studio/review-admission.mjs';
+import { ComponentInsightsPanel } from '../features/developer-studio/components/ComponentInsightsPanel.tsx';
 import { DocumentationHeader } from './DocumentationHeader.tsx';
 import { DocumentationNavigation } from './DocumentationNavigation.tsx';
 import { useShellNavigation } from './useShellPreferences.ts';
@@ -44,6 +45,7 @@ export function ReactReferencePage(initialPage: PageData) {
           <NavigationSkeleton feedback={feedback} />
           <nav className="vf-docs-breadcrumbs" aria-label="Documentation framework"><Link href={links.native}>Native Web</Link><span aria-hidden="true"> / </span><span aria-current="page">React</span></nav>
           <PageContent key={revision} page={page} />
+          {!compactWorkspace && links.componentInsights && <ComponentInsightsPanel insights={links.componentInsights} />}
         </AppShellMain>
       </AppShellBody>
       <AppShellFooter className="vf-docs-footer"><Text as="span">VyrnForge React documentation</Text><Text as="span">{links.channel} channel</Text></AppShellFooter>

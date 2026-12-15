@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from '@vyrnforge/react/tabs';
 
-export type StudioSectionId = 'playground' | 'events' | 'api' | 'css' | 'standards';
+export type StudioSectionId = 'playground' | 'events' | 'api' | 'css' | 'standards' | 'insights';
 export interface StudioSection {
   id: StudioSectionId;
   label: string;
