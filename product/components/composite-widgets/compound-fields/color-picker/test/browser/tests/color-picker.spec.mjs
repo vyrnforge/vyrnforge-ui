@@ -14,7 +14,14 @@ test('public ColorPicker CSS resolves canonical spacing and control radius in li
     await expect(root).toHaveCSS('gap', '8px');
     await expect(swatch).toHaveCSS('border-top-left-radius', '8px');
     await expect(swatch).toHaveCSS('border-top-right-radius', '8px');
+    await expect(root).toHaveCSS('flex-wrap', 'wrap');
+    await page.locator('#text').focus();
+    await expect(page.locator('#text')).toHaveCSS('outline-width', '2px');
   }
+  await root.evaluate((element) => {
+    element.style.inlineSize = '180px';
+  });
+  expect(await root.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
 });
 
 test('ColorPicker preserves invalid drafts and synchronizes complete hex and native acquisition', async ({ page }) => {

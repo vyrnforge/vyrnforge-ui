@@ -17,3 +17,7 @@ The native file input remains the acquisition and form authority. Managed framew
 ## Event payload
 
 File changes report an array of native File objects, not paths, strings or an upload result. Vue exposes the typed `files-change` event; React and Angular preserve their existing typed callback and output. Elements uses its documented authored DOM contract.
+
+## Presentation
+
+The dropzone has a required-contrast dashed boundary and distinct hover, pressed, disabled and keyboard-focus presentation. Selected file names wrap in the existing semantic list; the list does not imply transfer status or introduce removal actions. Upload workflow and progress remain application-owned.

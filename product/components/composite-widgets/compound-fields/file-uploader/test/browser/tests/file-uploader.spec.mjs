@@ -50,6 +50,10 @@ test('public FileUploader CSS resolves the canonical subtle surface and focus ri
     await dropzone.focus();
     await expect(dropzone).toHaveCSS('outline-width', '2px');
     await expect(dropzone).toHaveCSS('outline-color', expected.focus);
+    await expect(dropzone).toHaveCSS('border-top-style', 'dashed');
+    await dropzone.hover();
+    await expect(dropzone).not.toHaveCSS('background-color', expected.background);
+    await page.locator('h1').hover();
   }
 });
 
