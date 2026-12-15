@@ -65,7 +65,7 @@ test('Textarea preserves native multiline form semantics and shared styling acro
   await expect(appInvalid).toHaveAttribute('aria-invalid', 'true');
 
   await editable.blur();
-  await expect.poll(() => editable.evaluate((textarea) => getComputedStyle(textarea).borderColor)).toBe('rgb(113, 113, 122)');
+  await expect.poll(() => editable.evaluate((textarea) => getComputedStyle(textarea).borderColor)).toBe('rgb(86, 103, 123)');
   const normalBorder = await editable.evaluate((textarea) => getComputedStyle(textarea).borderColor);
   const invalidBorder = await appInvalid.evaluate((textarea) => getComputedStyle(textarea).borderColor);
   expect(invalidBorder).not.toBe(normalBorder);
@@ -75,7 +75,7 @@ test('Textarea preserves native multiline form semantics and shared styling acro
   await page.locator('html').evaluate((html) => html.setAttribute('data-vf-theme', 'dark'));
   await expect
     .poll(() => editable.evaluate((textarea) => getComputedStyle(textarea).backgroundColor))
-    .toBe('rgb(24, 24, 27)');
+    .toBe('rgb(21, 30, 43)');
 
   
   await expectNoAxeViolations(page);
@@ -102,7 +102,7 @@ test('Textarea retains native rows and cols without overflowing a narrow RTL con
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const theme of ['light', 'dark']) {
     await page.locator('html').evaluate((node, value) => node.setAttribute('data-vf-theme', value), theme);
-    await expect(editable).toHaveCSS('background-color', theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(24, 24, 27)');
+    await expect(editable).toHaveCSS('background-color', theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(21, 30, 43)');
     await page.screenshot({ path: testInfo.outputPath(`textarea-narrow-${theme}-${port}.png`), fullPage: true });
   }
   await page.emulateMedia({ forcedColors: 'active' });
