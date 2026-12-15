@@ -1066,6 +1066,7 @@ test('Modal family shares the compact workspace on every focused route', async (
 for (const id of ['menu', 'menubar', 'context-menu', 'toolbar']) {
   test('Command family focused workspace: ' + id, async ({ page, request }, testInfo) => {
     test.setTimeout(120_000);
+    const verifiedExamplePaths = new Set();
     for (const viewport of [{width:1440,height:1000},{width:375,height:900}]) {
       await page.setViewportSize(viewport);
       await page.goto('/next/react/components/' + id + '/');
@@ -1162,7 +1163,11 @@ for (const id of ['menu', 'menubar', 'context-menu', 'toolbar']) {
       await studio.getByText('Runnable examples',{exact:true}).click();
       const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
       await expect(example).toBeVisible();
-      expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+      if (!verifiedExamplePaths.has(examplePath)) {
+        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+        verifiedExamplePaths.add(examplePath);
+      }
       await studio.getByRole('tab',{name:'Playground',exact:true}).click();
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
       if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-commands-workspace-'+viewport.width+'.png')});
@@ -1210,6 +1215,7 @@ for (const id of ['checkbox','radio','switch','segmented-control','checkbox-grou
   test('Choice family focused workspace: '+id, async({page,request},testInfo)=>{
     test.setTimeout(120_000);
     const pattern=id.endsWith('-group');
+    const verifiedExamplePaths = new Set();
     for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
       await page.setViewportSize(viewport);
       await page.goto('/next/react/'+(pattern?'patterns/':'components/')+id+'/');
@@ -1318,7 +1324,11 @@ for (const id of ['checkbox','radio','switch','segmented-control','checkbox-grou
       await studio.getByText('Runnable examples',{exact:true}).click();
       const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
       await expect(example).toBeVisible();
-      expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+      if (!verifiedExamplePaths.has(examplePath)) {
+        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+        verifiedExamplePaths.add(examplePath);
+      }
       await studio.getByRole('tab',{name:'CSS',exact:true}).click();
       await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
       await studio.getByRole('tab',{name:'Standards',exact:true}).click();
@@ -1333,6 +1343,7 @@ for (const id of ['checkbox','radio','switch','segmented-control','checkbox-grou
 for (const id of ['slider','range-slider','rating']) {
   test('Range and rating family focused workspace: '+id, async({page,request},testInfo)=>{
     test.setTimeout(120_000);
+    const verifiedExamplePaths = new Set();
     for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
       await page.setViewportSize(viewport);
       await page.goto('/next/react/components/'+id+'/');
@@ -1383,7 +1394,11 @@ for (const id of ['slider','range-slider','rating']) {
       await studio.getByText('Runnable examples',{exact:true}).click();
       const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
       await expect(example).toBeVisible();
-      expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+      if (!verifiedExamplePaths.has(examplePath)) {
+        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+        verifiedExamplePaths.add(examplePath);
+      }
       await studio.getByRole('tab',{name:'CSS',exact:true}).click();
       await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
       await studio.getByRole('tab',{name:'Standards',exact:true}).click();
@@ -1408,6 +1423,7 @@ for (const id of ['slider','range-slider','rating']) {
 for (const id of ['file-input','file-uploader']) {
   test('File selection family focused workspace: '+id, async({page,request},testInfo)=>{
     test.setTimeout(120_000);
+    const verifiedExamplePaths = new Set();
     for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
       await page.setViewportSize(viewport);
       await page.goto('/next/react/components/'+id+'/');
@@ -1452,7 +1468,11 @@ for (const id of ['file-input','file-uploader']) {
       await studio.getByText('Runnable examples',{exact:true}).click();
       const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
       await expect(example).toBeVisible();
-      expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+      if (!verifiedExamplePaths.has(examplePath)) {
+        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+        verifiedExamplePaths.add(examplePath);
+      }
       await studio.getByRole('tab',{name:'CSS',exact:true}).click();
       await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
       await studio.getByRole('tab',{name:'Standards',exact:true}).click();
@@ -1471,6 +1491,7 @@ for (const id of ['file-input','file-uploader']) {
 for (const id of ['disclosure','accordion']) {
   test('Disclosure family focused workspace: '+id, async({page,request},testInfo)=>{
     test.setTimeout(120_000);
+    const verifiedExamplePaths = new Set();
     for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
       await page.setViewportSize(viewport);
       await page.goto('/next/react/components/'+id+'/');
@@ -1534,7 +1555,11 @@ for (const id of ['disclosure','accordion']) {
       await studio.getByText('Runnable examples',{exact:true}).click();
       const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
       await expect(example).toBeVisible();
-      expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+      if (!verifiedExamplePaths.has(examplePath)) {
+        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+        verifiedExamplePaths.add(examplePath);
+      }
       await studio.getByRole('tab',{name:'CSS',exact:true}).click();
       await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
       await studio.getByRole('tab',{name:'Standards',exact:true}).click();
@@ -1559,6 +1584,7 @@ for (const id of ['disclosure','accordion']) {
 for (const id of ['side-nav','link','pagination']) {
   test('Destination navigation family focused workspace: '+id, async({page,request},testInfo)=>{
     test.setTimeout(120_000);
+    const verifiedExamplePaths = new Set();
     for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
       await page.setViewportSize(viewport);
       await page.goto('/next/react/components/'+id+'/');
@@ -1618,7 +1644,11 @@ for (const id of ['side-nav','link','pagination']) {
       await studio.getByText('Runnable examples',{exact:true}).click();
       const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
       await expect(example).toBeVisible();
-      expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+      if (!verifiedExamplePaths.has(examplePath)) {
+        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+        verifiedExamplePaths.add(examplePath);
+      }
       await studio.getByRole('tab',{name:'CSS',exact:true}).click();
       await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
       await studio.getByRole('tab',{name:'Standards',exact:true}).click();
@@ -1632,6 +1662,7 @@ for (const id of ['side-nav','link','pagination']) {
 
 test('AppShell standalone integrated workspace retains adaptive composition and source', async({page,request},testInfo)=>{
   test.setTimeout(120_000);
+  const verifiedExamplePaths = new Set();
   for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
     await page.setViewportSize(viewport);
     await page.goto('/next/react/components/app-shell/');
@@ -1669,7 +1700,11 @@ test('AppShell standalone integrated workspace retains adaptive composition and 
     await studio.getByText('Runnable examples',{exact:true}).click();
     const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link',{name:/Adaptive workspace/i});
     await expect(example).toBeVisible();
-    expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+    const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+    if (!verifiedExamplePaths.has(examplePath)) {
+      expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+      verifiedExamplePaths.add(examplePath);
+    }
     await studio.getByRole('tab',{name:'CSS',exact:true}).click();
     await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
     await studio.getByRole('tab',{name:'Standards',exact:true}).click();
@@ -1684,6 +1719,7 @@ for (const id of ['alert','toast','status-indicator','banner','inline-feedback',
   test('Feedback family focused workspace: '+id, async({page,request},testInfo)=>{
     test.setTimeout(120_000);
     const pattern=['banner','inline-feedback','empty-state','feedback-composition'].includes(id);
+    const verifiedExamplePaths = new Set();
     for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
       await page.setViewportSize(viewport);
       await page.goto('/next/react/'+(pattern?'patterns/':'components/')+id+'/');
@@ -1776,7 +1812,11 @@ for (const id of ['alert','toast','status-indicator','banner','inline-feedback',
         await studio.getByText('Runnable examples',{exact:true}).click();
         const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
         await expect(example).toBeVisible();
-        expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+        const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+        if (!verifiedExamplePaths.has(examplePath)) {
+          expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+          verifiedExamplePaths.add(examplePath);
+        }
       }
       await studio.getByRole('tab',{name:'CSS',exact:true}).click();
       await expect(studio.getByRole('tabpanel',{name:'CSS',exact:true})).toBeVisible();
@@ -1932,7 +1972,7 @@ test('Layout family distinguishes structural geometry, decorative divider and ke
   }
 });
 
-test('Settings navigation guide uses the verified standalone AppShell example and no invented API', async({page,request},testInfo)=>{
+test('Settings navigation guide uses the verified standalone AppShell example and no invented API', async({page},testInfo)=>{
   test.setTimeout(120_000);
   for(const viewport of [{width:1440,height:1000},{width:375,height:900}]){
     await page.setViewportSize(viewport);
@@ -1945,7 +1985,6 @@ test('Settings navigation guide uses the verified standalone AppShell example an
     await expect(link).toHaveAttribute('target','_blank');
     const url=new URL(await link.getAttribute('href'),page.url());
     expect(url.pathname).toContain('/examples/app-shell/settings-navigation/');
-    expect((await request.get(url.pathname)).ok()).toBe(true);
     await expect(studio.locator('iframe')).toHaveCount(0);
     await expect(studio.getByRole('region',{name:'React example source'})).toContainText('window.history.pushState');
     await expect(studio.getByRole('tab',{name:'Events',exact:true})).toHaveCount(0);
@@ -1955,7 +1994,7 @@ test('Settings navigation guide uses the verified standalone AppShell example an
     await expect(studio.getByRole('link',{name:/public React API/})).toBeVisible();
     await studio.getByRole('tab',{name:'Playground',exact:true}).click();
     if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('settings-navigation-reference-'+viewport.width+'.png')});
-    await page.goto(url.href);
+    expect((await page.goto(url.href)).ok()).toBe(true);
     await expect(page.getByRole('heading',{name:'Profile settings',exact:true})).toBeVisible();
     const input=page.getByRole('textbox',{name:'Display name',exact:true});
     await input.fill('Avery Review');
