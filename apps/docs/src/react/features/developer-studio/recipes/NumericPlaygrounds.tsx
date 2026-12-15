@@ -1,6 +1,7 @@
 import { NumberField, type NumberFieldProps } from '@vyrnforge/react/number-field';
 import { useState, type ComponentProps } from 'react';
 import { Rating, type RatingProps } from '@vyrnforge/react/rating';
+import { ratingValue } from '@vyrnforge/web/rating';
 import { heartIcon } from '@vyrnforge/icons/heart';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
@@ -84,7 +85,11 @@ export const ratingPlayground = {
     ...Object.fromEntries(
       ['precision','disabled','clearable','controlled'].map(key=>[key,{available:(c: Configuration)=>!c.readOnly,hideWhenUnavailable:true}])
     ),
-    value: { maxFor: (c: Configuration) => Number(c.max) },
+    value: {
+      maxFor: (c: Configuration) => Number(c.max),
+      stepFor: (c: Configuration): 1 | 0.5 | 'any' => c.readOnly ? 'any' : c.precision === '0.5' ? 0.5 : 1,
+      normalizeNumber: (value: number, c: Configuration) => ratingValue(value, Number(c.max), c.precision === '0.5' ? 0.5 : 1, c.readOnly === true),
+    },
   }),
   Preview({ config: configuration, update, report }: PreviewProps) {
     const config = configuration as RatingConfig;
