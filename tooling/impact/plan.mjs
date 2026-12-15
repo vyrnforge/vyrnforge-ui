@@ -40,6 +40,7 @@ function emitGithubOutputs(plan, outputPath) {
     `docs_required=${plan.selectors.docsRequired}`,
     `docs_browser_required=${plan.selectors.docsBrowserRequired}`,
     `docs_browser_files=${JSON.stringify(plan.docsBrowserFiles)}`,
+    `docs_source_test_files=${JSON.stringify(plan.docsSourceTestFiles)}`,
     `docs_deploy_required=${plan.selectors.docsDeployRequired}`,
     `release_required=${plan.selectors.releaseRequired}`,
     `repository_wide=${plan.repositoryWide}`,

@@ -72,6 +72,7 @@ const report = {
     componentLintOnly: plan.selectors.componentLintOnly ?? false,
     ssrOnlyPackages: plan.ssrOnlyPackages ?? null,
     docsBrowserFiles: plan.docsBrowserFiles ?? null,
+    docsSourceTestFiles: plan.docsSourceTestFiles ?? null,
     docsBrowserRequired: plan.selectors.docsBrowserRequired ?? plan.selectors.docsRequired,
     docsDeployRequired: plan.selectors.docsDeployRequired ?? plan.selectors.docsRequired,
     maintenanceChecks: {
@@ -123,6 +124,7 @@ const markdown = [
   `- Repository tooling test scope: ${report.productImpact.toolingTestFiles ? line(report.productImpact.toolingTestFiles) : 'full tooling project'}`,
   `- Explicit SSR consumer projects: ${report.productImpact.ssrOnlyPackages ? line(report.productImpact.ssrOnlyPackages) : 'not selected'}`,
   `- Product browser file scope: ${report.productImpact.browserSpecFiles ? Object.entries(report.productImpact.browserSpecFiles).map(([port, files]) => `${port}: ${line(files)}`).join('; ') : 'full selected component suites'}`,
+  `- Documentation unit evidence: ${!plan.selectors.docsRequired ? 'not selected' : report.productImpact.docsSourceTestFiles === null ? 'full suite' : line(report.productImpact.docsSourceTestFiles)}`,
   `- Documentation browser evidence: ${report.productImpact.docsBrowserRequired ? report.productImpact.docsBrowserFiles === null ? 'full suite' : line(report.productImpact.docsBrowserFiles) : 'not selected'}`,
   `- Documentation output eligible for promotion: ${report.productImpact.docsDeployRequired ? 'yes (main only)' : 'no'}`,
   '',

@@ -61,6 +61,7 @@ jobs:
       docs_required: ${{ steps.plan.outputs.docs_required }}
       docs_browser_required: ${{ steps.plan.outputs.docs_browser_required }}
       docs_browser_files: ${{ steps.plan.outputs.docs_browser_files }}
+      docs_source_test_files: ${{ steps.plan.outputs.docs_source_test_files }}
       docs_deploy_required: ${{ steps.plan.outputs.docs_deploy_required }}
       release_required: ${{ steps.plan.outputs.release_required }}
       repository_wide: ${{ steps.plan.outputs.repository_wide }}
@@ -221,7 +222,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/validation-dependencies
       - name: Lint, test and build Reference Pages in one Nx task graph
+        if: needs.plan.outputs.docs_source_test_files == 'null'
         run: pnpm exec nx run-many -t lint,test,build --projects=docs
+      - name: Lint and build Reference Pages for isolated evidence
+        if: needs.plan.outputs.docs_source_test_files != 'null'
+        run: pnpm exec nx run-many -t lint,build --projects=docs
+      - name: Run selected documentation unit tests
+        if: needs.plan.outputs.docs_source_test_files != 'null' && needs.plan.outputs.docs_source_test_files != '[]'
+        env:
+          VF_DOCS_SOURCE_TEST_FILES: ${{ needs.plan.outputs.docs_source_test_files }}
+        run: |
+          filters=$(jq -er 'if type == "array" and length > 0 and all(.[]; type == "string" and startswith("apps/docs/") and endswith(".test.mjs")) then .[] else error("invalid documentation unit test scope") end' <<< "$VF_DOCS_SOURCE_TEST_FILES")
+          mapfile -t files <<< "$filters"
+          pnpm exec vitest run --project docs "${files[@]}"
       - name: Run selected documentation browser evidence
         if: needs.plan.outputs.docs_browser_required == 'true'
         env:

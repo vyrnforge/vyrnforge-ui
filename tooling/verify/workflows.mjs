@@ -94,7 +94,11 @@ requireText(sources.targeted, "needs.plan.outputs.docs_required == 'true'", 'Pag
 requireText(sources.targeted, "needs.plan.outputs.docs_browser_required == 'true'", 'Documentation browser execution must follow selected evidence');
 requireText(sources.targeted, 'VF_DOCS_BROWSER_FILES: ${{ needs.plan.outputs.docs_browser_files }}', 'Documentation runner must consume the planned test-file scope');
 requireText(sources.targeted, "needs.plan.outputs.docs_deploy_required == 'true'", 'Test-only docs changes must not produce a deployment artifact');
-requireText(sources.targeted, 'pnpm exec nx run-many -t lint,test,build --projects=docs', 'Pages lane must run documentation-owned lint/unit/build in one Nx graph');
+requireText(sources.targeted, 'pnpm exec nx run-many -t lint,test,build --projects=docs', 'Full Pages evidence must run lint/unit/build in one Nx graph');
+requireText(sources.targeted, "needs.plan.outputs.docs_source_test_files == 'null'", 'Full documentation unit evidence must follow the broad scope sentinel');
+requireText(sources.targeted, 'pnpm exec nx run-many -t lint,build --projects=docs', 'Focused documentation evidence retains lint and build prerequisites');
+requireText(sources.targeted, 'VF_DOCS_SOURCE_TEST_FILES: ${{ needs.plan.outputs.docs_source_test_files }}', 'Focused documentation unit evidence must consume the planned scope');
+requireText(sources.targeted, 'pnpm exec vitest run --project docs "${files[@]}"', 'Focused documentation unit evidence must run the selected Vitest files');
 forbidText(sources.targeted, 'run: pnpm build:docs', 'Pages lane must not repeat its documentation build');
 requireText(sources.targeted, "needs.plan.outputs.ssr_only_packages != 'null'", 'isolated SSR evidence must select its explicit executor');
 requireText(sources.targeted, "needs.plan.outputs.ssr_only_packages == 'null'", 'generic affected execution must not duplicate isolated SSR evidence');

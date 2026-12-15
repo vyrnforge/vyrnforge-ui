@@ -441,6 +441,11 @@ function finishImpact(paths, mode, discovery, state) {
   const docsTestOnly = !state.repositoryWide && paths.some(isDocsTest) &&
     paths.every(file => isDocsTest(file) || isExistingToolingTest(file) || isOwnedProductBrowserSpec(discovery, file));
   const docsBrowserFiles = docsBrowserSelection(paths, state, docsTestOnly);
+  // Only existing independent test leaves can narrow unit evidence. Deletions,
+  // helpers, runtime changes and broad recovery retain the full project.
+  const docsSourceTestFiles = docsTestOnly && paths.every(repositoryFileExists)
+    ? [...new Set(paths.filter(isDocsSourceTest))].sort()
+    : null;
   const referenceDocsRequired = state.evidence.has('docs');
   // Isolated Playwright specs and proven browser-only support are not inputs
   // of product Vitest or conformance type tests. Keep lint, repository
@@ -499,6 +504,7 @@ function finishImpact(paths, mode, discovery, state) {
     browserSpecFiles,
     ssrOnlyPackages: state.ssrOnlyPackages,
     docsBrowserFiles,
+    docsSourceTestFiles,
     packageArtifactPackages,
     unknownPaths: [...state.unknownPaths].sort(),
     repositoryWide: state.repositoryWide,
