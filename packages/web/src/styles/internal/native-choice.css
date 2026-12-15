@@ -6,12 +6,13 @@
 @layer vyrnforge.components {
   :where(input[data-vf-checkbox]),
   :where(input[data-vf-radio]) {
-    /* Choice size is an indicator recipe, not a control-height token.
-       The existing medium fallback is independent of density. */
-    --_vf-native-choice-indicator-sm: var(--_vf-resolved-control-size-sm) calc(var(--vf-space-lg) - var(--vf-space-xs));
-    --_vf-native-choice-indicator-lg: var(--_vf-resolved-control-size-lg) calc(var(--vf-space-lg) + var(--vf-space-xs));
-    --_vf-native-choice-indicator: var(--_vf-native-choice-indicator-sm, var(--_vf-native-choice-indicator-lg, var(--vf-space-lg)));
-    --_vf-native-choice-target: max(24px, var(--_vf-native-choice-indicator));
+    /* Optical size and native target size are independent recipes.
+       Keep the established target sizes while reducing the visual weight. */
+    --_vf-native-choice-indicator-sm: var(--_vf-resolved-control-size-sm) var(--vf-space-md);
+    --_vf-native-choice-indicator-lg: var(--_vf-resolved-control-size-lg) var(--vf-space-lg);
+    --_vf-native-choice-indicator: var(--_vf-native-choice-indicator-sm, var(--_vf-native-choice-indicator-lg, calc(var(--vf-space-md) + var(--vf-space-xs))));
+    --_vf-native-choice-target-lg: var(--_vf-resolved-control-size-lg) calc(var(--vf-space-lg) + var(--vf-space-xs));
+    --_vf-native-choice-target: max(24px, var(--_vf-native-choice-indicator), var(--_vf-native-choice-target-lg, var(--vf-space-lg)));
     appearance: none;
     background: transparent;
     border: 0;
