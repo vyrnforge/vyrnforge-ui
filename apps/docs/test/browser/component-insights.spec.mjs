@@ -15,6 +15,13 @@ test('component Insights follows the active owner, preserves existing tabs and s
   await expect(knowledge.locator(':scope > .vf-docs-workspace-inspector')).toBeHidden();
   const geometry=await panel.evaluate(el=>({panel:el.getBoundingClientRect().width,workspace:el.parentElement.getBoundingClientRect().width}));
   expect(geometry.panel).toBeGreaterThan(geometry.workspace*.98);
+  // The analytics chrome must use the consumer's semantic accent, not the
+  // documentation shell's independent lavender palette.
+  const accentRoles=await knowledge.evaluate(el=>{
+    const style=getComputedStyle(el);return {chrome:style.getPropertyValue('--vf-docs-selection').trim(),accent:style.getPropertyValue('--vf-color-accent-background').trim()};
+  });
+  expect(accentRoles.accent).not.toBe('');
+  expect(accentRoles.chrome).toBe(accentRoles.accent);
   await expect(panel.getByRole('link',{name:'Overview',exact:true})).toHaveAttribute('aria-current','location');
   await expect(panel.getByRole('heading',{name:'Framework availability',exact:true})).toBeVisible();
   await expect(panel.getByRole('heading',{name:'Consumer bundle scenarios',exact:true})).toBeVisible();

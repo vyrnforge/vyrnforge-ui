@@ -118,3 +118,7 @@ html { background: var(--vf-color-surface-subtle); }
   .insight-coverage-bar meter::-moz-meter-bar { background: Highlight; }
   .insight-nav [aria-current="location"] { border-color: Highlight; }
 }
+
+.insight-coverage-bar meter { block-size: .875rem; }
+.insight-coverage-bar meter::-webkit-meter-inner-element { display: block; block-size: 100%; }
+.insight-nav [aria-current="location"] { background: var(--vf-color-accent-subtle); }

@@ -4385,3 +4385,29 @@
     .vf-docs-insight-finding { border-color: Highlight; }
   }
 }
+
+/* Resolve the Studio's private lavender chrome to the canonical semantic
+   roles in analysis mode; the specimen palette and other workspaces retain
+   their established appearance. Token overrides propagate through both. */
+@layer vfdocs {
+  :is([data-vf-docs-family-rail], [data-vf-docs-component-playground]):has([data-vf-docs-knowledge-view="insights"]) {
+    --vf-docs-paper: var(--vf-color-surface);
+    --vf-docs-ground: var(--vf-color-surface-subtle);
+    --vf-docs-ink: var(--vf-color-text);
+    --vf-docs-muted: var(--vf-color-text-muted);
+    --vf-docs-line: var(--vf-color-border);
+    --vf-docs-selection: var(--vf-color-accent-background);
+    --vf-docs-selection-border: var(--vf-color-accent-background);
+    --vf-docs-selection-wash: var(--vf-color-accent-subtle);
+  }
+  .vf-docs-insight-nav a[aria-current="location"] { background: var(--vf-color-accent-subtle); }
+  .vf-docs-insight-bar meter { block-size: .875rem; }
+  .vf-docs-insight-bar meter::-webkit-meter-inner-element { display: block; block-size: 100%; }
+  @media (forced-colors: active) {
+    :is([data-vf-docs-family-rail], [data-vf-docs-component-playground]):has([data-vf-docs-knowledge-view="insights"]) {
+      --vf-docs-paper: Canvas; --vf-docs-ground: Canvas; --vf-docs-ink: CanvasText; --vf-docs-muted: CanvasText;
+      --vf-docs-line: CanvasText; --vf-docs-selection: LinkText; --vf-docs-selection-border: Highlight; --vf-docs-selection-wash: Canvas;
+    }
+    .vf-docs-insight-nav a[aria-current="location"] { border-color: Highlight; }
+  }
+}
