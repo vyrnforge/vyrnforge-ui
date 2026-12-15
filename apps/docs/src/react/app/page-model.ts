@@ -11,6 +11,7 @@ interface ExampleRoutes { guide: string; api: string | null; examples: Record<st
 interface SpecializedRoute extends ProductRoute { api: string }
 export interface DocsLinks {
   [key: string]: unknown;
+  reactPackage?: { name: string; version: string; private: boolean; reactPeer: string; reactDomPeer: string };
   studioPage?: StudioPageModel | null;
   studioReview?: readonly ReviewDestination[];
   componentRelationLinks?: Record<string,string>;

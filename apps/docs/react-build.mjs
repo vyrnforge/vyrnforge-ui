@@ -632,6 +632,12 @@ function linksFor(route, guideRoute = route) {
   const topicLink = topic => ({ ...topic, href: relative(dir, react + topic.route, true) });
   return {
     channel,
+    reactPackage: {
+      name: reactModel.packageManifest.name, version: reactModel.packageManifest.version,
+      private: reactModel.packageManifest.private === true,
+      reactPeer: reactModel.packageManifest.peerDependencies?.react ?? 'Not declared',
+      reactDomPeer: reactModel.packageManifest.peerDependencies?.['react-dom'] ?? 'Not declared',
+    },
     catalog: {
       groups: renderedCatalog.groups.map(group => ({ ...group, items: group.items.map(topicLink) })),
       api: renderedCatalog.api.map(topicLink),

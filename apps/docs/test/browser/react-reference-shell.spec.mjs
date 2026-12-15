@@ -104,3 +104,30 @@ test('framework navigation, React SSR content and native links remain available 
     await context.close();
   }
 });
+
+
+test('React overview teaches the current package setup and exposes every rendered catalog route without JavaScript',async({browser})=>{
+  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});
+  try {
+    const page=await context.newPage();
+    await page.goto('/next/react/');
+    const overview=page.locator('[data-vf-docs-react-overview]');
+    await expect(overview.getByRole('heading',{name:'VyrnForge React',level:1})).toBeVisible();
+    await expect(overview.getByRole('heading',{name:'Getting started',exact:true})).toBeVisible();
+    const pkg=JSON.parse(readFileSync('packages/react/package.json','utf8'));
+    await expect(overview).toContainText(pkg.version);
+    await expect(overview).toContainText(pkg.peerDependencies.react);
+    if(pkg.private)await expect(overview).toContainText('not a public registry installation');
+    await expect(overview.getByRole('button',{name:'Save changes',exact:true})).toBeVisible();
+    const manifest=JSON.parse(readFileSync('dist/docs/next/react/site-manifest.json','utf8'));
+    const catalog=projectRenderedDocumentationCatalog(compileFrameworkDocumentation('react'),manifest.routes.filter(entry=>entry.view!=='unavailable').map(entry=>entry.route));
+    for(const topic of catalog.groups.flatMap(group=>group.items)){
+      await expect(overview.locator('[data-vf-docs-overview-catalog]').locator('a[href="'+topic.route+'"]'),topic.route).toHaveCount(1);
+    }
+    for(const topic of catalog.api){
+      await expect(overview.locator('[data-vf-docs-overview-catalog], [data-vf-docs-overview-api-only]').locator('a[href="'+topic.route+'"]'),topic.route).toHaveCount(1);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+    await page.screenshot({path:'test-results/react-overview-mobile.png',fullPage:true});
+  }finally{await context.close();}
+});
