@@ -62,28 +62,7 @@
         ]
       },
       {
-        "kind": "choice",
-        "key": "tone",
-        "label": "Tone",
-        "default": "primary",
-        "options": [
-          {
-            "value": "primary",
-            "label": "primary"
-          },
-          {
-            "value": "secondary",
-            "label": "secondary"
-          },
-          {
-            "value": "accent",
-            "label": "accent"
-          },
-          {
-            "value": "danger",
-            "label": "danger"
-          }
-        ]
+        "contract": "appearance.artwork-text-tone"
       },
       {
         "kind": "text",

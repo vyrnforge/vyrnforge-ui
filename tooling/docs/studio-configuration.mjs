@@ -22,6 +22,27 @@ const filledOutlined = ['filled','outlined'];
 const mediaRatios = [{value:'natural',label:'Original'},{value:'1 / 1',label:'Square (1:1)'},{value:'16 / 9',label:'Landscape (16:9)'},{value:'3 / 4',label:'Portrait (3:4)'}];
 const mediaFits = [{value:'cover',label:'Cover'},{value:'contain',label:'Contain'},{value:'fill',label:'Stretch'}];
 const mediaPositions = ['left','center','right'].map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}));
+// Canonical Studio projection of the shared public TextVariant vocabulary.
+const typographyRoleOptions = [
+  {value:"display-lg",label:"Display large"},
+  {value:"display-md",label:"Display medium"},
+  {value:"display-sm",label:"Display small"},
+  {value:"heading-lg",label:"Heading large"},
+  {value:"heading-md",label:"Heading medium"},
+  {value:"heading-sm",label:"Heading small"},
+  {value:"heading-xs",label:"Heading extra small"},
+  {value:"title-lg",label:"Title large"},
+  {value:"title-md",label:"Title medium"},
+  {value:"title-sm",label:"Title small"},
+  {value:"body-lg",label:"Body large"},
+  {value:"body-md",label:"Body medium"},
+  {value:"body-sm",label:"Body small"},
+  {value:"label-lg",label:"Label large"},
+  {value:"label-md",label:"Label medium"},
+  {value:"label-sm",label:"Label small"},
+  {value:"caption",label:"Caption"},
+  {value:"overline",label:"Overline"}
+];
 const visualChoices = {
   'action-variant': ['primary','secondary','ghost'],
   'indicator-content': ['count','text','dot'],
@@ -33,7 +54,7 @@ const visualChoices = {
   placement: ['inline',...logicalCorners],
   artwork: ['none','icon','icon only'],
   'action-presentation': ['button','fab'],
-  'typography-role': ['display-lg','display-md','display-sm','heading-lg','heading-md','heading-sm','heading-xs','title-lg','title-md','title-sm','body-lg','body-md','body-sm','label-lg','label-md','label-sm','caption','overline'],
+  'typography-role': ['default',...typographyRoleOptions.map(option=>option.value)],
   'text-tone': ['text','muted','accent','danger'],
   'avatar-content': ['letter','icon','image'],
   'avatar-shape': ['rounded','square'],
@@ -63,7 +84,14 @@ const maximumRowCounts = ['4','6','8'];
 const rowField = (key, defaultValue, options) => choice(key, {rows:'Rows',minRows:'Minimum rows',maxRows:'Maximum rows'}[key],defaultValue,options);
 const rangeStepValues = ['1','5','10','25'];
 const feedbackSeverityValues = ['informational','success','warning','error','critical'];
+const typographyRole = {kind:'choice',key:'variant',label:'Text style',default:'body-md',options:typographyRoleOptions,visual:'typography-role',description:'Choose the visual typography role without changing HTML semantics.'};
+const textToneOptions = [{"value":"text","label":"Normal"},{"value":"muted","label":"Muted"},{"value":"accent","label":"Accent"},{"value":"danger","label":"Danger"}];
+const textTone = {kind:'choice',key:'tone',label:'Tone',default:'text',options:textToneOptions,visual:'text-tone'};
 const profiles = {
+  'readable-text-tone': textTone,
+  'artwork-text-tone': {...textTone,default:'accent'},
+  'typography-role': typographyRole,
+  'typography-role-optional': {...typographyRole,default:'default',options:[{value:'default',label:'Default code style'},...typographyRoleOptions]},
   'feedback-severity': choice('severity','Severity','warning',feedbackSeverityValues),
   'status-severity': choice('severity','Severity','success',['neutral',...feedbackSeverityValues]),
   'range-minimum': {kind:'number',key:'min',label:'Minimum',default:0,min:-100,max:100},

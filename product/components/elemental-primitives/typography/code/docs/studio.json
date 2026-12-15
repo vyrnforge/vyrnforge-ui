@@ -23,6 +23,9 @@
             "label": "Block"
           }
         ]
+      },
+      {
+        "contract": "typography.optional-text-role"
       }
     ],
     "sections": [
@@ -32,6 +35,10 @@
           "presentation",
           "label"
         ]
+      },
+      {
+        "label": "Appearance",
+        "keys": ["variant"]
       }
     ],
     "presets": [

@@ -1,6 +1,6 @@
 import {expect,it} from 'vitest';
 import {defaultsFor,normalizeConfiguration,changeConfiguration,numericFieldBounds} from '../../playground-config.mjs';
-import {alertPlayground,statusIndicatorPlayground,progressPlayground,listPlayground} from '../../src/react/features/developer-studio/recipes/index.ts';
+import {alertPlayground,statusIndicatorPlayground,progressPlayground,listPlayground,skeletonPlayground,backdropPlayground} from '../../src/react/features/developer-studio/recipes/index.ts';
 const cfg=(adapter,patch={})=>normalizeConfiguration(adapter.fields,{...defaultsFor(adapter.fields),...patch});
 it('shares the real feedback severity vocabulary without adding an Alert neutral value or announcement coupling',()=>{
  const alert=alertPlayground.fields.find(f=>f.key==='severity');
@@ -35,4 +35,30 @@ it('keeps native ordered-list numbering and indentation distinct from row layout
  expect(adapter.fields.find(f=>f.key==='start').available(plain)).toBe(false);
  expect(adapter.source(plain)).not.toContain('start=');
  expect(adapter.fields.find(f=>f.key==='dividerInset').hideWhenUnavailable).toBe(true);
+});
+
+it('distinguishes a zero corner radius from omission and retains circular geometry',()=>{
+ const adapter=skeletonPlayground;
+ const initial=cfg(adapter,{shape:'block'});
+ expect(adapter.source(initial)).not.toContain('borderRadius');
+ const square=changeConfiguration(adapter.fields,initial,{customRadius:true,radius:0});
+ expect(adapter.Preview({config:square}).props.style.borderRadius).toBe('0px');
+ expect(adapter.source(square)).toContain('"borderRadius":"0px"');
+ const rounded=changeConfiguration(adapter.fields,square,{radius:12});
+ expect(adapter.Preview({config:rounded}).props.style.borderRadius).toBe('12px');
+ const circle=changeConfiguration(adapter.fields,rounded,{shape:'circle'});
+ expect(circle.customRadius).toBe(false);
+ expect(circle.radius).toBe(0);
+ expect(adapter.fields.find(f=>f.key==='radius').available(circle)).toBe(false);
+ expect(adapter.source(circle)).not.toContain('borderRadius');
+});
+it('omits hidden Backdrop opacity and preserves native zero opacity when visible',()=>{
+ const adapter=backdropPlayground;
+ const transparent=cfg(adapter,{opacity:0});
+ expect(adapter.source(transparent)).toContain('opacity: 0');
+ const hidden=changeConfiguration(adapter.fields,transparent,{hidden:true});
+ expect(hidden.opacity).toBe(1);
+ expect(adapter.fields.find(f=>f.key==='opacity').available(hidden)).toBe(false);
+ expect(adapter.source(hidden)).toContain('hidden');
+ expect(adapter.source(hidden)).not.toContain('opacity:');
 });
