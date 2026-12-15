@@ -19,8 +19,12 @@ test('Theme Builder edits independent light/dark tokens, filters roles and expor
     .getByRole('link')).toHaveCount(4);
   await builder.getByRole('radiogroup', { name: 'Customization mode' }).getByRole('radio', { name: 'Advanced' }).check();
   const roles = builder.locator('[data-vf-docs-builder-roles]');
-  await expect(roles.getByRole('button')).toHaveCount(32);
-  await expect(roles.locator('button[data-vf-toggle-button]')).toHaveCount(32);
+  await expect(roles.getByRole('button')).toHaveCount(34);
+  await expect(roles.locator('button[data-vf-toggle-button]')).toHaveCount(34);
+  await builder.locator('#vf-builder-group').selectOption('Surfaces');
+  await expect(roles.getByRole('button')).toHaveCount(6);
+  await expect(roles.getByRole('button', { name: /surface canvas/ })).toBeVisible();
+  await expect(roles.getByRole('button', { name: /surface elevated/ })).toBeVisible();
   await builder.locator('#vf-builder-group').selectOption('Feedback');
   await expect(roles.getByRole('button')).toHaveCount(9);
   await expect(roles.getByRole('button', { name: /success foreground/ })).toBeVisible();
@@ -60,6 +64,8 @@ test('Theme Builder edits independent light/dark tokens, filters roles and expor
   await expect(css).toContainText('[data-vf-theme="acme-light"]');
   await expect(css).toContainText('[data-vf-theme="acme-dark"]');
   await expect(css).toContainText('--vf-color-surface: #efefef;');
+  await expect(css).toContainText('--vf-color-surface-canvas: #f2f5fa;');
+  await expect(css).toContainText('--vf-color-surface-elevated: #1c2838;');
   await builder.locator('[data-vf-docs-builder-copy]').click();
   await expect(builder.locator('[data-vf-docs-builder-export-status]'))
     .toContainText(/copied|unavailable/i);
