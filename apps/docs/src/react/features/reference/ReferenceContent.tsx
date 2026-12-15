@@ -1,6 +1,7 @@
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { ReactOverview } from './ReactOverview.tsx';
+import { ReferenceCatalog } from './ReferenceCatalog.tsx';
 import { Link } from '@vyrnforge/react/link';
 import { TokensGuide } from '../foundations/TokensGuide.tsx';
 import { StylingGuide } from '../foundations/StylingGuide.tsx';
@@ -62,6 +63,7 @@ export function ReferenceContent({page}:{page:PageData}) {
     case 'overlay':return <OverlayUtility guide={required(overlayGuide,'overlay guide')} links={links}/>;
     case 'motion':return <MotionUtility guide={required(motionGuide,'motion guide')} links={links}/>;
     case 'home':return <ReactOverview links={links}/>;
+    case 'catalog-components':case 'catalog-patterns':case 'catalog-component-api':case 'catalog-pattern-api':return <ReferenceCatalog links={links} view={view}/>;
     case 'button-group':return buttonGroupUsage(buttonGroup,links);
     case 'toggle':return toggleUsage(toggle,links);
     case 'toggle-api':return toggleApi(toggle,links);

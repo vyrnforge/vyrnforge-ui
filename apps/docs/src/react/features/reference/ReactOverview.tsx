@@ -4,7 +4,8 @@ import { Code, CodeBlock } from '@vyrnforge/react/code';
 import { Link } from '@vyrnforge/react/link';
 import { Button } from '@vyrnforge/react/button';
 import { topicTitle } from '../../app/topic-search.ts';
-import type { DocsLinks, Topic } from '../../app/page-model.ts';
+import { CatalogGroup } from './ReferenceCatalog.tsx';
+import type { DocsLinks } from '../../app/page-model.ts';
 import { required } from './reference-model.ts';
 
 const example = [
@@ -14,23 +15,6 @@ const example = [
   '  return <Button type="button">Save changes</Button>;',
   '}',
 ].join('\n');
-
-function CatalogGroup({label,items,apis}:{label:string;items:readonly Topic[];apis:readonly Topic[]}) {
-  return <Flow as="section" gap="sm" style={{minInlineSize:0,borderBlockStart:'1px solid var(--vf-color-border)',paddingBlockStart:'var(--vf-space-md)'}}>
-    <Text as="h3" variant="heading-sm">{label}</Text>
-    <Flow as="ul" gap="xs" style={{listStyle:'none',padding:0,margin:0}}>
-      {items.map(topic=>{
-        const references=apis.filter(api=>api.unit===topic.unit&&api.href!==topic.href);
-        return <li key={topic.href}>
-          <Flow direction="inline" wrap="wrap" align="baseline" gap="sm" justify="space-between">
-            <Link href={topic.href}>{topicTitle(topic,true)}</Link>
-            {references.map(api=><Link key={api.href} href={api.href} aria-label={topicTitle(api)}><Text as="span" variant="body-sm">API</Text></Link>)}
-          </Flow>
-        </li>;
-      })}
-    </Flow>
-  </Flow>;
-}
 
 /** The overview discovers only routes admitted by the same compiler as the shell. */
 export function ReactOverview({links}:{links:DocsLinks}) {
@@ -43,7 +27,6 @@ export function ReactOverview({links}:{links:DocsLinks}) {
     [links.styling,'Styling & CSS','Load styles, override them safely and understand the cascade.'],
     [links.themes,'Theming','Scope themes and customize component appearance.'],
     [links.builder,'Theme Studio','Explore and export your theme using real components.'],
-    [links.color,'Color','Explore accessible semantic color roles.'],
     [links.darkMode,'Dark mode','Support light, dark and system appearance.'],
     [links.rtl,'Right-to-left','Adapt layouts and controls to reading direction.'],
     [links.overlay,'Overlay','Compose anchored and modal experiences.'],
@@ -56,7 +39,8 @@ export function ReactOverview({links}:{links:DocsLinks}) {
       <Text as="p" variant="body-lg" className="vf-docs-lede">Build accessible, themeable interfaces with typed React components, shared design tokens and native web semantics. Learn the foundation, explore live examples, and compose the capabilities your application needs.</Text>
       <Flow direction="inline" wrap="wrap" gap="md" align="center">
         <Link href="#react-getting-started">Getting started</Link>
-        <Link href="#react-component-catalog">Browse components &amp; patterns</Link>
+        <Link href={links.catalogIndex.components}>Browse components</Link>
+        <Link href={links.catalogIndex.patterns}>Browse patterns</Link>
         <Link href={links.builder}>Open Theme Studio</Link>
       </Flow>
       <Text as="p" variant="body-sm" tone="secondary">{pkg.private?'Private rebuild package — not a public registry installation.':'Package version '+pkg.version} {links.channel==='next'?'This documentation describes the next development build.':''}</Text>
@@ -97,6 +81,7 @@ export function ReactOverview({links}:{links:DocsLinks}) {
     <Flow as="section" gap="md" aria-labelledby="react-component-catalog">
       <Text as="h2" variant="heading-md" id="react-component-catalog">Components &amp; patterns</Text>
       <Text as="p">Browse the available React guides by responsibility. Each guide teaches usage and composition; API links open source-backed reference pages where available.</Text>
+      <Flow direction="inline" wrap="wrap" gap="md"><Link href={links.catalogIndex.componentApi}>All component APIs</Link><Link href={links.catalogIndex.patternApi}>All pattern APIs</Link></Flow>
       <AutoGrid minItemSize="15rem" gap="lg" data-vf-docs-overview-catalog="">
         {links.catalog.groups.filter(group=>group.items.length).map(group=><CatalogGroup key={group.label} label={group.label} items={group.items} apis={links.catalog.api}/>)}
       </AutoGrid>

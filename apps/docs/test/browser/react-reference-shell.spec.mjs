@@ -131,3 +131,32 @@ test('React overview teaches the current package setup and exposes every rendere
     await page.screenshot({path:'test-results/react-overview-mobile.png',fullPage:true});
   }finally{await context.close();}
 });
+
+
+test('React catalog indexes are real routes with compiler-backed discovery and persistent navigation',async({page})=>{
+  const manifest=JSON.parse(readFileSync('dist/docs/next/react/site-manifest.json','utf8'));
+  const catalog=projectRenderedDocumentationCatalog(compileFrameworkDocumentation('react'),manifest.routes.filter(entry=>entry.view!=='unavailable').map(entry=>entry.route));
+  await page.goto('/next/react/');
+  const origin=await page.evaluate(()=>performance.timeOrigin);
+  const nav=page.getByRole('navigation',{name:'Documentation',exact:true});
+  const indexes=[
+    ['Browse components','Components','components/','component:',false],
+    ['Browse patterns','Patterns','patterns/','pattern:',false],
+    ['Component API reference','Component API reference','api/components/','component:',true],
+    ['Pattern API reference','Pattern API reference','api/patterns/','pattern:',true],
+  ];
+  for(const [name,title,route,kind,api] of indexes){
+    await nav.getByRole('link',{name,exact:true}).click();
+    await expect(page).toHaveURL('/next/react/'+route);
+    const article=page.locator('[data-vf-docs-react-catalog]');
+    await expect(article.getByRole('heading',{name:title,level:1})).toBeVisible();
+    const topics=(api?catalog.api:catalog.groups.flatMap(group=>group.items)).filter(topic=>topic.unit.startsWith(kind));
+    for(const topic of topics){
+      expect(await article.locator('a').evaluateAll((nodes,url)=>nodes.filter(node=>node.href===new URL(url,location.origin+'/next/react/').href).length,topic.route),topic.route).toBe(1);
+    }
+    await expect(nav.getByRole('link',{name,exact:true})).toHaveAttribute('aria-current','page');
+    expect(await page.evaluate(()=>performance.timeOrigin)).toBe(origin);
+  }
+  await page.goBack();
+  await expect(page.getByRole('heading',{name:'Component API reference',level:1})).toBeVisible();
+});
