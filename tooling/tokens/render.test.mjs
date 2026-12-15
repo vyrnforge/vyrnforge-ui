@@ -74,8 +74,8 @@ test('default surfaces, actions and feedback colors have accessible contrast in 
     return (values[0] + 0.05) / (values[1] + 0.05);
   }
   for (const theme of [runtimeTokenDefaults, { ...runtimeTokenDefaults, ...darkThemeOverrides }]) {
-    for (const surface of ['surface', 'surface-subtle', 'surface-canvas', 'surface-elevated', 'surface-hover', 'surface-pressed']) {
-      for (const role of ['text', 'text-muted', 'text-subtle']) {
+    for (const surface of ['surface', 'surface-subtle', 'surface-canvas', 'surface-elevated', 'surface-hover', 'surface-pressed', 'accent-subtle', 'accent-subtle-hover']) {
+      for (const role of ['text', 'text-muted', 'text-subtle', 'accent-background', 'accent-background-hover']) {
         assert.ok(contrast(theme['--vf-color-' + role], theme['--vf-color-' + surface]) >= 4.5, role + ' on ' + surface);
       }
       for (const role of ['border-required', 'focus-ring']) {
