@@ -411,7 +411,7 @@ test('Dialog structured sibling regions preserve native dismissal', async ({ pag
   });
   const title = header.locator('[data-vf-dialog-title]');
   await title.scrollIntoViewIfNeeded();
-  await expect(title).toHaveCSS('font-size', '48px');
+  await expect(title).toHaveCSS('font-size', '40px');
   const titleFits = await title.evaluate((element) => {
     const dialog = element.closest('dialog');
     const bounds = dialog.getBoundingClientRect();
