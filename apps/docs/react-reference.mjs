@@ -1,3 +1,4 @@
+import { typographyApi, selectionApi, toggleGroupApi, toggleApi, iconApi, listApi, productApiGuide, chipApi, badgeApi, avatarApi, imageApi, dividerApi, layoutApi, buttonApi } from './src/react/features/reference/ApiGuides.tsx';
 import { slug, guideBlocks, guideSubsections, guideToc, familyNavigation, guideHeader, guidePart } from './src/react/features/reference/GuideLayout.tsx';
 import { LegacyStudioDestination } from './src/react/features/reference/LegacyStudioDestination.tsx';
 import { accessibilityEvidence, evidenceDisclosure } from './src/react/features/reference/AccessibilityEvidence.tsx';
@@ -28,28 +29,7 @@ import { StudioPage } from './src/react/features/developer-studio/StudioPage.tsx
 import { resolveStudioAdapter } from './src/react/features/developer-studio/recipe-registry.ts';
 import { compactWorkspaceUnits } from './src/react/features/developer-studio/review-admission.mjs';
 
-function typographyApi(unit, links) {
-  if (!unit?.publicSource || !unit?.publicEntrypoints?.length) return null;
-  return h('article', { className: 'vf-docs-article',
-    'data-vf-docs-react-api': unit.id },
-    h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, unit.title + ' API'),
-      evidenceDisclosure(unit.standardReferences),
-      h(Text, { as: 'p', className: 'vf-docs-lede' },
-        'Public React entrypoints and real product-owned TypeScript source, not an invented prop table.')),
-    h('section', { 'aria-labelledby': 'react-typography-api-entrypoints' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-typography-api-entrypoints' }, 'Public entrypoint'),
-      h('ul', null, ...unit.publicEntrypoints.map((entry) =>
-        h('li', { key: entry }, h(Code, null, entry)))),
-      h(Text, { as: 'p' }, 'See ', h(Link, { href: links.home }, 'React overview'),
-        ' for shared stylesheet and server-rendering setup.')),
-    h('section', { 'aria-labelledby': 'react-typography-api-types' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-typography-api-types' }, 'Source-backed React types and exports'),
-      h(Text, { as: 'p' }, 'The following source comes from the component-owned React public implementation.'),
-      h(CodeBlock, { tabIndex: 0 }, unit.publicSource)),
-    h(Link, { href: links.typography[unit.id].guide },
-      'View ' + unit.title + ' examples'));
-}
+
 // Preserve known legacy example destinations without reintroducing their
 // redundant embedded article panels. Other retired guidance anchors lead to
 // their closest surviving live reference rather than a fabricated section.
@@ -172,50 +152,9 @@ function selectionGuide(unit, links) {
         ] : []),
       ]))));
 }
-function selectionApi(unit, links) {
-  return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': unit.id },
-    h('header', { className: 'vf-docs-component-header' }, h(Text, { as: 'h1', variant: 'heading-lg' }, unit.title + ' API'),
-      evidenceDisclosure(unit.standardReferences),
-      h(Text, { as: 'p' }, unit.id === 'rating' ? 'Native radio choices or a non-interactive score with customizable IconDefinition artwork.' : 'Native input attributes and the forwarded HTMLInputElement ref.')),
-    h('section', null, h(Text, { as: 'h2', variant: 'heading-md' }, 'Public entrypoint'),
-      h(Flow, { as: 'ul', gap: 'sm' }, ...unit.publicEntrypoints.map(name => h('li', { key: name }, h(Code, null, name)))),
-      h(Text, { as: 'p' }, 'Canonical styling: ', h(Code, null, '@vyrnforge/web/styles/' + unit.id + '.css'))),
-    h('section', null, h(Text, { as: 'h2', variant: 'heading-md' }, 'Source-backed React props'),
-      h(CodeBlock, { tabIndex: 0 }, unit.publicTypes)),
-    h(Link, { href: links.selection[unit.id].guide }, 'View ' + unit.title + ' guide'));
-}
-function toggleGroupApi(group, links) {
-  return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': 'toggle-group' },
-    h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, 'ToggleGroup API'),
-      evidenceDisclosure(group.standardReferences),
-      h(Text, { as: 'p', className: 'vf-docs-lede' }, 'Named groups of native pressed buttons with single or multiple selection.')),
-    h('section', null, h(Text, { as: 'h2', variant: 'heading-md' }, 'Public entrypoint'),
-      h('ul', null, ...group.publicEntrypoints.map((name) => h('li', { key: name }, h(Code, null, name)))),
-      h(Text, { as: 'p' }, 'Canonical styling: ', h(Code, null, '@vyrnforge/web/styles/toggle-group.css'))),
-    h('section', null, h(Text, { as: 'h2', variant: 'heading-md' }, 'Source-backed React props'),
-      h(CodeBlock, { tabIndex: 0 }, group.publicTypes)),
-    h(Link, { href: links.toggleGroup.guide }, 'View ToggleGroup guide'));
-}
-function toggleApi(toggle, links) {
-  if (!toggle?.publicToggleTypes || !toggle.publicEntrypoints?.length) return null;
-  return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': 'toggle-button' },
-    h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, 'ToggleButton API'),
-      evidenceDisclosure(toggle.standardReferences),
-      h(Text, { as: 'p', className: 'vf-docs-lede' },
-        'Native pressed button with controlled or uncontrolled state and shared Button sizes.')),
-    h('section', { 'aria-labelledby': 'react-toggle-api-entry' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-toggle-api-entry' }, 'Public entrypoint'),
-      h('ul', null, ...toggle.publicEntrypoints.map(name => h('li', { key: name },
-        h(Code, null, name)))),
-      h(Text, { as: 'p' }, 'Canonical styling: ', h(Code, null,
-        '@vyrnforge/web/styles/toggle-button.css'))),
-    h('section', { 'aria-labelledby': 'react-toggle-api-props' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-toggle-api-props' }, 'Source-backed React props'),
-      h(CodeBlock, { tabIndex: 0 }, toggle.publicToggleTypes)),
-    h(Link, { href: links.toggle.guide }, 'View ToggleButton examples'));
-}
+
+
+
 
 function iconLibrary(links) {
   return h(Flow, { as: 'article', gap: 'lg', className: 'vf-docs-article vf-docs-icon-library',
@@ -235,46 +174,8 @@ function iconLibrary(links) {
         h('li', null, h(Link, { href: links.icon.api }, 'Icon public React API')))));
 }
 
-function iconApi(icon, links) {
-  if (!icon?.publicIconTypes || !icon?.publicEntrypoints?.length) return null;
-  return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': 'icon' },
-    h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, 'Icon API'),
-      evidenceDisclosure(icon.standardReferences),
-      h(Text, { as: 'p', className: 'vf-docs-lede' }, 'Public Icon and SvgIcon props and types from the checked-in React implementation.')),
-    h('section', { 'aria-labelledby': 'react-icon-api-entrypoints' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-icon-api-entrypoints' }, 'Public entrypoint'),
-      h('ul', null, ...icon.publicEntrypoints.map((entry) =>
-        h('li', { key: entry }, h(Code, null, entry)))),
-      h(Text, { as: 'p' }, 'Load the canonical Web stylesheet through your consuming application build.')),
-    h('section', { 'aria-labelledby': 'react-icon-api-types' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-icon-api-types' }, 'Source-backed React types and props'),
-      h(CodeBlock, { tabIndex: 0 }, icon.publicIconTypes)),
-    h('section', { 'aria-labelledby': 'react-icon-api-css' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-icon-api-css' }, 'Shared CSS'),
-      h(Code, null, '@vyrnforge/web/styles/icon.css')),
-    h(Text, { as: 'p' }, h(Link, { href: links.icon.guide }, 'View Icon examples')));
-}
-function listApi(list, links) {
-  if (!list?.publicListTypes || !list?.publicEntrypoints?.length) return null;
-  return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': 'list' },
-    h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, 'List API'),
-      evidenceDisclosure(list.standardReferences),
-      h(Text, { as: 'p', className: 'vf-docs-lede' },
-        'Native ordered and unordered List hosts, rich ListItem composition, and documented presentation axes.')),
-    h('section', { 'aria-labelledby': 'react-list-api-entrypoints' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-list-api-entrypoints' }, 'Public entrypoint'),
-      h('ul', null, ...list.publicEntrypoints.map(name =>
-        h('li', { key: name }, h(Code, null, name)))),
-      h(Text, { as: 'p' }, 'Shared styling: ', h(Code, null,
-        '@vyrnforge/web/styles/list.css'))),
-    h('section', { 'aria-labelledby': 'react-list-api-types' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-list-api-types' }, 'Source-backed React types and props'),
-      h(CodeBlock, { tabIndex: 0 }, list.publicListTypes)),
-    h(Text, { as: 'p' }, h(Link, { href: links.list.guide },
-      'View List composition examples')));
-}
+
+
 
 function compactExample(example, links, component = 'badge', topicHeading = '') {
   const slug = example.id.slice(component.length + 1);
@@ -429,18 +330,7 @@ function productUsageGuide(unit, links) {
         return [part];
       })));
 }
-function productApiGuide(unit, links) {
-  return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': unit.id },
-    h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, unit.title + ' API'), evidenceDisclosure(unit.standardReferences),
-      unit.apiOnly ? h(Text, { as: 'p', className: 'vf-docs-lede' }, 'Public React API is available. An interactive guide has not yet been rendered for this component or pattern.') : null),
-    h('section', null, h(Text, { as: 'h2', variant: 'heading-md' }, unit.publicStylesheet ? 'Public entrypoint and shared stylesheet' : 'Public entrypoint'),
-      h('ul', null, ...unit.publicEntrypoints.map(name => h('li', { key: name }, h(Code, null, name))),
-        unit.publicStylesheet ? h('li', null, h(Code, null, unit.publicStylesheet)) : null)),
-    h('section', null, h(Text, { as: 'h2', variant: 'heading-md' }, 'React source and public types'),
-      h(CodeBlock, { tabIndex: 0 }, unit.publicTypes)),
-    unit.apiOnly ? null : h(Link, { href: links[unit.id].guide }, 'View ' + unit.title + ' examples'));
-}
+
 function chipUsage(chip, links) {
   if (!chip?.sharedContent || !chip?.frameworkContent || !chip.examples?.length) return null;
   const exampleOrder = ['basic', 'clickable', 'deletable', 'action-removal', 'links', 'custom-delete',
@@ -476,107 +366,12 @@ function chipUsage(chip, links) {
         h(Link, { href: links.chip.api }, 'View Chip public React API'),
       ])));
 }
-function chipApi(chip, links) {
-  if (!chip?.publicChipTypes || !chip?.publicEntrypoints?.length) return null;
-  return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': 'chip' },
-    h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, 'Chip API'), evidenceDisclosure(chip.standardReferences),
-      h(Text, { as: 'p', className: 'vf-docs-lede' }, 'Source-backed React Chip props and native action refs.')),
-    h('section', { 'aria-labelledby': 'react-chip-api-entrypoints' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-chip-api-entrypoints' }, 'Public entrypoint'),
-      h('ul', null, ...chip.publicEntrypoints.map(name => h('li', { key: name }, h(Code, null, name)))),
-      h(Text, { as: 'p' }, 'Load shared styles from @vyrnforge/web/styles/chip.css.')),
-    h('section', { 'aria-labelledby': 'react-chip-api-types' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-chip-api-types' }, 'Source-backed React types and props'),
-      h(CodeBlock, { tabIndex: 0 }, chip.publicChipTypes)),
-    h(Text, { as: 'p' }, h(Link, { href: links.chip.guide }, 'View Chip examples')));
-}
-function badgeApi(badge, links) {
-  if (!badge?.publicBadgeTypes || !badge?.publicEntrypoints?.length) return null;
-  return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': 'badge' },
-    h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, 'Badge API'),
-      evidenceDisclosure(badge.standardReferences),
-      h(Text, { as: 'p', className: 'vf-docs-lede' },
-        'Source-backed React Badge types for anchored count and dot indicators.')),
-    h('section', { 'aria-labelledby': 'react-badge-api-entrypoints' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-badge-api-entrypoints' }, 'Public entrypoint'),
-      h('ul', null, ...badge.publicEntrypoints.map(name =>
-        h('li', { key: name }, h(Code, null, name)))),
-      h(Text, { as: 'p' }, 'Load shared styles from @vyrnforge/web/styles/badge.css.')),
-    h('section', { 'aria-labelledby': 'react-badge-api-types' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-badge-api-types' }, 'Source-backed React types and props'),
-      h(CodeBlock, { tabIndex: 0 }, badge.publicBadgeTypes)),
-    h(Text, { as: 'p' }, h(Link, { href: links.badge.guide },
-      'View Badge examples')));
-}
-function avatarApi(avatar, links) {
-  if (!avatar?.publicAvatarTypes || !avatar?.publicEntrypoints?.length) return null;
-  return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': 'avatar' },
-    h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, 'Avatar API'),
-      evidenceDisclosure(avatar.standardReferences),
-      h(Text, { as: 'p', className: 'vf-docs-lede' },
-        'Public React Avatar and AvatarGroup types for appearances, fallback, grouping and overflow.')),
-    h('section', { 'aria-labelledby': 'react-avatar-api-entrypoints' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-avatar-api-entrypoints' }, 'Public entrypoint'),
-      h('ul', null, ...avatar.publicEntrypoints.map((entry) =>
-        h('li', { key: entry }, h(Code, null, entry)))),
-      h(Text, { as: 'p' }, 'Load shared Avatar styles from @vyrnforge/web/styles/avatar.css.')),
-    h('section', { 'aria-labelledby': 'react-avatar-api-types' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-avatar-api-types' }, 'Source-backed React types and props'),
-      h(CodeBlock, { tabIndex: 0 }, avatar.publicAvatarTypes)),
-    h(Text, { as: 'p' }, h(Link, { href: links.avatar.guide },
-      'View Avatar and AvatarGroup examples')));
-}
-function imageApi(image, links) {
-  if (!image?.publicImageTypes || !image?.publicEntrypoints?.length) return null;
-  return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': 'image' },
-    h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, 'Image API'),
-      evidenceDisclosure(image.standardReferences),
-      h(Text, { as: 'p', className: 'vf-docs-lede' },
-        'Public native image attributes and ref-forwarding props from the React Image source.')),
-    h('section', { 'aria-labelledby': 'react-image-api-entrypoints' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-image-api-entrypoints' }, 'Public entrypoint'),
-      h('ul', null, ...image.publicEntrypoints.map((entry) =>
-        h('li', { key: entry }, h(Code, null, entry)))),
-      h(Text, { as: 'p' }, 'Import the component and deliver canonical Web CSS through your app.')),
-    h('section', { 'aria-labelledby': 'react-image-api-types' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-image-api-types' }, 'Source-backed React types and props'),
-      h(CodeBlock, { tabIndex: 0 }, image.publicImageTypes)),
-    h('section', { 'aria-labelledby': 'react-image-api-css' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-image-api-css' }, 'Shared CSS'),
-      h(Code, null, '@vyrnforge/web/styles/image.css')),
-    h(Text, { as: 'p' }, h(Link, { href: links.image.guide },
-      'View Image examples')));
-}
+
+
+
+
 // A dedicated visual-line guide, sourced from the Divider product unit.
-function dividerApi(divider, links) {
-  if (!divider?.publicDividerTypes || !divider?.publicEntrypoints?.length) return null;
-  return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': 'divider' },
-    h('header', { className: 'vf-docs-component-header' },
-      h(Text, { as: 'h1', variant: 'heading-lg' }, 'Divider API'),
-      evidenceDisclosure(divider.standardReferences),
-      h(Text, { as: 'p', className: 'vf-docs-lede' },
-        'A visual horizontal or vertical line, with optional readable text and logical alignment.')),
-    h('section', { 'aria-labelledby': 'react-divider-api-exports' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-divider-api-exports' }, 'Public entrypoint'),
-      h('ul', null, ...divider.publicEntrypoints.map((entry) =>
-        h('li', { key: entry }, h(Code, null, entry)))),
-    ),
-    h('section', { 'aria-labelledby': 'react-divider-api-types' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-divider-api-types' }, 'Source-backed React props'),
-      h(CodeBlock, { tabIndex: 0 }, divider.publicDividerTypes)),
-    h('section', { 'aria-labelledby': 'react-divider-api-css' },
-      h(Text, { as: 'h2', variant: 'heading-md', id: 'react-divider-api-css' }, 'Shared CSS and hooks'),
-      h(Code, null, '@vyrnforge/web/styles/divider.css'),
-      ...guideBlocks(divider.sharedContent, 'Horizontal and vertical'),
-      ...guideBlocks(divider.sharedContent, 'Text and alignment'),
-      ...guideBlocks(divider.sharedContent, 'Vertical label direction')),
-    h(Text, { as: 'p' }, h(Link, { href: links.divider.guide },
-      'View Divider examples')));
-}
+
 
 // Standard five-section gallery. Only bounded presentation options differ
 // by owner; content, public APIs and executable examples remain source-backed.
@@ -772,44 +567,7 @@ export function body(view, links, button, toggle, buttonGroup, toggleGroup, layo
   if (view === 'avatar-api') return avatarApi(avatar, links);
   if (view === 'image-api') return imageApi(image, links);
   if (view === 'typography-api') return typographyApi(typography, links);
-  if (view === 'layout-api') {
-    return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': 'layout' },
-      h('header', { className: 'vf-docs-component-header' },
-        h(Text, { as: 'h1', variant: 'heading-lg' }, 'Flow & AutoGrid API'),
-        evidenceDisclosure(layout.standardReferences),
-        h(Text, { as: 'p', className: 'vf-docs-lede' },
-          'Real React components using the canonical Web CSS, with native semantic hosts and forwarded refs.')),
-      h('section', { 'aria-labelledby': 'react-layout-api-exports' },
-        h(Text, { as: 'h2', variant: 'heading-md', id: 'react-layout-api-exports' }, 'Public entrypoint and CSS'),
-        h('ul', null,
-          ...layout.publicEntrypoints.map((name) => h('li', { key: name }, h(Code, null, name))),
-          h('li', null, h(Code, null, layout.cssRecipeStyle)))),
-      h('section', { 'aria-labelledby': 'react-layout-api-types' },
-        h(Text, { as: 'h2', variant: 'heading-md', id: 'react-layout-api-types' }, 'Public TypeScript props'),
-        h(Text, { as: 'p' }, 'These declarations are derived from the checked-in React Layout implementation. ',
-          'Flow and AutoGrid accept as for native semantic HTML, ordinary attributes and host refs.'),
-        h(CodeBlock, { tabIndex: 0 }, layout.publicLayoutTypes)),
-      h('section', { 'aria-labelledby': 'react-layout-api-css' },
-        h(Text, { as: 'h2', variant: 'heading-md', id: 'react-layout-api-css' }, 'CSS attributes and spacing'),
-        ...guideBlocks(layout.sharedContent, 'Attributes and spacing')),
-      h(Text, { as: 'p' }, h(Link, { href: links.layout }, 'View Layout examples')));
-  }
-  if (view === 'api') {
-    return h('article', { className: 'vf-docs-article', 'data-vf-docs-react-api': 'button' },
-      h('header', { className: 'vf-docs-component-header' },
-        h(Text, { as: 'h1', variant: 'heading-lg' }, 'Button API'),
-        evidenceDisclosure(button.standardReferences),
-        h(Text, { as: 'p', className: 'vf-docs-lede', variant: 'body-lg' },
-          'Public React entrypoints are derived from the Product Graph; other APIs are not inferred.')),
-      h('section', null, h(Text, { as: 'h2', variant: 'heading-md' }, 'Public entrypoints'),
-        h('ul', null, ...button.publicEntrypoints.map((name) =>
-          h('li', { key: name }, h(Code, null, name))))),
-      h('section', { 'aria-labelledby': 'react-public-types' },
-        h(Text, { as: 'h2', variant: 'heading-md', id: 'react-public-types' }, 'Public TypeScript types'),
-        h(Text, { as: 'p' }, 'The following declarations are read from the checked-in React Button source. ',
-          'ButtonProps extends React native button attributes, and its ref targets HTMLButtonElement.'),
-        h(CodeBlock, { tabIndex: 0 }, button.publicButtonTypes)),
-      h(Text, { as: 'p' }, h(Link, { href: links.guide }, 'View Button examples')));
-  }
+  if (view === 'layout-api') return layoutApi(layout, links);
+  if (view === 'api') return buttonApi(button, links);
   return buttonUsageGuide(button, links);
 }
