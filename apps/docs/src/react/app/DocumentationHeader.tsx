@@ -14,6 +14,10 @@ function HeaderTools({ links, theme, change }: { links: DocsLinks; theme: DocsTh
   const [search, setSearch] = useState('');
   useEffect(() => setSearch(''), [links]);
   const pages = useMemo(() => [{ title: 'React overview', href: links.home, keywords: 'getting started setup' },
+    { title: 'Browse components', href: links.catalogIndex.components, keywords: 'catalog component guides examples' },
+    { title: 'Browse patterns', href: links.catalogIndex.patterns, keywords: 'catalog composition workflows patterns' },
+    { title: 'Component API reference', href: links.catalogIndex.componentApi, keywords: 'api catalog props types' },
+    { title: 'Pattern API reference', href: links.catalogIndex.patternApi, keywords: 'api catalog composition' },
     { title: 'Library Insights', href: links.insights, keywords: 'library statistics components packages exports bundle size history analytics' },
     { title: 'Design tokens', href: links.tokens,
       keywords: 'foundations tokens spacing typography colors semantic roles css variables radius motion shadows' },
