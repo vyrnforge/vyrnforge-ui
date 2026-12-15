@@ -176,6 +176,15 @@ test('React learning guide connects authored usage, real examples, Playground an
   await expect(reading.getByRole('heading',{name:'States and async work',exact:true})).toBeVisible();
   await expect(reading).toContainText('Loading does not automatically prevent repeat activation.');
   await expect(reading.locator('[data-vf-docs-learning-example]')).toHaveCount(8);
+  const states=reading.locator('section').filter({has:reading.getByRole('heading',{name:'States and async work',exact:true,level:2})});
+  await expect(states.locator('[data-vf-docs-learning-example="button/states"]')).toHaveCount(1);
+  const forms=reading.locator('section').filter({has:reading.getByRole('heading',{name:'Forms',exact:true,level:2})});
+  await expect(forms.locator('[data-vf-docs-learning-example="button/forms"]')).toHaveCount(1);
+  const exampleIndex=page.getByRole('navigation',{name:'Button examples',exact:true});
+  await expect(exampleIndex.getByRole('link')).toHaveCount(8);
+  for(const href of await exampleIndex.getByRole('link').evaluateAll(links=>links.map(link=>link.getAttribute('href')))){
+    await expect(reading.locator(href)).toHaveCount(1);
+  }
   const basic=reading.locator('[data-vf-docs-learning-example="button/basic"]');
   await basic.locator('summary').click();
   await expect(basic.locator('details')).toHaveAttribute('open','');
@@ -202,6 +211,8 @@ test('React learning routes remain readable without JS and use real checked-in e
     const reading=page.locator('[data-vf-docs-learning-guide]');
     await expect(reading.getByRole('heading',{name:'Button usage guide',level:1})).toBeVisible();
     await expect(reading.getByRole('heading',{name:'Runnable examples',exact:true})).toBeVisible();
+    await expect(reading.locator('#learn-example-button-states')).toBeVisible();
+    await expect(page.getByRole('navigation',{name:'Button examples',exact:true}).getByRole('link',{name:'States and loading',exact:true})).toHaveAttribute('href','#learn-example-button-states');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
     await page.screenshot({path:testInfo.outputPath('react-button-learning-mobile.png'),fullPage:true});
     await reading.getByRole('link',{name:'Public React API',exact:true}).click();

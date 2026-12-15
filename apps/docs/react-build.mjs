@@ -1293,7 +1293,7 @@ async function learningGuideFor(page) {
     if (!(await stat(path.join(reactRoot, route, 'index.html')).catch(() => null))?.isFile()) {
       throw new Error('Learning guide references a missing published example: ' + route);
     }
-    examples.push({id:example.id,title:example.title,description:example.description,source:example.source,styleSource:example.styleSource,href:relative(dir,react+route,true)});
+    examples.push({id:example.id,title:example.title,description:example.description,source:example.source,styleSource:example.styleSource,documentationSection:authored.documentationSection,href:relative(dir,react+route,true)});
   }
   return {title:owner.title,intro:owner.sharedContent.intro,sections:[...merged.values()],setup,examples,unpublishedExamples,
     standards:owner.standardReferences,playgroundHref:relative(dir,react+page.guideRoute,true),
