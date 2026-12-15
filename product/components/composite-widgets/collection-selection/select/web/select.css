@@ -88,8 +88,8 @@
     background: var(--vf-editor-background, var(--vf-color-surface));
   }
   :where([data-vf-select-control][data-vf-editor-variant='filled']) {
-    background: color-mix(in srgb, var(--vf-editor-background, var(--vf-color-surface)) 88%, var(--vf-color-text));
-    --_vf-select-hover-background: color-mix(in srgb, var(--vf-color-surface-hover) 88%, var(--vf-color-text));
+    background: color-mix(in srgb, var(--vf-editor-background, var(--vf-color-surface)) 94%, var(--vf-color-text));
+    --_vf-select-hover-background: color-mix(in srgb, var(--vf-color-surface-hover) 94%, var(--vf-color-text));
     border-block-start-color: transparent;
     border-inline-color: transparent;
     --_vf-select-frame: 3px;
