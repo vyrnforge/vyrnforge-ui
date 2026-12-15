@@ -38,6 +38,8 @@ const semanticColorVariables = {
   background: '--vf-color-surface',
   surface: '--vf-color-surface',
   surfaceSubtle: '--vf-color-surface-subtle',
+  surfaceCanvas: '--vf-color-surface-canvas',
+  surfaceElevated: '--vf-color-surface-elevated',
   surfaceHover: '--vf-color-surface-hover',
   surfacePressed: '--vf-color-surface-pressed',
   border: '--vf-color-border',
