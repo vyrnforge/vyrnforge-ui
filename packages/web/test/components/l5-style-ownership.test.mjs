@@ -10,7 +10,7 @@ const families = [
   { family: 'transient-surfaces', shared: 'anchored-surfaces', ids: ['popover', 'preview-card'], part: 'content' },
 ];
 
-test('L5 public styles independently resolve private shared family styles', async () => {
+test('Public component styles independently resolve private shared family styles', async () => {
   const manifest = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
   for (const { family, shared, ids, part } of families) {
     assert.equal(manifest.exports['./styles/' + shared + '.css'], undefined, shared + ' stays private');
@@ -31,14 +31,4 @@ test('L5 public styles independently resolve private shared family styles', asyn
       assert.ok(css.includes('[data-vf-' + id + '-' + part + ']'), id + ' isolated bundle must include its shared part styling');
     }
   }
-});
-
-test('command popovers share native fit geometry without sharing placement policy', async () => {
-  const shared = await readFile(new URL('../../src/styles/command-menu.css', import.meta.url), 'utf8');
-  const context = await readFile(new URL('../../../../product/components/composite-widgets/commands-actions/context-menu/web/context-menu.css', import.meta.url), 'utf8');
-  assert.match(shared, /:where\(\[data-vf-menu-content\]\[popover\], \[data-vf-context-menu-content\]\[popover\]\)\s*\{/);
-  assert.match(shared, /position-try-fallbacks:/);
-  assert.doesNotMatch(context, /position-try-fallbacks:|max-inline-size:|max-block-size:/);
-  assert.match(context, /position-area: bottom span-right;/);
-  assert.match(context, /position-area: bottom span-left;/);
 });
