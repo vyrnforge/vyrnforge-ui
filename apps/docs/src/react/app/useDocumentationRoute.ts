@@ -67,7 +67,7 @@ export function useDocumentationRoute(initialPage: PageData) {
       if (destination === pagePath(new URL(initialPage.links.builder, initialUrl))) return 'theme';
       if (destination === pagePath(new URL(initialPage.links.icon.library, initialUrl))) return 'icons';
       const relative = destination.slice(root.pathname.length);
-      if (relative !== 'components/' && relative !== 'patterns/' && (relative.startsWith('components/') || relative.startsWith('patterns/'))) return 'studio';
+      if (!relative.endsWith('/learn/') && relative !== 'components/' && relative !== 'patterns/' && (relative.startsWith('components/') || relative.startsWith('patterns/'))) return 'studio';
       return 'guide';
     };
     let request: AbortController | null = null;

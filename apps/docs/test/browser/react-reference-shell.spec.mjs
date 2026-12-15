@@ -160,3 +160,40 @@ test('React catalog indexes are real routes with compiler-backed discovery and p
   await page.goBack();
   await expect(page.getByRole('heading',{name:'Component API reference',level:1})).toBeVisible();
 });
+
+
+test('React learning guide connects authored usage, real examples, Playground and API',async({page})=>{
+  await page.goto('/next/react/components/button/');
+  await page.locator('.vf-docs-component-header').getByRole('link',{name:'Read Button usage guide',exact:true}).click();
+  await expect(page).toHaveURL(/\/next\/react\/components\/button\/learn\/$/);
+  const reading=page.locator('[data-vf-docs-learning-guide]');
+  await expect(reading.getByRole('heading',{name:'Button usage guide',level:1})).toBeVisible();
+  await expect(reading.getByRole('heading',{name:'When to use',exact:true})).toBeVisible();
+  await expect(reading.getByRole('heading',{name:'States and async work',exact:true})).toBeVisible();
+  await expect(reading).toContainText('Loading does not automatically prevent repeat activation.');
+  await expect(reading.locator('[data-vf-docs-learning-example]')).toHaveCount(8);
+  const basic=reading.locator('[data-vf-docs-learning-example="button/basic"]');
+  await basic.locator('summary').click();
+  await expect(basic).toContainText('@vyrnforge/react/button');
+  await expect(basic.getByRole('link',{name:/^Run /})).toHaveAttribute('href','../../../examples/button-basic/');
+  await expect(reading.getByRole('heading',{name:'Accessibility',exact:true})).toHaveCount(0);
+  await expect(page.locator('[data-vf-docs-developer-studio]')).toHaveCount(0);
+  await reading.getByRole('link',{name:'Open Playground',exact:true}).click();
+  await expect(page).toHaveURL(/\/next\/react\/components\/button\/$/);
+  await expect(page.getByRole('heading',{name:'Button',level:1})).toBeVisible();
+});
+
+test('React learning routes remain readable without JS and use real checked-in example links',async({browser})=>{
+  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});
+  try{
+    const page=await context.newPage();
+    await page.goto('/next/react/components/button/learn/');
+    const reading=page.locator('[data-vf-docs-learning-guide]');
+    await expect(reading.getByRole('heading',{name:'Button usage guide',level:1})).toBeVisible();
+    await expect(reading.getByRole('heading',{name:'Runnable examples',exact:true})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+    await page.screenshot({path:'test-results/react-button-learning-mobile.png',fullPage:true});
+    await reading.getByRole('link',{name:'Public React API',exact:true}).click();
+    await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
+  }finally{await context.close();}
+});

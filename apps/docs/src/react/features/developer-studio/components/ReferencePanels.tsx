@@ -16,7 +16,10 @@ function PublicApiReference({ reference, title, embedded = false }: { reference:
   return <Flow gap="sm" className={embedded ? undefined : 'vf-docs-workspace-reference'}>
     <Flow direction="inline" wrap="wrap" justify="space-between" align="center" gap="xs">
       <Text as="h3" variant="heading-sm">Public React API</Text>
-      {reference.apiHref && <Link href={reference.apiHref}>{title} public React API</Link>}
+      <Flow direction="inline" wrap="wrap" gap="sm">
+        {reference.learningHref?<Link href={reference.learningHref}>{'Read '+title+' usage guide'}</Link>:null}
+        {reference.apiHref && <Link href={reference.apiHref}>{title} public React API</Link>}
+      </Flow>
     </Flow>
     {reference.entrypoints.map(entrypoint => <Code key={entrypoint}>{entrypoint}</Code>)}
     {rows.length > 0 && <>
