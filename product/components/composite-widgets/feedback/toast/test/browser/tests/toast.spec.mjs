@@ -82,6 +82,8 @@ test('public Toast CSS preserves surface, token rhythm, elevation, close focus a
   await expect(viewport).toHaveCSS('bottom', '16px');
   await expect(viewport).toHaveCSS('z-index', 'auto');
   await expect(toast).toHaveCSS('row-gap', '4px');
+  await expect(toast).toHaveCSS('min-inline-size', '0px');
+  await expect(toast.locator('[data-vf-toast-description]')).toHaveCSS('overflow-wrap', 'anywhere');
   await expect(toast).toHaveCSS('column-gap', '16px');
   await expect(toast).toHaveCSS('padding-left', '16px');
   await expect(toast).not.toHaveCSS('box-shadow', 'none');

@@ -116,6 +116,11 @@
     min-inline-size: 0;
   }
 
+  :where([data-vf-list-item-trailing]) {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
   :where([data-vf-list-item-content]) {
     flex: 1 1 12rem;
     min-inline-size: 0;
