@@ -137,7 +137,7 @@ test.describe('Button real-browser contract', () => {
     await expect(plain).toHaveCSS('outline-style', 'solid');
     await expect(plain).toHaveCSS('outline-width', '2px');
     await expect(plain).toHaveCSS('outline-offset', '1px');
-    await expect(plain).toHaveCSS('outline-color', 'rgb(24, 24, 27)');
+    await expect(plain).toHaveCSS('outline-color', 'rgb(20, 35, 55)');
 
     // Capture a known focused Button inside the padded visual matrix.
     await small.focus();
