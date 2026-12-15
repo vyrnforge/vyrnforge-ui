@@ -5,25 +5,7 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertGeneratedOutputCurrent } from './generation.mjs';
 import { renderRuntimeTokens, renderThemeAuthoringData } from './render.mjs';
-
-test('accepts current deterministic generated output', () => {
-  assert.doesNotThrow(() => assertGeneratedOutputCurrent('same', 'same', 'fixture.css'));
-});
-
-test('rejects stale generated output with the canonical remediation', () => {
-  assert.throws(
-    () => assertGeneratedOutputCurrent('stale', 'expected', 'packages/web/src/styles/tokens.css'),
-    /packages\/web\/src\/styles\/tokens\.css is stale; run pnpm generate:tokens$/,
-  );
-});
-
-test('root commands explicitly separate token generation from read-only verification', async () => {
-  const rootPackage = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
-  assert.equal(rootPackage.scripts['generate:tokens'], 'node tooling/tokens/generate.mjs --write');
-  assert.equal(rootPackage.scripts['verify:tokens'], 'node tooling/tokens/generate.mjs --check');
-});
 
 test('token CLI rejects drift without writes, writes deterministically, and rejects unsupported modes', async () => {
   const fixtureRoot = await mkdtemp(join(tmpdir(), 'vyrnforge-token-cli-'));

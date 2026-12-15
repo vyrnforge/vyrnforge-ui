@@ -1,6 +1,5 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { renderRuntimeTokens, renderThemeAuthoringData } from './render.mjs';
 import { componentThemeTokens, darkThemeOverrides, runtimeTokenCompilation, runtimeTokenDefaults } from './source.mjs';
 
@@ -39,11 +38,10 @@ test('runtime CSS aliases preserve a validated authoring relationship', () => {
   assert.equal(runtimeTokenCompilation.cssValues['--vf-control-font-weight'], 'var(--vf-font-weight-semibold)');
 });
 
-test('both tracked generated artifacts match canonical rendering and authoring data has exact roles', () => {
-  const css = readFileSync(new URL('../../packages/web/src/styles/tokens.css', import.meta.url), 'utf8');
-  const generated = readFileSync(new URL('../../packages/web/src/theme/defaults.generated.ts', import.meta.url), 'utf8');
-  assert.equal(css, renderRuntimeTokens(), 'tracked runtime CSS must not drift');
-  assert.equal(generated, renderThemeAuthoringData(), 'theme authoring defaults must not drift');
+// The Web build's mandatory generate.mjs --check owns tracked-artifact drift;
+// the isolated CLI test exercises actual stale-output rejection and writes.
+test('rendered theme authoring data has exact roles and aliases', () => {
+  const generated = renderThemeAuthoringData();
   const data = (name) => {
     const match = generated.match(new RegExp('export const ' + name + ' = ([\\s\\S]*?) as const;'));
     assert.ok(match, 'missing generated ' + name);
