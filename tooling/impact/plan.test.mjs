@@ -455,6 +455,55 @@ test('independent product and documentation leaf evidence composes without promo
   }
 });
 
+test('existing tooling leaf tests compose with docs and product evidence without widening collection or promotion', () => {
+  const tooling = 'tooling/testing/browser-file-selection.test.mjs';
+  const source = 'apps/docs/test/source/browser-selection.test.mjs';
+  const browser = 'apps/docs/test/browser/component-playground.spec.mjs';
+  const product = 'product/components/interactive-controls/button/test/browser/tests/button.spec.mjs';
+  const productOnly = planFor([product]);
+  assert.ok(productOnly.browserSpecFiles);
+  for (const mode of ['pr', 'main', 'local']) {
+    const options = { mode };
+    const unit = planFor([tooling, source], options);
+    assert.equal(unit.repositoryWide, false);
+    assert.equal(unit.selectors.docsRequired, true);
+    assert.equal(unit.selectors.docsBrowserRequired, false);
+    assert.equal(unit.selectors.docsDeployRequired, false);
+    assert.deepEqual(unit.docsBrowserFiles, []);
+    assert.equal(unit.selectors.componentsRequired, false);
+    assert.ok(unit.toolingTestFiles.includes(tooling));
+
+    const productAndTooling = planFor([product, tooling], options);
+    assert.equal(productAndTooling.selectors.componentLintOnly, true);
+    assert.equal(productAndTooling.selectors.docsRequired, false);
+    assert.deepEqual(productAndTooling.browserScopes, productOnly.browserScopes);
+    assert.deepEqual(productAndTooling.browserSpecFiles, productOnly.browserSpecFiles);
+
+    const mixed = planFor([tooling, source, browser, product], options);
+    assert.equal(mixed.selectors.componentLintOnly, true);
+    assert.equal(mixed.selectors.docsBrowserRequired, true);
+    assert.equal(mixed.selectors.docsDeployRequired, false);
+    assert.deepEqual(mixed.docsBrowserFiles, [browser]);
+    assert.deepEqual(mixed.browserScopes, productOnly.browserScopes);
+    assert.deepEqual(mixed.browserSpecFiles, productOnly.browserSpecFiles);
+    assert.ok(mixed.toolingTestFiles.includes(tooling));
+  }
+
+  for (const file of ['tooling/testing/deleted.test.mjs', 'tooling/testing/browser-file-selection.mjs', 'apps/docs/native.css']) {
+    const plan = planFor([source, tooling, file]);
+    assert.equal(plan.docsBrowserFiles, null, file);
+    assert.equal(plan.selectors.docsBrowserRequired, true, file);
+  }
+  const deleted = planFor([source, 'tooling/testing/deleted.test.mjs']);
+  assert.equal(deleted.repositoryWide, true);
+  for (const mode of ['scheduled', 'release']) {
+    const plan = planFor([tooling, source, browser, product], { mode });
+    assert.equal(plan.repositoryWide, true);
+    assert.equal(plan.docsBrowserFiles, null);
+    assert.equal(plan.browserSpecFiles, null);
+  }
+});
+
 test('React-private Studio source omits only the Native-only browser suite', () => {
   const source = 'apps/docs/src/react/features/developer-studio/components/PropertyInspector.tsx';
   const nestedTest = 'apps/docs/src/react/features/developer-studio/measurements/inspection.test.mjs';

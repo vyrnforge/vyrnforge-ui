@@ -87,7 +87,7 @@ function selectReferencedPatternEvidence(state, discovery, paths) {
   // AppShell spec merely because its fixture hosts the representative task.
   const selected = new Map([...state.browserScopes].map(([port, components]) => [port, new Set(components)]));
   const onlyComponentEvidenceChanges = paths.length > 0 && paths.every((filePath) => {
-    if (state.browserOnlySupportPaths.has(filePath) || isDocsTest(filePath)) return true;
+    if (state.browserOnlySupportPaths.has(filePath) || isDocsTest(filePath) || isExistingToolingTest(filePath)) return true;
     const owned = componentForOwnedPath(discovery, filePath);
     return owned?.area === 'product' &&
       /^(?:test\/|changes\/|docs\/|examples\/)/.test(filePath.slice(owned.root.length));
@@ -113,6 +113,7 @@ function selectReferencedPatternEvidence(state, discovery, paths) {
 // Test modules are executable evidence, not reusable runtime inputs. Missing
 // test files (including deletions) cannot narrow assurance.
 const toolingTestPattern = /^tooling\/(?:[\w-]+\/)*[\w.-]+\.test\.mjs$/;
+const isExistingToolingTest = file => toolingTestPattern.test(file) && repositoryFileExists(file);
 
 function classifyPath(state, discovery, filePath) {
   if (toolingTestPattern.test(filePath)) {
@@ -438,7 +439,7 @@ function finishImpact(paths, mode, discovery, state) {
   // owners without becoming a runtime change. Helpers and unknown paths do not
   // qualify. Deletions retain broad collection and never authorize promotion.
   const docsTestOnly = !state.repositoryWide && paths.some(isDocsTest) &&
-    paths.every(file => isDocsTest(file) || isOwnedProductBrowserSpec(discovery, file));
+    paths.every(file => isDocsTest(file) || isExistingToolingTest(file) || isOwnedProductBrowserSpec(discovery, file));
   const docsBrowserFiles = docsBrowserSelection(paths, state, docsTestOnly);
   const referenceDocsRequired = state.evidence.has('docs');
   // Isolated Playwright specs and proven browser-only support are not inputs
@@ -447,7 +448,7 @@ function finishImpact(paths, mode, discovery, state) {
   const componentLintOnly = !state.repositoryWide && paths.length > 0
     && state.evidence.has('browser') && state.packages.size === 0 && state.ownedUnits.size === 0
     && paths.every((filePath) => {
-      if (state.browserOnlySupportPaths.has(filePath) || (docsTestOnly && isDocsTest(filePath))) return true;
+      if (state.browserOnlySupportPaths.has(filePath) || isExistingToolingTest(filePath) || (docsTestOnly && isDocsTest(filePath))) return true;
       const owned = componentForOwnedPath(discovery, filePath);
       return owned?.area === 'product'
         && /^test\/browser\/tests\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/.test(filePath.slice(owned.root.length));
@@ -461,7 +462,7 @@ function finishImpact(paths, mode, discovery, state) {
   }));
   const browserSpecFiles = componentLintOnly && (!docsRequired || docsTestOnly) &&
     (!docsTestOnly || paths.every(repositoryFileExists))
-    ? selectProductBrowserSpecFiles(paths.filter(file => !isDocsTest(file)), discovery, browserScopes)
+    ? selectProductBrowserSpecFiles(paths.filter(file => !isDocsTest(file) && !isExistingToolingTest(file)), discovery, browserScopes)
     : null;
   const packageArtifactPackages = state.evidence.has('package-artifacts')
     ? [...(state.packageArtifactPackages.size
