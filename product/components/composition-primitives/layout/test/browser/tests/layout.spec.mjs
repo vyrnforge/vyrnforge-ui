@@ -56,6 +56,20 @@ test('Flow and AutoGrid preserve native composition across application surfaces'
   }
   await expectNoAxeViolations(page);
   await page.screenshot({ path: testInfo.outputPath(`layout-flow-${port}.png`), fullPage: true });
+
+  // Exercise the same rendered fixture without loading it again.
+  await block.evaluate(el => {
+    el.setAttribute('data-vf-theme', 'dark');
+    el.setAttribute('data-vf-density', 'compact');
+    el.style.setProperty('--vf-space-lg', '2rem');
+  });
+  await expect(block).toHaveCSS('gap', '32px');
+  await expect(block).toHaveCSS('flex-direction', 'column');
+  await page.emulateMedia({ forcedColors: 'active' });
+  expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+  await expect(page.locator('#search')).toBeVisible();
+  await page.locator('#search').focus();
+  await expect(page.locator('#search')).toBeFocused();
 });
 
 test('intrinsic narrow and RTL compositions preserve reading and focus order', async ({ page }) => {
@@ -71,28 +85,8 @@ test('intrinsic narrow and RTL compositions preserve reading and focus order', a
   await page.locator('#search').focus();
   await page.keyboard.press('Tab');
   await expect(page.locator('#controls button')).toBeFocused();
-});
 
-test('theme, consumer overrides, density and forced-colors do not change structural semantics', async ({ page }) => {
-  await page.goto(`/components/layout/${port}.html`);
-  const block = page.locator('#stack');
-  await block.evaluate(el => {
-    el.setAttribute('data-vf-theme', 'dark');
-    el.setAttribute('data-vf-density', 'compact');
-    el.style.setProperty('--vf-space-lg', '2rem');
-  });
-  await expect(block).toHaveCSS('gap', '32px');
-  await expect(block).toHaveCSS('flex-direction', 'column');
-  await page.emulateMedia({ forcedColors: 'active' });
-  expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
-  await expect(page.locator('#search')).toBeVisible();
-  await page.locator('#search').focus();
-  await expect(page.locator('#search')).toBeFocused();
-});
-
-test('200 percent root text scaling preserves responsive Flow and AutoGrid access at 320 CSS px', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto(`/components/layout/${port}.html`);
+  // Continue the same narrow fixture at enlarged text size.
   await page.evaluate(() => { document.documentElement.style.fontSize = '32px'; });
   await expect(page.locator('#auto-grid')).toHaveCSS('display', 'grid');
   const dimensions = await page.evaluate(() => ({
