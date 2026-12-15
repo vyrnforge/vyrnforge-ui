@@ -89,7 +89,7 @@ test('live root and nested theme changes commit paired action paint without inte
   });
   for (const sample of samples) {
     const expected =
-      sample.theme === 'dark' ? ['rgb(250, 250, 250)', 'rgb(24, 24, 27)'] : ['rgb(24, 24, 27)', 'rgb(255, 255, 255)'];
+      sample.theme === 'dark' ? ['rgb(237, 243, 252)', 'rgb(21, 30, 43)'] : ['rgb(20, 35, 55)', 'rgb(255, 255, 255)'];
     expect(sample.after.slice(0, 2), JSON.stringify(sample)).toEqual(expected);
     expect(sample.before.slice(0, 2)).not.toEqual(expected);
     for (const frame of sample.frames) expect(frame, JSON.stringify(sample)).toEqual(sample.after);
