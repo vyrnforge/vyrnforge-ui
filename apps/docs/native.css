@@ -4232,8 +4232,9 @@
   .vf-docs-insight-metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap: var(--vf-space-sm); }
   .vf-docs-insight-metric { display: grid; align-content: start; gap: var(--vf-space-xs); min-inline-size: 0; background: var(--vf-color-surface-subtle); border: 1px solid var(--vf-color-border); border-radius: var(--vf-radius-surface); padding: var(--vf-space-md); }
   .vf-docs-insight-metric dt { font-size: var(--vf-font-size-sm); font-weight: var(--vf-font-weight-semibold); }
-  .vf-docs-insight-metric dd { margin: 0; font-size: var(--vf-font-size-2xl); font-weight: var(--vf-font-weight-bold); font-variant-numeric: tabular-nums; line-height: 1.25; }
-  .vf-docs-insight-metric > span, .vf-docs-insight-note { font-size: var(--vf-font-size-xs); color: var(--vf-color-text-muted); }
+  .vf-docs-insight-metric dd { margin: 0; display: grid; gap: var(--vf-space-xs); min-inline-size: 0; }
+  .vf-docs-insight-value { font-size: var(--vf-font-size-2xl); font-weight: var(--vf-font-weight-bold); font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .vf-docs-insight-metric dd > span:last-child, .vf-docs-insight-note { font-size: var(--vf-font-size-xs); color: var(--vf-color-text-muted); }
   .vf-docs-insight-section { border: 1px solid var(--vf-color-border); border-radius: var(--vf-radius-surface); padding: var(--vf-space-md); min-inline-size: 0; }
   .vf-docs-insight-coverage { display: flex; gap: var(--vf-space-2xs); }
   .vf-docs-insight-coverage span { flex: 1; block-size: .35rem; border: 1px solid var(--vf-color-border); border-radius: var(--vf-control-radius); background: var(--vf-color-surface-subtle); }

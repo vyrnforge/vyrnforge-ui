@@ -3,7 +3,7 @@ import { expectNoAxeViolations } from '../../../../tooling/testing/accessibility
 
 test('public Insights is reachable from both documentation surfaces and supports filtering and mobile reading', async ({ page }, testInfo) => {
   await page.goto('/next/native-web/');
-  await page.getByRole('link', { name: 'Insights', exact: true }).click();
+  await page.getByRole('link', { name: 'Library Insights', exact: true }).click();
   await expect(page).toHaveURL(/\/next\/insights\/$/);
   await expect(page.getByRole('heading', { name: 'VyrnForge Insights', level: 1 })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Framework coverage table' })).toBeVisible();
@@ -38,6 +38,6 @@ test('public Insights is reachable from both documentation surfaces and supports
   expect(await page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/next/react/');
-  await page.getByRole('link', { name: 'Insights', exact: true }).click();
+  await page.getByRole('link', { name: 'Library Insights', exact: true }).click();
   await expect(page).toHaveURL(/\/next\/insights\/$/);
 });

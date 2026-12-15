@@ -5,7 +5,7 @@ import type { DocsLinks } from './page-model.ts';
 
 export const DocumentationNavigation = memo(function DocumentationNavigation({ links }: { links: DocsLinks }) {
   const groups = [
-    { label: 'Explore', items: [{ id: 'insights', title: 'Insights', href: links.insights }] },
+    { label: 'Explore', items: [{ id: 'insights', title: 'Library Insights', href: links.insights }] },
     { label: 'React', items: [
       { id: 'home', title: 'React overview', href: links.home },
     ] },

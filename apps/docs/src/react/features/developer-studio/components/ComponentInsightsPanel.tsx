@@ -27,7 +27,7 @@ function Provenance({stamp}: {stamp:Stamp}) {
 }
 function Metric({label,observation,detail}: {label:string;observation:string;detail:string}) {
   return <div className="vf-docs-insight-metric">
-    <dt>{label}</dt><dd>{observation}</dd><Text as="span" variant="caption" tone="secondary">{detail}</Text>
+    <dt>{label}</dt><dd><span className="vf-docs-insight-value">{observation}</span><Text as="span" variant="caption" tone="secondary">{detail}</Text></dd>
   </div>;
 }
 function Missing({label}: {label:string}) {
@@ -54,7 +54,7 @@ export function ComponentInsightsPanel({insights}: {insights:ComponentInsightsMo
     <Flow gap="sm" className="vf-docs-insight-section">
       <Text as="h3" variant="heading-sm">Framework availability</Text>
       <div className="vf-docs-insight-coverage" aria-hidden="true">{insights.surfaces.map(surface=><span key={surface.id} data-declared={surface.entrypoints.length?'true':'false'} />)}</div>
-      <ul className="vf-docs-insight-surfaces">{insights.surfaces.map(surface=><li key={surface.id} data-current={surface.id===insights.surface?'true':undefined}>
+      <ul className="vf-docs-insight-surfaces" role="list">{insights.surfaces.map(surface=><li key={surface.id} data-current={surface.id===insights.surface?'true':undefined}>
         <Text as="span" variant="label-md">{surface.label}</Text>
         <Text as="span" variant="body-sm" tone="secondary">{surface.entrypoints.length?surface.entrypoints.length+' declared '+(surface.entrypoints.length===1?'entrypoint':'entrypoints'):'Not declared'}{surface.id===insights.surface?' · Current docs':''}</Text>
       </li>)}</ul>
