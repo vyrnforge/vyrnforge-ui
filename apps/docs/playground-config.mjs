@@ -12,6 +12,7 @@
  *   editor?: 'select',
  *   visual?: 'indicator-content' | 'pill-variant' | 'leading-adornment' | 'avatar-content' | 'avatar-shape' | 'avatar-spacing' | 'image-ratio' | 'image-fit' | 'image-position' | 'typography-role' | 'text-tone' | 'action-variant' | 'control-size' | 'shape' | 'tone' | 'placement' | 'artwork' | 'action-presentation',
  *   min?: number, max?: number, minFor?: (config: Configuration) => number, maxFor?: (config: Configuration) => number, step?: number,
+ *   stepFor?: (config: Configuration) => number | 'any', normalizeNumber?: (value: number, config: Configuration) => number,
  *   available?: (config: Configuration) => boolean, hideWhenUnavailable?: boolean}} Field
  * @typedef {{label: string, values: Configuration, kind?: 'presentation'}} Preset
  */
@@ -33,6 +34,14 @@ export function numericFieldBounds(field, config) {
   const upper = field.maxFor ? Math.min(field.max ?? Infinity, field.maxFor(config)) : field.max;
   const max = min === undefined || upper === undefined ? upper : Math.max(min, upper);
   return { min, max };
+}
+
+/** Resolve the editor increment without forcing a quantization policy on static steps.
+ * @param {Field} field
+ * @param {Configuration} config
+ */
+export function numericFieldStep(field, config) {
+  return field.stepFor?.(config) ?? field.step;
 }
 
 /**
@@ -80,6 +89,16 @@ export function normalizeConfiguration(fields, values) {
       }
     }
     if (!changed) break;
+  }
+  // Apply opt-in domain normalization after inactive controlling fields reset.
+  // Static HTML step hints retain their existing semantics; only an explicit
+  // recipe rule delegates numeric policy to the actual component contract.
+  for (const field of fields) {
+    if (field.kind !== 'number' || !field.normalizeNumber || field.available?.(result) === false) continue;
+    const { min, max } = numericFieldBounds(field, result);
+    const value = Number(result[field.key]);
+    const normalized = field.normalizeNumber(value, result);
+    if (Number.isFinite(normalized)) result[field.key] = Math.max(min ?? -Infinity, Math.min(max ?? Infinity, normalized));
   }
   // Reconcile recipe-specific item invariants after scalar fields have been read.
   for (const field of fields) {
@@ -147,10 +166,12 @@ export function visibleConfigurationGroups(fields, sections, visible) {
 export function bindStudioConfiguration(configuration, rules = {}) {
   const keys = new Set(configuration.fields.map(field => field.key));
   for (const [key, rule] of Object.entries(rules)) {
-    if (!keys.has(key) || !rule || Object.keys(rule).some(name => !['available', 'minFor', 'maxFor', 'hideWhenUnavailable', 'normalizeItems'].includes(name)) ||
+    if (!keys.has(key) || !rule || Object.keys(rule).some(name => !['available', 'minFor', 'maxFor', 'hideWhenUnavailable', 'normalizeItems', 'stepFor', 'normalizeNumber'].includes(name)) ||
         (rule.available !== undefined && typeof rule.available !== 'function') ||
         (rule.minFor !== undefined && (typeof rule.minFor !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'number')) ||
         (rule.maxFor !== undefined && (typeof rule.maxFor !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'number')) ||
+        (rule.stepFor !== undefined && (typeof rule.stepFor !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'number')) ||
+        (rule.normalizeNumber !== undefined && (typeof rule.normalizeNumber !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'number')) ||
         (rule.hideWhenUnavailable !== undefined && typeof rule.hideWhenUnavailable !== 'boolean') ||
         (rule.normalizeItems !== undefined && (typeof rule.normalizeItems !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'collection'))) {
       throw new Error('Invalid Studio field rule: ' + key);

@@ -25,3 +25,33 @@ test('Rating maximum and score share normalized inspector and source bounds', as
   await expect(maximum).toHaveValue('5');
   await expect(score).toHaveValue('3');
 });
+
+test('Rating score editor follows whole, half and read-only precision', async ({ page }) => {
+  await page.goto('/next/react/components/rating/');
+  const studio = page.locator('[data-vf-docs-family-studio]').first();
+  const properties = studio.getByRole('region', { name: 'Properties', exact: true });
+  const preview = studio.getByRole('region', { name: / preview$/ });
+  const source = studio.getByRole('region', { name: 'Generated React usage' });
+  const score = properties.getByRole('spinbutton', { name: 'Value', exact: true });
+  const scenario = properties.getByRole('combobox', { name: 'Scenario', exact: true });
+  await expect(score).toHaveAttribute('step', '1');
+  await score.fill('3.5');
+  await expect(score).toHaveValue('4');
+  await expect(preview.getByRole('radio').nth(3)).toBeChecked();
+  await expect(source).toContainText('defaultValue={4}');
+  await scenario.selectOption('Half stars');
+  await expect(score).toHaveAttribute('step', '0.5');
+  await expect(score).toHaveValue('3.5');
+  await score.press('ArrowUp');
+  await expect(score).toHaveValue('4');
+  await expect(preview.getByRole('radio').nth(7)).toBeChecked();
+  await scenario.selectOption('Review score');
+  await expect(score).toHaveAttribute('step', 'any');
+  await score.fill('4.25');
+  await expect(score).toHaveValue('4.25');
+  await expect(preview.getByRole('img', { name: 'Product quality: 4.25 out of 5' })).toBeVisible();
+  await expect(source).toContainText('value={4.25}');
+  await studio.getByRole('button', { name: 'Reset playground' }).click();
+  await expect(score).toHaveValue('3');
+  await expect(score).toHaveAttribute('step', '1');
+});
