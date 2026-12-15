@@ -118,7 +118,7 @@ test('shared focus stays neutral and attached without suppressing keyboard focus
   const field = row.locator('[data-vf-text-field-control]');
   const fieldInput = row.locator('[data-vf-text-field-value]');
   const button = row.getByRole('button', { name: 'Apply' });
-  for (const [theme, color] of [['light', 'rgb(24, 24, 27)'], ['dark', 'rgb(250, 250, 250)']]) {
+  for (const [theme, color] of [['light', 'rgb(20, 35, 55)'], ['dark', 'rgb(237, 243, 252)']]) {
     await root.evaluate((el, value) => el.setAttribute('data-vf-theme', value), theme);
     await input.click();
     await expect(input).toBeFocused();
