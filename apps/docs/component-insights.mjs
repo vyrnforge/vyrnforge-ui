@@ -15,7 +15,13 @@ export async function readPublicMeasurements(root) {
 }
 
 const stamp = section => ({revision:section.revision,measuredAt:section.measuredAt});
-export function projectComponentInsights(graph, measurements, unit, currentSurface, exampleCount) {
+export function primaryBundleObservation(rows,currentSurface) {
+  const candidates=rows.filter(row=>row.surface===currentSurface&&row.route==='subpath'&&row.status==='measured');
+  if(currentSurface==='web') return candidates.find(row=>row.cssPolicy==='explicit-web-css')??
+    candidates.find(row=>row.selection==='stylesheet')??candidates[0]??null;
+  return candidates.find(row=>row.cssPolicy==='automatic-browser-css')??candidates[0]??null;
+}
+export function projectComponentInsights(graph, measurements, unit, currentSurface, exampleCount, origins={}) {
   const owner = graph.components.find(candidate => candidate.id === unit);
   if (!owner || !unit.startsWith('component:')) return null;
   const surfaces = Object.values(documentationFrameworks).map(({surface,label})=>({
@@ -27,8 +33,9 @@ export function projectComponentInsights(graph, measurements, unit, currentSurfa
   const bundles = measurements.bundles?.rows.filter(row=>row.component===unit) ?? [];
   return {
     unit,title:owner.title ?? owner.name,surface:currentSurface,exampleCount,surfaces,
-    source:source?{...source,...stamp(measurements.source),unknownPaths:measurements.source.unknownPaths}:null,
-    bundles:bundles.length?{...stamp(measurements.bundles),rows:bundles}:null,
-    history:history?{...history,...stamp(measurements.history),baseRevision:measurements.history.baseRevision}:null,
+    source:source?{...source,...stamp(measurements.source),basis:origins.source??'reviewed',unknownPaths:measurements.source.unknownPaths}:null,
+    bundles:bundles.length?{...stamp(measurements.bundles),basis:origins.bundles??'reviewed',rows:bundles}:null,
+    primaryBundle:primaryBundleObservation(bundles,currentSurface),
+    history:history?{...history,...stamp(measurements.history),basis:'reviewed',baseRevision:measurements.history.baseRevision}:null,
   };
 }

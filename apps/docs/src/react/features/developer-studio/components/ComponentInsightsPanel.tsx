@@ -4,7 +4,7 @@ import { Code } from '@vyrnforge/react/code';
 import { Link } from '@vyrnforge/react/link';
 import { ReferenceTable } from './ReferenceTable.tsx';
 
-type Stamp = { revision: string; measuredAt: string };
+type Stamp = { revision: string; measuredAt: string; basis?: 'committed-source' | 'documentation-build' | 'reviewed' };
 type Coverage = 'measured' | 'partial' | 'notApplicable';
 type Counts = { files: number; sloc: number | null; bytes: number; lineStatus: Coverage; byteStatus: Coverage; unknownPaths: number; unavailableLineFiles: number; unknownByteFiles: number };
 type Bundle = { surface: string; route: string; selection: string; cssPolicy: string; peerPolicy: string; exports: string[]; status: string;
@@ -14,6 +14,7 @@ export interface ComponentInsightsModel {
   surfaces: { id: string; label: string; entrypoints: string[] }[];
   source: (Stamp & Counts) | null;
   bundles: (Stamp & { rows: Bundle[] }) | null;
+  primaryBundle: Bundle | null;
   history: (Stamp & { baseRevision: string; status: string; baseSloc: number | null; headSloc: number | null; deltaSloc: number | null }) | null;
 }
 const count = new Intl.NumberFormat('en');
@@ -23,7 +24,8 @@ function Revision({sha}: {sha:string}) {
   return <Link href={'https://github.com/vyrnforge/vyrnforge-ui/commit/'+sha}><Code>{sha.slice(0,12)}</Code></Link>;
 }
 function Provenance({stamp}: {stamp:Stamp}) {
-  return <Text as="p" variant="body-sm" tone="secondary">Measured <time dateTime={stamp.measuredAt}>{stamp.measuredAt.slice(0,10)} UTC</time> · revision <Revision sha={stamp.revision} />. May predate this documentation.</Text>;
+  const basis = stamp.basis==='documentation-build'?'Documentation-build preview (not a packed release benchmark)':stamp.basis==='committed-source'?'Committed public source':'Reviewed public snapshot';
+  return <Text as="p" variant="body-sm" tone="secondary">{basis} · <time dateTime={stamp.measuredAt}>{stamp.measuredAt.slice(0,10)} UTC</time> · revision <Revision sha={stamp.revision} />.</Text>;
 }
 function Metric({label,observation,detail}: {label:string;observation:string;detail:string}) {
   return <div className="vf-docs-insight-metric">
@@ -39,28 +41,22 @@ function ByteSeries({raw,gzip,brotli}: {raw:number|null;gzip:number|null;brotli:
 export function ComponentInsightsPanel({insights}: {insights:ComponentInsightsModel}) {
   const current = insights.surfaces.find(surface=>surface.id===insights.surface);
   const available = insights.surfaces.filter(surface=>surface.entrypoints.length).length;
-  const {source,bundles,history} = insights;
+  const {source,bundles,history,primaryBundle} = insights;
   return <Flow as="section" gap="lg" className="vf-docs-workspace-reference vf-docs-component-insights" data-vf-docs-component-insights={insights.unit} aria-label={insights.title+' insights'}>
     <Flow gap="xs" className="vf-docs-insight-intro">
       <Text as="p" variant="overline" tone="secondary">Component intelligence · {current?.label}</Text>
       <Text as="h2" variant="heading-lg">{insights.title} insights</Text>
-      <Text as="p" variant="body-sm" tone="secondary">Inspect this component's public integration footprint and reviewed measurements. Values belong to the component owner, not the current playground configuration.</Text>
+      <Text as="p" variant="body-sm" tone="secondary">See the measured cost of using this component. Bundle sizes describe a specific minified import, not the current playground configuration or the cost of an entire application.</Text>
     </Flow>
-    <dl className="vf-docs-insight-metrics">
-      <Metric label="Declared surfaces" observation={available+' / '+insights.surfaces.length} detail="Public entrypoint declarations" />
-      <Metric label="Public entrypoints" observation={value(current?.entrypoints.length ?? null)} detail={current?.label ?? 'Current surface'} />
-      <Metric label="Documented examples" observation={value(insights.exampleCount)} detail={current?.label ?? 'Current surface'} />
+    <dl className="vf-docs-insight-metrics" data-vf-docs-size-headline>
+      <Metric label="JavaScript · gzip" observation={primaryBundle?.selection==='stylesheet'?'Not selected':bytes(primaryBundle?.jsGzipBytes??null)} detail="Selected subpath import" />
+      <Metric label="CSS · gzip" observation={bytes(primaryBundle?.cssGzipBytes??null)} detail="Styles emitted by that scenario" />
+      <Metric label="Covered source lines" observation={value(source?.sloc??null)} detail={source?source.lineStatus+' lexical coverage':'Owned implementation'} />
     </dl>
-    <Flow gap="sm" className="vf-docs-insight-section">
-      <Text as="h3" variant="heading-sm">Framework availability</Text>
-      <div className="vf-docs-insight-coverage" aria-hidden="true">{insights.surfaces.map(surface=><span key={surface.id} data-declared={surface.entrypoints.length?'true':'false'} />)}</div>
-      <ul className="vf-docs-insight-surfaces" role="list">{insights.surfaces.map(surface=><li key={surface.id} data-current={surface.id===insights.surface?'true':undefined}>
-        <Text as="span" variant="label-md">{surface.label}</Text>
-        <Text as="span" variant="body-sm" tone="secondary">{surface.entrypoints.length?surface.entrypoints.length+' declared '+(surface.entrypoints.length===1?'entrypoint':'entrypoints'):'Not declared'}{surface.id===insights.surface?' · Current docs':''}</Text>
-      </li>)}</ul>
-      {current && <details className="vf-docs-source-disclosure"><summary>View {current.label} entrypoints</summary><Flow gap="xs">{current.entrypoints.map(entrypoint=><Code key={entrypoint} dir="ltr">{entrypoint}</Code>)}</Flow></details>}
-      <Text as="p" variant="caption" tone="secondary">Declarations are not test evidence, framework maturity or package publication.</Text>
-    </Flow>
+    {primaryBundle && bundles && <Flow gap="xs">
+      <Text as="p" variant="body-sm"><Code dir="ltr">{primaryBundle.exports.length?primaryBundle.exports.join(', '):'Stylesheet only'}</Code> · {current?.label} · subpath · {primaryBundle.cssPolicy} · {primaryBundle.peerPolicy==='external'?'React externalized in React scenarios':'Peer policy: '+primaryBundle.peerPolicy}</Text>
+      <Provenance stamp={bundles} />
+    </Flow>}
     <Flow gap="sm" className="vf-docs-insight-section">
       <Text as="h3" variant="heading-sm">Measured implementation footprint</Text>
       {source ? <>
@@ -75,7 +71,7 @@ export function ComponentInsightsPanel({insights}: {insights:ComponentInsightsMo
       <Text as="h3" variant="heading-sm">Consumer bundle scenarios</Text>
       {bundles ? <>
         <Provenance stamp={bundles} />
-        <Text as="p" variant="body-sm" tone="secondary">Selected minified single-component scenarios. JavaScript and CSS totals are separate; compression totals are per emitted file, not combined transfer cost. Compare like-for-like import selections and policies.</Text>
+        <Text as="p" variant="body-sm" tone="secondary">Selected minified single-component scenarios. Compare root and subpath rows with the same selection and policy. React is externalized in React scenarios; other retained dependencies may contribute to the observed size. JavaScript and CSS are separate; compression totals are per emitted file, not combined transfer cost.</Text>
         <ReferenceTable label="Component bundle observations" columns={['Surface / route','Selection / exports','CSS / peer policy','JavaScript','CSS','Status']} rows={bundles.rows.map((row,index)=>({key:index,cells:[
           <Flow gap="xs">{insights.surfaces.find(s=>s.id===row.surface)?.label ?? row.surface}<Text as="span" variant="caption" tone="secondary">{row.route}</Text></Flow>,
           <Flow gap="xs">{row.selection}{row.exports.length>0&&<Code dir="ltr">{row.exports.join(', ')}</Code>}</Flow>,
@@ -92,7 +88,22 @@ export function ComponentInsightsPanel({insights}: {insights:ComponentInsightsMo
           <Metric label="Change" observation={history.deltaSloc!==null&&history.deltaSloc>0?'+'+value(history.deltaSloc):value(history.deltaSloc)} detail="Lexical SLOC difference" />
         </dl>:<Missing label="Compatible component comparison" />}
       </>:<Missing label="Component history" />}
-      {(!source||!bundles||!history)&&<Text as="p" variant="caption" tone="secondary">Only reviewed public measurement summaries are displayed. Missing observations are not zero. No private history is exposed.</Text>}
+      {(!source||!bundles||!history)&&<Text as="p" variant="caption" tone="secondary">Missing observations are not zero. Historical and packed-release measurements require a reviewed public snapshot. No private history is exposed.</Text>}
+    </Flow>
+    <Flow gap="sm" className="vf-docs-insight-section">
+      <Text as="h3" variant="heading-sm">Framework availability</Text>
+      <dl className="vf-docs-insight-metrics">
+      <Metric label="Declared surfaces" observation={available+' / '+insights.surfaces.length} detail="Public entrypoint declarations" />
+      <Metric label="Public entrypoints" observation={value(current?.entrypoints.length ?? null)} detail={current?.label ?? 'Current surface'} />
+      <Metric label="Documented examples" observation={value(insights.exampleCount)} detail={current?.label ?? 'Current surface'} />
+    </dl>
+      <div className="vf-docs-insight-coverage" aria-hidden="true">{insights.surfaces.map(surface=><span key={surface.id} data-declared={surface.entrypoints.length?'true':'false'} />)}</div>
+      <ul className="vf-docs-insight-surfaces" role="list">{insights.surfaces.map(surface=><li key={surface.id} data-current={surface.id===insights.surface?'true':undefined}>
+        <Text as="span" variant="label-md">{surface.label}</Text>
+        <Text as="span" variant="body-sm" tone="secondary">{surface.entrypoints.length?surface.entrypoints.length+' declared '+(surface.entrypoints.length===1?'entrypoint':'entrypoints'):'Not declared'}{surface.id===insights.surface?' · Current docs':''}</Text>
+      </li>)}</ul>
+      {current && <details className="vf-docs-source-disclosure"><summary>View {current.label} entrypoints</summary><Flow gap="xs">{current.entrypoints.map(entrypoint=><Code key={entrypoint} dir="ltr">{entrypoint}</Code>)}</Flow></details>}
+      <Text as="p" variant="caption" tone="secondary">Declarations are not test evidence, framework maturity or package publication.</Text>
     </Flow>
     <Link href={insights.libraryHref}>Compare library-wide insights</Link>
   </Flow>;

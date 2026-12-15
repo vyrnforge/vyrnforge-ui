@@ -16,9 +16,14 @@ test('public Insights is reachable from both documentation surfaces and supports
   await page.keyboard.press('Control+Home');
   await page.screenshot({ path: testInfo.outputPath('insights-overview-desktop-light.png'), animations: 'disabled' });
   await page.getByLabel('Filter components').fill('unlikely-missing-component-1234');
-  await expect(page.getByRole('status')).toHaveText(/0 of \d+ components/);
+  await expect(page.locator('#insight-filter-status')).toHaveText(/0 of \d+ components/);
   await page.getByLabel('Filter components').clear();
-  await expect(page.getByRole('status')).not.toHaveText(/^0 of/);
+  await expect(page.locator('#insight-filter-status')).not.toHaveText(/^0 of/);
+  await page.getByLabel('Filter bundle scenarios').fill('unlikely-missing-scenario-1234');
+  await expect(page.locator('#insight-bundle-status')).toHaveText('No matching scenarios');
+  await page.getByLabel('Filter bundle scenarios').fill('button');
+  await expect(page.locator('#insight-bundle-status')).toHaveText(/of \d+ scenarios/);
+  await page.getByLabel('Filter bundle scenarios').clear();
   await page.getByLabel('Theme', { exact: true }).selectOption('dark');
   await expect(page.locator('html')).toHaveAttribute('data-vf-theme','dark');
   await page.evaluate(() => window.scrollTo(0, 0));

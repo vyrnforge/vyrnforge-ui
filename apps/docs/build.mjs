@@ -1,7 +1,8 @@
 import { verifyNativeDocumentationArtifacts } from './verify-artifacts.mjs';
 import { buildPublicInsights } from './public-insights.mjs';
 import { discoverProductGraph } from '../../tooling/product/discover-product-graph.mjs';
-import { readPublicMeasurements, projectComponentInsights } from './component-insights.mjs';
+import { projectComponentInsights } from './component-insights.mjs';
+import { readDocumentationMeasurements } from './public-build-insights.mjs';
 import { renderNativeComponentInsights } from './native-component-insights.mjs';
 import { standardsCopy, criteriaHeading, criterionLearningNote } from './standards-presentation.mjs';
 import { visibleGuideSections } from './guide-presentation.mjs';
@@ -25,7 +26,7 @@ if (registry.mode !== 'native-html-first' || registry.framework !== 'native-web'
 
 const model = compileNativeDocumentation(root);
 const insightsGraph = discoverProductGraph(root);
-const publicMeasurements = await readPublicMeasurements(root);
+const {measurements:publicMeasurements,origins:measurementOrigins} = await readDocumentationMeasurements(root,insightsGraph);
 const overlayGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/overlay.md'), 'utf8'));
 const overlayRoute = 'utilities/overlay/';
 const motionGuide = parseMarkdownDocument(await readFile(path.join(root, 'documentation/utilities/motion.md'), 'utf8'));
@@ -843,7 +844,7 @@ function renderComponent(page) {
   const usageId = uniqueId('Usage preview');
   const examplesId = remainingExamples.length ? uniqueId('More examples') : null;
   const referenceId = uniqueId('Reference');
-  const insights = page.kind === 'component' ? projectComponentInsights(insightsGraph,publicMeasurements,'component:'+page.id,'web',page.examples.length) : null;
+  const insights = page.kind === 'component' ? projectComponentInsights(insightsGraph,publicMeasurements,'component:'+page.id,'web',page.examples.length,measurementOrigins) : null;
   const insightsId = insights ? uniqueId('Component insights') : null;
   const toc = [
     { id: setupId, label: 'Native Web setup' },
@@ -1077,7 +1078,7 @@ await writeFile(path.join(channelRoot, 'index.html'), '<!doctype html><html lang
 await writeFile(path.join(outRoot, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./${channel}/native-web/"><title>VyrnForge documentation</title></head><body><a href="./${channel}/native-web/">Open VyrnForge documentation</a></body></html>`);
 
 verifyNativeDocumentationArtifacts(channelRoot, model);
-await buildPublicInsights(root, channelRoot, insightsGraph, publicMeasurements);
+await buildPublicInsights(root, channelRoot, insightsGraph, publicMeasurements, measurementOrigins);
 await import('./react-build.mjs');
 
 process.stdout.write(`native documentation build -> ${path.relative(root, nativeRoot)} (${model.componentCatalog.length} public component${model.componentCatalog.length === 1 ? '' : 's'}, ${model.patternCatalog.length} pattern${model.patternCatalog.length === 1 ? '' : 's'}, ${model.showcasePages.length} showcase${model.showcasePages.length === 1 ? '' : 's'})\n`);

@@ -8,7 +8,8 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { compileFrameworkDocumentation, parseMarkdownDocument, projectGenericGuideRoutes, projectRenderedDocumentationCatalog } from '../../tooling/docs/framework-documentation.mjs';
 import { discoverProductGraph } from '../../tooling/product/discover-product-graph.mjs';
-import { readPublicMeasurements, projectComponentInsights } from './component-insights.mjs';
+import { projectComponentInsights } from './component-insights.mjs';
+import { readDocumentationMeasurements } from './public-build-insights.mjs';
 import { projectStudioApi } from '../../tooling/docs/studio-api-reference.mjs';
 import { compileNativeDocumentation } from '../../tooling/docs/native-documentation.mjs';
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
@@ -28,7 +29,7 @@ const outRoot = path.join(root, 'dist/docs');
 const channel = process.env.VYRNFORGE_DOCS_CHANNEL || 'next';
 const reactRoot = path.join(outRoot, channel, 'react');
 const productGraph = discoverProductGraph(root);
-const publicMeasurements = await readPublicMeasurements(root);
+const {measurements:publicMeasurements,origins:measurementOrigins} = await readDocumentationMeasurements(root,productGraph);
 const reactModel = compileFrameworkDocumentation('react', root);
 const webModel = compileFrameworkDocumentation('native-web', root);
 const nativeModel = compileNativeDocumentation(root);
@@ -537,7 +538,7 @@ function linksFor(route, guideRoute = route) {
     ? { ...focusedStudio, family: canonicalStudio.family } : focusedStudio;
   const insightsFor = candidate => {
     if (candidate?.kind !== 'component') return null;
-    const data = projectComponentInsights(productGraph,publicMeasurements,'component:'+candidate.id,'react',candidate.examples.length);
+    const data = projectComponentInsights(productGraph,publicMeasurements,'component:'+candidate.id,'react',candidate.examples.length,measurementOrigins);
     return data ? {...data,libraryHref:relative(dir,channel+'/insights/',true)} : null;
   };
   const bindSpecimen = model => {
