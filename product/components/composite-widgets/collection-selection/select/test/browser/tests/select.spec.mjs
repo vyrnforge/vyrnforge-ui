@@ -435,9 +435,10 @@ test('Select native popup preserves selected paint until pointer release', async
   await page.mouse.up();
 });
 
+// Core covers the locale algorithm. Keep inherited Turkish and explicit
+// English overriding Turkish, plus this owner's focus/selection policy.
 for (const [language, inherited] of [
   ['tr', true],
-  ['az', false],
   ['en', false],
 ]) {
   test(`typeahead language ${language} inherited=${inherited} preserves committed state`, async ({ page }) => {
