@@ -401,3 +401,29 @@ test('Theme file import communicates real reads and a newer file supersedes an o
   await page.evaluate(draft=>window.__fileReads[0](JSON.stringify({...draft,preset:'teal'})),base);
   await expect(studio.locator('[data-vf-docs-builder-palette]')).toHaveValue('blue');
 });
+
+
+test('Precision surface specimens respond to scoped authoring and preserve the other appearance', async ({ page }, testInfo) => {
+  await page.goto('/next/react/foundations/theme-builder/');
+  const studio = page.locator('[data-vf-docs-theme-builder]');
+  await studio.getByRole('radiogroup', { name: 'Customization mode' }).getByRole('radio', { name: 'Advanced' }).check();
+  await studio.getByRole('navigation', { name: 'Customize theme' }).getByRole('button', { name: 'Colors', exact: true }).click();
+  const light = studio.locator('[data-vf-docs-theme-preview="light"]');
+  const dark = studio.locator('[data-vf-docs-theme-preview="dark"]');
+  const surface = (scope, kind) => scope.locator('[data-vf-docs-surface-sample="' + kind + '"]');
+  await expect(surface(light, 'canvas')).toHaveCSS('background-color', 'rgb(242, 245, 250)');
+  await expect(surface(dark, 'canvas')).toHaveCSS('background-color', 'rgb(11, 16, 24)');
+  await expect(surface(dark, 'content')).toHaveCSS('background-color', 'rgb(21, 30, 43)');
+  await expect(surface(dark, 'elevated')).toHaveCSS('background-color', 'rgb(28, 40, 56)');
+  await expect(surface(dark, 'content')).toHaveCSS('box-shadow', 'none');
+  await expect(surface(dark, 'elevated')).not.toHaveCSS('box-shadow', 'none');
+  await studio.locator('#vf-builder-group').selectOption('Surfaces');
+  await studio.locator('[data-vf-docs-builder-roles]').getByRole('button', { name: /surface elevated/ }).click();
+  await studio.locator('[data-vf-docs-studio-picker="builder-role"]').getByRole('textbox', { name: 'Builder role hex', exact: true }).fill('#e3edf7');
+  await expect(surface(light, 'elevated')).toHaveCSS('background-color', 'rgb(227, 237, 247)');
+  await expect(surface(light, 'content')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(surface(dark, 'elevated')).toHaveCSS('background-color', 'rgb(28, 40, 56)');
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') {
+    await page.screenshot({ path: testInfo.outputPath('precision-surface-scopes.png'), fullPage: true, animations: 'disabled' });
+  }
+});
