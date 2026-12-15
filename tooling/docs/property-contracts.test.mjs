@@ -85,7 +85,7 @@ describe('Shared property contract catalog', () => {
 it('projects theme roles without duplicate controls or accidental control height on native choices', () => {
   const projection = projectThemePropertyContracts(['geometry.control-radius','geometry.editor-radius','geometry.nominal-control-height']);
   expect(projection.tokens.map(item => item.name)).toEqual(['--vf-control-radius','--vf-editor-radius','--vf-control-height-sm','--vf-control-height-md','--vf-control-height-lg']);
-  expect(projectThemePropertyContracts(['geometry.choice-indicator']).tokens.map(item => item.name)).toEqual(['--vf-space-xs','--vf-space-lg']);
+  expect(projectThemePropertyContracts(['geometry.choice-indicator']).tokens.map(item => item.name)).toEqual(['--vf-space-xs','--vf-space-md','--vf-space-lg']);
   expect(propertyContract('geometry.control-size').tokens).toEqual([]);
   expect(()=>projectThemePropertyContracts(['interaction.disabled'])).toThrow('Not a theme property contract');
   expect(()=>projectThemePropertyContracts(['geometry.control-radius','geometry.control-radius'])).toThrow('Invalid theme property contract references');

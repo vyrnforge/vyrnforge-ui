@@ -252,8 +252,7 @@
     place-items: center;
     inline-size: var(--_vf-switch-thumb);
     transform: translateX(0);
-    transition: transform var(--vf-control-motion-duration) var(--vf-motion-easing-standard),
-      scale var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
+    transition: transform var(--vf-control-motion-duration) var(--vf-motion-easing-standard);
   }
 
   :where(input[data-vf-switch]:hover:not(:disabled):not([aria-readonly="true"]):not([aria-busy="true"]):not([aria-disabled="true"]):not(:checked):not([data-vf-switch-presentation] > input)),
