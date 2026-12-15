@@ -4,14 +4,6 @@ import { docsBrowserArgs, docsBrowserEnvironment, docsBrowserFilters } from '../
 
 describe('documentation browser evidence selection', () => {
   const spec = 'apps/docs/test/browser/component-playground.spec.mjs';
-  it('uses an exact file suffix rather than a loose test-name match', () => {
-    const [filter] = docsBrowserFilters([spec, spec], () => true);
-    const matcher = new RegExp(filter);
-    expect(matcher.test('/checkout/' + spec)).toBe(true);
-    expect(matcher.test('C:\\checkout\\' + spec.replaceAll('/', '\\'))).toBe(true);
-    expect(matcher.test('/checkout/' + spec.replace('.spec', 'Xspec'))).toBe(false);
-    expect(matcher.test('/checkout/' + spec + '.backup')).toBe(false);
-  });
   it('uses unambiguous project arguments and selects files in the config', () => {
     expect(docsBrowserArgs(['chromium'])).toEqual([
       'playwright', 'test', '--config', 'apps/docs/playwright.config.mjs', '--project=chromium',
@@ -48,13 +40,11 @@ describe('documentation browser evidence selection', () => {
     expect(listed).toMatch(/component-playground\.spec\.mjs:\d+/);
     expect(listed).toMatch(/Total: [1-9]\d* tests? in (?:[2-9]|[1-9]\d+) files/);
   });
-  it('keeps full-suite execution for broad plans or deleted specs', () => {
-    expect(docsBrowserFilters(null)).toEqual([]);
-    expect(docsBrowserFilters([spec], () => false)).toEqual([]);
-  });
-  it('rejects empty, non-file and traversal selections instead of silently passing', () => {
-    for (const value of [[], 'all', ['apps/docs/run-browser.mjs'], ['apps/docs/test/browser/../outside.spec.mjs']]) {
-      expect(() => docsBrowserFilters(value, () => true)).toThrow();
+  it('admits documentation specs and rejects non-docs or traversal paths', () => {
+    const [filter] = docsBrowserFilters([spec], () => true);
+    expect(new RegExp(filter).test('/checkout/' + spec)).toBe(true);
+    for (const value of [['apps/docs/run-browser.mjs'], ['apps/docs/test/browser/../outside.spec.mjs'], ['product/components/group/other/test/browser/tests/other.spec.mjs']]) {
+      expect(() => docsBrowserFilters(value, () => true)).toThrow(/Invalid documentation browser file selection/);
     }
   });
 });

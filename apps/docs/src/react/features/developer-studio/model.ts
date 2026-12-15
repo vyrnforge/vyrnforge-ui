@@ -4,7 +4,7 @@ import type { MeasurementModel } from './measurements/types.ts';
 import type { ComponentInsightsModel } from './components/ComponentInsightsPanel.tsx';
 import type { Configuration, Field, Preset, Value } from '../../../../playground-config.mjs';
 
-export type StudioFieldRule = Pick<Field, 'available' | 'maxFor' | 'hideWhenUnavailable' | 'normalizeItems'>;
+export type StudioFieldRule = Pick<Field, 'available' | 'minFor' | 'maxFor' | 'stepFor' | 'normalizeNumber' | 'hideWhenUnavailable' | 'normalizeItems'>;
 export interface StudioConfiguration {
   fields: readonly Field[];
   presets?: readonly Preset[];
@@ -54,6 +54,7 @@ export interface StudioReference {
   publicTypes?: string;
   apiRows?: readonly StudioApiRow[];
   apiHref: string | null;
+  learningHref?: string | null;
   stylesheet: string | null;
   standards?: AccessibilityReferences | null;
   guidance?: readonly StudioGuideSection[];

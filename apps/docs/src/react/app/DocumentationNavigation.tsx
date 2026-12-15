@@ -8,6 +8,10 @@ export const DocumentationNavigation = memo(function DocumentationNavigation({ l
     { label: 'Explore', items: [{ id: 'insights', title: 'Library Insights', href: links.insights }] },
     { label: 'React', items: [
       { id: 'home', title: 'React overview', href: links.home },
+      { id: 'components', title: 'Browse components', href: links.catalogIndex.components },
+      { id: 'patterns', title: 'Browse patterns', href: links.catalogIndex.patterns },
+      { id: 'component-api-index', title: 'Component API reference', href: links.catalogIndex.componentApi },
+      { id: 'pattern-api-index', title: 'Pattern API reference', href: links.catalogIndex.patternApi },
     ] },
     { label: 'Foundations', items: [
       { id: 'tokens', title: 'Design tokens', href: links.tokens },

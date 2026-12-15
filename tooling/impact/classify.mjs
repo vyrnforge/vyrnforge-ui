@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { productSpecPath, repositoryFileExists } from '../testing/browser-file-selection.mjs';
-import { packageDefinition } from '../package-model.mjs';
+import { packageDefinition, publicPackageNames } from '../package-model.mjs';
 import { browserSpecPort } from '../testing/browser-spec-scope.mjs';
 import { selectProductBrowserSpecFiles } from './browser-spec-selection.mjs';
 import { discoverProductGraph } from '../product/discover-product-graph.mjs';
@@ -87,7 +87,7 @@ function selectReferencedPatternEvidence(state, discovery, paths) {
   // AppShell spec merely because its fixture hosts the representative task.
   const selected = new Map([...state.browserScopes].map(([port, components]) => [port, new Set(components)]));
   const onlyComponentEvidenceChanges = paths.length > 0 && paths.every((filePath) => {
-    if (state.browserOnlySupportPaths.has(filePath) || isDocsTest(filePath)) return true;
+    if (state.browserOnlySupportPaths.has(filePath) || isDocsTest(filePath) || isExistingToolingTest(filePath)) return true;
     const owned = componentForOwnedPath(discovery, filePath);
     return owned?.area === 'product' &&
       /^(?:test\/|changes\/|docs\/|examples\/)/.test(filePath.slice(owned.root.length));
@@ -113,6 +113,7 @@ function selectReferencedPatternEvidence(state, discovery, paths) {
 // Test modules are executable evidence, not reusable runtime inputs. Missing
 // test files (including deletions) cannot narrow assurance.
 const toolingTestPattern = /^tooling\/(?:[\w-]+\/)*[\w.-]+\.test\.mjs$/;
+const isExistingToolingTest = file => toolingTestPattern.test(file) && repositoryFileExists(file);
 
 function classifyPath(state, discovery, filePath) {
   if (toolingTestPattern.test(filePath)) {
@@ -433,13 +434,59 @@ function docsBrowserSelection(paths, state, docsTestOnly) {
   }
 }
 
+// Match the actual Vitest package project admission rule. Only independent
+// existing package test leaves qualify; shared helpers and deletions do not.
+function isolatedPackageTestFiles(paths, state) {
+  if (state.repositoryWide || state.ssrOnlyPackages || !paths.length ||
+      state.evidence.size !== 1 || !state.evidence.has('architecture') ||
+      state.components.size || state.ownedUnits.size) return null;
+  const selected = new Map();
+  for (const file of paths) {
+    if (isExistingToolingTest(file)) continue;
+    const owner = /^packages\/([\w-]+)\/test\/(?:[\w.-]+\/)*[\w.-]+\.test\.mjs$/.exec(file)?.[1];
+    if (!publicPackageNames.includes(owner) ||
+        file.split('/').some(part => ['node_modules', 'dist', '.', '..'].includes(part)) ||
+        !repositoryFileExists(file)) return null;
+    try {
+      const project = JSON.parse(readFileSync(new URL('../../packages/' + owner + '/project.json', import.meta.url), 'utf8'));
+      if (project.name !== '@vyrnforge/' + owner || !project.targets?.test ||
+          !project.targets?.lint || !project.targets?.typecheck || !project.targets?.build) return null;
+    } catch {
+      return null;
+    }
+    const files = selected.get(owner) ?? new Set();
+    files.add(file);
+    selected.set(owner, files);
+  }
+  if (!selected.size || selected.size !== state.packages.size ||
+      [...state.packages].some(owner => !selected.has(owner))) return null;
+  return Object.fromEntries([...selected.keys()].sort().map(owner => [owner, [...selected.get(owner)].sort()]));
+}
+
+// Explicitly audited source-only tests have no generated site or workspace
+// package artifact dependency. New/unknown tests retain the build by default.
+// A new artifact dependency in one of these tests must update this admission;
+// a missing prerequisite fails the test rather than silently skipping it.
+const buildIndependentDocsTests = new Set([
+  'apps/docs/measurement-callout-routing.test.mjs',
+  'apps/docs/playground-config.test.mjs',
+  'apps/docs/src/react/features/developer-studio/components/source-tokens.test.mjs',
+  'apps/docs/src/react/features/developer-studio/measurements/inspection.test.mjs',
+  'apps/docs/src/react/features/developer-studio/state/configuration.test.mjs',
+]);
+
 function finishImpact(paths, mode, discovery, state) {
   // Independent leaf evidence can compose across documentation and product
   // owners without becoming a runtime change. Helpers and unknown paths do not
   // qualify. Deletions retain broad collection and never authorize promotion.
   const docsTestOnly = !state.repositoryWide && paths.some(isDocsTest) &&
-    paths.every(file => isDocsTest(file) || isOwnedProductBrowserSpec(discovery, file));
+    paths.every(file => isDocsTest(file) || isExistingToolingTest(file) || isOwnedProductBrowserSpec(discovery, file));
   const docsBrowserFiles = docsBrowserSelection(paths, state, docsTestOnly);
+  // Only existing independent test leaves can narrow unit evidence. Deletions,
+  // helpers, runtime changes and broad recovery retain the full project.
+  const docsSourceTestFiles = docsTestOnly && paths.every(repositoryFileExists)
+    ? [...new Set(paths.filter(isDocsSourceTest))].sort()
+    : null;
   const referenceDocsRequired = state.evidence.has('docs');
   // Isolated Playwright specs and proven browser-only support are not inputs
   // of product Vitest or conformance type tests. Keep lint, repository
@@ -447,12 +494,16 @@ function finishImpact(paths, mode, discovery, state) {
   const componentLintOnly = !state.repositoryWide && paths.length > 0
     && state.evidence.has('browser') && state.packages.size === 0 && state.ownedUnits.size === 0
     && paths.every((filePath) => {
-      if (state.browserOnlySupportPaths.has(filePath) || (docsTestOnly && isDocsTest(filePath))) return true;
+      if (state.browserOnlySupportPaths.has(filePath) || isExistingToolingTest(filePath) || (docsTestOnly && isDocsTest(filePath))) return true;
       const owned = componentForOwnedPath(discovery, filePath);
       return owned?.area === 'product'
         && /^test\/browser\/tests\/(?:[\w-]+\/)*[\w.-]+\.spec\.mjs$/.test(filePath.slice(owned.root.length));
     });
   const docsRequired = state.evidence.has('docs');
+  const docsBuildRequired = docsRequired && !(
+    docsBrowserFiles?.length === 0 && docsSourceTestFiles?.length > 0 &&
+    docsSourceTestFiles.every(file => buildIndependentDocsTests.has(file))
+  );
   const semanticEvidence = ordered(state.evidence, evidenceOrder);
   const browserPorts = ordered(state.browserPorts, preferredPortOrder);
   const browserScopes = browserPorts.map((port) => ({
@@ -461,7 +512,7 @@ function finishImpact(paths, mode, discovery, state) {
   }));
   const browserSpecFiles = componentLintOnly && (!docsRequired || docsTestOnly) &&
     (!docsTestOnly || paths.every(repositoryFileExists))
-    ? selectProductBrowserSpecFiles(paths.filter(file => !isDocsTest(file)), discovery, browserScopes)
+    ? selectProductBrowserSpecFiles(paths.filter(file => !isDocsTest(file) && !isExistingToolingTest(file)), discovery, browserScopes)
     : null;
   const packageArtifactPackages = state.evidence.has('package-artifacts')
     ? [...(state.packageArtifactPackages.size
@@ -497,13 +548,15 @@ function finishImpact(paths, mode, discovery, state) {
     browserScopes,
     browserSpecFiles,
     ssrOnlyPackages: state.ssrOnlyPackages,
+    packageTestFiles: isolatedPackageTestFiles(paths, state),
     docsBrowserFiles,
+    docsSourceTestFiles,
     packageArtifactPackages,
     unknownPaths: [...state.unknownPaths].sort(),
     repositoryWide: state.repositoryWide,
     semanticEvidence,
     validationScopes: logicalValidationScopes(state, discovery, browserScopes, packageArtifactPackages),
-    executionPrerequisites: executionPrerequisites(state, browserScopes, packageArtifactPackages),
+    executionPrerequisites: executionPrerequisites(state, browserScopes, packageArtifactPackages, docsBuildRequired),
     selectors: {
       toolingLintRequired: paths.some((file) => file.startsWith('tooling/') && !file.startsWith('tooling/docs/')),
       standaloneDocsToolingLintRequired: !docsRequired && paths.some((file) => file.startsWith('tooling/docs/')),
@@ -523,6 +576,7 @@ function finishImpact(paths, mode, discovery, state) {
       packageArtifactsRequired: state.evidence.has('package-artifacts'),
       browserRequired: state.evidence.has('browser') || state.evidence.has('visual'),
       docsRequired,
+      docsBuildRequired,
       docsBrowserRequired: docsRequired && (docsBrowserFiles === null || docsBrowserFiles.length > 0),
       docsDeployRequired: referenceDocsRequired && !docsTestOnly,
       releaseRequired: state.evidence.has('release'),

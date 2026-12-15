@@ -106,10 +106,10 @@ test('Direct family properties, callbacks, reset and sensitive-event redaction s
   await preview.getByRole('button',{name:'Publish'}).click();
   await expect(studio.getByRole('table',{name:'Preview events'}).locator('time')).toHaveCount(1);
   await expect(studio.getByRole('columnheader',{name:'Time'})).toBeVisible();
-  await studio.screenshot({path:testInfo.outputPath('shared-event-history-desktop.png')});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({path:testInfo.outputPath('shared-event-history-desktop.png')});
   await page.setViewportSize({width:390,height:844});
   await expect.poll(() => page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-  await studio.screenshot({path:testInfo.outputPath('shared-event-history-mobile.png')});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({path:testInfo.outputPath('shared-event-history-mobile.png')});
   await page.setViewportSize({width:1440,height:1000});
   await studio.getByRole('tablist',{name:'Playground sections'}).getByRole('tab',{name:'Playground',exact:true}).click();
   await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview appearance'}), 'Dark preview');
@@ -341,7 +341,7 @@ test('OTPField Studio renders rounded slots with native input, grouping and acti
     await input.press('End');
     await expect(slots.nth(3)).toHaveAttribute('data-vf-active','');
     await expect(layer.locator('[data-vf-filled]')).toHaveCount(3);
-    await host.screenshot({path:testInfo.outputPath('otp-rounded-active-'+viewport.width+'.png'),animations:'disabled'});
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await host.screenshot({path:testInfo.outputPath('otp-rounded-active-'+viewport.width+'.png'),animations:'disabled'});
     await input.fill('001234');
     await expect(input).toHaveValue('001234');
     await input.press('End');
@@ -351,7 +351,7 @@ test('OTPField Studio renders rounded slots with native input, grouping and acti
       el.setAttribute('data-vf-otp-field-groups','2,2,2');
     });
     await expect(layer.locator('[data-vf-group-start]')).toHaveCount(3);
-    await host.screenshot({path:testInfo.outputPath('otp-grouped-'+viewport.width+'.png'),animations:'disabled'});
+    if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await host.screenshot({path:testInfo.outputPath('otp-grouped-'+viewport.width+'.png'),animations:'disabled'});
     await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
   }
 });
@@ -360,6 +360,7 @@ test('OTPField Studio renders rounded slots with native input, grouping and acti
 for (const id of ['input','textarea','text-field','password-field','search-field','number-field','otp-field']) {
   test('Input family focused workspace: ' + id, async ({page,request},testInfo) => {
     test.setTimeout(120_000);
+    const verifiedExamplePaths = new Set();
     for (const viewport of [{width:1440,height:1000},{width:375,height:900}]) {
       await page.setViewportSize(viewport);
       await page.goto('/next/react/components/'+id+'/');
@@ -435,11 +436,15 @@ for (const id of ['input','textarea','text-field','password-field','search-field
       await studio.getByText('Runnable examples',{exact:true}).click();
       const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
       await expect(example).toBeVisible();
-      expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+      if (!verifiedExamplePaths.has(examplePath)) {
+        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+        verifiedExamplePaths.add(examplePath);
+      }
       await studio.getByRole('tab',{name:'Playground',exact:true}).click();
       await studio.getByRole('button',{name:'Reset playground'}).click();
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      await page.screenshot({path:testInfo.outputPath(id+'-input-workspace-'+viewport.width+'.png')});
+      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-input-workspace-'+viewport.width+'.png')});
     }
   });
 }
@@ -448,6 +453,7 @@ for (const id of ['input','textarea','text-field','password-field','search-field
 for (const id of ['native-select','select','combobox','multi-select','listbox']) {
   test('Collection family focused workspace: '+id,async({page,request},testInfo)=>{
     test.setTimeout(120_000);
+    const verifiedExamplePaths = new Set();
     for (const viewport of [{width:1440,height:1000},{width:375,height:900}]){
       await page.setViewportSize(viewport);
       await page.goto('/next/react/components/'+id+'/');
@@ -478,7 +484,7 @@ for (const id of ['native-select','select','combobox','multi-select','listbox'])
         await trigger.click();
         const options=preview.getByRole('listbox');
         await expect(options).toBeVisible();
-        await page.screenshot({path:testInfo.outputPath(id+'-collection-open-'+viewport.width+'.png')});
+        if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-collection-open-'+viewport.width+'.png')});
         await options.getByRole('option',{name:/Singapore/}).click();
         await expect(options).toBeHidden();
         await expect(trigger).toContainText('Singapore');
@@ -488,7 +494,7 @@ for (const id of ['native-select','select','combobox','multi-select','listbox'])
         await input.click();
         const options=preview.getByRole('listbox',{name:'Country',exact:true});
         await expect(options.getByRole('option')).toHaveCount(2);
-        await page.screenshot({path:testInfo.outputPath(id+'-collection-open-'+viewport.width+'.png')});
+        if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-collection-open-'+viewport.width+'.png')});
         await input.press('Escape');
         await expect(options).toBeHidden();
         await scenario.selectOption('Managed creation');
@@ -506,7 +512,7 @@ for (const id of ['native-select','select','combobox','multi-select','listbox'])
         await trigger.click();
         const options=preview.getByRole('listbox',{name:'Frameworks',exact:true});
         await expect(options.getByRole('option',{name:'React',exact:true})).toHaveAttribute('aria-selected','true');
-        await page.screenshot({path:testInfo.outputPath(id+'-collection-open-'+viewport.width+'.png')});
+        if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-collection-open-'+viewport.width+'.png')});
         const vue=options.getByRole('option',{name:'Vue',exact:true});
         await vue.click();
         await expect(vue).toHaveAttribute('aria-selected','true');
@@ -529,12 +535,16 @@ for (const id of ['native-select','select','combobox','multi-select','listbox'])
       await studio.getByText('Runnable examples',{exact:true}).click();
       const example=studio.getByRole('list',{name:'Runnable examples'}).getByRole('link').first();
       await expect(example).toBeVisible();
-      expect((await request.get(new URL(await example.getAttribute('href'),page.url()).pathname)).ok()).toBe(true);
+      const examplePath = new URL(await example.getAttribute('href'), page.url()).pathname;
+      if (!verifiedExamplePaths.has(examplePath)) {
+        expect((await request.get(examplePath)).ok(), examplePath).toBe(true);
+        verifiedExamplePaths.add(examplePath);
+      }
       await studio.getByRole('tab',{name:'Playground',exact:true}).click();
       await studio.getByRole('button',{name:'Reset playground'}).click();
       await page.mouse.move(0,0);
       await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-      await page.screenshot({path:testInfo.outputPath(id+'-collection-workspace-'+viewport.width+'.png')});
+      if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath(id+'-collection-workspace-'+viewport.width+'.png')});
     }
   });
 }
@@ -582,7 +592,7 @@ test('Tabs uses the shared compact workspace with single property and direction 
   await expect(overview).toHaveAttribute('aria-selected','true');
   await expect(source).not.toContainText('dir="rtl"');
   await page.mouse.move(1,1);
-  await studio.screenshot({path:testInfo.outputPath('tabs-compact-rtl-desktop.png'),animations:'disabled'});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({path:testInfo.outputPath('tabs-compact-rtl-desktop.png'),animations:'disabled'});
   await studio.getByRole('tab',{name:'Events',exact:true}).click();
   const events=studio.getByRole('table',{name:'Preview events'});
   await expect(events).toContainText('onValueChange');
@@ -611,7 +621,7 @@ test('Tabs uses the shared compact workspace with single property and direction 
   await chooseConfigurationRadio(studio.getByRole('radiogroup',{name:'Quick preview appearance',exact:true}),'Dark preview');
   await page.setViewportSize({width:390,height:844});
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
-  await page.screenshot({path:testInfo.outputPath('tabs-compact-dark-rtl-mobile.png'),fullPage:true,animations:'disabled'});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('tabs-compact-dark-rtl-mobile.png'),fullPage:true,animations:'disabled'});
 });
 
 test('TextField uses one editing mode and only applicable row controls', async ({page}, testInfo) => {
@@ -644,7 +654,7 @@ test('TextField uses one editing mode and only applicable row controls', async (
   await expect(source).not.toContainText('multiline');
   await textarea.fill('First line\nSecond line\nThird line');
   await page.mouse.move(0,0);
-  await studio.screenshot({path:testInfo.outputPath('textfield-single-editing-mode.png'),animations:'disabled'});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({path:testInfo.outputPath('textfield-single-editing-mode.png'),animations:'disabled'});
   await studio.getByRole('button',{name:'Reset playground'}).click();
   await expect(preview.locator('input[data-vf-input]')).toBeVisible();
   await expect(mode.getByRole('radio',{name:'Single line',exact:true})).toBeChecked();
@@ -677,7 +687,7 @@ test('RangeSlider exposes supported bounds and endpoint names and keeps real ran
   await expect(source).toContainText('endLabel="Upper limit"');
   await expect(properties.getByRole('radiogroup',{name:'Size',exact:true})).toHaveCount(0);
   await page.mouse.move(1,1);
-  await studio.screenshot({path:testInfo.outputPath('range-slider-applicable-bounds.png'),animations:'disabled'});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({path:testInfo.outputPath('range-slider-applicable-bounds.png'),animations:'disabled'});
   await studio.getByRole('button',{name:'Reset playground'}).click();
   await expect(preview.getByRole('slider',{name:'Minimum price'})).toHaveValue('20');
   await expect(preview.getByRole('slider',{name:'Maximum price'})).toHaveValue('80');
@@ -708,7 +718,7 @@ test('Slider tooltip and Rating input options only appear when applicable', asyn
   await expect(preview.getByRole('img',{name:'Product quality: 4.5 out of 5'})).toBeVisible();
   await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('value={4.5}');
   await page.mouse.move(1,1);
-  await studio.screenshot({path:testInfo.outputPath('rating-readonly-applicable-properties.png'),animations:'disabled'});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({path:testInfo.outputPath('rating-readonly-applicable-properties.png'),animations:'disabled'});
   await studio.getByRole('button',{name:'Reset playground'}).click();
   await expect(properties.getByText('Precision',{exact:true})).toBeVisible();
 });
@@ -743,7 +753,7 @@ test('OTPField and SearchField expose only relevant native input composition opt
   await expect(source).toContainText('readOnly');
   await expect(source).not.toContainText('SearchFieldClear');
   await page.mouse.move(1,1);
-  await studio.screenshot({path:testInfo.outputPath('search-field-readonly-applicable.png'),animations:'disabled'});
+  if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({path:testInfo.outputPath('search-field-readonly-applicable.png'),animations:'disabled'});
   await studio.getByRole('button',{name:'Reset playground'}).click();
   await expect(preview.getByRole('button',{name:'Clear search',exact:true})).toBeVisible();
 });

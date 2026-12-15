@@ -1,6 +1,8 @@
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
-import { CodeBlock } from '@vyrnforge/react/code';
+import { ReactOverview } from './ReactOverview.tsx';
+import { ReferenceCatalog } from './ReferenceCatalog.tsx';
+import { LearningGuide } from './LearningGuide.tsx';
 import { Link } from '@vyrnforge/react/link';
 import { TokensGuide } from '../foundations/TokensGuide.tsx';
 import { StylingGuide } from '../foundations/StylingGuide.tsx';
@@ -44,65 +46,10 @@ function UnavailableGuide({links,requestedTopic}:{links:DocsLinks;requestedTopic
     <Text as="p"><Link href={links.layout}>Browse React Layout</Link></Text>
   </article>;
 }
-const themeSample = [
-  "import { ThemeScope, Text } from '@vyrnforge/react';",
-  '', '<ThemeScope theme="dark">',
-  '  <Text as="p" tone="primary">Accent</Text>',
-  '  <Text as="p" tone="secondary">Muted</Text>',
-  '  <Text as="p" tone="danger">Danger</Text>',
-  '</ThemeScope>',
-].join('\n');
-function ReactOverview({links}:{links:DocsLinks}) {
-  const foundationLinks=[
-    [links.tokens,'Browse design tokens'],[links.themes,'Explore theming'],[links.builder,'Open Theme Studio'],
-    [links.darkMode,'Preview light, dark and system'],[links.rtl,'Preview right-to-left layout'],[links.styling,'Learn styling and CSS'],
-  ] as const;
-  const componentLinks=[
-    [links.guide,'React Button'],[links.api,'React Button API'],[links.toggle.guide,'React ToggleButton'],[links.toggle.api,'React ToggleButton API'],
-    [links.layout,'React Layout'],[links.layoutApi,'React Layout API'],[links.divider.guide,'React Divider'],[links.divider.api,'React Divider API'],
-    [links.list.guide,'React List'],[links.list.api,'React List API'],[links.icon.guide,'React Icon'],[links.icon.library,'VyrnForge Icons library'],
-    [links.icon.api,'React Icon API'],[links.image.guide,'React Image'],[links.image.api,'React Image API'],[links.badge.guide,'React Badge'],
-    [links.chip.guide,'React Chip'],[links.badge.api,'React Badge API'],[links.chip.api,'React Chip API'],[links.avatar.guide,'React Avatar'],[links.avatar.api,'React Avatar API'],
-    ...(['text','code','kbd'] as const).flatMap(id=>[[links.typography[id].guide,'React '+id.charAt(0).toUpperCase()+id.slice(1)],[links.typography[id].api,'React '+id+' API']] as const),
-  ] as const;
-  return <article className="vf-docs-article">
-    <header className="vf-docs-component-header">
-      <Text as="h1" variant="heading-lg">VyrnForge React</Text>
-      <Text as="p" className="vf-docs-lede" variant="body-lg">Runnable React examples for Button, ToggleButton, Layout, List, Divider, Text, Code, Kbd, Icon, Image and Avatar. All use the shared VyrnForge Web design foundation.</Text>
-    </header>
-    <section>
-      <Text as="h2" variant="heading-md">Getting started</Text>
-      <Text as="p">Import React components from their public entrypoints. Supported CSS-aware browser builds automatically include canonical Web component styles; server-rendered apps must also deliver extracted client CSS.</Text>
-      <CodeBlock tabIndex={0}>{"import { Button } from '@vyrnforge/react/button';"}</CodeBlock>
-      <Text as="p">Use the public React components with meaningful native HTML elements.</Text>
-    </section>
-    <section>
-      <Text as="h2" variant="heading-md">Styling, SSR and hydration</Text>
-      <Text as="p">React components share the canonical Web tokens and styles; they do not have a separate React theme. CSS-aware browser builds that resolve supported browser entrypoints can extract component CSS. The consuming app must ensure those styles reach the client HTML.</Text>
-      <Text as="p">If your build does not extract component styles, load the public Web aggregate once at app startup:</Text>
-      <CodeBlock tabIndex={0}>{"import '@vyrnforge/web/styles.css';"}</CodeBlock>
-      <Text as="p">Node/SSR imports do not install client styles. Deliver the extracted or explicitly imported CSS alongside the server-rendered HTML before hydration. The optional Web reset is not loaded automatically.</Text>
-    </section>
-    <section>
-      <Text as="h2" variant="heading-md">Semantic colors and themes</Text>
-      <Text as="p">Use public theme-aware color roles instead of repeating CSS variable names. ThemeScope is an optional native DOM scope, not a provider.</Text>
-      <CodeBlock tabIndex={0}>{themeSample}</CodeBlock>
-      {foundationLinks.map(([href,label])=><Text as="p" key={href}><Link href={href}>{label}</Link></Text>)}
-    </section>
-    <section>
-      <Text as="h2" variant="heading-md">React state and native semantics</Text>
-      <Text as="p">React owns component state, event handlers, refs, effects and hydration. VyrnForge components preserve native HTML semantics and shared interaction contracts; consuming applications own data, actions, async feedback and routing. Avoid adding custom keyboard handlers for behavior native elements already provide.</Text>
-    </section>
-    <section>
-      <Text as="h2" variant="heading-md">Components and APIs</Text>
-      <ul>{componentLinks.map(([href,label])=><li key={label}><Link href={href}>{label}</Link></li>)}</ul>
-    </section>
-  </article>;
-}
-
 /** Dispatch only compiler-admitted pages. The route payload is the single input. */
 export function ReferenceContent({page}:{page:PageData}) {
   const {view,links,button,toggle,buttonGroup,toggleGroup,layout,typography,icon,image,avatar,divider,badge,chip,list,overlayGuide,motionGuide,requestedTopic,selection,productGuide,gallery}=page;
+  if(view==='learning-guide')return <LearningGuide guide={required(page.learningGuide,'learning guide')}/>;
   if(view==='developer-studio')return <StudioPage links={links}/>;
   if(gallery)return renderGalleryGuide(gallery,links);
   if(selection)return view.endsWith('-api')?selectionApi(selection,links):selectionGuide(selection,links);
@@ -118,6 +65,7 @@ export function ReferenceContent({page}:{page:PageData}) {
     case 'overlay':return <OverlayUtility guide={required(overlayGuide,'overlay guide')} links={links}/>;
     case 'motion':return <MotionUtility guide={required(motionGuide,'motion guide')} links={links}/>;
     case 'home':return <ReactOverview links={links}/>;
+    case 'catalog-components':case 'catalog-patterns':case 'catalog-component-api':case 'catalog-pattern-api':return <ReferenceCatalog links={links} view={view}/>;
     case 'button-group':return buttonGroupUsage(buttonGroup,links);
     case 'toggle':return toggleUsage(toggle,links);
     case 'toggle-api':return toggleApi(toggle,links);

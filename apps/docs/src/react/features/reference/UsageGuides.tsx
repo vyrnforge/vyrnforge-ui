@@ -79,6 +79,7 @@ function compactComponentGuide(unit: GuideUnit | null | undefined, links: DocsLi
     <LegacyStudioDestination targets={options.targets ?? legacyStudioTargets(unit,links,anchor)} />
     <header className="vf-docs-component-header">
       <Text as="h1" variant="heading-lg">{titleText}</Text>
+      {links.learningHref?<Link href={links.learningHref}>{'Read '+unit.title+' usage guide'}</Link>:null}
       {links.componentFamilyId === 'button' && links.studioPage?.family
         ? <Text as="p" className="vf-docs-lede" variant="body-lg">Actions, pressed states, selections and grouped commands.</Text>
         : <Text as="div" className="vf-docs-lede" variant="body-lg">{renderBlocks(shared.intro,'body-lg')}</Text>}

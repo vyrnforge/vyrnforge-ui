@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { productBrowserSpecFilters } from './browser-file-selection.mjs';
+import { exactBrowserFileFilters, productBrowserSpecFilters } from './browser-file-selection.mjs';
 import { createSemanticImpact } from '../impact/plan.mjs';
 import { impactProductView } from '../product/product-graph-view.mjs';
 
@@ -37,16 +37,29 @@ test('missing/deleted spec, mixed fixture/contract/source/helper, unknown owner 
   }
 });
 
-test('product matcher rejects wrong owner/port, invalid paths and empty scopes; missing file recovers broadly', () => {
-  const [filter] = productBrowserSpecFilters([privacy, privacy], options);
+test('shared exact-file matcher deduplicates and accepts only exact path suffixes', () => {
+  const filters = exactBrowserFileFilters([privacy, privacy], { label: 'shared', isSpec: (file) => file === privacy, exists: () => true });
+  assert.equal(filters.length, 1);
+  const [filter] = filters;
   assert.ok(filter.test('/checkout/' + privacy));
   assert.ok(filter.test('C:\\checkout\\' + privacy.replaceAll('/', '\\')));
   assert.ok(!filter.test('/checkout/' + privacy.replace('.spec', 'Xspec')));
   assert.ok(!filter.test('/checkout/extra-' + privacy));
   assert.ok(!filter.test('/checkout/' + privacy + '.backup'));
-  assert.deepEqual(productBrowserSpecFilters(null, options), []);
-  assert.deepEqual(productBrowserSpecFilters([privacy], { ...options, exists: () => false }), []);
-  for (const files of [[], 'all', [root + '../other.spec.mjs'], [root + 'other.vue.spec.mjs'], ['product/components/group/other/test/browser/tests/other.spec.mjs']]) {
+});
+
+test('shared exact-file selection rejects invalid requests and recovers broadly for missing files', () => {
+  const selectionOptions = { label: 'shared', isSpec: (file) => file === privacy, exists: () => true };
+  assert.deepEqual(exactBrowserFileFilters(null, selectionOptions), []);
+  assert.deepEqual(exactBrowserFileFilters([privacy], { ...selectionOptions, exists: () => false }), []);
+  for (const files of [[], 'all', [null], [root + '../other.spec.mjs']]) {
+    assert.throws(() => exactBrowserFileFilters(files, selectionOptions), /Invalid shared browser file selection/);
+  }
+});
+
+test('product wrapper admits only owned and applicable port specifications', () => {
+  assert.equal(productBrowserSpecFilters([privacy], options).length, 1);
+  for (const files of [[root + '../other.spec.mjs'], [root + 'other.vue.spec.mjs'], ['product/components/group/other/test/browser/tests/other.spec.mjs']]) {
     assert.throws(() => productBrowserSpecFilters(files, options), /Invalid product browser file selection/);
   }
 });

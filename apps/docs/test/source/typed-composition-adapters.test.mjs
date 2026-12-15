@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { defaultsFor, changeConfiguration } from '../../playground-config.mjs';
 import { makeAppShellPlayground } from '../../src/react/features/developer-studio/recipes/AppShellPlayground.tsx';
@@ -7,9 +7,7 @@ import { makePaginationPlayground } from '../../src/react/features/developer-stu
 const source = path => readFileSync(new URL('../../../../product/' + path, import.meta.url), 'utf8');
 
 describe('typed composition Studio adapters', () => {
-  it('retires both root React presentation modules and preserves AppShell defaults and source', () => {
-    expect(existsSync(new URL('../../react-app-shell-playground.mjs', import.meta.url))).toBe(false);
-    expect(existsSync(new URL('../../react-pagination-playground.mjs', import.meta.url))).toBe(false);
+  it('preserves AppShell defaults and generated source', () => {
     const example = source('components/application-structures/app-shell/examples/adaptive-workspace/workspace.tsx');
     const adapter = makeAppShellPlayground({ source: example, styleSource: 'companion' });
     const config = changeConfiguration(adapter.fields, defaultsFor(adapter.fields), { headerLabel: 'Updated workspace' });

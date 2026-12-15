@@ -67,11 +67,14 @@ export function useDocumentationRoute(initialPage: PageData) {
       if (destination === pagePath(new URL(initialPage.links.builder, initialUrl))) return 'theme';
       if (destination === pagePath(new URL(initialPage.links.icon.library, initialUrl))) return 'icons';
       const relative = destination.slice(root.pathname.length);
-      if (relative.startsWith('components/') || relative.startsWith('patterns/')) return 'studio';
+      if (!relative.endsWith('/learn/') && relative !== 'components/' && relative !== 'patterns/' && (relative.startsWith('components/') || relative.startsWith('patterns/'))) return 'studio';
       return 'guide';
     };
     let request: AbortController | null = null;
     let committedStyles = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'));
+    // Pin resolved asset URLs before history changes the document base.
+    // Otherwise moving a reused relative link requests it at the new route depth.
+    for (const link of committedStyles) link.href = link.href;
     const styleBoundary = document.createComment('documentation route styles');
     const finalStyle = committedStyles.at(-1);
     if (finalStyle) finalStyle.after(styleBoundary); else document.head.append(styleBoundary);

@@ -1,3 +1,4 @@
+import type { LearningGuideModel } from '../features/reference/LearningGuide.tsx';
 import type { SpecializedApi } from '../features/reference/ApiGuides.tsx';
 import type { GuideUnit, GalleryUnit, ProductRoute } from '../features/reference/reference-model.ts';
 import type { StudioPageModel } from '../features/developer-studio/model.ts';
@@ -11,6 +12,9 @@ interface ExampleRoutes { guide: string; api: string | null; examples: Record<st
 interface SpecializedRoute extends ProductRoute { api: string }
 export interface DocsLinks {
   [key: string]: unknown;
+  learningHref?: string | null;
+  catalogIndex: { components:string; patterns:string; componentApi:string; patternApi:string };
+  reactPackage?: { name: string; version: string; private: boolean; reactPeer: string; reactDomPeer: string };
   studioPage?: StudioPageModel | null;
   studioReview?: readonly ReviewDestination[];
   componentRelationLinks?: Record<string,string>;
@@ -36,6 +40,7 @@ export interface DocsLinks {
 }
 export interface PageData {
   view: string; links: DocsLinks;
+  learningGuide?: LearningGuideModel;
   button?: GuideUnit | null; toggle?: GuideUnit | null; buttonGroup?: GuideUnit | null; toggleGroup?: GuideUnit | null;
   layout?: Omit<SpecializedApi,'title'> | null; typography?: SpecializedApi | null; icon?: SpecializedApi | null;
   image?: GuideUnit | null; avatar?: GuideUnit | null; divider?: SpecializedApi | null; badge?: SpecializedApi | null;
