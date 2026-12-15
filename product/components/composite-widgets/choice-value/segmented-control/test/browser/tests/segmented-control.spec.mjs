@@ -102,9 +102,9 @@ test('Web CSS reflects native checked and focus state', async ({ page }) => {
   await expect(label).toHaveCSS('font-weight', '600');
   await expect(label).toHaveCSS('background-color', 'rgb(237, 246, 255)');
   await expect(label).toHaveCSS('box-shadow', /inset/);
-  await page.locator('html').evaluate(node => node.setAttribute('data-vf-theme', 'dark'));
+  await page.locator('html').evaluate((node) => node.setAttribute('data-vf-theme', 'dark'));
   await expect(label).toHaveCSS('background-color', 'rgb(16, 43, 66)');
-  await page.locator('html').evaluate(node => node.setAttribute('data-vf-theme', 'light'));
+  await page.locator('html').evaluate((node) => node.setAttribute('data-vf-theme', 'light'));
   await group.getByRole('radio', { name: 'List' }).focus();
   await expect(label).toHaveCSS('outline-style', 'solid');
   // The authored label and radio hooks must resolve identical shared geometry.
