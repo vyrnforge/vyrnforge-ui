@@ -45,3 +45,22 @@ it('uses the runtime precision policy in normalized state and generated usage', 
   expect(changeConfiguration(fields, display, { readOnly: false }).value).toBe(4);
   expect(changeConfiguration(fields, half, { max: 2 }).value).toBe(2);
 });
+
+it('uses shared Required and excludes incompatible Rating clear/display states without inventing a score', () => {
+  const fields = ratingPlayground.fields;
+  const defaults = defaultsFor(fields);
+  expect(defaults.required).toBe(false);
+  const optional = normalizeConfiguration(fields, { ...defaults, value: 0, clearable: true });
+  expect(optional.clearable).toBe(true);
+  expect(ratingPlayground.source(optional)).toMatch(/\bclearable\b/);
+  const required = changeConfiguration(fields, optional, { required: true });
+  expect(required).toMatchObject({ required: true, clearable: false, value: 0 });
+  const requiredSource = ratingPlayground.source(required);
+  expect(requiredSource).toMatch(/\brequired\b/);
+  expect(requiredSource).toContain('defaultValue={0}');
+  expect(requiredSource).not.toMatch(/\bclearable\b/);
+  const display = changeConfiguration(fields, required, { readOnly: true, value: 4.25 });
+  expect(display).toMatchObject({ required: false, clearable: false, value: 4.25 });
+  expect(ratingPlayground.source(display)).not.toMatch(/\b(?:required|clearable)\b/);
+  expect(changeConfiguration(fields, display, { readOnly: false }).required).toBe(false);
+});
