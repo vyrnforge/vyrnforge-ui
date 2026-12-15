@@ -81,19 +81,40 @@ test('cancelable dismissal is forwarded once and suppresses open-state notificat
   await expect(trigger).toBeFocused();
 });
 
-test('Drawer end placement follows logical direction and fits viewport', async ({ page }) => {
-  const { modal } = await openFixture(page);
-  const viewport = page.viewportSize();
-  const box = await modal.boundingBox();
-  if (!box || !viewport) throw new Error('Missing geometry');
-  expect(Math.abs(box.x + box.width - viewport.width)).toBeLessThan(3);
-  expect(box.y).toBeGreaterThanOrEqual(0);
-  expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 2);
-  await page.locator('html').evaluate((el) => (el.dir = 'rtl'));
-  await expect.poll(async () => Math.abs((await modal.boundingBox())?.x ?? Infinity)).toBeLessThan(3);
+test('Drawer authored end placement follows logical direction and fits the viewport', async ({ page }) => {
+  const { modal, trigger } = await openFixture(page);
+  await expect(modal).toHaveAttribute('data-vf-placement', 'end');
+  const expectEndPlacement = async (dir) => {
+    await page.locator('html').evaluate((el, value) => (el.dir = value), dir);
+    await expect.poll(() => modal.evaluate((el, direction) => {
+      const rect = el.getBoundingClientRect();
+      const right = window.innerWidth - rect.right;
+      const bottom = window.innerHeight - rect.bottom;
+      const edge = direction === 'rtl' ? rect.left : right;
+      return {
+        attached: Math.abs(edge) < 3,
+        contained: rect.left >= -2 && right >= -2 && rect.top >= -2 && bottom >= -2,
+        modal: el.matches(':modal'),
+      };
+    }, dir)).toEqual({ attached: true, contained: true, modal: true });
+  };
+  await expectEndPlacement('ltr');
+  await expectEndPlacement('rtl');
+
+  // Framework fixtures prove their real rendered placement and responsive
+  // integration. The full authored-attribute CSS matrix belongs to Web.
+  if (port !== 'web') {
+    await page.setViewportSize({ width: 320, height: 480 });
+    await page.locator('html').evaluate((el) => { el.style.fontSize = '200%'; });
+    await expectEndPlacement('rtl');
+    await expect(modal).toHaveAttribute('data-vf-placement', 'end');
+  }
+  await page.keyboard.press('Escape');
+  await expect(modal).not.toHaveAttribute('open', '');
+  await expect(trigger).toBeFocused();
 });
 
-test('Drawer placement remains edge-attached, bounded and logical under RTL and enlarged text', async ({ page }) => {
+if (port === 'web') test('Web Drawer placement remains edge-attached, bounded and logical under RTL and enlarged text', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 480 });
   const { modal, trigger } = await openFixture(page);
   await page.evaluate(() => {
