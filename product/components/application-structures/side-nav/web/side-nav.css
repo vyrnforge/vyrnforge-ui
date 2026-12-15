@@ -65,8 +65,8 @@
   }
 
   :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
-    border-color: color-mix(in srgb, var(--vf-color-focus-ring) 30%, var(--vf-color-border));
-    border-inline-start-color: var(--vf-navigation-current-indicator-color, var(--vf-color-focus-ring));
+    border-color: color-mix(in srgb, var(--vf-color-accent-background) 20%, var(--vf-color-border));
+    border-inline-start-color: var(--vf-navigation-current-indicator-color, var(--vf-color-accent-background));
     background: var(--vf-navigation-current-background, var(--vf-color-accent-subtle));
     color: var(--vf-navigation-current-foreground, var(--vf-color-text));
     font-weight: var(--vf-navigation-current-font-weight, var(--vf-font-weight-semibold));
@@ -86,13 +86,13 @@
   }
 
   :where([data-vf-side-nav][data-vf-variant="outlined"], vf-side-nav[data-vf-variant="outlined"]) :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
-    border-color: var(--vf-navigation-current-indicator-color, var(--vf-color-focus-ring));
+    border-color: var(--vf-navigation-current-indicator-color, var(--vf-color-accent-background));
     background: transparent;
   }
 
   :where([data-vf-side-nav][data-vf-variant="minimal"], vf-side-nav[data-vf-variant="minimal"]) :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
     border-color: transparent;
-    border-inline-start-color: var(--vf-navigation-current-indicator-color, var(--vf-color-focus-ring));
+    border-inline-start-color: var(--vf-navigation-current-indicator-color, var(--vf-color-accent-background));
     background: transparent;
   }
 
@@ -237,11 +237,11 @@
 
   :where([data-vf-side-nav][data-vf-layout="bottom"], vf-side-nav[data-vf-layout="bottom"]) > :where([data-vf-side-nav-list]) > :where([data-vf-side-nav-item]) > :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
     border-inline-start-color: transparent;
-    border-block-start-color: var(--vf-navigation-current-indicator-color, var(--vf-color-focus-ring));
+    border-block-start-color: var(--vf-navigation-current-indicator-color, var(--vf-color-accent-background));
   }
 
   :where([data-vf-side-nav][data-vf-layout="bottom"][data-vf-variant="outlined"], vf-side-nav[data-vf-layout="bottom"][data-vf-variant="outlined"]) > :where([data-vf-side-nav-list]) > :where([data-vf-side-nav-item]) > :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
-    border-color: var(--vf-navigation-current-indicator-color, var(--vf-color-focus-ring));
+    border-color: var(--vf-navigation-current-indicator-color, var(--vf-color-accent-background));
   }
 
   :where([data-vf-side-nav][data-vf-layout="bottom"][data-vf-variant="filled"], vf-side-nav[data-vf-layout="bottom"][data-vf-variant="filled"]) > :where([data-vf-side-nav-list]) > :where([data-vf-side-nav-item]) > :where([data-vf-side-nav-link][aria-current="page"], [data-vf-side-nav-link][data-vf-current="true"]) {
