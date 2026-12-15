@@ -73,6 +73,9 @@ export async function defineNativeControlBrowserTests(componentId) {
     await expect.poll(() => control.evaluate((element) => element.matches(':focus-visible'))).toBe(true);
     if (contract.assertFocusPaint) await contract.assertFocusPaint({ page, control, expectOutline, expect });
     else await expectOutline(control);
+    if (contract.reducedMotion) {
+      await expectReducedMotionPaint(page, [{ target: control, label: componentId + ' control', atomic: true }]);
+    }
     if (contract.assertBrowser) await contract.assertBrowser({ page, control, expect, expectReducedMotion: targets => expectReducedMotionPaint(page, targets) });
     await expectNoAxeViolations(page);
   });
@@ -94,9 +97,13 @@ export async function defineNativeControlBrowserTests(componentId) {
       }));
       await expect(control).not.toHaveAttribute('data-vf-size');
       await expect.poll(geometry).toEqual({ indicator: 20, target: 24, height: 24 });
-      for (const density of ['comfortable', 'compact']) {
+      // Web owns the exhaustive injected CSS matrix; each enhanced port still
+      // proves omitted size, a real scoped size change, focus and forced colors.
+      const densities = port === 'web' ? ['comfortable', 'compact'] : ['compact'];
+      const sizes = port === 'web' ? [['sm', 16, 24], ['md', 20, 24], ['lg', 24, 28]] : [['lg', 24, 28]];
+      for (const density of densities) {
         await html.evaluate((el, value) => { el.dataset.vfDensity = value; }, density);
-        for (const [size, indicator, target] of [['sm', 16, 24], ['md', 20, 24], ['lg', 24, 28]]) {
+        for (const [size, indicator, target] of sizes) {
           await html.evaluate((el, value) => { el.dataset.vfControlSize = value; }, size);
           await expect.poll(geometry).toEqual({ indicator, target, height: target });
           await expect(control).not.toHaveAttribute('data-vf-size');
@@ -104,14 +111,16 @@ export async function defineNativeControlBrowserTests(componentId) {
       }
       await form.evaluate(el => { el.dataset.vfControlSize = 'sm'; });
       await expect.poll(geometry).toEqual({ indicator: 16, target: 24, height: 24 });
-      await form.evaluate(el => { el.style.setProperty('--vf-space-lg', '30px'); });
-      await expect.poll(geometry).toEqual({ indicator: 16, target: 26, height: 26 });
-      await form.evaluate(el => { el.style.setProperty('--vf-space-md', '18px'); });
-      await expect.poll(geometry).toEqual({ indicator: 18, target: 26, height: 26 });
-      await form.evaluate(el => { el.style.removeProperty('--vf-space-lg'); el.style.removeProperty('--vf-space-md'); });
-      await control.evaluate(el => { el.dataset.vfSize = 'md'; });
-      await expect.poll(geometry).toEqual({ indicator: 20, target: 24, height: 24 });
-      await control.evaluate(el => { delete el.dataset.vfSize; });
+      if (port === 'web') {
+        await form.evaluate(el => { el.style.setProperty('--vf-space-lg', '30px'); });
+        await expect.poll(geometry).toEqual({ indicator: 16, target: 26, height: 26 });
+        await form.evaluate(el => { el.style.setProperty('--vf-space-md', '18px'); });
+        await expect.poll(geometry).toEqual({ indicator: 18, target: 26, height: 26 });
+        await form.evaluate(el => { el.style.removeProperty('--vf-space-lg'); el.style.removeProperty('--vf-space-md'); });
+        await control.evaluate(el => { el.dataset.vfSize = 'md'; });
+        await expect.poll(geometry).toEqual({ indicator: 20, target: 24, height: 24 });
+        await control.evaluate(el => { delete el.dataset.vfSize; });
+      }
       await form.evaluate(el => { delete el.dataset.vfControlSize; });
       await expect.poll(geometry).toEqual({ indicator: 24, target: 28, height: 28 });
       await html.evaluate(el => { delete el.dataset.vfControlSize; });
@@ -126,16 +135,6 @@ export async function defineNativeControlBrowserTests(componentId) {
       await expect(control).toHaveCSS('width', '24px');
       await expect(control).toBeFocused();
       await page.screenshot({ path: testInfo.outputPath(componentId + '-scoped-small-forced-colors.png') });
-    });
-  }
-
-  if (contract.reducedMotion) {
-    test(`${componentId}/${port} keeps semantic paint immediate in both motion preferences`, async ({ page }) => {
-      await page.goto(`/components/${componentId}/${port}.html`);
-      if (port === 'angular' && contract.hydrate) {
-        await expect(page.locator('html')).toHaveAttribute('data-vf-angular-hydrated', 'true');
-      }
-      await expectReducedMotionPaint(page, [{ target: page.locator('#control'), label: componentId + ' control', atomic: true }]);
     });
   }
 }

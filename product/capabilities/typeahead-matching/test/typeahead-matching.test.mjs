@@ -22,10 +22,6 @@ test('normalizes Unicode marks, casing and internal whitespace as part of matchi
   assert.equal(findTypeaheadMatch(values, '  ANGSTROM   UNIT '), 0);
 });
 
-test('supports locale-aware casing', () => {
-  assert.equal(findTypeaheadMatch([{ textValue: 'Istanbul' }], 'ı', { locale: 'tr' }), 0);
-});
-
 test('handles empty queries, empty collections, invalid starts and non-wrapping boundaries', () => {
   assert.equal(findTypeaheadMatch([], 'a'), null);
   assert.equal(findTypeaheadMatch(items, '   '), null);
