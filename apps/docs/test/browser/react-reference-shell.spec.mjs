@@ -163,7 +163,11 @@ test('React catalog indexes are real routes with compiler-backed discovery and p
 
 
 test('React learning guide connects authored usage, real examples, Playground and API',async({page})=>{
+  const failedStyles=[];
+  page.on('response',response=>{if(response.request().resourceType()==='stylesheet'&&!response.ok())failedStyles.push(response.url());});
   await page.goto('/next/react/components/button/');
+  const origin=await page.evaluate(()=>performance.timeOrigin);
+  const shellStyles=await page.locator('head link[rel=stylesheet]').evaluateAll(links=>links.map(link=>link.href));
   await page.locator('.vf-docs-component-header').getByRole('link',{name:'Read Button usage guide',exact:true}).click();
   await expect(page).toHaveURL(/\/next\/react\/components\/button\/learn\/$/);
   const reading=page.locator('[data-vf-docs-learning-guide]');
@@ -174,6 +178,10 @@ test('React learning guide connects authored usage, real examples, Playground an
   await expect(reading.locator('[data-vf-docs-learning-example]')).toHaveCount(8);
   const basic=reading.locator('[data-vf-docs-learning-example="button/basic"]');
   await basic.locator('summary').click();
+  await expect(basic.locator('details')).toHaveAttribute('open','');
+  expect(await page.evaluate(()=>performance.timeOrigin)).toBe(origin);
+  expect(await page.locator('head link[rel=stylesheet]').evaluateAll(links=>links.every(link=>link.sheet!==null))).toBe(true);
+  expect(failedStyles).toEqual([]);
   await expect(basic).toContainText('@vyrnforge/react/button');
   await expect(basic.getByRole('link',{name:/^Run /})).toHaveAttribute('href','../../../examples/button-basic/');
   await expect(reading.getByRole('heading',{name:'Accessibility',exact:true})).toHaveCount(0);
@@ -181,6 +189,9 @@ test('React learning guide connects authored usage, real examples, Playground an
   await reading.getByRole('link',{name:'Open Playground',exact:true}).click();
   await expect(page).toHaveURL(/\/next\/react\/components\/button\/$/);
   await expect(page.getByRole('heading',{name:'Button',level:1})).toBeVisible();
+  expect(await page.evaluate(()=>performance.timeOrigin)).toBe(origin);
+  expect(await page.locator('head link[rel=stylesheet]').evaluateAll(links=>links.map(link=>link.href))).toEqual(shellStyles);
+  expect(failedStyles).toEqual([]);
 });
 
 test('React learning routes remain readable without JS and use real checked-in example links',async({browser})=>{
@@ -202,7 +213,7 @@ test('React learning routes remain readable without JS and use real checked-in e
 test('AppShell learning guide distinguishes authored scenarios from published examples',async({page})=>{
   await page.goto('/next/react/components/app-shell/learn/');
   const reading=page.locator('[data-vf-docs-learning-guide]');
-  await expect(reading.getByRole('heading',{name:'AppShell usage guide',level:1})).toBeVisible();
+  await expect(reading.getByRole('heading',{name:'App Shell usage guide',level:1})).toBeVisible();
   await expect(reading.locator('[data-vf-docs-learning-example]')).toHaveCount(2);
   await expect(reading.locator('[data-vf-docs-learning-example="app-shell/adaptive-workspace"]')).toContainText('View companion CSS');
   const unpublished=reading.locator('[data-vf-docs-unpublished-examples]');
