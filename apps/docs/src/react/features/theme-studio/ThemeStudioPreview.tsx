@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
-import type { ThemeDefinition } from '@vyrnforge/react';
+import { tokens, type ThemeDefinition } from '@vyrnforge/react';
 import { DraftPreviewScope } from '../../shared/preview/DraftPreviewScope.tsx';
 import { Text } from '@vyrnforge/react/text';
+import { Flow } from '@vyrnforge/react/layout';
 import { Button } from '@vyrnforge/react/button';
 import { Alert } from '@vyrnforge/react/alert';
 import { Progress } from '@vyrnforge/react/progress';
@@ -82,23 +83,40 @@ export function PreviewScene({ theme, view, component = 'Button', direction = 'l
     </div>
       : <div className="vf-docs-studio-scene-body">
       <Text as="h3" variant="heading-md">Account preferences</Text>
-      <Text as="p" tone="secondary">A real input, checkbox and slider in the current theme.</Text>
+      <Text as="p" tone="secondary">Configure how this workspace communicates. Changes stay in this preview.</Text>
       <Rating defaultValue={3.5} precision={0.5} aria-label="Product rating" />
       <TextField label="Contact email" type="email" value={email} onChange={e => setEmail(e.target.value)}
         description="Used for notifications" fullWidth />
       <NumberField label="Quantity" defaultValue={2} min={0} max={100} stepControls="horizontal"
         incrementLabel="Increase quantity" decrementLabel="Decrease quantity" fullWidth />
-      <label className="vf-docs-studio-check">
-        <Checkbox checked={optedIn} onChange={(e) => setOptedIn(e.target.checked)} />
-        <Text as="span">Send product updates</Text>
-      </label>
-      <fieldset>
-        <legend>Delivery method</legend>
-        {['email','sms'].map(method => <label key={method} className="vf-docs-studio-check">
-          <Radio name={radioGroup} value={method} checked={delivery === method} onChange={() => setDelivery(method)} />
-          {method === 'email' ? 'Email' : 'SMS'}
-        </label>)}
-      </fieldset>
+      <Flow gap="sm" as="section" aria-label="Notification preferences" data-vf-docs-precision-choices="">
+        <Text as="h4" variant="heading-sm">Notifications</Text>
+        <label style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', alignItems: 'start', gap: tokens.space.sm,
+          padding: tokens.space.md, border: '1px solid ' + tokens.color.border, borderRadius: tokens.radius.surface, cursor: 'pointer' }}>
+          <Checkbox checked={optedIn} onChange={(e) => setOptedIn(e.target.checked)}
+            aria-labelledby={radioGroup + '-updates-label'} aria-describedby={radioGroup + '-updates-help'} />
+          <Flow as="span" gap="xs">
+            <Text as="span" variant="label-md" id={radioGroup + '-updates-label'}>Send product updates</Text>
+            <Text as="span" variant="body-sm" tone="secondary" id={radioGroup + '-updates-help'}>Release notes and important workspace announcements.</Text>
+          </Flow>
+        </label>
+        <fieldset style={{ display: 'grid', gap: tokens.space.sm, border: 0, margin: 0, padding: 0, minInlineSize: 0 }}>
+          <legend style={{ marginBlockEnd: tokens.space.xs }}>Delivery method</legend>
+          {([['email', 'Email', 'Receive a detailed message in your inbox.'], ['sms', 'SMS', 'Receive a short notification on your phone.']] as const).map(([method, label, detail]) =>
+            <label key={method} data-vf-docs-delivery-option={method}
+              style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', alignItems: 'start', gap: tokens.space.sm,
+                padding: tokens.space.md, borderRadius: tokens.radius.surface, cursor: 'pointer',
+                background: delivery === method ? tokens.color.accentSubtle : tokens.color.surface,
+                border: '1px solid ' + (delivery === method ? tokens.color.accent : tokens.color.borderRequired) }}>
+              <Radio name={radioGroup} value={method} checked={delivery === method} onChange={() => setDelivery(method)}
+                aria-labelledby={radioGroup + '-' + method + '-label'} aria-describedby={radioGroup + '-' + method + '-help'} />
+              <Flow as="span" gap="xs">
+                <Text as="span" variant="label-md" id={radioGroup + '-' + method + '-label'}>{label}</Text>
+                <Text as="span" variant="body-sm" tone="secondary" id={radioGroup + '-' + method + '-help'}>{detail}</Text>
+              </Flow>
+            </label>)}
+        </fieldset>
+      </Flow>
       <label className="vf-docs-studio-field">
         <Text as="span">{'Preview amount: ' + amount + '%'}</Text>
         <Slider min={0} max={100} step={1} value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
