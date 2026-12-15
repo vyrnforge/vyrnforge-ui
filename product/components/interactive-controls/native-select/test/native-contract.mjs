@@ -19,7 +19,7 @@ export default {
     }
     await page.locator('html').evaluate(el => { delete el.dataset.vfControlSize; });
     await control.blur();
-    await expect.poll(() => control.evaluate((element) => getComputedStyle(element).borderColor)).toBe('rgb(113, 113, 122)');
+    await expect.poll(() => control.evaluate((element) => getComputedStyle(element).borderColor)).toBe('rgb(86, 103, 123)');
     const normalBoundary = await control.evaluate((element) => getComputedStyle(element).borderColor);
     await control.evaluate((element) => { element.value = ''; });
     expect(await control.evaluate((element) => element.matches(':invalid'))).toBe(true);
