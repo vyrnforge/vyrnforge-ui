@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { defaultsFor, normalizeConfiguration, changeConfiguration, jsxText, configurationGroups, visibleConfigurationGroups, numericFieldBounds, bindStudioConfiguration } from './playground-config.mjs';
+import { defaultsFor, normalizeConfiguration, changeConfiguration, jsxText, configurationGroups, visibleConfigurationGroups, numericFieldBounds, numericFieldStep, bindStudioConfiguration } from './playground-config.mjs';
 
 const fields = [
   { key: 'enabled', kind: 'boolean', default: false, label: 'Enabled' },
@@ -105,4 +105,32 @@ test('explicit integer fields normalize before dependent bounds and inside colle
   assert.deepEqual(next,{count:4,current:4,opacity:0.4,unconstrained:2.75,items:[{id:'one',values:{quantity:3}}]});
   assert.equal(changeConfiguration(fields,next,{count:-0.6}).count,0);
   assert.equal(changeConfiguration(fields,next,{count:1000.4}).count,999);
+});
+
+test('opt-in numeric policy follows normalized controlling fields without changing static step hints', () => {
+  const configuration = bindStudioConfiguration({ fields: [
+    { key: 'display', kind: 'boolean', label: 'Display', default: false },
+    { key: 'precision', kind: 'choice', label: 'Precision', default: '1', options: [{value:'1'},{value:'0.5'}] },
+    { key: 'score', kind: 'number', label: 'Score', default: 3, min: 0, max: 5, step: 0.5 },
+    { key: 'opacity', kind: 'number', label: 'Opacity', default: 1, min: 0, max: 1, step: 0.1 },
+  ] }, {
+    precision: { available: c => !c.display },
+    score: {
+      stepFor: c => c.display ? 'any' : Number(c.precision),
+      normalizeNumber: (value, c) => c.display ? value : Math.round(value / Number(c.precision)) * Number(c.precision),
+    },
+  });
+  const fields = configuration.fields;
+  const score = fields.find(field => field.key === 'score');
+  const half = normalizeConfiguration(fields, { precision: '0.5', score: 3.25, opacity: 0.35 });
+  assert.equal(half.score, 3.5);
+  assert.equal(half.opacity, 0.35);
+  assert.equal(numericFieldStep(score, half), 0.5);
+  const display = changeConfiguration(fields, half, { display: true, score: 4.25 });
+  assert.equal(display.precision, '1');
+  assert.equal(display.score, 4.25);
+  assert.equal(numericFieldStep(score, display), 'any');
+  assert.equal(changeConfiguration(fields, display, { display: false }).score, 4);
+  assert.throws(() => bindStudioConfiguration(configuration, { precision: { stepFor: () => 1 } }), /Invalid Studio field rule/);
+  assert.throws(() => bindStudioConfiguration(configuration, { precision: { normalizeNumber: value => value } }), /Invalid Studio field rule/);
 });
