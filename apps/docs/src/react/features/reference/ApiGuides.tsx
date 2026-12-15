@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { productRoute } from './reference-model.ts';
 import { Flow } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
 import { Code, CodeBlock } from '@vyrnforge/react/code';
@@ -13,7 +14,7 @@ interface ApiProjection {
   standardReferences?: AccessibilityReferences | null;
   sharedContent?: GuideContent | null;
 }
-interface SpecializedApi extends ApiProjection {
+export interface SpecializedApi extends ApiProjection {
   publicSource?: string;
   publicTypes?: string;
   publicToggleTypes?: string;
@@ -159,12 +160,12 @@ export function dividerApi(unit: SpecializedApi | null | undefined, links: ApiLi
     css:{id:'react-divider-api-css',title:'Shared CSS and hooks',content:<><Code>@vyrnforge/web/styles/divider.css</Code>{guideBlocks(unit?.sharedContent,'Horizontal and vertical')}{guideBlocks(unit?.sharedContent,'Text and alignment')}{guideBlocks(unit?.sharedContent,'Vertical label direction')}</>},
     guideHref:links.divider.guide,guideLabel:'View Divider examples'});
 }
-export function productApiGuide(unit: SpecializedApi, links: Record<string, GuideRoute>) {
+export function productApiGuide(unit: SpecializedApi, links: Readonly<Record<string, unknown>>) {
   return <article className="vf-docs-article" data-vf-docs-react-api={unit.id}>
     {apiHeader(unit,unit.title+' API',unit.apiOnly ? 'Public React API is available. An interactive guide has not yet been rendered for this component or pattern.' : null)}
     <ApiSection title={unit.publicStylesheet ? 'Public entrypoint and shared stylesheet' : 'Public entrypoint'}><ApiEntries entries={unit.publicEntrypoints} stylesheet={unit.publicStylesheet ?? undefined} /></ApiSection>
     <ApiSection title="React source and public types"><Source>{unit.publicTypes}</Source></ApiSection>
-    {unit.apiOnly ? null : <Link href={routeFor(links,unit.id)}>{'View '+unit.title+' examples'}</Link>}
+    {unit.apiOnly ? null : <Link href={productRoute(links,unit.id).guide}>{'View '+unit.title+' examples'}</Link>}
   </article>;
 }
 export function layoutApi(unit: Omit<SpecializedApi,'title'>, links: ApiLinks) {

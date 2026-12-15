@@ -15,7 +15,7 @@ export interface GuideSectionLink { id: string; heading: string }
 interface ExampleLink { id: string; title: string }
 interface ExampleIndex<T extends ExampleLink> { label: string; examples: readonly T[]; getId: (example: T) => string }
 interface FamilyLink { unit: string; title: string; current?: boolean; href: string; pageKind?: string; purpose: string }
-interface FamilyLinks { componentFamily?: readonly FamilyLink[]; componentFamilyLabel?: string; componentFamilyId?: string }
+interface FamilyLinks { componentFamily?: readonly FamilyLink[]; componentFamilyLabel?: string | null; componentFamilyId?: string | null }
 
 /** Shared article presentation: select compiler-owned sections, never copy guidance. */
 export function slug(value: string) {
@@ -57,7 +57,7 @@ export function familyNavigation(links: FamilyLinks, { compact = false } = {}) {
   const members = links.componentFamily ?? [];
   if (!members.length) return null;
   const familyLabel = links.componentFamilyLabel ?? 'Component family';
-  return <nav aria-label={familyLabel} data-vf-docs-component-family={links.componentFamilyId} {...(compact ? {className:'vf-docs-family-reference-links'} : {})}>
+  return <nav aria-label={familyLabel} data-vf-docs-component-family={links.componentFamilyId ?? undefined} {...(compact ? {className:'vf-docs-family-reference-links'} : {})}>
     <Text as="h2" variant="heading-md">{compact ? 'Focused guides' : 'Choose the right ' + familyLabel.replace(/ family$/, '') + ' capability'}</Text>
     <Flow as="ul" gap="sm" {...(compact ? {direction:'inline' as const,wrap:'wrap' as const} : {})}>
       {members.map(member => <li key={member.unit}>
