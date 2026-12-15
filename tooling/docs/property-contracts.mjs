@@ -103,6 +103,8 @@ const contracts = Object.freeze({
   'appearance.focus-paint': entry('accessibility', 'token', 'Visible focus color; focus semantics remain part of the owner contract.', 'theme', null, ['--vf-color-focus-ring']),
   'appearance.elevation': entry('appearance', 'token', 'Shared shadow roles and overlay elevation.', 'theme', null, ['--vf-shadow-sm', '--vf-shadow-md', '--vf-shadow-lg', '--vf-shadow-popover']),
   'layout.spacing': entry('layout', 'token', 'Shared spacing scale; padding/gap recipes remain with their owners.', 'theme', null, ['--vf-space-xs', '--vf-space-sm', '--vf-space-md', '--vf-space-lg']),
+  'forms.native-action-type': entry('forms', 'native', 'Native button, submit and reset behavior on action controls; default button prevents accidental form submission.', 'instance', 'native-action-type'),
+  'artwork.trailing-action-example': entry('media', 'preview', 'Place composed artwork after a visible action label; not a public trailing boolean.', 'preview', 'trailing-action'),
   'artwork.action-preview': entry('media', 'preview', 'Studio artwork specimen selection, not a universal artwork prop.', 'preview', 'action-artwork'),
   'media.object-fit': entry('media', 'native', 'Native CSS image fit; not a global theme preference.', 'instance', 'image-fit'),
   'media.object-position': entry('media', 'native', 'Native CSS image position.', 'instance', 'image-position'),

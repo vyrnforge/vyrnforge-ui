@@ -7,12 +7,11 @@ import { bookmarkIcon } from '@vyrnforge/icons/bookmark';
 import { Icon } from '@vyrnforge/react/icon';
 import { Flow, Float, type FloatProps } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
-import { Input } from '@vyrnforge/react/input';
 import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import buttonStudio from '../../../../../../../product/components/interactive-controls/button/docs/studio.json' with { type: 'json' };
 import buttonGroupStudio from '../../../../../../../product/patterns/button-group/docs/studio.json' with { type: 'json' };
-import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen } from './helpers.tsx';
+import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen, nativeActionForm, nativeActionSource } from './helpers.tsx';
 
 import type { Configuration, CollectionItem } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
@@ -38,11 +37,7 @@ function ButtonPreview({ config: configuration, report }: PreviewProps) {
   const config = configuration as ButtonConfig;
   const [count, setCount] = useState(0);
   const activate = () => { setCount(n => n + 1); report?.('onClick', { presentation: config.presentation }); };
-  const nativeForm = config.nativeType === 'submit' || config.nativeType === 'reset';
-  const inForm = (action: ReactNode) => nativeForm ? <Flow as="form" gap="sm" align="center" style={{inlineSize:'100%'}}
-    onSubmit={event => { event.preventDefault(); report?.('onSubmit', {}); }} onReset={() => report?.('onReset', {})}>
-    <label>Form value <Input name="example" defaultValue="Example" /></label>{action}
-  </Flow> : action;
+  const inForm = (action: ReactNode) => nativeActionForm(config.nativeType,action,report);
   if (config.presentation === 'fab') {
     const name = label(config, 'Save bookmark');
     const action = <Fab {...(config.size === 'inherit' ? {} : { size: config.size })} type={config.nativeType ?? 'button'} variant={config.fabVariant}
@@ -91,10 +86,7 @@ export const buttonPlayground = {
   Preview: ButtonPreview,
   source(configuration: Configuration) {
     const config = configuration as ButtonConfig;
-    const sourceFor = (imports: string[], action: string) => config.nativeType === 'submit' || config.nativeType === 'reset'
-      ? snippet([...imports, importLine('Input', 'input'), importLine('Flow', 'layout')], markup('Flow', ['as="form"', 'gap="sm"', 'align="center"', 'onSubmit={event => event.preventDefault()}'],
-        '<label>Form value <Input name="example" defaultValue="Example" /></label>\n' + action), { signature: '', setup: ['// Native form behavior; handle submission in your application.'] })
-      : snippet(imports, action);
+    const sourceFor = (imports: string[], action: string) => nativeActionSource(config.nativeType,imports,action);
     if (config.presentation === 'fab') {
       const name = label(config, 'Save bookmark');
       const artwork = '<Icon icon={bookmarkIcon} />';

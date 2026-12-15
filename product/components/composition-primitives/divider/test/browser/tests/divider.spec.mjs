@@ -134,11 +134,10 @@ test('labeled Divider renders readable logical alignments and text directions', 
     await expect(line).toHaveCSS('display', 'flex');
   }
   await expect(page.getByRole('separator')).toHaveCount(0);
-});
 
-test('labeled Divider keeps text, logical direction and paint at narrow zoom and forced colors', async ({ page }) => {
+
+  // Continue the same authored gallery at narrow zoom and forced colors.
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto('/components/divider/' + port + '.html');
   await page.locator('html').evaluate(el => {
     el.dir = 'rtl';
     el.style.fontSize = '200%';

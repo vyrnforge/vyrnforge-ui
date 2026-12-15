@@ -145,7 +145,7 @@ test('floating label follows native focus, value and reset without replacing the
   await field.screenshot({ path: testInfo.outputPath('floating-field-' + port + '-forced-colors.png') });
 });
 
-test('filled and underlined variants have distinct surfaces and insets', async ({ page }) => {
+test('editor variants preserve surfaces, insets and scoped size', async ({ page }) => {
   await page.goto('/components/text-field/' + port + '.html');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const filled = page.getByRole('textbox', { name: 'Compare filled' });
@@ -178,6 +178,52 @@ test('filled and underlined variants have distinct surfaces and insets', async (
     await expect(shell(underlined)).toHaveCSS('border-top-left-radius', '0px');
     await expect(shell(filled)).not.toHaveCSS('border-top-left-radius', '0px');
   }
+
+  // Continue the same native gallery with scoped size and explicit override checks.
+  await page.locator('html').evaluate((el) => {
+    delete el.dataset.vfTheme;
+  });
+  const css = await build({ entryPoints: ['packages/web/dist/styles/foundation.css'], bundle: true, write: false });
+  await page.addStyleTag({ content: css.outputFiles[0].text });
+  const email = page.getByRole('textbox', { name: 'Email', exact: true });
+  const owner = email.locator('xpath=ancestor::*[@data-vf-text-field][1]');
+  await expect(owner).not.toHaveAttribute('data-vf-text-field-size');
+  async function read() {
+    return email.evaluate((el) => {
+      const css = getComputedStyle(el);
+      return [css.minHeight, css.paddingBlockStart, css.paddingInlineStart];
+    });
+  }
+  for (const density of ['comfortable', 'compact']) {
+    await page.locator('html').evaluate((el, value) => {
+      el.dataset.vfDensity = value;
+    }, density);
+    for (const [size, height] of [
+      ['sm', 32],
+      ['md', 40],
+      ['lg', 48],
+    ]) {
+      await page.locator('html').evaluate((el, value) => {
+        el.dataset.vfControlSize = value;
+      }, size);
+      await expect(email).toHaveCSS('min-height', height - 2 + 'px');
+      const inherited = await read();
+      await owner.evaluate((el, value) => {
+        el.dataset.vfTextFieldSize = value;
+      }, size);
+      expect(await read()).toEqual(inherited);
+      await owner.evaluate((el) => {
+        delete el.dataset.vfTextFieldSize;
+      });
+    }
+  }
+  await owner.evaluate((el) => {
+    el.dataset.vfTextFieldSize = 'md';
+  });
+  await expect(email).toHaveCSS('min-height', '38px');
+  await email.fill('scoped@example.com');
+  await expect(email).toHaveValue('scoped@example.com');
+  await expect(email).toBeFocused();
 });
 
 test('autosize alone keeps the same native editor, selection and form behavior', async ({ page }) => {
@@ -322,49 +368,4 @@ test('editor variant hover feedback preserves state and geometry', async ({ page
     await expect(surface).toHaveCSS('background-color', idle);
     await page.mouse.move(999, 0);
   }
-});
-
-test('TextField resolves scoped size without replacing the native editor', async ({ page }) => {
-  await page.goto('/components/text-field/' + port + '.html');
-  const css = await build({ entryPoints: ['packages/web/dist/styles/foundation.css'], bundle: true, write: false });
-  await page.addStyleTag({ content: css.outputFiles[0].text });
-  const email = page.getByRole('textbox', { name: 'Email', exact: true });
-  const owner = email.locator('xpath=ancestor::*[@data-vf-text-field][1]');
-  await expect(owner).not.toHaveAttribute('data-vf-text-field-size');
-  async function read() {
-    return email.evaluate((el) => {
-      const css = getComputedStyle(el);
-      return [css.minHeight, css.paddingBlockStart, css.paddingInlineStart];
-    });
-  }
-  for (const density of ['comfortable', 'compact']) {
-    await page.locator('html').evaluate((el, value) => {
-      el.dataset.vfDensity = value;
-    }, density);
-    for (const [size, height] of [
-      ['sm', 32],
-      ['md', 40],
-      ['lg', 48],
-    ]) {
-      await page.locator('html').evaluate((el, value) => {
-        el.dataset.vfControlSize = value;
-      }, size);
-      await expect(email).toHaveCSS('min-height', height - 2 + 'px');
-      const inherited = await read();
-      await owner.evaluate((el, value) => {
-        el.dataset.vfTextFieldSize = value;
-      }, size);
-      expect(await read()).toEqual(inherited);
-      await owner.evaluate((el) => {
-        delete el.dataset.vfTextFieldSize;
-      });
-    }
-  }
-  await owner.evaluate((el) => {
-    el.dataset.vfTextFieldSize = 'md';
-  });
-  await expect(email).toHaveCSS('min-height', '38px');
-  await email.fill('scoped@example.com');
-  await expect(email).toHaveValue('scoped@example.com');
-  await expect(email).toBeFocused();
 });

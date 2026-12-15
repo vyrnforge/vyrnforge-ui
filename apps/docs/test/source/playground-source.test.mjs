@@ -147,7 +147,7 @@ it('Generated playground examples typecheck and bundle against installed public 
     [ratingPlayground, {}], [ratingPlayground, { precision: '0.5', value: 3.5, artwork: 'heart', clearable: true, controlled: true }], [ratingPlayground, { readOnly: true, value: 4.5 }],
     [tooltipPlayground, {}], [tooltipPlayground, { placement: 'bottom-start', openDelay: '0' }], [sliderPlayground, {}], [sliderPlayground, { size: 'lg', orientation: 'vertical', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true, tooltipPlacement: 'bottom', tooltipSize: 'lg', percent: true, controlled: true }],
     [adapters.buttonGroupPlayground, {}], ...adapters.buttonGroupPlayground.presets.map(preset => [adapters.buttonGroupPlayground, preset.values]),
-    [adapters.toggleGroupPlayground, {}], ...adapters.toggleGroupPlayground.presets.map(preset => [adapters.toggleGroupPlayground, preset.values]),
+    [adapters.toggleGroupPlayground, {}], [adapters.toggleGroupPlayground,{controlled:true}], [adapters.toggleGroupPlayground,{controlled:true,type:'multiple'}], ...adapters.toggleGroupPlayground.presets.map(preset => [adapters.toggleGroupPlayground, preset.values]),
     [adapters.additionalGuidePlaygrounds['split-button'], {}], ...adapters.additionalGuidePlaygrounds['split-button'].presets.map(preset => [adapters.additionalGuidePlaygrounds['split-button'], preset.values]),
     [adapters.buttonGroupPlayground, { orientation:'vertical', items:[{id:'edit',values:{label:'<Edit>{x}',kind:'button',icon:'edit',disabled:false}},{id:'mark',values:{label:'Mark',kind:'toggle',icon:'bookmark',disabled:false}}], groupName:'A "group"' }],
     [buttonPlayground, {}], [buttonPlayground, { variant: 'secondary', size: 'lg', loading: true, disabled: true, label: '<Save>{x}' }],
@@ -163,7 +163,7 @@ it('Generated playground examples typecheck and bundle against installed public 
     [adapters.additionalGuidePlaygrounds['tag-group'], {}],
     [adapters.additionalGuidePlaygrounds['tag-group'], { removable:false, variant:'outlined', size:'lg', gap:'md', tags:[{id:'a',values:{label:'<Team>{x}',tone:'success'}},{id:'b',values:{label:'Review',tone:'inherit'}}] }],
     [adapters.additionalGuidePlaygrounds['tag-group'], { tags:[] }],
-    [buttonPlayground, { artwork: 'icon only' }], [togglePlayground, { artwork: 'icon only', pressed: true }],
+    [buttonPlayground, { artwork: 'icon only' }], [togglePlayground, { artwork: 'icon only', pressed: true }], [togglePlayground,{artwork:'icon',trailing:true,nativeType:'reset',ownership:'uncontrolled'}], [togglePlayground,{nativeType:'submit'}],
     [dividerPlayground, { orientation: 'vertical', textDirection: 'bottom-to-top', textAlign: 'end' }],
     [listPlayground, { as: 'ol', variant: 'divided', marker: 'auto', gutter: 'lg', dividerInset: 'gutter' }],
     [loadingPlayground, {}], [loadingPlayground, { presentation: 'progress', value: 72 }],
@@ -237,6 +237,11 @@ it('ToggleGroup reconciles selection and resolves duplicate or blank item values
   const multiple=normalizeConfiguration(recipe.fields,{type:'multiple',items});
   const source=recipe.source(multiple);
   expect(source).toContain('defaultValue={["same","week","month"]}');
+  const controlled=recipe.source(normalizeConfiguration(recipe.fields,{...multiple,controlled:true}));
+  expect(controlled).toContain('useState<string[]>(["same","week","month"])');
+  expect(controlled).toContain('value={value}');
+  expect(controlled).toContain('onValueChange={setValue}');
+  expect(controlled).not.toContain('defaultValue=');
   expect(source).toContain('value="week"');
   expect(recipe.source(normalizeConfiguration(recipe.fields,{...multiple,items:multiple.items.slice(1)}))).toContain('defaultValue={["same","month"]}');
 });

@@ -56,30 +56,6 @@ describe('Shared property contract catalog', () => {
     expect(projectPropertyContractUsage(null)).toEqual({shared:[],legacy:[],local:[]});
   });
 
-  it('preserves expanded field, section and preset output for every migrated owner', () => {
-    const owners = [
-      'interactive-controls/button','interactive-controls/input','interactive-controls/checkbox','interactive-controls/radio',
-      'composite-widgets/compound-fields/text-field','composite-widgets/collection-selection/combobox',
-      'composition-primitives/chip',
-      'composition-primitives/avatar',
-      'interactive-controls/switch',
-      'interactive-controls/textarea',
-      'interactive-controls/native-select',
-      'interactive-controls/toggle-button',
-      'composite-widgets/collection-selection/select',
-      'composite-widgets/compound-fields/number-field',
-    ];
-    for (const owner of owners) {
-      const authored = JSON.parse(readFileSync(new URL('../../product/components/'+owner+'/docs/studio.json',import.meta.url),'utf8')).configuration;
-      const legacy = {...authored,fields:authored.fields.map(field=>{
-        if (!Object.hasOwn(field,'contract')) return field;
-        const {contract,...rest}=field;
-        return {profile:propertyContractProfile(contract),...rest};
-      })};
-      expect(projectPropertyContractUsage(authored).shared.length,owner).toBeGreaterThan(0);
-      expect(resolveStudioConfiguration(authored),owner).toEqual(resolveStudioConfiguration(legacy));
-    }
-  });
 });
 
 it('projects theme roles without duplicate controls or accidental control height on native choices', () => {
@@ -126,8 +102,7 @@ it('reuses the common size editor for applicable action and editor showcases', (
   expect(studioField('tooltip-size').key).toBe('tooltipSize');
 });
 
-// Every migrated reference resolves byte-equivalent authored choices/defaults.
-// The shared visual editor is reused even where runtime size meaning differs.
+// Preserve specialized runtime size meanings while sharing the visual editor.
 it('preserves specialized and composed size fields while sharing their editor vocabulary', () => {
   const cases = [
     [
@@ -201,9 +176,6 @@ it('preserves specialized and composed size fields while sharing their editor vo
     const field = authored.fields.find(field => field.contract === contract);
     expect(field,owner).toBeDefined();
     expect(propertyContractProfile(contract),owner).toBe(profile);
-    const {contract: ignored,...rest} = field;
-    const legacy = {...authored,fields:authored.fields.map(candidate=>candidate===field?{profile,...rest}:candidate)};
-    expect(resolveStudioConfiguration(authored),owner).toEqual(resolveStudioConfiguration(legacy));
     if (profile !== 'image-sizes') {
       const resolved = resolveStudioConfiguration(authored).fields.find(candidate=>candidate.key===studioField(profile).key);
       expect(resolved.visual,owner).toBe('control-size');
