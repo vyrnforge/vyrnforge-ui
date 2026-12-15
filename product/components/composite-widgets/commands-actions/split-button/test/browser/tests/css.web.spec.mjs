@@ -43,4 +43,10 @@ test('public SplitButton CSS resolves canonical accent, border, control radius a
   await expect(action).toHaveCSS('border-top-right-radius', '8px');
   await expect(trigger).toHaveCSS('border-top-left-radius', '8px');
   await expect(trigger).toHaveCSS('border-top-right-radius', '0px');
+  await trigger.focus();
+  await expect(trigger).toHaveCSS('outline-width', '2px');
+  await expect(trigger).toHaveCSS('outline-style', 'solid');
+  await action.evaluate((element) => element.setAttribute('disabled', ''));
+  await expect(action).toHaveCSS('cursor', 'not-allowed');
+  await expect(trigger).toBeEnabled();
 });

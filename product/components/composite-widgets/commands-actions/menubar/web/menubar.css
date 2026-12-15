@@ -46,6 +46,12 @@
     [data-vf-menubar-trigger]:focus-visible {
       outline-color: Highlight;
     }
+    [data-vf-menubar-trigger][aria-expanded='true']:not(:disabled) {
+      background: Highlight;
+      color: HighlightText;
+      box-shadow: none;
+      forced-color-adjust: none;
+    }
     [data-vf-menubar-trigger]:disabled {
       color: GrayText;
     }

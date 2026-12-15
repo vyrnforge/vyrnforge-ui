@@ -52,6 +52,8 @@ test('public Toolbar CSS resolves canonical spacing, control radius, and separat
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(separator).toBeVisible();
   await expect(separator).toHaveCSS('width', '1px');
+  await toolbar.evaluate((element) => element.setAttribute('data-vf-orientation', 'vertical'));
+  await expect(separator).toHaveCSS('height', '1px');
 });
 
 test('toolbar exposes one roving tab stop and preserves the last focused item', async ({ page }) => {

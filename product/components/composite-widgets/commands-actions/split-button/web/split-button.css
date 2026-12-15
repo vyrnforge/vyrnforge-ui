@@ -38,35 +38,35 @@
     border-end-start-radius: 0;
     border-end-end-radius: var(--vf-control-radius);
   }
-  :where([data-vf-split-button-action], [data-vf-split-button-trigger]):hover:not(:disabled) {
+  [data-vf-split-button-root] :where([data-vf-split-button-action], [data-vf-split-button-trigger]):hover:not(:disabled) {
     background: var(--vf-color-accent-background-hover);
   }
-  :where([data-vf-split-button-action], [data-vf-split-button-trigger]):active:not(:disabled),
-  :where([data-vf-split-button-trigger][aria-expanded='true']:not(:disabled)) {
+  [data-vf-split-button-root] :where([data-vf-split-button-action], [data-vf-split-button-trigger]):active:not(:disabled),
+  [data-vf-split-button-root] :where([data-vf-split-button-trigger][aria-expanded='true']:not(:disabled)) {
     background: var(--vf-color-accent-background-pressed);
   }
-  :where([data-vf-split-button-action], [data-vf-split-button-trigger]):focus-visible {
+  [data-vf-split-button-root] :where([data-vf-split-button-action], [data-vf-split-button-trigger]):focus-visible {
     position: relative;
     z-index: 1;
     outline: 2px solid var(--vf-color-focus-ring);
     outline-offset: 2px;
   }
-  :where([data-vf-split-button-action], [data-vf-split-button-trigger]):disabled {
+  [data-vf-split-button-root] :where([data-vf-split-button-action], [data-vf-split-button-trigger]):disabled {
     background: var(--vf-color-disabled-background);
     color: var(--vf-color-disabled-foreground);
     border-color: var(--vf-color-disabled-border);
     cursor: not-allowed;
   }
   @media (forced-colors: active) {
-    :where([data-vf-split-button-action], [data-vf-split-button-trigger]) {
+    [data-vf-split-button-root] :where([data-vf-split-button-action], [data-vf-split-button-trigger]) {
       background: ButtonFace;
       color: ButtonText;
       border-color: ButtonText;
     }
-    :where([data-vf-split-button-action], [data-vf-split-button-trigger]):focus-visible {
+    [data-vf-split-button-root] :where([data-vf-split-button-action], [data-vf-split-button-trigger]):focus-visible {
       outline-color: Highlight;
     }
-    :where([data-vf-split-button-action], [data-vf-split-button-trigger]):disabled {
+    [data-vf-split-button-root] :where([data-vf-split-button-action], [data-vf-split-button-trigger]):disabled {
       color: GrayText;
       border-color: GrayText;
     }
