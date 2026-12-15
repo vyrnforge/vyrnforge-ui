@@ -1,17 +1,17 @@
 // Documentation-only comparison semantics, shared by Native Web and React.
 const encodingKeys = {raw:'Bytes',gzip:'GzipBytes',brotli:'BrotliBytes'};
-const selections = {'representative-named-export':'Representative export','native-public-behavior-exports':'Native behavior exports','all-named-runtime-exports':'All named runtime exports',stylesheet:'Stylesheet only'};
-const policies = {'automatic-browser-css':'Automatic browser CSS','no-explicit-css':'No explicit CSS import','explicit-web-css':'Explicit Web stylesheet','explicit-css-only':'Stylesheet only'};
+const selections = {'representative-named-export':'Representative export','native-public-behavior-exports':'Native behavior exports','all-named-runtime-exports':'All named runtime exports',stylesheet:'Stylesheet only','compound-facet-exports':'Compound component facets','class-and-registration-export':'Class and registration','combined-representative-exports':'Combined component exports','combined-style-exports':'Combined styles'};
+const policies = {'automatic-browser-css':'Automatic browser CSS','no-explicit-css':'No explicit CSS import','explicit-web-css':'Explicit Web stylesheet','explicit-css-only':'Stylesheet only','explicit-foundation-and-component-css':'Foundation and component CSS'};
 export function scenarioLabel(row) {
   return [row.route==='root'?'Package root':'Component subpath',selections[row.selection]??row.selection,
-    policies[row.cssPolicy]??row.cssPolicy,row.peerPolicy==='external'?'Selected peers external':'Peer policy not applicable'].join(' · ');
+    policies[row.cssPolicy]??row.cssPolicy,row.peerPolicy==='external'?'Selected peers external':row.peerPolicy==='included'?'Peers included':'Peer policy not applicable',row.minify===false?'Non-minified':'Minified'].join(' · ');
 }
 export function outputBytes(row,encoding) {
   const suffix=encodingKeys[encoding];
   if (!row || row.status!=='measured' || !suffix) return {javascript:null,css:null};
   return {javascript:row.selection==='stylesheet'?null:row['js'+suffix],css:row['css'+suffix]};
 }
-const identity = row=>JSON.stringify([row.component,row.surface,row.selection,row.cssPolicy,row.peerPolicy,[...row.exports].sort()]);
+const identity = row=>JSON.stringify([row.component,row.surface,row.selection,row.cssPolicy,row.peerPolicy,row.minify??true,row.scenarioVersion??1,row.stylesheets??null,[...row.exports].sort()]);
 // Input must be a single validated report section. Public v1/v2 admit only
 // canonical version-1 minified scenarios. Never join different revisions.
 export function compareRoutes(rows,selected,encoding) {

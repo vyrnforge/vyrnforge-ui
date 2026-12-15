@@ -16,6 +16,18 @@ const surfaces = ['web','react','angular','vue','elements'];
 const selections = ['representative-named-export','native-public-behavior-exports','all-named-runtime-exports','stylesheet'];
 const cssPolicies = ['automatic-browser-css','no-explicit-css','explicit-web-css','explicit-css-only'];
 const statuses = ['measured','unavailable'];
+const extendedStatuses = [...statuses,'partial','failed','unsupported','notApplicable','missing'];
+const extendedSelections = [...selections,'compound-facet-exports','class-and-registration-export','combined-representative-exports','combined-style-exports'];
+const extendedCssPolicies = [...cssPolicies,'explicit-foundation-and-component-css'];
+export const compositionGroups = [...packages,'react','react-dom','scheduler','other-retained','fixture','unattributed'];
+const sourceSurfaces = [...surfaces,'core','shared','notApplicable'];
+const sourceCategories = ['foundation','tokens','styling','componentShared','framework','behavior','catalog','packageRuntime','runtimeAsset'];
+const publicSpecifier = value => typeof value==='string' && value.length<=240 &&
+  packages.some(name=>value===name||value.startsWith(name+'/')) &&
+  /^@vyrnforge\/[a-z0-9-]+(?:\/[a-z0-9./-]+)?$/u.test(value) &&
+  value.split('/').every(part=>part&&part!=='.'&&part!=='..');
+const exportName = n=>typeof n==='string'&&/^[A-Za-z_$][A-Za-z0-9_$]{0,150}$/u.test(n);
+const subjectId = value => componentId(value)||['composition:button-tabs-dialog','composition:tabs-dialog','foundation:tokens.css','foundation:foundation.css'].includes(value);
 const coverage = ['measured','partial','notApplicable'];
 const sourceCountKeys = ['files','sloc','bytes','lineStatus','byteStatus','unavailableLineFiles','unknownByteFiles'];
 const sourceKeys = ['revision','measuredAt','unknownPaths',...sourceCountKeys];
@@ -49,11 +61,35 @@ function distribution(row) {
   if (row.status === 'measured' ? (!row.version || !values.every(integer) || row.tarballBytes === 0) :
     (row.version !== null || values.some(n => n !== null))) fail();
 }
-function bundle(row) {
-  keys(row,['component','surface','selection','route','cssPolicy','peerPolicy','exports','status','jsBytes','jsGzipBytes','jsBrotliBytes','cssBytes','cssGzipBytes','cssBrotliBytes']);
-  if (typeof row.component !== 'string' || !/^component:[a-z0-9][a-z0-9-]{0,100}$/u.test(row.component) ||
-      !oneOf(row.surface,surfaces) || !oneOf(row.selection,selections) || !oneOf(row.route,['root','subpath']) ||
-      !oneOf(row.cssPolicy,cssPolicies) || !oneOf(row.peerPolicy,['external','notApplicable']) || !oneOf(row.status,statuses) ||
+function bundle(row,extended=false) {
+  keys(row,['component','surface','selection','route','cssPolicy','peerPolicy','exports','status','jsBytes','jsGzipBytes','jsBrotliBytes','cssBytes','cssGzipBytes','cssBrotliBytes',...(extended?['scenarioId','scenarioVersion','minify','imports','stylesheets','composition']:[])]);
+  if (extended) {
+    if (row.scenarioVersion!==1||typeof row.minify!=='boolean'||
+        row.scenarioId!==[row.component,row.surface,row.selection,row.route,row.peerPolicy,row.minify?'minified':'nonminified',row.cssPolicy].join(':')||
+        !Array.isArray(row.imports)||row.imports.length>50||!Array.isArray(row.stylesheets)||row.stylesheets.length>50||
+        row.stylesheets.some(s=>!publicSpecifier(s)||!s.endsWith('.css'))||new Set(row.stylesheets).size!==row.stylesheets.length) fail();
+    for(const item of row.imports) {
+      keys(item,['specifier','exports']);
+      if(!publicSpecifier(item.specifier)||!Array.isArray(item.exports)||!item.exports.length||item.exports.length>500||
+          item.exports.some(n=>!exportName(n))||new Set(item.exports).size!==item.exports.length) fail();
+    }
+    if(!row.imports.length&&!row.stylesheets.length) fail();
+    if(!Array.isArray(row.exports)||JSON.stringify([...new Set(row.imports.flatMap(item=>item.exports))].sort())!==JSON.stringify([...row.exports].sort())) fail();
+    if(row.status==='measured') {
+      keys(row.composition,['javascript','css']);
+      for(const [kind,total] of [['javascript',row.jsBytes],['css',row.cssBytes]]) {
+        const groups=row.composition[kind];
+        rows({rows:groups},compositionGroups.length,group=>{
+          keys(group,['id','bytes']);
+          if(!compositionGroups.includes(group.id)||!integer(group.bytes)) fail();
+        },group=>group.id);
+        if(groups.reduce((sum,group)=>sum+group.bytes,0)!==total) fail();
+      }
+    } else if(row.composition!==null) fail();
+  }
+  if (typeof row.component !== 'string' || !(extended?subjectId(row.component):componentId(row.component)) ||
+      !oneOf(row.surface,surfaces) || !oneOf(row.selection,extended?extendedSelections:selections) || !oneOf(row.route,['root','subpath']) ||
+      !oneOf(row.cssPolicy,extended?extendedCssPolicies:cssPolicies) || !oneOf(row.peerPolicy,extended?['external','included','notApplicable']:['external','notApplicable']) || !oneOf(row.status,extended?extendedStatuses:statuses) ||
       !Array.isArray(row.exports) || row.exports.length > 500 || new Set(row.exports).size !== row.exports.length ||
       row.exports.some(n=>typeof n !== 'string' || !/^[A-Za-z_$][A-Za-z0-9_$]{0,150}$/u.test(n))) fail();
   const values = [row.jsBytes,row.jsGzipBytes,row.jsBrotliBytes,row.cssBytes,row.cssGzipBytes,row.cssBrotliBytes];
@@ -61,18 +97,32 @@ function bundle(row) {
 }
 export function validatePublicMeasurements(data) {
   keys(data,['schemaVersion','source','distribution','bundles','history']);
-  if (![1,2].includes(data.schemaVersion)) fail();
-  const componentRows = data.schemaVersion === 2;
+  if (![1,2,3].includes(data.schemaVersion)) fail();
+  const extended = data.schemaVersion === 3;
+  const componentRows = data.schemaVersion >= 2;
   if (data.source !== null) {
     const s = data.source;
     keys(s,componentRows?[...sourceKeys,'components']:sourceKeys); stamp(s);
     if (!integer(s.unknownPaths)) fail();
     sourceCounts(s,s.unknownPaths);
     if (componentRows) rows({rows:s.components},1000,row=>{
-      keys(row,['component',...sourceCountKeys]);
+      keys(row,['component',...sourceCountKeys,...(extended?['breakdown']:[])]);
       if (!componentId(row.component) || row.files > s.files || row.bytes > s.bytes ||
           (row.sloc !== null && (s.sloc === null || row.sloc > s.sloc))) fail();
       sourceCounts(row,s.unknownPaths);
+      if(extended) {
+        rows({rows:row.breakdown},sourceSurfaces.length+sourceCategories.length,group=>{
+          keys(group,['dimension','id',...sourceCountKeys]);
+          if(!['surface','category'].includes(group.dimension)||!(group.dimension==='surface'?sourceSurfaces:sourceCategories).includes(group.id)) fail();
+          sourceCounts(group,s.unknownPaths);
+        },group=>group.dimension+':'+group.id);
+        for(const dimension of ['surface','category']) {
+          const groups=row.breakdown.filter(group=>group.dimension===dimension);
+          if(!groups.length||['files','bytes','unavailableLineFiles','unknownByteFiles'].some(key=>groups.reduce((sum,g)=>sum+g[key],0)!==row[key])) fail();
+          const sloc=groups.filter(g=>g.sloc!==null);
+          if((sloc.length?sloc.reduce((sum,g)=>sum+g.sloc,0):null)!==row.sloc) fail();
+        }
+      }
     },row=>row.component);
   }
   if (data.distribution !== null) {
@@ -81,7 +131,7 @@ export function validatePublicMeasurements(data) {
   }
   if (data.bundles !== null) {
     keys(data.bundles,['revision','measuredAt','rows']); stamp(data.bundles);
-    rows(data.bundles,10000,bundle,r=>[r.component,r.surface,r.selection,r.route,r.cssPolicy,r.peerPolicy].join(':'));
+    rows(data.bundles,10000,row=>bundle(row,extended),r=>extended?r.scenarioId:[r.component,r.surface,r.selection,r.route,r.cssPolicy,r.peerPolicy].join(':'));
   }
   if (data.history !== null) {
     const h = data.history;
@@ -98,7 +148,8 @@ export function validatePublicMeasurements(data) {
 }
 export const emptyPublicMeasurements = () => ({schemaVersion:1,source:null,distribution:null,bundles:null,history:null});
 export function isPublicBundleScenario(s) {
-  return s.version === 1 && s.minify === true && typeof s.component === 'string' && s.component.startsWith('component:') &&
-    selections.includes(s.selection) && surfaces.includes(s.surface) && cssPolicies.includes(s.cssPolicy) &&
-    ['external','notApplicable'].includes(s.peerPolicy);
+  return s.version===1 && typeof s.minify==='boolean' && subjectId(s.component) &&
+    extendedSelections.includes(s.selection) && surfaces.includes(s.surface) && extendedCssPolicies.includes(s.cssPolicy) &&
+    ['external','included','notApplicable'].includes(s.peerPolicy) &&
+    s.imports.every(item=>publicSpecifier(item.specifier)) && s.css.every(publicSpecifier);
 }
