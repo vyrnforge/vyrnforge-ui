@@ -568,7 +568,8 @@ test('React-private Studio source omits only the Native-only browser suite', () 
     .map(entry => path.join(entry.parentPath, entry.name).split(path.sep).join('/'))
     .filter(file => file !== 'apps/docs/test/browser/native-docs.spec.mjs').sort();
   assert.deepEqual(plan.docsBrowserFiles, expected);
-  assert.ok(plan.docsBrowserFiles.includes('apps/docs/test/browser/adaptive-workspace.spec.mjs'));
+  assert.ok(plan.docsBrowserFiles.includes('apps/docs/test/browser/react-component-families.spec.mjs'));
+  assert.ok(plan.docsBrowserFiles.includes('apps/docs/test/browser/loading-collection.spec.mjs'));
   for (const other of [
     'apps/docs/native.css',
     'apps/docs/react-reference.mjs',

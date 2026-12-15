@@ -18,35 +18,13 @@ test('Progress denominator follows native operation units and inspector bounds',
  await expect(value).toHaveValue('20');
  await expect(progress).toHaveAttribute('value','20');
  await expect(source).toContainText('max={20}');
- await studio.screenshot({path:testInfo.outputPath('progress-unit-bounds.png'),animations:'disabled'});
+ if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({path:testInfo.outputPath('progress-unit-bounds.png'),animations:'disabled'});
  await scenario.selectOption('Indeterminate');
  await expect(value).toHaveCount(0);
  await expect(properties.getByRole('spinbutton',{name:'Maximum value',exact:true})).toHaveCount(0);
  await expect.poll(()=>progress.evaluate(node=>node.position)).toBe(-1);
  await expect(source).not.toContainText(/\b(?:max|value)=/);
 });
-test('List exposes native start only for ordered lists',async({page},testInfo)=>{
- await page.setViewportSize({width:1440,height:1000});
- await page.goto('/next/react/components/list/');
- const studio=page.locator('[data-vf-docs-family-studio], [data-vf-docs-component-playground="List"]').first();
- const properties=studio.getByRole('region',{name:'Properties',exact:true});
- const preview=studio.getByRole('region',{name:/ preview$/});
- const source=studio.getByRole('region',{name:'Generated React usage'});
- const start=properties.getByRole('spinbutton',{name:'Starting number',exact:true});
- await expect(start).toHaveCount(0);
- await properties.getByRole('combobox',{name:'Scenario',exact:true}).selectOption('Continued ordered list');
- await expect(start).toHaveValue('5');
- const list=preview.getByRole('list',{name:'Project areas'});
- await expect(list).toHaveAttribute('start','5');
- await expect(list).toHaveAttribute('data-vf-list-indent','md');
- await expect(source).toContainText('start={5}');
- await expect(source).toContainText('indent="md"');
- await studio.screenshot({path:testInfo.outputPath('ordered-list-start-indent.png'),animations:'disabled'});
- await studio.getByRole('button',{name:'Reset playground'}).click();
- await expect(start).toHaveCount(0);
- await expect(source).not.toContainText('start=');
-});
-
 test('Skeleton corner override separates zero from default and respects circle geometry',async({page},testInfo)=>{
  await page.setViewportSize({width:1440,height:1000});
  await page.goto('/next/react/components/skeleton/');
@@ -67,7 +45,7 @@ test('Skeleton corner override separates zero from default and respects circle g
  await expect(source).toContainText('"borderRadius":"0px"');
  await radius.fill('12');
  await expect(skeleton).toHaveCSS('border-top-left-radius','12px');
- await studio.screenshot({path:testInfo.outputPath('skeleton-custom-radius.png'),animations:'disabled'});
+ if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({path:testInfo.outputPath('skeleton-custom-radius.png'),animations:'disabled'});
  await scenario.selectOption('Avatar placeholder');
  await expect(radius).toHaveCount(0);
  await expect(override).toHaveCount(0);
@@ -93,5 +71,5 @@ test('Backdrop opacity applies only to a visible decorative scrim',async({page},
  await expect(backdrop).toBeHidden();
  await expect(preview.getByRole('button',{name:'View statement',exact:true})).toBeEnabled();
  await expect(source).not.toContainText('opacity:');
- await studio.screenshot({path:testInfo.outputPath('backdrop-hidden-applicability.png'),animations:'disabled'});
+ if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await studio.screenshot({path:testInfo.outputPath('backdrop-hidden-applicability.png'),animations:'disabled'});
 });

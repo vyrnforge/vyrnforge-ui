@@ -201,10 +201,7 @@ test('Retired Button and Text learning URLs resolve to the integrated workspace 
     await api.getByRole('link',{name:'Button public React API',exact:true}).click();
     await expect(page).toHaveURL(/\/next\/react\/api\/components\/button\/$/);
     await page.goto('/next/react/components/text/learn/');
-    await expect(page).toHaveURL(new RegExp('/next/react/components/text/#studio-api
-});
-
-));
+    await expect(page).toHaveURL(url => url.pathname.endsWith('/next/react/components/text/') && url.hash === '#studio-api');
     await expect(page.locator('[data-vf-docs-learning-guide]')).toHaveCount(0);
     const textApi=page.locator('#studio-api');
     await textApi.locator(':scope > summary').click();
