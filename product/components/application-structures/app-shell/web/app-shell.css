@@ -7,7 +7,7 @@
     inline-size: 100%;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
-    background: var(--vf-color-surface);
+    background: var(--vf-color-surface-canvas, var(--vf-color-surface));
     color: var(--vf-color-text);
   }
 
@@ -45,7 +45,7 @@
     min-inline-size: 0;
     align-self: start;
     border-inline-end: 1px solid var(--vf-color-border);
-    background: var(--vf-color-surface-subtle);
+    background: var(--vf-color-surface);
   }
 
   :where([data-vf-app-shell-main], vf-app-shell-main) { min-inline-size: 0; }
