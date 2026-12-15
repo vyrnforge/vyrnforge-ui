@@ -23,7 +23,7 @@ import type { Configuration } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
 type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
 type LoadingConfig = Configuration & { presentation: 'indicator' | 'custom'; size: NonNullable<LoadingProps['size']>; variant: NonNullable<LoadingIndicatorProps['variant']> };
-type SkeletonConfig = Configuration & Required<Pick<SkeletonProps, 'shape' | 'animation'>> & { width: number; height: number; radius: number };
+type SkeletonConfig = Configuration & Required<Pick<SkeletonProps, 'shape' | 'animation'>> & { width: number; height: number; customRadius: boolean; radius: number };
 type ProgressConfig = Configuration & { label: string; indeterminate: boolean; value: number; max: number; thickness: number };
 type BackdropConfig = Configuration & { hidden: boolean; opacity: number };
 type StatusConfig = Configuration & { severity: NonNullable<StatusIndicatorProps['severity']> | 'neutral'; label: string };
@@ -59,7 +59,7 @@ export const loadingPlayground = {
 
 function skeletonStyle(config: SkeletonConfig): CSSProperties {
   return { inlineSize: config.width + 'px', blockSize: config.shape === 'circle' ? config.width + 'px' : config.height + 'px',
-    ...(config.radius === 0 || config.shape === 'circle' ? {} : { borderRadius: config.radius + 'px' }) };
+    ...(!config.customRadius || config.shape === 'circle' ? {} : { borderRadius: config.radius + 'px' }) };
 }
 export const skeletonPlayground = {
   recipeUnit: 'component:skeleton',
@@ -68,7 +68,8 @@ export const skeletonPlayground = {
   previewEvents: false,
   ...bindStudioConfiguration(resolveStudioConfiguration(skeletonStudio.configuration), {
     "height": { available: (c: Configuration) => c.shape !== 'circle', hideWhenUnavailable: true },
-    "radius": { available: (c: Configuration) => c.shape !== 'circle', hideWhenUnavailable: true },
+    "customRadius": { available: (c: Configuration) => c.shape !== 'circle', hideWhenUnavailable: true },
+    "radius": { available: (c: Configuration) => c.shape !== 'circle' && c.customRadius === true, hideWhenUnavailable: true },
   }),
   Preview({ config: configuration }: PreviewProps) {
     const config = configuration as SkeletonConfig;
@@ -110,7 +111,7 @@ function BackdropPreview({ config: configuration }: PreviewProps) {
       border: '1px solid ' + colors.borderRequired, borderRadius: tokens.radius.surface }}>
       <Text as="p">Account summary</Text>
       <Button type="button" variant="secondary">View statement</Button>
-      <Backdrop hidden={config.hidden} style={{ opacity: config.opacity }} />
+      <Backdrop hidden={config.hidden} {...(config.hidden || config.opacity === 1 ? {} : { style: { opacity: config.opacity } })} />
     </div>
     <Text as="p" variant="body-sm">The scrim is visual-only; the underlying action is not disabled.</Text>
   </Flow>;
@@ -120,7 +121,9 @@ export const backdropPlayground = {
   studio: true,
   compactPresets: true,
   previewEvents: false,
-  ...resolveStudioConfiguration(backdropStudio.configuration),
+  ...bindStudioConfiguration(resolveStudioConfiguration(backdropStudio.configuration), {
+    opacity: { available: (c: Configuration) => !c.hidden, hideWhenUnavailable: true },
+  }),
   Preview: BackdropPreview,
   source(configuration: Configuration) {
     const config = configuration as BackdropConfig;
@@ -128,7 +131,7 @@ export const backdropPlayground = {
     return snippet([importLine('Backdrop', 'backdrop'), importLine('Button', 'button')],
       markup('div', ['style={{ position: "relative", isolation: "isolate" }}'],
         '<Button type="button" variant="secondary">View statement</Button>\n' +
-        markup('Backdrop', [flag('hidden', config.hidden), config.opacity !== 1 ? 'style={{ opacity: ' + config.opacity + ' }}' : ''])));
+        markup('Backdrop', [flag('hidden', config.hidden), !config.hidden && config.opacity !== 1 ? 'style={{ opacity: ' + config.opacity + ' }}' : ''])));
   },
 } satisfies StudioAdapter & { recipeUnit: string };
 

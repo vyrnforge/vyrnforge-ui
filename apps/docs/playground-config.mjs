@@ -56,7 +56,10 @@ export function normalizeConfiguration(fields, values) {
     } else if (field.kind === 'text' && typeof value === 'string') {
       result[field.key] = value;
     } else if (field.kind === 'number' && typeof value === 'number' && Number.isFinite(value)) {
-      result[field.key] = Math.min(field.max ?? Infinity, Math.max(field.min ?? -Infinity, value));
+      // An explicitly integral field uses the same rounding rule whether its bounds
+      // are static or dependent. Preserve fractional fields and unconstrained values.
+      const numeric = field.step === 1 ? Math.round(value) : value;
+      result[field.key] = Math.min(field.max ?? Infinity, Math.max(field.min ?? -Infinity, numeric));
     }
   }
   // Dependent numeric bounds are resolved after all authored fields have been read.

@@ -27,7 +27,7 @@ import type { Configuration, CollectionItem } from '../../../../../playground-co
 import type { StudioAdapter } from '../model.ts';
 type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
 type TextConfig = Configuration & { as: TextElement; variant: TextVariant; tone: TextTone; label: string };
-type CodeConfig = Configuration & { presentation: 'block' | 'inline'; label: string };
+type CodeConfig = Configuration & { presentation: 'block' | 'inline'; label: string; variant: TextVariant | 'default' };
 type IconConfig = Configuration & Required<Pick<IconProps, 'size' | 'variant' | 'shape' | 'tone' | 'label'>> & { icon: keyof typeof studioIcons };
 type ImageConfig = Configuration & { aspectRatio: string; objectFit: NonNullable<CSSProperties['objectFit']>; objectPosition: string; decorative: boolean; alt: string; width: number };
 type LayoutConfig = Configuration & Required<Pick<FlowProps<'div'>, 'direction' | 'wrap' | 'gap' | 'align' | 'justify'>> & { mode: 'flow' | 'grid'; minItemSize: string };
@@ -49,14 +49,16 @@ export const textPlayground = {
 export const codePlayground = {
   recipeUnit: 'component:code',
   studio:true, previewEvents: false,
-  ...resolveStudioConfiguration(codeStudio.configuration),
+  ...bindStudioConfiguration(resolveStudioConfiguration(codeStudio.configuration), {
+    variant: { available: (c: Configuration) => c.presentation === 'inline', hideWhenUnavailable: true },
+  }),
   Preview({ config }: PreviewProps) {
     const c = config as CodeConfig;
-    return c.presentation === 'block' ? <Flow gap="sm" style={{ inlineSize: '100%', minInlineSize: 0 }}><CodeBlock>{c.label}</CodeBlock></Flow> : <Code>{c.label}</Code>;
+    return c.presentation === 'block' ? <Flow gap="sm" style={{ inlineSize: '100%', minInlineSize: 0 }}><CodeBlock>{c.label}</CodeBlock></Flow> : <Code {...(c.variant === 'default' ? {} : { variant: c.variant })}>{c.label}</Code>;
   },
   source: (configuration: Configuration) => {
     const c = configuration as CodeConfig;
-    return snippet([importLine(c.presentation==='block'?'CodeBlock':'Code','code')],markup(c.presentation==='block'?'CodeBlock':'Code',[],content(c.label)));
+    return snippet([importLine(c.presentation==='block'?'CodeBlock':'Code','code')],markup(c.presentation==='block'?'CodeBlock':'Code',c.presentation==='inline'?[attribute('variant',c.variant,'default')]:[],content(c.label)));
   },
 } satisfies StudioAdapter & { recipeUnit: string };
 export const kbdPlayground = {

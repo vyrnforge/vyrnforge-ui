@@ -27,3 +27,27 @@ describe('typed composition Studio adapters', () => {
     expect(() => makePaginationPlayground('')).toThrow('defaults missing');
   });
 });
+
+it('keeps numbered window controls applicable only to actual numbered layouts', () => {
+  const example = source('components/composite-widgets/content-navigation/pagination/examples/basic/pagination-demo.tsx');
+  const adapter = makePaginationPlayground(example);
+  const initial = changeConfiguration(adapter.fields, defaultsFor(adapter.fields), {total:12,page:5,neighbors:'3'});
+  const available = (key, config) => adapter.fields.find(field=>field.key===key).available(config);
+  expect(available('windowed',initial)).toBe(true);
+  expect(available('neighbors',initial)).toBe(true);
+  const compact = changeConfiguration(adapter.fields,initial,{presentation:'compact'});
+  expect(available('windowed',compact)).toBe(false);
+  expect(available('neighbors',compact)).toBe(false);
+  expect(compact.neighbors).toBe('1');
+  expect(compact.page).toBe(5);
+  const numbered = changeConfiguration(adapter.fields,compact,{jump:'static'});
+  expect(available('presentation',numbered)).toBe(false);
+  expect(available('windowed',numbered)).toBe(true);
+  expect(available('neighbors',numbered)).toBe(true);
+  const unwindowed = changeConfiguration(adapter.fields,numbered,{windowed:false});
+  expect(available('neighbors',unwindowed)).toBe(false);
+  const large = changeConfiguration(adapter.fields,unwindowed,{total:10000});
+  expect(large.windowed).toBe(true);
+  expect(available('windowed',large)).toBe(false);
+  expect(available('neighbors',large)).toBe(true);
+});

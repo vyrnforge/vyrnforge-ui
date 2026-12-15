@@ -86,14 +86,24 @@ test('Integrated Button workspace preserves live specimen, events, API, CSS and 
   expect(await specimenHandle.evaluate(node => node.isConnected)).toBe(true);
   await expect(preview.getByRole('status')).toHaveText('Activations: 1');
   await studio.screenshot({ path: testInfo.outputPath('button-integrated-standards.png') });
+  const labelField = studio.getByRole('textbox', { name: 'Label', exact: true });
+  const labelHandle = await labelField.elementHandle();
   await tabs.getByRole('tab', { name: 'Insights' }).click();
   await expect(studio.getByRole('tabpanel', { name: 'Insights' })).toContainText('Declared surfaces');
-  await expect(studio.getByRole('textbox', { name: 'Label', exact: true })).toHaveValue('Publish');
-  await expect(preview.getByRole('status')).toHaveText('Activations: 1');
+  // Insights is a dedicated full-width mode. The specimen and inspector
+  // must remain mounted, but must not take up space or keyboard focus.
+  await expect(studio.locator('.vf-docs-workspace-inspector')).toBeHidden();
+  await expect(preview).toBeHidden();
+  expect(await labelHandle.evaluate(node => ({ connected: node.isConnected, value: node.value }))).toEqual({ connected: true, value: 'Publish' });
   expect(await specimenHandle.evaluate(node => node.isConnected)).toBe(true);
   await tabs.getByRole('tab', { name: 'Playground' }).click();
   await expect(code).toContainText('Publish');
   await expect(specimen).toBeVisible();
+  await expect(labelField).toBeVisible();
+  await expect(labelField).toHaveValue('Publish');
+  await expect(preview.getByRole('status')).toHaveText('Activations: 1');
+  expect(await labelHandle.evaluate(node => node.isConnected)).toBe(true);
+  expect(await specimenHandle.evaluate(node => node.isConnected)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('button-compact-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 375, height: 900 });
   await tabs.getByRole('tab', { name: 'Standards' }).click();
