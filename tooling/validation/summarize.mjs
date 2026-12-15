@@ -74,6 +74,7 @@ const report = {
     packageTestFiles: plan.packageTestFiles ?? null,
     docsBrowserFiles: plan.docsBrowserFiles ?? null,
     docsSourceTestFiles: plan.docsSourceTestFiles ?? null,
+    docsBuildRequired: plan.selectors.docsBuildRequired ?? plan.selectors.docsRequired,
     docsBrowserRequired: plan.selectors.docsBrowserRequired ?? plan.selectors.docsRequired,
     docsDeployRequired: plan.selectors.docsDeployRequired ?? plan.selectors.docsRequired,
     maintenanceChecks: {
@@ -127,6 +128,7 @@ const markdown = [
   `- Isolated package unit evidence: ${report.productImpact.packageTestFiles ? Object.entries(report.productImpact.packageTestFiles).map(([owner, files]) => `${owner}: ${line(files)}`).join('; ') : 'not selected'}`,
   `- Product browser file scope: ${report.productImpact.browserSpecFiles ? Object.entries(report.productImpact.browserSpecFiles).map(([port, files]) => `${port}: ${line(files)}`).join('; ') : 'full selected component suites'}`,
   `- Documentation unit evidence: ${!plan.selectors.docsRequired ? 'not selected' : report.productImpact.docsSourceTestFiles === null ? 'full suite' : line(report.productImpact.docsSourceTestFiles)}`,
+  `- Documentation build prerequisites: ${report.productImpact.docsBuildRequired ? 'required' : 'not selected'}`,
   `- Documentation browser evidence: ${report.productImpact.docsBrowserRequired ? report.productImpact.docsBrowserFiles === null ? 'full suite' : line(report.productImpact.docsBrowserFiles) : 'not selected'}`,
   `- Documentation output eligible for promotion: ${report.productImpact.docsDeployRequired ? 'yes (main only)' : 'no'}`,
   '',

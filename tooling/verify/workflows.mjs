@@ -96,7 +96,10 @@ requireText(sources.targeted, 'VF_DOCS_BROWSER_FILES: ${{ needs.plan.outputs.doc
 requireText(sources.targeted, "needs.plan.outputs.docs_deploy_required == 'true'", 'Test-only docs changes must not produce a deployment artifact');
 requireText(sources.targeted, 'pnpm exec nx run-many -t lint,test,build --projects=docs', 'Full Pages evidence must run lint/unit/build in one Nx graph');
 requireText(sources.targeted, "needs.plan.outputs.docs_source_test_files == 'null'", 'Full documentation unit evidence must follow the broad scope sentinel');
-requireText(sources.targeted, 'pnpm exec nx run-many -t lint,build --projects=docs', 'Focused documentation evidence retains lint and build prerequisites');
+requireText(sources.targeted, 'pnpm exec nx run-many -t lint,build --projects=docs', 'Focused documentation evidence retains lint and build when required');
+requireText(sources.targeted, "needs.plan.outputs.docs_build_required != 'false'", 'Missing or non-false build selector retains the build');
+requireText(sources.targeted, "needs.plan.outputs.docs_build_required == 'false'", 'Only explicit build-independent evidence may skip the build');
+requireText(sources.targeted, 'pnpm exec nx run docs:lint', 'Build-independent evidence retains docs lint');
 requireText(sources.targeted, 'VF_DOCS_SOURCE_TEST_FILES: ${{ needs.plan.outputs.docs_source_test_files }}', 'Focused documentation unit evidence must consume the planned scope');
 requireText(sources.targeted, 'pnpm exec vitest run --project docs "${files[@]}"', 'Focused documentation unit evidence must run the selected Vitest files');
 forbidText(sources.targeted, 'run: pnpm build:docs', 'Pages lane must not repeat its documentation build');

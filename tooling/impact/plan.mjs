@@ -39,6 +39,7 @@ function emitGithubOutputs(plan, outputPath) {
     `browser_ports=${JSON.stringify(plan.browserPorts)}`,
     `browser_scopes=${JSON.stringify(browserMatrix)}`,
     `docs_required=${plan.selectors.docsRequired}`,
+    `docs_build_required=${plan.selectors.docsBuildRequired}`,
     `docs_browser_required=${plan.selectors.docsBrowserRequired}`,
     `docs_browser_files=${JSON.stringify(plan.docsBrowserFiles)}`,
     `docs_source_test_files=${JSON.stringify(plan.docsSourceTestFiles)}`,
