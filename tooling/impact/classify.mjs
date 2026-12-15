@@ -76,7 +76,10 @@ export function createSemanticImpact(paths, options = {}) {
     return finishImpact(paths, mode, discovery, state);
   }
 
-  for (const filePath of paths) classifyPath(state, discovery, filePath);
+  const isolatedDocsToolingRetirement = paths.length > 0 &&
+    paths.every(file => docsToolingTestPattern.test(file)) &&
+    paths.some(file => !repositoryFileExists(file));
+  for (const filePath of paths) classifyPath(state, discovery, filePath, isolatedDocsToolingRetirement);
   selectReferencedPatternEvidence(state, discovery, paths);
   return finishImpact(paths, mode, discovery, state);
 }
@@ -111,14 +114,20 @@ function selectReferencedPatternEvidence(state, discovery, paths) {
   }
 }
 // Test modules are executable evidence, not reusable runtime inputs. Missing
-// test files (including deletions) cannot narrow assurance.
+// files normally retain broad assurance. Isolated docs compiler/tooling test
+// retirements recover to the complete tooling project, not product validation.
 const toolingTestPattern = /^tooling\/(?:[\w-]+\/)*[\w.-]+\.test\.mjs$/;
+const docsToolingTestPattern = /^tooling\/docs\/[\w.-]+\.test\.mjs$/;
 const isExistingToolingTest = file => toolingTestPattern.test(file) && repositoryFileExists(file);
 
-function classifyPath(state, discovery, filePath) {
+function classifyPath(state, discovery, filePath, isolatedDocsToolingRetirement = false) {
   if (toolingTestPattern.test(filePath)) {
     if (!existsSync(filePath)) {
-      broaden(state, discovery, 'deleted or unavailable tooling evidence requires broad assurance', filePath);
+      if (isolatedDocsToolingRetirement) {
+        addEvidence(state, 'architecture', 'isolated docs tooling test retirement requires complete tooling evidence', filePath);
+      } else {
+        broaden(state, discovery, 'deleted or unavailable tooling evidence requires broad assurance', filePath);
+      }
     } else {
       addEvidence(state, 'architecture', 'repository-owned tooling test changed', filePath);
     }
@@ -524,7 +533,8 @@ function finishImpact(paths, mode, discovery, state) {
   // complete tooling project rather than a collection of overlapping jobs.
   // Otherwise preserve the impact sentinel and add only selected evidence.
   const toolingSourceChanged = paths.some((file) => file.startsWith('tooling/') && !toolingTestPattern.test(file));
-  const toolingTestFiles = state.repositoryWide || toolingSourceChanged ? null : [...new Set([
+  const toolingTestMissing = paths.some(file => toolingTestPattern.test(file) && !repositoryFileExists(file));
+  const toolingTestFiles = state.repositoryWide || toolingSourceChanged || toolingTestMissing ? null : [...new Set([
     'tooling/impact/',
     ...paths.filter((file) => toolingTestPattern.test(file)),
     ...(docsRequired ? ['tooling/docs/framework-documentation.test.mjs'] : []),

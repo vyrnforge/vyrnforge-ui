@@ -889,6 +889,35 @@ test('tooling-only test changes select their evidence without product or deploym
   assert.equal(planFor(['tooling/testing/removed.test.mjs']).repositoryWide, true);
 });
 
+test('isolated documentation tooling test retirement recovers to complete tooling evidence without product fanout', () => {
+  const removed = 'tooling/docs/removed-migration.test.mjs';
+  const retained = 'tooling/docs/studio-configuration.test.mjs';
+  for (const mode of ['pr', 'main', 'local']) {
+    for (const paths of [[removed], [removed, retained]]) {
+      const plan = planFor(paths, { mode });
+      assert.equal(plan.repositoryWide, false);
+      assert.equal(plan.toolingTestFiles, null);
+      assert.equal(plan.selectors.standaloneDocsToolingLintRequired, true);
+      for (const key of ['componentsRequired', 'browserRequired', 'docsRequired', 'docsDeployRequired', 'packageArtifactsRequired', 'releaseRequired']) {
+        assert.equal(plan.selectors[key], false, key);
+      }
+    }
+  }
+  for (const file of [
+    'tooling/testing/removed.test.mjs',
+    'tooling/docs/studio-configuration.mjs',
+    'apps/docs/test/browser/native-docs.spec.mjs',
+    'packages/react/test/workspace-import.test.mjs',
+    'pnpm-lock.yaml',
+    'unknown/path',
+  ]) {
+    assert.equal(planFor([removed, file]).repositoryWide, true, file);
+  }
+  for (const options of [{ mode: 'scheduled' }, { mode: 'release' }, { mode: 'main', forceBroad: true }]) {
+    assert.equal(planFor([removed], options).repositoryWide, true);
+  }
+});
+
 test('tooling selection keeps independent maintenance and release regressions in one run', () => {
   const release = planFor(['.changeset/example.md']);
   assert.ok(release.toolingTestFiles.includes('tooling/release/changesets.test.mjs'));
