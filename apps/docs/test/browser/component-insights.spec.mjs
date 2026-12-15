@@ -98,8 +98,14 @@ test('Native Web component guide contains the same owner-scoped Insights without
 test('Native Web enhances selection with the same public scenario model',async({page})=>{
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
+  page.on('console',message=>{if(message.type()==='error') errors.push(message.text());});
   await page.goto('/next/native-web/components/button/');
   const section=page.locator('[data-vf-docs-component-insights="component:button"]');
+  const script=section.locator('script[type="module"][src]');
+  const scriptUrl=new URL(await script.getAttribute('src'),page.url()).href;
+  const response=await page.request.get(scriptUrl);
+  expect(response.ok()).toBe(true);
+  expect(response.headers()['content-type']).toMatch(/javascript/);
   await expect(section.locator('[data-vf-insight-controls]')).toBeVisible();
   expect(errors).toEqual([]);
   await expect(section.getByRole('combobox',{name:'Output format',exact:true})).toBeVisible();
