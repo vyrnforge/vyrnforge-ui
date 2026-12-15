@@ -23,7 +23,7 @@ test('preserves current light, dark, and system runtime output semantics', () =>
   assert.deepEqual(systemLight, Object.fromEntries(Object.keys(darkThemeOverrides).map((name) => [name, runtimeTokenDefaults[name]])));
   // Keep the previously explicit default-role regression witnesses scoped.
   assert.equal(light['--vf-color-accent-background'], '#175e95');
-  assert.equal(light['--vf-color-border-required'], '#5d6d82');
+  assert.equal(light['--vf-color-border-required'], '#56677b');
   assert.equal(light['--vf-font-family-display'], 'var(--vf-font-family-sans)');
   assert.equal(dark['--vf-color-accent-background'], '#82c8fa');
   assert.equal(dark['--vf-color-border-required'], '#a4b4c9');
@@ -60,7 +60,7 @@ test('both tracked generated artifacts match canonical rendering and authoring d
     })));
 });
 
-test('feedback colors have accessible default text and border contrast in both appearances', () => {
+test('default surfaces, actions and feedback colors have accessible contrast in both appearances', () => {
   function luminance(hex) {
     const channels = hex.slice(1).match(/../g).map((channel) => parseInt(channel, 16) / 255)
       .map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
@@ -71,7 +71,7 @@ test('feedback colors have accessible default text and border contrast in both a
     return (values[0] + 0.05) / (values[1] + 0.05);
   }
   for (const theme of [runtimeTokenDefaults, { ...runtimeTokenDefaults, ...darkThemeOverrides }]) {
-    for (const surface of ['surface', 'surface-subtle']) {
+    for (const surface of ['surface', 'surface-subtle', 'surface-hover', 'surface-pressed']) {
       for (const role of ['text', 'text-muted', 'text-subtle']) {
         assert.ok(contrast(theme['--vf-color-' + role], theme['--vf-color-' + surface]) >= 4.5, role + ' on ' + surface);
       }
