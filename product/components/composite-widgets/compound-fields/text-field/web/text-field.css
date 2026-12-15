@@ -34,7 +34,7 @@
   :where([data-vf-text-field-label]) {
     font: var(
       --vf-text-field-label-font,
-      var(--vf-font-weight-medium) var(--vf-font-size-sm)/var(--vf-line-height-normal) var(--vf-font-family-sans)
+      var(--vf-font-weight-semibold) var(--vf-font-size-sm)/var(--vf-line-height-normal) var(--vf-font-family-sans)
     );
     letter-spacing: var(--vf-text-field-label-letter-spacing, normal);
     color: var(--_vf-text-field-label-color, var(--vf-color-text));
