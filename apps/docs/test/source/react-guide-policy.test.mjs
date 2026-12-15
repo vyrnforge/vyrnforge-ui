@@ -155,3 +155,53 @@ it('Switch, Slider, Tabs and SideNav recipes retire legacy executable modules', 
   expect(barrel).toContain("'./TabsPlayground.tsx'");
   expect(barrel).toContain("'./SideNavPlayground.tsx'");
 });
+
+it('feedback, numeric and choice recipes use typed executable modules', () => {
+  const root = 'apps/docs/src/react/features/developer-studio/recipes/';
+  const files = readdirSync(root);
+  const barrel = readFileSync(root + 'index.ts', 'utf8');
+  for (const [legacy, current] of [['feedback.mjs','FeedbackPlaygrounds.tsx'], ['numeric.mjs','NumericPlaygrounds.tsx'], ['choices.mjs','ChoicePlaygrounds.tsx']]) {
+    expect(files).not.toContain(legacy);
+    expect(files).toContain(current);
+    expect(barrel).toContain("'./" + current + "'");
+  }
+});
+
+it('button and field recipes use typed executable modules', () => {
+  const root = 'apps/docs/src/react/features/developer-studio/recipes/';
+  const files = readdirSync(root);
+  const barrel = readFileSync(root + 'index.ts', 'utf8');
+  for (const [legacy, current] of [['button.mjs','ButtonPlaygrounds.tsx'], ['fields.mjs','FieldPlaygrounds.tsx']]) {
+    expect(files).not.toContain(legacy);
+    expect(files).toContain(current);
+    expect(barrel).toContain("'./" + current + "'");
+  }
+});
+
+it('identity recipes retire their legacy executable module', () => {
+  const root = 'apps/docs/src/react/features/developer-studio/recipes/';
+  expect(readdirSync(root)).not.toContain('identity.mjs');
+  expect(readdirSync(root)).toContain('IdentityPlaygrounds.tsx');
+  expect(readFileSync(root + 'index.ts', 'utf8')).toContain("'./IdentityPlaygrounds.tsx'");
+});
+
+it('modal and toast recipes retire their legacy executable module', () => {
+  const root = 'apps/docs/src/react/features/developer-studio/recipes/';
+  expect(readdirSync(root)).not.toContain('dialogs.mjs');
+  expect(readdirSync(root)).toContain('DialogPlaygrounds.tsx');
+  expect(readFileSync(root + 'index.ts', 'utf8')).toContain("'./DialogPlaygrounds.tsx'");
+});
+
+it('primitive and toggle-group recipes retire their legacy executable module', () => {
+  const root = 'apps/docs/src/react/features/developer-studio/recipes/';
+  expect(readdirSync(root)).not.toContain('primitives.mjs');
+  expect(readdirSync(root)).toContain('PrimitivePlaygrounds.tsx');
+  expect(readFileSync(root + 'index.ts', 'utf8')).toContain("'./PrimitivePlaygrounds.tsx'");
+});
+
+it('collection selection recipes retire their legacy executable module', () => {
+  const root = 'apps/docs/src/react/features/developer-studio/recipes/';
+  expect(readdirSync(root)).not.toContain('selection.mjs');
+  expect(readdirSync(root)).toContain('SelectionPlaygrounds.tsx');
+  expect(readFileSync(root + 'index.ts', 'utf8')).toContain("'./SelectionPlaygrounds.tsx'");
+});

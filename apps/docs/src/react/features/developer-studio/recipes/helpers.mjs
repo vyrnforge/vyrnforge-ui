@@ -45,6 +45,7 @@ export function measurementSpecimen(action, as = 'div') {
 }
 
 // Shared native image attributes. Samples and failure demonstrations remain recipe-owned.
+/** @returns {{src: string, srcSet?: string, sizes?: string, loading?: 'lazy', decoding?: 'sync' | 'async'}} */
 export function studioMediaProps(config, sample, unavailable = sample) {
   const custom = config.sourceMode === 'custom';
   const srcSet = custom ? config.srcSet.trim() : '';
@@ -55,6 +56,7 @@ export function studioMediaProps(config, sample, unavailable = sample) {
 }
 export const studioMediaAttributes = props => ['src','srcSet','sizes','loading','decoding'].map(key=>attribute(key,props[key],undefined));
 // The same availability rules apply to every image-bearing specimen.
+/** @param {(config: import('../../../../../playground-config.mjs').Configuration) => boolean} [active] */
 export function studioMediaRules(active = () => true) {
   const custom = config=>active(config)&&config.sourceMode==='custom';
   const rule = available=>({available,hideWhenUnavailable:true});
