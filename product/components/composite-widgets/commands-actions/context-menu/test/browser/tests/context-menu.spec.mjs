@@ -191,9 +191,10 @@ test('ContextMenu enabled press uses shared command feedback', async ({ page }, 
   await page.mouse.up();
 });
 
+// Core covers the locale algorithm. Keep inherited Turkish and explicit
+// English overriding Turkish, plus this owner's focus/selection policy.
 for (const [language, inherited] of [
   ['tr', true],
-  ['az', false],
   ['en', false],
 ]) {
   test(`typeahead language ${language} inherited=${inherited} preserves command policy`, async ({ page }) => {
