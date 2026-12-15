@@ -114,7 +114,10 @@ function matchesReviewedBlob(root, relative, expected) {
 export function applyPropertyReviewEvidence(inventory, records, root) {
   if (!Array.isArray(records)) throw new Error('Property review evidence must be an array');
   const seen = new Set();
-  const ownerById = new Map(inventory.owners.map(owner => [owner.id, owner]));
+  // Clone the derived rows so reapplying evidence cannot retain a prior review.
+  const owners = inventory.owners.map(owner => ({ ...owner, studio: { ...owner.studio,
+    resolvedFields: owner.studio.resolvedFields.map(field => ({ ...field, sourceReview: 'unreviewed' })) } }));
+  const ownerById = new Map(owners.map(owner => [owner.id, owner]));
   const findings = records.map(record => {
     if (!record || typeof record.owner !== 'string' || record.scope !== 'react-studio' ||
         typeof record.subject !== 'string' || !record.subject.trim() ||
@@ -134,17 +137,17 @@ export function applyPropertyReviewEvidence(inventory, records, root) {
     if (status === 'current' && field) field.sourceReview = 'reviewed';
     return { ...record, status, staleSources };
   });
-  const fields = inventory.owners.flatMap(owner => owner.studio.resolvedFields);
-  const surfaces = inventory.owners.flatMap(owner => owner.surfaces);
-  return { ...inventory, reviewFindings: findings, summary: {
-    owners: inventory.owners.length,
+  const fields = owners.flatMap(owner => owner.studio.resolvedFields);
+  const surfaces = owners.flatMap(owner => owner.surfaces);
+  return { ...inventory, owners, reviewFindings: findings, summary: {
+    owners: owners.length,
     surfaces: surfaces.length,
     studioFields: fields.length,
     sourceReviewedFields: fields.filter(field => field.sourceReview === 'reviewed').length,
     sourceUnreviewedFields: fields.filter(field => field.sourceReview === 'unreviewed').length,
     bindingReviewedFields: fields.filter(field => field.bindingReview !== 'unreviewed').length,
     bindingUnreviewedFields: fields.filter(field => field.bindingReview === 'unreviewed').length,
-    semanticUnreviewedOwners: inventory.owners.filter(owner => owner.semanticReview === 'unreviewed').length,
+    semanticUnreviewedOwners: owners.filter(owner => owner.semanticReview === 'unreviewed').length,
     currentFindings: findings.filter(finding => finding.status === 'current').length,
     staleFindings: findings.filter(finding => finding.status === 'stale').length,
   }};

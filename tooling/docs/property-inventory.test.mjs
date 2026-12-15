@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { discoverProductGraph } from '../product/discover-product-graph.mjs';
@@ -84,7 +85,18 @@ it('preserves stale observations without counting them as current source evidenc
   const makeInventory = () => ({owners:[{id:original.owner,semanticReview:'unreviewed',surfaces:[],studio:{resolvedFields:[{key:'fieldSize',parent:[],sourceReview:'unreviewed',bindingReview:'unreviewed'}]}}]});
   // Use an actual current blob for this isolated fixture, not a fragile assumption
   // that the historical review remains current after later source edits.
-  const stale = {...original,sources:{[Object.keys(original.sources)[0]]:'0'.repeat(40)}};
+  const file = Object.keys(original.sources)[0];
+  const bytes = readFileSync(path.join(repoRoot, file));
+  const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  const fresh = {...original,sources:{[file]:blob}};
+  const base = makeInventory();
+  const reviewed = applyPropertyReviewEvidence(base, [fresh], repoRoot);
+  expect(reviewed.reviewFindings[0].status).toBe('current');
+  expect(reviewed.summary.sourceReviewedFields).toBe(1);
+  expect(reviewed.summary.bindingReviewedFields).toBe(0);
+  expect(base.owners[0].studio.resolvedFields[0].sourceReview).toBe('unreviewed');
+  const stale = {...original,sources:{[file]:'0'.repeat(40)}};
+  expect(applyPropertyReviewEvidence(reviewed,[stale],repoRoot).summary.sourceReviewedFields).toBe(0);
   const result = applyPropertyReviewEvidence(makeInventory(), [stale], repoRoot);
   expect(result.reviewFindings[0].status).toBe('stale');
   expect(result.summary.sourceReviewedFields).toBe(0);
