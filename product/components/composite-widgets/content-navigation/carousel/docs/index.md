@@ -8,7 +8,7 @@ Use Carousel for a bounded sequence. Previous and next stop at collection bounda
 
 ## Accessibility
 
-Name the carousel and slides. Keep navigation controls clearly named and preserve unavailable state at the boundaries. Do not add automatic advancement without a separate behavior contract.
+Name the carousel and slides. Keep navigation controls clearly named and preserve unavailable state at the boundaries. Navigation controls follow shared density, required boundaries and independent focus; unavailable controls keep their authored native/ARIA semantics and omit enabled hover feedback. Do not add automatic advancement without a separate behavior contract.
 
 ## Uncontrolled defaults
 
