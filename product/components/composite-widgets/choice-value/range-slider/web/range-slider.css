@@ -14,5 +14,19 @@
     margin: 0;
     block-size: max(24px, var(--_vf-density-control-height-md, var(--vf-control-height-md)));
     accent-color: var(--vf-color-accent-background);
+    border-radius: var(--vf-control-radius);
+    cursor: pointer;
+  }
+  [data-vf-range-slider-root] input[type='range']:focus-visible {
+    outline: 2px solid var(--vf-color-focus-ring);
+    outline-offset: 2px;
+  }
+  [data-vf-range-slider-root] input[type='range']:disabled {
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    [data-vf-range-slider-root] input[type='range']:focus-visible {
+      outline-color: Highlight;
+    }
   }
 }
