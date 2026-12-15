@@ -91,6 +91,8 @@ test('a newly exposed component automatically requires its owned evidence', () =
   assert.ok(!productPreparationProblems(root).some((problem) => problem.includes('/tabs/ssr.test.mjs')));
   write(registry, JSON.stringify([{ component: 'tabs' }]));
   assert.throws(() => discoverProductUnits(root), /Invalid or duplicate workspace import case/);
+  write(registry, JSON.stringify([{ component: 'tabs', export: 'not-an-identifier' }]));
+  assert.throws(() => discoverProductUnits(root), /Invalid or duplicate workspace import case/);
   write(registry, JSON.stringify([{ component: 'unknown', export: 'Unknown' }]));
   assert.throws(() => discoverProductUnits(root), /no public component owner/);
   write(registry, JSON.stringify([{ component: 'tabs', export: 'Tabs' }, { component: 'tabs', export: 'Tabs' }]));
