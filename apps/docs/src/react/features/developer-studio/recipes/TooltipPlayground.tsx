@@ -6,7 +6,7 @@ import { Icon } from '@vyrnforge/react/icon';
 import { infoIcon } from '@vyrnforge/icons/info';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import tooltipStudio from '../../../../../../../product/components/composite-widgets/transient-surfaces/tooltip/docs/studio.json' with { type: 'json' };
-import { importLine, label, flag, attribute, content, markup, snippet, iconImports } from './helpers.mjs';
+import { importLine, label, flag, attribute, content, markup, snippet, iconImports } from './helpers.tsx';
 
 import type { Configuration } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';

@@ -139,6 +139,10 @@ Reduced-motion removes non-essential continuous movement while keeping every bui
 
 The canonical implementation is Native Web CSS because the family is presentation- and native-semantics-oriented. The React-first adapter projects the same presentation hooks without owning any application async state. Skeleton and Progress have separate component owners; Loading remains the indeterminate presentation and broader pattern guidance. Other framework wrappers are not required merely for symmetry.
 
+### Angular, Vue and custom elements
+
+In consuming applications that use these ports, use the same public Web styles and native semantics for loading, Skeleton and Progress where a dedicated adapter is not available. Bind the affected region's busy state and the status message using the framework's ordinary state and template facilities. Native image and file events remain authoritative. Use existing component-specific pending inputs only when the port exposes them; an internal controlled-value handshake is not an external network loading state. This is shared composition guidance, not a claim that every port exposes the React convenience APIs.
+
 ### React
 
 Import `Loading`, `LoadingIndicator` and `LoadingCustom` from `@vyrnforge/react/loading`. Use Skeleton and Progress from their own entrypoints in new compositions. The browser entrypoint uses the same Web stylesheet; SSR-safe imports do not load CSS. Supply the public Web stylesheet explicitly if your bundler does not select browser exports.

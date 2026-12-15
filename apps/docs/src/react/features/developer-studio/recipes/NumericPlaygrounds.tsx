@@ -6,7 +6,7 @@ import { bindStudioConfiguration } from '../../../../../playground-config.mjs';
 import { resolveStudioConfiguration } from '../../../../../../../tooling/docs/studio-configuration.mjs';
 import numberFieldStudio from '../../../../../../../product/components/composite-widgets/compound-fields/number-field/docs/studio.json' with { type: 'json' };
 import ratingStudio from '../../../../../../../product/components/composite-widgets/choice-value/rating/docs/studio.json' with { type: 'json' };
-import { importLine, label, flag, attribute, markup, snippet } from './helpers.mjs';
+import { importLine, label, flag, attribute, markup, snippet } from './helpers.tsx';
 
 import type { Configuration } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';

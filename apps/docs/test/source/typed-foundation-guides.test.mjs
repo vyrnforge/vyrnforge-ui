@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -11,8 +11,9 @@ const render = Guide => renderToStaticMarkup(createElement(Guide, { links }));
 
 describe('typed foundation reference guides', () => {
   it('routes presentation through typed features without retaining legacy render functions', () => {
-    const legacy = readFileSync(new URL('../../react-reference.mjs', import.meta.url), 'utf8');
-    expect(legacy).not.toMatch(/function (?:foundationCode|tokensGuide|stylingGuide|themesGuide)\(/);
+    expect(existsSync(new URL('../../react-reference.mjs', import.meta.url))).toBe(false);
+    const routes = readFileSync(new URL('../../src/react/features/reference/ReferenceContent.tsx', import.meta.url), 'utf8');
+    expect(routes).not.toMatch(/function (?:foundationCode|tokensGuide|stylingGuide|themesGuide)\(/);
     for (const name of ['TokensGuide','StylingGuide','ThemingGuide','ThemePreviews']) {
       const source = readFileSync(new URL('../../src/react/features/foundations/' + name + '.tsx', import.meta.url), 'utf8');
       expect(source).not.toMatch(/\bcreateElement\s*\(|@ts-nocheck/);

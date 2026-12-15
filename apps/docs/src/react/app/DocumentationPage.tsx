@@ -2,7 +2,7 @@ import { memo, useEffect } from 'react';
 import { AppShell, AppShellBody, AppShellNavigation, AppShellMain, AppShellFooter } from '@vyrnforge/react/app-shell';
 import { Link } from '@vyrnforge/react/link';
 import { Text } from '@vyrnforge/react/text';
-import { body } from '../../../react-reference.mjs';
+import { ReferenceContent } from '../features/reference/ReferenceContent.tsx';
 import { compactWorkspaceUnits } from '../features/developer-studio/review-admission.mjs';
 import { ComponentInsightsPanel } from '../features/developer-studio/components/ComponentInsightsPanel.tsx';
 import { DocumentationHeader } from './DocumentationHeader.tsx';
@@ -13,8 +13,7 @@ import { NavigationStatus, NavigationSkeleton } from './NavigationStatus.tsx';
 import type { PageData } from './page-model.ts';
 
 const PageContent = memo(function PageContent({ page }: { page: PageData }) {
-  const { view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery } = page;
-  return <>{body(view, links, button, toggle, buttonGroup, toggleGroup, layout, typography, icon, image, avatar, divider, badge, chip, list, overlayGuide, motionGuide, requestedTopic, selection, productGuide, gallery)}</>;
+  return <ReferenceContent page={page} />;
 });
 
 export function ReactReferencePage(initialPage: PageData) {

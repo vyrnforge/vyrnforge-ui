@@ -16,7 +16,7 @@ import { studioField, resolveStudioConfiguration } from '../../../../../../../to
 import nativeSelectStudio from '../../../../../../../product/components/interactive-controls/native-select/docs/studio.json' with { type: 'json' };
 import selectStudio from '../../../../../../../product/components/composite-widgets/collection-selection/select/docs/studio.json' with { type: 'json' };
 import autocompleteStudio from '../../../../../../../product/components/composite-widgets/collection-selection/combobox/docs/studio.json' with { type: 'json' };
-import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports } from './helpers.mjs';
+import { importLine, label, flag, attribute, content, indent, markup, snippet, iconImports } from './helpers.tsx';
 
 import type { Configuration } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';

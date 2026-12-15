@@ -12,7 +12,7 @@ import dialogStudio from '../../../../../../../product/components/composite-widg
 import alertDialogStudio from '../../../../../../../product/components/composite-widgets/transient-surfaces/alert-dialog/docs/studio.json' with { type: 'json' };
 import drawerStudio from '../../../../../../../product/components/composite-widgets/transient-surfaces/drawer/docs/studio.json' with { type: 'json' };
 import toastStudio from '../../../../../../../product/components/composite-widgets/feedback/toast/docs/studio.json' with { type: 'json' };
-import { importLine, quoted, content } from './helpers.mjs';
+import { importLine, quoted, content } from './helpers.tsx';
 
 import type { Configuration } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
