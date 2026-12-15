@@ -94,8 +94,8 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
       await expect(label).toHaveCSS('font-size', '16px');
       await expect(label).toHaveCSS('line-height', '24px');
     }
-    await expect(appearance).toHaveCSS('border-radius', '6px');
-    await expect(save).toHaveCSS('border-radius', '6px');
+    await expect(appearance).toHaveCSS('border-radius', '8px');
+    await expect(save).toHaveCSS('border-radius', '8px');
     expect(await form.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-control-motion-duration').trim())).toBe('120ms');
 
     for (const theme of ['light', 'dark']) {
@@ -107,8 +107,8 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
       await expect(heading).toHaveCSS('font-size', '24px');
       await expect(stack).toHaveCSS('gap', '16px');
       await expect(appearanceField).toHaveCSS('gap', '4px');
-      await expect(save).toHaveCSS('background-color', theme === 'light' ? 'rgb(36, 94, 219)' : 'rgb(141, 180, 255)');
-      await expect(cancel).toHaveCSS('background-color', theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(24, 24, 27)');
+      await expect(save).toHaveCSS('background-color', theme === 'light' ? 'rgb(23, 94, 149)' : 'rgb(130, 200, 250)');
+      await expect(cancel).toHaveCSS('background-color', theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(21, 30, 43)');
       for (const densityValue of ['comfortable', 'compact']) {
         await density.selectOption(densityValue);
         await expect(form).toHaveAttribute('data-vf-theme', theme);
@@ -196,7 +196,7 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
       await appearance.selectOption(theme);
       const form = page.getByRole('form', { name: 'Foundation settings' });
       await expect(form).toHaveAttribute('data-vf-theme', theme);
-      expect(await form.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-color-border-required').trim())).toBe(theme === 'light' ? '#71717a' : '#a1a1aa');
+      expect(await form.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-color-border-required').trim())).toBe(theme === 'light' ? '#56677b' : '#a4b4c9');
       const pairs = await requiredBoundaryPairs(page);
       for (const [name, [boundary, adjacent]] of Object.entries(pairs)) {
         expect(contrastRatio(boundary, adjacent), `${theme} ${name}: ${boundary} against ${adjacent}`).toBeGreaterThanOrEqual(3);
@@ -205,8 +205,8 @@ test.describe('STD-02 public-entrypoint settings foundation matrix', () => {
     const form = page.getByRole('form', { name: 'Foundation settings' });
     expect(await form.evaluate((element) => getComputedStyle(element).getPropertyValue('--vf-color-border').trim())).toBe('#3f3f46');
     await form.evaluate((element) => element.style.setProperty('--vf-color-border-required', '#3f3f46'));
-    await expect(page.getByRole('button', { name: 'Small action' })).toHaveCSS('border-color', 'rgb(63, 63, 70)');
-    await expect(appearance).toHaveCSS('border-color', 'rgb(63, 63, 70)');
+    await expect(page.getByRole('button', { name: 'Small action' })).toHaveCSS('border-color', 'rgb(52, 69, 91)');
+    await expect(appearance).toHaveCSS('border-color', 'rgb(52, 69, 91)');
   });
 
   test('keeps the same settings task accessible at 320 CSS pixels in light and dark', async ({ page }, testInfo) => {
