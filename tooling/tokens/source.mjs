@@ -18,7 +18,7 @@ export const referenceTokens = Object.freeze({
     neutral800: '#202c3c',
     neutral700: '#34455b',
     neutral600: '#52667f',
-    neutral500: '#5d6d82',
+    neutral500: '#56677b',
     neutral400: '#a4b4c9',
     neutral300: '#c4d0df',
     neutral200: '#e1e8f1',
