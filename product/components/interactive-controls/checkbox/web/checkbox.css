@@ -31,6 +31,9 @@
     --_vf-checkbox-fill: var(--vf-color-surface-hover);
     --_vf-checkbox-border: var(--vf-color-text-subtle);
   }
+  :where(input[data-vf-checkbox]:active:not(:disabled):not(:checked):not(:indeterminate)) {
+    --_vf-checkbox-fill: var(--vf-color-surface-pressed);
+  }
   :where(input[data-vf-checkbox]:checked, input[data-vf-checkbox]:indeterminate) {
     --_vf-checkbox-fill: var(--vf-color-accent-background);
     --_vf-checkbox-border: var(--vf-color-accent-background);
@@ -38,6 +41,10 @@
   :where(input[data-vf-checkbox]:checked:hover:not(:disabled), input[data-vf-checkbox]:indeterminate:hover:not(:disabled)) {
     --_vf-checkbox-fill: var(--vf-color-accent-background-hover);
     --_vf-checkbox-border: var(--vf-color-accent-background-hover);
+  }
+  :where(input[data-vf-checkbox]:checked:active:not(:disabled), input[data-vf-checkbox]:indeterminate:active:not(:disabled)) {
+    --_vf-checkbox-fill: var(--vf-color-accent-background-pressed);
+    --_vf-checkbox-border: var(--vf-color-accent-background-pressed);
   }
   :where(input[data-vf-checkbox]:checked)::after {
     transform: translateY(calc(var(--_vf-native-choice-indicator) / -12)) rotate(45deg) scale(1);
