@@ -3,8 +3,8 @@ import { expectNoAxeViolations } from '../../../../../../../../tooling/testing/a
 import { ranges } from './range-fixture.mjs';
 
 const themes = [
-  ['light', 'rgb(36, 94, 219)'],
-  ['dark', 'rgb(141, 180, 255)'],
+  ['light', 'rgb(23, 94, 149)'],
+  ['dark', 'rgb(130, 200, 250)'],
 ];
 
 test('public RangeSlider CSS resolves canonical root spacing and selected accent in light and dark themes', async ({
