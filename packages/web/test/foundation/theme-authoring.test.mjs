@@ -53,10 +53,10 @@ test('dark defaults are complete and derived themes inherit without mutation', (
     colors: { 'accent-subtle': '{brand.200}' },
   });
   assert.equal(derived.appearance, 'dark');
-  assert.equal(derived.variables['--vf-color-text'], '#fafafa');
+  assert.equal(derived.variables['--vf-color-text'], '#edf3fc');
   assert.equal(derived.variables['--vf-color-accent-background'], '#67e8f9');
   assert.equal(derived.variables['--vf-color-accent-subtle'], '#a5f3fc');
-  assert.equal(base.variables['--vf-color-accent-subtle'], '#0b1f4d');
+  assert.equal(base.variables['--vf-color-accent-subtle'], '#102b42');
   assert.equal(derived.palette.brand['500'], '#06b6d4');
   assert.match(renderThemeCss(derived), /color-scheme: dark;/);
 });
@@ -93,7 +93,7 @@ test('feedback colors are themeable without changing action accent', () => {
   assert.equal(theme.variables['--vf-color-success-foreground'], '#ffffff');
   assert.equal(theme.variables['--vf-color-warning-border'], '#ffcc00');
   assert.equal(theme.variables['--vf-color-info-background'], '#123456');
-  assert.equal(theme.variables['--vf-color-accent-background'], '#8db4ff');
+  assert.equal(theme.variables['--vf-color-accent-background'], '#82c8fa');
   assert.match(renderThemeCss(theme), /--vf-color-success-foreground: #ffffff;/);
 });
 
