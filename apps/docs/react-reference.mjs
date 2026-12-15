@@ -1,7 +1,9 @@
+import { slug, guideBlocks, guideSubsections, guideToc, familyNavigation, guideHeader, guidePart } from './src/react/features/reference/GuideLayout.tsx';
+import { LegacyStudioDestination } from './src/react/features/reference/LegacyStudioDestination.tsx';
 import { accessibilityEvidence, evidenceDisclosure } from './src/react/features/reference/AccessibilityEvidence.tsx';
 import { renderBlocks } from './src/react/features/reference/GuideContent.tsx';
 import { visibleGuideSections } from './guide-presentation.mjs';
-import { createElement as h, useEffect } from 'react';
+import { createElement as h } from 'react';
 import { Button } from '@vyrnforge/react/button';
 import { Flow, AutoGrid } from '@vyrnforge/react/layout';
 import { Text } from '@vyrnforge/react/text';
@@ -26,74 +28,6 @@ import { StudioPage } from './src/react/features/developer-studio/StudioPage.tsx
 import { resolveStudioAdapter } from './src/react/features/developer-studio/recipe-registry.ts';
 import { compactWorkspaceUnits } from './src/react/features/developer-studio/review-admission.mjs';
 
-function slug(value) {
-  return String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-}
-// Reusable framework-native usage gallery: all examples and source snippets come
-// from the Product Graph/compiler. Rendering owns presentation, not example truth.
-// These presentation slots select existing Product Graph Markdown sections; they
-// never copy component guidance into a docs-owned registry or change its owner.
-function guideSection(content, heading) {
-  return content?.sections.find((section) => section.heading === heading);
-}
-function guideBlocks(content, heading) {
-  return renderBlocks(guideSection(content, heading)?.blocks);
-}
-function guideSubsections(content, headings, prefix) {
-  // Usage guidance is part of the article, not an accordion. Keep native heading
-  // navigation and source-authored content readable without a disclosure action.
-  return headings.flatMap((heading) => {
-    const section = guideSection(content, heading);
-    if (!section) return [];
-    const id = prefix + '-' + slug(heading);
-    return [h(Flow, { as: 'section', gap: 'sm', key: id,
-      className: 'vf-docs-guide-subsection', 'aria-labelledby': id },
-      h(Text, { as: 'h3', variant: 'heading-sm', id }, heading), ...renderBlocks(section.blocks))];
-  });
-}
-function guideToc(sections, exampleIndex = null) {
-  return h('aside', { className: 'vf-docs-toc-region' },
-    h('nav', { className: 'vf-docs-toc', 'aria-label': 'On this page' },
-      h(Text, { as: 'p' }, 'On this page'),
-      h(Flow, { as: 'ol', gap: 'xs' }, ...sections.map(({ id, heading }) =>
-        h('li', { key: id }, h(Link, { href: '#' + id }, heading))))),
-    exampleIndex ? exampleJumpLinks(exampleIndex.label,
-      exampleIndex.examples, exampleIndex.getId) : null);
-}
-function familyNavigation(links, { compact = false } = {}) {
-  const members = links.componentFamily ?? [];
-  if (!members.length) return null;
-  return h('nav', { 'aria-label': links.componentFamilyLabel, 'data-vf-docs-component-family': links.componentFamilyId, ...(compact ? {className:'vf-docs-family-reference-links'} : {}) },
-    h(Text, { as: 'h2', variant: 'heading-md' }, compact ? 'Focused guides' : 'Choose the right ' + links.componentFamilyLabel.replace(/ family$/, '') + ' capability'),
-    h(Flow, { as: 'ul', gap: 'sm', ...(compact ? {direction:'inline',wrap:'wrap'} : {}) }, ...members.map(member =>
-      h('li', { key: member.unit },
-        member.current ? h(Text, { as: 'strong' }, member.title + ' (current)') :
-          h(Link, { href: member.href }, 'Explore ' + member.title + (member.pageKind === 'api' ? ' (API only)' : '')),
-        compact ? null : h(Text, { as: 'p' }, member.purpose)))));
-}
-function guideHeader(content, eyebrow, references, quickLinks = []) {
-  return h('header', { className: 'vf-docs-component-header' },
-    h(Text, { as: 'p', className: 'vf-docs-eyebrow', variant: 'overline' }, eyebrow),
-    h(Text, { as: 'h1', variant: 'heading-lg' }, content.title),
-    evidenceDisclosure(references),
-    h(Text, { as: 'div', className: 'vf-docs-lede', variant: 'body-lg' }, ...renderBlocks(content.intro, 'body-lg')),
-    quickLinks.length ? h(Flow, { direction:'inline', wrap:'wrap', gap:'sm', className:'vf-docs-guide-quick-links' },
-      ...quickLinks.map(link => h(Link, { href:link.href, key:link.href }, link.label))) : null);
-}
-function guidePart(section, children, extra = {}) {
-  return h(Flow, { as: 'section', gap: 'md', key: section.id, 'aria-labelledby': section.id, ...extra },
-    h(Text, { as: 'h2', variant: 'heading-md', id: section.id }, section.heading), ...children);
-}
-function exampleJumpLinks(label, examples, getId) {
-  // Section links belong in the quiet page sidebar; examples themselves are
-  // always visible with their own heading, live demo and optional source.
-  return h('nav', { className: 'vf-docs-example-links vf-docs-toc-examples',
-    'aria-label': label + ' examples' },
-    h(Text, { as: 'p' }, 'Examples'),
-    h(Flow, { as: 'ol', gap: 'none' }, ...examples.map((example) =>
-      h('li', { key: example.id },
-        h(Link, { href: '#' + getId(example) }, example.title)))));
-}
 function typographyApi(unit, links) {
   if (!unit?.publicSource || !unit?.publicEntrypoints?.length) return null;
   return h('article', { className: 'vf-docs-article',
@@ -119,20 +53,6 @@ function typographyApi(unit, links) {
 // Preserve known legacy example destinations without reintroducing their
 // redundant embedded article panels. Other retired guidance anchors lead to
 // their closest surviving live reference rather than a fabricated section.
-function LegacyStudioDestination({ targets }) {
-  useEffect(() => {
-    const navigate = () => {
-      let id;
-      try { id = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
-      const destination = targets[id];
-      if (destination && destination !== window.location.hash) window.location.replace(destination);
-    };
-    navigate();
-    window.addEventListener('hashchange', navigate);
-    return () => window.removeEventListener('hashchange', navigate);
-  }, [targets]);
-  return null;
-}
 function legacyStudioTargets(unit, links, anchor) {
   const prefix = anchor.replace(/playground$/, '');
   const pattern = anchor === 'react-button-group-playground';
