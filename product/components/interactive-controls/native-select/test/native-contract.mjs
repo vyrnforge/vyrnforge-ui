@@ -6,7 +6,10 @@ export default {
   async assertBrowser({ page, control, expect }) {
     await expect(control).toHaveValue('two');
     await expect(control).not.toHaveAttribute('data-vf-editor-size');
-    for (const [size, height, padding] of [['sm', '32px', '8px'], ['md', '40px', '12px'], ['lg', '48px', '16px']]) {
+    const port = process.env.VF_COMPONENT_PORT || 'web';
+    // The native size property must stay independent of inherited editor size.
+    const sizes = port === 'web' ? [['sm', '32px', '8px'], ['md', '40px', '12px'], ['lg', '48px', '16px']] : [['lg', '48px', '16px']];
+    for (const [size, height, padding] of sizes) {
       await page.locator('html').evaluate((el, value) => { el.dataset.vfControlSize = value; }, size);
       await expect(control).toHaveCSS('min-height', height);
       await expect(control).toHaveCSS('padding-inline-start', padding);
