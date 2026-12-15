@@ -783,7 +783,19 @@ test('Typography family shares the integrated workspace without losing authored 
   const inlineCode = preview.locator('code[data-vf-code]');
   await expect(inlineCode).not.toHaveAttribute('data-vf-text-variant', /.+/);
   await codeStyle.click();
-  await page.getByRole('listbox', { name: 'Text style', exact: true }).getByRole('option', { name: 'Body large', exact: true }).click();
+  const codeRoles = page.getByRole('listbox', { name: 'Text style', exact: true });
+  const bodyLarge = codeRoles.getByRole('option', { name: 'Body large', exact: true });
+  await expect(codeRoles).toBeVisible();
+  // Scroll the actual bounded popup before using a pointer to select a distant role.
+  await codeRoles.hover();
+  const scrollDistance = await bodyLarge.evaluate(option => {
+    const bounds = option.closest('[role="listbox"]').getBoundingClientRect();
+    const target = option.getBoundingClientRect();
+    return target.top + target.height / 2 - (bounds.top + bounds.height / 2);
+  });
+  await page.mouse.wheel(0, scrollDistance);
+  await expect(bodyLarge).toBeInViewport({ ratio: 1 });
+  await bodyLarge.click();
   await expect(inlineCode).toHaveAttribute('data-vf-text-variant', 'body-lg');
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('variant="body-lg"');
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('typography-code-role-desktop.png')});
