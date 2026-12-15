@@ -251,13 +251,13 @@ test('Listbox selected press retains the forced-colors system selection pair', a
   await page.mouse.up();
 });
 
+// Core owns the locale algorithm, including Azerbaijani and dotless-I cases.
+// Browser integration retains inherited/explicit language and invalid/empty fallback.
 test.describe('Listbox typeahead honors native language', () => {
   test.skip(port === 'web', 'Runtime typeahead is owned by the enhanced ports.');
 
   for (const [language, inherited, query, expected] of [
     ['tr', true, 'i', 'three'],
-    ['az', false, 'i', 'three'],
-    ['tr', false, 'ı', 'one'],
     ['en', false, 'i', 'one'],
     ['invalid_locale', false, 'i', 'one'],
     ['', false, 'i', 'one'],

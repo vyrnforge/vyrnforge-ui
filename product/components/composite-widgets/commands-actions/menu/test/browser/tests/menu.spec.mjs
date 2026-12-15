@@ -242,9 +242,10 @@ for (const [theme, hoverPaint, pressedPaint] of [
   });
 }
 
+// Core covers the locale algorithm. Keep inherited Turkish and explicit
+// English overriding Turkish, plus this owner's focus/selection policy.
 for (const [language, inherited] of [
   ['tr', true],
-  ['az', false],
   ['en', false],
 ]) {
   test(`typeahead language ${language} inherited=${inherited} preserves command policy`, async ({ page }) => {
