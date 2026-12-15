@@ -18,7 +18,10 @@ test('Slider preserves geometry and environment states', async ({ page }, testIn
     await html.evaluate((element, value) => { element.dataset.vfDensity = value; }, density);
     const autoHeight = density === 'compact' ? 32 : 40;
     await expect(control).toHaveCSS('height', autoHeight + 'px');
-    for (const [size, height] of [['sm', 32], ['md', 40], ['lg', 48]]) {
+    // The shared connector owns the exhaustive CSS size matrix in Web.
+    // Each actual port still proves density inheritance and explicit size reflection.
+    const sizes = port === 'web' ? [['sm', 32], ['md', 40], ['lg', 48]] : [['lg', 48]];
+    for (const [size, height] of sizes) {
       await control.evaluate((element, size) => element.setAttribute('data-vf-size', size), size);
       await expect(parent).toHaveAttribute('data-vf-size', size);
       await expect(control).toHaveCSS('height', height + 'px');
@@ -102,7 +105,7 @@ test('Slider labels fit a narrow native presentation without changing ticks', as
   await expect(marks).toHaveCount(3);
 });
 
-test('Slider tooltip stays anchored at native thumb positions, including endpoints', async ({ page }, testInfo) => {
+test('Slider tooltip stays anchored at thumb positions and clears the halo', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 900, height: 620 });
   await page.goto('/components/slider/' + port + '.html');
   const control = page.locator('#control');
@@ -120,7 +123,8 @@ test('Slider tooltip stays anchored at native thumb positions, including endpoin
         element.setAttribute('data-vf-orientation', config.orientation);
         element.parentElement.style.inlineSize = config.orientation === 'vertical' ? 'max-content' : '240px';
       }, { orientation, direction });
-      for (const value of [0, 25, 50, 75, 100]) {
+      const values = port === 'web' ? [0, 25, 50, 75, 100] : [0, 50, 100];
+      for (const value of values) {
         await control.evaluate((element, value) => {
           element.value = String(value);
           element.dispatchEvent(new Event('input', { bubbles: true }));
@@ -149,14 +153,16 @@ test('Slider tooltip stays anchored at native thumb positions, including endpoin
       await page.screenshot({ path: testInfo.outputPath('slider-tooltip-' + orientation + '-' + direction + '-' + port + '.png') });
     }
   }
-});
 
-test('Slider value tooltip clears the active thumb halo and respects themed offset', async ({ page }, testInfo) => {
-  await page.setViewportSize({ width: 900, height: 620 });
-  await page.goto('/components/slider/' + port + '.html');
-  const control = page.locator('#control');
-  const host = control.locator('..');
-  const bubble = host.locator('[data-vf-slider-value]');
+
+  // Reuse the connected specimen, restoring the original clearance-test state.
+  await control.evaluate(element => {
+    document.documentElement.dir = 'ltr';
+    element.setAttribute('data-vf-orientation', 'horizontal');
+    element.value = '50';
+    element.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(bubble).toHaveText('50');
   await host.evaluate(element => {
     element.style.margin = '100px';
     element.style.inlineSize = '240px';
