@@ -18,7 +18,7 @@ type NumberConfig = Configuration & Required<Pick<NumberFieldProps, 'variant' | 
   fieldSize: NonNullable<NumberFieldProps['fieldSize']> | 'inherit';
   placeholder: string; description: string; error: string; prefix: string; suffix: string;
 };
-type RatingConfig = Configuration & Required<Pick<RatingProps, 'size' | 'max' | 'value' | 'readOnly' | 'disabled' | 'clearable'>> & {
+type RatingConfig = Configuration & Required<Pick<RatingProps, 'size' | 'max' | 'value' | 'readOnly' | 'disabled' | 'required' | 'clearable'>> & {
   label: string; precision: '1' | '0.5'; artwork: string; controlled: boolean;
 };
 
@@ -83,8 +83,9 @@ export const ratingPlayground = {
   reportsValueChanges: true,
   ...bindStudioConfiguration(resolveStudioConfiguration(ratingStudio.configuration), {
     ...Object.fromEntries(
-      ['precision','disabled','clearable','controlled'].map(key=>[key,{available:(c: Configuration)=>!c.readOnly,hideWhenUnavailable:true}])
+      ['precision','disabled','required','controlled'].map(key=>[key,{available:(c: Configuration)=>!c.readOnly,hideWhenUnavailable:true}])
     ),
+    clearable: { available: (c: Configuration) => !c.readOnly && !c.required, hideWhenUnavailable: true },
     value: {
       maxFor: (c: Configuration) => Number(c.max),
       stepFor: (c: Configuration): 1 | 0.5 | 'any' => c.readOnly ? 'any' : c.precision === '0.5' ? 0.5 : 1,
@@ -97,7 +98,8 @@ export const ratingPlayground = {
     const name = label(config, 'Product quality');
     return <Rating aria-label={config.readOnly ? name + ': ' + value + ' out of ' + config.max : name}
       size={config.size} max={config.max} precision={config.precision === '0.5' ? 0.5 : 1} value={value} readOnly={config.readOnly}
-      disabled={!config.readOnly && config.disabled} clearable={!config.readOnly && config.clearable}
+      disabled={!config.readOnly && config.disabled} required={!config.readOnly && config.required}
+      clearable={!config.readOnly && !config.required && config.clearable}
       {...(config.artwork === 'heart' ? { icon: heartIcon } : {})}
       onValueChange={v => { update('value', v); report?.('onValueChange', { value: v }); }} />;
   },
@@ -116,7 +118,8 @@ export const ratingPlayground = {
       attribute('size', config.size, 'md'), config.precision === '0.5' && !config.readOnly ? 'precision={0.5}' : '',
       config.artwork === 'heart' ? 'icon={heartIcon}' : '',
       flag('readOnly', config.readOnly), flag('disabled', !config.readOnly && config.disabled),
-      flag('clearable', !config.readOnly && config.clearable),
+      flag('required', !config.readOnly && config.required),
+      flag('clearable', !config.readOnly && !config.required && config.clearable),
     ]), { setup: controlled ? ['const [value, setValue] = useState(' + value + ');'] : [] });
   },
 } satisfies StudioAdapter & { recipeUnit: string };

@@ -71,6 +71,10 @@
         "contract": "interaction.disabled"
       },
       {
+        "contract": "forms.required",
+        "description": "Require a selected score for native form validation. Repeat activation cannot clear a required rating."
+      },
+      {
         "contract": "interaction.rating-clearable"
       },
       {
@@ -88,7 +92,7 @@
       },
       {
         "label": "State",
-        "keys": ["readOnly", "disabled"]
+        "keys": ["readOnly", "disabled", "required"]
       }
     ],
     "presets": [
