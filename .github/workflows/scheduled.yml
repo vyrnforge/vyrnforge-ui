@@ -1,25 +1,43 @@
-name: Scheduled Assurance
-
+name: Isolated Select primary-area focused evidence
 on:
-  # Revalidate broad assurance when its own orchestration changes on main.
   push:
-    branches: [main]
+    branches: [quality/2118-primary-fit-focused]
     paths:
       - '.github/workflows/scheduled.yml'
-      - '.github/workflows/_broad-validation.yml'
-  schedule:
-    - cron: '17 3 * * 2,5'
-  workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: scheduled-assurance
+  group: sqa-2118-primary-fit-focused
   cancel-in-progress: true
-
 jobs:
-  broad-validation:
-    uses: ./.github/workflows/_broad-validation.yml
+  select-owner:
+    uses: ./.github/workflows/_browser-validation.yml
     with:
-      mode: scheduled
+      scopes_json: '[{"port":"react","components":"select","files":["product/components/composite-widgets/collection-selection/select/test/browser/tests/select.spec.mjs"]}]'
+      revision: ${{ github.sha }}
+      browser_profile: cross
+      browsers: chromium firefox webkit
+      artifact_suffix: select-primary-area-owner
+      retention_days: 5
+  typography:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - run: pnpm exec nx run-many -t lint,build --projects=docs
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Retain actual Typography Studio interaction witness
+        env:
+          VF_DOCS_BROWSER_FILES: '["apps/docs/test/browser/react-component-families.spec.mjs"]'
+          VF_BROWSER_FRESH_SERVER: 'true'
+        run: pnpm exec playwright test --config apps/docs/playwright.config.mjs --project=chromium --project=firefox --project=webkit --grep 'Typography family shares the integrated workspace'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: select-primary-area-typography-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: |
+            test-results/docs-playwright-results
+            test-results/docs-playwright-report
+          if-no-files-found: warn
+          retention-days: 5
