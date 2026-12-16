@@ -100,10 +100,19 @@ export const sliderPlayground = {
       attribute('size', config.size, 'inherit'), attribute('orientation', config.orientation, 'horizontal'),
       config.marks === 'ticks' ? 'marks' : config.marks === 'labels' ? 'marks={' + JSON.stringify(sliderMarks(config, { min, max })) + '}' : '',
       tooltipProp, flag('disabled', config.disabled), config.invalid ? 'aria-invalid="true"' : '',
+      config.invalid ? 'aria-describedby={errorId}' : '',
     ];
     const control = markup('Slider', props);
     const setup = config.controlled ? ['const [value, setValue] = useState(' + value + ');'] : [];
-    if (config.controlled) imports.push("import { useState } from 'react';");
-    return snippet(imports, control, { setup });
+    const hooks = config.controlled ? ['useState'] : [];
+    if (config.invalid) {
+      hooks.push('useId');
+      setup.push('const errorId = useId();');
+      imports.push(importLine('Flow', 'layout'), importLine('Text', 'text'));
+    }
+    if (hooks.length) imports.push("import { " + hooks.join(', ') + " } from 'react';");
+    const specimen = config.invalid ? markup('Flow', ['gap="sm"'], control + '\n' +
+      markup('Text', ['id={errorId}', 'as="p"', 'variant="body-sm"', 'tone="danger"'], 'Choose a permitted value.')) : control;
+    return snippet(imports, specimen, { setup });
   },
 } satisfies StudioAdapter & { recipeUnit: string };

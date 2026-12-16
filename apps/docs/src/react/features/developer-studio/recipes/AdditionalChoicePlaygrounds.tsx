@@ -23,7 +23,7 @@ import { TagGroupRoot, TagGroupItem } from '@vyrnforge/react/tag-group';
 import { Chip, type ChipProps } from '@vyrnforge/react/chip';
 import { SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem } from '@vyrnforge/react/split-button';
 import { ToolbarRoot, ToolbarButton, ToolbarSeparator, type ToolbarRootProps } from '@vyrnforge/react/toolbar';
-import { importLine, label, flag, attribute, content, markup, snippet, iconImports } from './helpers.tsx';
+import { importLine, label, flag, attribute, content, markup, snippet, iconImports, nativeActionForm, nativeActionSource } from './helpers.tsx';
 
 import type { Configuration, CollectionItem } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
@@ -31,7 +31,7 @@ type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
 type RangeConfig = Configuration & { startLabel: string; endLabel: string; start: number; end: number; min: number; max: number; step: string | number; disabled: boolean };
 type ChoiceConfig = Configuration & { selected: string; mode: 'single' | 'multiple'; disableOption: boolean; disabled: boolean; size: string; selectionSummary: boolean; emptySummaryLabel: string };
 type TagConfig = Configuration & Required<Pick<ChipProps, 'size' | 'variant' | 'tone' | 'wrap'>> & { tags: readonly CollectionItem[]; gap: string; groupName: string; removable: boolean };
-type SplitConfig = Configuration & { items: readonly CollectionItem[]; triggerName: string; menuName: string; disabled: boolean; disableMenu: boolean };
+type SplitConfig = Configuration & { items: readonly CollectionItem[]; triggerName: string; menuName: string; disabled: boolean; disableMenu: boolean; artwork: string; trailing: boolean; nativeType: NonNullable<ComponentProps<typeof SplitButtonAction>['type']> };
 type ToolbarConfig = Configuration & { orientation: NonNullable<ToolbarRootProps['orientation']>; disabled: boolean; separator: boolean };
 
 const selectOptions=['React','Vue','Angular'];
@@ -67,7 +67,8 @@ const splitTriggerName = (c: SplitConfig) => c.triggerName.trim() || 'More save 
 const splitMenuName = (c: SplitConfig) => c.menuName.trim() || 'Save options';
 const splitActions = (c: SplitConfig) => c.items.map((item,index) => {
   const iconPath = item.values.icon === 'copy' || item.values.icon === 'bookmark' || item.values.icon === 'edit' ? item.values.icon : undefined;
-  return {id:item.id,label:String(item.values.label ?? '').trim() || 'Action ' + (index+1),disabled:item.values.disabled===true,iconPath,icon:iconPath ? splitIcons[iconPath][0] : undefined,symbol:iconPath ? splitIcons[iconPath][1] : undefined};
+  return {id:item.id,label:String(item.values.label ?? '').trim() || 'Action ' + (index+1),disabled:item.values.disabled===true,iconPath,icon:iconPath ? splitIcons[iconPath][0] : undefined,symbol:iconPath ? splitIcons[iconPath][1] : undefined,
+    description:String(item.values.description ?? '').trim(),shortcut:String(item.values.shortcut ?? '').trim(),danger:item.values.danger===true};
 });
 // Keep requested interval data identical in preview and copied usage. The real
 // RangeSlider normalizes bounds and endpoint ordering/snapping in both cases.
@@ -152,34 +153,52 @@ export const additionalChoicePlaygrounds = {
     },
   },
   'split-button': {
-    studio: true, ...resolveStudioConfiguration(splitButtonStudio.configuration),
+    studio: true, ...bindStudioConfiguration(resolveStudioConfiguration(splitButtonStudio.configuration),{
+      trailing:{available:(c:Configuration)=>c.artwork==='icon',hideWhenUnavailable:true},
+    }),
     Preview: function SplitPreview({ config, report }: PreviewProps) {
       const c = config as SplitConfig;
       const [lastAction, setLastAction] = useState('');
+      const name=label(c,'Save');
       const activate = (name: string, event: string, id?: string) => { setLastAction(name); report?.(event, { action: name, ...(id ? { item:id } : {}) }); };
       const items = splitActions(c);
-      return <Flow gap="sm" align="center">
+      const artwork=<Icon icon={bookmarkIcon}/>;
+      return nativeActionForm(c.nativeType,<Flow gap="sm" align="center">
         <SplitButtonRoot>
-          <SplitButtonAction disabled={c.disabled} onClick={() => activate(label(c,'Save'),'onClick')}>{label(c,'Save')}</SplitButtonAction>
+          <SplitButtonAction type={c.nativeType} disabled={c.disabled} aria-label={c.artwork==='icon only'?name:undefined} onClick={() => activate(name,'onClick')}>
+            {c.artwork==='none'?name:c.artwork==='icon only'?artwork:<span style={{display:'inline-flex',alignItems:'center',gap:'var(--vf-space-xs)'}}>{c.trailing?null:artwork}{name}{c.trailing?artwork:null}</span>}
+          </SplitButtonAction>
           <SplitButtonTrigger aria-label={splitTriggerName(c)} disabled={c.disableMenu}><Icon icon={chevronDownIcon} /></SplitButtonTrigger>
           <SplitButtonContent aria-label={splitMenuName(c)}>
-            {items.map(item=><SplitButtonItem key={item.id} disabled={item.disabled} onSelect={()=>activate(item.label,'onSelect',item.id)}>{item.icon ? <Icon icon={item.icon} /> : null}{item.label}</SplitButtonItem>)}
+            {items.map(item=><SplitButtonItem key={item.id} aria-label={item.label} aria-description={item.description||undefined} data-vf-text-value={item.label}
+              data-vf-menu-tone={item.danger?'danger':undefined} disabled={item.disabled} onSelect={()=>activate(item.label,'onSelect',item.id)}>
+              {item.icon?<span data-vf-menu-leading="" aria-hidden><Icon icon={item.icon}/></span>:null}
+              <span data-vf-menu-label="">{item.label}{item.description?<span data-vf-menu-description="">{item.description}</span>:null}</span>
+              {item.shortcut?<span data-vf-menu-trailing="" aria-hidden>{item.shortcut}</span>:null}
+            </SplitButtonItem>)}
           </SplitButtonContent>
         </SplitButtonRoot>
         <Text role="status" variant="body-sm" tone="secondary">{lastAction}</Text>
-      </Flow>;
+      </Flow>,report);
     },
     source: (configuration: Configuration) => {
       const c = configuration as SplitConfig;
       const items = splitActions(c);
-      return snippet(["import { useState } from 'react';", importLine('SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem', 'split-button'),
-        ...iconImports('chevronDownIcon', 'chevron-down'), ...items.flatMap(item=>item.symbol && item.iconPath ? iconImports(item.symbol,item.iconPath) : []), importLine('Flow', 'layout'), importLine('Text', 'text')],
-        markup('Flow', ['gap="sm"', 'align="center"'],
-          markup('SplitButtonRoot', [], markup('SplitButtonAction', [flag('disabled', c.disabled), 'onClick={() => setLastAction(' + JSON.stringify(label(c, 'Save')) + ')}'], content(label(c, 'Save'))) + '\n' +
-            markup('SplitButtonTrigger', [attribute('aria-label',splitTriggerName(c)), flag('disabled', c.disableMenu)], '<Icon icon={chevronDownIcon} />') + '\n' +
-            markup('SplitButtonContent', [attribute('aria-label',splitMenuName(c))], items.map(item => markup('SplitButtonItem', [flag('disabled',item.disabled),'onSelect={() => setLastAction(' + JSON.stringify(item.label) + ')}'], [item.icon ? '<Icon icon={'+item.symbol+'} />' : '',content(item.label)].filter(Boolean).join('\n'))).join('\n'))) + '\n' +
-          markup('Text', ['role="status"', 'variant="body-sm"', 'tone="secondary"'], '{lastAction}')),
-        { setup: ["const [lastAction, setLastAction] = useState('');"] });
+      const name=label(c,'Save');
+      const icon='<Icon icon={bookmarkIcon} />';
+      const action=c.artwork==='none'?content(name):c.artwork==='icon only'?icon:markup('span',['style={{ display: "inline-flex", alignItems: "center", gap: "var(--vf-space-xs)" }}'],(c.trailing?[content(name),icon]:[icon,content(name)]).join('\n'));
+      const imports=["import { useState } from 'react';",importLine('SplitButtonRoot, SplitButtonAction, SplitButtonTrigger, SplitButtonContent, SplitButtonItem','split-button'),
+        ...iconImports('chevronDownIcon','chevron-down'),...(c.artwork!=='none'?iconImports('bookmarkIcon','bookmark'):[]),
+        ...items.flatMap(item=>item.symbol&&item.iconPath?iconImports(item.symbol,item.iconPath):[]),importLine('Flow','layout'),importLine('Text','text')];
+      const jsx=markup('Flow',['gap="sm"','align="center"'],
+        markup('SplitButtonRoot',[],markup('SplitButtonAction',[attribute('type',c.nativeType,'button'),flag('disabled',c.disabled),c.artwork==='icon only'?attribute('aria-label',name):'','onClick={() => setLastAction('+JSON.stringify(name)+')}'],action)+'\n'+
+          markup('SplitButtonTrigger',[attribute('aria-label',splitTriggerName(c)),flag('disabled',c.disableMenu)],'<Icon icon={chevronDownIcon} />')+'\n'+
+          markup('SplitButtonContent',[attribute('aria-label',splitMenuName(c))],items.map(item=>markup('SplitButtonItem',[attribute('aria-label',item.label),attribute('aria-description',item.description,''),attribute('data-vf-text-value',item.label),item.danger?'data-vf-menu-tone="danger"':'',flag('disabled',item.disabled),'onSelect={() => setLastAction('+JSON.stringify(item.label)+')}'],
+            [item.icon?markup('span',['data-vf-menu-leading=""','aria-hidden="true"'],'<Icon icon={'+item.symbol+'} />'):'',
+              markup('span',['data-vf-menu-label=""'],[content(item.label),item.description?markup('span',['data-vf-menu-description=""'],content(item.description)):''].filter(Boolean).join('\n')),
+              item.shortcut?markup('span',['data-vf-menu-trailing=""','aria-hidden="true"'],content(item.shortcut)):''].filter(Boolean).join('\n'))).join('\n')))+'\n'+
+        markup('Text',['role="status"','variant="body-sm"','tone="secondary"'],'{lastAction}'));
+      return nativeActionSource(c.nativeType,imports,jsx,["const [lastAction, setLastAction] = useState('');"]);
     },
   },
   toolbar:{

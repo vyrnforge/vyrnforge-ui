@@ -128,7 +128,9 @@ function groupComposition(config: GroupConfig) {
     const iconPath = item.values.icon === 'copy' || item.values.icon === 'bookmark' ? item.values.icon : 'edit';
     const [icon, symbol] = icons[iconPath];
     return { key: item.id, label: String(item.values.label ?? '').trim() || 'Action ' + (index + 1),
-      disabled: item.values.disabled === true, icon, symbol, iconPath, toggle: item.values.kind === 'toggle' };
+      disabled: item.values.disabled === true, icon, symbol, iconPath, toggle: item.values.kind === 'toggle',
+      loading: item.values.kind === 'button' && item.values.loading === true,
+      initialPressed: item.values.kind === 'toggle' && item.values.initialPressed === true };
   });
   return { joined, vertical, iconOnly, artwork, size, name, items };
 }
@@ -146,8 +148,8 @@ function ButtonGroupPreview({ config: configuration, report }: PreviewProps) {
         disabled: item.disabled, iconOnly: group.iconOnly, 'aria-label': group.iconOnly ? item.label : undefined };
       const children = <>{group.artwork ? <Icon icon={item.icon} /> : null}{group.iconOnly ? null : item.label}</>;
       return item.toggle
-        ? <ToggleButton key={item.key} {...props} onPressedChange={pressed => report?.('onPressedChange', { item: item.key, pressed })}>{children}</ToggleButton>
-        : <Button key={item.key} {...props} variant={config.variant} onClick={() => report?.('onClick', { item: item.key })}>{children}</Button>;
+        ? <ToggleButton key={item.key + ':' + item.initialPressed} {...props} defaultPressed={item.initialPressed} onPressedChange={pressed => report?.('onPressedChange', { item: item.key, pressed })}>{children}</ToggleButton>
+        : <Button key={item.key} {...props} variant={config.variant} loading={item.loading} onClick={() => report?.('onClick', { item: item.key })}>{children}</Button>;
     })}
   </Flow>;
 }
@@ -157,6 +159,10 @@ export const buttonGroupPlayground = {
   studio: true,
   reportsValueChanges: true,
   ...bindStudioConfiguration(resolveStudioConfiguration(buttonGroupStudio.configuration), {
+    items:{itemRules:{
+      loading:{available:(item:Configuration)=>item.kind==='button',hideWhenUnavailable:true},
+      initialPressed:{available:(item:Configuration)=>item.kind==='toggle',hideWhenUnavailable:true},
+    }},
     variant: { available: (c: Configuration) => Array.isArray(c.items) && c.items.some((item: CollectionItem) => item.values.kind === 'button'), hideWhenUnavailable: true },
   }),
   Preview: ButtonGroupPreview,
@@ -169,6 +175,7 @@ export const buttonGroupPlayground = {
     const children = group.items.map(item => markup(item.toggle ? 'ToggleButton' : 'Button', [
       attribute('type', 'button'), item.toggle ? '' : attribute('variant', config.variant, 'primary'),
       attribute('size', group.size, undefined), flag('disabled', item.disabled), flag('iconOnly', group.iconOnly),
+      item.toggle ? flag('defaultPressed',item.initialPressed) : flag('loading',item.loading),
       group.iconOnly ? attribute('aria-label', item.label) : '',
     ], [group.artwork ? '<Icon icon={' + item.symbol + '} />' : '', group.iconOnly ? '' : content(item.label)].filter(Boolean).join('\n'))).join('\n');
     return snippet(imports, markup('Flow', [

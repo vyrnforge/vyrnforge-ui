@@ -9,6 +9,19 @@
         "default": "Save"
       },
       {
+        "contract": "artwork.action-preview",
+        "description": "Compose primary action text and artwork. Icon-only keeps the accessible name; it does not imply ordinary Button square sizing.",
+        "visual": "artwork"
+      },
+      {
+        "contract": "artwork.trailing-action-example",
+        "description": "Move artwork after the visible primary action label."
+      },
+      {
+        "contract": "forms.native-action-type",
+        "description": "Primary action only. Menu trigger and menu commands remain ordinary buttons."
+      },
+      {
         "kind": "boolean",
         "key": "disabled",
         "label": "Disable primary action",
@@ -69,6 +82,25 @@
           },
           {
             "contract": "interaction.disabled"
+          },
+          {
+            "kind": "text",
+            "key": "description",
+            "label": "Description",
+            "default": ""
+          },
+          {
+            "kind": "text",
+            "key": "shortcut",
+            "label": "Shortcut label",
+            "default": "",
+            "description": "Illustrative text only; no shortcut is registered."
+          },
+          {
+            "kind": "boolean",
+            "key": "danger",
+            "label": "Destructive tone",
+            "default": false
           }
         ],
         "default": [
@@ -77,7 +109,10 @@
             "values": {
               "label": "Save as copy",
               "icon": "none",
-              "disabled": false
+              "disabled": false,
+              "description": "",
+              "shortcut": "",
+              "danger": false
             }
           },
           {
@@ -85,7 +120,10 @@
             "values": {
               "label": "Save as template",
               "icon": "none",
-              "disabled": false
+              "disabled": false,
+              "description": "",
+              "shortcut": "",
+              "danger": false
             }
           }
         ]
@@ -94,7 +132,7 @@
     "sections": [
       {
         "label": "Content",
-        "keys": ["label", "triggerName", "menuName", "items"]
+        "keys": ["label", "artwork", "trailing", "nativeType", "triggerName", "menuName", "items"]
       },
       {
         "label": "State",
@@ -123,7 +161,10 @@
               "values": {
                 "label": "Save as copy",
                 "icon": "copy",
-                "disabled": false
+                "disabled": false,
+                "description": "",
+                "shortcut": "",
+                "danger": false
               }
             },
             {
@@ -131,7 +172,10 @@
               "values": {
                 "label": "Save as template",
                 "icon": "bookmark",
-                "disabled": false
+                "disabled": false,
+                "description": "",
+                "shortcut": "",
+                "danger": false
               }
             }
           ]
@@ -146,7 +190,10 @@
               "values": {
                 "label": "Save as copy",
                 "icon": "none",
-                "disabled": true
+                "disabled": true,
+                "description": "",
+                "shortcut": "",
+                "danger": false
               }
             },
             {
@@ -154,7 +201,10 @@
               "values": {
                 "label": "Save as template",
                 "icon": "none",
-                "disabled": false
+                "disabled": false,
+                "description": "",
+                "shortcut": "",
+                "danger": false
               }
             }
           ]

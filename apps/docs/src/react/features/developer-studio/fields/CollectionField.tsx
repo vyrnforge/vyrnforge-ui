@@ -7,10 +7,10 @@ import type { CollectionItem, Field, Value } from '../../../../../playground-con
 import { ScalarFieldEditor, fieldDescription } from './ScalarFieldEditor.tsx';
 import type { FieldPresentation } from './ScalarFieldEditor.tsx';
 import type { EditorProps } from './types.ts';
-import { editorMinimum, editorMaximum, editorStep, editorSampleLabel } from '../state/field-state.ts';
+import { fieldAvailable, editorMinimum, editorMaximum, editorStep, editorSampleLabel } from '../state/field-state.ts';
 
 function ItemEditor({ field, item, id, disabled, update, presentation }: { field: Field; item: CollectionItem; id: string; disabled: boolean; update: (key: string, value: Value) => void; presentation: FieldPresentation }) {
-  const props: EditorProps = { field, id, value: item.values[field.key] ?? field.default, disabled,
+  const props: EditorProps = { field, id, value: item.values[field.key] ?? field.default, disabled: disabled || !fieldAvailable(field,item.values),
     resolvedMin: editorMinimum(field, item.values), resolvedMax: editorMaximum(field, item.values), resolvedStep: editorStep(field, item.values), sampleLabel: editorSampleLabel(field, item.values),
     ...fieldDescription(field, id, presentation), update: value => update(field.key, value) };
   return <ScalarFieldEditor {...props} presentation={presentation} />;
@@ -78,7 +78,7 @@ export function CollectionField({ field, value, disabled, id, description, descr
                 aria-expanded={open} aria-controls={open ? itemId : undefined} onClick={() => setExpanded(open ? null : item.id)}>{open ? 'Done' : 'Edit'}</Button>
             </Flow>
             {open && <Flow id={itemId} gap="sm">
-              {(field.itemFields ?? []).filter(entry => !field.itemPreviewOwnedKeys?.includes(entry.key)).map(entry => <ItemEditor key={entry.key} field={entry} item={item} id={itemId + '-' + entry.key} disabled={disabled} presentation={presentation}
+              {(field.itemFields ?? []).filter(entry => !field.itemPreviewOwnedKeys?.includes(entry.key) && (!entry.hideWhenUnavailable || fieldAvailable(entry,item.values))).map(entry => <ItemEditor key={entry.key} field={entry} item={item} id={itemId + '-' + entry.key} disabled={disabled} presentation={presentation}
                 update={(key, next) => {
                   if (isCollectionValue(next)) return;
                   update(items.map(existing => existing.id === item.id ? { ...existing, values: { ...existing.values, [key]: next } } : existing));

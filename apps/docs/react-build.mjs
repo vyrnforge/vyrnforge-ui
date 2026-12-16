@@ -15,7 +15,6 @@ import { compileNativeDocumentation } from '../../tooling/docs/native-documentat
 import { documentationShellStyleSpecifiers, resolvePublicWebStyleAsset } from '../../tooling/docs/public-shell-styles.mjs';
 import { registerReactSource } from './build-support/register-react-source.mjs';
 import { reactConsumerSections, reactConsumerBlocks } from './react-content-policy.mjs';
-import { visibleGuideSections } from './guide-presentation.mjs';
 import { reviewUnits, compactWorkspaceUnits } from './src/react/features/developer-studio/review-admission.mjs';
 
 const sourceHook = registerReactSource();
@@ -528,7 +527,7 @@ function linksFor(route, guideRoute = route) {
   const react = channel + '/react/';
   const native = channel + '/native-web/';
   const family = reactModel.componentFamilies.find(entry => entry.members.some(member => member.route === guideRoute));
-  const focusedStudio = learningPages.some(page => page.route === route) ? null : reactModel.studioPages.find(entry => entry.route === guideRoute);
+  const focusedStudio = reactModel.studioPages.find(entry => entry.route === guideRoute);
   // Compact families share the compiler-owned canonical specimen projection
   // on every admitted focused guide; retain the route's own current specimen.
   const compactFamily = focusedStudio && family && compactWorkspaceUnits.has(focusedStudio.current.unit) &&
@@ -574,7 +573,6 @@ function linksFor(route, guideRoute = route) {
         apiRows: candidate.apiAvailable && publicSource ? projectStudioApi(publicSource) : [],
         apiHref: candidate.apiRoute && renderedRoutes.has(candidate.apiRoute) ? relative(dir, react + candidate.apiRoute, true) : null,
         stylesheet: publicStylesheetFor(candidate.id),
-        learningHref: learningByUnit.has(key) ? relative(dir, react + learningByUnit.get(key).route, true) : null,
         standards: candidate.standardReferences,
       };
     };
@@ -583,14 +581,14 @@ function linksFor(route, guideRoute = route) {
       reference = referenceFor(catalogOwner);
       reference.insights = insightsFor(catalogOwner);
       // The compact component's authored references stay discoverable without rendering a second article.
-      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || genericGuideById.has(model.unit) || selection[catalogOwner.id] || ['button','toggle-button','chip','tag-group','image','avatar'].includes(catalogOwner.id))) {
+      if (catalogOwner.kind === 'component' && (catalogOwner.gallery || genericGuideById.has(model.unit) || selection[catalogOwner.id] || ['button','toggle-button','toggle-group','split-button','slider','dialog','combobox','app-shell','chip','tag-group','image','avatar'].includes(catalogOwner.id))) {
         const sections = [catalogOwner.sharedContent, catalogOwner.frameworkContent].filter(Boolean)
           .flatMap(guide => reactConsumerSections(guide).map(section => ({ ...section, blocks: reactConsumerBlocks(section.blocks) })))
           .filter(section => section.blocks.length && !/^(Playground|Interactive studio|Framework boundary|Native Web)$/i.test(section.heading));
         // Generic guides used to render the framework introduction in Get started.
         // Retain it in the same setup reference when the article is retired.
         const frameworkIntro = catalogOwner.frameworkContent?.intro;
-        if ((['button','text','toggle-button'].includes(catalogOwner.id) || genericGuideById.has(model.unit) || selection[catalogOwner.id]) && frameworkIntro?.length) {
+        if ((['button','text','toggle-button','toggle-group','split-button','slider','dialog','combobox'].includes(catalogOwner.id) || genericGuideById.has(model.unit) || selection[catalogOwner.id]) && frameworkIntro?.length) {
           const blocks = reactConsumerBlocks(frameworkIntro);
           if (blocks.length) sections.unshift({ heading: 'React setup', blocks });
         }
@@ -600,9 +598,25 @@ function linksFor(route, guideRoute = route) {
           unique.set(section.heading, existing ? {...existing, blocks:[...existing.blocks,...section.blocks]} : section);
         }
         reference.guidance = [...unique.values()];
-        reference.examples = catalogOwner.examples.map(example => {
+        if (catalogOwner.id === 'app-shell') {
+          const intro = reactConsumerBlocks(catalogOwner.sharedContent?.intro);
+          if (intro.length) reference.guidance.unshift({heading:'Overview',blocks:intro});
+          // AppShell intentionally publishes only a subset of authored scenarios.
+          const projected = new Map((genericGuideById.get(model.unit) ?? catalogOwner).examples.map(example => [example.id,example]));
+          reference.examples = [];
+          reference.unpublishedExamples = [];
+          for (const authored of catalogOwner.examples) {
+            const route = exampleRouteFor(catalogOwner,authored);
+            const example = projected.get(authored.id);
+            if (!example || !writtenExampleRoutes.has(route)) {
+              reference.unpublishedExamples.push({id:authored.id,title:authored.title});
+              continue;
+            }
+            reference.examples.push({id:example.id,title:example.title,href:relative(dir,react+route,true),description:example.description,source:example.source,...(example.styleSource ? {styleSource:example.styleSource} : {})});
+          }
+        } else reference.examples = catalogOwner.examples.map(example => {
           const route = exampleRouteFor(catalogOwner, example);
-          if (['button','text','toggle-button'].includes(catalogOwner.id) && !writtenExampleRoutes.has(route)) {
+          if (['button','text','toggle-button','toggle-group','split-button','slider','dialog','combobox'].includes(catalogOwner.id) && !writtenExampleRoutes.has(route)) {
             throw new Error(catalogOwner.id + ' Studio references an unpublished example: ' + route);
           }
           return {id:example.id,title:example.title,href:relative(dir, react + route, true)};
@@ -619,9 +633,11 @@ function linksFor(route, guideRoute = route) {
         .map(candidate => ({ unit: candidate.kind + ':' + candidate.id, title: candidate.title, reference: referenceFor(candidate) }));
       if (related.length) reference.related = related;
       if (composition) {
-        if (selection[catalogOwner.id]) reference.examples = catalogOwner.examples.map(example => ({
-          id: example.id, title: example.title, href: relative(dir, react + 'examples/' + example.id + '/', true),
-        }));
+        if (selection[catalogOwner.id] || catalogOwner.id === 'button-group') reference.examples = catalogOwner.examples.map(example => {
+          const route=exampleRouteFor(catalogOwner,example);
+          if (catalogOwner.id==='button-group' && !writtenExampleRoutes.has(route)) throw new Error('Button Group references an unpublished example: '+route);
+          return {id:example.id,title:example.title,href:relative(dir,react+route,true)};
+        });
         const text = JSON.stringify(composition);
         reference.composition = { intro: composition.intro, sections: composition.sections,
           hooks: [...new Set(text.match(/data-vf-[a-z0-9-]+/g) ?? [])] };
@@ -658,7 +674,6 @@ function linksFor(route, guideRoute = route) {
       .map(member => ({ ...member, href: relative(dir, react + member.route, true), current: member.route === guideRoute })) ?? [],
     studioPage: studio ? { ...studio, current: bindSpecimen(studio.current),
       family: studio.family ? { ...studio.family, members: studio.family.members.filter(member => renderedRoutes.has(member.route)).map(bindSpecimen) } : null } : null,
-    learningHref: learningByGuideRoute.has(guideRoute) && route === guideRoute ? relative(dir, react + learningByGuideRoute.get(guideRoute).route, true) : null,
     studioReview: studioReviewPages.map(page => ({ unit: page.unit, title: page.componentTitle,
       href: relative(dir, react + page.route, true), guideHref: relative(dir, react + page.guideRoute, true),
       apiHref: page.apiRoute && renderedRoutes.has(page.apiRoute) ? relative(dir, react + page.apiRoute, true) : null })),
@@ -1242,9 +1257,8 @@ for (const page of studioReviewPages) {
 }
 const renderedCatalog = projectRenderedDocumentationCatalog(reactModel, renderedRoutes);
 
-// Temporary migration gate: retire reading routes only after their content
-// and capabilities have been projected into the integrated workspace.
-const retiredLearningUnits = new Set(['component:button','component:text','component:toggle-button']);
+// Preserve previously published URLs without retaining the duplicate reading renderer.
+const retiredLearningUnits = new Set(['component:button','component:text','component:toggle-button','component:toggle-group','pattern:button-group','component:split-button','component:slider','component:dialog','component:combobox','component:app-shell']);
 for (const owner of reactModel.showcasePages.filter(owner => retiredLearningUnits.has(owner.kind + ':' + owner.id) && renderedRoutes.has(owner.route))) {
   const oldRoute = owner.route + 'learn/';
   const destination = relative(directory(oldRoute), channel + '/react/' + owner.route, true) + '#studio-api';
@@ -1252,20 +1266,6 @@ for (const owner of reactModel.showcasePages.filter(owner => retiredLearningUnit
     '<title>' + escapeHtml(owner.title) + ' Playground · VyrnForge</title><meta http-equiv="refresh" content="0;url=' +
     escapeHtml(destination) + '"></head><body><a href="' + escapeHtml(destination) +
     '">Open the ' + escapeHtml(owner.title) + ' Playground and API</a></body></html>');
-}
-// Other reviewed reading routes remain until their own replacement is audited.
-const learningPages = reactModel.showcasePages.filter(owner =>
-  !retiredLearningUnits.has(owner.kind + ':' + owner.id) &&
-  renderedRoutes.has(owner.route) && reviewUnits.has(owner.kind + ':' + owner.id) &&
-  compactWorkspaceUnits.has(owner.kind + ':' + owner.id) && owner.sharedContent
-).map(owner => ({ route: owner.route + 'learn/', view: 'learning-guide', guideRoute: owner.route, owner,
-  title: owner.title + ' usage guide', description: 'Learn ' + owner.title + ' usage, behavior and practical React examples' }));
-const learningByUnit = new Map(learningPages.map(page => [page.owner.kind + ':' + page.owner.id, page]));
-const learningByGuideRoute = new Map(learningPages.map(page => [page.guideRoute, page]));
-for (const page of learningPages) {
-  if (renderedRoutes.has(page.route)) throw new Error('Duplicate React learning route: ' + page.route);
-  pageViews.push(page);
-  renderedRoutes.add(page.route);
 }
 function exampleRouteFor(owner, example) {
   if (example.id === 'button/basic') return 'examples/button-basic/';
@@ -1275,42 +1275,6 @@ function exampleRouteFor(owner, example) {
   }
   return 'examples/' + example.id + '/';
 }
-async function learningGuideFor(page) {
-  const owner = page.owner, dir = directory(page.route), react = channel + '/react/';
-  const merged = new Map();
-  const omit = /^(Playground|Interactive studio|Native Web|Framework availability|Framework boundary|React setup)$/i;
-  for (const content of [owner.sharedContent, owner.frameworkContent].filter(Boolean)) {
-    for (const section of visibleGuideSections(reactConsumerSections(content))) {
-      const blocks = reactConsumerBlocks(section.blocks);
-      if (!blocks.length || omit.test(section.heading)) continue;
-      const prior = merged.get(section.heading);
-      merged.set(section.heading, prior ? {...prior, blocks:[...prior.blocks,...blocks]} : {...section,blocks});
-    }
-  }
-  const setup = reactConsumerBlocks([
-    ...(owner.frameworkContent?.intro ?? []),
-    ...(owner.frameworkContent?.sections.find(section => section.heading === 'React setup')?.blocks ?? []),
-  ]);
-  const projectedOwner = genericGuideById.get(owner.kind + ':' + owner.id) ?? owner;
-  const projectedExamples = new Map(projectedOwner.examples.map(example => [example.id, example]));
-  const examples = [], unpublishedExamples = [];
-  for (const authored of owner.examples) {
-    const example = projectedExamples.get(authored.id);
-    const route = exampleRouteFor(owner, authored);
-    if (!example || !writtenExampleRoutes.has(route)) {
-      unpublishedExamples.push({id:authored.id,title:authored.title});
-      continue;
-    }
-    if (!(await stat(path.join(reactRoot, route, 'index.html')).catch(() => null))?.isFile()) {
-      throw new Error('Learning guide references a missing published example: ' + route);
-    }
-    examples.push({id:example.id,title:example.title,description:example.description,source:example.source,styleSource:example.styleSource,href:relative(dir,react+route,true)});
-  }
-  return {title:owner.title,intro:owner.sharedContent.intro,sections:[...merged.values()],setup,examples,unpublishedExamples,
-    standards:owner.standardReferences,playgroundHref:relative(dir,react+page.guideRoute,true),
-    apiHref:owner.apiRoute && renderedRoutes.has(owner.apiRoute) ? relative(dir,react+owner.apiRoute,true) : null};
-}
-
 // All Native destinations have a React-context response, even when a React guide
 // has not been implemented. Never disguise an unavailable view as another port.
 const nativeRoutes = new Set([
@@ -1422,7 +1386,6 @@ for (const page of pageViews) {
     }),
   } : null;
   const props = { view: page.view, links: linksFor(page.route, page.guideRoute), button: pageData, gallery,
-    ...(page.view === 'learning-guide' ? { learningGuide: await learningGuideFor(page) } : {}),
     toggle: page.view === 'toggle' || page.view === 'toggle-api' ? toggleData : null,
     buttonGroup: page.view === 'button-group' ? buttonGroup : null,
     selection: page.selectionTopic ? selection[page.selectionTopic] : null,

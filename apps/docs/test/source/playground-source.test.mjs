@@ -145,10 +145,14 @@ it('Generated playground examples typecheck and bundle against installed public 
     ...sideNavPlayground.presets.filter(preset => ['Grouped destinations', 'Expandable branch', 'Controlled branch'].includes(preset.label)).map(preset => [sideNavPlayground, preset.values]),
     [switchPlayground, {}], [switchPlayground, { size: "lg", shape: "rounded", variant: "outlined", artwork: "moon / sun", customGeometry: true, trackWidth: 60 }], [switchPlayground, { visibleLabel: false, artwork: "state labels", loading: true }],
     [ratingPlayground, {}], [ratingPlayground, { precision: '0.5', value: 3.5, artwork: 'heart', clearable: true, controlled: true }], [ratingPlayground, { readOnly: true, value: 4.5 }],
-    [tooltipPlayground, {}], [tooltipPlayground, { placement: 'bottom-start', openDelay: '0' }], [sliderPlayground, {}], [sliderPlayground, { size: 'lg', orientation: 'vertical', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true, tooltipPlacement: 'bottom', tooltipSize: 'lg', percent: true, controlled: true }],
+    [tooltipPlayground, {}], [tooltipPlayground, { placement: 'bottom-start', openDelay: '0' }], [sliderPlayground, {}], [sliderPlayground, { invalid: true }], [sliderPlayground, { invalid: true, controlled: true, label: '<Volume>{x}' }], [sliderPlayground, { size: 'lg', orientation: 'vertical', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true, tooltipPlacement: 'bottom', tooltipSize: 'lg', percent: true, controlled: true }],
+    [adapters.autocompletePlayground, {}], [adapters.autocompletePlayground, { textAlign:'end', prefix:'Region:', suffix:'ISO', initial:'id', selectedArtwork:true, disabledOption:true }],
+    [adapters.autocompletePlayground, { multiple:true, selectedArtwork:true, initial:'id' }],
+    [adapters.dialogPlayground, {}], [adapters.dialogPlayground, { initialFocus:'content', preventIncidentalDismissal:true, longContent:true, backdropDismiss:true }],
+    [adapters.drawerPlayground, { initialFocus:'content', preventIncidentalDismissal:true, header:false, footer:false }],
     [adapters.buttonGroupPlayground, {}], ...adapters.buttonGroupPlayground.presets.map(preset => [adapters.buttonGroupPlayground, preset.values]),
-    [adapters.toggleGroupPlayground, {}], [adapters.toggleGroupPlayground,{controlled:true}], [adapters.toggleGroupPlayground,{controlled:true,type:'multiple'}], ...adapters.toggleGroupPlayground.presets.map(preset => [adapters.toggleGroupPlayground, preset.values]),
-    [adapters.additionalGuidePlaygrounds['split-button'], {}], ...adapters.additionalGuidePlaygrounds['split-button'].presets.map(preset => [adapters.additionalGuidePlaygrounds['split-button'], preset.values]),
+    [adapters.toggleGroupPlayground, {}], [adapters.toggleGroupPlayground,{controlled:true,requiredSelection:true}], [adapters.toggleGroupPlayground,{controlled:true}], [adapters.toggleGroupPlayground,{controlled:true,type:'multiple'}], ...adapters.toggleGroupPlayground.presets.map(preset => [adapters.toggleGroupPlayground, preset.values]),
+    [adapters.additionalGuidePlaygrounds['split-button'], {}], [adapters.additionalGuidePlaygrounds['split-button'],{nativeType:'reset',artwork:'icon',trailing:true}], [adapters.additionalGuidePlaygrounds['split-button'],{nativeType:'submit',artwork:'icon only'}], ...adapters.additionalGuidePlaygrounds['split-button'].presets.map(preset => [adapters.additionalGuidePlaygrounds['split-button'], preset.values]),
     [adapters.buttonGroupPlayground, { orientation:'vertical', items:[{id:'edit',values:{label:'<Edit>{x}',kind:'button',icon:'edit',disabled:false}},{id:'mark',values:{label:'Mark',kind:'toggle',icon:'bookmark',disabled:false}}], groupName:'A "group"' }],
     [buttonPlayground, {}], [buttonPlayground, { variant: 'secondary', size: 'lg', loading: true, disabled: true, label: '<Save>{x}' }],
     [checkboxPlayground, { selection: 'mixed', required: true }], [checkboxPlayground, { presentation: 'standalone' }], [checkboxPlayground, { presentation: 'icon label' }], [checkboxPlayground, { presentation: 'label and description', selection: 'mixed' }], [radioPlayground, { selection: 'express' }], [radioPlayground, { size: 'lg', selection: 'none', orientation: 'horizontal', invalid: true, required: true }], [radioPlayground, { presentation: 'label and description', size: 'sm' }], [radioPlayground, { presentation: 'icon label' }],
@@ -242,6 +246,16 @@ it('ToggleGroup reconciles selection and resolves duplicate or blank item values
   expect(controlled).toContain('value={value}');
   expect(controlled).toContain('onValueChange={setValue}');
   expect(controlled).not.toContain('defaultValue=');
+  const noSelection=defaultsFor(recipe.fields).items.map((item,index)=>({...item,values:{...item.values,selected:false,ariaDisabled:index===0,disabled:index===2}}));
+  const required=normalizeConfiguration(recipe.fields,{type:'single',controlled:true,requiredSelection:true,items:noSelection});
+  expect(required.items.map(item=>item.values.selected)).toEqual([false,true,false]);
+  const requiredCode=recipe.source(required);
+  expect(requiredCode).toContain('useState<string>("week")');
+  expect(requiredCode).toContain('onValueChange={next => { if (next) setValue(next); }}');
+  expect(requiredCode).toContain('aria-disabled={true}');
+  expect(requiredCode).not.toContain('requiredSelection=');
+  expect(normalizeConfiguration(recipe.fields,{...required,controlled:false}).requiredSelection).toBe(false);
+  expect(normalizeConfiguration(recipe.fields,{...required,type:'multiple'}).requiredSelection).toBe(false);
   expect(source).toContain('value="week"');
   expect(recipe.source(normalizeConfiguration(recipe.fields,{...multiple,items:multiple.items.slice(1)}))).toContain('defaultValue={["same","month"]}');
 });
@@ -269,6 +283,14 @@ it('Button Group exposes action emphasis only where a real Button member consume
   expect(variant.available(mixed)).toBe(true);
   expect(recipe.source(mixed)).toMatch(/<Button\b[^>]*\bvariant="ghost"/);
   expect(recipe.source(mixed)).not.toMatch(/<ToggleButton\b[^>]*\bvariant=/);
+  const members=defaults.items.map((item,index)=>({...item,values:{...item.values,kind:index===1?'toggle':'button',loading:true,initialPressed:true}}));
+  const state=normalizeConfiguration(recipe.fields,{...defaults,items:members});
+  expect(state.items.map(item=>[item.values.loading,item.values.initialPressed])).toEqual([[true,false],[false,true],[true,false]]);
+  const code=recipe.source(state);
+  expect(code).toMatch(/<Button\b[^>]*\bloading/);
+  expect(code).toMatch(/<ToggleButton\b[^>]*\bdefaultPressed/);
+  expect(code).not.toMatch(/<ToggleButton\b[^>]*\bloading/);
+  expect(code).not.toMatch(/<Button\b[^>]*\bdefaultPressed/);
 });
 
 it('uniform groups discard unauthored member sizes and generate only the group-selected size', () => {
@@ -388,6 +410,36 @@ it('shares numeric bounds and exposes real RangeSlider bounds and endpoint names
   for(const value of ['min={-20}','max={50}','defaultValue={[-10,30]}','step={5}','startLabel="Lower temperature"','endLabel="Upper temperature"']) expect(source).toContain(value);
   const names=interval.Preview({config:{...config,startLabel:'Range',endLabel:'Range'},update(){}}).props;
   expect(names.startLabel).not.toBe(names.endLabel);
+});
+
+it('Dialog and Drawer share real focus and dismiss-request composition without new runtime props', () => {
+  const adaptersUnderTest=[adapters.dialogPlayground,adapters.drawerPlayground];
+  for(const key of ['initialFocus','preventIncidentalDismissal']) {
+    expect(adaptersUnderTest[0].fields.find(field=>field.key===key)).toEqual(adaptersUnderTest[1].fields.find(field=>field.key===key));
+    expect(adapters.alertDialogPlayground.fields.some(field=>field.key===key)).toBe(false);
+  }
+  for (const adapter of adaptersUnderTest) {
+    const source=values=>adapter.source(normalizeConfiguration(adapter.fields,{...defaultsFor(adapter.fields),...values}));
+    expect(source({})).not.toMatch(/initialFocusRef|onDismissRequest/);
+    const active=source({initialFocus:'content',preventIncidentalDismissal:true});
+    expect(active).toContain('initialFocusRef={contentRef}');
+    expect(active).toContain('ref={contentRef} tabIndex={-1}');
+    expect(active).toContain("request.reason !== 'close-control'");
+    expect(active).toContain('request.preventDefault()');
+  }
+});
+
+it('Slider generated validation includes the associated visible message only when invalid', () => {
+  const source = values => sliderPlayground.source(normalizeConfiguration(sliderPlayground.fields, {...defaultsFor(sliderPlayground.fields), ...values}));
+  for (const controlled of [false,true]) {
+    const invalid=source({invalid:true,controlled});
+    expect(invalid).toContain('aria-invalid="true"');
+    expect(invalid).toContain('aria-describedby={errorId}');
+    expect(invalid).toContain('const errorId = useId();');
+    expect(invalid).toContain('id={errorId}');
+    expect(invalid).toContain('Choose a permitted value.');
+  }
+  expect(source({invalid:false})).not.toMatch(/aria-invalid|aria-describedby|errorId|Choose a permitted value/);
 });
 
 it('hides inactive tooltip and read-only rating properties and resets them before generating usage', () => {

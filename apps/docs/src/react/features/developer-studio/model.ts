@@ -4,7 +4,9 @@ import type { MeasurementModel } from './measurements/types.ts';
 import type { ComponentInsightsModel } from './components/ComponentInsightsPanel.tsx';
 import type { Configuration, Field, Preset, Value } from '../../../../playground-config.mjs';
 
-export type StudioFieldRule = Pick<Field, 'available' | 'minFor' | 'maxFor' | 'stepFor' | 'normalizeNumber' | 'hideWhenUnavailable' | 'normalizeItems'>;
+export type StudioFieldRule = Pick<Field, 'available' | 'minFor' | 'maxFor' | 'stepFor' | 'normalizeNumber' | 'hideWhenUnavailable' | 'normalizeItems'> & {
+  itemRules?: Record<string, Pick<Field, 'available' | 'minFor' | 'maxFor' | 'stepFor' | 'normalizeNumber' | 'hideWhenUnavailable'>>;
+};
 export interface StudioConfiguration {
   fields: readonly Field[];
   presets?: readonly Preset[];
@@ -54,11 +56,11 @@ export interface StudioReference {
   publicTypes?: string;
   apiRows?: readonly StudioApiRow[];
   apiHref: string | null;
-  learningHref?: string | null;
   stylesheet: string | null;
   standards?: AccessibilityReferences | null;
   guidance?: readonly StudioGuideSection[];
-  examples?: readonly { id: string; title: string; href: string }[];
+  examples?: readonly { id: string; title: string; href: string; description?: string; source?: string; styleSource?: string }[];
+  unpublishedExamples?: readonly { id: string; title: string }[];
   composition?: { intro: readonly StudioGuideBlock[]; sections: readonly StudioGuideSection[]; hooks: readonly string[] };
   related?: readonly { unit: string; title: string; reference: StudioReference }[];
 }
