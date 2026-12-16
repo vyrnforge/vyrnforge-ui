@@ -146,6 +146,8 @@ it('Generated playground examples typecheck and bundle against installed public 
     [switchPlayground, {}], [switchPlayground, { size: "lg", shape: "rounded", variant: "outlined", artwork: "moon / sun", customGeometry: true, trackWidth: 60 }], [switchPlayground, { visibleLabel: false, artwork: "state labels", loading: true }],
     [ratingPlayground, {}], [ratingPlayground, { precision: '0.5', value: 3.5, artwork: 'heart', clearable: true, controlled: true }], [ratingPlayground, { readOnly: true, value: 4.5 }],
     [tooltipPlayground, {}], [tooltipPlayground, { placement: 'bottom-start', openDelay: '0' }], [sliderPlayground, {}], [sliderPlayground, { invalid: true }], [sliderPlayground, { invalid: true, controlled: true, label: '<Volume>{x}' }], [sliderPlayground, { size: 'lg', orientation: 'vertical', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true, tooltipPlacement: 'bottom', tooltipSize: 'lg', percent: true, controlled: true }],
+    [adapters.dialogPlayground, {}], [adapters.dialogPlayground, { initialFocus:'content', preventIncidentalDismissal:true, longContent:true, backdropDismiss:true }],
+    [adapters.drawerPlayground, { initialFocus:'content', preventIncidentalDismissal:true, header:false, footer:false }],
     [adapters.buttonGroupPlayground, {}], ...adapters.buttonGroupPlayground.presets.map(preset => [adapters.buttonGroupPlayground, preset.values]),
     [adapters.toggleGroupPlayground, {}], [adapters.toggleGroupPlayground,{controlled:true,requiredSelection:true}], [adapters.toggleGroupPlayground,{controlled:true}], [adapters.toggleGroupPlayground,{controlled:true,type:'multiple'}], ...adapters.toggleGroupPlayground.presets.map(preset => [adapters.toggleGroupPlayground, preset.values]),
     [adapters.additionalGuidePlaygrounds['split-button'], {}], [adapters.additionalGuidePlaygrounds['split-button'],{nativeType:'reset',artwork:'icon',trailing:true}], [adapters.additionalGuidePlaygrounds['split-button'],{nativeType:'submit',artwork:'icon only'}], ...adapters.additionalGuidePlaygrounds['split-button'].presets.map(preset => [adapters.additionalGuidePlaygrounds['split-button'], preset.values]),
@@ -406,6 +408,23 @@ it('shares numeric bounds and exposes real RangeSlider bounds and endpoint names
   for(const value of ['min={-20}','max={50}','defaultValue={[-10,30]}','step={5}','startLabel="Lower temperature"','endLabel="Upper temperature"']) expect(source).toContain(value);
   const names=interval.Preview({config:{...config,startLabel:'Range',endLabel:'Range'},update(){}}).props;
   expect(names.startLabel).not.toBe(names.endLabel);
+});
+
+it('Dialog and Drawer share real focus and dismiss-request composition without new runtime props', () => {
+  const adaptersUnderTest=[adapters.dialogPlayground,adapters.drawerPlayground];
+  for(const key of ['initialFocus','preventIncidentalDismissal']) {
+    expect(adaptersUnderTest[0].fields.find(field=>field.key===key)).toEqual(adaptersUnderTest[1].fields.find(field=>field.key===key));
+    expect(adapters.alertDialogPlayground.fields.some(field=>field.key===key)).toBe(false);
+  }
+  for (const adapter of adaptersUnderTest) {
+    const source=values=>adapter.source(normalizeConfiguration(adapter.fields,{...defaultsFor(adapter.fields),...values}));
+    expect(source({})).not.toMatch(/initialFocusRef|onDismissRequest/);
+    const active=source({initialFocus:'content',preventIncidentalDismissal:true});
+    expect(active).toContain('initialFocusRef={contentRef}');
+    expect(active).toContain('ref={contentRef} tabIndex={-1}');
+    expect(active).toContain("request.reason !== 'close-control'");
+    expect(active).toContain('request.preventDefault()');
+  }
 });
 
 it('Slider generated validation includes the associated visible message only when invalid', () => {

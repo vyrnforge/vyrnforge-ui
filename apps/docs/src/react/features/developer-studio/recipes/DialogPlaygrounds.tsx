@@ -1,4 +1,4 @@
-import { useId, useState, type ComponentProps } from 'react';
+import { useId, useRef, useState, type ComponentProps } from 'react';
 import { Button } from '@vyrnforge/react/button';
 import { DialogHeader, DialogBody, DialogFooter, DialogRoot, DialogTitle, DialogDescription, DialogClose, type DialogDismissRequest } from '@vyrnforge/react/dialog';
 import { AlertDialogHeader, AlertDialogBody, AlertDialogFooter, AlertDialogRoot, AlertDialogTitle, AlertDialogDescription, AlertDialogCancel, AlertDialogAction } from '@vyrnforge/react/alert-dialog';
@@ -20,6 +20,7 @@ type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
 type ModalConfig = Configuration & {
   title: string; message: string; header: boolean; footer: boolean; dividers: boolean; longContent: boolean;
   backdropDismiss: boolean; placement: NonNullable<DrawerRootProps['placement']>;
+  initialFocus?: 'auto' | 'content'; preventIncidentalDismissal?: boolean;
 };
 type ToastConfig = Configuration & { title: string; message: string; persistent: boolean; duration: number };
 
@@ -42,17 +43,24 @@ function modalAdapter(id: keyof typeof modalParts, definition: Parameters<typeof
     const config = configuration as ModalConfig;
     const [open, setOpen] = useState(false);
     const descriptionId = useId();
+    const contentRef = useRef<HTMLDivElement>(null);
+    const focusContent = !required && config.initialFocus === 'content';
     const props = { open, onOpenChange: (next: boolean) => { setOpen(next); report?.('onOpenChange', { open: next }); },
-      descriptionId, onDismissRequest: (request: DialogDismissRequest) => report?.('onDismissRequest', { reason: request.reason }) };
+      descriptionId, ...(focusContent ? { initialFocusRef: contentRef } : {}),
+      onDismissRequest: (request: DialogDismissRequest) => {
+        if (!required && config.preventIncidentalDismissal && request.reason !== 'close-control') request.preventDefault();
+        report?.('onDismissRequest', { reason: request.reason, defaultPrevented: request.defaultPrevented });
+      } };
     const title = <Title>{config.title || 'Details'}</Title>;
     const description = <Description id={descriptionId}>{config.message || 'Review this information.'}</Description>;
     const close = <Close autoFocus={required || undefined} data-vf-button="" data-vf-variant="secondary">{required ? 'Cancel' : 'Close'}</Close>;
     const action = required && Action ? <Action data-vf-button="">Confirm example</Action> : null;
+    const bodyContent = config.longContent ? Array.from({ length: 24 }, (_, index) => <Text as="p" key={index}>{'Additional details ' + (index + 1)}</Text>) : 'Task content';
     const children = <>
       {config.header ? <Header divider={config.dividers}>{title}{description}</Header> : title}
       {config.header ? null : description}
       <Body {...(config.longContent ? { tabIndex: 0, role: 'region', 'aria-label': 'Details' } : {})}>
-        {config.longContent ? Array.from({ length: 24 }, (_, index) => <Text as="p" key={index}>{'Additional details ' + (index + 1)}</Text>) : 'Task content'}
+        {focusContent ? <Flow ref={contentRef} tabIndex={-1} role="group" aria-label="Task content">{bodyContent}</Flow> : bodyContent}
       </Body>
       {config.footer ? <Footer divider={config.dividers}>{close}{action}</Footer> : close}
       {config.footer ? null : action}
@@ -73,18 +81,24 @@ function modalAdapter(id: keyof typeof modalParts, definition: Parameters<typeof
     Preview,
     source(configuration: Configuration) {
       const config = configuration as ModalConfig;
-      return ["import { useId, useState } from 'react';", importLine(modalNames[id].filter(name => (config.header || name !== headerName) && (config.footer || name !== footerName)).join(', '), id),
+      const focusContent = !required && config.initialFocus === 'content';
+      return [focusContent ? "import { useId, useRef, useState } from 'react';" : "import { useId, useState } from 'react';", importLine(modalNames[id].filter(name => (config.header || name !== headerName) && (config.footer || name !== footerName)).join(', '), id),
         importLine('Button', 'button'), importLine('Flow', 'layout'), ...(config.longContent ? [importLine('Text', 'text')] : []), '',
         'export default function Example() {', '  const [open, setOpen] = useState(false);', '  const descriptionId = useId();',
+        ...(focusContent ? ['  const contentRef = useRef<HTMLDivElement>(null);'] : []),
         '  return (', '    <Flow gap="sm">', '      <Button type="button" onClick={() => setOpen(true)}>Open ' + id.replace('-', ' ') + '</Button>',
         '      <' + rootName + ' open={open} onOpenChange={setOpen} descriptionId={descriptionId}' +
-          (!required && config.backdropDismiss ? ' backdropDismiss' : '') + (edge && config.placement !== 'end' ? ' placement=' + quoted(config.placement) : '') + '>',
+          (!required && config.backdropDismiss ? ' backdropDismiss' : '') + (focusContent ? ' initialFocusRef={contentRef}' : '') +
+          (!required && config.preventIncidentalDismissal ? " onDismissRequest={request => { if (request.reason !== 'close-control') request.preventDefault(); }}" : '') +
+          (edge && config.placement !== 'end' ? ' placement=' + quoted(config.placement) : '') + '>',
         ...(config.header ? ['        <' + headerName + (config.dividers ? ' divider' : '') + '>'] : []),
         (config.header ? '          <' : '        <') + titleName + '>' + content(config.title || 'Details') + '</' + titleName + '>',
         (config.header ? '          <' : '        <') + descriptionName + ' id={descriptionId}>' + content(config.message || 'Review this information.') + '</' + descriptionName + '>',
         ...(config.header ? ['        </' + headerName + '>'] : []),
         '        <' + bodyName + (config.longContent ? ' tabIndex={0} role="region" aria-label="Details"' : '') + '>',
-        config.longContent ? '          {Array.from({ length: 24 }, (_, index) => <Text as="p" key={index}>Additional details {index + 1}</Text>)}' : '          Task content',
+        ...(focusContent ? ['          <Flow ref={contentRef} tabIndex={-1} role="group" aria-label="Task content">'] : []),
+        (focusContent ? '            ' : '          ') + (config.longContent ? '{Array.from({ length: 24 }, (_, index) => <Text as="p" key={index}>Additional details {index + 1}</Text>)}' : 'Task content'),
+        ...(focusContent ? ['          </Flow>'] : []),
         '        </' + bodyName + '>',
         ...(config.footer ? ['        <' + footerName + (config.dividers ? ' divider' : '') + '>'] : []),
         (config.footer ? '          <' : '        <') + closeName + (required ? ' autoFocus' : '') + ' data-vf-button="" data-vf-variant="secondary">' + (required ? 'Cancel' : 'Close') + '</' + closeName + '>',

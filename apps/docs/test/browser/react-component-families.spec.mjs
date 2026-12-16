@@ -1215,6 +1215,22 @@ test('Modal family shares the compact workspace on every focused route', async (
       await expect(events.getByRole('row').filter({ hasText: 'onDismissRequest' })).toContainText('"reason":"close-control"');
       await expect(events.getByRole('row').filter({ hasText: 'onOpenChange' })).toContainText('"open":false');
       await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
+      if (id === 'dialog') {
+        await studio.getByRole('combobox', { name:'Initial focus', exact:true }).selectOption('content');
+        await studio.getByRole('checkbox', { name:'Prevent incidental dismissal', exact:true }).check();
+        await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('initialFocusRef={contentRef}');
+        await trigger.click();
+        await expect(modal.getByRole('group',{name:'Task content',exact:true})).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(modal).toBeVisible();
+        await modal.getByRole('button',{name:'Close',exact:true}).click();
+        await expect(modal).toBeHidden();
+        await expect(trigger).toBeFocused();
+        await studio.getByRole('tab',{name:'Events',exact:true}).click();
+        await expect(events).toContainText('"reason":"escape","defaultPrevented":true');
+        await studio.getByRole('tab',{name:'Playground',exact:true}).click();
+        await studio.getByRole('button',{name:'Reset playground'}).click();
+      }
     }
     await studio.getByRole('tab', { name: 'API', exact: true }).click();
     await expect(studio.getByRole('tab', { name: 'API', exact: true })).toHaveAttribute('aria-selected', 'true');
