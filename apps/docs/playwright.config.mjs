@@ -12,9 +12,10 @@ export default defineConfig({
   timeout: 30_000,
   expect: { timeout: 5_000 },
   fullyParallel: true,
+  workers: process.env.VF_DOCS_BENCHMARK_WORKERS ? Number(process.env.VF_DOCS_BENCHMARK_WORKERS) : undefined,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
-  reporter: process.env.CI ? [['line'], ['html', { outputFolder: '../../test-results/docs-playwright-report', open: 'never' }]] : 'line',
+  reporter: process.env.CI ? [['line'], ['html', { outputFolder: '../../test-results/docs-playwright-report', open: 'never' }], ['json', { outputFile: '../../test-results/docs-playwright-results.json' }]] : 'line',
   use: {
     baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure',

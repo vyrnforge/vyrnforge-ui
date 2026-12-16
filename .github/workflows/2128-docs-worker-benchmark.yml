@@ -1,0 +1,76 @@
+name: CI/CD V2 Docs Worker Benchmark
+on:
+  push:
+    branches: [quality/2128-docs-worker-benchmark]
+permissions:
+  contents: read
+concurrency:
+  group: docs-worker-benchmark
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/validation-dependencies
+      - name: Build one exact documentation fixture
+        run: pnpm exec nx run-many -t lint,test,build --projects=docs
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        id: browser
+        with:
+          path: .cache/ms-playwright
+          key: vyrnforge-playwright-ubuntu24-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-chromium
+      - name: Provision Chromium on miss
+        if: steps.browser.outputs.cache-hit != 'true'
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
+        run: pnpm exec playwright install chromium
+      - run: pnpm exec playwright install-deps chromium
+      - name: Compare two and four workers on identical build and assertions
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
+          VF_PLAYWRIGHT_READY: '1'
+          VF_DOCS_BROWSER_FILES: 'null'
+        run: |
+          set -e
+          mkdir -p test-results/benchmark
+          nproc | tee test-results/benchmark/cpus.txt
+          for workers in 2 4; do
+            start=$(date +%s)
+            VF_DOCS_BENCHMARK_WORKERS=$workers node apps/docs/run-browser.mjs chromium
+            echo $(( $(date +%s) - start )) > test-results/benchmark/$workers-seconds.txt
+            mv test-results/docs-playwright-results.json test-results/benchmark/$workers.json
+            mv test-results/docs-playwright-report test-results/benchmark/$workers-report
+            mv test-results/docs-playwright-results test-results/benchmark/$workers-results
+          done
+          node --input-type=module <<'EOF'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          function result(n) {
+            const report = JSON.parse(readFileSync('test-results/benchmark/' + n + '.json'));
+            const cases = [];
+            function visit(suite, ancestry = []) {
+              const titles = [...ancestry, suite.title];
+              for (const spec of suite.specs ?? []) for (const test of spec.tests) {
+                cases.push(JSON.stringify([spec.file, ...titles, spec.title, test.projectName, test.status, test.expectedStatus]));
+              }
+              for (const child of suite.suites ?? []) visit(child, titles);
+            }
+            for (const suite of report.suites) visit(suite);
+            assert.equal(report.stats.unexpected, 0);
+            assert.equal(report.stats.flaky, 0);
+            assert.ok(report.stats.expected > 0);
+            return {cases: cases.sort(), stats: report.stats, seconds: Number(readFileSync('test-results/benchmark/' + n + '-seconds.txt'))};
+          }
+          const a = result(2), b = result(4);
+          assert.deepEqual(a.cases, b.cases);
+          console.log('IDENTICAL EVIDENCE', JSON.stringify({ baseline: {stats: a.stats, seconds: a.seconds}, candidate: {stats: b.stats, seconds: b.seconds}, cases: a.cases.length }));
+          EOF
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: docs-worker-benchmark-${{ github.sha }}
+          path: test-results/benchmark
+          if-no-files-found: error
+          retention-days: 7
