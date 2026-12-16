@@ -619,34 +619,45 @@ test('Select bare trigger and authored popup resolve scoped size while explicit 
   await expect(option).toHaveCSS('min-height', '40px');
 });
 
-
 // The real React convenience Select supplies a long, anchored list with its canonical
 // CSS. This is a distinct public integration witness, not an injected Web markup matrix.
 async function openLongSelect(page) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/components/select/react.html');
   await page.waitForFunction(() => document.body.dataset.selectReady === 'true');
-  await page.locator('#long-select-fixture').evaluate(node => { node.hidden = false; });
+  await page.locator('#long-select-fixture').evaluate((node) => {
+    node.hidden = false;
+  });
   const trigger = page.locator('#long-select-trigger');
   const list = page.getByRole('listbox', { name: 'Long selection', exact: true });
   await trigger.click();
   await expect(list).toBeVisible();
   await expect(list.getByRole('option', { name: 'Option 5', exact: true })).toHaveAttribute('aria-selected', 'true');
   const option = list.getByRole('option', { name: 'Option 23', exact: true });
-  const geometry = () => option.evaluate(node => {
-    const popup = node.closest('[role="listbox"]');
-    const bounds = popup.getBoundingClientRect();
-    const box = node.getBoundingClientRect();
-    const x = box.left + box.width / 2, y = box.top + box.height / 2;
-    const wheelX = bounds.left + bounds.width / 2, wheelY = bounds.top + bounds.height / 2;
-    return {
-      scrollTop: popup.scrollTop, scrollHeight: popup.scrollHeight, clientHeight: popup.clientHeight,
-      fits: bounds.top >= -1 && bounds.bottom <= innerHeight + 1 &&
-        bounds.left >= -1 && bounds.right <= innerWidth + 1,
-      hit: node.contains(document.elementFromPoint(x, y)),
-      wheelX, wheelY, wheelInside: popup.contains(document.elementFromPoint(wheelX, wheelY)),
-    };
-  });
+  const geometry = () =>
+    option.evaluate((node) => {
+      const popup = node.closest('[role="listbox"]');
+      const bounds = popup.getBoundingClientRect();
+      const box = node.getBoundingClientRect();
+      const x = box.left + box.width / 2,
+        y = box.top + box.height / 2;
+      const wheelX = bounds.left + bounds.width / 2,
+        wheelY = bounds.top + bounds.height / 2;
+      return {
+        scrollTop: popup.scrollTop,
+        scrollHeight: popup.scrollHeight,
+        clientHeight: popup.clientHeight,
+        fits:
+          bounds.top >= -1 &&
+          bounds.bottom <= innerHeight + 1 &&
+          bounds.left >= -1 &&
+          bounds.right <= innerWidth + 1,
+        hit: node.contains(document.elementFromPoint(x, y)),
+        wheelX,
+        wheelY,
+        wheelInside: popup.contains(document.elementFromPoint(wheelX, wheelY)),
+      };
+    });
   const initial = await geometry();
   expect(initial.fits).toBe(true);
   expect(initial.scrollHeight).toBeGreaterThan(initial.clientHeight);
@@ -664,10 +675,15 @@ test('React long anchored Select reveals distant options with wheel and pointer'
     const before = state.scrollTop;
     await page.mouse.move(state.wheelX, state.wheelY);
     await page.mouse.wheel(0, state.clientHeight / 2);
-    await expect.poll(async () => {
-      const next = await geometry();
-      return next.hit || next.scrollTop > before + 0.5;
-    }, { message: 'downward wheel must reveal or advance toward the distant option' }).toBe(true);
+    await expect
+      .poll(
+        async () => {
+          const next = await geometry();
+          return next.hit || next.scrollTop > before + 0.5;
+        },
+        { message: 'downward wheel must reveal or advance toward the distant option' },
+      )
+      .toBe(true);
     state = await geometry();
   }
   expect(state.hit, 'distant option is a genuine pointer hit target').toBe(true);
@@ -687,9 +703,11 @@ test('React long anchored Select visibly reveals keyboard focus before commitmen
   await expect(option).toBeFocused();
   await expect(option).toHaveAttribute('aria-selected', 'false');
   await expect(list.getByRole('option', { name: 'Option 5', exact: true })).toHaveAttribute('aria-selected', 'true');
-  await expect.poll(async () => (await geometry()).hit, {
-    message: 'keyboard focus must be visibly reachable inside the anchored scrollport',
-  }).toBe(true);
+  await expect
+    .poll(async () => (await geometry()).hit, {
+      message: 'keyboard focus must be visibly reachable inside the anchored scrollport',
+    })
+    .toBe(true);
   await page.keyboard.press('Enter');
   await expect(list).toBeHidden();
   await expect(trigger).toBeFocused();
