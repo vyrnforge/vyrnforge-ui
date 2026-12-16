@@ -24,6 +24,21 @@ for (const owner of owners) {
         await expect(quick).toBeChecked();
         return true;
       }
+      // Integrated Studio exposes density through its actual settings popover.
+      const settings = studio.getByRole('button', { name: 'Preview environment settings', exact: true });
+      if (name === 'Preview density' && await settings.count() === 1 && await settings.isVisible()) {
+        await expect(settings).toBeEnabled();
+        await settings.click();
+        const environment = studio.getByRole('dialog', { name: 'Preview environment settings', exact: true });
+        await expect(environment).toBeVisible();
+        const density = environment.getByRole('combobox', { name, exact: true });
+        await expect(density).toBeEnabled();
+        await density.selectOption(value);
+        await expect(density).toHaveValue(value);
+        await page.keyboard.press('Escape');
+        await expect(environment).toBeHidden();
+        return true;
+      }
       let select = studio.getByRole('combobox', { name, exact: true });
       if (await select.count() !== 1 || !await select.isVisible()) {
         const details = studio.locator('details[data-vf-docs-preview-options] > summary, details.vf-docs-playground-preview-settings > summary').first();
@@ -68,23 +83,26 @@ for (const owner of owners) {
         await capture(name, preview);
       };
       const light = await setting(studio, 'Preview appearance', 'light', 'Quick preview appearance', 'Light preview');
+      const comfortable = await setting(studio, 'Preview density', 'comfortable', 'Preview density', 'Comfortable');
+      if (!comfortable) result.gaps.push('Comfortable density selector not exercised');
       if (!light) result.gaps.push('Light appearance selector not exercised');
-      await sample('desktop-light');
+      if (light) await expect(scope).toHaveAttribute('data-vf-theme', 'light');
+      if (comfortable) await expect(scope).toHaveAttribute('data-vf-density', 'comfortable');
+      await sample(light && comfortable ? 'desktop-light-comfortable' : 'desktop-light-unverified-environment');
       const dark = await setting(studio, 'Preview appearance', 'dark', 'Quick preview appearance', 'Dark preview');
       const compact = await setting(studio, 'Preview density', 'compact', 'Preview density', 'Compact');
       if (!dark) result.gaps.push('Dark appearance selector not exercised');
       if (!compact) result.gaps.push('Compact density selector not exercised');
-      await sample('desktop-dark-compact');
+      if (dark) await expect(scope).toHaveAttribute('data-vf-theme', 'dark');
+      if (compact) await expect(scope).toHaveAttribute('data-vf-density', 'compact');
+      await sample(dark && compact ? 'desktop-dark-compact' : 'desktop-dark-unverified-environment');
       await page.setViewportSize({ width: 320, height: 900 });
       const rtl = await setting(studio, 'Preview direction', 'rtl', 'Quick preview direction', 'RTL');
       if (!rtl) result.gaps.push('RTL selector not exercised');
-      await sample('mobile-dark-compact-rtl');
-      if (await scope.count()) {
-        if (light && result['desktop-light'].theme !== 'light') result.gaps.push('Light theme scope not confirmed');
-        if (dark && result['desktop-dark-compact'].theme !== 'dark') result.gaps.push('Dark theme scope not confirmed');
-        if (compact && result['desktop-dark-compact'].density !== 'compact') result.gaps.push('Compact scope not confirmed');
-        if (rtl && result['mobile-dark-compact-rtl'].direction !== 'rtl') result.gaps.push('RTL scope not confirmed');
-      }
+      if (dark) await expect(scope).toHaveAttribute('data-vf-theme', 'dark');
+      if (compact) await expect(scope).toHaveAttribute('data-vf-density', 'compact');
+      if (rtl) await expect(scope).toHaveCSS('direction', 'rtl');
+      await sample(dark && compact && rtl ? 'mobile-dark-compact-rtl' : 'mobile-unverified-environment');
       expect(result.errors, 'uncaught page errors').toEqual([]);
     } catch (error) {
       result.error = String(error);
@@ -92,6 +110,7 @@ for (const owner of owners) {
     } finally {
       // A capture is evidence for review, never an automatic visual acceptance.
       await writeFile(testInfo.outputPath('review.json'), JSON.stringify(result, null, 2));
+      console.log('CATALOG_REVIEW ' + JSON.stringify(result));
       await testInfo.attach('catalog-review', {body: JSON.stringify(result), contentType: 'application/json'});
     }
   });
