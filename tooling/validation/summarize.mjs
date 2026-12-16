@@ -76,6 +76,7 @@ const report = {
     packages: plan.packages,
     ownedUnits: plan.ownedUnits,
     browserScopes: plan.browserScopes,
+    browserExecution: plan.browserExecution ?? 'matrix',
     browserSpecFiles: plan.browserSpecFiles ?? null,
     toolingTestFiles: plan.toolingTestFiles ?? null,
     componentLintOnly: plan.selectors.componentLintOnly ?? false,
@@ -114,7 +115,7 @@ const timingRows = executionMetrics.flatMap((record) => record.metrics.map((metr
 }));
 const cacheRows = executionMetrics
   .filter((record) => record.cache)
-  .map((record) => `- \`${record.port ?? record.scope}\`: browser runtime ${record.cache.browserRuntimeHit ? 'hit' : 'miss'}, exact-revision build artifact ${record.cache.buildArtifactRestored ? 'restored' : 'missing'}`);
+  .map((record) => `- \`${record.port ?? record.scope}\`: browser runtime ${record.cache.browserRuntimeHit ? 'hit' : 'miss'}, exact-revision build ${record.cache.sameRunnerBuild ? 'co-located' : record.cache.buildArtifactRestored ? 'artifact restored' : 'missing'}`);
 
 const markdown = [
   '# VyrnForge validation summary',
@@ -123,6 +124,8 @@ const markdown = [
   `- Revision: \`${report.revision ?? 'unknown'}\``,
   `- Baseline: \`${report.baseRevision ?? 'none / broad recovery'}\``,
   `- Result: **${report.result.toUpperCase()}**`,
+  `- Reused admitted PR run: ${report.reusedAdmissionRun ?? 'none'}`,
+  `- Browser execution topology: ${report.productImpact.browserExecution}`,
   `- Repository-wide: ${report.productImpact.repositoryWide ? 'yes' : 'no'}`,
   '',
   '## Change and product impact',

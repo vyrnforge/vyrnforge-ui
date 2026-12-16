@@ -1,38 +1,46 @@
-# Validation reporting
+# CI/CD V2 implementation and operational runbook
 
-`tooling/validation/` owns repository-level reporting that turns an already-generated semantic impact plan plus executor outcomes into inspectable validation evidence.
+Normative authority: VyrnForge Testing & Conformance Architecture / Quality & Verification Standard; initiative #2128. This file explains execution, not a separate product/test registry. V2 is a migration candidate until live protections and actual run evidence are accepted.
 
-It does **not** classify product impact, select tests, schedule commands, own the Nx project graph, run browsers, verify packages, define component acceptance criteria, or replace GitHub Actions orchestration. Those responsibilities remain with `tooling/impact/`, Nx, Playwright, package/docs/release verifiers, product owners, and workflow configuration respectively.
+## Lifecycle and mandatory evidence
 
-## Evidence summary contract
+| Stage | Responsibility | Admission |
+| --- | --- | --- |
+| Development push | Optional local `pnpm impact:plan` and `pnpm check:changed`; no duplicate branch-push CI | Not merge evidence |
+| PR synthetic merge | Repository contracts; change-aware lint, compile, unit, browser, documentation, API/packed and release-intent evidence as applicable | policy-integrity + applicable-change-evidence + candidate-integration-readiness |
+| Main push | Independent policy/contracts and cumulative baseline; exact same-repository admitted PR receipt may satisfy unchanged applicable evidence; missing/stale/mismatched receipt executes independently | main-integration |
+| Delivery | Build and verify actual Main revision-specific docs; immutable Main artifact promoted once without rebuilding | successful Main and protected Pages environment |
+| Scheduled | Full discovered product/port × Chromium/Firefox/WebKit, full docs, broad Nx and packed consumers; no publishing | independent broad assurance |
+| Release | Independent broad assurance, clean uncached packed rebuild, frozen clean consumer, clean tracked outputs; manual evidence and publication authority remain separate | machine release readiness only |
 
-`tooling/validation/summarize.mjs` consumes the immutable semantic plan produced for the validated revision, the observed results of the selected executor families, and optional exact-revision executor metric records. It writes both machine-readable JSON and a reviewer-readable Markdown summary under `test-results/validation-summary/`.
+Risk-to-evidence policy uses discovered Product Graph ownership, not a hand-maintained component test registry.
 
-The summary records:
+| Input | Required pre-merge evidence |
+| --- | --- |
+| Git-proven modified existing compiler-only witness | Repository sentinel, owning lint/compiler and its actual build closure |
+| Docs-only source/test | Repository sentinel, actual docs build/lint/unit/browser scope where applicable; no unrelated product behavior or packed evidence |
+| Port-local runtime | Affected Nx closure and that port's applicable browser/SSR/API evidence; docs if actual consumer |
+| Shared behavior/style | Affected product and cross-port browser/visual/interaction evidence |
+| API/package/manifest | Public declaration, build, pack, installed consumer and applicable docs/behavior; release metadata when affected |
+| Global policy/dependencies, missing/deleted/mixed or unknown ownership | Conservative broad recovery |
 
-- validated revision and mode;
-- changed paths and affected product nodes;
-- component × browser-port scopes;
-- package-artifact roots;
-- selected and relevant skipped logical validation scopes;
-- execution prerequisites from the plan;
-- selected evidence outcomes;
-- retained executor timing/setup observations where available;
-- prerequisite cache/artifact reuse observations where available; and
-- an overall pass/fail disposition.
+## Execution inventory and deliberate boundaries
 
-Metric records with an explicit revision must match the revision being summarized. Timing is diagnostic evidence for optimization decisions; it never weakens, invents, or reclassifies a required validation scope.
+- `.github/workflows/ci.yml`: PR admission. Old ci-gate is a temporary independent compatibility check, not V2 required architecture. No push duplicate.
+- `_targeted-validation.yml`: executes semantic selections and writes immutable plan and summary; Main-only reuse mode runs independent repository contracts and exact delivery output. Nx owns affected tasks and dependency closure.
+- `_browser-validation.yml`: grouped small Chromium scopes build/provision once and run separate fresh-server per-port suites; broad/large scopes parallelize from one immutable build archive. JSON/HTML reports and per-port metrics are retained. Browser binary cache is lockfile keyed; misses provision the exact engines; OS dependencies remain mandatory.
+- `main.yml`, `tooling/impact/main-baseline.mjs`, `main-reuse.mjs`: validated first-parent baseline, exact-tree receipt verification and independent recovery. New epoch requires fresh broad evidence. Reuse only with immediate validated parent, same-repository PR, exact synthetic merge tree, full semantic plan fingerprint, successful current-attempt admission, digest-verified receipt and complete retained artifact identities. No PR artifacts are executed or deployed.
+- `docs-pages.yml`, `tooling/ci/pages-promotion.mjs`: privileged promotion is separate, consumes only a successful Main's attempt-scoped artifact, verifies ancestry/freshness/identity, never builds or publishes PR output. Main docs build embeds actual Git revision/measurement, so identical squash tree alone is not a sufficient deployable artifact identity.
+- `_broad-validation.yml`, `scheduled.yml`, `release.yml`: independent exhaustive regression and release verification. Clean packed-consumer builds are intentionally separate from source behavior evidence. Local `validate:full` remains broad; `check:changed` is advisory.
+- `actions-retention.yml` and its owner-local CI tools: repository maintenance, not admission.
+- `tooling/impact/{classify,policy,helpers,plan,execution-policy}.mjs`: semantic risk selection, no generic task execution; existing Git lineage, owner discovery, type/SSR/browser/docs selection tests. `tooling/validation/{summarize,admission,integration-receipt,main-reuse}.mjs`: report, fail-closed admission and reusable evidence, not a component registry.
+- `tooling/testing`, `product/**/test`, `packages/*/test`, `apps/docs/test`: actual browser/SSR/unit/compiler owners. Existing Nx, Playwright, Vitest, compiler, package and Changesets tools retain their individual correctness ownership. Do not copy mutable Nx caches or node_modules between runners.
 
-The summary must never reinterpret a skipped required scope as passing, and it must not manufacture product semantics or manual assistive-technology/usability evidence from automated results. Partial summaries should still be written when selected evidence fails so CI selection and failure provenance remain inspectable.
+## Required-check migration (administrator only)
 
-## Browser prerequisite reuse
+1. Verify current live main rulesets/branch protection and any organization rules with an authorized administrator; export the current configuration for rollback. Verify protections for policy/workflow changes, required review and code-owner review where appropriate. No bypass, force push or weakened protection.
+2. After the V2 PR merges under existing protection, observe all three exact new check contexts on representative main-targeted PRs, including negative evidence. Configure main required checks from GitHub Actions: `policy-integrity`, `applicable-change-evidence`, `candidate-integration-readiness`. Require branch up to date with main before merging (strict checks); preserve review, signed-commit and other unrelated requirements. Do not enable merge queue until merge_group execution is implemented and verified.
+3. Initially keep ci-gate required alongside the three new contexts. Verify missing/failing/cancelled/stale new evidence blocks merge in live settings. Then remove only ci-gate from required contexts, keeping all three new checks and other protections. Verify a fresh PR and administrator readback.
+4. Remove legacy ci-gate job and obsolete gate-specific guards in a normal protected PR after migration readback. Rollback: restore exported protection and ci-gate workflow via reviewed change before removing the new requirements; never create an unprotected interval.
 
-Browser validation keeps component/port assertions isolated while reusing only measured execution prerequisites:
-
-1. the browser executor provisions the widest browser-binary set required by the selected tier once and retains it in a lockfile-keyed Playwright cache;
-2. Nx remains the producer of package build outputs and performs the shared browser prerequisite build once;
-3. those `packages/*/dist` outputs are archived in a run-scoped artifact named for the exact validated revision;
-4. each browser port/component lane restores the exact-revision build artifact, prepares its own selected fixtures, runs its own browser assertions, and retains its own evidence and timing record;
-5. runner-specific browser OS dependencies remain lane-local because they are machine prerequisites rather than portable product artifacts.
-
-The Nx local cache is deliberately **not** copied between GitHub-hosted runners. Cross-machine local-cache transfer would bypass Nx's current cache-integrity boundary. Until VyrnForge adopts a supported Nx remote-cache mechanism, exact build outputs—not the local Nx cache—are the reusable artifact boundary.
+Do not report #2128 complete before actual administrator readback, protected integration, representative benchmarks, exact Main reuse/recovery, scheduled/release assurance and deployment verification. Partial reruns with absent current-attempt evidence do not qualify for V2 PR admission; use a full rerun. Unknown or expired Main receipt falls back to independent execution.

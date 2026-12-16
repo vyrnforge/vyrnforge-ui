@@ -25,6 +25,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     outputs:
       base_sha: ${{ steps.resolve.outputs.base_sha }}
       reuse: ${{ steps.reuse.outputs.reuse }}

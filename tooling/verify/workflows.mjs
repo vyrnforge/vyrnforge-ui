@@ -220,6 +220,8 @@ requireText(sources.broad, 'workflow_call:', 'Broad assurance must be reusable')
 requireText(sources.broad, 'scheduled|release)', 'Broad executor must reject non-broad modes');
 requireText(sources.broad, '--mode "$VF_BROAD_MODE" --files "" --head "$GITHUB_SHA"', 'Broad plan must record exact head and use exhaustive selection');
 requireText(sources.broad, 'pnpm verify:packages --all-public', 'Broad assurance must retain exhaustive packed-package/API/consumer evidence');
+requireText(sources.broad, "VF_RELEASE_CLEAN_BUILD: ${{ inputs.mode == 'release' }}", 'release must independently rebuild and freeze the packed consumer');
+requireText(sources.targeted, 'pnpm exec nx run docs:build --skip-nx-cache', 'exact Main delivery must build its own revision-specific artifact when source evidence is reused');
 requireText(sources.broad, 'uses: ./.github/workflows/_browser-validation.yml', 'Broad browser evidence must reuse shared prerequisites');
 requireText(sources.broad, 'chromium firefox webkit', 'Broad assurance must retain all engines');
 requireText(sources.broad, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'Broad browser execution must consume discovered scopes');

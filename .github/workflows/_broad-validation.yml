@@ -54,6 +54,8 @@ jobs:
       - name: Run broad repository validation (including documentation build)
         run: pnpm check
       - name: Verify packed packages, public API, and clean consumers
+        env:
+          VF_RELEASE_CLEAN_BUILD: ${{ inputs.mode == 'release' }}
         run: pnpm verify:packages --all-public
       - name: Restore locked documentation browser runtime
         id: docs-browser-cache
