@@ -92,6 +92,7 @@ export async function verifyPackedPackages({
   silent = false,
   onPrepared = null,
   consumerLock = null,
+  cleanBuild = false,
 } = {}) {
   const tarballRoot = path.join(outputRoot, 'tarballs');
   function run(command, args, options = {}) {
@@ -110,7 +111,7 @@ export async function verifyPackedPackages({
   mkdirSync(tarballRoot, { recursive: true });
 
   const projects = validationPackages.map((name) => `@vyrnforge/${name}`).join(',');
-  run('pnpm', ['exec', 'nx', 'run-many', '-t', 'build', `--projects=${projects}`, ...(silent ? ['--skip-nx-cache'] : [])]);
+  run('pnpm', ['exec', 'nx', 'run-many', '-t', 'build', `--projects=${projects}`, ...(silent || cleanBuild ? ['--skip-nx-cache'] : [])]);
   run('node', ['tooling/verify/package-contracts.mjs']);
   run('node', ['tooling/verify/api-reports.mjs', '--packages', validationPackages.join(','),
     ...(silent ? ['--report-temp-root', path.join(outputRoot, 'api-reports')] : [])]);
@@ -265,5 +266,6 @@ export type ${port}VariantContract = AssertPacked<EqualPacked<${port}Variant, 'p
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  await verifyPackedPackages();
+  const release = process.env.VF_RELEASE_CLEAN_BUILD === 'true';
+  await verifyPackedPackages({ cleanBuild: release, consumerLock: release ? { mode: 'capture' } : null });
 }

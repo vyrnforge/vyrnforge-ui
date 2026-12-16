@@ -15,6 +15,11 @@ export function changedPathsFromGit(base, head, cwd = process.cwd()) {
   return gitPaths(['diff', '--no-renames', '--name-only', `${base}...${head}`], cwd);
 }
 
+export function modifiedPathsFromGit(base, head, cwd = process.cwd()) {
+  if (!base || !head) throw new Error('Both --base and --head are required');
+  return gitPaths(['diff', '--no-renames', '--diff-filter=M', '--name-only', `${base}...${head}`], cwd);
+}
+
 function git(args, cwd) {
   return execFileSync('git', args, {
     cwd,
@@ -44,6 +49,22 @@ export function resolvePrValidationBase(eventBase, mergeHead, prHead, cwd = proc
     throw new Error('PR validation event base is not an ancestor of the actual merge base; require a fresh valid event');
   }
   return actualBase;
+}
+
+// Merge queues validate the complete combined candidate relative to its event
+// base. Do not assume the head is an ordinary two-parent PR merge.
+export function resolveMergeGroupValidationBase(base, head, cwd = process.cwd()) {
+  const validSha = value => typeof value === 'string' && /^[0-9a-f]{40}$/.test(value);
+  if (!validSha(base) || !validSha(head) || base === head) {
+    throw new Error('merge-group validation requires distinct exact base and candidate SHAs');
+  }
+  if (git(['rev-parse', 'HEAD'], cwd) !== head) throw new Error('merge-group checkout does not match exact candidate');
+  try {
+    git(['merge-base', '--is-ancestor', base, head], cwd);
+  } catch {
+    throw new Error('merge-group base is not an ancestor of the candidate');
+  }
+  return base;
 }
 
 function resolvableRef(ref, cwd) {

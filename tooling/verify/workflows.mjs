@@ -63,10 +63,20 @@ for (const label of ['targeted', 'broad']) {
 requireText(sources.pr, 'pull_request:', 'PR validation must run for pull requests');
 forbidText(sources.pr, '\n  push:', 'PR validation must not double as push validation');
 requireText(sources.pr, 'uses: ./.github/workflows/_targeted-validation.yml', 'PR validation must delegate shared execution to the reusable targeted workflow');
-requireText(sources.pr, 'mode: pr', 'PR validation must request impact-scoped PR mode');
+requireText(sources.pr, 'merge_group:', 'merge queue must execute the same admission contexts');
+requireText(sources.pr, "format('merge-group-{0}', github.sha)", 'queue candidates must not cancel unrelated groups');
+requireText(sources.pr, "format('pr-validation-{0}', github.event.pull_request.number)", 'independent PRs must not cancel one another');
+requireText(sources.pr, "mode: ${{ github.event_name == 'merge_group' && 'merge-group' || 'pr' }}", 'PR and queue validation must use distinct impact modes');
 requireText(sources.pr, 'github.event.pull_request.base.sha', 'PR validation must provide a base SHA');
 requireText(sources.pr, 'github.sha', 'PR validation must provide a head SHA');
-requireText(sources.pr, 'ci-gate:', 'PR validation must preserve the protected ci-gate identity');
+// ci-gate is temporary migration compatibility, not a V2 architectural requirement.
+requireText(sources.pr, 'candidate-integration-readiness:', 'candidate integration readiness must be a distinct named context');
+requireText(sources.pr, 'tooling/validation/integration-receipt.mjs', 'readiness must issue an exact candidate receipt');
+requireText(sources.pr, 'policy-integrity:', 'shadow policy context must be observable');
+requireText(sources.pr, 'applicable-change-evidence:', 'shadow selected evidence context must be observable');
+requireText(sources.pr, 'tooling/validation/admission.mjs policy', 'policy shadow must validate exact plan and repository evidence');
+requireText(sources.pr, 'tooling/validation/admission.mjs evidence', 'evidence shadow must validate selected execution provenance');
+requireText(sources.targeted, 'summary_artifact_id: ${{ steps.upload-summary.outputs.artifact-id }}', 'admission must consume the immutable summary artifact');
 
 requireText(sources.main, 'push:', 'Main validation must run on push');
 requireText(sources.main, 'branches: [main]', 'Main validation must target the main branch');
@@ -77,19 +87,29 @@ requireText(sources.main, 'needs.baseline.outputs.base_sha', 'Main must use the 
 requireText(sources.main, 'force_broad:', 'Missing main evidence must recover through broad validation');
 forbidText(sources.main, 'base_sha: ${{ github.event.before }}', 'A canceled or failed push must not become the validation baseline');
 requireText(sources.main, 'github.sha', 'Main validation must tie evidence to the validated commit');
-requireText(sources.main, 'main-gate:', 'Main validation must preserve the main-gate identity');
+requireText(sources.main, 'name: main-integration', 'Main must have independent integration admission');
+requireText(sources.main, 'tooling/validation/main-reuse.mjs', 'Main must resolve exact reusable admission evidence');
+requireText(sources.main, 'reuse_admitted_evidence:', 'Main must pass verified reuse decision to its executor');
 requireText(sources.main, 'workflow_dispatch:', 'Main must support explicit broad recovery');
 requireText(sources.main, "if: github.ref == 'refs/heads/main'", 'manual recovery is restricted to main');
-requireText(sources.main, "VF_MAIN_BASELINE_EPOCH: '2'", 'cumulative main assurance must not inherit pre-epoch success');
+requireText(sources.main, "VF_MAIN_BASELINE_EPOCH: '3'", 'cumulative main assurance must not inherit pre-epoch success');
 
 requireText(sources.targeted, 'workflow_call:', 'shared targeted validation must be reusable from PR/Main wrappers');
-requireText(sources.targeted, "needs.plan.outputs.config_formatting_required == 'true'", 'format checks must follow config ownership');
-requireText(sources.targeted, "needs.plan.outputs.compatibility_required == 'true'", 'compatibility check follows environment metadata inputs');
+requireText(sources.targeted, "steps.plan.outputs.config_formatting_required == 'true'", 'format checks must follow config ownership');
+requireText(sources.targeted, "steps.plan.outputs.compatibility_required == 'true'", 'compatibility check follows environment metadata inputs');
 requireText(sources.targeted, 'pnpm format:configs:check', 'targeted PR/Main validation must reject configuration-format drift before merge');
-requireText(sources.targeted, 'repository-contracts:', 'targeted validation must retain shared repository invariants');
+requireText(sources.targeted, 'run: pnpm verify:contracts', 'targeted validation must retain shared repository invariants');
+requireText(sources.targeted, "VF_RESULT_REPOSITORY: ${{ needs.plan.outputs.repository_result || 'failure' }}", 'co-located repository result must fail closed');
+requireText(sources.targeted, "needs.plan.outputs.compiler_result || 'failure'", 'co-located compiler result must fail closed');
+requireText(sources.targeted, "needs.plan.outputs.docs_result || 'failure'", 'co-located docs result must fail closed');
 requireText(sources.targeted, 'components:', 'targeted validation must isolate component validation');
 requireText(sources.targeted, "needs.plan.outputs.components_required == 'true'", 'component execution must require a semantic impact selector');
 requireText(sources.targeted, 'pages:', 'targeted validation must have a distinct Reference Pages lane');
+requireText(sources.targeted, 'docs-shards:', 'full documentation browser coverage must execute against a shared immutable build');
+requireText(sources.targeted, 'artifact-ids: ${{ needs.pages.outputs.fixture_id }}', 'documentation shards must consume the exact fixture artifact');
+requireText(sources.targeted, 'artifact-ids: ${{ needs.pages.outputs.package_fixture_id }}', 'source-level documentation fixtures must consume exact built package prerequisites');
+requireText(sources.targeted, 'artifact-ids: ${{ needs.pages.outputs.inventory_id }}', 'documentation evidence must retain exact collection inventory');
+requireText(sources.targeted, 'VF_RESULT_DOCS_SHARDS: ${{ needs.docs-shards.result }}', 'documentation admission must require all selected shards');
 requireText(sources.targeted, "needs.plan.outputs.docs_required == 'true'", 'Pages execution must require a docs impact selector');
 requireText(sources.targeted, "needs.plan.outputs.docs_browser_required == 'true'", 'Documentation browser execution must follow selected evidence');
 requireText(sources.targeted, 'VF_DOCS_BROWSER_FILES: ${{ needs.plan.outputs.docs_browser_files }}', 'Documentation runner must consume the planned test-file scope');
@@ -107,12 +127,16 @@ requireText(sources.targeted, "needs.plan.outputs.ssr_only_packages != 'null'", 
 requireText(sources.targeted, "needs.plan.outputs.ssr_only_packages == 'null'", 'generic affected execution must not duplicate isolated SSR evidence');
 requireText(sources.targeted, 'VF_SSR_PACKAGES: ${{ needs.plan.outputs.ssr_only_packages }}', 'SSR executor must consume the planned package scope');
 requireText(sources.targeted, 'nx run-many -t lint,typecheck,test,build --projects="product-conformance,$projects" --skip-nx-cache', 'SSR helper evidence must execute consumer projects and conformance without stale cache reuse');
-requireText(sources.targeted, "needs.plan.outputs.composite_formatting_required == 'true'", 'composite formatting must follow its semantic owner');
+requireText(sources.targeted, "steps.plan.outputs.composite_formatting_required == 'true'", 'composite formatting must follow its semantic owner');
 requireText(sources.targeted, 'pnpm format:l5:check', 'selected composite-widget formatting must be checked');
 forbidText(sources.targeted, 'pnpm lint:l5', 'product lint must run through Nx, not a second L5 lint pass');
 requireText(sources.targeted, 'nx run-many -t lint,typecheck,test,build --exclude=docs', 'repository-wide impact must execute broad non-Pages validation');
 requireText(sources.targeted, "needs.plan.outputs.repository_wide == 'true'", 'repository-wide evidence must not degrade to Nx affected');
 requireText(sources.targeted, 'nx affected -t lint,typecheck,test,build --exclude=docs,repository-tooling', 'component affected execution must exclude independently owned Pages and tooling evidence');
+requireText(sources.targeted, "steps.plan.outputs.type_only_projects != 'null'", 'type-only evidence must execute the explicit compiler lane');
+requireText(sources.targeted, "needs.plan.outputs.type_only_projects == 'null'", 'generic affected execution must not duplicate type-only evidence');
+requireText(sources.targeted, 'VF_TYPE_PROJECTS: ${{ steps.plan.outputs.type_only_projects }}', 'type-only executor must consume the planned project scope');
+requireText(sources.targeted, 'pnpm exec nx run-many -t lint,typecheck --projects="$projects" --skip-nx-cache', 'type witnesses must execute real owning compilers and their build prerequisites');
 requireText(sources.targeted, "needs.plan.outputs.package_test_files == 'null'", 'generic affected execution must not duplicate isolated package evidence');
 requireText(sources.targeted, 'VF_PACKAGE_TEST_FILES: ${{ needs.plan.outputs.package_test_files }}', 'isolated package executor must consume the planned test scope');
 requireText(sources.targeted, 'pnpm exec nx run-many -t lint,typecheck,build --projects="$projects"', 'isolated package tests retain owning package prerequisites');
@@ -159,7 +183,21 @@ requireText(sources.targeted, 'pattern: validation-metrics-*-${{ inputs.artifact
 requireText(sources.browser, 'pnpm exec playwright install ${{ inputs.browsers }}', 'widest selected browser binaries must be prepared once');
 requireText(sources.browser, 'pnpm exec playwright install-deps ${{ inputs.browsers }}', 'isolated runners must still provision required OS browser dependencies');
 // The cache is an optimization; the exact build artifact and locked browser execution remain mandatory.
+const browserProducer = sources.browser.slice(0, sources.browser.indexOf('  browser:\n'));
+requireText(browserProducer, 'lookup-only: true', 'browser build-only preparation must avoid downloading an existing browser runtime');
+requireText(browserProducer, "if: steps.browser-cache.outputs.cache-hit != 'true'", 'cold browser preparation must still provision exact locked binaries');
 const browserConsumer = sources.browser.slice(sources.browser.indexOf('  browser:\n'));
+forbidText(browserConsumer, 'lookup-only: true', 'browser consumers must restore actual browser binaries, not just locate them');
+for (const [label, profile, engines] of [['targeted', 'chromium', 'chromium'], ['broad', 'cross', 'chromium firefox webkit']]) {
+  const source = sources[label];
+  requireText(source, 'id: docs-browser-cache', label + ' documentation must reuse the locked browser runtime');
+  requireText(source, "key: vyrnforge-playwright-ubuntu24-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-" + profile, label + ' documentation must share the matching browser cache identity');
+  requireText(source, "steps.docs-browser-cache.outputs.cache-hit != 'true'", label + ' documentation must provision binaries on cache miss');
+  requireText(source, 'pnpm exec playwright install ' + engines, label + ' documentation must provision the complete selected browser set');
+  requireText(source, 'pnpm exec playwright install-deps ' + engines, label + ' documentation must provision OS dependencies even on a warm cache');
+  requireText(source, "VF_PLAYWRIGHT_READY: '1'", label + ' documentation must not repeat successful provisioning');
+  requireText(source, 'PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright', label + ' documentation must launch the prepared browser runtime');
+}
 requireText(browserConsumer, 'uses: actions/cache/restore@', 'browser consumers must restore only, avoiding competing cache publication');
 requireText(browserConsumer, "if: steps.browser-cache.outputs.cache-hit != 'true'", 'browser runtime recovery must be conditional on cache miss');
 requireText(browserConsumer, 'pnpm exec playwright install ${{ inputs.browsers }}', 'cache miss must reinstall the locked selected engines');
@@ -170,8 +208,10 @@ forbidText(browserConsumer, 'continue-on-error:', 'browser provisioning and evid
 requireText(sources.browser, 'node tooling/testing/browser-build-projects.mjs', 'browser build roots must derive from selected ports');
 requireText(sources.browser, 'pnpm exec nx run-many -t build --projects=', 'browser prerequisites must use the scoped Nx build graph');
 forbidText(sources.browser, 'pnpm build\n', 'browser prerequisite preparation must not build the full workspace');
-requireText(sources.targeted, 'needs.plan.outputs.tooling_test_files', 'retention and promotion regressions must share the tooling selection');
-requireText(sources.browser, 'package-build-outputs.tgz', 'browser lanes must restore immutable package build outputs instead of sharing Nx local cache state');
+requireText(sources.targeted, 'steps.plan.outputs.tooling_test_files', 'retention and promotion regressions must share the tooling selection');
+requireText(sources.browser, 'package-build-outputs.tgz', 'parallel browser lanes must restore immutable package build outputs instead of sharing Nx local cache state');
+requireText(sources.browser, 'tooling/testing/grouped-browser.mjs', 'small browser scopes must use one co-located build and runtime');
+requireText(sources.targeted, "grouped: ${{ needs.plan.outputs.browser_grouped == 'true' }}", 'grouping must consume the semantic execution policy');
 forbidText(sources.browser, '.nx/cache', 'browser execution must not copy Nx local caches between machines');
 requireText(sources.browser, 'validation-metrics-browser-prerequisites-', 'browser prerequisite timing must be retained');
 requireText(sources.browser, 'validation-metrics-browser-${{ matrix.scope.port }}-', 'per-port browser timing must be retained');
@@ -191,6 +231,18 @@ requireText(sources.broad, 'workflow_call:', 'Broad assurance must be reusable')
 requireText(sources.broad, 'scheduled|release)', 'Broad executor must reject non-broad modes');
 requireText(sources.broad, '--mode "$VF_BROAD_MODE" --files "" --head "$GITHUB_SHA"', 'Broad plan must record exact head and use exhaustive selection');
 requireText(sources.broad, 'pnpm verify:packages --all-public', 'Broad assurance must retain exhaustive packed-package/API/consumer evidence');
+requireText(sources.broad, "VF_RELEASE_CLEAN_BUILD: ${{ inputs.mode == 'release' }}", 'release must independently rebuild and freeze the packed consumer');
+// Main reuse is intentionally limited to independent type witnesses. The
+// documentation lane always executes its own applicable build and browser evidence.
+requireText(sources.targeted, "if: needs.plan.outputs.docs_required == 'true' && needs.plan.outputs.docs_colocated != 'true'", 'build/browser/deploy documentation evidence must execute independently');
+for (const selector of ['docs_required', 'package_artifacts_required', 'release_required', 'browser_required']) {
+  forbidText(sources.targeted, "needs.plan.outputs." + selector + " == 'true' && !inputs.reuse_admitted_evidence", 'compiler evidence reuse must not suppress independent ' + selector);
+}
+requireText(sources.pr, 'needs: [policy-integrity, applicable-change-evidence, candidate-integration-readiness]', 'temporary compatibility bridge must enforce V2 admission');
+const readiness = sources.pr.slice(sources.pr.indexOf('  candidate-integration-readiness:'));
+requireText(readiness, 'needs: targeted-validation', 'readiness must run alongside independent policy/evidence checks');
+requireText(readiness, 'test-results/admission-recomputed.json', 'parallel readiness must independently recompute policy evidence');
+forbidText(readiness, 'needs.policy-integrity.result', 'readiness must not serialize on a separate policy runner');
 requireText(sources.broad, 'uses: ./.github/workflows/_browser-validation.yml', 'Broad browser evidence must reuse shared prerequisites');
 requireText(sources.broad, 'chromium firefox webkit', 'Broad assurance must retain all engines');
 requireText(sources.broad, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'Broad browser execution must consume discovered scopes');

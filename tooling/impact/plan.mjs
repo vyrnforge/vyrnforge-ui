@@ -1,8 +1,9 @@
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createSemanticImpact } from './classify.mjs';
-import { changedPathsFromGit, changedPathsFromLocal, resolvePrValidationBase } from './git-changes.mjs';
+import { changedPathsFromGit, changedPathsFromLocal, modifiedPathsFromGit, resolvePrValidationBase, resolveMergeGroupValidationBase } from './git-changes.mjs';
 import { broadModes, modes } from './policy.mjs';
+import { coLocateDocsEvidence } from './execution-policy.mjs';
 
 export { createSemanticImpact } from './classify.mjs';
 export { changedPathsFromGit, changedPathsFromLocal } from './git-changes.mjs';
@@ -32,13 +33,16 @@ function emitGithubOutputs(plan, outputPath) {
     `components_required=${plan.selectors.componentsRequired}`,
     `component_lint_only=${plan.selectors.componentLintOnly}`,
     `ssr_only_packages=${JSON.stringify(plan.ssrOnlyPackages)}`,
+    `type_only_projects=${JSON.stringify(plan.typeOnlyProjects)}`,
     `package_test_files=${JSON.stringify(plan.packageTestFiles)}`,
     `package_artifacts_required=${plan.selectors.packageArtifactsRequired}`,
     `package_artifact_packages=${plan.packageArtifactPackages.join(',')}`,
     `browser_required=${plan.selectors.browserRequired}`,
     `browser_ports=${JSON.stringify(plan.browserPorts)}`,
     `browser_scopes=${JSON.stringify(browserMatrix)}`,
+    `browser_grouped=${plan.browserExecution === 'grouped'}`,
     `docs_required=${plan.selectors.docsRequired}`,
+    `docs_colocated=${coLocateDocsEvidence(plan)}`,
     `docs_build_required=${plan.selectors.docsBuildRequired}`,
     `docs_browser_required=${plan.selectors.docsBrowserRequired}`,
     `docs_browser_files=${JSON.stringify(plan.docsBrowserFiles)}`,
@@ -63,6 +67,10 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     if (mode !== 'pr' || filesArg !== undefined) throw new Error('--pr-head requires Git-based PR validation');
     base = resolvePrValidationBase(base, head, arg('--pr-head'));
   }
+  if (mode === 'merge-group') {
+    if (filesArg !== undefined || hasArg('--pr-head')) throw new Error('merge-group validation requires exact Git lineage');
+    base = resolveMergeGroupValidationBase(base, head);
+  }
   let paths;
   if (filesArg !== undefined) {
     paths = filesArg.split(',').map((value) => value.trim()).filter(Boolean);
@@ -74,7 +82,9 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     paths = changedPathsFromGit(base, head);
   }
 
-  const plan = createSemanticImpact(paths, { mode, forceBroad });
+  const modifiedPaths = filesArg === undefined && !forceBroad && (['pr', 'merge-group', 'main'].includes(mode))
+    ? modifiedPathsFromGit(base, head) : null;
+  const plan = createSemanticImpact(paths, { mode, forceBroad, modifiedPaths });
   plan.baseRevision = forceBroad ? null : base ?? null;
   plan.headRevision = head ?? null;
   const serialized = `${JSON.stringify(plan, null, 2)}\n`;

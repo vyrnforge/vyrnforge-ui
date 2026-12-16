@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { browserPortNames } from '../package-model.mjs';
 
-export const modes = new Set(['local', 'pr', 'main', 'scheduled', 'release']);
+export const modes = new Set(['local', 'pr', 'merge-group', 'main', 'scheduled', 'release']);
 export const broadModes = new Set(['scheduled', 'release']);
 export const broadInfrastructure = new Set([
   'package.json',
@@ -27,6 +27,10 @@ export const broadWorkflowPaths = new Set([
   '.github/workflows/main.yml',
   '.github/workflows/scheduled.yml',
   '.github/workflows/release.yml',
+  'tooling/validation/admission.mjs',
+  'tooling/validation/integration-receipt.mjs',
+  'tooling/validation/main-reuse.mjs',
+  'tooling/validation/summarize.mjs',
 ]);
 export const narrowWorkflowEvidence = new Map([
   ['.github/workflows/docs-pages.yml', ['docs']],

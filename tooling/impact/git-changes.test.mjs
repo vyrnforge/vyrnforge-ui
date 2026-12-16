@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { changedPathsFromGit, changedPathsFromLocal, resolvePrValidationBase } from './git-changes.mjs';
+import { changedPathsFromGit, changedPathsFromLocal, modifiedPathsFromGit, resolvePrValidationBase, resolveMergeGroupValidationBase } from './git-changes.mjs';
 import { selectMainBaseline } from './main-baseline.mjs';
 
 test('committed and staged ownership renames include both deletion and addition', () => {
@@ -28,10 +28,12 @@ test('committed and staged ownership renames include both deletion and addition'
     git('commit', '-qm', 'move');
     const head = git('rev-parse', 'HEAD');
     assert.deepEqual(changedPathsFromGit(base, head, root).sort(), [newPath, oldPath].sort());
+    assert.deepEqual(modifiedPathsFromGit(base, head, root), []);
     rmSync(path.join(root, newPath));
     git('add', '-A');
     git('commit', '-qm', 'delete');
     assert.deepEqual(changedPathsFromGit(head, git('rev-parse', 'HEAD'), root), [newPath]);
+    assert.deepEqual(modifiedPathsFromGit(head, git('rev-parse', 'HEAD'), root), []);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -88,6 +90,7 @@ test('Git change discovery retains exact committed, staged, unstaged and untrack
     git('add', '-A');
     git('commit', '-qm', 'remaining paths');
     assert.deepEqual(changedPathsFromGit(base, git('rev-parse', 'HEAD'), root).sort(), [committed, staged, unstaged, untracked].sort());
+    assert.deepEqual(modifiedPathsFromGit(base, git('rev-parse', 'HEAD'), root), [unstaged]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -129,4 +132,35 @@ test('PR validation selects the actual synthetic merge target, not a stale event
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('queued candidate scope includes earlier queued changes and rejects stale or divergent Git lineage', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'vf-merge-group-'));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  try {
+    git('init', '-q', '-b', 'main');
+    git('config', 'user.name', 'VyrnForge test');
+    git('config', 'user.email', 'test@example.invalid');
+    writeFileSync(path.join(root, 'a.ts'), 'base');
+    writeFileSync(path.join(root, 'b.ts'), 'base');
+    git('add', '.'); git('commit', '-qm', 'base');
+    const base = git('rev-parse', 'HEAD');
+    git('checkout', '-qb', 'unrelated');
+    writeFileSync(path.join(root, 'other.ts'), 'unrelated');
+    git('add', '.'); git('commit', '-qm', 'divergent');
+    const divergent = git('rev-parse', 'HEAD');
+    git('checkout', '-q', 'main');
+    writeFileSync(path.join(root, 'a.ts'), 'queued A');
+    git('add', '.'); git('commit', '-qm', 'queued A');
+    const earlier = git('rev-parse', 'HEAD');
+    writeFileSync(path.join(root, 'b.ts'), 'queued B');
+    git('add', '.'); git('commit', '-qm', 'queued B');
+    const head = git('rev-parse', 'HEAD');
+    assert.equal(resolveMergeGroupValidationBase(base, head, root), base);
+    assert.deepEqual(changedPathsFromGit(base, head, root), ['a.ts', 'b.ts']);
+    assert.deepEqual(modifiedPathsFromGit(base, head, root), ['a.ts', 'b.ts']);
+    assert.throws(() => resolveMergeGroupValidationBase(divergent, head, root), /not an ancestor/);
+    assert.throws(() => resolveMergeGroupValidationBase(base, earlier, root), /checkout does not match/);
+    assert.throws(() => resolveMergeGroupValidationBase(head, head, root), /distinct exact/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
