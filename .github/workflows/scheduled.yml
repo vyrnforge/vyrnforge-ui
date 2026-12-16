@@ -1,25 +1,21 @@
-name: Scheduled Assurance
-
+name: Isolated Select owner regression
 on:
-  # Revalidate broad assurance when its own orchestration changes on main.
   push:
-    branches: [main]
+    branches: [quality/2118-select-owner-diagnosis]
     paths:
       - '.github/workflows/scheduled.yml'
-      - '.github/workflows/_broad-validation.yml'
-  schedule:
-    - cron: '17 3 * * 2,5'
-  workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: scheduled-assurance
+  group: sqa-2118-select-owner-diagnosis
   cancel-in-progress: true
-
 jobs:
-  broad-validation:
-    uses: ./.github/workflows/_broad-validation.yml
+  select-owner:
+    uses: ./.github/workflows/_browser-validation.yml
     with:
-      mode: scheduled
+      scopes_json: '[{"port":"react","components":"select","files":["product/components/composite-widgets/collection-selection/select/test/browser/tests/select.spec.mjs"]}]'
+      revision: ${{ github.sha }}
+      browser_profile: cross
+      browsers: chromium firefox webkit
+      artifact_suffix: select-owner-diagnosis
+      retention_days: 5
