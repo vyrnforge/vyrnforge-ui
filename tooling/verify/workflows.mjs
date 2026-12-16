@@ -198,7 +198,9 @@ requireText(sources.browser, 'node tooling/testing/browser-build-projects.mjs', 
 requireText(sources.browser, 'pnpm exec nx run-many -t build --projects=', 'browser prerequisites must use the scoped Nx build graph');
 forbidText(sources.browser, 'pnpm build\n', 'browser prerequisite preparation must not build the full workspace');
 requireText(sources.targeted, 'needs.plan.outputs.tooling_test_files', 'retention and promotion regressions must share the tooling selection');
-requireText(sources.browser, 'package-build-outputs.tgz', 'browser lanes must restore immutable package build outputs instead of sharing Nx local cache state');
+requireText(sources.browser, 'package-build-outputs.tgz', 'parallel browser lanes must restore immutable package build outputs instead of sharing Nx local cache state');
+requireText(sources.browser, 'tooling/testing/grouped-browser.mjs', 'small browser scopes must use one co-located build and runtime');
+requireText(sources.targeted, "grouped: ${{ needs.plan.outputs.browser_grouped == 'true' }}", 'grouping must consume the semantic execution policy');
 forbidText(sources.browser, '.nx/cache', 'browser execution must not copy Nx local caches between machines');
 requireText(sources.browser, 'validation-metrics-browser-prerequisites-', 'browser prerequisite timing must be retained');
 requireText(sources.browser, 'validation-metrics-browser-${{ matrix.scope.port }}-', 'per-port browser timing must be retained');

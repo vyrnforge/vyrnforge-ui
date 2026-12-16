@@ -59,7 +59,6 @@ function metric(record, name, accepted) {
 export function verifyEvidence(plan, report, context) {
   const evidence = identity(plan, report, context);
   assert.equal(context.targetedResult, 'success', 'targeted validation did not pass');
-  assert.equal(context.policyResult, 'success', 'policy integrity did not pass');
   assert.equal(report.result, 'pass', 'selected evidence summary failed');
   for (const lane of evidence.values()) {
     assert.equal(lane.result, lane.required ? 'success' : 'skipped', 'unexpected execution result: ' + lane.id);
@@ -83,17 +82,31 @@ export function verifyEvidence(plan, report, context) {
   assert.equal(producers[0].browserProfile, 'chromium', 'wrong browser profile');
   metric(producers[0], 'browser-runtime', ['success', 'reused']);
   metric(producers[0], 'build-prerequisite', ['success']);
+  const grouped = plan.browserExecution === 'grouped';
+  if (grouped) {
+    assert.equal(producers[0].execution, 'grouped');
+    metric(producers[0], 'browser-runner-dependencies', ['success']);
+  } else assert.notEqual(producers[0].execution, 'grouped');
   for (const scope of plan.browserScopes) {
     const consumers = records.filter((record) => record.scope === 'browser-port' && record.port === scope.port);
     assert.equal(consumers.length, 1, 'missing or duplicate browser consumer: ' + scope.port);
     const consumer = consumers[0];
     assert.deepEqual(consumer.components, scope.components, 'browser component scope mismatch');
     assert.deepEqual(consumer.specFiles, plan.browserSpecFiles?.[scope.port] ?? null, 'browser test file scope mismatch');
-    assert.equal(consumer.cache?.buildArtifactRestored, true, 'browser build artifact not restored');
-    metric(consumer, 'browser-runtime-recovery', ['success', 'reused']);
-    for (const name of ['browser-runner-dependencies', 'build-artifact-restore', 'browser-test']) {
-      metric(consumer, name, ['success']);
+    assert.ok(consumer.report && /^[a-f0-9]{64}$/.test(consumer.report.sha256), 'missing retained browser result report');
+    assert.ok(['expected', 'unexpected', 'flaky', 'skipped'].every(key => Number.isSafeInteger(consumer.report[key]) && consumer.report[key] >= 0), 'invalid browser report counts');
+    assert.equal(consumer.report.unexpected, 0);
+    assert.ok(consumer.report.expected + consumer.report.flaky > 0, 'no executed browser cases');
+    if (grouped) {
+      assert.equal(consumer.execution, 'grouped');
+      assert.equal(consumer.cache?.sameRunnerBuild, true, 'missing co-located build');
+    } else {
+      assert.notEqual(consumer.execution, 'grouped');
+      assert.equal(consumer.cache?.buildArtifactRestored, true, 'browser build artifact not restored');
+      metric(consumer, 'browser-runtime-recovery', ['success', 'reused']);
+      for (const name of ['browser-runner-dependencies', 'build-artifact-restore']) metric(consumer, name, ['success']);
     }
+    metric(consumer, 'browser-test', ['success']);
   }
 }
 
@@ -105,7 +118,6 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     runId: process.env.GITHUB_RUN_ID ?? '',
     runAttempt: process.env.GITHUB_RUN_ATTEMPT ?? '',
     targetedResult: process.env.TARGETED_VALIDATION,
-    policyResult: process.env.POLICY_INTEGRITY,
   };
   if (mode === 'policy') verifyPolicy(read(planPath), read(reportPath), read(recomputedPath), context);
   else if (mode === 'evidence') verifyEvidence(read(planPath), read(reportPath), context);

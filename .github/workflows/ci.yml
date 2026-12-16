@@ -111,7 +111,6 @@ jobs:
       - name: Verify selected execution and evidence provenance
         env:
           TARGETED_VALIDATION: ${{ needs.targeted-validation.result }}
-          POLICY_INTEGRITY: success # policy independently required by candidate readiness
         run: node tooling/validation/admission.mjs evidence test-results/admission-plan/semantic-impact.json test-results/admission-summary/validation-summary.json
 
   candidate-integration-readiness:

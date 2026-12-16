@@ -7,6 +7,11 @@ on:
         description: Component-aware browser scopes emitted by semantic impact planning
         required: true
         type: string
+      grouped:
+        description: Co-locate small Chromium scopes with their build and runtime prerequisites
+        required: false
+        default: false
+        type: boolean
       revision:
         description: Exact validated revision used to key reusable build output
         required: true
@@ -38,6 +43,7 @@ permissions:
 
 jobs:
   prepare:
+    if: ${{ !inputs.grouped }}
     name: prepare-shared-prerequisites
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -159,6 +165,7 @@ jobs:
   browser:
     name: browser-${{ matrix.scope.port }}
     needs: prepare
+    if: ${{ !inputs.grouped }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -243,6 +250,9 @@ jobs:
           end=$(date +%s)
           echo "duration_seconds=$((end-start))" >> "$GITHUB_OUTPUT"
           exit "$status"
+      - name: Verify retained browser report
+        if: steps.browser-test.outcome == 'success'
+        run: node tooling/testing/browser-report.mjs "$VF_COMPONENT_PORT"
       - name: Record browser execution metrics
         if: always()
         env:
@@ -263,13 +273,14 @@ jobs:
         run: |
           mkdir -p test-results/validation-metrics
           node --input-type=module - <<'NODE'
-          import { writeFileSync } from 'node:fs';
+          import { writeFileSync, readFileSync, existsSync } from 'node:fs';
           const duration = (value) => value ? Number(value) : null;
           const report = {
             schemaVersion: 1,
             scope: 'browser-port',
             revision: process.env.VF_REVISION,
             port: process.env.VF_PORT,
+            report: existsSync(`test-results/playwright-report/${process.env.VF_PORT}/evidence.json`) ? JSON.parse(readFileSync(`test-results/playwright-report/${process.env.VF_PORT}/evidence.json`, 'utf8')) : null,
             components: (process.env.VF_COMPONENTS_SCOPE || '').split(',').filter(Boolean),
             specFiles: JSON.parse(process.env.VF_BROWSER_SPEC_FILES || 'null'),
             cache: {
@@ -300,4 +311,45 @@ jobs:
             test-results/playwright-report/${{ matrix.scope.port }}
             test-results/playwright-results/${{ matrix.scope.port }}
           if-no-files-found: ignore
+          retention-days: ${{ inputs.retention_days }}
+
+  grouped:
+    name: browser-grouped
+    if: inputs.grouped
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
+      VF_BROWSER_SCOPES: ${{ inputs.scopes_json }}
+      VF_REVISION: ${{ inputs.revision }}
+      VF_BROWSER_PROFILE: ${{ inputs.browser_profile }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/validation-dependencies
+      - name: Restore locked browser runtime on grouped runner
+        id: grouped-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .cache/ms-playwright
+          key: vyrnforge-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ inputs.browser_profile }}
+      - name: Execute co-located build, runtime and separate per-port evidence
+        env:
+          VF_BROWSER_CACHE_HIT: ${{ steps.grouped-cache.outputs.cache-hit }}
+          VF_BROWSER_PROJECT: ${{ inputs.playwright_project }}
+        run: node tooling/testing/grouped-browser.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: validation-metrics-browser-grouped-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
+          path: test-results/validation-metrics/*.json
+          if-no-files-found: error
+          retention-days: ${{ inputs.retention_days }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: browser-evidence-grouped-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
+          path: |
+            test-results/playwright-report
+            test-results/playwright-results
+          if-no-files-found: warn
           retention-days: ${{ inputs.retention_days }}

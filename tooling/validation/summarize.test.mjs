@@ -220,3 +220,24 @@ test('summary fails closed on a mismatched or missing producer plan revision', (
     assert.match(result.stderr, /semantic impact plan revision mismatch/);
   }
 }));
+
+test('Main reports admitted evidence reuse separately, never reusing a failed lane or deployment-producing docs', () => withTemp((directory) => {
+  const planPath = path.join(directory, 'plan.json');
+  const outputDir = path.join(directory, 'out');
+  const mainPlan = plan({ mode: 'main' });
+  writeFileSync(planPath, JSON.stringify(mainPlan));
+  const env = { ...passingEnvironment(), VF_REUSE_ADMITTED_EVIDENCE: 'true', VF_RECEIPT_RUN: '123', VF_RESULT_COMPONENTS: 'skipped', VF_RESULT_BROWSER: 'skipped' };
+  execFileSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], { env, stdio: 'pipe' });
+  const report = JSON.parse(readFileSync(path.join(outputDir, 'validation-summary.json'), 'utf8'));
+  assert.equal(report.reusedAdmissionRun, '123');
+  assert.equal(report.validation.evidence.find(item => item.id === 'components').disposition, 'reused');
+  assert.equal(report.validation.evidence.find(item => item.id === 'repository-contracts').disposition, 'pass');
+  for (const invalid of [{ ...env, VF_RESULT_COMPONENTS: 'failure' }, { ...env, VF_RESULT_REPOSITORY: 'skipped' }, { ...env, VF_RECEIPT_RUN: '' }]) {
+    const result = spawnSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], { env: invalid, encoding: 'utf8' });
+    assert.notEqual(result.status, 0);
+  }
+  mainPlan.selectors.docsRequired = true;
+  mainPlan.selectors.docsDeployRequired = true;
+  writeFileSync(planPath, JSON.stringify(mainPlan));
+  assert.notEqual(spawnSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], { env, encoding: 'utf8' }).status, 0);
+}));

@@ -24,7 +24,7 @@ function fixture(browser = false) {
     { schemaVersion: 1, scope: 'browser-prerequisites', revision: context.revision, browserProfile: 'chromium',
       metrics: [metric('browser-runtime', 'reused'), metric('build-prerequisite')] },
     { schemaVersion: 1, scope: 'browser-port', revision: context.revision, port: 'react', components: ['button'],
-      specFiles: null, cache: { buildArtifactRestored: true },
+      specFiles: null, cache: { buildArtifactRestored: true }, report: { expected: 1, unexpected: 0, flaky: 0, skipped: 0, sha256: 'a'.repeat(64) },
       metrics: [metric('browser-runtime-recovery', 'reused'), metric('browser-runner-dependencies'),
         metric('build-artifact-restore'), metric('browser-test')] },
   ] : [];
@@ -91,5 +91,22 @@ test('evidence rejects cancellation, absent required lane, unexpected optional r
   }
   const { plan, report } = fixture();
   assert.throws(() => verifyEvidence(plan, report, { ...context, targetedResult: 'cancelled' }));
-  assert.throws(() => verifyEvidence(plan, report, { ...context, policyResult: 'failure' }));
+
+});
+
+test('grouped admission requires one shared build and real per-port result reports', () => {
+  const { plan, report } = fixture(true);
+  plan.browserExecution = 'grouped';
+  const [producer, consumer] = report.validation.executionMetrics;
+  producer.execution = 'grouped';
+  producer.metrics.push({ name: 'browser-runner-dependencies', result: 'success' });
+  consumer.execution = 'grouped';
+  consumer.cache = { sameRunnerBuild: true };
+  consumer.metrics = [{ name: 'browser-test', result: 'success' }];
+  verifyEvidence(plan, report, context);
+  consumer.report.expected = 0;
+  assert.throws(() => verifyEvidence(plan, report, context), /no executed/);
+  consumer.report.expected = 1;
+  consumer.cache.sameRunnerBuild = false;
+  assert.throws(() => verifyEvidence(plan, report, context), /co-located/);
 });

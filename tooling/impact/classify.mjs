@@ -38,6 +38,7 @@ import {
   tokenOrThemePath,
 } from './helpers.mjs';
 import { findBrowserSupportOwners, isolatedSsrProjects } from './test-support.mjs';
+import { browserExecution } from './execution-policy.mjs';
 
 export function createSemanticImpact(paths, options = {}) {
   const mode = options.mode ?? 'pr';
@@ -597,6 +598,7 @@ function finishImpact(paths, mode, discovery, state) {
     ownedUnits: [...state.ownedUnits].sort(),
     browserPorts,
     browserScopes,
+    browserExecution: browserExecution({ mode, repositoryWide: state.repositoryWide, browserScopes }),
     browserSpecFiles,
     ssrOnlyPackages: state.ssrOnlyPackages,
     typeOnlyProjects: state.typeOnlyProjects,
