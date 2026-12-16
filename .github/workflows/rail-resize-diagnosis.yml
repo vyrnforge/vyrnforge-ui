@@ -1,0 +1,39 @@
+name: Isolated capability rail cross-engine evidence
+on:
+  push:
+    branches: [quality/2115-rail-cross-engine]
+    paths:
+      - '.github/workflows/rail-resize-diagnosis.yml'
+permissions:
+  contents: read
+concurrency:
+  group: quality-2115-rail-cross-engine
+  cancel-in-progress: true
+jobs:
+  rail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - run: pnpm exec nx run-many -t lint,build --projects=docs
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - name: Verify real responsive rail journeys repeatedly
+        env:
+          VF_DOCS_BROWSER_FILES: '["apps/docs/test/browser/react-component-families.spec.mjs","apps/docs/test/browser/navigation-layout-bounds.spec.mjs"]'
+          VF_BROWSER_FRESH_SERVER: 'true'
+          ENGINE: ${{ matrix.engine }}
+        run: pnpm exec playwright test --config apps/docs/playwright.config.mjs --project="$ENGINE" --workers=1 --repeat-each=3 --grep 'Compact capability rail'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: rail-${{ matrix.engine }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: |
+            test-results/docs-playwright-results
+            test-results/docs-playwright-report
+          if-no-files-found: warn
+          retention-days: 5
