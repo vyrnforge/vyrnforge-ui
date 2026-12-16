@@ -180,7 +180,7 @@ forbidText(browserConsumer, 'lookup-only: true', 'browser consumers must restore
 for (const [label, profile, engines] of [['targeted', 'chromium', 'chromium'], ['broad', 'cross', 'chromium firefox webkit']]) {
   const source = sources[label];
   requireText(source, 'id: docs-browser-cache', label + ' documentation must reuse the locked browser runtime');
-  requireText(source, "key: vyrnforge-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-" + profile, label + ' documentation must share the matching browser cache identity');
+  requireText(source, "key: vyrnforge-playwright-ubuntu24-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-" + profile, label + ' documentation must share the matching browser cache identity');
   requireText(source, "steps.docs-browser-cache.outputs.cache-hit != 'true'", label + ' documentation must provision binaries on cache miss');
   requireText(source, 'pnpm exec playwright install ' + engines, label + ' documentation must provision the complete selected browser set');
   requireText(source, 'pnpm exec playwright install-deps ' + engines, label + ' documentation must provision OS dependencies even on a warm cache');
@@ -221,7 +221,13 @@ requireText(sources.broad, 'scheduled|release)', 'Broad executor must reject non
 requireText(sources.broad, '--mode "$VF_BROAD_MODE" --files "" --head "$GITHUB_SHA"', 'Broad plan must record exact head and use exhaustive selection');
 requireText(sources.broad, 'pnpm verify:packages --all-public', 'Broad assurance must retain exhaustive packed-package/API/consumer evidence');
 requireText(sources.broad, "VF_RELEASE_CLEAN_BUILD: ${{ inputs.mode == 'release' }}", 'release must independently rebuild and freeze the packed consumer');
-requireText(sources.targeted, 'pnpm exec nx run docs:build --skip-nx-cache', 'exact Main delivery must build its own revision-specific artifact when source evidence is reused');
+// Main reuse is intentionally limited to independent type witnesses. The
+// documentation lane always executes its own applicable build and browser evidence.
+requireText(sources.targeted, "if: needs.plan.outputs.docs_required == 'true'", 'exact Main documentation evidence must execute independently');
+for (const selector of ['docs_required', 'package_artifacts_required', 'release_required', 'browser_required']) {
+  forbidText(sources.targeted, "needs.plan.outputs." + selector + " == 'true' && !inputs.reuse_admitted_evidence", 'compiler evidence reuse must not suppress independent ' + selector);
+}
+requireText(sources.pr, 'needs: [policy-integrity, applicable-change-evidence, candidate-integration-readiness]', 'temporary compatibility bridge must enforce V2 admission');
 requireText(sources.broad, 'uses: ./.github/workflows/_browser-validation.yml', 'Broad browser evidence must reuse shared prerequisites');
 requireText(sources.broad, 'chromium firefox webkit', 'Broad assurance must retain all engines');
 requireText(sources.broad, 'scopes_json: ${{ needs.plan.outputs.browser_scopes }}', 'Broad browser execution must consume discovered scopes');
