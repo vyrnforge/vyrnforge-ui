@@ -2,6 +2,13 @@ name: Targeted Validation
 
 on:
   workflow_call:
+    outputs:
+      plan_artifact_id:
+        description: Immutable semantic impact plan artifact
+        value: ${{ jobs.plan.outputs.plan_artifact_id }}
+      summary_artifact_id:
+        description: Immutable selected evidence summary artifact
+        value: ${{ jobs.selected-evidence.outputs.summary_artifact_id }}
     inputs:
       mode:
         description: Semantic impact mode (pr or main)
@@ -316,6 +323,8 @@ jobs:
 
   selected-evidence:
     name: selected-evidence
+    outputs:
+      summary_artifact_id: ${{ steps.upload-summary.outputs.artifact-id }}
     if: always()
     needs: [plan, repository-contracts, components, package-artifacts, release-intent, pages, browser-chromium]
     runs-on: ubuntu-latest
@@ -353,6 +362,7 @@ jobs:
           VF_RESULT_BROWSER: ${{ needs.browser-chromium.result }}
         run: node tooling/validation/summarize.mjs --plan test-results/semantic-impact.json --metrics-dir test-results/validation-metrics --output-dir test-results/validation-summary
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        id: upload-summary
         if: always()
         with:
           name: validation-summary-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}

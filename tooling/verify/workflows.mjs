@@ -67,6 +67,11 @@ requireText(sources.pr, 'mode: pr', 'PR validation must request impact-scoped PR
 requireText(sources.pr, 'github.event.pull_request.base.sha', 'PR validation must provide a base SHA');
 requireText(sources.pr, 'github.sha', 'PR validation must provide a head SHA');
 requireText(sources.pr, 'ci-gate:', 'PR validation must preserve the protected ci-gate identity');
+requireText(sources.pr, 'policy-integrity:', 'shadow policy context must be observable');
+requireText(sources.pr, 'applicable-change-evidence:', 'shadow selected evidence context must be observable');
+requireText(sources.pr, 'tooling/validation/admission.mjs policy', 'policy shadow must validate exact plan and repository evidence');
+requireText(sources.pr, 'tooling/validation/admission.mjs evidence', 'evidence shadow must validate selected execution provenance');
+requireText(sources.targeted, 'summary_artifact_id: ${{ steps.upload-summary.outputs.artifact-id }}', 'admission must consume the immutable summary artifact');
 
 requireText(sources.main, 'push:', 'Main validation must run on push');
 requireText(sources.main, 'branches: [main]', 'Main validation must target the main branch');

@@ -38,7 +38,7 @@ if (mismatchedMetrics.length) {
 }
 const evidence = [
   { id: 'repository-contracts', label: 'Repository invariants / workflow contracts', required: true, result: process.env.VF_RESULT_REPOSITORY ?? 'unknown' },
-  { id: 'components', label: plan.ssrOnlyPackages ? 'Explicit SSR consumer projects and product conformance (Nx)' : plan.selectors.componentLintOnly ? 'Affected product lint (browser-spec-only)' : 'Affected library components (Nx)', required: plan.selectors.componentsRequired, result: process.env.VF_RESULT_COMPONENTS ?? 'skipped' },
+  { id: 'components', label: plan.typeOnlyProjects ? 'Explicit owning compiler and lint evidence (Nx)' : plan.ssrOnlyPackages ? 'Explicit SSR consumer projects and product conformance (Nx)' : plan.selectors.componentLintOnly ? 'Affected product lint (browser-spec-only)' : 'Affected library components (Nx)', required: plan.selectors.componentsRequired, result: process.env.VF_RESULT_COMPONENTS ?? 'skipped' },
   { id: 'package-artifacts', label: 'Packed packages / public consumers', required: plan.selectors.packageArtifactsRequired, result: process.env.VF_RESULT_PACKAGES ?? 'skipped' },
   { id: 'release-intent', label: 'Release intent', required: plan.selectors.releaseRequired, result: process.env.VF_RESULT_RELEASE ?? 'skipped' },
   { id: 'documentation', label: 'Documentation build', required: plan.selectors.docsRequired, result: process.env.VF_RESULT_DOCS ?? 'skipped' },
@@ -59,6 +59,7 @@ const report = {
   schemaVersion: 2,
   mode: plan.mode,
   revision,
+  runId: process.env.GITHUB_RUN_ID ?? null,
   runAttempt: process.env.GITHUB_RUN_ATTEMPT ?? null,
   baseRevision: plan.baseRevision ?? null,
   changedPaths: plan.changedPaths,
@@ -71,6 +72,7 @@ const report = {
     toolingTestFiles: plan.toolingTestFiles ?? null,
     componentLintOnly: plan.selectors.componentLintOnly ?? false,
     ssrOnlyPackages: plan.ssrOnlyPackages ?? null,
+    typeOnlyProjects: plan.typeOnlyProjects ?? null,
     packageTestFiles: plan.packageTestFiles ?? null,
     docsBrowserFiles: plan.docsBrowserFiles ?? null,
     docsSourceTestFiles: plan.docsSourceTestFiles ?? null,
@@ -124,6 +126,7 @@ const markdown = [
   `- Unknown paths: ${line(report.productImpact.unknownPaths.map((value) => `\`${value}\``))}`,
   '',
   `- Repository tooling test scope: ${report.productImpact.toolingTestFiles ? line(report.productImpact.toolingTestFiles) : 'full tooling project'}`,
+  `- Explicit type witness projects: ${report.productImpact.typeOnlyProjects ? line(report.productImpact.typeOnlyProjects) : 'not selected'}`,
   `- Explicit SSR consumer projects: ${report.productImpact.ssrOnlyPackages ? line(report.productImpact.ssrOnlyPackages) : 'not selected'}`,
   `- Isolated package unit evidence: ${report.productImpact.packageTestFiles ? Object.entries(report.productImpact.packageTestFiles).map(([owner, files]) => `${owner}: ${line(files)}`).join('; ') : 'not selected'}`,
   `- Product browser file scope: ${report.productImpact.browserSpecFiles ? Object.entries(report.productImpact.browserSpecFiles).map(([port, files]) => `${port}: ${line(files)}`).join('; ') : 'full selected component suites'}`,
