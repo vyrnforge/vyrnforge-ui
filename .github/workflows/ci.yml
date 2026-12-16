@@ -24,26 +24,6 @@ jobs:
       retention_days: 7
       upload_docs_artifact: false
 
-  ci-gate:
-    name: ci-gate
-    if: always()
-    needs: [policy-integrity, applicable-change-evidence, candidate-integration-readiness]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - name: Require V2 admission during protected-context migration
-        env:
-          POLICY: ${{ needs.policy-integrity.result }}
-          EVIDENCE: ${{ needs.applicable-change-evidence.result }}
-          READINESS: ${{ needs.candidate-integration-readiness.result }}
-        run: |
-          if [[ "$POLICY" != success || "$EVIDENCE" != success || "$READINESS" != success ]]; then
-            echo "V2 admission did not pass: $POLICY / $EVIDENCE / $READINESS" >&2
-            exit 1
-          fi
-          echo "All three V2 admission checks passed."
-
-  # ci-gate is a temporary compatibility bridge only.
   policy-integrity:
     name: policy-integrity
     if: always()
