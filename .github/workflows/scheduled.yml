@@ -3,7 +3,7 @@ name: Scheduled Assurance
 on:
   # Revalidate broad assurance when its own orchestration changes on main.
   push:
-    branches: [main]
+    branches: [quality/2128-browser-provisioning-assurance]
     paths:
       - '.github/workflows/scheduled.yml'
       - '.github/workflows/_broad-validation.yml'
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: scheduled-assurance
+  group: sqa-2128-browser-provisioning-assurance
   cancel-in-progress: true
 
 jobs:
