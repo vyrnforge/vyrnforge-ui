@@ -6,7 +6,7 @@ import { reuseEligible, verifyReusable } from './main-reuse.mjs';
 function fixture() {
   const [base, prHead, candidateSha, tree, sha] = ['a', 'b', 'c', 'd', 'e'].map(x => x.repeat(40));
   const repository = 'example/ui';
-  const plan = { mode: 'main', headRevision: sha, baseRevision: base, repositoryWide: false, changedPaths: ['product/components/button/react/index.ts'], typeOnlyProjects: ['@vyrnforge/react'], selectors: { componentsRequired: true, docsRequired: false, browserRequired: false, packageArtifactsRequired: false, releaseRequired: false } };
+  const plan = { mode: 'main', headRevision: sha, baseRevision: base, repositoryWide: false, changedPaths: ['packages/react/test/components/button/api.types.ts'], typeOnlyProjects: ['@vyrnforge/react'], selectors: { componentsRequired: true, docsRequired: false, browserRequired: false, packageArtifactsRequired: false, releaseRequired: false } };
   const prPlan = { ...plan, mode: 'pr', headRevision: candidateSha };
   const receipt = makeReceipt({ plan: prPlan, report: { revision: candidateSha, baseRevision: base, runId: '12', runAttempt: '1', result: 'pass' },
     candidate: candidateSha, tree, parents: [base, prHead], currentBase: base, prHead, number: 1, repository, runId: '12', attempt: '1', results: ['success', 'success', 'success'] });
@@ -33,7 +33,10 @@ test('reuse rejects stale/missing/cancelled/wrong candidate or policy input', ()
     f => { f.pr.head.repo.full_name = 'fork/ui'; },
     f => { f.pr.merged = false; },
     f => { f.run.conclusion = 'cancelled'; },
-    f => { f.run.pull_requests = []; },
+    f => { delete f.run.pull_requests; },
+    f => { f.run.pull_requests = [{ number: 2 }]; },
+    f => { f.run.pull_requests = []; f.receipt.number = 2; },
+    f => { f.run.pull_requests = []; f.candidate.parents[1].sha = 'f'.repeat(40); },
     f => { f.jobs.pop(); },
     f => { f.jobs[0].run_attempt = 2; },
     f => { f.jobs[0].conclusion = 'failure'; },
@@ -57,4 +60,12 @@ test('reuse rejects stale/missing/cancelled/wrong candidate or policy input', ()
   }
   const f = fixture();
   assert.equal(reuseEligible(f.plan, f.main.parent, 'f'.repeat(40)), false);
+});
+
+test('closed PR association inventory may be empty only with exact merged PR and candidate proof', () => {
+  const f = fixture();
+  f.run.pull_requests = [];
+  assert.equal(verifyReusable(f), true);
+  f.pr.merge_commit_sha = 'f'.repeat(40);
+  assert.throws(() => verifyReusable(f));
 });

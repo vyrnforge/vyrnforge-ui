@@ -12,6 +12,8 @@ export default defineConfig({
   timeout: 30_000,
   expect: { timeout: 5_000 },
   fullyParallel: true,
+  // Full PR/Main Chromium: same-suite 2 vs 4 worker benchmark, #2128.
+  workers: process.env.CI && process.env.VF_DOCS_CI_WORKERS === '4' ? 4 : undefined,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
   reporter: process.env.CI ? [['line'], ['html', { outputFolder: '../../test-results/docs-playwright-report', open: 'never' }]] : 'line',

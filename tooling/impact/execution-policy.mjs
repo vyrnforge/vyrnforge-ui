@@ -9,3 +9,12 @@ export function browserExecution({ mode, repositoryWide, browserScopes }) {
     browserScopes.reduce((sum, scope) => sum + scope.components.length, 0) <= 12;
   return small ? 'grouped' : 'matrix';
 }
+
+// Co-locate only independent, explicitly build-free documentation evidence.
+// Mixed product/pack/release/browser/deploy work retains independently scheduled lanes.
+export function coLocateDocsEvidence(plan) {
+  const s = plan.selectors;
+  return plan.repositoryWide === false && s.docsRequired === true && s.docsBuildRequired === false &&
+    s.docsBrowserRequired === false && s.docsDeployRequired === false && Array.isArray(plan.docsSourceTestFiles) &&
+    ['componentsRequired', 'packageArtifactsRequired', 'browserRequired', 'releaseRequired'].every(key => s[key] === false);
+}

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolveMergeGroupValidationBase } from '../impact/git-changes.mjs';
+import { verifyPolicy, verifyEvidence } from './admission.mjs';
 
 export const validSha = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 export const validId = value => /^[1-9][0-9]*$/.test(String(value ?? ''));
@@ -61,6 +62,15 @@ export function makeReceipt({ plan, report, candidate, tree, parents, currentBas
   assert.equal(report.result, 'pass');
   return { schema: 1, repository, number: Number(number), runId: String(runId), attempt: Number(attempt), candidate, tree, base: currentBase, prHead, planFingerprint: planFingerprint(plan), compilerEnvironment: report.validation?.compilerEnvironment ?? null };
 }
+// Readiness can run alongside the two required checks. It independently proves
+// the same policy/evidence obligations before issuing a receipt. Main still
+// requires all three actual successful check jobs from the same run/attempt.
+export function verifyReadinessEvidence(plan, report, recomputed, context) {
+  verifyPolicy(plan, report, recomputed, context);
+  verifyEvidence(plan, report, context);
+  return ['success', 'success', context.targetedResult];
+}
+
 // GitHub owns queue membership and invalidates stale groups. Verify the exact
 // event, active ref, checkout tree and combined plan; do not impose ordinary
 // PR two-parent/current-main equality on speculative groups.
@@ -105,8 +115,13 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const candidate = git('rev-parse', 'HEAD');
   assert.equal(candidate, env.GITHUB_SHA);
   const tree = git('rev-parse', 'HEAD^{tree}');
-  const shared = { plan, report, candidate, tree, repository: env.GITHUB_REPOSITORY, runId: env.GITHUB_RUN_ID, attempt: env.GITHUB_RUN_ATTEMPT,
-    results: [env.POLICY_RESULT, env.EVIDENCE_RESULT, env.TARGETED_RESULT] };
+  const recomputed = JSON.parse(readFileSync('test-results/admission-recomputed.json', 'utf8'));
+  const results = verifyReadinessEvidence(plan, report, recomputed, {
+    mode: env.GITHUB_EVENT_NAME === 'merge_group' ? 'merge-group' : 'pr',
+    revision: candidate, runId: env.GITHUB_RUN_ID, runAttempt: env.GITHUB_RUN_ATTEMPT,
+    targetedResult: env.TARGETED_RESULT,
+  });
+  const shared = { plan, report, candidate, tree, repository: env.GITHUB_REPOSITORY, runId: env.GITHUB_RUN_ID, attempt: env.GITHUB_RUN_ATTEMPT, results };
   let receipt;
   if (env.GITHUB_EVENT_NAME === 'merge_group') {
     const event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8'));
