@@ -24,7 +24,7 @@ import { Kbd } from '@vyrnforge/react/kbd';
 import { ToggleGroupRoot, ToggleGroupItem } from '@vyrnforge/react/toggle-group';
 import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen, studioMediaProps, studioMediaAttributes, studioMediaRules } from './helpers.tsx';
 
-import type { Configuration, CollectionItem, Field } from '../../../../../playground-config.mjs';
+import type { Configuration, CollectionItem } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
 type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
 type TextConfig = Configuration & { as: TextElement; variant: TextVariant; tone: TextTone | 'inherit'; label: string; abbreviationTitle: string; dateTime: string };
@@ -234,18 +234,15 @@ function ToggleGroupPreview({config,update,report}:PreviewProps) {
     {items.some(item => item.adjusted) ? <Text role="status" variant="body-sm" tone="secondary">Blank or duplicate values use a unique item ID in the preview and generated source.</Text> : null}
   </Flow>;
 }
-const toggleGroupConfiguration=resolveStudioConfiguration(toggleGroupStudio.configuration);
-const toggleGroupFields=toggleGroupConfiguration.fields.map((field:Field)=>field.kind==='collection' && field.key==='items'
-  ? {...field,itemFields:field.itemFields?.map((member:Field)=>member.key==='ariaDisabled'
-    ? {...member,available:(item:Configuration)=>item.disabled!==true,hideWhenUnavailable:true}:member)}
-  : field);
 export const toggleGroupPlayground = {
   recipeUnit: 'component:toggle-group',
   studio: true,
   reportsValueChanges: true,
-  ...bindStudioConfiguration({...toggleGroupConfiguration,fields:toggleGroupFields}, {
+  ...bindStudioConfiguration(resolveStudioConfiguration(toggleGroupStudio.configuration), {
     requiredSelection:{available:(c:Configuration)=>c.type==='single' && c.controlled===true,hideWhenUnavailable:true},
-    items: { normalizeItems: reconcileToggleChoices },
+    items: { normalizeItems: reconcileToggleChoices, itemRules:{
+      ariaDisabled:{available:(item:Configuration)=>item.disabled!==true,hideWhenUnavailable:true},
+    } },
   }),
   Preview: ToggleGroupPreview,
   source: (configuration: Configuration) => {

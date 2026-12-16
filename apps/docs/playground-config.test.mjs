@@ -53,6 +53,17 @@ test('collection normalization preserves stable identities, order and scalar def
   assert.deepEqual(normalizeConfiguration(fields,{items:[initial.items[0],initial.items[0]]}),initial);
   assert.deepEqual(normalizeConfiguration(fields,{items:[initial.items[0]]}),initial);
   assert.deepEqual(normalizeConfiguration(fields,{items:[...initial.items,{id:'three',values:{}},{id:'four',values:{}}]}),initial);
+  const portable = {fields};
+  const rules = {items:{itemRules:{disabled:{available:item=>item.label!=='One',hideWhenUnavailable:true}}}};
+  const bound = bindStudioConfiguration(portable,rules);
+  const rebound = bindStudioConfiguration(JSON.parse(JSON.stringify(portable)),bound.configurationRules);
+  assert.deepEqual(rebound.fields,bound.fields);
+  assert.equal(portable.fields[0].itemFields[1].available,undefined);
+  assert.equal(bound.fields[0].itemFields[1].hideWhenUnavailable,true);
+  const changed = normalizeConfiguration(rebound.fields,{items:initial.items.map(item=>({...item,values:{...item.values,disabled:true}}))});
+  assert.deepEqual(changed.items.map(item=>item.values.disabled),[false,true]);
+  assert.throws(()=>bindStudioConfiguration(portable,{items:{itemRules:{missing:{available:()=>true}}}}),/Invalid Studio field rule: missing/);
+  assert.throws(()=>bindStudioConfiguration(portable,{items:{itemRules:{label:{itemRules:{missing:{}}}}}}),/Invalid Studio field rule: label/);
 });
 
 test('recipe-local collection reconciliation sees normalized scalar mode and retains identity', () => {

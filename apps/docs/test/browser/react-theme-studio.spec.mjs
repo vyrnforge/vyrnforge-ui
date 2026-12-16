@@ -58,8 +58,10 @@ test('Theme Builder edits independent light/dark tokens, filters roles and expor
   await expect.poll(async () => dark.evaluate((el) => getComputedStyle(el).backgroundColor))
     .toBe('rgb(21, 30, 43)');
   await builder.locator('[data-vf-docs-builder-name]').fill('acme');
-  await builder.getByRole('radiogroup', { name: 'Builder export format' })
-    .getByRole('radio', { name: 'CSS' }).check();
+  const cssFormat = builder.getByRole('radiogroup', { name: 'Builder export format' })
+    .getByRole('radio', { name: 'CSS' });
+  await cssFormat.locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
+  await expect(cssFormat).toBeChecked();
   const css = builder.locator('[data-vf-docs-builder-code="css"] code');
   await expect(css).toContainText('[data-vf-theme="acme-light"]');
   await expect(css).toContainText('[data-vf-theme="acme-dark"]');

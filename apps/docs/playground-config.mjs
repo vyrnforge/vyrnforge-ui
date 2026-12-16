@@ -164,20 +164,32 @@ export function visibleConfigurationGroups(fields, sections, visible) {
  * Metadata remains serializable; executable constraints never enter the page model.
  */
 export function bindStudioConfiguration(configuration, rules = {}) {
-  const keys = new Set(configuration.fields.map(field => field.key));
+  return { ...configuration, fields: bindFieldRules(configuration.fields, rules), configurationRules: rules };
+}
+
+// Collection member rules use the same binding, validation and normalization
+// as root fields. Keep executable rules in the recipe, not portable metadata.
+function bindFieldRules(fields, rules) {
+  const byKey = new Map(fields.map(field => [field.key, field]));
   for (const [key, rule] of Object.entries(rules)) {
-    if (!keys.has(key) || !rule || Object.keys(rule).some(name => !['available', 'minFor', 'maxFor', 'hideWhenUnavailable', 'normalizeItems', 'stepFor', 'normalizeNumber'].includes(name)) ||
+    const field = byKey.get(key);
+    if (!field || !rule || typeof rule !== 'object' || Array.isArray(rule) ||
+        Object.keys(rule).some(name => !['available', 'minFor', 'maxFor', 'hideWhenUnavailable', 'normalizeItems', 'stepFor', 'normalizeNumber', 'itemRules'].includes(name)) ||
         (rule.available !== undefined && typeof rule.available !== 'function') ||
-        (rule.minFor !== undefined && (typeof rule.minFor !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'number')) ||
-        (rule.maxFor !== undefined && (typeof rule.maxFor !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'number')) ||
-        (rule.stepFor !== undefined && (typeof rule.stepFor !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'number')) ||
-        (rule.normalizeNumber !== undefined && (typeof rule.normalizeNumber !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'number')) ||
+        (rule.minFor !== undefined && (typeof rule.minFor !== 'function' || field.kind !== 'number')) ||
+        (rule.maxFor !== undefined && (typeof rule.maxFor !== 'function' || field.kind !== 'number')) ||
+        (rule.stepFor !== undefined && (typeof rule.stepFor !== 'function' || field.kind !== 'number')) ||
+        (rule.normalizeNumber !== undefined && (typeof rule.normalizeNumber !== 'function' || field.kind !== 'number')) ||
         (rule.hideWhenUnavailable !== undefined && typeof rule.hideWhenUnavailable !== 'boolean') ||
-        (rule.normalizeItems !== undefined && (typeof rule.normalizeItems !== 'function' || configuration.fields.find(field => field.key === key).kind !== 'collection'))) {
+        (rule.normalizeItems !== undefined && (typeof rule.normalizeItems !== 'function' || field.kind !== 'collection')) ||
+        (rule.itemRules !== undefined && (field.kind !== 'collection' || !rule.itemRules || typeof rule.itemRules !== 'object' || Array.isArray(rule.itemRules)))) {
       throw new Error('Invalid Studio field rule: ' + key);
     }
   }
-  return { ...configuration, fields: configuration.fields.map(field => ({ ...field, ...rules[field.key] })), configurationRules: rules };
+  return fields.map(field => {
+    const {itemRules,...localRules} = rules[field.key] ?? {};
+    return { ...field, ...localRules, ...(itemRules ? {itemFields:bindFieldRules(field.itemFields ?? [],itemRules)} : {}) };
+  });
 }
 
 // The collection shape is portable data, never framework-specific elements or callbacks.
