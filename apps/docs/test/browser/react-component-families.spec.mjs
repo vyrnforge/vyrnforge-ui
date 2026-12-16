@@ -702,6 +702,39 @@ test('shared compact inspector consumes its track at every workspace width', asy
 });
 
 
+// Long anchored lists need an explicit navigation gesture before pointer commitment.
+// This proves focus-driven browser scrolling and a real, visible hit target without
+// relying on Playwright's automatic scroll of an initially clipped option.
+async function chooseDistantStudioOption(page, list, name) {
+  await expect(list).toBeVisible();
+  const option = list.getByRole('option', { name, exact: true });
+  const { index, count } = await option.evaluate(node => {
+    const options = Array.from(node.closest('[role="listbox"]').querySelectorAll('[role="option"]'))
+      .filter(candidate => !candidate.matches(':disabled, [aria-disabled="true"]') && !candidate.closest('[hidden]'));
+    return { index: options.indexOf(node), count: options.length };
+  });
+  expect(index).toBeGreaterThanOrEqual(0);
+  const fromStart = index <= (count - 1) / 2;
+  await page.keyboard.press(fromStart ? 'Home' : 'End');
+  for (let step = 0; step < (fromStart ? index : count - 1 - index); step++) {
+    await page.keyboard.press(fromStart ? 'ArrowDown' : 'ArrowUp');
+  }
+  await expect(option).toBeFocused();
+  await expect(option).toHaveAttribute('aria-selected', 'false');
+  await expect.poll(() => option.evaluate(node => {
+    const box = node.getBoundingClientRect();
+    const popup = node.closest('[role="listbox"]');
+    const bounds = popup.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    return x >= Math.max(0, bounds.left) && x < Math.min(innerWidth, bounds.right) &&
+      y >= Math.max(0, bounds.top) && y < Math.min(innerHeight, bounds.bottom) &&
+      node.contains(document.elementFromPoint(x, y));
+  }), { message: 'the focused option must expose a real visible pointer hit target' }).toBe(true);
+  await option.click();
+  await expect(list).toBeHidden();
+}
+
 test('Typography family shares the integrated workspace without losing authored scenarios', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/next/react/components/text/');
@@ -757,7 +790,7 @@ test('Typography family shares the integrated workspace without losing authored 
   const textSource=studio.getByRole('region',{name:'Generated React usage'});
   await expect(textSource).toContainText('Typography example');
   await semantics.click();
-  await page.getByRole('option',{name:'Figure caption',exact:true}).click();
+  await chooseDistantStudioOption(page, page.getByRole('listbox', { name: 'Semantic element', exact: true }), 'Figure caption');
   await expect(preview.locator('figure > figcaption')).toHaveText('Typography example');
   await expect(textSource).toContainText('<figure>');
   await tone.click();
@@ -765,7 +798,7 @@ test('Typography family shares the integrated workspace without losing authored 
   await expect(preview.locator('figcaption')).toHaveAttribute('style',/background-color:/);
   await expect(textSource).toContainText('colors.accent');
   await semantics.click();
-  await page.getByRole('option',{name:'Time',exact:true}).click();
+  await chooseDistantStudioOption(page, page.getByRole('listbox', { name: 'Semantic element', exact: true }), 'Time');
   await properties.getByRole('textbox',{name:'Machine-readable date or time'}).fill('2026-12-15');
   await expect(preview.locator('time')).toHaveAttribute('datetime','2026-12-15');
   await expect(textSource).toContainText('dateTime="2026-12-15"');
@@ -783,7 +816,7 @@ test('Typography family shares the integrated workspace without losing authored 
   const inlineCode = preview.locator('code[data-vf-code]');
   await expect(inlineCode).not.toHaveAttribute('data-vf-text-variant', /.+/);
   await codeStyle.click();
-  await page.getByRole('listbox', { name: 'Text style', exact: true }).getByRole('option', { name: 'Body large', exact: true }).click();
+  await chooseDistantStudioOption(page, page.getByRole('listbox', { name: 'Text style', exact: true }), 'Body large');
   await expect(inlineCode).toHaveAttribute('data-vf-text-variant', 'body-lg');
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('variant="body-lg"');
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('typography-code-role-desktop.png')});
