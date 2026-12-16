@@ -1,25 +1,84 @@
-name: Scheduled Assurance
-
+name: Isolated browser provisioning comparison
 on:
-  # Revalidate broad assurance when its own orchestration changes on main.
   push:
-    branches: [main]
+    branches: [quality/2128-provisioning-benchmark]
     paths:
       - '.github/workflows/scheduled.yml'
-      - '.github/workflows/_broad-validation.yml'
-  schedule:
-    - cron: '17 3 * * 2,5'
-  workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: scheduled-assurance
+  group: sqa-2128-provisioning-benchmark
   cancel-in-progress: true
-
 jobs:
-  broad-validation:
-    uses: ./.github/workflows/_broad-validation.yml
+  warm-matrix:
+    uses: ./.github/workflows/_browser-validation.yml
     with:
-      mode: scheduled
+      scopes_json: '[{"port":"web","components":"checkbox,radio,switch","files":null},{"port":"react","components":"checkbox,radio,switch","files":null},{"port":"angular","components":"checkbox,radio,switch","files":null},{"port":"vue","components":"checkbox,radio,switch","files":null}]'
+      revision: ${{ github.sha }}
+      browser_profile: chromium
+      browsers: chromium
+      playwright_project: chromium
+      artifact_suffix: warm-matrix
+      retention_days: 5
+  cold-runtime:
+    uses: ./.github/workflows/_browser-validation.yml
+    with:
+      scopes_json: '[{"port":"web","components":"checkbox,radio,switch","files":null}]'
+      revision: ${{ github.sha }}
+      browser_profile: chromium-2128-cold-v1
+      browsers: chromium
+      playwright_project: chromium
+      artifact_suffix: cold-runtime
+      retention_days: 5
+  grouped:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
+      VF_BROWSER_SCOPES: '[{"port":"web","components":"checkbox,radio,switch","files":null},{"port":"react","components":"checkbox,radio,switch","files":null},{"port":"angular","components":"checkbox,radio,switch","files":null},{"port":"vue","components":"checkbox,radio,switch","files":null}]'
+      VF_COMPONENTS: checkbox,radio,switch
+      VF_COMPONENT_SPEC_FILES: 'null'
+      VF_BROWSER_FRESH_SERVER: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/validation-dependencies
+      - name: Restore locked Chromium runtime
+        id: browser-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .cache/ms-playwright
+          key: vyrnforge-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-chromium
+      - name: Recover locked runtime on miss
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install chromium
+      - name: Install operating system dependencies once
+        run: |
+          start=$(date +%s)
+          pnpm exec playwright install-deps chromium
+          echo "VF_BENCHMARK os_dependencies_seconds=$(( $(date +%s) - start ))"
+      - name: Build the same selected package roots
+        run: |
+          start=$(date +%s)
+          projects=$(node tooling/testing/browser-build-projects.mjs)
+          pnpm exec nx run-many -t build --projects="$projects"
+          echo "VF_BENCHMARK build_seconds=$(( $(date +%s) - start ))"
+      - name: Execute identical component scopes with fresh port servers
+        run: |
+          status=0
+          for port in web react angular vue; do
+            start=$(date +%s)
+            result=0
+            VF_COMPONENT_PORT="$port" pnpm exec playwright test --project=chromium || result=$?
+            echo "VF_BENCHMARK port=$port duration_seconds=$(( $(date +%s) - start )) exit_code=$result"
+            if [ "$result" -ne 0 ]; then status=1; fi
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: grouped-browser-comparison-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: |
+            test-results/playwright-report
+            test-results/playwright-results
+          if-no-files-found: warn
+          retention-days: 5
