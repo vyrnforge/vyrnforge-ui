@@ -54,3 +54,7 @@ Pilot on a dedicated protected branch derived from the merged implementation bef
 ### Admission critical path
 
 After targeted execution all three required checks run concurrently against immutable producer IDs. Candidate readiness independently recomputes the exact plan and verifies policy and selected evidence before issuing its receipt; it does not assume other jobs passed or depend on their scheduling. GitHub requires all three actual results, and Main reuse verifies all three successful current-attempt jobs before accepting the receipt. The temporary ci-gate bridge remains the only serial admission job until administrator retirement. No proof is replaced by a synthetic check status.
+
+### Small-scope runner co-location
+
+The planning runner also executes mandatory repository contracts using one frozen workspace. Independent compiler witnesses and explicitly build-free documentation-only tests run there with dedicated positive completion markers; missing/cancelled/failed markers fail closed in the selected-evidence summary, never count the combined job as a pass for unexecuted evidence. Mixed, build-producing, runtime, browser, packaging and release scopes keep independently scheduled applicable lanes. Main compiler reuse still records a distinct reused disposition and cannot skip repository policy. The plan artifact is uploaded before execution and admission independently recomputes it.

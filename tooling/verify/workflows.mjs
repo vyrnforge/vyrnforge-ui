@@ -95,10 +95,13 @@ requireText(sources.main, "if: github.ref == 'refs/heads/main'", 'manual recover
 requireText(sources.main, "VF_MAIN_BASELINE_EPOCH: '3'", 'cumulative main assurance must not inherit pre-epoch success');
 
 requireText(sources.targeted, 'workflow_call:', 'shared targeted validation must be reusable from PR/Main wrappers');
-requireText(sources.targeted, "needs.plan.outputs.config_formatting_required == 'true'", 'format checks must follow config ownership');
-requireText(sources.targeted, "needs.plan.outputs.compatibility_required == 'true'", 'compatibility check follows environment metadata inputs');
+requireText(sources.targeted, "steps.plan.outputs.config_formatting_required == 'true'", 'format checks must follow config ownership');
+requireText(sources.targeted, "steps.plan.outputs.compatibility_required == 'true'", 'compatibility check follows environment metadata inputs');
 requireText(sources.targeted, 'pnpm format:configs:check', 'targeted PR/Main validation must reject configuration-format drift before merge');
-requireText(sources.targeted, 'repository-contracts:', 'targeted validation must retain shared repository invariants');
+requireText(sources.targeted, 'run: pnpm verify:contracts', 'targeted validation must retain shared repository invariants');
+requireText(sources.targeted, "VF_RESULT_REPOSITORY: ${{ needs.plan.outputs.repository_result || 'failure' }}", 'co-located repository result must fail closed');
+requireText(sources.targeted, "needs.plan.outputs.compiler_result || 'failure'", 'co-located compiler result must fail closed');
+requireText(sources.targeted, "needs.plan.outputs.docs_result || 'failure'", 'co-located docs result must fail closed');
 requireText(sources.targeted, 'components:', 'targeted validation must isolate component validation');
 requireText(sources.targeted, "needs.plan.outputs.components_required == 'true'", 'component execution must require a semantic impact selector');
 requireText(sources.targeted, 'pages:', 'targeted validation must have a distinct Reference Pages lane');
@@ -119,15 +122,15 @@ requireText(sources.targeted, "needs.plan.outputs.ssr_only_packages != 'null'", 
 requireText(sources.targeted, "needs.plan.outputs.ssr_only_packages == 'null'", 'generic affected execution must not duplicate isolated SSR evidence');
 requireText(sources.targeted, 'VF_SSR_PACKAGES: ${{ needs.plan.outputs.ssr_only_packages }}', 'SSR executor must consume the planned package scope');
 requireText(sources.targeted, 'nx run-many -t lint,typecheck,test,build --projects="product-conformance,$projects" --skip-nx-cache', 'SSR helper evidence must execute consumer projects and conformance without stale cache reuse');
-requireText(sources.targeted, "needs.plan.outputs.composite_formatting_required == 'true'", 'composite formatting must follow its semantic owner');
+requireText(sources.targeted, "steps.plan.outputs.composite_formatting_required == 'true'", 'composite formatting must follow its semantic owner');
 requireText(sources.targeted, 'pnpm format:l5:check', 'selected composite-widget formatting must be checked');
 forbidText(sources.targeted, 'pnpm lint:l5', 'product lint must run through Nx, not a second L5 lint pass');
 requireText(sources.targeted, 'nx run-many -t lint,typecheck,test,build --exclude=docs', 'repository-wide impact must execute broad non-Pages validation');
 requireText(sources.targeted, "needs.plan.outputs.repository_wide == 'true'", 'repository-wide evidence must not degrade to Nx affected');
 requireText(sources.targeted, 'nx affected -t lint,typecheck,test,build --exclude=docs,repository-tooling', 'component affected execution must exclude independently owned Pages and tooling evidence');
-requireText(sources.targeted, "needs.plan.outputs.type_only_projects != 'null'", 'type-only evidence must execute the explicit compiler lane');
+requireText(sources.targeted, "steps.plan.outputs.type_only_projects != 'null'", 'type-only evidence must execute the explicit compiler lane');
 requireText(sources.targeted, "needs.plan.outputs.type_only_projects == 'null'", 'generic affected execution must not duplicate type-only evidence');
-requireText(sources.targeted, 'VF_TYPE_PROJECTS: ${{ needs.plan.outputs.type_only_projects }}', 'type-only executor must consume the planned project scope');
+requireText(sources.targeted, 'VF_TYPE_PROJECTS: ${{ steps.plan.outputs.type_only_projects }}', 'type-only executor must consume the planned project scope');
 requireText(sources.targeted, 'pnpm exec nx run-many -t lint,typecheck --projects="$projects" --skip-nx-cache', 'type witnesses must execute real owning compilers and their build prerequisites');
 requireText(sources.targeted, "needs.plan.outputs.package_test_files == 'null'", 'generic affected execution must not duplicate isolated package evidence');
 requireText(sources.targeted, 'VF_PACKAGE_TEST_FILES: ${{ needs.plan.outputs.package_test_files }}', 'isolated package executor must consume the planned test scope');
@@ -200,7 +203,7 @@ forbidText(browserConsumer, 'continue-on-error:', 'browser provisioning and evid
 requireText(sources.browser, 'node tooling/testing/browser-build-projects.mjs', 'browser build roots must derive from selected ports');
 requireText(sources.browser, 'pnpm exec nx run-many -t build --projects=', 'browser prerequisites must use the scoped Nx build graph');
 forbidText(sources.browser, 'pnpm build\n', 'browser prerequisite preparation must not build the full workspace');
-requireText(sources.targeted, 'needs.plan.outputs.tooling_test_files', 'retention and promotion regressions must share the tooling selection');
+requireText(sources.targeted, 'steps.plan.outputs.tooling_test_files', 'retention and promotion regressions must share the tooling selection');
 requireText(sources.browser, 'package-build-outputs.tgz', 'parallel browser lanes must restore immutable package build outputs instead of sharing Nx local cache state');
 requireText(sources.browser, 'tooling/testing/grouped-browser.mjs', 'small browser scopes must use one co-located build and runtime');
 requireText(sources.targeted, "grouped: ${{ needs.plan.outputs.browser_grouped == 'true' }}", 'grouping must consume the semantic execution policy');
@@ -226,7 +229,7 @@ requireText(sources.broad, 'pnpm verify:packages --all-public', 'Broad assurance
 requireText(sources.broad, "VF_RELEASE_CLEAN_BUILD: ${{ inputs.mode == 'release' }}", 'release must independently rebuild and freeze the packed consumer');
 // Main reuse is intentionally limited to independent type witnesses. The
 // documentation lane always executes its own applicable build and browser evidence.
-requireText(sources.targeted, "if: needs.plan.outputs.docs_required == 'true'", 'exact Main documentation evidence must execute independently');
+requireText(sources.targeted, "if: needs.plan.outputs.docs_required == 'true' && needs.plan.outputs.docs_colocated != 'true'", 'build/browser/deploy documentation evidence must execute independently');
 for (const selector of ['docs_required', 'package_artifacts_required', 'release_required', 'browser_required']) {
   forbidText(sources.targeted, "needs.plan.outputs." + selector + " == 'true' && !inputs.reuse_admitted_evidence", 'compiler evidence reuse must not suppress independent ' + selector);
 }
