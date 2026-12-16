@@ -1216,7 +1216,7 @@ test('Modal family shares the compact workspace on every focused route', async (
       await expect(events.getByRole('row').filter({ hasText: 'onOpenChange' })).toContainText('"open":false');
       await studio.getByRole('tab', { name: 'Playground', exact: true }).click();
       if (id === 'dialog') {
-        await studio.getByRole('combobox', { name:'Initial focus', exact:true }).selectOption('content');
+        await studio.getByRole('radiogroup', { name:'Initial focus', exact:true }).getByRole('radio',{name:'content',exact:true}).locator('xpath=ancestor::label[@data-vf-segmented-control-item][1]').click();
         await studio.getByRole('checkbox', { name:'Prevent incidental dismissal', exact:true }).check();
         await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('initialFocusRef={contentRef}');
         await trigger.click();

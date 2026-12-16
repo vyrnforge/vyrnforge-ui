@@ -284,8 +284,8 @@ export const autocompletePlayground = {
       ...collectionBoundAttributes(config), config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : ''];
     const overrides = autocompleteTokens(config);
     const themed = Object.keys(overrides).length > 0;
-    const jsx = markup('Autocomplete', props);
-    const imports = [importLine('Autocomplete' + (managed && config.freeSolo ? ', type AutocompleteFreeValue' : ''), 'combobox'),
+    const jsx = markup('Autocomplete<AutocompleteOptionData>', props);
+    const imports = [importLine('Autocomplete, type AutocompleteOptionData' + (managed && config.freeSolo ? ', type AutocompleteFreeValue' : ''), 'combobox'),
       ...(config.leadingIcon ? iconImports('userIcon', 'user') : []),
       ...(config.customRow ? [importLine('Flow', 'layout'), ...iconImports('checkIcon', 'check')] : []),
       ...(config.customRow || config.selectedArtwork ? [importLine('Avatar', 'avatar')] : []),

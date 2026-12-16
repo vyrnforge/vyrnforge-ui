@@ -258,19 +258,34 @@ test('Retired Button, Text, Slider, Dialog and Button-family group learning URLs
   }finally{await context.close();}
 });
 
-test('AppShell learning guide distinguishes authored scenarios from published examples',async({page})=>{
-  await page.goto('/next/react/components/app-shell/learn/');
-  const reading=page.locator('[data-vf-docs-learning-guide]');
-  await expect(reading.getByRole('heading',{name:'App Shell usage guide',level:1})).toBeVisible();
-  await expect(reading.locator('[data-vf-docs-learning-example]')).toHaveCount(2);
-  await expect(reading.locator('[data-vf-docs-learning-example="app-shell/adaptive-workspace"]')).toContainText('View companion CSS');
-  const unpublished=reading.locator('[data-vf-docs-unpublished-examples]');
-  await expect(unpublished).toBeVisible();
-  await expect(unpublished.locator('a')).toHaveCount(0);
-  for(const link of await reading.locator('[data-vf-docs-learning-example] a').all()){
-    const href=await link.evaluate(el=>el.href);
-    expect((await page.request.get(href)).ok(),href).toBe(true);
-  }
+test('AppShell integrated API preserves published examples, source and unpublished scenarios without JavaScript',async({browser})=>{
+  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  try {
+    const page=await context.newPage();
+    await page.goto('/next/react/components/app-shell/learn/');
+    await expect(page).toHaveURL(url=>url.pathname.endsWith('/next/react/components/app-shell/') && url.hash==='#studio-api');
+    await expect(page.locator('[data-vf-docs-learning-guide]')).toHaveCount(0);
+    const api=page.locator('#studio-api');
+    await api.locator(':scope > summary').click();
+    await api.getByText('Setup and usage reference',{exact:true}).click();
+    await expect(api).toContainText('@vyrnforge/react/app-shell');
+    await api.getByText('Runnable examples',{exact:true}).click();
+    const examples=api.getByRole('list',{name:'Runnable examples'});
+    await expect(examples.getByRole('link')).toHaveCount(2);
+    const adaptive=examples.locator('[data-vf-docs-reference-example="app-shell/adaptive-workspace"]');
+    await expect(adaptive).toContainText('View companion CSS');
+    await adaptive.getByText('View companion CSS',{exact:true}).click();
+    await expect(adaptive.locator('pre').last()).toBeVisible();
+    const unpublished=api.locator('[data-vf-docs-unpublished-examples]');
+    await unpublished.locator('summary').click();
+    await expect(unpublished.locator('li')).toHaveCount(4);
+    await expect(unpublished.locator('a')).toHaveCount(0);
+    for(const link of await examples.getByRole('link').all()){
+      const href=await link.evaluate(el=>el.href);
+      expect((await page.request.get(href)).ok(),href).toBe(true);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  } finally { await context.close(); }
 });
 
 test('React discovery pages preserve responsive reading and keyboard links in light, dark and forced colors',async({page},testInfo)=>{

@@ -56,11 +56,11 @@ export interface StudioReference {
   publicTypes?: string;
   apiRows?: readonly StudioApiRow[];
   apiHref: string | null;
-  learningHref?: string | null;
   stylesheet: string | null;
   standards?: AccessibilityReferences | null;
   guidance?: readonly StudioGuideSection[];
-  examples?: readonly { id: string; title: string; href: string }[];
+  examples?: readonly { id: string; title: string; href: string; description?: string; source?: string; styleSource?: string }[];
+  unpublishedExamples?: readonly { id: string; title: string }[];
   composition?: { intro: readonly StudioGuideBlock[]; sections: readonly StudioGuideSection[]; hooks: readonly string[] };
   related?: readonly { unit: string; title: string; reference: StudioReference }[];
 }
