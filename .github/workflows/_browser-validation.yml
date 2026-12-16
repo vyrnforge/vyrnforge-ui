@@ -48,12 +48,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/validation-dependencies
-      - name: Restore or create shared Playwright browser runtime
+      # This runner builds packages, but never launches a browser. A warm cache
+      # only needs to be located; the actual test runners restore its contents.
+      - name: Locate or create shared Playwright browser runtime
         id: browser-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cache/ms-playwright
           key: vyrnforge-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ inputs.browser_profile }}
+          lookup-only: true
       - name: Provision browser binaries on cache miss
         id: browser-runtime
         if: steps.browser-cache.outputs.cache-hit != 'true'
