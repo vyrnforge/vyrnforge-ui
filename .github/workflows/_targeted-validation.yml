@@ -35,6 +35,16 @@ on:
         description: Evidence artifact retention
         required: true
         type: number
+      reuse_admitted_evidence:
+        description: Exact Main-only admission receipt verified against current integrated tree and plan
+        required: false
+        default: false
+        type: boolean
+      receipt_run:
+        description: Validated producer PR run ID for reused evidence
+        required: false
+        default: ''
+        type: string
       upload_docs_artifact:
         description: Upload deployable docs for exact-main promotion
         required: false
@@ -92,7 +102,12 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           MODE: ${{ inputs.mode }}
           FORCE_BROAD: ${{ inputs.force_broad }}
+          REUSE_EVIDENCE: ${{ inputs.reuse_admitted_evidence }}
+          RECEIPT_RUN: ${{ inputs.receipt_run }}
         run: |
+          if [ "$REUSE_EVIDENCE" = true ]; then
+            [[ "$MODE" = main && "$FORCE_BROAD" = false && "$RECEIPT_RUN" =~ ^[1-9][0-9]*$ ]] || exit 1
+          fi
           mkdir -p test-results
           args=()
           if [ "$FORCE_BROAD" = true ]; then args+=(--force-broad); fi
@@ -151,7 +166,7 @@ jobs:
   components:
     name: components
     needs: [plan, repository-contracts]
-    if: needs.plan.outputs.components_required == 'true'
+    if: needs.plan.outputs.components_required == 'true' && !inputs.reuse_admitted_evidence
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -205,7 +220,7 @@ jobs:
   package-artifacts:
     name: package-artifacts
     needs: [plan, repository-contracts]
-    if: needs.plan.outputs.package_artifacts_required == 'true'
+    if: needs.plan.outputs.package_artifacts_required == 'true' && !inputs.reuse_admitted_evidence
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -229,7 +244,7 @@ jobs:
   release-intent:
     name: release-intent
     needs: [plan, repository-contracts]
-    if: needs.plan.outputs.release_required == 'true'
+    if: needs.plan.outputs.release_required == 'true' && !inputs.reuse_admitted_evidence
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -245,7 +260,7 @@ jobs:
   pages:
     name: pages
     needs: [plan, repository-contracts]
-    if: needs.plan.outputs.docs_required == 'true'
+    if: needs.plan.outputs.docs_required == 'true' && (!inputs.reuse_admitted_evidence || needs.plan.outputs.docs_deploy_required == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -310,7 +325,7 @@ jobs:
 
   browser-chromium:
     needs: [plan, repository-contracts]
-    if: needs.plan.outputs.browser_required == 'true'
+    if: needs.plan.outputs.browser_required == 'true' && !inputs.reuse_admitted_evidence
     uses: ./.github/workflows/_browser-validation.yml
     with:
       scopes_json: ${{ needs.plan.outputs.browser_scopes }}
@@ -345,7 +360,7 @@ jobs:
           artifact-ids: ${{ needs.plan.outputs.plan_artifact_id }}
           path: test-results
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: needs.plan.outputs.browser_required == 'true'
+        if: needs.plan.outputs.browser_required == 'true' && !inputs.reuse_admitted_evidence
         continue-on-error: true
         with:
           pattern: validation-metrics-*-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
@@ -354,6 +369,8 @@ jobs:
       - name: Summarize and require selected evidence
         env:
           VF_HEAD_SHA: ${{ inputs.head_sha }}
+          VF_REUSE_ADMITTED_EVIDENCE: ${{ inputs.reuse_admitted_evidence }}
+          VF_RECEIPT_RUN: ${{ inputs.receipt_run }}
           VF_RESULT_REPOSITORY: ${{ needs.repository-contracts.result }}
           VF_RESULT_COMPONENTS: ${{ needs.components.result }}
           VF_RESULT_PACKAGES: ${{ needs.package-artifacts.result }}

@@ -81,7 +81,7 @@ jobs:
   applicable-change-evidence:
     name: applicable-change-evidence
     if: always()
-    needs: [targeted-validation, policy-integrity]
+    needs: targeted-validation
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -111,5 +111,46 @@ jobs:
       - name: Verify selected execution and evidence provenance
         env:
           TARGETED_VALIDATION: ${{ needs.targeted-validation.result }}
-          POLICY_INTEGRITY: ${{ needs.policy-integrity.result }}
+          POLICY_INTEGRITY: success # policy independently required by candidate readiness
         run: node tooling/validation/admission.mjs evidence test-results/admission-plan/semantic-impact.json test-results/admission-summary/validation-summary.json
+
+  candidate-integration-readiness:
+    name: candidate-integration-readiness
+    if: always()
+    needs: [targeted-validation, policy-integrity, applicable-change-evidence]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.targeted-validation.outputs.plan_artifact_id }}
+          path: test-results/admission-plan
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.targeted-validation.outputs.summary_artifact_id }}
+          path: test-results/admission-summary
+      - name: Require current integration candidate and issue evidence receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_REF: ${{ github.base_ref }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          POLICY_RESULT: ${{ needs.policy-integrity.result }}
+          EVIDENCE_RESULT: ${{ needs.applicable-change-evidence.result }}
+          TARGETED_RESULT: ${{ needs.targeted-validation.result }}
+        run: node tooling/validation/integration-receipt.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: integration-receipt-pr-attempt-${{ github.run_attempt }}
+          path: test-results/integration-receipt.json
+          if-no-files-found: error
+          retention-days: 7

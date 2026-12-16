@@ -1,0 +1,47 @@
+import { strict as assert } from 'node:assert';
+import { test } from 'vitest';
+import { makeReceipt, planFingerprint } from './integration-receipt.mjs';
+import { reuseEligible, verifyReusable } from './main-reuse.mjs';
+
+function fixture() {
+  const [base, prHead, candidateSha, tree, sha] = ['a', 'b', 'c', 'd', 'e'].map(x => x.repeat(40));
+  const repository = 'example/ui';
+  const plan = { mode: 'main', headRevision: sha, baseRevision: base, repositoryWide: false, changedPaths: ['product/components/button/react/index.ts'], selectors: { docsRequired: true } };
+  const prPlan = { ...plan, mode: 'pr', headRevision: candidateSha };
+  const receipt = makeReceipt({ plan: prPlan, report: { revision: candidateSha, baseRevision: base, runId: '12', runAttempt: '1', result: 'pass' },
+    candidate: candidateSha, tree, parents: [base, prHead], currentBase: base, prHead, number: 1, repository, runId: '12', attempt: '1', results: ['success', 'success', 'success'] });
+  const run = { id: 12, run_attempt: 1, path: '.github/workflows/ci.yml', event: 'pull_request', status: 'completed', conclusion: 'success', head_sha: prHead, head_repository: { full_name: repository }, pull_requests: [{ number: 1 }] };
+  const pr = { number: 1, merged: true, merge_commit_sha: sha, base: { ref: 'main', repo: { full_name: repository } }, head: { sha: prHead, repo: { full_name: repository } } };
+  const jobs = ['policy-integrity', 'applicable-change-evidence', 'candidate-integration-readiness'].map(name => ({ name, conclusion: 'success', run_attempt: 1 }));
+  return { plan, receipt, run, pr, jobs, candidate: { sha: candidateSha, tree: { sha: tree }, parents: [{ sha: base }, { sha: prHead }] }, main: { sha, parent: base, tree, validatedBase: base }, repository };
+}
+
+test('exact squash tree, current parent and complete admission allow reuse', () => {
+  const f = fixture();
+  assert.equal(verifyReusable(f), true);
+  assert.equal(f.receipt.planFingerprint, planFingerprint(f.plan));
+});
+test('reuse rejects stale/missing/cancelled/wrong candidate or policy input', () => {
+  for (const mutate of [
+    f => { f.main.validatedBase = 'f'.repeat(40); },
+    f => { f.main.tree = 'f'.repeat(40); },
+    f => { f.candidate.parents.reverse(); },
+    f => { f.pr.head.repo.full_name = 'fork/ui'; },
+    f => { f.pr.merged = false; },
+    f => { f.run.conclusion = 'cancelled'; },
+    f => { f.run.pull_requests = []; },
+    f => { f.jobs.pop(); },
+    f => { f.jobs[0].run_attempt = 2; },
+    f => { f.jobs[0].conclusion = 'failure'; },
+    f => { f.plan.selectors.docsRequired = false; },
+    f => { f.plan.changedPaths.push('.github/workflows/ci.yml'); },
+    f => { f.plan.repositoryWide = true; },
+    f => { f.receipt.attempt = 2; },
+    f => { f.receipt.candidate = 'f'.repeat(40); },
+  ]) {
+    const f = fixture(); mutate(f);
+    assert.throws(() => verifyReusable(f));
+  }
+  const f = fixture();
+  assert.equal(reuseEligible(f.plan, f.main.parent, 'f'.repeat(40)), false);
+});

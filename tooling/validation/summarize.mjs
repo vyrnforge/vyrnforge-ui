@@ -45,13 +45,20 @@ const evidence = [
   { id: 'browser', label: 'Real-browser evidence', required: plan.selectors.browserRequired, result: process.env.VF_RESULT_BROWSER ?? 'skipped' },
 ];
 
+const reuse = process.env.VF_REUSE_ADMITTED_EVIDENCE === 'true';
+const receiptRun = process.env.VF_RECEIPT_RUN ?? '';
+if (reuse && (plan.mode !== 'main' || plan.repositoryWide || !/^[1-9][0-9]*$/.test(receiptRun))) {
+  throw new Error('invalid Main admission reuse context');
+}
+const canReuse = (entry) => reuse && entry.id !== 'repository-contracts' &&
+  !(entry.id === 'documentation' && plan.selectors.docsDeployRequired) && entry.required && entry.result === 'skipped';
 const normalized = evidence.map((entry) => ({
   ...entry,
-  disposition: entry.required
+  disposition: canReuse(entry) ? 'reused' : entry.required
     ? entry.result === 'success' ? 'pass' : 'fail'
     : entry.result === 'skipped' ? 'not-selected' : entry.result === 'success' ? 'extra-pass' : 'extra-result',
 }));
-const failures = normalized.filter((entry) => entry.required && entry.result !== 'success');
+const failures = normalized.filter((entry) => entry.required && entry.result !== 'success' && entry.disposition !== 'reused');
 const selectedScopes = plan.validationScopes.filter((scope) => scope.selected);
 const skippedScopes = plan.validationScopes.filter((scope) => !scope.selected);
 
@@ -60,6 +67,7 @@ const report = {
   mode: plan.mode,
   revision,
   runId: process.env.GITHUB_RUN_ID ?? null,
+  reusedAdmissionRun: reuse ? receiptRun : null,
   runAttempt: process.env.GITHUB_RUN_ATTEMPT ?? null,
   baseRevision: plan.baseRevision ?? null,
   changedPaths: plan.changedPaths,

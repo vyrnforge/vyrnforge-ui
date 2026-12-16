@@ -7,7 +7,7 @@ on:
 
 # Bump only when prior main successes no longer prove cumulative assurance.
 env:
-  VF_MAIN_BASELINE_EPOCH: '2'
+  VF_MAIN_BASELINE_EPOCH: '3'
 
 permissions:
   contents: read
@@ -27,6 +27,8 @@ jobs:
       actions: read
     outputs:
       base_sha: ${{ steps.resolve.outputs.base_sha }}
+      reuse: ${{ steps.reuse.outputs.reuse }}
+      receipt_run: ${{ steps.reuse.outputs.receipt_run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -41,6 +43,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node tooling/impact/main-baseline.mjs
+      - name: Resolve reusable exact integration evidence
+        id: reuse
+        if: github.event_name == 'push' && steps.resolve.outputs.base_sha != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VALIDATED_BASE: ${{ steps.resolve.outputs.base_sha }}
+        run: node tooling/validation/main-reuse.mjs
 
   targeted-validation:
     needs: baseline
@@ -53,9 +62,11 @@ jobs:
       artifact_suffix: main-${{ github.sha }}
       retention_days: 14
       upload_docs_artifact: true
+      reuse_admitted_evidence: ${{ needs.baseline.outputs.reuse == 'true' }}
+      receipt_run: ${{ needs.baseline.outputs.receipt_run }}
 
   main-gate:
-    name: main-gate
+    name: main-integration
     if: always()
     needs: targeted-validation
     runs-on: ubuntu-latest

@@ -66,7 +66,9 @@ requireText(sources.pr, 'uses: ./.github/workflows/_targeted-validation.yml', 'P
 requireText(sources.pr, 'mode: pr', 'PR validation must request impact-scoped PR mode');
 requireText(sources.pr, 'github.event.pull_request.base.sha', 'PR validation must provide a base SHA');
 requireText(sources.pr, 'github.sha', 'PR validation must provide a head SHA');
-requireText(sources.pr, 'ci-gate:', 'PR validation must preserve the protected ci-gate identity');
+// ci-gate is temporary migration compatibility, not a V2 architectural requirement.
+requireText(sources.pr, 'candidate-integration-readiness:', 'candidate integration readiness must be a distinct named context');
+requireText(sources.pr, 'tooling/validation/integration-receipt.mjs', 'readiness must issue an exact candidate receipt');
 requireText(sources.pr, 'policy-integrity:', 'shadow policy context must be observable');
 requireText(sources.pr, 'applicable-change-evidence:', 'shadow selected evidence context must be observable');
 requireText(sources.pr, 'tooling/validation/admission.mjs policy', 'policy shadow must validate exact plan and repository evidence');
@@ -82,10 +84,12 @@ requireText(sources.main, 'needs.baseline.outputs.base_sha', 'Main must use the 
 requireText(sources.main, 'force_broad:', 'Missing main evidence must recover through broad validation');
 forbidText(sources.main, 'base_sha: ${{ github.event.before }}', 'A canceled or failed push must not become the validation baseline');
 requireText(sources.main, 'github.sha', 'Main validation must tie evidence to the validated commit');
-requireText(sources.main, 'main-gate:', 'Main validation must preserve the main-gate identity');
+requireText(sources.main, 'name: main-integration', 'Main must have independent integration admission');
+requireText(sources.main, 'tooling/validation/main-reuse.mjs', 'Main must resolve exact reusable admission evidence');
+requireText(sources.main, 'reuse_admitted_evidence:', 'Main must pass verified reuse decision to its executor');
 requireText(sources.main, 'workflow_dispatch:', 'Main must support explicit broad recovery');
 requireText(sources.main, "if: github.ref == 'refs/heads/main'", 'manual recovery is restricted to main');
-requireText(sources.main, "VF_MAIN_BASELINE_EPOCH: '2'", 'cumulative main assurance must not inherit pre-epoch success');
+requireText(sources.main, "VF_MAIN_BASELINE_EPOCH: '3'", 'cumulative main assurance must not inherit pre-epoch success');
 
 requireText(sources.targeted, 'workflow_call:', 'shared targeted validation must be reusable from PR/Main wrappers');
 requireText(sources.targeted, "needs.plan.outputs.config_formatting_required == 'true'", 'format checks must follow config ownership');
