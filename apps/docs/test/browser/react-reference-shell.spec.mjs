@@ -234,6 +234,7 @@ test('Retired Button, Text and Button-family group learning URLs resolve to the 
     for (const [route, count, guidance] of [
       ['components/toggle-group/',4,'@vyrnforge/react/toggle-group'],
       ['patterns/button-group/',6,'Composition contract'],
+      ['components/split-button/',1,'@vyrnforge/react/split-button'],
     ]) {
       await page.goto('/next/react/'+route+'learn/');
       await expect(page).toHaveURL(url=>url.pathname.endsWith('/next/react/'+route) && url.hash==='#studio-api');
