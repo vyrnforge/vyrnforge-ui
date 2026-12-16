@@ -50,8 +50,7 @@ const receiptRun = process.env.VF_RECEIPT_RUN ?? '';
 if (reuse && (plan.mode !== 'main' || plan.repositoryWide || !/^[1-9][0-9]*$/.test(receiptRun))) {
   throw new Error('invalid Main admission reuse context');
 }
-const canReuse = (entry) => reuse && entry.id !== 'repository-contracts' &&
-  !(entry.id === 'documentation' && plan.selectors.docsDeployRequired) && entry.required && entry.result === 'skipped';
+const canReuse = (entry) => reuse && entry.id === 'components' && Array.isArray(plan.typeOnlyProjects) && plan.typeOnlyProjects.length > 0 && entry.required && entry.result === 'skipped';
 const normalized = evidence.map((entry) => ({
   ...entry,
   disposition: canReuse(entry) ? 'reused' : entry.required
@@ -97,6 +96,7 @@ const report = {
     unknownPaths: plan.unknownPaths,
   },
   validation: {
+    compilerEnvironment: process.env.VF_COMPILER_ENVIRONMENT ? JSON.parse(process.env.VF_COMPILER_ENVIRONMENT) : null,
     selectedScopes,
     skippedScopes,
     executionPrerequisites: plan.executionPrerequisites,

@@ -57,7 +57,7 @@ export function makeReceipt({ plan, report, candidate, tree, parents, currentBas
   assert.equal(report.runId, String(runId));
   assert.equal(report.runAttempt, String(attempt));
   assert.equal(report.result, 'pass');
-  return { schema: 1, repository, number: Number(number), runId: String(runId), attempt: Number(attempt), candidate, tree, base: currentBase, prHead, planFingerprint: planFingerprint(plan) };
+  return { schema: 1, repository, number: Number(number), runId: String(runId), attempt: Number(attempt), candidate, tree, base: currentBase, prHead, planFingerprint: planFingerprint(plan), compilerEnvironment: report.validation?.compilerEnvironment ?? null };
 }
 if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();

@@ -45,7 +45,7 @@ jobs:
   prepare:
     if: ${{ !inputs.grouped }}
     name: prepare-shared-prerequisites
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     outputs:
       build_artifact_id: ${{ steps.upload-build.outputs.artifact-id }}
@@ -61,7 +61,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cache/ms-playwright
-          key: vyrnforge-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ inputs.browser_profile }}
+          key: vyrnforge-playwright-ubuntu24-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ inputs.browser_profile }}
           lookup-only: true
       - name: Provision browser binaries on cache miss
         id: browser-runtime
@@ -166,7 +166,7 @@ jobs:
     name: browser-${{ matrix.scope.port }}
     needs: prepare
     if: ${{ !inputs.grouped }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -185,7 +185,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cache/ms-playwright
-          key: vyrnforge-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ inputs.browser_profile }}
+          key: vyrnforge-playwright-ubuntu24-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ inputs.browser_profile }}
       # Cache publication can race or expire. Reinstall the same locked engines, never skip evidence.
       - name: Recover locked Playwright browser runtime on cache miss
         id: browser-runtime-recovery
@@ -316,7 +316,7 @@ jobs:
   grouped:
     name: browser-grouped
     if: inputs.grouped
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
@@ -331,7 +331,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cache/ms-playwright
-          key: vyrnforge-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ inputs.browser_profile }}
+          key: vyrnforge-playwright-ubuntu24-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ inputs.browser_profile }}
       - name: Execute co-located build, runtime and separate per-port evidence
         env:
           VF_BROWSER_CACHE_HIT: ${{ steps.grouped-cache.outputs.cache-hit }}

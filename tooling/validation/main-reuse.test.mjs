@@ -6,16 +6,18 @@ import { reuseEligible, verifyReusable } from './main-reuse.mjs';
 function fixture() {
   const [base, prHead, candidateSha, tree, sha] = ['a', 'b', 'c', 'd', 'e'].map(x => x.repeat(40));
   const repository = 'example/ui';
-  const plan = { mode: 'main', headRevision: sha, baseRevision: base, repositoryWide: false, changedPaths: ['product/components/button/react/index.ts'], selectors: { docsRequired: true } };
+  const plan = { mode: 'main', headRevision: sha, baseRevision: base, repositoryWide: false, changedPaths: ['product/components/button/react/index.ts'], typeOnlyProjects: ['@vyrnforge/react'], selectors: { componentsRequired: true, docsRequired: false, browserRequired: false, packageArtifactsRequired: false, releaseRequired: false } };
   const prPlan = { ...plan, mode: 'pr', headRevision: candidateSha };
   const receipt = makeReceipt({ plan: prPlan, report: { revision: candidateSha, baseRevision: base, runId: '12', runAttempt: '1', result: 'pass' },
     candidate: candidateSha, tree, parents: [base, prHead], currentBase: base, prHead, number: 1, repository, runId: '12', attempt: '1', results: ['success', 'success', 'success'] });
+  const environment = { imageOS: 'ubuntu24', imageVersion: '20261216.1.0', platform: 'linux', arch: 'x64', node: 'v26.1.0', packageManager: 'pnpm@12.16.1' };
+  receipt.compilerEnvironment = environment;
   const artifacts = ['semantic-impact-pr-attempt-1', 'validation-summary-pr-attempt-1'].map((name, index) => ({ id: index + 1, name, expired: false, size_in_bytes: 10, digest: 'sha256:' + 'a'.repeat(64) }));
   receipt.artifacts = verifyArtifactInventory(plan, artifacts, 1);
   const run = { id: 12, run_attempt: 1, path: '.github/workflows/ci.yml', event: 'pull_request', status: 'completed', conclusion: 'success', head_sha: prHead, head_repository: { full_name: repository }, pull_requests: [{ number: 1 }] };
   const pr = { number: 1, merged: true, merge_commit_sha: sha, base: { ref: 'main', repo: { full_name: repository } }, head: { sha: prHead, repo: { full_name: repository } } };
   const jobs = ['policy-integrity', 'applicable-change-evidence', 'candidate-integration-readiness'].map(name => ({ name, conclusion: 'success', run_attempt: 1 }));
-  return { plan, receipt, run, pr, jobs, candidate: { sha: candidateSha, tree: { sha: tree }, parents: [{ sha: base }, { sha: prHead }] }, main: { sha, parent: base, tree, validatedBase: base }, repository, artifacts };
+  return { plan, receipt, run, pr, jobs, candidate: { sha: candidateSha, tree: { sha: tree }, parents: [{ sha: base }, { sha: prHead }] }, main: { sha, parent: base, tree, validatedBase: base }, repository, artifacts, environment };
 }
 
 test('exact squash tree, current parent and complete admission allow reuse', () => {
@@ -35,7 +37,13 @@ test('reuse rejects stale/missing/cancelled/wrong candidate or policy input', ()
     f => { f.jobs.pop(); },
     f => { f.jobs[0].run_attempt = 2; },
     f => { f.jobs[0].conclusion = 'failure'; },
-    f => { f.plan.selectors.docsRequired = false; },
+    f => { f.plan.selectors.docsRequired = true; },
+    f => { f.plan.selectors.packageArtifactsRequired = true; },
+    f => { f.plan.selectors.releaseRequired = true; },
+    f => { f.plan.selectors.browserRequired = true; },
+    f => { f.plan.typeOnlyProjects = null; },
+    f => { f.environment = { ...f.environment, imageVersion: '20261216.2.0' }; },
+    f => { f.receipt.compilerEnvironment = null; },
     f => { f.plan.changedPaths.push('.github/workflows/ci.yml'); },
     f => { f.plan.repositoryWide = true; },
     f => { f.receipt.attempt = 2; },

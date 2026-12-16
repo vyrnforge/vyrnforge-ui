@@ -224,7 +224,7 @@ test('summary fails closed on a mismatched or missing producer plan revision', (
 test('Main reports admitted evidence reuse separately, never reusing a failed lane or deployment-producing docs', () => withTemp((directory) => {
   const planPath = path.join(directory, 'plan.json');
   const outputDir = path.join(directory, 'out');
-  const mainPlan = plan({ mode: 'main' });
+  const mainPlan = plan({ mode: 'main', typeOnlyProjects: ['@vyrnforge/react'], selectors: { componentsRequired: true, packageArtifactsRequired: false, browserRequired: false, docsRequired: false, releaseRequired: false } });
   writeFileSync(planPath, JSON.stringify(mainPlan));
   const env = { ...passingEnvironment(), VF_REUSE_ADMITTED_EVIDENCE: 'true', VF_RECEIPT_RUN: '123', VF_RESULT_COMPONENTS: 'skipped', VF_RESULT_BROWSER: 'skipped' };
   execFileSync(process.execPath, [script, '--plan', planPath, '--output-dir', outputDir], { env, stdio: 'pipe' });

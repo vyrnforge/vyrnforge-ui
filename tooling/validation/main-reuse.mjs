@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { planFingerprint, validId, validSha, verifyArtifactInventory } from './integration-receipt.mjs';
 import { createSemanticImpact } from '../impact/plan.mjs';
+import { compilerEnvironment } from './compiler-environment.mjs';
 import { changedPathsFromGit, modifiedPathsFromGit } from '../impact/git-changes.mjs';
 
 // Reuse never applies to changes to the execution/trust policy, uncertain
@@ -15,11 +16,15 @@ import { changedPathsFromGit, modifiedPathsFromGit } from '../impact/git-changes
 export function reuseEligible(plan, parent, validatedBase) {
   return validSha(parent) && parent === validatedBase && plan.baseRevision === parent &&
     plan.mode === 'main' && !plan.repositoryWide && plan.changedPaths.length > 0 &&
+    Array.isArray(plan.typeOnlyProjects) && plan.typeOnlyProjects.length > 0 && plan.selectors.componentsRequired === true &&
+    ['packageArtifactsRequired', 'releaseRequired', 'docsRequired', 'browserRequired'].every(key => plan.selectors[key] === false) &&
     plan.changedPaths.every(file => /^(?:product\/|packages\/|apps\/docs\/|documentation\/|\.changeset\/)/.test(file));
 }
-export function verifyReusable({ plan, receipt, run, pr, jobs, candidate, main, repository, artifacts }) {
+export function verifyReusable({ plan, receipt, run, pr, jobs, candidate, main, repository, artifacts, environment }) {
   assert.ok(reuseEligible(plan, main.parent, main.validatedBase), 'cumulative or policy recovery required');
   assert.equal(receipt.schema, 1);
+  assert.ok(environment && receipt.compilerEnvironment, 'missing compiler environment');
+  assert.deepEqual(receipt.compilerEnvironment, environment, 'material compiler environment changed');
   assert.equal(receipt.repository, repository);
   assert.equal(receipt.number, pr.number);
   assert.equal(pr.merged, true);
@@ -105,7 +110,7 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
         const candidate = await get('/git/commits/' + receipt.candidate);
         const jobList = await get('/actions/runs/' + run.id + '/attempts/' + run.run_attempt + '/jobs?per_page=100');
         assert.ok(jobList.total_count <= jobList.jobs.length);
-        verifyReusable({ plan, receipt, run, pr, jobs: jobList.jobs, candidate, main, repository: env.GITHUB_REPOSITORY, artifacts: inventory.artifacts });
+        verifyReusable({ plan, receipt, run, pr, jobs: jobList.jobs, candidate, main, repository: env.GITHUB_REPOSITORY, artifacts: inventory.artifacts, environment: compilerEnvironment() });
         admitted = String(run.id);
         break;
       } catch (error) { console.log('PR evidence not reusable: ' + error.message); }

@@ -14,7 +14,7 @@ permissions:
 jobs:
   plan:
     name: semantic-impact
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
       browser_scopes: ${{ steps.impact.outputs.browser_scopes }}
@@ -44,7 +44,7 @@ jobs:
 
   full-validation:
     needs: plan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: ${{ inputs.mode == 'release' && 70 || 60 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -62,7 +62,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cache/ms-playwright
-          key: vyrnforge-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-cross
+          key: vyrnforge-playwright-ubuntu24-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-cross
       - name: Provision documentation browser binaries on cache miss
         if: steps.docs-browser-cache.outputs.cache-hit != 'true'
         env:
