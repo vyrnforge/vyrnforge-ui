@@ -15,3 +15,7 @@ const wrongMultiple: FileInputProps = { multiple: 'yes' };
 void createElement(FileInput, { ...props, ref: createRef<HTMLSelectElement>() });
 
 void [props, wrongType, wrongAccept, wrongMultiple];
+
+// Negative live-protection diagnostic; never merge.
+type V2LiveRequireTrue<T extends true> = T;
+export type V2LiveInvalidWitness = V2LiveRequireTrue<false>;
