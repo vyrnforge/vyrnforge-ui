@@ -70,6 +70,53 @@
       },
       {
         "contract": "overlay.collection-max-height"
+      },
+      {
+        "contract": "interaction.controlled-source-example"
+      },
+      {
+        "kind": "boolean",
+        "key": "customRow",
+        "label": "Custom option content",
+        "default": false,
+        "description": "Render noninteractive artwork and text through renderOption; keep option labels for accessible names and typeahead."
+      },
+      {
+        "kind": "boolean",
+        "key": "selectedArtwork",
+        "label": "Custom selected content",
+        "default": false,
+        "description": "Render decorative artwork alongside the selected label through renderValue."
+      },
+      {
+        "kind": "boolean",
+        "key": "disabledOption",
+        "label": "Disable Singapore option",
+        "default": false
+      },
+      {
+        "kind": "choice",
+        "key": "offset",
+        "label": "Popup offset",
+        "default": "inherit",
+        "options": [
+          {
+            "value": "inherit",
+            "label": "Default"
+          },
+          {
+            "value": "4px",
+            "label": "4px"
+          },
+          {
+            "value": "8px",
+            "label": "8px"
+          },
+          {
+            "value": "16px",
+            "label": "16px"
+          }
+        ]
       }
     ],
     "sections": [
@@ -83,11 +130,11 @@
       },
       {
         "label": "Options",
-        "keys": ["rich", "grouped", "clearable"]
+        "keys": ["rich", "grouped", "clearable", "controlled", "customRow", "selectedArtwork", "disabledOption"]
       },
       {
         "label": "Popup",
-        "keys": ["popupWidth", "placement", "popupMinWidth", "maxPopupWidth", "maxPopupHeight"]
+        "keys": ["popupWidth", "placement", "popupMinWidth", "maxPopupWidth", "maxPopupHeight", "offset"]
       },
       {
         "label": "State",
@@ -124,6 +171,17 @@
           "initial": "id",
           "clearable": true,
           "labelPlacement": "floating"
+        }
+      },
+      {
+        "label": "Custom option and selected content",
+        "values": {
+          "controlled": true,
+          "initial": "id",
+          "customRow": true,
+          "selectedArtwork": true,
+          "disabledOption": true,
+          "offset": "8px"
         }
       }
     ]

@@ -146,6 +146,7 @@ it('Generated playground examples typecheck and bundle against installed public 
     [switchPlayground, {}], [switchPlayground, { size: "lg", shape: "rounded", variant: "outlined", artwork: "moon / sun", customGeometry: true, trackWidth: 60 }], [switchPlayground, { visibleLabel: false, artwork: "state labels", loading: true }],
     [ratingPlayground, {}], [ratingPlayground, { precision: '0.5', value: 3.5, artwork: 'heart', clearable: true, controlled: true }], [ratingPlayground, { readOnly: true, value: 4.5 }],
     [tooltipPlayground, {}], [tooltipPlayground, { placement: 'bottom-start', openDelay: '0' }], [sliderPlayground, {}], [sliderPlayground, { invalid: true }], [sliderPlayground, { invalid: true, controlled: true, label: '<Volume>{x}' }], [sliderPlayground, { size: 'lg', orientation: 'vertical', marks: 'labels', tooltipDisplay: 'always', tooltipArrow: true, tooltipPlacement: 'bottom', tooltipSize: 'lg', percent: true, controlled: true }],
+    [adapters.selectPlayground, {}], [adapters.selectPlayground,{controlled:true,initial:'id',customRow:true,selectedArtwork:true,disabledOption:true,offset:'8px'}],
     [adapters.autocompletePlayground, {}], [adapters.autocompletePlayground, { textAlign:'end', prefix:'Region:', suffix:'ISO', initial:'id', selectedArtwork:true, disabledOption:true }],
     [adapters.autocompletePlayground, { multiple:true, selectedArtwork:true, initial:'id' }],
     [adapters.dialogPlayground, {}], [adapters.dialogPlayground, { initialFocus:'content', preventIncidentalDismissal:true, longContent:true, backdropDismiss:true }],
@@ -178,6 +179,7 @@ it('Generated playground examples typecheck and bundle against installed public 
     [textFieldPlayground, { leadingIcon: true, prefix: '$', variant: 'filled', fullWidth: true }],
     [textFieldPlayground, { variant: 'underlined', labelPlacement: 'floating' }],
     [textFieldPlayground, { variant: 'outlined', labelPlacement: 'outside' }],
+    [textFieldPlayground, {controlled:true,clearAction:true,initial:'Example'}], [textFieldPlayground,{controlled:true,clearAction:true,editingMode:'autosize',readOnly:true}],
   ];
   const generated = new Map(scenarios.map(([adapter, patch], index) => [
     path.join(root, 'apps/docs', 'generated-playground-' + index + '.tsx'),
@@ -498,4 +500,21 @@ it('binds SearchField read-only to the native input and omits a mutating clear a
   expect(search.fields.find(f=>f.key==='clear').available(config)).toBe(false);
   const editable={...config,readOnly:false};
   expect(search.source(editable)).toContain('SearchFieldClear');
+});
+
+it('TextField controlled clear action and Select content project genuine public APIs', () => {
+  const text = textFieldPlayground;
+  const controlled = normalizeConfiguration(text.fields,{controlled:true,clearAction:true,initial:'Example'});
+  expect(text.source(controlled)).toContain('value={value}');
+  expect(text.source(controlled)).toContain('trailing={<Button');
+  expect(text.source(controlled)).toContain('input.current?.focus()');
+  const uncontrolled = normalizeConfiguration(text.fields,{controlled:false,clearAction:true,initial:'Example'});
+  expect(uncontrolled.clearAction).toBe(false);
+  expect(text.source(uncontrolled)).toContain('defaultValue="Example"');
+  expect(text.source(uncontrolled)).not.toContain('trailing=');
+  expect(normalizeConfiguration(text.fields,{type:'password',initial:'Example'}).initial).toBe('');
+  const select = adapters.selectPlayground;
+  const code=select.source(normalizeConfiguration(select.fields,{controlled:true,initial:'id',customRow:true,selectedArtwork:true,disabledOption:true,offset:'8px'}));
+  for(const binding of ['renderOption=','renderValue=','"disabled": true','offset="8px"','value={value}','onValueChange={setValue}']) expect(code).toContain(binding);
+  expect(code).not.toContain('defaultValue=');
 });

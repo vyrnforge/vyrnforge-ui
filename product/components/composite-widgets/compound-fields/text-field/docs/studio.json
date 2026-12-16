@@ -125,6 +125,19 @@
       },
       {
         "contract": "interaction.read-only"
+      },
+      {
+        "contract": "forms.initial-text"
+      },
+      {
+        "contract": "interaction.controlled-source-example"
+      },
+      {
+        "kind": "boolean",
+        "key": "clearAction",
+        "label": "Trailing clear action",
+        "default": false,
+        "description": "Compose a consumer-owned Button in the trailing slot. Requires controlled usage; clears the value and restores editing focus."
       }
     ],
     "sections": [
@@ -134,11 +147,11 @@
       },
       {
         "label": "Content",
-        "keys": ["label", "placeholder", "description", "prefix", "suffix", "leadingIcon"]
+        "keys": ["label", "placeholder", "description", "prefix", "suffix", "leadingIcon", "initial", "clearAction"]
       },
       {
         "label": "Editing",
-        "keys": ["editingMode", "type", "rows", "minRows", "maxRows", "resize"]
+        "keys": ["editingMode", "type", "rows", "minRows", "maxRows", "resize", "controlled"]
       },
       {
         "label": "State",
@@ -195,6 +208,15 @@
         "values": {
           "error": "Choose a different display name.",
           "variant": "filled"
+        }
+      },
+      {
+        "label": "Controlled clear action",
+        "values": {
+          "controlled": true,
+          "clearAction": true,
+          "initial": "VyrnForge",
+          "label": "Display name"
         }
       }
     ]

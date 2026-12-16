@@ -29,6 +29,7 @@ type SelectConfig = SelectionConfig & {
   popupMinWidth: string; maxPopupWidth: string; maxPopupHeight: string; popupWidth: NonNullable<SelectProps['popupWidth']>;
   placement: NonNullable<SelectProps['placement']>; readOnly: boolean; clearable: boolean; rich: boolean; grouped: boolean;
   labelPlacement: NonNullable<SelectProps['labelPlacement']>; description: string; error: string; leadingIcon: boolean;
+  controlled: boolean; customRow: boolean; selectedArtwork: boolean; disabledOption: boolean; offset: string;
 };
 type AutoConfig = SelectConfig & {
   freeSolo: boolean; multiple: boolean; valueFont: string | number; labelFont: string | number; popupRadius: string; optionPadding: string; listGap: string;
@@ -97,6 +98,28 @@ const collectionBoundAttributes = (config: SelectConfig) => [
 const canClearSelect = (c: Configuration) => !c.required && !c.readOnly && !c.disabled;
 const canClearAutocomplete = (c: Configuration) => !c.readOnly && !c.disabled;
 const closeOnSelect = (c: AutoConfig) => c.closeOnSelect === 'default' ? undefined : c.closeOnSelect === 'close';
+function selectExampleOptions(config: SelectConfig) {
+  const rows = collectionOptions.map(option => ({...option,
+    ...(config.rich ? {description:'Region: ' + option.value.toUpperCase()} : {}),
+    ...(config.disabledOption && option.value === 'sg' ? {disabled:true} : {}),
+  }));
+  return config.grouped ? [{label:'Southeast Asia',options:rows}] : rows;
+}
+function SelectPreview({config: configuration, report}: Pick<PreviewProps,'config'|'report'>) {
+  const config = configuration as SelectConfig;
+  const [value,setValue] = useState(config.initial);
+  return <Select<SelectOptionData> {...selectionAppearance(config)}
+    {...(config.controlled ? {value} : {defaultValue:config.initial})}
+    onValueChange={next => {setValue(next);report?.('onValueChange',{value:next});}} onOpenChange={open => report?.('onOpenChange',{open})}
+    label={label(config,'Country')} placeholder={config.placeholder} options={selectExampleOptions(config)} labelPlacement={config.labelPlacement}
+    {...(config.description ? {description:config.description} : {})} {...(config.error ? {error:config.error} : {})}
+    popupWidth={config.popupWidth} placement={config.placement} readOnly={config.readOnly} {...collectionBounds(config)}
+    {...(config.offset !== 'inherit' ? {offset:config.offset} : {})}
+    {...(config.clearable && canClearSelect(config) ? {clearable:true as const,clearLabel:'Clear country'} : {})}
+    {...(config.leadingIcon ? {leading:<Icon icon={userIcon} />} : {})}
+    {...(config.customRow ? {renderOption:(option:SelectOptionData)=><Flow direction="inline" gap="sm" align="center"><Avatar name={option.label} decorative size="sm"/><span>{option.label}<small style={{display:'block'}}>{option.value.toUpperCase()}</small></span></Flow>} : {})}
+    {...(config.selectedArtwork ? {renderValue:(option:SelectOptionData)=><Flow direction="inline" gap="xs" align="center"><Avatar name={option.label} decorative size="sm"/><span>{option.label}</span></Flow>} : {})} />;
+}
 export const selectPlayground = {
   recipeUnit: 'component:select',
   studio: true,
@@ -105,30 +128,27 @@ export const selectPlayground = {
   ...bindStudioConfiguration(resolveStudioConfiguration(selectStudio.configuration), {
     clearable: {available:canClearSelect,hideWhenUnavailable:true},
   }),
-  Preview({ config: configuration, report }: PreviewProps) {
-    const config = configuration as SelectConfig;
-    const rows = collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
-    const options = config.grouped ? [{ label: 'Southeast Asia', options: rows }] : rows;
-    return <Select {...selectionAppearance(config)} key={config.initial} defaultValue={config.initial}
-      onValueChange={value => report?.('onValueChange', { value })} onOpenChange={open => report?.('onOpenChange', { open })}
-      label={label(config, 'Country')} placeholder={config.placeholder} options={options} labelPlacement={config.labelPlacement}
-      {...(config.description ? { description: config.description } : {})} {...(config.error ? { error: config.error } : {})}
-      popupWidth={config.popupWidth} placement={config.placement} readOnly={config.readOnly} {...collectionBounds(config)}
-      {...(config.clearable && canClearSelect(config) ? { clearable: true as const, clearLabel: 'Clear country' } : {})}
-      {...(config.leadingIcon ? { leading: <Icon icon={userIcon} /> } : {})} />;
+  Preview({config,report}: PreviewProps) {
+    return <SelectPreview key={JSON.stringify([config.initial,config.controlled])} config={config} report={report}/>;
   },
   source(configuration: Configuration) {
     const config = configuration as SelectConfig;
-    const rows = collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
-    const options = config.grouped ? [{ label: 'Southeast Asia', options: rows }] : rows;
-    return snippet([importLine('Select', 'select'), ...(config.leadingIcon ? iconImports('userIcon', 'user') : [])],
-      markup('Select', [attribute('label', label(config, 'Country'), ''), attribute('placeholder', config.placeholder, ''),
-        'options={' + JSON.stringify(options, null, 2) + '}', ...selectionAttributes(config),
+    const options = selectExampleOptions(config);
+    const imports = [importLine('Select, type SelectOptionData','select'), ...(config.leadingIcon ? iconImports('userIcon','user') : [])];
+    const setup = config.controlled ? ['const [value, setValue] = useState(' + JSON.stringify(config.initial) + ');'] : [];
+    if (config.controlled) imports.push("import { useState } from 'react';");
+    if (config.customRow || config.selectedArtwork) imports.push(importLine('Flow','layout'),importLine('Avatar','avatar'));
+    return snippet(imports,
+      markup('Select<SelectOptionData>', [attribute('label', label(config, 'Country'), ''), attribute('placeholder', config.placeholder, ''),
+        'options={' + JSON.stringify(options, null, 2) + '}', ...selectionAttributes(config).filter(prop=>!config.controlled || !prop.startsWith('defaultValue=')),
+        config.controlled ? 'value={value} onValueChange={setValue}' : '',
+        config.customRow ? 'renderOption={option => <Flow direction="inline" gap="sm" align="center"><Avatar name={option.label} decorative size="sm"/><span>{option.label}<small style={{display:"block"}}>{option.value.toUpperCase()}</small></span></Flow>}' : '',
+        config.selectedArtwork ? 'renderValue={option => <Flow direction="inline" gap="xs" align="center"><Avatar name={option.label} decorative size="sm"/><span>{option.label}</span></Flow>}' : '',
         attribute('labelPlacement', config.labelPlacement, 'outside'), flag('readOnly', config.readOnly), flag('clearable', config.clearable && canClearSelect(config)),
         config.clearable && canClearSelect(config) ? 'clearLabel="Clear country"' : '', attribute('description', config.description, ''),
         attribute('error', config.error, ''), attribute('popupWidth', config.popupWidth, 'trigger'), attribute('placement', config.placement, 'bottom-start'),
-        ...collectionBoundAttributes(config),
-        config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : '']));
+        ...collectionBoundAttributes(config), attribute('offset',config.offset,'inherit'),
+        config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : '']), {setup});
   },
 } satisfies StudioAdapter & { recipeUnit: string };
 

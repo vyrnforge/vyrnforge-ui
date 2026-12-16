@@ -61,3 +61,7 @@ export function Example() {
 ```
 
 Use ordinary CSS layout properties for geometry that belongs to the application. The canonical stylesheet provides the defaults; token overrides are optional. The Native Web guide documents CSS-level equivalents.
+
+## Playground ownership and forms
+
+The controlled usage source option demonstrates consumer-owned editing state; the live specimen is managed by Studio. The trailing clear example composes a real Button, clears the controlled value and returns focus. It does not add a TextField clearable prop. Initial sample values are omitted for password mode, and events report length rather than raw contents. The runnable form example demonstrates named submission, reset, validation and focus; the formatting example demonstrates application-owned decimal parsing. Use those focused examples instead of mirroring every native attribute or exposing password visibility and numeric stepping as generic TextField capabilities.
