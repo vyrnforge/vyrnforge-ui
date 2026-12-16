@@ -283,6 +283,7 @@ jobs:
     outputs:
       fixture_id: ${{ steps.upload-deploy.outputs.artifact-id || steps.upload-fixture.outputs.artifact-id }}
       inventory_id: ${{ steps.upload-docs-inventory.outputs.artifact-id }}
+      package_fixture_id: ${{ steps.upload-docs-package-fixture.outputs.artifact-id }}
     needs: plan
     if: needs.plan.outputs.docs_required == 'true' && needs.plan.outputs.docs_colocated != 'true'
     runs-on: ubuntu-24.04
@@ -360,11 +361,30 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
+      - name: Archive the exact package outputs needed by source-level browser fixtures
+        if: needs.plan.outputs.docs_browser_required == 'true' && needs.plan.outputs.docs_browser_files == 'null'
+        run: |
+          mkdir -p test-results/docs-package-fixture
+          shopt -s nullglob
+          build_dirs=(packages/*/dist)
+          test "${#build_dirs[@]}" -gt 0
+          tar -czf test-results/docs-package-fixture/package-build-outputs.tgz "${build_dirs[@]}"
+      - name: Upload immutable documentation package prerequisites
+        if: needs.plan.outputs.docs_browser_required == 'true' && needs.plan.outputs.docs_browser_files == 'null'
+        id: upload-docs-package-fixture
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: docs-package-fixture-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
+          path: test-results/docs-package-fixture/package-build-outputs.tgz
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: ${{ inputs.retention_days }}
       - name: Collect full Chromium case inventory and fingerprint built site
         if: needs.plan.outputs.docs_browser_required == 'true' && needs.plan.outputs.docs_browser_files == 'null'
         env:
           VF_DOCS_BROWSER_FILES: 'null'
           VF_DOCS_FIXTURE_ID: ${{ steps.upload-deploy.outputs.artifact-id || steps.upload-fixture.outputs.artifact-id }}
+          VF_DOCS_PACKAGE_FIXTURE_ID: ${{ steps.upload-docs-package-fixture.outputs.artifact-id }}
         run: |
           mkdir -p test-results/docs-inventory
           pnpm exec playwright test --config apps/docs/playwright.config.mjs --project=chromium --list --reporter=json > test-results/docs-inventory/collection.json
@@ -402,10 +422,17 @@ jobs:
         with:
           artifact-ids: ${{ needs.pages.outputs.inventory_id }}
           path: test-results/docs-inventory
-      - name: Verify exact immutable documentation fixture
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.pages.outputs.package_fixture_id }}
+          path: test-results/docs-package-fixture
+      - name: Verify exact immutable documentation and package fixtures
         env:
           VF_DOCS_FIXTURE_ID: ${{ needs.pages.outputs.fixture_id }}
+          VF_DOCS_PACKAGE_FIXTURE_ID: ${{ needs.pages.outputs.package_fixture_id }}
         run: node tooling/validation/docs-shards.mjs fixture
+      - name: Restore source-level browser fixture package outputs
+        run: tar -xzf test-results/docs-package-fixture/package-build-outputs.tgz
       - name: Restore locked documentation browser runtime
         id: docs-browser-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -426,6 +453,7 @@ jobs:
           VF_DOCS_BROWSER_FILES: 'null'
           VF_DOCS_SHARD: ${{ matrix.shard }}/2
           VF_DOCS_FIXTURE_ID: ${{ needs.pages.outputs.fixture_id }}
+          VF_DOCS_PACKAGE_FIXTURE_ID: ${{ needs.pages.outputs.package_fixture_id }}
         run: |
           node apps/docs/run-browser.mjs chromium
           node tooling/validation/docs-shards.mjs report
@@ -509,6 +537,7 @@ jobs:
           VF_RESULT_DOCS: ${{ needs.plan.outputs.docs_colocated == 'true' && (needs.plan.outputs.docs_result || 'failure') || needs.pages.result }}
           VF_RESULT_DOCS_SHARDS: ${{ needs.docs-shards.result }}
           VF_DOCS_FIXTURE_ID: ${{ needs.pages.outputs.fixture_id }}
+          VF_DOCS_PACKAGE_FIXTURE_ID: ${{ needs.pages.outputs.package_fixture_id }}
           VF_DOCS_ARTIFACT_SUFFIX: ${{ inputs.artifact_suffix }}
           VF_RESULT_BROWSER: ${{ needs.browser-chromium.result }}
         run: node tooling/validation/summarize.mjs --plan test-results/semantic-impact.json --metrics-dir test-results/validation-metrics --output-dir test-results/validation-summary

@@ -68,6 +68,8 @@ function verifyInventory(inventory, ctx) {
   for (const key of ['revision', 'runId', 'runAttempt']) assert.equal(inventory[key], ctx[key], 'stale documentation ' + key);
   assert.ok(validId(inventory.runId) && validId(inventory.runAttempt) && validId(inventory.fixtureId));
   assert.match(inventory.fixtureDigest, /^[a-f0-9]{64}$/);
+  assert.ok(validId(inventory.packageFixtureId), 'missing package fixture identity');
+  assert.match(inventory.packageFixtureDigest, /^[a-f0-9]{64}$/);
   unique(inventory.cases, 'inventory cases');
 }
 
@@ -78,7 +80,7 @@ export function verifyDocsCoverage(evidence, ctx) {
   assert.equal(reports?.length, 2, 'missing documentation shards');
   assert.deepEqual(reports.map(report => report.shard).sort(), [1, 2], 'wrong shard identities');
   for (const report of reports) {
-    for (const key of ['revision', 'runId', 'runAttempt', 'fixtureId', 'fixtureDigest']) assert.equal(report[key], inventory[key], 'shard provenance mismatch: ' + key);
+    for (const key of ['revision', 'runId', 'runAttempt', 'fixtureId', 'fixtureDigest', 'packageFixtureId', 'packageFixtureDigest']) assert.equal(report[key], inventory[key], 'shard provenance mismatch: ' + key);
     assert.match(report.reportDigest, /^[a-f0-9]{64}$/);
     assert.deepEqual(report.counts, { expected: report.cases.length, unexpected: 0, flaky: 0, skipped: 0 });
     unique(report.cases, 'shard cases');
@@ -92,6 +94,7 @@ const inventoryPath = 'test-results/docs-inventory/inventory.json';
 export function collectDocsEvidence(env) {
   const inventory = read(inventoryPath);
   assert.equal(inventory.fixtureId, env.VF_DOCS_FIXTURE_ID, 'wrong producer fixture');
+  assert.equal(inventory.packageFixtureId, env.VF_DOCS_PACKAGE_FIXTURE_ID, 'wrong producer package fixture');
   const reports = [1, 2].map(shard => {
     const root = 'test-results/docs-shards/docs-browser-shard-' + shard + '-' + env.VF_DOCS_ARTIFACT_SUFFIX + '-attempt-' + env.GITHUB_RUN_ATTEMPT;
     const report = read(root + '/docs-shard-evidence.json');
@@ -105,10 +108,11 @@ export function collectDocsEvidence(env) {
 
 if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const env = process.env;
-  const identity = { ...context(env), fixtureId: env.VF_DOCS_FIXTURE_ID };
+  const identity = { ...context(env), fixtureId: env.VF_DOCS_FIXTURE_ID, packageFixtureId: env.VF_DOCS_PACKAGE_FIXTURE_ID };
+  const packageFixtureDigest = digest(readFileSync('test-results/docs-package-fixture/package-build-outputs.tgz'));
   const command = process.argv[2];
   if (command === 'inventory') {
-    const inventory = { ...identity, fixtureDigest: treeDigest('dist/docs'), cases: cases(read('test-results/docs-inventory/collection.json')) };
+    const inventory = { ...identity, packageFixtureDigest, fixtureDigest: treeDigest('dist/docs'), cases: cases(read('test-results/docs-inventory/collection.json')) };
     verifyInventory(inventory, context(env));
     writeFileSync(inventoryPath, JSON.stringify(inventory));
     console.log('Full documentation Chromium inventory: ' + inventory.cases.length + ' cases');
@@ -116,6 +120,8 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     const inventory = read(inventoryPath);
     verifyInventory(inventory, context(env));
     assert.equal(inventory.fixtureId, identity.fixtureId);
+    assert.equal(inventory.packageFixtureId, identity.packageFixtureId);
+    assert.equal(packageFixtureDigest, inventory.packageFixtureDigest, 'wrong built package fixture');
     assert.equal(treeDigest('dist/docs'), inventory.fixtureDigest, 'wrong built documentation fixture');
     if (command === 'report') {
       assert.match(env.VF_DOCS_SHARD ?? '', /^[12]\/2$/);
@@ -123,7 +129,7 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
       const report = JSON.parse(bytes);
       const ids = cases(report, true);
       const { expected, unexpected, flaky, skipped } = report.stats;
-      writeFileSync('test-results/docs-shard-evidence.json', JSON.stringify({ ...identity, fixtureDigest: inventory.fixtureDigest, shard: Number(env.VF_DOCS_SHARD[0]), reportDigest: digest(bytes), cases: ids, counts: { expected, unexpected, flaky, skipped } }));
+      writeFileSync('test-results/docs-shard-evidence.json', JSON.stringify({ ...identity, packageFixtureDigest, fixtureDigest: inventory.fixtureDigest, shard: Number(env.VF_DOCS_SHARD[0]), reportDigest: digest(bytes), cases: ids, counts: { expected, unexpected, flaky, skipped } }));
       console.log('Verified documentation shard ' + env.VF_DOCS_SHARD + ': ' + ids.length + ' passing cases');
     }
   } else throw new Error('unknown docs shard command');

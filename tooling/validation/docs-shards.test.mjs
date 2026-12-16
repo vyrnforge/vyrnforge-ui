@@ -13,7 +13,7 @@ test('full suite collection and execution retain exact case identities', () => {
 
 test('shards must cover every collected case exactly once with one exact fixture and attempt', () => {
   const ctx = { revision: 'a'.repeat(40), runId: '12', runAttempt: '1' };
-  const base = { ...ctx, fixtureId: '34', fixtureDigest: 'b'.repeat(64) };
+  const base = { ...ctx, fixtureId: '34', fixtureDigest: 'b'.repeat(64), packageFixtureId: '56', packageFixtureDigest: 'e'.repeat(64) };
   const report = (shard, ids) => ({ ...base, shard, cases: ids, reportDigest: 'c'.repeat(64), counts: { expected: ids.length, unexpected: 0, flaky: 0, skipped: 0 } });
   const evidence = { inventory: { ...base, cases: ['A', 'B'] }, reports: [report(1, ['A']), report(2, ['B'])] };
   verifyDocsCoverage(evidence, ctx);
@@ -24,6 +24,8 @@ test('shards must cover every collected case exactly once with one exact fixture
     e => { e.reports[1].runAttempt = '2'; },
     e => { e.reports[1].fixtureId = '35'; },
     e => { e.reports[1].fixtureDigest = 'd'.repeat(64); },
+    e => { e.reports[1].packageFixtureId = '57'; },
+    e => { e.reports[1].packageFixtureDigest = 'f'.repeat(64); },
     e => { e.reports[1].counts.skipped = 1; },
     e => { e.reports[1].shard = 1; },
   ]) {

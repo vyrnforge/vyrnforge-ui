@@ -26,6 +26,7 @@ export function verifyArtifactInventory(plan, artifacts, attempt) {
   ];
   if (fullDocsShards(plan)) required.push(
     'docs-fixture-' + suffix + '-attempt-' + attempt,
+    'docs-package-fixture-' + suffix + '-attempt-' + attempt,
     'docs-inventory-' + suffix + '-attempt-' + attempt,
     ...[1, 2].map(shard => 'docs-browser-shard-' + shard + '-' + suffix + '-attempt-' + attempt),
   );
