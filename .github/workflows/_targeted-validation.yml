@@ -280,6 +280,9 @@ jobs:
 
   pages:
     name: pages
+    outputs:
+      fixture_id: ${{ steps.upload-deploy.outputs.artifact-id || steps.upload-fixture.outputs.artifact-id }}
+      inventory_id: ${{ steps.upload-docs-inventory.outputs.artifact-id }}
     needs: plan
     if: needs.plan.outputs.docs_required == 'true' && needs.plan.outputs.docs_colocated != 'true'
     runs-on: ubuntu-24.04
@@ -305,22 +308,22 @@ jobs:
           mapfile -t files <<< "$filters"
           pnpm exec vitest run --project docs "${files[@]}"
       - name: Restore locked documentation browser runtime
-        if: needs.plan.outputs.docs_browser_required == 'true'
+        if: needs.plan.outputs.docs_browser_required == 'true' && needs.plan.outputs.docs_browser_files != 'null'
         id: docs-browser-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cache/ms-playwright
           key: vyrnforge-playwright-ubuntu24-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-chromium
       - name: Provision documentation browser binaries on cache miss
-        if: needs.plan.outputs.docs_browser_required == 'true' && steps.docs-browser-cache.outputs.cache-hit != 'true'
+        if: needs.plan.outputs.docs_browser_required == 'true' && needs.plan.outputs.docs_browser_files != 'null' && steps.docs-browser-cache.outputs.cache-hit != 'true'
         env:
           PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
         run: pnpm exec playwright install chromium
       - name: Install documentation runner browser dependencies
-        if: needs.plan.outputs.docs_browser_required == 'true'
+        if: needs.plan.outputs.docs_browser_required == 'true' && needs.plan.outputs.docs_browser_files != 'null'
         run: pnpm exec playwright install-deps chromium
       - name: Run selected documentation browser evidence
-        if: needs.plan.outputs.docs_browser_required == 'true'
+        if: needs.plan.outputs.docs_browser_required == 'true' && needs.plan.outputs.docs_browser_files != 'null'
         env:
           PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
           VF_PLAYWRIGHT_READY: '1'
@@ -328,7 +331,7 @@ jobs:
           VF_DOCS_CI_WORKERS: ${{ needs.plan.outputs.docs_browser_files == 'null' && '4' || '' }}
         run: node apps/docs/run-browser.mjs chromium
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: always() && needs.plan.outputs.docs_browser_required == 'true'
+        if: always() && needs.plan.outputs.docs_browser_required == 'true' && needs.plan.outputs.docs_browser_files != 'null'
         with:
           name: docs-browser-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
           path: |
@@ -337,11 +340,103 @@ jobs:
           if-no-files-found: warn
           retention-days: ${{ inputs.retention_days }}
       - name: Upload validated documentation for promotion (attempt-scoped)
+        id: upload-deploy
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: inputs.upload_docs_artifact && needs.plan.outputs.docs_deploy_required == 'true'
         with:
           name: vyrnforge-docs-next-${{ inputs.head_sha }}-attempt-${{ github.run_attempt }}
           path: dist/docs
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: ${{ inputs.retention_days }}
+
+      - name: Upload immutable non-deployment documentation fixture
+        if: needs.plan.outputs.docs_browser_required == 'true' && needs.plan.outputs.docs_browser_files == 'null' && !(inputs.upload_docs_artifact && needs.plan.outputs.docs_deploy_required == 'true')
+        id: upload-fixture
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: docs-fixture-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
+          path: dist/docs
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: ${{ inputs.retention_days }}
+      - name: Collect full Chromium case inventory and fingerprint built site
+        if: needs.plan.outputs.docs_browser_required == 'true' && needs.plan.outputs.docs_browser_files == 'null'
+        env:
+          VF_DOCS_BROWSER_FILES: 'null'
+          VF_DOCS_FIXTURE_ID: ${{ steps.upload-deploy.outputs.artifact-id || steps.upload-fixture.outputs.artifact-id }}
+        run: |
+          mkdir -p test-results/docs-inventory
+          pnpm exec playwright test --config apps/docs/playwright.config.mjs --project=chromium --list --reporter=json > test-results/docs-inventory/collection.json
+          node tooling/validation/docs-shards.mjs inventory
+      - name: Retain full documentation case inventory
+        if: needs.plan.outputs.docs_browser_required == 'true' && needs.plan.outputs.docs_browser_files == 'null'
+        id: upload-docs-inventory
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: docs-inventory-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
+          path: test-results/docs-inventory/inventory.json
+          if-no-files-found: error
+          retention-days: ${{ inputs.retention_days }}
+
+  docs-shards:
+    name: docs-browser-${{ matrix.shard }}
+    needs: [plan, pages]
+    if: needs.plan.outputs.docs_browser_required == 'true' && needs.plan.outputs.docs_browser_files == 'null'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/validation-dependencies
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.pages.outputs.fixture_id }}
+          path: dist/docs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.pages.outputs.inventory_id }}
+          path: test-results/docs-inventory
+      - name: Verify exact immutable documentation fixture
+        env:
+          VF_DOCS_FIXTURE_ID: ${{ needs.pages.outputs.fixture_id }}
+        run: node tooling/validation/docs-shards.mjs fixture
+      - name: Restore locked documentation browser runtime
+        id: docs-browser-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .cache/ms-playwright
+          key: vyrnforge-playwright-ubuntu24-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-chromium
+      - name: Provision documentation browser binaries on cache miss
+        if: steps.docs-browser-cache.outputs.cache-hit != 'true'
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
+        run: pnpm exec playwright install chromium
+      - name: Install documentation runner browser dependencies
+        run: pnpm exec playwright install-deps chromium
+      - name: Execute full-suite documentation shard against the shared built site
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
+          VF_PLAYWRIGHT_READY: '1'
+          VF_DOCS_BROWSER_FILES: 'null'
+          VF_DOCS_SHARD: ${{ matrix.shard }}/2
+          VF_DOCS_FIXTURE_ID: ${{ needs.pages.outputs.fixture_id }}
+        run: |
+          node apps/docs/run-browser.mjs chromium
+          node tooling/validation/docs-shards.mjs report
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: docs-browser-shard-${{ matrix.shard }}-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
+          path: |
+            test-results/docs-playwright-results
+            test-results/docs-playwright-report
+            test-results/docs-shard-evidence.json
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
 
@@ -364,7 +459,7 @@ jobs:
     outputs:
       summary_artifact_id: ${{ steps.upload-summary.outputs.artifact-id }}
     if: always()
-    needs: [plan, components, package-artifacts, release-intent, pages, browser-chromium]
+    needs: [plan, components, package-artifacts, release-intent, pages, docs-shards, browser-chromium]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -389,6 +484,18 @@ jobs:
           pattern: validation-metrics-*-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
           path: test-results/validation-metrics
           merge-multiple: true
+      - name: Restore full documentation case inventory
+        if: needs.plan.outputs.docs_browser_required == 'true' && needs.plan.outputs.docs_browser_files == 'null' && needs.docs-shards.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.pages.outputs.inventory_id }}
+          path: test-results/docs-inventory
+      - name: Restore current-attempt documentation shard reports
+        if: needs.plan.outputs.docs_browser_required == 'true' && needs.plan.outputs.docs_browser_files == 'null' && needs.docs-shards.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: docs-browser-shard-*-${{ inputs.artifact_suffix }}-attempt-${{ github.run_attempt }}
+          path: test-results/docs-shards
       - name: Summarize and require selected evidence
         env:
           VF_HEAD_SHA: ${{ inputs.head_sha }}
@@ -400,6 +507,9 @@ jobs:
           VF_RESULT_PACKAGES: ${{ needs.package-artifacts.result }}
           VF_RESULT_RELEASE: ${{ needs.release-intent.result }}
           VF_RESULT_DOCS: ${{ needs.plan.outputs.docs_colocated == 'true' && (needs.plan.outputs.docs_result || 'failure') || needs.pages.result }}
+          VF_RESULT_DOCS_SHARDS: ${{ needs.docs-shards.result }}
+          VF_DOCS_FIXTURE_ID: ${{ needs.pages.outputs.fixture_id }}
+          VF_DOCS_ARTIFACT_SUFFIX: ${{ inputs.artifact_suffix }}
           VF_RESULT_BROWSER: ${{ needs.browser-chromium.result }}
         run: node tooling/validation/summarize.mjs --plan test-results/semantic-impact.json --metrics-dir test-results/validation-metrics --output-dir test-results/validation-summary
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

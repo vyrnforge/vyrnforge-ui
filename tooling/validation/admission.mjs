@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { fullDocsShards, verifyDocsCoverage } from './docs-shards.mjs';
 
 const laneSelectors = {
   'repository-contracts': null,
@@ -66,7 +67,11 @@ export function verifyEvidence(plan, report, context) {
     assert.equal(lane.disposition, lane.required ? 'pass' : 'not-selected', 'unexpected disposition: ' + lane.id);
   }
 
-  // Shadow admission deliberately rejects partial-attempt evidence until
+  if (fullDocsShards(plan)) {
+    verifyDocsCoverage(report.validation.docsShardEvidence, context);
+  } else assert.equal(report.validation.docsShardEvidence ?? null, null, 'unexpected documentation shard evidence');
+
+  // Admission deliberately rejects partial-attempt evidence until
   // exact prior-attempt provenance can be established. Full reruns remain safe.
   const records = report.validation.executionMetrics;
   assert.ok(Array.isArray(records), 'missing execution metrics');
