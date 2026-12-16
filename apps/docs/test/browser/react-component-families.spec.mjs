@@ -702,6 +702,57 @@ test('shared compact inspector consumes its track at every workspace width', asy
 });
 
 
+// Diagnostic witness: use actual wheel input and hit-tested pointer coordinates,
+ // never mutate scrollTop or dispatch an artificial option activation.
+async function selectVisiblePopupOption(page, option) {
+  await expect(option).toBeVisible();
+  const geometry = () => option.evaluate(node => {
+    const popup = node.closest('[role="listbox"]');
+    const bounds = popup.getBoundingClientRect();
+    const target = node.getBoundingClientRect();
+    const css = getComputedStyle(popup);
+    const left = Math.max(0, bounds.left + popup.clientLeft);
+    const right = Math.min(innerWidth, bounds.left + popup.clientLeft + popup.clientWidth);
+    const top = Math.max(0, bounds.top + popup.clientTop);
+    const bottom = Math.min(innerHeight, bounds.top + popup.clientTop + popup.clientHeight);
+    const x = (Math.max(left, target.left) + Math.min(right, target.right)) / 2;
+    const y = (Math.max(top, target.top) + Math.min(bottom, target.bottom)) / 2;
+    const overlaps = Math.min(right, target.right) > Math.max(left, target.left) &&
+      Math.min(bottom, target.bottom) > Math.max(top, target.top);
+    const hit = overlaps ? document.elementFromPoint(x, y) : null;
+    const wheelX = (left + right) / 2;
+    const wheelY = (top + bottom) / 2;
+    const wheelHit = document.elementFromPoint(wheelX, wheelY);
+    return { label: node.getAttribute('aria-label'), bounds: bounds.toJSON(), target: target.toJSON(),
+      viewport: [innerWidth, innerHeight], pageScroll: [scrollX, scrollY],
+      scrollTop: popup.scrollTop, scrollHeight: popup.scrollHeight, clientHeight: popup.clientHeight,
+      overflowY: css.overflowY, positionArea: css.positionArea, maxBlockSize: css.maxBlockSize,
+      positionAnchor: css.positionAnchor, x, y, canClick: Boolean(hit && node.contains(hit)),
+      hit: hit?.closest('[role="option"]')?.getAttribute('aria-label') ?? hit?.tagName ?? null,
+      wheelX, wheelY, wheelInside: right > left && bottom > top && Boolean(wheelHit && popup.contains(wheelHit)),
+      delta: target.top + target.height / 2 - (top + bottom) / 2 };
+  });
+  let state = await geometry();
+  for (let attempt = 0; attempt < 12; attempt++) {
+    console.log('VF_POPUP_POINTER ' + JSON.stringify({ attempt, ...state }));
+    if (state.canClick) {
+      await page.mouse.click(state.x, state.y);
+      return;
+    }
+    expect(state.wheelInside, 'the visible popup must own its wheel hit target').toBe(true);
+    const delta = Math.sign(state.delta) * Math.min(Math.abs(state.delta), Math.max(24, state.clientHeight / 2));
+    expect(Math.abs(delta), 'scroll direction must be measurable').toBeGreaterThan(0);
+    await page.mouse.move(state.wheelX, state.wheelY);
+    await page.mouse.wheel(0, delta);
+    await expect.poll(async () => {
+      const next = await geometry();
+      return next.canClick || Math.abs(next.scrollTop - state.scrollTop) > 0.5;
+    }, { message: 'real wheel input must scroll the popup or reveal the option' }).toBe(true);
+    state = await geometry();
+  }
+  throw new Error('Pointer target never became reachable: ' + JSON.stringify(state));
+}
+
 test('Typography family shares the integrated workspace without losing authored scenarios', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/next/react/components/text/');
@@ -734,7 +785,7 @@ test('Typography family shares the integrated workspace without losing authored 
   await expect(style).toHaveAttribute('aria-expanded', 'false');
   const semantics = properties.getByRole('button', { name: /^Semantic element/ });
   await semantics.click();
-  await page.getByRole('option', { name: 'Level 2 heading', exact: true }).click();
+  await selectVisiblePopupOption(page, page.getByRole('listbox', { name: 'Semantic element', exact: true }).getByRole('option', { name: 'Level 2 heading', exact: true }));
   await expect(semantics).toHaveAttribute('aria-expanded','false');
   const preview = studio.locator('[data-vf-docs-specimen-content]');
   await expect(preview.getByRole('heading', { name: 'Readable content' })).toHaveAttribute('data-vf-text-variant','heading-lg');
@@ -757,7 +808,7 @@ test('Typography family shares the integrated workspace without losing authored 
   const textSource=studio.getByRole('region',{name:'Generated React usage'});
   await expect(textSource).toContainText('Typography example');
   await semantics.click();
-  await page.getByRole('option',{name:'Figure caption',exact:true}).click();
+  await selectVisiblePopupOption(page, page.getByRole('listbox', { name: 'Semantic element', exact: true }).getByRole('option', { name: 'Figure caption', exact: true }));
   await expect(preview.locator('figure > figcaption')).toHaveText('Typography example');
   await expect(textSource).toContainText('<figure>');
   await tone.click();
@@ -765,7 +816,7 @@ test('Typography family shares the integrated workspace without losing authored 
   await expect(preview.locator('figcaption')).toHaveAttribute('style',/background-color:/);
   await expect(textSource).toContainText('colors.accent');
   await semantics.click();
-  await page.getByRole('option',{name:'Time',exact:true}).click();
+  await selectVisiblePopupOption(page, page.getByRole('listbox', { name: 'Semantic element', exact: true }).getByRole('option', { name: 'Time', exact: true }));
   await properties.getByRole('textbox',{name:'Machine-readable date or time'}).fill('2026-12-15');
   await expect(preview.locator('time')).toHaveAttribute('datetime','2026-12-15');
   await expect(textSource).toContainText('dateTime="2026-12-15"');
@@ -783,19 +834,7 @@ test('Typography family shares the integrated workspace without losing authored 
   const inlineCode = preview.locator('code[data-vf-code]');
   await expect(inlineCode).not.toHaveAttribute('data-vf-text-variant', /.+/);
   await codeStyle.click();
-  const codeRoles = page.getByRole('listbox', { name: 'Text style', exact: true });
-  const bodyLarge = codeRoles.getByRole('option', { name: 'Body large', exact: true });
-  await expect(codeRoles).toBeVisible();
-  // Scroll the actual bounded popup before using a pointer to select a distant role.
-  await codeRoles.hover();
-  const scrollDistance = await bodyLarge.evaluate(option => {
-    const bounds = option.closest('[role="listbox"]').getBoundingClientRect();
-    const target = option.getBoundingClientRect();
-    return target.top + target.height / 2 - (bounds.top + bounds.height / 2);
-  });
-  await page.mouse.wheel(0, scrollDistance);
-  await expect(bodyLarge).toBeInViewport({ ratio: 1 });
-  await bodyLarge.click();
+  await selectVisiblePopupOption(page, page.getByRole('listbox', { name: 'Text style', exact: true }).getByRole('option', { name: 'Body large', exact: true }));
   await expect(inlineCode).toHaveAttribute('data-vf-text-variant', 'body-lg');
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('variant="body-lg"');
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('typography-code-role-desktop.png')});
