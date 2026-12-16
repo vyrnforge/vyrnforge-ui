@@ -159,7 +159,21 @@ requireText(sources.targeted, 'pattern: validation-metrics-*-${{ inputs.artifact
 requireText(sources.browser, 'pnpm exec playwright install ${{ inputs.browsers }}', 'widest selected browser binaries must be prepared once');
 requireText(sources.browser, 'pnpm exec playwright install-deps ${{ inputs.browsers }}', 'isolated runners must still provision required OS browser dependencies');
 // The cache is an optimization; the exact build artifact and locked browser execution remain mandatory.
+const browserProducer = sources.browser.slice(0, sources.browser.indexOf('  browser:\n'));
+requireText(browserProducer, 'lookup-only: true', 'browser build-only preparation must avoid downloading an existing browser runtime');
+requireText(browserProducer, "if: steps.browser-cache.outputs.cache-hit != 'true'", 'cold browser preparation must still provision exact locked binaries');
 const browserConsumer = sources.browser.slice(sources.browser.indexOf('  browser:\n'));
+forbidText(browserConsumer, 'lookup-only: true', 'browser consumers must restore actual browser binaries, not just locate them');
+for (const [label, profile, engines] of [['targeted', 'chromium', 'chromium'], ['broad', 'cross', 'chromium firefox webkit']]) {
+  const source = sources[label];
+  requireText(source, 'id: docs-browser-cache', label + ' documentation must reuse the locked browser runtime');
+  requireText(source, "key: vyrnforge-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-" + profile, label + ' documentation must share the matching browser cache identity');
+  requireText(source, "steps.docs-browser-cache.outputs.cache-hit != 'true'", label + ' documentation must provision binaries on cache miss');
+  requireText(source, 'pnpm exec playwright install ' + engines, label + ' documentation must provision the complete selected browser set');
+  requireText(source, 'pnpm exec playwright install-deps ' + engines, label + ' documentation must provision OS dependencies even on a warm cache');
+  requireText(source, "VF_PLAYWRIGHT_READY: '1'", label + ' documentation must not repeat successful provisioning');
+  requireText(source, 'PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright', label + ' documentation must launch the prepared browser runtime');
+}
 requireText(browserConsumer, 'uses: actions/cache/restore@', 'browser consumers must restore only, avoiding competing cache publication');
 requireText(browserConsumer, "if: steps.browser-cache.outputs.cache-hit != 'true'", 'browser runtime recovery must be conditional on cache miss');
 requireText(browserConsumer, 'pnpm exec playwright install ${{ inputs.browsers }}', 'cache miss must reinstall the locked selected engines');

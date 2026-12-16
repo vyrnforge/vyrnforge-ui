@@ -55,7 +55,23 @@ jobs:
         run: pnpm check
       - name: Verify packed packages, public API, and clean consumers
         run: pnpm verify:packages --all-public
+      - name: Restore locked documentation browser runtime
+        id: docs-browser-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .cache/ms-playwright
+          key: vyrnforge-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-cross
+      - name: Provision documentation browser binaries on cache miss
+        if: steps.docs-browser-cache.outputs.cache-hit != 'true'
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
+        run: pnpm exec playwright install chromium firefox webkit
+      - name: Install documentation runner browser dependencies
+        run: pnpm exec playwright install-deps chromium firefox webkit
       - name: Run full documentation browser evidence on all engines
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
+          VF_PLAYWRIGHT_READY: '1'
         run: node apps/docs/run-browser.mjs all
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
