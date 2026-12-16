@@ -21,6 +21,17 @@ test('Collection popup bounds bind to real Select and Autocomplete source and be
   await scenario.selectOption('Required selection');
   await expect(properties.getByText('Clearable',{exact:true})).toHaveCount(0);
   await expect(source).not.toContainText('clearLabel=');
+  await scenario.selectOption('Custom option and selected content');
+  await expect(source).toContainText('renderOption=');
+  await expect(source).toContainText('renderValue=');
+  await expect(source).toContainText('offset="8px"');
+  await expect(source).toContainText('value={value}');
+  await expect(preview.locator('[data-vf-select-value] [data-vf-avatar]')).toBeVisible();
+  await preview.locator('[data-vf-select-trigger]').click();
+  await expect(list.getByRole('option',{name:/Singapore/})).toHaveAttribute('aria-disabled','true');
+  await expect(list.getByRole('option',{name:/Indonesia/}).locator('[data-vf-avatar]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await studio.screenshot({path:testInfo.outputPath('select-custom-content.png'),animations:'disabled'});
   await page.goto('/next/react/components/combobox/');
   await scenario.selectOption('Keyboard opening and persistent popup');
   const input=preview.getByRole('combobox',{name:'Country',exact:true});
@@ -46,4 +57,29 @@ test('Collection popup bounds bind to real Select and Autocomplete source and be
   await expect(options.getByRole('option',{name:/Singapore/})).toHaveAttribute('aria-disabled','true');
   await page.keyboard.press('Escape');
   await studio.screenshot({path:testInfo.outputPath('collection-popup-applicability.png'),animations:'disabled'});
+});
+
+test('TextField controlled clear composition restores focus and generated ownership',async({page},testInfo)=>{
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/next/react/components/text-field/');
+  const studio=page.locator('[data-vf-docs-family-studio]');
+  const properties=studio.getByRole('region',{name:'Properties',exact:true});
+  await properties.getByRole('combobox',{name:'Scenario',exact:true}).selectOption('Controlled clear action');
+  const preview=studio.getByRole('region',{name:/ preview$/});
+  const field=preview.getByRole('textbox',{name:'Display name',exact:true});
+  await expect(field).toHaveValue('VyrnForge');
+  const clear=preview.getByRole('button',{name:'Clear',exact:true});
+  await expect(clear).toBeEnabled();
+  const source=studio.getByRole('region',{name:'Generated React usage'});
+  await expect(source).toContainText('trailing={<Button');
+  await expect(source).toContainText('value={value}');
+  await studio.screenshot({path:testInfo.outputPath('text-field-controlled-clear.png'),animations:'disabled'});
+  await clear.click();
+  await expect(field).toHaveValue('');
+  await expect(field).toBeFocused();
+  await expect(clear).toBeDisabled();
+  await field.fill('New display name');
+  await expect(clear).toBeEnabled();
+  await studio.getByRole('button',{name:'Reset playground'}).click();
+  await expect(source).not.toContainText('trailing={<Button');
 });

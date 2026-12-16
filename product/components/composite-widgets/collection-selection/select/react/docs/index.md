@@ -50,3 +50,7 @@ Arrow keys and typeahead move focus without changing selection; Enter/Space comm
 ## Popup positioning
 
 Set placement using the shared AnchorPlacement vocabulary, offset as a CSS length, and optional minPopupWidth, maxPopupWidth and maxPopupHeight constraints. The options-based control anchors the complete field (including the clear affordance); native collision handling may choose a different placement to remain visible. Values must be unique and nonempty. The empty string is reserved for clearing. Use clearIndicator, indicator and selectedIndicator with decorative Icon or SvgIcon artwork.
+
+## Playground composition boundaries
+
+The custom option and selected-content scenario uses renderOption and renderValue with decorative artwork and the visible accessible label. The disabled option is independent of the root disabled state. Controlled selection demonstrates consumer-owned value/onValueChange; the popup offset uses the existing public CSS length prop. The native-form example demonstrates submission, validation and reset. Use advanced parts for custom indicator/empty-content composition, and the existing theme token scope or CSS hooks for styling; Select does not expose the Autocomplete slots API.

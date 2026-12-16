@@ -1,7 +1,8 @@
 import { Input, type InputProps } from '@vyrnforge/react/input';
 import { Textarea, type TextareaProps } from '@vyrnforge/react/textarea';
 import { TextField, type TextFieldProps, type TextFieldInputProps } from '@vyrnforge/react/text-field';
-import { useId, useState, type ComponentProps, type ChangeEvent } from 'react';
+import { useId, useRef, useState, type ComponentProps, type ChangeEvent } from 'react';
+import { Button } from '@vyrnforge/react/button';
 import { Icon } from '@vyrnforge/react/icon';
 import { userIcon } from '@vyrnforge/icons/user';
 import { Flow } from '@vyrnforge/react/layout';
@@ -26,7 +27,7 @@ type NativeConfig = Configuration & NativeFieldValues;
 type TextConfig = Configuration & Omit<NativeFieldValues, 'type' | 'variant'> & {
   type: NonNullable<TextFieldInputProps['type']>; variant: NonNullable<TextFieldInputProps['variant']>;
   labelPlacement: NonNullable<TextFieldInputProps['labelPlacement']>; status: NonNullable<TextFieldInputProps['status']> | 'none';
-  description: string; error: string; prefix: string; suffix: string; editingMode: 'single' | 'multiline' | 'autosize'; leadingIcon: boolean;
+  description: string; error: string; prefix: string; suffix: string; editingMode: 'single' | 'multiline' | 'autosize'; leadingIcon: boolean; controlled: boolean; clearAction: boolean;
 };
 function nativeFieldAdapter(multiline: boolean, definition: Parameters<typeof resolveStudioConfiguration>[0]): StudioAdapter {
   const name = multiline ? 'Textarea' : 'Input';
@@ -92,6 +93,20 @@ function textFieldProps(config: TextConfig): TextFieldProps {
   if (config.editingMode === 'multiline') return { ...common, multiline: true, rows: Number(config.rows), ...resize };
   return { ...common, type: config.type };
 }
+function TextFieldPreview({ config: configuration, report }: Pick<PreviewProps, 'config' | 'report'>) {
+  const config = configuration as TextConfig;
+  const [value, setValue] = useState(config.initial);
+  const input = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
+  return <TextField {...textFieldProps(config)} ref={input} value={value}
+    {...(config.controlled && config.clearAction ? {trailing: <Button type="button" size="sm" variant="ghost" disabled={config.disabled || config.readOnly || !value}
+      onClick={() => {setValue('');input.current?.focus();report?.('Clear action',{length:0});}}>Clear</Button>} : {})}
+    onChange={(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const next = event.currentTarget.value;
+      setValue(next);
+      // Never report raw input content, including passwords.
+      report?.('onChange', { length: next.length });
+    }} onFocus={() => report?.('onFocus')} onBlur={() => report?.('onBlur')} />;
+}
 export const textFieldPlayground = {
   recipeUnit: 'component:text-field',
   studio: true,
@@ -103,22 +118,32 @@ export const textFieldPlayground = {
     "minRows": { available: (c: Configuration) => c.editingMode === 'autosize', hideWhenUnavailable: true },
     "maxRows": { available: (c: Configuration) => c.editingMode === 'autosize', hideWhenUnavailable: true },
     "resize": { available: (c: Configuration) => c.editingMode !== 'single', hideWhenUnavailable: true },
+    initial: {available: (c: Configuration) => c.editingMode !== 'single' || c.type !== 'password', hideWhenUnavailable:true},
+    clearAction: {available: (c: Configuration) => Boolean(c.controlled), hideWhenUnavailable:true},
   }),
-  Preview({ config: configuration, report }: PreviewProps) {
-    const config = configuration as TextConfig;
-    const [value, setValue] = useState('');
-    return <TextField {...textFieldProps(config)} value={value} onChange={(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      const next = event.currentTarget.value;
-      setValue(next);
-      // Do not copy any input content into the inspector, especially passwords.
-      report?.('onChange', { length: next.length });
-    }} onFocus={() => report?.('onFocus')} onBlur={() => report?.('onBlur')} />;
+  Preview({ config, report }: PreviewProps) {
+    return <TextFieldPreview key={JSON.stringify([config.initial,config.editingMode,config.type])} config={config} report={report} />;
   },
   source(configuration: Configuration) {
     const config = configuration as TextConfig;
     const p = textFieldProps(config);
-    return snippet([importLine('TextField', 'text-field'), ...(config.leadingIcon ? iconImports('userIcon', 'user') : [])],
+    const clear = config.controlled && config.clearAction;
+    const imports = [importLine('TextField', 'text-field'), ...(config.leadingIcon ? iconImports('userIcon', 'user') : [])];
+    const setup: string[] = [];
+    if (config.controlled) {
+      imports.push(clear ? "import { useRef, useState } from 'react';" : "import { useState } from 'react';");
+      setup.push('const [value, setValue] = useState(' + JSON.stringify(config.initial) + ');');
+      if (clear) {
+        imports.push(importLine('Button','button'));
+        setup.push('const input = useRef<HTMLInputElement | HTMLTextAreaElement>(null);');
+      }
+    }
+    return snippet(imports,
       markup('TextField', [attribute('label', p.label, ''), attribute('placeholder', config.placeholder, ''),
+        config.controlled ? 'value={value}' : attribute('defaultValue', config.initial, ''),
+        config.controlled ? 'onChange={event => setValue(event.currentTarget.value)}' : '',
+        clear ? 'ref={input}' : '',
+        clear ? 'trailing={<Button type="button" size="sm" variant="ghost" disabled={' + (config.disabled || config.readOnly ? 'true' : '!value') + '} onClick={() => { setValue(""); input.current?.focus(); }}>Clear</Button>}' : '',
         attribute('description', config.description, ''), attribute('error', config.error, ''),
         attribute('variant', config.variant, 'outlined'), attribute('labelPlacement', config.labelPlacement, 'outside'), attribute('fieldSize', config.fieldSize, 'inherit'),
         (config.editingMode === 'autosize') ? 'autosize' : (config.editingMode === 'multiline') ? 'multiline' : attribute('type', config.type, 'text'),
@@ -127,6 +152,6 @@ export const textFieldPlayground = {
         config.editingMode !== 'single' ? attribute('resize', config.resize, 'native') : '', attribute('textAlign', config.textAlign, 'start'),
         attribute('status', config.status, 'none'), attribute('prefix', config.prefix, ''), attribute('suffix', config.suffix, ''),
         config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : '',
-        flag('fullWidth', config.fullWidth), flag('required', config.required), flag('disabled', config.disabled), flag('readOnly', config.readOnly)]));
+        flag('fullWidth', config.fullWidth), flag('required', config.required), flag('disabled', config.disabled), flag('readOnly', config.readOnly)]), {setup});
   },
 } satisfies StudioAdapter & { recipeUnit: string };
