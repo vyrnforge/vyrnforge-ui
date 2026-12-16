@@ -13,7 +13,7 @@ import buttonStudio from '../../../../../../../product/components/interactive-co
 import buttonGroupStudio from '../../../../../../../product/patterns/button-group/docs/studio.json' with { type: 'json' };
 import { importLine, label, flag, attribute, content, markup, snippet, iconImports, measurementSpecimen, nativeActionForm, nativeActionSource } from './helpers.tsx';
 
-import type { Configuration, CollectionItem } from '../../../../../playground-config.mjs';
+import type { Configuration, CollectionItem, Field } from '../../../../../playground-config.mjs';
 import type { StudioAdapter } from '../model.ts';
 type PreviewProps = ComponentProps<StudioAdapter['Preview']>;
 type ButtonConfig = Configuration & {
@@ -157,8 +157,8 @@ function ButtonGroupPreview({ config: configuration, report }: PreviewProps) {
 const groupConfiguration = resolveStudioConfiguration(buttonGroupStudio.configuration);
 // Member-level rules use the same scalar applicability/normalization contract
 // as root fields. Unavailable fields reset rather than leak to the other action.
-const groupFields = groupConfiguration.fields.map(field => field.kind === 'collection' && field.key === 'items'
-  ? {...field,itemFields:field.itemFields?.map(member => member.key === 'loading'
+const groupFields = groupConfiguration.fields.map((field:Field) => field.kind === 'collection' && field.key === 'items'
+  ? {...field,itemFields:field.itemFields?.map((member:Field) => member.key === 'loading'
     ? {...member,available:(item:Configuration)=>item.kind==='button',hideWhenUnavailable:true}
     : member.key === 'initialPressed'
       ? {...member,available:(item:Configuration)=>item.kind==='toggle',hideWhenUnavailable:true}
