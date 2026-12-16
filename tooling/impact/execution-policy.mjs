@@ -3,7 +3,7 @@
 // The threshold is deliberately bounded by the measured four-port experiment.
 export function browserExecution({ mode, repositoryWide, browserScopes }) {
   if (!browserScopes.length) return 'none';
-  const small = ['pr', 'main', 'local'].includes(mode) && !repositoryWide &&
+  const small = ['pr', 'merge-group', 'main', 'local'].includes(mode) && !repositoryWide &&
     browserScopes.length >= 2 && browserScopes.length <= 4 &&
     browserScopes.every(scope => scope.components.length >= 1 && scope.components.length <= 3) &&
     browserScopes.reduce((sum, scope) => sum + scope.components.length, 0) <= 12;

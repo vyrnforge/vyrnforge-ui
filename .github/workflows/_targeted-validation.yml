@@ -11,7 +11,7 @@ on:
         value: ${{ jobs.selected-evidence.outputs.summary_artifact_id }}
     inputs:
       mode:
-        description: Semantic impact mode (pr or main)
+        description: Semantic impact mode (pr, merge-group or main)
         required: true
         type: string
       base_sha:
@@ -263,7 +263,7 @@ jobs:
       - uses: ./.github/actions/validation-dependencies
       - name: Verify current release intent (regression tests owned by tooling validation)
         env:
-          CHANGESETS_BASE_REF: ${{ inputs.mode == 'pr' && needs.plan.outputs.base_revision || '' }}
+          CHANGESETS_BASE_REF: ${{ (inputs.mode == 'pr' || inputs.mode == 'merge-group') && needs.plan.outputs.base_revision || '' }}
         run: pnpm changeset:status
 
   pages:

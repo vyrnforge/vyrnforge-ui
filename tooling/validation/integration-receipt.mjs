@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { resolveMergeGroupValidationBase } from '../impact/git-changes.mjs';
 
 export const validSha = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 export const validId = value => /^[1-9][0-9]*$/.test(String(value ?? ''));
@@ -16,19 +17,20 @@ export function planFingerprint(plan) {
 }
 export function verifyArtifactInventory(plan, artifacts, attempt) {
   assert.ok(Array.isArray(artifacts));
+  const suffix = plan.mode === 'merge-group' ? 'merge-group' : 'pr';
   const required = [
-    'semantic-impact-pr-attempt-' + attempt,
-    'validation-summary-pr-attempt-' + attempt,
+    'semantic-impact-' + suffix + '-attempt-' + attempt,
+    'validation-summary-' + suffix + '-attempt-' + attempt,
   ];
-  if (plan.selectors.docsBrowserRequired) required.push('docs-browser-pr-attempt-' + attempt);
-  if (plan.selectors.packageArtifactsRequired) required.push('package-validation-pr-attempt-' + attempt);
+  if (plan.selectors.docsBrowserRequired) required.push('docs-browser-' + suffix + '-attempt-' + attempt);
+  if (plan.selectors.packageArtifactsRequired) required.push('package-validation-' + suffix + '-attempt-' + attempt);
   if (plan.selectors.browserRequired) {
     if (plan.browserExecution === 'grouped') {
-      required.push('browser-evidence-grouped-pr-attempt-' + attempt, 'validation-metrics-browser-grouped-pr-attempt-' + attempt);
+      required.push('browser-evidence-grouped-' + suffix + '-attempt-' + attempt, 'validation-metrics-browser-grouped-' + suffix + '-attempt-' + attempt);
     } else {
-      required.push('validation-metrics-browser-prerequisites-pr-attempt-' + attempt);
+      required.push('validation-metrics-browser-prerequisites-' + suffix + '-attempt-' + attempt);
       for (const scope of plan.browserScopes) {
-        required.push('browser-evidence-' + scope.port + '-pr-attempt-' + attempt, 'validation-metrics-browser-' + scope.port + '-pr-attempt-' + attempt);
+        required.push('browser-evidence-' + scope.port + '-' + suffix + '-attempt-' + attempt, 'validation-metrics-browser-' + scope.port + '-' + suffix + '-attempt-' + attempt);
       }
     }
   }
@@ -59,6 +61,33 @@ export function makeReceipt({ plan, report, candidate, tree, parents, currentBas
   assert.equal(report.result, 'pass');
   return { schema: 1, repository, number: Number(number), runId: String(runId), attempt: Number(attempt), candidate, tree, base: currentBase, prHead, planFingerprint: planFingerprint(plan), compilerEnvironment: report.validation?.compilerEnvironment ?? null };
 }
+// GitHub owns queue membership and invalidates stale groups. Verify the exact
+// event, active ref, checkout tree and combined plan; do not impose ordinary
+// PR two-parent/current-main equality on speculative groups.
+export function makeMergeGroupReceipt({ plan, report, group, candidate, tree, activeHead, runRef, repository, runId, attempt, results }) {
+  assert.ok(group && [group.base_sha, group.head_sha, candidate, tree, activeHead].every(validSha), 'invalid group identity');
+  assert.notEqual(group.base_sha, candidate);
+  assert.equal(group.head_sha, candidate);
+  assert.equal(activeHead, candidate, 'queue group was replaced or removed');
+  const normalize = ref => typeof ref === 'string' && ref.startsWith('refs/heads/') ? ref : 'refs/heads/' + ref;
+  const baseRef = normalize(group.base_ref);
+  const headRef = normalize(group.head_ref);
+  assert.ok(typeof group.base_ref === 'string' && group.base_ref && typeof group.head_ref === 'string' && group.head_ref, 'missing group refs');
+  assert.ok(headRef.startsWith('refs/heads/gh-readonly-queue/' + baseRef.slice('refs/heads/'.length) + '/'), 'unexpected queue ref');
+  assert.equal(headRef, runRef, 'queue ref mismatch');
+  assert.ok(validId(runId) && validId(attempt) && repository && results.length === 3 && results.every(result => result === 'success'), 'required admission did not pass');
+  assert.equal(plan.mode, 'merge-group');
+  assert.equal(plan.baseRevision, group.base_sha);
+  assert.equal(plan.headRevision, candidate);
+  assert.equal(report.mode, 'merge-group');
+  assert.equal(report.revision, candidate);
+  assert.equal(report.baseRevision, group.base_sha);
+  assert.equal(report.runId, String(runId));
+  assert.equal(report.runAttempt, String(attempt));
+  assert.equal(report.result, 'pass');
+  return { schema: 1, kind: 'merge-group', repository, runId: String(runId), attempt: Number(attempt), candidate, tree, base: group.base_sha, baseRef, headRef, planFingerprint: planFingerprint(plan) };
+}
+
 if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
   const env = process.env;
@@ -73,19 +102,32 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     if (!response.ok) throw new Error('Cannot verify current integration evidence: ' + response.status);
     return response.json();
   };
-  const pr = await get('/pulls/' + Number(env.PR_NUMBER));
-  assert.equal(pr.state, 'open');
-  assert.equal(pr.head.sha, env.PR_HEAD_SHA, 'PR head changed during execution');
-  assert.equal(pr.base.ref, env.BASE_REF);
-  const currentBase = (await get('/git/ref/heads/' + env.BASE_REF.split('/').map(encodeURIComponent).join('/'))).object?.sha;
   const candidate = git('rev-parse', 'HEAD');
   assert.equal(candidate, env.GITHUB_SHA);
-  const [commit, ...parents] = git('rev-list', '--parents', '-n', '1', candidate).split(' ');
-  assert.equal(commit, candidate);
-  const receipt = makeReceipt({ plan, report, candidate, tree: git('rev-parse', 'HEAD^{tree}'), parents, currentBase,
-    prHead: env.PR_HEAD_SHA, number: env.PR_NUMBER, repository: env.GITHUB_REPOSITORY,
-    runId: env.GITHUB_RUN_ID, attempt: env.GITHUB_RUN_ATTEMPT,
-    results: [env.POLICY_RESULT, env.EVIDENCE_RESULT, env.TARGETED_RESULT] });
+  const tree = git('rev-parse', 'HEAD^{tree}');
+  const shared = { plan, report, candidate, tree, repository: env.GITHUB_REPOSITORY, runId: env.GITHUB_RUN_ID, attempt: env.GITHUB_RUN_ATTEMPT,
+    results: [env.POLICY_RESULT, env.EVIDENCE_RESULT, env.TARGETED_RESULT] };
+  let receipt;
+  if (env.GITHUB_EVENT_NAME === 'merge_group') {
+    const event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8'));
+    assert.equal(event.action, 'checks_requested');
+    assert.equal(event.repository.full_name, env.GITHUB_REPOSITORY);
+    const group = event.merge_group;
+    resolveMergeGroupValidationBase(group.base_sha, candidate);
+    const ref = group.head_ref.startsWith('refs/heads/') ? group.head_ref.slice('refs/heads/'.length) : group.head_ref;
+    const activeHead = (await get('/git/ref/heads/' + ref.split('/').map(encodeURIComponent).join('/'))).object?.sha;
+    receipt = makeMergeGroupReceipt({ ...shared, group, activeHead, runRef: env.GITHUB_REF });
+  } else {
+    assert.equal(env.GITHUB_EVENT_NAME, 'pull_request');
+    const pr = await get('/pulls/' + Number(env.PR_NUMBER));
+    assert.equal(pr.state, 'open');
+    assert.equal(pr.head.sha, env.PR_HEAD_SHA, 'PR head changed during execution');
+    assert.equal(pr.base.ref, env.BASE_REF);
+    const currentBase = (await get('/git/ref/heads/' + env.BASE_REF.split('/').map(encodeURIComponent).join('/'))).object?.sha;
+    const [commit, ...parents] = git('rev-list', '--parents', '-n', '1', candidate).split(' ');
+    assert.equal(commit, candidate);
+    receipt = makeReceipt({ ...shared, parents, currentBase, prHead: env.PR_HEAD_SHA, number: env.PR_NUMBER });
+  }
   const inventory = await get('/actions/runs/' + Number(env.GITHUB_RUN_ID) + '/artifacts?per_page=100');
   assert.ok(inventory.total_count <= inventory.artifacts.length, 'incomplete evidence artifact inventory');
   receipt.artifacts = verifyArtifactInventory(plan, inventory.artifacts, env.GITHUB_RUN_ATTEMPT);

@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'vitest';
 import { verifyEvidence, verifyPolicy } from './admission.mjs';
+import { makeMergeGroupReceipt, verifyArtifactInventory } from './integration-receipt.mjs';
 
 const context = { revision: 'a'.repeat(40), runId: '100', runAttempt: '1', targetedResult: 'success', policyResult: 'success' };
 function fixture(browser = false) {
@@ -109,4 +110,24 @@ test('grouped admission requires one shared build and real per-port result repor
   consumer.report.expected = 1;
   consumer.cache.sameRunnerBuild = false;
   assert.throws(() => verifyEvidence(plan, report, context), /co-located/);
+});
+
+test('queue admission accepts only exact active group and complete group-specific evidence', () => {
+  const { plan, report } = fixture();
+  plan.mode = report.mode = 'merge-group';
+  const mode = { ...context, mode: 'merge-group' };
+  verifyPolicy(plan, report, structuredClone(plan), mode);
+  verifyEvidence(plan, report, mode);
+  assert.throws(() => verifyEvidence(plan, report, context), /unexpected admission plan mode/);
+  const ref = 'refs/heads/gh-readonly-queue/main/pr-42-example';
+  const params = { plan, report, group: { base_sha: plan.baseRevision, head_sha: context.revision, base_ref: 'refs/heads/main', head_ref: ref }, candidate: context.revision,
+    tree: 'c'.repeat(40), activeHead: context.revision, runRef: ref, repository: 'example/ui', runId: context.runId, attempt: context.runAttempt, results: ['success', 'success', 'success'] };
+  assert.equal(makeMergeGroupReceipt(params).kind, 'merge-group');
+  for (const overrides of [{ activeHead: 'd'.repeat(40) }, { runRef: 'refs/heads/other' }, { results: ['success', 'cancelled', 'success'] },
+    { group: { ...params.group, base_sha: 'd'.repeat(40) } }, { group: { ...params.group, head_sha: 'd'.repeat(40) } }]) {
+    assert.throws(() => makeMergeGroupReceipt({ ...params, ...overrides }));
+  }
+  const artifacts = ['semantic-impact-merge-group-attempt-1', 'validation-summary-merge-group-attempt-1'].map((name, index) => ({ name, id: index + 1, expired: false, size_in_bytes: 10, digest: 'sha256:' + 'a'.repeat(64) }));
+  assert.equal(verifyArtifactInventory(plan, artifacts, 1).length, 2);
+  assert.throws(() => verifyArtifactInventory(plan, artifacts.map(item => ({ ...item, name: item.name.replace('merge-group', 'pr') })), 1));
 });

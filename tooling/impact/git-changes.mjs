@@ -51,6 +51,22 @@ export function resolvePrValidationBase(eventBase, mergeHead, prHead, cwd = proc
   return actualBase;
 }
 
+// Merge queues validate the complete combined candidate relative to its event
+// base. Do not assume the head is an ordinary two-parent PR merge.
+export function resolveMergeGroupValidationBase(base, head, cwd = process.cwd()) {
+  const validSha = value => typeof value === 'string' && /^[0-9a-f]{40}$/.test(value);
+  if (!validSha(base) || !validSha(head) || base === head) {
+    throw new Error('merge-group validation requires distinct exact base and candidate SHAs');
+  }
+  if (git(['rev-parse', 'HEAD'], cwd) !== head) throw new Error('merge-group checkout does not match exact candidate');
+  try {
+    git(['merge-base', '--is-ancestor', base, head], cwd);
+  } catch {
+    throw new Error('merge-group base is not an ancestor of the candidate');
+  }
+  return base;
+}
+
 function resolvableRef(ref, cwd) {
   try {
     git(['rev-parse', '--verify', ref], cwd);
