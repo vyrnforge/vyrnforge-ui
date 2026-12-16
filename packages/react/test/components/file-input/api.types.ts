@@ -15,3 +15,7 @@ const wrongMultiple: FileInputProps = { multiple: 'yes' };
 void createElement(FileInput, { ...props, ref: createRef<HTMLSelectElement>() });
 
 void [props, wrongType, wrongAccept, wrongMultiple];
+
+// Diagnostic only: deliberately invalid positive type assertion; never merge.
+type V2RequireTrue<T extends true> = T;
+export type V2DeliberateInvalidWitness = V2RequireTrue<false>;
