@@ -153,6 +153,25 @@ export async function createReactStory() {
       ),
       h(
         'div',
+        {
+          id: 'long-select-fixture',
+          hidden: true,
+          style: { position: 'fixed', top: 'calc(60vh - 32px)', right: '5vw', width: '210px' },
+        },
+        h(Select, {
+          id: 'long-select',
+          label: 'Long selection',
+          defaultValue: 'option-5',
+          fullWidth: true,
+          options: Array.from({ length: 24 }, (_, index) => ({
+            value: 'option-' + (index + 1),
+            label: 'Option ' + (index + 1),
+          })),
+          onValueChange: valueChanged,
+        }),
+      ),
+      h(
+        'div',
         { id: 'form-example' },
         h(
           SelectRoot,
