@@ -15,7 +15,8 @@ function identity(plan, report, context) {
   assert.match(context.revision, /^[0-9a-f]{40}$/, 'missing exact candidate revision');
   assert.match(context.runId, /^[1-9][0-9]*$/, 'missing workflow run identity');
   assert.match(context.runAttempt, /^[1-9][0-9]*$/, 'missing workflow attempt identity');
-  assert.equal(plan.mode, 'pr', 'unexpected admission plan mode');
+  assert.equal(plan.mode, context.mode ?? 'pr', 'unexpected admission plan mode');
+  assert.ok(['pr', 'merge-group'].includes(plan.mode), 'invalid admission mode');
   assert.equal(report.mode, plan.mode, 'summary mode mismatch');
   assert.equal(plan.headRevision, context.revision, 'plan revision mismatch');
   assert.equal(report.revision, context.revision, 'summary revision mismatch');
@@ -114,6 +115,7 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const [mode, planPath, reportPath, recomputedPath] = process.argv.slice(2);
   const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
   const context = {
+    mode: process.env.GITHUB_EVENT_NAME === 'merge_group' ? 'merge-group' : 'pr',
     revision: process.env.GITHUB_SHA ?? '',
     runId: process.env.GITHUB_RUN_ID ?? '',
     runAttempt: process.env.GITHUB_RUN_ATTEMPT ?? '',

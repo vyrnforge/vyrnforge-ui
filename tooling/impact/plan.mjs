@@ -1,7 +1,7 @@
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createSemanticImpact } from './classify.mjs';
-import { changedPathsFromGit, changedPathsFromLocal, modifiedPathsFromGit, resolvePrValidationBase } from './git-changes.mjs';
+import { changedPathsFromGit, changedPathsFromLocal, modifiedPathsFromGit, resolvePrValidationBase, resolveMergeGroupValidationBase } from './git-changes.mjs';
 import { broadModes, modes } from './policy.mjs';
 
 export { createSemanticImpact } from './classify.mjs';
@@ -65,6 +65,10 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     if (mode !== 'pr' || filesArg !== undefined) throw new Error('--pr-head requires Git-based PR validation');
     base = resolvePrValidationBase(base, head, arg('--pr-head'));
   }
+  if (mode === 'merge-group') {
+    if (filesArg !== undefined || hasArg('--pr-head')) throw new Error('merge-group validation requires exact Git lineage');
+    base = resolveMergeGroupValidationBase(base, head);
+  }
   let paths;
   if (filesArg !== undefined) {
     paths = filesArg.split(',').map((value) => value.trim()).filter(Boolean);
@@ -76,7 +80,7 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     paths = changedPathsFromGit(base, head);
   }
 
-  const modifiedPaths = filesArg === undefined && !forceBroad && (mode === 'pr' || mode === 'main')
+  const modifiedPaths = filesArg === undefined && !forceBroad && (['pr', 'merge-group', 'main'].includes(mode))
     ? modifiedPathsFromGit(base, head) : null;
   const plan = createSemanticImpact(paths, { mode, forceBroad, modifiedPaths });
   plan.baseRevision = forceBroad ? null : base ?? null;

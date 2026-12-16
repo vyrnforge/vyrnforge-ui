@@ -63,7 +63,10 @@ for (const label of ['targeted', 'broad']) {
 requireText(sources.pr, 'pull_request:', 'PR validation must run for pull requests');
 forbidText(sources.pr, '\n  push:', 'PR validation must not double as push validation');
 requireText(sources.pr, 'uses: ./.github/workflows/_targeted-validation.yml', 'PR validation must delegate shared execution to the reusable targeted workflow');
-requireText(sources.pr, 'mode: pr', 'PR validation must request impact-scoped PR mode');
+requireText(sources.pr, 'merge_group:', 'merge queue must execute the same admission contexts');
+requireText(sources.pr, "format('merge-group-{0}', github.sha)", 'queue candidates must not cancel unrelated groups');
+requireText(sources.pr, "format('pr-validation-{0}', github.event.pull_request.number)", 'independent PRs must not cancel one another');
+requireText(sources.pr, "mode: ${{ github.event_name == 'merge_group' && 'merge-group' || 'pr' }}", 'PR and queue validation must use distinct impact modes');
 requireText(sources.pr, 'github.event.pull_request.base.sha', 'PR validation must provide a base SHA');
 requireText(sources.pr, 'github.sha', 'PR validation must provide a head SHA');
 // ci-gate is temporary migration compatibility, not a V2 architectural requirement.
