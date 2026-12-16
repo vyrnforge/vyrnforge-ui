@@ -15,6 +15,11 @@ export function changedPathsFromGit(base, head, cwd = process.cwd()) {
   return gitPaths(['diff', '--no-renames', '--name-only', `${base}...${head}`], cwd);
 }
 
+export function modifiedPathsFromGit(base, head, cwd = process.cwd()) {
+  if (!base || !head) throw new Error('Both --base and --head are required');
+  return gitPaths(['diff', '--no-renames', '--diff-filter=M', '--name-only', `${base}...${head}`], cwd);
+}
+
 function git(args, cwd) {
   return execFileSync('git', args, {
     cwd,

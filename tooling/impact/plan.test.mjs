@@ -1100,3 +1100,45 @@ test('unknown CI helpers and shared CI promotion infrastructure still fail close
     assert.equal(impact.toolingTestFiles, null, file);
   }
 });
+
+
+test('modified compiler-owned React and product type witnesses compose without runtime or Pages evidence', () => {
+  const files = [
+    'packages/react/test/components/file-input/api.types.ts',
+    'packages/react/test/components/link/api.types.ts',
+    'packages/react/test/components/native-select/api.types.ts',
+    'product/components/interactive-controls/slider/test/conformance/public-api.types.ts',
+  ];
+  for (const mode of ['pr', 'main']) {
+    const impact = planFor(files, { mode, modifiedPaths: files });
+    assert.deepEqual(impact.typeOnlyProjects, ['@vyrnforge/react', 'product-conformance']);
+    assert.equal(impact.selectors.componentsRequired, true);
+    for (const selector of ['browserRequired', 'docsRequired', 'docsBuildRequired', 'docsBrowserRequired', 'docsDeployRequired', 'packageArtifactsRequired', 'releaseRequired']) {
+      assert.equal(impact.selectors[selector], false, selector);
+    }
+    assert.equal(impact.repositoryWide, false);
+    assert.ok(selectedScope(impact, 'type-level', 'react'));
+    assert.ok(selectedScope(impact, 'type-level', 'product-conformance'));
+    assert.ok(impact.executionPrerequisites.includes('typecheck:product-conformance'));
+  }
+  assert.deepEqual(planFor([files[0]], { modifiedPaths: [files[0]] }).typeOnlyProjects, ['@vyrnforge/react']);
+  assert.deepEqual(planFor([files[3]], { modifiedPaths: [files[3]] }).typeOnlyProjects, ['product-conformance']);
+  for (const [changed, modifiedPaths] of [
+    [files, null],
+    [files, files.slice(1)],
+    [[...files, 'packages/react/test/components/link/removed/api.types.ts'], [...files, 'packages/react/test/components/link/removed/api.types.ts']],
+    [[...files, 'product/_test-support/unknown.ts'], [...files, 'product/_test-support/unknown.ts']],
+    [[...files, 'packages/react/src/index.ts'], [...files, 'packages/react/src/index.ts']],
+    [[...files, 'unknown/path.txt'], [...files, 'unknown/path.txt']],
+  ]) {
+    const impact = planFor(changed, { modifiedPaths });
+    assert.equal(impact.typeOnlyProjects, null);
+    assert.equal(impact.repositoryWide, true);
+    assert.equal(impact.selectors.browserRequired, true);
+    assert.equal(impact.selectors.docsRequired, true);
+  }
+  for (const mode of ['scheduled', 'release']) {
+    assert.equal(planFor(files, { mode, modifiedPaths: files }).repositoryWide, true);
+  }
+  assert.equal(planFor(files, { mode: 'main', modifiedPaths: files, forceBroad: true }).repositoryWide, true);
+});

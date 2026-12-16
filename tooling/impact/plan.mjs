@@ -1,7 +1,7 @@
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createSemanticImpact } from './classify.mjs';
-import { changedPathsFromGit, changedPathsFromLocal, resolvePrValidationBase } from './git-changes.mjs';
+import { changedPathsFromGit, changedPathsFromLocal, modifiedPathsFromGit, resolvePrValidationBase } from './git-changes.mjs';
 import { broadModes, modes } from './policy.mjs';
 
 export { createSemanticImpact } from './classify.mjs';
@@ -32,6 +32,7 @@ function emitGithubOutputs(plan, outputPath) {
     `components_required=${plan.selectors.componentsRequired}`,
     `component_lint_only=${plan.selectors.componentLintOnly}`,
     `ssr_only_packages=${JSON.stringify(plan.ssrOnlyPackages)}`,
+    `type_only_projects=${JSON.stringify(plan.typeOnlyProjects)}`,
     `package_test_files=${JSON.stringify(plan.packageTestFiles)}`,
     `package_artifacts_required=${plan.selectors.packageArtifactsRequired}`,
     `package_artifact_packages=${plan.packageArtifactPackages.join(',')}`,
@@ -74,7 +75,9 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     paths = changedPathsFromGit(base, head);
   }
 
-  const plan = createSemanticImpact(paths, { mode, forceBroad });
+  const modifiedPaths = filesArg === undefined && !forceBroad && (mode === 'pr' || mode === 'main')
+    ? modifiedPathsFromGit(base, head) : null;
+  const plan = createSemanticImpact(paths, { mode, forceBroad, modifiedPaths });
   plan.baseRevision = forceBroad ? null : base ?? null;
   plan.headRevision = head ?? null;
   const serialized = `${JSON.stringify(plan, null, 2)}\n`;
