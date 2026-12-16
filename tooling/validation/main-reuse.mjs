@@ -41,7 +41,15 @@ export function verifyReusable({ plan, receipt, run, pr, jobs, candidate, main, 
   assert.equal(run.head_sha, receipt.prHead);
   assert.equal(String(run.id), receipt.runId);
   assert.equal(run.run_attempt, receipt.attempt);
-  assert.ok(run.pull_requests?.some(item => item.number === pr.number), 'run not associated with merged PR');
+  // GitHub returns [] for closed/merged PRs (observed in actual successful
+  // runs 49758052646 and 49760320215). An absent or contradictory association
+  // remains invalid; empty is allowed only with the exact merged PR record,
+  // same-repository head, immutable event receipt and candidate parents/tree
+  // verified by the surrounding assertions.
+  assert.ok(Array.isArray(run.pull_requests), 'missing run PR association inventory');
+  if (run.pull_requests.length) {
+    assert.ok(run.pull_requests.some(item => item.number === pr.number), 'run not associated with merged PR');
+  }
   assert.equal(receipt.base, main.parent);
   assert.equal(receipt.tree, main.tree);
   assert.equal(candidate.sha, receipt.candidate);
