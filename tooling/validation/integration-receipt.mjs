@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolveMergeGroupValidationBase } from '../impact/git-changes.mjs';
 import { verifyPolicy, verifyEvidence } from './admission.mjs';
+import { fullDocsShards } from './docs-shards.mjs';
 
 export const validSha = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 export const validId = value => /^[1-9][0-9]*$/.test(String(value ?? ''));
@@ -23,7 +24,13 @@ export function verifyArtifactInventory(plan, artifacts, attempt) {
     'semantic-impact-' + suffix + '-attempt-' + attempt,
     'validation-summary-' + suffix + '-attempt-' + attempt,
   ];
-  if (plan.selectors.docsBrowserRequired) required.push('docs-browser-' + suffix + '-attempt-' + attempt);
+  if (fullDocsShards(plan)) required.push(
+    'docs-fixture-' + suffix + '-attempt-' + attempt,
+    'docs-package-fixture-' + suffix + '-attempt-' + attempt,
+    'docs-inventory-' + suffix + '-attempt-' + attempt,
+    ...[1, 2].map(shard => 'docs-browser-shard-' + shard + '-' + suffix + '-attempt-' + attempt),
+  );
+  else if (plan.selectors.docsBrowserRequired) required.push('docs-browser-' + suffix + '-attempt-' + attempt);
   if (plan.selectors.packageArtifactsRequired) required.push('package-validation-' + suffix + '-attempt-' + attempt);
   if (plan.selectors.browserRequired) {
     if (plan.browserExecution === 'grouped') {

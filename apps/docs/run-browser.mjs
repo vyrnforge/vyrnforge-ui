@@ -38,5 +38,9 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
   if (env.VF_PLAYWRIGHT_READY !== '1') {
     execFileSync(npx, ['playwright', 'install', '--with-deps', ...projects], { stdio: 'inherit', env });
   }
-  execFileSync(npx, docsBrowserArgs(projects), { stdio: 'inherit', env });
+  const shard = env.VF_DOCS_SHARD;
+  if (shard && (mode !== 'chromium' || selection !== null || !/^[12]\/2$/.test(shard))) {
+    throw new Error('documentation shards require the complete Chromium suite');
+  }
+  execFileSync(npx, [...docsBrowserArgs(projects), ...(shard ? ['--shard=' + shard] : [])], { stdio: 'inherit', env });
 }

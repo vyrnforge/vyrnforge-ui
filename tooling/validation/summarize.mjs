@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { fullDocsShards, collectDocsEvidence } from './docs-shards.mjs';
 
 function arg(name) {
   const index = process.argv.indexOf(name);
@@ -36,12 +37,20 @@ const mismatchedMetrics = executionMetrics.filter((record) => revision && record
 if (mismatchedMetrics.length) {
   throw new Error(`validation metrics revision mismatch: expected ${revision}; got ${mismatchedMetrics.map((record) => `${record.scope}:${record.revision}`).join(', ')}`);
 }
+const sharded = fullDocsShards(plan);
+let docsResult = process.env.VF_RESULT_DOCS ?? 'skipped';
+let docsShardEvidence = null;
+if (sharded) {
+  if (docsResult === 'success' && process.env.VF_RESULT_DOCS_SHARDS === 'success') {
+    docsShardEvidence = collectDocsEvidence(process.env);
+  } else docsResult = 'failure';
+}
 const evidence = [
   { id: 'repository-contracts', label: 'Repository invariants / workflow contracts', required: true, result: process.env.VF_RESULT_REPOSITORY ?? 'unknown' },
   { id: 'components', label: plan.typeOnlyProjects ? 'Explicit owning compiler and lint evidence (Nx)' : plan.ssrOnlyPackages ? 'Explicit SSR consumer projects and product conformance (Nx)' : plan.selectors.componentLintOnly ? 'Affected product lint (browser-spec-only)' : 'Affected library components (Nx)', required: plan.selectors.componentsRequired, result: process.env.VF_RESULT_COMPONENTS ?? 'skipped' },
   { id: 'package-artifacts', label: 'Packed packages / public consumers', required: plan.selectors.packageArtifactsRequired, result: process.env.VF_RESULT_PACKAGES ?? 'skipped' },
   { id: 'release-intent', label: 'Release intent', required: plan.selectors.releaseRequired, result: process.env.VF_RESULT_RELEASE ?? 'skipped' },
-  { id: 'documentation', label: 'Documentation build', required: plan.selectors.docsRequired, result: process.env.VF_RESULT_DOCS ?? 'skipped' },
+  { id: 'documentation', label: 'Documentation build', required: plan.selectors.docsRequired, result: docsResult },
   { id: 'browser', label: 'Real-browser evidence', required: plan.selectors.browserRequired, result: process.env.VF_RESULT_BROWSER ?? 'skipped' },
 ];
 
@@ -96,6 +105,7 @@ const report = {
     unknownPaths: plan.unknownPaths,
   },
   validation: {
+    docsShardEvidence,
     compilerEnvironment: process.env.VF_COMPILER_ENVIRONMENT ? JSON.parse(process.env.VF_COMPILER_ENVIRONMENT) : null,
     selectedScopes,
     skippedScopes,

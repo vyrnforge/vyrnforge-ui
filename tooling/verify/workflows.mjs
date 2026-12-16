@@ -105,6 +105,11 @@ requireText(sources.targeted, "needs.plan.outputs.docs_result || 'failure'", 'co
 requireText(sources.targeted, 'components:', 'targeted validation must isolate component validation');
 requireText(sources.targeted, "needs.plan.outputs.components_required == 'true'", 'component execution must require a semantic impact selector');
 requireText(sources.targeted, 'pages:', 'targeted validation must have a distinct Reference Pages lane');
+requireText(sources.targeted, 'docs-shards:', 'full documentation browser coverage must execute against a shared immutable build');
+requireText(sources.targeted, 'artifact-ids: ${{ needs.pages.outputs.fixture_id }}', 'documentation shards must consume the exact fixture artifact');
+requireText(sources.targeted, 'artifact-ids: ${{ needs.pages.outputs.package_fixture_id }}', 'source-level documentation fixtures must consume exact built package prerequisites');
+requireText(sources.targeted, 'artifact-ids: ${{ needs.pages.outputs.inventory_id }}', 'documentation evidence must retain exact collection inventory');
+requireText(sources.targeted, 'VF_RESULT_DOCS_SHARDS: ${{ needs.docs-shards.result }}', 'documentation admission must require all selected shards');
 requireText(sources.targeted, "needs.plan.outputs.docs_required == 'true'", 'Pages execution must require a docs impact selector');
 requireText(sources.targeted, "needs.plan.outputs.docs_browser_required == 'true'", 'Documentation browser execution must follow selected evidence');
 requireText(sources.targeted, 'VF_DOCS_BROWSER_FILES: ${{ needs.plan.outputs.docs_browser_files }}', 'Documentation runner must consume the planned test-file scope');
