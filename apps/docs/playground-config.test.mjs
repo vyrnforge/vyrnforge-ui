@@ -145,3 +145,5 @@ test('opt-in numeric policy follows normalized controlling fields without changi
   assert.throws(() => bindStudioConfiguration(configuration, { precision: { stepFor: () => 1 } }), /Invalid Studio field rule/);
   assert.throws(() => bindStudioConfiguration(configuration, { precision: { normalizeNumber: value => value } }), /Invalid Studio field rule/);
 });
+
+// Isolated queue pilot b: existing assertions unchanged; do not promote to main.
