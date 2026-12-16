@@ -643,11 +643,13 @@ async function openLongSelect(page) {
       const y = box.top + box.height / 2;
       const wheelX = bounds.left + bounds.width / 2;
       const wheelY = bounds.top + bounds.height / 2;
+      const fitsBlock = bounds.top >= -1 && bounds.bottom <= innerHeight + 1;
+      const fitsInline = bounds.left >= -1 && bounds.right <= innerWidth + 1;
       return {
         scrollTop: popup.scrollTop,
         scrollHeight: popup.scrollHeight,
         clientHeight: popup.clientHeight,
-        fits: bounds.top >= -1 && bounds.bottom <= innerHeight + 1 && bounds.left >= -1 && bounds.right <= innerWidth + 1,
+        fits: fitsBlock && fitsInline,
         hit: node.contains(document.elementFromPoint(x, y)),
         wheelX,
         wheelY,

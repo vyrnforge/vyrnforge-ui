@@ -702,6 +702,52 @@ test('shared compact inspector consumes its track at every workspace width', asy
 });
 
 
+// Distant options in bounded native popovers require an actual scroll gesture,
+// not the automation runner's implicit scroll of an offscreen top-layer child.
+async function chooseDistantStudioOption(page, option) {
+  await expect(option).toBeVisible();
+  const geometry = () => option.evaluate(node => {
+    const popup = node.closest('[role="listbox"]');
+    const bounds = popup.getBoundingClientRect();
+    const target = node.getBoundingClientRect();
+    const left = Math.max(0, bounds.left + popup.clientLeft);
+    const right = Math.min(innerWidth, bounds.left + popup.clientLeft + popup.clientWidth);
+    const top = Math.max(0, bounds.top + popup.clientTop);
+    const bottom = Math.min(innerHeight, bounds.top + popup.clientTop + popup.clientHeight);
+    const x = (Math.max(left, target.left) + Math.min(right, target.right)) / 2;
+    const y = (Math.max(top, target.top) + Math.min(bottom, target.bottom)) / 2;
+    const overlaps = Math.min(right, target.right) > Math.max(left, target.left) &&
+      Math.min(bottom, target.bottom) > Math.max(top, target.top);
+    const wheelX = (left + right) / 2;
+    const wheelY = (top + bottom) / 2;
+    return {
+      x, y, hit: overlaps && node.contains(document.elementFromPoint(x, y)),
+      wheelX, wheelY, wheelInside: right > left && bottom > top &&
+        popup.contains(document.elementFromPoint(wheelX, wheelY)),
+      scrollTop: popup.scrollTop, scrollHeight: popup.scrollHeight, clientHeight: popup.clientHeight,
+      delta: target.top + target.height / 2 - (top + bottom) / 2,
+    };
+  });
+  let state = await geometry();
+  const limit = Math.ceil(state.scrollHeight / Math.max(24, state.clientHeight / 2)) + 2;
+  for (let step = 0; step < limit && !state.hit; step++) {
+    expect(state.wheelInside, 'the visible popup must own its wheel hit target').toBe(true);
+    const delta = Math.sign(state.delta) * Math.min(Math.abs(state.delta), Math.max(24, state.clientHeight / 2));
+    expect(Math.abs(delta)).toBeGreaterThan(0);
+    const before = state.scrollTop;
+    await page.mouse.move(state.wheelX, state.wheelY);
+    await page.mouse.wheel(0, delta);
+    await expect.poll(async () => {
+      const next = await geometry();
+      return next.hit || (next.scrollTop - before) * Math.sign(delta) > 0.5;
+    }, { message: 'wheel input must advance the popup toward the distant option' }).toBe(true);
+    state = await geometry();
+  }
+  expect(state.hit, 'distant option must expose a real pointer hit target').toBe(true);
+  await page.mouse.click(state.x, state.y);
+  await expect(option).toBeHidden();
+}
+
 test('Typography family shares the integrated workspace without losing authored scenarios', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/next/react/components/text/');
@@ -757,7 +803,7 @@ test('Typography family shares the integrated workspace without losing authored 
   const textSource=studio.getByRole('region',{name:'Generated React usage'});
   await expect(textSource).toContainText('Typography example');
   await semantics.click();
-  await page.getByRole('option',{name:'Figure caption',exact:true}).click();
+  await chooseDistantStudioOption(page, page.getByRole('listbox', { name: 'Semantic element', exact: true }).getByRole('option', { name: 'Figure caption', exact: true }));
   await expect(preview.locator('figure > figcaption')).toHaveText('Typography example');
   await expect(textSource).toContainText('<figure>');
   await tone.click();
@@ -765,7 +811,7 @@ test('Typography family shares the integrated workspace without losing authored 
   await expect(preview.locator('figcaption')).toHaveAttribute('style',/background-color:/);
   await expect(textSource).toContainText('colors.accent');
   await semantics.click();
-  await page.getByRole('option',{name:'Time',exact:true}).click();
+  await chooseDistantStudioOption(page, page.getByRole('listbox', { name: 'Semantic element', exact: true }).getByRole('option', { name: 'Time', exact: true }));
   await properties.getByRole('textbox',{name:'Machine-readable date or time'}).fill('2026-12-15');
   await expect(preview.locator('time')).toHaveAttribute('datetime','2026-12-15');
   await expect(textSource).toContainText('dateTime="2026-12-15"');
@@ -783,7 +829,7 @@ test('Typography family shares the integrated workspace without losing authored 
   const inlineCode = preview.locator('code[data-vf-code]');
   await expect(inlineCode).not.toHaveAttribute('data-vf-text-variant', /.+/);
   await codeStyle.click();
-  await page.getByRole('listbox', { name: 'Text style', exact: true }).getByRole('option', { name: 'Body large', exact: true }).click();
+  await chooseDistantStudioOption(page, page.getByRole('listbox', { name: 'Text style', exact: true }).getByRole('option', { name: 'Body large', exact: true }));
   await expect(inlineCode).toHaveAttribute('data-vf-text-variant', 'body-lg');
   await expect(studio.getByRole('region', { name: 'Generated React usage' })).toContainText('variant="body-lg"');
   if (process.env.VF_DOCS_VISUAL_REVIEW === '1') await page.screenshot({path:testInfo.outputPath('typography-code-role-desktop.png')});
