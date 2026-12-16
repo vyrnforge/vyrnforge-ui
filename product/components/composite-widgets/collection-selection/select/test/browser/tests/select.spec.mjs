@@ -639,19 +639,15 @@ async function openLongSelect(page) {
       const popup = node.closest('[role="listbox"]');
       const bounds = popup.getBoundingClientRect();
       const box = node.getBoundingClientRect();
-      const x = box.left + box.width / 2,
-        y = box.top + box.height / 2;
-      const wheelX = bounds.left + bounds.width / 2,
-        wheelY = bounds.top + bounds.height / 2;
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      const wheelX = bounds.left + bounds.width / 2;
+      const wheelY = bounds.top + bounds.height / 2;
       return {
         scrollTop: popup.scrollTop,
         scrollHeight: popup.scrollHeight,
         clientHeight: popup.clientHeight,
-        fits:
-          bounds.top >= -1 &&
-          bounds.bottom <= innerHeight + 1 &&
-          bounds.left >= -1 &&
-          bounds.right <= innerWidth + 1,
+        fits: bounds.top >= -1 && bounds.bottom <= innerHeight + 1 && bounds.left >= -1 && bounds.right <= innerWidth + 1,
         hit: node.contains(document.elementFromPoint(x, y)),
         wheelX,
         wheelY,

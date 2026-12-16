@@ -208,7 +208,13 @@
     --_vf-select-width-cap: min(var(--_vf-select-max-width, 100dvw), calc(100dvw - 1rem));
     max-inline-size: var(--_vf-select-width-cap);
     min-inline-size: min(var(--_vf-select-min-width, 10rem), var(--_vf-select-width-cap));
-    max-block-size: min(var(--_vf-select-max-height, 100dvh), calc(100dvh - 1rem));
+    /* Fit the primary anchor area before collision fallback. Reserve the
+       authored popup offset so long lists retain a stable native scrollport. */
+    max-block-size: min(
+      calc(100% - 2 * var(--_vf-select-offset, var(--vf-space-xs))),
+      var(--_vf-select-max-height, 100dvh),
+      calc(100dvh - 1rem)
+    );
     background: var(--vf-color-surface-elevated, var(--vf-color-surface));
     color: var(--vf-color-text);
     box-shadow: var(--vf-shadow-popover, var(--vf-shadow-md));
