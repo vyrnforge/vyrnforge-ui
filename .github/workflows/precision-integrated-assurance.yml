@@ -1,0 +1,16 @@
+name: Precision integrated browser assurance (diagnostic only)
+on:
+  push:
+    branches: [quality/2115-integrated-browser-assurance]
+    paths:
+      - '.github/workflows/precision-integrated-assurance.yml'
+permissions:
+  contents: read
+concurrency:
+  group: quality-2115-integrated-browser-assurance
+  cancel-in-progress: true
+jobs:
+  broad-validation:
+    uses: ./.github/workflows/_broad-validation.yml
+    with:
+      mode: scheduled
