@@ -186,6 +186,8 @@ const profiles = {
   'modal-dividers': boolean('dividers','Section dividers'),
   'modal-long-content': boolean('longContent','Long content'),
   'modal-backdrop-dismiss': boolean('backdropDismiss','Backdrop dismissal'),
+  'modal-initial-focus': { ...choice('initialFocus','Initial focus','auto',['auto','content']), description:'Auto uses native focus; content focuses an authored body target.' },
+  'modal-dismiss-request': { ...boolean('preventIncidentalDismissal','Prevent incidental dismissal'), description:'Reject Escape and backdrop requests via the consumer callback; Close remains available.' },
   'field-initial-text': {kind:'text',key:'initial',label:'Initial value',default:''},
   'native-field-appearance': choice('variant','Appearance','outlined',['outlined','filled','underlined','unstyled']),
   'field-text-align': choice('textAlign','Text alignment','start',['start','center','end']),

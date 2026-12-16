@@ -185,7 +185,7 @@ test('Button consolidates authored guidance and checked-in example links into it
   await expect(studio.getByRole('region',{name:'Generated React usage'})).toContainText('@vyrnforge/react/button');
 });
 
-test('Retired Button, Text and ToggleButton learning URLs resolve to the integrated workspace without JavaScript',async({browser},testInfo)=>{
+test('Retired Button, Text, Slider, Dialog and Button-family group learning URLs resolve to the integrated workspace without JavaScript',async({browser},testInfo)=>{
   const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});
   try{
     const page=await context.newPage();
@@ -231,22 +231,65 @@ test('Retired Button, Text and ToggleButton learning URLs resolve to the integra
       expect((await page.request.get(href)).ok(),href).toBe(true);
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+    for (const [route, count, guidance] of [
+      ['components/toggle-group/',4,'@vyrnforge/react/toggle-group'],
+      ['patterns/button-group/',6,'Composition contract'],
+      ['components/split-button/',1,'@vyrnforge/react/split-button'],
+      ['components/slider/',6,'@vyrnforge/react/slider'],
+      ['components/dialog/',1,'@vyrnforge/react/dialog'],
+      ['components/combobox/',2,'@vyrnforge/react/combobox'],
+    ]) {
+      await page.goto('/next/react/'+route+'learn/');
+      await expect(page).toHaveURL(url=>url.pathname.endsWith('/next/react/'+route) && url.hash==='#studio-api');
+      await expect(page.locator('[data-vf-docs-learning-guide]')).toHaveCount(0);
+      const groupApi=page.locator('#studio-api');
+      await groupApi.locator(':scope > summary').click();
+      if(route.startsWith('components/')) await groupApi.getByText('Setup and usage reference',{exact:true}).click();
+      await expect(groupApi).toContainText(guidance);
+      await groupApi.getByText('Runnable examples',{exact:true}).click();
+      const examples=groupApi.getByRole('list',{name:'Runnable examples'});
+      await expect(examples.getByRole('link')).toHaveCount(count);
+      for(const link of await examples.getByRole('link').all()){
+        const href=await link.evaluate(el=>el.href);
+        expect((await page.request.get(href)).ok(),href).toBe(true);
+      }
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+      await examples.screenshot({path:testInfo.outputPath('integrated-reference-'+route.split('/')[1]+'.png'),animations:'disabled'});
+    }
   }finally{await context.close();}
 });
 
-test('AppShell learning guide distinguishes authored scenarios from published examples',async({page})=>{
-  await page.goto('/next/react/components/app-shell/learn/');
-  const reading=page.locator('[data-vf-docs-learning-guide]');
-  await expect(reading.getByRole('heading',{name:'App Shell usage guide',level:1})).toBeVisible();
-  await expect(reading.locator('[data-vf-docs-learning-example]')).toHaveCount(2);
-  await expect(reading.locator('[data-vf-docs-learning-example="app-shell/adaptive-workspace"]')).toContainText('View companion CSS');
-  const unpublished=reading.locator('[data-vf-docs-unpublished-examples]');
-  await expect(unpublished).toBeVisible();
-  await expect(unpublished.locator('a')).toHaveCount(0);
-  for(const link of await reading.locator('[data-vf-docs-learning-example] a').all()){
-    const href=await link.evaluate(el=>el.href);
-    expect((await page.request.get(href)).ok(),href).toBe(true);
-  }
+test('AppShell integrated API preserves published examples, source and unpublished scenarios without JavaScript',async({browser},testInfo)=>{
+  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  try {
+    const page=await context.newPage();
+    await page.goto('/next/react/components/app-shell/learn/');
+    await expect(page).toHaveURL(url=>url.pathname.endsWith('/next/react/components/app-shell/') && url.hash==='#studio-api');
+    await expect(page.locator('[data-vf-docs-learning-guide]')).toHaveCount(0);
+    const api=page.locator('#studio-api');
+    await api.locator(':scope > summary').click();
+    await api.getByText('Setup and usage reference',{exact:true}).click();
+    await expect(api).toContainText('@vyrnforge/react/app-shell');
+    await api.getByText('Runnable examples',{exact:true}).click();
+    const examples=api.getByRole('list',{name:'Runnable examples'});
+    await expect(examples.getByRole('link')).toHaveCount(2);
+    const adaptive=examples.locator('[data-vf-docs-reference-example="app-shell/adaptive-workspace"]');
+    await expect(adaptive).toContainText('View companion CSS');
+    await adaptive.getByText('View companion CSS',{exact:true}).click();
+    await expect(adaptive.locator('pre').last()).toBeVisible();
+    const unpublished=api.locator('[data-vf-docs-unpublished-examples]');
+    await unpublished.locator('summary').click();
+    await expect(unpublished.locator('li')).toHaveCount(4);
+    await expect(unpublished.locator('a')).toHaveCount(0);
+    for(const link of await examples.getByRole('link').all()){
+      const href=await link.evaluate(el=>el.href);
+      expect((await page.request.get(href)).ok(),href).toBe(true);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+    await adaptive.getByText('View companion CSS',{exact:true}).click();
+    await examples.screenshot({path:testInfo.outputPath('app-shell-integrated-examples.png'),animations:'disabled'});
+    await unpublished.screenshot({path:testInfo.outputPath('app-shell-unpublished-scenarios.png'),animations:'disabled'});
+  } finally { await context.close(); }
 });
 
 test('React discovery pages preserve responsive reading and keyboard links in light, dark and forced colors',async({page},testInfo)=>{

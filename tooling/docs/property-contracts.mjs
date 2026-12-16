@@ -174,6 +174,8 @@ const contracts = Object.freeze({
   'layout.modal-section-dividers': entry('layout', 'component', 'Enable the actual header and footer divider presentation when those parts are present.', 'instance', 'modal-dividers'),
   'layout.modal-scroll-example': entry('layout', 'component', 'Compose longer example body content with an accessible scrolling region; not a root property.', 'instance', 'modal-long-content'),
   'overlay.modal-backdrop-dismiss': entry('overlay', 'component', 'Actual opt-in backdrop dismissal for supported non-alert modal owners; preserve alert dialog policy.', 'instance', 'modal-backdrop-dismiss'),
+  'overlay.modal-initial-focus-example': entry('overlay', 'preview', 'Demonstrate native initial focus or an authored focus target through the actual modal initialFocusRef contract.', 'preview', 'modal-initial-focus'),
+  'overlay.modal-dismiss-request-example': entry('overlay', 'preview', 'Demonstrate consumer-owned veto of Escape and backdrop dismissal requests while preserving the explicit close action.', 'preview', 'modal-dismiss-request'),
   'overlay.collection-placement': entry('overlay', 'component', 'Existing collection popup placement choices; collision policy remains separate.', 'instance', 'collection-popup-placement'),
   'overlay.collection-min-width': entry('overlay', 'component', 'Preferred collection popup minimum width; inherit omits the explicit bound and preserves collision constraints.', 'instance', 'collection-popup-min-width'),
   'overlay.collection-max-width': entry('overlay', 'component', 'Collection popup maximum width; inherit omits the explicit bound. Actual available space and collision handling remain owner-controlled.', 'instance', 'collection-popup-max-width'),

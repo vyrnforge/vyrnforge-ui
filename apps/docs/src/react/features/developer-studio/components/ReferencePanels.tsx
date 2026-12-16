@@ -17,7 +17,6 @@ function PublicApiReference({ reference, title, embedded = false }: { reference:
     <Flow direction="inline" wrap="wrap" justify="space-between" align="center" gap="xs">
       <Text as="h3" variant="heading-sm">Public React API</Text>
       <Flow direction="inline" wrap="wrap" gap="sm">
-        {reference.learningHref?<Link href={reference.learningHref}>{'Read '+title+' usage guide'}</Link>:null}
         {reference.apiHref && <Link href={reference.apiHref}>{title} public React API</Link>}
       </Flow>
     </Flow>
@@ -53,7 +52,16 @@ function ComponentGuideReferences({reference, panel}: {reference:StudioReference
   });
   return <>
     {panel === 'api' && Boolean(reference.examples?.length) && <details className="vf-docs-source-disclosure"><summary>Runnable examples</summary>
-      <Flow as="ul" gap="xs" aria-label="Runnable examples">{reference.examples?.map(example => <li key={example.id}><Link href={example.href}>{example.title}</Link></li>)}</Flow>
+      <Flow as="ul" gap="xs" aria-label="Runnable examples">{reference.examples?.map(example => <li key={example.id} data-vf-docs-reference-example={example.id}>
+        <Link href={example.href}>{example.title}</Link>
+        {example.description && <Text as="p" variant="body-sm">{example.description}</Text>}
+        {example.source && <details className="vf-docs-source-disclosure"><summary>View React TSX source</summary><CodeBlock tabIndex={0}>{example.source}</CodeBlock></details>}
+        {example.styleSource && <details className="vf-docs-source-disclosure"><summary>View companion CSS</summary><CodeBlock tabIndex={0}>{example.styleSource}</CodeBlock></details>}
+      </li>)}</Flow>
+    </details>}
+    {panel === 'api' && Boolean(reference.unpublishedExamples?.length) && <details className="vf-docs-source-disclosure" data-vf-docs-unpublished-examples=""><summary>Examples not published in this build</summary>
+      <Text as="p" variant="body-sm" tone="secondary">These authored scenarios do not have a runnable documentation page in the current build.</Text>
+      <Flow as="ul" gap="xs">{reference.unpublishedExamples?.map(example => <li key={example.id}>{example.title}</li>)}</Flow>
     </details>}
     {sections.length > 0 && <details className="vf-docs-source-disclosure"><summary>{panel === 'api' ? 'Setup and usage reference' : panel === 'css' ? 'Authored styling guidance' : 'Authored behavior and accessibility guidance'}</summary><GuideSections sections={sections} /></details>}
   </>;

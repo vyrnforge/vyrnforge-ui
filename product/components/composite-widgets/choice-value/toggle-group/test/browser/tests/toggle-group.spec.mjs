@@ -90,8 +90,29 @@ test('public ToggleGroup CSS resolves canonical subtle surface and control radii
     await expect(item).toHaveCSS('border-radius', '6px');
   }
 
+  // Focusable aria-disabled is already guarded by the managed ports; Web
+  // owns the same disabled paint without suppressing native keyboard focus.
+  const native = group.getByRole('button', { name: 'Italic' });
+  await native.evaluate((button) => {
+    button.disabled = true;
+  });
+  await item.evaluate((button) => button.setAttribute('aria-disabled', 'true'));
+  for (const theme of ['light', 'dark']) {
+    await page.locator('html').evaluate((element, value) => element.setAttribute('data-vf-theme', value), theme);
+    const paint = await native.evaluate((button) => {
+      const style = getComputedStyle(button);
+      return { background: style.backgroundColor, color: style.color };
+    });
+    await item.hover({ force: true });
+    await expect(item).toHaveCSS('background-color', paint.background);
+    await expect(item).toHaveCSS('color', paint.color);
+    await expect(item).toHaveCSS('cursor', 'not-allowed');
+  }
+  await item.focus();
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(group).toHaveCSS('border-top-width', '1px');
+  await expect(item).toBeFocused();
+  await expect(item).toHaveCSS('outline-width', '2px');
 });
 
 test('icon-only ToggleGroup options stay square and selected state is distinguishable', async ({ page }) => {

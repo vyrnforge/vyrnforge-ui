@@ -32,8 +32,9 @@ type SelectConfig = SelectionConfig & {
 };
 type AutoConfig = SelectConfig & {
   freeSolo: boolean; multiple: boolean; valueFont: string | number; labelFont: string | number; popupRadius: string; optionPadding: string; listGap: string;
-  results: 'empty' | 'loading' | 'error' | 'available'; paginate: boolean; creatable: boolean; autoHighlight: boolean; minSearchLength: string;
-  openOnFocus: boolean; closeOnSelect: 'default' | 'close' | 'keep'; filter: string; sort: string; customRow: boolean;
+  textAlign: 'start' | 'center' | 'end'; prefix: string; suffix: string; selectedArtwork: boolean; disabledOption: boolean;
+  results: 'empty' | 'loading' | 'error' | 'ready'; paginate: boolean; creatable: boolean; autoHighlight: boolean; minSearchLength: string;
+  openOnFocus: boolean; closeOnSelect: 'default' | 'close' | 'keep-open'; filter: string; sort: string; customRow: boolean;
   limit: string; hideSelectedOptions: boolean; showCount: boolean;
 };
 type SelectionState =
@@ -133,7 +134,10 @@ export const selectPlayground = {
 
 const extraAutocompleteOptions = [{ value: 'th', label: 'Thailand' }, { value: 'vn', label: 'Vietnam' }, { value: 'ph', label: 'Philippines' }];
 function autocompleteOptions(config: AutoConfig): AutocompleteOptionData[] {
-  return collectionOptions.map(option => config.rich ? { ...option, description: 'Region: ' + option.value.toUpperCase() } : option);
+  return collectionOptions.map(option => ({ ...option,
+    ...(config.rich ? { description: 'Region: ' + option.value.toUpperCase() } : {}),
+    ...(config.disabledOption && option.value === 'sg' ? { disabled: true } : {}),
+  }));
 }
 function initialSelection(config: AutoConfig): SelectionState {
   if (config.freeSolo) {
@@ -198,6 +202,9 @@ function AutocompletePreview({ config: configuration, report }: Pick<PreviewProp
     onOpenChange: open => report?.('onOpenChange', { open }), onQueryChange: query => report?.('onQueryChange', { length: query.length }),
     label: label(config, 'Country'), placeholder: config.placeholder, labelPlacement: config.labelPlacement,
     ...(config.description ? { description: config.description } : {}), ...(config.error ? { error: config.error } : {}),
+    ...(config.textAlign !== 'start' ? { textAlign: config.textAlign } : {}),
+    ...(config.prefix ? { prefix: config.prefix } : {}), ...(config.suffix ? { suffix: config.suffix } : {}),
+    ...(config.selectedArtwork ? { renderValue: (option: AutocompleteOptionData) => <Avatar name={option.label} decorative size="sm" /> } : {}),
     readOnly: config.readOnly, autoHighlight: config.autoHighlight, minSearchLength: Number(config.minSearchLength),
     openOnFocus: config.openOnFocus, ...(close === undefined ? {} : { closeOnSelect: close }),
     ...(config.clearable && canClearAutocomplete(config) ? { clearable: true as const, clearLabel: 'Clear selection' } : {}),
@@ -254,6 +261,8 @@ export const autocompletePlayground = {
       managed ? 'options={options}' : 'options={' + JSON.stringify(options, null, 2) + '}',
       ...(selectionAttributes(config).filter(prop => !prop.startsWith('defaultValue') && !prop.startsWith('aria-invalid'))),
       attribute('labelPlacement', config.labelPlacement, 'outside'), flag('multiple', config.multiple), flag('freeSolo', config.freeSolo),
+      attribute('textAlign', config.textAlign, 'start'), attribute('prefix', config.prefix, ''), attribute('suffix', config.suffix, ''),
+      config.selectedArtwork ? 'renderValue={option => <Avatar name={option.label} decorative size="sm" />}' : '',
       config.multiple ? "removeLabel={label => 'Remove ' + label}" : '',
       managed ? 'value={value} onValueChange={setValue}' : config.initial ? 'defaultValue={' + JSON.stringify(initial) + '}' : '',
       flag('readOnly', config.readOnly), flag('clearable', config.clearable && canClearAutocomplete(config)), config.clearable && canClearAutocomplete(config) ? 'clearLabel="Clear selection"' : '',
@@ -275,10 +284,11 @@ export const autocompletePlayground = {
       ...collectionBoundAttributes(config), config.leadingIcon ? 'leading={<Icon icon={userIcon} />}' : ''];
     const overrides = autocompleteTokens(config);
     const themed = Object.keys(overrides).length > 0;
-    const jsx = markup('Autocomplete', props);
-    const imports = [importLine('Autocomplete' + (managed && config.freeSolo ? ', type AutocompleteFreeValue' : ''), 'combobox'),
+    const jsx = markup('Autocomplete<AutocompleteOptionData>', props);
+    const imports = [importLine('Autocomplete, type AutocompleteOptionData' + (managed && config.freeSolo ? ', type AutocompleteFreeValue' : ''), 'combobox'),
       ...(config.leadingIcon ? iconImports('userIcon', 'user') : []),
-      ...(config.customRow ? [importLine('Flow', 'layout'), importLine('Avatar', 'avatar'), ...iconImports('checkIcon', 'check')] : []),
+      ...(config.customRow ? [importLine('Flow', 'layout'), ...iconImports('checkIcon', 'check')] : []),
+      ...(config.customRow || config.selectedArtwork ? [importLine('Avatar', 'avatar')] : []),
       ...(themed ? ["import { ThemeScope } from '@vyrnforge/react';"] : [])];
     const field = themed ? markup('ThemeScope', ['tokens={' + JSON.stringify(overrides, null, 2) + '}'], jsx) : jsx;
     if (!managed) return snippet(imports, field);
