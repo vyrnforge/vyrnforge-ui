@@ -712,3 +712,49 @@ test('React long anchored Select visibly reveals keyboard focus before commitmen
   await expect(trigger).toContainText('Option 23');
   await expect(page.locator('body')).toHaveAttribute('data-value', 'option-23');
 });
+
+test('React long Select keeps a usable scrollport near the viewport edge in RTL', async ({ page }) => {
+  test.skip(port !== 'react', 'React convenience Select owns this real public integration fixture.');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/components/select/react.html');
+  await page.waitForFunction(() => document.body.dataset.selectReady === 'true');
+  await page.locator('#long-select-fixture').evaluate((node) => {
+    document.documentElement.dir = 'rtl';
+    node.hidden = false;
+    node.style.top = 'auto';
+    node.style.bottom = '8px';
+  });
+  const trigger = page.locator('#long-select-trigger');
+  const list = page.getByRole('listbox', { name: 'Long selection', exact: true });
+  await trigger.click();
+  await expect(list).toBeVisible();
+  await expect
+    .poll(() =>
+      list.evaluate((node) => {
+        const bounds = node.getBoundingClientRect();
+        const option = node.querySelector('[role="option"]');
+        return (
+          bounds.top >= -1 &&
+          bounds.bottom <= innerHeight + 1 &&
+          bounds.left >= -1 &&
+          bounds.right <= innerWidth + 1 &&
+          node.clientHeight >= option.getBoundingClientRect().height
+        );
+      }),
+    )
+    .toBe(true);
+  await page.keyboard.press('End');
+  const last = list.getByRole('option', { name: 'Option 24', exact: true });
+  await expect(last).toBeFocused();
+  await expect
+    .poll(() =>
+      last.evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        return node.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+      }),
+    )
+    .toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toContainText('Option 5');
+});
